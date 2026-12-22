@@ -1,7 +1,7 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import App from '../App';
+import { answer, chooseStress, onScreen, openLearning, playSetup, press } from './play';
 import { equilibria } from '../data/equilibria';
 import { calculateShift } from '../utils/le-chatelier';
 
@@ -16,71 +16,80 @@ import { calculateShift } from '../utils/le-chatelier';
  *   screen.
  * - **ΔH as the rest of the game prints it**: decimal comma, `kJ/mól`, and no
  *   útvermið/innvermið label on a ΔH of exactly zero.
+ * - **One verdict, in the shared panel**, which prints `Rétt!` or `Rangt`
+ *   itself: the reason under it does not say so again.
  */
 
 /** Words that only an English sentence would contain. */
 const ENGLISH =
   /\b(the|system|shifts?|stress|reactants?|products?|molecules?|favou?red|pressure|increased?|decreased?|catalyst|equilibrium|reaction|moles|heat|energy|temperature|faster|same|side)\b/i;
 
-const advance = (ms: number) =>
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
+/** Anything that reads as a running score or streak (`hitastig` is temperature). */
+const SCORE_TEXT = /Stig:|\d stig|í röð|Besta röð|🔥|Heildarstig/;
 
-/** Math.random() is pinned so the game opens on a known equilibrium. */
+playSetup();
+
+/** The run's first equilibrium is the one at `index` in the data. */
 function openLearningOn(index: number) {
   vi.spyOn(Math, 'random').mockReturnValue((index + 0.5) / equilibria.length);
-  render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: /Lærdómshamur/ }));
-  advance(300);
-}
-
-function answerFirstStressCorrectly(index: number) {
-  const eq = equilibria[index];
-  fireEvent.click(document.querySelector('.stress-btn')!);
-  const direction = calculateShift(eq, eq.possibleStresses[0]).direction;
-  fireEvent.click(
-    screen.getByRole('button', {
-      name:
-        direction === 'left'
-          ? /Til vinstri/
-          : direction === 'right'
-            ? /Til hægri/
-            : /Engin hliðrun/,
-    })
-  );
+  openLearning();
+  expect(onScreen()).toBe(equilibria[index]);
 }
 
 describe('Lærdómshamur feedback', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    vi.useFakeTimers();
-    Element.prototype.scrollIntoView = vi.fn();
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-    localStorage.clear();
-  });
-
   it('shows no points and no streak, before or after a correct answer', () => {
     openLearningOn(0);
-    expect(screen.queryByText(/^Stig:/)).toBeNull();
+    const text = () => document.querySelector('main')!.textContent ?? '';
+    expect(text()).not.toMatch(SCORE_TEXT);
 
-    answerFirstStressCorrectly(0);
-    expect(screen.getByText('✅ Rétt!')).toBeTruthy();
-    expect(screen.queryByText(/stig!/)).toBeNull();
-    expect(screen.queryByText(/^Stig:/)).toBeNull();
-    expect(screen.queryByText(/röð/)).toBeNull();
+    answer(chooseStress(0), true);
+    expect(text()).not.toMatch(SCORE_TEXT);
+    expect(screen.queryByRole('timer')).toBeNull();
+  });
+
+  it('says Rétt! once, in the verdict panel', () => {
+    openLearningOn(0);
+    answer(chooseStress(0), true);
+    const panel = document.querySelector('.feedback-panel')!.textContent ?? '';
+    expect(panel.match(/Rétt!/g)).toHaveLength(1);
+    expect(document.querySelectorAll('.feedback-panel')).toHaveLength(1);
+  });
+
+  it('keeps green and red for the verdict panel, whichever way the equilibrium shifts', () => {
+    // The Q against K panel wrote a shift to the right in green and one to the left in red,
+    // so a right answer could stand over a red conclusion.
+    const coloured = () =>
+      [...document.querySelectorAll('main *')].filter(
+        (el) =>
+          !el.closest('.feedback-panel') &&
+          /(^|\s)(text|bg|border|from|to)-(green|red|emerald|rose)-/.test(
+            typeof el.className === 'string' ? el.className : ''
+          )
+      );
+    const directions = new Set<string>();
+    for (const i of [0, 1]) {
+      openLearningOn(0);
+      const stress = chooseStress(i);
+      directions.add(calculateShift(onScreen(), stress).direction);
+      answer(stress, true);
+      expect(screen.getByText('Niðurstaða')).toBeTruthy();
+      expect(coloured()).toEqual([]);
+      cleanup();
+    }
+    expect([...directions].sort()).toEqual(['left', 'right']);
+  });
+
+  it('is read before Næsta in one column', () => {
+    openLearningOn(0);
+    answer(chooseStress(0), true);
+    const reading = screen.getByText('Rökstuðningur:');
+    const next = screen.getByRole('button', { name: 'Næsta' });
+    expect(reading.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('gives its reasoning and the molecular view in Icelandic', () => {
     openLearningOn(0);
-    answerFirstStressCorrectly(0);
+    answer(chooseStress(0), true);
 
     const heading = screen.getByText('Rökstuðningur:');
     const items = [...heading.parentElement!.querySelectorAll('li')].map((li) => li.textContent);
@@ -94,13 +103,25 @@ describe('Lærdómshamur feedback', () => {
 
   it('the strategy hint for cooling does not speak of added heat', () => {
     openLearningOn(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Lækka hitastig' }));
+    press('Lækka hitastig');
     // Tier 1 is the topic, tier 2 the strategy.
-    fireEvent.click(screen.getByRole('button', { name: /Vísbending/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Vísbending/ }));
+    press('Vísbending');
+    press('Vísbending');
     const text = document.body.textContent ?? '';
     expect(text).toMatch(/„myndar" varma í stað þess sem var tekinn burt/);
     expect(text).not.toMatch(/viðbætt/);
+  });
+
+  it('opens the hints one at a time, and the button goes with the last', () => {
+    openLearningOn(0);
+    chooseStress(0);
+    const shown = () => document.querySelectorAll('main p').length;
+    const before = shown();
+    for (let n = 1; n <= 4; n++) {
+      press('Vísbending');
+      expect(shown()).toBe(before + n);
+    }
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
   });
 
   it('prints ΔH with a decimal comma and kJ/mól', () => {

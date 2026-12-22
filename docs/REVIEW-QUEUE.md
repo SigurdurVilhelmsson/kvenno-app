@@ -1362,6 +1362,56 @@ jafnvægi`. Say if Æfa wants a question that does not presuppose two directions
       reads its question, after `Athuga` focus is on the verdict, and after `Reyna aftur` on the
       options or the field.
 
+**Jafnvægisstjóri (2026-12-22)**
+
+- [ ] **Wording to read.** The Lærdómshamur card now opens `Tíu spurningar.` before `Engin
+tímatakmörkun, ítarlegar útskýringar, vísbendingakerfi og útskýrð svör.` Keppnishamur's button
+      reads `Byrja` (a screen reader hears `Byrja Keppnishamur`, as before). The hints open under
+      the heading `Vísbendingar:`. The printed answer is `Rétt svar: til hægri →.`, `Rétt svar:
+til vinstri ←.` or `Rétt svar: engin hliðrun ⇌.` In Keppnishamur: `🔥 3 í röð` (was `🔥 3
+röð`), `+25 stig` as the verdict's last line (was `+25 stig!`), `Tíminn rann út. Rétt svar: …`
+      when the clock runs out, and `Stig: 180 · Besta röð: 4` under the result.
+- [ ] **Lærdómshamur is a run of ten questions with an end**, `N af 10 rétt`, where it used to go
+      on until the student left. The menu keeps the best run. A run left early records no result,
+      though its right answers still count toward opening Keppnishamur. Say if ten is the wrong
+      length, or if the mode should stay open-ended.
+- [ ] **`Prófa annað álag` uses one of the ten.** It is the next question on the same
+      equilibrium, with the stresses already asked taken off the list. The equilibria of a run are
+      not repeated.
+- [ ] **A second try, and what the first verdict says.** A tap on an answer used to be final. Now
+      the answer is picked and checked with `Athuga`, and a wrong first try shows the hint's method
+      tier as its reason (`Hvarfefninu N₂O₄ var bætt við. Það stendur vinstra megin í jöfnunni.
+Hvort hvarfið, fram eða bak, eyðir hluta af því?`), with `Reyna aftur` and `Næsta`. With three
+      answers a wrong first try leaves two, so the second try is worth less than in a typed
+      answer. Say if a right second try should not count here.
+- [ ] **The fourth hint** still states the answer, and a right answer checked with it open still
+      does not count. The run is ten questions either way, so such an answer now lowers the result
+      by one; it used to be left out of both numbers.
+- [ ] **Keppnishamur no longer moves on by itself.** It used to grade on the tap and go to the
+      next question six seconds later (three after a timeout). Now the answer is checked with
+      `Athuga`, the clock stops while the verdict shows, and `Næsta` moves on. The speed bonus is
+      unchanged: it reads the clock at `Athuga`.
+- [ ] **A Keppnishamur round ends in the shared result screen**, `N af 10 rétt` with the points
+      and the best streak on one line. The old results page (accuracy in per cent, right answers
+      by difficulty, `Spila aftur`, `Aðalvalmynd`) is gone. The standard's timed-mode paragraph
+      said no result screen; it now says a round of fixed length has one. The same question as
+      under Gaslögmál above, answered the other way for a round that has a last question.
+- [ ] **No green or red outside the verdict.** The arrows and the glowing side of the reaction are
+      indigo and pink once the answer is out. The Q vs K panel's `Q < K` and its `Niðurstaða` box
+      were green for a shift to the right and red for one to the left, so a right answer could
+      stand over a red box; both are indigo now.
+- [ ] **On a phone, where `Næsta` stands.** In Lærdómshamur the explanation, the Q vs K panel, the
+      numbers and the reasoning are read before `Næsta`, which is up to three screens below the
+      verdict; that order is as it was. In Keppnishamur `Næsta` is right under the verdict and the
+      reading below it. Say if Lærdómshamur should have `Næsta` under the verdict too.
+- [ ] **Hand checks.** Play a Lærdómshamur run and a Keppnishamur round on a phone and on a school
+      laptop. In the browser checks all 30 equilibria opened with the reaction, the question and
+      `Athuga` on one screen at 360 by 640 and 375 by 548, and at 1366 by 768 and 1440 by 900 the
+      reaction, the question, the verdict and `Næsta` shared a screen. With a screen reader: the
+      three answers read as one group named by the question, after `Athuga` focus is on the
+      verdict, after `Reyna aftur` on the answers, and the clock is announced as `17 sekúndur
+eftir`.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The

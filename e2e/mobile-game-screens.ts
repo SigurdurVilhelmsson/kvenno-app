@@ -8154,6 +8154,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
   ],
   '3-ar/equilibrium-shifter': [
+    // On the shared design since 2026-12-22: a mode is a run of ten questions with the
+    // section bar, the answer is one of three radios checked with Athuga, and the verdict is
+    // the shared panel. The equilibrium is drawn at random, so no step may depend on which
+    // answer is right: a step that must only act after a wrong answer is a `cssAll` whose
+    // selector matches nothing after a right one (the row holds "Reyna aftur" and "Næsta"
+    // after a wrong first try, "Næsta" alone otherwise).
+    //
+    // Not recorded, and why: Keppnishamur opens after five right answers, which no path can
+    // promise; and a run's result screen is ten questions away, each with two 400 ms
+    // double-tap guards, which is most of a test's 30 s. `challenge-round.test.tsx` and
+    // `learning-count.test.tsx` play both to the end.
     {
       name: 'Valmynd',
       steps: [
@@ -8192,56 +8203,29 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         // The stress stays on screen through the answer; the question does not.
         prompt: { text: 'Álag sem beitt er:' },
-        action: { role: 'button', name: 'Til vinstri' },
-        answer: [],
-        verdict: { css: '.explanation-box > [id]' },
-        next: { role: 'button', name: 'Næsta jafnvægi' },
-        // The reaction, its ΔH, the stress and the answer buttons together.
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The reaction, its ΔH, the stress, the answers and Athuga together.
         together: [
           [
             { css: '[data-item-start]' },
             { text: 'Álag sem beitt er:' },
-            { role: 'button', name: 'Til vinstri' },
+            { role: 'radio', name: 'Til vinstri' },
+            { role: 'button', name: 'Athuga' },
           ],
         ],
         viewports: ['android', 'iphone', 'se'],
-        // The explanation (Q vs K, the numbers, the reasoning) is read in full
-        // (design §5): Næsta stays at its foot, about 1 000–1 300 px below
-        // the verdict, so it is more than one scroll away by design.
+        // A wrong first try has "Reyna aftur" and "Næsta" right under a short verdict. A
+        // right one is followed by the explanation (Q against K, the numbers, the
+        // reasoning), which is read in full in one column (design §5): Næsta stays at its
+        // foot, 1 000 to 1 900 px below the verdict, so it is several scrolls away by
+        // design. Four, since the smallest phone needs every pixel of three in this
+        // machine's font and CI's is wider.
         teachingFeedback: true,
-        teachingFeedbackScrolls: 3,
+        teachingFeedbackScrolls: 4,
       },
-    },
-    // A Lærdómshamur sitting is counted, and the menu shows it as `N af M rétt` once the
-    // student goes back (mobile-pass decision 1 (b)).
-    {
-      name: 'Valmynd með árangri',
-      steps: [
-        {
-          clickRole: ['button', 'Lærdómshamur'],
-        },
-        {
-          wait: 600,
-        },
-        {
-          css: '.stress-btn',
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Til vinstri'],
-        },
-        {
-          wait: 600,
-        },
-        {
-          clickRole: ['button', 'Til baka'],
-        },
-        {
-          wait: 600,
-        },
-      ],
     },
     {
       name: 'Lærdómshamur — allar vísbendingar opnar',
@@ -8276,6 +8260,36 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // Usually a wrong first try (the reason, "Reyna aftur", "Næsta"); where no shift is
+      // the answer, the right one with its explanation.
+      name: 'Lærdómshamur — Engin hliðrun valin, niðurstaða',
+      steps: [
+        {
+          clickRole: ['button', 'Lærdómshamur'],
+        },
+        {
+          wait: 600,
+        },
+        {
+          css: '.stress-btn',
+        },
+        {
+          wait: 300,
+        },
+        {
+          clickRole: ['radio', 'Engin hliðrun'],
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 600,
+        },
+      ],
+    },
+    {
+      // The answer is out whichever way the first try went: right at once, or wrong and
+      // then a second try, right or wrong.
       name: 'Lærdómshamur — endurgjöf (Q/K og tölur)',
       steps: [
         {
@@ -8291,7 +8305,28 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 300,
         },
         {
-          clickRole: ['button', 'Engin hliðrun'],
+          clickRole: ['radio', 'Til vinstri'],
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 450,
+        },
+        // "Reyna aftur", where the first try was wrong.
+        {
+          cssAll: '[data-practice-actions] button:first-child:not(:only-child)',
+        },
+        {
+          wait: 450,
+        },
+        // The answers are open again after it: the last one pressed stays picked.
+        {
+          cssAll: '[role="radio"]:not(:disabled)',
+        },
+        // "Athuga", which has "Vísbending" beside it; "Næsta" stands alone.
+        {
+          cssAll: '[data-practice-actions] button:first-child:not(:only-child)',
         },
         {
           wait: 800,
@@ -8314,10 +8349,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 300,
         },
         {
-          clickRole: ['button', 'Engin hliðrun'],
+          clickRole: ['radio', 'Engin hliðrun'],
         },
         {
-          wait: 800,
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 600,
         },
         {
           clickRole: ['button', 'Prófa annað álag'],
@@ -8328,7 +8366,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lærdómshamur — næsta jafnvægi',
+      name: 'Lærdómshamur — næsta spurning',
       steps: [
         {
           clickRole: ['button', 'Lærdómshamur'],
@@ -8343,13 +8381,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 300,
         },
         {
-          clickRole: ['button', 'Til vinstri'],
+          clickRole: ['radio', 'Til vinstri'],
         },
         {
-          wait: 800,
+          clickRole: ['button', 'Athuga'],
         },
         {
-          clickRole: ['button', 'Næsta jafnvægi'],
+          wait: 600,
+        },
+        {
+          clickRole: ['button', 'Næsta'],
         },
         {
           wait: 600,
@@ -8387,7 +8428,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 300,
         },
         {
-          clickRole: ['button', 'Til hægri'],
+          clickRole: ['radio', 'Til hægri'],
+        },
+        {
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 800,

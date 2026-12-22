@@ -220,11 +220,7 @@ export function QKComparison({
         {/* Relation indicator */}
         <div
           className={`text-center mt-4 phone:mt-2 text-2xl font-bold ${animate ? 'animate-pulse' : ''} ${
-            shiftDirection === 'right'
-              ? 'text-green-600'
-              : shiftDirection === 'left'
-                ? 'text-red-600'
-                : 'text-warm-600'
+            shiftDirection === 'none' ? 'text-warm-600' : 'text-indigo-700'
           }`}
         >
           {qkRelation}
@@ -255,24 +251,20 @@ export function QKComparison({
           <div className="text-warm-700">{explanation.reason}</div>
         </div>
 
-        {/* Result */}
+        {/* Result. Neither direction is green or red: those say right and wrong, and
+            belong to the verdict panel (docs/game-ux-standard.md). A shift to the left
+            under a "Rétt!" used to stand here in red. */}
         <div
           className={`rounded-lg p-3 border-2 ${
-            shiftDirection === 'right'
-              ? 'bg-green-50 border-green-300'
-              : shiftDirection === 'left'
-                ? 'bg-red-50 border-red-300'
-                : 'bg-warm-50 border-warm-300'
+            shiftDirection === 'none'
+              ? 'bg-warm-50 border-warm-300'
+              : 'bg-indigo-50 border-indigo-300'
           }`}
         >
           <div className="font-semibold text-warm-800 text-xs mb-1">Niðurstaða</div>
           <div
             className={`font-medium ${
-              shiftDirection === 'right'
-                ? 'text-green-700'
-                : shiftDirection === 'left'
-                  ? 'text-red-700'
-                  : 'text-warm-700'
+              shiftDirection === 'none' ? 'text-warm-700' : 'text-indigo-800'
             }`}
           >
             {shiftExplanation}
