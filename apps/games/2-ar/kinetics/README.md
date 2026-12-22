@@ -46,8 +46,9 @@ localStorage under `kinetics-progress`. There is no timed mode.
 **Stig 3's options are shuffled, and grading must look in the shuffled list (fixed 2026-08-26).**
 The correct option was first in the data on all six challenges of the time, so "pick the top one" scored full
 marks. The options now shuffle in a `useMemo` keyed on the challenge index, as Stig 1's always did.
-The trap: the option `id`s double as the visible letters, so the shuffle reassigns them a/b/c/d by
-position, and the id a student clicks no longer names the same entry in `challenge.options`.
+The trap: the shuffle reassigns the option `id`s a/b/c/d by position (they were the visible
+letters until 2026-12-22), and the id a student clicks no longer names the same entry in
+`challenge.options`.
 The check therefore reads `shuffledOptions`. `__tests__/option-order.test.tsx` plays every
 challenge twice and fails against no shuffle and against a shuffle graded on the original array.
 Stig 1's data also has the correct option in a fixed place and shuffles at render the same way —
@@ -132,12 +133,12 @@ hvarfhraði?`, the course line and the reset, through shared `MenuProgress`. The
   `Byrja`.
 - **The practice loop** is `usePracticeRun` + `PracticeActions` + `FeedbackPanel` in all three
   levels and in Heildun. A wrong first try says what is wrong and keeps the answer back: the
-  chosen option's own reason (Stig 1 and 3, `choiceReason` in `components/OptionList.tsx`), which
+  chosen option's own reason (Stig 1 and 3, `choiceReason` from `@shared/components`), which
   part to look at again and the hint (Stig 2, with marks but no values), the slip or the formula
   (Heildun). A second wrong try prints `Rétt svar: …`, the concept or the rate law, and offers no
   third. `__tests__/second-try.test.tsx` and `__tests__/heildun-screen.test.tsx` hold it.
-- **Options** are `OptionList`: a radio group, the chosen one orange, no colour marks on the
-  options. `Reyna aftur` clears the choice; in Stig 2 and for a typed answer it keeps what was
+- **Options** are the shared `OptionList` (`packages/shared/components/Practice`): a radio group,
+  the chosen one orange, no letters and no colour marks on the options. `Reyna aftur` clears the choice; in Stig 2 and for a typed answer it keeps what was
   entered, to be corrected.
 - **Heildun** picks a choice and then checks it with `Athuga`, like a typed answer; it used to
   commit on the click.
@@ -158,7 +159,6 @@ valmynd` on the last step. `__tests__/naermynd-screen.test.tsx`.
 ```
 src/App.tsx                            menu, progress (localStorage key kinetics-progress)
 src/main.tsx, src/styles.css
-src/components/OptionList.tsx          the radio-group options of Stig 1, Stig 3 and Heildun; choiceReason
 src/components/Level1.tsx              Stig 1: teach screen, questions, MISCONCEPTIONS, the demos
 src/components/MaxwellBoltzmann.tsx    Stig 1 energy distribution and fraction above Ea
 src/components/CollisionDemo.tsx       Stig 1 particle simulation (shared ParticleSimulation)

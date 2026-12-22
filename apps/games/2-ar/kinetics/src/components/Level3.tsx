@@ -4,15 +4,16 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
+  choiceReason,
   usePracticeRun,
 } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
-import { OptionList, choiceReason } from './OptionList';
 import { challenges } from '../data/level3-questions';
 import type { MechanismStep } from '../data/level3-questions';
 import { keepFormulasWhole } from '../utils/keep-formulas-whole';
@@ -61,10 +62,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
    * chemistry. Level 1 of this same game already shuffles; Level 3 never did.
    *
    * Memoised on the challenge index so the buttons hold still while the student
-   * is reading them, and the ids are reassigned a/b/c/d after shuffling so the
-   * visible letters stay in order. That reassignment is why every lookup below
-   * has to go through `shuffledOptions` and not `challenge.options` — the id the
-   * student clicked no longer identifies the same option in the original array.
+   * is reading them. The ids are reassigned a/b/c/d by position after shuffling,
+   * which is why every lookup below has to go through `shuffledOptions` and not
+   * `challenge.options` — the id the student clicked no longer identifies the
+   * same option in the original array.
    */
   const shuffledOptions = useMemo(() => {
     return shuffleArray(challenge.options).map((option, idx) => ({
@@ -345,17 +346,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             {/* Options. In the grid its gap is the only spacing. */}
             <OptionList
               groupRef={optionsRef}
-              options={shuffledOptions}
+              options={shuffledOptions.map(({ id, text }) => ({
+                id,
+                label: keepFormulasWhole(text),
+              }))}
               selected={selectedAnswer}
               onSelect={setSelectedAnswer}
               disabled={answered}
               label={challenge.question}
-              renderText={keepFormulasWhole}
-              className={`space-y-3 mb-6 lg:mb-4 phone:mb-3 ${
-                shortOptions
-                  ? 'phone:grid phone:grid-cols-2 phone:gap-2 phone:space-y-0'
-                  : 'phone:space-y-2'
-              }`}
+              className={`mb-6 lg:mb-4 phone:mb-3 ${shortOptions ? 'phone:grid-cols-2' : ''}`}
             />
 
             {showHint && !answered && (

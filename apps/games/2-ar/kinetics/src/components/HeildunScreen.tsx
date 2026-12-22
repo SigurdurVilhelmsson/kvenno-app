@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActionButton,
   FeedbackPanel,
+  OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -27,7 +28,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { OptionList } from './OptionList';
 import {
   HEILDUN_ITEMS,
   PLOTS,
@@ -536,12 +536,11 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
           ) : (
             <OptionList
               groupRef={answerRef}
-              options={options}
+              options={options.map(({ id, text }) => ({ id, label: text }))}
               selected={chosen}
               onSelect={setChosen}
               disabled={answered}
               label={item.question}
-              className="grid gap-2"
             />
           )}
 

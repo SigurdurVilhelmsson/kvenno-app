@@ -106,6 +106,11 @@ decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
 and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`.
 
+Where the control is a choice it is an `OptionList`: the option picked is marked in orange and can
+be changed until `Athuga`, `Reyna aftur` clears it, and no option is ever coloured right or wrong,
+so a first wrong verdict cannot show the answer. With `multiple` the options are tick boxes for
+"every one that applies". A typed answer stays in its field for the second try, to be corrected.
+
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
@@ -280,6 +285,7 @@ to the count.
 - [ ] Every label is from the table of words.
 - [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
 - [ ] No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand.
+- [ ] A choice is an `OptionList`, picked first and committed with `Athuga`.
 - [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
       answer.
 - [ ] A view the student should think about first is behind a `PredictionStep`.

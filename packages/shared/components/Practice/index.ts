@@ -17,6 +17,8 @@ export type {
 } from './LabBench';
 export { BalanceView } from './LabTools';
 export type { BalanceViewProps, OnPan } from './LabTools';
+export { OptionList, choiceReason } from './OptionList';
+export type { OptionListProps, ChoiceOption, ReasonedOption } from './OptionList';
 export { usePracticeRun } from './usePracticeRun';
 export type { PracticeRun } from './usePracticeRun';
 export { PracticeFrame } from './PracticeFrame';

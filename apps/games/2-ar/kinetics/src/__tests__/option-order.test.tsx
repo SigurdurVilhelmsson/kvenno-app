@@ -14,11 +14,9 @@ import { challenges } from '../data/level3-questions';
  * Level 3 never did.
  *
  * Two things have to hold, and the second is the one a careless fix breaks.
- * The options carry ids that are also the visible letters (a, b, c, d), so
- * shuffling has to reassign them by position or the letters come out jumbled —
- * and once reassigned, the id the student clicked no longer identifies the same
- * option in the original array. Grading therefore has to look the answer up in
- * the shuffled list. A fix that shuffles but keeps grading against
+ * The shuffle gives the options new ids by position (a, b, c, d), so the id
+ * the student clicked no longer identifies the same option in the original
+ * array. Grading therefore has to look the answer up in the shuffled list. A fix that shuffles but keeps grading against
  * `challenge.options` silently marks the wrong answers correct.
  *
  * Every query is scoped to the container this test rendered, not to `screen`.
@@ -85,15 +83,6 @@ describe('the options a student sees are shuffled', () => {
     }
     expect(positions.size).toBeGreaterThan(1);
     expect([...positions].every((p) => p >= 0)).toBe(true);
-  });
-
-  it('still labels the buttons a, b, c, d in order', () => {
-    // The ids double as the visible letters, so shuffling without reassigning
-    // them would show "c. b. a. d." down the page.
-    const { container, unmount } = startLevel();
-    const letters = optionButtons(container).map((b) => b.textContent!.trim()[0]);
-    expect(letters).toEqual(['a', 'b', 'c', 'd']);
-    unmount();
   });
 
   it('offers every option exactly once', () => {

@@ -459,6 +459,8 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
   `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an
   `Athuga`, `Næsta` or `Reyna aftur` button by hand.
+- `OptionList`: the options of a choice (`multiple` for every one that applies). The pick is
+  orange, nothing is coloured right or wrong, and `choiceReason` words the reason under the verdict.
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.

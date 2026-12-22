@@ -4,9 +4,11 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
+  choiceReason,
   usePracticeRun,
 } from '@shared/components';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
@@ -14,7 +16,6 @@ import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@s
 import { CatalystEffectDemo } from './CatalystEffectDemo';
 import { CollisionDemo } from './CollisionDemo';
 import { MaxwellBoltzmann } from './MaxwellBoltzmann';
-import { OptionList, choiceReason } from './OptionList';
 import { challenges } from '../data/level1-questions';
 
 /** The section's name, on its menu card, its bar and its result. */
@@ -268,12 +269,12 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             {challenge.type === 'multiple_choice' && shuffledOptions.length > 0 && (
               <OptionList
                 groupRef={optionsRef}
-                options={shuffledOptions}
+                options={shuffledOptions.map(({ id, text }) => ({ id, label: text }))}
                 selected={selectedAnswer}
                 onSelect={setSelectedAnswer}
                 disabled={answered}
                 label={challenge.question}
-                className="space-y-3 mb-6 phone:space-y-2 phone:mb-3"
+                className="mb-6 phone:mb-3"
               />
             )}
 
