@@ -418,9 +418,9 @@ function App() {
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
-            <strong>Námsleiðin:</strong> Einingagreining → Lotukerfið → Nafnakerfið → Mólmassi →
-            Reynsluformúlur → Stilla efnajöfnur → Útfellingarhvörf → Takmarkandi → <u>Lausnir</u> →
-            Einingakeðjan
+            <strong>Námsleiðin:</strong> Einingagreining → Lotukerfið → Nafnakerfið → Stilla
+            efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf →{' '}
+            <u>Lausnir</u> → Einingakeðjan
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">
             Kaflar 3 og 11 — Efnafræði 2e

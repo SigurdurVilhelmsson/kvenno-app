@@ -250,8 +250,8 @@ function App() {
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
-            <strong>Námsleiðin:</strong> Einingagreining → <u>Lotukerfið</u> → Nafnakerfið →
-            Mólmassi → Reynsluformúlur → Stilla efnajöfnur → Útfellingarhvörf → Takmarkandi →
+            <strong>Námsleiðin:</strong> Einingagreining → <u>Lotukerfið</u> → Nafnakerfið → Stilla
+            efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf →
             Lausnir → Einingakeðjan
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kaflar 2 og 6 — Efnafræði 2e</div>

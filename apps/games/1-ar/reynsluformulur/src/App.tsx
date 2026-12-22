@@ -168,9 +168,9 @@ function App() {
             </div>
 
             <div className="mt-3 text-center text-xs text-warm-500">
-              <strong>Námsleiðin:</strong> Einingagreining → Lotukerfið → Nafnakerfið → Mólmassi →{' '}
-              <u>Reynsluformúlur</u> → Stilla efnajöfnur → Útfellingarhvörf → Takmarkandi → Lausnir
-              → Einingakeðjan
+              <strong>Námsleiðin:</strong> Einingagreining → Lotukerfið → Nafnakerfið → Stilla
+              efnajöfnur → Mólhugtakið → <u>Reynsluformúlur</u> → Takmarkandi hvarfefni →
+              Útfellingarhvörf → Lausnir → Einingakeðjan
             </div>
             <div className="mt-2 text-center text-xs text-warm-400">Kafli 3 — Efnafræði 2e</div>
             <MoreGamesLink href="/efnafraedi/1-ar/games/" />

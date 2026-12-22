@@ -24,15 +24,35 @@ const CHAIN_FILES = [
   'apps/games/3-ar/jafnvaegisfasti/src/App.tsx',
   'apps/games/3-ar/equilibrium-shifter/src/App.tsx',
   'apps/games/3-ar/syrufastinn/src/App.tsx',
-  'apps/games/3-ar/thermodynamics-predictor/src/App.tsx',
-  'apps/games/3-ar/ph-titration/src/App.tsx',
   'apps/games/3-ar/buffer-recipe-creator/src/App.tsx',
+  'apps/games/3-ar/ph-titration/src/App.tsx',
   'apps/games/3-ar/leysnijafnvaegi/src/App.tsx',
+  'apps/games/3-ar/thermodynamics-predictor/src/App.tsx',
 ];
 
+/**
+ * The order is the order EFNA3JL05 teaches in (course plan, autumn 2026): gases,
+ * equilibrium, acids and bases, then buffers, titrations and solubility, and
+ * thermodynamics last. Until 2026-12-22 the line ran in the Icelandic book's
+ * order, with Varmafræði fifth and pH Títrun ahead of Stuðpúðar, though pH Títrun
+ * already used the buffer region; the hub ran in a third order, pH Títrun first.
+ * The hub lists the cards in this order too, and a test below holds the two
+ * together.
+ */
 const EXPECTED =
-  'Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Varmafræði → pH Títrun → ' +
-  'Stuðpúðar → Leysnijafnvægi';
+  'Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → ' +
+  'Leysnijafnvægi → Varmafræði';
+
+/**
+ * Three nodes of the line are not the hub card's title, on purpose: the line
+ * names the topic where the card names the game (`docs/REVIEW-QUEUE.md` C27
+ * holds the open question of whether they should agree).
+ */
+const NODE_FOR_CARD: Record<string, string> = {
+  Jafnvægisstjóri: 'Hliðrun jafnvægis',
+  Stuðpúðasmíði: 'Stuðpúðar',
+  'Varmafræði spámaður': 'Varmafræði',
+};
 
 function chainOf(relative: string): string {
   const src = readFileSync(join(repoRoot, relative), 'utf8');
@@ -73,6 +93,15 @@ describe('the Y3 Námsleiðin chain', () => {
       const segment = src.slice(start, src.indexOf('</div>', start));
       expect(segment.match(/<u>/g)?.length, file).toBe(1);
     }
+  });
+
+  it('lists the games in the order the hub does', () => {
+    const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
+    const from = hub.indexOf("'3-ar': {");
+    const year = hub.slice(from, hub.indexOf('\n};', from));
+    const titles = [...year.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
+    expect(titles.length).toBe(CHAIN_FILES.length);
+    expect(titles.map((title) => NODE_FOR_CARD[title] ?? title).join(' → ')).toBe(EXPECTED);
   });
 
   it('covers every game the build script emits for 3-ar', () => {
