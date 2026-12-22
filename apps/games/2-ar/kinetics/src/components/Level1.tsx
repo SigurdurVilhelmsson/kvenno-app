@@ -1,14 +1,27 @@
-import { useState, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
-import { shuffleArray, useArmedAfter, useItemTop, useRevealAfterCommit } from '@shared/utils';
+import {
+  ActionButton,
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { CatalystEffectDemo } from './CatalystEffectDemo';
 import { CollisionDemo } from './CollisionDemo';
 import { MaxwellBoltzmann } from './MaxwellBoltzmann';
+import { OptionList, choiceReason } from './OptionList';
 import { challenges } from '../data/level1-questions';
 
-// Misconceptions for kinetics concepts
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL1_TITLE = 'Stig 1: Hraðahugtök';
+
+// Misconceptions for kinetics concepts. Each one states the rule, so it is
+// shown only once the answer is printed (a second wrong try).
 const MISCONCEPTIONS: Record<number, string> = {
   1: 'Hvarfhraði = Δ[styrk]/Δtími. Mundu að deila, ekki margfalda!',
   2: 'Í 1. stigs hvörfum tvöfaldast hraðinn þegar styrkur tvöfaldast. Í 2. stigs hvörfum fjórfaldast hann.',
@@ -18,35 +31,31 @@ const MISCONCEPTIONS: Record<number, string> = {
   6: 'Ekki nóg að árekstur hafi orku - stefna skiptir líka máli!',
 };
 
-// Related concepts for each challenge
-const RELATED_CONCEPTS: Record<number, string[]> = {
-  1: ['Hvarfhraði', 'Styrkbreyting', 'M/s'],
-  2: ['Stig efnahvarfs', 'Hraðalögmál', 'k[A]^n'],
-  3: ['Maxwell-Boltzmann', 'Arrhenius', 'Ea og T'],
-  4: ['Hvatar', 'Virkjunarorka', 'Hvarfgangur'],
-  5: ['Yfirborð', 'Árekstur', 'Misleit hvörf'],
-  6: ['Árekstrakenning', 'Orka og stefna', 'Árekstrartíðni'],
-};
-
 interface Level1Props {
-  /** How many challenges were answered right, out of how many. A hint never changes it. */
+  /** Called once, when the result opens, with the run's count. A hint never changes it. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
+const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
+
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [currentChallenge, setCurrentChallenge] = useState(0);
+  // Taught before it is asked: what a rate is and what changes it.
+  const [showIntro, setShowIntro] = useState(true);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, correctCount, total } = run;
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  // Right answers, counted (mobile-pass decisions 1 (b) and 2 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+  // A new run shuffles the options again.
+  const [round, setRound] = useState(0);
 
   // Shared state for visualizations
   const [temperature, setTemperature] = useState(350);
   const [activationEnergy, setActivationEnergy] = useState(40);
 
-  const challenge = challenges[currentChallenge];
+  const challenge = challenges[index];
 
   // Shuffle options for current challenge - memoize to keep stable during challenge
   const shuffledOptions = useMemo(() => {
@@ -57,11 +66,19 @@ export function Level1({ onComplete, onBack }: Level1Props) {
       ...opt,
       id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when challenge index changes
-  }, [currentChallenge, challenge.options]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the challenge or the run changes
+  }, [index, round, challenge.options]);
 
-  // Each new question brings the card's top back on a phone and focuses its title.
-  const cardRef = useItemTop<HTMLDivElement>(currentChallenge);
+  const picked = shuffledOptions.find((opt) => opt.id === selectedAnswer) ?? null;
+  // The rule behind the item is printed after a right answer or a second wrong one, never
+  // after the first wrong try: that verdict says what is wrong with the choice made.
+  const final = answered && (run.isRight || run.showAnswer);
+
+  // A screen swap (teaching page, practice, result, a new run) starts at the top
+  // with the section's name focused. Each new question brings the card's top
+  // back and focuses its title.
+  useScreenTop(showIntro ? 'intro' : done ? 'done' : `play-${round}`, { anyWidth: true });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
   const questionRef = useRef<HTMLParagraphElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
@@ -70,20 +87,22 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   // After Athuga: the question through Næsta if it fits (else the chosen option, else the
   // feedback at the top, which is the usual case on a phone: the student reads down to Næsta),
   // and focus on the feedback, not on Næsta, so a second Enter lands on nothing (design P3).
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [
-      questionRef.current,
-      selectedIndex < 0 ? null : (optionsRef.current?.children[selectedIndex] ?? null),
-      feedbackRef.current,
-    ],
-    focus: feedbackRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showResult}`);
-  // Opening the hint replaces its link with the hint, which pushed Athuga down and dropped
-  // focus to <body> with the link: bring the hint through Athuga into view on a phone, and
-  // move focus to the hint (design §3, hints).
+  // At any width, so a laptop shows the verdict and the action row together.
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [
+        questionRef.current,
+        selectedIndex < 0 ? null : (optionsRef.current?.children[selectedIndex] ?? null),
+        feedbackRef.current,
+      ],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // Opening the hint replaces its button with the hint: bring the hint through Athuga into
+  // view on a phone, and move focus to the hint, not <body> (design §3, hints).
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
   useRevealAfterCommit(showHint, () => ({
@@ -91,75 +110,138 @@ export function Level1({ onComplete, onBack }: Level1Props) {
     tops: [hintRef.current],
     focus: hintRef.current,
   }));
+  // "Reyna aftur" takes the verdict away: focus returns to the options, not to
+  // <body>, and the question shows with Athuga below it.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current],
+      focus: optionsRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  const handleAnswerSelect = (optionId: string) => {
-    if (showResult) return;
-    setSelectedAnswer(optionId);
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const clearItem = () => {
+    setSelectedAnswer(null);
+    setShowHint(false);
+    setRetrying(false);
+  };
+  const handleCheck = () => {
+    if (picked) run.check(picked.correct);
+  };
+  const handleRetry = () => {
+    run.retry();
+    setSelectedAnswer(null);
+    setRetrying(true);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const checkAnswer = () => {
-    if (!selectedAnswer) return;
-
-    const selectedOption = shuffledOptions.find((opt) => opt.id === selectedAnswer);
-    const isCorrect = selectedOption?.correct ?? false;
-    if (isCorrect) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
-  };
-
-  const nextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setSelectedAnswer(null);
-      setShowResult(false);
-      setShowHint(false);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
-  };
-
-  const getOptionStyle = (option: { id: string; correct: boolean }) => {
-    if (!showResult) {
-      return selectedAnswer === option.id
-        ? 'border-orange-500 bg-orange-50 ring-2 ring-orange-200'
-        : 'border-warm-300 hover:border-orange-400 hover:bg-orange-50';
-    }
-
-    if (option.correct) {
-      return 'border-green-500 bg-green-50';
-    }
-
-    if (selectedAnswer === option.id && !option.correct) {
-      return 'border-red-500 bg-red-50';
-    }
-
-    return 'border-warm-200 bg-warm-50 opacity-50';
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        {/* Header. On a phone the row is one line tall (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:min-h-11 phone:shrink-0"
-          >
-            <span>&larr;</span> Til baka
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Stig 1 / Þraut {currentChallenge + 1} af {challenges.length}
+  // --- Teaching page ---
+  if (showIntro) {
+    return (
+      <div className={PAGE}>
+        <div className="max-w-3xl mx-auto">
+          <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-4 mb-4 phone:mb-3">
+            <h2 className="text-xl font-bold text-warm-800">Hvað er hvarfhraði?</h2>
+            <p className="text-warm-700">
+              <strong>Hvarfhraði</strong> (e. <em>reaction rate</em>) lýsir því hversu hratt
+              hvarfefni breytast í myndefni. Hraðinn ákvarðast af mörgum þáttum: styrk hvarfefna,
+              hitastigi, hvata og yfirborðsflatarmáli.
+            </p>
+            <div className="bg-teal-50 p-3 rounded-lg border border-teal-200 space-y-2">
+              <p className="text-sm text-teal-800 font-mono text-center">
+                hraði = −Δ[hvarfefni]/Δt = +Δ[myndefni]/Δt
+              </p>
+              <p className="text-sm text-teal-800 font-mono text-center">
+                hraði = k[A]<sup>m</sup>[B]<sup>n</sup>
+              </p>
+              <p className="text-xs text-warm-600 text-center">
+                þar sem k = hraðafasti, m og n = veldisvísar (stig efnahvarfsins)
+              </p>
             </div>
+
+            <h3 className="font-bold text-warm-700">Þættir sem hafa áhrif á hvarfhraða</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+              <div className="bg-blue-50 p-3 rounded-lg text-center">
+                <div className="text-2xl mb-1" aria-hidden="true">
+                  🧪
+                </div>
+                <div className="font-bold text-blue-800">Styrkur</div>
+                <div className="text-blue-600 text-xs">Hærri → hraðari</div>
+              </div>
+              <div className="bg-red-50 p-3 rounded-lg text-center">
+                <div className="text-2xl mb-1" aria-hidden="true">
+                  🌡️
+                </div>
+                <div className="font-bold text-red-800">Hitastig</div>
+                <div className="text-red-600 text-xs">Hærra → hraðari</div>
+              </div>
+              <div className="bg-green-50 p-3 rounded-lg text-center">
+                <div className="text-2xl mb-1" aria-hidden="true">
+                  ⚗️
+                </div>
+                <div className="font-bold text-green-800">Hvati</div>
+                <div className="text-green-600 text-xs">Lækkar Ea</div>
+              </div>
+              <div className="bg-purple-50 p-3 rounded-lg text-center">
+                <div className="text-2xl mb-1" aria-hidden="true">
+                  🔬
+                </div>
+                <div className="font-bold text-purple-800">Yfirborð</div>
+                <div className="text-purple-600 text-xs">Meira → hraðari</div>
+              </div>
+            </div>
+            <p className="text-sm text-warm-700">
+              Árekstrartíðni ákvarðar hversu oft sameindir mætast. En aðeins brot þeirra hefur nóga
+              orku og rétta stefnu.
+            </p>
+          </div>
+          <div className="flex">
+            <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-blue-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL1_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
           />
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={PAGE}>
+      <div className="max-w-3xl mx-auto">
+        <SectionBar title={LEVEL1_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
         {/* Main content */}
         {/* A phone on its side: the question | the options and Athuga, and after a check the
@@ -184,39 +266,18 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           <div className="contents phone-land:block">
             {/* Multiple choice options */}
             {challenge.type === 'multiple_choice' && shuffledOptions.length > 0 && (
-              <div ref={optionsRef} className="space-y-3 mb-6 phone:space-y-2 phone:mb-3">
-                {shuffledOptions.map((option) => (
-                  <button
-                    key={option.id}
-                    onClick={() => handleAnswerSelect(option.id)}
-                    disabled={showResult}
-                    className={`w-full p-4 phone:p-3 rounded-xl border-2 text-left transition-all ${getOptionStyle(option)}`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="font-bold text-warm-500 uppercase">{option.id}.</span>
-                      <span className="flex-1">{option.text}</span>
-                      {showResult && option.correct && (
-                        <span className="text-green-600 font-bold">✓</span>
-                      )}
-                      {showResult && selectedAnswer === option.id && !option.correct && (
-                        <span className="text-red-600 font-bold">✗</span>
-                      )}
-                    </div>
-                    {/* The chosen option's explanation is the very string the FeedbackPanel below
-                      shows, so a phone draws it once, there. */}
-                    {showResult && selectedAnswer === option.id && (
-                      <div
-                        className={`mt-2 text-sm phone:hidden ${option.correct ? 'text-green-700' : 'text-red-700'}`}
-                      >
-                        {option.explanation}
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
+              <OptionList
+                groupRef={optionsRef}
+                options={shuffledOptions}
+                selected={selectedAnswer}
+                onSelect={setSelectedAnswer}
+                disabled={answered}
+                label={challenge.question}
+                className="space-y-3 mb-6 phone:space-y-2 phone:mb-3"
+              />
             )}
 
-            {showHint && !showResult && (
+            {showHint && !answered && (
               <div
                 ref={hintRef}
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
@@ -226,81 +287,63 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               </div>
             )}
 
-            {/* The hint link and Athuga, which share a row on a phone. Where both do not fit on one
-                line (320 px) Athuga wraps under the link rather than squeezing. Athuga and Næsta
-                are separate elements (keyed), never one button relabelled, and Næsta ignores a
-                press within 400 ms of appearing. */}
-            {!showResult && (
-              <div className="contents phone:flex phone:flex-wrap phone:items-center phone:gap-x-4 phone:gap-y-2">
-                {!showHint && (
-                  <button
-                    onClick={() => setShowHint(true)}
-                    className="text-blue-600 hover:text-blue-800 text-sm underline mb-4 phone:mb-0 phone:shrink-0 pointer-coarse:min-h-11"
-                  >
-                    Sýna vísbendingu
-                  </button>
-                )}
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  disabled={!selectedAnswer}
-                  className="w-full phone:w-auto phone:flex-[1_1_9rem] bg-blue-500 hover:bg-blue-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 phone:py-3 phone:px-3 rounded-xl transition-colors"
-                >
-                  Athuga svar
-                </button>
-              </div>
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={picked !== null}
+                checkRef={checkRef}
+                secondary={!showHint ? <HintButton onClick={() => setShowHint(true)} /> : undefined}
+              />
             )}
           </div>
 
           <div
-            className={showResult ? 'contents phone-land:block phone-land:col-span-2' : 'contents'}
+            className={answered ? 'contents phone-land:block phone-land:col-span-2' : 'contents'}
           >
-            {/* Detailed Feedback Panel. The feedback region focus moves to after Athuga (P3);
-              FeedbackPanel is itself role=alert and announces the verdict. */}
-            {showResult && (
-              <div ref={feedbackRef} tabIndex={-1} role="group" className="mb-4 phone:mb-3">
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself; under it is the reason for the option chosen. */}
+            {answered && picked && (
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="mb-4 phone:mb-3"
+              >
                 <FeedbackPanel
                   feedback={{
-                    isCorrect:
-                      shuffledOptions.find((opt) => opt.id === selectedAnswer)?.correct || false,
-                    // Plain text: the panel renders it as-is, so markdown here showed up as
-                    // literal asterisks. The concept gets its own box below, as in Stig 3.
-                    explanation:
-                      shuffledOptions.find((opt) => opt.id === selectedAnswer)?.explanation || '',
-                    misconception: shuffledOptions.find((opt) => opt.id === selectedAnswer)?.correct
-                      ? undefined
-                      : MISCONCEPTIONS[challenge.id],
-                    relatedConcepts: RELATED_CONCEPTS[challenge.id],
-                    nextSteps: shuffledOptions.find((opt) => opt.id === selectedAnswer)?.correct
-                      ? 'Frábært! Þú skilur þetta hugtak vel. Haltu áfram.'
-                      : 'Skoðaðu útskýringuna og hugsaðu um samband milli þáttanna.',
+                    isCorrect: run.isRight,
+                    explanation: choiceReason(picked, shuffledOptions, run.showAnswer),
+                    misconception: run.showAnswer ? MISCONCEPTIONS[challenge.id] : undefined,
                   }}
                   config={{
                     showExplanation: true,
-                    showMisconceptions: !shuffledOptions.find((opt) => opt.id === selectedAnswer)
-                      ?.correct,
-                    showRelatedConcepts: true,
-                    showNextSteps: true,
+                    showMisconceptions: run.showAnswer,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
                   }}
                 />
-                <div className="bg-blue-50 p-4 rounded-xl mt-4 phone:p-3 phone:mt-3">
-                  <div className="font-bold text-blue-800 mb-2">Hugtak:</div>
-                  <div className="text-blue-900 text-sm">{challenge.conceptExplanation}</div>
-                </div>
+                {/* The concept states the rule, so it waits for the last verdict. */}
+                {final && (
+                  <div className="bg-blue-50 p-4 rounded-xl mt-4 phone:p-3 phone:mt-3">
+                    <div className="font-bold text-blue-800 mb-2">Hugtak:</div>
+                    <div className="text-blue-900 text-sm">{challenge.conceptExplanation}</div>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Next button */}
-            {showResult && (
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(nextChallenge)}
-                className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 phone:py-3 rounded-xl transition-colors"
-              >
-                {currentChallenge < challenges.length - 1 ? 'Næsta þraut' : 'Ljúka stigi 1'}
-              </button>
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
             )}
           </div>
         </div>
@@ -384,33 +427,6 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               catalyzedActivationEnergy={Math.max(20, activationEnergy - 25)}
               interactive={true}
             />
-          </div>
-        </div>
-
-        {/* Visual concept helper */}
-        <div className="mt-6 bg-white rounded-xl p-4 shadow-sm">
-          <h3 className="font-bold text-warm-700 mb-3">Þættir sem hafa áhrif á hvarfhraða</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-            <div className="bg-blue-50 p-3 rounded-lg text-center">
-              <div className="text-2xl mb-1">🧪</div>
-              <div className="font-bold text-blue-800">Styrkur</div>
-              <div className="text-blue-600 text-xs">Hærri → hraðari</div>
-            </div>
-            <div className="bg-red-50 p-3 rounded-lg text-center">
-              <div className="text-2xl mb-1">🌡️</div>
-              <div className="font-bold text-red-800">Hitastig</div>
-              <div className="text-red-600 text-xs">Hærra → hraðari</div>
-            </div>
-            <div className="bg-green-50 p-3 rounded-lg text-center">
-              <div className="text-2xl mb-1">⚗️</div>
-              <div className="font-bold text-green-800">Hvati</div>
-              <div className="text-green-600 text-xs">Lækkar Ea</div>
-            </div>
-            <div className="bg-purple-50 p-3 rounded-lg text-center">
-              <div className="text-2xl mb-1">🔬</div>
-              <div className="font-bold text-purple-800">Yfirborð</div>
-              <div className="text-purple-600 text-xs">Meira → hraðari</div>
-            </div>
           </div>
         </div>
       </div>

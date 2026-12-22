@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
 import { clockPastNextGuard } from './next-guard-clock';
-import { playLevel1, playLevel2, playLevel3, type Pick } from './playthrough';
+import { advance, clickOption, playLevel1, playLevel2, playLevel3, type Pick } from './playthrough';
 import { challenges as level1 } from '../data/level1-questions';
 import { challenges as level2 } from '../data/level2-questions';
 import { challenges as level3 } from '../data/level3-questions';
@@ -16,9 +16,10 @@ import { challenges as level3 } from '../data/level3-questions';
  * `Heildarstig` total.
  *
  * Each level is played through the real buttons with some answers wrong and every screen read
- * on the way. No level offers a retry, so a right answer is a right first answer, and a hint
- * never changes the count (decision 2 (b); `hint-cost.test.tsx` plays Stig 1 both ways, and
- * Stig 2 and 3 open every hint here).
+ * on the way. A hint never changes the count (decision 2 (b); `hint-cost.test.tsx` plays Stig 1
+ * both ways, and Stig 2 and 3 open every hint here). Since 2026-12-22 a wrong first try gets a
+ * second one, and a right second try counts (docs/game-ux-standard.md); `second-try.test.tsx`
+ * holds that. The picks here do not use the second try.
  */
 
 // Næsta ignores a press within 400 ms of appearing; these tests press it at once.
@@ -46,13 +47,15 @@ describe('each level reports its right answers and shows no score on the way', (
   for (const [name, play, total] of levels) {
     it(name, () => {
       const run = play();
-      expect(run).toMatchObject({ correct: expectedRight(total), total });
+      expect(run).toMatchObject({ correct: expectedRight(total), total, reports: 1 });
+      // The level ends on its own result screen, with the count it reported.
+      expect(run.result).toContain(`${expectedRight(total)} af ${total} rétt`);
       for (const pattern of RUNNING_SCORE) expect(run.text).not.toMatch(pattern);
     });
   }
 });
 
-describe('the menu and the completion screen', () => {
+describe("the menu and a level's result screen", () => {
   const KEY = 'kinetics-progress';
   const noScore = (text: string) => {
     for (const pattern of [...RUNNING_SCORE, /Heildarstig\b/, /Leikir spilaðir/]) {
@@ -101,7 +104,7 @@ describe('the menu and the completion screen', () => {
     unmount();
   });
 
-  it('the completion screen lists each level by its count', () => {
+  it('a finished level shows its count, and the menu then shows each level by its own', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
@@ -116,26 +119,24 @@ describe('the menu and the completion screen', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
     fireEvent.click(ui.getByText(/^Stig 3:/));
-    fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     for (const challenge of level3) {
-      const correct = challenge.options.find((o) => o.correct)!.text;
-      const button = Array.from(container.querySelectorAll('button')).find(
-        (b) =>
-          b.textContent
-            ?.trim()
-            .replace(/^[a-d]\.\s*/, '')
-            .replace(/[✓✗]/g, '')
-            .trim() === correct
-      )!;
-      fireEvent.click(button);
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-      const next = ui.queryByRole('button', { name: 'Næsta þraut' });
-      fireEvent.click(next ?? ui.getByRole('button', { name: 'Ljúka stigi 3' }));
+      clickOption(container, challenge.options.find((o) => o.correct)!.text);
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      advance(ui);
     }
-    expect(container.textContent).toContain('Þú hefur lokið öllum stigum');
-    expect(container.textContent).toContain('4 af 6 rétt');
-    expect(container.textContent).toContain('Lokið');
-    expect(container.textContent).toContain(`${level3.length} af ${level3.length} rétt`);
+    // The level's own result screen. There is no screen for having finished all three.
+    expect(container.querySelector('[data-result]')?.textContent).toBe(
+      `${level3.length} af ${level3.length} rétt`
+    );
+    expect(container.textContent).not.toContain('Þú hefur lokið öllum stigum');
+    noScore(container.textContent!);
+
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(container.textContent).toContain('✓ 4 af 6 rétt');
+    expect(container.textContent).toContain('✓ Lokið');
+    expect(container.textContent).toContain(`✓ ${level3.length} af ${level3.length} rétt`);
+    expect(container.textContent).toContain('3 af 3 stigum lokið');
     noScore(container.textContent!);
     unmount();
   });

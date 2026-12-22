@@ -92,7 +92,7 @@ describe('the challenges that ask for k', () => {
   function atRateConstantChallenge() {
     const { container, unmount } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     const index = challenges.findIndex((c) => c.asksForRateConstant);
     for (let i = 0; i < index; i++) {
       const c = challenges[i];
@@ -104,8 +104,8 @@ describe('the challenges that ask for k', () => {
         );
       pick('A', c.correctOrderA);
       if (c.data.some((d) => d.concentrationB > 0)) pick('B', c.correctOrderB);
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-      fireEvent.click(ui.getByRole('button', { name: /Næsta/ }));
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     }
     const c = challenges[index];
     const pickOrder = (reactant: 'A' | 'B', order: number) =>
@@ -121,7 +121,7 @@ describe('the challenges that ask for k', () => {
 
   it('waits for k before Athuga, and grades it with the decimal comma', () => {
     const { ui, unmount } = atRateConstantChallenge();
-    const check = ui.getByRole('button', { name: 'Athuga svar' }) as HTMLButtonElement;
+    const check = ui.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
     expect(check.disabled).toBe(true);
     fireEvent.change(ui.getByLabelText('k ='), { target: { value: '2,0' } });
     expect(check.disabled).toBe(false);
@@ -130,12 +130,23 @@ describe('the challenges that ask for k', () => {
     unmount();
   });
 
-  it('marks the challenge wrong when only k is wrong, and says what k is', () => {
+  it('marks the challenge wrong when only k is wrong, and says what k is after the second try', () => {
     const { ui, unmount } = atRateConstantChallenge();
     fireEvent.change(ui.getByLabelText('k ='), { target: { value: '0,5' } });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
     expect(ui.getByText('Rangt')).toBeTruthy();
+    // The first verdict names the part that is wrong and keeps the value back.
+    expect(ui.getByText(/^Skoðaðu aftur hraðafastann k\./)).toBeTruthy();
+    expect(ui.queryByText(/rétt: 2,0/)).toBeNull();
+    expect(ui.queryByText(/Hraðafasti:/)).toBeNull();
+
+    // The answer stays in the field for the second try.
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    expect((ui.getByLabelText('k =') as HTMLInputElement).value).toBe('0,5');
+    fireEvent.change(ui.getByLabelText('k ='), { target: { value: '4' } });
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
     expect(ui.getByText('✗ (rétt: 2,0)')).toBeTruthy();
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     unmount();
   });
 });

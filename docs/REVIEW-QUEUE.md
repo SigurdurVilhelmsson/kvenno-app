@@ -1157,6 +1157,45 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
 
+### C34. Year 2 games moved onto the one interface (2026-12-22)
+
+Each existing Year 2 game is moved onto `docs/game-ux-standard.md` in its own PR, in the order
+Hvarfhraði, Rafeindabygging, Oxun og afoxun, Lewis-formúlur, VSEPR-rúmfræði, Millisameindakraftar,
+and Lögmál Hess and Lífræn nafnagift once their new screens are on main. Claude drafted every word
+below. (C30 to C33 are left for the threads working beside this one.)
+
+**Hvarfhraði: wording to read**
+
+- [ ] **Stig 2, a wrong first try:** `Skoðaðu aftur stigið í [A] og stigið í [B].` (also with
+      `hraðafastann k`), followed by the item's hint. The marks beside the rows show which part is
+      wrong; the right values come only after a second wrong try.
+- [ ] **Heildað hraðalögmál og Arrhenius, a wrong choice:** `Þetta á við um núllta stigs hvarf, en
+hvarfið hér er fyrsta stigs.` (each order in turn).
+- [ ] **Two Stig 2 titles gave the answer away** and were renamed: `Núllta stigs hvörf` is now
+      `Mettað ensím`, with the description `Ensímhvarf þar sem ensímið er mettað. Finndu stig
+efnahvarfsins.`, and `Annars stigs hvörf` is now `Niðurbrot NO₂`.
+- [ ] **Two reasons reworded** so a first wrong try does not print the answer: `Athugaðu
+útreikninginn aftur: styrkbreytingin er 0,5 M og tíminn 10 s.` (Stig 1) and `Þetta fæst
+beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.` (Stig 3).
+- [ ] **A second wrong try** prints `Rétt svar: …` before the reason, as Stilla efnajöfnur does.
+- [ ] **Nærmynd's step row** reads `Fyrra skref` and `Áfram`, and `Til baka í valmynd` on the last
+      step. The other eight Nærmynd screens still say `Næsta skref`.
+
+**Hvarfhraði: rulings**
+
+- [ ] **Three of Stig 1's hints state the answer** (the catalyst, surface-area and
+      collision-theory questions). Each question has four hint tiers and the level shows the third.
+      Say whether it should show an earlier tier or get new hints.
+- [ ] **The practice Heildað hraðalögmál og Arrhenius now shows its best count on the menu.** It
+      was recorded nowhere before. It still does not count toward the three levels.
+- [ ] **The screen `Til hamingju! Þú hefur lokið öllum stigum!` is gone.** The standard has a menu,
+      section screens and a result, and nothing else.
+
+**Hvarfhraði: hand checks**
+
+- [ ] Play one level and the practice on a phone and on a school laptop. In the browser checks
+      every verdict and action row was on screen at 360 by 640 and at 1366 by 768.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

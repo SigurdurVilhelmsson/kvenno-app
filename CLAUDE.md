@@ -454,6 +454,10 @@ screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` hold
 `ALIGNED` list to the standard; a game joins the list when it is reworked. On 2026-12-22 that is
 `1-ar/stilla-efnajofnur` and the measuring bench in `1-ar/dimensional-analysis`. The other games
 are moved over in the order the courses teach them.
+`2-ar/kinetics` followed the same day, the first existing game moved over whole. Its
+`components/OptionList.tsx` (the options of a multiple-choice item, to move to `packages/shared`
+when a second game needs it) and `__tests__/second-try.test.tsx` are the pattern for a
+multiple-choice level (`docs/REVIEW-QUEUE.md` C34).
 
 ### Adding a new game
 

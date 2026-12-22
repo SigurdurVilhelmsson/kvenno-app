@@ -1,16 +1,24 @@
 import { useState } from 'react';
 
-import { Header, ErrorBoundary, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
-import { HeildunScreen } from './components/HeildunScreen';
-import { Level1 } from './components/Level1';
-import { Level2 } from './components/Level2';
-import { Level3 } from './components/Level3';
+import { HEILDUN_TITLE, HeildunScreen } from './components/HeildunScreen';
+import { LEVEL1_TITLE, Level1 } from './components/Level1';
+import { LEVEL2_TITLE, Level2 } from './components/Level2';
+import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NaermyndScreen } from './components/NaermyndScreen';
 
-type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'level1' | 'level2' | 'level3' | 'complete';
+type LevelNumber = 1 | 2 | 3;
+type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -20,6 +28,10 @@ type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'level1' | 'level2' | 'leve
  * Progress saved before that change carries `levelNScore` in points and no
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
+ *
+ * The practice beside the levels (Heildað hraðalögmál og Arrhenius) keeps its
+ * best count too since 2026-12-22. It is not a level, so it is not part of
+ * "N af 3 stigum lokið".
  */
 interface Progress {
   level1Completed: boolean;
@@ -31,6 +43,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  heildunCorrect?: number;
+  heildunTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -39,6 +53,41 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
+const LEVELS: {
+  level: LevelNumber;
+  mode: ActiveLevel;
+  icon: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}[] = [
+  {
+    level: 1,
+    mode: 'level1',
+    icon: '🔬',
+    title: LEVEL1_TITLE,
+    subtitle: 'Hvað hefur áhrif á hvarfhraða?',
+    description:
+      'Styrkur, hitastig, hvatar, yfirborð — sjáðu hvernig þessir þættir breyta hraðanum.',
+  },
+  {
+    level: 2,
+    mode: 'level2',
+    icon: '📊',
+    title: LEVEL2_TITLE,
+    subtitle: 'Byggja og túlka hraðalögmál',
+    description: 'Notaðu gögn til að finna stig efnahvarfsins og hraðafastann.',
+  },
+  {
+    level: 3,
+    mode: 'level3',
+    icon: '⚙️',
+    title: LEVEL3_TITLE,
+    subtitle: 'Grunnskref og hraðatakmarkandi skref',
+    description: 'Greindu hvarfganga, sameindatölu og milliefni.',
+  },
+];
+
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -46,144 +95,68 @@ function App() {
     DEFAULT_PROGRESS
   );
 
-  // Each screen swap starts the new screen at its top on a phone, with its heading focused (the
-  // button that caused the swap has unmounted, and focus would otherwise fall to <body>). Back on
-  // the menu, the first level not yet done is revealed and focused instead.
+  // Each screen swap starts the new screen at the top of the page and focuses its heading (the
+  // button that caused the swap has unmounted, and focus would otherwise fall to <body>). Back
+  // on the menu, a phone reveals the first level not yet done, and focus goes to it at every
+  // width.
   const nextLevel = ([1, 2, 3] as const).find((n) => !progress[`level${n}Completed`]);
   useScreenTop(activeLevel, {
+    anyWidth: true,
     target: () =>
       activeLevel === 'menu' && nextLevel !== undefined
         ? document.querySelector(`[data-level-card="${nextLevel}"]`)
         : null,
   });
 
+  const toMenu = () => setActiveLevel('menu');
+
   /**
-   * Levels are not gated (ruling 2026-08-29), so they can be finished in any order. The
-   * completion screen — "Þú hefur lokið öllum stigum!" — follows a finished level only once all
-   * three are done, whichever of them completes the set; before that it is back to the menu. It
-   * used to follow Stig 3 unconditionally, so a student who started there was congratulated on
-   * finishing all three with Stig 1 and Stig 2 never played.
+   * A level's result is recorded when its result screen opens; the best run is kept. Levels are
+   * not gated (ruling 2026-08-29), so they can be finished in any order, and a finished level
+   * leads back to the menu from its own result screen. There is no screen for having finished
+   * all three: a game has a menu, section screens and a result, nothing else
+   * (docs/game-ux-standard.md).
    */
-  const applyLevelResult = (level: 1 | 2 | 3, correct: number, total: number) => {
+  const recordLevel = (level: LevelNumber, correct: number, total: number) => {
     const key = `level${level}` as const;
-    const next: Progress = {
-      ...progress,
+    updateProgress({
       [`${key}Completed`]: true,
       [`${key}Correct`]: Math.max(progress[`${key}Correct`] ?? 0, correct),
       [`${key}Total`]: total,
-    };
-    updateProgress(next);
-    const allDone = next.level1Completed && next.level2Completed && next.level3Completed;
-    setActiveLevel(allDone ? 'complete' : 'menu');
+    } as Partial<Progress>);
   };
 
-  const handleLevel1Complete = (correct: number, total: number) =>
-    applyLevelResult(1, correct, total);
-  const handleLevel2Complete = (correct: number, total: number) =>
-    applyLevelResult(2, correct, total);
-  const handleLevel3Complete = (correct: number, total: number) =>
-    applyLevelResult(3, correct, total);
-
   /** "5 af 6 rétt", or "Lokið" for a level finished before counts were kept. */
-  const resultLabel = (level: 1 | 2 | 3): string => {
-    const correct = progress[`level${level}Correct`];
-    const total = progress[`level${level}Total`];
-    return correct === undefined || total === undefined ? 'Lokið' : `${correct} af ${total} rétt`;
+  const levelResult = (level: LevelNumber): string | null => {
+    if (!progress[`level${level}Completed`]) return null;
+    return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
   // Render active level
   if (activeLevel === 'heildun') {
-    return <HeildunScreen onBack={() => setActiveLevel('menu')} />;
+    return (
+      <HeildunScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            heildunCorrect: Math.max(progress.heildunCorrect ?? 0, correct),
+            heildunTotal: total,
+          })
+        }
+      />
+    );
   }
   if (activeLevel === 'naermynd') {
-    return <NaermyndScreen onBack={() => setActiveLevel('menu')} />;
+    return <NaermyndScreen onBack={toMenu} />;
   }
   if (activeLevel === 'level1') {
-    return <Level1 onComplete={handleLevel1Complete} onBack={() => setActiveLevel('menu')} />;
+    return <Level1 onBack={toMenu} onComplete={(c, t) => recordLevel(1, c, t)} />;
   }
-
   if (activeLevel === 'level2') {
-    return <Level2 onComplete={handleLevel2Complete} onBack={() => setActiveLevel('menu')} />;
+    return <Level2 onBack={toMenu} onComplete={(c, t) => recordLevel(2, c, t)} />;
   }
-
   if (activeLevel === 'level3') {
-    return <Level3 onComplete={handleLevel3Complete} onBack={() => setActiveLevel('menu')} />;
-  }
-
-  // Complete screen
-  if (activeLevel === 'complete') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-center mb-6 phone:mb-3 text-teal-600">
-            Til hamingju!
-          </h1>
-
-          <div className="text-center mb-8 phone:mb-4">
-            <div className="text-6xl mb-4 phone:text-4xl phone:mb-2">🏆</div>
-            <div className="text-2xl font-bold text-warm-800 mb-2">
-              Þú hefur lokið öllum stigum!
-            </div>
-          </div>
-
-          <div className="space-y-4 mb-8 phone:space-y-2 phone:mb-4">
-            <div className="bg-blue-50 p-4 phone:p-3 rounded-xl flex justify-between items-center gap-3">
-              <div className="min-w-0">
-                <div className="font-bold text-blue-800">Stig 1: Hraðahugtök</div>
-                <div className="text-sm text-blue-600">Hvað hefur áhrif á hraða?</div>
-              </div>
-              <div className="font-bold text-blue-700 whitespace-nowrap">{resultLabel(1)}</div>
-            </div>
-
-            <div className="bg-green-50 p-4 phone:p-3 rounded-xl flex justify-between items-center gap-3">
-              <div className="min-w-0">
-                <div className="font-bold text-green-800">Stig 2: Hraðalögmál</div>
-                <div className="text-sm text-green-600">Byggja hraðalögmál</div>
-              </div>
-              <div className="font-bold text-green-700 whitespace-nowrap">{resultLabel(2)}</div>
-            </div>
-
-            <div className="bg-purple-50 p-4 phone:p-3 rounded-xl flex justify-between items-center gap-3">
-              <div className="min-w-0">
-                <div className="font-bold text-purple-800">Stig 3: Hvarfgangur</div>
-                <div className="text-sm text-purple-600">Grunnskref og milliefni</div>
-              </div>
-              <div className="font-bold text-purple-700 whitespace-nowrap">{resultLabel(3)}</div>
-            </div>
-          </div>
-
-          <div className="bg-teal-50 p-6 rounded-xl mb-6 phone:p-4 phone:mb-4">
-            <h2 className="font-bold text-teal-800 mb-3">Hvað lærðir þú?</h2>
-            <ul className="space-y-2 text-teal-900 text-sm">
-              <li>
-                ✓ <strong>Hraði:</strong> hraði = Δ[efni]/Δt — hversu hratt efnahvörf gerast
-              </li>
-              <li>
-                ✓ <strong>Hraðalögmál:</strong> hraði = k[A]<sup>m</sup>[B]<sup>n</sup> — tengsl við
-                styrk
-              </li>
-              <li>
-                ✓ <strong>Stig efnahvarfs:</strong> Veldisvísir segir hversu mikið styrkur hefur
-                áhrif
-              </li>
-              <li>
-                ✓ <strong>Hvarfgangur:</strong> Röð grunnskrefa sem mynda heildarhvarfið
-              </li>
-              <li>
-                ✓ <strong>Hraðatakmarkandi skref:</strong> Hægasta skrefið ræður heildarhraða
-              </li>
-            </ul>
-          </div>
-
-          <button
-            onClick={() => setActiveLevel('menu')}
-            className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 px-6 phone:py-3 rounded-xl transition-colors"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
-      </div>
-    );
+    return <Level3 onBack={toMenu} onComplete={(c, t) => recordLevel(3, c, t)} />;
   }
 
   // Main menu
@@ -192,8 +165,12 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
+  const anyProgress = levelsCompleted > 0 || progress.heildunTotal !== undefined;
 
-  // Year 2: Teal/Cyan theme
+  // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
+  // cards (Nærmynd, the levels, the practice beside them), why it matters and the course line,
+  // then the way to start over. What a rate is, which used to stand above the cards, opens
+  // Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Hvarfhraði" />
@@ -203,167 +180,53 @@ function App() {
             Lærðu um hraða efnahvarfa, hraðalögmál og hvarfgang
           </p>
 
-          {/* Pedagogical explanation. Teaching that comes before the level choice stays first on a
-              phone: it is read first on purpose, and costs one scroll (design §5). */}
-          <div className="bg-teal-50 p-6 rounded-xl mb-8 phone:p-4 phone:mb-4">
-            <h2 className="font-bold text-teal-800 mb-3">Hvað er hvarfhraði?</h2>
-            <p className="text-teal-900 text-sm mb-4">
-              <strong>Hvarfhraði</strong> (e. <em>reaction rate</em>) lýsir því hversu hratt
-              hvarfefni breytast í myndefni. Hraðinn ákvarðast af mörgum þáttum: styrk hvarfefna,
-              hitastigi, hvata og yfirborðsflatarmáli.
-            </p>
-            <div className="bg-white p-3 rounded-lg border border-teal-200">
-              <p className="text-sm text-teal-800 font-mono text-center">
-                hraði = k[A]<sup>m</sup>[B]<sup>n</sup>
-              </p>
-              <p className="text-xs text-warm-600 text-center mt-1">
-                þar sem k = hraðafasti, m og n = veldisvísar (stig efnahvarfsins)
-              </p>
-            </div>
-          </div>
-
-          {/* Nærmynd: half-life, particle by particle. Not a level and never marked done;
-              nothing in it is graded. */}
-          <button
-            type="button"
-            onClick={() => setActiveLevel('naermynd')}
-            className="game-card mb-4 w-full rounded-xl border-4 border-amber-400 bg-amber-50 p-4 text-left transition-colors hover:bg-amber-100 sm:p-5 phone:mb-3 phone:p-3"
-          >
-            <h2 className="text-xl font-bold text-amber-900 phone:text-lg">Nærmynd</h2>
-            <p className="text-sm text-amber-800">
-              Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs
-              hvarf klárast.
-            </p>
-          </button>
-
-          {/* Level selection */}
           <div className="space-y-4 phone:space-y-3">
-            {/* Level 1 */}
-            <button
-              data-level-card="1"
-              onClick={() => setActiveLevel('level1')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-blue-400 bg-blue-50 hover:bg-blue-100 transition-all text-left"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl phone:text-2xl">🔬</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-base min-[360px]:text-lg sm:text-xl font-bold text-blue-800">
-                      Stig 1: Hraðahugtök
-                    </span>
-                    {progress.level1Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(1)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-blue-600 mt-1">Hvað hefur áhrif á hvarfhraða?</div>
-                  <div className="text-xs text-warm-600 mt-2">
-                    Styrkur, hitastig, hvatar, yfirborð — sjáðu hvernig þessir þættir breyta
-                    hraðanum.
-                  </div>
-                </div>
-              </div>
-            </button>
+            {/* Nærmynd: half-life, particle by particle. Not a level and never marked done;
+                nothing in it is graded. */}
+            <MenuCard
+              tone="naermynd"
+              icon="🔎"
+              data-level-card="naermynd"
+              onClick={() => setActiveLevel('naermynd')}
+              title="Nærmynd"
+              description="Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs hvarf klárast."
+            />
 
-            {/* Level 2 */}
-            <button
-              data-level-card="2"
-              onClick={() => setActiveLevel('level2')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-green-400 bg-green-50 hover:bg-green-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl phone:text-2xl">📊</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-base min-[360px]:text-lg sm:text-xl font-bold text-green-800">
-                      Stig 2: Hraðalögmál
-                    </span>
-                    {progress.level2Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(2)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-green-600 mt-1">Byggja og túlka hraðalögmál</div>
-                  <div className="text-xs text-warm-600 mt-2">
-                    Notaðu gögn til að finna stig efnahvarfsins og hraðafastann.
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            {/* Level 3 */}
-            <button
-              data-level-card="3"
-              onClick={() => setActiveLevel('level3')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-purple-400 bg-purple-50 hover:bg-purple-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl phone:text-2xl">⚙️</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-base min-[360px]:text-lg sm:text-xl font-bold text-purple-800">
-                      Stig 3: Hvarfgangur
-                    </span>
-                    {progress.level3Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(3)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-purple-600 mt-1">
-                    Grunnskref og hraðatakmarkandi skref
-                  </div>
-                  <div className="text-xs text-warm-600 mt-2">
-                    Greindu hvarfganga, sameindatölu og milliefni.
-                  </div>
-                </div>
-              </div>
-            </button>
+            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
+              <MenuCard
+                key={level}
+                tone={level}
+                icon={icon}
+                data-level-card={level}
+                onClick={() => setActiveLevel(mode)}
+                title={title}
+                subtitle={subtitle}
+                description={description}
+                result={levelResult(level)}
+              />
+            ))}
 
             {/* Not a level: integrated rate laws and the Arrhenius equation, with its own ten
-                questions. It is never marked done and counts toward nothing. */}
-            <button
-              type="button"
+                questions. Its best count shows on the card and counts toward nothing else. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="📉"
+              data-level-card="heildun"
               onClick={() => setActiveLevel('heildun')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-amber-400 bg-amber-50 hover:bg-amber-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl phone:text-2xl" aria-hidden="true">
-                  📉
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-base min-[360px]:text-lg sm:text-xl font-bold text-amber-900">
-                    Heildað hraðalögmál og Arrhenius
-                  </span>
-                  <div className="text-sm text-amber-800 mt-1">
-                    [A] eftir tímann t, helmingunartími og virkjunarorka út frá tveimur hraðaföstum
-                  </div>
-                </div>
-              </div>
-            </button>
+              title={HEILDUN_TITLE}
+              description="[A] eftir tímann t, helmingunartími og virkjunarorka út frá tveimur hraðaföstum"
+              result={
+                progress.heildunTotal !== undefined
+                  ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
+                  : null
+              }
+            />
           </div>
 
-          {/* Progress: which levels are done, and the way to start over. */}
-          {levelsCompleted > 0 && (
-            <div className="mt-8 bg-warm-50 p-3 sm:p-4 rounded-xl phone:mt-4 flex justify-between items-center gap-3">
-              <div className="text-warm-700">
-                <span className="font-semibold">Framvinda:</span> {levelsCompleted} af 3 stigum
-                lokið
-              </div>
-              <button
-                onClick={resetProgress}
-                className="text-sm text-warm-500 hover:text-red-500 transition-colors pointer-coarse:py-3 pointer-coarse:-my-3"
-              >
-                Endurstilla
-              </button>
-            </div>
-          )}
-
           {/* Formula reference */}
-          <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-            <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
+          <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
+            <h2 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h2>
             <div className="font-mono text-sm space-y-2 text-warm-600">
               <p>
                 <strong>Meðalhraði:</strong> hraði = −Δ[hvarfefni]/Δt = +Δ[myndefni]/Δt
@@ -385,7 +248,7 @@ function App() {
 
           {/* Why this matters + curriculum */}
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-            <h3 className="font-semibold text-amber-800 mb-2">Af hverju hvarfhraði?</h3>
+            <h2 className="font-semibold text-amber-800 mb-2">Af hverju hvarfhraði?</h2>
             <p className="text-sm text-amber-700">
               Hvarfhraði ræður hversu hratt lyf virka, hversu lengi matvæli halda, og hversu hratt
               járn ryðgar. Skilningur á hraða gefur okkur völd til að stýra efnahvörfum.
@@ -398,6 +261,13 @@ function App() {
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 12 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+
+          {/* Progress: which levels are done, and the way to start over, asked for twice. */}
+          {anyProgress && (
+            <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
+              {levelsCompleted} af 3 stigum lokið
+            </MenuProgress>
+          )}
         </div>
       </div>
     </div>

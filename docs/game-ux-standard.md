@@ -191,8 +191,9 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 | --------------------------- | --------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
+| `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, the Heildun practice.                 |
 | The eight year-3 games      | Menu cards only (`MenuCard`, 2026-11-17).                                   |
-| The other sixteen           | Not yet.                                                                    |
+| The other fifteen           | Not yet.                                                                    |
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
 game changes once and not twice.

@@ -1,9 +1,17 @@
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import {
+  ActionButton,
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import {
   formatDecimal,
   parseStudentNumber,
-  useArmedAfter,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -13,80 +21,72 @@ import { ConcentrationTimeGraph } from './ConcentrationTimeGraph';
 import { challenges, rateConstantMatches, rateConstantOf } from '../data/level2-questions';
 import { formatSignificant } from '../utils/format';
 
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL2_TITLE = 'Stig 2: Hraðalögmál';
+
 interface Level2Props {
-  /** How many challenges were answered right, out of how many. A hint never changes it. */
+  /** Called once, when the result opens, with the run's count. A hint never changes it. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
+const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
+
+/** "a", "a og b", "a, b og c". */
+const listed = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} og ${parts.at(-1)}`;
+
+const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
+
 export function Level2({ onComplete, onBack }: Level2Props) {
   const [showIntro, setShowIntro] = useState(true);
-  const [currentChallenge, setCurrentChallenge] = useState(0);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, correctCount, total } = run;
   const [orderA, setOrderA] = useState<number | null>(null);
   const [orderB, setOrderB] = useState<number | null>(null);
   const [kAnswer, setKAnswer] = useState('');
   const [showHint, setShowHint] = useState(false);
-  const [showResult, setShowResult] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  // Right answers, counted (mobile-pass decisions 1 (b) and 2 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
 
-  const challenge = challenges[currentChallenge];
-
-  const checkAnswer = () => {
-    const correctA = orderA === challenge.correctOrderA;
-    const correctB =
-      orderB === challenge.correctOrderB || (challenge.correctOrderB === 0 && orderB === null);
-
-    const correctK =
-      !challenge.asksForRateConstant || rateConstantMatches(challenge, parseStudentNumber(kAnswer));
-
-    const correct = correctA && correctB && correctK;
-    setIsCorrect(correct);
-
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
-  };
-
-  const nextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setOrderA(null);
-      setOrderB(null);
-      setKAnswer('');
-      setShowHint(false);
-      setShowResult(false);
-      setIsCorrect(false);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
-  };
+  const challenge = challenges[index];
 
   const hasSecondReactant = challenge.data.some((d) => d.concentrationB > 0);
   const answerComplete =
     orderA !== null &&
     (!hasSecondReactant || orderB !== null) &&
     (!challenge.asksForRateConstant || kAnswer.trim() !== '');
-  const kCorrect = rateConstantMatches(challenge, parseStudentNumber(kAnswer));
+  const aCorrect = orderA === challenge.correctOrderA;
+  const bCorrect =
+    orderB === challenge.correctOrderB || (challenge.correctOrderB === 0 && orderB === null);
+  const kCorrect =
+    !challenge.asksForRateConstant || rateConstantMatches(challenge, parseStudentNumber(kAnswer));
+  // The right values are printed after a right answer or a second wrong one, never after the
+  // first wrong try: that verdict says which part to look at again.
+  const final = answered && (run.isRight || run.showAnswer);
 
-  // Kennsla → æfingar starts the practice at its top on a phone, heading focused; each new
-  // puzzle brings the card's top back and focuses its title.
-  useScreenTop(showIntro);
-  const cardRef = useItemTop<HTMLDivElement>(currentChallenge);
+  // A screen swap (teaching page, practice, result, a new run) starts at the top with the
+  // section's name focused; each new puzzle brings the card's top back and focuses its title.
+  useScreenTop(showIntro ? 'intro' : done ? 'done' : `play-${round}`, { anyWidth: true });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
   const ordersRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   // After Athuga: the student's orders through Næsta if they fit, else the verdict at the top,
   // and focus on the verdict, not on Næsta, so a second Enter lands on nothing (design P3).
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [ordersRef.current, resultRef.current],
-    focus: resultRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showResult}`);
-  // Opening the hint replaces its link with the hint: bring the hint through Athuga into view on
-  // a phone, and move focus to the hint, not <body> (design §3, hints).
+  // At any width, so a laptop shows the verdict and the action row together.
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [ordersRef.current, resultRef.current],
+      focus: resultRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // Opening the hint replaces its button with the hint: bring the hint through Athuga into view
+  // on a phone, and move focus to the hint, not <body> (design §3, hints).
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
   useRevealAfterCommit(showHint, () => ({
@@ -94,19 +94,67 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     tops: [hintRef.current],
     focus: hintRef.current,
   }));
+  // "Reyna aftur" takes the verdict away: focus returns to the orders, not to <body>.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [ordersRef.current],
+      focus: ordersRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  // --- Teaching intro ---
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const clearItem = () => {
+    setOrderA(null);
+    setOrderB(null);
+    setKAnswer('');
+    setShowHint(false);
+    setRetrying(false);
+  };
+  const handleCheck = () => {
+    if (answerComplete) run.check(aCorrect && bCorrect && kCorrect);
+  };
+  // The answer stays as the student left it: a second try starts from the attempt.
+  const handleRetry = () => {
+    run.retry();
+    setRetrying(true);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
+  };
+
+  /** The reason under the verdict. The first wrong one names the part to look at again. */
+  const reason = (): string => {
+    if (final) return challenge.explanation;
+    const parts = [
+      aCorrect ? null : 'stigið í [A]',
+      !hasSecondReactant || bCorrect ? null : 'stigið í [B]',
+      kCorrect ? null : 'hraðafastann k',
+    ].filter((part): part is string => part !== null);
+    return `Skoðaðu aftur ${listed(parts)}. ${sentence(challenge.hint)}`;
+  };
+
+  // --- Teaching page ---
   if (showIntro) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
+      <div className={PAGE}>
         <div className="max-w-lg mx-auto">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 mb-4 pointer-coarse:min-h-11"
-          >
-            ← Til baka
-          </button>
-          <div className="bg-white rounded-2xl shadow-lg p-6 phone:p-4 space-y-4 animate-slide-in">
+          <SectionBar title={LEVEL2_TITLE} onBack={onBack} />
+          <div className="bg-white rounded-2xl shadow-lg p-6 phone:p-4 space-y-4 mb-4 phone:mb-3 animate-slide-in">
             <h2 className="text-xl font-bold text-warm-800">
               Hvernig finnum við stig efnahvarfsins?
             </h2>
@@ -145,70 +193,103 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 <p className="font-mono mt-2">2ᵐ = 4 → m = 2 (annars stigs)</p>
               </div>
             </div>
-
-            <button
-              onClick={() => setShowIntro(false)}
-              className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Byrja æfingar →
-            </button>
+          </div>
+          <div className="flex">
+            <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
           </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header. On a phone the row is one line tall (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:min-h-11 phone:shrink-0"
-          >
-            <span>&larr;</span> Til baka
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Stig 2 / Þraut {currentChallenge + 1} af {challenges.length}
-            </div>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-green-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL2_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
           />
         </div>
+      </div>
+    );
+  }
+
+  /** One row of order buttons. The mark says right or wrong; the value waits for `final`. */
+  const orderRow = (
+    name: 'A' | 'B',
+    value: number | null,
+    setValue: (order: number) => void,
+    isRight: boolean,
+    correctOrder: number
+  ) => (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-4 phone:flex-wrap">
+      <span className="font-mono font-bold whitespace-nowrap min-w-24 sm:w-32">
+        Stig í [{name}]:
+      </span>
+      <div className="flex gap-2" role="group" aria-label={`Stig í [${name}]`}>
+        {[0, 1, 2].map((order) => (
+          <button
+            key={order}
+            type="button"
+            onClick={() => !answered && setValue(order)}
+            aria-pressed={value === order}
+            disabled={answered}
+            className={`w-12 h-12 rounded-full border-2 font-bold transition-all ${
+              value === order
+                ? 'border-kvenno-orange bg-kvenno-orange text-white'
+                : 'border-warm-300 hover:border-orange-400 hover:bg-orange-50'
+            } ${answered ? 'cursor-not-allowed' : ''}`}
+          >
+            {order}
+          </button>
+        ))}
+      </div>
+      {answered && (
+        <span
+          className={`whitespace-nowrap font-bold ${isRight ? 'text-green-600' : 'text-red-600'}`}
+        >
+          {isRight ? '✓' : final ? `✗ (rétt: ${correctOrder})` : '✗'}
+        </span>
+      )}
+    </div>
+  );
+
+  return (
+    <div className={PAGE}>
+      <div className="max-w-3xl lg:max-w-5xl mx-auto">
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
         {/* Main content */}
-        {/* A phone on its side: the equation and data | the orders, the check and the verdict.
-            The two wrappers are display: contents everywhere else, so nothing else moves. */}
+        {/* A laptop, and a phone on its side: the equation and data | the orders, the check and
+            the verdict, so the table stays beside the answer it is read for. The two wrappers
+            are display: contents everywhere else. */}
         <div
           ref={cardRef}
-          className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3 phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start"
+          className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 lg:p-6 phone:p-3 phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start"
         >
-          <div className="contents phone-land:block">
+          <div className="contents phone-land:block lg:block">
             <h2
               data-item-start
-              className="text-2xl font-bold text-green-800 mb-2 phone:text-xl phone:mb-1"
+              className="text-2xl font-bold text-warm-800 mb-2 phone:text-xl phone:mb-1"
             >
               {challenge.title}
             </h2>
             <p className="text-warm-600 mb-4 phone:text-sm phone:mb-2">{challenge.description}</p>
 
             {/* Chemical equation */}
-            <div className="bg-green-50 p-4 rounded-xl mb-6 phone:px-3 phone:py-2 phone:mb-3">
+            <div className="bg-blue-50 p-4 rounded-xl mb-6 lg:mb-4 phone:px-3 phone:py-2 phone:mb-3">
               <div className="text-center font-mono text-xl phone:text-lg">
                 {challenge.equation}
               </div>
             </div>
 
             {/* Experimental data table */}
-            <div className="overflow-x-auto mb-6 phone:mb-3">
+            <div className="overflow-x-auto mb-6 lg:mb-0 phone:mb-3">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-warm-100 text-xs sm:text-sm">
@@ -244,88 +325,28 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             </div>
           </div>
 
-          <div className="contents phone-land:block">
+          <div className="contents phone-land:block lg:block">
             {/* Order selection */}
-            <div ref={ordersRef} className="bg-warm-50 p-3 sm:p-4 rounded-xl mb-6 phone:mb-3">
-              <h3 className="font-bold text-warm-700 mb-4 phone:mb-2">Veldu stig efnahvarfsins:</h3>
+            <div
+              ref={ordersRef}
+              tabIndex={-1}
+              role="group"
+              aria-labelledby="kinetics-l2-orders"
+              className="bg-warm-50 p-3 sm:p-4 rounded-xl mb-6 lg:mb-4 phone:mb-3 outline-none"
+            >
+              <h3 id="kinetics-l2-orders" className="font-bold text-warm-700 mb-4 phone:mb-2">
+                Veldu stig efnahvarfsins:
+              </h3>
 
               <div className="space-y-4 phone:space-y-2">
-                {/* Order for A */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-4 phone:flex-wrap">
-                  <span className="font-mono font-bold whitespace-nowrap min-w-24 sm:w-32">
-                    Stig í [A]:
-                  </span>
-                  <div className="flex gap-2">
-                    {[0, 1, 2].map((order) => (
-                      <button
-                        key={order}
-                        onClick={() => !showResult && setOrderA(order)}
-                        aria-pressed={orderA === order}
-                        disabled={showResult}
-                        className={`w-12 h-12 rounded-full border-2 font-bold transition-all ${
-                          orderA === order
-                            ? 'border-green-500 bg-green-500 text-white'
-                            : 'border-warm-300 hover:border-green-400 hover:bg-green-50'
-                        } ${showResult ? 'cursor-not-allowed' : ''}`}
-                      >
-                        {order}
-                      </button>
-                    ))}
-                  </div>
-                  {showResult && (
-                    <span
-                      className={`whitespace-nowrap ${
-                        orderA === challenge.correctOrderA ? 'text-green-600' : 'text-red-600'
-                      }`}
-                    >
-                      {orderA === challenge.correctOrderA
-                        ? '✓'
-                        : `✗ (rétt: ${challenge.correctOrderA})`}
-                    </span>
-                  )}
-                </div>
-
-                {/* Order for B (if applicable) */}
-                {hasSecondReactant && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-4 phone:flex-wrap">
-                    <span className="font-mono font-bold whitespace-nowrap min-w-24 sm:w-32">
-                      Stig í [B]:
-                    </span>
-                    <div className="flex gap-2">
-                      {[0, 1, 2].map((order) => (
-                        <button
-                          key={order}
-                          onClick={() => !showResult && setOrderB(order)}
-                          aria-pressed={orderB === order}
-                          disabled={showResult}
-                          className={`w-12 h-12 rounded-full border-2 font-bold transition-all ${
-                            orderB === order
-                              ? 'border-green-500 bg-green-500 text-white'
-                              : 'border-warm-300 hover:border-green-400 hover:bg-green-50'
-                          } ${showResult ? 'cursor-not-allowed' : ''}`}
-                        >
-                          {order}
-                        </button>
-                      ))}
-                    </div>
-                    {showResult && (
-                      <span
-                        className={`whitespace-nowrap ${
-                          orderB === challenge.correctOrderB ? 'text-green-600' : 'text-red-600'
-                        }`}
-                      >
-                        {orderB === challenge.correctOrderB
-                          ? '✓'
-                          : `✗ (rétt: ${challenge.correctOrderB})`}
-                      </span>
-                    )}
-                  </div>
-                )}
+                {orderRow('A', orderA, setOrderA, aCorrect, challenge.correctOrderA)}
+                {hasSecondReactant &&
+                  orderRow('B', orderB, setOrderB, bCorrect, challenge.correctOrderB)}
               </div>
 
               {/* Rate law preview */}
               {(orderA !== null || orderB !== null) && (
-                <div className="mt-4 p-3 bg-white rounded-lg border border-green-200 phone:mt-2 phone:py-1.5">
+                <div className="mt-4 p-3 bg-white rounded-lg border border-warm-200 phone:mt-2 phone:py-1.5">
                   <div className="font-mono text-center text-lg">
                     hraði = k[A]<sup>{orderA ?? '?'}</sup>
                     {hasSecondReactant && (
@@ -348,27 +369,31 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                     inputMode="decimal"
                     autoComplete="off"
                     value={kAnswer}
-                    disabled={showResult}
+                    disabled={answered}
                     onChange={(e) => setKAnswer(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && answerComplete && !showResult) {
+                      if (e.key === 'Enter' && answerComplete && !answered) {
                         e.preventDefault();
-                        checkAnswer();
+                        handleCheck();
                       }
                     }}
-                    className="w-28 px-3 py-2 border-2 border-warm-300 rounded-lg font-mono focus:border-green-500 focus:outline-none"
+                    className="w-28 px-3 py-2 border-2 border-warm-300 rounded-lg font-mono focus:border-kvenno-orange focus:outline-none"
                   />
                   <span className="font-mono text-sm">{challenge.rateConstantUnit}</span>
-                  {showResult && (
+                  {answered && (
                     <span className={`font-bold ${kCorrect ? 'text-green-600' : 'text-red-600'}`}>
-                      {kCorrect ? '✓' : `✗ (rétt: ${formatSignificant(rateConstantOf(challenge))})`}
+                      {kCorrect
+                        ? '✓'
+                        : final
+                          ? `✗ (rétt: ${formatSignificant(rateConstantOf(challenge))})`
+                          : '✗'}
                     </span>
                   )}
                 </div>
               )}
             </div>
 
-            {showHint && !showResult && (
+            {showHint && !answered && (
               <div
                 ref={hintRef}
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
@@ -378,72 +403,63 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               </div>
             )}
 
-            {/* The hint link and Athuga, which share a row on a phone. Where both do not fit on one
-                line (320 px) Athuga wraps under the link rather than squeezing. Athuga and Næsta
-                are separate elements (keyed), never one button relabelled, and Næsta ignores a
-                press within 400 ms of appearing. */}
-            {!showResult && (
-              <div className="contents phone:flex phone:flex-wrap phone:items-center phone:gap-x-4 phone:gap-y-2">
-                {!showHint && (
-                  <button
-                    onClick={() => setShowHint(true)}
-                    className="text-green-600 hover:text-green-800 text-sm underline mb-4 phone:mb-0 phone:shrink-0 pointer-coarse:min-h-11"
-                  >
-                    Sýna vísbendingu
-                  </button>
-                )}
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  disabled={!answerComplete}
-                  className="w-full phone:w-auto phone:flex-[1_1_9rem] bg-green-500 hover:bg-green-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 phone:py-3 phone:px-3 rounded-xl transition-colors"
-                >
-                  Athuga svar
-                </button>
-              </div>
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={answerComplete}
+                checkRef={checkRef}
+                secondary={!showHint ? <HintButton onClick={() => setShowHint(true)} /> : undefined}
+              />
             )}
 
-            {/* Result feedback: the region focus moves to after Athuga (P3), named by its verdict. */}
-            {showResult && (
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself. */}
+            {answered && (
               <div
                 ref={resultRef}
                 tabIndex={-1}
                 role="group"
-                aria-labelledby="kinetics-l2-verdict"
-                className={`p-4 rounded-xl mb-4 phone:p-3 phone:mb-3 ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
+                aria-label="Niðurstaða"
+                className="mb-4 phone:mb-3"
               >
-                <div
-                  id="kinetics-l2-verdict"
-                  className={`font-bold text-lg mb-2 phone:mb-1 ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-                >
-                  {isCorrect ? 'Rétt!' : 'Rangt'}
-                </div>
-                <div className="text-sm text-warm-700 mb-2">{challenge.explanation}</div>
-                <div className="font-mono text-sm bg-white p-2 rounded border">
-                  <strong>Hraðalögmál:</strong> hraði = k[A]<sup>{challenge.correctOrderA}</sup>
-                  {hasSecondReactant && (
-                    <>
-                      [B]<sup>{challenge.correctOrderB}</sup>
-                    </>
-                  )}
-                  <br />
-                  <strong>Hraðafasti:</strong> k = {formatSignificant(rateConstantOf(challenge))}{' '}
-                  {challenge.rateConstantUnit}
-                </div>
+                <FeedbackPanel
+                  feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: false,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
+                {final && (
+                  <div className="mt-3 rounded-lg border border-warm-200 bg-warm-50 p-3 font-mono text-sm text-warm-800 phone:mt-2 phone:p-2">
+                    <strong>Hraðalögmál:</strong> hraði = k[A]<sup>{challenge.correctOrderA}</sup>
+                    {hasSecondReactant && (
+                      <>
+                        [B]<sup>{challenge.correctOrderB}</sup>
+                      </>
+                    )}
+                    <br />
+                    <strong>Hraðafasti:</strong> k = {formatSignificant(rateConstantOf(challenge))}{' '}
+                    {challenge.rateConstantUnit}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Next button */}
-            {showResult && (
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(nextChallenge)}
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-6 phone:py-3 rounded-xl transition-colors"
-              >
-                {currentChallenge < challenges.length - 1 ? 'Næsta þraut' : 'Ljúka stigi 2'}
-              </button>
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
             )}
           </div>
         </div>
@@ -462,13 +478,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           </ol>
         </div>
 
-        {/* Concentration vs Time Graph */}
+        {/* Concentration vs Time Graph. It opens on the same order in every puzzle and compares
+            the three only once the answer is printed, so it never shows the answer early. */}
         <div className="mt-6">
           <ConcentrationTimeGraph
             initialConcentration={1.0}
             rateConstant={0.1}
-            order={challenge.correctOrderA === 0 ? 0 : challenge.correctOrderA === 2 ? 2 : 1}
-            showComparison={showResult}
+            showComparison={final}
             interactive={true}
           />
         </div>
