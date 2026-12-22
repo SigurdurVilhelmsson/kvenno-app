@@ -7,6 +7,8 @@ import { generateProblem } from '../utils/problem-generator';
 const ALL: Chemical[] = [...CHEMICALS.simple, ...CHEMICALS.medium, ...CHEMICALS.hard];
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
 const RUNS = 4000;
+/** A few last bits of a double, relative: far below any digit the game prints. */
+const FLOAT_SLACK = 1e-12;
 
 /**
  * The highest molarity any solution in the problem reaches. Every generator
@@ -53,9 +55,13 @@ describe('generated problems are physically possible', () => {
         const p = generateProblem(difficulty);
         if (!p.chemical) continue;
         const peak = peakMolarity(p);
-        // No slack: quantities that determine a molarity are rounded down, so a
-        // draw at the ceiling stays at or under it.
-        if (peak > p.chemical.maxMolarity) {
+        // No slack a student could see: quantities that determine a molarity are
+        // rounded down, so a draw at the ceiling stays at or under it. The one
+        // allowance is for the arithmetic itself. Two solutions at the ceiling mix
+        // to the ceiling plus the last bit of a double (2.8000000000000003 M), and
+        // moles over litres can do the same; that is no concentration over the
+        // limit, and about one problem in 90 000 has it.
+        if (peak > p.chemical.maxMolarity * (1 + FLOAT_SLACK)) {
           impossible.push(
             `${p.type} ${p.chemical.name}: ${peak.toFixed(2)} M > ${p.chemical.maxMolarity} M`
           );
