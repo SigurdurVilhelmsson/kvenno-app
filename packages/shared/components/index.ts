@@ -152,6 +152,8 @@ export {
   LabBench,
   LabRecord,
   LabAction,
+  LabField,
+  BalanceView,
   usePracticeRun,
 } from './Practice';
 export type {
@@ -161,8 +163,11 @@ export type {
   PredictionStepProps,
   PredictionOption,
   LabBenchProps,
+  LabFieldProps,
   LabRecordProps,
   LabRecordColumn,
   LabRecordRow,
+  BalanceViewProps,
+  OnPan,
   PracticeRun,
 } from './Practice';

@@ -6,7 +6,15 @@ export { ResultScreen, resultLabel } from './ResultScreen';
 export type { ResultScreenProps } from './ResultScreen';
 export { PredictionStep } from './PredictionStep';
 export type { PredictionStepProps, PredictionOption } from './PredictionStep';
-export { LabBench, LabRecord, LabAction } from './LabBench';
-export type { LabBenchProps, LabRecordProps, LabRecordColumn, LabRecordRow } from './LabBench';
+export { LabBench, LabRecord, LabAction, LabField } from './LabBench';
+export type {
+  LabBenchProps,
+  LabFieldProps,
+  LabRecordProps,
+  LabRecordColumn,
+  LabRecordRow,
+} from './LabBench';
+export { BalanceView } from './LabTools';
+export type { BalanceViewProps, OnPan } from './LabTools';
 export { usePracticeRun } from './usePracticeRun';
 export type { PracticeRun } from './usePracticeRun';

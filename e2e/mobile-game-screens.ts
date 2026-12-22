@@ -113,6 +113,52 @@ export interface GameScreen {
   loop?: LoopCheck;
 }
 
+/**
+ * Varmabekkurinn (`2-ar/hess-law`): the steps that carry a path past each of
+ * its items. Each is answered wrong once and left with Næsta, which a first
+ * wrong try offers beside Reyna aftur.
+ */
+const WAIT_GUARD: ScreenStep = { wait: 450 }; // Næsta, Áfram and a lab action ignore 400 ms
+const varmabekkurField = (n: number) =>
+  `[data-lab-controls] [data-lab-field]:nth-child(${n}) input`;
+const VARMABEKKUR_OPEN: ScreenStep[] = [{ css: '[data-level-card="varmabekkur"]' }];
+const VARMABEKKUR_MEASURE: ScreenStep[] = [
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+];
+const varmabekkurAnswer = (fields: number): ScreenStep[] => [
+  ...Array.from({ length: fields }, (_, i): ScreenStep => ({
+    fill: [varmabekkurField(i + 1), '1'],
+  })),
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const VARMABEKKUR_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** To the prediction before the readings, to the readings, the heat, ΔH, and so on. */
+const VARMABEKKUR_TO_PREDICTION = [
+  ...VARMABEKKUR_OPEN,
+  ...VARMABEKKUR_MEASURE,
+  ...varmabekkurAnswer(2),
+];
+const VARMABEKKUR_TO_READINGS = [...VARMABEKKUR_TO_PREDICTION, ...VARMABEKKUR_PREDICT];
+const VARMABEKKUR_TO_HEAT = [...VARMABEKKUR_TO_READINGS, ...varmabekkurAnswer(2)];
+const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)];
+const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
+const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
+const SETTLE: ScreenStep = { wait: 300 };
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -3983,6 +4029,113 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         scrollsToAction: 1,
         typed: true,
       },
+    },
+    {
+      name: 'Varmabekkurinn — vigtað og mælt',
+      steps: [...VARMABEKKUR_OPEN, ...VARMABEKKUR_MEASURE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The mass with the beaker still in it: wrong, and the longest hint.
+        answer: [{ fill: [varmabekkurField(1), '212,05'] }, { fill: [varmabekkurField(2), '1'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: varmabekkurField(2) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — spá um hitastig',
+      steps: [...VARMABEKKUR_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Varmabekkurinn — lokahiti og ΔT',
+      steps: [...VARMABEKKUR_TO_READINGS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The last reading, not the highest.
+        answer: [{ fill: [varmabekkurField(1), '28,8'] }, { fill: [varmabekkurField(2), '7,3'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-readings]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — varmi í lausn og gleri',
+      steps: [...VARMABEKKUR_TO_HEAT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { fill: [varmabekkurField(1), '3424'] },
+          { fill: [varmabekkurField(2), '1'] },
+          { fill: [varmabekkurField(3), '1'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — ΔH á hvert mól',
+      steps: [...VARMABEKKUR_TO_ENTHALPY, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The size is right and the sign is missing.
+        answer: [
+          { fill: [varmabekkurField(1), '0,1025'] },
+          { fill: [varmabekkurField(2), '40,7'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(2) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — spá um opið bikarglas',
+      steps: [...VARMABEKKUR_TO_OPEN_BEAKER, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Varmabekkurinn — munur í prósentum',
+      steps: [...VARMABEKKUR_TO_DIFFERENCE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The ratio, not the percentage.
+        answer: [{ fill: [varmabekkurField(1), '0,081'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — seinna saltið, Mæliblað og Úrvinnsla',
+      steps: [
+        ...VARMABEKKUR_TO_DIFFERENCE,
+        ...varmabekkurAnswer(1),
+        ...VARMABEKKUR_MEASURE,
+        SETTLE,
+      ],
     },
   ],
   '2-ar/kinetics': [
