@@ -9,6 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { ActionButton, SectionBar } from '@shared/components';
 import {
   ParticleBeaker,
   ParticleGlyph,
@@ -25,7 +26,6 @@ import {
   useIsWide,
 } from '@shared/utils';
 
-import { useBackButton } from './BackButton';
 import { CONCENTRATIONS, isAnswerable } from '../data/acids';
 import type { WeakAcid } from '../data/acids';
 import { STEPS, type GlassSpec } from '../data/naermynd-steps';
@@ -60,7 +60,6 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   // the two glasses, so a student changes the acid or its strength and watches both glasses
   // without scrolling. Narrower they stay below the glasses.
   const wide = useIsWide();
-  const back = useBackButton(onBack);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
@@ -112,22 +111,20 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      {back.above}
+      <SectionBar
+        title="Nærmynd"
+        onBack={onBack}
+        position={{ current: stepIndex + 1, total: TOTAL }}
+      />
 
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="phone:mb-2 phone:flex phone:items-baseline phone:gap-3">
-          {back.inRow}
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="mb-2 text-2xl font-bold text-warm-800 phone:mb-0 phone:min-w-0 phone:flex-1 phone:text-base"
-          >
-            Nærmynd: hversu mikið klofnar?
-          </h2>
-          <span className="text-sm text-warm-600 whitespace-nowrap">
-            Skref {stepIndex + 1} af {TOTAL}
-          </span>
-        </div>
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="mb-2 text-xl font-bold text-warm-800 outline-none phone:text-base"
+        >
+          Hversu mikið klofnar?
+        </h2>
 
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
           <ol className="flex flex-wrap gap-1.5">
@@ -140,8 +137,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   title={title}
                   className={`min-w-9 h-9 px-2 rounded-lg text-sm font-semibold border-2 transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'bg-green-600 border-green-600 text-white'
-                      : 'bg-white border-green-200 text-green-800 hover:bg-green-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
@@ -159,9 +156,9 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
             {stepIndex + 1}. {step ? step.title : 'Kannaðu sjálf/ur'}
           </h3>
           {step && (
-            <div className="mb-3 space-y-1 rounded-xl border border-green-200 bg-green-50 p-3 text-center">
+            <div className="mb-3 space-y-1 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
               {step.equations.map((e) => (
-                <p key={e} className="font-mono text-sm text-green-900 sm:text-base">
+                <p key={e} className="font-mono text-sm text-warm-900 sm:text-base">
                   {e}
                 </p>
               ))}
@@ -202,7 +199,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   text={text}
                 />
                 <div className="mt-1 text-center" aria-live="polite" aria-atomic="true">
-                  <div className="text-xl font-bold text-green-800 phone:text-lg">
+                  <div className="text-xl font-bold text-warm-800 phone:text-lg">
                     pH = {formatDecimal(pH, 2)}
                   </div>
                   <div className="text-sm text-warm-600">
@@ -238,31 +235,25 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           <ExploreControls acid={acid} c={c} onAcid={chooseAcid} onConcentration={setC} />
         )}
 
-        <div className="mb-4 flex flex-wrap gap-2">
+        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
+            `Áfram` to the next scene, and from the last one back to the menu. */}
+        <div className="mb-4 flex gap-3 phone:gap-2">
           <button
             type="button"
             onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
             disabled={stepIndex === 0}
-            className="min-w-24 flex-1 rounded-xl border-2 border-green-300 px-4 py-3 font-semibold text-green-800 hover:bg-green-50 disabled:opacity-40"
+            className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            ← Fyrra skref
+            Fyrra skref
           </button>
           {stepIndex < TOTAL - 1 ? (
-            <button
-              type="button"
-              onClick={() => setStepIndex((i) => i + 1)}
-              className="min-w-24 flex-1 rounded-xl bg-green-600 px-4 py-3 font-semibold text-white hover:bg-green-700"
-            >
-              Næsta skref →
-            </button>
+            <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+              Áfram
+            </ActionButton>
           ) : (
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-w-24 flex-1 rounded-xl bg-green-600 px-4 py-3 font-semibold text-white hover:bg-green-700"
-            >
+            <ActionButton key="menu" onClick={onBack}>
               Til baka í valmynd
-            </button>
+            </ActionButton>
           )}
         </div>
 
@@ -283,16 +274,16 @@ interface ExploreControlsProps {
 
 function ExploreControls({ acid, c, onAcid, onConcentration }: ExploreControlsProps) {
   return (
-    <div className="mb-4 space-y-3 rounded-xl border-2 border-green-200 bg-green-50 p-3">
+    <div className="mb-4 space-y-3 rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
       <div>
-        <label htmlFor="naermynd-acid" className="mb-1 block text-sm font-semibold text-green-900">
+        <label htmlFor="naermynd-acid" className="mb-1 block text-sm font-semibold text-warm-900">
           Veik sýra
         </label>
         <select
           id="naermynd-acid"
           value={acid.id}
           onChange={(e) => onAcid(e.target.value)}
-          className="w-full rounded-lg border border-green-300 bg-white p-2 pointer-coarse:min-h-11"
+          className="w-full rounded-lg border border-warm-300 bg-white p-2 pointer-coarse:min-h-11"
         >
           {EXPLORABLE_ACIDS.map((a) => (
             <option key={a.id} value={a.id}>
@@ -302,7 +293,7 @@ function ExploreControls({ acid, c, onAcid, onConcentration }: ExploreControlsPr
         </select>
       </div>
       <fieldset>
-        <legend className="mb-1 text-sm font-semibold text-green-900">Styrkur beggja sýra</legend>
+        <legend className="mb-1 text-sm font-semibold text-warm-900">Styrkur beggja sýra</legend>
         <div className="flex flex-wrap gap-2">
           {CONCENTRATIONS.filter((x) => isAnswerable(acid, x)).map((x) => (
             <button
@@ -312,8 +303,8 @@ function ExploreControls({ acid, c, onAcid, onConcentration }: ExploreControlsPr
               aria-pressed={x === c}
               className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
                 x === c
-                  ? 'border-green-600 bg-green-600 text-white'
-                  : 'border-green-300 bg-white text-green-900 hover:bg-green-100'
+                  ? 'border-warm-700 bg-warm-700 text-white'
+                  : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
               }`}
             >
               {M(x)}

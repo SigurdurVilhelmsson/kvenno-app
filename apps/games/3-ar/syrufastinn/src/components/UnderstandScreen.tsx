@@ -12,10 +12,16 @@
  * quadratic as an advanced afterthought is what produces students who cannot say
  * when the approximation stops working — which is the habit this game exists to
  * replace.
+ *
+ * One page per step under the section's bar (`docs/game-ux-standard.md`): each
+ * ends in one orange "Áfram", and the last in "Byrja", since Æfa follows. The
+ * chips are grey and open any step, which is also the way back to an earlier
+ * one.
  */
 
 import { useEffect, useRef, useState } from 'react';
 
+import { SectionBar, STEP_CHIP } from '@shared/components';
 import { APPENDIX_D2_BASES } from '@shared/data/appendix-d';
 import {
   formatDecimal,
@@ -28,7 +34,6 @@ import {
   useItemTop,
 } from '@shared/utils';
 
-import { useBackButton } from './BackButton';
 import { KlofnunBar } from './KlofnunBar';
 import { MONOPROTIC_ACIDS } from '../data/acids';
 import { percentDissociation } from '../engine/grade';
@@ -52,7 +57,6 @@ interface UnderstandScreenProps {
 
 export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) {
   const [step, setStep] = useState(0);
-  const back = useBackButton(onBack);
   const phone = useIsPhone();
 
   // A step change from the buttons under the step would otherwise open the
@@ -71,8 +75,9 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
     if (!el || isPhone()) return;
     if (el.getBoundingClientRect().top < usableArea().top) revealTop(el, { anyWidth: true });
   }, [step, stepRef]);
-  // A double tap on "Næsta skref" must not skip the step it has just opened.
+  // A double tap on "Áfram" must not press the next one, or "Byrja".
   const armed = useArmedAfter(400, step);
+  const last = step + 1 >= STEPS.length;
 
   // The worked example throughout: the one the whole platform already uses.
   const acid = MONOPROTIC_ACIDS.find((a) => a.id === 'ediksyra')!;
@@ -97,15 +102,16 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
 
   return (
     <div className="mx-auto max-w-3xl">
-      {back.above}
+      <SectionBar
+        title="Skilja"
+        onBack={onBack}
+        position={{ current: step + 1, total: STEPS.length }}
+      />
 
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="phone:mb-1 phone:flex phone:items-baseline phone:gap-3">
-          {back.inRow}
-          <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:mb-0 phone:min-w-0 phone:flex-1 phone:text-base">
-            Skilja: hvaðan jafnan kemur
-          </h2>
-        </div>
+        <h2 className="mb-2 text-xl font-bold text-warm-800 phone:mb-1 phone:text-base">
+          Hvaðan jafnan kemur
+        </h2>
         <p className="mb-6 text-warm-600 phone:mb-3">
           Dæmið í gegn er 0,100 M ediksýra — sama lausn og pH Títrun byrjar á.
         </p>
@@ -122,12 +128,12 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 type="button"
                 onClick={() => setStep(i)}
                 aria-current={i === step ? 'step' : undefined}
-                className={`rounded-full px-3 py-1 text-xs transition-colors pointer-coarse:min-h-11 pointer-coarse:px-4 pointer-coarse:text-sm phone:min-w-11 phone:px-2.5 phone:text-xs ${
+                className={`rounded-full border px-3 py-1 text-xs transition-colors pointer-coarse:min-h-11 pointer-coarse:px-4 pointer-coarse:text-sm phone:min-w-11 phone:px-2.5 phone:text-xs ${
                   i === step
-                    ? 'bg-kvenno-orange text-white'
+                    ? STEP_CHIP.open
                     : i < step
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-warm-100 text-warm-600'
+                      ? STEP_CHIP.other
+                      : 'border-warm-200 bg-warm-100 text-warm-600'
                 }`}
               >
                 {phone && i !== step ? (
@@ -204,9 +210,9 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                       <th scope="row" className="py-2 text-left font-sans text-warm-700">
                         Breyting
                       </th>
-                      <td className="py-2 text-red-700">−x</td>
-                      <td className="py-2 text-green-700">+x</td>
-                      <td className="py-2 text-green-700">+x</td>
+                      <td className="py-2">−x</td>
+                      <td className="py-2">+x</td>
+                      <td className="py-2">+x</td>
                     </tr>
                     <tr>
                       <th scope="row" className="py-2 text-left font-sans text-warm-700">
@@ -305,12 +311,14 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 forsendan hélt. Venjan er að draga strikið við 5 %.
               </p>
 
-              <div className="mb-5 rounded-lg border border-green-300 bg-green-50 p-4">
-                <p className="mb-2 text-sm font-semibold text-green-900">
+              {/* The two cases in the game's own tints: green and red are the
+                  verdict panel's alone. */}
+              <div className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                <p className="mb-2 text-sm font-semibold text-blue-900">
                   0,100 M ediksýra — forsendan heldur
                 </p>
                 <KlofnunBar percent={pct} valid />
-                <p className="mt-2 text-sm text-green-900">
+                <p className="mt-2 text-sm text-blue-900">
                   {/* Three decimals, not two: 0,100 M ediksýra sits on a rounding
                       boundary, so to two decimals the roots print as 2,87 and 2,88,
                       and a gap of 0,003 would read as 0,01. */}
@@ -319,12 +327,12 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 </p>
               </div>
 
-              <div className="rounded-lg border border-red-300 bg-red-50 p-4">
-                <p className="mb-2 text-sm font-semibold text-red-900">
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+                <p className="mb-2 text-sm font-semibold text-amber-900">
                   0,010 M maurasýra — forsendan heldur ekki
                 </p>
                 <KlofnunBar percent={weakPct} valid={false} />
-                <p className="mt-2 text-sm text-red-900">
+                <p className="mt-2 text-sm text-amber-900">
                   {fmt(weakPct, 2)} % klofnar. Nú gefur nálgunin {fmt(weakS.pHApprox, 2)} en rétta
                   svarið er {fmt(weakS.pH, 2)}. Munurinn er orðinn stærri en aukastafirnir sem þú
                   gefur upp — sem sagt beinlínis rangt svar, ekki bara ónákvæmt.
@@ -385,36 +393,31 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 Þetta heitir <strong>vatnsrof salta</strong>. Brúin er Ka · Kb = Kw: því veikari sem
                 sýran er, því sterkari er samoka basi hennar.
               </p>
-
-              <button
-                type="button"
-                onClick={armed(onComplete)}
-                className="game-btn mt-5 rounded-lg bg-kvenno-orange px-5 py-2.5 text-white hover:bg-kvenno-orange-600"
-              >
-                Áfram í Æfa
-              </button>
             </div>
           )}
         </div>
 
-        <div className="mt-6 flex justify-between gap-2 border-t border-warm-200 pt-4 phone:mt-4 phone:pt-3">
+        {/* Separate keyed buttons, so the one that replaces "Áfram" on the last
+            step is a new element, not the same one relabelled. */}
+        {last ? (
           <button
+            key="finish"
             type="button"
-            onClick={() => setStep((v) => Math.max(0, v - 1))}
-            disabled={step === 0}
-            className="whitespace-nowrap rounded-lg px-2 py-2 text-sm text-warm-600 hover:text-warm-800 disabled:opacity-40 pointer-coarse:min-h-11 sm:px-4 sm:text-base"
+            onClick={armed(onComplete)}
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
           >
-            ← Fyrra skref
+            Byrja
           </button>
+        ) : (
           <button
+            key="next"
             type="button"
-            onClick={armed(() => setStep((v) => Math.min(STEPS.length - 1, v + 1)))}
-            disabled={step === STEPS.length - 1}
-            className="whitespace-nowrap rounded-lg px-2 py-2 text-sm text-warm-600 hover:text-warm-800 disabled:opacity-40 pointer-coarse:min-h-11 sm:px-4 sm:text-base"
+            onClick={armed(() => setStep(step + 1))}
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
           >
-            Næsta skref →
+            Áfram
           </button>
-        </div>
+        )}
       </div>
     </div>
   );

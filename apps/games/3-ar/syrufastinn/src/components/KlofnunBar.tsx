@@ -7,6 +7,10 @@
  * line*. So the scale runs 0–10 % linearly, which puts the 5 % rule at the
  * halfway mark and makes "inside the rule" a place you can see. Anything above
  * 10 % pins to full width and is labelled with its real value.
+ *
+ * Under the line the bar is indigo and over it amber: green and red are the
+ * verdict panel's alone (`docs/game-ux-standard.md`), and a share over the
+ * line is not a wrong answer.
  */
 
 interface KlofnunBarProps {
@@ -19,6 +23,9 @@ interface KlofnunBarProps {
 }
 
 const SCALE_MAX = 10;
+/** indigo-600 and amber-600. */
+const UNDER = '#4f46e5';
+const OVER = '#d97706';
 
 /**
  * A klofnunarhlutfall as printed, decimal comma and no `%`.
@@ -47,7 +54,7 @@ export function KlofnunBar({ percent, valid, verb = 'klofnar' }: KlofnunBarProps
       >
         <div
           className="klofnun-bar__fill"
-          style={{ width: `${width}%`, backgroundColor: valid ? '#16a34a' : '#dc2626' }}
+          style={{ width: `${width}%`, backgroundColor: valid ? UNDER : OVER }}
         />
         <div className="klofnun-bar__threshold" style={{ left: `${(5 / SCALE_MAX) * 100}%` }} />
       </div>
@@ -56,7 +63,9 @@ export function KlofnunBar({ percent, valid, verb = 'klofnar' }: KlofnunBarProps
           phone instead of running into the two scale ends. */}
       <div className="mt-1 grid grid-cols-[auto_1fr_auto] gap-x-2 text-xs text-warm-600">
         <span className="whitespace-nowrap">0 %</span>
-        <span className={`text-center ${valid ? 'text-green-700' : 'font-semibold text-red-700'}`}>
+        <span
+          className={`text-center ${valid ? 'text-indigo-700' : 'font-semibold text-amber-800'}`}
+        >
           <span className="whitespace-nowrap">{label} %</span> {verb}
           {valid ? '' : ' — yfir mörkunum'}
         </span>

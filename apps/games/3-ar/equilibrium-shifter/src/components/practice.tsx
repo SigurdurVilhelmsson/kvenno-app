@@ -1,6 +1,6 @@
-import { useSyncExternalStore, type Ref } from 'react';
+import type { Ref } from 'react';
 
-import { PHONE_LAND_QUERY, useIsWide } from '@shared/utils';
+import { useColumns } from '@shared/utils';
 
 import type { ShiftDirection } from '../types';
 
@@ -69,16 +69,6 @@ export function DirectionChoice({
   );
 }
 
-const onItsSide = () =>
-  typeof window.matchMedia === 'function' && window.matchMedia(PHONE_LAND_QUERY).matches;
-
-function subscribeSide(onChange: () => void): () => void {
-  if (typeof window.matchMedia !== 'function') return () => {};
-  const list = window.matchMedia(PHONE_LAND_QUERY);
-  list.addEventListener?.('change', onChange);
-  return () => list.removeEventListener?.('change', onChange);
-}
-
 /**
  * True where the reaction and its pictures stand beside the task rather than
  * above it: a phone on its side and a laptop, the two places the card is a
@@ -87,7 +77,5 @@ function subscribeSide(onChange: () => void): () => void {
  * see one column.
  */
 export function useBeside(): boolean {
-  const wide = useIsWide();
-  const land = useSyncExternalStore(subscribeSide, onItsSide, () => false);
-  return land || wide;
+  return useColumns().beside;
 }

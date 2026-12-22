@@ -113,10 +113,19 @@ gives each one second try. A step that must be right before the next opens has `
 `Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it. A typed
 step is the exception, since a number cannot be found by trying: its second wrong try prints the
 values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
-column). A right step opens the next at once, with a line saying so (`Massasúlan er rétt.`). A step
-with two options cannot be won at the second try, since only one option is left: answered wrong, it
-is told why, `Reyna aftur` opens the way on, and the item is not counted. Where such a step is the
-whole item, it has one try and the answer comes with the verdict (Útfellingarhvörf's Beita).
+column; x in Sýrufastinn's Æfa, which the pH is then worked from). A right step opens the next at
+once, with a line saying so (`Massasúlan er rétt.`). A step with two options cannot be won at the
+second try, since only one option is left: answered wrong, it is told why, `Reyna aftur` opens the
+way on, and the item is not counted. Where such a step is the whole item, it has one try and the
+answer comes with the verdict (Útfellingarhvörf's Beita).
+
+A typed number's first wrong verdict names the mistake where the number is one a known mistake
+makes (the square root left out, the minus forgotten, pOH given for pH), and the method otherwise.
+Neither gives the answer, and a test holds that. An entry that is not a number at all (an empty
+field, text the game cannot read, or zero where the quantity cannot be zero) is asked for again in
+a line under the field and uses no try (`EntryAlert`). `Verdict`, `VerdictDetail`, `EntryAlert` and
+`useRetryFocus` in `Practice/StepParts.tsx` are the parts a stepped item is built from, and
+`useColumns` says when the problem stands beside the step being worked.
 
 A step with two options has no second try: the other option is the answer, so `Reyna aftur` would
 hand it over. It is checked once with `Athuga`, the verdict gives the reason, and the next step
@@ -270,6 +279,7 @@ to the count.
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.  |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.            |
+| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.             |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,
