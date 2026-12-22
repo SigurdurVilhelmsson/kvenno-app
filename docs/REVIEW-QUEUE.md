@@ -1806,6 +1806,86 @@ _Hand checks_
 - [ ] With a screen reader: Stig 2's chain in the list of buttons, and a Stig 3 efficiency item,
       whose paths are a group of radio buttons.
 
+**Lotukerfið**
+
+_Wording to read_
+
+- [ ] **Under a question answered on the table:** `Veldu reit í lotukerfinu hér fyrir neðan.` It
+      was `Smelltu á rétt frumefni í lotukerfinu`; a tap now picks a cell and `Athuga` checks it.
+- [ ] **Stig 1, a wrong first try**, which names the pick and not the answer: `Þú valdir kalíum (K).
+Leitaðu að tákninu Na í lotukerfinu.`, `Þú valdir kalíum (K), sem er í lotu 4, flokki 1.` and,
+      where the question asks for a name, `Kalíum hefur táknið K.` After a second wrong try:
+      `Rétt svar: natríum (Na), í lotu 3, flokki 1.`
+- [ ] **Stig 2, a wrong first try**, one reason for each kind of question: `Tegundin ræðst af
+staðsetningunni í lotukerfinu, ekki af nafninu. Málmar eru vinstra megin, málmleysingjar hægra
+megin og efst, og hálfmálmarnir á stiganum þar á milli.`, `Meðalatómmassi vex almennt með
+sætistölunni, svo röðin fylgir lestrarröðinni í lotukerfinu: frá vinstri til hægri eftir
+lotunni og svo niður í næstu.` and `Það er flokkurinn, lóðrétti dálkurinn, sem gefur frumefnum
+svipaða eiginleika. Finndu táknin þrjú í lotukerfinu og sjáðu í hvaða dálki þau standa.`
+- [ ] **Stig 3, a wrong first try:** `Þú valdir argon (Ar), sem hefur sætistöluna 18. Sætistalan,
+fjöldi róteinda, ræður hvaða frumefni þetta er.` and, for a count that is not whole, `Agnir eru
+taldar í heilum tölum.`
+- [ ] **Stig 3, four reasons that printed the sum** (`63 − 29`) and now say it in words, since a
+      second try follows: `Róteindir eru taldar með sætistölunni, ekki massatölunni (63).
+Massatalan telur róteindir og nifteindir saman.`, `Þú gafst upp fjölda róteinda. Sætistalan
+telur róteindirnar; nifteindirnar eru það sem eftir stendur af massatölunni þegar þær eru
+dregnar frá.`, `Massatalan (63) telur róteindir og nifteindir saman. Til að fá nifteindirnar
+einar þarf að draga sætistöluna frá.` and `Hér er lagt saman þar sem á að draga frá. Massatalan
+inniheldur róteindirnar nú þegar, svo sætistalan er dregin frá henni.`
+- [ ] **Stig 3, text that is not a number:** `Þetta er ekki tala. Skrifaðu svarið með tölustöfum,
+til dæmis 12,01.`
+- [ ] **The line that says what the table hides:** `Meðalatómmassinn er falinn þar til svarið er
+komið fram — notaðu regluna um sætistöluna.`, `Flokkalitirnir eru faldir þar til svarið er komið
+fram — notaðu staðsetninguna.` and, in Stig 3, `Meðalatómmassinn er falinn þar til svarið er
+komið fram — reiknaðu hann út frá samsætunum.` They said `þangað til þú hefur svarað`, which a
+      first wrong try would make untrue.
+
+_Rulings_
+
+- [ ] **A tap picks and `Athuga` checks**, in all three levels. Before, a tap on a cell or an
+      option was the answer, so a slip of the finger on a 46 px cell was a wrong answer.
+- [ ] **Every question has a second try, except Stig 2's trend questions**, which have two options.
+      Before, each question was answered once. Under a first wrong try the table stays as it was:
+      the colours or masses a question hides stay hidden, and the answer's cell is not marked.
+- [ ] **No cell or option turns green or red.** The pick has an orange ring; once the answer is out
+      its cell has a blue ring. Before, the right cell turned green and a wrong pick red.
+- [ ] **Stig 1's element card is printed only in one column** (a phone held upright, a tablet). On
+      a laptop the answer is ringed in the table beside the verdict, with its number and mass in
+      the cell; the card would push `Næsta` off a 1366 by 768 screen. Its sentence about the
+      category is then not shown there. Say if it should be.
+- [ ] **Stig 1's hints are as they were:** the period where the question asks for a place, and the
+      first letter of the name in the other two. With a second try that is close to the answer. Say
+      if they should say less.
+- [ ] **Stig 1's reason for a pick next to the answer says so** (`Þú lentir á næsta frumefni við
+hliðina.`), which leaves little to find on the second try. It fires only across the end of a
+      period (neon picked for natríum).
+- [ ] **An opened hint stays on screen until the question is left**, under the verdict too. It used
+      to go at the answer, which moved everything under it.
+- [ ] **The menu lost its tag chips and the "Námsleið" box** under the cards; the standard's menu is
+      one sentence and the cards. The Námsleiðin line and the chapter line are unchanged.
+- [ ] **A phone on its side gets the table beside the question** only when it is narrower than
+      768 px; a wider one held sideways keeps one column, where the table's columns share the
+      width.
+
+_Hand checks_
+
+- [ ] On a phone: one question of each level answered wrong and tried again. In the browser checks
+      every verdict and its buttons were on screen at 360 by 640 and 375 by 548, and a Stig 1
+      question fits whole at 360 by 640. On the smallest phone (375 by 548) `Athuga` is under the
+      fold when a table question opens, by about 25 px, or about 110 px on a level's first
+      question, and comes on screen with the pick. A Stig 2 question opens with its options one
+      scroll under the table, as before.
+- [ ] On a phone held on its side: the question and `Athuga` are beside the table. A verdict longer
+      than the screen is read from its top and `Næsta` is one scroll under it.
+- [ ] On a school laptop (1366 by 768): Stig 1 fits in every state, and so does every question of
+      Stig 2 and Stig 3 before it is answered. Their longest verdicts (an average mass, a second
+      wrong answer with its worked reason) are taller than the window: the page moves by up to
+      about 160 px to `Næsta`, the table stays beside it, and the question goes off the top. At
+      1440 by 900 everything fits.
+- [ ] With a screen reader: a cell reads as a toggle button (`Kolefni (C), sætistala 6`, pressed
+      once picked); after `Athuga` focus is on the verdict (`Niðurstaða`), after `Reyna aftur` on
+      the table or the options, and in Stig 3 in the answer field.
+
 ### C36. Mólhugtakið: the Kanna opening, counting by weighing (2026-12-22)
 
 A new first menu card in Mólhugtakið, for the weeks the spring course gives the mole (3.4): four

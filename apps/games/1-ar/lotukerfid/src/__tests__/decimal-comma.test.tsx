@@ -1,14 +1,15 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { answerAnyhow, next, retry, start } from './play';
 import { Level1 } from '../components/Level1';
 import { generateQuestions as level2Questions } from '../components/Level2';
 import { Level3 } from '../components/Level3';
 import { PeriodicTable } from '../components/PeriodicTable';
 import { ELEMENTS } from '../data/elements';
 
-// Næsta ignores a press within 400 ms of appearing; these tests press it at once.
+// The action row ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
 
 /**
@@ -37,8 +38,14 @@ function decimalPointsOnScreen(): string[] {
   return found;
 }
 
-function playNext() {
-  fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Sjá niðurstöður/ }));
+/** Answers until the answer is out: a wrong first try is followed by a second. */
+function answerOut() {
+  answerAnyhow();
+  if (screen.queryByRole('button', { name: 'Reyna aftur' })) {
+    expect(decimalPointsOnScreen()).toEqual([]);
+    retry();
+    answerAnyhow();
+  }
 }
 
 describe('decimal comma', () => {
@@ -65,35 +72,27 @@ describe('decimal comma', () => {
 
   it('Stig 1 prints the element card with a comma', () => {
     render(<Level1 onBack={() => {}} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
+    start();
 
     for (let i = 0; i < 10; i++) {
-      const option = document.querySelector<HTMLButtonElement>('div.grid.grid-cols-2 > button');
-      if (option) fireEvent.click(option);
-      else fireEvent.click(screen.getByRole('button', { name: /\(H\), sætistala 1,/ }));
-
+      answerOut();
+      // In one column the element's card follows the verdict once the answer is out.
       const card = screen.getByText(/^Meðalatómmassi:/);
       expect(card.textContent).toMatch(/^Meðalatómmassi: \d+(,\d+)? amu$/);
       expect(decimalPointsOnScreen()).toEqual([]);
-      playNext();
+      next();
     }
   });
 
   it('Stig 3 shows no decimal point anywhere on a question screen', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
+    start();
 
     for (let i = 0; i < 12; i++) {
       expect(decimalPointsOnScreen()).toEqual([]);
-      const input = screen.queryByPlaceholderText(/^t\.d\. 12/);
-      if (input) {
-        fireEvent.change(input, { target: { value: '1' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-      } else {
-        fireEvent.click(screen.getByRole('button', { name: /\(H\), sætistala 1,/ }));
-      }
+      answerOut();
       expect(decimalPointsOnScreen()).toEqual([]);
-      playNext();
+      next();
     }
   });
 });

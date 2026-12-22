@@ -1,22 +1,48 @@
-import { isPhone } from '@shared/utils';
+import { useSyncExternalStore } from 'react';
 
 /**
- * Below Tailwind's `md` (48rem) the periodic table keeps 46 px columns and
- * scrolls sideways inside its own box, so a level's feedback lands below the
- * table, out of sight. The game has always scrolled for that layout at every
- * width below md — a small tablet held upright as well as a phone.
+ * A phone on its side, narrower than Tailwind's `md` (48rem).
  *
- * The shared helpers in `@shared/utils` scroll on a phone only (`PHONE_QUERY`).
- * Between them — at least 640 px wide and taller than 500 px, but narrower than
- * md — this is true, and the game keeps doing there exactly what it did before,
- * through the shared helpers with `anyWidth`. On a phone the shared phone
- * behaviour applies instead; from md up nothing scrolls.
+ * Below `md` the periodic table keeps 46 px columns and scrolls sideways inside
+ * its own box, so half the screen's width is enough for it: the question, the
+ * answer and the action row stand on the left and the table on the right, and
+ * all of them show on a screen 340 px tall. From `md` up the table's columns
+ * share its width, and half a phone's width would make them too narrow to read.
  */
-export function tabletBelowMd(): boolean {
+export const PHONE_ON_SIDE_QUERY =
+  '(orientation: landscape) and (max-height: 500px) and (max-width: 767.98px)';
+
+function matches(query: string): boolean {
   return (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
-    window.matchMedia('(max-width: 47.99rem)').matches &&
-    !isPhone()
+    window.matchMedia(query).matches
+  );
+}
+
+function subscribe(query: string) {
+  return (onChange: () => void): (() => void) => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return () => {};
+    }
+    const list = window.matchMedia(query);
+    if (typeof list.addEventListener === 'function') {
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
+    }
+    // Safari before 14 has only the deprecated pair.
+    list.addListener?.(onChange);
+    return () => list.removeListener?.(onChange);
+  };
+}
+
+const subscribeOnSide = subscribe(PHONE_ON_SIDE_QUERY);
+
+/** `PHONE_ON_SIDE_QUERY` as React state. False in jsdom, so tests see one column. */
+export function usePhoneOnSide(): boolean {
+  return useSyncExternalStore(
+    subscribeOnSide,
+    () => matches(PHONE_ON_SIDE_QUERY),
+    () => false
   );
 }

@@ -115,6 +115,14 @@ left with the verdict under it and the control and the action row on the right. 
 tall by a picture the verdict can end below the screen; the frame then moves the page by the least
 that shows it.
 
+An answer given on a view (a cell of the periodic table in Lotukerfið) is a pick like an option: a
+tap picks the cell, with an orange ring, the pick can be changed, and nothing is checked before
+`Athuga`. No cell is coloured right or wrong; once the answer is out its cell has a blue ring. What
+the view hides so as not to answer the question stays hidden until then, so a second try is not read
+off it. A view that needs most of a screen's width has the right column to itself on a laptop, with
+the prompt, the verdict and the action row on the left, and stays in place (`sticky`) where a long
+verdict moves the page.
+
 A control that stays live (a beaker set to a target concentration in Lausnir) is committed only
 when it is right. A miss is a `Rangt` verdict that says which way it is off and goes when the control
 moves; the row keeps `Athuga` and has no `Reyna aftur`, since nothing was closed. Such a section
@@ -290,6 +298,7 @@ to the count.
 | `1-ar/utfellingarhvorf`      | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?      |
 | `1-ar/lausnir`               | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
 | `1-ar/dimensional-analysis`  | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
+| `1-ar/lotukerfid`            | Aligned: menu, Stig 1 to 3.                                                |
 | `1-ar/molmassi`              | Kanna (four predictions, Mólvogin) and its card aligned. Stig 1 to 3 not.  |
 | `2-ar/hess-law`              | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.  |
 | `3-ar/gas-law-challenge`     | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
