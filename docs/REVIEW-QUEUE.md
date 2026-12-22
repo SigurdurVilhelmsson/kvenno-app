@@ -1639,6 +1639,80 @@ _Hand checks_
       verdict and the slider can be reached again; `Kanna leysni` opens a dialog and `Loka` returns
       focus to the button.
 
+**Einingagreining**
+
+_Wording to read_
+
+- [ ] **Stig 0, a wrong first count:** `Hér reynir á reglu 3: …` with the rule's own title. After a
+      second wrong try: `Rétt svar: 4.` and the item's own reason.
+- [ ] **Stig 0, a wrong first try at an arithmetic item:** `Í margföldun og deilingu ræður sú mæling
+sem hefur fæsta markverða stafi. Teldu þá í hvorri tölu.` and `Í samlagningu og frádrætti ræður
+sú tala sem hefur fæsta aukastafi. Teldu aukastafina í hvorri tölu.` Item a3, whose factor is
+      exact, has its own: `Aðeins mælingar takmarka svarið. Hvor talan hér er mæling og hvor er
+skilgreining?`
+- [ ] **Stig 0's result screen** carries the sentence the level closed with before, `Þú kannt nú
+regluna sem Stig 3 dæmir þig á. Mundu tvennt: …`, with `Mundu` where it said `Munaðu`.
+- [ ] **Stig 1's teaching page:** `Þú getur alltaf beðið um vísbendingu. Hún birtist líka sjálf ef
+þú reynir nokkrum sinnum.` Its result screen: `Þú kláraðir allar 6 áskoranirnar. Þetta lærðir
+þú:` with the four lines the level closed with, and `Næsta skref: Stig 2. Þar byggir þú keðjur
+úr umreikningsstuðlum.`
+- [ ] **Stig 1's fraction challenge:** the button that clears the fraction says `Hreinsa`. It said
+      `Byrja upp á nýtt`, which the standard keeps for nothing.
+- [ ] **Stig 2, the right chain with a wrong number:** `Keðjan er rétt en lokagildið ekki. Reiknaðu
+það aftur.` After a second wrong try: `Rétt svar: 500 mg × (1 g / 1000 mg) = 0,5 g.`
+- [ ] **Stig 3's teaching page:** `Veldu leiðina með fæstum skrefum. Allar réttar leiðir gefa sama
+svar, en í styttri leið er færra sem getur farið úrskeiðis.` It said that shorter routes give
+      more precise results, which the level's own solutions contradict.
+- [ ] **Stig 3, a wrong first try at a number:** `Tölustafirnir eru réttir en talan er ekki af réttri
+stærð. Athugaðu hvort hver stuðull snýr rétt.` where the answer is off by a power of ten,
+      `Hér á svarið að vera heil tala.` where a whole number is asked, and otherwise `Farðu aftur
+yfir útreikninginn: hvaða einingar styttast út og hvaða eining verður eftir?`
+- [ ] **Stig 3, an efficiency item:** `Leiðin er sú stysta.` with `Reiknaðu lokagildið aftur.`;
+      `Gildið er rétt, en önnur leið notar færri skref.` with `Teldu skrefin í hverri leið.`;
+      `Önnur leið notar færri skref, og lokagildið er ekki rétt.` with `Teldu skrefin og reiknaðu
+aftur.`
+- [ ] **Stig 3, a reverse item:** right, `Þessi leið gefur lokagildið.`; wrong, `Með þeirri leið
+verður talan …, en nemandinn endaði með …` with the number the chosen route gives and the
+      number the item states, and then `Rétt svar: …`
+
+_Rulings_
+
+- [ ] **Stig 3 still requires a written explanation, and nothing reads it.** It was a fifth of the
+      composite score, by length. With the score gone it is a box that must be filled before
+      `Athuga`. Say whether it stays required, becomes optional or goes.
+- [ ] **A Stig 3 efficiency item counts only with the shortest path chosen and the right number.**
+      Before, the number carried most of the item's score and the path a tenth. This is the one
+      change to what counts as right.
+- [ ] **Stig 3's composite score and its mastery line are gone**, as the standard has one result,
+      `N af M rétt`. Stig 2's 80 % mastery sentence went the same way.
+- [ ] **A Stig 3 reverse item has one try**, since it chooses between two routes.
+- [ ] **Stig 0 is one counted run of 16 with a second try.** It was three parts, a `Svara` button
+      and one try, and ended `Stigi 0 lokið`.
+- [ ] **Stig 2 gives a second try**, and the chain stays on screen, locked, under the verdict. The
+      chips of related concepts and the "next steps" lines under a right answer are gone.
+- [ ] **Hitastig has no third try.** It let a student go on trying after the answer was shown,
+      uncounted.
+- [ ] **Hittni og nákvæmni's first wrong verdict is the item's hint** (which half was misjudged).
+- [ ] **Every counted card keeps the best run**, Mælibekkurinn's included; the two practices showed
+      the latest.
+- [ ] **The site header is on the menu only**, so a section has no language switcher. Every level
+      was hardcoded Icelandic already.
+- [ ] **The game keeps its own colours for a fraction**, blue over green, in the factor blocks and
+      the unit view, and Stig 1's challenge views keep theirs. The standard keeps green for a
+      verdict. Say if they should be recoloured.
+
+_Hand checks_
+
+- [ ] On a phone: one item of each level answered wrong and tried again, and Stig 2's chain built
+      by tapping. In the browser checks every verdict and its buttons were on screen at 360 by 640,
+      390 by 664 and 375 by 548. `Athuga` is up to two scrolls under the item in Stig 2, as before,
+      and one in Stig 3, where it was two.
+- [ ] On a school laptop (1366 by 768): every item of every section fits before it is answered.
+      After `Athuga` the page moves by up to about 115 px in Stig 2 and Stig 3 to show the verdict
+      under the item; Stig 3's worked solution is read by scrolling.
+- [ ] With a screen reader: Stig 2's chain in the list of buttons, and a Stig 3 efficiency item,
+      whose paths are a group of radio buttons.
+
 ### C36. Mólhugtakið: the Kanna opening, counting by weighing (2026-12-22)
 
 A new first menu card in Mólhugtakið, for the weeks the spring course gives the mole (3.4): four

@@ -1,5 +1,8 @@
 /**
- * Scoring and mastery utility functions for dimensional analysis game
+ * What is left of the game's scoring: the significant-figure counter under its
+ * old name. The composite score of Stig 3 (answer, method, explanation length,
+ * efficiency) went when the level moved onto `docs/game-ux-standard.md`
+ * (2026-12-22): an item is right or it is not, and the level ends `N af M rétt`.
  */
 
 /**
@@ -13,33 +16,3 @@
  * the rules live. It throws on input that is not a written number.
  */
 export { countSigFigs as countSignificantFigures } from './sigfigs';
-
-/**
- * Score an explanation text — gives full credit for genuine effort.
- *
- * We can't meaningfully grade free-text Icelandic explanations with keyword
- * matching. Instead: any substantive attempt (20+ chars, at least 3 words)
- * gets full credit. This encourages reflection without false precision.
- */
-export function scoreExplanation(explanationText: string, _problemType: string): number {
-  const text = explanationText.trim();
-  if (text.length < 10) return 0;
-
-  const wordCount = text.split(/\s+/).filter(Boolean).length;
-  if (wordCount < 3) return 0.3; // Minimal attempt
-  if (text.length < 20) return 0.5; // Brief but present
-  return 1.0; // Genuine effort — full credit
-}
-
-/**
- * Calculate composite score from individual components
- * Weighted: answer 40%, method 30%, explanation 20%, efficiency 10%
- */
-export function calculateCompositeScore(
-  answerScore: number,
-  methodScore: number,
-  explanationScore: number,
-  efficiencyScore: number = 0
-): number {
-  return answerScore * 0.4 + methodScore * 0.3 + explanationScore * 0.2 + efficiencyScore * 0.1;
-}

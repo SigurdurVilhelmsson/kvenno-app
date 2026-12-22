@@ -1,12 +1,18 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import {
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
-  revealInline,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  useIsWide,
+  useScreenTop,
   type ScientificEntry,
 } from '@shared/utils';
 
@@ -27,26 +33,52 @@ import { countSigFigs, readWritten, toggleSign } from '../utils/sigfigs';
  *
  * Siggi's ruling, 2026-09-19: significant figures live inside Einingagreining,
  * not in a game of their own. This is the teaching this game was missing while
- * already marking students on it — `Level3.tsx` shows a red panel when the
- * figure count is wrong, and nothing had ever explained the rule.
+ * already marking students on it — `Level3.tsx` shows a panel when the figure
+ * count is wrong, and nothing had ever explained the rule.
  *
- * Four steps, teach-before-test: read the rules, count them, write a number to
- * a given precision, then the two arithmetic rules. **No score and no timer** —
- * this is a learning phase, per the April 2026 structure, so the footer counts
- * progress and nothing else.
+ * A teaching page with the four rules, then one practice run in three parts
+ * (`docs/game-ux-standard.md`): count the figures, write a number to a given
+ * precision, then the two arithmetic rules. Every item is committed with
+ * `Athuga`; a wrong first try is told which rule or which slip to look at,
+ * never the answer; a right second try counts; a second wrong try prints the
+ * answer. The run ends on the result screen, `N af M rétt`.
  */
 
-type Step = 'reglur' | 'telja' | 'namunda' | 'reikna' | 'lokid';
+type Part = 'telja' | 'namunda' | 'reikna';
 
-const STEPS: { id: Step; label: string }[] = [
-  { id: 'reglur', label: 'Reglurnar' },
+const PARTS: { id: Part; label: string }[] = [
   { id: 'telja', label: 'Teldu' },
   { id: 'namunda', label: 'Námundaðu' },
   { id: 'reikna', label: 'Reiknireglurnar' },
 ];
 
+type Item =
+  | { part: 'telja'; item: CountItem }
+  | { part: 'namunda'; item: RoundItem }
+  | { part: 'reikna'; item: ArithmeticItem };
+
+/** The run, in teaching order: the pairs in the data are deliberate. */
+export const STIG0_ITEMS: Item[] = [
+  ...COUNT_ITEMS.map((item) => ({ part: 'telja' as const, item })),
+  ...ROUND_ITEMS.map((item) => ({ part: 'namunda' as const, item })),
+  ...ARITHMETIC_ITEMS.map((item) => ({ part: 'reikna' as const, item })),
+];
+
+const TITLE = 'Stig 0: Markverðir stafir';
+
+/** What a first wrong try at an arithmetic item is told, by the rule it tests. */
+const ARITHMETIC_NUDGE: Record<ArithmeticItem['kind'], string> = {
+  margfeldi:
+    'Í margföldun og deilingu ræður sú mæling sem hefur fæsta markverða stafi. Teldu þá í hvorri tölu.',
+  summa:
+    'Í samlagningu og frádrætti ræður sú tala sem hefur fæsta aukastafi. Teldu aukastafina í hvorri tölu.',
+};
+
+const ORANGE =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+
 interface Props {
-  onComplete: (progress: { mastered: boolean }) => void;
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
@@ -180,413 +212,366 @@ export const WRITTEN_NUMBER_HELP = 'Skildu veldisvísinn eftir auðan ef þú sk
 export const WRITTEN_NUMBER_UNREADABLE =
   'Þetta er ekki hægt að lesa sem tölu. Skrifaðu aðeins tölustafi og kommu í fyrri reitinn og veldisvísinn í þann seinni.';
 
-function ChoiceRow({
+/** The choices of a counting or an arithmetic item: one row of numbers. */
+function NumberChoices({
   options,
   chosen,
-  answer,
+  disabled,
+  labelledBy,
+  groupRef,
   onChoose,
 }: {
   options: number[];
   chosen: number | null;
-  answer: number;
-  onChoose: (n: number) => void;
-}) {
-  return (
-    <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap">
-      {options.map((n) => {
-        const picked = chosen === n;
-        const shade =
-          chosen === null
-            ? 'bg-white hover:bg-orange-50 border-warm-300'
-            : n === answer
-              ? 'bg-green-100 border-green-500'
-              : picked
-                ? 'bg-red-100 border-red-400'
-                : 'bg-white border-warm-200 opacity-60';
-        return (
-          <button
-            key={n}
-            type="button"
-            disabled={chosen !== null}
-            onClick={() => onChoose(n)}
-            className={`game-btn h-14 w-full rounded-lg border-2 text-lg font-semibold sm:w-14 ${shade}`}
-            aria-label={`${n}`}
-          >
-            {n}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * The verdict, and the region focus moves to after an answer (design P3): a
- * group named by its own first line, so a second Enter lands on nothing.
- */
-function Verdict({
-  ok,
-  children,
-  groupRef,
-}: {
-  ok: boolean;
-  children: React.ReactNode;
+  disabled: boolean;
+  labelledBy: string;
   groupRef: React.Ref<HTMLDivElement>;
+  onChoose: (n: number) => void;
 }) {
   return (
     <div
       ref={groupRef}
+      role="radiogroup"
       tabIndex={-1}
-      role="group"
-      aria-labelledby="da-l0-verdict"
-      className={`mt-4 rounded-lg border p-4 text-sm focus:outline-none phone:mt-3 phone:p-3 ${
-        ok
-          ? 'border-green-200 bg-green-50 text-green-900'
-          : 'border-amber-300 bg-amber-50 text-amber-900'
-      }`}
+      aria-labelledby={labelledBy}
+      className="grid grid-cols-5 gap-2 outline-none"
     >
-      <p id="da-l0-verdict" className="mb-1 font-semibold">
-        {ok ? 'Rétt' : 'Ekki alveg'}
-      </p>
-      {children}
+      {options.map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={chosen === n}
+          disabled={disabled}
+          onClick={() => onChoose(n)}
+          className={`h-14 w-full rounded-lg border-2 text-lg font-semibold transition-colors disabled:cursor-not-allowed phone:h-12 ${
+            chosen === n
+              ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+              : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
+          }`}
+        >
+          {n}
+        </button>
+      ))}
     </div>
   );
 }
 
 export function Level0SigFigs({ onComplete, onBack }: Props) {
-  const [step, setStep] = useState<Step>('reglur');
-  const [index, setIndex] = useState(0);
+  const [teaching, setTeaching] = useState(true);
+  const run = usePracticeRun(STIG0_ITEMS.length);
+  const { index, answered, done, correctCount, total } = run;
   const [chosen, setChosen] = useState<number | null>(null);
   const [entry, setEntry] = useState<ScientificEntry>({ mantissa: '', exponent: '' });
-  const [verdict, setVerdict] = useState<WrittenVerdict | null>(null);
-  // An unreadable entry is not an answer: it is sent back for editing, and
-  // editing clears the prompt.
-  const answered = verdict !== null && verdict !== 'ogilt';
+  // How the written answer last checked was judged, and whether what is in the
+  // fields could not be read. An unreadable entry is not an answer: it is sent
+  // back for editing, and editing clears the note.
+  const [written, setWritten] = useState<WrittenVerdict | null>(null);
+  const [unreadable, setUnreadable] = useState(false);
+  const [retries, setRetries] = useState(0);
+  const choicesRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const wide = useIsWide();
 
-  const edit = (patch: Partial<ScientificEntry>) => {
-    setEntry((current) => ({ ...current, ...patch }));
-    setVerdict((current) => (current === 'ogilt' ? null : current));
-  };
+  // The teaching page, the practice and the result each replace the screen: it
+  // opens at its heading.
+  useScreenTop(teaching ? 'teach' : done ? 'done' : 'play', { anyWidth: true });
 
-  const advance = (list: unknown[], next: Step) => {
+  // The result is recorded as its screen opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const reset = () => {
     setChosen(null);
     setEntry({ mantissa: '', exponent: '' });
-    setVerdict(null);
-    if (index + 1 < list.length) setIndex(index + 1);
-    else {
-      setIndex(0);
-      setStep(next);
+    setWritten(null);
+    setUnreadable(false);
+  };
+
+  if (teaching) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <SectionBar title={TITLE} onBack={onBack} />
+        <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
+          <p className="mb-4 text-warm-700">
+            Mæling segir tvennt: hvað hún er, og hversu nákvæm hún er.{' '}
+            <strong>Markverðir stafir</strong> eru hvernig við skrifum það seinna niður. Í Stigi 3 í
+            þessum leik ertu þegar dæmd/ur á þá — hér er reglan sjálf.
+          </p>
+          <div className="space-y-4 phone:space-y-3">
+            {RULES.map((rule) => (
+              <div
+                key={rule.n}
+                className="rounded-lg border border-warm-200 bg-warm-50 p-4 phone:p-3"
+              >
+                <h2 className="font-semibold text-warm-800">
+                  {rule.n}. {rule.title}
+                </h2>
+                <p className="mt-1 text-sm text-warm-600">{rule.body}</p>
+                <ul className="mt-2 space-y-1">
+                  {rule.examples.map((ex) => (
+                    <li key={ex.written} className="text-sm">
+                      <code className="rounded bg-white px-2 py-0.5 font-mono">{ex.written}</code>
+                      <strong className="mx-2">{ex.count}</strong>
+                      <span className="text-warm-500">{ex.why}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 phone:p-3">
+            <strong>Af hverju skiptir þetta máli?</strong> Vog sem sýnir 2,50 g segir að massinn
+            liggi milli 2,495 og 2,505 g. Skrifirðu 2,5 g hefurðu sagt milli 2,45 og 2,55 — tíu
+            sinnum grófari fullyrðing um sömu mælinguna.
+          </div>
+        </div>
+        <button type="button" onClick={() => setTeaching(false)} className={ORANGE}>
+          Byrja
+        </button>
+      </div>
+    );
+  }
+
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={correctCount}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          reset();
+          run.restart();
+        }}
+      >
+        Þú kannt nú regluna sem Stig 3 dæmir þig á. Mundu tvennt: í margföldun og deilingu ræður
+        fæsti fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti fæsti fjöldi{' '}
+        <strong>aukastafa</strong> — og umreikningsstuðlar eins og 1000 mg í grammi eru
+        skilgreiningar, ekki mælingar, svo þeir takmarka ekkert.
+      </ResultScreen>
+    );
+  }
+
+  const current = STIG0_ITEMS[index];
+  const known = run.isRight || run.showAnswer;
+
+  const edit = (patch: Partial<ScientificEntry>) => {
+    setEntry((now) => ({ ...now, ...patch }));
+    setUnreadable(false);
+  };
+
+  const check = () => {
+    if (answered) return;
+    if (current.part === 'namunda') {
+      if (entry.mantissa.trim() === '') return;
+      const verdict = checkWritten(entry, current.item);
+      if (verdict === 'ogilt') {
+        setUnreadable(true);
+        return;
+      }
+      setWritten(verdict);
+      run.check(verdict === 'rett');
+      return;
     }
+    if (chosen === null) return;
+    run.check(chosen === current.item.answer);
+  };
+  const retry = () => {
+    // The wrong choice is cleared; a written answer stays in its fields to be mended.
+    setChosen(null);
+    run.retry();
+    setRetries((n) => n + 1);
+  };
+  const next = () => {
+    reset();
+    run.next();
   };
 
-  const countItem: CountItem = COUNT_ITEMS[index];
-  const roundItem: RoundItem = ROUND_ITEMS[index];
-  const arithItem: ArithmeticItem = ARITHMETIC_ITEMS[index];
-
-  // Each new step and each new question: on a phone the card's top comes back
-  // under the header, and focus moves to the question's first line.
-  const itemKey = `${step}:${index}`;
-  const cardRef = useItemTop<HTMLDivElement>(itemKey);
-
-  // The step pills are one sideways-scrolling row on a phone: keep the
-  // current one in view.
-  const currentPillRef = useRef<HTMLLIElement>(null);
-  useLayoutEffect(() => {
-    revealInline(currentPillRef.current, { inline: 'nearest' });
-  }, [step]);
-
-  // After an answer: on a phone, the question through "Næsta" if it fits, else
-  // the verdict at the top; focus moves to the verdict, not to "Næsta".
-  const committed = step === 'namunda' ? answered : chosen !== null;
-  const promptRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(committed, () => ({
-    bottom: nextRef.current,
-    tops: [promptRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  // "Næsta" renders where a finger just tapped an answer: ignore it for 400 ms.
-  const armed = useArmedAfter(400, `${itemKey}:${committed}`);
-
-  const answerRound = () => {
-    if (answered || entry.mantissa.trim() === '') return;
-    setVerdict(checkWritten(entry, roundItem));
+  // What was wrong with a written answer, in words that keep the answer back.
+  const slip = (item: RoundItem): string => {
+    if (written === 'stafir') {
+      return (
+        `Talan þín er rétt en hún er ekki skrifuð með ${item.figures} markverðum stöfum. ` +
+        'Núll aftast er ekki skraut — það er hluti af fullyrðingunni um nákvæmni.' +
+        (/^[+-]?\d+[.,]$/.test(entry.mantissa.trim())
+          ? ' Komma aftast, án tölustafa á eftir, breytir engu (regla 4).'
+          : '')
+      );
+    }
+    if (written === 'veldi') {
+      return entry.exponent.trim() === '' &&
+        dotReadAsDecimal(
+          entry.mantissa,
+          readWritten(entry)?.value ?? Number.NaN,
+          Number(item.value.toPrecision(item.figures)),
+          (a, b) => Math.abs(a - b) <= 1e-9 * Math.abs(b)
+        )
+        ? dotReadAsDecimalNote(entry.mantissa)
+        : 'Talan er ekki af réttri stærð. Athugaðu veldisvísinn og hvar komman stendur.';
+    }
+    return 'Námundunin sjálf stemmir ekki.';
   };
+
+  // The panel prints `Rétt!` or `Rangt` itself; this is the reason under it.
+  let explanation: string;
+  if (current.part === 'telja') {
+    const { item } = current;
+    const counted = `${item.written} hefur ${item.answer} markverða stafi (regla ${item.rule}).`;
+    explanation = run.isRight
+      ? counted
+      : run.showAnswer
+        ? `Rétt svar: ${item.answer}. ${item.misconception ?? counted}`
+        : `Hér reynir á reglu ${item.rule}: ${RULES[item.rule - 1].title}.`;
+  } else if (current.part === 'namunda') {
+    const { item } = current;
+    explanation = run.isRight
+      ? `Svarið er ${item.answer}.`
+      : run.showAnswer
+        ? `Rétt svar: ${item.answer}. ${slip(item)}`
+        : slip(item);
+  } else {
+    const { item } = current;
+    explanation = run.isRight
+      ? item.explanation
+      : run.showAnswer
+        ? `Rétt svar: ${item.answer}. ${item.explanation}`
+        : (item.nudge ?? ARITHMETIC_NUDGE[item.kind]);
+  }
+
+  const questionId = 'da-l0-question';
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-6 flex items-baseline justify-between gap-3 phone:mb-3">
-          <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:text-lg">
-            Stig 0 — Markverðir stafir
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline"
+    <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
+      <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+      {/* Which of the three parts this item belongs to. Not buttons: the run
+          goes through them in order. */}
+      <ol className="mb-3 flex flex-wrap gap-2 text-xs phone:mb-2 phone:gap-1.5">
+        {PARTS.map((part) => (
+          <li
+            key={part.id}
+            aria-current={part.id === current.part ? 'step' : undefined}
+            className={`rounded-full px-3 py-1 phone:px-2.5 ${
+              part.id === current.part
+                ? 'bg-warm-700 font-semibold text-white'
+                : 'bg-warm-100 text-warm-600'
+            }`}
           >
-            Til baka
-          </button>
-        </div>
+            {part.label}
+          </li>
+        ))}
+      </ol>
 
-        {/* On a phone the pills stay on one row, scrolling sideways, with the
-            current one kept in view. */}
-        <ol className="mb-6 flex flex-wrap gap-2 text-xs phone:mb-3 phone:flex-nowrap phone:gap-1.5 phone:overflow-x-auto">
-          {STEPS.map((s) => (
-            <li
-              key={s.id}
-              ref={s.id === step ? currentPillRef : undefined}
-              aria-current={s.id === step ? 'step' : undefined}
-              className={`rounded-full px-3 py-1 phone:shrink-0 phone:px-2.5 ${
-                s.id === step
-                  ? 'bg-orange-100 font-semibold text-orange-800'
-                  : 'bg-warm-100 text-warm-500'
-              }`}
-            >
-              {s.label}
-            </li>
-          ))}
-        </ol>
-
-        {step === 'reglur' && (
-          <div>
-            <p className="mb-4 text-warm-700">
-              Mæling segir tvennt: hvað hún er, og hversu nákvæm hún er.{' '}
-              <strong>Markverðir stafir</strong> eru hvernig við skrifum það seinna niður. Í Stigi 3
-              í þessum leik ertu þegar dæmd/ur á þá — hér er reglan sjálf.
-            </p>
-            <div className="space-y-4">
-              {RULES.map((rule) => (
-                <div key={rule.n} className="rounded-lg border border-warm-200 bg-warm-50 p-4">
-                  <h3 className="font-semibold text-warm-800">
-                    {rule.n}. {rule.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-warm-600">{rule.body}</p>
-                  <ul className="mt-2 space-y-1">
-                    {rule.examples.map((ex) => (
-                      <li key={ex.written} className="text-sm">
-                        <code className="rounded bg-white px-2 py-0.5 font-mono">{ex.written}</code>
-                        <strong className="mx-2">{ex.count}</strong>
-                        <span className="text-warm-500">{ex.why}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-              <strong>Af hverju skiptir þetta máli?</strong> Vog sem sýnir 2,50 g segir að massinn
-              liggi milli 2,495 og 2,505 g. Skrifirðu 2,5 g hefurðu sagt milli 2,45 og 2,55 — tíu
-              sinnum grófari fullyrðing um sömu mælinguna.
-            </div>
-            <button
-              onClick={() => setStep('telja')}
-              className="game-btn mt-6 rounded-lg px-6 py-3 font-semibold text-white"
-              style={{ backgroundColor: '#f36b22' }}
-            >
-              Áfram í æfingu
-            </button>
-          </div>
-        )}
-
-        {step === 'telja' && (
-          <div>
-            <div ref={promptRef}>
-              <p data-item-start className="mb-2 text-sm text-warm-500 phone:mb-1">
-                Spurning {index + 1} af {COUNT_ITEMS.length}
-              </p>
-              <p className="mb-4 text-warm-700 phone:mb-2">
-                Hversu marga markverða stafi hefur þessi tala?
-              </p>
-              <p className="mb-6 rounded-lg bg-warm-50 px-4 py-6 text-center font-mono text-4xl text-warm-900 phone:mb-3 phone:py-4">
-                {countItem.written}
-              </p>
-            </div>
-            <ChoiceRow
-              options={[1, 2, 3, 4, 5]}
-              chosen={chosen}
-              answer={countItem.answer}
-              onChoose={setChosen}
-            />
-            {chosen !== null && (
-              <Verdict ok={chosen === countItem.answer} groupRef={verdictRef}>
-                <p>
-                  {countItem.written} hefur <strong>{countItem.answer}</strong> markverða stafi —
-                  regla {countItem.rule}.
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={String(index)}
+          answered={answered}
+          retries={retries}
+          retryFocus={() =>
+            current.part === 'namunda'
+              ? (fieldsRef.current?.querySelector('input') ?? null)
+              : choicesRef.current
+          }
+          prompt={
+            current.part === 'namunda' ? (
+              <div>
+                <p className="mb-3 text-warm-700 phone:mb-2">{current.item.context}</p>
+                <p id={questionId} className="font-semibold text-warm-800">
+                  Skrifaðu töluna með {current.item.figures} markverðum stöfum.
                 </p>
-                {chosen !== countItem.answer && countItem.misconception && (
-                  <p className="mt-2">{countItem.misconception}</p>
-                )}
-              </Verdict>
-            )}
-            {chosen !== null && (
-              <button
-                ref={nextRef}
-                onClick={armed(() => advance(COUNT_ITEMS, 'namunda'))}
-                className="game-btn mt-4 rounded-lg bg-warm-800 px-5 py-2 font-semibold text-white phone:mt-3"
-              >
-                {index + 1 < COUNT_ITEMS.length ? 'Næsta' : 'Áfram'}
-              </button>
-            )}
-          </div>
-        )}
-
-        {step === 'namunda' && (
-          <div>
-            <div ref={promptRef}>
-              <p data-item-start className="mb-2 text-sm text-warm-500 phone:mb-1">
-                Spurning {index + 1} af {ROUND_ITEMS.length}
-              </p>
-              <p className="mb-4 text-warm-700 phone:mb-2">{roundItem.context}</p>
-              <p className="mb-4 text-warm-700 phone:mb-2">
-                Skrifaðu töluna með <strong>{roundItem.figures}</strong> markverðum stöfum.
-              </p>
-            </div>
-            {/* The same row on every item, so its shape says nothing about which
-                one wants a power of ten. Enter in either field sends it. */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
-              <WrittenNumberRow
-                entry={entry}
-                onChange={edit}
-                disabled={answered}
-                digitsLabel="Svarið þitt"
-                onEnter={answerRound}
-                enterKeyHint="done"
-              />
-              {!answered && (
-                <button
-                  key="check"
-                  onClick={answerRound}
-                  disabled={entry.mantissa.trim() === ''}
-                  className="game-btn rounded-lg px-5 py-2 font-semibold text-white disabled:opacity-40"
-                  style={{ backgroundColor: '#f36b22' }}
+              </div>
+            ) : (
+              <div>
+                <p id={questionId} className="mb-3 font-semibold text-warm-800 phone:mb-2">
+                  {current.part === 'telja'
+                    ? 'Hversu marga markverða stafi hefur þessi tala?'
+                    : current.item.kind === 'margfeldi'
+                      ? 'Hversu marga markverða stafi má svarið hafa?'
+                      : 'Hversu marga AUKASTAFI má svarið hafa?'}
+                </p>
+                <p
+                  className={`rounded-lg bg-warm-50 px-4 py-6 text-center font-mono text-warm-900 phone:py-4 ${
+                    current.part === 'telja' ? 'text-4xl phone:text-3xl' : 'text-2xl phone:text-xl'
+                  }`}
                 >
-                  Svara
-                </button>
-              )}
-            </div>
-            <p className="mt-2 text-xs text-warm-500">{WRITTEN_NUMBER_HELP}</p>
-            {verdict === 'ogilt' && (
-              <p className="mt-2 text-sm text-amber-800">{WRITTEN_NUMBER_UNREADABLE}</p>
-            )}
-            {answered && (
-              <Verdict ok={verdict === 'rett'} groupRef={verdictRef}>
-                <p>
-                  Svarið er <strong>{roundItem.answer}</strong>.
+                  {current.part === 'telja' ? current.item.written : current.item.expression}
                 </p>
-                {verdict === 'stafir' && (
-                  <p className="mt-2">
-                    Talan þín er rétt en hún er ekki skrifuð með {roundItem.figures} markverðum
-                    stöfum. Núll aftast er ekki skraut — það er hluti af fullyrðingunni um nákvæmni.
-                    {/^[+-]?\d+[.,]$/.test(entry.mantissa.trim()) &&
-                      ' Komma aftast, án tölustafa á eftir, breytir engu (regla 4).'}
+              </div>
+            )
+          }
+          control={
+            current.part === 'namunda' ? (
+              // The same row on every item, so its shape says nothing about
+              // which one wants a power of ten. Enter in either field sends it.
+              <div ref={fieldsRef}>
+                <WrittenNumberRow
+                  entry={entry}
+                  onChange={edit}
+                  disabled={answered}
+                  digitsLabel="Svarið þitt"
+                  onEnter={check}
+                  enterKeyHint="done"
+                />
+                <p className="mt-2 text-xs text-warm-500">{WRITTEN_NUMBER_HELP}</p>
+                {unreadable && (
+                  <p role="status" className="mt-2 text-sm text-amber-800">
+                    {WRITTEN_NUMBER_UNREADABLE}
                   </p>
                 )}
-                {verdict === 'veldi' && (
-                  <p className="mt-2">
-                    {entry.exponent.trim() === '' &&
-                    dotReadAsDecimal(
-                      entry.mantissa,
-                      readWritten(entry)?.value ?? Number.NaN,
-                      Number(roundItem.value.toPrecision(roundItem.figures)),
-                      (a, b) => Math.abs(a - b) <= 1e-9 * Math.abs(b)
-                    )
-                      ? dotReadAsDecimalNote(entry.mantissa)
-                      : 'Talan er ekki af réttri stærð. Athugaðu veldisvísinn og hvar komman stendur.'}
-                  </p>
-                )}
-                {verdict === 'gildi' && <p className="mt-2">Námundunin sjálf stemmir ekki.</p>}
+              </div>
+            ) : (
+              <NumberChoices
+                options={current.part === 'telja' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4]}
+                chosen={chosen}
+                disabled={answered}
+                labelledBy={questionId}
+                groupRef={choicesRef}
+                onChoose={setChosen}
+              />
+            )
+          }
+          verdict={
+            answered ? (
+              <div className="space-y-2">
+                <FeedbackPanel
+                  key={`${index}-${run.attempts}`}
+                  feedback={{ isCorrect: run.isRight, explanation }}
+                  config={{ showExplanation: true }}
+                />
                 {/* Rule 4 as the book frames it (decision 32 (b)): a whole
                     number's trailing zeros are ambiguous, and standard form
-                    (`staðalform`, decision 33) settles it. */}
-                {roundItem.answer.includes('×') && (
-                  <p className="mt-2">
+                    (`staðalform`, decision 33) settles it. It quotes the
+                    answer, so it waits until the answer is known. */}
+                {current.part === 'namunda' && known && current.item.answer.includes('×') && (
+                  <p className="rounded-lg border border-warm-200 bg-warm-50 p-3 text-sm text-warm-800">
                     Skrifuð sem{' '}
                     <code>
-                      {formatDecimal(Number(roundItem.value.toPrecision(roundItem.figures)))}
+                      {formatDecimal(Number(current.item.value.toPrecision(current.item.figures)))}
                     </code>{' '}
                     yrði talan lesin með færri markverðum stöfum, því óvíst er hvort núll aftast í
                     heilli tölu voru mæld og þá teljast þau ekki (regla 4). Staðalform sker úr:{' '}
-                    <code className="whitespace-nowrap">{roundItem.answer}</code>, þar sem allir
+                    <code className="whitespace-nowrap">{current.item.answer}</code>, þar sem allir
                     tölustafirnir framan við <span className="whitespace-nowrap">× 10</span> eru
                     markverðir.
                   </p>
                 )}
-              </Verdict>
-            )}
-            {answered && (
-              <div>
-                <button
-                  key="next"
-                  ref={nextRef}
-                  onClick={armed(() => advance(ROUND_ITEMS, 'reikna'))}
-                  className="game-btn mt-4 rounded-lg bg-warm-800 px-5 py-2 font-semibold text-white phone:mt-3"
-                >
-                  {index + 1 < ROUND_ITEMS.length ? 'Næsta' : 'Áfram'}
-                </button>
               </div>
-            )}
-          </div>
-        )}
-
-        {step === 'reikna' && (
-          <div>
-            <div ref={promptRef}>
-              <p data-item-start className="mb-2 text-sm text-warm-500 phone:mb-1">
-                Spurning {index + 1} af {ARITHMETIC_ITEMS.length}
-              </p>
-              <p className="mb-4 text-warm-700 phone:mb-2">
-                {arithItem.kind === 'margfeldi'
-                  ? 'Hversu marga markverða stafi má svarið hafa?'
-                  : 'Hversu marga AUKASTAFI má svarið hafa?'}
-              </p>
-              <p className="mb-6 rounded-lg bg-warm-50 px-4 py-6 text-center font-mono text-2xl text-warm-900 phone:mb-3 phone:py-4">
-                {arithItem.expression}
-              </p>
-            </div>
-            <ChoiceRow
-              options={[0, 1, 2, 3, 4]}
-              chosen={chosen}
-              answer={arithItem.answer}
-              onChoose={setChosen}
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              canCheck={current.part === 'namunda' ? entry.mantissa.trim() !== '' : chosen !== null}
             />
-            {chosen !== null && (
-              <Verdict ok={chosen === arithItem.answer} groupRef={verdictRef}>
-                <p>{arithItem.explanation}</p>
-              </Verdict>
-            )}
-            {chosen !== null && (
-              <button
-                ref={nextRef}
-                onClick={armed(() => advance(ARITHMETIC_ITEMS, 'lokid'))}
-                className="game-btn mt-4 rounded-lg bg-warm-800 px-5 py-2 font-semibold text-white phone:mt-3"
-              >
-                {index + 1 < ARITHMETIC_ITEMS.length ? 'Næsta' : 'Klára'}
-              </button>
-            )}
-          </div>
-        )}
-
-        {step === 'lokid' && (
-          <div>
-            <h3 data-item-start className="mb-3 text-xl font-semibold text-warm-800">
-              Stigi 0 lokið
-            </h3>
-            <p className="mb-4 text-warm-700">
-              Þú kannt nú regluna sem Stig 3 dæmir þig á. Munaðu tvennt: í margföldun og deilingu
-              ræður fæsti fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti fæsti
-              fjöldi <strong>aukastafa</strong> — og umreikningsstuðlar eins og 1000 mg í grammi eru
-              skilgreiningar, ekki mælingar, svo þeir takmarka ekkert.
-            </p>
-            <button
-              onClick={() => onComplete({ mastered: true })}
-              className="game-btn rounded-lg px-6 py-3 font-semibold text-white"
-              style={{ backgroundColor: '#f36b22' }}
-            >
-              Aftur í valmynd
-            </button>
-          </div>
-        )}
+          }
+        />
       </div>
     </div>
   );

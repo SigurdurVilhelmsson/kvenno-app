@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
 /**
- * Level 3's header, progress bar, completion and mastery check all count the
- * same run.
+ * Level 3's bar, its last button and its result all count the same run.
  *
  * The level was written for a ten-item pool and hardcoded `10` in three places:
  * the header, the bar and the mastery threshold. The pool then grew — to 18 in
  * the old repo in January, to 41 with the February harvest — and the harvest
  * bounded a run at `LEVEL_3_RUN_LENGTH`, twelve. The loop bound and the maximum
  * score followed the run; those three did not. So a student read `Áskorun 11 / 10`
- * and `Áskorun 12 / 10`; the bar was set to 110 % of its track, which overflowed
- * it on the shipped build and, once the mobile pass clipped the track, read as
- * full with two problems still to go; and a run shorter than ten could never be
- * mastered at all.
+ * and `Áskorun 12 / 10`, and the bar was set to 110 % of its track.
+ *
+ * The level is on the shared parts now (`SectionBar`, `usePracticeRun`,
+ * `ResultScreen`), which take the run's length from the run. This holds them
+ * to it: the position, the bar, the word on the last button and the count on
+ * the result screen.
  */
 
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -54,41 +55,35 @@ function item(n: number): Level3Challenge {
 
 const items = (count: number) => Array.from({ length: count }, (_, i) => item(i + 1));
 
-const STARTED = {
-  problemsCompleted: 0,
-  compositeScores: [],
-  totalSteps: 0,
-  achievements: [],
-  mastered: false,
-  hintsUsed: 0,
-};
-
-function headerText() {
-  return screen.getByText(/^Áskorun \d+ \/ \d+$/).textContent;
+/** The position the bar prints, `3/12`. */
+function position(container: HTMLElement) {
+  return container.textContent?.match(/\d+\/\d+/)?.[0];
 }
 
-// Found by its classes: no game in the repo has a progressbar role or test id
-// yet, so a restyle of the bar has to update this selector.
+// Found by its classes: `SectionBar` gives its line no role.
 function barPercent(container: HTMLElement) {
-  const bar = container.querySelector<HTMLElement>('.bg-purple-500.h-2');
-  if (!bar) throw new Error('progress bar not found');
+  const bar = container.querySelector<HTMLElement>('.bg-kvenno-orange.h-full');
+  if (!bar) throw new Error('progress line not found');
   return Number.parseFloat(bar.style.width);
 }
 
-/** Answer the problem on screen, then move on. */
-function answerAndContinue(value: string) {
+function send(value: string) {
   fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value } });
   fireEvent.change(screen.getByPlaceholderText(/Fyrst breytti ég/), {
     target: { value: 'Ég umbreytti kílóum í grömm og deildi svo með skammtastærðinni.' },
   });
-  fireEvent.click(screen.getByRole('button', { name: /Senda inn/ }));
-  fireEvent.click(screen.getByRole('button', { name: /Næsta áskorun|Ljúka stigi/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+}
+
+/** Answer the problem on screen, then move on. */
+function answerAndContinue(value: string) {
+  send(value);
+  fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
 }
 
 function renderLevel(onComplete = vi.fn()) {
-  const view = render(
-    <Level3 onComplete={onComplete} onBack={vi.fn()} initialProgress={{ ...STARTED }} />
-  );
+  const view = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
   return { ...view, onComplete };
 }
 
@@ -102,67 +97,61 @@ describe('Level 3 counts the run it draws', () => {
   afterEach(cleanup);
 
   it('tells the student how long a drawn run is', () => {
-    renderLevel();
+    const { container } = renderLevel();
     // A pool no bigger than a run is played whole, so the run is the smaller.
     const length = Math.min(LEVEL_3_RUN_LENGTH, level3Challenges.length);
-    expect(headerText()).toBe(`Áskorun 1 / ${length}`);
+    expect(position(container)).toBe(`1/${length}`);
   });
 
-  it('agrees with itself on every problem: header, bar and the last button', () => {
+  it('agrees with itself on every problem: position, bar and the last button', () => {
     run.current = items(12);
     const { container, onComplete } = renderLevel();
 
     for (let k = 1; k <= 12; k++) {
-      expect(headerText()).toBe(`Áskorun ${k} / 12`);
+      expect(position(container)).toBe(`${k}/12`);
       const percent = barPercent(container);
       expect(percent).toBeLessThanOrEqual(100);
-      expect(percent).toBeCloseTo(((k - 1) / 12) * 100, 5);
+      expect(percent).toBeCloseTo((k / 12) * 100, 5);
 
-      fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: '4' } });
-      fireEvent.change(screen.getByPlaceholderText(/Fyrst breytti ég/), {
-        target: { value: 'Ég umbreytti kílóum í grömm og deildi svo með skammtastærðinni.' },
-      });
-      fireEvent.click(screen.getByRole('button', { name: /Senda inn/ }));
-      const next = screen.getByRole('button', { name: /Næsta áskorun|Ljúka stigi/ });
-      expect(next.textContent).toBe(k < 12 ? 'Næsta áskorun →' : 'Ljúka stigi');
+      send('4');
+      const next = screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ });
+      expect(next.textContent).toBe(k < 12 ? 'Næsta' : 'Sjá niðurstöður');
       expect(onComplete).not.toHaveBeenCalled();
       fireEvent.click(next);
     }
 
     expect(onComplete).toHaveBeenCalledTimes(1);
-    const [progress] = onComplete.mock.calls[0];
-    expect(progress.problemsCompleted).toBe(12);
-    expect(progress.compositeScores).toHaveLength(12);
-    expect(progress.mastered).toBe(true);
+    expect(onComplete).toHaveBeenCalledWith(12, 12);
+    expect(container.textContent).toContain('12 af 12 rétt');
   });
 
-  it('can master a run shorter than ten', () => {
+  it('counts a run shorter than ten out of its own length', () => {
     // A pool no bigger than a run is played whole (`buildLevel3Run`), so a
     // short run is a supported shape, not a hypothetical one.
     run.current = items(8);
-    const { onComplete } = renderLevel();
+    const { container, onComplete } = renderLevel();
     for (let k = 1; k <= 8; k++) answerAndContinue('4');
 
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete.mock.calls[0][0].mastered).toBe(true);
+    expect(onComplete).toHaveBeenCalledWith(8, 8);
+    expect(container.textContent).toContain('8 af 8 rétt');
   });
 
-  it('judges mastery over the whole run, not its first ten', () => {
-    // Nine right and three wrong averages 0,725 over twelve, under the 0,75
-    // line, though the first ten alone average 0,83.
+  it('counts over the whole run, not its first ten', () => {
     run.current = items(12);
-    const { onComplete } = renderLevel();
+    const { container, onComplete } = renderLevel();
     for (let k = 1; k <= 12; k++) answerAndContinue(k <= 9 ? '4' : '40');
 
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete.mock.calls[0][0].mastered).toBe(false);
+    expect(onComplete).toHaveBeenCalledWith(9, 12);
+    expect(container.textContent).toContain('9 af 12 rétt');
   });
 
-  it('does not master a run answered wrongly', () => {
+  it('a run answered wrongly ends at none right', () => {
     run.current = items(12);
-    const { onComplete } = renderLevel();
+    const { container, onComplete } = renderLevel();
     for (let k = 1; k <= 12; k++) answerAndContinue('40');
 
-    expect(onComplete.mock.calls[0][0].mastered).toBe(false);
+    expect(onComplete).toHaveBeenCalledWith(0, 12);
+    expect(container.textContent).toContain('0 af 12 rétt');
   });
 });

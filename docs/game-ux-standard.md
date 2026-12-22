@@ -282,19 +282,19 @@ to the count.
 
 ## Which games follow it
 
-| Game                        | State on 2026-12-22                                                         |
-| --------------------------- | --------------------------------------------------------------------------- |
-| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
-| `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
-| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?       |
-| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                        |
-| `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
-| `1-ar/molmassi`             | Kanna (four predictions, Mólvogin) and its card aligned. Stig 1 to 3 not.   |
-| `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.   |
-| `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
-| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.  |
-| `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.            |
-| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.             |
+| Game                        | State on 2026-12-22                                                        |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                              |
+| `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
+| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?      |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
+| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
+| `1-ar/molmassi`             | Kanna (four predictions, Mólvogin) and its card aligned. Stig 1 to 3 not.  |
+| `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.  |
+| `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
+| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
+| `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |
+| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

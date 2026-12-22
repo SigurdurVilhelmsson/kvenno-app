@@ -23,8 +23,6 @@ import { Level2 } from '../components/Level2';
 const CORRECT = '1 g1000 mg';
 const INVERTED = '1000 mg1 g';
 
-const STARTED = { problemsCompleted: 0, finalAnswersCorrect: 0, mastered: false };
-
 function pool() {
   return document.querySelector('.items-pool') as HTMLElement;
 }
@@ -60,7 +58,8 @@ afterEach(cleanup);
 
 describe('Level 2 — returning a factor to the pool', () => {
   it('takes the factor out of the chain the student sees', () => {
-    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />);
+    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
 
     placeInChain(INVERTED);
     placeInChain(CORRECT);
@@ -78,11 +77,11 @@ describe('Level 2 — returning a factor to the pool', () => {
       <Level2
         onComplete={vi.fn()}
         onBack={vi.fn()}
-        initialProgress={{ ...STARTED }}
         onCorrectAnswer={onCorrect}
         onIncorrectAnswer={onIncorrect}
       />
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
 
     // A wrong first step, corrected by taking it back out. Left in, it would
     // put the right factor second and fail the path check.
@@ -91,25 +90,23 @@ describe('Level 2 — returning a factor to the pool', () => {
     returnToPool(INVERTED);
 
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: '0,5' } });
-    fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 
     expect(onIncorrect).not.toHaveBeenCalled();
     expect(onCorrect).toHaveBeenCalledTimes(1);
   });
 
   it('empties the chain when its only factor goes back', () => {
-    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />);
+    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
 
     placeInChain(CORRECT);
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: '0,5' } });
-    expect(screen.getByRole('button', { name: /Athuga svar/ })).not.toHaveProperty(
-      'disabled',
-      true
-    );
+    expect(screen.getByRole('button', { name: 'Athuga' })).not.toHaveProperty('disabled', true);
 
     returnToPool(CORRECT);
     expect(factorsShownAsUsed()).toEqual([]);
     // Nothing left to grade, so there is nothing to submit.
-    expect(screen.getByRole('button', { name: /Athuga svar/ })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
   });
 });

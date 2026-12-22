@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 /**
- * Level 2 ends with a one-line summary — Item 1 as applied, Siggi 2026-10-23.
+ * Level 2 ends in the result screen every counted section has.
  *
- * Level 2 returned to the menu from its last problem with no count, while
- * Level 3 gained `Stigi lokið: N af M rétt.` and a sentence on mastery
- * (decisions item 31). Level 2's mastery is 80 % of its answers right, the
- * count itself, so the summary's count and its verdict must be the numbers
- * the level then reports. Here the set is cut to five: 4 of 5 is mastered,
- * 3 of 5 is not.
+ * Level 2 once returned to the menu from its last problem with no count; then
+ * its last verdict carried `Stigi lokið: N af M rétt.` and a sentence on
+ * mastery (decisions item 31; Item 1 as applied, Siggi 2026-10-23). Since
+ * 2026-12-22 the run ends as every game's does (`docs/game-ux-standard.md`):
+ * the last problem's button reads `Sjá niðurstöður`, the result says
+ * `N af M rétt`, and the count shown is the count the level reports. Here the
+ * set is cut to five.
  */
 
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -43,50 +44,61 @@ function answerCurrent(index: number, right: boolean) {
         : '7777',
     },
   });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
 
-const summary = () => screen.queryByText(/^Stigi lokið:/);
+const page = () => document.body.textContent ?? '';
 
 /** Play the five problems, right where `rights` says, and read the end. */
 function play(rights: boolean[]) {
   const onComplete = vi.fn();
-  render(
-    <Level2
-      onComplete={onComplete}
-      onBack={vi.fn()}
-      initialProgress={{ problemsCompleted: 0, finalAnswersCorrect: 0, mastered: false }}
-    />
-  );
+  const onBack = vi.fn();
+  render(<Level2 onComplete={onComplete} onBack={onBack} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
   fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
-  for (let i = 0; i < rights.length - 1; i++) {
+  for (let i = 0; i < rights.length; i++) {
     answerCurrent(i, rights[i]);
-    // Nothing is summed up before the last problem.
-    expect(summary()).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Næsta verkefni/ }));
+    // Nothing is summed up before the result screen.
+    expect(page()).not.toMatch(/af 5 rétt|Stigi lokið/);
+    expect(onComplete).not.toHaveBeenCalled();
+    const last = i === rights.length - 1;
+    // A wrong first try is left as it is: `Næsta` beside `Reyna aftur`.
+    fireEvent.click(screen.getByRole('button', { name: last ? 'Sjá niðurstöður' : 'Næsta' }));
   }
-  answerCurrent(rights.length - 1, rights[rights.length - 1]);
-  const line = summary()?.textContent;
-  fireEvent.click(screen.getByRole('button', { name: 'Ljúka stigi' }));
-  expect(onComplete).toHaveBeenCalledTimes(1);
-  return { line, progress: onComplete.mock.calls[0][0] };
+  return { onComplete, onBack };
 }
 
 afterEach(cleanup);
 
-describe('Level 2 ends with a one-line summary', () => {
-  it('says a mastered run is mastered, and agrees with what the level reports', () => {
+describe('Level 2 ends in the result screen', () => {
+  it('shows the count the level reports', () => {
     expect(level2Problems).toHaveLength(5);
-    const { line, progress } = play([true, false, true, true, true]);
-    expect(line).toBe('Stigi lokið: 4 af 5 rétt. Þú hefur náð tökum á stiginu.');
-    expect(progress).toEqual({ problemsCompleted: 5, finalAnswersCorrect: 4, mastered: true });
+    const { onComplete } = play([true, false, true, true, true]);
+    expect(page()).toContain('4 af 5 rétt');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(4, 5);
+    // No sentence on mastery: the count is the result.
+    expect(page()).not.toMatch(/náð tökum|ná tökum/);
   });
 
-  it('says an unmastered run is not, how many it needs, and agrees with the level', () => {
-    const { line, progress } = play([true, false, true, false, true]);
-    expect(line).toBe(
-      'Stigi lokið: 3 af 5 rétt. Til að ná tökum á stiginu þarf rétt svar í 4 af 5 verkefnum.'
-    );
-    expect(progress).toEqual({ problemsCompleted: 5, finalAnswersCorrect: 3, mastered: false });
+  it('counts a lower run the same way, and offers the two ways on', () => {
+    const { onComplete, onBack } = play([true, false, true, false, true]);
+    expect(page()).toContain('3 af 5 rétt');
+    expect(onComplete).toHaveBeenCalledWith(3, 5);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts a clean run from Æfa aftur', () => {
+    const { onComplete } = play([true, true, true, true, false]);
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
+    expect(page()).toContain('1/5');
+    // Nothing built, nothing typed, and the hint is offered again.
+    expect(screen.queryByText('Stuðlar notaðir:')).toBeNull();
+    expect((screen.getByPlaceholderText('Sláðu inn svar') as HTMLInputElement).value).toBe('');
+    expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Vísbending' })).toBeTruthy();
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

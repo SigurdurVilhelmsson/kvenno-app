@@ -226,10 +226,14 @@ describe('B17 — the efficiency items do not print the answer on the buttons', 
     expect(choiceBlock).toMatch(/path\.steps\.map/);
   });
 
-  it('settles which path was efficient in the feedback instead', () => {
-    const feedback = source.slice(source.indexOf('{showFeedback && scores &&'));
-    expect(feedback).toMatch(/Skilvirkt/);
-    expect(feedback).toMatch(/stepCount/);
+  it('settles which path was efficient in the worked solution instead', () => {
+    // The block opens only once the answer is known: `level3-loop.test.tsx`
+    // plays a wrong first try and finds no "Skilvirkt" on screen.
+    const start = source.indexOf('const solution = known ?');
+    expect(start, 'the worked solution moved').toBeGreaterThan(-1);
+    const solution = source.slice(start, source.indexOf('return (', start));
+    expect(solution).toMatch(/Skilvirkt/);
+    expect(solution).toMatch(/stepCount/);
   });
 
   it.each(efficiencies.map((c) => [c.id, c] as const))(

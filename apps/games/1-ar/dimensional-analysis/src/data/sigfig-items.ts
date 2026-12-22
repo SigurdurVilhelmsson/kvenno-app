@@ -185,6 +185,12 @@ export interface ArithmeticItem {
   /** Significant figures (margfeldi) or decimal places (summa) the answer may carry. */
   answer: number;
   explanation: string;
+  /**
+   * What a first wrong try is told, where the rule's own reminder would
+   * mislead: on `a3` it would send a student to count the figures of an exact
+   * factor.
+   */
+  nudge?: string;
 }
 
 /**
@@ -215,6 +221,7 @@ export const ARITHMETIC_ITEMS: ArithmeticItem[] = [
     expression: '2,50 g × (1000 mg / 1 g)',
     kind: 'margfeldi',
     answer: sigFigsAfterMultiply(['2,50', null]),
+    nudge: 'Aðeins mælingar takmarka svarið. Hvor talan hér er mæling og hvor er skilgreining?',
     explanation:
       'Hér er aðeins ein mæling: 2,50 með 3 markverða stafi. Umreikningsstuðullinn 1000 mg í grammi er skilgreining, ekki mæling — hann takmarkar ekkert. Þetta er reglan sem öll einingagreining hvílir á.',
   },

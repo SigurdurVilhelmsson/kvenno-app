@@ -46,13 +46,8 @@ describe('Level 2', () => {
   it('says a full stop was read as a decimal point', () => {
     const problem = level2Problems[index];
     const answer = applyFactorPath(problem.startValue, problem.correctPath);
-    render(
-      <Level2
-        onComplete={vi.fn()}
-        onBack={vi.fn()}
-        initialProgress={{ problemsCompleted: index, finalAnswersCorrect: 0, mastered: false }}
-      />
-    );
+    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} problems={level2Problems.slice(index)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
     for (const factor of problem.correctPath) {
       const label = factor.split(' / ').join('');
@@ -61,7 +56,7 @@ describe('Level 2', () => {
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), {
       target: { value: withDot(answer) },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(document.body.textContent).toMatch(/punktur lesinn sem tugabrotskomma/);
   });
 });
@@ -69,15 +64,16 @@ describe('Level 2', () => {
 describe('Stig 0', () => {
   it('says a full stop was read as a decimal point on a rounding item above 1000', () => {
     const view = within(render(<Level0SigFigs onComplete={vi.fn()} onBack={vi.fn()} />).container);
-    fireEvent.click(view.getByRole('button', { name: 'Áfram í æfingu' }));
+    fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
     for (let i = 0; i < COUNT_ITEMS.length; i++) {
-      fireEvent.click(view.getByRole('button', { name: '1' }));
-      fireEvent.click(view.getByRole('button', { name: /^(Næsta|Áfram)$/ }));
+      fireEvent.click(view.getByRole('radio', { name: '1' }));
+      fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+      fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
     }
     // r1: 1234 to two figures is 1200, which the book would write 1.200.
     expect(ROUND_ITEMS[0].value).toBe(1234);
     fireEvent.change(view.getByLabelText('Svarið þitt'), { target: { value: '1.200' } });
-    fireEvent.click(view.getByRole('button', { name: 'Svara' }));
-    expect(view.getByText(/punktur lesinn sem tugabrotskomma/)).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    expect(document.body.textContent).toMatch(/punktur lesinn sem tugabrotskomma/);
   });
 });

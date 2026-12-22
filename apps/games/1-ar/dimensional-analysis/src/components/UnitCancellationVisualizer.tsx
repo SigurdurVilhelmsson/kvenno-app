@@ -81,7 +81,20 @@ interface UnitCancellationVisualizerProps {
   enhancedAnimation?: boolean;
   /** Start cancelling the matching pairs on their own, one after another */
   autoAnimate?: boolean;
+  /**
+   * The close arrangement a phone gets, at any width: the labels inside their
+   * rows and the heading on one line. For a laptop, where the view stands
+   * beside the controls and both must fit a 768 px screen under the bar.
+   */
+  dense?: boolean;
 }
+
+// The label above its row, or inside it at the left where the view is close-set.
+const LABEL = (dense: boolean) =>
+  `${dense ? 'absolute left-1.5 top-1.5 z-10' : 'mb-2'} phone:absolute phone:left-1.5 phone:top-1.5 phone:z-10 phone:mb-0`;
+// A row of units; close-set, it keeps room at the left for its label.
+const ROW = (dense: boolean) =>
+  `${dense ? 'min-h-12 p-1.5 gap-2 pl-[4.75rem]' : 'min-h-[60px] p-3 gap-3'} phone:min-h-12 phone:p-1.5 phone:gap-2 phone:pl-[4.75rem]`;
 
 /**
  * Enhanced visual unit cancellation display
@@ -94,6 +107,7 @@ export function UnitCancellationVisualizer({
   onCancel,
   enhancedAnimation = true,
   autoAnimate = false,
+  dense = false,
 }: UnitCancellationVisualizerProps) {
   // Pairs are tracked by index, not by unit name, so two copies of one unit are
   // two separate cancellations.
@@ -216,7 +230,7 @@ export function UnitCancellationVisualizer({
   return (
     <div
       ref={containerRef}
-      className="bg-gradient-to-b from-warm-50 to-white p-4 sm:p-6 phone:p-3 rounded-2xl shadow-lg border-2 border-warm-200 relative"
+      className={`bg-gradient-to-b from-warm-50 to-white ${dense ? 'p-3' : 'p-4 sm:p-6'} phone:p-3 rounded-2xl shadow-lg border-2 border-warm-200 relative`}
     >
       {/* SVG overlay for connecting lines */}
       {enhancedAnimation && connectingLines.length > 0 && (
@@ -246,19 +260,23 @@ export function UnitCancellationVisualizer({
       )}
 
       {/* Header */}
-      <div className="text-center mb-4 phone:mb-2 phone:flex phone:flex-wrap phone:items-baseline phone:justify-center phone:gap-x-2">
+      <div
+        className={`text-center ${dense ? 'mb-2 flex flex-wrap items-baseline justify-center gap-x-2' : 'mb-4'} phone:mb-2 phone:flex phone:flex-wrap phone:items-baseline phone:justify-center phone:gap-x-2`}
+      >
         <h3 className="text-sm font-bold text-warm-700 uppercase tracking-wide">Einingagreining</h3>
         <p className="text-xs text-warm-500">Eins einingar styttast út</p>
       </div>
 
       {/* Numerator */}
-      <div className="mb-2 phone:mb-1 phone:relative">
-        <div className="flex items-center gap-2 mb-2 phone:absolute phone:left-1.5 phone:top-1.5 phone:z-10 phone:mb-0">
+      <div className={`${dense ? 'relative mb-1' : 'mb-2'} phone:mb-1 phone:relative`}>
+        <div className={`flex items-center gap-2 ${LABEL(dense)}`}>
           <span className="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded">
             Teljari
           </span>
         </div>
-        <div className="min-h-[60px] border-2 border-dashed border-blue-300 rounded-xl p-3 bg-blue-50 flex flex-wrap items-center justify-center gap-3 phone:min-h-12 phone:p-1.5 phone:gap-2 phone:pl-[4.75rem]">
+        <div
+          className={`border-2 border-dashed border-blue-300 rounded-xl bg-blue-50 flex flex-wrap items-center justify-center ${ROW(dense)}`}
+        >
           {numeratorUnits.length === 0 ? (
             <span className="text-warm-400 text-sm italic">Engar einingar</span>
           ) : (
@@ -290,7 +308,7 @@ export function UnitCancellationVisualizer({
       </div>
 
       {/* Fraction bar */}
-      <div className="relative my-4 phone:my-2">
+      <div className={`relative ${dense ? 'my-2' : 'my-4'} phone:my-2`}>
         <div className="h-1 bg-warm-800 rounded-full" />
         {hasMatchingUnits && (
           <div className="absolute -top-1 left-1/2 transform -translate-x-1/2">
@@ -304,13 +322,15 @@ export function UnitCancellationVisualizer({
       </div>
 
       {/* Denominator */}
-      <div className="mb-4 phone:mb-2 phone:relative">
-        <div className="flex items-center gap-2 mb-2 phone:absolute phone:left-1.5 phone:top-1.5 phone:z-10 phone:mb-0">
+      <div className={`${dense ? 'relative mb-2' : 'mb-4'} phone:mb-2 phone:relative`}>
+        <div className={`flex items-center gap-2 ${LABEL(dense)}`}>
           <span className="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded">
             Nefnari
           </span>
         </div>
-        <div className="min-h-[60px] border-2 border-dashed border-green-300 rounded-xl p-3 bg-green-50 flex flex-wrap items-center justify-center gap-3 phone:min-h-12 phone:p-1.5 phone:gap-2 phone:pl-[4.75rem]">
+        <div
+          className={`border-2 border-dashed border-green-300 rounded-xl bg-green-50 flex flex-wrap items-center justify-center ${ROW(dense)}`}
+        >
           {denominatorUnits.length === 0 ? (
             <span className="text-warm-400 text-sm italic">Engar einingar</span>
           ) : (
@@ -343,7 +363,9 @@ export function UnitCancellationVisualizer({
 
       {/* Matching units indicator */}
       {hasMatchingUnits && (
-        <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-xl text-center phone:mb-2 phone:p-2">
+        <div
+          className={`${dense ? 'mb-2 p-2' : 'mb-4 p-3'} bg-orange-50 border border-orange-200 rounded-xl text-center phone:mb-2 phone:p-2`}
+        >
           <p className="text-sm text-orange-700">
             <span className="font-bold">{matchingUnits.join(', ')}</span>{' '}
             {matchingUnits.length > 1 ? 'eru' : 'er'} í bæði teljara og nefnara og{' '}
@@ -358,7 +380,9 @@ export function UnitCancellationVisualizer({
 
       {/* Result preview */}
       {!hasMatchingUnits && numeratorUnits.length > 0 && (
-        <div className="p-3 bg-green-50 border border-green-200 rounded-xl text-center phone:p-2">
+        <div
+          className={`${dense ? 'p-2' : 'p-3'} bg-green-50 border border-green-200 rounded-xl text-center phone:p-2`}
+        >
           <p className="text-sm text-green-700 font-semibold">
             Lokaeining: {leftNumerator.join(' · ') || '(einingalaust)'}
             {leftDenominator.length > 0 && <> / {leftDenominator.join(' · ')}</>}

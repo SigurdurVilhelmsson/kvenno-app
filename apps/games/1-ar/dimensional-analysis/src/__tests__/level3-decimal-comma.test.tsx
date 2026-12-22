@@ -12,29 +12,25 @@
  * Stored numbers did not change, and neither did the factor strings the data
  * tests multiply out (`1 míla / 1.609 km`): those are printed with a comma by
  * the component. So the data is scanned where it is prose, and every item is
- * rendered — before and after answering, hint open — to catch the rest.
+ * rendered — before the answer with its hint open, after a first wrong try,
+ * and after the second, when the answer and the worked solution are printed —
+ * to catch the rest.
  */
 
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
+
+clockPastNextGuard();
 
 const run = vi.hoisted(() => ({ current: [] as Level3Challenge[] }));
 vi.mock('../utils/level3Run', () => ({
   LEVEL_3_RUN_LENGTH: 12,
   buildLevel3Run: () => run.current,
 }));
-
-const STARTED = {
-  problemsCompleted: 0,
-  compositeScores: [],
-  totalSteps: 0,
-  achievements: [],
-  mastered: false,
-  hintsUsed: 0,
-};
 
 /** A full stop between two digits: `2.5`, `0.005`, `3.00`. */
 const DECIMAL_POINT = /\d\.\d/;
@@ -81,41 +77,57 @@ describe('the challenge data', () => {
   });
 });
 
-/** Render one item, open its hint, and read the screen; then answer it and read it again. */
+/**
+ * Render one item, open its hint, and read the screen; then answer it wrongly
+ * twice and read it after each try. The second prints the answer and opens the
+ * worked solution.
+ */
 function screensOf(item: Level3Challenge): string[] {
   run.current = [item];
-  const { container, unmount } = render(
-    <Level3 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />
-  );
+  const { container, unmount } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const view = within(container);
-  fireEvent.click(view.getByRole('button', { name: /Sýna vísbendingu/ }));
-  const before = container.textContent ?? '';
+  fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
+  fireEvent.click(view.getByRole('button', { name: 'Vísbending' }));
+  const screens = [container.textContent ?? ''];
 
-  if (item.type === 'reverse') {
-    fireEvent.click(view.getAllByRole('button', { name: /skref/ })[0]);
-  } else if (item.type === 'derivation' && item.scientificNotation) {
-    fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: '1' } });
-    fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: '1' } });
-  } else {
-    if (item.type === 'efficiency') {
-      fireEvent.click(view.getAllByRole('button', { name: /Leið \d/ })[0]);
+  const send = () => {
+    if (item.type === 'reverse') {
+      fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
+    } else if (item.type === 'derivation' && item.scientificNotation) {
+      fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: '1' } });
+      fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: '1' } });
+    } else {
+      if (item.type === 'efficiency') {
+        fireEvent.click(view.getAllByRole('radio', { name: /Leið \d/ })[0]);
+      }
+      fireEvent.change(view.getByPlaceholderText('Sláðu inn svar'), { target: { value: '1' } });
     }
-    fireEvent.change(view.getByPlaceholderText('Sláðu inn svar'), { target: { value: '1' } });
+    fireEvent.change(view.getByLabelText(/Útskýring/), {
+      target: { value: 'Ég umbreytti einingunum skref fyrir skref.' },
+    });
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    expect(
+      container.querySelector('.feedback-panel'),
+      `${item.id} did not reach its verdict`
+    ).toBeTruthy();
+    screens.push(container.textContent ?? '');
+  };
+
+  send();
+  const retry = view.queryByRole('button', { name: 'Reyna aftur' });
+  if (retry) {
+    fireEvent.click(retry);
+    send();
   }
-  fireEvent.change(view.getByLabelText(/Útskýring/), {
-    target: { value: 'Ég umbreytti einingunum skref fyrir skref.' },
-  });
-  fireEvent.click(view.getByRole('button', { name: /Senda inn/ }));
-  expect(view.getByText(/Svarið er/), `${item.id} did not reach its feedback`).toBeTruthy();
-  const after = container.textContent ?? '';
+  expect(container.querySelector('[data-solution]'), `${item.id} shows its solution`).toBeTruthy();
 
   unmount();
-  return [before, after];
+  return screens;
 }
 
 describe('every Level 3 screen', () => {
   it.each(level3Challenges.map((c) => [c.id, c] as const))(
-    '%s prints no decimal point, before or after the answer',
+    '%s prints no decimal point, before or after either try',
     (id, item) => {
       for (const text of screensOf(item)) {
         expect(text.match(new RegExp(`.{0,30}${DECIMAL_POINT.source}.{0,30}`))?.[0], id).toBe(
@@ -130,9 +142,8 @@ describe('the "Gefnar upplýsingar" card', () => {
   function card(id: string): string {
     const item = level3Challenges.find((c) => c.id === id)!;
     run.current = [item];
-    const { container } = render(
-      <Level3 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />
-    );
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.click(within(container).getByRole('button', { name: 'Byrja' }));
     return within(container).getByText(/Gefnar upplýsingar/).parentElement!.textContent ?? '';
   }
 

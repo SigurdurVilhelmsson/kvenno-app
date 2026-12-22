@@ -48,13 +48,8 @@ function runAnimation() {
   }
 }
 function renderWithChain(index: number, factors: string[]) {
-  render(
-    <Level2
-      onComplete={vi.fn()}
-      onBack={vi.fn()}
-      initialProgress={{ problemsCompleted: index, finalAnswersCorrect: 0, mastered: false }}
-    />
-  );
+  render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} problems={level2Problems.slice(index)} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
   fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
   const panel = () => screen.queryByText('Stuðlar notaðir:')?.parentElement;
   for (const factor of factors) {
@@ -112,8 +107,8 @@ describe('Level 2 draws the correct chain cancelling to its target unit', () => 
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), {
       target: { value: formatDecimal(applyFactorPath(problem.startValue, problem.correctPath)) },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
-    expect(screen.getByText(/^Rétt! /)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(document.querySelector('.feedback-panel')?.textContent).toContain('Rétt!');
   });
 
   it('keeps one mg when a factor and its inverse are both in the chain', () => {
