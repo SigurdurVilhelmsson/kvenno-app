@@ -1,8 +1,9 @@
 # Varmafræði spámaður
 
-Year 3, chain position 5 of 8, between Sýrufastinn and pH Títrun (`src/App.tsx:518-519`):
-Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → **Varmafræði** → pH Títrun →
-Stuðpúðar → Leysnijafnvægi. The chain string is enforced across all Y3 games by
+Year 3, chain position 8 of 8, after Leysnijafnvægi (`src/App.tsx`): Gaslögmál →
+Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi →
+**Varmafræði**. It was fifth until 2026-12-22, when the line took the order the course teaches
+in. The chain string is enforced across all Y3 games by
 `3-ar/syrufastinn/src/__tests__/chain-string.test.ts`.
 
 It teaches Gibbs free energy, ΔG° = ΔH° − TΔS°: given ΔH° and ΔS° for a reaction and a

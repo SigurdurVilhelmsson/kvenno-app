@@ -1071,8 +1071,9 @@ own section names. Review: Claude Doc "Year-3 game menus: consistency review". S
       Jafnvægisstjóri says `Lærdómshamur`; `Æfingarhamur` is the third candidate.
 - [ ] **Námsleiðin chain names against hub titles.** `Hliðrun jafnvægis` / Jafnvægisstjóri,
       `Varmafræði` / Varmafræði spámaður, `Stuðpúðar` / Stuðpúðasmíði.
-- [ ] **Year-3 hub order against the chain order.** The games hub does not list the games in the
-      order the Námsleiðin line gives.
+- [x] **Year-3 hub order against the chain order.** The games hub does not list the games in the
+      order the Námsleiðin line gives. Done 2026-12-22: both follow the course's order (C32), and
+      `3-ar/syrufastinn/src/__tests__/chain-string.test.ts` holds the hub to the line.
 - [ ] **pH Títrun's Samantekt end screen for the other games.** Only pH shows one after its last level.
 - [ ] **Æfa and Beita show `Lokið`, not a count.** The four-phase games mark a graded phase done
       rather than `N af M rétt`, as the 2026-10-03 rule asks of a graded level.
@@ -1156,6 +1157,33 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
       beside the question, and `Næsta` comes where `Athuga` was.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
+
+### C32. The hub and the Námsleiðin lines in the order the courses teach in (2026-12-22)
+
+Siggi ruled on 2026-12-22 that the first-year courses keep their order when the Icelandic book
+replaces Brown, so the Year 1 hub and lines follow EFNA2AT02 and EFNA2MH03. Years 2 and 3 were
+moved on the same reasoning, from their course plans, without a ruling of their own.
+
+**Rulings**
+
+- [ ] **Year 2 in the order of EFNA2EH05** (course plan, spring 2026): Lögmál Hess, Lífræn
+      nafnagift, Hvarfhraði, Rafeindabygging, Oxun og afoxun, Lewis-formúlur, VSEPR,
+      Millisameindakraftar. Say if the hub should keep another order.
+- [ ] **Year 3 in the order of EFNA3JL05** (course plan, autumn 2026): Gaslögmál,
+      Jafnvægisfastinn, Hliðrun jafnvægis, Sýrufastinn, Stuðpúðar, pH Títrun, Leysnijafnvægi,
+      Varmafræði. The plan names chapter 17 and not its sections, so buffers before titration
+      before solubility is the book's order inside that chapter; say if the class takes it another
+      way.
+- [ ] **The chapter under each line is still the Icelandic book's** (Siggi, 2026-11-15), so the
+      numbers do not run in order through years 1 and 2 (Year 3's do: 9, 13, 13, 14, 14, 14, 15,
+      16), and the course plans cite Brown's numbers. Left as ruled.
+- [ ] **Year 1 shows its games under the two course names and codes.** Years 2 and 3 have one
+      course each and show no heading.
+
+**Hand checks**
+
+- [ ] Open the three games hubs and one menu per year after the deploy: the cards and the
+      `Námsleiðin` line run in the same order.
 
 ### C35. Year 2 games moved onto the one interface (2026-12-22)
 

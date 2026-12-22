@@ -30,17 +30,25 @@ const CHAIN_FILES = [
   'apps/games/1-ar/dimensional-analysis/src/App.tsx',
   'apps/games/1-ar/lotukerfid/src/App.tsx',
   'apps/games/1-ar/nafnakerfid/src/App.tsx',
+  'apps/games/1-ar/stilla-efnajofnur/src/App.tsx',
   'apps/games/1-ar/molmassi/src/App.tsx',
   'apps/games/1-ar/reynsluformulur/src/App.tsx',
-  'apps/games/1-ar/stilla-efnajofnur/src/App.tsx',
-  'apps/games/1-ar/utfellingarhvorf/src/App.tsx',
   'apps/games/1-ar/takmarkandi/src/App.tsx',
+  'apps/games/1-ar/utfellingarhvorf/src/App.tsx',
   'apps/games/1-ar/lausnir/src/App.tsx',
   'apps/games/1-ar/einingakedjan/src/App.tsx',
 ];
 
+/**
+ * The order is the order the two first-year courses teach in, not the book's:
+ * EFNA2AT02 in the autumn (the first three) and EFNA2MH03 in the spring, which
+ * opens on balancing equations and reaches the mole after it (Siggi, 2026-12-22:
+ * the courses keep this order when the Icelandic book replaces Brown). The hub
+ * lists the cards in the same order, and a test below holds the two together.
+ * Each node is the game's hub-card name, so a student meets one name per game.
+ */
 const EXPECTED =
-  'Einingagreining → Lotukerfið → Nafnakerfið → Mólmassi → Reynsluformúlur → Stilla efnajöfnur → Útfellingarhvörf → Takmarkandi → Lausnir → Einingakeðjan';
+  'Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan';
 
 const MARKER = '<strong>Námsleiðin:</strong>';
 
@@ -80,6 +88,13 @@ describe('the Y1 Námsleiðin chain', () => {
       const segment = src.slice(start, src.indexOf('</div>', start));
       expect(segment.match(/<u>/g)?.length, file).toBe(1);
     }
+  });
+
+  it('names the games as the hub does, in the order the hub lists them', () => {
+    const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
+    const year = hub.slice(hub.indexOf("'1-ar': {"), hub.indexOf("'2-ar': {"));
+    const titles = [...year.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
+    expect(titles.join(' → ')).toBe(EXPECTED);
   });
 
   it('covers every game the build script emits for 1-ar', () => {
