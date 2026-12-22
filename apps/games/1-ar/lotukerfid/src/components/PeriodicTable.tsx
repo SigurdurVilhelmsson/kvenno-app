@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 
 import { PhoneDisclosure } from '@shared/components';
 import { formatDecimal, revealInline } from '@shared/utils';
@@ -16,12 +24,25 @@ interface PeriodicTableProps {
   onElementClick?: (element: Element) => void;
   /** Set of element symbols to highlight (e.g. for current question) */
   highlightedElements?: Set<string>;
-  /** Symbol of the element to show as correct (green glow) */
-  correctElement?: string | null;
-  /** Symbol of the element to show as wrong (red shake) */
-  wrongElement?: string | null;
+  /**
+   * The cell the student has picked, ringed in orange. A tap picks; `Athuga`
+   * commits. It keeps its ring once the table is closed, right or wrong: green
+   * and red belong to the verdict panel alone (`docs/game-ux-standard.md`).
+   */
+  selectedElement?: string | null;
+  /**
+   * The cell the answer is, ringed in blue once the answer is out and the
+   * student's own pick was another cell.
+   */
+  answerElement?: string | null;
   /** Whether cells are clickable */
   interactive?: boolean;
+  /**
+   * Leave the element's name out of each cell's accessible name. Set while a
+   * question asks what the element with a given symbol is called: a screen
+   * reader would otherwise read the answer off the cell.
+   */
+  nameless?: boolean;
   /**
    * Whether each cell shows its category — colour, the two-letter badge, the
    * legend, and the category in the accessible name. Default `true`.
@@ -32,6 +53,13 @@ interface PeriodicTableProps {
    * the level actually teaches them to read.
    */
   showCategories?: boolean;
+  /**
+   * A line about the table itself: what is masked, and why. From md it stands
+   * in the table's empty block (periods 1 to 3, groups 3 to 12) and takes no
+   * height of its own; below md, where the table scrolls sideways, it is a line
+   * above it.
+   */
+  note?: ReactNode;
   /**
    * Whether each cell shows its atomic mass. Default `true`.
    *
@@ -64,9 +92,10 @@ const CATEGORY_ABBR: Record<ElementCategory, string> = {
 function ElementCell({
   element,
   isHighlighted,
-  isCorrect,
-  isWrong,
+  isSelected,
+  isAnswer,
   interactive,
+  nameless,
   showCategory,
   showMass,
   tabIndex,
@@ -77,9 +106,10 @@ function ElementCell({
 }: {
   element: Element;
   isHighlighted: boolean;
-  isCorrect: boolean;
-  isWrong: boolean;
+  isSelected: boolean;
+  isAnswer: boolean;
   interactive: boolean;
+  nameless: boolean;
   showCategory: boolean;
   showMass: boolean;
   tabIndex: number;
@@ -91,13 +121,18 @@ function ElementCell({
   const colors = showCategory ? CATEGORY_COLORS[element.category] : MASKED_COLORS;
   const categoryLabel = CATEGORY_LABELS[element.category];
 
-  const stateClasses = isCorrect
-    ? 'ring-3 ring-green-500 ring-offset-1 scale-110 z-10'
-    : isWrong
-      ? 'ring-3 ring-red-500 ring-offset-1 shake'
+  // The pick is orange and the answer blue, never green or red: those are the
+  // verdict panel's. A pick that is the answer keeps its orange ring.
+  const stateClasses = isSelected
+    ? 'ring-3 ring-kvenno-orange ring-offset-1 z-10'
+    : isAnswer
+      ? 'ring-3 ring-sky-600 ring-offset-1 scale-110 z-10'
       : isHighlighted
-        ? 'ring-2 ring-primary ring-offset-1'
+        ? // `ring-primary` named no colour of the theme, so the ring took the
+          // cell's own text colour; a dark neutral says the same in every cell.
+          'ring-2 ring-warm-700 ring-offset-1'
         : '';
+  const who = nameless ? element.symbol : `${element.name} (${element.symbol})`;
 
   return (
     <button
@@ -108,10 +143,12 @@ function ElementCell({
       onFocus={onFocus}
       tabIndex={interactive ? tabIndex : -1}
       disabled={!interactive}
+      // A cell of an answer table is a toggle; a cell of a reference table is not.
+      aria-pressed={interactive || isSelected ? isSelected : undefined}
       aria-label={
         showCategory
-          ? `${element.name} (${element.symbol}), sætistala ${element.atomicNumber}, ${categoryLabel}`
-          : `${element.name} (${element.symbol}), sætistala ${element.atomicNumber}`
+          ? `${who}, sætistala ${element.atomicNumber}, ${categoryLabel}`
+          : `${who}, sætistala ${element.atomicNumber}`
       }
       className={`
         element-cell relative w-full h-full min-h-[52px] md:min-h-[56px] phone:min-h-[46px] px-0 py-0.5 md:p-0.5 phone:py-0 rounded-md border-2
@@ -180,10 +217,12 @@ function PlaceholderCell() {
 export function PeriodicTable({
   onElementClick,
   highlightedElements,
-  correctElement = null,
-  wrongElement = null,
+  selectedElement = null,
+  answerElement = null,
   interactive = true,
+  nameless = false,
   showCategories = true,
+  note,
   showMasses = true,
 }: PeriodicTableProps) {
   const highlightSet = highlightedElements ?? new Set<string>();
@@ -287,13 +326,16 @@ export function PeriodicTable({
     if (touching.current) swipedThisVisit = true;
   };
 
-  // Whatever the table is pointing at — the highlighted elements, the correct
-  // cell, the one just tapped — is brought into the box's view, because a
-  // desktop student sees all of it at once: their joint extent centred when it
-  // fits the box, else the primary cell. The box only overflows below md, so
-  // this scrolls there at any width (`anyWidth`), as it always has.
-  const primarySymbol = correctElement ?? [...highlightSet][0] ?? wrongElement ?? null;
-  const revealKey = [primarySymbol, wrongElement, ...highlightSet].filter(Boolean).join(',');
+  // Whatever the table is pointing at — the highlighted elements, the answer,
+  // the student's own pick once the table has closed — is brought into the
+  // box's view, because a desktop student sees all of it at once: their joint
+  // extent centred when it fits the box, else the primary cell. A pick on an
+  // open table is under the student's finger, and the box must not move there.
+  // The box only overflows below md, so this scrolls there at any width
+  // (`anyWidth`), as it always has.
+  const closedPick = interactive ? null : selectedElement;
+  const primarySymbol = answerElement ?? [...highlightSet][0] ?? closedPick ?? null;
+  const revealKey = [primarySymbol, closedPick, ...highlightSet].filter(Boolean).join(',');
   useEffect(() => {
     // A student who has already swiped the table sideways knows it scrolls:
     // from the next thing it points at on, a phone drops the swipe hint. Not
@@ -340,6 +382,22 @@ export function PeriodicTable({
     { key: 'noble-gas', label: 'Eð — Eðalgös' },
   ];
 
+  const legend = (
+    <div className="flex flex-wrap gap-1.5">
+      {categories.map((cat) => {
+        const colors = CATEGORY_COLORS[cat.key];
+        return (
+          <div
+            key={cat.key}
+            className={`px-2 py-0.5 rounded text-xs font-medium ${colors.bg} ${colors.text} ${colors.border} border`}
+          >
+            {cat.label}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="w-full">
       {/* Periodic Table Grid. Eighteen columns cannot fit a phone at a size a
@@ -353,6 +411,13 @@ export function PeriodicTable({
         Strjúktu til hliðar til að sjá allt lotukerfið →
       </p>
       <div className="relative">
+        {note && (
+          // The rows are 56 px from md and the header 20, with 2 px between:
+          // the block starts 22 px down and is three rows tall.
+          <p className="mb-2 text-center text-xs text-warm-600 phone:mb-1 md:pointer-events-none md:absolute md:left-[11.2%] md:top-[22px] md:mb-0 md:flex md:h-[172px] md:w-[55.4%] md:items-center md:justify-center md:px-6 md:text-sm">
+            {note}
+          </p>
+        )}
         <div
           ref={scrollerRef}
           onScroll={onScroll}
@@ -397,9 +462,10 @@ export function PeriodicTable({
                     <ElementCell
                       element={element}
                       isHighlighted={highlightSet.has(element.symbol)}
-                      isCorrect={correctElement === element.symbol}
-                      isWrong={wrongElement === element.symbol}
+                      isSelected={selectedElement === element.symbol}
+                      isAnswer={answerElement === element.symbol}
                       interactive={interactive}
+                      nameless={nameless}
                       showCategory={showCategories}
                       showMass={showMasses}
                       tabIndex={(focusedSymbol ?? firstSymbol) === element.symbol ? 0 : -1}
@@ -439,26 +505,25 @@ export function PeriodicTable({
           reference the student opens when they need it, so on a phone it
           starts closed behind a button (design P9); everywhere else it shows
           as it always has. */}
-      {showCategories && (
+      {showCategories ? (
         <PhoneDisclosure
           summary="Tegundir frumefna"
           className="mt-3 pt-3 border-t border-warm-200 phone:mt-2 phone:pt-2"
           buttonClassName="text-sm text-warm-700"
         >
-          <div className="flex flex-wrap gap-1.5">
-            {categories.map((cat) => {
-              const colors = CATEGORY_COLORS[cat.key];
-              return (
-                <div
-                  key={cat.key}
-                  className={`px-2 py-0.5 rounded text-xs font-medium ${colors.bg} ${colors.text} ${colors.border} border`}
-                >
-                  {cat.label}
-                </div>
-              );
-            })}
-          </div>
+          {legend}
         </PhoneDisclosure>
+      ) : (
+        // While the colours are masked the legend has nothing to explain, but
+        // its space is kept where it would show: the table is then as tall
+        // before the answer as after it, and the action row beside it on a
+        // laptop does not move as the verdict arrives.
+        <div
+          aria-hidden="true"
+          className="invisible mt-3 border-t border-warm-200 pt-3 phone:hidden"
+        >
+          {legend}
+        </div>
       )}
     </div>
   );

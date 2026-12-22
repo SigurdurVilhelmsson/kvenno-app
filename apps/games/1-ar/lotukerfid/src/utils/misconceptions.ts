@@ -12,6 +12,11 @@
  * Every function here returns `undefined` when the answer is not one it can
  * read. That is deliberate: a misconception the student does not hold is worse
  * than none, because they will try to act on it.
+ *
+ * None of them states the answer, or the numbers that give it in one step: a
+ * wrong first try is followed by a second (`docs/game-ux-standard.md`), and the
+ * worked answer is the explanation's, shown once the answer is out.
+ * `first-try.test.ts` holds each first-try reason free of its question's answer.
  */
 
 import type { Element } from '../data/elements';
@@ -39,7 +44,7 @@ export function particleMisconception(
     case 'electrons': {
       const particle = type === 'protons' ? 'Róteindir' : 'Rafeindir';
       if (given === a) {
-        return `${particle} eru taldar með sætistölunni (${z}), ekki massatölunni (${a}). Massatalan telur róteindir OG nifteindir saman.`;
+        return `${particle} eru taldar með sætistölunni, ekki massatölunni (${a}). Massatalan telur róteindir og nifteindir saman.`;
       }
       if (given === n && n !== z) {
         return 'Þú gafst upp fjölda nifteinda. Sætistalan telur róteindirnar; nifteindirnar eru massatalan mínus sætistalan.';
@@ -52,13 +57,13 @@ export function particleMisconception(
 
     case 'neutrons': {
       if (given === z) {
-        return `Þú gafst upp fjölda róteinda. Sætistalan telur róteindirnar; nifteindirnar eru það sem eftir stendur af massatölunni: ${a} − ${z}.`;
+        return 'Þú gafst upp fjölda róteinda. Sætistalan telur róteindirnar; nifteindirnar eru það sem eftir stendur af massatölunni þegar þær eru dregnar frá.';
       }
       if (given === a) {
-        return `Massatalan (${a}) telur róteindir og nifteindir saman. Til að fá nifteindirnar einar þarf að draga sætistöluna frá: ${a} − ${z}.`;
+        return `Massatalan (${a}) telur róteindir og nifteindir saman. Til að fá nifteindirnar einar þarf að draga sætistöluna frá.`;
       }
       if (given === a + z) {
-        return `Hér er lagt saman þar sem á að draga frá. Massatalan inniheldur róteindirnar nú þegar, svo nifteindirnar eru ${a} − ${z}.`;
+        return 'Hér er lagt saman þar sem á að draga frá. Massatalan inniheldur róteindirnar nú þegar, svo sætistalan er dregin frá henni.';
       }
       if (given === Math.round(element.atomicMass) - z && given !== n) {
         return 'Þú notaðir meðalatómmassann af lotukerfinu. Hann er meðaltal yfir samsætur og á ekki við um eina tiltekna samsætu — notaðu massatöluna sem stendur í heiti hennar.';
@@ -120,6 +125,28 @@ export function level2Misconception(
       return 'Það er flokkurinn — lóðrétti dálkurinn — sem gefur frumefnum svipaða eiginleika, því hann ræður fjölda gildisrafeinda. Lotan, lárétta röðin, gerir það ekki.';
     case 'trend':
       return 'Lotubundnir eiginleikar eiga sér allir sömu skýringu: hversu fast kjarninn heldur í ystu rafeindirnar. Athugaðu fyrst hvort frumefnin tvö eru í sömu lotu eða sama flokki — reglan snýst við eftir því.';
+  }
+}
+
+/**
+ * Level 2 — the reason under a first wrong verdict: the rule to apply, and
+ * nothing that says which option it picks. `level2Misconception` names the
+ * metalloids, which would answer a classify question about one of them, so it
+ * waits for the answer. A trend question has two options and one try, so it
+ * never shows a first-try reason.
+ */
+export function level2FirstTry(
+  type: 'classify' | 'order-by-mass' | 'group-property' | 'trend'
+): string {
+  switch (type) {
+    case 'classify':
+      return 'Tegundin ræðst af staðsetningunni í lotukerfinu, ekki af nafninu. Málmar eru vinstra megin, málmleysingjar hægra megin og efst, og hálfmálmarnir á stiganum þar á milli.';
+    case 'order-by-mass':
+      return 'Meðalatómmassi vex almennt með sætistölunni, svo röðin fylgir lestrarröðinni í lotukerfinu: frá vinstri til hægri eftir lotunni og svo niður í næstu.';
+    case 'group-property':
+      return 'Það er flokkurinn, lóðrétti dálkurinn, sem gefur frumefnum svipaða eiginleika. Finndu táknin þrjú í lotukerfinu og sjáðu í hvaða dálki þau standa.';
+    case 'trend':
+      return 'Athugaðu fyrst hvort frumefnin tvö eru í sömu lotu eða sama flokki: reglan snýst við eftir því.';
   }
 }
 
