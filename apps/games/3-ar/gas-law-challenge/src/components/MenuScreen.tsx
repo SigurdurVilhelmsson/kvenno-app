@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 
-import { Header, MenuCard, MenuProgress } from '@shared/components';
+import { Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 
 import { questions, type Level } from '../data';
 import { GameMode, GasLawProgress } from '../types';
@@ -76,7 +76,7 @@ export function MenuScreen({
   return (
     <div ref={rootRef}>
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-        <Header variant="game" backHref="/efnafraedi/3-ar/" gameTitle="Gaslögmál" />
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Gaslögmál" />
         <div className="min-h-screen p-4 md:p-8 phone:p-3">
           <main className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
             <p className="text-warm-600 mb-1">
@@ -235,6 +235,7 @@ export function MenuScreen({
               Sýrufastinn → Varmafræði → pH Títrun → Stuðpúðar → Leysnijafnvægi
             </div>
             <div className="mt-2 text-center text-xs text-warm-400">Kafli 9 — Efnafræði 2e</div>
+            <MoreGamesLink href="/efnafraedi/3-ar/games/" />
           </main>
         </div>
       </div>

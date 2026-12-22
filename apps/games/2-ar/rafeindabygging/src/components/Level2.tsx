@@ -165,7 +165,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   if (showIntro) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-        <Header variant="game" backHref="/efnafraedi/2-ar/" gameTitle="Rafeindasmíð — Kennsla" />
+        <Header
+          variant="game"
+          backHref="/efnafraedi/2-ar/games/"
+          gameTitle="Rafeindasmíð — Kennsla"
+        />
         <div className="max-w-lg mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
           <button
             onClick={onBack}
@@ -259,7 +263,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/" gameTitle="Rafeindasmíð" />
+      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Rafeindasmíð" />
 
       <div ref={pageRef} className="max-w-3xl mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
         <div className="flex justify-between items-center gap-3 mb-4 phone:mb-2">

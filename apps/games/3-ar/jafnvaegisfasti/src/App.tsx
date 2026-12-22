@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MenuProgress } from '@shared/components';
+import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useRevealTopOnDesktop, useScreenTop } from '@shared/utils';
@@ -97,7 +97,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-      <Header variant="game" backHref="/efnafraedi/3-ar/" gameTitle="Jafnvægisfastinn" />
+      <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Jafnvægisfastinn" />
 
       <a href="#main-content" className="skip-link">
         Fara beint í efni
@@ -237,6 +237,7 @@ function App() {
               <div className="mt-2 text-center text-xs text-warm-400 phone:order-1">
                 Kafli 13 — Efnafræði 2e
               </div>
+              <MoreGamesLink href="/efnafraedi/3-ar/games/" className="phone:order-1" />
             </div>
           </div>
         )}

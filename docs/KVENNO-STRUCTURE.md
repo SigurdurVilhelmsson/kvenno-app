@@ -686,7 +686,7 @@ All navigation buttons and tool tiles should use:
 - `onInfoClick` — renders the "Upplýsingar" button **only when provided**; there is no "Admin" button
 - `variant` — `'default'` | `'game'` (the game variant is a slim header with a back link)
 - `activeTrack` — highlights the current track tab
-- `backHref`, `backLabel` (default "Til baka"), `gameTitle` — used by the game variant
+- `backHref`, `backLabel` (default "Fleiri leikir" for a link, "Til baka" with `onBack`), `gameTitle` — used by the game variant. In a game `backHref` is the year's list of games
 
 ### Layout (as shipped):
 

@@ -1,6 +1,13 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-import { Header, ErrorBoundary, FadePresence, MenuCard, MenuProgress } from '@shared/components';
+import {
+  Header,
+  ErrorBoundary,
+  FadePresence,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
@@ -136,7 +143,7 @@ function App() {
 
       <FadePresence show={activeLevel === 'menu'} exitDuration={SCREEN_FADE_MS}>
         <div ref={menuRoot} className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-          <Header variant="game" backHref="/efnafraedi/3-ar/" gameTitle="Stuðpúðasmíði" />
+          <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Stuðpúðasmíði" />
           <div className="min-h-screen p-4 md:p-8 phone:p-3">
             <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
               <p className="text-warm-600 mb-4 phone:mb-2">
@@ -246,6 +253,7 @@ function App() {
                 Sýrufastinn → Varmafræði → pH Títrun → <u>Stuðpúðar</u> → Leysnijafnvægi
               </div>
               <div className="mt-2 text-center text-xs text-warm-400">Kafli 14 — Efnafræði 2e</div>
+              <MoreGamesLink href="/efnafraedi/3-ar/games/" />
             </div>
           </div>
         </div>

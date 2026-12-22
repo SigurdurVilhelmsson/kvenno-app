@@ -123,6 +123,7 @@ vi.mock('@shared/components', () => ({
   ),
   LanguageSwitcher: () => <div data-testid="lang-switcher">IS</div>,
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
 }));
 
 vi.mock('@shared/components/AchievementNotificationPopup', () => ({

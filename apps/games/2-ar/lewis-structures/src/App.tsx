@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { CheckCircle2, Hash, PencilLine, Scale } from 'lucide-react';
 
-import { Header, ErrorBoundary } from '@shared/components';
+import { Header, ErrorBoundary, MoreGamesLink } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -189,7 +189,7 @@ function App() {
   // Year 2: Teal/Cyan theme
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/" gameTitle="Lewis-formúlur" />
+      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lewis-formúlur" />
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
         <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3">
@@ -376,6 +376,7 @@ function App() {
             Millisameindakraftar → Lögmál Hess → Hvarfhraði → Oxun og afoxun → Lífræn nafnagift
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 7 — Efnafræði 2e</div>
+          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
         </div>
       </div>
     </div>

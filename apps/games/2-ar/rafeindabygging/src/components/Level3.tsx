@@ -99,7 +99,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   if (showIntro) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-        <Header variant="game" backHref="/efnafraedi/2-ar/" gameTitle="Eðalgasstytting — Kennsla" />
+        <Header
+          variant="game"
+          backHref="/efnafraedi/2-ar/games/"
+          gameTitle="Eðalgasstytting — Kennsla"
+        />
         <div className="max-w-lg mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
           <button
             onClick={onBack}
@@ -156,7 +160,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/" gameTitle="Lotukerfi og rafeindir" />
+      <Header
+        variant="game"
+        backHref="/efnafraedi/2-ar/games/"
+        gameTitle="Lotukerfi og rafeindir"
+      />
 
       <div ref={pageRef} className="max-w-3xl mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
         <div className="flex justify-between items-center gap-3 mb-4 phone:mb-2">

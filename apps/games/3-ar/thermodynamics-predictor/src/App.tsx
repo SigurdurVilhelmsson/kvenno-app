@@ -9,6 +9,7 @@ import {
   MenuCard,
   MenuProgress,
   PhoneDisclosure,
+  MoreGamesLink,
 } from '@shared/components';
 import type {
   DataPoint,
@@ -511,7 +512,7 @@ function App() {
   const renderMenu = () => (
     <div ref={menuRoot}>
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-        <Header variant="game" backHref="/efnafraedi/3-ar/" gameTitle="Varmafræði spámaður" />
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Varmafræði spámaður" />
         <div className="min-h-screen py-8 phone:py-3">
           <a
             href="#game-content"
@@ -700,6 +701,7 @@ function App() {
                 Sýrufastinn → <u>Varmafræði</u> → pH Títrun → Stuðpúðar → Leysnijafnvægi
               </div>
               <div className="mt-2 text-center text-xs text-warm-400">Kafli 16 — Efnafræði 2e</div>
+              <MoreGamesLink href="/efnafraedi/3-ar/games/" />
             </div>
           </div>
         </div>
