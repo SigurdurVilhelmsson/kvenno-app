@@ -1,25 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
-  focusTarget,
-  isPhone,
-  revealOnDesktop,
-  revealSpan,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-} from '@shared/utils';
+  ActionButton,
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+} from '@shared/components';
+import { shuffleArray, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
 import { SCENARIOS } from '../data/problems';
-import { renderEquation, type Term } from '../engine/precipitation';
+import { renderEquation, type Reaction, type Term } from '../engine/precipitation';
 
 /**
  * Beita — the whole prediction, start to finish, on a scenario the student has
  * not been walked through.
  *
- * Three commits in order: does anything precipitate, what is it, and what is
- * the nettójónajafna. Each is committed before the next is shown, so the answer
- * to one cannot be read off the scaffolding of the next.
+ * Three steps in order: does anything precipitate, what is it, and what is the
+ * nettójónajafna. Each must be right before the next opens, so the answer to
+ * one cannot be read off the scaffolding of the next, and a student who slips
+ * on the first still does the other two.
  *
  * **The net ionic equation is built by selecting ions, never typed**, and that
  * is a deliberate repair of a specific defect rather than a style choice.
@@ -34,15 +35,34 @@ import { renderEquation, type Term } from '../engine/precipitation';
  * The same shape as `1-ar/nafnakerfid`'s name builder, which is this repo's
  * precedent for the identical problem: an input a student cannot physically
  * produce is not an assessment.
+ *
+ * One practice run (`docs/game-ux-standard.md`), ending in `N af M rétt`:
+ *
+ *   - The first two steps have two options each, so a wrong one is told why
+ *     and tried again (`Reyna aftur`, no `Næsta`): the step after it shows the
+ *     answer anyway. A second try at two options is no evidence, so a scenario
+ *     counts only when both were right at the first try.
+ *   - The equation is the practice loop proper: a wrong first try is told what
+ *     kind of slip it is and gets `Reyna aftur` and `Næsta`, a right second try
+ *     counts, and a second wrong try prints the equation.
+ *   - Where nothing precipitates the first step is the last, and its answer
+ *     ends the scenario either way.
+ *
+ * Levels are not gated, so Beita can be opened first. It therefore opens on a
+ * short teaching page (teach before test): the four steps of the method, which
+ * the menu's "Lykilskref" box said until the menu took the platform's one
+ * shape.
  */
 
 interface Props {
-  /** How many scenarios were solved at the first try, of how many. */
+  /** Called once per run, as the result opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-type Stage = 'predict' | 'identify' | 'build' | 'done';
+type Step = 'predict' | 'identify' | 'build';
+
+const TITLE = 'Beita';
 
 /** A run is every scenario, in a fixed teaching order: easy, then the traps. */
 const RUN = [...SCENARIOS].sort((a, b) => {
@@ -50,19 +70,77 @@ const RUN = [...SCENARIOS].sort((a, b) => {
   return order[a.difficulty] - order[b.difficulty];
 });
 
+const QUESTION: Record<Step, string> = {
+  predict: 'Myndast botnfall?',
+  identify: 'Hvort efnið fellur út?',
+  build: 'Byggðu nettójónajöfnuna.',
+};
+
+const PREDICT_OPTIONS = [
+  { id: 'ja', label: 'Já, botnfall myndast' },
+  { id: 'nei', label: 'Nei, ekkert gerist' },
+];
+
+const ORANGE =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+const CHOSEN = 'border-kvenno-orange bg-orange-50 text-warm-900';
+const UNCHOSEN = 'border-warm-200 bg-white text-warm-700 hover:bg-warm-50';
+
+/** The precipitate, as the verdicts name it. */
+const precipitateOf = (reaction: Reaction) =>
+  reaction.precipitates.map((p) => p.formula).join(' og ');
+
+/** Why the precipitate is insoluble: the row of the table, with its exceptions. */
+function insolubleBecause(reaction: Reaction): string {
+  const { rule } = reaction.verdicts.find((v) => !v.verdict.soluble)!.verdict;
+  return `${precipitateOf(reaction)} er óleysanlegt. ${rule.text} ${rule.exceptionText}`;
+}
+
+/** Why nothing happens: both products dissolve. */
+const nothingBecause = (reaction: Reaction) =>
+  `Bæði möguleg efni — ${reaction.products.map((p) => p.formula).join(' og ')} — eru leysanleg, svo allar fjórar jónirnar eru meðjónir og engin nettójónajafna er til.`;
+
+/**
+ * What kind of slip a wrong equation is, without giving the equation: a
+ * meðjón put in, an ion of the precipitate left out, or the right ions in the
+ * wrong numbers. The precipitate is named, since the step before settled it.
+ */
+export function equationSlip(reaction: Reaction, picks: Record<string, number>): string {
+  const expected = new Map(reaction.net.left.map((t) => [t.species, t.coefficient]));
+  const chosen = Object.entries(picks).filter(([, n]) => n > 0);
+  if (chosen.some(([species]) => !expected.has(species))) {
+    return 'Þú valdir meðjón. Jón sem er eins fyrir og eftir hvarfið á ekki heima í nettójónajöfnunni.';
+  }
+  if (chosen.length < expected.size) {
+    return `Það vantar jón. Botnfallið ${precipitateOf(reaction)} er úr katjón og anjón, og báðar þurfa að vera í jöfnunni.`;
+  }
+  return `Jónirnar eru réttar en stuðlarnir ekki. Formúla botnfallsins, ${precipitateOf(reaction)}, segir hve margar jónir af hvorri gerð þarf.`;
+}
+
 export function BeitaScreen({ onComplete, onBack }: Props) {
+  const [showIntro, setShowIntro] = useState(true);
   const [index, setIndex] = useState(0);
-  const [stage, setStage] = useState<Stage>('predict');
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>('predict');
+  /** The option picked in one of the first two steps. */
+  const [choice, setChoice] = useState<string | null>(null);
   const [picks, setPicks] = useState<Record<string, number>>({});
-  const [wrongAt, setWrongAt] = useState<Stage | null>(null);
-  // Scenarios solved without a slip. A wrong step ends the scenario with the
-  // answer shown, so nothing is retried and every solved one counts. Shown only
-  // when the run ends: no running tally (mobile-pass decision 1 (b)).
+  /** One of the first two steps was answered wrong: why. */
+  const [gate, setGate] = useState<string | null>(null);
+  /** Nothing precipitates, and the first step has been answered: right or wrong. */
+  const [endedAtPredict, setEndedAtPredict] = useState<boolean | null>(null);
+  const [buildAnswered, setBuildAnswered] = useState(false);
+  const [buildRight, setBuildRight] = useState(false);
+  const [buildTries, setBuildTries] = useState(0);
+  /** One of the first two steps took more than one try. */
+  const [slipped, setSlipped] = useState(false);
+  const [retries, setRetries] = useState(0);
+  // Shown only when the run ends: no running tally (mobile-pass decision 1 (b)).
   const [solved, setSolved] = useState(0);
+  const [done, setDone] = useState(false);
 
   const scenario = RUN[index];
   const { reaction } = scenario;
+  const total = RUN.length;
 
   /** The four ions in the beaker — the tray the student builds from. */
   const tray = useMemo(
@@ -82,288 +160,358 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   // compares formulas, so nothing else depends on the order.
   const productOptions = useMemo(() => shuffleArray(reaction.products), [reaction]);
 
-  const expectedLeft = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const t of reaction.net.left) map[t.species] = t.coefficient;
-    return map;
-  }, [reaction]);
+  const wide = useIsWide();
+  useScreenTop(showIntro ? 'intro' : done ? 'done' : 'play', { anyWidth: true });
 
-  // Each commit swaps the question below the scenario card, and the button that
-  // did it has gone. Focus moves to the new question (or, once the scenario is
-  // done, to the feedback, not to "Næsta dæmi": design P3). On a phone the
-  // scenario card comes into view with the new question and its buttons where
-  // they fit; the feedback likewise, down to "Næsta dæmi", and where that does
-  // not fit the verdict at the top, read down to the button. "Næsta dæmi"
-  // brings the card's top back under the header and focuses the new scenario.
-  // A desktop window keeps what the game's own helper did there.
-  const counterRef = useRef<HTMLParagraphElement>(null);
-  const scenarioRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const questionRef = useRef<HTMLParagraphElement>(null);
-  const verdictRef = useRef<HTMLParagraphElement>(null);
-  const cardRef = useItemTop<HTMLDivElement>(index);
-  const shown = useRef({ index, stage });
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    const before = shown.current;
-    shown.current = { index, stage };
-    if (index !== before.index) {
-      if (!isPhone()) revealOnDesktop(counterRef.current, stageRef.current);
-      return;
-    }
-    if (stage === before.stage) return;
-    if (isPhone()) {
-      const done = stage === 'done';
-      revealSpan(stageRef.current, [
-        scenarioRef.current,
-        done ? stageRef.current : questionRef.current,
-        done ? verdictRef.current : null,
-      ]);
-    } else {
-      revealOnDesktop(stageRef.current);
-    }
-    focusTarget(stage === 'done' ? stageRef.current : questionRef.current);
-  }, [index, stage]);
+    if (done) report.current(solved, total);
+  }, [done, solved, total]);
 
-  // A new question's buttons, and "Næsta dæmi", take no press within 400 ms of
-  // appearing where the last button was: a double tap cannot answer the next
-  // question, or leave the scenario, unread.
-  const armed = useArmedAfter(400, `${index}:${stage}`);
+  const controlRef = useRef<HTMLDivElement>(null);
 
-  const reset = (nextIndex: number) => {
+  const answeredFinal = endedAtPredict !== null || buildAnswered;
+  const canRetryBuild = buildAnswered && !buildRight && buildTries === 1;
+  const ended = endedAtPredict !== null || (buildAnswered && !canRetryBuild);
+  const isRight = endedAtPredict === true || (buildAnswered && buildRight);
+  const isLast = index + 1 >= total;
+
+  // A step's options and steppers, and its `Athuga`, take no press within
+  // 400 ms of appearing where the last step's button was, and `Reyna aftur`
+  // none within 400 ms of taking `Athuga`'s place: a double tap answers one
+  // thing, not two.
+  const armKey = `${index}:${step}:${retries}:${gate !== null}:${answeredFinal}:${buildTries}`;
+  const armed = useArmedAfter(400, armKey);
+
+  const startItem = (nextIndex: number) => {
     setIndex(nextIndex);
-    setStage('predict');
-    setChosen(null);
+    setStep('predict');
+    setChoice(null);
     setPicks({});
-    setWrongAt(null);
+    setGate(null);
+    setEndedAtPredict(null);
+    setBuildAnswered(false);
+    setBuildRight(false);
+    setBuildTries(0);
+    setSlipped(false);
   };
 
-  const submitPrediction = (value: boolean) => {
-    if (value !== reaction.formsPrecipitate) {
-      setWrongAt('predict');
-      setStage('done');
+  const checkStep = () => {
+    if (choice === null) return;
+    if (step === 'predict') {
+      const said = choice === 'ja';
+      if (said !== reaction.formsPrecipitate) {
+        if (reaction.formsPrecipitate) {
+          setGate(
+            'Það myndast botnfall hér: annað efnanna sem jónirnar geta myndað er óleysanlegt.'
+          );
+          setSlipped(true);
+        } else {
+          setEndedAtPredict(false);
+        }
+        return;
+      }
+      if (!reaction.formsPrecipitate) {
+        setEndedAtPredict(true);
+        setSolved((n) => n + 1);
+        return;
+      }
+      setStep('identify');
+      setChoice(null);
       return;
     }
-    if (!reaction.formsPrecipitate) {
-      setSolved(solved + 1);
-      setStage('done');
+    if (reaction.precipitates.some((p) => p.formula === choice)) {
+      setStep('build');
       return;
     }
-    setStage('identify');
+    const picked = reaction.verdicts.find((v) => v.salt.formula === choice)!;
+    setGate(`${choice} er leysanlegt. ${picked.verdict.rule.text}`);
+    setSlipped(true);
   };
 
-  const submitIdentity = (formula: string) => {
-    setChosen(formula);
-    if (!reaction.precipitates.some((p) => p.formula === formula)) {
-      setWrongAt('identify');
-      setStage('done');
-      return;
-    }
-    setStage('build');
+  const retryStep = () => {
+    setGate(null);
+    setChoice(null);
+    setRetries((n) => n + 1);
   };
 
-  const submitEquation = () => {
-    const chosenEntries = Object.entries(picks).filter(([, n]) => n > 0);
-    const matches =
-      chosenEntries.length === Object.keys(expectedLeft).length &&
-      chosenEntries.every(([species, n]) => expectedLeft[species] === n);
-    if (!matches) setWrongAt('build');
-    else setSolved(solved + 1);
-    setStage('done');
+  const checkBuild = () => {
+    const expected = reaction.net.left;
+    const chosen = Object.entries(picks).filter(([, n]) => n > 0);
+    const right =
+      chosen.length === expected.length &&
+      expected.every((t) => picks[t.species] === t.coefficient);
+    setBuildAnswered(true);
+    setBuildRight(right);
+    setBuildTries((n) => n + 1);
+    // Right before the equation was printed, with both steps before it right
+    // at the first try.
+    if (right && !slipped) setSolved((n) => n + 1);
+  };
+
+  const retryBuild = () => {
+    setBuildAnswered(false);
+    setRetries((n) => n + 1);
+  };
+
+  const next = () => {
+    if (isLast) {
+      setDone(true);
+      return;
+    }
+    startItem(index + 1);
   };
 
   const bump = (species: string, delta: number) =>
     setPicks({ ...picks, [species]: Math.max(0, Math.min(6, (picks[species] ?? 0) + delta)) });
 
-  const last = index + 1 >= RUN.length;
-
-  return (
-    <div className="mx-auto max-w-3xl">
-      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-6 flex items-baseline justify-between gap-3 phone:mb-2">
-          <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:min-w-0 phone:text-base">
-            Beita — spáðu fyrir um hvarfið
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
+  if (showIntro) {
+    return (
+      <div className="mx-auto max-w-lg">
+        <SectionBar title={TITLE} onBack={onBack} />
+        <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
+          <h2 className="mb-2 text-lg font-bold text-warm-800">Spáðu fyrir um hvarfið</h2>
+          <p className="text-sm text-warm-700">
+            Í hverju dæmi er tveimur lausnum hellt saman. Þú spáir í þremur skrefum: myndast
+            botnfall, hvort efnið fellur út og hver nettójónajafnan er.
+          </p>
+          <h3 className="mb-2 mt-4 font-semibold text-warm-700">Lykilskref</h3>
+          <ol className="space-y-2 text-sm text-warm-700">
+            <li>
+              <strong>1.</strong> Skrifaðu allar jónirnar sem eru í glasinu
+            </li>
+            <li>
+              <strong>2.</strong> Paraðu þær á hinn veginn — gæti eitthvert parið verið óleysanlegt?
+            </li>
+            <li>
+              <strong>3.</strong> Leysnireglurnar svara því
+            </li>
+            <li>
+              <strong>4.</strong> Styttu út það sem er eins beggja vegna
+            </li>
+          </ol>
         </div>
+        <button type="button" onClick={() => setShowIntro(false)} className={ORANGE}>
+          Byrja
+        </button>
+      </div>
+    );
+  }
 
-        <p ref={counterRef} className="mb-4 text-sm text-warm-600 phone:mb-1">
-          Dæmi {index + 1} af {RUN.length}
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={solved}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          startItem(0);
+          setSolved(0);
+          setDone(false);
+        }}
+      />
+    );
+  }
+
+  // What the steps behind this one settled. The lines stay until the scenario
+  // changes, so nothing above the control moves when `Athuga` is pressed. On a
+  // laptop the prompt is set a little closer, so the longest verdict under it
+  // (the equation printed, the rule with its exceptions and the story) ends
+  // above the foot of a 1366 by 768 screen.
+  const settled = [
+    step !== 'predict' ? 'Botnfall myndast.' : null,
+    step === 'build' ? `${precipitateOf(reaction)} fellur út.` : null,
+  ].filter((line): line is string => line !== null);
+
+  const prompt = (
+    <>
+      <div
+        className={`rounded-lg border-2 border-warm-200 bg-warm-50 text-center phone:p-3 ${wide ? 'p-4' : 'p-5'}`}
+      >
+        <p className="font-mono text-xl text-warm-900 phone:text-lg">
+          {reaction.reactants[0].formula}(aq) + {reaction.reactants[1].formula}(aq)
+        </p>
+        {/* The tray under the last question lists the same four ions, so a
+            phone, where that step is the tallest, leaves this line out there. */}
+        <p
+          className={`mt-2 text-sm text-warm-600 phone:mt-1 ${step === 'build' ? 'phone:hidden' : ''}`}
+        >
+          Jónir í glasinu: <span className="font-mono">{tray.join(', ')}</span>
+        </p>
+      </div>
+      {settled.length > 0 && (
+        <ul
+          className={`space-y-0.5 text-sm font-semibold text-green-700 phone:mt-2 phone:flex phone:flex-wrap phone:gap-x-3 phone:space-y-0 ${wide ? 'mt-2' : 'mt-3'}`}
+        >
+          {settled.map((line) => (
+            <li key={line}>✓ {line}</li>
+          ))}
+        </ul>
+      )}
+      <p className={`font-semibold text-warm-800 phone:mt-2 ${wide ? 'mt-2' : 'mt-3'}`}>
+        {QUESTION[step]}
+      </p>
+    </>
+  );
+
+  const options =
+    step === 'predict'
+      ? PREDICT_OPTIONS
+      : productOptions.map((p) => ({ id: p.formula, label: p.formula }));
+
+  const control =
+    step === 'build' ? (
+      <div ref={controlRef} tabIndex={-1} className="outline-none">
+        <p className="mb-4 text-sm text-warm-600 phone:mb-2">
+          Veldu jónirnar sem taka raunverulega þátt og settu réttan stuðul á hverja. Meðjónirnar
+          skilurðu eftir á núlli.
         </p>
 
-        <div
-          ref={scenarioRef}
-          data-item-start
-          className="mb-6 rounded-lg border-2 border-warm-200 bg-warm-50 p-5 text-center phone:mb-3 phone:p-3"
-        >
-          <p className="font-mono text-xl text-warm-900 phone:text-lg">
-            {reaction.reactants[0].formula}(aq) + {reaction.reactants[1].formula}(aq)
-          </p>
-          <p className="mt-2 text-sm text-warm-600 phone:mt-1">
-            Jónir í glasinu: <span className="font-mono">{tray.join(', ')}</span>
-          </p>
+        {/* On a phone two ions to a row, so the four rows are two; on a
+            portrait phone each stepper goes under its ion to fit. */}
+        <div className="mb-4 space-y-2 phone:mb-2 phone:grid phone:grid-cols-2 phone:gap-2 phone:space-y-0">
+          {tray.map((species) => (
+            <div
+              key={species}
+              className="flex items-center justify-between gap-2 rounded-lg border-2 border-warm-200 bg-white px-2 py-2 sm:px-3 max-sm:min-w-0 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-1.5"
+            >
+              <span className="min-w-0 font-mono text-lg text-warm-800">{species}(aq)</span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={`Fækka ${species}`}
+                  disabled={buildAnswered}
+                  onClick={armed(() => bump(species, -1))}
+                  className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
+                >
+                  −
+                </button>
+                <span className="w-6 text-center font-mono text-lg">{picks[species] ?? 0}</span>
+                <button
+                  type="button"
+                  aria-label={`Fjölga ${species}`}
+                  disabled={buildAnswered}
+                  onClick={armed(() => bump(species, 1))}
+                  className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {stage === 'predict' && (
-          <div ref={stageRef}>
-            <p ref={questionRef} className="mb-3 font-semibold text-warm-800 phone:mb-2">
-              Myndast botnfall?
-            </p>
-            <div className="flex gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={armed(() => submitPrediction(true))}
-                className="game-btn flex-1 rounded-lg border-2 border-warm-200 bg-white px-2 py-3 font-semibold text-warm-700 hover:bg-warm-50 sm:px-4"
-              >
-                Já, botnfall myndast
-              </button>
-              <button
-                type="button"
-                onClick={armed(() => submitPrediction(false))}
-                className="game-btn flex-1 rounded-lg border-2 border-warm-200 bg-white px-2 py-3 font-semibold text-warm-700 hover:bg-warm-50 sm:px-4"
-              >
-                Nei, ekkert gerist
-              </button>
-            </div>
-          </div>
-        )}
-
-        {stage === 'identify' && (
-          <div ref={stageRef}>
-            <p ref={questionRef} className="mb-3 font-semibold text-warm-800 phone:mb-2">
-              Hvort efnið fellur út?
-            </p>
-            <div className="flex gap-2 sm:gap-3">
-              {productOptions.map((p) => (
-                <button
-                  key={p.formula}
-                  type="button"
-                  onClick={armed(() => submitIdentity(p.formula))}
-                  className="game-btn flex-1 rounded-lg border-2 border-warm-200 bg-white px-2 py-3 font-mono text-lg text-warm-800 hover:bg-warm-50 sm:px-4"
-                >
-                  {p.formula}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {stage === 'build' && (
-          <div ref={stageRef}>
-            <p ref={questionRef} className="mb-1 font-semibold text-warm-800">
-              Byggðu nettójónajöfnuna.
-            </p>
-            <p className="mb-4 text-sm text-warm-600 phone:mb-2">
-              Veldu jónirnar sem taka raunverulega þátt og settu réttan stuðul á hverja. Meðjónirnar
-              skilurðu eftir á núlli.
-            </p>
-
-            {/* On a phone two ions to a row, so the four rows are two; on a
-                portrait phone each stepper goes under its ion to fit. */}
-            <div className="mb-4 space-y-2 phone:mb-2 phone:grid phone:grid-cols-2 phone:gap-2 phone:space-y-0">
-              {tray.map((species) => (
-                <div
-                  key={species}
-                  className="flex items-center justify-between gap-2 rounded-lg border-2 border-warm-200 bg-white px-2 py-2 sm:px-3 max-sm:min-w-0 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-1.5"
-                >
-                  <span className="min-w-0 font-mono text-lg text-warm-800">{species}(aq)</span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label={`Fækka ${species}`}
-                      onClick={armed(() => bump(species, -1))}
-                      className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 pointer-coarse:h-11 pointer-coarse:w-11"
-                    >
-                      −
-                    </button>
-                    <span className="w-6 text-center font-mono text-lg">{picks[species] ?? 0}</span>
-                    <button
-                      type="button"
-                      aria-label={`Fjölga ${species}`}
-                      onClick={armed(() => bump(species, 1))}
-                      className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 pointer-coarse:h-11 pointer-coarse:w-11"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mb-4 rounded-lg bg-warm-50 p-3 font-mono text-sm text-warm-800 phone:mb-3 phone:p-2">
-              {preview(picks)} → {chosen}(s)
-            </div>
-
-            <button
-              type="button"
-              onClick={armed(submitEquation)}
-              className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
-            >
-              Athuga jöfnuna
-            </button>
-          </div>
-        )}
-
-        {stage === 'done' && (
-          <div
-            ref={stageRef}
-            role="group"
-            aria-labelledby="beita-verdict"
-            className={`rounded-lg border-2 p-4 phone:p-3 ${
-              wrongAt ? 'border-amber-300 bg-amber-50' : 'border-green-300 bg-green-50'
-            }`}
+        <div className="rounded-lg bg-warm-50 p-3 font-mono text-sm text-warm-800 phone:p-2">
+          {preview(picks)} → {precipitateOf(reaction)}(s)
+        </div>
+      </div>
+    ) : (
+      <div
+        ref={controlRef}
+        role="radiogroup"
+        tabIndex={-1}
+        aria-label={QUESTION[step]}
+        className="flex gap-2 outline-none sm:gap-3"
+      >
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={choice === option.id}
+            disabled={gate !== null || ended}
+            onClick={armed(() => setChoice(option.id))}
+            className={`game-btn flex-1 rounded-lg border-2 px-2 py-3 font-semibold disabled:cursor-not-allowed sm:px-4 pointer-coarse:min-h-11 ${
+              step === 'identify' ? 'font-mono text-lg' : ''
+            } ${choice === option.id ? CHOSEN : UNCHOSEN}`}
           >
-            <p ref={verdictRef} id="beita-verdict" className="mb-2 font-semibold text-warm-900">
-              {wrongAt === 'predict' &&
-                (reaction.formsPrecipitate
-                  ? 'Það myndast botnfall hér.'
-                  : 'Ekkert botnfall myndast hér.')}
-              {wrongAt === 'identify' && 'Það er hitt efnið sem fellur út.'}
-              {wrongAt === 'build' && 'Jafnan stemmir ekki alveg.'}
-              {!wrongAt && 'Rétt.'}
-            </p>
+            {option.label}
+          </button>
+        ))}
+      </div>
+    );
 
-            {reaction.formsPrecipitate ? (
-              <>
-                <p className="mb-2 text-sm text-warm-800">
-                  {reaction.precipitates.map((p) => p.formula).join(' og ')} er óleysanlegt.{' '}
-                  {reaction.verdicts.find((v) => !v.verdict.soluble)!.verdict.rule.text}{' '}
-                  {reaction.verdicts.find((v) => !v.verdict.soluble)!.verdict.rule.exceptionText}
-                </p>
-                <p className="font-mono text-sm text-warm-900">{renderEquation(reaction.net)}</p>
-                <p className="mt-2 text-sm text-warm-700">
-                  Meðjónir: {reaction.spectators.map((s) => s.formula).join(', ')}
-                </p>
-              </>
-            ) : (
-              <p className="text-sm text-warm-800">
-                Bæði möguleg efni — {reaction.products.map((p) => p.formula).join(' og ')} — eru
-                leysanleg, svo allar fjórar jónirnar eru meðjónir og engin nettójónajafna er til.
-              </p>
+  // The panel prints the verdict itself, `Rétt!` or `Rangt`; this is the reason
+  // under it. A step that is tried again, and a first wrong equation, are told
+  // what is wrong and never the answer.
+  // It is worked out only once there is a verdict to show: a scenario with no
+  // precipitate has no insoluble product to give a reason for.
+  const explanation = (): string => {
+    if (gate) return gate;
+    if (endedAtPredict !== null) {
+      return `${endedAtPredict ? '' : 'Ekkert botnfall myndast hér. '}${nothingBecause(reaction)}`;
+    }
+    if (buildRight) return insolubleBecause(reaction);
+    if (canRetryBuild) return equationSlip(reaction, picks);
+    return `Rétt jafna: ${renderEquation(reaction.net)}. ${insolubleBecause(reaction)}`;
+  };
+
+  const verdict =
+    gate !== null || answeredFinal ? (
+      <div className="space-y-2">
+        <FeedbackPanel
+          key={armKey}
+          feedback={{ isCorrect: gate === null && isRight, explanation: explanation() }}
+          config={{ showExplanation: true }}
+        />
+        {ended && (
+          <div
+            className={`space-y-1 rounded-lg border border-warm-200 bg-warm-50 text-sm text-warm-700 phone:p-2 ${wide ? 'p-2' : 'p-3'}`}
+          >
+            {buildRight && (
+              <p className="font-mono text-warm-900">{renderEquation(reaction.net)}</p>
             )}
-
-            <p className="mt-3 text-sm text-warm-700 phone:mt-2">{scenario.context}</p>
-
-            {last && (
-              <p className="mt-3 font-semibold text-warm-900 phone:mt-2">
-                {solved} af {RUN.length} rétt
-              </p>
+            {reaction.formsPrecipitate && (
+              <p>Meðjónir: {reaction.spectators.map((s) => s.formula).join(', ')}</p>
             )}
-
-            <button
-              key="naesta"
-              type="button"
-              onClick={armed(() => (last ? onComplete(solved, RUN.length) : reset(index + 1)))}
-              className="game-btn mt-4 rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 pointer-coarse:min-h-11"
-            >
-              {last ? 'Ljúka' : 'Næsta dæmi'}
-            </button>
+            <p>{scenario.context}</p>
           </div>
         )}
+      </div>
+    ) : null;
+
+  const actions =
+    step === 'build' || endedAtPredict !== null ? (
+      <PracticeActions
+        run={{ answered: answeredFinal, canRetry: canRetryBuild, isLast, armKey }}
+        onCheck={armed(checkBuild)}
+        onRetry={retryBuild}
+        onNext={next}
+        canCheck={Object.values(picks).some((n) => n > 0)}
+      />
+    ) : (
+      // A step that must be right before the next opens: a wrong answer is
+      // tried again, and there is no `Næsta`.
+      <div className="flex gap-3 phone:gap-2">
+        {gate !== null ? (
+          <ActionButton key="retry" kind="help" onClick={armed(retryStep)}>
+            Reyna aftur
+          </ActionButton>
+        ) : (
+          <ActionButton key="check" onClick={armed(checkStep)} disabled={choice === null}>
+            Athuga
+          </ActionButton>
+        )}
+      </div>
+    );
+
+  return (
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={`${index}:${step}`}
+          answered={gate !== null || answeredFinal}
+          retries={retries}
+          retryFocus={() => controlRef.current}
+          prompt={prompt}
+          control={control}
+          verdict={verdict}
+          actions={actions}
+        />
       </div>
     </div>
   );

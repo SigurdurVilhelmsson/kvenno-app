@@ -100,14 +100,19 @@ and spend the second try. A row built from `ActionButton` does the same with `us
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
-row on the right, so all of them show at 1366 by 768 and `Næsta` is where `Athuga` was.
+row on the right, so all of them show at 1366 by 768 and `Næsta` is where `Athuga` was. An item whose
+control is fields or a list of choices is laid out by `PracticeFrame`, which puts the prompt on the
+left with the verdict under it and the control and the action row on the right.
 
 An item with two steps (pick the substances, then balance them) commits each step with `Athuga` and
 gives each one second try. A step that must be right before the next opens has `Reyna aftur` and no
 `Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it. A typed
 step is the exception, since a number cannot be found by trying: its second wrong try prints the
 values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
-column). A right step opens the next at once, with a line saying so (`Massasúlan er rétt.`).
+column). A right step opens the next at once, with a line saying so (`Massasúlan er rétt.`). A step
+with two options cannot be won at the second try, since only one option is left: answered wrong, it
+is told why, `Reyna aftur` opens the way on, and the item is not counted. Where such a step is the
+whole item, it has one try and the answer comes with the verdict (Útfellingarhvörf's Beita).
 
 **A lab bench** (`LabBench`, `LabRecord`). A virtual experiment has three regions, always in this
 order on a phone and with the controls beside the apparatus on a laptop:
@@ -204,10 +209,11 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 | --------------------------- | --------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
+| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?       |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
 | `2-ar/hess-law`             | Varmabekkurinn and its menu card aligned. The levels and Varmamælingar not. |
 | The eight year-3 games      | Menu cards only (`MenuCard`, 2026-11-17).                                   |
-| The other fifteen           | Not yet.                                                                    |
+| The other thirteen          | Not yet.                                                                    |
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
 game changes once and not twice.

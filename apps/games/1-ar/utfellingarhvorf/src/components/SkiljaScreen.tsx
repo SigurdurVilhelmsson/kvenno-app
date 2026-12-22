@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { focusTarget, isPhone, revealOnDesktop, revealSpan, useArmedAfter } from '@shared/utils';
+import { SectionBar } from '@shared/components';
+import {
+  focusTarget,
+  isPhone,
+  revealOnDesktop,
+  revealSpan,
+  useArmedAfter,
+  useIsWide,
+} from '@shared/utils';
 
 import { SOLUBILITY_RULES } from '../data/ions';
 import { SCENARIOS } from '../data/problems';
@@ -26,7 +34,14 @@ import { renderEquation, renderSide } from '../engine/precipitation';
  * button. The old game charged 50 points for a hint that was the answer
  * (`ORPHANED_GAMES_ASSESSMENT.md:548`); hints are never penalised here, so
  * there is no reason to hide the reference at all.
+ *
+ * A teaching page in the terms of `docs/game-ux-standard.md`: it opens with
+ * the `SectionBar`, whose position is the rung, `Áfram` opens the next rung
+ * and `Byrja` opens Æfa.
  */
+
+const ORANGE =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 interface Props {
   onComplete: () => void;
@@ -58,7 +73,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   const { reaction } = WORKED;
   const spectators = new Set(reaction.spectators.map((s) => s.formula));
 
-  // "Næsta skref" opens the next rung above the button. On a phone the rung
+  // `Áfram` opens the next rung above the button. On a phone the rung
   // just opened comes into view with the button under it (design §4), and where
   // the two do not fit together the rung's top is brought under the header and
   // the student reads down to the button. Focus moves to the rung, which is what
@@ -76,121 +91,161 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
     focusTarget(rung);
   }, [step]);
 
-  // "Næsta skref" and "Áfram í Æfa" are separate buttons, and neither takes a
-  // press within 400 ms of appearing or of opening a rung: a double tap cannot
-  // open the next rung unread, or leave the phase from the last.
+  // `Áfram` and `Byrja` are separate buttons, and neither takes a press within
+  // 400 ms of appearing or of opening a rung: a double tap cannot open the next
+  // rung unread, or leave the phase from the last.
   const armed = useArmedAfter(400, step);
+  const wide = useIsWide();
+
+  const summary =
+    step === STEPS.length - 1 ? (
+      <div
+        className={`rounded-lg border-2 border-green-300 bg-green-50 p-4 phone:p-3 ${
+          wide ? 'mb-4' : 'mt-6 phone:mt-3'
+        }`}
+      >
+        <h3 className="mb-2 font-semibold text-green-900">Nettójónajafnan</h3>
+        <p className="font-mono text-base text-green-900">{renderEquation(reaction.net)}</p>
+        <p className="mt-3 text-sm text-green-800">
+          Meðjónirnar hér eru {reaction.spectators.map((s) => s.formula).join(' og ')}. Þær voru í
+          glasinu allan tímann og eru það enn — þær breyttust hvorki efnafræðilega né
+          eðlisfræðilega, og þess vegna eiga þær ekki heima í jöfnunni.
+        </p>
+        <p className="mt-2 text-sm text-green-800">
+          Taktu eftir hvað þetta þýðir: nettójónajafnan segir að{' '}
+          <span className="font-mono">{renderSide(reaction.net.left)}</span> gefi botnfall{' '}
+          <em>hvaðan sem jónirnar koma</em>. Það þarf hvorki að vera blý(II)nítrat né kalíumjoðíð —
+          hvaða uppleysta blý- og joðíðsalt sem er gerir það sama.
+        </p>
+      </div>
+    ) : null;
+
+  const context = (
+    <div
+      className={`rounded-lg border border-warm-200 bg-warm-50 p-4 phone:mb-3 phone:p-3 ${
+        wide ? 'mb-4' : 'mb-6'
+      }`}
+    >
+      <p className="text-sm text-warm-700">{WORKED.context}</p>
+    </div>
+  );
+
+  const action = (
+    <div
+      ref={actionRef}
+      className={wide ? '' : 'mt-8 border-t border-warm-200 pt-6 phone:mt-4 phone:pt-3'}
+    >
+      {/* Two elements, not one relabelled: `Byrja` is a new button under the
+          finger, so it starts unarmed. */}
+      {step < STEPS.length - 1 ? (
+        <button
+          key="next"
+          type="button"
+          onClick={armed(() => setStep(step + 1))}
+          className={ORANGE}
+        >
+          Áfram
+        </button>
+      ) : (
+        <button key="onward" type="button" onClick={armed(onComplete)} className={ORANGE}>
+          Byrja
+        </button>
+      )}
+    </div>
+  );
+
+  const rules = (
+    <details
+      className={`rounded-lg border border-warm-200 bg-white p-4 phone:p-3 ${
+        wide ? 'mt-4' : 'mt-8 phone:mt-4'
+      }`}
+    >
+      <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
+        Leysnireglurnar — hafðu þær opnar
+      </summary>
+      <ul className="mt-3 space-y-2 text-sm text-warm-700">
+        {SOLUBILITY_RULES.map((r) => (
+          <li key={r.id} className="border-l-4 border-warm-200 pl-3">
+            <span className={r.soluble ? 'text-sky-800' : 'text-amber-800'}>{r.text}</span>{' '}
+            <span className="text-warm-500">{r.exceptionText}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+
+  const ladder = (
+    <div className="space-y-4 phone:space-y-3">
+      {STEPS.map((s, i) => (
+        <div
+          key={s.title}
+          ref={(el) => {
+            stepRefs.current[i] = el;
+          }}
+          role="group"
+          aria-labelledby={`skilja-step-${i}`}
+          className={`rounded-lg border-2 p-4 transition-opacity phone:p-3 ${
+            i <= step ? 'border-orange-300 bg-orange-50' : 'border-warm-200 bg-white opacity-40'
+          }`}
+        >
+          <h3 id={`skilja-step-${i}`} className="mb-2 font-semibold text-warm-800">
+            {s.title}
+          </h3>
+          {i <= step && (
+            <>
+              <p className="mb-3 text-sm text-warm-700 phone:mb-2">{s.blurb}</p>
+              <p className="overflow-x-auto font-mono text-sm text-warm-900 md:text-base">
+                {i === 0 && renderEquation(reaction.molecular)}
+                {i === 1 && renderEquation(reaction.complete)}
+                {i === 2 && <StruckThrough />}
+              </p>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-6 flex items-baseline justify-between gap-3 phone:mb-3">
-          <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:min-w-0 phone:text-base">
-            Skilja — þrjár jöfnur, ein saga
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <SectionBar
+        title="Skilja"
+        onBack={onBack}
+        position={{ current: step + 1, total: STEPS.length }}
+      />
+
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <h2 className="mb-3 text-lg font-bold text-warm-800 phone:mb-2 phone:text-base">
+          Þrjár jöfnur, ein saga
+        </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
           Sama efnahvarfið, skrifað á þrjá vegu. Hver þeirra segir satt — en þær segja ekki það
           sama, og sú síðasta segir það sem raunverulega gerðist.
         </p>
 
-        <div className="mb-6 rounded-lg border border-warm-200 bg-warm-50 p-4 phone:mb-3 phone:p-3">
-          <p className="text-sm text-warm-700">{WORKED.context}</p>
-        </div>
-
-        <div className="space-y-4 phone:space-y-3">
-          {STEPS.map((s, i) => (
-            <div
-              key={s.title}
-              ref={(el) => {
-                stepRefs.current[i] = el;
-              }}
-              role="group"
-              aria-labelledby={`skilja-step-${i}`}
-              className={`rounded-lg border-2 p-4 transition-opacity phone:p-3 ${
-                i <= step ? 'border-orange-300 bg-orange-50' : 'border-warm-200 bg-white opacity-40'
-              }`}
-            >
-              <h3 id={`skilja-step-${i}`} className="mb-2 font-semibold text-warm-800">
-                {s.title}
-              </h3>
-              {i <= step && (
-                <>
-                  <p className="mb-3 text-sm text-warm-700 phone:mb-2">{s.blurb}</p>
-                  <p className="overflow-x-auto font-mono text-sm text-warm-900 md:text-base">
-                    {i === 0 && renderEquation(reaction.molecular)}
-                    {i === 1 && renderEquation(reaction.complete)}
-                    {i === 2 && <StruckThrough />}
-                  </p>
-                </>
-              )}
+        {wide ? (
+          // On a laptop the ladder is on the left; what is poured, what the
+          // ladder leads to, the way on and the rules are on the right, so the
+          // button is on screen at every rung.
+          <div className="grid grid-cols-2 items-start gap-6">
+            <div className="min-w-0">{ladder}</div>
+            <div className="min-w-0">
+              {context}
+              {summary}
+              {action}
+              {rules}
             </div>
-          ))}
-        </div>
-
-        {step === STEPS.length - 1 && (
-          <div className="mt-6 rounded-lg border-2 border-green-300 bg-green-50 p-4 phone:mt-3 phone:p-3">
-            <h3 className="mb-2 font-semibold text-green-900">Nettójónajafnan</h3>
-            <p className="font-mono text-base text-green-900">{renderEquation(reaction.net)}</p>
-            <p className="mt-3 text-sm text-green-800">
-              Meðjónirnar hér eru {reaction.spectators.map((s) => s.formula).join(' og ')}. Þær voru
-              í glasinu allan tímann og eru það enn — þær breyttust hvorki efnafræðilega né
-              eðlisfræðilega, og þess vegna eiga þær ekki heima í jöfnunni.
-            </p>
-            <p className="mt-2 text-sm text-green-800">
-              Taktu eftir hvað þetta þýðir: nettójónajafnan segir að{' '}
-              <span className="font-mono">{renderSide(reaction.net.left)}</span> gefi botnfall{' '}
-              <em>hvaðan sem jónirnar koma</em>. Það þarf hvorki að vera blý(II)nítrat né
-              kalíumjoðíð — hvaða uppleysta blý- og joðíðsalt sem er gerir það sama.
-            </p>
           </div>
+        ) : (
+          <>
+            {context}
+            {ladder}
+            {summary}
+            {action}
+            {rules}
+          </>
         )}
-
-        <div
-          ref={actionRef}
-          className="mt-8 flex gap-3 border-t border-warm-200 pt-6 phone:mt-4 phone:pt-3"
-        >
-          {step < STEPS.length - 1 ? (
-            <button
-              key="naesta"
-              type="button"
-              onClick={armed(() => setStep(step + 1))}
-              className="game-btn rounded-lg bg-kvenno-orange px-4 py-2 font-semibold text-white hover:bg-kvenno-orange-600 pointer-coarse:min-h-11"
-            >
-              Næsta skref
-            </button>
-          ) : (
-            <button
-              key="afram"
-              type="button"
-              onClick={armed(onComplete)}
-              className="game-btn rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 pointer-coarse:min-h-11"
-            >
-              Áfram í Æfa
-            </button>
-          )}
-        </div>
-
-        <details className="mt-8 rounded-lg border border-warm-200 bg-white p-4 phone:mt-4 phone:p-3">
-          <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
-            Leysnireglurnar — hafðu þær opnar
-          </summary>
-          <ul className="mt-3 space-y-2 text-sm text-warm-700">
-            {SOLUBILITY_RULES.map((r) => (
-              <li key={r.id} className="border-l-4 border-warm-200 pl-3">
-                <span className={r.soluble ? 'text-sky-800' : 'text-amber-800'}>{r.text}</span>{' '}
-                <span className="text-warm-500">{r.exceptionText}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
       </div>
     </div>
   );

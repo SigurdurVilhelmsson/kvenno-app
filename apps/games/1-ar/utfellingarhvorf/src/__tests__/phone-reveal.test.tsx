@@ -8,28 +8,36 @@ import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { SkiljaScreen } from '../components/SkiljaScreen';
+import { SOLUBILITY_RULES } from '../data/ions';
+import { DRILL_ITEMS, SCENARIOS } from '../data/problems';
 
 /**
  * Where the page lands, and where focus goes, after the student acts.
  *
  * Most taps in this game change something away from the finger: a bottle pair
  * relabels the beakers below the list of pairs, a pour puts the result under
- * the button, "Næsta skref" opens a rung above the button, "Athuga" opens a
- * verdict under the rules, and "Næsta" / "Næsta dæmi" swap in a new compound
- * or scenario at the top of a card the student has scrolled past.
+ * the button, `Áfram` opens a rung above the button, `Athuga` opens a verdict
+ * and swaps the row under it, and `Næsta` swaps in a new compound or scenario
+ * at the top of a card the student has scrolled past.
  *
  * The game used to carry its own reveal helper (`src/utils/reveal.ts`). It now
  * scrolls through the shared helpers in `@shared/utils`, and these tests hold:
  *
- * - on a desktop window, exactly what the old helper did, at any width
+ * - in Kanna and Skilja on a desktop window, exactly what the old helper did
  *   (`revealOnDesktop`): the same trigger and the same landing, and nothing
  *   moves when the change is already on screen;
- * - on a phone, the loops the vertical-scroll pass fitted to one screen;
- * - focus, at every width: never on `<body>` after a tap, on the feedback after
- *   a commit and never on the button that follows it, on the new compound or
- *   scenario after a Næsta, on the next phase not yet done back on the menu;
+ * - in the practice screens, at any width: after `Athuga` the action row with
+ *   as much above it as fits, and after `Næsta` the new item's top;
+ * - focus, at every width: never on `<body>` after a tap, on the verdict after
+ *   `Athuga` and never on the button that follows it, on the answer to change
+ *   after `Reyna aftur`, on the new compound, scenario or step after it opens,
+ *   on the next phase not yet done back on the menu;
  * - a button that appears where the last one was ignores a press within
- *   400 ms, so a double tap cannot skip the feedback or answer unread.
+ *   400 ms, so a double tap cannot skip the feedback, answer unread, or spend
+ *   the second try.
+ *
+ * A section screen carries no site header since 2026-12-22 (the `SectionBar`
+ * scrolls with the page), so nothing covers the top of the screen there.
  */
 
 const HEADER = 56;
@@ -108,8 +116,6 @@ const focused = () => document.activeElement as HTMLElement | null;
 const later = () => {
   clock += 500;
 };
-const startsWith = (prefix: string) => (el: Element) =>
-  (el.textContent ?? '').trimStart().startsWith(prefix);
 
 /** A sticky site header covering the top 56 px, as the shared Header is. */
 function stickyHeader(position = 'sticky') {
@@ -173,23 +179,23 @@ describe('the menu and the phases', () => {
     fireEvent.click(screen.getByRole('button', { name: /Beita/ }));
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()).toBe(screen.getByRole('heading', { name: 'Beita — spáðu fyrir um hvarfið' }));
+    expect(focused()).toBe(screen.getByRole('heading', { name: 'Beita' }));
   });
 
   it('back on the menu, focuses the next phase not yet done', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Til baka' }));
+    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
 
     fireEvent.click(screen.getByRole('button', { name: /Skilja/ }));
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram í Æfa' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Til baka' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
+    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
   });
 });
@@ -198,9 +204,12 @@ describe('Kanna', () => {
   const pair = () => screen.getByRole('button', { name: 'NaCl + KNO₃' });
   const beakers = (c: HTMLElement) => c.querySelector('.items-end')!;
   const pourBox = () => screen.getByRole('button', { name: 'Helltu saman' }).parentElement!;
+  const pour = () => {
+    later();
+    fireEvent.click(screen.getByRole('button', { name: 'Helltu saman' }));
+  };
 
   it('on a desktop window, a pick brings the beakers and the pour button into view', () => {
-    stickyHeader();
     const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
     rects.set(beakers(container), box(900, 988));
     rects.set(pourBox(), box(1000, 1048));
@@ -211,10 +220,9 @@ describe('Kanna', () => {
   });
 
   it('on a desktop window, a pour brings the result into view, and focus goes to it', () => {
-    stickyHeader();
     render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
     rects.set(pourBox(), box(900, 1100));
-    fireEvent.click(screen.getByRole('button', { name: 'Helltu saman' }));
+    pour();
 
     expect(scrollBy).toHaveBeenCalledWith({ top: 1100 - VIEW + 12, behavior: 'smooth' });
     expect(focused()).toBe(screen.getByRole('group', { name: /^Botnfall myndast: AgCl/ }));
@@ -223,28 +231,37 @@ describe('Kanna', () => {
   it('nothing moves when the result is already on screen', () => {
     render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(pair());
-    fireEvent.click(screen.getByRole('button', { name: 'Helltu saman' }));
+    pour();
 
     expect(scrollBy).not.toHaveBeenCalled();
     expect(focused()?.textContent).toMatch(/^Ekkert botnfall/);
   });
 
+  it('"Helltu saman" takes no press within 400 ms of a new pair, so a double tap cannot pour it', () => {
+    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    later();
+    fireEvent.click(pair());
+    fireEvent.click(screen.getByRole('button', { name: 'Helltu saman' }));
+    expect(screen.queryByText(/^Ekkert botnfall/)).toBeNull();
+
+    pour();
+    expect(screen.getByText(/^Ekkert botnfall/)).toBeTruthy();
+  });
+
   it('on a phone, shows the pairs through the result, so the next pair needs no scroll', () => {
     phone = true;
-    stickyHeader();
     const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
     rects.set(pair().parentElement!, box(300, 600));
     rects.set(beakers(container), box(612, 700));
     rects.set(pourBox(), box(712, 760));
     fireEvent.click(pair());
 
-    // The list's top to the button's foot is 460 px; it fits the 668 px band.
+    // The list's top to the button's foot is 460 px; it fits the screen.
     expect(scrollBy).toHaveBeenCalledWith({ top: 760 - (VIEW - GAP), behavior: 'smooth' });
   });
 
   it('on a phone, falls back to the beakers and the result when the list does not fit too', () => {
     phone = true;
-    stickyHeader();
     const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
     rects.set(pair().parentElement!, box(100, 600));
     rects.set(beakers(container), box(612, 700));
@@ -256,11 +273,10 @@ describe('Kanna', () => {
 });
 
 describe('Skilja', () => {
-  const next = () => screen.getByRole('button', { name: 'Næsta skref' });
+  const next = () => screen.getByRole('button', { name: 'Áfram' });
   const rung = (name: string) => screen.getByRole('group', { name });
 
   it('on a desktop window, brings the rung it opens into view', () => {
-    stickyHeader();
     render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
     rects.set(rung('2. Heildarjónajafna'), box(900, 1100));
     later();
@@ -272,7 +288,6 @@ describe('Skilja', () => {
 
   it('on a phone, shows the rung just opened down to the button', () => {
     phone = true;
-    stickyHeader();
     render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
     rects.set(rung('2. Heildarjónajafna'), box(500, 700));
     rects.set(next().parentElement!, box(800, 860));
@@ -297,7 +312,7 @@ describe('Skilja', () => {
     expect(screen.queryByText(/Þær heita meðjónir/)).toBeNull();
   });
 
-  it('"Áfram í Æfa" is its own button, and ignores a press as it appears', () => {
+  it('"Byrja" is its own button, and ignores a press as it appears', () => {
     const onComplete = vi.fn();
     render(<SkiljaScreen onComplete={onComplete} onBack={() => {}} />);
     later();
@@ -305,183 +320,297 @@ describe('Skilja', () => {
     later();
     const last = next();
     fireEvent.click(last);
-    const afram = screen.getByRole('button', { name: 'Áfram í Æfa' });
-    expect(afram).not.toBe(last);
-    fireEvent.click(afram);
+    const byrja = screen.getByRole('button', { name: 'Byrja' });
+    expect(byrja).not.toBe(last);
+    fireEvent.click(byrja);
     expect(onComplete).not.toHaveBeenCalled();
     later();
-    fireEvent.click(afram);
+    fireEvent.click(byrja);
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
 
+/** The row under the verdict: `Næsta`, with `Reyna aftur` before it after a first wrong try. */
+const isActionRow = (el: Element) =>
+  el.tagName === 'DIV' &&
+  /^(Reyna aftur)?(Næsta|Sjá niðurstöður)$/.test((el.textContent ?? '').trim());
+const verdictGroup = () => screen.getByRole('group', { name: 'Niðurstaða' });
+const radio = (name: string) => screen.getByRole('radio', { name });
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const position = () => document.body.textContent ?? '';
+
 describe('Æfa', () => {
-  const answer = () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Óleysanlegt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Hýdroxíð (OH⁻) eru óleysanleg.' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-  };
-  const isFeedback = (el: Element) => el.getAttribute('aria-labelledby') === 'aefa-verdict';
-
-  it('on a desktop window, "Athuga" brings a verdict below the fold into view', () => {
-    stickyHeader();
-    rules.push([isFeedback, box(900, 1100)]);
-    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    answer();
-
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: 1100 - VIEW + 12, behavior: 'smooth' });
+  // Every shuffle is the identity, so the run opens on the same compound: an
+  // exception, insoluble, and not by the hydroxide rule.
+  beforeEach(() => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999999);
   });
 
-  it('on a phone, shows the chosen rule through the verdict and "Næsta"', () => {
-    phone = true;
-    stickyHeader();
-    rules.push([isFeedback, box(500, 800)]);
-    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+  const HYDROXIDE = 'Hýdroxíð (OH⁻) eru óleysanleg.';
+  const first = () => {
+    const formula = document.querySelector('p.text-3xl')!.textContent!;
+    return DRILL_ITEMS.find((d) => d.salt.formula === formula)!;
+  };
+  /** Right about the solubility, wrong about the rule: a first wrong try. */
+  const answer = () => {
+    expect(first().verdict.soluble).toBe(false);
+    expect(first().verdict.rule.id).not.toBe('hydroxid');
+    fireEvent.click(radio('Óleysanlegt'));
+    fireEvent.click(radio(HYDROXIDE));
+    later();
+    press('Athuga');
+  };
+  const mount = () => render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+
+  it.each([
+    ['a desktop window', false],
+    ['a phone', true],
+  ])('on %s, "Athuga" shows the action row with the chosen rule above it', (_, isPhone) => {
+    phone = isPhone;
+    rules.push([isActionRow, box(900, 960)]);
+    const { container } = mount();
     rects.set(container.querySelector('[data-item-start]')!, box(-300, -200));
-    rects.set(
-      screen.getByRole('button', { name: 'Hýdroxíð (OH⁻) eru óleysanleg.' }),
-      box(400, 450)
-    );
+    rects.set(radio(HYDROXIDE), box(400, 450));
     answer();
 
     // The compound is too far up to come too; the rule to the foot of the
-    // feedback is 400 px, and fits.
-    expect(scrollBy).toHaveBeenCalledWith({ top: 800 - (VIEW - GAP), behavior: 'smooth' });
+    // action row is 560 px, and fits.
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy).toHaveBeenCalledWith({ top: 960 - (VIEW - GAP), behavior: 'smooth' });
   });
 
-  it('moves focus to the feedback after "Athuga", not to "Næsta"', () => {
-    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+  it('moves focus to the verdict after "Athuga", not to a button', () => {
+    mount();
     answer();
 
     expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
-    expect(focused()).toBe(screen.getByRole('group', { name: /^(Rétt|Ekki rétt)/ }));
+    expect(focused()).toBe(verdictGroup());
   });
 
   it('"Næsta" ignores a press within 400 ms, so a double tap cannot skip the verdict', () => {
-    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    mount();
     answer();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
-    expect(screen.getByText(/^Efni 1 af/)).toBeTruthy();
+    press('Næsta');
+    expect(position()).toContain('1/10');
 
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
-    expect(screen.getByText(/^Efni 2 af/)).toBeTruthy();
+    press('Næsta');
+    expect(position()).toContain('2/10');
+  });
+
+  it('"Reyna aftur" ignores a press within 400 ms too', () => {
+    mount();
+    answer();
+    press('Reyna aftur');
+    expect(verdictGroup()).toBeTruthy();
+  });
+
+  it('after "Reyna aftur", focus is on the answer to change, and "Athuga" waits 400 ms', () => {
+    mount();
+    answer();
+    later();
+    press('Reyna aftur');
+    expect(focused()).toBe(screen.getByRole('radiogroup', { name: 'Hvaða regla ræður því?' }));
+
+    // The second tap of a double tap lands where "Athuga" now is. With the
+    // right rule already chosen it would be read as the second try.
+    const rule = SOLUBILITY_RULES.find((r) => r.id === first().verdict.rule.id)!;
+    fireEvent.click(radio(rule.text));
+    press('Athuga');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+
+    later();
+    press('Athuga');
+    expect(verdictGroup().textContent).toContain('Rétt!');
   });
 
   it('after "Næsta", focus moves to the new compound', () => {
-    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    const { container } = mount();
     answer();
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    press('Næsta');
 
     expect(focused()).toBe(container.querySelector('[data-item-start]'));
   });
 
-  it('on a desktop window, "Næsta" brings the new compound back when it has scrolled off', () => {
-    stickyHeader();
-    rules.push([startsWith('Efni '), box(-400, -380)]);
-    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    answer();
-    scrollBy.mockClear();
-    later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
-
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
-  });
-
-  it('on a phone, "Næsta" brings the card back under the header', () => {
-    phone = true;
-    stickyHeader();
-    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    const card = screen.getByRole('heading', { level: 2 }).parentElement!.parentElement!;
+  it.each([
+    ['a desktop window', false],
+    ['a phone', true],
+  ])('on %s, "Næsta" brings the card back when it has scrolled off', (_, isPhone) => {
+    phone = isPhone;
+    const { container } = mount();
+    const card = container.querySelector('[data-item-start]')!.closest('.shadow-md')!;
     answer();
     scrollBy.mockClear();
     rects.set(card, box(-500, 400));
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    press('Næsta');
 
-    expect(scrollBy).toHaveBeenCalledWith({ top: -500 - (HEADER + GAP), behavior: 'smooth' });
+    expect(scrollBy).toHaveBeenCalledWith({ top: -500 - GAP, behavior: 'smooth' });
   });
 });
 
 describe('Beita', () => {
-  // The run opens on AgNO₃ + NaCl in a fixed order, so "Já" is always right.
-  const ja = () => screen.getByRole('button', { name: 'Já, botnfall myndast' });
-  const nei = () => screen.getByRole('button', { name: 'Nei, ekkert gerist' });
+  // The run opens on its first scenario, where a precipitate forms.
+  const { reaction } = SCENARIOS[0];
+  const precipitate = reaction.precipitates[0].formula;
+  const spectator = reaction.spectators[0].formula;
+  const JA = 'Já, botnfall myndast';
+  const NEI = 'Nei, ekkert gerist';
 
-  it('moves focus to each new question, and to the feedback once the scenario is done', () => {
+  const mount = () => {
+    const view = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    press('Byrja');
+    later();
+    return view;
+  };
+  /** Chooses and checks, each press past the guard. */
+  const choose = (name: string) => {
+    later();
+    fireEvent.click(radio(name));
+    later();
+    press('Athuga');
+  };
+  const prompt = (c: HTMLElement) => c.querySelector<HTMLElement>('[data-item-start]')!;
+  /** To the equation, with one meðjón in it: a first wrong try. */
+  const wrongEquation = () => {
+    choose(JA);
+    choose(precipitate);
+    later();
+    press(`Fjölga ${spectator}`);
+    later();
+    press('Athuga');
+  };
+
+  it('opens on its teaching page, and "Byrja" opens the first scenario from the top', () => {
+    expect(reaction.formsPrecipitate).toBe(true);
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    later();
-    fireEvent.click(ja());
-    expect(focused()?.textContent).toBe('Hvort efnið fellur út?');
+    expect(screen.queryByRole('radio')).toBeNull();
+    press('Byrja');
 
-    later();
-    fireEvent.click(screen.getByRole('button', { name: 'NaNO₃' }));
-    expect(focused()).toBe(screen.getByRole('group', { name: 'Það er hitt efnið sem fellur út.' }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(focused()).toBe(screen.getByRole('heading', { name: 'Beita' }));
+    expect(position()).toContain(`1/${SCENARIOS.length}`);
   });
 
-  it('a double tap cannot answer the next question unread', () => {
-    render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    later();
-    fireEvent.click(ja());
-    fireEvent.click(screen.getByRole('button', { name: 'AgCl' }));
-    expect(screen.getByText('Hvort efnið fellur út?')).toBeTruthy();
+  it('a right step moves focus to the next question', () => {
+    const { container } = mount();
+    choose(JA);
+
+    expect(focused()).toBe(prompt(container));
+    expect(prompt(container).textContent).toContain('Hvort efnið fellur út?');
   });
 
-  it('"Næsta dæmi" ignores a press within 400 ms, then focuses the new scenario', () => {
-    const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    later();
-    fireEvent.click(nei());
-    expect(focused()).toBe(screen.getByRole('group', { name: 'Það myndast botnfall hér.' }));
+  it('a wrong step moves focus to the verdict, and "Reyna aftur" returns it to the choices', () => {
+    mount();
+    choose(NEI);
+    expect(focused()).toBe(verdictGroup());
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    expect(screen.getByText(/^Dæmi 1 af/)).toBeTruthy();
+    // At once: nothing happens, so a double tap on "Athuga" leaves the verdict up.
+    press('Reyna aftur');
+    expect(verdictGroup()).toBeTruthy();
 
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    expect(screen.getByText(/^Dæmi 2 af/)).toBeTruthy();
-    expect(focused()).toBe(container.querySelector('[data-item-start]'));
+    press('Reyna aftur');
+    expect(focused()).toBe(screen.getByRole('radiogroup', { name: 'Myndast botnfall?' }));
+    expect(radio(NEI).getAttribute('aria-checked')).toBe('false');
   });
 
-  it('on a desktop window, each committed answer brings the next question into view', () => {
-    stickyHeader();
-    rules.push([startsWith('Hvort efnið fellur út?'), box(900, 1000)]);
-    render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    later();
-    fireEvent.click(ja());
+  it('a double tap on "Athuga" cannot answer the next question unread', () => {
+    mount();
+    choose(JA);
+    fireEvent.click(radio(precipitate));
+    expect(radio(precipitate).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
 
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: 1000 - VIEW + 12, behavior: 'smooth' });
+    later();
+    fireEvent.click(radio(precipitate));
+    expect(radio(precipitate).getAttribute('aria-checked')).toBe('true');
   });
 
-  it('on a phone, shows the new question with its buttons, under the scenario if it fits', () => {
-    phone = true;
-    stickyHeader();
-    rules.push([(el) => el.textContent === 'Hvort efnið fellur út?', box(600, 630)]);
-    rules.push([startsWith('Hvort efnið fellur út?'), box(600, 800)]);
-    const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    rects.set(container.querySelector('[data-item-start]')!, box(100, 200));
+  it('a double tap on "Reyna aftur" cannot spend the second try at the equation', () => {
+    mount();
+    wrongEquation();
+    expect(verdictGroup().textContent).toContain('Rangt');
     later();
-    fireEvent.click(ja());
+    press('Reyna aftur');
+    // What was built is still there, so "Athuga" is live where the finger is.
+    press('Athuga');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
 
-    // Scenario to the buttons' foot is 700 px, too tall; the question fits.
-    expect(scrollBy).toHaveBeenCalledWith({ top: 800 - (VIEW - GAP), behavior: 'smooth' });
+    later();
+    press('Athuga');
+    expect(verdictGroup().textContent).toContain('Rétt jafna:');
   });
 
-  it('on a desktop window, "Næsta dæmi" brings the new scenario back when it has scrolled off', () => {
-    stickyHeader();
-    rules.push([startsWith('Dæmi '), box(-400, -380)]);
-    render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+  it('"Næsta" ignores a press within 400 ms, then focuses the new scenario', () => {
+    const { container } = mount();
+    wrongEquation();
+    press('Næsta');
+    expect(position()).toContain(`1/${SCENARIOS.length}`);
+
     later();
-    fireEvent.click(nei());
+    press('Næsta');
+    expect(position()).toContain(`2/${SCENARIOS.length}`);
+    expect(focused()).toBe(prompt(container));
+    expect(prompt(container).textContent).toContain('Myndast botnfall?');
+  });
+
+  it.each([
+    ['a desktop window', false],
+    ['a phone', true],
+  ])('on %s, a verdict shows the row under it with the question above', (_, isPhone) => {
+    phone = isPhone;
+    rules.push([
+      (el) => /^(Reyna aftur|Athuga)$/.test((el.textContent ?? '').trim()),
+      box(900, 960),
+    ]);
+    const { container } = mount();
+    rects.set(prompt(container), box(300, 400));
     scrollBy.mockClear();
-    later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
+    choose(NEI);
 
-    expect(screen.getByText(/^Dæmi 2 af/)).toBeTruthy();
+    // The scenario's top to the foot of "Reyna aftur" is 660 px, and fits.
     expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
+    expect(scrollBy).toHaveBeenCalledWith({ top: 960 - (VIEW - GAP), behavior: 'smooth' });
+  });
+
+  it.each([
+    ['a desktop window', false],
+    ['a phone', true],
+  ])('on %s, "Næsta" brings the new scenario back when it has scrolled off', (_, isPhone) => {
+    phone = isPhone;
+    const { container } = mount();
+    wrongEquation();
+    scrollBy.mockClear();
+    rects.set(prompt(container), box(-400, -250));
+    later();
+    press('Næsta');
+
+    // The scenario down to "Athuga" (at 200 to 300 here) fits, so its top
+    // comes just under the top of the screen.
+    expect(position()).toContain(`2/${SCENARIOS.length}`);
+    expect(scrollBy).toHaveBeenCalledWith({ top: -400 - GAP, behavior: 'smooth' });
+  });
+
+  it.each([
+    ['a desktop window', false],
+    ['a phone', true],
+  ])('on %s, a new step taller than what is left of the screen comes up whole', (_, isPhone) => {
+    phone = isPhone;
+    rules.push([
+      (el) => (el.textContent ?? '').trim() === 'Athuga' && el.tagName === 'DIV',
+      box(760, 820),
+    ]);
+    const { container } = mount();
+    rects.set(prompt(container), box(120, 300));
+    scrollBy.mockClear();
+    choose(JA);
+
+    // From the scenario to the foot of "Athuga" is 700 px, which fits: the page
+    // moves by the least that brings the button on.
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy).toHaveBeenCalledWith({ top: 820 - (VIEW - GAP), behavior: 'smooth' });
   });
 });
