@@ -1,28 +1,27 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useEffect, useMemo, useCallback, useRef, useState } from 'react';
 
-import { DragDropBuilder, FeedbackPanel } from '@shared/components';
-import type {
-  DraggableItemData,
-  DropZoneData,
-  DropResult,
-  ZoneState,
-  DetailedFeedback,
+import {
+  DragDropBuilder,
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
 } from '@shared/components';
-import { useEscapeKey } from '@shared/hooks';
+import type { DraggableItemData, DropZoneData, DropResult, ZoneState } from '@shared/components';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
-  isPhone,
-  revealTop,
   shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  useIsWide,
+  useScreenTop,
 } from '@shared/utils';
 
 import { UnitBlock, ConversionFactorBlock } from './UnitBlock';
 import { UnitCancellationVisualizer, chainUnits } from './UnitCancellationVisualizer';
-import { level2Problems } from '../data/problems';
+import { level2Problems, type Level2Problem } from '../data/problems';
 import {
   applyFactorPath,
   dotReadAsDecimal,
@@ -31,12 +30,13 @@ import {
   parseStudentNumber,
 } from '../utils/grading';
 
+const TITLE = 'Stig 2: Beiting';
+
 // The one drop zone. Its contents are the chain — see `selectedFactors` below.
 const CHAIN_ZONE = 'conversion-chain';
 
-// Every count, bar and score on this level is out of the problem set itself, so
-// adding or removing a problem cannot leave a stale "/ 15" behind.
-const PROBLEM_COUNT = level2Problems.length;
+const ORANGE =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 /** Print a computed value as a student reads it: decimal comma, no float noise. */
 function printNumber(value: number): string {
@@ -47,6 +47,17 @@ function printNumber(value: number): string {
 function invertFactor(factor: string): string {
   const [num, den] = factor.split(' / ');
   return `${den} / ${num}`;
+}
+
+/** `"1 g / 1000 mg"` as the numbers and units a factor block prints. */
+function factorParts(factor: string) {
+  const [numPart, denPart] = factor.split(' / ');
+  return {
+    numeratorValue: parseFloat(numPart.split(' ')[0]),
+    numeratorUnit: numPart.split(' ').slice(1).join(' '),
+    denominatorValue: parseFloat(denPart.split(' ')[0]),
+    denominatorUnit: denPart.split(' ').slice(1).join(' '),
+  };
 }
 
 /**
@@ -63,7 +74,7 @@ function usesRightFactors(chain: string[], correctPath: string[]): boolean {
   return left.every((factor, idx) => factor === right[idx]);
 }
 
-// Misconceptions for common errors
+// What a wrong chain shows, named only where the chain shows it.
 const MISCONCEPTIONS: Record<string, string> = {
   wrong_direction:
     'Stuðullinn er rangt snúinn - einingin sem þú vilt losna við þarf að vera á gagnstæðri hlið (ef þú hefur g, settu g í nefnara).',
@@ -71,36 +82,32 @@ const MISCONCEPTIONS: Record<string, string> = {
     'Þú gætir þurft fleiri umreikningsstuðla til að komast frá upphafseiningu til markeiningar.',
   extra_step: 'Þú gætir notað of marga stuðla. Reyndu að finna beina leið.',
 };
+/** A wrong chain that shows none of the three. */
+const CHECK_UNITS = 'Athugaðu hvort einingarnar styttist rétt út í hverju skrefi.';
+/** The right chain with a wrong number after it (decisions item 28 (a)). */
+const RIGHT_CHAIN_WRONG_VALUE = 'Keðjan er rétt en lokagildið ekki. Reiknaðu það aftur.';
 
-// Related concepts. `Factor-label aðferð` was English, and the book calls the
-// method a synonym of `víddagreining`, the chip beside it (decisions item 26 (a)).
-const RELATED_CONCEPTS = ['Umreikningsstuðlar', 'Einingar styttast út', 'Víddagreining'];
-
-/** The share of right answers a run needs to be mastered. */
-const MASTERY_ACCURACY = 0.8;
-
-/** Is a run with `correct` right of `done` mastered? One rule, for the check and the summary. */
-function runMastered(correct: number, done: number): boolean {
-  return done > 0 && correct / done >= MASTERY_ACCURACY;
-}
-
-/** The fewest right answers of `done` that master a run, read off the same rule. */
-function correctNeeded(done: number): number {
-  let needed = 0;
-  while (needed < done && !runMastered(needed, done)) needed++;
-  return needed;
-}
-
-interface Level2Progress {
-  problemsCompleted: number;
-  finalAnswersCorrect: number;
-  mastered: boolean;
+/**
+ * What is wrong with a chain, or nothing where the chain is the right one. It
+ * used to default to an inverted factor, so a student who built exactly the
+ * right chain and slipped on the arithmetic was told a factor was upside down.
+ */
+function chainNote(chain: string[], correctPath: string[]): string | null {
+  if (usesRightFactors(chain, correctPath)) return null;
+  if (chain.length < correctPath.length) return MISCONCEPTIONS.missing_step;
+  if (chain.length > correctPath.length) return MISCONCEPTIONS.extra_step;
+  if (correctPath.some((step) => chain.includes(invertFactor(step)))) {
+    return MISCONCEPTIONS.wrong_direction;
+  }
+  return CHECK_UNITS;
 }
 
 interface Level2Props {
-  onComplete: (progress: Level2Progress, maxScore?: number, hintsUsed?: number) => void;
+  /** The run is over: how many of its problems were answered right. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
-  initialProgress?: Level2Progress;
+  /** The problems of the run, in order: all of the level's unless fewer are named. */
+  problems?: Level2Problem[];
   onCorrectAnswer?: () => void;
   onIncorrectAnswer?: () => void;
 }
@@ -155,94 +162,58 @@ function generateDistractors(problem: (typeof level2Problems)[0]): string[] {
   return distractors.slice(0, 3);
 }
 
+/**
+ * Stig 2 — Beiting: build a chain of conversion factors and give the value it
+ * ends on. One practice loop on the shared parts (`docs/game-ux-standard.md`):
+ * a wrong first try says what the chain or the number shows and keeps the
+ * answer back; a right second try counts; a second wrong try prints the chain
+ * and its value. The run ends in the result screen every counted section has.
+ */
 export function Level2({
   onComplete,
   onBack,
-  initialProgress,
+  problems = level2Problems,
   onCorrectAnswer,
   onIncorrectAnswer,
 }: Level2Props) {
-  const [showIntro, setShowIntro] = useState(!initialProgress);
-  useEscapeKey(onBack, showIntro);
-  const [currentProblemIndex, setCurrentProblemIndex] = useState(
-    initialProgress?.problemsCompleted || 0
-  );
-  const [progress, setProgress] = useState<Level2Progress>(
-    initialProgress || {
-      problemsCompleted: 0,
-      finalAnswersCorrect: 0,
-      mastered: false,
-    }
-  );
+  const [showIntro, setShowIntro] = useState(true);
+  const run = usePracticeRun(problems.length);
+  const { index, answered, done, correctCount, total } = run;
+  const wide = useIsWide();
 
   const [userAnswer, setUserAnswer] = useState('');
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [hintUsed, setHintUsed] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const [totalHintsUsed, setTotalHintsUsed] = useState(0);
+  const [hintOpen, setHintOpen] = useState(false);
   const [zoneState, setZoneState] = useState<ZoneState>({});
   const [useDragDrop, setUseDragDrop] = useState(true);
   const [showCancellationAnimation, setShowCancellationAnimation] = useState(false);
+  const [retries, setRetries] = useState(0);
+  /** Runs started: a new run mounts a new builder, even on the same problem. */
+  const [round, setRound] = useState(0);
+  const answerRef = useRef<HTMLInputElement>(null);
 
-  // The button that moves on sits at the foot of a screen taller than a phone,
-  // so the intro's "Byrja" and each "Næsta" used to open the next problem with
-  // its context already scrolled past. Open it at its top, with focus on the
-  // problem's context. This scrolled at any width before it moved to the
-  // shared helper, so it still does (`anyWidth`).
-  const topRef = useItemTop<HTMLDivElement>(showIntro ? 'intro' : currentProblemIndex, {
-    anyWidth: true,
-  });
+  // The intro, the practice and the result each replace the screen: it opens
+  // at its heading. A new problem is brought up by the frame below.
+  useScreenTop(showIntro ? 'intro' : done ? 'done' : 'play', { anyWidth: true });
 
-  // After "Athuga": on a phone, the student's chain through "Næsta" if it fits,
-  // else the verdict at the top; focus moves to the feedback, not to "Næsta",
-  // so a second Enter lands on nothing (design P3).
-  const chainRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showFeedback, () => ({
-    bottom: nextRef.current,
-    tops: [chainRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // A desktop window keeps what the old helper did there: the answer form
-  // collapses and the page gets shorter, so a verdict left above the screen is
-  // brought back.
+  // The run is recorded as its result screen opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    const el = feedbackRef.current;
-    if (showFeedback && el && !isPhone() && el.getBoundingClientRect().top < 0) {
-      revealTop(el, { anyWidth: true });
-    }
-  }, [showFeedback]);
-  // A double tap on "Athuga" must not press "Næsta" in its place.
-  const armed = useArmedAfter(400, `${currentProblemIndex}:${showFeedback}`);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
-  const problem = level2Problems[currentProblemIndex];
+  const problem = problems[index];
 
-  // Generate draggable items for DragDropBuilder
-  const { draggableItems, dropZones, options } = useMemo(() => {
-    if (!problem) return { draggableItems: [], dropZones: [], options: [] };
+  // The factors on offer and the zone they go to. Drawn once per problem: both
+  // modes offer the same factors under the same ids, so a chain built in one
+  // reads in the other, and a resized window does not deal them again.
+  const { dropZones, options } = useMemo(() => {
+    if (!problem) return { dropZones: [], options: [] };
 
-    // Combine correct path with distractors and shuffle. Both modes offer the
-    // same factors under the same ids, so a chain built in one reads in the other.
+    // Combine correct path with distractors and shuffle.
     const distractors = generateDistractors(problem);
     const shuffled = shuffleArray([...problem.correctPath, ...distractors]);
     const opts = shuffled.map((factor, idx) => ({ id: `factor-${idx}`, factor }));
-
-    const items: DraggableItemData[] = opts.map(({ id, factor }) => {
-      const [numPart, denPart] = factor.split(' / ');
-      return {
-        id,
-        content: (
-          <div className="flex flex-col items-center p-2 min-w-[88px] sm:min-w-[100px] phone:p-0 phone:min-w-[64px]">
-            <div className="font-bold text-blue-600 text-sm">{numPart}</div>
-            <div className="w-full h-0.5 bg-warm-800 my-1" />
-            <div className="font-bold text-green-600 text-sm">{denPart}</div>
-          </div>
-        ),
-        data: { factor, numPart, denPart },
-      };
-    });
 
     const zones: DropZoneData[] = [
       {
@@ -254,17 +225,41 @@ export function Level2({
       },
     ];
 
-    return { draggableItems: items, dropZones: zones, options: opts };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: reset memoized items when problem index changes
-  }, [currentProblemIndex, problem]);
+    return { dropZones: zones, options: opts };
+  }, [problem]);
+
+  // The same factors as items for the DragDropBuilder.
+  const draggableItems = useMemo<DraggableItemData[]>(
+    () =>
+      options.map(({ id, factor }) => {
+        const [numPart, denPart] = factor.split(' / ');
+        return {
+          id,
+          content: (
+            <div
+              className={`flex flex-col items-center ${
+                // On a laptop five of them fit one row of the pool.
+                wide ? 'min-w-[68px]' : 'p-2 min-w-[88px] sm:min-w-[100px]'
+              } phone:p-0 phone:min-w-[64px]`}
+            >
+              <div className="font-bold text-blue-600 text-sm">{numPart}</div>
+              <div className="w-full h-0.5 bg-warm-800 my-1" />
+              <div className="font-bold text-green-600 text-sm">{denPart}</div>
+            </div>
+          ),
+          data: { factor, numPart, denPart },
+        };
+      }),
+    [options, wide]
+  );
 
   // The chain is `zoneState[CHAIN_ZONE]`, and nothing else records it. Drag
   // mode writes it through the builder's onDrop/onReorder/onRemove; click mode
   // through `toggleFactor`. The builder keeps its own copy, seeded from
   // `zoneState` when it mounts — and it mounts on every switch into drag mode,
   // since click mode renders something else in its place, and on every problem,
-  // since the feedback view does not render it. So whichever mode the student is
-  // in, the chain on screen is the path `selectedFactors` grades.
+  // since it is keyed by the problem. So whichever mode the student is in, the
+  // chain on screen is the path `selectedFactors` grades.
   const selectedFactors = useMemo(
     () =>
       (zoneState[CHAIN_ZONE] ?? [])
@@ -274,19 +269,10 @@ export function Level2({
   );
   const chainKey = selectedFactors.join(' × ');
 
-  useEffect(() => {
-    if (problem) {
-      setUserAnswer('');
-      setShowFeedback(false);
-      setZoneState({});
-      setHintUsed(false);
-      setShowHint(false);
-    }
-  }, [currentProblemIndex, problem]);
-
   // Click mode: a factor's button adds it to the end of the chain, and takes it
   // back out if it is already there.
   const toggleFactor = (itemId: string) => {
+    if (answered) return;
     setZoneState((prev) => {
       const current = prev[CHAIN_ZONE] ?? [];
       return {
@@ -300,7 +286,7 @@ export function Level2({
 
   // Handle drag-drop events
   const handleDrop = (result: DropResult) => {
-    const { itemId, zoneId, index } = result;
+    const { itemId, zoneId, index: at } = result;
 
     // Update zone state manually
     setZoneState((prev) => {
@@ -313,7 +299,7 @@ export function Level2({
       if (!newState[zoneId]) {
         newState[zoneId] = [];
       }
-      newState[zoneId].splice(index, 0, itemId);
+      newState[zoneId].splice(at, 0, itemId);
       return newState;
     });
   };
@@ -364,564 +350,387 @@ export function Level2({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: only re-run animation when the chain changes
   }, [chainKey]);
 
-  // Generate feedback for FeedbackPanel
-  const getDetailedFeedback = (): DetailedFeedback => {
-    const pathCorrect = usesRightFactors(selectedFactors, problem.correctPath);
-    const userNum = parseStudentNumber(userAnswer);
-    const expectedAnswer = applyFactorPath(problem.startValue, problem.correctPath);
-    const answerCorrect = isAnswerCorrect(userNum, expectedAnswer);
-
-    if (pathCorrect && answerCorrect) {
-      return {
-        isCorrect: true,
-        explanation: `Rétt! ${printNumber(problem.startValue)} ${problem.startUnit} = ${printNumber(expectedAnswer)} ${problem.targetUnit}`,
-        relatedConcepts: RELATED_CONCEPTS,
-        nextSteps: 'Þú getur nú prófað flóknari umbreytingar með fleiri skrefum.',
-      };
-    }
-
-    // Name a misconception only where the chain shows one. It used to default to
-    // an inverted factor, so a student who built exactly the right chain and
-    // slipped on the arithmetic was told a factor was upside down. Where no
-    // diagnosis fits, the slot stays empty and the right chain is shown instead.
-    let misconception: string | undefined;
-    if (selectedFactors.length < problem.correctPath.length) {
-      misconception = MISCONCEPTIONS.missing_step;
-    } else if (selectedFactors.length > problem.correctPath.length) {
-      misconception = MISCONCEPTIONS.extra_step;
-    } else if (problem.correctPath.some((step) => selectedFactors.includes(invertFactor(step)))) {
-      misconception = MISCONCEPTIONS.wrong_direction;
-    }
-    // A full stop typed as a thousands separator reads as a decimal point (decisions
-    // item 5): say so where that is exactly what happened.
-    if (dotReadAsDecimal(userAnswer, userNum, expectedAnswer, isAnswerCorrect)) {
-      misconception = dotReadAsDecimalNote(userAnswer);
-    }
-
-    // The value the right chain gives, after it (decisions item 28 (a)): a right
-    // chain with a slipped number was told nothing about the number.
-    return {
-      isCorrect: false,
-      explanation: `Rétta leiðin er: ${printNumber(problem.startValue)} ${problem.startUnit} × ${problem.correctPath.map((f) => `(${f})`).join(' × ')} = ${printNumber(expectedAnswer)} ${problem.targetUnit}`,
-      misconception,
-      relatedConcepts: RELATED_CONCEPTS,
-      nextSteps: 'Athugaðu hvort einingarnar styttist rétt út í hverju skrefi.',
-    };
+  /** A new problem, or a new run, starts with nothing built and nothing typed. */
+  const clearItem = () => {
+    // The chain holds ids, and ids are only meaningful against one problem's
+    // options, so it is cleared in the same render that changes the problem.
+    setZoneState({});
+    setUserAnswer('');
+    setHintOpen(false);
+    setRetries(0);
   };
-
-  const handleSubmit = () => {
-    if (showFeedback) return;
-    // Check the chain uses the right factors, in whatever order
-    const pathCorrect = usesRightFactors(selectedFactors, problem.correctPath);
-
-    // Check final answer
-    const userNum = parseStudentNumber(userAnswer);
-    const expectedAnswer = applyFactorPath(problem.startValue, problem.correctPath);
-    const answerCorrect = isAnswerCorrect(userNum, expectedAnswer);
-    const finalCorrect = pathCorrect && answerCorrect;
-
-    setIsCorrect(finalCorrect);
-    setShowFeedback(true);
-
-    // Track achievements
-    if (finalCorrect) {
-      onCorrectAnswer?.();
-    } else {
-      onIncorrectAnswer?.();
-    }
-
-    const newProgress = {
-      ...progress,
-      finalAnswersCorrect: progress.finalAnswersCorrect + (finalCorrect ? 1 : 0),
-    };
-    setProgress(newProgress);
-  };
-
-  const handleContinue = () => {
-    const newProgress = {
-      ...progress,
-      problemsCompleted: progress.problemsCompleted + 1,
-    };
-
-    // Check mastery once every problem has been done
-    if (newProgress.problemsCompleted >= PROBLEM_COUNT) {
-      newProgress.mastered = runMastered(
-        newProgress.finalAnswersCorrect,
-        newProgress.problemsCompleted
-      );
-    }
-
-    setProgress(newProgress);
-
-    if (currentProblemIndex < PROBLEM_COUNT - 1) {
-      // Clear the chain in the same render that changes the problem. The chain
-      // holds ids, and ids are only meaningful against one problem's options, so
-      // a render pairing the next problem with this chain would read nonsense.
-      setZoneState({});
-      setUserAnswer('');
-      setShowFeedback(false);
-      setHintUsed(false);
-      setShowHint(false);
-      setCurrentProblemIndex(currentProblemIndex + 1);
-    } else {
-      // Max score is 100 per problem
-      onComplete(newProgress, 100 * PROBLEM_COUNT, totalHintsUsed);
-    }
-  };
-
-  if (!problem && !showIntro) return null;
-
-  // The last problem's feedback ends the run, so it says how the run went
-  // before "Ljúka stigi" returns to the menu, as Level 3's does (decisions
-  // item 31; Item 1 as applied, Siggi 2026-10-23). The count and the verdict
-  // read the same two numbers `handleContinue` judges mastery on, so they
-  // cannot disagree.
-  const isLastProblem = currentProblemIndex === PROBLEM_COUNT - 1;
-  const runDone = progress.problemsCompleted + 1;
-  const runSummary = isLastProblem
-    ? `Stigi lokið: ${progress.finalAnswersCorrect} af ${runDone} rétt. ${
-        runMastered(progress.finalAnswersCorrect, runDone)
-          ? 'Þú hefur náð tökum á stiginu.'
-          : `Til að ná tökum á stiginu þarf rétt svar í ${correctNeeded(runDone)} af ${runDone} verkefnum.`
-      }`
-    : null;
-
-  // Units for the visualiser. A compound start unit such as km/klst is split
-  // across the fraction bar, or its parts could never cancel against a factor.
-  const { numerator: numeratorUnits, denominator: denominatorUnits } = chainUnits(
-    problem?.startUnit ?? '',
-    selectedFactors
-  );
 
   if (showIntro) {
     return (
-      <div
-        ref={topRef}
-        className="min-h-screen bg-gradient-to-b from-blue-50 to-white py-4 sm:p-4 scroll-mt-14 phone:scroll-mt-0"
-      >
-        <div className="max-w-3xl mx-auto">
-          <div className="mb-4">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 flex items-center gap-2 text-lg"
-            >
-              ← Til baka
-            </button>
+      <div className="mx-auto max-w-3xl">
+        <SectionBar title={TITLE} onBack={onBack} />
+        <div className="mb-4 space-y-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:space-y-3 phone:p-3">
+          <h2 className="text-center text-xl font-bold text-warm-800 sm:text-2xl">
+            Af hverju virkar einingagreining?
+          </h2>
+
+          {/* Core principle: WHY */}
+          <div className="rounded-xl bg-blue-50 p-4 sm:p-5 phone:p-3">
+            <h3 className="mb-2 font-bold text-blue-900">Lykilhugmyndin</h3>
+            <p className="mb-3 text-warm-700">
+              Umreikningsstuðull er <strong>brot sem jafngildir 1</strong>. Til dæmis:
+            </p>
+            <div className="my-3 flex justify-center">
+              <div className="inline-flex flex-col items-center rounded-lg border bg-white px-6 py-3 shadow-sm">
+                <span className="text-lg font-bold text-blue-600">1000 mL</span>
+                <div className="my-1 h-0.5 w-full bg-warm-800" />
+                <span className="text-lg font-bold text-green-600">1 L</span>
+              </div>
+              <span className="mx-4 self-center text-xl text-warm-600">= 1</span>
+            </div>
+            <p className="text-warm-700">
+              Þetta er eins og 1 vegna þess að 1000 mL og 1 L er{' '}
+              <strong>nákvæmlega sama magnið</strong>. Þegar þú margfaldar með 1 breytist gildið
+              ekki — aðeins einingarnar.
+            </p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 space-y-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-warm-800 text-center">
-              Af hverju virkar einingagreining?
-            </h2>
-
-            {/* Core principle: WHY */}
-            <div className="bg-blue-50 rounded-xl p-4 sm:p-6 border-l-4 border-blue-500">
-              <h3 className="font-bold text-blue-800 mb-3">Lykilhugmyndin</h3>
-              <p className="text-warm-700 mb-3">
-                Umreikningsstuðull er <strong>brot sem jafngildir 1</strong>. Til dæmis:
-              </p>
-              <div className="flex justify-center my-4">
-                <div className="inline-flex flex-col items-center bg-white px-6 py-3 rounded-lg shadow-sm border">
-                  <span className="font-bold text-blue-600 text-lg">1000 mL</span>
-                  <div className="w-full h-0.5 bg-warm-800 my-1" />
-                  <span className="font-bold text-green-600 text-lg">1 L</span>
-                </div>
-                <span className="self-center mx-4 text-xl text-warm-600">= 1</span>
-              </div>
-              <p className="text-warm-700">
-                Þetta er eins og 1 vegna þess að 1000 mL og 1 L er{' '}
-                <strong>nákvæmlega sama magnið</strong>. Þegar þú margfaldar með 1 breytist gildið
-                ekki — aðeins einingarnar.
-              </p>
-            </div>
-
-            {/* HOW: Unit cancellation */}
-            <div className="bg-green-50 rounded-xl p-4 sm:p-6 border-l-4 border-green-500">
-              <h3 className="font-bold text-green-800 mb-3">Hvernig einingar styttast út</h3>
-              <p className="text-warm-700 mb-3">
-                Einingar hegða sér eins og breytur í stærðfræði. Sama einingin í teljara og nefnara
-                styttist út:
-              </p>
-              <div className="bg-white p-4 rounded-lg text-center font-mono text-lg">
-                <span>500 </span>
-                <span className="line-through text-red-500 decoration-2">mg</span>
-                <span> × </span>
-                <span className="inline-flex flex-col items-center mx-2">
-                  <span>1 g</span>
-                  <span className="w-full h-0.5 bg-warm-800" />
-                  <span>
-                    1000 <span className="line-through text-red-500 decoration-2">mg</span>
-                  </span>
+          {/* HOW: Unit cancellation */}
+          <div className="rounded-xl bg-warm-50 p-4 sm:p-5 phone:p-3">
+            <h3 className="mb-2 font-bold text-warm-800">Hvernig einingar styttast út</h3>
+            <p className="mb-3 text-warm-700">
+              Einingar hegða sér eins og breytur í stærðfræði. Sama einingin í teljara og nefnara
+              styttist út:
+            </p>
+            <div className="rounded-lg bg-white p-4 text-center font-mono text-lg">
+              <span>500 </span>
+              <span className="text-warm-500 line-through decoration-2">mg</span>
+              <span> × </span>
+              <span className="mx-2 inline-flex flex-col items-center">
+                <span>1 g</span>
+                <span className="h-0.5 w-full bg-warm-800" />
+                <span>
+                  1000 <span className="text-warm-500 line-through decoration-2">mg</span>
                 </span>
-                <span> = </span>
-                <span className="font-bold text-green-700">0,5 g</span>
-              </div>
-              <p className="text-warm-700 mt-3 text-sm">
-                mg kemur fyrir í teljara (frá byrjunargildinu) og í nefnara stuðulsins — þær
-                styttast út og g verður eftir.
-              </p>
+              </span>
+              <span> = </span>
+              <span className="font-bold text-warm-900">0,5 g</span>
             </div>
+            <p className="mt-3 text-sm text-warm-700">
+              mg kemur fyrir í teljara (frá byrjunargildinu) og í nefnara stuðulsins — þær styttast
+              út og g verður eftir.
+            </p>
+          </div>
 
-            {/* Connection to other subjects */}
-            <div className="bg-amber-50 rounded-xl p-4 sm:p-6 border-l-4 border-amber-500">
-              <h3 className="font-bold text-amber-800 mb-3">Stærðfræði og eðlisfræði</h3>
-              <p className="text-warm-700">
-                Þetta er nákvæmlega sama regla og þegar þú styttir brot í stærðfræði. Í eðlisfræði
-                notar þú sömu aðferð til að breyta t.d. km/klst í m/s. Í efnafræði umbreytir þú
-                millilítrum í lítra, grömm í kílógrömm, o.s.frv.
-              </p>
-            </div>
+          {/* Connection to other subjects */}
+          <div className="rounded-xl bg-warm-50 p-4 sm:p-5 phone:p-3">
+            <h3 className="mb-2 font-bold text-warm-800">Stærðfræði og eðlisfræði</h3>
+            <p className="text-warm-700">
+              Þetta er nákvæmlega sama regla og þegar þú styttir brot í stærðfræði. Í eðlisfræði
+              notar þú sömu aðferð til að breyta t.d. km/klst í m/s. Í efnafræði umbreytir þú
+              millilítrum í lítra, grömm í kílógrömm, o.s.frv.
+            </p>
+          </div>
 
-            {/* What they'll practice */}
-            <div className="bg-warm-50 rounded-xl p-4 sm:p-6">
-              <h3 className="font-bold text-warm-800 mb-2">Hvað gerist á þessu stigi?</h3>
-              <p className="text-warm-700">
-                Þú velur umreikningsstuðla og byggir keðjur til að breyta einingum. Byrjað er á
-                einföldum (eitt skref) og síðan flóknari (tvö skref).
-              </p>
-            </div>
-
-            <button
-              onClick={() => setShowIntro(false)}
-              className="w-full py-4 rounded-xl font-bold text-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-            >
-              Byrja æfingar →
-            </button>
+          {/* What they'll practice */}
+          <div className="rounded-xl bg-warm-50 p-4 sm:p-5 phone:p-3">
+            <h3 className="mb-2 font-bold text-warm-800">Hvað gerist á þessu stigi?</h3>
+            <p className="text-warm-700">
+              Þú velur umreikningsstuðla og byggir keðjur til að breyta einingum. Byrjað er á
+              einföldum (eitt skref) og síðan flóknari (tvö skref).
+            </p>
           </div>
         </div>
+        <button type="button" onClick={() => setShowIntro(false)} className={ORANGE}>
+          Byrja
+        </button>
       </div>
     );
   }
 
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={correctCount}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          clearItem();
+          setRound((n) => n + 1);
+          run.restart();
+        }}
+      />
+    );
+  }
+
+  if (!problem) return null;
+
+  const expectedAnswer = applyFactorPath(problem.startValue, problem.correctPath);
+  const canCheck = selectedFactors.length > 0 && userAnswer.trim() !== '';
+
+  const handleCheck = () => {
+    if (answered || !canCheck) return;
+    // The chain uses the right factors, in whatever order, and the value is right.
+    const right =
+      usesRightFactors(selectedFactors, problem.correctPath) &&
+      isAnswerCorrect(parseStudentNumber(userAnswer), expectedAnswer);
+    if (right) onCorrectAnswer?.();
+    else onIncorrectAnswer?.();
+    run.check(right);
+  };
+
+  /** The reason under the verdict; the answer is in it only once it may be. */
+  const explanation = (): string => {
+    const start = `${printNumber(problem.startValue)} ${problem.startUnit}`;
+    const end = `${printNumber(expectedAnswer)} ${problem.targetUnit}`;
+    if (run.isRight) return `${start} = ${end}.`;
+    const userNum = parseStudentNumber(userAnswer);
+    const chain = chainNote(selectedFactors, problem.correctPath);
+    // A full stop typed as a thousands separator reads as a decimal point
+    // (decisions item 5): say so where that is exactly what happened.
+    const dot = dotReadAsDecimal(userAnswer, userNum, expectedAnswer, isAnswerCorrect)
+      ? dotReadAsDecimalNote(userAnswer)
+      : null;
+    const notes = [chain, dot].filter(Boolean).join(' ');
+    if (run.showAnswer) {
+      // The value the right chain gives, after it (decisions item 28 (a)).
+      const answer = `Rétt svar: ${start} × ${problem.correctPath.map((f) => `(${f})`).join(' × ')} = ${end}.`;
+      return notes ? `${answer} ${notes}` : answer;
+    }
+    return notes || RIGHT_CHAIN_WRONG_VALUE;
+  };
+
+  // Units for the visualiser. A compound start unit such as km/klst is split
+  // across the fraction bar, or its parts could never cancel against a factor.
+  const { numerator: numeratorUnits, denominator: denominatorUnits } = chainUnits(
+    problem.startUnit,
+    selectedFactors
+  );
+
+  // The chain as built, in the order it was built.
+  const usedFactors =
+    selectedFactors.length > 0 ? (
+      <div
+        className={`rounded-xl bg-warm-50 ${
+          wide ? 'flex flex-wrap items-center gap-x-3 gap-y-1 p-2' : 'p-4'
+        } phone:flex phone:flex-wrap phone:items-center phone:gap-x-3 phone:gap-y-1 phone:p-2`}
+      >
+        {/* On a phone, and beside the view on a laptop, the label and the chain share a row. */}
+        <p className={`text-sm font-semibold text-warm-700 ${wide ? '' : 'mb-3'} phone:mb-0`}>
+          Stuðlar notaðir:
+        </p>
+        <div className={`flex flex-wrap justify-center ${wide ? 'gap-2' : 'gap-3'} phone:gap-2`}>
+          {selectedFactors.map((factor, idx) => (
+            // Neutral: this is the student's chain, not a verdict on it.
+            <div key={idx} className="flex items-center gap-2">
+              {idx > 0 && <span className="text-xl text-warm-400">×</span>}
+              <ConversionFactorBlock {...factorParts(factor)} size="small" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
+  // The units the chain leaves, with animated cancellation, redrawn per chain.
+  const unitView = (
+    <UnitCancellationVisualizer
+      key={`${problem.id}|${chainKey}`}
+      numeratorUnits={numeratorUnits}
+      denominatorUnits={denominatorUnits}
+      enhancedAnimation={true}
+      autoAnimate={showCancellationAnimation}
+      dense={wide}
+    />
+  );
+
   return (
-    <div
-      ref={topRef}
-      className="min-h-screen bg-gradient-to-b from-blue-50 to-white py-4 sm:p-4 phone:py-2 scroll-mt-14 phone:scroll-mt-0"
-    >
-      <div className="max-w-4xl mx-auto">
-        {/* Header: one row on a phone */}
-        <div className="mb-4 flex items-center justify-between flex-wrap gap-2 phone:mb-2 phone:flex-nowrap">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 text-lg phone:text-base phone:shrink-0"
-          >
-            ← Til baka
-          </button>
-          <div className="text-sm text-warm-600 flex items-center gap-2 sm:gap-4 flex-wrap phone:min-w-0 phone:justify-end phone:gap-x-2 phone:gap-y-0.5 phone:whitespace-nowrap">
-            <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-semibold phone:px-2 phone:py-0.5">
-              Stig 2: Beiting
-            </span>
-            <span>
-              Verkefni {progress.problemsCompleted + 1} / {PROBLEM_COUNT}
-            </span>
-          </div>
-        </div>
+    // Wider than the other sections on a laptop: five factors fit one row of the
+    // pool, and the item then fits a 1366 by 768 screen under the bar.
+    <div className={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-2xl'}`}>
+      <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:mb-2 phone:h-1.5">
-          <div
-            className="bg-blue-500 h-2 phone:h-1.5 rounded-full transition-all duration-500"
-            style={{ width: `${(progress.problemsCompleted / PROBLEM_COUNT) * 100}%` }}
-          />
-        </div>
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={`${index}`}
+          answered={answered}
+          retries={retries}
+          retryFocus={() =>
+            // The right chain with a wrong number: the number is what to change.
+            usesRightFactors(selectedFactors, problem.correctPath) ? answerRef.current : null
+          }
+          prompt={
+            <div className={`${wide ? 'space-y-3' : 'space-y-4'} phone:space-y-3`}>
+              <div className={`rounded-lg bg-blue-50 ${wide ? 'p-3' : 'p-4'} phone:p-3`}>
+                <p className="mb-1 text-sm text-warm-600 phone:mb-0">Samhengi:</p>
+                <p className="font-semibold">{problem.context}</p>
+              </div>
 
-        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3">
-          <div data-item-start className="mb-6 p-4 bg-blue-50 rounded-lg phone:mb-3 phone:p-3">
-            <p className="text-sm text-warm-600 mb-1 phone:mb-0">Samhengi:</p>
-            <p className="font-semibold">{problem.context}</p>
-          </div>
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl bg-warm-50 p-3 text-center phone:p-2">
+                <p className="text-sm text-warm-600">Byrja með:</p>
+                <UnitBlock
+                  value={problem.startValue}
+                  unit={problem.startUnit}
+                  color="blue"
+                  size="large"
+                />
+                <div className="flex items-center justify-center gap-2 text-warm-600">
+                  <span className="text-2xl" aria-hidden="true">
+                    →
+                  </span>
+                  <span className="rounded-lg bg-warm-200 px-4 py-2 font-bold text-warm-900">
+                    {problem.targetUnit}
+                  </span>
+                </div>
+              </div>
 
-          {showHint && (
-            <div className="mb-4 bg-yellow-50 border-2 border-yellow-300 p-4 rounded-xl phone:mb-3 phone:p-3">
-              <h4 className="font-semibold text-yellow-800 mb-1">💡 Vísbending:</h4>
-              <p className="text-yellow-900">{problem.hint}</p>
-            </div>
-          )}
-
-          <div className="mb-6 p-4 sm:p-6 bg-gradient-to-b from-warm-50 to-warm-100 rounded-xl text-center phone:flex phone:flex-wrap phone:items-center phone:justify-center phone:gap-x-3 phone:gap-y-1 phone:p-2 phone:mb-3">
-            <p className="text-sm text-warm-600 mb-3 phone:mb-0">Byrja með:</p>
-            <div className="flex justify-center mb-4 phone:mb-0">
-              <UnitBlock
-                value={problem.startValue}
-                unit={problem.startUnit}
-                color="orange"
-                size="large"
-              />
-            </div>
-            <div className="flex items-center justify-center gap-2 text-warm-600">
-              <span className="text-2xl">→</span>
-              <span className="px-4 py-2 bg-green-100 text-green-800 rounded-lg font-bold">
-                {problem.targetUnit}
-              </span>
-            </div>
-          </div>
-
-          {/* A phone on its side: the factors left, the units they cancel right. */}
-          <div
-            className={
-              showFeedback
-                ? ''
-                : 'phone-land:grid phone-land:grid-cols-2 phone-land:gap-3 phone-land:items-start'
-            }
-          >
-            <div>
-              {!showFeedback && (
-                <>
-                  <div className="phone:flex phone:items-center phone:justify-between phone:gap-2 phone:mb-2">
-                    {/* Hint button */}
-                    {!hintUsed && !showFeedback && (
-                      <div className="mb-4 flex justify-start phone:mb-0">
-                        <button
-                          onClick={() => {
-                            setShowHint(true);
-                            setHintUsed(true);
-                            setTotalHintsUsed((prev) => prev + 1);
-                          }}
-                          className="text-sm px-4 py-2 rounded-full bg-yellow-100 hover:bg-yellow-200 text-yellow-700 font-medium transition-colors"
-                        >
-                          💡 Vísbending
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Mode toggle */}
-                    <div className="mb-4 flex justify-end phone:mb-0 phone:ml-auto">
-                      <button
-                        onClick={() => setUseDragDrop(!useDragDrop)}
-                        className="text-xs px-3 py-1 rounded-full bg-warm-100 hover:bg-warm-200 text-warm-600"
-                      >
-                        {/* Named for the layout it switches to. Tapping works in both,
-                            so "click" and "drag" no longer named a difference
-                            (decision 27 (a), 2026-10-23). */}
-                        {useDragDrop ? 'Skipta í hnappalista' : 'Skipta í keðjusmíð'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Drag-and-drop factor selection */}
-                  {useDragDrop ? (
-                    <div className="mb-6 phone:mb-3">
-                      <p className="text-sm font-semibold mb-3 phone:mb-2">
-                        Dragðu eða smelltu á umreikningsstuðla til að byggja keðju:
-                      </p>
-                      <DragDropBuilder
-                        items={draggableItems}
-                        zones={dropZones}
-                        initialState={zoneState}
-                        onDrop={handleDrop}
-                        onReorder={handleReorder}
-                        onRemove={handleRemove}
-                        orientation="horizontal"
-                        itemsPoolClassName="phone:p-3"
-                        compact
-                      />
-                    </div>
-                  ) : (
-                    /* Classic button-based factor selection */
-                    <div className="mb-6 phone:mb-3">
-                      <p className="text-sm font-semibold mb-3 phone:mb-2">
-                        Smelltu á umreikningsstuðla til að byggja keðju, og aftur til að taka þá út:
-                      </p>
-                      <div className="flex flex-wrap justify-center gap-4 phone:gap-2">
-                        {options.map(({ id, factor }) => {
-                          // Parse factor string like "1 L / 1000 mL"
-                          const [numPart, denPart] = factor.split(' / ');
-                          const numValue = parseFloat(numPart.split(' ')[0]);
-                          const numUnit = numPart.split(' ').slice(1).join(' ');
-                          const denValue = parseFloat(denPart.split(' ')[0]);
-                          const denUnit = denPart.split(' ').slice(1).join(' ');
-                          const isUsed = (zoneState[CHAIN_ZONE] ?? []).includes(id);
-
-                          return (
-                            <ConversionFactorBlock
-                              key={id}
-                              numeratorValue={numValue}
-                              numeratorUnit={numUnit}
-                              denominatorValue={denValue}
-                              denominatorUnit={denUnit}
-                              onClick={() => toggleFactor(id)}
-                              size="medium"
-                              isSelected={isUsed}
-                              pressed={isUsed}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-            <div>
-              {/* The chain and its units sit BELOW the controls that build it. Above
-              them, the panel appearing on the first factor pushed the button
-              just tapped 170 px down under a phone user's finger. */}
-              {selectedFactors.length > 0 && (
+              {hintOpen && (
                 <div
-                  ref={chainRef}
-                  className="mb-6 p-4 bg-warm-50 rounded-xl phone:mb-3 phone:p-2 phone:flex phone:flex-wrap phone:items-center phone:gap-x-3 phone:gap-y-1"
+                  role="status"
+                  className="rounded-xl border-2 border-yellow-300 bg-yellow-50 p-4 text-yellow-900 phone:p-3"
                 >
-                  {/* On a phone the label and the chain share a row. */}
-                  <p className="text-sm font-semibold mb-3 text-warm-700 phone:mb-0">
-                    Stuðlar notaðir:
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-3 phone:gap-2">
-                    {selectedFactors.map((factor, idx) => {
-                      const [numPart, denPart] = factor.split(' / ');
-                      const numValue = parseFloat(numPart.split(' ')[0]);
-                      const numUnit = numPart.split(' ').slice(1).join(' ');
-                      const denValue = parseFloat(denPart.split(' ')[0]);
-                      const denUnit = denPart.split(' ').slice(1).join(' ');
-
-                      // Neutral: this is the student's chain, not a verdict on it.
-                      // Green is kept for the right path, shown after submitting.
-                      return (
-                        <div key={idx} className="flex items-center gap-2">
-                          {idx > 0 && <span className="text-xl text-warm-400">×</span>}
-                          <ConversionFactorBlock
-                            numeratorValue={numValue}
-                            numeratorUnit={numUnit}
-                            denominatorValue={denValue}
-                            denominatorUnit={denUnit}
-                            size="small"
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <span className="font-semibold">Vísbending:</span> {problem.hint}
                 </div>
               )}
 
-              {/* Unit visualization with animated cancellation, redrawn per chain */}
-              <div className="mb-6 phone:mb-3">
-                <UnitCancellationVisualizer
-                  key={`${problem.id}|${chainKey}`}
-                  numeratorUnits={numeratorUnits}
-                  denominatorUnits={denominatorUnits}
-                  enhancedAnimation={true}
-                  autoAnimate={showCancellationAnimation}
-                />
-              </div>
+              {/* On a laptop the units are on the left, under the problem and
+                  beside the controls that change them. */}
+              {wide && unitView}
             </div>
-          </div>
-
-          {!showFeedback && (
-            <>
-              {/* On a phone the answer and "Athuga" share a row where both fit — a
-                  phone on its side. A portrait phone is too narrow for the label,
-                  the field and a unit such as km/klst beside the button (the field
-                  shrank to 14 px, and at 320 px the label broke mid-word), so there
-                  the button wraps under the answer. */}
-              <div className="phone:flex phone:flex-wrap phone:items-end phone:gap-2">
-                {/* Answer input */}
-                <div className="mb-6 p-3 sm:p-4 bg-gradient-to-r from-orange-50 to-yellow-50 rounded-xl border-2 border-orange-200 phone:mb-0 phone:p-2 phone:flex-[1_1_14rem] phone:min-w-0">
-                  <label className="block font-semibold mb-3 text-warm-800 phone:mb-1">
-                    Hvað er lokagildið?
-                  </label>
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <input
-                      {...DECIMAL_INPUT_PROPS}
-                      autoComplete="off"
-                      value={userAnswer}
-                      onChange={(e) => setUserAnswer(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return;
-                        e.preventDefault();
-                        if (selectedFactors.length > 0 && userAnswer.trim()) handleSubmit();
-                      }}
-                      enterKeyHint="done"
-                      placeholder="Sláðu inn svar"
-                      className="flex-1 min-w-0 p-3 sm:p-4 border-2 border-warm-300 rounded-xl font-mono text-lg sm:text-xl focus:border-orange-400 focus:ring-2 focus:ring-orange-200 outline-hidden transition-all"
-                    />
-                    <div className="shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 sm:py-3 bg-green-100 text-green-800 rounded-xl font-bold text-base sm:text-lg">
-                      {problem.targetUnit}
-                    </div>
-                  </div>
+          }
+          control={
+            <div className={`${wide ? 'space-y-3' : 'space-y-4'} phone:space-y-3`}>
+              {/* On a laptop the pool and the chain are close-set, and the chain
+                  is as tall empty as with factors in it, so the first factor
+                  moves nothing under it. */}
+              <div
+                className={
+                  wide
+                    ? '[&_.drag-drop-builder]:gap-3 [&_.drop-zone]:min-h-[9.125rem] [&_.items-pool]:p-3'
+                    : undefined
+                }
+              >
+                <div
+                  className={`${wide ? 'mb-2' : 'mb-3'} flex items-center justify-between gap-2 phone:mb-2`}
+                >
+                  <p className="text-sm font-semibold">
+                    {useDragDrop
+                      ? 'Dragðu eða smelltu á umreikningsstuðla til að byggja keðju:'
+                      : 'Smelltu á umreikningsstuðla til að byggja keðju, og aftur til að taka þá út:'}
+                  </p>
+                  {/* The game's own control, in grey. Named for the layout it
+                      switches to: tapping works in both, so "click" and "drag"
+                      no longer named a difference (decision 27 (a), 2026-10-23). */}
+                  <button
+                    type="button"
+                    onClick={() => setUseDragDrop(!useDragDrop)}
+                    disabled={answered}
+                    className="shrink-0 rounded-full bg-warm-100 px-3 py-1 text-xs text-warm-700 hover:bg-warm-200 disabled:opacity-50"
+                  >
+                    {useDragDrop ? 'Skipta í hnappalista' : 'Skipta í keðjusmíð'}
+                  </button>
                 </div>
 
-                <button
-                  key="check"
-                  onClick={handleSubmit}
-                  disabled={selectedFactors.length === 0 || !userAnswer.trim()}
-                  className="w-full py-4 rounded-xl font-bold text-lg transition-all disabled:bg-warm-300 disabled:cursor-not-allowed disabled:text-warm-500 bg-blue-600 hover:bg-blue-700 text-white phone:w-auto phone:shrink-0 phone:grow phone:px-4 phone:py-3 phone:text-base"
-                >
-                  Athuga svar →
-                </button>
-              </div>
-            </>
-          )}
-
-          {showFeedback && (
-            <div className="space-y-4 phone:space-y-3">
-              {/* The feedback region focus moves to after "Athuga" (P3).
-                  FeedbackPanel is itself role=alert and announces the verdict. */}
-              <div
-                ref={feedbackRef}
-                tabIndex={-1}
-                role="group"
-                className="space-y-4 phone:space-y-3 focus:outline-none"
-              >
-                <FeedbackPanel
-                  feedback={getDetailedFeedback()}
-                  config={{
-                    showExplanation: true,
-                    showMisconceptions: !isCorrect,
-                    showRelatedConcepts: true,
-                    showNextSteps: true,
-                  }}
-                />
-
-                <div className="p-4 bg-white rounded-lg border border-warm-200 phone:p-3">
-                  <p className="text-sm text-warm-600 mb-2">Rétt umbreytingarleið:</p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {problem.correctPath.map((factor, idx) => {
-                      const [numPart, denPart] = factor.split(' / ');
-                      const numValue = parseFloat(numPart.split(' ')[0]);
-                      const numUnit = numPart.split(' ').slice(1).join(' ');
-                      const denValue = parseFloat(denPart.split(' ')[0]);
-                      const denUnit = denPart.split(' ').slice(1).join(' ');
-
+                {useDragDrop ? (
+                  <DragDropBuilder
+                    key={`${round}:${problem.id}`}
+                    items={draggableItems}
+                    zones={dropZones}
+                    initialState={zoneState}
+                    onDrop={handleDrop}
+                    onReorder={handleReorder}
+                    onRemove={handleRemove}
+                    orientation="horizontal"
+                    itemsPoolClassName="phone:p-3"
+                    disabled={answered}
+                    compact
+                  />
+                ) : (
+                  <div className="flex flex-wrap justify-center gap-4 phone:gap-2">
+                    {options.map(({ id, factor }) => {
+                      const isUsed = (zoneState[CHAIN_ZONE] ?? []).includes(id);
                       return (
-                        <div key={idx} className="flex items-center gap-1">
-                          {idx > 0 && <span className="text-warm-400 mx-1">×</span>}
-                          <ConversionFactorBlock
-                            numeratorValue={numValue}
-                            numeratorUnit={numUnit}
-                            denominatorValue={denValue}
-                            denominatorUnit={denUnit}
-                            isCorrect={true}
-                            size="small"
-                          />
-                        </div>
+                        <ConversionFactorBlock
+                          key={id}
+                          {...factorParts(factor)}
+                          onClick={() => toggleFactor(id)}
+                          size="medium"
+                          isSelected={isUsed}
+                          pressed={isUsed}
+                        />
                       );
                     })}
                   </div>
-                </div>
-
-                {runSummary && (
-                  <p className="p-4 bg-white rounded-xl border-2 border-blue-200 font-semibold text-warm-800 text-center phone:p-3">
-                    {runSummary}
-                  </p>
                 )}
               </div>
 
-              {/* A separate element from "Athuga", and it ignores a press within
-                  400 ms of appearing. */}
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(handleContinue)}
-                className={`w-full py-4 phone:py-3 rounded-xl font-bold text-lg transition-colors ${
-                  isCorrect
-                    ? 'bg-green-600 hover:bg-green-700 text-white'
-                    : 'bg-blue-600 hover:bg-blue-700 text-white'
-                }`}
+              {/* On a phone the chain and its units sit BELOW the controls that
+                  build them: above them, the panel appearing on the first factor
+                  pushed the button just tapped 170 px down under the finger. On
+                  a laptop the drop zone shows the chain, so it is repeated only
+                  for the list of buttons, which has no zone. */}
+              {(!wide || !useDragDrop) && usedFactors}
+              {!wide && unitView}
+
+              <div
+                className={`rounded-xl bg-warm-50 ${
+                  wide ? 'flex items-center gap-3 p-3' : 'p-3 sm:p-4'
+                } phone:p-2`}
               >
-                {currentProblemIndex < PROBLEM_COUNT - 1 ? 'Næsta verkefni →' : 'Ljúka stigi'}
-              </button>
+                <label
+                  htmlFor="da-l2-answer"
+                  className={`${
+                    wide ? 'shrink-0' : 'mb-2 block'
+                  } font-semibold text-warm-800 phone:mb-1`}
+                >
+                  Hvað er lokagildið?
+                </label>
+                <div className={`flex items-center gap-2 sm:gap-3 ${wide ? 'min-w-0 flex-1' : ''}`}>
+                  <input
+                    {...DECIMAL_INPUT_PROPS}
+                    id="da-l2-answer"
+                    ref={answerRef}
+                    autoComplete="off"
+                    value={userAnswer}
+                    readOnly={answered}
+                    onChange={(e) => setUserAnswer(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return;
+                      e.preventDefault();
+                      handleCheck();
+                    }}
+                    enterKeyHint="done"
+                    placeholder="Sláðu inn svar"
+                    className="min-w-0 flex-1 rounded-xl border-2 border-warm-300 p-3 font-mono text-lg outline-hidden transition-all focus:border-kvenno-orange focus:ring-2 focus:ring-orange-200"
+                  />
+                  <div className="shrink-0 whitespace-nowrap rounded-xl bg-warm-200 px-3 py-2 text-base font-bold text-warm-900 sm:px-4 sm:text-lg">
+                    {problem.targetUnit}
+                  </div>
+                </div>
+              </div>
             </div>
-          )}
-        </div>
+          }
+          verdict={
+            answered ? (
+              <FeedbackPanel
+                key={`${index}-${run.attempts}`}
+                feedback={{ isCorrect: run.isRight, explanation: explanation() }}
+                config={{ showExplanation: true }}
+              />
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              onCheck={handleCheck}
+              onRetry={() => {
+                run.retry();
+                setRetries((n) => n + 1);
+              }}
+              onNext={() => {
+                clearItem();
+                run.next();
+              }}
+              canCheck={canCheck}
+              secondary={hintOpen ? null : <HintButton onClick={() => setHintOpen(true)} />}
+            />
+          }
+        />
       </div>
     </div>
   );

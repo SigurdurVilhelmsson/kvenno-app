@@ -112,7 +112,7 @@ export function OrientationChallenge({ onComplete, onAttempt }: OrientationChall
 
           {selectedFactor === 'correct' && (
             <div className="p-3 bg-green-100 rounded-lg">
-              <p className="text-green-800 text-sm font-semibold text-center mb-2">Rétt!</p>
+              <p className="text-green-800 text-sm font-semibold text-center mb-2">Virkar!</p>
               <div className="flex items-center justify-center gap-1 text-sm mb-2 flex-wrap">
                 <span className="font-bold">5</span>
                 <span className="text-red-400 line-through">km</span>

@@ -1,10 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import {
-  countSignificantFigures,
-  scoreExplanation,
-  calculateCompositeScore,
-} from '../utils/scoring';
+import { countSignificantFigures } from '../utils/scoring';
 import { parseUnit, predictResultingUnit } from '../utils/unitConversion';
 
 // ---------------------------------------------------------------------------
@@ -129,76 +125,5 @@ describe('countSignificantFigures', () => {
 
   it('should trim whitespace before processing', () => {
     expect(countSignificantFigures('  2.50  ')).toBe(3);
-  });
-});
-
-describe('scoreExplanation', () => {
-  it('should return 0 for explanations shorter than 10 characters', () => {
-    expect(scoreExplanation('stutt', 'reverse')).toBe(0);
-  });
-
-  it('should score quality keywords', () => {
-    // "umbreyti stuðul eining" are quality keywords; 50 chars total for length bonus
-    const text = 'Ég notaði umbreyti stuðul og eining til að leysa verkefnið rétt og vel';
-    const score = scoreExplanation(text, 'reverse');
-    expect(score).toBeGreaterThan(0);
-    expect(score).toBeLessThanOrEqual(1);
-  });
-
-  it('should apply type-specific keyword scoring for reverse', () => {
-    const text = 'Ég byrjaði afturábak og fann leið til enda, umbreyti einingar';
-    const score = scoreExplanation(text, 'reverse');
-    expect(score).toBeGreaterThan(0.3);
-  });
-
-  it('should give length bonus for long explanations', () => {
-    // Repeat text to exceed 50 chars but no keywords
-    const shortText = 'Ég leisti þetta verkefni mitt';
-    const longText = 'Ég leisti þetta verkefni mitt á mjög ítarlegan hátt og fór vandlega yfir';
-    const shortScore = scoreExplanation(shortText, 'synthesis');
-    const longScore = scoreExplanation(longText, 'synthesis');
-    expect(longScore).toBeGreaterThanOrEqual(shortScore);
-  });
-
-  it('should normalize score to at most 1', () => {
-    // Stuff in every keyword possible
-    const text =
-      'umbreyti stuðul eining margfalda deila strika afturábak byrja enda leið eðlismassi rúmmál massi';
-    const score = scoreExplanation(text, 'synthesis');
-    expect(score).toBeLessThanOrEqual(1);
-  });
-
-  it('should handle unknown problem types gracefully', () => {
-    const text = 'Ég notaði umbreyti stuðul og eining til að leysa verkefnið';
-    const score = scoreExplanation(text, 'unknown_type');
-    expect(score).toBeGreaterThan(0);
-  });
-});
-
-describe('calculateCompositeScore', () => {
-  it('should compute weighted average with default efficiency', () => {
-    // answer=1, method=1, explanation=1, efficiency=0
-    // 1*0.4 + 1*0.3 + 1*0.2 + 0*0.1 = 0.9
-    expect(calculateCompositeScore(1, 1, 1)).toBeCloseTo(0.9);
-  });
-
-  it('should compute weighted average with explicit efficiency', () => {
-    // 1*0.4 + 1*0.3 + 1*0.2 + 1*0.1 = 1.0
-    expect(calculateCompositeScore(1, 1, 1, 1)).toBeCloseTo(1.0);
-  });
-
-  it('should return 0 when all scores are 0', () => {
-    expect(calculateCompositeScore(0, 0, 0, 0)).toBe(0);
-  });
-
-  it('should weight answer most heavily', () => {
-    const answerOnly = calculateCompositeScore(1, 0, 0, 0);
-    const methodOnly = calculateCompositeScore(0, 1, 0, 0);
-    expect(answerOnly).toBeGreaterThan(methodOnly);
-  });
-
-  it('should handle fractional scores', () => {
-    // 0.5*0.4 + 0.8*0.3 + 0.6*0.2 + 0.3*0.1 = 0.20+0.24+0.12+0.03 = 0.59
-    expect(calculateCompositeScore(0.5, 0.8, 0.6, 0.3)).toBeCloseTo(0.59);
   });
 });

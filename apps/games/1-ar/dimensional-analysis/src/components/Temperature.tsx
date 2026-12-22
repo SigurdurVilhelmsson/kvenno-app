@@ -1,15 +1,14 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
 import {
-  focusTarget,
-  parseStudentNumber,
-  revealSpan,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-} from '@shared/utils';
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import { parseStudentNumber, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
 import {
   SCALE_SYMBOL,
@@ -22,6 +21,8 @@ import {
   type TemperatureVerdict,
 } from '../data/temperature';
 
+const TITLE = 'Hitastig';
+
 /** Items per run, drawn from the book's twelve. */
 export const TEMPERATURE_RUN = 8;
 
@@ -30,48 +31,59 @@ interface Props {
   onBack: () => void;
 }
 
+const drawRun = () => shuffleArray(TEMPERATURE_ITEMS).slice(0, TEMPERATURE_RUN);
+
 /**
  * "Hitastig": converting between °C, K and °F (year-1 plan item 14, book
  * ch01/m68683). A practice beside the levels, not a fifth level: temperature
  * is the chapter's one conversion that is not a factor, so it does not fit a
  * chain. The three equations stay on screen; what is practised is choosing
  * the right one and doing the steps in order.
+ *
+ * One practice loop on the shared parts (`docs/game-ux-standard.md`): a wrong
+ * first try names the slip where the number shows one and keeps the answer
+ * back; a right second try counts; a second wrong try prints the answer and
+ * the worked steps.
  */
 export function Temperature({ onComplete, onBack }: Props) {
-  const items = useMemo(() => shuffleArray(TEMPERATURE_ITEMS).slice(0, TEMPERATURE_RUN), []);
-  const total = items.length;
-  const [idx, setIdx] = useState(0);
-  const item = items[idx];
-
+  const [items, setItems] = useState(drawRun);
+  const run = usePracticeRun(items.length);
+  const { index, answered, done, correctCount, total } = run;
   const [typed, setTyped] = useState('');
   const [verdict, setVerdict] = useState<TemperatureVerdict | null>(null);
-  const [attempts, setAttempts] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  // A right answer counts after a retry unless the game had printed it first
-  // (decision 1 (b)): the worked steps appear after a second wrong try.
-  const [printed, setPrinted] = useState(false);
-  const answered = verdict !== null;
-
-  const cardRef = useItemTop<HTMLDivElement>(idx, { anyWidth: true, gap: 0 });
-  const promptRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  useRevealAfterCommit(answered, () => ({
-    bottom: actionsRef.current,
-    tops: [promptRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  const armed = useArmedAfter(400, `${idx}:${answered}`);
-  // "Reyna aftur" returns focus to the answer field, not to <body>.
   const [retries, setRetries] = useState(0);
-  const shownRetries = useRef(retries);
-  useLayoutEffect(() => {
-    if (shownRetries.current === retries) return;
-    shownRetries.current = retries;
-    revealSpan(actionsRef.current, [promptRef.current]);
-    focusTarget(inputRef.current);
-  }, [retries]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const wide = useIsWide();
+
+  // The practice and its result each replace the screen: it opens at its heading.
+  useScreenTop(done ? 'done' : 'play', { anyWidth: true });
+
+  // The result is recorded as its screen opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const item = items[index];
+  const steps = useMemo(() => (item ? stepsFor(item) : []), [item]);
+
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={correctCount}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          setItems(drawRun());
+          setTyped('');
+          setVerdict(null);
+          run.restart();
+        }}
+      />
+    );
+  }
 
   const value = parseStudentNumber(typed);
   const canCheck = Number.isFinite(value);
@@ -80,102 +92,72 @@ export function Temperature({ onComplete, onBack }: Props) {
     if (!canCheck || answered) return;
     const v = judgeTemperature(item, value);
     setVerdict(v);
-    setAttempts((a) => a + 1);
-    if (v.kind === 'right' && !printed) setCorrectCount((n) => n + 1);
-    if (v.kind !== 'right' && attempts >= 1) setPrinted(true);
+    run.check(v.kind === 'right');
   };
-
-  const [done, setDone] = useState(false);
+  const retry = () => {
+    setVerdict(null);
+    run.retry();
+    setRetries((n) => n + 1);
+  };
   const next = () => {
-    if (idx + 1 >= total) {
-      onComplete(correctCount, total);
-      setDone(true);
-      return;
-    }
-    setIdx(idx + 1);
-    setAttempts(0);
-    setPrinted(false);
     setTyped('');
     setVerdict(null);
+    run.next();
   };
 
-  const showSteps = verdict !== null && (verdict.kind === 'right' || attempts > 1);
-  const explanation =
-    verdict === null
-      ? ''
-      : verdict.kind === 'right'
-        ? `Rétt: ${withUnit(answerOf(item), item.to)}.`
-        : verdict.kind === 'route'
-          ? verdict.message
-          : 'Ekki rétt. Finndu jöfnuna sem fer úr ' +
-            `${SCALE_SYMBOL[item.from]} í ${SCALE_SYMBOL[item.to]}` +
-            (item.from !== 'C' && item.to !== 'C' ? ', í gegnum °C.' : '.');
-
-  if (done) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-3 sm:p-4">
-        <div className="max-w-lg mx-auto bg-white rounded-xl shadow-lg p-6 text-center">
-          <h1 className="text-2xl font-bold text-warm-800 mb-2">Hitastig</h1>
-          <p className="text-lg text-warm-700 mb-4">
-            Æfingu lokið: {correctCount} af {total} rétt.
-          </p>
-          <button
-            onClick={onBack}
-            className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const known = run.isRight || run.showAnswer;
+  const equals = `${withUnit(item.value, item.from)} = ${withUnit(answerOf(item), item.to)}.`;
+  // The panel prints `Rétt!` or `Rangt` itself; this is the reason under it. A
+  // first wrong try is told the slip its number shows, or which equation to
+  // look for, never the answer.
+  const slip =
+    verdict?.kind === 'route'
+      ? verdict.message
+      : `Finndu jöfnuna sem fer úr ${SCALE_SYMBOL[item.from]} í ${SCALE_SYMBOL[item.to]}` +
+        (item.from !== 'C' && item.to !== 'C' ? ', í gegnum °C.' : '.');
+  const explanation = run.isRight
+    ? equals
+    : run.showAnswer
+      ? `Rétt svar: ${withUnit(answerOf(item), item.to)}.` +
+        (verdict?.kind === 'route' ? ` ${verdict.message}` : '')
+      : slip;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-3 sm:p-4">
-      <div className="max-w-lg mx-auto">
-        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-4 phone:py-2 phone:mb-3">
-          <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
-            <button
-              onClick={onBack}
-              className="whitespace-nowrap text-warm-500 hover:text-warm-700 font-semibold text-sm pointer-coarse:py-3 pointer-coarse:-my-3 pointer-coarse:px-2 pointer-coarse:-mx-2"
-            >
-              Til baka
-            </button>
-            <h1 className="whitespace-nowrap text-base sm:text-lg font-bold text-warm-800">
-              Hitastig
-            </h1>
-            <div className="text-lg font-bold text-warm-700">
-              {idx + 1}/{total}
-            </div>
-          </div>
-        </div>
+    <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
+      <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
-        <div className="bg-sky-50 border border-sky-200 rounded-xl p-3 mb-4 phone:mb-3">
-          <h2 className="text-sm font-semibold text-sky-900 mb-1">Jöfnurnar</h2>
-          <ul className="font-mono text-sm text-sky-900 space-y-0.5">
-            {TEMPERATURE_EQUATIONS.map((eq) => (
-              <li key={eq}>{eq}</li>
-            ))}
-          </ul>
-          <p className="text-xs text-sky-800 mt-1 phone:sr-only">
-            °C og °F hafa ekki sama núllpunkt, svo hér dugar ekki að margfalda með stuðli.
-          </p>
-        </div>
+      <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50 p-3 phone:mb-3">
+        <h2 className="mb-1 text-sm font-semibold text-sky-900">Jöfnurnar</h2>
+        <ul className="space-y-0.5 font-mono text-sm text-sky-900 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:space-y-0">
+          {TEMPERATURE_EQUATIONS.map((eq) => (
+            <li key={eq}>{eq}</li>
+          ))}
+        </ul>
+        <p className="mt-1 text-xs text-sky-800 phone:sr-only">
+          °C og °F hafa ekki sama núllpunkt, svo hér dugar ekki að margfalda með stuðli.
+        </p>
+      </div>
 
-        <div
-          ref={cardRef}
-          className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3"
-        >
-          <div ref={promptRef} data-item-start className="text-center mb-4 phone:mb-2">
-            {item.context && <div className="text-sm text-warm-500">{item.context}</div>}
-            <div className="text-2xl sm:text-3xl font-bold text-warm-800">
-              {withUnit(item.value, item.from)}
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={String(index)}
+          answered={answered}
+          retries={retries}
+          retryFocus={() => inputRef.current}
+          prompt={
+            <div className="text-center">
+              {item.context && <div className="text-sm text-warm-500">{item.context}</div>}
+              <div className="text-2xl font-bold text-warm-800 sm:text-3xl">
+                {withUnit(item.value, item.from)}
+              </div>
+              <label htmlFor="temperature-answer" className="mt-2 block text-warm-700">
+                Hvað er þetta í {SCALE_SYMBOL[item.to]}?
+              </label>
             </div>
-            <label htmlFor="temperature-answer" className="block mt-2 text-warm-700">
-              Hvað er þetta í {SCALE_SYMBOL[item.to]}?
-            </label>
+          }
+          control={
             <form
-              className="mt-2 flex items-center justify-center gap-2"
+              className="flex items-center justify-center gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 check();
@@ -194,80 +176,38 @@ export function Temperature({ onComplete, onBack }: Props) {
               />
               <span className="text-lg font-semibold text-warm-700">{SCALE_SYMBOL[item.to]}</span>
             </form>
-          </div>
-
-          {verdict !== null && (
-            <div
-              ref={feedbackRef}
-              role="group"
-              tabIndex={-1}
-              aria-label="Niðurstaða"
-              className="mb-2"
-            >
-              <FeedbackPanel
-                feedback={{
-                  isCorrect: verdict.kind === 'right',
-                  explanation,
-                  misconception: verdict.kind === 'route' ? verdict.message : undefined,
-                }}
-                config={{ showExplanation: verdict.kind !== 'route' }}
-              />
-              {showSteps && (
-                <div className="mt-2 text-sm text-warm-700">
-                  <div className="font-semibold">Útreikningur:</div>
-                  <ul className="font-mono">
-                    {stepsFor(item).map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div ref={actionsRef} className="flex gap-3">
-          {!answered ? (
-            <button
-              key="check"
-              onClick={check}
-              disabled={!canCheck}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Athuga
-            </button>
-          ) : (
-            <>
-              {verdict !== null && verdict.kind !== 'right' && (
-                <button
-                  key="retry"
-                  onClick={armed(() => {
-                    setVerdict(null);
-                    setRetries((n) => n + 1);
-                  })}
-                  className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded-xl transition-colors"
-                >
-                  Reyna aftur
-                </button>
-              )}
-              <button
-                key="next"
-                onClick={armed(next)}
-                className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                {idx + 1 < total ? 'Næsta →' : 'Sjá niðurstöður'}
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Armed: the second tap of a double tap on the action must not leave the screen. */}
-        <button
-          onClick={armed(onBack)}
-          className="mt-4 w-full text-warm-500 hover:text-warm-700 font-semibold py-2 text-sm pointer-coarse:py-3"
-        >
-          Til baka í valmynd
-        </button>
+          }
+          verdict={
+            answered ? (
+              <div className="space-y-2">
+                <FeedbackPanel
+                  key={`${index}-${run.attempts}`}
+                  feedback={{ isCorrect: run.isRight, explanation }}
+                  config={{ showExplanation: true }}
+                />
+                {known && (
+                  <div className="rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800">
+                    <div className="font-semibold">Útreikningur:</div>
+                    <ul className="font-mono">
+                      {steps.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              canCheck={canCheck}
+            />
+          }
+        />
       </div>
     </div>
   );

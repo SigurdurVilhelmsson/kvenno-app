@@ -1,7 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useEscapeKey } from '@shared/hooks';
-import { useArmedAfter, useItemTop, useRevealAfterCommit } from '@shared/utils';
+import {
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import { useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { CancellationChallenge } from './challenges/CancellationChallenge';
 import { challenges, cancellationVariants, successMessages } from './challenges/challengeData';
@@ -9,90 +16,77 @@ import { EquivalenceChallenge } from './challenges/EquivalenceChallenge';
 import { FactorBuildingChallenge } from './challenges/FactorBuildingChallenge';
 import { OrientationChallenge } from './challenges/OrientationChallenge';
 
-interface Level1Progress {
-  questionsAnswered: number;
-  questionsCorrect: number;
-  explanationsProvided: number;
-  explanationScores: number[];
-  mastered: boolean;
-}
-
 interface Level1Props {
-  onComplete: (progress: Level1Progress, maxScore?: number, hintsUsed?: number) => void;
+  /** Every challenge has been solved: the level cannot end wrong, so there is no count. */
+  onComplete: () => void;
   onBack: () => void;
-  initialProgress?: Level1Progress;
   onCorrectAnswer?: () => void;
   onIncorrectAnswer?: () => void;
 }
 
-const INITIAL_PROGRESS: Level1Progress = {
-  questionsAnswered: 0,
-  questionsCorrect: 0,
-  explanationsProvided: 0,
-  explanationScores: [],
-  mastered: false,
-};
+const TITLE = 'Stig 1: Hugtök';
 
-/** 100 per challenge. */
-const MAX_SCORE = challenges.length * 100;
-/** Mastered with at most one challenge missed. */
-const MASTERY_THRESHOLD = challenges.length - 1;
+/** The four tiers of a challenge's hint, in the order they open. */
+const TIERS = ['topic', 'strategy', 'method', 'solution'] as const;
+
+/** Wrong tries after which the first hint opens by itself (decisions item 24 (a)). */
+const AUTO_HINT_AFTER = 3;
+
+const ORANGE =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 /**
- * Level 1 Conceptual - Visual learning with NO calculations
- * Students manipulate visual elements to understand dimensional analysis concepts
+ * Stig 1 — Hugtök: visual learning with no calculations. The student works
+ * each challenge's own controls until it is solved; nothing is committed with
+ * `Athuga` and nothing can be answered wrong, so the level ends `Lokið`, with
+ * no count (decisions item 23, ruled 2026-10-02).
+ *
+ * The screens are the standard's (`docs/game-ux-standard.md`): a teaching page
+ * that ends in `Byrja`, each challenge under the section bar with `Vísbending`
+ * below it, the verdict in the shared panel once it is solved, and `Næsta`.
  */
 export function Level1Conceptual({
   onComplete,
   onBack,
-  initialProgress,
   onCorrectAnswer,
   onIncorrectAnswer,
 }: Level1Props) {
-  const [currentChallengeIndex, setCurrentChallengeIndex] = useState(
-    initialProgress?.questionsAnswered || 0
-  );
-  const [progress, setProgress] = useState<Level1Progress>(initialProgress || INITIAL_PROGRESS);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showIntro, setShowIntro] = useState(!initialProgress?.questionsAnswered);
-  useEscapeKey(onBack, showIntro);
-  const [showSummary, setShowSummary] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const [hintTier, setHintTier] = useState(0);
-  const [attempts, setAttempts] = useState(0);
-  const [totalHintsUsed, setTotalHintsUsed] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done } = run;
+  /** How many tiers of this challenge's hint are open. */
+  const [hintsOpen, setHintsOpen] = useState(0);
+  const [wrongTries, setWrongTries] = useState(0);
 
-  const challenge = challenges[currentChallengeIndex];
+  const challenge = challenges[index];
 
-  // "Byrja!" and "Næsta áskorun" sit at the foot of a screen taller than a
-  // phone, so each new challenge opens at its top rather than mid-way down,
-  // with focus on its title. This scrolled at any width before it moved to the
-  // shared helper, so it still does (`anyWidth`).
-  const topRef = useItemTop<HTMLDivElement>(
-    showIntro ? 'intro' : showSummary ? 'summary' : currentChallengeIndex,
+  // The intro, the challenges and the result each replace the screen: it opens
+  // at its heading. Each new challenge opens at its top with focus on its
+  // title, at any width, as the level's own helper did before.
+  useScreenTop(showIntro ? 'intro' : done ? 'done' : 'play', { anyWidth: true });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
+
+  // Once a challenge is solved: the challenge through `Næsta` if it fits, else
+  // the verdict at the top; focus moves to the verdict, not to `Næsta`.
+  const challengeRef = useRef<HTMLDivElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: actionsRef.current,
+      tops: [challengeRef.current, verdictRef.current],
+      focus: verdictRef.current,
+    }),
     { anyWidth: true }
   );
 
-  // Once a challenge is solved: on a phone, the challenge through "Næsta" if it
-  // fits, else the verdict at the top; focus moves to the verdict, not to
-  // "Næsta" (design P3). A second tap on the control that solved it must not
-  // press "Næsta", which can land under the same finger.
-  const challengeRef = useRef<HTMLDivElement>(null);
-  const successRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showSuccess, () => ({
-    bottom: nextRef.current,
-    tops: [challengeRef.current, successRef.current],
-    focus: successRef.current,
-  }));
-  const armed = useArmedAfter(400, `${currentChallengeIndex}:${showSuccess}`);
-
+  // The level is recorded as its result screen opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    setShowSuccess(false);
-    setHintTier(0);
-    setShowHint(false);
-    setAttempts(0);
-  }, [currentChallengeIndex]);
+    if (done) report.current();
+  }, [done]);
 
   // Challenges already counted, so each one counts once. C4 and the chains
   // report success from timers, and C4 leaves its factors clickable once
@@ -102,31 +96,10 @@ export function Level1Conceptual({
   const counted = useRef(new Set<number>());
 
   const handleSuccess = () => {
-    if (counted.current.has(currentChallengeIndex)) return;
-    counted.current.add(currentChallengeIndex);
-    setShowSuccess(true);
+    if (counted.current.has(index)) return;
+    counted.current.add(index);
     onCorrectAnswer?.();
-    setProgress((prev) => ({
-      ...prev,
-      questionsAnswered: prev.questionsAnswered + 1,
-      questionsCorrect: prev.questionsCorrect + 1,
-    }));
-  };
-
-  const handleContinue = () => {
-    setProgress((prev) => {
-      const updated = { ...prev };
-      if (updated.questionsAnswered >= challenges.length) {
-        updated.mastered = updated.questionsCorrect >= MASTERY_THRESHOLD;
-      }
-      return updated;
-    });
-
-    if (currentChallengeIndex < challenges.length - 1) {
-      setCurrentChallengeIndex(currentChallengeIndex + 1);
-    } else {
-      setShowSummary(true);
-    }
+    run.check(true);
   };
 
   // Every challenge reports every tap, but only a wrong one counts towards the
@@ -136,255 +109,196 @@ export function Level1Conceptual({
   const handleAttempt = (isIncorrect: boolean = false) => {
     if (!isIncorrect) return;
     onIncorrectAnswer?.();
-    setAttempts((prev) => prev + 1);
-    if (attempts >= 2 && !showHint) {
-      setShowHint(true);
-      setTotalHintsUsed((prev) => prev + 1);
-    }
+    const tries = wrongTries + 1;
+    setWrongTries(tries);
+    if (tries >= AUTO_HINT_AFTER) setHintsOpen((open) => Math.max(open, 1));
   };
 
-  if (!challenge && !showSummary) return null;
+  const next = () => {
+    setHintsOpen(0);
+    setWrongTries(0);
+    run.next();
+  };
 
   if (showIntro) {
     return (
-      <div
-        ref={topRef}
-        className="min-h-screen bg-gradient-to-b from-green-50 to-white py-4 sm:p-4 scroll-mt-14 phone:scroll-mt-0"
-      >
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 mt-2 sm:mt-8">
-            <div className="text-center mb-8">
-              <div className="text-6xl mb-4">🔬</div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-warm-800 mb-2">
-                Velkomin í Einingagreiningu!
-              </h1>
-              <p className="text-lg text-warm-600">Stig 1: Hugtök</p>
-            </div>
-            <div className="space-y-4 mb-8">
-              <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg">
-                <span className="text-2xl">👆</span>
-                <div>
-                  <p className="font-semibold text-green-800">Engir útreikningar!</p>
-                  <p className="text-green-700 text-sm">
-                    Þú lærir með því að prófa og sjá hvað gerist.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-lg">
-                <span className="text-2xl">🎯</span>
-                <div>
-                  <p className="font-semibold text-blue-800">{challenges.length} áskoranir</p>
-                  <p className="text-blue-700 text-sm">
-                    Hver áskorun kennir þér nýtt hugtak um umbreytingar.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 p-4 bg-yellow-50 rounded-lg">
-                <span className="text-2xl">💡</span>
-                <div>
-                  <p className="font-semibold text-yellow-800">Vísbendingar birtast</p>
-                  <p className="text-yellow-700 text-sm">
-                    Ef þú reynir nokkrum sinnum birtist hjálp.
-                  </p>
-                </div>
+      <div className="mx-auto max-w-2xl">
+        <SectionBar title={TITLE} onBack={onBack} />
+        <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
+          <h2 className="mb-4 text-center text-xl font-bold text-warm-800 sm:text-2xl phone:mb-3">
+            Velkomin í Einingagreiningu!
+          </h2>
+          <div className="space-y-3">
+            <div className="flex items-start gap-4 rounded-lg bg-warm-50 p-4 phone:gap-3 phone:p-3">
+              <span className="text-2xl" aria-hidden="true">
+                👆
+              </span>
+              <div>
+                <p className="font-semibold text-warm-800">Engir útreikningar!</p>
+                <p className="text-sm text-warm-700">
+                  Þú lærir með því að prófa og sjá hvað gerist.
+                </p>
               </div>
             </div>
-            <button
-              onClick={() => setShowIntro(false)}
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-bold text-lg transition-colors"
-            >
-              Byrja! →
-            </button>
+            <div className="flex items-start gap-4 rounded-lg bg-warm-50 p-4 phone:gap-3 phone:p-3">
+              <span className="text-2xl" aria-hidden="true">
+                🎯
+              </span>
+              <div>
+                <p className="font-semibold text-warm-800">{challenges.length} áskoranir</p>
+                <p className="text-sm text-warm-700">
+                  Hver áskorun kennir þér nýtt hugtak um umbreytingar.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 rounded-lg bg-yellow-50 p-4 phone:gap-3 phone:p-3">
+              <span className="text-2xl" aria-hidden="true">
+                💡
+              </span>
+              <div>
+                <p className="font-semibold text-yellow-900">Vísbendingar</p>
+                <p className="text-sm text-yellow-900">
+                  Þú getur alltaf beðið um vísbendingu. Hún birtist líka sjálf ef þú reynir nokkrum
+                  sinnum.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
+        <button type="button" onClick={() => setShowIntro(false)} className={ORANGE}>
+          Byrja
+        </button>
       </div>
     );
   }
 
-  if (showSummary) {
+  if (done) {
     // No Stig 1 challenge can be answered wrong — each waits until it is solved — so the
-    // summary reports completion, not a score that could only ever read full marks, and
-    // there is no retry branch (decisions item 23, ruled 2026-10-02).
+    // result reports completion, not a score that could only ever read full marks
+    // (decisions item 23, ruled 2026-10-02).
     return (
-      <div
-        ref={topRef}
-        className="min-h-screen bg-gradient-to-b from-green-50 to-white py-4 sm:p-4 scroll-mt-14 phone:scroll-mt-0"
+      <ResultScreen
+        title={TITLE}
+        onMenu={onBack}
+        onAgain={() => {
+          counted.current.clear();
+          setHintsOpen(0);
+          setWrongTries(0);
+          run.restart();
+        }}
       >
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 mt-2 sm:mt-8">
-            <div className="text-center mb-8">
-              <div className="text-6xl mb-4">🎉</div>
-              <h1 data-item-start className="text-2xl sm:text-3xl font-bold text-warm-800 mb-2">
-                Frábært!
-              </h1>
-              <p className="text-lg text-warm-600">
-                Þú kláraðir allar {challenges.length} áskoranirnar
-              </p>
-            </div>
-            <div className="mb-8">
-              <h2 className="text-xl font-bold text-warm-800 mb-4">Hvað þú lærðir:</h2>
-              <div className="space-y-3">
-                {[
-                  'Mismunandi tölur með mismunandi einingum geta táknað <strong>sama magn</strong>',
-                  'Umreikningsstuðlar <strong>jafngilda 1</strong> - þeir breyta ekki magninu',
-                  'Eins einingar <strong>styttast út</strong> (teljari og nefnari)',
-                  'Einingin sem á að hverfa þarf að vera í <strong>nefnara</strong>',
-                ].map((text, i) => (
-                  <div key={i} className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                    <span className="text-green-600 text-xl">✓</span>
-                    <p className="text-green-800" dangerouslySetInnerHTML={{ __html: text }} />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-4">
-              <div className="p-4 bg-blue-50 rounded-lg text-center">
-                <p className="text-blue-800 font-semibold">Næsta skref: Stig 2</p>
-                <p className="text-blue-600 text-sm">Þar byggir þú keðjur úr umreikningsstuðlum.</p>
-              </div>
-              <button
-                onClick={() => onComplete(progress, MAX_SCORE, totalHintsUsed)}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-bold text-lg transition-colors"
-              >
-                Halda áfram →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <p className="mb-2 font-semibold text-warm-800">
+          Þú kláraðir allar {challenges.length} áskoranirnar. Þetta lærðir þú:
+        </p>
+        <ul className="space-y-1 text-left">
+          <li>
+            Mismunandi tölur með mismunandi einingum geta táknað <strong>sama magn</strong>.
+          </li>
+          <li>
+            Umreikningsstuðlar <strong>jafngilda 1</strong>: þeir breyta ekki magninu.
+          </li>
+          <li>
+            Eins einingar <strong>styttast út</strong> (teljari og nefnari).
+          </li>
+          <li>
+            Einingin sem á að hverfa þarf að vera í <strong>nefnara</strong>.
+          </li>
+        </ul>
+        <p className="mt-3">
+          <strong>Næsta skref: Stig 2.</strong> Þar byggir þú keðjur úr umreikningsstuðlum.
+        </p>
+      </ResultScreen>
     );
   }
+
+  if (!challenge) return null;
+
+  const openTiers = TIERS.slice(0, hintsOpen);
 
   return (
-    <div
-      ref={topRef}
-      className="min-h-screen bg-gradient-to-b from-green-50 to-white py-4 sm:p-4 phone:py-2 scroll-mt-14 phone:scroll-mt-0"
-    >
-      <div className="max-w-4xl mx-auto">
-        {/* Header: one row on a phone */}
-        <div className="mb-4 flex items-center justify-between flex-wrap gap-2 phone:mb-2 phone:flex-nowrap">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 text-lg phone:text-base phone:shrink-0"
-          >
-            ← Til baka
-          </button>
-          <div className="text-sm text-warm-600 flex items-center gap-2 sm:gap-4 flex-wrap phone:min-w-0 phone:justify-end phone:gap-x-2 phone:gap-y-0.5 phone:whitespace-nowrap">
-            <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-semibold phone:px-2 phone:py-0.5">
-              Stig 1: Hugtök
-            </span>
-            <span>
-              Áskorun {currentChallengeIndex + 1} / {challenges.length}
-            </span>
-          </div>
+    <div className="mx-auto max-w-4xl">
+      <SectionBar
+        title={TITLE}
+        onBack={onBack}
+        position={{ current: index + 1, total: challenges.length }}
+      />
+
+      <div ref={cardRef} className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <h2
+          data-item-start
+          className="mb-2 text-xl font-bold text-warm-800 sm:text-2xl phone:mb-1 phone:text-lg"
+        >
+          {challenge.title}
+        </h2>
+        <p className="mb-6 text-base text-warm-600 sm:text-lg phone:mb-3">
+          {challenge.instruction}
+        </p>
+
+        {/* Challenge content. Keyed by challenge so each one mounts fresh: C5
+            and C6 both render ChainCancellation here, and without a key C6
+            inherited C5's finished chain. */}
+        <div ref={challengeRef} className="mb-6 phone:mb-3" key={challenge.id}>
+          {challenge.id === 'C1' && (
+            <EquivalenceChallenge onComplete={handleSuccess} onAttempt={handleAttempt} />
+          )}
+          {challenge.id === 'C2' && (
+            <FactorBuildingChallenge onComplete={handleSuccess} onAttempt={handleAttempt} />
+          )}
+          {challenge.id === 'C4' && (
+            <OrientationChallenge onComplete={handleSuccess} onAttempt={handleAttempt} />
+          )}
+          {challenge.type === 'cancellation' && cancellationVariants[challenge.id] && (
+            <CancellationChallenge
+              variant={cancellationVariants[challenge.id]}
+              onComplete={handleSuccess}
+              onAttempt={handleAttempt}
+            />
+          )}
         </div>
 
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:mb-2 phone:h-1.5">
+        {/* The hint: yellow, as help is everywhere. Its tiers open one at a
+            time, and using them costs nothing. */}
+        {!answered && openTiers.length > 0 && (
           <div
-            className="bg-green-500 h-2 phone:h-1.5 rounded-full transition-all duration-500"
-            style={{ width: `${(currentChallengeIndex / challenges.length) * 100}%` }}
-          />
-        </div>
-
-        {/* Main challenge card */}
-        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 phone:p-3">
-          <h2
-            data-item-start
-            className="text-xl sm:text-2xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1"
+            role="status"
+            className="mb-4 space-y-1 rounded-xl border-2 border-yellow-300 bg-yellow-50 p-4 text-yellow-900 phone:mb-3 phone:p-3"
           >
-            {challenge.title}
-          </h2>
-          <p className="text-base sm:text-lg text-warm-600 mb-6 phone:mb-3">
-            {challenge.instruction}
-          </p>
-
-          {/* Challenge content. Keyed by challenge so each one mounts fresh: C5
-              and C6 both render ChainCancellation here, and without a key C6
-              inherited C5's finished chain. */}
-          <div ref={challengeRef} className="mb-6 phone:mb-3" key={challenge.id}>
-            {challenge.id === 'C1' && (
-              <EquivalenceChallenge onComplete={handleSuccess} onAttempt={handleAttempt} />
-            )}
-            {challenge.id === 'C2' && (
-              <FactorBuildingChallenge onComplete={handleSuccess} onAttempt={handleAttempt} />
-            )}
-            {challenge.id === 'C4' && (
-              <OrientationChallenge onComplete={handleSuccess} onAttempt={handleAttempt} />
-            )}
-            {challenge.type === 'cancellation' && cancellationVariants[challenge.id] && (
-              <CancellationChallenge
-                variant={cancellationVariants[challenge.id]}
-                onComplete={handleSuccess}
-                onAttempt={handleAttempt}
-              />
-            )}
-          </div>
-
-          {/* Hint */}
-          {showHint && challenge.hints && !showSuccess && (
-            <div className="mb-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg phone:mb-3 phone:p-3">
-              <p className="text-sm font-semibold text-blue-800 mb-1">Vísbending {hintTier + 1}:</p>
-              <p className="text-blue-700">
-                {hintTier === 0 && challenge.hints.topic}
-                {hintTier === 1 && challenge.hints.strategy}
-                {hintTier === 2 && challenge.hints.method}
-                {hintTier >= 3 && challenge.hints.solution}
+            {openTiers.map((tier, i) => (
+              <p key={tier}>
+                <span className="font-semibold">Vísbending {i + 1}:</span> {challenge.hints[tier]}
               </p>
-              {hintTier < 3 && (
-                <button
-                  onClick={() => {
-                    setHintTier((prev) => prev + 1);
-                    setTotalHintsUsed((prev) => prev + 1);
-                  }}
-                  className="mt-2 text-sm text-blue-600 hover:text-blue-800 underline"
-                >
-                  Fá meiri hjálp
-                </button>
-              )}
+            ))}
+          </div>
+        )}
+        {!answered && hintsOpen < TIERS.length && (
+          <div className="flex gap-3 phone:gap-2">
+            <HintButton onClick={() => setHintsOpen((open) => open + 1)} />
+          </div>
+        )}
+
+        {answered && (
+          <div className="space-y-4 phone:space-y-3">
+            {/* The verdict region focus moves to once the challenge is solved. */}
+            <div
+              ref={verdictRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Niðurstaða"
+              className="focus:outline-none"
+            >
+              <FeedbackPanel
+                feedback={{
+                  isCorrect: true,
+                  explanation: `${successMessages[challenge.type]} ${challenge.whyExplanation}.`,
+                }}
+                config={{ showExplanation: true }}
+              />
             </div>
-          )}
-
-          {/* Success message with "Af hverju?" card */}
-          {showSuccess && (
-            <div className="mb-6 space-y-4 phone:mb-3 phone:space-y-3">
-              {/* The verdict region focus moves to once the challenge is solved. */}
-              <div
-                ref={successRef}
-                tabIndex={-1}
-                role="group"
-                aria-labelledby="da-l1-verdict"
-                className="space-y-4 phone:space-y-3 focus:outline-none"
-              >
-                <div className="p-4 sm:p-6 bg-green-100 rounded-xl border-2 border-green-300 phone:p-3">
-                  <h3 id="da-l1-verdict" className="text-xl font-bold text-green-800 mb-2">
-                    Rétt!
-                  </h3>
-                  <p className="text-green-700 mb-4 phone:mb-0">
-                    {successMessages[challenge.type]}
-                  </p>
-                </div>
-
-                <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 phone:p-3">
-                  <p className="text-sm font-semibold text-amber-800 mb-1">Af hverju?</p>
-                  <p className="text-amber-700 text-sm">{challenge.whyExplanation}</p>
-                </div>
-              </div>
-
-              <button
-                ref={nextRef}
-                onClick={armed(handleContinue)}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-bold transition-colors"
-              >
-                {currentChallengeIndex < challenges.length - 1 ? 'Næsta áskorun →' : 'Ljúka stigi'}
-              </button>
+            <div ref={actionsRef}>
+              <PracticeActions run={run} onCheck={() => {}} onRetry={() => {}} onNext={next} />
             </div>
-          )}
-        </div>
-
-        <div className="mt-6 text-center text-warm-500 text-sm">
-          Stig 1 snýst um að <strong>skilja hugtökin</strong> - engir útreikningar!
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

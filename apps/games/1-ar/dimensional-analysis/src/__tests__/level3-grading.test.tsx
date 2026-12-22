@@ -28,23 +28,17 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
+
+clockPastNextGuard();
 
 const run = vi.hoisted(() => ({ current: [] as Level3Challenge[] }));
 vi.mock('../utils/level3Run', () => ({
   LEVEL_3_RUN_LENGTH: 12,
   buildLevel3Run: () => run.current,
 }));
-
-const STARTED = {
-  problemsCompleted: 0,
-  compositeScores: [],
-  totalSteps: 0,
-  achievements: [],
-  mastered: false,
-  hintsUsed: 0,
-};
 
 const EXPLANATION = 'Ég umbreytti einingunum skref fyrir skref með stuðlum.';
 
@@ -67,16 +61,18 @@ function play(item: Level3Challenge) {
     <Level3
       onComplete={vi.fn()}
       onBack={vi.fn()}
-      initialProgress={{ ...STARTED }}
       onCorrectAnswer={onCorrectAnswer}
       onIncorrectAnswer={onIncorrectAnswer}
     />
   );
   const view = within(container);
+  fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
   const explain = () =>
     fireEvent.change(view.getByLabelText(/Útskýring/), { target: { value: EXPLANATION } });
-  const submitButton = () => view.getByRole('button', { name: /Senda inn/ }) as HTMLButtonElement;
-  return { view, explain, submitButton, onCorrectAnswer, onIncorrectAnswer };
+  const submitButton = () => view.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
+  /** The verdict panel's text, or `null` while there is no verdict. */
+  const verdict = () => container.querySelector('.feedback-panel')?.textContent ?? null;
+  return { view, explain, submitButton, verdict, onCorrectAnswer, onIncorrectAnswer };
 }
 
 describe('the significant-figure panel reads the decimal comma', () => {
@@ -117,8 +113,8 @@ describe('the scientific-notation item takes digits and a power of ten', () => {
     ['1.08', '9'],
     ['1080000000', ''],
   ])('grades %s × 10^%s correct', (digits, power) => {
-    const { view, onCorrectAnswer } = answer(digits, power);
-    expect(view.getByText('Svarið er rétt!')).toBeTruthy();
+    const { verdict, onCorrectAnswer } = answer(digits, power);
+    expect(verdict()).toContain('Rétt!');
     expect(onCorrectAnswer).toHaveBeenCalled();
   });
 
@@ -129,22 +125,25 @@ describe('the scientific-notation item takes digits and a power of ten', () => {
     ['2,16', '9'], // double
     ['5,4', '8'], // half
   ])('grades %s × 10^%s wrong', (digits, power) => {
-    const { view } = answer(digits, power);
-    expect(view.getByText('Svarið er ekki alveg rétt')).toBeTruthy();
+    const { verdict } = answer(digits, power);
+    expect(verdict()).toContain('Rangt');
   });
 
   it('sends the whole printed form typed into one field back, instead of reading 1,08', () => {
-    const { view, onCorrectAnswer, onIncorrectAnswer } = answer('1,08 × 10⁹');
+    const { view, verdict, submitButton, onCorrectAnswer, onIncorrectAnswer } =
+      answer('1,08 × 10⁹');
     expect(view.getByText(/ekki hægt að lesa sem tölu/)).toBeTruthy();
-    expect(view.queryByText(/Svarið er/)).toBeNull();
+    expect(verdict()).toBeNull();
     expect(onCorrectAnswer).not.toHaveBeenCalled();
     expect(onIncorrectAnswer).not.toHaveBeenCalled();
     // Editing clears the prompt, and the item is still there to answer.
     fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: '1,08' } });
     expect(view.queryByText(/ekki hægt að lesa sem tölu/)).toBeNull();
     fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: '9' } });
-    fireEvent.click(view.getByRole('button', { name: /Senda inn/ }));
-    expect(view.getByText('Svarið er rétt!')).toBeTruthy();
+    fireEvent.click(submitButton());
+    expect(verdict()).toContain('Rétt!');
+    // Being sent back spent no try: the first answer graded is the first try.
+    expect(onIncorrectAnswer).not.toHaveBeenCalled();
   });
 
   it('offers no example written with a full stop, and none in e notation', () => {
@@ -152,7 +151,7 @@ describe('the scientific-notation item takes digits and a power of ten', () => {
     for (const field of view.getAllByRole('textbox')) {
       expect(field.getAttribute('placeholder') ?? '').not.toMatch(/\d\.\d|\de\d/);
     }
-    fireEvent.click(view.getByRole('button', { name: /Sýna vísbendingu/ }));
+    fireEvent.click(view.getByRole('button', { name: 'Vísbending' }));
     const hint = view.getByText(/tölustafina í fyrri reitinn/);
     expect(hint.textContent).not.toMatch(/\d\.\d|\de\d/);
     // The old hint's `vísindatölustafi` has no corpus hits; the notation is left
@@ -167,7 +166,7 @@ describe('the submit button asks for what the item grades', () => {
     expect(view.queryByPlaceholderText('Sláðu inn svar')).toBeNull();
     explain();
     expect(submitButton().disabled).toBe(true);
-    fireEvent.click(view.getAllByRole('button', { name: /skref/ })[0]);
+    fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
     expect(submitButton().disabled).toBe(false);
   });
 
@@ -176,7 +175,7 @@ describe('the submit button asks for what the item grades', () => {
     explain();
     fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '0,5' } });
     expect(submitButton().disabled).toBe(true);
-    fireEvent.click(view.getByRole('button', { name: /Leið 1/ }));
+    fireEvent.click(view.getByRole('radio', { name: /Leið 1/ }));
     expect(submitButton().disabled).toBe(false);
   });
 
@@ -202,26 +201,26 @@ describe('the choices are shuffled, and graded in the order shown', () => {
     if (item.type !== 'reverse') throw new Error('L3-7 is not a reverse item');
     expect(item.options[0].correct, 'the data still lists the correct route first').toBe(true);
 
-    const { view, explain, submitButton, onCorrectAnswer, onIncorrectAnswer } = play(item);
-    const shown = view.getAllByRole('button', { name: /skref/ });
+    const { view, explain, submitButton, verdict, onCorrectAnswer, onIncorrectAnswer } = play(item);
+    const shown = view.getAllByRole('radio', { name: /skref/ });
     const correctText = item.options.find((o) => o.correct)!.text;
     expect(shown[0].textContent).not.toContain(correctText);
 
     fireEvent.click(shown.find((b) => b.textContent?.includes(correctText))!);
     explain();
     fireEvent.click(submitButton());
-    expect(view.getByText('Svarið er rétt!')).toBeTruthy();
+    expect(verdict()).toContain('Rétt!');
     expect(onCorrectAnswer).toHaveBeenCalled();
     expect(onIncorrectAnswer).not.toHaveBeenCalled();
   });
 
   it('a reverse item: picking the wrong route shown first is wrong', () => {
     pinRandom();
-    const { view, explain, submitButton } = play(byId('L3-7'));
-    fireEvent.click(view.getAllByRole('button', { name: /skref/ })[0]);
+    const { view, explain, submitButton, verdict } = play(byId('L3-7'));
+    fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
     explain();
     fireEvent.click(submitButton());
-    expect(view.getByText('Svarið er ekki alveg rétt')).toBeTruthy();
+    expect(verdict()).toContain('Rangt');
   });
 
   it('an efficiency item: the efficient path is not always first, and choosing it is credited', () => {
@@ -230,9 +229,9 @@ describe('the choices are shuffled, and graded in the order shown', () => {
     if (item.type !== 'efficiency') throw new Error('L3-COOK-4 is not an efficiency item');
     expect(item.possiblePaths[0].efficient, 'the data still lists it first').toBe(true);
 
-    const { view, explain, submitButton } = play(item);
+    const { view, explain, submitButton, verdict } = play(item);
     const efficient = item.possiblePaths.find((p) => p.efficient)!;
-    const shown = view.getAllByRole('button', { name: /Leið \d/ });
+    const shown = view.getAllByRole('radio', { name: /Leið \d/ });
     expect(shown[0].textContent).not.toContain(efficient.steps[0]);
 
     const chosen = shown.findIndex((b) => b.textContent?.includes(efficient.steps[0]));
@@ -246,7 +245,7 @@ describe('the choices are shuffled, and graded in the order shown', () => {
     const picked = within(rows).getByText('þitt val').parentElement!;
     expect(picked.textContent).toContain(`Leið ${chosen + 1}`);
     expect(picked.textContent).toContain('Skilvirkt');
-    expect(view.getByText('✓ Rétt aðferð valin')).toBeTruthy();
+    expect(verdict()).toContain('Rétt!');
   });
 });
 

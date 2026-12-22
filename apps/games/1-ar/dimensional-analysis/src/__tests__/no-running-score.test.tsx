@@ -45,15 +45,6 @@ function item(n: number): Level3Challenge {
   };
 }
 
-const STARTED = {
-  problemsCompleted: 0,
-  compositeScores: [],
-  totalSteps: 0,
-  achievements: [],
-  mastered: false,
-  hintsUsed: 0,
-};
-
 /** A running score in the header: "Meðal: 75%", "Stig: 30", "30 stig". */
 function expectNoRunningScore(root: HTMLElement) {
   const text = root.textContent ?? '';
@@ -67,10 +58,9 @@ afterEach(cleanup);
 describe('Level 3 shows no running score', () => {
   it('has no running average in its header, before or after an answer', () => {
     run.current = Array.from({ length: 3 }, (_, i) => item(i + 1));
-    const { container } = render(
-      <Level3 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />
-    );
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     for (let k = 0; k < 3; k++) {
       expectNoRunningScore(container);
       // One right, two wrong: the old average moved with each.
@@ -80,9 +70,9 @@ describe('Level 3 shows no running score', () => {
       fireEvent.change(ui.getByPlaceholderText(/Fyrst breytti ég/), {
         target: { value: 'Ég umbreytti kílóum í grömm og deildi svo með skammtastærðinni.' },
       });
-      fireEvent.click(ui.getByRole('button', { name: /Senda inn/ }));
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
       expectNoRunningScore(container);
-      fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun|Ljúka stigi/ }));
+      fireEvent.click(ui.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
     }
   });
 });

@@ -6,7 +6,7 @@
  * maximum score all hardcoded 15. That held only while the set had exactly
  * fifteen problems: with any other number the header lied, the bar never
  * filled, and mastery was never even evaluated. Here the set is cut to three,
- * and every one of those must follow.
+ * and the section bar, its line and the result all follow.
  */
 
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -37,42 +37,37 @@ function solveCurrent(index: number) {
   fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), {
     target: { value: formatDecimal(applyFactorPath(problem.startValue, problem.correctPath)) },
   });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
 
 afterEach(cleanup);
 
 describe('Level 2 with a three-problem set', () => {
-  it('counts, fills and scores out of three', () => {
+  it('counts, fills and reports out of three', () => {
     expect(level2Problems).toHaveLength(3);
     const onComplete = vi.fn();
-    const { container } = render(
-      <Level2
-        onComplete={onComplete}
-        onBack={vi.fn()}
-        initialProgress={{ problemsCompleted: 0, finalAnswersCorrect: 0, mastered: false }}
-      />
-    );
+    const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
-    const bar = () => container.querySelector<HTMLElement>('.bg-blue-500.h-2')!;
+    // The section bar's line: the share of the run reached, the open problem included.
+    const bar = () => container.querySelector<HTMLElement>('.bg-kvenno-orange.h-full')!;
 
-    expect(screen.getByText(/Verkefni 1 \/ 3$/)).toBeTruthy();
-    expect(bar().style.width).toBe('0%');
+    expect(container.textContent).toContain('1/3');
+    expect(parseFloat(bar().style.width)).toBeCloseTo((1 / 3) * 100, 5);
 
     for (let i = 0; i < 3; i++) {
       solveCurrent(i);
-      fireEvent.click(
-        screen.getByRole('button', { name: i < 2 ? /Næsta verkefni/ : /Ljúka stigi/ })
-      );
+      expect(onComplete).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: i < 2 ? 'Næsta' : 'Sjá niðurstöður' }));
       if (i < 2) {
-        expect(screen.getByText(new RegExp(`Verkefni ${i + 2} \\/ 3$`))).toBeTruthy();
-        expect(parseFloat(bar().style.width)).toBeCloseTo(((i + 1) / 3) * 100, 5);
+        expect(container.textContent).toContain(`${i + 2}/3`);
+        expect(parseFloat(bar().style.width)).toBeCloseTo(((i + 2) / 3) * 100, 5);
       }
     }
 
+    // The run is reported once, as its result opens, with nothing left to press.
+    expect(container.textContent).toContain('3 af 3 rétt');
     expect(onComplete).toHaveBeenCalledTimes(1);
-    const [progress, maxScore] = onComplete.mock.calls[0];
-    expect(progress).toEqual({ problemsCompleted: 3, finalAnswersCorrect: 3, mastered: true });
-    expect(maxScore).toBe(300);
+    expect(onComplete).toHaveBeenCalledWith(3, 3);
   });
 });

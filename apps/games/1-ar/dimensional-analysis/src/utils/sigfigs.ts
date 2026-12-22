@@ -9,8 +9,8 @@
  * it, and `challenges.ts` asks for "3 markverðum stöfum" in the problem text —
  * so a student meets the rule first as a mark against them.
  *
- * (That check is feedback-only: `calculateCompositeScore` takes four scores and
- * the significant-figure result is not one of them. **Levels 1 and 2 do not
+ * (That check is feedback-only: an item of Stig 3 is right or wrong by its value,
+ * and the figure count is a note under the verdict. **Levels 1 and 2 do not
  * mention significant figures at all** — the roadmap flagged this as unmeasured,
  * and a grep of the whole game settles it: every occurrence is in `Level3.tsx`
  * or in the challenge data it reads.)
