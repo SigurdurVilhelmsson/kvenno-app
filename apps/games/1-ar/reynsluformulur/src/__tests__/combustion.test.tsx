@@ -1,8 +1,24 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { cleanup, render, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CombustionScreen, judgeCombustion } from '../components/CombustionScreen';
+import { clockPastNextGuard } from './next-guard-clock';
+import { answerBeita, playBeita, press } from './play';
+import {
+  BEITA_ITEMS,
+  COMBUSTION_MESSAGES,
+  combustionSteps,
+  judgeCombustion,
+} from '../components/beitaItems';
+import { BeitaScreen } from '../components/BeitaScreen';
 import { COMBUSTION_PROBLEMS, formulaText, solveCombustion } from '../data/combustion';
+
+clockPastNextGuard();
+beforeEach(() => {
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+});
+afterEach(cleanup);
 
 const solve = (id: string) => solveCombustion(COMBUSTION_PROBLEMS.find((p) => p.id === id)!);
 
@@ -40,31 +56,73 @@ describe('grading a combustion answer', () => {
   });
 });
 
-describe('the combustion screen', () => {
-  const p = (id: string) => COMBUSTION_PROBLEMS.find((q) => q.id === id)!;
-
-  it('plays all three problems, with a retry that returns focus to the first field', () => {
-    vi.useFakeTimers();
-    const onComplete = vi.fn();
-    render(<CombustionScreen onComplete={onComplete} onBack={() => {}} />);
-    const answer = (c: number, h: number) => {
-      fireEvent.change(screen.getByLabelText('Fjöldi C'), { target: { value: String(c) } });
-      fireEvent.change(screen.getByLabelText('Fjöldi H'), { target: { value: String(h) } });
-      fireEvent.click(screen.getByRole('button', { name: 'Svara' }));
-      vi.advanceTimersByTime(500);
-    };
-    answer(1, 1);
-    expect(screen.getByText(/tvær vetnisfrumeindir/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
-    expect(document.activeElement).toBe(screen.getByLabelText('Fjöldi C'));
-    for (const id of ['polyetylen', 'polystyren', 'naftalen']) {
-      const s = solveCombustion(p(id));
-      const t = s.molecular ?? s.empirical;
-      answer(t.C, t.H);
-      expect(screen.getByText('Rétt')).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: /Næsta dæmi|Klára/ }));
+describe('what a wrong combustion answer is told', () => {
+  it('never opens by repeating the verdict, which the panel has said', () => {
+    for (const message of Object.values(COMBUSTION_MESSAGES)) {
+      expect(message).not.toMatch(/^(Ekki rétt|Rangt|Ekki alveg)/);
     }
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    vi.useRealTimers();
+  });
+
+  it('works every problem through to the formula the grader wants', () => {
+    for (const problem of COMBUSTION_PROBLEMS) {
+      const s = solveCombustion(problem);
+      const steps = combustionSteps(problem).split('\n');
+      expect(steps, problem.name).toHaveLength(s.molecular ? 4 : 3);
+      steps.forEach((step, i) => expect(step, problem.name).toMatch(new RegExp(`^${i + 1}\\. `)));
+      expect(steps.at(-1), problem.name).toContain(formulaText(s.molecular ?? s.empirical));
+      expect(combustionSteps(problem)).not.toMatch(/\d\.\d/);
+    }
+  });
+});
+
+describe('the combustion problems in Beita', () => {
+  const FIRST = BEITA_ITEMS.findIndex((item) => item.kind === 'combustion');
+
+  /** Beita past its teaching page and its molecular problems, on the first analysis. */
+  function open(onComplete = vi.fn()) {
+    const view = render(<BeitaScreen onComplete={onComplete} onBack={() => {}} />);
+    press(view.container, 'Byrja');
+    playBeita(view.container, 0, FIRST);
+    return { ...view, onComplete };
+  }
+
+  it('says what went wrong first, and shows the working only after a second wrong try', () => {
+    const { container } = open();
+    const ui = within(container);
+
+    // Forgetting the two H per water halves the hydrogen: CH for CH₂.
+    answerBeita(container, BEITA_ITEMS[FIRST], { c: 1, h: 1 });
+    expect(ui.getByText('Rangt')).toBeTruthy();
+    expect(container.textContent).toContain('tvær vetnisfrumeindir');
+    expect(container.textContent).not.toContain('Massi C =');
+
+    // Reyna aftur returns focus to the first field.
+    press(container, 'Reyna aftur');
+    expect(document.activeElement).toBe(ui.getByLabelText('Fjöldi C'));
+
+    answerBeita(container, BEITA_ITEMS[FIRST], { c: 3, h: 7 });
+    expect(container.textContent).toContain('Massi C =');
+    expect(container.textContent).toContain('reynsluformúlan er CH₂');
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
+  it('plays all three, a right second try counting, and ends the run', () => {
+    const { container, onComplete } = open();
+    const ui = within(container);
+
+    answerBeita(container, BEITA_ITEMS[FIRST], { c: 1, h: 1 });
+    press(container, 'Reyna aftur');
+    answerBeita(container, BEITA_ITEMS[FIRST]);
+    expect(ui.getByText('Rétt!')).toBeTruthy();
+    expect(container.textContent).toContain('Massi C =');
+    press(container, 'Næsta');
+
+    playBeita(container, FIRST + 1, BEITA_ITEMS.length - 1);
+    answerBeita(container, BEITA_ITEMS[BEITA_ITEMS.length - 1]);
+    press(container, 'Sjá niðurstöður');
+
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(onComplete).toHaveBeenCalledWith(BEITA_ITEMS.length, BEITA_ITEMS.length);
+    expect(ui.getByText(`${BEITA_ITEMS.length} af ${BEITA_ITEMS.length} rétt`)).toBeTruthy();
   });
 });

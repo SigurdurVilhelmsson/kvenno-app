@@ -34,7 +34,7 @@ const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
 /** Games whose every screen follows the standard. */
-const ALIGNED = ['1-ar/stilla-efnajofnur'];
+const ALIGNED = ['1-ar/stilla-efnajofnur', '1-ar/reynsluformulur'];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
 const ALIGNED_FILES: string[] = ['1-ar/dimensional-analysis/src/components/Maelibekkur.tsx'];

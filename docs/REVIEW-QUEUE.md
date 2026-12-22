@@ -1030,11 +1030,12 @@ From the Year-1 plan (`/mnt/project-files/1-ar-throun/throunaraaetlun-2026-11-15
 and numbers follow the Icelandic book; the student-facing sentences around them were drafted by
 Claude and want a teacher's read. Tick each with the date once read.
 
-- [ ] **Reynsluformúlur, percent composition** (`PercentScreen.tsx`, `data/percent.ts`): the two
+- [ ] **Reynsluformúlur, percent composition** (`aefaItems.ts`, `data/percent.ts`): the two
       column headings, the per-column feedback, and the grams-problem prompts ("sýni sem
       inniheldur …") for díklórheptaoxíð.
-- [ ] **Reynsluformúlur, brunaefnagreining** (`CombustionScreen.tsx`): the intro sentence, the three
-      slip messages and the worked steps. Numbers are the book's (ch04/m68716).
+- [ ] **Reynsluformúlur, brunaefnagreining** (`beitaItems.ts`, `BeitaScreen.tsx`): the intro
+      sentence, the three slip messages and the worked steps. Numbers are the book's
+      (ch04/m68716).
 - [ ] **Lotukerfið Stig 3, ions and average atomic mass** (`Level3.tsx`, `data/ions.ts`,
       `data/isotopes.ts`): the two new question prompts and their wrong-answer messages.
 - [ ] **Nafnakerfið, acids, hydrates and Frá nafni til formúlu** (`Level3.tsx`, `NameToFormula.tsx`,
@@ -1156,6 +1157,55 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
       beside the question, and `Næsta` comes where `Athuga` was.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
+
+### C34. The Year-1 games on the one interface (from 2026-12-22)
+
+Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The
+move changes labels, layout and where a result is counted; the chemistry and the numbers are not
+touched. What Claude drafted or decided on the way is listed per game.
+
+**Reynsluformúlur**
+
+_Wording to read_
+
+- [ ] **The line over each table:** `Prósentusamsetning · súla 1 af 2: Massi í 1 mól`,
+      `Reynsluformúla · súla 2 af 3: Hlutfall`.
+- [ ] **The line that opens the next column:** `Massasúlan er rétt.`, `Mólsúlan er rétt.`,
+      `Hlutfallssúlan er rétt.`
+- [ ] **The second prompt of prósentusamsetning:** `Mólmassi efnisins er 17,03 g/mól. Deildu massa
+hvers frumefnis með honum og margfaldaðu með 100.`
+- [ ] **Beita's opening page:** `Sameindaformúlan er reynsluformúlan margfölduð með heilli tölu,
+n.` and, about combustion analysis, `Eftir það er leiðin sama taflan og í Æfa: mól, hlutfall,
+lágstafur.` The other sentences on it were in the game already.
+- [ ] **Beita, an n that is not a whole number:** `n er alltaf heil tala. Deildu mælda mólmassanum
+með massa reynsluformúlunnar.`
+- [ ] **Headings:** `Massi er ekki fjöldi` (Kanna), `Fjórar súlur` (Skilja), `Frá reynslu að
+sameind` and `Brunaefnagreining` (Beita). Each was the second half of a longer heading.
+
+_Rulings_
+
+- [ ] **Three blocks left the menu**, which in the standard holds one sentence and the cards: the
+      overview paragraph, the "Þú lærir" list and the "Lykilskref" box. The box's `n = mólmassi /
+massi reynsluformúlu` is on Beita's opening page; its `mól = massi / mólmassi` line is said in
+      words in Skilja. Say if any of it should come back, and where.
+- [ ] **A column that must be right prints its values after a second wrong try**, and the compound
+      is then not counted. The standard's rule for a step that must be right is that its answer is
+      not printed; a typed number cannot be found by trying, so the standard now names this
+      exception.
+- [ ] **`Beint í reynsluformúluna` skips three compounds, and the result is still out of 13.** Say
+      if a run that skipped them should read out of 10.
+- [ ] **Skilja has no `Fyrri súla`.** The line about each opened column stays beside the table.
+- [ ] **Beita opens on its teaching page every time**, since it can be opened before Skilja. Say if
+      a student who has finished Æfa should go straight to the problems.
+
+_Hand checks_
+
+- [ ] On a phone: fill one table in Æfa with a wrong column on the way, and answer one Beita
+      problem wrong twice. In the browser checks every verdict and its buttons were on screen at
+      360 by 640 and 390 by 664.
+- [ ] On a school laptop (1366 by 768): the same, with nothing scrolled.
+- [ ] With a screen reader: after `Athuga` focus is on the verdict (`Niðurstaða`), after
+      `Reyna aftur` in the first wrong field, and after a right column on the line that names it.
 
 ## D. Work that needs no ruling
 

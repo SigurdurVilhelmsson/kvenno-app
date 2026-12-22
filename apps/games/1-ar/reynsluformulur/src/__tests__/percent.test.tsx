@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { PercentScreen } from '../components/PercentScreen';
+import { fillColumn, playTable, press } from './play';
+import { AEFA_ITEMS, PERCENT_TABLES } from '../components/aefaItems';
+import { AefaScreen } from '../components/AefaScreen';
 import { PERCENT_ITEMS } from '../data/percent';
 
 /**
  * Æfa's first part, percent composition (decision 3, 2026-11-15). The three compounds are
  * the book's (`ch03/m68702`), and the numbers it prints must come out of the derived data:
- * ammonia 82,24 % N, iron(III) oxide 69,9 % Fe, aspirin C₉H₈O₄.
+ * ammonia 82,24 % N, iron(III) oxide 69,9 % Fe, aspirin C₉H₈O₄. They are the first three
+ * items of Æfa's one run.
  *
  * Queries are scoped to the rendered container (vitest `retry: 2`, no RTL auto-cleanup).
  */
@@ -20,15 +23,6 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 afterEach(cleanup);
-
-const comma = (n: number) => n.toFixed(4).replace('.', ',');
-
-function fill(container: HTMLElement, values: number[] | string) {
-  container.querySelectorAll<HTMLInputElement>('input').forEach((input, i) => {
-    const value = typeof values === 'string' ? values : comma(values[i]);
-    fireEvent.change(input, { target: { value } });
-  });
-}
 
 describe('percent composition data', () => {
   it("reproduces the book's printed results", () => {
@@ -46,58 +40,45 @@ describe('percent composition data', () => {
   });
 });
 
-describe('PercentScreen', () => {
-  it('marks wrong cells first and shows the values only on a second wrong try', () => {
-    const { container } = render(
-      <PercentScreen onComplete={() => {}} onSkip={() => {}} onBack={() => {}} />
-    );
-    const ui = within(container);
+describe('percent composition in Æfa', () => {
+  it('comes first, one table per compound of the book', () => {
+    expect(PERCENT_TABLES.map((t) => t.id)).toEqual(PERCENT_ITEMS.map((p) => p.id));
+    expect(AEFA_ITEMS.slice(0, PERCENT_TABLES.length)).toEqual(PERCENT_TABLES);
+    for (const table of PERCENT_TABLES) {
+      expect(table.columns.map((c) => c.label)).toEqual(['Massi í 1 mól', 'Massaprósenta']);
+    }
+  });
 
-    fill(container, '0');
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+  it('marks wrong cells first and shows the values only on a second wrong try', () => {
+    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+
+    fillColumn(container, PERCENT_TABLES[0], 0, '0');
+    press(container, 'Athuga');
     expect(container.textContent).not.toMatch(/rétt:/);
     expect(container.textContent).toMatch(/merktir ✗ eru rangir/);
 
-    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    press(container, 'Reyna aftur');
+    press(container, 'Athuga');
     expect(container.textContent).toMatch(/rétt: \d/);
   });
 
-  it('skips straight to the empirical table', () => {
-    const onSkip = vi.fn();
-    const { container } = render(
-      <PercentScreen onComplete={() => {}} onSkip={onSkip} onBack={() => {}} />
-    );
-    fireEvent.click(within(container).getByRole('button', { name: 'Beint í reynsluformúluna' }));
-    expect(onSkip).toHaveBeenCalledOnce();
+  it('gives the molar mass with the second column, where it is divided by', () => {
+    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    expect(container.textContent).not.toContain('17,03 g/mól');
+    fillColumn(container, PERCENT_TABLES[0], 0);
+    press(container, 'Athuga');
+    expect(container.textContent).toContain('Mólmassi efnisins er 17,03 g/mól.');
   });
 
-  it('runs both columns of all three compounds, then hands on', () => {
-    const onComplete = vi.fn();
-    const { container } = render(
-      <PercentScreen onComplete={onComplete} onSkip={() => {}} onBack={() => {}} />
-    );
-    const ui = within(container);
+  it('runs both columns of all three compounds, then goes on to the empirical formula', () => {
+    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
 
-    PERCENT_ITEMS.forEach((item, i) => {
-      fill(
-        container,
-        item.rows.map((r) => r.mass)
-      );
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-      fireEvent.click(ui.getByRole('button', { name: 'Næsta súla' }));
-
-      fill(
-        container,
-        item.rows.map((r) => r.percent)
-      );
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-      expect(container.textContent).toMatch(/Samtals 100,00 %/);
-      const last = i === PERCENT_ITEMS.length - 1;
-      fireEvent.click(
-        ui.getByRole('button', { name: last ? 'Áfram í reynsluformúluna' : 'Næsta efni' })
-      );
-    });
-    expect(onComplete).toHaveBeenCalledOnce();
+    for (const table of PERCENT_TABLES) {
+      expect(container.textContent).toContain('Prósentusamsetning · súla 1 af 2');
+      playTable(container, table);
+      expect(container.textContent).toMatch(/ og [\d,]+ % \S+\. Samtals 100,00 %/);
+      press(container, 'Næsta');
+    }
+    expect(container.textContent).toContain('Reynsluformúla · súla 1 af 3: Mól');
   });
 });

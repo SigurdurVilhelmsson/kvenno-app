@@ -100,7 +100,10 @@ row on the right, so all of them show at 1366 by 768 and `Næsta` is where `Athu
 
 An item with two steps (pick the substances, then balance them) commits each step with `Athuga` and
 gives each one second try. A step that must be right before the next opens has `Reyna aftur` and no
-`Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it.
+`Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it. A typed
+step is the exception, since a number cannot be found by trying: its second wrong try prints the
+values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
+column). A right step opens the next at once, with a line saying so (`Massasúlan er rétt.`).
 
 **A lab bench** (`LabBench`, `LabRecord`). A virtual experiment has three regions, always in this
 order on a phone and with the controls beside the apparatus on a laptop:
@@ -190,9 +193,10 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 | Game                        | State on 2026-12-22                                                         |
 | --------------------------- | --------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
+| `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
 | The eight year-3 games      | Menu cards only (`MenuCard`, 2026-11-17).                                   |
-| The other sixteen           | Not yet.                                                                    |
+| The other fifteen           | Not yet.                                                                    |
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
 game changes once and not twice.
