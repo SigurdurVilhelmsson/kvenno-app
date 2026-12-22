@@ -251,7 +251,7 @@ to the count.
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?       |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
-| `2-ar/hess-law`             | Varmabekkurinn and its menu card aligned. The levels and Varmamælingar not. |
+| `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.   |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.  |
 

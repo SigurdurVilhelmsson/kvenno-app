@@ -54,6 +54,8 @@ const ALIGNED = [
 const ALIGNED_FILES: string[] = [
   '1-ar/dimensional-analysis/src/components/Maelibekkur.tsx',
   '2-ar/hess-law/src/components/Varmabekkur.tsx',
+  '2-ar/hess-law/src/components/KannaScreen.tsx',
+  '2-ar/hess-law/src/components/KannaViews.tsx',
 ];
 
 /** Labels the standard replaced, with the word that replaced each. */

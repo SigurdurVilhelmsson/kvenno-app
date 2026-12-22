@@ -6,8 +6,39 @@ import { formatDecimal, useArmedAfter, useItemTop, useRevealAfterCommit } from '
 import { EnergyPathwayDiagram } from './EnergyPathwayDiagram';
 import type { Equation } from '../data/challenges';
 import { PUZZLES } from '../data/puzzles';
-import { reachesTarget } from '../utils/equation-math';
+import {
+  firstMismatch,
+  formatCoefficient,
+  reachesTarget,
+  sumEquations,
+  type Term,
+} from '../utils/equation-math';
 import { calculateSum } from '../utils/hess-calculations';
+import { cancelledText, mismatchText } from '../utils/sum-text';
+
+/** One side of the summed equation, with the species the verdict points at marked. */
+function SumSide({ terms, flagged, tone }: { terms: Term[]; flagged?: string; tone: string }) {
+  return (
+    <span className={tone}>
+      {terms.map((term, i) => (
+        <span key={term.formula}>
+          {i > 0 && ' + '}
+          <span
+            data-flagged={term.formula === flagged ? '' : undefined}
+            className={
+              term.formula === flagged
+                ? 'font-bold underline decoration-red-600 decoration-2 underline-offset-4'
+                : undefined
+            }
+          >
+            {formatCoefficient(term.amount)}
+            {term.formula}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 // Equation block component
 function EquationBlock({
@@ -216,18 +247,32 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       puzzle.targetEquation
     );
 
+  // What the chosen cards add up to, written out once the answer is checked. It is not
+  // shown while the student works: a sum that follows the cards live would tell them the
+  // target is reached before they have checked, as the target line on the energy
+  // drawing once did (decisions item 76).
+  const summed = useMemo(
+    () =>
+      sumEquations(
+        equations.filter((eq) => selectedEquations.includes(eq.id)),
+        puzzle.targetEquation
+      ),
+    [equations, selectedEquations, puzzle.targetEquation]
+  );
+  const mismatch = useMemo(
+    () => firstMismatch(summed, puzzle.targetEquation),
+    [summed, puzzle.targetEquation]
+  );
+
   // Check solution
   const checkSolution = () => {
     const correct = reachesPuzzleTarget();
 
     setShowResult(true);
     // The result line already opens with "✓ Rétt!" or "✗ Ekki rétt.", so the
-    // explanation must not repeat it.
-    setExplanation(
-      correct
-        ? puzzle.explanation
-        : 'Athugaðu hvort þú hefur snúið við réttum jöfnum og valið rétta margfeldisstuðla.'
-    );
+    // explanation must not repeat it. A wrong one names the first thing in the summed
+    // equation that differs from the target; it does not say which card to change.
+    setExplanation(correct ? puzzle.explanation : mismatch ? mismatchText(mismatch) : '');
 
     if (correct && !completed.includes(puzzle.id)) {
       setCompleted((prev) => [...prev, puzzle.id]);
@@ -442,6 +487,36 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                         className={`mt-3 phone:mt-2 text-sm ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
                       >
                         {isCorrect ? '✓ Rétt!' : '✗ Ekki rétt.'} {explanation}
+                      </div>
+                    )}
+                    {/* The cards added as on paper: what stands on both sides is struck
+                        out and what is left is the equation they make together. */}
+                    {showResult && (
+                      <div
+                        data-summed-equation
+                        className="mt-3 phone:mt-2 rounded-lg bg-white/70 px-3 py-2 text-warm-800"
+                      >
+                        <div className="text-xs font-semibold text-warm-700">Samanlögð jafna:</div>
+                        {summed.reactants.length === 0 && summed.products.length === 0 ? (
+                          <div className="text-sm">Allt styttist út, svo að ekkert er eftir.</div>
+                        ) : (
+                          <div className="font-mono text-sm phone:text-xs">
+                            <SumSide
+                              terms={summed.reactants}
+                              flagged={isCorrect ? undefined : mismatch?.formula}
+                              tone="text-blue-700"
+                            />
+                            <span className="mx-2">→</span>
+                            <SumSide
+                              terms={summed.products}
+                              flagged={isCorrect ? undefined : mismatch?.formula}
+                              tone="text-green-700"
+                            />
+                          </div>
+                        )}
+                        <div className="mt-0.5 text-xs text-warm-700" data-cancelled>
+                          {cancelledText(summed.cancelled)}
+                        </div>
                       </div>
                     )}
                   </div>

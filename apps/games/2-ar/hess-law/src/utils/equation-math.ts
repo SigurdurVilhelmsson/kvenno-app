@@ -142,3 +142,159 @@ export function reachesTarget(
   }
   return true;
 }
+
+/** One species on one side of an equation, with how many of it stand there. */
+export interface Term {
+  formula: string;
+  amount: number;
+}
+
+/**
+ * The chosen equations written under one another and added, as a student adds them on
+ * paper: what stands on both sides is struck out, and what is left is the equation the
+ * cards make together.
+ */
+export interface SummedEquation {
+  /** What is left on the left of the arrow. */
+  reactants: Term[];
+  /** What is left on the right of the arrow. */
+  products: Term[];
+  /** What stood on both sides, with the amount struck from each. */
+  cancelled: Term[];
+}
+
+const EPSILON = 1e-9;
+
+/**
+ * Adds the equations as the student has set them: a reversed one has its sides swapped
+ * and the multiplier scales it. Species keep the order they first appear in, so the sum
+ * reads in the order of the cards.
+ *
+ * Given the target as `like`, each side lists the species the target has there first, in
+ * the target's order, so a sum that is the target reads exactly as the target does and a
+ * sum that is not lines up with it as far as it can.
+ */
+export function sumEquations(
+  equations: EquationForNet[],
+  like?: { reactants: string; products: string }
+): SummedEquation {
+  const left = new Map<string, number>();
+  const right = new Map<string, number>();
+  const order: string[] = [];
+  const add = (into: Map<string, number>, side: string, scale: number) => {
+    for (const [formula, coefficient] of parseSide(side)) {
+      if (!left.has(formula) && !right.has(formula)) order.push(formula);
+      into.set(formula, (into.get(formula) ?? 0) + scale * coefficient);
+    }
+  };
+  for (const eq of equations) {
+    const scale = eq.multiplier ?? 1;
+    add(left, eq.isReversed ? eq.products : eq.reactants, scale);
+    add(right, eq.isReversed ? eq.reactants : eq.products, scale);
+  }
+  const sum: SummedEquation = { reactants: [], products: [], cancelled: [] };
+  for (const formula of order) {
+    const onLeft = left.get(formula) ?? 0;
+    const onRight = right.get(formula) ?? 0;
+    const struck = Math.min(onLeft, onRight);
+    if (struck > EPSILON) sum.cancelled.push({ formula, amount: struck });
+    if (onLeft - struck > EPSILON) sum.reactants.push({ formula, amount: onLeft - struck });
+    if (onRight - struck > EPSILON) sum.products.push({ formula, amount: onRight - struck });
+  }
+  if (like) {
+    sum.reactants = inOrderOf(sum.reactants, like.reactants);
+    sum.products = inOrderOf(sum.products, like.products);
+  }
+  return sum;
+}
+
+/** `terms` with the species `side` names first, in its order; the rest keep their own. */
+function inOrderOf(terms: Term[], side: string): Term[] {
+  const wanted = [...parseSide(side).keys()];
+  const place = (term: Term) => {
+    const at = wanted.indexOf(term.formula);
+    return at === -1 ? wanted.length : at;
+  };
+  // Array.prototype.sort is stable, so species the target lacks stay in card order.
+  return [...terms].sort((a, b) => place(a) - place(b));
+}
+
+/**
+ * A coefficient as the puzzles write theirs: nothing for 1, `½`, `3/2`, a whole number.
+ * `standalone` is for a coefficient named in a sentence, where 1 is written out.
+ */
+export function formatCoefficient(amount: number, standalone = false): string {
+  if (Math.abs(amount - 1) < EPSILON) return standalone ? '1' : '';
+  if (Math.abs(amount - Math.round(amount)) < EPSILON) return String(Math.round(amount));
+  if (Math.abs(amount - 0.5) < EPSILON) return '½';
+  const halves = amount * 2;
+  if (Math.abs(halves - Math.round(halves)) < EPSILON) return `${Math.round(halves)}/2`;
+  // No puzzle reaches this: the cards hold halves and whole numbers, scaled by 1, 2 or 3.
+  throw new RangeError(`No way to write the coefficient ${amount}`);
+}
+
+/** `[{C(s), 1}, {O₂(g), 0.5}]` → `"C(s) + ½O₂(g)"`, the way `parseSide` reads it back. */
+export function formatTerms(terms: Term[]): string {
+  return terms.map((term) => `${formatCoefficient(term.amount)}${term.formula}`).join(' + ');
+}
+
+/** The first way a summed equation differs from the target, or `null` where it is the target. */
+export type SumMismatch =
+  | { kind: 'wrong-side'; formula: string; standsOn: 'left' | 'right' }
+  | { kind: 'extra'; formula: string }
+  | { kind: 'missing'; formula: string }
+  | { kind: 'coefficient'; formula: string; got: number; want: number };
+
+/**
+ * What to look at first in a sum that is not the target, in the order a student would
+ * mend it: a species on the wrong side (reverse a card), one the target does not have
+ * (it has to cancel), one the target has and the sum lacks, then a coefficient.
+ *
+ * It is `null` exactly where `reachesTarget` is true, which `equation-math.test.ts` holds
+ * for every way the cards of every puzzle can be set.
+ */
+export function firstMismatch(
+  sum: SummedEquation,
+  target: { reactants: string; products: string }
+): SumMismatch | null {
+  const wantLeft = parseSide(target.reactants);
+  const wantRight = parseSide(target.products);
+  const gotLeft = new Map(sum.reactants.map((t) => [t.formula, t.amount]));
+  const gotRight = new Map(sum.products.map((t) => [t.formula, t.amount]));
+
+  for (const { formula } of sum.reactants) {
+    if (wantRight.has(formula) && !wantLeft.has(formula)) {
+      return { kind: 'wrong-side', formula, standsOn: 'left' };
+    }
+  }
+  for (const { formula } of sum.products) {
+    if (wantLeft.has(formula) && !wantRight.has(formula)) {
+      return { kind: 'wrong-side', formula, standsOn: 'right' };
+    }
+  }
+  for (const { formula } of [...sum.reactants, ...sum.products]) {
+    if (!wantLeft.has(formula) && !wantRight.has(formula)) return { kind: 'extra', formula };
+  }
+  for (const [want, got] of [
+    [wantLeft, gotLeft],
+    [wantRight, gotRight],
+  ] as const) {
+    for (const formula of want.keys()) {
+      if (!got.has(formula)) return { kind: 'missing', formula };
+    }
+  }
+  for (const [want, got] of [
+    [wantLeft, gotLeft],
+    [wantRight, gotRight],
+  ] as const) {
+    for (const [formula, amount] of want) {
+      const has = got.get(formula) ?? 0;
+      if (Math.abs(has - amount) > EPSILON) {
+        return { kind: 'coefficient', formula, got: has, want: amount };
+      }
+    }
+  }
+  // A species the target has on one side and the sum has on both cannot happen: a sum
+  // never keeps one species on both sides.
+  return null;
+}
