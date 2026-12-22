@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { deltaNGas } from '@shared/engine/equilibrium';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { BeitaScreen } from '../components/BeitaScreen';
+import { checkExtent, checkWay, openBeitaProblem as openProblem, wayOf } from './play';
 import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
@@ -26,31 +26,10 @@ clockPastNextGuard();
 
 afterEach(cleanup);
 
-/**
- * Commit to a direction, then skip the algebra to the revealed extent.
- *
- * Both direction buttons advance — the screen says whether the choice was
- * right and which way it really goes, from Q — and the "show me" escape
- * appears only once an answer has been checked, so the empty check is what
- * opens it.
- */
-function revealExtent() {
-  fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
-  fireEvent.click(screen.getByText('Athuga'));
-  fireEvent.click(screen.getByText('Sýna svarið og halda áfram'));
-}
-
-/** Walk the screen to `index` by playing each earlier problem to the end. */
-function openProblem(index: number) {
-  render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-  for (let i = 0; i < index; i += 1) {
-    revealExtent();
-    // NH₄Cl skips the five per cent question (decision 97 (a)), so it is answered only where
-    // it is asked.
-    const rule = screen.queryByText(/nálgunin hefði dugað/i);
-    if (rule) fireEvent.click(rule);
-    fireEvent.click(screen.getByText(/Næsta dæmi|Ljúka/));
-  }
+/** Check the direction, then x: the step where the extent is known. */
+function revealExtent(index: number) {
+  checkWay(wayOf(BEITA_PROBLEMS[index]));
+  checkExtent(BEITA_PROBLEMS[index]);
 }
 
 /** The stage where the table's headers and the constant are on screen. */
@@ -107,7 +86,7 @@ describe('the screen reads its unit off the problem', () => {
       (p) => p.unit === 'atm' && p.totals!.equilibrium !== null
     );
     openProblem(index);
-    revealExtent();
+    revealExtent(index);
     expect(screen.getByText(/Heildarþrýstingurinn fer úr/)).toBeTruthy();
   });
 
@@ -119,7 +98,7 @@ describe('the screen reads its unit off the problem', () => {
     );
     expect(index).toBeGreaterThanOrEqual(0);
     openProblem(index);
-    revealExtent();
+    revealExtent(index);
     expect(screen.getByText(/stendur í/)).toBeTruthy();
     expect(screen.queryByText(/Heildarþrýstingurinn fer úr/)).toBeNull();
   });
@@ -128,7 +107,7 @@ describe('the screen reads its unit off the problem', () => {
     // The 5 % rule is stated against whichever quantity the problem is in.
     const index = BEITA_PROBLEMS.findIndex((p) => p.unit === 'atm');
     openProblem(index);
-    revealExtent();
+    revealExtent(index);
     expect(screen.getByText(/upphafsþrýstingnum/)).toBeTruthy();
     expect(screen.queryByText(/% af upphafsstyrknum/)).toBeNull();
   });
