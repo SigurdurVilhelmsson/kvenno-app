@@ -1,15 +1,23 @@
 import { useState } from 'react';
 
-import { LanguageSwitcher, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  LanguageSwitcher,
+  MenuCard,
+  MoreGamesLink,
+  resultLabel as countLabel,
+} from '@shared/components';
 import { useGameI18n, useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { gameTranslations } from './i18n';
 
-type AppMode = 'menu' | 'level1' | 'level2' | 'level3';
+type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -28,6 +36,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** Kanna, the opening before Stig 1. Nothing in it is counted, so it is only done or not. */
+  kannaCompleted?: boolean;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -57,10 +67,17 @@ function App() {
   // question keeps the answer field it autofocused (Stig 2 on a replay) —
   // that field is the screen's start. Back on the menu, the first level not
   // yet done is revealed and focused instead, or Stig 1 once all are done.
+  // Kanna comes before Stig 1 for a student who has done neither; one who
+  // finished Stig 1 before Kanna existed is not sent back to it.
   const nextLevel = ([1, 2, 3] as const).find((level) => !progress[LEVEL_KEYS[level]]) ?? 1;
+  const nextCard = !progress.kannaCompleted && !progress.level1Completed ? 'kanna' : nextLevel;
   useScreenTop(mode, {
+    // A section starts at its top on a laptop too: the menu is taller than a
+    // laptop screen, and Stig 2 opened from the bottom of it began with its
+    // heading above the screen.
+    anyWidth: mode !== 'menu',
     target: () =>
-      mode === 'menu' ? document.querySelector(`[data-level-card="${nextLevel}"]`) : null,
+      mode === 'menu' ? document.querySelector(`[data-level-card="${nextCard}"]`) : null,
     focus: {
       get current() {
         return document.querySelector<HTMLElement>('input[data-item-start]');
@@ -90,6 +107,15 @@ function App() {
   };
 
   // Render current mode
+  if (mode === 'kanna') {
+    return (
+      <KannaScreen
+        onBack={() => setMode('menu')}
+        onComplete={() => updateProgress({ kannaCompleted: true })}
+      />
+    );
+  }
+
   if (mode === 'level1') {
     return (
       <Level1
@@ -142,6 +168,18 @@ function App() {
               and the tag chips, which restate each description, are hidden, so
               all three levels show on first load. */}
           <div className="space-y-4 phone:space-y-3">
+            {/* Kanna: counting by weighing and the mole, before Stig 1 asks for a molar mass. */}
+            <MenuCard
+              tone="naermynd"
+              icon="🔎"
+              data-level-card="kanna"
+              onClick={() => setMode('kanna')}
+              title={KANNA_TITLE}
+              subtitle="Að telja með vog: frá skrúfum til atóma"
+              description="Fjórar spár um skrúfur, rær og atóm, og vog sem telur mól, áður en mólmassinn kemur til sögunnar."
+              result={progress.kannaCompleted ? countLabel() : null}
+            />
+
             {/* Level 1: Molar Mass */}
             <button
               data-level-card={1}
@@ -308,7 +346,10 @@ function App() {
           <MoreGamesLink href="/efnafraedi/1-ar/games/" />
 
           {/* Reset */}
-          {(progress.level1Completed || progress.level2Completed || progress.level3Completed) && (
+          {(progress.kannaCompleted ||
+            progress.level1Completed ||
+            progress.level2Completed ||
+            progress.level3Completed) && (
             <div className="mt-6 text-center">
               <button
                 onClick={() => {

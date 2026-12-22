@@ -4,14 +4,16 @@
  *
  * - A screen swap focuses the new screen's heading: a teaching step its own
  *   heading, a typed practice its answer field (which it has always
- *   autofocused). Back on the menu, the next level not yet done is focused.
+ *   autofocused). Back on the menu, the next level not yet done is focused,
+ *   or Kanna while neither it nor Stig 1 is done.
  * - A new question focuses its start: the answer field in Stig 1 and 2, the
  *   question in Stig 3.
  * - An answer focuses the feedback, never Næsta, and Næsta ignores a press
  *   within 400 ms of appearing, so a double tap cannot skip the feedback. In
  *   Stig 3, Næsta takes Svara's place and is its own element, not Svara
  *   relabelled.
- * - The page moves only on a phone; on a desktop it never does.
+ * - The page moves only on a phone. On a desktop the one move is to the top
+ *   of a section as it opens, since the menu is taller than a laptop screen.
  *
  * jsdom has no layout, so every box is stubbed at one place, below the fold.
  */
@@ -45,6 +47,8 @@ function press(el: Element) {
 }
 
 const focused = () => document.activeElement as HTMLElement | null;
+
+const NOTHING_DONE = { level1Completed: false, level2Completed: false, level3Completed: false };
 
 beforeEach(() => {
   localStorage.clear();
@@ -126,13 +130,53 @@ describe('screen swaps', () => {
     expect(focused()).toBe(ui.getByRole('textbox'));
   });
 
-  it('opens a level at its heading, and returns to the next level not yet done', () => {
+  it('opens a level at its heading, and returns to Kanna while nothing is done', () => {
     const { container } = render(<App />);
     const ui = within(container);
     press(ui.getByRole('button', { name: /Stig 3/ }));
     expect(focused()?.textContent).toBe('Samþætt æfing — Stig 3');
     press(ui.getByRole('button', { name: 'Til baka' }));
+    expect(focused()).toBe(container.querySelector('[data-level-card="kanna"]'));
+  });
+
+  it('returns to the next level not yet done once Kanna is', () => {
+    localStorage.setItem(
+      'molhugtakidProgress',
+      JSON.stringify({ ...NOTHING_DONE, kannaCompleted: true })
+    );
+    const { container } = render(<App />);
+    const ui = within(container);
+    press(ui.getByRole('button', { name: /Stig 3/ }));
+    press(ui.getByRole('button', { name: 'Til baka' }));
     expect(focused()).toBe(ui.getByRole('button', { name: /Stig 1: Mólmassi/ }));
+  });
+
+  it('does not send a student who finished Stig 1 before Kanna existed back to it', () => {
+    localStorage.setItem(
+      'molhugtakidProgress',
+      JSON.stringify({ ...NOTHING_DONE, level1Completed: true })
+    );
+    const { container } = render(<App />);
+    const ui = within(container);
+    press(ui.getByRole('button', { name: /Stig 3/ }));
+    press(ui.getByRole('button', { name: 'Til baka' }));
+    expect(focused()).toBe(ui.getByRole('button', { name: /Stig 2/ }));
+  });
+
+  it('starts every section at the top of the page on a laptop too, and leaves the menu where it is', () => {
+    phone = false;
+    for (const card of [/Kanna/, /Stig 1/, /Stig 2/, /Stig 3/]) {
+      const { container, unmount } = render(<App />);
+      const ui = within(container);
+      scrollTo.mockClear();
+      press(ui.getAllByRole('button', { name: card })[0]);
+      expect(scrollTo, String(card)).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      scrollTo.mockClear();
+      press(ui.getAllByRole('button', { name: /Til baka/ })[0]);
+      expect(scrollTo, `${card}, back`).not.toHaveBeenCalled();
+      expect(scrollBy, `${card}, back`).not.toHaveBeenCalled();
+      unmount();
+    }
   });
 
   it('keeps the answer field Stig 2 autofocuses when a replay opens straight on a question', () => {

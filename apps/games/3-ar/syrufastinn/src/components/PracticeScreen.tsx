@@ -1,167 +1,256 @@
 /**
  * Æfa — the method, in steps, with the check built into the sequence.
  *
- * Four steps per problem, in the order the method is actually run: look Ka up,
- * compute x, **check the assumption**, then report pH. The check is a step of
- * its own rather than a footnote, because in Beita it is the step that decides
- * whether the answer is right.
+ * Three steps per problem, in the order the method is actually run: compute x,
+ * **check the assumption**, then report pH. The check is a step of its own
+ * rather than a footnote, because in Beita it is the step that decides whether
+ * the answer is right.
  *
  * Every problem here is inside the 5 % rule (`PRACTICE_PROBLEMS` guarantees it,
  * and a test pins it), so the check always passes. That is deliberate: the
  * phase teaches the method, and meeting the exception while still learning the
  * method teaches neither. Beita breaks it.
  *
- * No scoring, no timer, and hints cost nothing — the April restructure's rule.
+ * **One item, its steps opening under each other** (`docs/game-ux-standard.md`):
+ *
+ * - x must stand before the check opens, since the check is made on it. So a
+ *   wrong x has "Reyna aftur" and no way on, and a second wrong one prints x.
+ * - The check has no answer to give here: it shows the share that came apart
+ *   on the bar, under the 5 % line, and the pH step opens with it.
+ * - pH is the item's last step and takes the practice loop's row: a wrong
+ *   first try has "Reyna aftur" and "Næsta", a second wrong one prints pH.
+ * - The item counts when both numbers were right before either was printed.
+ *
+ * Only the step just checked shows a verdict panel; x's outcome stays on
+ * screen as a plain line once pH has been tried. A first wrong verdict names
+ * the slip when the number typed is one (`engine/slips.ts`) and the method
+ * otherwise, never the answer. Hints cost nothing.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  ActionButton,
+  EntryAlert,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  useRetryFocus,
+  usePracticeRun,
+  Verdict,
+  VerdictDetail,
+} from '@shared/components';
 import {
   formatDecimal,
   DECIMAL_INPUT_PROPS,
   focusTarget,
   formatScientific,
-  isPhone,
   parseStudentNumber,
   revealSpan,
-  usableArea,
   useArmedAfter,
+  useArmedSince,
+  useColumns,
+  useCommitReveal,
   useItemTop,
-  useRevealAfterCommit,
+  useScreenTop,
+  type InvalidReason,
 } from '@shared/utils';
 
-import { useBackButton } from './BackButton';
 import { KlofnunBar, formatPercent } from './KlofnunBar';
 import { ScientificKeys } from './ScientificKeys';
 import { PRACTICE_PROBLEMS } from '../data/problems';
 import { PH_TOLERANCE, isRelativelyClose, isAbsolutelyClose } from '../engine/grade';
 import { solveWeakAcid } from '../engine/ka';
+import {
+  PH_METHOD,
+  PH_SLIP_TEXT,
+  X_METHOD,
+  X_SLIP_TEXT,
+  phSlip,
+  xSlip,
+  type PHSlip,
+  type XSlip,
+} from '../engine/slips';
 
 const fmt = formatDecimal;
-/**
- * x as the student types it, `1,34e-3`: kept only where the screen shows the
- * answer to type or echoes the one typed. Everything else is printed with
- * `formatScientific` — Ka at its source's two figures, x at three, the figures
- * the x step is graded to (decision 108).
- */
-const typedX = (n: number) => n.toExponential(2).replace('.', ',');
+/** Ka at its source's two figures, x at three, the figures the x step is graded to (decision 108). */
 const kaText = (n: number) => formatScientific(n, 2);
 const xText = (n: number) => formatScientific(n, 3);
 
+const X_EMPTY = 'Sláðu x inn í reitinn, t.d. 1,3e-3 fyrir 1,3 × 10⁻³.';
+const X_UNREADABLE =
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 1,3e-3 fyrir 1,3 × 10⁻³.';
+const PH_EMPTY = 'Sláðu pH inn í reitinn, t.d. 2,87.';
+const PH_UNREADABLE =
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu pH með tveimur aukastöfum, t.d. 2,87.';
+
+const FIELD =
+  'w-36 rounded-lg border border-warm-300 p-3 font-mono text-warm-800 disabled:bg-warm-50 sm:w-44 max-sm:w-auto max-sm:min-w-0 max-sm:flex-[0_1_6.5rem] max-sm:px-2';
+
 interface PracticeScreenProps {
-  onComplete: () => void;
+  /** Called with the count as the result screen opens. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-type StepId = 'x' | 'check' | 'ph';
-
 export function PracticeScreen({ onComplete, onBack }: PracticeScreenProps) {
-  const [index, setIndex] = useState(0);
-  const [step, setStep] = useState<StepId>('x');
-  const [entry, setEntry] = useState('');
-  const [verdict, setVerdict] = useState<boolean | null>(null);
+  const [result, setResult] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
+  const total = PRACTICE_PROBLEMS.length;
+
+  // The result opens at its top with its heading focused, and so does a new round.
+  useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
+
+  if (result !== null) {
+    return (
+      <ResultScreen
+        title="Æfa"
+        correct={result}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          setResult(null);
+          setRound((n) => n + 1);
+        }}
+      />
+    );
+  }
+
+  return (
+    <PracticeRun
+      key={round}
+      onBack={onBack}
+      onDone={(correct) => {
+        setResult(correct);
+        onComplete(correct, total);
+      }}
+    />
+  );
+}
+
+/** Where x stands: being typed, checked and wrong with a try left, right, or printed by the game. */
+type XState = 'open' | 'wrong' | 'right' | 'printed';
+
+function PracticeRun({
+  onBack,
+  onDone,
+}: {
+  onBack: () => void;
+  onDone: (correct: number) => void;
+}) {
+  // The run is the pH step's: it is each item's last, and it moves the run on.
+  const run = usePracticeRun(PRACTICE_PROBLEMS.length);
+  const [xEntry, setXEntry] = useState('');
+  const [xState, setXState] = useState<XState>('open');
+  const [xTries, setXTries] = useState(0);
+  const [xWrong, setXWrong] = useState<XSlip | null>(null);
+  const [phEntry, setPhEntry] = useState('');
+  const [phWrong, setPhWrong] = useState<PHSlip | null>(null);
+  // An empty or unreadable check is not a try.
+  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
   const [hintsOpen, setHintsOpen] = useState(0);
+  // Items whose pH was right after their x had been printed: counted by the run, not by Æfa.
+  const [uncounted, setUncounted] = useState(0);
+  // Counts every check, so a repeat check that fails the same way still brings
+  // its message into view.
+  const [commits, setCommits] = useState(0);
   const [retries, setRetries] = useState(0);
-  const back = useBackButton(onBack);
-  const inputRef = useRef<HTMLInputElement>(null);
+
+  const xInputRef = useRef<HTMLInputElement>(null);
+  const phInputRef = useRef<HTMLInputElement>(null);
   const problemRef = useRef<HTMLDivElement>(null);
-  const answerRowRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
+  const xRowRef = useRef<HTMLDivElement>(null);
+  const xVerdictRef = useRef<HTMLDivElement>(null);
+  const xRetryRef = useRef<HTMLDivElement>(null);
+  const checkBlockRef = useRef<HTMLDivElement>(null);
+  const phRowRef = useRef<HTMLDivElement>(null);
+  const phVerdictRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const liveRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const hintListRef = useRef<HTMLUListElement>(null);
-  const hintButtonRef = useRef<HTMLButtonElement>(null);
+  // One column, or the problem and what has been worked out beside the step.
+  const { beside } = useColumns();
 
-  // Each new step or problem: on a phone, the card's top back under the header
-  // if it has scrolled away (the button that moved on sits at its foot), and
-  // focus to the new step's heading — or, for a new problem, to its statement.
-  const cardRef = useItemTop<HTMLDivElement>(`${index}:${step}`);
-
-  // After "Athuga": on a phone, from the problem through "Áfram" if it fits,
-  // else from the answer, else the verdict at the top. Focus moves to the
-  // feedback, not to "Áfram", so a second Enter lands on nothing (design P3).
-  useRevealAfterCommit(verdict !== null, () => ({
-    bottom: nextRef.current,
-    tops: [problemRef.current, answerRowRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  // A desktop window keeps what the game's own helper did there, at any width:
-  // feedback that opened within 48 px of the bottom edge is brought in.
-  useEffect(() => {
-    const el = feedbackRef.current;
-    if (verdict === null || !el || isPhone()) return;
-    if (el.getBoundingClientRect().top + 48 > usableArea().bottom) {
-      revealSpan(el, [], { anyWidth: true, gap: 16 });
-    }
-  }, [verdict]);
-  // "Reyna aftur" unmounts with the feedback: focus goes back to the field.
-  useLayoutEffect(() => {
-    if (retries > 0) focusTarget(inputRef.current);
-  }, [retries]);
-  // A double tap on "Athuga" must not press "Áfram" or "Reyna aftur" in its
-  // place, nor a double tap on the check step's "Áfram" skip the next step.
-  const armed = useArmedAfter(400, `${index}:${step}:${verdict !== null}`);
-
-  const problem = PRACTICE_PROBLEMS[index];
+  const problem = PRACTICE_PROBLEMS[run.index];
   const s = solveWeakAcid(problem.acid.ka, problem.concentration);
+  const xStands = xState === 'right' || xState === 'printed';
+  const step: 'x' | 'ph' = xStands ? 'ph' : 'x';
 
-  const reset = () => {
-    setEntry('');
-    setVerdict(null);
-    setHintsOpen(0);
-  };
+  // Næsta: the new problem from its start, focused.
+  const itemRef = useItemTop<HTMLDivElement>(run.index);
+  // What stands above a step in one column, most context first. Beside the
+  // step, the problem is not above it.
+  const above = (): (Element | null)[] => (beside ? [] : [problemRef.current]);
+  useCommitReveal(commits, () => {
+    if (invalid) {
+      // Nothing to grade: the message under the field, and focus stays in it.
+      const row = step === 'x' ? xRowRef.current : phRowRef.current;
+      return {
+        bottom: checkRef.current,
+        tops: [row, alertRef.current],
+        focus: null,
+        desktop: liveRef.current,
+      };
+    }
+    if (xState === 'wrong') {
+      return {
+        bottom: xRetryRef.current,
+        tops: [...above(), xRowRef.current, xVerdictRef.current],
+        focus: xVerdictRef.current,
+        desktop: liveRef.current,
+      };
+    }
+    if (!run.answered) {
+      // x is right, or printed: the problem, the verdict, the check on x and
+      // the pH step where they fit one screen, and otherwise from the verdict
+      // down, since a printed x is read before anything is typed under it.
+      return {
+        bottom: checkRef.current,
+        tops: [...above(), xVerdictRef.current],
+        focus: xVerdictRef.current,
+        desktop: liveRef.current,
+      };
+    }
+    return {
+      bottom: nextRef.current,
+      tops: [...above(), phRowRef.current, phVerdictRef.current],
+      focus: phVerdictRef.current,
+      desktop: liveRef.current,
+    };
+  });
+  useRetryFocus(retries, () =>
+    step === 'x'
+      ? { bottom: checkRef.current, tops: [xRowRef.current], focus: xInputRef.current }
+      : { bottom: checkRef.current, tops: [phRowRef.current], focus: phInputRef.current }
+  );
+  // A double tap on x's Athuga must not press the "Reyna aftur" it brings in
+  // under the finger, nor one on "Reyna aftur" the Athuga that comes back in
+  // its place: what was typed is kept, so it would spend the second try.
+  const armed = useArmedAfter(400, `${run.index}:${xState}:${xTries}`);
+  const afterRetry = useArmedSince(400);
 
-  const retry = () => {
-    reset();
-    setRetries((n) => n + 1);
-  };
-
-  // Opening a hint: on a phone, the answer row through the new hint, so Athuga
-  // stays in view with it. The button that opened the last hint unmounts, so
-  // focus moves to that hint rather than falling to <body>.
-  const openHint = () => setHintsOpen((v) => v + 1);
-  useEffect(() => {
+  // Opening a hint: the answer row through the new hint and Athuga, at any
+  // width, since three hints push Athuga under a laptop screen.
+  const shownHints = useRef(hintsOpen);
+  useLayoutEffect(() => {
+    if (shownHints.current === hintsOpen) return;
+    shownHints.current = hintsOpen;
     if (hintsOpen === 0) return;
     const hint = hintListRef.current?.lastElementChild ?? null;
-    revealSpan(hint, [answerRowRef.current, hint]);
-    if (!hintButtonRef.current) focusTarget(hint as HTMLElement | null);
-  }, [hintsOpen]);
+    revealSpan(checkRef.current, [step === 'x' ? xRowRef.current : phRowRef.current, hint], {
+      anyWidth: true,
+    });
+    focusTarget(hint as HTMLElement | null);
+  }, [hintsOpen, step]);
 
-  const advance = () => {
-    if (step === 'x') {
-      setStep('check');
-    } else if (step === 'check') {
-      setStep('ph');
-    } else if (index + 1 < PRACTICE_PROBLEMS.length) {
-      setIndex(index + 1);
-      setStep('x');
-    } else {
-      onComplete();
-      return;
-    }
-    reset();
-  };
-
-  const submit = () => {
-    if (verdict !== null) return;
-    const value = parseStudentNumber(entry);
-    if (step === 'x') {
-      setVerdict(isRelativelyClose(value, s.hApprox, 0.02));
-    } else {
-      setVerdict(isAbsolutelyClose(value, problem.answer, PH_TOLERANCE));
-    }
-  };
-
-  const HINTS: Record<StepId, string[]> = {
+  const HINTS: Record<'x' | 'ph', string[]> = {
     x: [
       'Forsendan er að x sé hverfandi miðað við C, svo Ka ≈ x² / C.',
       'Umraðað: x = √(Ka · C).',
       `Hér: x = √(${kaText(problem.acid.ka)} · ${fmt(problem.concentration, 3)}).`,
-    ],
-    check: [
-      'Klofnunarhlutfallið er x deilt með C, gefið upp í prósentum.',
-      'Ef það er undir 5 % hélt forsendan og nálgunin má standa.',
     ],
     ph: [
       'x er styrkur vetnisjóna, [H⁺].',
@@ -170,203 +259,344 @@ export function PracticeScreen({ onComplete, onBack }: PracticeScreenProps) {
     ],
   };
 
-  /**
-   * The panel already prints "Algeng villa:" in front of this, so the text
-   * starts after it. Each mistake is named only when the answer shows it, per
-   * CLAUDE.md: Ka · C and C are the two numbers the common slips produce, and
-   * leaving out the minus gives log₁₀[H⁺], which is negative. Any other wrong
-   * number — a rounding, a typo — is not diagnosable, so the slot stays empty.
-   */
-  const misconception = (): string | undefined => {
-    if (verdict) return undefined;
-    const value = parseStudentNumber(entry);
-    if (step === 'x') {
-      if (isRelativelyClose(value, problem.acid.ka * problem.concentration, 0.05)) {
-        return 'að gleyma kvaðratrótinni og skila Ka · C, sem er x² en ekki x.';
-      }
-      if (isRelativelyClose(value, problem.concentration, 0.05)) {
-        return 'að skila C sjálfu — en aðeins hluti sýrunnar klofnar, svo x er miklu minna en C.';
-      }
-      return undefined;
+  const checkX = () => {
+    if (xStands || xState === 'wrong') return;
+    const value = parseStudentNumber(xEntry);
+    setCommits((n) => n + 1);
+    if (!Number.isFinite(value) || value <= 0) {
+      setInvalid(
+        xEntry.trim() === '' ? 'tomt' : Number.isFinite(value) ? 'ekki-jakvaett' : 'olaesilegt'
+      );
+      return;
     }
-    return value < 0
-      ? 'Svarið er neikvætt, svo mínusinn gleymdist: pH = −log₁₀[H⁺], og [H⁺] er minni en 1 svo lograrinn sjálfur er neikvæður.'
-      : undefined;
+    setInvalid(null);
+    setXTries((n) => n + 1);
+    if (isRelativelyClose(value, s.hApprox, 0.02)) {
+      setXState('right');
+      setXWrong(null);
+      setHintsOpen(0);
+      return;
+    }
+    setXWrong(xSlip(value, problem.acid.ka, problem.concentration, s.hApprox));
+    // A second wrong try prints x, and the next step opens on it.
+    if (xTries >= 1) {
+      setXState('printed');
+      setHintsOpen(0);
+    } else setXState('wrong');
   };
 
-  const prompt: Record<StepId, string> = {
-    x: 'Skref 1 af 3 — reiknaðu x = [H⁺] með nálguninni',
-    check: 'Skref 2 af 3 — athugaðu forsenduna',
-    ph: 'Skref 3 af 3 — breyttu [H⁺] í pH',
+  // What was typed stays, so the student corrects it.
+  const retryX = () => {
+    afterRetry.mark();
+    setXState('open');
+    setRetries((n) => n + 1);
   };
+
+  const checkPH = () => {
+    if (run.answered) return;
+    const value = parseStudentNumber(phEntry);
+    setCommits((n) => n + 1);
+    if (!Number.isFinite(value)) {
+      setInvalid(phEntry.trim() === '' ? 'tomt' : 'olaesilegt');
+      return;
+    }
+    setInvalid(null);
+    const right = isAbsolutelyClose(value, problem.answer, PH_TOLERANCE);
+    setPhWrong(right ? null : phSlip(value, s.hApprox));
+    if (right && xState === 'printed') setUncounted((n) => n + 1);
+    run.check(right);
+  };
+
+  const retryPH = () => {
+    run.retry();
+    setRetries((n) => n + 1);
+  };
+
+  const next = () => {
+    if (run.isLast) {
+      onDone(run.correctCount - uncounted);
+      return;
+    }
+    run.next();
+    setXEntry('');
+    setXState('open');
+    setXTries(0);
+    setXWrong(null);
+    setPhEntry('');
+    setPhWrong(null);
+    setInvalid(null);
+    setHintsOpen(0);
+  };
+
+  const hintButton =
+    hintsOpen < HINTS[step].length ? (
+      <HintButton onClick={() => setHintsOpen((n) => n + 1)} />
+    ) : undefined;
+
+  const hints = hintsOpen > 0 && (
+    <ul ref={hintListRef} className="mb-4 space-y-1 phone:mb-3">
+      {HINTS[step].slice(0, hintsOpen).map((h) => (
+        <li
+          key={h}
+          tabIndex={-1}
+          className="fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
+        >
+          {h}
+        </li>
+      ))}
+    </ul>
+  );
+
+  const xWorked = (
+    <p className="font-mono">
+      x = √(Ka · C) ={' '}
+      <span className="whitespace-nowrap">
+        √({kaText(problem.acid.ka)} · {fmt(problem.concentration, 3)})
+      </span>{' '}
+      = <span className="whitespace-nowrap">{xText(s.hApprox)} M</span>
+    </p>
+  );
+
+  const problemCard = (
+    <div
+      ref={problemRef}
+      data-item-start
+      tabIndex={-1}
+      className="mb-4 rounded-lg bg-warm-50 p-4 outline-none phone:mb-3 phone:p-3"
+    >
+      <p className="text-warm-800">
+        <strong>{fmt(problem.concentration, 3)} M</strong> lausn af{' '}
+        <strong>{problem.acid.nameDative}</strong> ({problem.acid.formula}), Ka ={' '}
+        <span className="whitespace-nowrap">{kaText(problem.acid.ka)}</span>.
+      </p>
+      <p className="mt-1 text-sm text-warm-600">{problem.acid.context}</p>
+    </div>
+  );
+
+  // Step 2, once x stands: the share that came apart, on the bar.
+  const checkBlock = xStands && (
+    <div ref={checkBlockRef} className="mb-4 phone:mb-3">
+      <p className="mb-2 font-semibold text-warm-700">Skref 2 af 3: athugaðu forsenduna</p>
+      <p className="mb-3 text-sm text-warm-700 phone:mb-2">
+        Klofnunarhlutfallið er x / C ={' '}
+        {/* The division written out with x in it: the student's own check, done
+            the book's way (decision 105 (a)), and x within sight of the pH field
+            under it when a phone's keyboard is up. The bar keeps the exact
+            root's α. */}
+        <span className="whitespace-nowrap">{xText(s.hApprox)}</span> /{' '}
+        <span className="whitespace-nowrap">{fmt(problem.concentration, 3)}</span> ={' '}
+        <span className="whitespace-nowrap">
+          {formatPercent((s.hApprox / problem.concentration) * 100)} %
+        </span>
+        . Það er undir 5 %, svo forsendan <span className="font-mono">x ≪ C</span> hélt og nálgunin
+        má standa.
+      </p>
+      <KlofnunBar percent={problem.percentDissociated} valid={problem.approximationValid} />
+    </div>
+  );
+
+  const xStep = !xStands && (
+    <div>
+      <p className="mb-3 font-semibold text-warm-700 phone:mb-2">
+        Skref 1 af 3: reiknaðu x = [H⁺] með nálguninni
+      </p>
+      {/* On a portrait phone the field and the two keys share one row, and the
+          unit takes the line under them. */}
+      <div
+        ref={xRowRef}
+        className="mb-4 flex flex-wrap items-center gap-2 max-sm:gap-1.5 phone:mb-3"
+      >
+        <label htmlFor="answer-x" className="sr-only">
+          x, styrkur vetnisjóna
+        </label>
+        <input
+          id="answer-x"
+          ref={xInputRef}
+          {...DECIMAL_INPUT_PROPS}
+          value={xEntry}
+          onChange={(e) => setXEntry(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && xState === 'open') afterRetry.guard(checkX)();
+          }}
+          enterKeyHint="done"
+          disabled={xState !== 'open'}
+          placeholder="t.d. 1,3e-3"
+          className={FIELD}
+        />
+        {xState === 'open' && (
+          <ScientificKeys inputRef={xInputRef} value={xEntry} onChange={setXEntry} />
+        )}
+        <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">mól/L</span>
+      </div>
+      <div ref={liveRef}>
+        {xState === 'open' && invalid && (
+          <EntryAlert
+            alertRef={alertRef}
+            reason={invalid}
+            empty={X_EMPTY}
+            unreadable={X_UNREADABLE}
+          />
+        )}
+        {xState === 'wrong' && (
+          <Verdict
+            groupRef={xVerdictRef}
+            right={false}
+            reason={xWrong ? X_SLIP_TEXT[xWrong] : X_METHOD}
+            className="mb-4 phone:mb-3"
+          />
+        )}
+        {xState === 'open' && hints}
+        {/* x must stand before the check on it opens: no way on from a wrong one. */}
+        <div ref={xRetryRef} className="flex gap-3 phone:gap-2">
+          {xState === 'open' ? (
+            <>
+              <ActionButton key="check-x" buttonRef={checkRef} onClick={afterRetry.guard(checkX)}>
+                Athuga
+              </ActionButton>
+              {hintButton}
+            </>
+          ) : (
+            <ActionButton key="retry-x" kind="help" onClick={armed(retryX)}>
+              Reyna aftur
+            </ActionButton>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  // x's outcome: its verdict until pH has been tried, then a plain line, so the
+  // screen never carries two verdict panels.
+  const xOutcome =
+    xStands &&
+    (run.answered ? (
+      <div className="mb-4 phone:mb-3">
+        <VerdictDetail>{xWorked}</VerdictDetail>
+      </div>
+    ) : (
+      <Verdict
+        groupRef={xVerdictRef}
+        right={xState === 'right'}
+        reason={
+          xState === 'right'
+            ? ''
+            : `${xWrong ? `${X_SLIP_TEXT[xWrong]} ` : ''}Rétt svar: x = ${xText(s.hApprox)} M.`
+        }
+        className="mb-4 phone:mb-3"
+      >
+        {/* A right x needs no working shown; a printed one comes with it. */}
+        {xState === 'printed' && <VerdictDetail>{xWorked}</VerdictDetail>}
+      </Verdict>
+    ));
+
+  const phFinal = run.answered && (run.isRight || run.showAnswer);
+  const phStep = xStands && (
+    <div>
+      <p className="mb-3 font-semibold text-warm-700 phone:mb-2">Skref 3 af 3: breyttu [H⁺] í pH</p>
+      <div
+        ref={phRowRef}
+        className="mb-4 flex flex-wrap items-center gap-2 max-sm:gap-1.5 phone:mb-3"
+      >
+        <label htmlFor="answer-ph" className="sr-only">
+          pH
+        </label>
+        <input
+          id="answer-ph"
+          ref={phInputRef}
+          {...DECIMAL_INPUT_PROPS}
+          value={phEntry}
+          onChange={(e) => setPhEntry(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !run.answered) checkRef.current?.click();
+          }}
+          enterKeyHint="done"
+          disabled={run.answered}
+          placeholder="t.d. 2,87"
+          className={FIELD}
+        />
+        {/* No keys beside this field, so its note keeps the field's line on a phone. */}
+        <span className="text-sm text-warm-600">pH, tveir aukastafir</span>
+      </div>
+      <div ref={liveRef}>
+        {!run.answered && invalid && (
+          <EntryAlert
+            alertRef={alertRef}
+            reason={invalid}
+            empty={PH_EMPTY}
+            unreadable={PH_UNREADABLE}
+          />
+        )}
+        {run.answered && (
+          <Verdict
+            groupRef={phVerdictRef}
+            right={run.isRight}
+            reason={
+              run.isRight
+                ? ''
+                : run.showAnswer
+                  ? `${phWrong ? `${PH_SLIP_TEXT[phWrong]} ` : ''}Rétt svar: pH = ${fmt(problem.answer, 2)}.`
+                  : phWrong
+                    ? PH_SLIP_TEXT[phWrong]
+                    : PH_METHOD
+            }
+            className="mb-4 phone:mb-3"
+          >
+            {phFinal && (
+              <VerdictDetail>
+                <p className="font-mono">
+                  pH = −log₁₀(<span className="whitespace-nowrap">{xText(s.hApprox)}</span>) ={' '}
+                  {fmt(problem.answer, 2)}
+                </p>
+              </VerdictDetail>
+            )}
+          </Verdict>
+        )}
+        {!run.answered && hints}
+        <PracticeActions
+          run={run}
+          onCheck={checkPH}
+          onRetry={retryPH}
+          onNext={next}
+          checkRef={checkRef}
+          nextRef={nextRef}
+          secondary={hintButton}
+        />
+      </div>
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-3xl">
-      {back.above}
+    <div className={`mx-auto ${beside ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <SectionBar
+        title="Æfa"
+        onBack={onBack}
+        position={{ current: run.index + 1, total: run.total }}
+      />
 
-      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-4 flex items-baseline justify-between phone:mb-3 phone:gap-3">
-          {back.inRow}
-          <h2 className="text-2xl font-bold text-warm-800 phone:min-w-0 phone:flex-1 phone:text-base">
-            Æfa
-          </h2>
-          <span className="text-sm text-warm-500 phone:shrink-0">
-            Dæmi {index + 1} af {PRACTICE_PROBLEMS.length}
-          </span>
-        </div>
-
-        <div
-          ref={problemRef}
-          data-item-start={step === 'x' ? '' : undefined}
-          className="mb-6 rounded-lg bg-warm-50 p-4 phone:mb-3 phone:p-3"
-        >
-          <p className="text-warm-800">
-            <strong>{fmt(problem.concentration, 3)} M</strong> lausn af{' '}
-            <strong>{problem.acid.nameDative}</strong> ({problem.acid.formula}), Ka ={' '}
-            <span className="whitespace-nowrap">{kaText(problem.acid.ka)}</span>.
-          </p>
-          <p className="mt-1 text-sm text-warm-600">{problem.acid.context}</p>
-        </div>
-
-        <p
-          data-item-start={step === 'x' ? undefined : ''}
-          className="mb-3 font-semibold text-warm-700"
-        >
-          {prompt[step]}
-        </p>
-
-        {step === 'check' ? (
-          <div>
-            <p className="mb-3 text-warm-700">
-              Þú fékkst x = {typedX(s.hApprox)} M úr {fmt(problem.concentration, 3)} M lausn.
-              Klofnunarhlutfallið er{' '}
-              {/* x / C, the division of the x printed beside it: the student's
-                  own check, done the book's way (decision 105 (a)). The bar
-                  below and the 5 % verdict keep the exact root's α. */}
-              <span className="whitespace-nowrap">
-                {formatPercent((s.hApprox / problem.concentration) * 100)} %
-              </span>
-              .
-            </p>
-            <KlofnunBar percent={problem.percentDissociated} valid={problem.approximationValid} />
-            <p className="mt-4 text-warm-700">
-              Undir 5 % — forsendan <span className="font-mono">x ≪ C</span> hélt, svo nálgunin má
-              standa og þú mátt halda áfram með þetta x.
-            </p>
-            <button
-              type="button"
-              onClick={armed(advance)}
-              className="game-btn mt-4 rounded-lg bg-kvenno-orange px-5 py-2.5 text-white hover:bg-kvenno-orange-600"
-            >
-              Áfram
-            </button>
+      <div ref={itemRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        {beside ? (
+          // The problem and what has been worked out on the left, the step
+          // being worked on the right, so its verdict and its buttons stay put.
+          <div className="grid grid-cols-2 items-start gap-6 phone:gap-3">
+            <div>
+              {problemCard}
+              {run.answered && xOutcome}
+              {checkBlock}
+            </div>
+            <div>
+              {!run.answered && xOutcome}
+              {xStep}
+              {phStep}
+            </div>
           </div>
         ) : (
-          <div>
-            {/* On a portrait phone the field, the two keys and Athuga share one
-                row, and the unit takes the line under them; below ~340 px
-                Athuga wraps rather than squeezing the field. */}
-            <div ref={answerRowRef} className="flex flex-wrap items-center gap-2 max-sm:gap-1.5">
-              <label htmlFor="answer" className="sr-only">
-                Svar
-              </label>
-              <input
-                id="answer"
-                ref={inputRef}
-                {...DECIMAL_INPUT_PROPS}
-                value={entry}
-                onChange={(e) => setEntry(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && verdict === null) submit();
-                }}
-                enterKeyHint="done"
-                disabled={verdict !== null}
-                placeholder={step === 'x' ? 't.d. 1,3e-3' : 't.d. 2,87'}
-                className="w-36 rounded-lg border border-warm-300 p-3 font-mono text-warm-800 disabled:bg-warm-50 sm:w-44 max-sm:w-auto max-sm:min-w-0 max-sm:flex-[0_1_6.5rem] max-sm:px-2"
-              />
-              {step === 'x' && verdict === null && (
-                <ScientificKeys inputRef={inputRef} value={entry} onChange={setEntry} />
-              )}
-              <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">
-                {step === 'x' ? 'mól/L' : 'pH, tveir aukastafir'}
-              </span>
-              {verdict === null && (
-                <button
-                  key="athuga"
-                  type="button"
-                  onClick={submit}
-                  className="game-btn rounded-lg bg-kvenno-orange px-5 py-2.5 text-white hover:bg-kvenno-orange-600 max-sm:shrink-0 max-sm:px-4"
-                >
-                  Athuga
-                </button>
-              )}
-            </div>
-
-            {verdict === null && (
-              <div className="mt-4">
-                {hintsOpen < HINTS[step].length && (
-                  <button
-                    ref={hintButtonRef}
-                    type="button"
-                    onClick={openHint}
-                    className="text-sm text-kvenno-orange hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
-                  >
-                    Vísbending {hintsOpen + 1} af {HINTS[step].length}
-                  </button>
-                )}
-                <ul ref={hintListRef} className="mt-2 space-y-1">
-                  {HINTS[step].slice(0, hintsOpen).map((h) => (
-                    <li
-                      key={h}
-                      className="fade-in rounded-lg border border-warm-200 bg-warm-50 p-3 text-sm text-warm-700"
-                    >
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {verdict !== null && (
-              <div ref={feedbackRef} className="fade-in mt-4">
-                {/* The group focus moves to after Athuga; FeedbackPanel is
-                    itself role=alert and announces the verdict. */}
-                <div ref={verdictRef} tabIndex={-1} role="group">
-                  <FeedbackPanel
-                    feedback={{
-                      isCorrect: verdict,
-                      explanation:
-                        step === 'x'
-                          ? `x = √(Ka · C) = √(${kaText(problem.acid.ka)} · ${fmt(
-                              problem.concentration,
-                              3
-                            )}) = ${typedX(s.hApprox)} M.`
-                          : `pH = −log₁₀(${xText(s.hApprox)}) = ${fmt(problem.answer, 2)}.`,
-                      misconception: misconception(),
-                    }}
-                  />
-                </div>
-                <button
-                  key="afram"
-                  ref={nextRef}
-                  type="button"
-                  onClick={armed(advance)}
-                  className="game-btn mt-4 rounded-lg bg-kvenno-orange px-5 py-2.5 text-white hover:bg-kvenno-orange-600"
-                >
-                  {step === 'ph' && index + 1 === PRACTICE_PROBLEMS.length ? 'Ljúka Æfa' : 'Áfram'}
-                </button>
-                {!verdict && (
-                  <button
-                    type="button"
-                    onClick={armed(retry)}
-                    className="ml-3 rounded-lg px-4 py-2.5 text-warm-600 hover:text-warm-800"
-                  >
-                    Reyna aftur
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          <>
+            {problemCard}
+            {xStep}
+            {xOutcome}
+            {checkBlock}
+            {phStep}
+          </>
         )}
       </div>
     </div>

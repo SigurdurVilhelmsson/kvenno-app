@@ -57,6 +57,11 @@ always in that place and always says `Til baka`. A screen with no position to sh
 page, a timed run) leaves the position and the line out. A section screen carries no game `Header`:
 the bar is the one way back, and the menu holds `Fleiri leikir`.
 
+A section opens at the top of the page at every width. A menu is often taller than a laptop screen,
+and a section opened from its lower cards would keep the menu's scroll and start with its bar above
+the screen. The game's `App.tsx` passes `anyWidth` to `useScreenTop` for every screen but the menu;
+the way back to the menu does not move a laptop.
+
 Under the bar a section is one of six things.
 
 **A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
@@ -120,10 +125,19 @@ gives each one second try. A step that must be right before the next opens has `
 `Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it. A typed
 step is the exception, since a number cannot be found by trying: its second wrong try prints the
 values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
-column). A right step opens the next at once, with a line saying so (`Massasúlan er rétt.`). A step
-with two options cannot be won at the second try, since only one option is left: answered wrong, it
-is told why, `Reyna aftur` opens the way on, and the item is not counted. Where such a step is the
-whole item, it has one try and the answer comes with the verdict (Útfellingarhvörf's Beita).
+column; x in Sýrufastinn's Æfa, which the pH is then worked from). A right step opens the next at
+once, with a line saying so (`Massasúlan er rétt.`). A step with two options cannot be won at the
+second try, since only one option is left: answered wrong, it is told why, `Reyna aftur` opens the
+way on, and the item is not counted. Where such a step is the whole item, it has one try and the
+answer comes with the verdict (Útfellingarhvörf's Beita).
+
+A typed number's first wrong verdict names the mistake where the number is one a known mistake
+makes (the square root left out, the minus forgotten, pOH given for pH), and the method otherwise.
+Neither gives the answer, and a test holds that. An entry that is not a number at all (an empty
+field, text the game cannot read, or zero where the quantity cannot be zero) is asked for again in
+a line under the field and uses no try (`EntryAlert`). `Verdict`, `VerdictDetail`, `EntryAlert` and
+`useRetryFocus` in `Practice/StepParts.tsx` are the parts a stepped item is built from, and
+`useColumns` says when the problem stands beside the step being worked.
 
 A step with two options has no second try: the other option is the answer, so `Reyna aftur` would
 hand it over. It is checked once with `Athuga`, the verdict gives the reason, and the next step
@@ -178,10 +192,11 @@ the student fills in is one row: the quantity's name, the field, the unit. The l
 quantity alone.
 
 The row is `LabField`. A balance is the shared `BalanceView` (`Practice/LabTools.tsx`), so every
-bench weighs on the same one; a tool a second bench needs moves there too. A bench with two records
-(the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is named by
-its heading. A step that is worked out from numbers, with no tool to show, puts those numbers and
-the formulas where the apparatus was and passes `apparatusLabel`.
+bench weighs on the same one; a tool a second bench needs moves there too. A bench that weighs
+something of its own (screws, a heap of carbon) draws it and passes it as `load`. A bench with two
+records (the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is
+named by its heading. A step that is worked out from numbers, with no tool to show, puts those
+numbers and the formulas where the apparatus was and passes `apparatusLabel`.
 
 A graded bench passes its verdict and its action row to `LabBench` as `feedback` and `actions`. On
 a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row
@@ -252,7 +267,7 @@ to the count.
 ## Checklist for a new or reworked screen
 
 - [ ] Menu cards are `MenuCard`, in the order above.
-- [ ] The screen opens with `SectionBar`.
+- [ ] The screen opens with `SectionBar`, at the top of the page on a laptop as on a phone.
 - [ ] Every label is from the table of words.
 - [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
 - [ ] No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand.
@@ -274,10 +289,12 @@ to the count.
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?      |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
+| `1-ar/molmassi`             | Kanna (four predictions, Mólvogin) and its card aligned. Stig 1 to 3 not.  |
 | `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.  |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |
+| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

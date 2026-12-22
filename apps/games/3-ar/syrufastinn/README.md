@@ -261,12 +261,50 @@ src/engine/ka.ts              equilibrium maths; no React, no Icelandic
 src/engine/grade.ts           the grading ruling, and the tolerances it implies
 src/data/acids.ts             acids, with protons / nameEstablished / answerability guards
 src/data/problems.ts          the Æfa and Beita sets, generated from the engine
+src/engine/slips.ts           the mistakes a wrong x or pH is read as, and what each is told
 src/engine/naermynd.ts         Nærmynd's particle counts, pH and Ka read back
 src/data/naermynd-steps.tsx    Nærmynd's three scenes
 src/components/               ExploreScreen, UnderstandScreen, PracticeScreen, ApplyScreen, KlofnunBar,
-                              ScientificKeys, BackButton, NaermyndScreen
-src/__tests__/                ka, grade, problems, chain-string, phone-input, phone-scroll, wording
+                              ScientificKeys, NaermyndScreen
+src/__tests__/                ka, grade, problems, slips, second-try, chain-string, phone-input,
+                              phone-scroll, phase-flow, wording; `play.tsx` plays Æfa and Beita for them
 ```
+
+## On the shared design (2026-12-22)
+
+The game follows `docs/game-ux-standard.md`, and `ux-standard.test.ts` holds it there. The section
+names are its own (Siggi's November ruling). What that changed:
+
+- **Menu.** The site header is on the menu only. Æfa and Beita show their best count as
+  `N af M rétt`, and `Lokið` for a section finished before counts were saved.
+- **Every section** opens with the shared `SectionBar`: `← Til baka`, the section's name, and the
+  position (`2/7`) where there is one. The game's own back button is gone.
+- **Kanna** is three stages. Measure three solutions (a line says how many are left, then `Áfram`),
+  guess what the Ka column will show in the shared prediction step (`Sjá hvað gerist`, never
+  counted), then the table with Ka in it and what it means. The guess is asked once: another acid
+  measured afterwards shows its Ka column at once.
+- **Skilja** is six steps behind grey chips, each ending in one orange `Áfram`, the last in
+  `Byrja`.
+- **Æfa** is a run of seven on `usePracticeRun`, ending in the shared result screen. x comes first
+  and has to stand before anything else opens: a wrong x has `Reyna aftur` and no `Næsta`, and a
+  second wrong x prints it with its working. Then the check on x (step 2, read) and the pH field
+  (step 3) open together. A problem counts when both numbers were right before either was printed.
+- **Beita** is a run of ten with a second try and `Rétt svar: …` after a second wrong answer.
+- **A first wrong verdict never gives the answer.** It names the mistake where the number typed is
+  one a known mistake makes (`engine/slips.ts` for Æfa, each problem's `slips` for Beita), and the
+  method otherwise. `slips.test.ts` holds that every slip is itself graded wrong, matches only its
+  own mistake, and that no first-verdict text contains the answer. Beita's old "if your answer
+  was…" paragraphs became these.
+- **An entry that is not a number** (empty, unreadable, or not above zero for x) is asked for again
+  in a line under the field and uses no try.
+- **Nærmynd** has the bar with the scene's position, grey chips, grey `Fyrra skref`, orange
+  `Áfram`, and `Til baka í valmynd` on the last scene.
+- **Colour.** Green and red are the verdict's alone. The dissociation bar is indigo under the five
+  per cent line and amber over it, and the teaching boxes are neutral.
+- **On a laptop** every section starts at its top, Æfa and Beita put the problem beside the step
+  being worked, and each state of both fits 1366 by 657 without scrolling (three open hints move
+  the page 19 px). On a phone a right x leaves the problem on screen with the check and the pH
+  field, at 360 by 640 and 375 by 548 in both the local font and CI's.
 
 ## Playing on a phone
 
@@ -282,21 +320,23 @@ keyed with keypad characters plus those two.
 
 **Each play loop fits a phone screen (vertical-scroll pass, 2026-09).** Scrolling and focus go
 through the shared helpers in `@shared/utils` (`useScreenTop`, `useItemTop`, `revealSpan`,
-`useRevealAfterCommit`, `useArmedAfter`); the game's own `src/utils/reveal.ts` is gone.
+`useCommitReveal`, `useArmedAfter`, `useArmedSince`); the game's own `src/utils/reveal.ts` is gone.
 
 - Every screen opens at its heading, and back on the menu the next phase not yet done is on screen
   and focused. On a phone the menu shows all four phases first, with the overview paragraph after
-  them, and `Til baka` shares the heading row (`BackButton.tsx`).
+  them.
 - Kanna: after each measurement the concentration buttons stay on screen with the table and the
-  bar, and focus moves to the table (the button just pressed turns disabled). The question is
-  brought in with its answers when it appears, and the explanation after the guess.
-- Skilja: a new step opens at its top with focus on it. On a phone the five step buttons are one
-  row from 360 px up (two at 320 px), the current one named and the others numbered, each keeping
-  its full name for a screen reader.
-- Æfa and Beita: the field, the `e`/`−` keys and Athuga/Svara share a row on a portrait phone.
-  After a check, as much as fits from the problem through `Áfram`/`Næsta dæmi` is brought in, and
-  focus moves to the feedback, never to the button. That button ignores a press within 400 ms of
-  appearing, so a double tap on Athuga cannot skip the feedback.
+  bar, and focus moves to the table (the button just pressed turns disabled). The third brings
+  `Áfram` in with the table. The guess opens at its question, and the stage after it at what the
+  Ka column means.
+- Skilja: a new step opens at its top with focus on it. On a phone the six step buttons are one
+  row from 360 px up, the current one named and the others numbered, each keeping its full name
+  for a screen reader.
+- Æfa and Beita: the field and the `e`/`−` keys share a row on a portrait phone, with `Athuga`
+  under them. After a check, as much as fits from the problem through `Reyna aftur`/`Næsta` is
+  brought in, and focus moves to the verdict, never to the button. `Næsta` ignores a press within
+  400 ms of appearing, and `Athuga` one within 400 ms of `Reyna aftur`, so a double tap cannot
+  skip the verdict or spend the second try.
 - A desktop window keeps what the old helper did there, at any width: feedback or a first table
   row that opened within 48 px of the bottom edge is brought in, and a Skilja step whose top went
   under the header comes back. `phone-scroll.test.tsx` holds both.

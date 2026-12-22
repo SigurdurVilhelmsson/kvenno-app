@@ -10,13 +10,20 @@ import { ExploreScreen } from './components/ExploreScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { PracticeScreen } from './components/PracticeScreen';
 import { UnderstandScreen } from './components/UnderstandScreen';
+import { PRACTICE_PROBLEMS } from './data/problems';
 import './styles.css';
 
 type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+/** The two phases that end in a count. */
+type Counted = 'aefa' | 'beita';
 
 interface Progress {
   completed: Screen[];
+  /** The best count of each counted phase. Absent in progress saved before the counts were. */
+  results?: Partial<Record<Counted, { correct: number; total: number }>>;
 }
+
+const NUMBER_WORDS = ['Núll', 'Eitt', 'Tvö', 'Þrjú', 'Fjögur', 'Fimm', 'Sex', 'Sjö', 'Átta', 'Níu'];
 
 const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
   {
@@ -39,7 +46,8 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     id: 'aefa',
     number: '3',
     name: 'Æfa',
-    description: 'Fimm dæmi í þremur skrefum, með vísbendingum og 5 % athuguninni.',
+    // The count is the data's: the card said five for two months after the set grew to seven.
+    description: `${NUMBER_WORDS[PRACTICE_PROBLEMS.length] ?? PRACTICE_PROBLEMS.length} dæmi í þremur skrefum, með vísbendingum og 5 % athuguninni.`,
 
     icon: '✏️',
   },
@@ -64,24 +72,48 @@ function App() {
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna and Skilja end on "Áfram í Skilja" / "Áfram í Æfa", so those two go
-  // on to the phase they name; they used to drop the student on the menu.
+  // Kanna ends on "Áfram" and Skilja on "Byrja", and each goes on to the phase
+  // that follows it.
   const markCompleted = useCallback(
-    (phase: Screen, next: Screen = 'menu') => {
+    (phase: Screen, next: Screen) => {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
     [completed, updateProgress]
   );
 
+  // Æfa and Beita end in their own result screen, which stays up: the count is
+  // recorded as it opens, and the best one is kept for the menu.
+  const recordResult = useCallback(
+    (phase: Counted, correct: number, total: number) => {
+      const best = progress.results?.[phase];
+      const better = !best || best.total !== total || correct >= best.correct;
+      updateProgress({
+        completed: completed.includes(phase) ? completed : [...completed, phase],
+        ...(better ? { results: { ...progress.results, [phase]: { correct, total } } } : {}),
+      });
+    },
+    [completed, progress.results, updateProgress]
+  );
+
+  /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
+  const resultOf = (phase: Screen): string | null => {
+    const counted = phase === 'aefa' || phase === 'beita' ? progress.results?.[phase] : undefined;
+    if (counted) return `${counted.correct} af ${counted.total} rétt`;
+    return completed.includes(phase) ? 'Lokið' : null;
+  };
+
   const backToMenu = useCallback(() => setScreen('menu'), []);
 
   // Each screen swap starts the new screen at its top with its heading focused:
-  // on a phone the page would otherwise stay at the old offset, and focus would
-  // fall to <body> with the button that caused the swap. Back on the menu, the
-  // next phase not yet done is revealed and focused instead.
+  // the page would otherwise stay at the old offset, and focus would fall to
+  // <body> with the button that caused the swap. At every width, since a
+  // section's bar is the top of its page and "Áfram" at the foot of one section
+  // opens the next. Back on the menu, the next phase not yet done is focused,
+  // and on a phone revealed.
   const nextPhase = PHASES.find((phase) => !completed.includes(phase.id))?.id;
   useScreenTop(screen, {
+    anyWidth: true,
     target: () =>
       screen === 'menu' && nextPhase
         ? document.querySelector(`[data-phase-card="${nextPhase}"]`)
@@ -90,13 +122,16 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-      <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Sýrufastinn" />
+      {/* The game's header is the menu's. A section opens with its own bar. */}
+      {screen === 'menu' && (
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Sýrufastinn" />
+      )}
 
       <a href="#main-content" className="skip-link">
         Fara beint í efni
       </a>
 
-      <main id="main-content" className="container mx-auto px-4 py-8 phone:py-4">
+      <main id="main-content" className="container mx-auto px-4 py-4 sm:py-8 phone:py-3">
         {screen === 'menu' && (
           <div className="mx-auto max-w-3xl">
             {/* On a phone the card is a flex column, so the overview paragraph can
@@ -139,7 +174,7 @@ function App() {
                     icon={phase.icon}
                     title={`${phase.number}. ${phase.name}`}
                     subtitle={phase.description}
-                    result={completed.includes(phase.id) ? 'Lokið' : null}
+                    result={resultOf(phase.id)}
                     data-phase-card={phase.id}
                     onClick={() => setScreen(phase.id)}
                   />
@@ -244,11 +279,17 @@ function App() {
         )}
 
         {screen === 'aefa' && (
-          <PracticeScreen onComplete={() => markCompleted('aefa')} onBack={backToMenu} />
+          <PracticeScreen
+            onComplete={(correct, total) => recordResult('aefa', correct, total)}
+            onBack={backToMenu}
+          />
         )}
 
         {screen === 'beita' && (
-          <ApplyScreen onComplete={() => markCompleted('beita')} onBack={backToMenu} />
+          <ApplyScreen
+            onComplete={(correct, total) => recordResult('beita', correct, total)}
+            onBack={backToMenu}
+          />
         )}
       </main>
     </div>

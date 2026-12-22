@@ -2,24 +2,36 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatScientific, molarMassOf } from '@shared/utils';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import {
+  checkPH,
+  checkX,
+  onward,
+  openPractice,
+  panelText,
+  phOf,
+  playPractice,
+  press,
+  typed,
+  xOf,
+} from './play';
 import { ExploreScreen } from '../components/ExploreScreen';
 import { formatPercent } from '../components/KlofnunBar';
-import { PracticeScreen } from '../components/PracticeScreen';
 import { UnderstandScreen } from '../components/UnderstandScreen';
 import { MONOPROTIC_ACIDS } from '../data/acids';
 import { APPLY_PROBLEMS, PRACTICE_PROBLEMS, gradeApply } from '../data/problems';
 import { percentDissociation } from '../engine/grade';
 import { solveWeakAcid } from '../engine/ka';
+import { PH_METHOD, X_METHOD } from '../engine/slips';
 
 /**
  * What the game says, checked against what the game computes.
  *
- * Every test here is a sentence that was wrong on screen: a misconception that
+ * Every test here is a sentence that was wrong on screen: a verdict that
  * described the opposite mistake, a percentage printed as zero beside the bar
  * that gave its real value, two different pH values called the same answer, and
  * Icelandic in the wrong case. Each fails against the text it replaced.
@@ -58,25 +70,11 @@ function sources(): { file: string; text: string }[] {
 
 /** Play Æfa's first problem to its pH step. */
 function toPHStep() {
-  render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-  const p = PRACTICE_PROBLEMS[0];
-  const x = solveWeakAcid(p.acid.ka, p.concentration).hApprox;
-  fireEvent.change(screen.getByLabelText('Svar'), {
-    target: { value: x.toExponential(2).replace('.', ',') },
-  });
-  fireEvent.click(screen.getByText('Athuga'));
-  fireEvent.click(screen.getByText('Áfram')); // to the 5 % check
-  fireEvent.click(screen.getByText('Áfram')); // to pH
+  const p = openPractice();
+  checkX(typed(xOf(p)));
   expect(screen.getByText(/Skref 3 af 3/)).toBeTruthy();
   return p;
 }
-
-function answer(value: string) {
-  fireEvent.change(screen.getByLabelText('Svar'), { target: { value } });
-  fireEvent.click(screen.getByText('Athuga'));
-}
-
-const misconceptionText = () => screen.queryByText('Algeng villa:')?.parentElement?.textContent;
 
 /** The first match of `re` in `text`, so a failure names the offending words, not the whole file. */
 const found = (text: string, re: RegExp) => text.match(re)?.[0];
@@ -86,49 +84,46 @@ describe('Æfa feedback', () => {
     // Leaving out the minus gives log₁₀[H⁺], which is negative. The text used to
     // say the mistake showed as "a positive number above 7", the opposite.
     const p = toPHStep();
-    answer(`-${fmt(p.answer, 2)}`);
-    const text = misconceptionText();
-    expect(text).toMatch(/neikvætt/);
-    expect(text).toMatch(/mínus/);
-    expect(text).not.toMatch(/jákvæð/);
+    checkPH(`-${phOf(p)}`);
+    expect(panelText()).toMatch(/neikvætt/);
+    expect(panelText()).toMatch(/mínus/);
+    expect(panelText()).not.toMatch(/jákvæð/);
 
     // A positive wrong answer is some other mistake, and the number does not
-    // say which — so the slot stays empty, per CLAUDE.md.
-    fireEvent.click(screen.getByText('Reyna aftur'));
-    answer(fmt(14 - p.answer, 2));
-    expect(screen.getByText('Rangt')).toBeTruthy();
-    expect(misconceptionText()).toBeUndefined();
+    // say which, so no mistake is named.
+    press('Reyna aftur');
+    checkPH(fmt(14 - p.answer, 2));
+    expect(panelText()).toContain('Rangt');
+    expect(panelText()).not.toMatch(/mínus/);
   });
 
-  it('does not print "Algeng villa" twice for a wrong x', () => {
-    // FeedbackPanel already prefixes the slot with "Algeng villa:".
-    render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-    const p = PRACTICE_PROBLEMS[0];
-    answer((p.acid.ka * p.concentration).toExponential(2).replace('.', ','));
-    const text = misconceptionText() ?? '';
-    expect(text).toMatch(/kvaðratrót/);
-    expect(text.match(/Algeng villa/g)).toHaveLength(1);
+  it('gives a positive wrong pH the method on a first try', () => {
+    const p = toPHStep();
+    checkPH(fmt(14 - p.answer, 2));
+    expect(panelText()).toContain(PH_METHOD);
+    expect(panelText()).not.toMatch(/mínus/);
   });
 
   it('names an x mistake only when the answer is the number that mistake gives', () => {
-    // CLAUDE.md: populate the slot where the student's answer shows the mistake,
-    // and leave it undefined where it does not. Ka · C is the forgotten root and
-    // C is the whole acid; a merely rounded x is neither, and was being told it
-    // had forgotten the square root.
+    // Ka · C is the forgotten root and C is the whole acid; a merely rounded x
+    // is neither, and was being told it had forgotten the square root. Any
+    // number the game cannot read a mistake off gets the method.
     const p = PRACTICE_PROBLEMS[0];
-    const x = solveWeakAcid(p.acid.ka, p.concentration).hApprox;
+    const x = xOf(p);
     const cases: [string, RegExp | undefined][] = [
-      [(p.acid.ka * p.concentration).toExponential(2), /kvaðratrót/],
-      [String(p.concentration), /C sjálfu/],
+      [(p.acid.ka * p.concentration).toExponential(2), /kvaðratrótina vantar/],
+      [String(p.concentration), /C sjálft/],
       [x.toPrecision(1), undefined],
       [(x * 3).toExponential(2), undefined],
     ];
     for (const [value, expected] of cases) {
-      render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-      answer(value.replace('.', ','));
-      expect(screen.getByText('Rangt'), value).toBeTruthy();
-      if (expected) expect(misconceptionText(), value).toMatch(expected);
-      else expect(misconceptionText(), value).toBeUndefined();
+      openPractice();
+      checkX(value.replace('.', ','));
+      expect(panelText(), value).toContain('Rangt');
+      if (expected) {
+        expect(panelText(), value).toMatch(expected);
+        expect(panelText(), value).not.toContain(X_METHOD);
+      } else expect(panelText(), value).toContain(X_METHOD);
       cleanup();
     }
   });
@@ -136,11 +131,9 @@ describe('Æfa feedback', () => {
   it('prints the klofnunarhlutfall the bar prints, including below 0,01 %', () => {
     // Fenól at 1,0 M is Æfa's first problem at 0,0011 %. Two decimals made the
     // sentence say 0,00 % — nothing dissociated — above a bar saying 0,0011 %.
-    render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-    const p = PRACTICE_PROBLEMS[0];
+    const p = openPractice();
     expect(p.percentDissociated).toBeLessThan(0.01);
-    answer(solveWeakAcid(p.acid.ka, p.concentration).hApprox.toExponential(2).replace('.', ','));
-    fireEvent.click(screen.getByText('Áfram'));
+    checkX(typed(xOf(p)));
 
     // Since decision 105 (a) the sentence prints x_approx / C and the bar the
     // exact α; for fenól the two agree to the figures printed, so this case
@@ -156,25 +149,22 @@ describe('Æfa feedback', () => {
   it('divides the x it prints in the check sentence, and keeps the exact α on the bar', () => {
     // Decision 105 (a). "x = 1,14e-3 M úr 0,100 M lausn. Klofnunarhlutfallið er
     // 1,13 %" — the division of what is printed gives 1,14 %. The sentence is the
-    // student's own check, done the book's way; the bar and the verdict keep the
-    // exact root's α. Plays every problem, wrong answers and all, to its check.
-    render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
+    // student's own check, done the book's way; the bar keeps the exact root's α.
+    // Plays every problem with wrong answers, so x is the one the game printed.
+    openPractice();
     let differed = 0;
     for (const p of PRACTICE_PROBLEMS) {
       const s = solveWeakAcid(p.acid.ka, p.concentration);
-      answer('5');
-      fireEvent.click(screen.getByText('Áfram')); // to the 5 % check
+      playPractice(p, 'twice', 'twice');
       const sentence = screen.getByText(/Klofnunarhlutfallið er/).textContent ?? '';
       const approx = formatPercent((s.hApprox / p.concentration) * 100);
       const exact = formatPercent(p.percentDissociated);
-      expect(sentence, p.id).toContain(`er ${approx} %`);
+      expect(sentence, p.id).toContain(`= ${approx} %`);
       expect(screen.getByRole('img').getAttribute('aria-label'), p.id).toContain(
         `Klofnunarhlutfall ${exact} prósent`
       );
       if (approx !== exact) differed += 1;
-      fireEvent.click(screen.getByText('Áfram')); // to pH
-      answer('5');
-      fireEvent.click(screen.getByText(/^(Áfram|Ljúka Æfa)$/));
+      onward();
     }
     // Not vacuous: on some problems the two percentages print differently.
     expect(differed).toBeGreaterThan(0);
@@ -194,14 +184,13 @@ describe('constants as the source gives them', () => {
   const eForm = /\d,\d+e-?\d/;
 
   it('Æfa states Ka to two figures, not in e-notation', () => {
-    render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-    const p = PRACTICE_PROBLEMS[0];
+    const p = openPractice();
     const statement = screen.getByText(/lausn af/).closest('p')?.textContent ?? '';
     expect(statement).toContain(`Ka = ${formatScientific(p.acid.ka, 2)}`);
     expect(found(statement, eForm)).toBeUndefined();
-    fireEvent.click(screen.getByText('Vísbending 1 af 3'));
-    fireEvent.click(screen.getByText('Vísbending 2 af 3'));
-    fireEvent.click(screen.getByText('Vísbending 3 af 3'));
+    for (let i = 0; i < 3; i += 1) press('Vísbending');
+    // Three hints, and then the button is gone.
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
     const hint = screen.getByText(/^Hér: x =/).textContent ?? '';
     expect(hint).toContain(formatScientific(p.acid.ka, 2));
     expect(found(hint, eForm)).toBeUndefined();
@@ -221,7 +210,11 @@ describe('constants as the source gives them', () => {
     fireEvent.click(screen.getByRole('button', { name: '1,000 M' }));
     fireEvent.click(screen.getByRole('button', { name: '0,100 M' }));
     fireEvent.click(screen.getByRole('button', { name: '0,010 M' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Hann helst sá sami' }));
+    press('Áfram');
+    fireEvent.click(screen.getByRole('radio', { name: 'Hann helst sá sami' }));
+    press('Sjá hvað gerist');
+    press('Áfram');
+    expect(screen.getAllByRole('table')).toHaveLength(1);
     const row = screen.getAllByRole('row')[1];
     const acid = MONOPROTIC_ACIDS.find((a) => row.textContent?.includes(formatScientific(a.ka, 2)));
     expect(acid, row.textContent ?? '').toBeTruthy();
@@ -232,17 +225,60 @@ describe('constants as the source gives them', () => {
 describe('Kanna, predict before observe', () => {
   it('hides the Ka column until the student has guessed what it does', () => {
     render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
+    // What is left to do stands where the button will: three solutions.
+    expect(screen.getByRole('status').textContent).toMatch(/þrjár lausnir .*\(0\/3\)/);
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
     for (const c of ['1,000 M', '0,100 M', '0,010 M']) {
       fireEvent.click(screen.getByRole('button', { name: c }));
     }
+    expect(screen.queryByRole('status')).toBeNull();
     const kaCells = () =>
       screen
         .getAllByRole('row')
-        .slice(1)
+        .filter((r) => r.querySelector('td'))
         .map((r) => r.lastElementChild!);
+    expect(kaCells()).toHaveLength(3);
     for (const cell of kaCells()) expect(cell.textContent).not.toMatch(/10⁻/);
-    fireEvent.click(screen.getByRole('button', { name: 'Hann breytist með styrknum' }));
+
+    // The prediction: the same table, still without Ka, and a guess to make.
+    press('Áfram');
+    for (const cell of kaCells()) expect(cell.textContent).not.toMatch(/10⁻/);
+    fireEvent.click(screen.getByRole('radio', { name: 'Hann breytist með styrknum' }));
+    for (const cell of kaCells()) expect(cell.textContent).not.toMatch(/10⁻/);
+    press('Sjá hvað gerist');
+    expect(document.body.textContent).toContain('Spáin stóðst ekki');
+    const shown = kaCells().filter((cell) => /× 10⁻/.test(cell.textContent ?? ''));
+    expect(shown).toHaveLength(3);
+    expect(new Set(shown.map((cell) => cell.textContent)).size).toBe(1);
+
+    // Back on the table, Ka is in its column, and the page ends in Áfram.
+    press('Áfram');
     for (const cell of kaCells()) expect(cell.textContent).toMatch(/× 10⁻/);
+    expect(screen.getByRole('button', { name: 'Áfram' })).toBeTruthy();
+  });
+
+  it('does not ask for the guess again for another acid', () => {
+    const onComplete = vi.fn();
+    render(<ExploreScreen onComplete={onComplete} onBack={() => {}} />);
+    for (const c of ['1,000 M', '0,100 M', '0,010 M']) {
+      fireEvent.click(screen.getByRole('button', { name: c }));
+    }
+    press('Áfram');
+    fireEvent.click(screen.getByRole('radio', { name: 'Hann helst sá sami' }));
+    press('Sjá hvað gerist');
+    expect(document.body.textContent).toContain('Spáin stóðst');
+    expect(document.body.textContent).not.toContain('Spáin stóðst ekki');
+    press('Áfram');
+
+    const picker = screen.getByLabelText('Sýra') as HTMLSelectElement;
+    const other = [...picker.options].find((o) => o.value !== picker.value)!;
+    fireEvent.change(picker, { target: { value: other.value } });
+    expect(screen.queryAllByRole('table')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: '1,000 M' }));
+    // The column is in view at once, and Áfram still leaves the page.
+    expect(screen.getAllByRole('row')[1].lastElementChild!.textContent).toMatch(/× 10⁻/);
+    press('Áfram');
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -255,7 +291,9 @@ describe('Skilja, bases and salts', () => {
     expect(text).toMatch(/basísk, pH 8,87/);
     expect(text).toMatch(/súr, pH 5,13/);
     expect(text).toMatch(/hlutlaus, pH 7/);
-    expect(screen.getByRole('button', { name: 'Áfram í Æfa' })).toBeTruthy();
+    // The last page: Æfa follows, so the one orange button says Byrja.
+    expect(screen.getByRole('button', { name: 'Byrja' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
   });
 });
 
@@ -287,7 +325,7 @@ describe('Beita text', () => {
     // `·` for multiplication — it reads as 10⁻² · 87.
     const superDecimal = /[⁰¹²³⁴⁵⁶⁷⁸⁹][·.,][⁰¹²³⁴⁵⁶⁷⁸⁹]/;
     for (const p of APPLY_PROBLEMS) {
-      const text = [p.question, p.explanation, p.misconception ?? ''].join(' ');
+      const text = [p.question, p.explanation, p.method, ...p.slips.map((s) => s.text)].join(' ');
       expect(text, p.id).not.toMatch(superDecimal);
     }
     for (const { file, text } of sources()) {
@@ -297,43 +335,32 @@ describe('Beita text', () => {
 });
 
 describe('Beita feedback', () => {
-  /** `1,3 × 10⁻³` or `0,013`, as the game prints them, back to a number. */
-  const readPrinted = (text: string): number => {
-    const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-    const m = text.match(/^(\d+,\d+)(?: × 10([⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?$/u);
-    if (!m) throw new Error(`not a printed number: ${text}`);
-    const exp = m[2]
-      ? Number([...m[2]].map((c) => (c === '⁻' ? '-' : String(sup.indexOf(c)))).join(''))
-      : 0;
-    return Number(m[1].replace(',', '.')) * 10 ** exp;
-  };
-
-  it("names the number each klofnun mistake actually produces at this problem's C", () => {
+  it("reads each klofnun mistake off the number it produces at this problem's C", () => {
     // Written when the problem was fenól at 1,0 M, where x/C is x itself, so
     // "1,3 × 10⁻³ means you forgot the 100" was true. At 0,100 M it is not:
     // 1,3 × 10⁻³ · 100 is 0,13, not 1,33.
     const p = APPLY_PROBLEMS.find((q) => q.id === 'apply-klofnun')!;
-    const text = p.misconception ?? '';
-
-    const forgot100 = text.match(/var ([\d,]+(?: × 10\S+)?) gleymdirðu að margfalda með 100/u);
+    const forgot100 = p.slips.find((slip) => /Margfaldaðu með 100/.test(slip.text))!;
     expect(forgot100, 'names the forgot-×100 answer').toBeTruthy();
-    const n = readPrinted(forgot100![1]);
-    expect(gradeApply(p, n), 'the named answer is wrong').toBe(false);
-    expect(gradeApply(p, n * 100), 'and ×100 repairs it').toBe(true);
+    expect(gradeApply(p, forgot100.value), 'the named answer is wrong').toBe(false);
+    expect(gradeApply(p, forgot100.value * 100), 'and ×100 repairs it').toBe(true);
 
-    const gaveX = text.match(/var ([\d,]+(?: × 10\S+)?) skilaðirðu styrknum x/u);
+    const gaveX = p.slips.find((slip) => /styrkurinn x/.test(slip.text))!;
     expect(gaveX, 'names the returned-x answer').toBeTruthy();
     const x = solveWeakAcid(p.acid!.ka, p.concentration).hApprox;
-    expect(Math.abs(readPrinted(gaveX![1]) - x) / x).toBeLessThan(0.05);
+    expect(Math.abs(gaveX.value - x) / x).toBeLessThan(0.05);
+    expect(gradeApply(p, gaveX.value)).toBe(false);
   });
 
   it('does not tell every student what their own calculation gave', () => {
     // The explanation is shown whether the answer was right or wrong, so "your
     // calculation gives 1,84 × 10⁻⁵" told a student who typed 1 something false —
-    // what grade.ts says feedback may never do.
+    // what grade.ts says feedback may never do. The method is shown to every
+    // wrong answer that is no known mistake, so the same holds for it.
     const yours = /(?<!\p{L})þ(?:inn|ín|itt|inni|ínu|ínum|íns|innar)(?!\p{L})/u;
     for (const p of APPLY_PROBLEMS) {
       expect(found(p.explanation, yours), p.id).toBeUndefined();
+      expect(found(p.method, yours), p.id).toBeUndefined();
     }
   });
 });

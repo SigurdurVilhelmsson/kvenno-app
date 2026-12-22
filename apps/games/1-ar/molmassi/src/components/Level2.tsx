@@ -13,10 +13,15 @@ import {
 } from '@shared/utils';
 
 import { atomWord } from '../data/atomWords';
-import { COMPOUNDS, STANDARD_MOLAR_VOLUME, STP_LABEL, type Compound } from '../data/compounds';
+import {
+  AVOGADRO,
+  COMPOUNDS,
+  STANDARD_MOLAR_VOLUME,
+  STP_LABEL,
+  type Compound,
+} from '../data/compounds';
 import { parseScientificAnswer } from '../utils/parseAnswer';
 
-const AVOGADRO = 6.022e23;
 const TOTAL = 10;
 
 export type ConvType =

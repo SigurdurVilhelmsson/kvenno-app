@@ -1,11 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { ApplyScreen } from '../components/ApplyScreen';
-import { PracticeScreen } from '../components/PracticeScreen';
+import { APPLY_FIELD, X_FIELD, onward, openApply, openPractice, panelText, press } from './play';
 import { insertAtCaret } from '../components/ScientificKeys';
 import { APPLY_PROBLEMS, PRACTICE_PROBLEMS, gradeApply } from '../data/problems';
 import { isRelativelyClose } from '../engine/grade';
@@ -91,24 +90,33 @@ describe('every scientific answer can be keyed on a phone and graded right', () 
 
 describe('Æfa on a phone', () => {
   it('offers the keys for x and grades an answer keyed through them', () => {
-    render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-    const input = screen.getByLabelText('Svar') as HTMLInputElement;
-    const x = solveWeakAcid(PRACTICE_PROBLEMS[0].acid.ka, PRACTICE_PROBLEMS[0].concentration);
+    const p = openPractice();
+    const input = screen.getByLabelText(X_FIELD) as HTMLInputElement;
+    const x = solveWeakAcid(p.acid.ka, p.concentration);
 
     keyIn(input, x.hApprox);
-    fireEvent.click(screen.getByText('Athuga'));
-    expect(screen.getByText('Rétt!')).toBeTruthy();
-    // Answered: the keys go with the Athuga button.
+    press('Athuga');
+    expect(panelText()).toContain('Rétt!');
+    // Answered: the keys go with the field.
     expect(screen.queryByRole('button', { name: E_KEY })).toBeNull();
   });
 
+  it('keeps the keys through a second try, and takes them away while the verdict is up', () => {
+    openPractice();
+    const input = screen.getByLabelText(X_FIELD) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '5' } });
+    press('Athuga');
+    expect(screen.queryByRole('button', { name: E_KEY })).toBeNull();
+    press('Reyna aftur');
+    expect(screen.getByRole('button', { name: E_KEY })).toBeTruthy();
+    expect(screen.getByRole('button', { name: MINUS_KEY })).toBeTruthy();
+  });
+
   it('does not offer them for pH, which has no power of ten', () => {
-    render(<PracticeScreen onComplete={() => {}} onBack={() => {}} />);
-    const x = solveWeakAcid(PRACTICE_PROBLEMS[0].acid.ka, PRACTICE_PROBLEMS[0].concentration);
-    keyIn(screen.getByLabelText('Svar') as HTMLInputElement, x.hApprox);
-    fireEvent.click(screen.getByText('Athuga'));
-    fireEvent.click(screen.getByText('Áfram')); // to the 5 % check
-    fireEvent.click(screen.getByText('Áfram')); // to pH
+    const p = openPractice();
+    const x = solveWeakAcid(p.acid.ka, p.concentration);
+    keyIn(screen.getByLabelText(X_FIELD) as HTMLInputElement, x.hApprox);
+    press('Athuga');
     expect(screen.getByText(/Skref 3 af 3/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: E_KEY })).toBeNull();
   });
@@ -116,24 +124,24 @@ describe('Æfa on a phone', () => {
 
 describe('Beita on a phone', () => {
   it('offers the keys only for Ka and Kb, and grades both keyed through them', () => {
-    render(<ApplyScreen onComplete={() => {}} onBack={() => {}} />);
-    const input = () => screen.getByLabelText('Svar') as HTMLInputElement;
+    openApply();
+    const input = () => screen.getByLabelText(APPLY_FIELD) as HTMLInputElement;
 
     expect(APPLY_PROBLEMS[0].kind).toBe('pH');
     expect(screen.queryByRole('button', { name: E_KEY })).toBeNull();
     fireEvent.change(input(), {
       target: { value: APPLY_PROBLEMS[0].answer.toFixed(2).replace('.', ',') },
     });
-    fireEvent.click(screen.getByText('Svara'));
-    fireEvent.click(screen.getByText('Næsta dæmi'));
+    press('Athuga');
+    onward();
 
     for (const index of [1, 2]) {
       const problem = APPLY_PROBLEMS[index];
       expect(['ka', 'kb']).toContain(problem.kind);
       keyIn(input(), problem.answer);
-      fireEvent.click(screen.getByText('Svara'));
-      expect(screen.getByText('Rétt!'), problem.id).toBeTruthy();
-      fireEvent.click(screen.getByText('Næsta dæmi'));
+      press('Athuga');
+      expect(panelText(), problem.id).toContain('Rétt!');
+      onward();
     }
 
     expect(APPLY_PROBLEMS[3].kind).toBe('pKa');

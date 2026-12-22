@@ -171,6 +171,78 @@ const HESS_KANNA_PREDICTION: LoopCheck = {
   next: { role: 'button', name: 'Áfram' },
 };
 const SETTLE: ScreenStep = { wait: 300 };
+/**
+ * Kanna in `1-ar/molmassi`: four predictions, each answered and left with
+ * Áfram, then Mólvogin, a balance that also counts moles. A weighing there is a
+ * lab action, not a commit: focus stays on Vigta for the next try, so the
+ * balance is held as paths and the predictions as loops.
+ */
+const MOL_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const MOL_KANNA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const molKannaPast = (steps: number): ScreenStep[] => [
+  ...MOL_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => MOL_KANNA_PREDICT).flat(),
+];
+const MOL_KANNA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
+const molvogWeigh = (grams: string): ScreenStep[] => [
+  { fill: ['[data-lab-controls] input', grams] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Vigta'] },
+];
+const MOLVOG_TWO_MOLES: ScreenStep[] = [
+  ...molKannaPast(4),
+  ...molvogWeigh('12,01'),
+  { clickRole: ['radio', 'Súkrósi'] },
+  ...molvogWeigh('342,3'),
+];
+
+/**
+ * Sýrufastinn (`3-ar/syrufastinn`): the steps that carry a path through Kanna's
+ * three measurements, on through its guess, and past Æfa's first step, where a
+ * second wrong x prints it and opens the check on it and the pH field.
+ */
+const SYRUFASTINN_MEASURED: ScreenStep[] = [
+  { clickRole: ['button', 'Kanna'] },
+  { clickRole: ['button', '1,000 M'] },
+  { clickRole: ['button', '0,100 M'] },
+  { clickRole: ['button', '0,010 M'] },
+];
+const SYRUFASTINN_SEEN: ScreenStep[] = [
+  ...SYRUFASTINN_MEASURED,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  { clickRole: ['radio', 'Hann helst sá sami'] },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const SYRUFASTINN_X_PRINTED: ScreenStep[] = [
+  { clickRole: ['button', 'Æfa'] },
+  { fill: ['#answer-x', '99'] },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+/** Beita: `count` problems each answered wrong once and left with Næsta. */
+const syrufastinnApplyWrong = (count: number): ScreenStep[] =>
+  Array.from({ length: count }, (): ScreenStep[] => [
+    { fill: ['#apply-answer', '99'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+  ]).flat();
 
 /**
  * Einingagreining (`1-ar/dimensional-analysis`). Stig 3 draws its first
@@ -1301,6 +1373,49 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 200,
         },
       ],
+    },
+    // Kanna (2026-12-22): counting by weighing, from screws to atoms. The second
+    // prediction (two balances before, two after) and the third (the table of
+    // moles and atoms) are the tallest on a phone, so each is a loop of its own.
+    {
+      name: 'Kanna — skrúfur, spá',
+      steps: [...MOL_KANNA_OPEN, SETTLE],
+      loop: MOL_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — rær, spá',
+      steps: [...molKannaPast(1), SETTLE],
+      loop: MOL_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — kolefni og magnesíum, spá',
+      steps: [...molKannaPast(2), SETTLE],
+      loop: MOL_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — kopar og ál, það sem gerist',
+      steps: [
+        ...molKannaPast(3),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna — Mólvogin, ekkert vigtað',
+      steps: [...molKannaPast(4), SETTLE],
+    },
+    {
+      name: 'Kanna — Mólvogin, ekki eitt mól',
+      steps: [...molKannaPast(4), ...molvogWeigh('10'), SETTLE],
+    },
+    {
+      name: 'Kanna — Mólvogin, tvö efni á mæliblaði',
+      steps: [...MOLVOG_TWO_MOLES, SETTLE],
+    },
+    {
+      name: 'Kanna — lokið',
+      steps: [...MOLVOG_TWO_MOLES, WAIT_GUARD, { clickRole: ['button', 'Áfram'] }, SETTLE],
     },
     {
       name: 'Stig 1 — kennsla',
@@ -8390,13 +8505,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '3-ar/syrufastinn': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
-    // Nærmynd (2026-11-15): the three dilutions, strong against weak, and the explore scene.
+    // Nærmynd: the three dilutions, strong against weak, and the explore scene.
     {
       name: 'Nærmynd — þynning',
       steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
@@ -8411,237 +8522,213 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
         { clickRole: ['button', 'Nærmynd'] },
         { wait: 600 },
-        { clickRole: ['button', '4. Kannaðu sjálf/ur'] },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
         { wait: 600 },
       ],
     },
+    // Kanna: three measurements, the guess, what the Ka column shows.
     {
-      name: 'Kanna — útskýring',
+      name: 'Kanna — þrjár mælingar',
+      steps: [...SYRUFASTINN_MEASURED, { wait: 300 }],
+    },
+    {
+      name: 'Kanna — spá',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          css: 'main button.game-btn:not([disabled])',
-        },
-        {
-          css: 'main button.game-btn:not([disabled])',
-        },
-        {
-          css: 'main button.game-btn:not([disabled])',
-        },
-        // The answers ignore a press within 400 ms of the question appearing.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Hann helst sá sami',
-        },
-        {
-          wait: 300,
-        },
+        ...SYRUFASTINN_MEASURED,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
       ],
+    },
+    {
+      name: 'Kanna — spáin stóðst',
+      steps: [...SYRUFASTINN_SEEN, { wait: 300 }],
+    },
+    {
+      name: 'Kanna — spáin stóðst ekki',
+      steps: [
+        ...SYRUFASTINN_MEASURED,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['radio', 'Hann breytist með styrknum'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kanna — Ka-dálkurinn',
+      steps: [...SYRUFASTINN_SEEN, WAIT_GUARD, { clickRole: ['button', 'Áfram'] }, { wait: 300 }],
     },
     {
       name: 'Skilja — ICE-taflan',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          clickRole: ['button', '2. ICE-taflan'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { clickRole: ['button', '2. ICE-taflan'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Skilja — 5 % reglan',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          clickRole: ['button', '5. 5 % reglan'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { clickRole: ['button', '5. 5 % reglan'] },
+        { wait: 300 },
       ],
     },
     {
+      // The last step: its button says "Byrja", since practice follows.
       name: 'Skilja — basar og sölt',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          clickRole: ['button', '6. Basar og sölt'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { clickRole: ['button', '6. Basar og sölt'] },
+        { wait: 300 },
       ],
     },
+    // Æfa: x first, which has to stand before its check and pH open.
     {
       name: 'Æfa — skref 1 með vísbendingum',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          click: 'Vísbending 1 af 3',
-        },
-        {
-          click: 'Vísbending 2 af 3',
-        },
-        {
-          click: 'Vísbending 3 af 3',
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Æfa — skref 1, rangt svar',
+      name: 'Æfa — skref 1, tómur reitur',
+      steps: [{ clickRole: ['button', 'Æfa'] }, { clickRole: ['button', 'Athuga'] }, { wait: 300 }],
+    },
+    {
+      name: 'Æfa — skref 1, rangt x',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          fill: ['#answer', '5'],
-        },
-        {
-          click: 'Athuga',
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { fill: ['#answer-x', '99'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Æfa — skref 2, 5 % athugun',
+      // A second wrong x prints it, and the check on it and the pH field open.
+      name: 'Æfa — skref 1, x sýnt',
+      steps: [...SYRUFASTINN_X_PRINTED, { wait: 300 }],
+    },
+    {
+      name: 'Æfa — skref 2 og 3, rétt x',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          fill: ['#answer', '5'],
-        },
-        {
-          click: 'Athuga',
-        },
-        // Áfram / Næsta ignores a press within 400 ms of appearing (P3's
-        // double-tap guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        // The first problem is fenól at 1,000 M: x = √(1,3 × 10⁻¹⁰ · 1) = 1,14 × 10⁻⁵.
+        { fill: ['#answer-x', '1,14e-5'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Æfa — skref 3, rangt pH',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          fill: ['#answer', '5'],
-        },
-        {
-          click: 'Athuga',
-        },
-        // Áfram / Næsta ignores a press within 400 ms of appearing (P3's
-        // double-tap guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          fill: ['#answer', '9'],
-        },
-        {
-          click: 'Athuga',
-        },
-        {
-          wait: 300,
-        },
+        ...SYRUFASTINN_X_PRINTED,
+        { fill: ['#answer-ph', '9,99'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Æfa — skref 3, pH sýnt',
+      steps: [
+        ...SYRUFASTINN_X_PRINTED,
+        { fill: ['#answer-ph', '9,99'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Æfa — skref 3, rétt pH',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { fill: ['#answer-x', '1,14e-5'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['#answer-ph', '4,94'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    // Beita: one number a problem, a second try, then the answer.
+    {
+      name: 'Beita — dæmi 1, tómur reitur',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Beita — dæmi 1, rangt svar',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          fill: ['#apply-answer', '0'],
-        },
-        {
-          click: 'Svara',
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { fill: ['#apply-answer', '99'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
+      name: 'Beita — dæmi 1, svarið sýnt',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { fill: ['#apply-answer', '99'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The second problem asks for Ka, so the two keys for a power of ten show.
       name: 'Beita — dæmi 2 (Ka), rangt svar',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          fill: ['#apply-answer', '0'],
-        },
-        {
-          click: 'Svara',
-        },
-        // Áfram / Næsta ignores a press within 400 ms of appearing (P3's
-        // double-tap guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta dæmi',
-        },
-        {
-          fill: ['#apply-answer', '0'],
-        },
-        {
-          click: 'Svara',
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Beita'] },
+        ...syrufastinnApplyWrong(1),
+        { fill: ['#apply-answer', '99'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The first of the three where the five per cent rule fails.
+      name: 'Beita — dæmi 8, nálgunin stenst ekki',
+      steps: [{ clickRole: ['button', 'Beita'] }, ...syrufastinnApplyWrong(7), { wait: 300 }],
+    },
+    {
+      name: 'Beita — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        ...syrufastinnApplyWrong(9),
+        { fill: ['#apply-answer', '99'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Kanna — mæling',
-      steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Kanna'] }],
       loop: {
         prompt: { css: 'main h2' },
         action: { role: 'button', name: '1,000 M' },
@@ -8653,60 +8740,96 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Skilja — næsta skref',
+      name: 'Kanna — spá um Ka-dálkinn',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        // "Næsta skref" ignores a press within 400 ms of appearing, as every
-        // Næsta does; a student reads the step first.
-        {
-          wait: 300,
-        },
+        ...SYRUFASTINN_MEASURED,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
       ],
       loop: {
-        prompt: { css: 'main h2' },
-        action: { role: 'button', name: 'Næsta skref →' },
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Skilja — næsta skref',
+      steps: [{ clickRole: ['button', 'Skilja'] }, { wait: 300 }],
+      loop: {
+        // The section's name, which every step keeps: the six steps are one
+        // reading, so a double press must leave the second step standing.
+        prompt: { css: 'main h1' },
+        action: { role: 'button', name: 'Áfram' },
         answer: [],
         verdict: { text: 'ICE: byrjun, breyting, jafnvægi' },
-        next: { role: 'button', name: 'Næsta skref →' },
-        // A teaching step: "Næsta skref" sits at its foot, one reading scroll down.
+        next: { role: 'button', name: 'Áfram' },
+        // A teaching step: "Áfram" sits at its foot, one reading scroll down.
         scrollsToAction: 1,
         teachingFeedback: true,
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
-      name: 'Æfa — skref 1',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
+      name: 'Æfa — skref 1, x',
+      steps: [{ clickRole: ['button', 'Æfa'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#answer-x', '99'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong x has "Reyna aftur" and no way on: the check on x and the pH
+        // are about x, so they wait for it.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
+            { fill: ['#answer-ph', '9,99'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
+          ],
+          next: { role: 'button', name: 'Næsta' },
         },
+        together: [[{ css: '[data-item-start]' }, { css: '#answer-x' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Æfa — skref 3, pH',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        // The first problem is fenól at 1,000 M: x = 1,14 × 10⁻⁵. A right x
+        // leaves the problem on screen with the check on x and the pH field.
+        { fill: ['#answer-x', '1,14e-5'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['#answer', '5'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Áfram' },
-        together: [[{ css: '[data-item-start]' }, { css: '#answer' }]],
+        answer: [{ fill: ['#answer-ph', '9,99'] }],
+        // By its text: x's verdict is a panel too, until pH is checked.
+        verdict: { text: 'x úr skrefi 1 er styrkur vetnisjóna' },
+        next: { role: 'button', name: 'Næsta' },
+        // pH is typed from x, which the check on x writes out above the field.
+        typedTogether: [[{ text: 'Klofnunarhlutfallið er' }, { css: '#answer-ph' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
     },
     {
       name: 'Beita — dæmi 1',
-      steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Beita'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Svara' },
-        answer: [{ fill: ['#apply-answer', '0'] }],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#apply-answer', '99'] }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: '#apply-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,

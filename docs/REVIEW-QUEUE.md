@@ -1412,6 +1412,63 @@ Hvort hvarfið, fram eða bak, eyðir hluta af því?`), with `Reyna aftur` and 
       verdict, after `Reyna aftur` on the answers, and the clock is announced as `17 sekúndur
 eftir`.
 
+**Sýrufastinn (2026-12-22)**
+
+- [ ] **Wording to read.** In Kanna: the line `Mældu að minnsta kosti þrjár lausnir til að sjá
+mynstrið (2/3)`, the guess's lead-in `Þú hefur mælt 3 lausnir af maurasýru. pH-gildin eru
+ólík.` with the question `Hvað heldurðu að Ka-dálkurinn sýni þegar hann birtist?`, and the
+      button to Skilja, now `Áfram` (was `Áfram í Skilja`). In Æfa: the check on x written out,
+      `Klofnunarhlutfallið er x / C = 1,14 × 10⁻⁵ / 1,000 = 0,0011 %. Það er undir 5 %, svo
+forsendan x ≪ C hélt og nálgunin má standa.`, and the sentences a wrong x or pH gets
+      (`src/engine/slips.ts`): `Þetta er Ka · C, sem er x² en ekki x: kvaðratrótina vantar.`,
+      `Þetta er C sjálft, en aðeins hluti sýrunnar klofnar, svo x er miklu minna en C. Notaðu Ka.`,
+      `Tölustafirnir stemma en veldisvísirinn ekki. Athugaðu formerkið á veldisvísinum og hvort
+kommunni hafi verið hliðrað.`, `Forsendan er að x sé hverfandi miðað við C, svo Ka ≈ x² / C.
+Leystu x úr því.`, `Þetta er [H⁺] sjálft. pH er −log₁₀ af þeirri tölu.`, `Þetta er það sem
+náttúrulegi lograrinn (ln) gefur. pH notar log₁₀, sem er log-takkinn á reiknivélinni.` and
+      `x úr skrefi 1 er styrkur vetnisjóna, [H⁺], og pH = −log₁₀[H⁺].` In Beita: one method
+      sentence and a sentence per known mistake for each problem (`method` and `slips` in
+      `src/data/problems.ts`), rewritten from the old "if your answer was…" paragraphs, such as
+      `Þetta er pOH. x er styrkur OH⁻, svo −log x gefur pOH, og pH = 14,00 − pOH.` and `Þetta fæst
+með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með deilingu.` The lines
+      for an entry that is not a number: `Sláðu x inn í reitinn, t.d. 1,3e-3 fyrir 1,3 × 10⁻³.`,
+      `Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 1,3e-3 fyrir
+1,3 × 10⁻³.`, `Svarið þarf að vera stærra en núll.`, `Sláðu pH inn í reitinn, t.d. 2,87.` and
+      `Sláðu svarið inn í reitinn áður en þú athugar.`
+- [ ] **Kanna's guess is the shared prediction step**, made once and never counted. Its own
+      opening line (`Rétt hjá þér, og taktu eftir hvað það þýðir:`) is gone, since the step says
+      `Spáin stóðst` or `Spáin stóðst ekki`. Another acid measured afterwards shows its Ka column
+      at once, where the guess used to be asked again for each acid.
+- [ ] **Æfa: x has to stand before anything else opens.** A wrong x has `Reyna aftur` and no
+      `Næsta`, and a second wrong x prints it with its working. It used to show the whole solution
+      after one wrong try, with `Reyna aftur` beside `Áfram`.
+- [ ] **Æfa: the check on x and the pH field open together.** Step 2 is read, with the division
+      written out and the bar, and has no button of its own; it used to be a screen between two
+      presses of `Áfram`. A right x shows no working, only `Rétt!`.
+- [ ] **Æfa and Beita end in a count**, `N af 7 rétt` and `N af 10 rétt`, and the menu keeps the
+      best one (`Lokið` for a section finished before this change). An Æfa problem counts when x
+      and pH were both right before either was printed, so a right pH worked from a printed x does
+      not count. Say if the two numbers should count one by one.
+- [ ] **Beita has a second try.** A first wrong answer gets the mistake or the method, never the
+      answer; a second prints `Rétt svar: …` with the worked solution. The solution used to show
+      after one wrong try. Some of the mistake sentences leave the answer one step away (`pH =
+14,00 − pOH` for a pOH, `Margfaldaðu með 100` for a fraction). Say if that is too close.
+- [ ] **An entry that is not a number uses no try**: an empty field, text the game cannot read, and
+      zero or less for x. In Beita a negative number is a wrong try, since the forgotten minus is
+      one of the mistakes it names.
+- [ ] **Skilja's six steps end in one `Áfram`, the last in `Byrja`**, which opens Æfa. The chips
+      above them are grey.
+- [ ] **No green or red outside the verdict.** The dissociation bar is indigo under the five per
+      cent line and amber over it (was green and red), and the boxes in Skilja and Nærmynd are
+      neutral.
+- [ ] **Hand checks.** Play Kanna, three Æfa problems and three Beita problems on a phone, on a
+      phone on its side and on a school laptop. In the browser checks at 360 by 640 and 375 by 548
+      a right x left the problem, the check and the pH field on one screen, and each verdict shared
+      the screen with its buttons; at 1366 by 768 and 1440 by 900 every state of Æfa and Beita fit
+      without scrolling, with the problem beside the step. With a screen reader: after `Athuga`
+      focus is on the verdict, after `Reyna aftur` in the field, and the line for an entry that is
+      not a number is read out.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The
@@ -1655,6 +1712,71 @@ _Hand checks_
       under the item; Stig 3's worked solution is read by scrolling.
 - [ ] With a screen reader: Stig 2's chain in the list of buttons, and a Stig 3 efficiency item,
       whose paths are a group of radio buttons.
+
+### C36. Mólhugtakið: the Kanna opening, counting by weighing (2026-12-22)
+
+A new first menu card in Mólhugtakið, for the weeks the spring course gives the mole (3.4): four
+predictions, then Mólvogin, a balance that also shows moles and particles. Claude drafted every
+word.
+
+**Wording to read**
+
+- [ ] **The four predictions**, each with its set-up, three options and an explanation
+      (`data/kanna.ts`), the menu card, Mólvogin's task and its status sentences, and the closing
+      summary. `atómmassaeining` and `amu`, `tala Avogadros`, `eind` and `formúlueining` are the
+      glossary's and the book's. The shop words are everyday ones: `byggingavöruverslun`,
+      `afgreiðslumaður`, `skrúfa`, `ró` (`rær`, `róm`, `róar`), `tylft`.
+
+**Rulings**
+
+- [ ] **The hardware shop.** The first two predictions count screws and nuts by weighing them, and
+      the atoms come third. Say if the class would rather start somewhere else (the book starts
+      from the atom).
+- [ ] **The samples.** 12,0 g of carbon beside 24,3 g of magnesium, a mole of each to the 0,1 g the
+      shop balance reads (both read 1,00 mól and 6,02 × 10²³), and then 10,0 g of copper beside
+      10,0 g of aluminium (0,16 and 0,37 mól). The single atoms are given as 12,011 and 24,305 amu,
+      as the game's periodic table prints them.
+- [ ] **What counts as a mole on Mólvogin.** The balance reads to 0,01 g and shows moles to three
+      decimals, and a weighing goes on the Mæliblað when the display reads 1,000 mól. Carbon has one
+      such mass (12,01 g), water two (18,01 and 18,02), salt five (58,42 to 58,46) and sucrose
+      thirty-four (342,13 to 342,46). No weighing is called right or wrong: the status line says
+      how many moles are on the pan and whether that is under or over. After four misses on one
+      substance it adds `Skoðaðu hvað eitt atóm vegur í amu.`
+- [ ] **Two substances are enough.** `Áfram` opens once two of the four (carbon, water, table salt,
+      sucrose) are on the Mæliblað. Say if it should ask for all four.
+- [ ] **`amu` for a molecule and a formula unit too**, as in `Ein formúlueining af borðsalti vegur
+58,440 amu.`
+- [ ] **Kanna is not counted** and shows `Lokið`, like Kanna in Stilla efnajöfnur and Lögmál Hess.
+      A new student comes back from any level to the Kanna card until Kanna or Stig 1 is done; a
+      student who had finished Stig 1 before this is not sent back to it.
+- [ ] **The three level cards are as they were.** The menu gained one `MenuCard`; moving the levels
+      onto the standard is the year-1 sweep's work, so the game is in `ALIGNED_FILES` by its three
+      new files and not in `ALIGNED`.
+
+**Fixed with it, no ruling needed**
+
+- [x] Sucrose's dative and genitive were `súkrósa/sykri` and `súkrósa/sykurs`, so every Stig 2 and
+      Stig 3 question about it read `af súkrósa/sykri`. The label lost its slash on 2026-11-15 and
+      the cases did not. Both are `súkrósa` now, as the book declines it, and `name-cases.test.tsx`
+      fails on a slash in any name form. Mólvogin takes its compound names from the same data.
+- [x] **Every section of Mólhugtakið starts at the top of the page on a laptop too.** The menu is
+      taller than a laptop screen, and Stig 2 opened from the bottom of it began with its heading
+      above the screen (the fault PR 223 fixes in Einingagreining). The standard states the rule
+      now; the other games get it as each is reworked. The desktop comparison reports the scroll
+      position; it is meant. The way back to the menu is unchanged.
+
+**Hand checks**
+
+- [ ] Play Kanna on a phone and on a school laptop. In the browser checks, at 360 by 640 the answer,
+      the picture, the explanation and `Áfram` are on screen after each prediction, and after a
+      weighing the balance, the status line and `Áfram` are. At 1366 by 768 no prediction scrolls;
+      on Mólvogin everything in use is on screen and the Mæliblað's last row ends at the fold. On a
+      small phone (375 by 548) and a phone on its side the balance scrolls out after a weighing, and
+      the status line carries the reading.
+- [ ] With a screen reader: each balance says what its display shows, and the status line is read
+      after a weighing. Focus stays on `Vigta` (or the field, after Enter), since a weighing is a
+      lab action and the student goes straight on to the next try. That is why Mólvogin is recorded
+      in `e2e/mobile-game-screens.ts` as paths and not as a loop.
 
 ## D. Work that needs no ruling
 

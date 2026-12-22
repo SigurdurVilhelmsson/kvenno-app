@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { NaermyndScreen } from '../components/NaermyndScreen';
 import { STEPS } from '../data/naermynd-steps';
@@ -52,11 +52,51 @@ describe('Nærmynd: hversu mikið klofnar?', () => {
         }
       });
       expectNoDecimalPoint(step.title);
-      fireEvent.click(screen.getByRole('button', { name: 'Næsta skref →' }));
+      // The bar says which scene this is, and one orange button goes on.
+      expect(document.querySelector('[aria-label*=" af "]')?.textContent).toBe(
+        `${i + 1}/${STEPS.length + 1}`
+      );
+      expect(screen.queryByRole('button', { name: 'Til baka í valmynd' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     });
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(
       `${STEPS.length + 1}. Kannaðu sjálf/ur`
     );
+  });
+
+  it('opens with the section bar, and ends on the way back to the menu', () => {
+    const onBack = vi.fn();
+    render(<NaermyndScreen onBack={onBack} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nærmynd');
+    // The first scene has no scene before it.
+    expect(
+      (screen.getByRole('button', { name: 'Fyrra skref' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    for (let i = 0; i < STEPS.length; i += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    }
+    // The last scene: no further scene, so the orange button leaves.
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Fyrra skref' }));
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(
+      `${STEPS.length}. ${STEPS[STEPS.length - 1].title}`
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps green and red out of the scenes', () => {
+    // They are the verdict's colours (docs/game-ux-standard.md), and no scene has one.
+    render(<NaermyndScreen onBack={() => {}} />);
+    for (let i = 0; i <= STEPS.length; i += 1) {
+      for (const el of document.querySelectorAll('[class]')) {
+        expect(el.getAttribute('class'), `scene ${i + 1}`).not.toMatch(
+          /\b(?:bg|text|border)-(?:green|red|emerald)-/
+        );
+      }
+      if (i < STEPS.length) fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    }
   });
 
   it('lets the student choose an acid and a concentration', () => {
