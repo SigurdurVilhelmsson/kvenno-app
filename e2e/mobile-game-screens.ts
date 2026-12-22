@@ -6962,7 +6962,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
-        { wait: 400 },
+        { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 400 },
       ],

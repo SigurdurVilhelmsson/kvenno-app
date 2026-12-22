@@ -95,6 +95,10 @@ is a `max-w-4xl` frame.
 A right answer on the second try counts. One given after the answer was printed does not (mobile-pass
 decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 
+`Athuga` comes back where `Reyna aftur` stood, so `PracticeActions` drops a press on it for 400 ms
+after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
+and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`.
+
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action

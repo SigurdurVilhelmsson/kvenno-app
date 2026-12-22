@@ -112,8 +112,29 @@ describe('PracticeActions', () => {
 
     pastGuard();
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    pastGuard();
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('drops the second tap of a double tap on Reyna aftur', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    // Athuga is back where the finger is, over the answer that was wrong.
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('takes a first Athuga at once', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
 
