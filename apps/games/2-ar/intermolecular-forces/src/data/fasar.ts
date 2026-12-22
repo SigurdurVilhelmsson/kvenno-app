@@ -90,7 +90,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
       },
       {
         text: 'Hann rýfur samgildu tengin í vatnssameindunum',
-        slip: 'Við bráðnun haldast sameindirnar heilar. Það eru kraftarnir milli þeirra sem gefa eftir.',
+        slip: 'Við bráðnun haldast sameindirnar heilar: bráðið vatn er enn H₂O.',
       },
     ],
     why: [
@@ -189,7 +189,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
       },
       {
         text: 'Fast efni',
-        slip: 'Við 50 °C er vatn langt fyrir ofan bræðslumark sitt; við svo lágan þrýsting er það gas.',
+        slip: 'Við 50 °C er vatn langt fyrir ofan bræðslumark sitt.',
       },
     ],
     why: [
@@ -230,7 +230,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
       { text: 'Það lækkar lítillega' },
       {
         text: 'Það hækkar lítillega',
-        slip: 'Svo er um flest efni, til dæmis CO₂, en ferill vatns hallar á hinn veginn.',
+        slip: 'Svo er um flest efni, til dæmis CO₂, en ferill vatns hallar ekki eins og þeirra.',
       },
       {
         text: 'Það breytist ekki',

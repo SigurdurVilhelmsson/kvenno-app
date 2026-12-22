@@ -3,12 +3,24 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { fireEvent, render, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import {
+  advance,
+  button,
+  playFasar,
+  playLausnir,
+  playLevel1,
+  playLevel2,
+  playLevel3,
+  read,
+  setTicks,
+  startLevel1,
+  startLevel2,
+} from './playthrough';
 import { ForceStrengthAnimation } from '../components/ForceStrengthAnimation';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
+import { molecules } from '../components/Level1';
 
 /**
  * Text defects this game shipped, each fixed and held here.
@@ -109,39 +121,73 @@ describe('source text', () => {
 /** Any number a student reads with a decimal point: a digit, a dot, a digit. */
 const DECIMAL_POINT = /\d\.\d/;
 
-/** What a student can read: the text, without the CSS inside the drawings' <style> blocks. */
-function visibleText(container: HTMLElement): string {
-  const copy = container.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll('style').forEach((el) => el.remove());
-  return copy.textContent ?? '';
+/**
+ * The text of a screen with a space between elements, so that the slot numbers `1.` `2.` `3.`
+ * of Stig 2, each in a box of its own, do not read as the decimals 1.2 and 2.3. Text inside one
+ * element is left whole. The drawings' <style> blocks are left out.
+ */
+function spaced(node: Node): string {
+  return [...node.childNodes]
+    .map((child) =>
+      child.nodeType === Node.TEXT_NODE
+        ? (child.textContent ?? '')
+        : child.nodeName.toLowerCase() === 'style'
+          ? ''
+          : ` ${spaced(child)} `
+    )
+    .join('');
 }
 
 describe('rendered text', () => {
   it('Stig 1 prints molar masses with a decimal comma and no English names', () => {
-    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
+    const { container, unmount } = startLevel1();
     expect(container.textContent).not.toMatch(/Forces|Dispersion|Dipole|Bonding|Hydrogen/);
 
-    fireEvent.click(view.getByRole('button', { name: /Hefja æfingar/ }));
     // The third molecule is HCl, 36,5 g/mol.
-    for (let i = 0; i < 2; i++) {
-      fireEvent.click(view.getByRole('button', { name: /Veikastur$/ }));
-      fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
-      fireEvent.click(view.getByRole('button', { name: 'Næsta sameind' }));
+    const hcl = molecules.findIndex((molecule) => molecule.formula === 'HCl');
+    expect(hcl).toBe(2);
+    for (let i = 0; i < hcl; i++) {
+      setTicks(container, molecules[i].correctIMFs);
+      fireEvent.click(button(container, 'Athuga'));
+      expect(read(container), molecules[i].formula).not.toMatch(DECIMAL_POINT);
+      advance(container);
     }
     expect(container.querySelector('.text-4xl')!.textContent).toBe('HCl');
     expect(container.textContent).toContain('M = 36,5 g/mól');
-    expect(visibleText(container)).not.toMatch(DECIMAL_POINT);
+    expect(read(container)).not.toMatch(DECIMAL_POINT);
     expect(container.textContent).not.toMatch(/Forces|Dispersion|Dipole|Bonding|Hydrogen/);
+    unmount();
   });
 
   it('Stig 2 prints molar masses with a decimal comma', () => {
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container, unmount } = startLevel2();
     // Problem 1 includes HCl.
     expect(container.textContent).toContain('M = 36,5');
     expect(container.textContent).toContain('36,5 g/mól');
-    expect(visibleText(container)).not.toMatch(DECIMAL_POINT);
+    expect(spaced(container)).not.toMatch(DECIMAL_POINT);
+    unmount();
   });
+
+  it.each([
+    ['Stig 1', playLevel1],
+    ['Stig 2', playLevel2],
+    ['Stig 3', playLevel3],
+    ['Fasabreytingar og fasarit', playFasar],
+    ['Samþynningareiginleikar', playLausnir],
+  ] as const)(
+    '%s shows no decimal point on any question, verdict or result',
+    (_, play) => {
+      // A wrong answer twice prints the answer and the whole explanation on every item.
+      for (const pick of ['correct', 'twice'] as const) {
+        const seen: string[] = [];
+        const run = play(() => pick, { after: (_, container) => seen.push(spaced(container)) });
+        expect(seen.length).toBeGreaterThanOrEqual(run.total);
+        for (const text of seen) expect(text).not.toMatch(DECIMAL_POINT);
+        expect(run.result).not.toMatch(DECIMAL_POINT);
+      }
+    },
+    30_000
+  );
 
   it('the force panel prints its energy ranges with a decimal comma and in Icelandic', () => {
     const { container } = render(<ForceStrengthAnimation animate={false} />);
@@ -149,10 +195,10 @@ describe('rendered text', () => {
     for (const force of ['London', 'Tvískauts-tvískauts', 'Vetnistengi']) {
       fireEvent.click(view.getByRole('button', { name: new RegExp(`${force}$`) }));
       if (force === 'London') expect(container.textContent).toContain('0,05 - 40 kJ/mól');
-      expect(visibleText(container)).not.toMatch(DECIMAL_POINT);
+      expect(read(container)).not.toMatch(DECIMAL_POINT);
       expect(container.textContent).not.toMatch(/Dispersion|Dipole|Hydrogen/);
     }
     fireEvent.click(view.getByRole('button', { name: 'Bera saman' }));
-    expect(visibleText(container)).not.toMatch(DECIMAL_POINT);
+    expect(read(container)).not.toMatch(DECIMAL_POINT);
   });
 });

@@ -2653,6 +2653,109 @@ rafeindaþéttleika fyrst, síðan athugaðu stök pör.` The menu keeps `Algeng
       angle step, where it is on screen with the question. At 1366 by 657 the 2D/3D switch above
       the drawing is cut off once the shape of PCl₅, SF₄ or ClF₃ is settled.
 
+**Millisameindakraftar: wording to read**
+
+- [ ] **Stig 1, a wrong first try** names the rule a wrong tick breaks and says only that
+      something is missing, never what or how many (`utils/slips.ts` in the game):
+      `Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar. Skautuð tengi gera sameind
+skautaða nema lögun hennar jafni þau út.`, `Vetnistengi krefjast H sem er tengt beint við F, O
+eða N.`, `Það sem þú valdir er rétt, en það vantar í svarið.`, `Það vantar líka í svarið.` A
+      second wrong try prints `Rétt svar: London-dreifikraftar og tvískauts-tvískauts kraftar.`
+      before the molecule's explanation. Under the question: `Veldu allt sem á við.`
+- [ ] **Stig 1's one hint**, the same for every molecule: `Farðu í gegnum kraftana einn í einu.
+London-kraftar eru alltaf til staðar. Tvískauts-tvískauts kraftar krefjast skautaðrar
+sameindar: skautuð tengi gera sameindina skautaða nema lögun hennar jafni þau út. Vetnistengi
+krefjast H sem er tengt beint við F, O eða N.`
+- [ ] **Stig 2, a wrong first try** counts the places and adds the problem's hint: `Ekkert efni er
+á réttum stað.`, `Eitt efni er á réttum stað.`, `Tvö efni eru á réttum stað.`, `Þrjú efni eru á
+réttum stað.` A second wrong try prints `Rétt svar: CH₄ < HCl < H₂O` before the explanation.
+      With the pool empty it reads `Öllum efnum hefur verið raðað`, and a placed compound's button
+      is named `Fjarlægja H₂O úr sæti 1` for a screen reader.
+- [ ] **Stig 3, seven wrong options' reasons reworded** so a first wrong try does not give the
+      answer: `Etanól er líka ólínuleg sameind, svo þetta greinir efnin ekki að.`, `Vatn er
+skautaðra, en það eitt skýrir ekki 160 °C mun.`, `Hver vatnssameind getur myndað allt að 4
+H-tengi og þetta net veldur seigju.`, `Gekkóar loða líka við fleti sem geta ekki myndað
+vetnistengi.`, `Stærðarmunurinn er lítill (60 á móti 44 g/mól) og skýrir ekki nærri 100 °C mun á
+suðumarki.`, `Vetnistengin gera vatn seigara en marga vökva, en sameindir þess eru mjög
+litlar.`, `Sápa myndar ekki tengi milli vatnssameinda; hún minnkar raunar yfirborðsspennu
+vatns.` The right options' reasons lost their leading `Rétt!`, which the verdict now says.
+- [ ] **Leysni, the six questions and what is seen:** `Leysist natríumklóríð (NaCl) í vatni?`,
+      `Leysist olía í vatni?`, `Leysist joð (I₂) í hexani?`, `Leysist sykur í hexani?`, `Leysist
+ammóníak (NH₃) í vatni?`, `Leysist etanól (C₂H₅OH) í hexani?`; the options `Já, leysist` and
+      `Nei, leysist ekki`; the beaker described as `einn samfelldur vökvi`, `fast efni á
+botninum` or `lag sem flýtur ofan á leysinum`. Hexane is `Óskautaður leysir með London-kröftum`
+      (it said hexane had only weak forces), and ethanol's reason reads `Etanól hefur tvo ólíka
+enda: skautaður O-H hópurinn leysist í vatni en kolvetniskeðjan í hexani. Það blandast báðum.`
+      where it used a word for "amphiphilic" that is in neither the book nor the glossary. The
+      menu card: `Spáðu hvort efni leysist í vatni eða hexani: líkt leysist í líku.`
+- [ ] **Fasabreytingar og fasarit, a wrong first number** names the slip without its size, or
+      else the method: `Bræðslan gleymdist: við 0 °C stendur hitastigið í stað og þar er q =
+n·ΔH(bræðslu).` (and the same for `Gufunin`, `Storknunin` and `Þéttingin`); `Leggðu saman
+varmann á hverjum kafla ferilsins: q = m·c·ΔT þar sem hitastigið breytist og q = n·ΔH þar sem
+það stendur í stað.`, `q = n · ΔH(bræðslu). Finndu fyrst mólfjöldann úr massanum.`,
+      `Clausius-Clapeyron: ln(P₂/P₁) = (ΔH/R)·(1/T₁ − 1/T₂), með T í kelvin.` Three choice reasons
+      were cut where they gave the answer: `Við bráðnun haldast sameindirnar heilar: bráðið vatn
+er enn H₂O.`, `Við 50 °C er vatn langt fyrir ofan bræðslumark sitt.`, `Svo er um flest efni,
+til dæmis CO₂, en ferill vatns hallar ekki eins og þeirra.`
+- [ ] **Samþynningareiginleikar, the methods under a wrong first number:** `Lögmál Raoults: P =
+X(leysis) · P°. Finndu fyrst mólbrot leysisins úr mólfjöldunum.`, `ΔTb = i · Kb · m. Bættu
+hækkuninni við suðumark hreins leysis.`, `ΔTf = i · Kf · m. Dragðu lækkunina frá frostmarki
+hreins leysis.`, `Π = M · R · T, með T í kelvin.` Three choice reasons reworded: `Glýserín er
+órokgjarnt: það gufar ekki upp úr lausninni.`, `Frostmarkið lækkar því meira sem i er stærra, og
+i fyrir NaCl, 1,9, er ekki það stærsta hér.` (and the same for `MgCl₂, 2,7`).
+- [ ] **Both practices** print `Rétt svar: 416 kJ.` before the worked calculation after a second
+      wrong try, and ask again, with no try used, for a field that holds no number: `Skrifaðu
+svarið sem tölu í kJ, t.d. 12,5.` (as before).
+
+**Millisameindakraftar: rulings**
+
+- [ ] **Stig 1's first verdict gives no count of what is missing**, though the standard says a
+      tick-box verdict gives counts. With three forces to tick, "one is missing" names it. Say
+      if the standard should say so, or the count should be given.
+- [ ] **What shows which forces act now waits for the last verdict**: the `Skautuð`/`Óskautuð`
+      and `H-F/O/N tengi` badges, the δ labels and dipole arrow, and the note on the mistake
+      made. Decision 72 put them after the check; with a second try they would answer it.
+- [ ] **The hydrogen bond is teal, not red**, on Stig 1's teaching page, in the force animation
+      and in the menu's table, since red now means a wrong answer and nothing else. The
+      strength chips (`veikur`, `miðlungs`, `sterkastur`) left the tick boxes, where they ranked
+      the forces beside the question; the teaching page and the menu's table keep the order.
+- [ ] **Stig 2: a second try keeps the order and tells how many places are right**, then the
+      hint; the measured boiling points are drawn only once the order is settled. The one
+      problem with two compounds has one try.
+- [ ] **Stig 3's `Dýpri skilningur` shows once a scenario is settled**, without a button to open
+      it; before, it was a link to press after answering.
+- [ ] **The solubility tool became the menu card `Leysni`: six fixed predictions, never
+      counted.** It was a free pick among twelve solute and solvent pairs under Stig 2's
+      rankings, a verdict in green or red and its own `n/m rétt`. The six are one of each kind:
+      salt, oil and ammonia in water; iodine, sugar and ethanol in hexane. The card shows
+      `Lokið` once all six are seen. Say if the other six pairs should come back.
+- [ ] **`Hvað eru millisameindakraftar (IMF)?` moved from the menu to the first page of Stig
+      1**, and the screen `Þú hefur lokið öllum stigum!` is gone. The menu keeps the table
+      `Tegundir millisameindakrafta` and `Af hverju millisameindakraftar?`.
+- [ ] **The two practices have second tries and keep their best count on the card** (`Æfing`,
+      `N af 10 rétt`); before, each item had one attempt and nothing was kept. A choice item's
+      first wrong verdict gives the picked option's reason; a number's gives the slip or the
+      method.
+- [ ] **Samþynningareiginleikar's kelvin slip assumes 37 °C**: the one osmosis item is at body
+      temperature, and the sentence for an answer worked out in °C says `37 °C = 310,15 K`. A
+      second osmosis item at another temperature would need it worked out.
+- [ ] **Nærmynd's step row reads `Fyrra skref` and `Áfram`**, the words the other games'
+      Nærmynd use.
+
+**Millisameindakraftar: hand checks**
+
+- [ ] Play two molecules of Stig 1, one ranking of Stig 2 and one item of each practice on a
+      phone and on a school laptop, once wrong and once right. In the browser checks every item
+      of every section had its start and `Athuga` on screen as it opened and its verdict with
+      `Næsta` after a check, at 360 by 640, 390 by 664, 1366 by 657 and 1440 by 789.
+- [ ] **On the small iPhone (375 by 548) the tallest items of the three levels need a short
+      scroll:** CH₄, CCl₄ and CHCl₃ in Stig 1 open on the question with the drawing above the
+      screen; four rankings of Stig 2 and two scenarios of Stig 3 leave `Athuga` up to 70 px
+      under the screen. The practices and Leysni fit. Say if that is acceptable; the fix would
+      be a smaller drawing or a pinned `Athuga`.
+- [ ] Open a molecule in 3D in Stig 1 on a phone and check the tick boxes and `Athuga` are still
+      within reach under the viewer.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched

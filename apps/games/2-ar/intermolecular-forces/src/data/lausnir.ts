@@ -101,7 +101,7 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       },
       {
         text: 'Glýserín gufar upp úr lausninni',
-        slip: 'Glýserín er órokgjarnt. Munurinn er að glýserín klofnar ekki en NaCl gefur tvær jónir.',
+        slip: 'Glýserín er órokgjarnt: það gufar ekki upp úr lausninni.',
       },
     ],
     why: [
@@ -203,11 +203,11 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       },
       {
         text: 'NaCl',
-        slip: 'NaCl gefur tvær jónir, en FeCl₃ gefur fjórar: Fe³⁺ og 3Cl⁻.',
+        slip: 'Frostmarkið lækkar því meira sem i er stærra, og i fyrir NaCl, 1,9, er ekki það stærsta hér.',
       },
       {
         text: 'MgCl₂',
-        slip: 'MgCl₂ gefur þrjár jónir, en FeCl₃ fjórar, og mælt i er 2,7 á móti 3,4.',
+        slip: 'Frostmarkið lækkar því meira sem i er stærra, og i fyrir MgCl₂, 2,7, er ekki það stærsta hér.',
       },
     ],
     why: [

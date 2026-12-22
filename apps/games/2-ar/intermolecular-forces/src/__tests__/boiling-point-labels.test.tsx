@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { Level2 } from '../components/Level2';
+import { clockPastNextGuard } from './next-guard-clock';
+import { button, setOrder, startLevel2 } from './playthrough';
+import { problems } from '../components/Level2';
 
 /**
  * After a boiling-point ranking, Level 2 draws one bar per compound and printed its
@@ -14,24 +16,48 @@ import { Level2 } from '../components/Level2';
  * On phones the temperature now sits in its own grid column beside the bar. This test holds
  * the structural half of that (jsdom has no layout, so it cannot see the clipping itself):
  * every temperature must also be printed somewhere no clipping track can cut it.
+ *
+ * The bars are the answer to the ranking, so they wait for the last verdict: a first wrong
+ * try leaves a second, and must not draw them (docs/game-ux-standard.md).
  */
+
+const TEMPS = ['-161°C', '-85°C', '100°C'];
+
+// Reyna aftur ignores a press within 400 ms of appearing; this test presses it at once.
+clockPastNextGuard();
+
 describe('Level 2 boiling-point bars', () => {
   it('prints each temperature outside the clipping bar track', () => {
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container, unmount } = startLevel2();
     const view = within(container);
 
-    // Problem 1: place the three compounds in any order and check.
-    const pool = () =>
-      [
-        ...view.getByText('Tiltæk efni:').parentElement!.querySelectorAll('button'),
-      ] as HTMLElement[];
-    while (pool().length > 0) fireEvent.click(pool()[0]);
-    fireEvent.click(view.getByRole('button', { name: 'Athuga röðun' }));
+    // Problem 1, boiling point low to high: CH₄ < HCl < H₂O.
+    setOrder(container, 0, problems[0].correctOrder);
+    fireEvent.click(button(container, 'Athuga'));
 
-    for (const temp of ['-161°C', '-85°C', '100°C']) {
+    for (const temp of TEMPS) {
       const hits = view.getAllByText(temp);
       const unclipped = hits.filter((el) => !el.closest('.overflow-hidden'));
       expect(unclipped, temp).toHaveLength(1);
     }
+    unmount();
+  });
+
+  it('keeps the temperatures back after a first wrong try', () => {
+    const { container, unmount } = startLevel2();
+    const view = within(container);
+
+    setOrder(container, 0, [...problems[0].correctOrder].reverse());
+    fireEvent.click(button(container, 'Athuga'));
+    expect(container.textContent).toContain('Rangt');
+    for (const temp of TEMPS) expect(view.queryAllByText(temp), temp).toHaveLength(0);
+    expect(container.textContent).not.toContain('Raunveruleg suðumörk');
+
+    // A second wrong try settles the problem, and the measured values come with the answer.
+    fireEvent.click(button(container, 'Reyna aftur'));
+    fireEvent.click(button(container, 'Athuga'));
+    expect(container.textContent).toContain('Raunveruleg suðumörk');
+    for (const temp of TEMPS) expect(view.getAllByText(temp).length, temp).toBeGreaterThan(0);
+    unmount();
   });
 });

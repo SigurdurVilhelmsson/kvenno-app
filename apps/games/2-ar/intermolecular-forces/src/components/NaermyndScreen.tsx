@@ -8,9 +8,10 @@
  * which is the point: evaporating and boiling separate molecules, they do not break them.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { focusTarget, formatDecimal, revealTop } from '@shared/utils';
+import { ActionButton, SectionBar } from '@shared/components';
+import { focusTarget, formatDecimal, revealTop, useArmedAfter, useIsWide } from '@shared/utils';
 
 import { STEPS } from '../data/naermynd-steps';
 import { LIQUIDS, type Liquid } from '../data/vapour-pressure';
@@ -113,16 +114,17 @@ interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+export const NAERMYND_TITLE = 'Nærmynd';
+
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [chosen, setChosen] = useState<Liquid['id']>('etanol');
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
-
-  useLayoutEffect(() => {
-    focusTarget(headingRef.current);
-  }, []);
+  // The way on stays in one place from step to step, so the second tap of a double tap must
+  // not take a second step, or leave the screen from the last one.
+  const armed = useArmedAfter(400, stepIndex);
+  const wide = useIsWide();
 
   useEffect(() => {
     if (firstStep.current) {
@@ -135,33 +137,112 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
 
   const step = STEPS[stepIndex];
   const flasks: Liquid['id'][] = step.flasks ?? ['vatn', chosen];
+  // Beside the text on a laptop the flasks have half the width, so four of them stand two by
+  // two there.
   const cols =
     flasks.length === 1
       ? 'max-w-56 grid-cols-1'
       : flasks.length === 2
         ? 'max-w-md grid-cols-2'
-        : 'max-w-3xl grid-cols-2 sm:grid-cols-4';
+        : wide
+          ? 'max-w-md grid-cols-2'
+          : 'max-w-3xl grid-cols-2 sm:grid-cols-4';
+
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="mb-3 text-xl font-bold text-warm-800 phone:mb-2 phone:text-base">
+        {stepIndex + 1}. {step.title}
+      </h3>
+    </div>
+  );
+
+  const picker = step.flasks === null && (
+    <fieldset className="mb-3 rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
+      <legend className="px-1 text-sm font-semibold text-teal-900">Vökvi við hlið vatns</legend>
+      <div className="flex flex-wrap gap-2">
+        {LIQUIDS.filter((l) => l.id !== 'vatn').map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => setChosen(l.id)}
+            aria-pressed={l.id === chosen}
+            className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
+              l.id === chosen
+                ? 'border-teal-700 bg-teal-700 text-white'
+                : 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100'
+            }`}
+          >
+            {l.name}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+
+  const view = (
+    <>
+      <div className={`mx-auto mb-2 grid gap-3 phone:gap-2 ${cols}`}>
+        {flasks.map((id) => {
+          const l = liquid(id);
+          return (
+            <figure key={id} className="rounded-xl border border-warm-200 p-2">
+              <Flask id={id} boil={!!step.boil} />
+              <figcaption aria-live="polite" className="mt-1 text-center text-sm text-warm-800">
+                <span className="font-semibold">{l.name}</span> {l.formula}
+                <br />
+                {step.boil
+                  ? '100 °C'
+                  : `${formatDecimal(l.kPa, l.decimals)} kPa, ${sameindir(vapourCount(id))}`}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+      <p className="mb-3 text-xs text-warm-500">
+        {step.boil
+          ? 'Bólurnar eru ekki teiknaðar á kvarða.'
+          : `Hver sameind í gufunni stendur fyrir ${PER_KPA} kPa; í raun er gufan miklu þynnri en vökvinn.`}{' '}
+        Rautt er súrefni, grátt kolefni og hvítt vetni; vetnisatómin á kolefninu eru ekki teiknuð.
+        Gufunarþrýstingurinn er úr bókinni (kafli 10 og viðauki).
+      </p>
+    </>
+  );
+
+  const body = <div className="mb-4 space-y-3 leading-relaxed text-warm-800">{step.body}</div>;
+
+  // The step row: grey goes back a step, orange goes on. The last step's way on is the menu.
+  // No label carries an arrow (docs/game-ux-standard.md).
+  const stepRow = (
+    <div className="flex gap-3 phone:gap-2">
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton onClick={armed(() => setStepIndex((i) => i + 1))}>Áfram</ActionButton>
+      ) : (
+        <ActionButton onClick={armed(onBack)}>Til baka í valmynd</ActionButton>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
+      <div className="mx-auto max-w-4xl">
+        <SectionBar
+          title={NAERMYND_TITLE}
+          onBack={onBack}
+          position={{ current: stepIndex + 1, total: STEPS.length }}
+        />
+      </div>
       <div className="mx-auto max-w-4xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="min-w-0 text-2xl font-bold text-warm-800 phone:text-base"
-          >
-            Nærmynd: gufa yfir vökva
-          </h2>
-          <button
-            type="button"
-            onClick={onBack}
-            className="shrink-0 text-sm text-warm-600 hover:text-warm-800 pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            ← Til baka
-          </button>
-        </div>
-
+        <h2 className="mb-3 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-lg">
+          Gufa yfir vökva
+        </h2>
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
           <ol className="flex flex-wrap gap-1.5">
             {STEPS.map((s, i) => (
@@ -173,8 +254,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   title={s.title}
                   className={`h-9 min-w-9 rounded-lg border-2 px-2 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-teal-200 bg-white text-teal-800 hover:bg-teal-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
@@ -187,91 +268,28 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        <div ref={stepTopRef} className="scroll-mt-4">
-          <h3 tabIndex={-1} className="mb-3 text-xl font-bold text-warm-800 phone:text-lg">
-            {stepIndex + 1}. {step.title}
-          </h3>
-        </div>
-
-        {step.flasks === null && (
-          <fieldset className="mb-3 rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
-            <legend className="px-1 text-sm font-semibold text-teal-900">
-              Vökvi við hlið vatns
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {LIQUIDS.filter((l) => l.id !== 'vatn').map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => setChosen(l.id)}
-                  aria-pressed={l.id === chosen}
-                  className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
-                    l.id === chosen
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100'
-                  }`}
-                >
-                  {l.name}
-                </button>
-              ))}
+        {/* On a laptop the flasks sit beside the step's text and its way on, so the drawing,
+            the reading and Áfram are on one screen at 1366 by 768. A phone keeps the order it
+            had: heading, picker, flasks, text, step row. */}
+        {wide ? (
+          <div className="grid grid-cols-2 items-start gap-6">
+            <div>{view}</div>
+            <div>
+              {heading}
+              {picker}
+              {body}
+              {stepRow}
             </div>
-          </fieldset>
+          </div>
+        ) : (
+          <>
+            {heading}
+            {picker}
+            {view}
+            {body}
+            {stepRow}
+          </>
         )}
-
-        <div className={`mx-auto mb-2 grid gap-3 phone:gap-2 ${cols}`}>
-          {flasks.map((id) => {
-            const l = liquid(id);
-            return (
-              <figure key={id} className="rounded-xl border border-warm-200 p-2">
-                <Flask id={id} boil={!!step.boil} />
-                <figcaption aria-live="polite" className="mt-1 text-center text-sm text-warm-800">
-                  <span className="font-semibold">{l.name}</span> {l.formula}
-                  <br />
-                  {step.boil
-                    ? '100 °C'
-                    : `${formatDecimal(l.kPa, l.decimals)} kPa, ${sameindir(vapourCount(id))}`}
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-        <p className="mb-3 text-xs text-warm-500">
-          {step.boil
-            ? 'Bólurnar eru ekki teiknaðar á kvarða.'
-            : `Hver sameind í gufunni stendur fyrir ${PER_KPA} kPa; í raun er gufan miklu þynnri en vökvinn.`}{' '}
-          Rautt er súrefni, grátt kolefni og hvítt vetni; vetnisatómin á kolefninu eru ekki teiknuð.
-          Gufunarþrýstingurinn er úr bókinni (kafli 10 og viðauki).
-        </p>
-
-        <div className="mb-4 space-y-3 leading-relaxed text-warm-800">{step.body}</div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            disabled={stepIndex === 0}
-            className="min-w-24 flex-1 rounded-xl border-2 border-teal-300 px-4 py-3 font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40"
-          >
-            ← Fyrra skref
-          </button>
-          {stepIndex < STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => setStepIndex((i) => i + 1)}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Næsta skref →
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Til baka í valmynd
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

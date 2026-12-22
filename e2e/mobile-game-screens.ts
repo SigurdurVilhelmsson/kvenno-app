@@ -6246,22 +6246,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '2-ar/intermolecular-forces': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 200,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     // Nærmynd, the particle view (2026-11-15): water's vapour, the alcohol series and
     // boiling water.
     {
       name: 'Nærmynd — vatn',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [{ css: '[data-level-card="naermynd"]' }, { wait: 300 }],
     },
     {
       name: 'Nærmynd — alkóhólaröðin',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        { css: '[data-level-card="naermynd"]' },
         { wait: 300 },
         { clickRole: ['button', '3. Alkóhólaröðin'] },
         { wait: 600 },
@@ -6270,265 +6266,460 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — vatn sýður',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        { css: '[data-level-card="naermynd"]' },
         { wait: 300 },
         { clickRole: ['button', '4. Vatn sýður'] },
         { wait: 600 },
       ],
     },
-    // Fasabreytingar og fasarit (2026-11-15): its Skilja with the heating curve and the phase
-    // diagram, the first question, and the feedback for the plateaus left out.
+    // Leysni (2026-12-22): six predictions, "líkt leysist í líku". Never counted.
     {
-      name: 'Fasar — skilja',
-      steps: [{ clickRole: ['button', 'Fasabreytingar og fasarit'] }, { wait: 300 }],
+      name: 'Leysni — spá',
+      steps: [{ css: '[data-level-card="leysni"]' }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ clickRole: ['radio', 'Nei, leysist ekki'] }],
+        verdict: { text: 'Spáin stóðst ekki' },
+        next: { role: 'button', name: 'Áfram' },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
     },
     {
-      name: 'Fasar — æfa',
+      name: 'Leysni — spáin stóðst',
       steps: [
-        { clickRole: ['button', 'Fasabreytingar og fasarit'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+        { css: '[data-level-card="leysni"]' },
+        { clickRole: ['radio', 'Já, leysist'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Fasar — endurgjöf',
+      // The second beaker: oil on water, a layer that does not mix.
+      name: 'Leysni — olía í vatni',
       steps: [
-        { clickRole: ['button', 'Fasabreytingar og fasarit'] },
+        { css: '[data-level-card="leysni"]' },
+        { clickRole: ['radio', 'Já, leysist'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['radio', 'Já, leysist'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
         { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+      ],
+    },
+    {
+      name: 'Leysni — lokið',
+      steps: [
+        { css: '[data-level-card="leysni"]' },
+        ...Array.from({ length: 6 }, (): ScreenStep[] => [
+          { clickRole: ['radio', 'Já, leysist'] },
+          { clickRole: ['button', 'Sjá hvað gerist'] },
+          { wait: 450 },
+          { clickRole: ['button', 'Áfram'] },
+        ]).flat(),
         { wait: 300 },
+      ],
+    },
+    // Stig 1: which forces act in a molecule. Tick boxes, a second try, then the answer.
+    {
+      name: 'Stig 1 — kynning',
+      steps: [{ css: '[data-level-card="1"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 1 — samanburður krafta',
+      steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Bera saman'] }],
+    },
+    {
+      name: 'Stig 1 — valinn kraftur',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { css: '[aria-label="Veldu krafttegund"] button:nth-child(2)' },
+      ],
+    },
+    {
+      name: 'Stig 1 — spurning',
+      steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 1 — spurning með vísbendingu',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // H₂O comes first, and London alone is wrong for it.
+      name: 'Stig 1 — rangt svar, endurgjöf',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['checkbox', 'London-dreifikraftar'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The longest verdict: the answer, the explanation and the misconception note, with
+      // the polarity badges and the dipole drawn.
+      name: 'Stig 1 — annað rangt svar, svarið prentað',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['checkbox', 'London-dreifikraftar'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Reyna aftur ignores a press within 400 ms of appearing, and Athuga one within
+        // 400 ms of Reyna aftur. The tick stays.
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — rétt svar, endurgjöf',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['checkbox', 'London-dreifikraftar'] },
+        { clickRole: ['checkbox', 'Tvískauts-tvískauts kraftar'] },
+        { clickRole: ['checkbox', 'Vetnistengi'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — leikur',
+      steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }],
+      loop: {
+        prompt: { text: 'Hvaða millisameindakraftar eru til staðar' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['checkbox', 'London-dreifikraftar'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The tick stays, and Athuga ignores a press within 400 ms of Reyna aftur.
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        // Not the 548 px phone: the tallest molecules (CH₄, CCl₄, CHCl₃) with the question,
+        // the three boxes and Athuga are more than it holds, and the page then shows the
+        // question down to Athuga with the top of the drawing above the screen.
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    {
+      // London alone on all ten: right for the three nonpolar molecules.
+      name: 'Stig 1 — niðurstaða',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { clickRole: ['button', 'Byrja'] },
+        ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
+          // Athuga ignores a press within 400 ms of Næsta, and Næsta one within 400 ms of
+          // appearing.
+          { wait: 450 },
+          { clickRole: ['checkbox', 'London-dreifikraftar'] },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 450 },
+          { clickRole: ['button', i < 9 ? 'Næsta' : 'Sjá niðurstöður'] },
+        ]).flat(),
+        { wait: 300 },
+      ],
+    },
+    // Stig 2: rank three compounds by a property. The pool is shuffled, so each compound is
+    // tapped by name. The first problem is CH₄ < HCl < H₂O by boiling point.
+    {
+      name: 'Stig 2 — röðun',
+      steps: [
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Vatn'] },
+        { clickRole: ['button', 'Vetnisklóríð'] },
+        { clickRole: ['button', 'Metan'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — vísbending',
+      steps: [
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — röng röðun, endurgjöf',
+      steps: [
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Vatn'] },
+        { clickRole: ['button', 'Vetnisklóríð'] },
+        { clickRole: ['button', 'Metan'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The answer, the explanation and the measured boiling points as bars.
+      name: 'Stig 2 — röng röðun tvisvar, svarið og suðumörkin',
+      steps: [
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Vatn'] },
+        { clickRole: ['button', 'Vetnisklóríð'] },
+        { clickRole: ['button', 'Metan'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        // The order stays, and Athuga ignores a press within 400 ms of Reyna aftur.
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — rétt röðun',
+      steps: [
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Metan'] },
+        { clickRole: ['button', 'Vetnisklóríð'] },
+        { clickRole: ['button', 'Vatn'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — leikur',
+      steps: [{ css: '[data-level-card="2"]' }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { clickRole: ['button', 'Vatn'] },
+          { clickRole: ['button', 'Vetnisklóríð'] },
+          { clickRole: ['button', 'Metan'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        // Not the 548 px phone: four of the ten problems (a long formula, or four compounds)
+        // leave Athuga under the screen there. Every problem fits 360 by 640.
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    // Stig 3: one answer of four, shuffled, so each option is named. The first question is
+    // ethanol against dimethyl ether.
+    {
+      name: 'Stig 3 — spurning',
+      steps: [{ css: '[data-level-card="3"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 3 — spurning með vísbendingu',
+      steps: [
+        { css: '[data-level-card="3"]' },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — rangt svar, endurgjöf',
+      steps: [
+        { css: '[data-level-card="3"]' },
+        { clickRole: ['radio', 'Etanól er þyngra'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — annað rangt svar, svarið og dýpri skilningur',
+      steps: [
+        { css: '[data-level-card="3"]' },
+        { clickRole: ['radio', 'Etanól er þyngra'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
+        { wait: 450 },
+        { clickRole: ['radio', 'Dímetýleter er ólínuleg sameind'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — rétt svar og dýpri skilningur',
+      steps: [
+        { css: '[data-level-card="3"]' },
+        { clickRole: ['radio', 'Etanól hefur O-H hóp sem myndar vetnistengi'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — leikur',
+      steps: [{ css: '[data-level-card="3"]' }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Etanól er þyngra'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { wait: 450 },
+            { clickRole: ['radio', 'Dímetýleter er ólínuleg sameind'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        // Not the 548 px phone: the first and the fourth question, with their scenario and
+        // four options, are taller than it, and the card then stays at its top.
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    // Fasabreytingar og fasarit (2026-11-15), a practice beside the levels: its teaching page
+    // with the heating curve and the phase diagram, the first question, the slip for the
+    // plateaus left out, and the answer with its working.
+    {
+      name: 'Fasar — kennsla',
+      steps: [{ css: '[data-level-card="fasar"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Fasar — spurning',
+      steps: [
+        { css: '[data-level-card="fasar"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Fasar — svar sem ekki verður lesið',
+      steps: [
+        { css: '[data-level-card="fasar"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[inputmode="decimal"]', 'mikið'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Fasar — rangt svar, endurgjöf',
+      steps: [
+        { css: '[data-level-card="fasar"]' },
+        { clickRole: ['button', 'Byrja'] },
         { fill: ['input[inputmode="decimal"]', '65,7'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
-    // Samþynningareiginleikar (2026-11-15): its Skilja, the first question, and the feedback
-    // for the vapour-pressure drop given as the pressure.
     {
-      name: 'Samþynning — skilja',
-      steps: [{ clickRole: ['button', 'Samþynningareiginleikar'] }, { wait: 300 }],
-    },
-    {
-      name: 'Samþynning — æfa',
+      name: 'Fasar — annað rangt svar, svarið og útreikningurinn',
       steps: [
-        { clickRole: ['button', 'Samþynningareiginleikar'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+        { css: '[data-level-card="fasar"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[inputmode="decimal"]', '65,7'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        // The number stays, and Athuga ignores a press within 400 ms of Reyna aftur.
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Samþynning — endurgjöf',
+      // The second question is a choice of four, shuffled.
+      name: 'Fasar — val, rangt svar',
       steps: [
-        { clickRole: ['button', 'Samþynningareiginleikar'] },
+        { css: '[data-level-card="fasar"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[inputmode="decimal"]', '415'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Hann eykur hreyfiorku sameindanna'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+      ],
+    },
+    {
+      name: 'Fasar — leikur',
+      steps: [{ css: '[data-level-card="fasar"]' }, { clickRole: ['button', 'Byrja'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['input[inputmode="decimal"]', '65,7'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+        together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
+      },
+    },
+    // Samþynningareiginleikar (2026-11-15): its teaching page, the first question, and the
+    // slip for the vapour-pressure drop given as the pressure.
+    {
+      name: 'Samþynning — kennsla',
+      steps: [{ css: '[data-level-card="lausnir"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Samþynning — spurning',
+      steps: [
+        { css: '[data-level-card="lausnir"]' },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
+      ],
+    },
+    {
+      name: 'Samþynning — rangt svar, endurgjöf',
+      steps: [
+        { css: '[data-level-card="lausnir"]' },
+        { clickRole: ['button', 'Byrja'] },
         { fill: ['input[inputmode="decimal"]', '0,036'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — kynning',
+      name: 'Samþynning — annað rangt svar, svarið og útreikningurinn',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Greina IMF tegundir'],
-        },
+        { css: '[data-level-card="lausnir"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[inputmode="decimal"]', '0,036'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — samanburður krafta',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Greina IMF tegundir'],
-        },
-        {
-          clickRole: ['button', 'Bera saman'],
-        },
-      ],
-    },
-    {
-      name: 'Stig 1 — valinn kraftur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Greina IMF tegundir'],
-        },
-        {
-          css: '[aria-label="Veldu krafttegund"] button:nth-child(2)',
-        },
-      ],
-    },
-    {
-      name: 'Stig 1 — spurning með vísbendingu',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Greina IMF tegundir'],
-        },
-        {
-          clickRole: ['button', 'Hefja æfingar'],
-        },
-        {
-          clickRole: ['button', 'Sýna vísbendingu'],
-        },
-      ],
-    },
-    {
-      name: 'Stig 1 — endurgjöf',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Greina IMF tegundir'],
-        },
-        {
-          clickRole: ['button', 'Hefja æfingar'],
-        },
-        {
-          clickRole: ['button', 'London-dreifikraftar'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-      ],
-    },
-    {
-      name: 'Stig 1 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Greina IMF tegundir'],
-        },
-        {
-          clickRole: ['button', 'Hefja æfingar'],
-        },
-      ],
-      loop: {
-        prompt: { text: 'Hvaða millisameindakraftar eru til staðar' },
-        action: { role: 'button', name: 'Athuga svar' },
-        // H₂O comes first, and London alone is wrong for it: the longest feedback, with
-        // the misconception note.
-        answer: [{ clickRole: ['button', 'London-dreifikraftar'] }],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Næsta sameind' },
-        // In landscape the feedback is taller than the screen, so Næsta is one scroll
-        // below the verdict there (design §5); §6.2.10 still holds the loop usable.
-        viewports: ['android', 'iphone', 'se'],
-        scrollsToAction: 1,
-      },
-    },
-    {
-      name: 'Stig 2 — röðun',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Raða eftir eiginleikum'],
-        },
-        {
-          css: 'div:has(> div:text-is("Tiltæk efni:")) button',
-        },
-        {
-          css: 'div:has(> div:text-is("Tiltæk efni:")) button',
-        },
-        {
-          css: 'div:has(> div:text-is("Tiltæk efni:")) button',
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Raða eftir eiginleikum'],
-        },
-      ],
+      name: 'Samþynning — leikur',
+      steps: [{ css: '[data-level-card="lausnir"]' }, { clickRole: ['button', 'Byrja'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga röðun' },
-        // Each tap moves the first compound left in the pool into the next slot.
-        answer: [
-          { css: 'div:has(> div:text-is("Tiltæk efni:")) button' },
-          { css: 'div:has(> div:text-is("Tiltæk efni:")) button' },
-          { css: 'div:has(> div:text-is("Tiltæk efni:")) button' },
-        ],
-        verdict: { css: '#imf-l2-verdict' },
-        next: { role: 'button', name: 'Næsta verkefni' },
-        // In landscape the feedback is taller than the screen, so Næsta is one scroll
-        // below the verdict there (design §5); §6.2.10 still holds the loop usable.
-        viewports: ['android', 'iphone', 'se'],
-        scrollsToAction: 1,
-      },
-    },
-    {
-      name: 'Stig 2 — endurgjöf',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Raða eftir eiginleikum'],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['input[inputmode="decimal"]', '0,036'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
         },
-        {
-          css: 'div:has(> div:text-is("Tiltæk efni:")) button',
-        },
-        {
-          css: 'div:has(> div:text-is("Tiltæk efni:")) button',
-        },
-        {
-          css: 'div:has(> div:text-is("Tiltæk efni:")) button',
-        },
-        {
-          clickRole: ['button', 'Athuga röðun'],
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — leysni, niðurstaða',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Raða eftir eiginleikum'],
-        },
-        {
-          clickRole: ['button', 'NaCl'],
-        },
-        {
-          clickRole: ['button', '(Skautað)'],
-        },
-        {
-          clickRole: ['button', 'Nei, leysist ekki'],
-        },
-        {
-          wait: 1800,
-        },
-      ],
-    },
-    {
-      name: 'Stig 3 — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Flókin greining'],
-        },
-      ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ css: '.space-y-3 > button' }],
-        verdict: { css: '#imf-l3-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
-        scrollsToAction: 1,
+        typed: true,
+        together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
       },
-    },
-    {
-      name: 'Stig 3 — endurgjöf og dýpri skilningur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Flókin greining'],
-        },
-        {
-          css: '.space-y-3 > button',
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          clickRole: ['button', 'Dýpri skilningur'],
-        },
-      ],
     },
   ],
   '2-ar/organic-nomenclature': [

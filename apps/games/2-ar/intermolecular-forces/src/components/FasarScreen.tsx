@@ -1,27 +1,17 @@
 /**
  * Fasabreytingar og fasarit: phase changes, heating curves and phase diagrams (book ch. 10.3,
- * m68768, and 10.4, m68769). Skilja and an ungraded Kanna come first, then Æfa: ten items from
- * the book, one attempt each, ending `N af M rétt` with no running score. Every number key is
- * worked out by `engine/fasar.ts`; a wrong answer shows the working and, where it can be told,
- * the slip behind it.
+ * m68768, and 10.4, m68769). A teaching page with an ungraded heating curve comes first, then
+ * ten items from the book on the shared practice loop (`PracticeSection`), ending `N af M
+ * rétt`. Every number key is worked out by `engine/fasar.ts`. A first wrong answer gets the
+ * slip behind it, where it can be told, or the method; the key and the working come with the
+ * last verdict.
  */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { Header } from '@shared/components';
-import {
-  DECIMAL_INPUT_PROPS,
-  focusTarget,
-  formatDecimal,
-  molarMassOf,
-  parseStudentNumber,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
+import { formatDecimal, molarMassOf } from '@shared/utils';
 
+import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 import { FASAR_ITEMS, type FasarItem, type NumericItem } from '../data/fasar';
 import {
   WATER,
@@ -35,9 +25,7 @@ import {
   type Step,
 } from '../engine/fasar';
 
-interface Props {
-  onBack: () => void;
-}
+export const FASAR_TITLE = 'Fasabreytingar og fasarit';
 
 /** Three significant figures, with a decimal comma. */
 export const sig3 = (x: number) => formatDecimal(Number(x.toPrecision(3)));
@@ -63,7 +51,7 @@ export function answerOf(item: FasarItem): number | string {
   return isNumeric(item) ? numericAnswer(item) : item.options[0].text;
 }
 
-/** The slip behind a wrong number, where it can be told. */
+/** The slip behind a wrong number, where it can be told. It never states the key. */
 export function numberSlip(item: NumericItem, value: number): string | null {
   const key = numericAnswer(item);
   const near = (x: number) => closeTo(value, x);
@@ -75,11 +63,18 @@ export function numberSlip(item: NumericItem, value: number): string | null {
       const changes = steps.filter((s) => s.kind === 'hamskipti');
       if (near(warmOnly))
         return 'Þú reiknaðir aðeins hitunina, q = m·c·ΔT. Hamskiptin taka líka varma: q = n·ΔH á hverri sléttu ferilsins.';
+      // What was left out is named with its relation, never with its amount: a first wrong
+      // verdict does not hand over a term of the answer.
       for (const c of changes) {
-        if (near(key - sign * c.q))
-          return c.from === WATER.melts
-            ? `Bræðslan gleymdist: ${sig3(Math.abs(c.q))} kJ við 0 °C.`
-            : `Gufunin gleymdist: ${sig3(Math.abs(c.q))} kJ við 100 °C.`;
+        if (!near(key - sign * c.q)) continue;
+        const melting = c.from === WATER.melts;
+        if (item.released)
+          return melting
+            ? 'Storknunin gleymdist: við 0 °C stendur hitastigið í stað og þar losnar q = n·ΔH(bræðslu).'
+            : 'Þéttingin gleymdist: við 100 °C stendur hitastigið í stað og þar losnar q = n·ΔH(gufunar).';
+        return melting
+          ? 'Bræðslan gleymdist: við 0 °C stendur hitastigið í stað og þar er q = n·ΔH(bræðslu).'
+          : 'Gufunin gleymdist: við 100 °C stendur hitastigið í stað og þar er q = n·ΔH(gufunar).';
       }
       if (item.released && near(-key))
         return 'Spurt er um varmann sem losnar, svo svarið er jákvæð tala.';
@@ -144,6 +139,42 @@ export function working(item: FasarItem): string[] {
   }
 }
 
+/** The method of a numeric item: said after a first wrong try whose slip cannot be told. */
+export function methodOf(item: NumericItem): string {
+  switch (item.kind) {
+    case 'vatn':
+      return 'Leggðu saman varmann á hverjum kafla ferilsins: q = m·c·ΔT þar sem hitastigið breytist og q = n·ΔH þar sem það stendur í stað.';
+    case 'braedsla':
+      return 'q = n · ΔH(bræðslu). Finndu fyrst mólfjöldann úr massanum.';
+    case 'gufunarvermi':
+      return 'Clausius-Clapeyron: ln(P₂/P₁) = (ΔH/R)·(1/T₁ − 1/T₂), með T í kelvin.';
+  }
+}
+
+/** An item as the shared practice loop asks it. */
+export function asked(item: FasarItem): Asked {
+  const base = {
+    id: item.id,
+    setting: item.setting,
+    question: item.question,
+    source: item.source,
+    working: working(item),
+  };
+  if (!isNumeric(item)) return { ...base, kind: 'val', options: item.options };
+  const key = numericAnswer(item);
+  return {
+    ...base,
+    kind: 'tala',
+    unit: item.unit,
+    answer: sig3(key),
+    isRight: (value) => closeTo(value, key),
+    slip: (value) => numberSlip(item, value),
+    method: methodOf(item),
+  };
+}
+
+const ITEMS = FASAR_ITEMS.map(asked);
+
 const KANNA_MASS = 100;
 const KANNA_FROM = -20;
 const KANNA_TO = 120;
@@ -169,9 +200,9 @@ function Kanna() {
       aria-labelledby="fasar-kanna"
       className="space-y-3 rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 phone:p-3"
     >
-      <h3 id="fasar-kanna" className="text-lg font-bold text-teal-800">
+      <h2 id="fasar-kanna" className="text-lg font-bold text-teal-800">
         Kannaðu: hitunarferill vatns
-      </h3>
+      </h2>
       <p className="text-sm text-teal-900">
         {KANNA_MASS} g af ís við {KANNA_FROM} °C eru hituð jafnt og þétt. Bættu við varma og fylgstu
         með hitastiginu.
@@ -276,356 +307,90 @@ function PhaseDiagram() {
   );
 }
 
-export function FasarScreen({ onBack }: Props) {
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const startRef = useRef<HTMLHeadingElement>(null);
-  useScreenTop(phase, { anyWidth: true, focus: phase === 'skilja' ? titleRef : startRef });
-  useLayoutEffect(() => {
-    focusTarget(titleRef.current);
-  }, []);
-
-  const [index, setIndex] = useState(0);
-  const [typed, setTyped] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<'rett' | 'rangt' | null>(null);
-  const [slip, setSlip] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [correct, setCorrect] = useState(0);
-  const item = index < FASAR_ITEMS.length ? FASAR_ITEMS[index] : null;
-  const options = useMemo(
-    () => (item && item.kind === 'val' ? shuffleArray([...item.options]) : []),
-    [item]
-  );
-
-  const cardRef = useItemTop<HTMLDivElement>(index);
-  const questionRef = useRef<HTMLDivElement>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(outcome !== null, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, answerRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  const armed = useArmedAfter(400, `${index}:${outcome !== null}`);
-  const verdictId = useId();
-
-  const commit = (right: boolean, why: string | null) => {
-    setOutcome(right ? 'rett' : 'rangt');
-    setSlip(right ? null : why);
-    if (right) setCorrect((n) => n + 1);
-  };
-  const check = () => {
-    if (!item || outcome !== null || !isNumeric(item)) return;
-    const value = parseStudentNumber(typed);
-    if (!Number.isFinite(value)) {
-      setInvalid(`Skrifaðu svarið sem tölu í ${item.unit}, t.d. 12,5.`);
-      return;
-    }
-    setInvalid(null);
-    commit(closeTo(value, numericAnswer(item)), numberSlip(item, value));
-  };
-  const choose = (text: string) => {
-    if (!item || item.kind !== 'val' || outcome !== null) return;
-    setChosen(text);
-    commit(text === answerOf(item), item.options.find((o) => o.text === text)?.slip ?? null);
-  };
-  const clear = () => {
-    setTyped('');
-    setChosen(null);
-    setOutcome(null);
-    setSlip(null);
-    setInvalid(null);
-  };
-  const next = () => {
-    clear();
-    setIndex((i) => i + 1);
-  };
-  const restart = () => {
-    clear();
-    setCorrect(0);
-    setIndex(0);
-  };
-
+/**
+ * The section's own pages and items, on the practice screen every `Æfing` of this game
+ * shares: that screen holds the section bar, the loop and the result.
+ */
+export function FasarScreen(screen: PracticeScreenProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header
-        variant="game"
-        gameTitle="Millisameindakraftar"
-        backLabel="Til baka í valmynd"
-        onBack={onBack}
-      />
-      <main className="mx-auto max-w-3xl px-4 py-6 phone:py-3">
-        <div className="space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:space-y-3 phone:p-3">
-          <h2
-            ref={titleRef}
-            tabIndex={-1}
-            data-item-start={phase === 'skilja' ? '' : undefined}
-            className={`text-2xl font-bold text-teal-700 phone:text-xl ${phase === 'aefa' ? 'phone:sr-only' : ''}`}
-          >
-            Fasabreytingar og fasarit
-          </h2>
+    <PracticeSection
+      {...screen}
+      title={FASAR_TITLE}
+      items={ITEMS}
+      summary="Á hitunarferli fer varminn ýmist í að hita efnið eða breyta fasa þess, og fasaritið segir hvaða fasi er stöðugur við hvert hitastig og þrýsting."
+    >
+      <section
+        aria-labelledby="fasar-hamskipti"
+        className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
+      >
+        <h2 id="fasar-hamskipti" className="text-lg font-bold text-blue-800">
+          Sex fasabreytingar
+        </h2>
+        <p className="text-sm text-blue-900">
+          <strong>Bráðnun</strong> (fast → vökvi), <strong>uppgufun</strong> (vökvi → gas) og{' '}
+          <strong>þurrgufun</strong> (fast → gas) taka til sín varma: kraftarnir milli sameindanna
+          eru yfirunnir. Gagnstæðu ferlin, <strong>storknun</strong>, <strong>þétting</strong> og{' '}
+          <strong>hélun</strong>, gefa sama varma frá sér.
+        </p>
+        <p className="text-sm text-blue-900">
+          Varminn á mól heitir <strong>bræðsluvermi</strong>, ΔH(bræðslu), og{' '}
+          <strong>gufunarvermi</strong>, ΔH(gufunar). Fyrir vatn eru þau{' '}
+          {formatDecimal(WATER.fusion)} kJ/mól við 0 °C og {formatDecimal(WATER.vaporisation)}{' '}
+          kJ/mól við 100 °C. Því sterkari sem kraftarnir milli sameindanna eru, því stærri eru þau.
+        </p>
+      </section>
 
-          {phase === 'skilja' ? (
-            <>
-              <section
-                aria-labelledby="fasar-hamskipti"
-                className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-              >
-                <h3 id="fasar-hamskipti" className="text-lg font-bold text-blue-800">
-                  Sex fasabreytingar
-                </h3>
-                <p className="text-sm text-blue-900">
-                  <strong>Bráðnun</strong> (fast → vökvi), <strong>uppgufun</strong> (vökvi → gas)
-                  og <strong>þurrgufun</strong> (fast → gas) taka til sín varma: kraftarnir milli
-                  sameindanna eru yfirunnir. Gagnstæðu ferlin, <strong>storknun</strong>,{' '}
-                  <strong>þétting</strong> og <strong>hélun</strong>, gefa sama varma frá sér.
-                </p>
-                <p className="text-sm text-blue-900">
-                  Varminn á mól heitir <strong>bræðsluvermi</strong>, ΔH(bræðslu), og{' '}
-                  <strong>gufunarvermi</strong>, ΔH(gufunar). Fyrir vatn eru þau{' '}
-                  {formatDecimal(WATER.fusion)} kJ/mól við 0 °C og{' '}
-                  {formatDecimal(WATER.vaporisation)} kJ/mól við 100 °C. Því sterkari sem kraftarnir
-                  milli sameindanna eru, því stærri eru þau.
-                </p>
-              </section>
+      <section
+        aria-labelledby="fasar-ferill"
+        className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
+      >
+        <h2 id="fasar-ferill" className="text-lg font-bold text-cyan-800">
+          Hitunarferill
+        </h2>
+        <p className="text-sm text-cyan-900">
+          Hitunarferill sýnir hitastig efnis á móti varmanum sem það tekur til sín. Þar sem einn
+          fasi hitnar hækkar hitastigið og
+        </p>
+        <p className="text-center font-mono text-cyan-900">q = m · c · ΔT</p>
+        <p className="text-sm text-cyan-900">
+          með eðlisvarma íss {formatDecimal(WATER.cIce)}, vatns {formatDecimal(WATER.cWater, 3)} og
+          gufu {formatDecimal(WATER.cSteam)} J/(g·°C). Á sléttunum stendur hitastigið í stað meðan
+          fasinn breytist, og þar er
+        </p>
+        <p className="text-center font-mono text-cyan-900">q = n · ΔH</p>
+        <p className="text-sm text-cyan-900">
+          Heildarvarminn er summa allra hlutanna. Kólni efnið eru allir hlutarnir neikvæðir.
+        </p>
+      </section>
 
-              <section
-                aria-labelledby="fasar-ferill"
-                className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-              >
-                <h3 id="fasar-ferill" className="text-lg font-bold text-cyan-800">
-                  Hitunarferill
-                </h3>
-                <p className="text-sm text-cyan-900">
-                  Hitunarferill sýnir hitastig efnis á móti varmanum sem það tekur til sín. Þar sem
-                  einn fasi hitnar hækkar hitastigið og
-                </p>
-                <p className="text-center font-mono text-cyan-900">q = m · c · ΔT</p>
-                <p className="text-sm text-cyan-900">
-                  með eðlisvarma íss {formatDecimal(WATER.cIce)}, vatns{' '}
-                  {formatDecimal(WATER.cWater, 3)} og gufu {formatDecimal(WATER.cSteam)} J/(g·°C). Á
-                  sléttunum stendur hitastigið í stað meðan fasinn breytist, og þar er
-                </p>
-                <p className="text-center font-mono text-cyan-900">q = n · ΔH</p>
-                <p className="text-sm text-cyan-900">
-                  Heildarvarminn er summa allra hlutanna. Kólni efnið eru allir hlutarnir neikvæðir.
-                </p>
-              </section>
+      <Kanna />
 
-              <Kanna />
+      <section
+        aria-labelledby="fasar-fasarit"
+        className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
+      >
+        <h2 id="fasar-fasarit" className="text-lg font-bold text-amber-800">
+          Fasarit
+        </h2>
+        <PhaseDiagram />
+        <p className="text-sm text-amber-900">
+          <strong>Fasarit</strong> sýnir í hvaða ham efni er við gefið hitastig og þrýsting. Á
+          ferlunum eru tveir fasar í jafnvægi: ferillinn milli vatns og gufu gefur suðumarkið við
+          hvern þrýsting. Í <strong>þrípunktinum</strong> eru allir þrír fasarnir í jafnvægi, og
+          undir þrýstingi hans getur efnið ekki verið vökvi.
+        </p>
+        <p className="text-sm text-amber-900">
+          Ferillinn milli vökva og gass endar í <strong>markpunktinum</strong>, fyrir vatn 374 °C og
+          218 atm. Yfir honum er efnið ofurkritískur vökvi og enginn þrýstingur gerir það að vökva.
+          Ferillinn milli íss og vatns hallar örlítið til vinstri, svo bræðslumark íss lækkar með
+          þrýstingi; hjá flestum efnum hallar hann til hægri.
+        </p>
+      </section>
 
-              <section
-                aria-labelledby="fasar-fasarit"
-                className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-              >
-                <h3 id="fasar-fasarit" className="text-lg font-bold text-amber-800">
-                  Fasarit
-                </h3>
-                <PhaseDiagram />
-                <p className="text-sm text-amber-900">
-                  <strong>Fasarit</strong> sýnir í hvaða ham efni er við gefið hitastig og þrýsting.
-                  Á ferlunum eru tveir fasar í jafnvægi: ferillinn milli vatns og gufu gefur
-                  suðumarkið við hvern þrýsting. Í <strong>þrípunktinum</strong> eru allir þrír
-                  fasarnir í jafnvægi, og undir þrýstingi hans getur efnið ekki verið vökvi.
-                </p>
-                <p className="text-sm text-amber-900">
-                  Ferillinn milli vökva og gass endar í <strong>markpunktinum</strong>, fyrir vatn
-                  374 °C og 218 atm. Yfir honum er efnið ofurkritískur vökvi og enginn þrýstingur
-                  gerir það að vökva. Ferillinn milli íss og vatns hallar örlítið til vinstri, svo
-                  bræðslumark íss lækkar með þrýstingi; hjá flestum efnum hallar hann til hægri.
-                </p>
-              </section>
-
-              <p className="text-xs text-warm-600">
-                Heimild: Efnafræði 2e, kafli 10, „Fasabreytingar“ og „Fasarit“. Tölurnar í æfingunum
-                eru úr sýnidæmum og æfingum bókarinnar.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setPhase('aefa')}
-                className="game-btn w-full rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700"
-              >
-                Æfa: tíu spurningar →
-              </button>
-            </>
-          ) : (
-            <section aria-labelledby="fasar-aefa" className="space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h3 id="fasar-aefa" className="text-lg font-bold text-warm-800">
-                  Æfðu þig
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setPhase('skilja')}
-                  className="text-sm text-teal-700 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-                >
-                  Skýring
-                </button>
-              </div>
-              {item ? (
-                <div
-                  ref={cardRef}
-                  className="space-y-3 rounded-xl border-2 border-warm-200 p-4 phone:p-3"
-                >
-                  <div ref={questionRef} className="space-y-2">
-                    <p className="text-sm text-warm-500">
-                      Spurning {index + 1} af {FASAR_ITEMS.length}
-                    </p>
-                    <p className="text-sm text-warm-700">{item.setting}</p>
-                    <h4
-                      ref={startRef}
-                      data-item-start
-                      tabIndex={-1}
-                      className="text-lg font-bold text-warm-800"
-                    >
-                      {item.question}
-                    </h4>
-                  </div>
-
-                  {isNumeric(item) ? (
-                    <div ref={answerRef} className="flex flex-wrap items-center gap-2">
-                      <input
-                        {...DECIMAL_INPUT_PROPS}
-                        autoComplete="off"
-                        value={typed}
-                        onChange={(e) => setTyped(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key !== 'Enter') return;
-                          e.preventDefault();
-                          check();
-                        }}
-                        enterKeyHint="done"
-                        disabled={outcome !== null}
-                        aria-label={`Svar í ${item.unit}`}
-                        className="w-36 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg disabled:bg-warm-100"
-                      />
-                      <span className="font-mono text-warm-700">{item.unit}</span>
-                    </div>
-                  ) : (
-                    <div ref={answerRef} className="grid gap-2">
-                      {options.map(({ text }) => {
-                        const isKey = outcome !== null && text === answerOf(item);
-                        const isPicked = chosen === text;
-                        return (
-                          <button
-                            key={text}
-                            type="button"
-                            onClick={() => choose(text)}
-                            aria-disabled={outcome !== null}
-                            aria-pressed={isPicked}
-                            className={`rounded-lg border-2 px-3 py-2 text-left pointer-coarse:min-h-11 ${
-                              isKey
-                                ? 'border-green-600 bg-green-50 text-green-900'
-                                : isPicked
-                                  ? 'border-red-500 bg-red-50 text-red-900'
-                                  : 'border-warm-300 bg-white text-warm-900 hover:bg-warm-50'
-                            }`}
-                          >
-                            {text}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {outcome === null ? (
-                    isNumeric(item) && (
-                      <>
-                        {invalid && (
-                          <p role="alert" className="text-sm font-semibold text-amber-800">
-                            {invalid}
-                          </p>
-                        )}
-                        <button
-                          type="button"
-                          onClick={check}
-                          className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
-                        >
-                          Athuga
-                        </button>
-                      </>
-                    )
-                  ) : (
-                    <>
-                      <div
-                        ref={verdictRef}
-                        role="group"
-                        tabIndex={-1}
-                        aria-labelledby={verdictId}
-                        className={`space-y-2 rounded-lg border-2 p-3 ${
-                          outcome === 'rett'
-                            ? 'border-green-500 bg-green-50 text-green-900'
-                            : 'border-red-400 bg-red-50 text-red-900'
-                        }`}
-                      >
-                        <p id={verdictId} className="font-bold">
-                          {outcome === 'rett'
-                            ? 'Rétt!'
-                            : isNumeric(item)
-                              ? `Ekki rétt. Svarið er ${sig3(numericAnswer(item))} ${item.unit}.`
-                              : `Ekki rétt. Svarið er: ${answerOf(item)}.`}
-                        </p>
-                        {slip && <p className="text-sm">{slip}</p>}
-                        <ul className="space-y-1 text-sm">
-                          {working(item).map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                        </ul>
-                        <p className="text-xs opacity-80">Heimild: {item.source}.</p>
-                      </div>
-                      <button
-                        ref={nextRef}
-                        type="button"
-                        onClick={armed(next)}
-                        className="game-btn w-full rounded-lg bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-                      >
-                        {index + 1 < FASAR_ITEMS.length ? 'Næsta spurning →' : 'Sjá niðurstöðu →'}
-                      </button>
-                    </>
-                  )}
-                </div>
-              ) : (
-                <div
-                  ref={cardRef}
-                  className="space-y-3 rounded-xl border-2 border-green-300 bg-green-50 p-4"
-                >
-                  <h4
-                    ref={startRef}
-                    data-item-start
-                    tabIndex={-1}
-                    className="text-lg font-bold text-green-900"
-                  >
-                    {correct} af {FASAR_ITEMS.length} rétt
-                  </h4>
-                  <p className="text-sm text-green-900">
-                    Á hitunarferli fer varminn ýmist í að hita efnið eða breyta fasa þess, og
-                    fasaritið segir hvaða fasi er stöðugur við hvert hitastig og þrýsting.
-                  </p>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <button
-                      type="button"
-                      onClick={restart}
-                      className="flex-1 rounded-xl bg-teal-700 py-3 font-bold text-white hover:bg-teal-800"
-                    >
-                      Byrja aftur
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onBack}
-                      className="flex-1 rounded-xl bg-warm-200 py-3 font-bold text-warm-700 hover:bg-warm-300"
-                    >
-                      ← Valmynd
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-      </main>
-    </div>
+      <p className="text-xs text-warm-600">
+        Heimild: Efnafræði 2e, kafli 10, „Fasabreytingar“ og „Fasarit“. Tölurnar í æfingunum eru úr
+        sýnidæmum og æfingum bókarinnar.
+      </p>
+    </PracticeSection>
   );
 }

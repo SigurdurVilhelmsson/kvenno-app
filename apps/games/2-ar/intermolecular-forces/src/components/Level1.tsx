@@ -1,10 +1,26 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { AnimatedMolecule, FeedbackPanel } from '@shared/components';
+import {
+  ActionButton,
+  AnimatedMolecule,
+  FeedbackPanel,
+  HintButton,
+  OptionList,
+  PhoneDisclosure,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
 import {
+  focusTarget,
   formatDecimal,
-  useArmedAfter,
+  revealSpan,
+  revealTop,
+  useArmedSince,
+  useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -12,8 +28,9 @@ import {
 
 import { ForceStrengthAnimation } from './ForceStrengthAnimation';
 import { imfToMolecule } from '../utils/imfConverter';
+import { forceSlipLines, listForces, type ForceId } from '../utils/slips';
 
-// Misconceptions for IMF types
+// The mistake behind a settled wrong answer, by kind.
 const MISCONCEPTIONS = {
   polar:
     'Skautaðar sameindir hafa bæði London-krafta OG tvískauts-tvískauts krafta. Mundu: London er ALLTAF til staðar!',
@@ -23,21 +40,17 @@ const MISCONCEPTIONS = {
     'Vetnistengi krefst þess að H sé bundið við F, O, eða N. Ef H er bundið við C eða Cl, þá eru engin vetnistengi.',
 };
 
-// Related concepts for IMF
-const RELATED_CONCEPTS: Record<string, string[]> = {
-  london: ['Dreifikraftar', 'Mólmassi', 'Tímabundin tvískaut'],
-  dipole: ['Skautaðar sameindir', 'Rafneikvæðni', 'δ+ og δ-'],
-  hydrogen: ['H-F, H-O, H-N', 'Suðumark', 'Vatnseiginleikar'],
-};
-
 interface Level1Props {
-  /** How many were answered right, out of how many. A hint never changes it. */
+  /**
+   * Called once, when the result opens: how many of the molecules were answered right, out
+   * of how many. A right second try counts. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
 interface IMFType {
-  id: 'london' | 'dipole' | 'hydrogen';
+  id: ForceId;
   name: string;
   description: string;
   strength: string;
@@ -110,7 +123,7 @@ interface Molecule {
   isPolar: boolean;
   hasHBond: boolean;
   molarMass: number;
-  correctIMFs: ('london' | 'dipole' | 'hydrogen')[];
+  correctIMFs: ForceId[];
   explanation: string;
   visualization?: MoleculeVisualization;
 }
@@ -465,154 +478,225 @@ export const molecules: Molecule[] = [
   },
 ];
 
+/** The section's name: on its menu card and in its bar. */
+export const LEVEL1_TITLE = 'Stig 1: Greina IMF tegundir';
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+/** The force chips of the teaching page and the reference: one hue per force, none of them the verdict's red or green. */
+const TONE: Record<ForceId, { card: string; disc: string; chip: string; icon: string }> = {
+  london: {
+    card: 'bg-purple-50 border-purple-200',
+    disc: 'bg-purple-200',
+    chip: 'bg-purple-200 text-purple-800',
+    icon: '🌫️',
+  },
+  dipole: {
+    card: 'bg-blue-50 border-blue-200',
+    disc: 'bg-blue-200',
+    chip: 'bg-blue-200 text-blue-800',
+    icon: '⚡',
+  },
+  hydrogen: {
+    card: 'bg-teal-50 border-teal-200',
+    disc: 'bg-teal-200',
+    chip: 'bg-teal-200 text-teal-900',
+    icon: '🔗',
+  },
+};
+
+/** The same hint for every molecule: one that named the polarity gave the answer away. */
+const HINT =
+  'Farðu í gegnum kraftana einn í einu. London-kraftar eru alltaf til staðar. Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar: skautuð tengi gera sameindina skautaða nema lögun hennar jafni þau út. Vetnistengi krefjast H sem er tengt beint við F, O eða N.';
+
+/**
+ * The mistake a settled wrong answer made, said outside the "Af hverju?" fold. Ticking
+ * hydrogen bonds for a molecule without them (H on C or Cl) is the commonest one.
+ */
+export function misconceptionFor(
+  molecule: Pick<Molecule, 'isPolar' | 'hasHBond'>,
+  ticked: ReadonlySet<string>
+): string | undefined {
+  if (molecule.hasHBond !== ticked.has('hydrogen')) return MISCONCEPTIONS.hbond;
+  if (molecule.isPolar && (!ticked.has('dipole') || !ticked.has('london'))) {
+    return MISCONCEPTIONS.polar;
+  }
+  if (!molecule.isPolar && ticked.has('dipole')) return MISCONCEPTIONS.nonpolar;
+  return undefined;
+}
+
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [phase, setPhase] = useState<'learn' | 'quiz'>('learn');
-  const [currentMolecule, setCurrentMolecule] = useState(0);
-  const [selectedIMFs, setSelectedIMFs] = useState<Set<string>>(new Set());
-  const [showResult, setShowResult] = useState(false);
+  // Taught before it is asked: the three forces, then the molecules.
+  const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(molecules.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [showHint, setShowHint] = useState(false);
-  // Right answers, counted (mobile-pass decisions 1 (b) and 2 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const phone = useIsPhone();
+  const wide = useIsWide();
 
-  const molecule = molecules[currentMolecule];
+  const molecule = molecules[index];
+  const allRight =
+    selected.size === molecule.correctIMFs.length &&
+    molecule.correctIMFs.every((id) => selected.has(id));
+  // The verdict on screen is the last one for this molecule: what shows the answer (the
+  // polarity, the δ labels, the H–F/O/N mark) may now be drawn.
+  const settled = answered && (run.isRight || run.showAnswer);
 
-  // Kynning ↔ æfingar starts the new screen at its top with its heading focused. The quiz
-  // has no heading of its own, so there focus goes to the molecule's formula, which is also
-  // where each new molecule starts: Næsta brings the card's top back and focuses it.
-  const formulaRef = useRef<HTMLDivElement>(null);
-  useScreenTop(phase, { focus: phase === 'quiz' ? formulaRef : undefined });
-  const cardRef = useItemTop<HTMLDivElement>(currentMolecule);
+  // A screen swap (the teaching page, the molecules, the result, a new run) starts at the top
+  // with the section's name focused. Each new molecule brings the card's top back and focuses
+  // its formula.
+  useScreenTop(phase === 'teach' ? 'teach' : done ? 'done' : `play-${round}`, { anyWidth: true });
+  // On a phone the card's top comes back in one jump, so the reveal below measures the page
+  // where it has come to rest and not half-way through a smooth scroll.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
   const questionRef = useRef<HTMLParagraphElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After Athuga: the question through Næsta if it fits (else the choices, else the verdict
-  // at the top), and focus on the feedback, not on Næsta, so a second Enter lands on nothing
-  // (design P3).
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, optionsRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta, which renders in its place.
-  const armed = useArmedAfter(400, `${currentMolecule}:${showResult}`);
-  // Opening the hint replaces its link with the hint, which pushed Athuga below a phone's
-  // screen and dropped focus to <body> with the link: bring the hint through Athuga into
-  // view on a phone, and move focus to the hint (design §3, hints).
   const hintRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: checkRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the question through Næsta if it fits, else the verdict at the top, and
+  // focus on the verdict, never on Næsta, so a second Enter lands on nothing (design P3).
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [questionRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: focus returns to the ticks, which stay to be
+  // corrected, and the page comes back to where the molecule arrived. On a phone that is the
+  // card's top in one jump and then down by the least that shows Athuga, so as much of the
+  // drawing as fits stands above the question; left alone, the page would rest at its foot
+  // with the drawing above the screen.
+  useEffect(() => {
+    if (!retrying || answered) return;
+    const id = requestAnimationFrame(() => {
+      if (phone) revealTop(cardRef.current, { gap: 0, instant: true });
+      revealSpan(checkRef.current, [cardRef.current, questionRef.current], { anyWidth: true });
+      focusTarget(optionsRef.current);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [retrying, answered, phone, cardRef]);
+  // The hint opens above the action row and pushes Athuga down: keep the hint and the button
+  // on screen together, and focus the hint (the hint button has unmounted).
+  useRevealAfterCommit(
+    hintAsked,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current, hintRef.current],
+      focus: hintRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  const toggleIMF = (imfId: string) => {
-    if (showResult) return;
-    const newSet = new Set(selectedIMFs);
-    if (newSet.has(imfId)) {
-      newSet.delete(imfId);
-    } else {
-      newSet.add(imfId);
+  // Each molecule, on a phone: the section bar, the molecule, the question and Athuga can be
+  // more than a small screen holds, so the page moves just far enough to show Athuga with the
+  // card above it, or with the question above it when the card is too tall. `useItemTop`
+  // alone leaves a card whose top is on screen where it is. A laptop stays put.
+  useEffect(() => {
+    if (phase === 'practice' && !done) {
+      revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
     }
-    setSelectedIMFs(newSet);
+  }, [phase, round, done, index, cardRef]);
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const toggle = (id: string) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
+  };
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it. The ticks stay for the second
+  // try, so the screen drops a check within 400 ms of "Reyna aftur" itself: it would spend
+  // that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (answered || selected.size === 0) return;
+    run.check(allRight);
+  });
+  // The ticks stay for the second try, to be corrected: the verdict says which rule a wrong
+  // tick breaks and how many forces are missing.
+  const handleRetry = () => {
+    afterRetry.mark();
+    setRetrying(true);
+    setHintAsked(false);
+    run.retry();
+  };
+  const clearItem = () => {
+    setSelected(new Set());
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const checkAnswer = () => {
-    const correctSet = new Set(molecule.correctIMFs);
-    const isCorrect =
-      selectedIMFs.size === correctSet.size &&
-      [...selectedIMFs].every((imf) => correctSet.has(imf as 'london' | 'dipole' | 'hydrogen'));
-
-    if (isCorrect) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
+  /**
+   * The reason under the verdict. A first wrong try is told which rule a wrong tick breaks
+   * and how many forces are missing; the forces themselves are kept back for the second try.
+   */
+  const reason = (): string => {
+    if (run.isRight) return molecule.explanation;
+    if (!settled) return forceSlipLines(molecule.correctIMFs, selected).join('\n');
+    return `Rétt svar: ${listForces(molecule.correctIMFs)}.\n${molecule.explanation}`;
   };
 
-  const nextMolecule = () => {
-    if (currentMolecule < molecules.length - 1) {
-      setCurrentMolecule((prev) => prev + 1);
-      setSelectedIMFs(new Set());
-      setShowResult(false);
-      setShowHint(false);
-    } else {
-      onComplete(correctCount, molecules.length);
-    }
-  };
-
-  const handleShowHint = () => {
-    setShowHint(true);
-  };
-
-  // IMF strength scale visualization
-  const renderIMFStrengthScale = () => {
+  // --- The teaching page ---
+  if (phase === 'teach') {
     return (
-      <div className="mt-4 p-3 bg-warm-100 rounded-lg">
-        <div className="text-xs text-warm-600 mb-2 text-center font-medium">Styrkur IMF</div>
-        <div className="flex items-center gap-1">
-          <div className="flex-1 h-3 bg-purple-400 rounded-l-full" />
-          <div className="flex-1 h-3 bg-blue-400" />
-          <div className="flex-1 h-3 bg-red-400 rounded-r-full" />
-        </div>
-        <div className="flex justify-between text-xs mt-1">
-          <span className="text-purple-700">London</span>
-          <span className="text-blue-700">Tvískaut</span>
-          <span className="text-red-700">H-tengi</span>
-        </div>
-        <div className="flex justify-between text-xs text-warm-500">
-          <span>Veikastur</span>
-          <span></span>
-          <span>Sterkastur</span>
-        </div>
-      </div>
-    );
-  };
-
-  // Learning phase
-  if (phase === 'learn') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
+      <div className={PAGE}>
         <div className="max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-6 phone:mb-3">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-            >
-              ← Til baka
-            </button>
-            <div className="text-sm text-warm-600">Stig 1: Kynning</div>
-          </div>
+          <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
 
           {/* A teaching page stays one deliberate scroll on a phone; only its padding and the
               decorative emoji compact (design §3). */}
-          <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 mb-6 phone:p-3 phone:mb-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-indigo-800 mb-6 phone:mb-3">
-              Tegundir millisameindakrafta (IMF)
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 mb-6 phone:p-3 phone:mb-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-warm-800 mb-3 phone:mb-2">
+              Hvað eru millisameindakraftar (IMF)?
             </h2>
+            <p className="text-warm-700 mb-3">
+              <strong>Millisameindakraftar</strong> eru aðdráttarkraftar milli sameinda sem ákvarða
+              eðliseiginleika eins og suðumark, bræðslumark og seigju. Þeir eru veikari en efnatengi
+              en afar mikilvægir fyrir hegðun efna.
+            </p>
 
-            <div className="space-y-6 phone:space-y-3">
+            <div className="space-y-6 mt-6 phone:space-y-3 phone:mt-3">
               {IMF_TYPES.map((imf) => (
                 <div
                   key={imf.id}
-                  className={`p-4 sm:p-6 phone:p-3 rounded-xl border-2 ${
-                    imf.id === 'london'
-                      ? 'bg-purple-50 border-purple-200'
-                      : imf.id === 'dipole'
-                        ? 'bg-blue-50 border-blue-200'
-                        : 'bg-red-50 border-red-200'
-                  }`}
+                  className={`p-4 sm:p-6 phone:p-3 rounded-xl border-2 ${TONE[imf.id].card}`}
                 >
                   <div className="flex items-start gap-3 sm:gap-4">
                     <div
-                      className={`w-12 h-12 sm:w-16 sm:h-16 phone:w-10 phone:h-10 phone:text-lg shrink-0 rounded-full flex items-center justify-center text-xl sm:text-2xl ${
-                        imf.id === 'london'
-                          ? 'bg-purple-200'
-                          : imf.id === 'dipole'
-                            ? 'bg-blue-200'
-                            : 'bg-red-200'
-                      }`}
+                      aria-hidden="true"
+                      className={`w-12 h-12 sm:w-16 sm:h-16 phone:w-10 phone:h-10 phone:text-lg shrink-0 rounded-full flex items-center justify-center text-xl sm:text-2xl ${TONE[imf.id].disc}`}
                     >
-                      {imf.id === 'london' ? '🌫️' : imf.id === 'dipole' ? '⚡' : '🔗'}
+                      {TONE[imf.id].icon}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="text-lg sm:text-xl font-bold text-warm-800 mb-2">
@@ -621,17 +705,11 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                       <p className="text-warm-700 mb-3">{imf.description}</p>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <span
-                          className={`px-3 py-1 rounded-full text-sm font-medium ${
-                            imf.id === 'london'
-                              ? 'bg-purple-200 text-purple-800'
-                              : imf.id === 'dipole'
-                                ? 'bg-blue-200 text-blue-800'
-                                : 'bg-red-200 text-red-800'
-                          }`}
+                          className={`px-3 py-1 rounded-full text-sm font-medium ${TONE[imf.id].chip}`}
                         >
                           {imf.strength}
                         </span>
-                        <span className="text-sm text-warm-500">
+                        <span className="text-sm text-warm-600">
                           Dæmi: {imf.examples.join(', ')}
                         </span>
                       </div>
@@ -641,8 +719,15 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               ))}
             </div>
 
-            <div className="mt-8 phone:mt-4 bg-yellow-50 p-4 phone:p-3 rounded-xl border border-yellow-200">
-              <h4 className="font-bold text-yellow-800 mb-2">🔑 Lykilatriði</h4>
+            {/* The order is the usual one, not a law: the book's group 15–17 hydrides boil
+                higher down each group as growing London forces outweigh falling polarity. */}
+            <p className="text-warm-700 text-sm mt-4 phone:mt-3">
+              Þetta er algengasta röðin, ekki regla. London-kraftar vaxa með stærð sameinda: niður
+              flokk 17 hækkar suðumarkið frá HCl til HI þótt skautunin minnki.
+            </p>
+
+            <div className="mt-6 phone:mt-4 bg-yellow-50 p-4 phone:p-3 rounded-xl border border-yellow-200">
+              <h3 className="font-bold text-yellow-800 mb-2">🔑 Lykilatriði</h3>
               <ul className="space-y-1 text-yellow-900 text-sm">
                 <li>
                   • <strong>Öll efni</strong> hafa London-krafta — þeir eru alltaf til staðar
@@ -663,371 +748,300 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             </div>
           </div>
 
-          <button
-            onClick={() => setPhase('quiz')}
-            className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-4 px-6 rounded-xl"
-          >
-            Hefja æfingar →
-          </button>
+          <div className="flex">
+            <ActionButton onClick={() => setPhase('practice')}>Byrja</ActionButton>
+          </div>
         </div>
       </div>
     );
   }
 
-  // Quiz phase
-  const isCorrect =
-    showResult &&
-    selectedIMFs.size === molecule.correctIMFs.length &&
-    [...selectedIMFs].every((imf) =>
-      molecule.correctIMFs.includes(imf as 'london' | 'dipole' | 'hydrogen')
-    );
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        {/* On a phone the row is one line tall (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={() => setPhase('learn')}
-            className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5 phone:shrink-0"
-          >
-            ← Skoða kennslu
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Sameind {currentMolecule + 1} af {molecules.length}
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-indigo-500 h-2 phone:h-1.5 rounded-full transition-all"
-            style={{ width: `${((currentMolecule + 1) / molecules.length) * 100}%` }}
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL1_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
           />
         </div>
+      </div>
+    );
+  }
 
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          {/* A phone on its side: the molecule | the question, choices and feedback. The two
-              groups are plain blocks, so desktop margins are unchanged. */}
-          <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start">
-            {/* Molecule display with visualization */}
-            <div className="bg-warm-900 rounded-xl p-4 sm:p-6 mb-6 phone:p-3 phone:mb-3">
-              {/* On a phone the formula, its name and the 2D/3D toggle share one row. The name
-                  may wrap under the formula, and a name too long to sit beside the toggle
-                  (Kolefnistetraklóríð) moves the toggle to its own line rather than breaking. */}
-              <div className="phone:flex phone:flex-wrap phone:items-center phone:justify-between phone:gap-x-2 phone:gap-y-1 phone:mb-2">
-                <div className="text-center mb-4 phone:mb-0 phone:text-left phone:flex-[1_1_6rem]">
-                  <div
-                    ref={formulaRef}
-                    data-item-start
-                    className="text-4xl font-bold text-white mb-1 phone:text-2xl phone:inline phone:mr-2"
-                  >
-                    {molecule.formula}
-                  </div>
-                  <div className="text-warm-400 phone:inline">{molecule.name}</div>
-                </div>
+  const drawn = imfToMolecule({
+    formula: molecule.formula,
+    name: molecule.name,
+    isPolar: molecule.isPolar,
+    hasHBond: molecule.hasHBond,
+    visualization: molecule.visualization,
+  });
+  const question = `Hvaða millisameindakraftar eru til staðar í ${molecule.formula}?`;
 
-                {/* 2D/3D Toggle */}
+  // --- Practice ---
+  return (
+    <div className={PAGE}>
+      <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL1_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        {/* A laptop, and a phone on its side: the molecule | the question, the ticks, the
+            verdict and the action row, so the row is on screen with the molecule. */}
+        <div
+          ref={cardRef}
+          className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 ${
+            wide
+              ? 'grid grid-cols-2 gap-6 items-start'
+              : 'phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:items-start'
+          }`}
+        >
+          {/* Molecule display with visualization */}
+          <div
+            className={`bg-warm-900 rounded-xl p-4 sm:p-6 phone:p-3 ${wide ? '' : 'mb-6 phone:mb-3 phone-land:mb-0'}`}
+          >
+            {/* On a phone the formula, its name and the 2D/3D toggle share one row. The name
+                may wrap under the formula, and a name too long to sit beside the toggle
+                (Kolefnistetraklóríð) moves the toggle to its own line rather than breaking. */}
+            <div className="phone:flex phone:flex-wrap phone:items-center phone:justify-between phone:gap-x-2 phone:gap-y-1 phone:mb-2">
+              <div className="text-center mb-4 phone:mb-0 phone:text-left phone:flex-[1_1_6rem]">
                 <div
-                  className="flex justify-center gap-2 mb-4 phone:mb-0 phone:ml-auto phone:shrink-0"
-                  role="radiogroup"
-                  aria-label="Birtingarmáti"
+                  data-item-start
+                  className="text-4xl font-bold text-white mb-1 phone:text-2xl phone:inline phone:mr-2"
                 >
-                  <button
-                    onClick={() => setViewMode('2d')}
-                    role="radio"
-                    aria-checked={viewMode === '2d'}
-                    aria-label="Tvívíð birting"
-                    className={`px-4 py-1.5 pointer-coarse:py-3 rounded-lg text-sm font-medium transition-colors ${
-                      viewMode === '2d'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-warm-700 text-warm-300 hover:bg-warm-600'
-                    }`}
-                  >
-                    2D
-                  </button>
-                  <button
-                    onClick={() => setViewMode('3d')}
-                    role="radio"
-                    aria-checked={viewMode === '3d'}
-                    aria-label="Þrívíð birting"
-                    className={`px-4 py-1.5 pointer-coarse:py-3 rounded-lg text-sm font-medium transition-colors ${
-                      viewMode === '3d'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-warm-700 text-warm-300 hover:bg-warm-600'
-                    }`}
-                  >
-                    3D
-                  </button>
+                  {molecule.formula}
                 </div>
+                <div className="text-warm-400 phone:inline">{molecule.name}</div>
               </div>
 
-              {/* Molecular structure visualization */}
-              {molecule.visualization && (
-                <div className="bg-warm-800 rounded-lg p-3 sm:p-4 mb-4 phone:p-2 phone:mb-2">
-                  <div className="flex justify-center py-2 phone:py-0">
-                    {viewMode === '2d' ? (
-                      <AnimatedMolecule
-                        molecule={imfToMolecule({
-                          formula: molecule.formula,
-                          name: molecule.name,
-                          isPolar: molecule.isPolar,
-                          hasHBond: molecule.hasHBond,
-                          visualization: molecule.visualization,
-                        })}
-                        mode="simple"
-                        size="md"
-                        fit
-                        animation="fade-in"
-                        // δ labels and the dipole arrow appear only on polar molecules, so
-                        // before the check they would answer the question (decisions item 72).
-                        showPartialCharges={molecule.isPolar && showResult}
-                        showDipoleMoment={molecule.isPolar && showResult}
-                        ariaLabel={`${molecule.name} sameindaformúla`}
-                      />
-                    ) : (
-                      <MoleculeViewer3DLazy
-                        molecule={imfToMolecule({
-                          formula: molecule.formula,
-                          name: molecule.name,
-                          isPolar: molecule.isPolar,
-                          hasHBond: molecule.hasHBond,
-                          visualization: molecule.visualization,
-                        })}
-                        style="ball-stick"
-                        showLabels={true}
-                        autoRotate={true}
-                        autoRotateSpeed={1.5}
-                        height={180}
-                        width="100%"
-                        backgroundColor="transparent"
-                      />
-                    )}
-                  </div>
-                  {/* Legend for partial charges */}
-                  {molecule.isPolar && showResult && viewMode === '2d' && (
-                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs phone:gap-x-3 phone:mt-1">
-                      <span className="text-red-400">δ+ = Jákvætt skautað</span>
-                      <span className="text-blue-400">δ− = Neikvætt skautað</span>
-                    </div>
-                  )}
-                  {viewMode === '3d' && (
-                    <div className="text-xs text-warm-400 text-center mt-2 phone:mt-1">
-                      Dragðu til að snúa; klíptu eða skrunaðu til að stækka
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Molecule properties badges. Polarity and the H–F/O/N bond together decide the
-                  answer, so those two wait for the check; the molar mass does not. */}
-              <div className="flex justify-center gap-3 flex-wrap phone:gap-1.5">
-                {showResult && (
-                  <span
-                    className={`px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium ${
-                      molecule.isPolar ? 'bg-blue-500 text-white' : 'bg-warm-600 text-warm-300'
+              {/* 2D/3D Toggle */}
+              <div
+                className="flex justify-center gap-2 mb-4 phone:mb-0 phone:ml-auto phone:shrink-0"
+                role="radiogroup"
+                aria-label="Birtingarmáti"
+              >
+                {(
+                  [
+                    ['2d', '2D', 'Tvívíð birting'],
+                    ['3d', '3D', 'Þrívíð birting'],
+                  ] as const
+                ).map(([mode, text, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setViewMode(mode)}
+                    role="radio"
+                    aria-checked={viewMode === mode}
+                    aria-label={label}
+                    className={`px-4 py-1.5 pointer-coarse:py-3 rounded-lg text-sm font-medium transition-colors ${
+                      viewMode === mode
+                        ? 'bg-kvenno-orange-700 text-white'
+                        : 'bg-warm-700 text-warm-300 hover:bg-warm-600'
                     }`}
                   >
-                    {molecule.isPolar ? '⚡ Skautuð' : '○ Óskautuð'}
-                  </span>
-                )}
-                <span className="px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium bg-purple-500 text-white">
-                  M = {formatDecimal(molecule.molarMass)} g/mól
-                </span>
-                {molecule.hasHBond && showResult && (
-                  <span className="px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium bg-red-500 text-white">
-                    🔗 H-F/O/N tengi
-                  </span>
-                )}
+                    {text}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div>
-              <p
-                ref={questionRef}
-                className="text-warm-700 text-lg mb-6 phone:text-base phone:mb-3"
-              >
-                Hvaða millisameindakraftar eru til staðar í {molecule.formula}? (Veldu allt sem á
-                við)
-              </p>
-
-              {/* IMF Selection */}
-              <div ref={optionsRef} className="space-y-3 mb-6 phone:space-y-2 phone:mb-3">
-                {IMF_TYPES.map((imf) => {
-                  const isSelected = selectedIMFs.has(imf.id);
-                  const isCorrectChoice = molecule.correctIMFs.includes(imf.id);
-
-                  return (
-                    <button
-                      key={imf.id}
-                      onClick={() => toggleIMF(imf.id)}
-                      disabled={showResult}
-                      className={`w-full px-3 py-4 sm:p-4 phone:py-3 rounded-xl border-2 text-left transition-all ${
-                        showResult
-                          ? isCorrectChoice
-                            ? 'border-green-500 bg-green-50'
-                            : isSelected
-                              ? 'border-red-500 bg-red-50'
-                              : 'border-warm-200 opacity-50'
-                          : isSelected
-                            ? `border-2 ring-2 ${
-                                imf.id === 'london'
-                                  ? 'border-purple-500 ring-purple-200 bg-purple-50'
-                                  : imf.id === 'dipole'
-                                    ? 'border-blue-500 ring-blue-200 bg-blue-50'
-                                    : 'border-red-500 ring-red-200 bg-red-50'
-                              }`
-                            : 'border-warm-300 hover:border-warm-400'
-                      }`}
-                    >
-                      {/* At 320 px the name, the tick box and the strength badge only just fit side
-                      by side: tighter padding and gap below sm, and the box never shrinks. */}
-                      <div className="flex items-center gap-2 sm:gap-3">
-                        <div
-                          className={`w-6 h-6 shrink-0 rounded border-2 flex items-center justify-center ${
-                            isSelected
-                              ? 'bg-indigo-500 border-indigo-500 text-white'
-                              : 'border-warm-400'
-                          }`}
-                        >
-                          {isSelected && '✓'}
-                        </div>
-                        <div className="flex-1 font-bold">{imf.name}</div>
-                        <span
-                          className={`px-2 py-1 rounded text-xs ${
-                            imf.id === 'london'
-                              ? 'bg-purple-100 text-purple-700'
-                              : imf.id === 'dipole'
-                                ? 'bg-blue-100 text-blue-700'
-                                : 'bg-red-100 text-red-700'
-                          }`}
-                        >
-                          {imf.strength}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Hint */}
-              {!showResult && !showHint && (
-                <button
-                  onClick={handleShowHint}
-                  className="text-indigo-600 hover:text-indigo-800 text-sm underline mb-4 pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
-                >
-                  Sýna vísbendingu
-                </button>
-              )}
-
-              {showHint && !showResult && (
-                <div
-                  ref={hintRef}
-                  className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
-                >
-                  <span className="font-bold text-yellow-800">Vísbending: </span>
-                  {/* The same for every molecule: a hint that named the polarity, or mentioned
-                      H–F/O/N only when there was one, gave the answer away. */}
-                  <span className="text-yellow-900">
-                    Farðu í gegnum kraftana einn í einu. London-kraftar eru alltaf til staðar.
-                    Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar: skautuð tengi gera
-                    sameindina skautaða nema lögun hennar jafni þau út. Vetnistengi krefjast H sem
-                    er tengt beint við F, O eða N.
-                  </span>
-                </div>
-              )}
-
-              {/* Athuga and Næsta are separate elements (keyed), never one button relabelled, and
-              Næsta ignores a press within 400 ms of appearing. */}
-              {!showResult ? (
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  disabled={selectedIMFs.size === 0}
-                  className="w-full bg-indigo-500 hover:bg-indigo-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 rounded-xl"
-                >
-                  Athuga svar
-                </button>
-              ) : (
-                <>
-                  {/* The feedback region focus moves to after Athuga (P3). FeedbackPanel is itself
-                  role=alert and announces the verdict. */}
-                  <div
-                    ref={feedbackRef}
-                    tabIndex={-1}
-                    role="group"
-                    className="mb-4 phone:mb-3 focus:outline-none"
-                  >
-                    <FeedbackPanel
-                      feedback={{
-                        isCorrect,
-                        explanation: molecule.explanation,
-                        // Each branch names the mistake the student actually made. Choosing
-                        // hydrogen bonds for a molecule without them (H on C or Cl) is the
-                        // commonest one, and it used to fall through to a note about molar mass.
-                        misconception: isCorrect
-                          ? undefined
-                          : molecule.hasHBond !== selectedIMFs.has('hydrogen')
-                            ? MISCONCEPTIONS.hbond
-                            : molecule.isPolar &&
-                                (!selectedIMFs.has('dipole') || !selectedIMFs.has('london'))
-                              ? MISCONCEPTIONS.polar
-                              : !molecule.isPolar && selectedIMFs.has('dipole')
-                                ? MISCONCEPTIONS.nonpolar
-                                : undefined,
-                        relatedConcepts: [
-                          ...RELATED_CONCEPTS.london,
-                          ...(molecule.isPolar ? RELATED_CONCEPTS.dipole : []),
-                          ...(molecule.hasHBond ? RELATED_CONCEPTS.hydrogen : []),
-                        ],
-                        nextSteps: isCorrect
-                          ? 'Frábært! Þú skilur IMF vel. Haltu áfram.'
-                          : 'Mundu: London er ALLTAF til staðar. Skautuð = tvískaut. H-F/O/N = vetnistengi.',
-                      }}
-                      config={{
-                        showExplanation: true,
-                        showMisconceptions: !isCorrect,
-                        showRelatedConcepts: true,
-                        showNextSteps: true,
-                      }}
+            {/* Molecular structure visualization */}
+            {molecule.visualization && (
+              <div className="bg-warm-800 rounded-lg p-3 sm:p-4 mb-4 phone:p-2 phone:mb-2">
+                <div className="flex justify-center py-2 phone:py-0">
+                  {viewMode === '2d' ? (
+                    <AnimatedMolecule
+                      molecule={drawn}
+                      mode="simple"
+                      size="md"
+                      fit
+                      animation="fade-in"
+                      // δ labels and the dipole arrow appear only on polar molecules, so
+                      // before the last verdict they would answer the question (decisions
+                      // item 72).
+                      showPartialCharges={molecule.isPolar && settled}
+                      showDipoleMoment={molecule.isPolar && settled}
+                      ariaLabel={`${molecule.name} sameindaformúla`}
                     />
+                  ) : (
+                    <MoleculeViewer3DLazy
+                      molecule={drawn}
+                      style="ball-stick"
+                      showLabels={true}
+                      autoRotate={true}
+                      autoRotateSpeed={1.5}
+                      height={180}
+                      width="100%"
+                      backgroundColor="transparent"
+                    />
+                  )}
+                </div>
+                {/* Legend for partial charges */}
+                {molecule.isPolar && settled && viewMode === '2d' && (
+                  <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs phone:gap-x-3 phone:mt-1">
+                    <span className="text-red-400">δ+ = Jákvætt skautað</span>
+                    <span className="text-blue-400">δ− = Neikvætt skautað</span>
                   </div>
-                  <button
-                    key="next"
-                    ref={nextRef}
-                    onClick={armed(nextMolecule)}
-                    className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-4 px-6 rounded-xl"
-                  >
-                    {currentMolecule < molecules.length - 1 ? 'Næsta sameind' : 'Ljúka stigi 1'}
-                  </button>
-                </>
+                )}
+                {viewMode === '3d' && (
+                  <div className="text-xs text-warm-400 text-center mt-2 phone:mt-1">
+                    Dragðu til að snúa; klíptu eða skrunaðu til að stækka
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Molecule properties badges. Polarity and the H–F/O/N bond together decide the
+                answer, so those two wait for the last verdict; the molar mass does not. */}
+            <div className="flex justify-center gap-3 flex-wrap phone:gap-1.5">
+              {settled && (
+                <span
+                  className={`px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium ${
+                    molecule.isPolar ? 'bg-blue-500 text-white' : 'bg-warm-600 text-warm-300'
+                  }`}
+                >
+                  {molecule.isPolar ? '⚡ Skautuð' : '○ Óskautuð'}
+                </span>
+              )}
+              <span className="px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium bg-purple-500 text-white">
+                M = {formatDecimal(molecule.molarMass)} g/mól
+              </span>
+              {molecule.hasHBond && settled && (
+                <span className="px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium bg-teal-600 text-white">
+                  🔗 H-F/O/N tengi
+                </span>
               )}
             </div>
           </div>
+
+          <div>
+            <p ref={questionRef} className="text-warm-800 text-lg font-medium mb-1 phone:text-base">
+              {question}
+            </p>
+            <p className="text-warm-600 text-sm mb-4 phone:mb-3">Veldu allt sem á við.</p>
+
+            {/* Every force that acts is to be ticked, so the options are tick boxes. Nothing
+                on them says which was right: the verdict below does. */}
+            <OptionList
+              multiple
+              groupRef={optionsRef}
+              options={IMF_TYPES.map((imf) => ({ id: imf.id, label: imf.name }))}
+              selected={selected}
+              onSelect={toggle}
+              disabled={answered}
+              label={question}
+              className="mb-4 phone:mb-3"
+            />
+
+            {showHint && !answered && (
+              <div
+                ref={hintRef}
+                tabIndex={-1}
+                className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
+              >
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{HINT}</span>
+              </div>
+            )}
+
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={selected.size > 0}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            )}
+
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself. A settled wrong answer also names the mistake made,
+                outside the fold. */}
+            {answered && (
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="mb-4 focus:outline-none phone:mb-3"
+              >
+                <FeedbackPanel
+                  feedback={{
+                    isCorrect: run.isRight,
+                    explanation: reason(),
+                    misconception:
+                      settled && !run.isRight ? misconceptionFor(molecule, selected) : undefined,
+                  }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: settled && !run.isRight,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
+              </div>
+            )}
+
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
+            )}
+          </div>
         </div>
 
-        {/* Quick reference with IMF strength scale */}
-        <div className="mt-6 bg-white rounded-xl p-4 shadow-sm">
-          <h3 className="font-bold text-warm-700 mb-2">Flýtileiðbeiningar</h3>
+        {/* Quick reference: on a phone it starts closed behind its own heading (design P9). */}
+        <PhoneDisclosure
+          summary="Flýtileiðbeiningar"
+          className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3 phone:p-3"
+          buttonClassName="text-warm-700"
+        >
+          <h3 className="font-bold text-warm-700 mb-2 phone:sr-only">Flýtileiðbeiningar</h3>
           {/* Phones: one row per force; three columns split 'Vetnistengi' mid-word. */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs mb-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <div className="bg-purple-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
               <div className="font-bold text-purple-700 whitespace-nowrap">London</div>
-              <div className="text-purple-600">ALLTAF til staðar</div>
+              <div className="text-purple-700">ALLTAF til staðar</div>
             </div>
             <div className="bg-blue-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
               <div className="font-bold text-blue-700 whitespace-nowrap">Tvískauts-tvískauts</div>
-              <div className="text-blue-600">Skautaðar sameindir</div>
+              <div className="text-blue-700">Skautaðar sameindir</div>
             </div>
-            <div className="bg-red-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
-              <div className="font-bold text-red-700 whitespace-nowrap">Vetnistengi</div>
-              <div className="text-red-600">H-F, H-O, H-N</div>
+            <div className="bg-teal-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
+              <div className="font-bold text-teal-800 whitespace-nowrap">Vetnistengi</div>
+              <div className="text-teal-800">H-F, H-O, H-N</div>
             </div>
           </div>
-          {/* IMF Strength Scale */}
-          {renderIMFStrengthScale()}
+        </PhoneDisclosure>
+
+        {/* The way back to the teaching page; the questions keep their place. */}
+        <div className="mt-4 text-center phone:mt-3">
+          <button
+            type="button"
+            onClick={() => setPhase('teach')}
+            className="text-sm text-warm-600 underline hover:text-warm-800 pointer-coarse:-my-3 pointer-coarse:py-3"
+          >
+            Skýring
+          </button>
         </div>
       </div>
     </div>
