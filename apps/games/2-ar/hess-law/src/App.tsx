@@ -12,6 +12,7 @@ import { useGameI18n } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
@@ -19,7 +20,8 @@ import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
 import { VarmiScreen } from './components/VarmiScreen';
 import { gameTranslations } from './i18n';
 
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'varmi' | 'varmabekkur' | 'complete';
+type ActiveLevel =
+  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'varmi' | 'varmabekkur' | 'complete';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -40,6 +42,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** Kanna, the predictions in front of Stig 1. It cannot end wrong and completes nothing. */
+  kannaCompleted?: boolean;
   /** Varmabekkurinn, the bench for the class lab. Beside the levels: it completes nothing. */
   varmabekkurCorrect?: number;
   varmabekkurTotal?: number;
@@ -110,6 +114,19 @@ function App() {
   // Render active level
   if (activeLevel === 'varmi') {
     return <VarmiScreen onBack={() => setActiveLevel('menu')} />;
+  }
+
+  // Kanna: the start of the book's chapter 5, as predictions. A section screen opens
+  // with its own SectionBar and carries no game header, like the levels below.
+  if (activeLevel === 'kanna') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <KannaScreen
+          onComplete={() => updateProgress({ kannaCompleted: true })}
+          onBack={() => setActiveLevel('menu')}
+        />
+      </main>
+    );
   }
 
   // The bench for the class lab Tilraun 1 — Orka í efnahvörfum. A section screen opens
@@ -253,6 +270,18 @@ function App() {
 
           {/* Level selection */}
           <div className="space-y-4">
+            {/* Kanna: system, surroundings and the sign of heat, before Stig 1 starts at ΔH. */}
+            <MenuCard
+              tone="naermynd"
+              icon="🔎"
+              data-level-card="kanna"
+              onClick={() => setActiveLevel('kanna')}
+              title={KANNA_TITLE}
+              subtitle="Kerfi og umhverfi: hvert fer varminn?"
+              description="Fimm spár um handhitara, kaldan bakstur, heitt vatn og málmvír, áður en ΔH kemur til sögunnar."
+              result={progress.kannaCompleted ? countLabel() : null}
+            />
+
             {/* Level 1 */}
             <button
               data-level-card="level1"

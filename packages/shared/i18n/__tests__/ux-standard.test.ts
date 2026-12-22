@@ -33,11 +33,20 @@ import { describe, it, expect } from 'vitest';
 const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
-/** Games whose every screen follows the standard. */
+/**
+ * Games whose every screen follows the standard.
+ *
+ * A year's games go under its line. The lines keep two years' additions apart, so two pull
+ * requests that each add a game merge without a conflict here.
+ */
 const ALIGNED = [
+  // Year 1
   '1-ar/stilla-efnajofnur',
   '1-ar/reynsluformulur',
+  '1-ar/utfellingarhvorf',
+  // Year 2
   '2-ar/kinetics',
+  // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
 ];
@@ -46,6 +55,8 @@ const ALIGNED = [
 const ALIGNED_FILES: string[] = [
   '1-ar/dimensional-analysis/src/components/Maelibekkur.tsx',
   '2-ar/hess-law/src/components/Varmabekkur.tsx',
+  '2-ar/hess-law/src/components/KannaScreen.tsx',
+  '2-ar/hess-law/src/components/KannaViews.tsx',
 ];
 
 /** Labels the standard replaced, with the word that replaced each. */

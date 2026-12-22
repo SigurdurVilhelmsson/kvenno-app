@@ -144,6 +144,7 @@ export type { MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu'
 export {
   SectionBar,
   PracticeActions,
+  PracticeFrame,
   ActionButton,
   HintButton,
   ResultScreen,
@@ -159,6 +160,7 @@ export {
 export type {
   SectionBarProps,
   PracticeActionsProps,
+  PracticeFrameProps,
   ResultScreenProps,
   PredictionStepProps,
   PredictionOption,

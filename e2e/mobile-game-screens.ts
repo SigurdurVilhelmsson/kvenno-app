@@ -157,6 +157,19 @@ const VARMABEKKUR_TO_HEAT = [...VARMABEKKUR_TO_READINGS, ...varmabekkurAnswer(2)
 const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)];
 const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
 const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
+/** Kanna in the same game: five predictions, each answered and left with Áfram. */
+const HESS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const hessKannaPast = (steps: number): ScreenStep[] => [
+  ...HESS_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+const HESS_KANNA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
 const SETTLE: ScreenStep = { wait: 300 };
 
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
@@ -2017,36 +2030,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   ],
   '1-ar/utfellingarhvorf': [
     {
-      name: 'Hvers konar hvarf? — leikur',
-      steps: [{ click: 'Hvers konar hvarf?' }],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['button', 'Brunaefnahvarf'] }],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Næsta →' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-      },
-    },
-    {
-      name: 'Hvers konar hvarf? — reyna aftur',
-      steps: [{ click: 'Hvers konar hvarf?' }],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['button', 'Brunaefnahvarf'] }],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Reyna aftur' },
-        viewports: ['android', 'iphone'],
-      },
-    },
-    {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the meðjónir struck
     // through, the lead used up, and the slider.
@@ -2084,9 +2069,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — áður en hellt er',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
+        { clickRole: ['button', 'Kanna'] },
+        // "Helltu saman" is a lab action: it takes no press within 400 ms of
+        // appearing or of a new pair.
+        { wait: 450 },
       ],
       // The first look at the screen reads the list of pairs down to the pour
       // button; after a pour the list, the beakers and the result share the
@@ -2105,70 +2091,48 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — botnfall myndast',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          clickRole: ['button', 'Helltu saman'],
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Helltu saman'] },
       ],
     },
     {
       name: 'Kanna — ekkert botnfall',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          clickRole: ['button', 'NaCl + KNO₃'],
-        },
-        {
-          clickRole: ['button', 'Helltu saman'],
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', 'NaCl + KNO₃'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Helltu saman'] },
       ],
     },
     {
       name: 'Valmynd — Kanna lokið',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          clickRole: ['button', 'Helltu saman'],
-        },
-        {
-          clickRole: ['button', 'NaCl + KNO₃'],
-        },
-        {
-          clickRole: ['button', 'Helltu saman'],
-        },
-        {
-          clickRole: ['button', 'Áfram í Skilja'],
-        },
-        {
-          clickRole: ['button', 'Til baka'],
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Helltu saman'] },
+        { clickRole: ['button', 'NaCl + KNO₃'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Helltu saman'] },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Til baka'] },
       ],
     },
     {
       name: 'Skilja — fyrsta skref',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        // "Næsta skref" ignores a press within 400 ms of appearing or of opening
-        // a rung, as every Næsta does; a student reads the rung first.
-        {
-          wait: 500,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        // Áfram ignores a press within 400 ms of appearing or of opening a
+        // rung, as every Næsta does; a student reads the rung first.
+        { wait: 500 },
       ],
       // The first look reads the ladder's first rung down to the button.
       loop: {
         prompt: { css: 'main h2' },
-        action: { role: 'button', name: 'Næsta skref' },
+        action: { role: 'button', name: 'Áfram' },
         answer: [],
         verdict: { text: 'Uppleyst jónaefni er ekki heilt í vatninu' },
-        next: { role: 'button', name: 'Næsta skref' },
+        next: { role: 'button', name: 'Áfram' },
         scrollsToAction: 1,
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
@@ -2176,201 +2140,331 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Skilja — síðasta skref',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          wait: 500,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 500 },
       ],
     },
     {
       name: 'Skilja — þrjú skref og leysnireglurnar opnar',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          css: 'summary',
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Áfram'] },
+        { css: 'summary' },
       ],
     },
     {
+      // Which compound comes up is shuffled, so the answer is one that is
+      // wrong for every compound: no nitrate is insoluble.
       name: 'Æfa — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Æfa'] }],
       // "Athuga" is pinned to the foot of a portrait phone (design §4, P8).
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { css: 'fieldset button' },
-          { clickRole: ['button', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Óleysanlegt'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
         ],
-        verdict: { css: '#aefa-verdict' },
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
         landscapeScrollsToAction: 2,
       },
     },
     {
-      name: 'Æfa — endurgjöf',
+      // A wrong first try: Reyna aftur clears what was wrong, and Athuga takes
+      // no press for 400 ms. The second wrong try prints the answer.
+      name: 'Æfa — reyna aftur',
+      steps: [{ clickRole: ['button', 'Æfa'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { clickRole: ['radio', 'Óleysanlegt'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { clickRole: ['radio', 'Óleysanlegt'] },
+            { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+            { wait: 450 },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
+      name: 'Æfa — svarið sýnt eftir tvær tilraunir',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          css: 'fieldset button',
-        },
-        // The rules sit beside the compound in landscape, so they are no longer
-        // the second fieldset among siblings; name the rule instead.
-        {
-          clickRole: ['button', 'Öll nítröt (NO₃⁻) eru leysanleg.'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['radio', 'Óleysanlegt'] },
+        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', 'Óleysanlegt'] },
+        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
+      // Ten compounds, each answered wrong once and left: the result screen.
+      name: 'Æfa — niðurstöður',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
+          { clickRole: ['radio', 'Óleysanlegt'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { wait: 450 },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 450 },
+          { clickRole: ['button', i === 9 ? 'Sjá niðurstöður' : 'Næsta'] },
+        ]).flat(),
+      ],
+    },
+    {
+      name: 'Beita — kynning',
+      steps: [{ clickRole: ['button', 'Beita'] }],
+    },
+    {
+      // The run opens on AgNO₃ + NaCl, in a fixed order. A step that must be
+      // right before the next opens: a wrong answer has Reyna aftur and no
+      // Næsta. Answered right, it opens the next step with no button between,
+      // so Athuga is the swap (`advance`).
       name: 'Beita — myndast botnfall?',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        // A question's buttons ignore a press within 400 ms of appearing, so a
-        // double tap cannot answer the next one unread.
-        {
-          wait: 500,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        // The options take no press within 400 ms of appearing, so a double
+        // tap cannot answer the next step unread.
+        { wait: 500 },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Nei, ekkert gerist' },
-        answer: [],
-        verdict: { css: '#beita-verdict' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Nei, ekkert gerist'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['radio', 'Já, botnfall myndast'] }, { wait: 450 }],
+          next: { role: 'button', name: 'Athuga' },
+        },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
       name: 'Beita — hvort efnið fellur út?',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Já, botnfall myndast'],
-        },
-      ],
-    },
-    {
-      name: 'Beita — byggja nettójónajöfnu',
-      steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Já, botnfall myndast'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'AgCl'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Fjölga Ag⁺'],
-        },
-        {
-          clickRole: ['button', 'Fjölga Cl⁻'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'Já, botnfall myndast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga jöfnuna' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'NaNO₃'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['radio', 'AgCl'] }, { wait: 450 }],
+          next: { role: 'button', name: 'Athuga' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      // The equation ends the scenario as every practice item ends: a wrong
+      // first try has Reyna aftur and Næsta. One ion alone is a wrong equation.
+      name: 'Beita — byggja nettójónajöfnu',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'Já, botnfall myndast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'AgCl'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ clickRole: ['button', 'Fjölga Ag⁺'] }],
-        verdict: { css: '#beita-verdict' },
-        next: { role: 'button', name: 'Næsta dæmi' },
-        // In landscape the scenario card is above the screen by the third
-        // question; the §6.2.10 check still runs (design §5).
-        viewports: ['android', 'iphone', 'se'],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      // What was built stays for the second try, so Athuga is live where
+      // Reyna aftur stood: it takes no press for 400 ms.
+      name: 'Beita — jafnan, reyna aftur',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'Já, botnfall myndast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'AgCl'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['button', 'Fjölga Ag⁺'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { wait: 450 },
+            { clickRole: ['button', 'Fjölga Cl⁻'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone'],
       },
     },
     {
       name: 'Beita — rétt jafna',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Já, botnfall myndast'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'AgCl'],
-        },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Fjölga Ag⁺'],
-        },
-        {
-          clickRole: ['button', 'Fjölga Cl⁻'],
-        },
-        {
-          clickRole: ['button', 'Athuga jöfnuna'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'Já, botnfall myndast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'AgCl'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Fjölga Ag⁺'] },
+        { clickRole: ['button', 'Fjölga Cl⁻'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
-      name: 'Beita — rangt spáð',
+      name: 'Beita — jafnan sýnd eftir tvær tilraunir',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'Já, botnfall myndast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['radio', 'AgCl'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Fjölga Ag⁺'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      // The fifth scenario, NaCl + KNO₃, forms nothing. The four before it are
+      // left at the equation, one ion built and a first wrong try. Answered
+      // wrong, its first step ends it: the answer comes with the verdict.
+      name: 'Beita — ekkert botnfall, rangt spáð',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['button', 'Byrja'] },
+        ...(
+          [
+            ['AgCl', 'Ag⁺'],
+            ['PbI₂', 'Pb²⁺'],
+            ['BaSO₄', 'Ba²⁺'],
+            ['CaCO₃', 'Ca²⁺'],
+          ] as const
+        ).flatMap(([precipitate, ion]): ScreenStep[] => [
+          { wait: 500 },
+          { clickRole: ['radio', 'Já, botnfall myndast'] },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['radio', precipitate] },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', `Fjölga ${ion}`] },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', 'Næsta'] },
+        ]),
+        { wait: 500 },
+        { clickRole: ['radio', 'Já, botnfall myndast'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Hvers konar hvarf? — kynning',
+      steps: [{ clickRole: ['button', 'Hvers konar hvarf?'] }],
+    },
+    {
+      // The first equation is a precipitation, so Brunaefnahvarf is wrong.
+      name: 'Hvers konar hvarf? — leikur',
+      steps: [{ clickRole: ['button', 'Hvers konar hvarf?'] }, { clickRole: ['button', 'Byrja'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Brunaefnahvarf'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Hvers konar hvarf? — reyna aftur',
+      steps: [{ clickRole: ['button', 'Hvers konar hvarf?'] }, { clickRole: ['button', 'Byrja'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Brunaefnahvarf'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { clickRole: ['radio', 'Útfellingarhvarf'] },
+            { wait: 450 },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
         },
-        {
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Nei, ekkert gerist'],
-        },
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
+      name: 'Hvers konar hvarf? — rétt svar sýnt eftir tvær tilraunir',
+      steps: [
+        { clickRole: ['button', 'Hvers konar hvarf?'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Brunaefnahvarf'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', 'Brunaefnahvarf'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
   ],
@@ -3776,6 +3870,41 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // Kanna (2026-12-22): five predictions on system, surroundings and the sign of heat.
+    // The third (two cups, drawn before and after) and the fourth (the ledger) are the
+    // tallest on a phone, so each is held as a loop of its own.
+    {
+      name: 'Kanna — handhitari, spá',
+      steps: [...HESS_KANNA_OPEN, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — tvö glös, spá',
+      steps: [...hessKannaPast(2), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — bókhald varmans, spá',
+      steps: [...hessKannaPast(3), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — málmvír, það sem gerist',
+      steps: [
+        ...hessKannaPast(4),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna lokið',
+      steps: [...hessKannaPast(5), SETTLE],
+    },
+    {
+      name: 'Valmynd — Kanna lokið',
+      steps: [...hessKannaPast(5), { clickRole: ['button', 'Til baka í valmynd'] }, SETTLE],
+    },
     // Varmamælingar og tengjaorka (2026-11-15): its Skilja and its first problem.
     {
       name: 'Varmamælingar — skilja',
@@ -3887,6 +4016,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Stig 2: Þrautir'] },
         { clickRole: ['button', '7'] },
         { css: 'button[data-equation-select]' },
+        { wait: 300 },
+      ],
+    },
+    // The longest summed equation the level prints (2026-12-22): all five Born-Haber
+    // cards as they come, so a species stands on the wrong side and three cancel.
+    {
+      name: 'Stig 2 — Born-Haber, samanlögð jafna',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '7'] },
+        { cssAll: 'button[data-equation-select]' },
+        { clickRole: ['button', 'Athuga lausn'] },
         { wait: 300 },
       ],
     },
