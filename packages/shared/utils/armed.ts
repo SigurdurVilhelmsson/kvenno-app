@@ -41,3 +41,32 @@ export function useArmedAfter(
     [ms]
   );
 }
+
+type Guard = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
+
+/**
+ * The same guard, started by hand, for the other direction: Athuga comes back where
+ * `Reyna aftur` was, and where Næsta was on the next item. The second tap of a double tap
+ * on either would check an answer nobody has looked at again: after `Reyna aftur` the old
+ * answer is still in place, so it would be marked wrong a second time and the answer
+ * printed (found on a phone in Reynsluformúlur, 2026-12-22).
+ *
+ * `start()` goes in the handler that makes the swap, `guard(fn)` round the handler of the
+ * button that appears. Before the first `start()` nothing is dropped, so a press right
+ * after a screen opens goes through, which a guard set on mount would not allow.
+ */
+export function useArmedSince(ms = 400): { start: () => void; guard: Guard } {
+  const since = useRef(Number.NEGATIVE_INFINITY);
+  const start = useCallback(() => {
+    since.current = now();
+  }, []);
+  const guard = useCallback<Guard>(
+    (fn) =>
+      (...args) => {
+        if (now() - since.current < ms) return;
+        fn(...args);
+      },
+    [ms]
+  );
+  return { start, guard };
+}

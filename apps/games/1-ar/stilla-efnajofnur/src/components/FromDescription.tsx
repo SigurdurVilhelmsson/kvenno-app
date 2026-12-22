@@ -12,6 +12,7 @@ import {
   revealSpan,
   shuffleArray,
   useArmedAfter,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -157,6 +158,9 @@ export function FromDescription({ onComplete, onBack }: Props) {
   }));
   const armKey = `${idx}:${answered}:${pickTries}:${balanceTries}`;
   const armed = useArmedAfter(400, armKey);
+  // Athuga comes back where "Reyna aftur" was: the second tap of a double tap
+  // must not check the same substances again.
+  const swap = useArmedSince(400);
   // The second try at the coefficients is open after one wrong check; the
   // second wrong check prints the equation.
   const canRetryBalance = answered && !right && balanceTries === 1;
@@ -365,6 +369,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
                   key="retry"
                   kind="help"
                   onClick={armed(() => {
+                    swap.start();
                     setPickMessage(null);
                     setRetries((n) => n + 1);
                   })}
@@ -374,7 +379,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
               ) : (
                 <ActionButton
                   key="pick"
-                  onClick={checkPick}
+                  onClick={swap.guard(checkPick)}
                   disabled={picked.reactants.size === 0 || picked.products.size === 0}
                 >
                   Athuga

@@ -112,9 +112,44 @@ describe('PracticeActions', () => {
 
     pastGuard();
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    pastGuard();
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('drops the second tap of a double tap on Reyna aftur', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    // Athuga has just come back where the finger is, with the old answer still in place.
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('drops the second tap of a double tap on Næsta', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    expect(screen.getByTestId('state').textContent).toBe('1:0:false');
+    // The next item's Athuga is where Næsta was.
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+  });
+
+  it('checks at once on a screen that has just opened', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
   });
 
   it('drops the second tap of a double tap on Athuga', () => {

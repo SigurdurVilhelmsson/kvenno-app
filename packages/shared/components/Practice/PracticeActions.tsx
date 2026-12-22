@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
 import type { PracticeRun } from './usePracticeRun';
-import { useArmedAfter } from '../../utils/armed';
+import { useArmedAfter, useArmedSince } from '../../utils/armed';
 
 export interface PracticeActionsProps {
   /** The run from `usePracticeRun`. */
@@ -58,7 +58,9 @@ export function ActionButton({
  *
  * Athuga and Næsta are separate elements, and everything that appears after a
  * commit is guarded by `useArmedAfter`, so the second tap of a double tap on
- * Athuga cannot skip the verdict.
+ * Athuga cannot skip the verdict. The other way round is guarded too: Athuga
+ * comes back where `Reyna aftur` or Næsta was, and drops a press within 400 ms
+ * of either, so a double tap cannot check the old answer a second time.
  */
 export function PracticeActions({
   run,
@@ -72,6 +74,7 @@ export function PracticeActions({
   className = '',
 }: PracticeActionsProps) {
   const armed = useArmedAfter(400, run.armKey);
+  const swap = useArmedSince(400);
   return (
     <div className={`flex gap-3 phone:gap-2 ${className}`} data-practice-actions>
       {!run.answered ? (
@@ -80,7 +83,7 @@ export function PracticeActions({
             key="check"
             type="button"
             ref={checkRef}
-            onClick={onCheck}
+            onClick={swap.guard(onCheck)}
             disabled={!canCheck}
             className={PRIMARY}
           >
@@ -91,7 +94,15 @@ export function PracticeActions({
       ) : (
         <>
           {run.canRetry && (
-            <button key="retry" type="button" onClick={armed(onRetry)} className={HELP}>
+            <button
+              key="retry"
+              type="button"
+              onClick={armed(() => {
+                swap.start();
+                onRetry();
+              })}
+              className={HELP}
+            >
               Reyna aftur
             </button>
           )}
@@ -99,7 +110,10 @@ export function PracticeActions({
             key="next"
             type="button"
             ref={nextRef}
-            onClick={armed(onNext)}
+            onClick={armed(() => {
+              swap.start();
+              onNext();
+            })}
             className={PRIMARY}
           >
             {run.isLast ? 'Sjá niðurstöður' : 'Næsta'}
