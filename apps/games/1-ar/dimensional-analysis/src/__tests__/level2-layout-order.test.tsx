@@ -9,6 +9,9 @@
  * pushed the button just tapped about 170 px down under the finger, and taking
  * the last one out pulled it back up. They now follow the controls. The
  * browser measurement lives with the mobile pass; this holds the order.
+ *
+ * On a laptop the chain sits on the left, beside the controls and not above
+ * them (`useIsWide`, false in jsdom, so this reads the narrow layout).
  */
 
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -20,13 +23,8 @@ import { level2Problems } from '../data/problems';
 const label = (factor: string) => factor.split(' / ').join('');
 
 function renderLevel() {
-  render(
-    <Level2
-      onComplete={vi.fn()}
-      onBack={vi.fn()}
-      initialProgress={{ problemsCompleted: 0, finalAnswersCorrect: 0, mastered: false }}
-    />
-  );
+  render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
 }
 function precedes(a: Element, b: Element): boolean {
   return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -46,12 +44,15 @@ describe('Level 2 — the chain shows below the controls that build it', () => {
     const button = screen.getAllByRole('button').find((b) => b.textContent === factor)!;
     fireEvent.click(button);
 
-    // The click-mode grid: the buttons under its instruction line.
-    const instruction = screen.getByText(
-      (_, el) => el?.tagName === 'P' && /umreikningsstuð.*:$/.test(el.textContent ?? '')
-    );
-    const buttons = [...(instruction.nextElementSibling as HTMLElement).querySelectorAll('button')];
+    // The click-mode grid: every factor button that is not the chain's own copy.
+    const used = screen.getByText('Stuðlar notaðir:').parentElement as HTMLElement;
+    const buttons = screen
+      .getAllByRole('button')
+      .filter((b) => / \d|\d /.test(b.textContent ?? '') && !used.contains(b));
     expect(buttons.length).toBeGreaterThan(1);
+    // And the line that says what to do with them comes first.
+    const instruction = screen.getByText(/^Smelltu á umreikningsstuðla/);
+    for (const b of buttons) expect(precedes(instruction, b)).toBe(true);
     for (const part of reactiveParts()) {
       for (const b of buttons) expect(precedes(b, part)).toBe(true);
     }

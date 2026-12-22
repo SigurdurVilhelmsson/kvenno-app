@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { Temperature, TEMPERATURE_RUN } from '../components/Temperature';
 import {
   TEMPERATURE_ITEMS,
@@ -76,48 +77,73 @@ describe('temperature conversion, against the book (ch01/m68683)', () => {
 });
 
 describe('the Hitastig practice', () => {
-  const answerField = () => screen.getByLabelText(/Hvað er þetta í/);
+  clockPastNextGuard();
+
+  const answerField = () => screen.getByLabelText(/Hvað er þetta í/) as HTMLInputElement;
   const currentItem = () => {
-    const prompt = answerField().closest('[data-item-start]')!.textContent!;
+    const prompt = document.querySelector('[data-item-start]')!.textContent!;
     return TEMPERATURE_ITEMS.find((i) => {
       const shown = `${i.value}`.replace('.', ',').replace('-', '−');
-      return prompt.includes(shown) && prompt.includes(`í ${{ C: '°C', K: 'K', F: '°F' }[i.to]}?`);
+      return (
+        prompt.includes(`${shown} ${{ C: '°C', K: 'K', F: '°F' }[i.from]}`) &&
+        prompt.includes(`í ${{ C: '°C', K: 'K', F: '°F' }[i.to]}?`)
+      );
     })!;
   };
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
   const type = (text: string) => {
     fireEvent.change(answerField(), { target: { value: text } });
-    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    press('Athuga');
   };
-  const advance = () => {
-    vi.advanceTimersByTime(500);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta|Sjá niðurstöður/ }));
-  };
+  const written = (n: number) => String(n.toFixed(2)).replace('.', ',');
 
-  it('plays a full run and reports N af M rétt', () => {
-    vi.useFakeTimers();
+  it('plays a full run on the shared practice loop and ends on the result screen', () => {
     const onComplete = vi.fn();
-    render(<Temperature onComplete={onComplete} onBack={() => {}} />);
+    const { container } = render(<Temperature onComplete={onComplete} onBack={() => {}} />);
     for (let i = 0; i < TEMPERATURE_RUN; i++) {
       const item = currentItem();
       expect(item).toBeDefined();
+      expect(container.textContent).toContain(`${i + 1}/${TEMPERATURE_RUN}`);
       if (i === 0) {
-        // Two wrong tries print the steps, so a right answer after that does not count.
-        type('0');
-        vi.advanceTimersByTime(500);
-        fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+        // A first wrong try keeps the answer and the steps back.
+        type('9999');
+        expect(container.textContent).toContain('Rangt');
+        expect(container.textContent).toContain('Finndu jöfnuna sem fer úr');
+        expect(container.textContent).not.toContain('Útreikningur:');
+        expect(container.textContent).not.toContain('Rétt svar:');
+        press('Reyna aftur');
         expect(document.activeElement).toBe(answerField());
-        type('0');
+        // A second wrong try prints both, and only `Næsta` is left.
+        type('9999');
+        expect(container.textContent).toContain('Rétt svar:');
         expect(screen.getByText('Útreikningur:')).toBeTruthy();
-        vi.advanceTimersByTime(500);
-        fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+        expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+      } else {
+        type(written(answerOf(item)));
+        expect(container.textContent).toContain('Rétt!');
+        expect(screen.getByText('Útreikningur:')).toBeTruthy();
       }
-      type(String(answerOf(item).toFixed(2)).replace('.', ','));
-      advance();
+      press(i + 1 < TEMPERATURE_RUN ? 'Næsta' : 'Sjá niðurstöður');
     }
     expect(onComplete).toHaveBeenCalledWith(TEMPERATURE_RUN - 1, TEMPERATURE_RUN);
-    expect(
-      screen.getByText(`Æfingu lokið: ${TEMPERATURE_RUN - 1} af ${TEMPERATURE_RUN} rétt.`)
-    ).toBeTruthy();
-    vi.useRealTimers();
+    expect(container.textContent).toContain(`${TEMPERATURE_RUN - 1} af ${TEMPERATURE_RUN} rétt`);
+  });
+
+  it('names the slip on a first wrong try, and a right second try counts', () => {
+    const onComplete = vi.fn();
+    const { container } = render(<Temperature onComplete={onComplete} onBack={() => {}} />);
+    for (let i = 0; i < TEMPERATURE_RUN; i++) {
+      const item = currentItem();
+      if (i === 0) {
+        const route = wrongRoutes(item)[0];
+        type(written(route.value));
+        expect(container.textContent).toContain(route.message);
+        expect(container.textContent).not.toContain('Rétt svar:');
+        press('Reyna aftur');
+      }
+      type(written(answerOf(item)));
+      press(i + 1 < TEMPERATURE_RUN ? 'Næsta' : 'Sjá niðurstöður');
+    }
+    expect(onComplete).toHaveBeenCalledWith(TEMPERATURE_RUN, TEMPERATURE_RUN);
   });
 });

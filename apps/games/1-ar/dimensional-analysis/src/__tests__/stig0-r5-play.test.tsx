@@ -25,13 +25,15 @@ clockPastNextGuard();
 
 afterEach(cleanup);
 
-/** Click through the rules and the counting step to the first rounding item. */
+/** Click through the rules and the counting part to the first rounding item. */
 function playToRounding() {
-  const view = within(render(<Level0SigFigs onComplete={vi.fn()} onBack={vi.fn()} />).container);
-  fireEvent.click(view.getByRole('button', { name: 'Áfram í æfingu' }));
+  const { container } = render(<Level0SigFigs onComplete={vi.fn()} onBack={vi.fn()} />);
+  const view = Object.assign(within(container), { container });
+  fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
   for (let i = 0; i < COUNT_ITEMS.length; i++) {
-    fireEvent.click(view.getByRole('button', { name: '1' }));
-    fireEvent.click(view.getByRole('button', { name: /^(Næsta|Áfram)$/ }));
+    fireEvent.click(view.getByRole('radio', { name: '1' }));
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
   }
   return view;
 }
@@ -43,16 +45,19 @@ function answer(view: View, digits: string, power?: string) {
   if (power !== undefined) {
     fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: power } });
   }
-  fireEvent.click(view.getByRole('button', { name: 'Svara' }));
+  fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
 }
+
+/** The shared panel prints its icon before the word, so the text is searched. */
+const says = (view: View, text: string) => view.container.textContent!.includes(text);
 
 /** Answer r1–r4 correctly, as written, and stop on r5. */
 function playToR5() {
   const view = playToRounding();
   for (const item of ROUND_ITEMS.slice(0, -1)) {
     answer(view, item.answer);
-    expect(view.getByText('Rétt'), `${item.id} ${item.answer}`).toBeTruthy();
-    fireEvent.click(view.getByRole('button', { name: /^(Næsta|Áfram)$/ }));
+    expect(says(view, 'Rétt!'), `${item.id} ${item.answer}`).toBe(true);
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
   }
   expect(view.getByText(/60,221/)).toBeTruthy();
   return view;
@@ -62,9 +67,26 @@ describe('Stig 0, r5 — sixty to two significant figures', () => {
   it('does not accept the digits without their power of ten', () => {
     const view = playToR5();
     answer(view, '6,0');
-    expect(view.queryByText('Rétt')).toBeNull();
-    expect(view.getByText('Ekki alveg')).toBeTruthy();
+    expect(says(view, 'Rétt!')).toBe(false);
+    expect(says(view, 'Rangt')).toBe(true);
     expect(view.getByText(/Athugaðu veldisvísinn/)).toBeTruthy();
+  });
+
+  it('keeps the answer back on a first wrong try and prints it on the second', () => {
+    const view = playToR5();
+    answer(view, '6,0');
+    // Neither the answer nor the note that quotes it.
+    expect(says(view, '6,0 × 10¹')).toBe(false);
+    expect(view.queryByText(/regla 4/)).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
+    // Focus returns to the digits, which still hold what was typed.
+    const digits = view.getByLabelText('Svarið þitt') as HTMLInputElement;
+    expect(document.activeElement).toBe(digits);
+    expect(digits.value).toBe('6,0');
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    expect(says(view, 'Rétt svar: 6,0 × 10¹.')).toBe(true);
+    expect(view.getByText(/Staðalform sker úr/)).toBeTruthy();
+    expect(view.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   it.each([
@@ -73,7 +95,7 @@ describe('Stig 0, r5 — sixty to two significant figures', () => {
   ])('accepts %s × 10^%s, typable on a phone keypad', (digits, power) => {
     const view = playToR5();
     answer(view, digits, power);
-    expect(view.getByText('Rétt')).toBeTruthy();
+    expect(says(view, 'Rétt!')).toBe(true);
   });
 
   it('marks 60, as one figure and says the comma changes nothing', () => {
@@ -82,7 +104,7 @@ describe('Stig 0, r5 — sixty to two significant figures', () => {
     // does not settle that, so `60,` was correct before and is not now.
     const view = playToR5();
     answer(view, '60,', '');
-    expect(view.queryByText('Rétt')).toBeNull();
+    expect(says(view, 'Rétt!')).toBe(false);
     expect(view.getByText(/ekki skrifuð með 2 markverðum stöfum/).textContent).toContain(
       'Komma aftast, án tölustafa á eftir, breytir engu'
     );
@@ -134,19 +156,19 @@ describe('Stig 0 rounding step — entering a power of ten', () => {
       target: { value: `${(view.getByLabelText('Veldisvísir') as HTMLInputElement).value}3` },
     });
     expect((view.getByLabelText('Veldisvísir') as HTMLInputElement).value).toBe('-3');
-    fireEvent.click(view.getByRole('button', { name: 'Svara' }));
-    expect(view.getByText('Rétt')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    expect(says(view, 'Rétt!')).toBe(true);
   });
 
   it('sends an unreadable entry back for editing instead of using up the question', () => {
     const view = playToRounding();
     answer(view, '1,2 × 10³'); // the printed form, typed into one field
-    expect(view.queryByText('Ekki alveg')).toBeNull();
+    expect(says(view, 'Rangt')).toBe(false);
     expect(view.getByText(/ekki hægt að lesa sem tölu/)).toBeTruthy();
-    // Still answerable: fix it and the verdict is Rétt.
+    // Still answerable, and no try was spent: fix it and the verdict is Rétt.
     answer(view, '1,2', '3');
     expect(view.queryByText(/ekki hægt að lesa sem tölu/)).toBeNull();
-    expect(view.getByText('Rétt')).toBeTruthy();
+    expect(says(view, 'Rétt!')).toBe(true);
   });
 });
 
@@ -167,7 +189,7 @@ describe('Stig 0 rounding step — the empty field gives nothing away', () => {
       }
       answer(view, 'x'); // unreadable, so the item stays open…
       answer(view, current.answer.split('×')[0].trim(), current.answer.includes('×') ? '1' : '');
-      fireEvent.click(view.getByRole('button', { name: /^(Næsta|Áfram)$/ }));
+      fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
     }
   });
 });

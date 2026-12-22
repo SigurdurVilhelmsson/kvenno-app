@@ -32,12 +32,17 @@ async function goToStepTwo(page: Page) {
   await expect(page.getByLabel('2 af', { exact: false })).toBeVisible();
 }
 
-/** How far the section's title is below the sticky header; negative when it is under it. */
+/**
+ * How far the section's title is below the top of the screen; negative when it
+ * is cut off. A section has no site header since the game moved onto
+ * `docs/game-ux-standard.md` (the header is on the menu only). Where a screen
+ * does have the sticky header, the title is measured from under it.
+ */
 function titleBelowHeader(page: Page) {
   return page.evaluate(() => {
-    const header = document.querySelector('header')!.getBoundingClientRect();
+    const header = document.querySelector('header')?.getBoundingClientRect();
     const title = document.querySelector('main h1')!.getBoundingClientRect();
-    return title.top - header.bottom;
+    return title.top - (header ? header.bottom : 0);
   });
 }
 

@@ -19,10 +19,13 @@
  *   second timer pending, and if the student moved on before it fired it
  *   marked the NEXT challenge solved before it was played.
  *
- * The level counts one success per challenge (100 each towards `maxScore`;
- * `initialProgress.questionsAnswered` doubles as the index to resume at). The
- * run below also taps the correct factor twice on C4 and C5, and again on C4
- * after it is solved, because a count that trusts every call would drift.
+ * The level counts one success per challenge. The run below also taps the
+ * correct factor twice on C4 and C5, and again on C4 after it is solved,
+ * because a count that trusts every call would drift.
+ *
+ * Since 2026-12-22 the level's screens are the standard's: `Næsta` after each
+ * solved challenge, `Sjá niðurstöður` after the last, and a result screen that
+ * reads `Lokið`, since no challenge can be answered wrong.
  */
 
 import { useState, type ComponentType } from 'react';
@@ -60,7 +63,11 @@ function wait(ms: number) {
   });
 }
 function next() {
-  fireEvent.click(screen.getByRole('button', { name: /Næsta áskorun/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+}
+/** What the page says, with the shared panel's icon and verdict word in it. */
+function page(): string {
+  return document.body.textContent ?? '';
 }
 
 function setup() {
@@ -136,7 +143,7 @@ describe('Stig 1 challenge components', () => {
     expect(screen.getByText('Keðjan virkaði!')).toBeTruthy();
     next();
 
-    expect(screen.getByText(/Áskorun 6 \/ 6/)).toBeTruthy();
+    expect(page()).toContain('6/6');
     expect(screen.queryByText('Keðjan virkaði!')).toBeNull();
     expect(factor('60 mín', '1 klst'), 'C6 step 1 offers its factor').toBeTruthy();
   });
@@ -160,25 +167,31 @@ describe('a full Stig 1 run', () => {
     click(factor('60 s', '1 mín'), 'C6 step 2');
     wait(900);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ljúka stigi' }));
+    // Solved, the last challenge shows the verdict and the way to the result.
+    expect(page()).toContain('Rétt!');
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Sjá niðurstöður' }));
+
     // Completion, not a score: no Stig 1 challenge can be answered wrong (decisions item 23).
-    expect(screen.getByText('Þú kláraðir allar 6 áskoranirnar')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(page()).toContain('Þú kláraðir allar 6 áskoranirnar');
+    expect(page()).toContain('Lokið');
+    expect(page()).not.toMatch(/af 6 rétt/);
     // Stig 2 builds chains; the old line promised a prediction step it no longer has (item 22).
-    expect(screen.getByText('Þar byggir þú keðjur úr umreikningsstuðlum.')).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/spá fyrir/i);
+    expect(page()).toContain('Þar byggir þú keðjur úr umreikningsstuðlum.');
+    expect(page()).not.toMatch(/spá fyrir/i);
     expect(onCorrectAnswer).toHaveBeenCalledTimes(6);
     // Levels are not gated (2026-08-29): the summary points on, it opens nothing.
-    expect(screen.getByText('Næsta skref: Stig 2')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: /Halda áfram/ }));
+    expect(page()).toContain('Næsta skref: Stig 2.');
+    // The level is recorded as the result opens; its two buttons are the standard's.
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete.mock.calls[0][0]).toMatchObject({
-      questionsAnswered: 6,
-      questionsCorrect: 6,
-      mastered: true,
-    });
-    expect(onComplete.mock.calls[0][1], 'maxScore, 100 per challenge').toBe(600);
+    expect(screen.getByRole('button', { name: 'Til baka í valmynd' })).toBeTruthy();
+
+    // Æfa aftur starts the six again, and each counts again.
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
+    expect(page()).toContain('1/6');
+    solveC1();
+    expect(onCorrectAnswer).toHaveBeenCalledTimes(7);
+    expect(page()).toContain('Rétt!');
   });
 });
 
@@ -218,8 +231,8 @@ describe('a success timer from a finished challenge', () => {
     }
     wait(2000); // the stale timer fires on the next challenge
 
-    expect(screen.queryByText('Rétt!')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Næsta áskorun|Ljúka stigi/ })).toBeNull();
+    expect(page()).not.toContain('Rétt!');
+    expect(screen.queryByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })).toBeNull();
     expect(onCorrectAnswer).toHaveBeenCalledTimes(stopAt + 1);
   });
 });

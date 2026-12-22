@@ -5,13 +5,17 @@
  * - Numbers print with the Icelandic decimal comma. The feedback line read
  *   `Rétt! 500 mg = 0.5 g` and the start block `2.5 kg`, beside an answer field
  *   that reads the comma — ten of the fifteen problems printed a full stop.
- * - The misconception slot names only what the chain shows. It used to default
- *   to "the factor is upside down", so a student who built exactly the right
- *   chain and slipped on the arithmetic was told a factor was inverted.
+ * - The reason under a wrong verdict names only what the chain shows. It used
+ *   to default to "the factor is upside down", so a student who built exactly
+ *   the right chain and slipped on the arithmetic was told a factor was
+ *   inverted.
  * - The "Stuðlar notaðir" panel is the student's chain, not a verdict on it, so
  *   nothing in it may be coloured "right" before anything has been checked.
  * - B11: the right factors in another order are the right chain. The grader
  *   compared position by position and marked a correct reordering wrong.
+ * - Since 2026-12-22 the level runs on the shared practice loop: a first wrong
+ *   try keeps the answer back and offers `Reyna aftur`, a right second try
+ *   counts, and a second wrong try prints the chain and its value.
  */
 
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
@@ -19,6 +23,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import { formatDecimal } from '@shared/utils';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { Level2 } from '../components/Level2';
 import { level2Problems } from '../data/problems';
 import { applyFactorPath } from '../utils/grading';
@@ -42,31 +47,48 @@ function clickModeButton(factor: string): HTMLButtonElement {
 function renderProblem(index: number) {
   const onCorrect = vi.fn();
   const onIncorrect = vi.fn();
+  const onComplete = vi.fn();
   render(
     <Level2
-      onComplete={vi.fn()}
+      onComplete={onComplete}
       onBack={vi.fn()}
-      initialProgress={{ problemsCompleted: index, finalAnswersCorrect: 0, mastered: false }}
+      problems={level2Problems.slice(index)}
       onCorrectAnswer={onCorrect}
       onIncorrectAnswer={onIncorrect}
     />
   );
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
   fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
-  return { onCorrect, onIncorrect };
+  return { onCorrect, onIncorrect, onComplete };
 }
 function choose(factors: string[]) {
   for (const f of factors) fireEvent.click(clickModeButton(f));
 }
-function submit(answer: string) {
+function type(answer: string) {
   fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: answer } });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
 }
-const expected = (index: number) => {
+function submit(answer: string) {
+  type(answer);
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+}
+/** The verdict panel's text: its icon, `Rétt!` or `Rangt`, and the reason. */
+function verdict(): string {
+  return document.querySelector('.feedback-panel')?.textContent ?? '';
+}
+/** `500 mg × (1 g / 1000 mg) = 0,5 g`: the right chain written out to its value. */
+function written(index: number): string {
+  const problem = level2Problems[index];
+  return `${formatDecimal(problem.startValue)} ${problem.startUnit} × ${problem.correctPath
+    .map((f) => `(${f})`)
+    .join(' × ')} = ${formatDecimal(expected(index))} ${problem.targetUnit}`;
+}
+function expected(index: number) {
   const p = level2Problems[index];
   return applyFactorPath(p.startValue, p.correctPath);
-};
+}
 
 afterEach(cleanup);
+clockPastNextGuard();
 
 describe('Level 2 — numbers print with a decimal comma', () => {
   it.each(level2Problems.map((p, i) => [p.id, i] as const))(
@@ -81,11 +103,11 @@ describe('Level 2 — numbers print with a decimal comma', () => {
       submit(formatDecimal(expected(index)));
       expect(onCorrect).toHaveBeenCalledTimes(1);
 
-      const verdict = screen.getByText(/^Rétt! /);
-      expect(verdict.textContent).toBe(
-        `Rétt! ${formatDecimal(problem.startValue)} ${problem.startUnit} = ${formatDecimal(
+      expect(verdict()).toContain('Rétt!');
+      expect(verdict()).toContain(
+        `${formatDecimal(problem.startValue)} ${problem.startUnit} = ${formatDecimal(
           expected(index)
-        )} ${problem.targetUnit}`
+        )} ${problem.targetUnit}.`
       );
       expect(document.body.textContent).not.toMatch(/\d\.\d/);
     }
@@ -97,7 +119,7 @@ describe('Level 2 — numbers print with a decimal comma', () => {
   });
 });
 
-describe('Level 2 — the misconception names only what the chain shows', () => {
+describe('Level 2 — the reason names only what the chain shows', () => {
   const L2_1 = level2Problems.findIndex((p) => p.id === 'L2-1');
   const RIGHT = level2Problems[L2_1].correctPath[0];
 
@@ -106,16 +128,20 @@ describe('Level 2 — the misconception names only what the chain shows', () => 
     choose([RIGHT]);
     submit('5');
     expect(onIncorrect).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/snúinn/)).toBeNull();
-    // The right chain is still shown, so the student can compare.
-    expect(screen.getByText(/Rétta leiðin er:/)).toBeTruthy();
+    expect(verdict()).toContain('Rangt');
+    expect(verdict()).not.toMatch(/snúinn/);
+    // It says where the slip is, and keeps the answer back on a first try.
+    expect(verdict()).toContain('Keðjan er rétt en lokagildið ekki.');
+    expect(verdict()).not.toContain('Rétt svar');
+    expect(verdict()).not.toContain(formatDecimal(expected(L2_1)));
   });
 
   it('still names an inverted factor when there is one', () => {
     renderProblem(L2_1);
     choose([invert(RIGHT)]);
     submit('500000');
-    expect(screen.getByText(/Stuðullinn er rangt snúinn/)).toBeTruthy();
+    expect(verdict()).toMatch(/Stuðullinn er rangt snúinn/);
+    expect(verdict()).not.toContain('Rétt svar');
   });
 
   it('does not blame inversion on a chain that inverts nothing', () => {
@@ -126,7 +152,8 @@ describe('Level 2 — the misconception names only what the chain shows', () => 
     choose([level2Problems[index].correctPath[0], '1000 g / 1 kg']);
     submit(formatDecimal(expected(index)));
     expect(onIncorrect).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/snúinn/)).toBeNull();
+    expect(verdict()).not.toMatch(/snúinn/);
+    expect(verdict()).toContain('Athugaðu hvort einingarnar styttist rétt út');
   });
 });
 
@@ -148,7 +175,7 @@ describe('Level 2 — B11: the right factors in any order are right', () => {
     submit(formatDecimal(expected(index)));
     expect(onIncorrect).not.toHaveBeenCalled();
     expect(onCorrect).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/^Rétt! /)).toBeTruthy();
+    expect(verdict()).toContain('Rétt!');
   });
 
   it('still needs every right factor, and nothing else', () => {
@@ -174,7 +201,7 @@ describe('Level 2 — B11: the right factors in any order are right', () => {
     choose([invert(second), first]);
     submit(formatDecimal(expected(index)));
     expect(run.onIncorrect).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/Stuðullinn er rangt snúinn/)).toBeTruthy();
+    expect(verdict()).toMatch(/Stuðullinn er rangt snúinn/);
   });
 });
 
@@ -189,9 +216,10 @@ describe('Level 2 — the chosen factors are not marked right before checking', 
   });
 });
 
-describe('Level 2 — a wrong answer shows the right value (decisions item 28 (a))', () => {
+describe('Level 2 — a second wrong try shows the right value (decisions item 28 (a))', () => {
   // The verdict said only `Rétta leiðin er: <factors>`, so a right chain with a
-  // slipped number was told nothing about the number.
+  // slipped number was told nothing about the number. The chain is written out
+  // to the value it gives, once the answer may be printed.
   it.each(level2Problems.map((p, i) => [p.id, i] as const))(
     '%s: the right chain is written out to the value it gives',
     (_id, index) => {
@@ -199,32 +227,61 @@ describe('Level 2 — a wrong answer shows the right value (decisions item 28 (a
       renderProblem(index);
       choose(problem.correctPath);
       submit('7777');
-      const line = screen.getByText(/^Rétta leiðin er:/);
-      expect(line.textContent).toBe(
-        `Rétta leiðin er: ${formatDecimal(problem.startValue)} ${problem.startUnit} × ${problem.correctPath
-          .map((f) => `(${f})`)
-          .join(' × ')} = ${formatDecimal(expected(index))} ${problem.targetUnit}`
-      );
-      expect(line.textContent).not.toMatch(/\d\.\d/);
+      expect(verdict()).not.toContain('Rétt svar');
+      fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+      submit('8888');
+      expect(verdict()).toContain(`Rétt svar: ${written(index)}.`);
+      expect(verdict()).not.toMatch(/\d\.\d/);
+      // The answer is out: no third try.
+      expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     }
   );
 });
 
-describe('Level 2 — the related concepts are Icelandic (decisions item 26 (a))', () => {
-  // `Factor-label aðferð` was English, and the book calls the method a synonym
-  // of `víddagreining`, the chip beside it.
-  it('shows no Factor-label chip on a right or a wrong verdict', () => {
-    const problem = level2Problems[0];
-    renderProblem(0);
-    choose(problem.correctPath);
-    submit(formatDecimal(expected(0)));
-    expect(document.body.textContent).toMatch(/Víddagreining/);
-    expect(document.body.textContent).not.toMatch(/Factor-label/i);
-    cleanup();
+describe('Level 2 — the second try', () => {
+  const L2_1 = level2Problems.findIndex((p) => p.id === 'L2-1');
+  const RIGHT = level2Problems[L2_1].correctPath[0];
 
-    renderProblem(0);
-    choose(problem.correctPath);
+  it('keeps the chain and the number, and a right second try counts', () => {
+    const { onCorrect, onComplete } = renderProblem(level2Problems.length - 1);
+    const index = level2Problems.length - 1;
+    choose(level2Problems[index].correctPath);
     submit('7777');
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+
+    // What was built and typed is still there to change.
+    expect(usedPanel()).not.toBeNull();
+    const field = screen.getByPlaceholderText('Sláðu inn svar') as HTMLInputElement;
+    expect(field.value).toBe('7777');
+    expect(field.readOnly).toBe(false);
+
+    submit(formatDecimal(expected(index)));
+    expect(onCorrect).toHaveBeenCalledTimes(1);
+    expect(verdict()).toContain('Rétt!');
+
+    // The last problem's button opens the result, which counts the second try.
+    fireEvent.click(screen.getByRole('button', { name: 'Sjá niðurstöður' }));
+    expect(document.body.textContent).toContain('1 af 1 rétt');
+    expect(onComplete).toHaveBeenCalledWith(1, 1);
+  });
+
+  it('locks the chain and the number while a verdict shows', () => {
+    renderProblem(L2_1);
+    choose([RIGHT]);
+    submit('5');
+    const field = screen.getByPlaceholderText('Sláðu inn svar') as HTMLInputElement;
+    expect(field.readOnly).toBe(true);
+    // A factor tapped now changes nothing.
+    fireEvent.click(clickModeButton(invert(RIGHT)));
+    expect(within(usedPanel() as HTMLElement).getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('shows no chips and no next-step line under the verdict', () => {
+    // The verdict is the panel every game shows: `Rétt!` or `Rangt` and the reason.
+    renderProblem(0);
+    choose(level2Problems[0].correctPath);
+    submit(formatDecimal(expected(0)));
     expect(document.body.textContent).not.toMatch(/Factor-label/i);
+    expect(document.querySelector('.feedback-panel')?.textContent).not.toMatch(/Tengd hugtök/);
   });
 });
