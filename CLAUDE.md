@@ -429,18 +429,20 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 ```
 Y1: Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan
 Y2: Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
-Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Varmafræði → pH Títrun → Stuðpúðar → Leysnijafnvægi
+Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
 ```
 
-**Years 1 and 2 run in the order the courses teach in, not the book's (2026-12-22).** Siggi ruled
+**All three years run in the order the courses teach in, not the book's (2026-12-22).** Siggi ruled
 that the first-year courses keep their order when the Icelandic book replaces Brown, so the hub and
 every `Námsleiðin` line follow the course plans: EFNA2AT02 in the autumn (the first three Y1 games)
-and EFNA2MH03 in the spring, which opens on balancing equations, and EFNA2EH05 for Y2. The chapter
+and EFNA2MH03 in the spring, which opens on balancing equations, EFNA2EH05 for Y2, and EFNA3JL05
+for Y3, where buffers come before titration and thermodynamics last. The ruling was for year 1;
+years 2 and 3 follow their plans on the same reasoning (`docs/REVIEW-QUEUE.md` C32). The chapter
 each menu cites is still the Icelandic book's, so the numbers under the lines do not run in order.
 The Y1 hub shows its games under the two course names. Each year's `chain-string.test.ts` also
-holds the line to the hub's card order. Y3 is still in the book's order; its course plan has not
-been seen. Notes below that place a game "between" two others in a chain describe the book's order
-at the time they were written.
+holds the line to the hub's card order; the Y3 one maps the three nodes whose label is not the
+card's title. Notes below that place a game "between" two others in a chain describe the book's
+order at the time they were written.
 
 ## Development Guidelines
 

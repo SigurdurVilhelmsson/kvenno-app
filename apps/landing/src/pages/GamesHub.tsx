@@ -34,10 +34,11 @@ type YearGamesConfig = {
 } & ({ games: GameCard[]; courses?: undefined } | { courses: CourseSection[]; games?: undefined });
 
 const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
-  // The cards of years 1 and 2 are listed in the order the courses teach in
+  // The cards of every year are listed in the order the courses teach in
   // (course plans, 2026), which is not the book's order: the spring course of
-  // year 1 opens on balancing equations. Each game's Námsleiðin line runs in
-  // the same order, and its chain-string test holds the two together.
+  // year 1 opens on balancing equations, and year 3 takes thermodynamics last.
+  // Each game's Námsleiðin line runs in the same order, and its chain-string
+  // test holds the two together.
   '1-ar': {
     breadcrumbLabel: '1. ár',
     yearLabel: '1. árs',
@@ -159,11 +160,6 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
     yearLabel: '3. árs',
     games: [
       {
-        title: 'pH Títrun',
-        description: 'Gagnvirkur leikur um sýru-basa títrun',
-        slug: 'ph-titration',
-      },
-      {
         title: 'Gaslögmál',
         description: 'Gagnvirkur leikur um gaslögmálin (PV=nRT) með nærmynd',
         slug: 'gas-law-challenge',
@@ -184,19 +180,24 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         slug: 'syrufastinn',
       },
       {
-        title: 'Varmafræði spámaður',
-        description: 'Læra um efnahvörf og varmafræði',
-        slug: 'thermodynamics-predictor',
-      },
-      {
         title: 'Stuðpúðasmíði',
         description: 'Henderson-Hasselbalch jafnan og stuðpúðalausnir',
         slug: 'buffer-recipe-creator',
       },
       {
+        title: 'pH Títrun',
+        description: 'Gagnvirkur leikur um sýru-basa títrun',
+        slug: 'ph-titration',
+      },
+      {
         title: 'Leysnijafnvægi',
         description: 'Leysnimargfeldi, mólarleysni, samjónahrif og hlutfelling',
         slug: 'leysnijafnvaegi',
+      },
+      {
+        title: 'Varmafræði spámaður',
+        description: 'Læra um efnahvörf og varmafræði',
+        slug: 'thermodynamics-predictor',
       },
     ],
   },
