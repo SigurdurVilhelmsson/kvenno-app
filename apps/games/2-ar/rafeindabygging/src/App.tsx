@@ -349,8 +349,8 @@ function App() {
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
-            <strong>Námsleiðin:</strong> <u>Rafeindabygging</u> → Lewis-formúlur → VSEPR →
-            Millisameindakraftar → Lögmál Hess → Hvarfhraði → Oxun og afoxun → Lífræn nafnagift
+            <strong>Námsleiðin:</strong> Lögmál Hess → Lífræn nafnagift → Hvarfhraði →{' '}
+            <u>Rafeindabygging</u> → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />

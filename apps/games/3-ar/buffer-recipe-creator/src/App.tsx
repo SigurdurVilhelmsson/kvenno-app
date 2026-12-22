@@ -250,7 +250,7 @@ function App() {
               </div>
               <div className="mt-3 text-center text-xs text-warm-500">
                 <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →
-                Sýrufastinn → Varmafræði → pH Títrun → <u>Stuðpúðar</u> → Leysnijafnvægi
+                Sýrufastinn → <u>Stuðpúðar</u> → pH Títrun → Leysnijafnvægi → Varmafræði
               </div>
               <div className="mt-2 text-center text-xs text-warm-400">Kafli 14 — Efnafræði 2e</div>
               <MoreGamesLink href="/efnafraedi/3-ar/games/" />
