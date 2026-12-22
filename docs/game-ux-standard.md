@@ -42,7 +42,8 @@ Top to bottom, always in this order:
      keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
    - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`;
    - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
-4. `Af hverju …?`, the Námsleiðin line and the chapter line.
+4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
+   (`MoreGamesLink`), to the year's list of games.
 5. The reset link.
 
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
@@ -144,6 +145,7 @@ One word for one job, in every game.
 | Leave the last item                   | `Sjá niðurstöður`                    |
 | Ask for a hint                        | `Vísbending`                         |
 | Leave a section                       | `← Til baka`                         |
+| Leave the game for the list of games  | `Fleiri leikir`                      |
 | Leave a result                        | `Til baka í valmynd`                 |
 | Run a section again                   | `Æfa aftur`                          |
 | Start practice after a teaching page  | `Byrja`                              |

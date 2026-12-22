@@ -110,7 +110,8 @@ All apps use the shared Tailwind preset from `packages/shared/styles/tailwind-pr
 
 `packages/shared/` provides site-wide components:
 
-- **Header** - Accepts `title` (default: "Námsvefur Kvennó"), `authSlot`, and `onInfoClick` (renders the "Upplýsingar" button only when provided). Also accepts `variant` (`'default' | 'game'`), `activeTrack`, `backHref`, `backLabel`, `gameTitle`, and `onBack` — game variant only: the back control becomes a button that calls it instead of a link to `backHref`, so a level screen can carry the same header as its menu and return to it (`2-ar/lewis-structures` does, 2026-10-01). Name the level on the page, not in `gameTitle`, which `game-titles-agree.test.ts` holds to the hub card. The default variant renders Efnafræði/Íslenskubraut track tabs (`Header.tsx:14-22`); there is **no** "Kennarar" button — it was removed, and `Header.test.tsx:32-36` asserts its absence.
+- **Header** - Accepts `title` (default: "Námsvefur Kvennó"), `authSlot`, and `onInfoClick` (renders the "Upplýsingar" button only when provided). Also accepts `variant` (`'default' | 'game'`), `activeTrack`, `backHref`, `backLabel`, `gameTitle`, and `onBack` — game variant only: the back control becomes a button that calls it instead of a link to `backHref`, so a level screen can carry the same header as its menu and return to it (`2-ar/lewis-structures` does, 2026-10-01). Name the level on the page, not in `gameTitle`, which `game-titles-agree.test.ts` holds to the hub card. **In a game `backHref` is the year's list of games (`/efnafraedi/<year>/games/`) and the link says `Fleiri leikir`** (2026-12-22), since visitors from a search engine land straight in a game; with `onBack` the default label is `Til baka`. The default variant renders Efnafræði/Íslenskubraut track tabs (`Header.tsx:14-22`); there is **no** "Kennarar" button — it was removed, and `Header.test.tsx:32-36` asserts its absence.
+- **MoreGamesLink** - the visible `Fleiri leikir` link every game menu carries under its Námsleiðin and chapter lines, because the header's link is only an arrow on a phone. `games-link-to-hub.test.ts` holds both links in every game.
 - **Breadcrumbs** - "Heim > [Track] > [Section] > [Page]" navigation
 - **Footer** - Copyright notice. Accepts optional `department` prop (e.g., "Efnafræðideild") and an optional `subtitle` prop for a second line below the copyright.
 
@@ -463,6 +464,8 @@ are moved over in the order the courses teach them.
    and put the book chapter under the new game's own chain line, `Kafli N — Efnafræði 2e` (the
    Icelandic book's numbering, not Brown's; Siggi, 2026-11-15). `menu-cites-book.test.ts` holds
    every menu to it
+   and `<MoreGamesLink href="/efnafraedi/<year>/games/" />` under that, the same address as the
+   Header's `backHref` (`games-link-to-hub.test.ts`)
 5. **Give the game one name and use it in all three places** — the hub card in step 3, the
    `<title>` in `index.html` (suffixed `- Kvennaskólinn`), and the `gameTitle` on the `Header`.
    **`packages/shared/i18n/__tests__/game-titles-agree.test.ts` enforces it**, with the hub card as

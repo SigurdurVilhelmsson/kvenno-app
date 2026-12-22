@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { ErrorBoundary, Header } from '@shared/components';
+import { ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -91,7 +91,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header variant="game" backHref="/efnafraedi/1-ar/" gameTitle="Einingakeðjan" />
+      <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Einingakeðjan" />
 
       <a href="#main-content" className="skip-link">
         Fara beint í efni
@@ -192,6 +192,7 @@ function App() {
               <div className="mt-2 text-center text-xs text-warm-400 phone:order-1">
                 Kaflar 3–4 — Efnafræði 2e
               </div>
+              <MoreGamesLink href="/efnafraedi/1-ar/games/" className="phone:order-1" />
             </div>
           </div>
         )}

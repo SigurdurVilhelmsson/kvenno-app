@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Header, ErrorBoundary } from '@shared/components';
+import { Header, ErrorBoundary, MoreGamesLink } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -187,7 +187,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/" gameTitle="Lífræn nafnagift" />
+      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lífræn nafnagift" />
       <div className="min-h-screen p-4 md:p-8">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
           <p className="text-center text-warm-600 mb-8 phone:mb-4">
@@ -337,6 +337,7 @@ function App() {
             <u>Lífræn nafnagift</u>
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 20 — Efnafræði 2e</div>
+          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
         </div>
       </div>
     </div>

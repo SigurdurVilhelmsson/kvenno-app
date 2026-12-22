@@ -10,6 +10,7 @@ import {
   MenuCard,
   MenuProgress,
   PhoneDisclosure,
+  MoreGamesLink,
 } from '@shared/components';
 import { useProgress, useAccessibility, useGameI18n, useGameProgress } from '@shared/hooks';
 import type { TieredHints } from '@shared/types';
@@ -713,6 +714,7 @@ function App() {
           Sýrufastinn → Varmafræði → pH Títrun → Stuðpúðar → Leysnijafnvægi
         </div>
         <div className="mt-2 text-center text-xs text-warm-400">Kafli 13 — Efnafræði 2e</div>
+        <MoreGamesLink href="/efnafraedi/3-ar/games/" />
       </div>
     </div>
   );
@@ -1230,7 +1232,7 @@ function App() {
       {screen === 'menu' && (
         <Header
           variant="game"
-          backHref="/efnafraedi/3-ar/"
+          backHref="/efnafraedi/3-ar/games/"
           gameTitle="Jafnvægisstjóri"
           authSlot={
             <LanguageSwitcher

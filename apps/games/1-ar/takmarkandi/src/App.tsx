@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { ErrorBoundary, Header } from '@shared/components';
+import { ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -105,7 +105,7 @@ function App() {
   // Main Menu - Year 1: Orange/Amber theme
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header variant="game" backHref="/efnafraedi/1-ar/" gameTitle="Takmarkandi hvarfefni" />
+      <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Takmarkandi hvarfefni" />
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="max-w-2xl w-full">
           {/* On a phone the card and its tiles are tighter, so all three levels
@@ -270,6 +270,7 @@ function App() {
             Einingakeðjan
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 4 — Efnafræði 2e</div>
+          <MoreGamesLink href="/efnafraedi/1-ar/games/" />
         </div>
       </div>
     </div>
