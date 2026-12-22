@@ -11,7 +11,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { Header } from '@shared/components';
+import { ActionButton, SectionBar } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -425,15 +425,19 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-      <Header variant="game" gameTitle="Gaslögmál" backLabel="Til baka í valmynd" onBack={onBack} />
-      <main className="mx-auto max-w-5xl px-4 py-6 lg:max-w-6xl phone:py-3">
+      <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:max-w-6xl phone:py-2">
+        <SectionBar
+          title="Nærmynd"
+          onBack={onBack}
+          position={{ current: stepIndex + 1, total: STEPS.length }}
+        />
         <div className="rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:p-3">
           <h2
             ref={headingRef}
             tabIndex={-1}
             className="mb-2 text-2xl font-bold text-warm-800 phone:text-base"
           >
-            Nærmynd: sameindirnar á bak við PV = nRT
+            Sameindirnar á bak við PV = nRT
           </h2>
 
           <nav aria-label="Skref" className="mb-4 phone:mb-3">
@@ -447,8 +451,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                     title={s.title}
                     className={`h-9 min-w-9 rounded-lg border-2 px-2 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${
                       i === stepIndex
-                        ? 'border-purple-600 bg-purple-600 text-white'
-                        : 'border-purple-200 bg-white text-purple-800 hover:bg-purple-50'
+                        ? 'border-warm-700 bg-warm-700 text-white'
+                        : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                     }`}
                   >
                     <span aria-hidden="true">{i + 1}</span>
@@ -481,7 +485,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-3">
             <div
               ref={cylinderRef}
-              className="rounded-xl border border-warm-200 p-2 md:sticky md:top-20 md:self-start"
+              className="rounded-xl border border-warm-200 p-2 md:sticky md:top-4 md:self-start"
             >
               <Cylinder kind={step.kind} state={state} still={still} label={label} />
               <p className="mt-1 text-xs text-warm-500">
@@ -547,31 +551,25 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
+              `Áfram` to the next scene, and from the last one back to the menu. */}
+          <div className="flex gap-3 phone:gap-2">
             <button
               type="button"
               onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
               disabled={stepIndex === 0}
-              className="min-w-24 flex-1 rounded-xl border-2 border-purple-300 px-4 py-3 font-semibold text-purple-800 hover:bg-purple-50 disabled:opacity-40"
+              className="flex-1 min-w-0 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              ← Fyrra skref
+              Fyrra skref
             </button>
             {stepIndex < STEPS.length - 1 ? (
-              <button
-                type="button"
-                onClick={() => setStepIndex((i) => i + 1)}
-                className="min-w-24 flex-1 rounded-xl bg-purple-600 px-4 py-3 font-semibold text-white hover:bg-purple-700"
-              >
-                Næsta skref →
-              </button>
+              <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+                Áfram
+              </ActionButton>
             ) : (
-              <button
-                type="button"
-                onClick={onBack}
-                className="min-w-24 flex-1 rounded-xl bg-purple-600 px-4 py-3 font-semibold text-white hover:bg-purple-700"
-              >
+              <ActionButton key="menu" onClick={onBack}>
                 Til baka í valmynd
-              </button>
+              </ActionButton>
             )}
           </div>
         </div>

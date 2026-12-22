@@ -39,7 +39,9 @@ describe('the givens panel', () => {
 describe('the givens panel reads the labels', () => {
   it('prints every given through givenLabel, never the bare number', () => {
     const screen = readFileSync(join(__dirname, '..', 'components', 'GameScreen.tsx'), 'utf8');
-    expect(screen).not.toMatch(/formatDecimal\(currentQuestion\.given/);
-    expect(screen.match(/givenLabel\(currentQuestion\.given\.[PVTn]\)/g)?.length).toBe(8);
+    expect(screen).not.toMatch(/formatDecimal\([^)]*given/);
+    // One `Givens` prints the chips of both panels: the law step's and `Gefnar upplýsingar`.
+    expect(screen).toMatch(/\{givenLabel\(given\)\} \{given\.unit\}/);
+    expect(screen.match(/<Givens /g)?.length).toBe(2);
   });
 });

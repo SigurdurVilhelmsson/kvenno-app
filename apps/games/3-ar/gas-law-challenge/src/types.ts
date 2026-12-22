@@ -149,35 +149,12 @@ export interface RoundResult {
 export interface GasLawProgress {
   /** The best finished practice round of each level. */
   practice?: Partial<Record<1 | 2 | 3, RoundResult>>;
+  /** The best finished round of Gasblöndur og efnahvörf. */
+  blondur?: RoundResult;
   /** The best Keppnishamur run on each level, in points. */
   challengeBest?: Partial<Record<1 | 2 | 3, number>>;
   /** The longest run of right answers in any Keppnishamur run. */
   challengeBestStreak?: number;
-}
-
-export interface GameState {
-  mode: GameMode;
-  currentQuestion: GasLawQuestion | null;
-  questionIndex: number;
-  userAnswer: string;
-  showHint: number; // Current hint level (0-4)
-  showSolution: boolean;
-  feedback: QuestionFeedback | null;
-  stats: GameStats;
-  timeRemaining: number | null; // For challenge mode
-}
-
-export interface QuestionFeedback {
-  isCorrect: boolean;
-  message: string;
-  points: number;
-  /** `null` when the challenge time ran out before a readable answer was given. */
-  userAnswer: number | null;
-  correctAnswer: number;
-  difference: number | null;
-  explanation: string;
-  /** Wrong, but within 5 % of the answer: "Næstum rétt". */
-  nearMiss?: boolean;
 }
 
 // Gas constant
