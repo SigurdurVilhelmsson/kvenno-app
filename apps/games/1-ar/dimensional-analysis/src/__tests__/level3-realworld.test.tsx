@@ -16,8 +16,11 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { Level3 } from '../components/Level3';
 import type { Level3Challenge } from '../data/challenges';
+
+clockPastNextGuard();
 
 const WHOLE_ITEM: Level3Challenge = {
   id: 'TEST-WHOLE',
@@ -53,21 +56,18 @@ vi.mock('../utils/level3Run', () => ({
   buildLevel3Run: () => run.current,
 }));
 
-const STARTED = {
-  problemsCompleted: 0,
-  compositeScores: [],
-  totalSteps: 0,
-  achievements: [],
-  mastered: false,
-  hintsUsed: 0,
-};
+/** Open the level: its teaching page comes first. */
+function open(props: Partial<Parameters<typeof Level3>[0]> = {}) {
+  render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} {...props} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
+}
 
 function answer(value: string) {
   fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value } });
   fireEvent.change(screen.getByPlaceholderText(/Fyrst breytti ég/), {
     target: { value: 'Ég umbreytti einingunum og deildi svo með skammtastærðinni.' },
   });
-  fireEvent.click(screen.getByRole('button', { name: /Senda inn/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
 
 describe('a real-world challenge', () => {
@@ -81,31 +81,36 @@ describe('a real-world challenge', () => {
   afterEach(cleanup);
 
   it('shows the worked solution once the answer is in', () => {
-    render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />);
+    open();
 
     expect(screen.queryByText(WHOLE_ITEM.explanation)).toBeNull();
     answer('4');
     expect(screen.getByText(WHOLE_ITEM.explanation)).toBeTruthy();
   });
 
-  it('shows the worked solution to a student who got it wrong, too', () => {
-    render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} initialProgress={{ ...STARTED }} />);
+  it('keeps it back after a first wrong try, which can still be put right', () => {
+    open();
 
     answer('40');
+    expect(screen.queryByText(WHOLE_ITEM.explanation)).toBeNull();
+    expect(document.body.textContent).not.toContain('Rétt svar');
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+  });
+
+  it('shows the worked solution to a student who got it wrong twice, with the answer', () => {
+    open();
+
+    answer('40');
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    answer('8');
     expect(screen.getByText(WHOLE_ITEM.explanation)).toBeTruthy();
+    expect(document.body.textContent).toContain('Rétt svar: 4.');
   });
 
   it('reads an answer written with an Icelandic decimal comma', () => {
     run.current = [FRACTIONAL_ITEM];
     const onCorrect = vi.fn();
-    render(
-      <Level3
-        onComplete={vi.fn()}
-        onBack={vi.fn()}
-        initialProgress={{ ...STARTED }}
-        onCorrectAnswer={onCorrect}
-      />
-    );
+    open({ onCorrectAnswer: onCorrect });
 
     // `parseInt('24,5')` gave 24 and the item was ungradeable.
     answer('24,5');
@@ -114,18 +119,13 @@ describe('a real-world challenge', () => {
 
   it('still requires a whole number where the item asks for one', () => {
     const onIncorrect = vi.fn();
-    render(
-      <Level3
-        onComplete={vi.fn()}
-        onBack={vi.fn()}
-        initialProgress={{ ...STARTED }}
-        onIncorrectAnswer={onIncorrect}
-      />
-    );
+    open({ onIncorrectAnswer: onIncorrect });
 
     // You cannot bake 3,9 loaves. The old grader truncated this to 3 and simply
     // marked it wrong; the rule is now stated rather than implied by `parseInt`.
     answer('3,9');
     expect(onIncorrect).toHaveBeenCalled();
+    // And it says so, where the number would round to the answer.
+    expect(document.body.textContent).toContain('Hér á svarið að vera heil tala.');
   });
 });

@@ -5,7 +5,7 @@
  * `útreikningur` and `lærdómur` are both masculine, so "no calculations" is
  * `engir útreikningar` (nominative plural) and "visual learning" is `sjónrænn
  * lærdómur`. The level said `Engar útreikninga` — a feminine determiner on a
- * masculine noun, in the accusative — on its intro card and in its footer, and
+ * masculine noun, in the accusative — on its intro card and in its old footer, and
  * the menu card said `Sjónræn lærdómur - engar útreikninga`. The English and
  * Polish blocks are untouched.
  */
@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { challenges } from '../components/challenges/challengeData';
@@ -34,14 +34,13 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('Stig 1 says "no calculations" grammatically', () => {
-  it('on its intro card and in its footer', () => {
+  it('on its intro card', () => {
+    // The level's footer said it a second time; the screen under the section
+    // bar carries no footer since the level moved to the one interface.
     const { container } = render(<Level1Conceptual onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     expect(ui.getByText('Engir útreikningar!')).toBeTruthy();
     expect(ui.getByText(`${challenges.length} áskoranir`)).toBeTruthy();
-
-    fireEvent.click(ui.getByRole('button', { name: /Byrja/ }));
-    expect(container.textContent).toContain('skilja hugtökin - engir útreikningar!');
   });
 
   it('on the menu card, in the Icelandic block and in the fallback', () => {

@@ -17,7 +17,7 @@ source for any level being opened or locked). There is no timed mode.
 | ---- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Markverðir stafir | The four counting rules worked, then 6 counting items (buttons 1–5), 5 roundings typed as digits and an optional power of ten, and 5 arithmetic items (buttons 0–4) on the × and + rules                            |
 | 1    | Hugtök            | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                      |
-| 2    | Beiting           | All 15 problems of `data/problems.ts` in order (5 one-step, then 5 medium and 5 advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
+| 2    | Beiting           | All 17 problems of `data/problems.ts` in order (5 one-step, then 7 medium and 5 advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
 | 3    | Útreikningar      | 12 items drawn from a pool of 41 (`utils/level3Run.ts`), each with a required written explanation: 15 synthesis, 10 real-world, 6 derivation, 5 efficiency, 3 error analysis, 2 reverse                             |
 
 **Grading.** Typed values are `type="text"` with `inputMode="decimal"` (`DECIMAL_INPUT_PROPS`) and
@@ -29,14 +29,49 @@ are graded exactly, never within a tolerance, and on value **and** figure count 
 `Level0SigFigs.tsx`). Stig 3's one scientific-notation item (L3-6, the speed of light) takes Stig 0's
 two-field row (`WrittenNumberRow`, read strictly by `readWritten`), not one text field.
 
-**Ends and the menu.** Stig 0 and Stig 1 cannot end wrong and report completion (`Stigi 0 lokið`;
-`Þú kláraðir allar {n} áskoranirnar`). Stig 2 and Stig 3 end with
-`Stigi lokið: N af M rétt.` and a sentence on mastery. Stig 2 is mastered at 80 % right (14 of 17);
-Stig 3 at an average composite of 0,75, where the composite is answer 40 %, method 30 %,
-explanation 20 % (by length, `scoreExplanation`) and efficiency 10 % (`utils/scoring.ts`). The
-significant-figure panel on Stig 3's synthesis items is feedback only; it is not in the composite.
-The menu shows `Lokið` under a mastered level and nothing else. Progress is `{ completed: number[] }`
-under the localStorage key `dimensional-analysis-progress` (`useGameProgress` in `App.tsx`).
+**Ends and the menu.** Every counted section ends on the shared `ResultScreen` with `N af M rétt`
+and the menu card keeps the best run (`recordCount` in `App.tsx`; a count out of another total is
+not compared). Stig 1 cannot end wrong and ends `Lokið`. Progress is under the localStorage key
+`dimensional-analysis-progress` (`useGameProgress` in `App.tsx`): `completed` for Stig 1 and for
+levels finished before counts were kept, whose cards read `Lokið`, and a `…Correct`/`…Total` pair
+for Stig 0, 2 and 3, the two practices and the bench.
+
+## The one interface (2026-12-22)
+
+The whole game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The data, the engines and what counts as a
+right value did not change, with the one exception named under Stig 3. What did:
+
+- **The site header is on the menu only.** Every section opens with `SectionBar`, starts at the
+  top of the page at any width, and ends on its own `ResultScreen`.
+- **Every practice loop is `usePracticeRun`, `PracticeActions` and the shared `PracticeFrame`:**
+  `Athuga`, and after a wrong first try `Reyna aftur` beside `Næsta`. A right second try counts. A
+  first wrong verdict gives a reason and never the answer; a second prints `Rétt svar: …`.
+- **Stig 0** is one counted run of 16 (6 counts, 5 roundings, 5 arithmetic items) after its
+  teaching page. It was three parts with a `Svara` button and one try. A first wrong count is told
+  which kind of digit to look at again; the rule it broke and the answer come with the second.
+- **Stig 1** keeps its six hands-on challenges, each solved before the next, so it ends `Lokið`.
+  Its result screen lists what the level taught. Hints open with `Vísbending`.
+- **Stig 2** is a counted run of the 17 problems. The chain and the number stay on screen, locked,
+  under the verdict. The second wrong try prints the chain: `Rétt svar: 500 mg × (1 g / 1000 mg) =
+0,5 g.` The 80 % mastery sentence is gone.
+- **Stig 3** is a counted run of 12. The composite score (answer, method, explanation length,
+  efficiency) and its mastery line are gone, and with them `scoreExplanation` and
+  `calculateCompositeScore`: an item is right or it is not. **An efficiency item now counts only
+  with the shortest path chosen and the right number**; before, the number alone carried most of
+  the score. A reverse item, whose choice is between two routes, has one try. The worked solution
+  opens once the answer is known. The explanation box is still required before `Athuga` and is
+  still read by nobody.
+- **Hitastig and Hittni og nákvæmni** are counted runs of eight on the same parts.
+- **Colours.** Orange is the next step, yellow is help, green and red are a verdict, blue is
+  information. The game keeps its own code for a fraction, blue over green, in the factor blocks
+  and the unit view, and Stig 1's challenge views keep their colours.
+- **On a laptop** the prompt and the verdict are on the left and the control and the action row on
+  the right, and every item fits a 1366 by 768 screen before it is answered. Stig 2 is wider than
+  the other sections there (`max-w-6xl`), its factors and its unit view are close-set
+  (`UnitCancellationVisualizer`'s `dense`), and the chain's drop zone is as tall empty as filled.
+  A Stig 3 efficiency item has its paths under the question, with each path's steps in a row.
+  After `Athuga` the frame moves the page by the least that shows the verdict.
 
 ## Mælibekkurinn (2026-12-22)
 
@@ -67,8 +102,7 @@ and `maelibekkur.test.tsx` hold it, the second by playing the bench through its 
 readings are invented to be plausible and the wording is Claude's (`docs/REVIEW-QUEUE.md` C29).
 
 **The menu is `MenuCard`s since the same day**, in the standard's order: the four levels, the
-practices `Hitastig` and `Hittni og nákvæmni` badged `Æfing`, then the bench. The levels themselves
-are not yet on the standard.
+practices `Hitastig` and `Hittni og nákvæmni` badged `Æfing`, then the bench.
 
 ## Stig 0 — Markverðir stafir
 
@@ -141,8 +175,8 @@ types and spreads settings (`level3-run.test.ts`); header, bar and mastery all c
 penalties, on the hint panel and on its button; neither was applied (fixed 2026-08-26).
 `hint-cost.test.ts` scans the game's source for penalty wording. Stig 3's running average in its
 header, `Meðal: N%`, went with decision 1 (b)
-(`no-running-score.test.tsx`), and method credit now comes only from a right answer or the chosen
-path, never from explanation length (decision 30 (b), `level3-method-credit.test.tsx`).
+(`no-running-score.test.tsx`). Decision 30 (b) took method credit away from explanation length;
+since 2026-12-22 there is no method credit at all (`level3-loop.test.tsx`).
 
 **Stig 1 was rebuilt around its challenge components.** C5 and C6 share one component, which kept
 C5's finished state; C1 and C2 looped on their success effect; timers marked the next challenge
@@ -161,11 +195,13 @@ always on the tray. Both are medium, so Stig 2 has 17 problems.
 (`src/data/temperature.ts`, `src/components/Temperature.tsx`). Temperature is the chapter's one
 conversion that is not a factor (°C and °F do not share a zero, y = mx + b), so it is not a chain
 and not a level: the menu shows it as a dashed `Æfing` card, with the latest run as `N af M rétt`
-under `temperatureCorrect`/`temperatureTotal`, and it marks nothing completed. Answers are derived,
+under `temperatureCorrect`/`temperatureTotal` (the best run since 2026-12-22), and it marks nothing completed. Answers are derived,
 graded within ±0,5 degree (so 273 for 273,15 passes), and each slip the equations invite (forgetting
 the +32, dividing instead of multiplying, adding in the wrong order, subtracting 273,15 the wrong
 way) is named by the number it gives (`wrongRoutes`). The worked steps show after a right answer or
-a second wrong one, and a right answer after that does not count (decision 1 (b)). **Hittni og nákvæmni, a second practice (2026-11-15, the rest of item 14).** Siggi's ruling: `hittni`
+a second wrong one. There is no third try.
+
+**Hittni og nákvæmni, a second practice (2026-11-15, the rest of item 14).** Siggi's ruling: `hittni`
 is accuracy (how close to the true value) and `nákvæmni` is precision (how close repeated
 measurements are to one another), now in `ordabok.md`. Book ch01/m68690 uses other words in places
 (`réttvísi`, `réttleiki`, and a glossary that gives `nákvæmni` the accuracy sense), which is why the
@@ -202,22 +238,24 @@ src/components/Level0SigFigs.tsx     Stig 0; also exports checkWritten and Writt
 src/components/Level1Conceptual.tsx  Stig 1, running the four challenge components
 src/components/challenges/           Equivalence, FactorBuilding, Cancellation, Orientation;
                                      challengeData.ts holds the 6 challenges
-src/components/Level2.tsx            Stig 2: chain builder, grading, summary
-src/components/Level3.tsx            Stig 3: run, per-type grading, feedback, summary
+src/components/Level2.tsx            Stig 2: chain builder, grading
+src/components/Level3.tsx            Stig 3: run, per-type grading, worked solutions
+src/components/Temperature.tsx, Accuracy.tsx   the two practices
+src/components/Maelibekkur.tsx, MaelibekkurApparatus.tsx   the bench
 src/components/UnitBlock.tsx         UnitBlock, ConversionFactorBlock, EquivalenceDisplay
 src/components/UnitCancellationVisualizer.tsx  Stig 2's cancelling picture
 src/components/BalanceScale.tsx, UnitTile.tsx  imported nowhere
 src/data/sigfig-items.ts             Stig 0 rules and items, answers derived
-src/data/problems.ts                 the 15 Stig 2 problems
+src/data/problems.ts                 the 17 Stig 2 problems
 src/data/challenges.ts               the 41-item Stig 3 pool
 src/data/conversionFactors.ts        imported only by unitConversion.ts and the barrel
 src/data/index.ts, utils/index.ts    barrels nothing imports
 src/utils/sigfigs.ts                 counting, rounding, readWritten, toggleSign
 src/utils/grading.ts                 1 % tolerance, applyFactorPath, the thousands-dot note
 src/utils/level3Run.ts               drawing a run of 12
-src/utils/scoring.ts                 composite score, scoreExplanation
+src/utils/scoring.ts                 the figure counter under its old name, nothing else
 src/utils/unitConversion.ts          imported only by utils.test.ts
-src/__tests__/                       37 test files; Stig 0: sigfigs, sigfig-items, stig0-r5-play;
+src/__tests__/                       41 test files; Stig 0: sigfigs, sigfig-items, stig0-r5-play;
                                      Stig 1: level1-*; Stig 2: level2-*, unit-cancellation;
                                      Stig 3: level3-*, challenge-data, data-integrity;
                                      shared: grading, thousands-dot, hint-cost,
@@ -248,16 +286,9 @@ render tests need the root config's DOM environment.
 - **i18n.** One of the nine games that still render a `LanguageSwitcher`. Its ten `t()` calls are all
   in the menu; every level is hardcoded Icelandic. That sits inside the platform-wide undecided
   `useGameI18n` question (`CLAUDE.md`'s "Remaining deferred"; `docs/i18n-coverage.md`).
-- **Stig 3's intro says shorter routes are more precise** (found 2026-11-02, not yet fixed):
-  `Level3.tsx:434` reads `styttri leiðir gefa nákvæmari niðurstöður`, while the level's own feedback
-  (`:934-935`) says every path gives the same answer, and Stig 0 teaches that exact factors limit
-  nothing.
-- **Stig 3's intro says explanation length does not matter** (`Level3.tsx:452-453`,
-  `lengd skiptir ekki máli`), while `scoreExplanation` gives the explanation's 20 % by length.
-  Decision 30 took option (b) and left the length scoring; the sentence was not reworded.
-- **The menu shows `Lokið`, not `N af M rétt`.** The saved progress holds only which levels were
-  mastered, so the menu has no count to show, although the platform rule is that each level's menu
-  entry shows it.
+- **Stig 3 requires a written explanation that nothing reads.** It was a fifth of the composite
+  score by length; with the score gone it is a box that must be filled before `Athuga`
+  (`docs/REVIEW-QUEUE.md` C34).
 
 **Closed.** Decisions 22 (Stig 2's prediction wording), 23 (Stig 1 reports completion), 27
 (`Skipta í hnappalista` / `Skipta í keðjusmíð`), 28 (a wrong Stig 2 answer shows the right value)

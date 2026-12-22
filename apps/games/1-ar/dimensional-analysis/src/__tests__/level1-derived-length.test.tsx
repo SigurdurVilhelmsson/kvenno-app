@@ -7,8 +7,8 @@
  * while its header, progress bar and summary already read `challenges.length`.
  * Adding or removing a challenge would then have told a student who had done
  * every one that they had not mastered the level. This runs the level on the
- * first three challenges only; with the old constants that full run came out
- * not mastered, out of 600.
+ * first three challenges only: the intro, the bar and the result all say three,
+ * and the level is reported finished once, as its result screen opens.
  */
 
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
@@ -33,15 +33,16 @@ afterEach(() => {
 clockPastNextGuard();
 
 describe('a Stig 1 of three challenges', () => {
-  it('says three, and a full run of three is mastered out of 300', () => {
+  it('says three everywhere, and a full run of three finishes the level', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level1Conceptual onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    const next = () => fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun|Ljúka/ }));
+    const next = () =>
+      fireEvent.click(ui.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
 
     expect(ui.getByText('3 áskoranir')).toBeTruthy();
     fireEvent.click(ui.getByRole('button', { name: /Byrja/ }));
-    expect(container.textContent).toContain('Áskorun 1 / 3');
+    expect(container.textContent).toContain('1/3');
 
     fireEvent.click(ui.getByRole('button', { name: 'Bæta við 1 lítra' }));
     next();
@@ -52,13 +53,15 @@ describe('a Stig 1 of three challenges', () => {
     act(() => {
       vi.advanceTimersByTime(1600);
     });
+    // The last challenge's button opens the result, as in every counted section.
+    expect(ui.queryByRole('button', { name: 'Næsta' })).toBeNull();
+    expect(onComplete).not.toHaveBeenCalled();
     next();
 
     expect(container.textContent).toContain('Þú kláraðir allar 3 áskoranirnar');
-    fireEvent.click(ui.getByRole('button', { name: /Halda áfram/ }));
+    // The level cannot end wrong, so its result reads Lokið and carries no count.
+    expect(container.textContent).toContain('Lokið');
+    expect(container.textContent).not.toMatch(/af 3 rétt/);
     expect(onComplete).toHaveBeenCalledTimes(1);
-    const [progress, maxScore] = onComplete.mock.calls[0];
-    expect(progress).toMatchObject({ questionsAnswered: 3, questionsCorrect: 3, mastered: true });
-    expect(maxScore).toBe(300);
   });
 });

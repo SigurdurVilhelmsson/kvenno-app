@@ -48,7 +48,7 @@ describe('C2, the fraction: only a finished fraction that is not 1 is wrong', ()
   it('counts the second block of a wrong fraction, not the first or a fresh start', () => {
     const { ui, press, hintShown } = setup();
     press('Bæta við 1 lítra'); // C1 solved
-    fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
 
     press('1000 mL'); // a numerator
     press('500 mL'); // wrong: 1
