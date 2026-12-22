@@ -34,11 +34,11 @@ function answer(scenarioIndex: number, correct: boolean) {
   const button = screen.getByText(option.text).closest('button');
   if (!button) throw new Error(`no button for "${option.text}"`);
   fireEvent.click(button);
-  fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
 
 function next() {
-  fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Ljúka Stigi 2/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
 }
 
 describe('Stig 2 reports how many the student got right', () => {
@@ -61,6 +61,54 @@ describe('Stig 2 reports how many the student got right', () => {
       next();
     });
     expect(onComplete).toHaveBeenCalledWith(1, SCENARIOS.length);
+  });
+
+  it('"Æfa aftur" starts a new run from the first scenario, counted from nothing', () => {
+    const onComplete = vi.fn();
+    render(<Level2 onComplete={onComplete} onBack={() => {}} />);
+    SCENARIOS.forEach((_, i) => {
+      answer(i, true);
+      next();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
+    expect(screen.getByText(SCENARIOS[0].question)).toBeTruthy();
+    SCENARIOS.forEach((_, i) => {
+      answer(i, false);
+      next();
+    });
+    expect(onComplete).toHaveBeenLastCalledWith(0, SCENARIOS.length);
+  });
+});
+
+describe('a reason does not repeat the verdict above it', () => {
+  it('no option opens with "Rétt!" or "Nei"', () => {
+    // The panel prints `Rétt!` or `Rangt`; the reasons used to open with their own.
+    for (const scenario of SCENARIOS) {
+      for (const option of scenario.options) {
+        expect(option.explanation, option.explanation).not.toMatch(/^(Rétt|Nei|Rangt)\b/);
+      }
+    }
+  });
+
+  it('a first wrong try gets the reason its own option fails, and not the answer', () => {
+    render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    const scenario = SCENARIOS[0];
+    const wrong = scenario.options.find((o) => !o.isCorrect)!;
+    const right = scenario.options.find((o) => o.isCorrect)!;
+    answer(0, false);
+    const panel = document.querySelector('.feedback-panel')?.textContent ?? '';
+    expect(panel).toContain(wrong.explanation);
+    expect(panel).not.toContain(right.explanation);
+    expect(panel).not.toContain('Rétt svar');
+    expect(document.body.textContent).not.toContain('Lykilhugtak');
+
+    // The second wrong try prints the answer and the key idea.
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    answer(0, false);
+    const after = document.querySelector('.feedback-panel')?.textContent ?? '';
+    expect(after).toContain(`Rétt svar: ${right.text}.`);
+    expect(document.body.textContent).toContain('Lykilhugtak');
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 });
 

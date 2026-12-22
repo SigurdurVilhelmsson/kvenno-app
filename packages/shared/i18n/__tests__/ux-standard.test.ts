@@ -44,11 +44,13 @@ const ALIGNED = [
   '1-ar/stilla-efnajofnur',
   '1-ar/reynsluformulur',
   '1-ar/utfellingarhvorf',
+  '1-ar/lausnir',
   // Year 2
   '2-ar/kinetics',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
+  '3-ar/equilibrium-shifter',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */

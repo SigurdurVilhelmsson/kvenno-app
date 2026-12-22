@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { APPENDIX_D1_ACIDS } from '@shared/data/appendix-d';
 
@@ -14,6 +14,8 @@ import {
   aceticIonised,
   beakerState,
 } from '../utils/naermynd';
+
+afterEach(cleanup);
 
 describe('Stig 0 Nærmynd engine', () => {
   it("takes acetic acid's Ka from the book's Appendix D", () => {
@@ -44,12 +46,25 @@ describe('Stig 0 Nærmynd engine', () => {
 });
 
 describe('Stig 0 Nærmynd screen', () => {
-  it('opens from the teaching page and returns to it', () => {
+  it('opens with the section bar, and its last scene leads back to the menu', () => {
+    const onBack = vi.fn();
+    render(<NaermyndElectrolytes onBack={onBack} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Nærmynd' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Jónir í lausn' })).toBeTruthy();
+    expect(screen.getByLabelText(`1 af ${STEPS.length}`)).toBeTruthy();
+
+    for (let i = 1; i < STEPS.length; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    }
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('is no longer opened from Stig 0: the menu has its card', () => {
     render(<Level0Electrolytes onComplete={() => {}} onBack={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /Nærmynd/ }));
-    expect(screen.getByRole('heading', { name: 'Nærmynd: jónir í lausn' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Til baka' }));
-    expect(screen.getByRole('button', { name: 'Byrja að flokka' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Nærmynd/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Byrja' })).toBeTruthy();
   });
 
   it('shows each beaker with its bulb, and marks the exaggerated pair', () => {

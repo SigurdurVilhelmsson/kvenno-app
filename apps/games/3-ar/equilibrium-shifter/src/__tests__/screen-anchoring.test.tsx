@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LABEL, onScreen, seedProblems } from './play';
 import App from '../App';
+import { calculateShift, getStressDescriptionIs } from '../utils/le-chatelier';
 
 /**
  * Where the page and focus go when the game moves on.
@@ -9,13 +11,18 @@ import App from '../App';
  * On a phone every screen of this game is taller than the screen, and the
  * buttons that move on sit at the bottom of what they replace. The browser
  * kept the scroll position, so the next equilibrium opened with its equation,
- * its ΔH and — in Keppnishamur — the running timer already scrolled past. The
+ * its ΔH and, in Keppnishamur, the running clock already scrolled past. The
  * game has always brought the top of a new screen or a new equilibrium back
- * when it had gone above the viewport, at every width; that is kept, now
- * through the shared `@shared/utils` helpers. jsdom has no `matchMedia`, so
- * these tests see the desktop layout: the phone-only reveals (the card after a
- * stress, the verdict after an answer) do not scroll here, while focus moves
- * at every width.
+ * when it had gone above the viewport, at every width; that is kept, through
+ * the shared `@shared/utils` helpers. jsdom has no `matchMedia`, so these
+ * tests see the desktop layout: the phone-only reveals (the card after a
+ * stress, Athuga after a hint) do not scroll here, while focus moves at every
+ * width.
+ *
+ * Focus after a commit goes to the verdict group, never to `Næsta`, so a
+ * second Enter does nothing. Where the control pressed goes away (a stress
+ * chosen, `Reyna aftur`, `Prófa annað álag`, the last hint), focus moves to
+ * what replaced it and never falls to `<body>`.
  */
 
 function rectWithTop(top: number): DOMRect {
@@ -35,12 +42,14 @@ function rectWithTop(top: number): DOMRect {
 let now = 0;
 
 describe('the game keeps its place and its focus', () => {
-  let top = 0;
+  // Where everything measures as standing: on screen, clear of the top edge.
+  const ON_SCREEN = 50;
+  let top = ON_SCREEN;
   let scrollBy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     localStorage.clear();
-    top = 0;
+    top = ON_SCREEN;
     now = 0;
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => rectWithTop(top));
     // jsdom implements neither scrollBy nor scrollTo, nor a canvas.
@@ -48,7 +57,8 @@ describe('the game keeps its place and its focus', () => {
     window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    // The Næsta guard reads this clock; each read is half a second later.
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    // The double-tap guards read this clock; each read is half a second later.
     vi.spyOn(performance, 'now').mockImplementation(() => (now += 500));
   });
 
@@ -59,13 +69,27 @@ describe('the game keeps its place and its focus', () => {
   });
 
   const equation = () => document.querySelector<HTMLElement>('[data-item-start]');
+  const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+  const settle = () => new Promise((r) => setTimeout(r, 300));
 
   async function openLearning() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Lærdómshamur/ }));
+    press(/Lærdómshamur/);
     await screen.findByText('Veldu álag sem þú vilt beita:');
     // Let the menu finish fading, so the screen swap has run.
-    await new Promise((r) => setTimeout(r, 300));
+    await settle();
+  }
+
+  /** Put the first stress on and pick an answer, right or the first wrong one. */
+  function pickFirstStress(right: boolean) {
+    const eq = onScreen();
+    const stress = eq.possibleStresses[0];
+    if (screen.queryByText('Veldu álag sem þú vilt beita:')) press(getStressDescriptionIs(stress));
+    const answer = calculateShift(eq, stress).direction;
+    const choice = right
+      ? answer
+      : (['left', 'none', 'right'] as const).filter((d) => d !== answer)[0];
+    fireEvent.click(screen.getByRole('radio', { name: LABEL[choice] }));
   }
 
   it('opening Lærdómshamur focuses the equation and leaves a page that fits alone', async () => {
@@ -74,92 +98,126 @@ describe('the game keeps its place and its focus', () => {
     expect(document.activeElement).toBe(equation());
   });
 
-  it('choosing a stress focuses the question, and answering focuses the feedback', async () => {
+  it('choosing a stress focuses the question, and Athuga focuses the verdict', async () => {
     await openLearning();
-    fireEvent.click(document.querySelector('.stress-btn')!);
+    press(getStressDescriptionIs(onScreen().possibleStresses[0]));
     await waitFor(() =>
       expect(document.activeElement?.textContent).toBe('Hvert mun jafnvægið hliðrast?')
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Engin hliðrun/ }));
-    const feedback = await screen.findByRole('group', { name: /Rétt!|Rangt/ });
-    // It waits for the prediction buttons to fade out before it moves.
+    pickFirstStress(true);
+    press('Athuga');
+    const feedback = screen.getByRole('group', { name: 'Niðurstaða' });
     await waitFor(() => expect(document.activeElement).toBe(feedback));
     // Not on Næsta: a second Enter lands on nothing.
     expect(document.activeElement?.tagName).not.toBe('BUTTON');
-    // Desktop: the phone-only reveal does not scroll.
+    // A page that fits is left alone.
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('«Næsta jafnvægi →» brings the new equation back into view and focuses it', async () => {
+  it('Reyna aftur takes the verdict away and focuses the answers', async () => {
     await openLearning();
-    fireEvent.click(document.querySelector('.stress-btn')!);
-    fireEvent.click(screen.getByRole('button', { name: /Engin hliðrun/ }));
-    const next = await screen.findByRole('button', { name: /Næsta jafnvægi/ });
+    pickFirstStress(false);
+    press('Athuga');
+    press('Reyna aftur');
+    const answers = screen.getByRole('radiogroup', { name: 'Hvert mun jafnvægið hliðrast?' });
+    await waitFor(() => expect(document.activeElement).toBe(answers));
+  });
+
+  it('the last hint takes its button away and focuses the hints', async () => {
+    await openLearning();
+    press(getStressDescriptionIs(onScreen().possibleStresses[0]));
+    for (let n = 0; n < 3; n++) {
+      press('Vísbending');
+      // The button is still there and keeps focus where the student put it.
+      expect(document.activeElement?.textContent).not.toMatch(/^Vísbendingar:/);
+    }
+    press('Vísbending');
+    await waitFor(() => expect(document.activeElement?.textContent).toMatch(/^Vísbendingar:/));
+  });
+
+  it('Næsta brings the new equation back into view and focuses it', async () => {
+    await openLearning();
+    pickFirstStress(true);
+    press('Athuga');
+    const first = equation()?.textContent;
     expect(scrollBy).not.toHaveBeenCalled();
 
     // The student has read down to the button; the top of the game is gone.
     top = -900;
-    fireEvent.click(next);
+    press('Næsta');
 
     await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(1));
     expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
+    expect(equation()?.textContent).not.toBe(first);
     expect(document.activeElement).toBe(equation());
   });
 
-  it('«Prófa annað álag» keeps the same equilibrium where it is, and focuses the stress list', async () => {
+  it('Prófa annað álag keeps the same equilibrium where it is, and focuses the stress list', async () => {
     await openLearning();
-    fireEvent.click(document.querySelector('.stress-btn')!);
-    fireEvent.click(screen.getByRole('button', { name: /Engin hliðrun/ }));
-    const again = await screen.findByRole('button', { name: /Prófa annað álag/ });
+    pickFirstStress(true);
+    press('Athuga');
+    const first = equation()?.textContent;
 
     top = -900;
-    fireEvent.click(again);
+    press('Prófa annað álag');
     await screen.findByText('Veldu álag sem þú vilt beita:');
-    await new Promise((r) => setTimeout(r, 300));
+    await settle();
     expect(scrollBy).not.toHaveBeenCalled();
+    expect(equation()?.textContent).toBe(first);
     expect(document.activeElement?.textContent).toBe('Veldu álag sem þú vilt beita:');
   });
 
-  it('a press on Næsta within 400 ms of the feedback appearing is dropped', async () => {
+  it('a press on Næsta or Prófa annað álag within 400 ms of the verdict is dropped', async () => {
     await openLearning();
-    fireEvent.click(document.querySelector('.stress-btn')!);
+    pickFirstStress(true);
     // A frozen clock: the second tap of a double tap arrives at once.
     vi.spyOn(performance, 'now').mockImplementation(() => now);
-    fireEvent.click(screen.getByRole('button', { name: /Engin hliðrun/ }));
+    press('Athuga');
     const eq = equation()?.textContent;
-    fireEvent.click(await screen.findByRole('button', { name: /Næsta jafnvægi/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Prófa annað álag/ }));
-    expect(screen.getByRole('group', { name: /Rétt!|Rangt/ })).toBeTruthy();
+    press('Næsta');
+    press('Prófa annað álag');
+    expect(screen.getByRole('group', { name: 'Niðurstaða' })).toBeTruthy();
     expect(equation()?.textContent).toBe(eq);
 
     now += 450;
-    fireEvent.click(screen.getByRole('button', { name: /Prófa annað álag/ }));
+    press('Prófa annað álag');
     await screen.findByText('Veldu álag sem þú vilt beita:');
   });
 
-  it('Keppnishamur: «Næsta strax →» brings the timer and the next equation into view', async () => {
-    localStorage.setItem(
-      'kvenno-chemistry-equilibrium-shifter',
-      JSON.stringify({
-        currentLevel: 0,
-        problemsCompleted: 5,
-        lastPlayedDate: '2026-01-01T00:00:00.000Z',
-        totalTimeSpent: 0,
-        levelProgress: {},
-      })
-    );
+  it('a stress cannot be chosen by the second tap of the press that brought the list', async () => {
+    await openLearning();
+    pickFirstStress(true);
+    press('Athuga');
+    // A frozen clock from here: the list appears and is pressed in the same moment.
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    press('Prófa annað álag');
+    await screen.findByText('Veldu álag sem þú vilt beita:');
+    const second = getStressDescriptionIs(onScreen().possibleStresses[1]);
+    press(second);
+    expect(screen.getByText('Veldu álag sem þú vilt beita:')).toBeTruthy();
+    now += 450;
+    press(second);
+    expect(screen.queryByText('Veldu álag sem þú vilt beita:')).toBeNull();
+  });
+
+  it('Keppnishamur: Næsta brings the clock and the next equation into view', async () => {
+    seedProblems();
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Keppnishamur/ }));
-    await new Promise((r) => setTimeout(r, 300));
-    fireEvent.click(await screen.findByRole('button', { name: /Engin hliðrun/ }));
-    const next = await screen.findByRole('button', { name: /Næsta strax/ });
+    press(/Keppnishamur/);
+    await settle();
+    scrollBy.mockClear();
+    pickFirstStress(true);
+    press('Athuga');
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Niðurstaða' }))
+    );
 
     top = -700;
-    fireEvent.click(next);
+    press('Næsta');
 
     await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(1));
-    expect(screen.getByText('Spurning 2 / 10')).toBeTruthy();
+    expect(screen.getByLabelText('2 af 10').textContent).toBe('2/10');
     expect(document.activeElement).toBe(equation());
   });
 
@@ -167,7 +225,7 @@ describe('the game keeps its place and its focus', () => {
     render(<App />);
     // On a phone the mode cards are below the fold of the menu.
     top = -600;
-    fireEvent.click(screen.getByRole('button', { name: /Lærdómshamur/ }));
+    press(/Lærdómshamur/);
 
     // It waits for the menu to fade out before it measures.
     expect(scrollBy).not.toHaveBeenCalled();
@@ -175,11 +233,21 @@ describe('the game keeps its place and its focus', () => {
     expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
   });
 
-  it('back on the menu, Lærdómshamur is focused', async () => {
+  it('back on the menu, the control that opened the run is focused', async () => {
     await openLearning();
-    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    press(/Til baka/);
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole('button', { name: /Lærdómshamur/ }))
+    );
+    cleanup();
+
+    seedProblems();
+    render(<App />);
+    press(/Keppnishamur/);
+    await settle();
+    press(/Til baka/);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Keppnishamur/ }))
     );
   });
 });

@@ -1,7 +1,7 @@
 # Jafnvægisstjóri
 
 Chain position 3 of 8 in Year 3, between Jafnvægisfastinn and Sýrufastinn. The node is labelled
-**Hliðrun jafnvægis** in the `Námsleiðin` string (`src/App.tsx:568-569`), not by the game's title,
+**Hliðrun jafnvægis** in the `Námsleiðin` string (the menu in `src/App.tsx`), not by the game's title,
 because two adjacent nodes are now about equilibrium. The game teaches Le Chatelier's principle: a
 student applies a stress to an equilibrium and predicts which way it shifts, and — since
 2026-09-20 — sees the arithmetic behind the answer.
@@ -14,22 +14,81 @@ student applies a stress to an equilibrium and predicts which way it shifts, and
 
 There are no levels. The menu offers two modes over one pool of 30 equilibria
 (`src/data/equilibria.ts`), drawn at random from all three difficulty tags (10 beginner, 12
-intermediate, 8 advanced); the tag only sets the points a correct answer is worth.
+intermediate, 8 advanced); the tag only sets the points a correct answer is worth. Both modes are
+one screen, `components/GameScreen.tsx`, and a run of ten questions (`RUN_LENGTH` in
+`utils/run.ts`). A question is one stress on one equilibrium.
 
-| Mode             | What it asks                                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lærdómshamur** | The student picks a stress, predicts left / none / right, and gets the explanation, the Q vs K panel, the numbers panel and the reasoning list |
-| **Keppnishamur** | 10 questions, a random stress each, 20 seconds per question (`CHALLENGE_SECONDS`, `App.tsx:36`), points, streaks and a speed bonus             |
+| Mode             | What it asks                                                                                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lærdómshamur** | The student puts a stress on the equilibrium, picks left / none / right and checks it. Two tries, four hints, then the explanation, the Q vs K panel, the numbers and the reasoning    |
+| **Keppnishamur** | The game puts the stress on. 20 seconds a question (`CHALLENGE_SECONDS` in `GameScreen.tsx`), one try, points, a streak and a speed bonus. Opens after five right Lærdómshamur answers |
 
-The Q vs K and numbers panels render in learning mode and after any wrong answer in challenge mode
-(`App.tsx:828-869`). Hints are free: `HintSystem` is passed `showPointCost={false}`. Points and
-streaks are Keppnishamur's only (mobile-pass decision 1 (b)). Lærdómshamur scores nothing and
-counts instead: when the student goes back to the menu, it shows the sitting as
-`Lærdómshamur, síðasta lota: N af M rétt`, kept under its own storage key
-(`equilibrium-shifter-laerdomshamur`). The same stress on the same equilibrium, answered again
-after its explanation has shown the answer, is not counted, nor is one given with the fourth hint
-tier open (below). The first three tiers never change the count. `learning-count.test.tsx` holds
-this, and which answers add to `problemsCompleted`.
+The Q vs K and numbers panels show in Lærdómshamur once the answer is out, and after a wrong answer
+in Keppnishamur. Hints are free and never change the count, except the fourth, which states the
+answer (below). Points and streaks are Keppnishamur's only (mobile-pass decision 1 (b)).
+
+## On the shared design since 2026-12-22
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The mode names are the game's own. What
+changed, and what to keep:
+
+- **A mode opens with `SectionBar`** (`← Til baka`, the mode's name, `3/10`) and has no game
+  `Header`, which is on the menu only.
+- **Lærdómshamur is a run of ten questions that ends in `N af 10 rétt`.** It used to have no end:
+  the student left when they liked and the menu showed that sitting. The equilibria of a run are
+  drawn without repeats (`drawRun`). `Næsta` is the next question on a new equilibrium.
+  **`Prófa annað álag`**, the game's own grey button, is the next question on the same
+  equilibrium, with the stresses already asked taken off the list; it uses one of the ten. It is
+  not offered on the last question or when no stress is left.
+- **The answer is three radios and `Athuga`** (`DirectionChoice` in `components/practice.tsx`).
+  A tap on an answer used to be final. The pick is orange; no option turns green or red.
+- **A second try.** A wrong first verdict gives `methodHint` as its reason, which says how to
+  decide and never which way (`hints.test.ts` and `second-try.test.tsx` hold that for every stress
+  of every equilibrium), with `Reyna aftur` and `Næsta`. A right second try counts. A second wrong
+  one prints `Rétt svar: til hægri →.` and the explanation.
+- **Everything that draws the answer waits for it:** the explanation, the Q vs K panel, the
+  numbers, `Rökstuðningur:`, `Sameindasjónarhorn:`, the side of the reaction that glows, the
+  arrows between the sides and the mixture's third frame. After a first wrong try none of them
+  shows.
+- **`Vísbending`** opens the four tiers one at a time in a yellow box (topic, strategy, method,
+  answer; `hintTiers` in `utils/hints.ts`). The first three never change the count. The fourth
+  states the answer, so a right answer checked with it open is not counted and the verdict says so
+  (Siggi, 2026-10-23). The run still has ten questions; the count is out of ten.
+- **A counted right answer is a finished problem** (decision 101 (a)), added as it is given, so
+  five of them open Keppnishamur whether or not the run is finished.
+- **The run is recorded when its result screen opens**, and the menu keeps the best run as
+  `N af 10 rétt` under `equilibrium-shifter-laerdomshamur`. Leaving a run early records nothing.
+  A sitting saved before this change was not ten questions and shows as `Lokið`.
+- **Keppnishamur keeps its clock, points, streak and single try**, with the shared bar, radios and
+  buttons: the answer is picked and checked with `Athuga`, the verdict prints the answer and
+  `+N stig`, the clock stops while a verdict shows and **nothing moves on by itself**. A round
+  shows its position (`3/10`) and ends in the result screen, `N af 10 rétt`, with
+  `Stig: N · Besta röð: M` under it. Running out of time is a wrong answer that says
+  `Tíminn rann út.` The old screen moved on six seconds after an answer and three after a timeout,
+  with `Næsta strax →` to hurry it; that machinery went wrong three ways in September and is gone.
+- **Green and red are the verdict panel's only.** The arrows and the glowing side are indigo and
+  pink after the answer, and the Q vs K panel's conclusion is indigo for either direction. It used
+  to be green for a shift to the right and red for one to the left, so a right answer could stand
+  over a red conclusion.
+- **Where `Næsta` stands.** In Lærdómshamur in one column the explanation is read before `Næsta`,
+  which is 1 000 to 1 900 px below the verdict on a phone (the reading is the point, phone design
+  §5). A first wrong try has nothing to read, so its buttons are right under the verdict. Beside
+  the reaction (a laptop, a phone on its side), and in Keppnishamur at every width, `Næsta` stands
+  under the verdict and the reading below it.
+- **On a laptop the reaction and its pictures are on the left and the task on the right**
+  (`useBeside`), so at 1366 by 768 the question, the verdict and `Næsta` are on one screen for all
+  30 equilibria.
+- **Focus.** After `Athuga` it is on the verdict group, never on `Næsta`. A stress chosen puts it
+  on the question, `Reyna aftur` on the answers, `Prófa annað álag` on the stress list, the last
+  hint on the hints, `Næsta` on the new equation. The stress buttons, `Prófa annað álag` and the
+  shared row drop a press within 400 ms of appearing.
+- **The tests play through `src/__tests__/play.tsx`**, with `Math.random` pinned to 0 so a run
+  meets the equilibria in the order of the data. `learning-count`, `challenge-round`,
+  `second-try`, `learning-feedback` and `screen-anchoring` hold what is above.
+- **Not recorded in `e2e/mobile-game-screens.ts`:** Keppnishamur (it opens after five right
+  answers, which no recorded path can promise) and the result screens (ten questions away). The
+  equilibrium is random, so a recorded step never depends on which answer is right.
 
 ## What matters before touching it
 
@@ -86,7 +145,11 @@ reaction is `bakhvarf` (id 18 is `Bakhvarf vatnsgashvarfsins`), the buffer syste
 ## Layout
 
 ```
-src/App.tsx                       menu, both modes, feedback and results screens
+src/App.tsx                       the menu, the saved progress, which screen is open
+src/components/GameScreen.tsx     a run of ten questions, in either mode, and its result
+src/components/practice.tsx       the three answers as radios; when the task sits beside the reaction
+src/utils/run.ts                  the run's length, its draw of equilibria, Keppnishamur's draw of a stress
+src/utils/hints.ts                the four hint tiers; the method tier is the first wrong verdict's reason
 src/data/equilibria.ts            the 30 equilibria, with stored ΔH held to the derived value
 src/data/constants.ts             sourced K per system, the eight unsourced reasons, starting mixtures
 src/data/index.ts                 data exports
@@ -98,8 +161,9 @@ src/engine/mixture.ts             particle counts per frame, from applyStress, o
 src/components/MixtureView.tsx    the mixture's particles, three frames
 src/types.ts, src/i18n.ts, src/styles.css, src/main.tsx
 src/__tests__/                    le-chatelier, numbers, numbers-panel, qk-pressure,
-                                  screen-anchoring, bar-labels, learning-count, ruled-names,
-                                  mixture, mixture-view
+                                  screen-anchoring, bar-labels, learning-count, challenge-round,
+                                  second-try, learning-feedback, hints, ruled-names, mixture,
+                                  mixture-view, high-contrast, icelandic-text; play.tsx is the helper
 ```
 
 **On a phone (2026-09-23).** Everything below `sm` is a phone layout and `sm:`/`md:` restore the
@@ -108,19 +172,16 @@ desktop one, which was checked pixel-identical at 1280 and 768. Four choices are
 - **Reactants and products stay side by side at every width.** Stacking them put "left" above
   "right", and the whole game is about which way the equilibrium moves. Below `md` each molecule is
   an inline-block so a long side wraps between molecules.
-- **Where the page goes (`@shared/utils`, vertical-scroll pass 2026-09).** The game's own
-  `utils/reveal.ts` is gone. A new question (`useItemTop`) or screen scrolls its top back into view
-  when it is above the viewport, at every width, as before. On a phone only: the task comes
-  straight after the reaction and the particle picture follows it (CSS `order`, which moves only
-  the pictures); choosing a stress or «Prófa annað álag» brings the card's top back; an answer
-  shows the verdict at the top of the screen once the prediction buttons have faded, and the
-  student reads down to Næsta, which stays at the foot of the explanation (read in full, design
-  §5); Aðgengisval starts closed; on its side the card is two columns. At every width focus moves
-  to the equation, the question, the stress list, the feedback or Lærdómshamur, and a press on a
-  feedback button within 400 ms of it appearing is dropped (`useArmedAfter`), so a double tap on
-  a prediction cannot skip the explanation. Screen swaps do not use `useScreenTop`: the screens
-  fade (`FadePresence`), which mounts the new one a render later, so the same steps run as its
-  root attaches — and without setting state.
+- **Where the page goes (`@shared/utils`, vertical-scroll pass 2026-09).** A new equilibrium
+  (`useItemTop`) or screen scrolls its top back into view when it is above the viewport, at every
+  width. On a phone only: the task comes straight after the reaction and the particle picture
+  follows it (CSS `order`, which moves only the pictures); choosing a stress brings `Athuga` on
+  screen with as much of the reaction above it as fits, and «Prófa annað álag» brings the card's
+  top back; a new hint keeps `Athuga` on screen; Aðgengisval starts closed; on its side the card
+  is two columns. After `Athuga`, at every width, `Næsta` is brought on screen with the verdict
+  where both fit, and otherwise the verdict is put at the top and the student reads down. The
+  menu and the game fade into each other (`FadePresence`), which mounts the new one a render
+  later, so `App.tsx` runs the swap's steps as the new root attaches, and without setting state.
 - **The numbers table scrolls sideways inside its own box** where a row of scientific notation is
   wider than the phone (the weak acids at 360 px, most systems at 320 px). The species column is
   pinned (`.table-pin`, which also carries its high-contrast background) and a shadow marks the
@@ -218,7 +279,9 @@ right or wrong. A right one says so under the verdict:
 `Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.` (the sentence `gas-law-challenge`
 uses for its last hint). Tiers 1–3 stay free (decision 2). The tiers close with each new stress,
 so a fourth tier opened on one stress does not reach the next. Keppnishamur has no hints.
-`learning-count.test.tsx` (`does not count an answer the fourth hint tier gave, …`) holds it.
+`learning-count.test.tsx` holds it in its run of ten (question 6). Since 2026-12-22 the count is
+out of the run's ten questions, so such an answer lowers the result by one instead of leaving the
+total one short.
 
 ## Fixed 2026-09-23 (after the phone pass)
 
@@ -228,9 +291,9 @@ Each has a test that fails against the version before it.
   after a timeout) was a bare `setTimeout` that nothing cancelled, so «Næsta strax →» moved on and
   the timer moved on again, unanswered; «← Til baka» did not stop it either, so it later fired into
   Lærdómshamur. It also ran a stale handler, so a round ended by the timer saved one correct answer
-  too few. The advance is now one cancellable timer (`scheduleAdvance`/`cancelAdvance` in
-  `App.tsx`) that calls the latest handler, and the countdown text names the delay that applies.
-  `challenge-advance.test.tsx`.
+  too few. It was made one cancellable timer then. **Since 2026-12-22 there is no automatic
+  advance at all** (above): only `Næsta` moves on, and `challenge-round.test.tsx` holds that
+  nothing fires by itself, that leaving stops the clock and that a round saves every right answer.
 - **«+N stig!» disagreed with the score** by the streak bonus of the answer itself; it now shows the
   points that were added.
 - **Lærdómshamur showed points and a streak**, against the no-scoring-during-learning rule. They now
