@@ -1,14 +1,16 @@
 # Lögmál Hess
 
-Chain position 5 in Year 2, between Millisameindakraftar and Hvarfhraði. The game teaches that
+Chain position 1 of 8 in Year 2, before Lífræn nafnagift, the order the course teaches in
+(EFNA2EH05; the hub and the `Námsleiðin` line since 2026-12-22). The game teaches that
 `vermi` (ΔH) is an `ástandsfall`: what happens to ΔH when an equation is reversed or multiplied,
 how equations combine to reach a target, and how ΔH°rxn follows from formation enthalpies
 (`myndunarvermi`). The menu credits Kafli 5 of Brown et al.
 
 ## Structure
 
-Three levels, none gated, each picked from the menu, and two cards beside them:
-Varmamælingar og tengjaorka and the bench Varmabekkurinn, each described further down.
+Three levels, none gated, each picked from the menu, and three cards beside them: Kanna, which
+opens the menu, Varmamælingar og tengjaorka and the bench Varmabekkurinn, each described further
+down.
 
 | Stig | Menu name              | What it asks                                                                               |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------ |
@@ -27,6 +29,13 @@ Varmamælingar og tengjaorka and the bench Varmabekkurinn, each described furthe
   (`reachesTarget` in `utils/equation-math.ts`), not on the summed ΔH. A solve after a wrong check
   counts, since the level never shows the answer; a skipped puzzle counts as not solved. On a
   portrait phone the target strip and the action row are `TaskStrip` / `PinnedActions`.
+  **After `Athuga lausn` the result box prints the equation the chosen cards add up to**
+  (2026-12-22): `sumEquations` adds them as set, strikes what stands on both sides and lists each
+  side in the target's order, so a solved sum reads exactly as the target. A wrong check names the
+  first thing that differs (`firstMismatch`: a species on the wrong side, one left over, one
+  missing, a wrong coefficient) and underlines it; it never says which card to turn or scale. The
+  sum is not shown before the check, for the reason decision 76 hid the target line in the drawing:
+  a live sum would say the target is reached. `level2-summed-equation.test.tsx` holds all of it.
   **Puzzles 7 and 8 are the book's Born-Haber cycle for CsF** (kafli 7, m68741; 2026-11-15):
   sublimation, half the F₂ bond energy, ionisation energy, electron affinity and the formation
   enthalpy, each card naming its step (`Equation.step`). Puzzle 7 finds the lattice energy, the
@@ -150,6 +159,31 @@ problems with one attempt each, ending `N af M rétt`.
   for carbon monoxide's C≡O.
 - **Term:** bond energy is `tengjaorka`, as `ordabok.md` says (Siggi, 2026-11-15), although the
   book writes `tengisorka`. `governed-terms.test.ts` bans the book's form.
+
+## Kanna (2026-12-22)
+
+The first menu card. The course spends its first three weeks on the book's chapter 5 from the
+beginning (system and surroundings, heat and work, internal energy), and the game used to start
+at ΔH. Kanna is five predictions on the shared `PredictionStep`, never counted, ending `Lokið`:
+
+| Step         | The student predicts                                              | What it shows                                |
+| ------------ | ----------------------------------------------------------------- | -------------------------------------------- |
+| `handhitari` | whether the system has more or less energy once it has cooled     | heat leaves the system: q < 0, `útvermið`    |
+| `bakstur`    | what moves between a cold pack and an ankle                       | cold does not flow: q > 0, `innvermið`       |
+| `tvo-glos`   | which cup warms more, 100 g or 200 g of water given the same heat | heat is not temperature: q = c × m × ΔT      |
+| `bokhald`    | q of the reaction, given what the water took up                   | q(kerfi) = −q(umhverfi)                      |
+| `vir`        | what bending a wire does to its temperature                       | work changes internal energy too: ΔU = q + w |
+
+- **Words are the book's** (m68724, m68726, m68727): `kerfi`, `umhverfi`, `innri orka`, `varmi`,
+  `vinna`, `fyrsta lögmál varmafræðinnar`, `kaldur bakstur`, `handhitari`.
+- **The two steps with numbers are worked out** from the worksheet's 4,18 J/(g·°C) in
+  `data/varmabekkur.ts`, so Kanna and the bench agree (`data/kanna.ts`, `kanna.test.ts`).
+- **It names no reaction.** The class lab's first part has the students find the hand warmer's
+  reaction from its contents, and the bench asks which way the temperature goes for each salt.
+- **Pictures** are `components/KannaViews.tsx`: the book's system-in-surroundings drawing with a q
+  or w arrow, two cups before and after, and the ledger as a small table.
+
+Drafted wording and the open rulings: `docs/REVIEW-QUEUE.md` C31.
 
 ## Varmabekkurinn (2026-12-22)
 

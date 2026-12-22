@@ -1207,6 +1207,53 @@ vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the 
       the fields when the last act opens them. This was also fixed in Mælibekkurinn.
 - [ ] With a screen reader: the two tables are read as `Mæliblað` and `Úrvinnsla`.
 
+### C31. Lögmál Hess: the Kanna opening and the summed equation in Stig 2 (2026-12-22)
+
+Two additions to Lögmál Hess, for the course's first three weeks (the book's chapter 5 from its
+beginning). Claude drafted every word.
+
+**Wording to read**
+
+- [ ] **Kanna, the first menu card:** five predictions, each with its set-up, three options and an
+      explanation (`data/kanna.ts`), and the closing summary. The words are the book's: `kerfi`,
+      `umhverfi`, `innri orka`, `varmi (q)`, `vinna (w)`, `fyrsta lögmál varmafræðinnar`,
+      `kaldur bakstur`, `handhitari`. `ordabok.md` has no entry for system, surroundings or
+      internal energy; say if they should be added.
+- [ ] **Stig 2's four sentences** that name what differs from the target (`utils/sum-text.ts`), the
+      heading `Samanlögð jafna:` and the line `Styttist út:` / `Styttast út:` / `Ekkert styttist út.`
+
+**Rulings**
+
+- [ ] **The summed equation shows only after `Athuga lausn`.** The review advised showing it as it
+      forms. Decision 76 hid the target line in the energy drawing until the check, so that a
+      student cannot steer onto it, and a live sum would say the target is reached before the check
+      in the same way. Options: (a) as built, after the check only; (b) live in every puzzle;
+      (c) live in the first two puzzles, as a worked example, and after the check from the third.
+- [ ] **The feedback names one species, never a card.** A wrong check says which species stands on
+      the wrong side, is left over, is missing or has the wrong coefficient, in that order, and
+      underlines it. It does not say which card to turn or scale. Say if that is too much or too
+      little help. The old line (`Athugaðu hvort þú hefur snúið við réttum jöfnum …`) is gone.
+- [ ] **The choice of five predictions:** a hand warmer (energy leaves the system), a cold pack
+      (cold does not flow), the same heat into 100 g and 200 g of water (heat is not temperature),
+      the ledger (q of the system is minus q of the surroundings) and a bent wire (work also
+      changes internal energy). The class lab's first part has the students work out the hand
+      warmer's reaction, so Kanna does not name it, and it does not name the cold pack's salt,
+      whose temperature change Varmabekkurinn asks the student to predict.
+- [ ] **Work is met once and not practised.** The wire step states ΔU = q + w and the game then
+      goes on with heat alone. Say if the course wants more on work (pressure-volume work is in the
+      book's chapter 5).
+- [ ] **Kanna is not counted** and shows `Lokið` on its card, like Kanna in Stilla efnajöfnur.
+
+**Hand checks**
+
+- [ ] Play Kanna and a wrong Stig 2 check on a phone and on a school laptop. In the browser checks
+      every Kanna step fits 1366 by 768 without scrolling, and at 360 by 640 the answer, the
+      picture, the explanation and `Áfram` are on screen after each prediction. In Stig 2 the
+      verdict, the summed equation and `Næsta þraut` are on screen at both sizes after the check.
+- [ ] With a screen reader: each picture in Kanna has a spoken description, and the underlined
+      species in the summed equation is named in the sentence above it, so nothing rests on the
+      underline alone.
+
 ### C32. The hub and the Námsleiðin lines in the order the courses teach in (2026-12-22)
 
 Siggi ruled on 2026-12-22 that the first-year courses keep their order when the Icelandic book

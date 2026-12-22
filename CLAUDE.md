@@ -468,9 +468,9 @@ shared parts in `packages/shared/components/Practice/` build them:
 On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
 screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
 `ALIGNED` list to the standard; a game joins the list when it is reworked. On 2026-12-22 that is
-`1-ar/stilla-efnajofnur` and two benches: Mælibekkurinn in `1-ar/dimensional-analysis` and
-Varmabekkurinn in `2-ar/hess-law`. The other games are moved over in the order the courses teach
-them.
+`1-ar/stilla-efnajofnur`, two benches (Mælibekkurinn in `1-ar/dimensional-analysis` and
+Varmabekkurinn in `2-ar/hess-law`) and Kanna in `2-ar/hess-law`. The other games are moved over in
+the order the courses teach them.
 
 ### Adding a new game
 

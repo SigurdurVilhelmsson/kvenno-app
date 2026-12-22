@@ -157,6 +157,19 @@ const VARMABEKKUR_TO_HEAT = [...VARMABEKKUR_TO_READINGS, ...varmabekkurAnswer(2)
 const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)];
 const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
 const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
+/** Kanna in the same game: five predictions, each answered and left with Áfram. */
+const HESS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const hessKannaPast = (steps: number): ScreenStep[] => [
+  ...HESS_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+const HESS_KANNA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
 const SETTLE: ScreenStep = { wait: 300 };
 
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
@@ -3776,6 +3789,41 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // Kanna (2026-12-22): five predictions on system, surroundings and the sign of heat.
+    // The third (two cups, drawn before and after) and the fourth (the ledger) are the
+    // tallest on a phone, so each is held as a loop of its own.
+    {
+      name: 'Kanna — handhitari, spá',
+      steps: [...HESS_KANNA_OPEN, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — tvö glös, spá',
+      steps: [...hessKannaPast(2), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — bókhald varmans, spá',
+      steps: [...hessKannaPast(3), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — málmvír, það sem gerist',
+      steps: [
+        ...hessKannaPast(4),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna lokið',
+      steps: [...hessKannaPast(5), SETTLE],
+    },
+    {
+      name: 'Valmynd — Kanna lokið',
+      steps: [...hessKannaPast(5), { clickRole: ['button', 'Til baka í valmynd'] }, SETTLE],
+    },
     // Varmamælingar og tengjaorka (2026-11-15): its Skilja and its first problem.
     {
       name: 'Varmamælingar — skilja',
@@ -3887,6 +3935,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Stig 2: Þrautir'] },
         { clickRole: ['button', '7'] },
         { css: 'button[data-equation-select]' },
+        { wait: 300 },
+      ],
+    },
+    // The longest summed equation the level prints (2026-12-22): all five Born-Haber
+    // cards as they come, so a species stands on the wrong side and three cancel.
+    {
+      name: 'Stig 2 — Born-Haber, samanlögð jafna',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '7'] },
+        { cssAll: 'button[data-equation-select]' },
+        { clickRole: ['button', 'Athuga lausn'] },
         { wait: 300 },
       ],
     },
