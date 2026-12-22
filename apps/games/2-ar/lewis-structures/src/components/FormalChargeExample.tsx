@@ -1,3 +1,5 @@
+import { ActionButton } from '@shared/components';
+
 import { LewisStructure } from './LewisStructure';
 import type { LewisDrawing } from '../utils/lewisLayout';
 
@@ -102,7 +104,7 @@ function Calculation({ drawing, names }: { drawing: LewisDrawing; names: string[
 
 export function FormalChargeExample({ onDone }: { onDone: () => void }) {
   return (
-    <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3 space-y-5 phone:space-y-3">
+    <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-5 phone:space-y-3">
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-warm-800 phone:text-lg">
           Dæmi á undan: koldíoxíð
@@ -192,12 +194,10 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         </p>
       </section>
 
-      <button
-        onClick={onDone}
-        className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-4 px-6 phone:py-3 rounded-xl transition-colors"
-      >
-        Áfram í spurningarnar
-      </button>
+      {/* The questions follow: the one word every teaching page ends in. */}
+      <div className="flex">
+        <ActionButton onClick={onDone}>Byrja</ActionButton>
+      </div>
     </div>
   );
 }

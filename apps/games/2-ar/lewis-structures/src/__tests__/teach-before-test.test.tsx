@@ -1,91 +1,97 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { check, field, mount, radios, typeCount } from './playthrough';
 import { chargeLines } from '../components/FormalChargeExample';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import { challenges as level1 } from '../data/level1';
+import { challenges as level2 } from '../data/level2';
+import { challenges as level3 } from '../data/level3';
 
 /**
  * Teach before test (docs/REVIEW-QUEUE.md C6, 2026-10-01). Stig 2 and Stig 3
  * opened on a question; the only worked example, Leiðsögn, was opt-in, offered
  * on molecule 1 alone, and walked through H₂O — the molecule the student then
- * drew. Each level now opens on a worked step about a molecule it never asks for.
+ * drew. Each level now opens on a worked step about a molecule it never asks for,
+ * and since 2026-12-22 Stig 1 opens on the teaching that used to stand on the menu.
+ * Each ends in `Byrja` (docs/game-ux-standard.md).
  */
 
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
+afterEach(cleanup);
 clockPastNextGuard();
 
-const source = (file: string) => readFileSync(join(__dirname, '..', 'components', file), 'utf-8');
-/** The molecules a level's challenges ask about, read from its data. */
-const asked = (file: string) =>
-  [...source(file).matchAll(/^\s{4}molecule: '([^']+)'/gm)].map((m) => m[1]);
+describe('Stig 1 opens on a teaching page', () => {
+  it('that says what a Lewis structure is and how valence electrons are counted', () => {
+    const { ui, container } = mount(1);
+    // This stood on the menu, above the level cards, until 2026-12-22.
+    expect(ui.getByRole('heading', { name: 'Hvað eru Lewis-formúlur?' })).toBeTruthy();
+    expect(container.textContent).toContain('gildisrafeindir = hópnúmer − 10');
+    expect(container.textContent).toContain('Áttureglan');
+    // The first question waits for it.
+    expect(field(container)).toBeNull();
+    expect(ui.queryByRole('button', { name: 'Athuga' })).toBeNull();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    expect(ui.getByRole('heading', { name: level1[0].title })).toBeTruthy();
+    expect(field(container)).not.toBeNull();
+  });
+});
 
 describe('Stig 2 opens on a worked walkthrough', () => {
+  const molecules = level2.map((challenge) => challenge.molecule);
+
   it('of PCl₃, which it never asks the student to draw', () => {
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
+    const { ui, container } = mount(2);
     expect(ui.getByRole('heading', { name: 'Dæmi á undan: PCl₃' })).toBeTruthy();
-    expect(asked('Level2.tsx')).not.toContain('PCl₃');
-    expect(asked('Level2.tsx')).toContain('H₂O');
+    expect(molecules).not.toContain('PCl₃');
+    expect(molecules).toContain('H₂O');
     // No board until the walkthrough is finished or skipped.
     expect(container.querySelector('svg[aria-label^="Teikniborð"]')).toBeNull();
-    fireEvent.click(ui.getByRole('button', { name: 'Sleppa dæminu og byrja að teikna' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Sleppa dæminu' }));
     expect(container.querySelector('svg[aria-label^="Teikniborð"]')).not.toBeNull();
   });
 
   it('that can be worked through to the end, where it leads to the first molecule', () => {
-    // Not \`performance\`, which clockPastNextGuard steps past the Næsta guard.
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
-    const next = () => fireEvent.click(ui.getByRole('button', { name: /Næsta skref/ }));
+    const { ui, container } = mount(2);
+    const on = () => fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
 
-    fireEvent.change(ui.getByRole('spinbutton'), { target: { value: '26' } });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    next();
-    fireEvent.click(ui.getByRole('button', { name: /Ég skil/ }));
-    next();
-    fireEvent.change(ui.getByRole('spinbutton'), { target: { value: '3' } });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    // The bonds are drawn, and their electrons counted, half a second later.
-    act(() => {
-      vi.advanceTimersByTime(600);
-    });
-    next();
-    // Outer atoms first, to an octet each: 9 pairs on the three Cl, 1 on P.
+    typeCount(container, '26');
+    check(ui);
+    on();
+    // The central atom is shown, and nothing asked.
+    on();
+    typeCount(container, '3');
+    check(ui);
+    on();
+    // Outer atoms first, to eight electrons each: 9 pairs on the three Cl, 1 on P.
     for (let i = 0; i < 9; i++) {
       fireEvent.click(ui.getByRole('button', { name: 'Bæta stöku pari við Cl (ytri)' }));
     }
     fireEvent.click(ui.getByRole('button', { name: 'Bæta stöku pari við P (miðatóm)' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga dreifingu' }));
-    expect(container.textContent).toContain('Rétt!');
-    next();
-    fireEvent.click(ui.getByRole('button', { name: /Athugað/ }));
-    next();
-    fireEvent.click(ui.getByRole('button', { name: 'Byrja að teikna' }));
-    expect(ui.getByText('Vatn (H₂O)')).toBeTruthy();
+    check(ui);
+    expect(container.querySelector('.feedback-panel')?.textContent).toContain('Rétt!');
+    on();
+    // The octets are checked for the student to read.
+    on();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    expect(ui.getByRole('heading', { name: 'Vatn (H₂O)' })).toBeTruthy();
+    expect(container.querySelector('svg[aria-label^="Teikniborð"]')).not.toBeNull();
   });
 });
 
 describe('Stig 3 opens on a worked example', () => {
   it('about CO₂ and SO₂, which it never asks about', () => {
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
+    const { ui, container } = mount(3);
     expect(ui.getByRole('heading', { name: 'Dæmi á undan: koldíoxíð' })).toBeTruthy();
-    for (const m of ['CO₂', 'SO₂']) expect(asked('Level3.tsx')).not.toContain(m);
-    expect(asked('Level3.tsx')).toContain('CO');
+    const molecules = level3.map((challenge) => challenge.molecule);
+    for (const m of ['CO₂', 'SO₂']) expect(molecules).not.toContain(m);
+    expect(molecules).toContain('CO');
     // The first question waits for it.
-    expect(ui.queryByRole('button', { name: 'Athuga svar' })).toBeNull();
-    fireEvent.click(ui.getByRole('button', { name: 'Áfram í spurningarnar' }));
-    expect(ui.getByRole('button', { name: 'Athuga svar' })).toBeTruthy();
+    expect(radios(container)).toHaveLength(0);
+    expect(ui.queryByRole('button', { name: 'Athuga' })).toBeNull();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    expect(radios(container)).toHaveLength(3);
+    expect(ui.getByRole('button', { name: 'Athuga' })).toBeTruthy();
   });
 
   it('draws the charges it computes, and they are the book’s', () => {
@@ -106,14 +112,14 @@ describe('Stig 3 opens on a worked example', () => {
     expect(chargeLines(doubled).map((l) => l.charge)).toEqual([0, 0, 0]);
     expect(chargeLines(tripled).map((l) => l.charge)).toEqual([0, 1, -1]);
 
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const triple = within(container).getByRole('img', { name: /^O≡C–O/ });
+    const { ui } = mount(3);
+    const triple = ui.getByRole('img', { name: /^O≡C–O/ });
     expect(
       [...triple.querySelectorAll('[data-formal-charge]')].map((g) =>
         g.getAttribute('data-formal-charge')
       )
     ).toEqual(['1', '-1']);
-    const double = within(container).getByRole('img', { name: /^O=C=O/ });
+    const double = ui.getByRole('img', { name: /^O=C=O/ });
     expect(double.querySelector('[data-formal-charge]')).toBeNull();
   });
 });

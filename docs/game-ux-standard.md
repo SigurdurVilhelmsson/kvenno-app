@@ -328,6 +328,7 @@ to the count.
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, the Heildun practice.                |
 | `2-ar/rafeindabygging`      | Aligned: menu, three levels, the Gildisrafeindir practice.                 |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, the Kerspenna practice.              |
+| `2-ar/lewis-structures`     | Aligned: menu, three levels, the walkthrough and the drawing board.        |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |

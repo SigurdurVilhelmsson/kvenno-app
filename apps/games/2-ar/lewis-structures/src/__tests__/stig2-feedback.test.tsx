@@ -3,18 +3,19 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { pastExample } from './past-example';
-import { Level2 } from '../components/Level2';
+import { advance, check, draw, open, playLevel2, verdictText } from './playthrough';
+import { SOLUTION_WAS_OPEN, challenges } from '../components/Level2';
 import { LewisDrawingCanvas } from '../components/LewisDrawingCanvas';
 
 /**
- * Stig 2 after the 2026-09-30 design review.
+ * Stig 2 after the 2026-09-30 design review, on the shared parts since 2026-12-22.
  *
  *  - A wrong drawing is answered by the rule it breaks, not by the key. The key
  *    ("… → ætti að vera …") is offered only after a second wrong check, behind
  *    "Sýna lausn".
  *  - There is no running score. The level reports how many molecules were drawn
  *    right without opening the solution; the walkthrough is worth nothing.
+ *  - The verdict is the shared panel, and a right drawing is left with `Næsta`.
  *
  * Queries are scoped to each rendered container, since the suite runs with retries.
  */
@@ -51,19 +52,35 @@ describe('the drawing board’s feedback', () => {
 
   it('diagnoses a wrong drawing without giving the answer', () => {
     const { ui, container } = renderWater();
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    expect(container.textContent).toContain(
+    check(ui);
+    // The shared panel, in the group every verdict is read from.
+    const group = ui.getByRole('group', { name: 'Niðurstaða' });
+    expect(group.contains(container.querySelector('.feedback-panel'))).toBe(true);
+    expect(verdictText(container)).toContain('Rangt');
+    expect(verdictText(container)).toContain(
       'O hefur 4 rafeindir í kringum sig — áttureglan krefst 8.'
     );
     // Before: "• O: 0 pör → ætti að vera 2".
     expect(container.textContent).not.toContain('ætti að vera');
     expect(ui.queryByRole('button', { name: 'Sýna lausn' })).toBeNull();
+    // The board stays open: the drawing is changed and checked again, with no second-try
+    // button between, and there is no way on past a molecule not yet drawn.
+    expect(ui.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(ui.queryByRole('button', { name: 'Næsta' })).toBeNull();
+  });
+
+  it('clears the verdict when the drawing is changed', () => {
+    const { ui, container } = renderWater();
+    check(ui);
+    fireEvent.click(ui.getByRole('button', { name: 'Bæta stöku pari við O (miðatóm)' }));
+    expect(verdictText(container)).toBe('');
   });
 
   it('offers the solution after a second miss, and reports that it was opened', () => {
     const { ui, onSolutionShown } = renderWater();
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    check(ui);
+    check(ui);
     fireEvent.click(ui.getByRole('button', { name: 'Sýna lausn' }));
     expect(onSolutionShown).toHaveBeenCalledOnce();
     const solution = ui.getByRole('group', { name: 'Lausn' });
@@ -71,67 +88,58 @@ describe('the drawing board’s feedback', () => {
   });
 });
 
-/** Each molecule's drawing: clicks per bond (1 single, 2 double), then pairs. */
-const DRAWINGS: { bonds: number[]; central: number; outer: Record<string, number> }[] = [
-  { bonds: [1, 1], central: 2, outer: {} }, // H₂O
-  { bonds: [1, 1, 1], central: 1, outer: {} }, // NH₃
-  { bonds: [2, 2], central: 0, outer: { 'O₁': 2, 'O₂': 2 } }, // CO₂
-  { bonds: [1, 1, 1, 1], central: 0, outer: {} }, // CH₄
-  { bonds: [2], central: 1, outer: { O: 2 } }, // NO
-  { bonds: [1], central: 3, outer: {} }, // HCl
-  { bonds: [1, 1, 1], central: 0, outer: { 'F₁': 3, 'F₂': 3, 'F₃': 3 } }, // BF₃
-  {
-    bonds: [1, 1, 1, 1, 1],
-    central: 0,
-    outer: { 'Cl₁': 3, 'Cl₂': 3, 'Cl₃': 3, 'Cl₄': 3, 'Cl₅': 3 },
-  }, // PCl₅
-  {
-    bonds: [1, 1, 1, 1, 1, 1],
-    central: 0,
-    outer: { 'F₁': 3, 'F₂': 3, 'F₃': 3, 'F₄': 3, 'F₅': 3, 'F₆': 3 },
-  }, // SF₆
-];
-
 describe('Stig 2 counts molecules, not points', () => {
-  const play = (openSolutionOnFirst: boolean) => {
-    const onComplete = vi.fn();
-    const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
-    pastExample(container);
-    const ui = within(container);
-    // No running score anywhere on the level.
-    expect(container.textContent).not.toMatch(/\d+ stig\b/);
-
-    DRAWINGS.forEach((d, m) => {
-      if (m === 0 && openSolutionOnFirst) {
-        fireEvent.click(ui.getAllByRole('button', { name: /^Tengi 1 af/ })[0]);
-        fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-        fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-        fireEvent.click(ui.getByRole('button', { name: 'Sýna lausn' }));
-        fireEvent.click(ui.getByRole('button', { name: 'Hreinsa' }));
-      }
-      d.bonds.forEach((clicks, i) => {
-        const bond = ui.getByRole('button', { name: new RegExp(`^Tengi ${i + 1} af`) });
-        for (let c = 0; c < clicks; c++) fireEvent.click(bond);
-      });
-      const centralPlus = ui.getByRole('button', { name: /^Bæta stöku pari við .* \(miðatóm\)$/ });
-      for (let c = 0; c < d.central; c++) fireEvent.click(centralPlus);
-      for (const [atom, pairs] of Object.entries(d.outer)) {
-        const plus = ui.getByRole('button', { name: `Bæta stöku pari við ${atom} (ytri)` });
-        for (let c = 0; c < pairs; c++) fireEvent.click(plus);
-      }
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-      expect(ui.getByText('Rétt!'), `molecule ${m + 1}`).toBeTruthy();
-      expect(container.textContent).not.toMatch(/\+\d+ stig/);
-      fireEvent.click(ui.getByRole('button', { name: /Næsta sameind|Ljúka stigi 2/ }));
-    });
-    return onComplete;
-  };
-
   it('reports every molecule drawn unaided', () => {
-    expect(play(false)).toHaveBeenCalledWith(9, 9);
+    const run = playLevel2();
+    expect([run.correct, run.total, run.reports]).toEqual([9, 9, 1]);
+    expect(run.result).toContain('9 af 9 rétt');
+    run.verdicts.forEach(([verdict], index) => {
+      expect(verdict, challenges[index].molecule).toContain('Rétt!');
+      expect(verdict).toContain(challenges[index].finalExplanation);
+      expect(verdict).not.toContain(SOLUTION_WAS_OPEN);
+    });
+    // No running score anywhere on the level.
+    for (const screen of [...run.prompts, ...run.screens.flat(), run.result]) {
+      expect(screen).not.toMatch(/\d+ stig\b/);
+    }
   });
 
-  it('does not count a molecule solved with the solution open', () => {
-    expect(play(true)).toHaveBeenCalledWith(8, 9);
+  it('does not count a molecule solved with the solution open, and says so', () => {
+    const run = playLevel2((index) => index === 0 || index === 4);
+    expect([run.correct, run.total]).toEqual([7, 9]);
+    expect(run.result).toContain('7 af 9 rétt');
+    const told = run.verdicts.map(([verdict]) => verdict.includes(SOLUTION_WAS_OPEN));
+    expect(told).toEqual([true, false, false, false, true, false, false, false, false]);
+  });
+
+  it('leaves a right drawing with Næsta, and the last with Sjá niðurstöður', () => {
+    const { ui, container } = open(2);
+    challenges.forEach((challenge, index) => {
+      expect(ui.getByRole('heading', { name: challenge.title })).toBeTruthy();
+      draw(ui, index);
+      check(ui);
+      // The board has left with the check; the finished molecule is drawn under the verdict.
+      expect(container.querySelector('svg[aria-label^="Teikniborð"]')).toBeNull();
+      expect(
+        ui.getByRole('img', { name: `Lewis-formúla fyrir ${challenge.molecule}` })
+      ).toBeTruthy();
+      const last = index === challenges.length - 1;
+      expect(ui.queryByRole('button', { name: last ? 'Næsta' : 'Sjá niðurstöður' })).toBeNull();
+      advance(ui);
+    });
+    expect(container.textContent).toContain('9 af 9 rétt');
+  });
+
+  it('starts again from the first molecule with a clean count', () => {
+    const { ui, container, onComplete } = open(2);
+    challenges.forEach((_, index) => {
+      draw(ui, index);
+      check(ui);
+      advance(ui);
+    });
+    fireEvent.click(ui.getByRole('button', { name: 'Æfa aftur' }));
+    expect(ui.getByRole('heading', { name: challenges[0].title })).toBeTruthy();
+    expect(container.querySelector('svg[aria-label^="Teikniborð"]')).not.toBeNull();
+    expect(onComplete).toHaveBeenCalledOnce();
   });
 });

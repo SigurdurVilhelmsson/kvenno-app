@@ -2,7 +2,14 @@ import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react';
 
 import { BookOpen, Lightbulb } from 'lucide-react';
 
-import { focusTarget, useArmedAfter, useItemTop, useRevealAfterCommit } from '@shared/utils';
+import { ActionButton, FeedbackPanel } from '@shared/components';
+import {
+  focusTarget,
+  revealSpan,
+  useArmedAfter,
+  useIsWide,
+  useRevealAfterCommit,
+} from '@shared/utils';
 
 import { LewisStructure } from './LewisStructure';
 import type { LewisDrawing } from '../utils/lewisLayout';
@@ -27,9 +34,8 @@ interface LewisGuidedModeProps {
   molecule: string;
   atoms: Atom[];
   totalElectrons: number;
+  /** The walkthrough's last button, `Byrja`: the student's own work follows. */
   onComplete?: () => void;
-  /** The last button's label: where finishing the walkthrough leads. */
-  completeLabel?: string;
   /**
    * When the walkthrough is a screen of its own (the worked example Stig 2 opens
    * on), its title is that screen's heading and carries this text, with `intro`
@@ -52,7 +58,6 @@ export function LewisGuidedMode({
   atoms,
   totalElectrons,
   onComplete,
-  completeLabel = 'Ljúka',
   heading,
   intro,
   compact = false,
@@ -67,7 +72,9 @@ export function LewisGuidedMode({
     { from: string; to: string; type: 'single' | 'double' | 'triple' }[]
   >([]);
   const [lonePairs, setLonePairs] = useState<{ atom: string; count: number }[]>([]);
-  const [animating, setAnimating] = useState(false);
+  // Wrong checks on this step. The first is told what to look at again; from the second on
+  // the answer is printed (docs/game-ux-standard.md).
+  const [misses, setMisses] = useState(0);
 
   const centralAtom = atoms.find((a) => a.position === 'central');
   const surroundingAtoms = atoms.filter((a) => a.position === 'surrounding');
@@ -148,70 +155,92 @@ export function LewisGuidedMode({
   const step = steps[currentStep];
   const TitleTag = heading ? 'h2' : 'h3';
 
-  // Each new step brings its card's top back on a phone and focuses its title.
-  const stepRef = useItemTop<HTMLDivElement>(currentStep);
-  // After a check: on a phone the verdict through its button comes into view,
-  // and focus moves to the verdict, not to the button, so a second Enter lands
-  // on nothing (design P3). "Næsta skref" ignores a press within 400 ms of
-  // appearing, so a double tap cannot skip it either; nor can "Reyna aftur"
-  // clear a wrong verdict before it is read.
+  // Each new step, on a phone: the step from its card's top through its action comes into
+  // view if it fits, else the card's top, and focus moves to the step's title at every width.
+  // A step whose top was already on screen used to stay put, which left the lone-pair step's
+  // Athuga 14 px under a 360 by 640 screen.
+  const stepRef = useRef<HTMLDivElement>(null);
+  const actionRowRef = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(currentStep);
+  useLayoutEffect(() => {
+    if (shownStep.current === currentStep) return;
+    shownStep.current = currentStep;
+    const card = stepRef.current;
+    revealSpan(actionRowRef.current, [card]);
+    focusTarget(card?.querySelector<HTMLElement>('[data-item-start]') ?? card);
+  }, [currentStep]);
+  // After a check: on a phone the step from its title through the verdict's button comes
+  // into view if it fits, else the verdict at the top, and focus moves to the verdict, not
+  // to the button, so a second Enter lands on nothing (design P3). "Áfram" ignores a press
+  // within 400 ms of appearing, so a double tap cannot skip a step either; nor can "Reyna
+  // aftur" clear a wrong verdict before it is read.
   const feedbackRef = useRef<HTMLDivElement>(null);
   const feedbackActionRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showFeedback, () => ({
-    bottom: feedbackActionRef.current,
-    tops: [feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
+  useRevealAfterCommit(
+    showFeedback,
+    () => ({
+      bottom: feedbackActionRef.current,
+      tops: [
+        stepRef.current?.querySelector<HTMLElement>('[data-item-start]') ?? null,
+        feedbackRef.current,
+      ],
+      focus: feedbackRef.current,
+    }),
+    // At any width: on a 1366 by 768 laptop the lone-pair step's first verdict puts its
+    // button 54 px under the window. Where the verdict already fits, nothing moves.
+    { anyWidth: true }
+  );
   const armed = useArmedAfter(400, `${currentStep}:${showFeedback}`);
-  const verdictId = useId();
 
   useEffect(() => {
     setElectronsRemaining(totalElectrons - electronsUsed);
   }, [totalElectrons, electronsUsed]);
 
   const handleCheckValue = () => {
-    if (step.targetValue === undefined) return;
+    if (step.targetValue === undefined || showFeedback) return;
 
     const correct = userValue === step.targetValue;
     setIsCorrect(correct);
     setShowFeedback(true);
+    if (!correct) setMisses((n) => n + 1);
 
-    if (correct) {
-      setAnimating(true);
-      setTimeout(() => {
-        setAnimating(false);
-        if (step.action === 'draw-bonds') {
-          // Calculate electrons used in bonds
-          setElectronsUsed(electronsInBonds);
-          setBondsDrawn(
-            surroundingAtoms.map((a) => ({
-              from: centralAtom?.symbol || '',
-              to: a.symbol,
-              type: 'single' as const,
-            }))
-          );
-        }
-      }, 500);
+    if (correct && step.action === 'draw-bonds') {
+      // The bonds are drawn, and their electrons counted.
+      setElectronsUsed(electronsInBonds);
+      setBondsDrawn(
+        surroundingAtoms.map((a) => ({
+          from: centralAtom?.symbol || '',
+          to: a.symbol,
+          type: 'single' as const,
+        }))
+      );
     }
   };
 
-  // Enter in a count field checks it, as "Athuga" beside it does.
+  // Enter in a count field checks it, as Athuga under it does.
   const checkOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && userValue !== null) {
+    if (e.key === 'Enter' && userValue !== null && !showFeedback) {
       e.preventDefault();
       handleCheckValue();
     }
   };
 
   // A wrong answer used to leave the step with no way forward but skipping the
-  // whole walkthrough: the input was gone and only a correct answer showed
-  // "Næsta skref".
+  // whole walkthrough. "Reyna aftur" takes the verdict away; what was typed or
+  // placed stays, to be corrected.
   const [retries, setRetries] = useState(0);
+  const retriedAt = useRef(Number.NEGATIVE_INFINITY);
   const retryStep = () => {
+    retriedAt.current = performance.now();
     setShowFeedback(false);
     setIsCorrect(false);
-    setUserValue(null);
     setRetries((n) => n + 1);
+  };
+  // Athuga comes back where "Reyna aftur" stood, so the second tap of a double tap on
+  // "Reyna aftur" would check the same wrong answer again: dropped for 400 ms.
+  const afterRetry = (check: () => void) => () => {
+    if (performance.now() - retriedAt.current < 400) return;
+    check();
   };
   // "Reyna aftur" unmounts with the feedback, which dropped focus to <body>
   // (P3.5). Focus goes back to the step's field — or, on the lone-pair step,
@@ -232,6 +261,7 @@ export function LewisGuidedMode({
       setUserValue(null);
       setShowFeedback(false);
       setIsCorrect(false);
+      setMisses(0);
     } else {
       onComplete?.();
     }
@@ -309,6 +339,7 @@ export function LewisGuidedMode({
   // The total alone was no check at all — the button only enables once every
   // electron is placed, which fixes the total — so two pairs on H passed.
   const checkDistribution = () => {
+    if (showFeedback) return;
     const symbols = new Set([...expectedLonePairs.keys(), ...lonePairs.map((lp) => lp.atom)]);
     const correct =
       electronsRemaining === 0 &&
@@ -316,12 +347,67 @@ export function LewisGuidedMode({
       [...symbols].every((sym) => getAtomLonePairs(sym) === (expectedLonePairs.get(sym) ?? 0));
     setIsCorrect(correct);
     setShowFeedback(true);
+    if (!correct) setMisses((n) => n + 1);
   };
 
-  return (
-    <div
-      className={`bg-white rounded-xl border border-warm-200 phone:p-3 ${compact ? 'p-4' : 'p-4 sm:p-6'}`}
-    >
+  // The reason under the verdict. A first miss is told what to look at again; the answer
+  // is printed from the second miss on.
+  const countSum = atoms
+    .filter((atom, idx) => idx === atoms.findIndex((a) => a.symbol === atom.symbol))
+    .map(
+      (atom) => `${atoms.filter((a) => a.symbol === atom.symbol).length} × ${atom.valenceElectrons}`
+    )
+    .join(' + ');
+  const reason = (): string => {
+    if (isCorrect) {
+      if (step.action === 'count') return `${countSum} = ${totalElectrons} gildisrafeindir.`;
+      if (step.action === 'draw-bonds') {
+        return `${expectedBonds} eintengi nota ${electronsInBonds} rafeindir.`;
+      }
+      return '';
+    }
+    if (step.action === 'distribute') {
+      if (misses < 2) {
+        return 'Settu stök pör á ytri atómin fyrst, þar til hvert þeirra hefur 8 rafeindir í kringum sig (H fær engin). Það sem þá er eftir fer á miðatómið.';
+      }
+      return `Rétt dreifing: ${centralAtom?.symbol} (miðatóm) ${pairCount(
+        expectedLonePairs.get(centralAtom?.symbol ?? '') ?? 0
+      )}${uniqueSurrounding
+        .map((a) => {
+          // Atoms sharing a symbol share one counter, so the count asked for is the group's.
+          const pairs = expectedLonePairs.get(a.symbol) ?? 0;
+          const same = surroundingAtoms.filter((x) => x.symbol === a.symbol).length;
+          return same > 1 && pairs > 0
+            ? `, ${a.symbol} ${pairCount(pairs)} alls (${pairs / same} á hvert atóm)`
+            : `, ${a.symbol} ${pairCount(pairs)}`;
+        })
+        .join('')}`;
+    }
+    if (misses < 2) {
+      return step.action === 'count'
+        ? 'Leggðu saman gildisrafeindir allra atóma. Hópnúmer segir fjölda gildisrafeinda.'
+        : 'Eitt eintengi liggur frá miðatóminu til hvers ytra atóms.';
+    }
+    return `Rétt svar: ${step.targetValue}`;
+  };
+
+  // On a laptop the molecule as it stands is drawn beside the step, not inside it.
+  const wide = useIsWide();
+  const showsStructure =
+    step.action === 'draw-bonds' ||
+    step.action === 'distribute' ||
+    step.action === 'check-octet' ||
+    step.action === 'complete';
+
+  // A step with an answer: the fields stay on screen, closed, while its verdict shows.
+  const closed = showFeedback;
+  const pairButton =
+    'flex-1 rounded py-2 font-semibold transition-colors pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50';
+
+  // What stands above the step: the example's name, where the student is in it, and the
+  // running count of electrons.
+  const head = (
+    <>
       <div className="flex items-center justify-between gap-2 mb-4 phone:mb-2">
         <TitleTag
           className={`font-bold text-warm-800 flex items-center gap-2 ${compact ? 'text-base' : 'text-lg'}`}
@@ -345,7 +431,8 @@ export function LewisGuidedMode({
         />
       </div>
 
-      {/* Electron tracker. One line on a phone: each count beside its label. */}
+      {/* Electron tracker. One line on a phone: each count beside its label. Teal once
+          every electron is placed: green and red belong to the verdict. */}
       <div className="bg-white rounded-lg p-4 mb-4 shadow-xs phone:px-3 phone:py-1.5 phone:mb-2">
         <div className="flex justify-between items-center">
           <div className="text-center phone:flex phone:flex-row-reverse phone:items-baseline phone:gap-1">
@@ -360,7 +447,7 @@ export function LewisGuidedMode({
           <div className="text-warm-400">=</div>
           <div className="text-center phone:flex phone:flex-row-reverse phone:items-baseline phone:gap-1">
             <div
-              className={`text-2xl font-bold phone:text-lg ${electronsRemaining === 0 ? 'text-green-600' : 'text-orange-600'}`}
+              className={`text-2xl font-bold phone:text-lg ${electronsRemaining === 0 ? 'text-teal-700' : 'text-warm-800'}`}
             >
               {electronsRemaining}
             </div>
@@ -368,382 +455,369 @@ export function LewisGuidedMode({
           </div>
         </div>
       </div>
+    </>
+  );
 
-      {/* Step content */}
-      <div
-        ref={stepRef}
-        className="bg-white rounded-lg p-4 sm:p-5 mb-4 shadow-xs phone:p-3 phone:mb-3"
-      >
-        <div className="flex items-center gap-2 mb-3 phone:mb-2">
-          <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold phone:w-7 phone:h-7 phone:shrink-0 ${
-              showFeedback && isCorrect ? 'bg-green-600' : 'bg-kvenno-orange'
-            }`}
-          >
-            {currentStep + 1}
-          </div>
-          <h4 data-item-start className="font-bold text-warm-800">
-            {step.title}
-          </h4>
+  // The step itself: what it asks, its field or steppers, its verdict and its one action.
+  const stepCard = (
+    <div
+      ref={stepRef}
+      className="bg-white rounded-lg p-4 sm:p-5 mb-4 shadow-xs phone:p-3 phone:mb-3"
+    >
+      <div className="flex items-center gap-2 mb-3 phone:mb-2">
+        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold bg-kvenno-orange phone:w-7 phone:h-7 phone:shrink-0">
+          {currentStep + 1}
         </div>
+        <h4 data-item-start className="font-bold text-warm-800">
+          {step.title}
+        </h4>
+      </div>
 
-        <p className="text-warm-700 mb-4 phone:mb-3">{step.instruction}</p>
+      <p className="text-warm-700 mb-4 phone:mb-3">{step.instruction}</p>
 
-        {/* Step-specific UI */}
-        {step.action === 'count' && !showFeedback && (
-          <div className="space-y-4">
-            {/* Show atom breakdown */}
-            <div className="bg-warm-50 p-3 rounded-lg">
-              <div className="text-sm font-medium text-warm-600 mb-2">Útreikningur:</div>
-              <div className="flex flex-wrap gap-3 items-center">
-                {atoms.map((atom, idx) => {
-                  const count = atoms.filter((a) => a.symbol === atom.symbol).length;
-                  if (idx !== atoms.findIndex((a) => a.symbol === atom.symbol)) return null;
-                  return (
-                    <div key={atom.symbol} className="flex items-center gap-1">
-                      {idx > 0 && <span className="text-warm-400">+</span>}
-                      <span className="bg-warm-100 px-2 py-1 rounded text-warm-800 font-mono">
-                        {count} × {atom.symbol}({atom.valenceElectrons})
-                      </span>
-                    </div>
-                  );
-                })}
-                <span className="text-warm-400">=</span>
-                <span className="text-warm-400">?</span>
-              </div>
+      {/* Step-specific UI */}
+      {step.action === 'count' && (
+        <div className="space-y-4 phone:space-y-3">
+          {/* Show atom breakdown */}
+          <div className="bg-warm-50 p-3 rounded-lg phone:p-2">
+            <div className="text-sm font-medium text-warm-600 mb-2 phone:mb-1">Útreikningur:</div>
+            <div className="flex flex-wrap gap-3 items-center">
+              {atoms.map((atom, idx) => {
+                const count = atoms.filter((a) => a.symbol === atom.symbol).length;
+                if (idx !== atoms.findIndex((a) => a.symbol === atom.symbol)) return null;
+                return (
+                  <div key={atom.symbol} className="flex items-center gap-1">
+                    {idx > 0 && <span className="text-warm-400">+</span>}
+                    <span className="bg-warm-100 px-2 py-1 rounded text-warm-800 font-mono">
+                      {count} × {atom.symbol}({atom.valenceElectrons})
+                    </span>
+                  </div>
+                );
+              })}
+              <span className="text-warm-400">=</span>
+              <span className="text-warm-400">?</span>
             </div>
-
-            <div className="flex gap-3 items-center">
-              <input
-                type="number"
-                value={userValue ?? ''}
-                onChange={(e) => setUserValue(readCount(e.target.value))}
-                onKeyDown={checkOnEnter}
-                enterKeyHint="done"
-                aria-label="Fjöldi gildisrafeinda"
-                className="flex-1 p-3 border-2 border-warm-300 rounded-lg focus:border-kvenno-orange focus:outline-none text-xl font-mono text-center"
-                placeholder="?"
-              />
-              <span className="text-warm-600">rafeindir</span>
-            </div>
-
-            <button
-              onClick={handleCheckValue}
-              disabled={userValue === null}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white font-bold py-3 px-4 rounded-lg transition-all"
-            >
-              Athuga
-            </button>
           </div>
-        )}
 
-        {step.action === 'place-central' && !showFeedback && (
-          <div className="space-y-4">
-            {/* Visual of central atom */}
-            <div className="flex justify-center py-6 phone:py-4">
-              <div className={`relative ${animating ? 'animate-bounce' : ''}`}>
-                <LewisStructure
-                  drawing={{
-                    central: { symbol: centralAtom?.symbol ?? '', lonePairs: 0 },
-                    outer: [],
-                  }}
-                  label={`Miðatómið ${centralAtom?.symbol ?? ''}`}
-                  maxWidth={64}
-                />
-                <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-warm-500">
-                  Miðatóm
-                </div>
-              </div>
-            </div>
+          <div className="flex gap-3 items-center">
+            <input
+              type="number"
+              value={userValue ?? ''}
+              onChange={(e) => setUserValue(readCount(e.target.value))}
+              onKeyDown={checkOnEnter}
+              enterKeyHint="done"
+              disabled={closed}
+              aria-label="Fjöldi gildisrafeinda"
+              className="flex-1 p-3 border-2 border-warm-300 rounded-lg focus:border-kvenno-orange focus:outline-none text-xl font-mono text-center disabled:bg-warm-100 phone:p-2 phone:min-w-0"
+              placeholder="?"
+            />
+            <span className="text-warm-600">rafeindir</span>
+          </div>
+        </div>
+      )}
 
-            <button
-              onClick={() => {
-                setIsCorrect(true);
-                setShowFeedback(true);
+      {step.action === 'place-central' && (
+        <div className="flex justify-center py-6 phone:py-4">
+          <div className="relative">
+            <LewisStructure
+              drawing={{
+                central: { symbol: centralAtom?.symbol ?? '', lonePairs: 0 },
+                outer: [],
               }}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-4 rounded-lg transition-all"
-            >
-              Ég skil - áfram!
-            </button>
+              label={`Miðatómið ${centralAtom?.symbol ?? ''}`}
+              maxWidth={64}
+            />
+            <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-warm-500">
+              Miðatóm
+            </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {step.action === 'draw-bonds' && !showFeedback && (
-          <div className="space-y-4">
-            {/* The skeleton: dashed where a bond is still to be drawn */}
-            {structure}
+      {step.action === 'draw-bonds' && (
+        <div className="space-y-4 phone:space-y-2">
+          {/* The skeleton: dashed where a bond is still to be drawn */}
+          {!wide && structure}
 
-            <div className="text-center text-sm text-warm-600 mb-4">
-              Hvert einfalt tengi notar 2 rafeindir (ein frá hvoru atómi)
-            </div>
-
-            <div className="flex gap-3 items-center">
-              <label htmlFor={bondInputId} className="text-warm-700">
-                Fjöldi tengja:
-              </label>
-              <input
-                id={bondInputId}
-                type="number"
-                value={userValue ?? ''}
-                onChange={(e) => setUserValue(readCount(e.target.value))}
-                onKeyDown={checkOnEnter}
-                enterKeyHint="done"
-                className="flex-1 p-3 border-2 border-warm-300 rounded-lg focus:border-kvenno-orange focus:outline-none text-xl font-mono text-center max-w-24"
-                placeholder="?"
-                min="0"
-                max="6"
-              />
-            </div>
-
-            <button
-              onClick={handleCheckValue}
-              disabled={userValue === null}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white font-bold py-3 px-4 rounded-lg transition-all"
-            >
-              Athuga
-            </button>
+          <div className="text-center text-sm text-warm-600">
+            Hvert einfalt tengi notar 2 rafeindir (ein frá hvoru atómi)
           </div>
-        )}
 
-        {step.action === 'distribute' && !showFeedback && (
-          <div className="space-y-4">
-            {structure}
-            <div className="bg-warm-50 p-3 rounded-lg text-sm text-warm-800 mb-4">
-              Rafeindir eftir: <strong>{electronsRemaining}</strong> ={' '}
-              {electronsRemaining === 2 ? '1 stakt par' : `${electronsRemaining / 2} stök pör`}
+          <div className="flex gap-3 items-center">
+            <label htmlFor={bondInputId} className="text-warm-700">
+              Fjöldi tengja:
+            </label>
+            <input
+              id={bondInputId}
+              type="number"
+              value={userValue ?? ''}
+              onChange={(e) => setUserValue(readCount(e.target.value))}
+              onKeyDown={checkOnEnter}
+              enterKeyHint="done"
+              disabled={closed}
+              className="flex-1 p-3 border-2 border-warm-300 rounded-lg focus:border-kvenno-orange focus:outline-none text-xl font-mono text-center max-w-24 disabled:bg-warm-100 phone:p-2"
+              placeholder="?"
+              min="0"
+              max="6"
+            />
+          </div>
+        </div>
+      )}
+
+      {step.action === 'distribute' && (
+        <div className="space-y-4 phone:space-y-2">
+          {!wide && structure}
+          <div className="bg-warm-50 p-3 rounded-lg text-sm text-warm-800 phone:p-2">
+            Rafeindir eftir: <strong>{electronsRemaining}</strong> ={' '}
+            {electronsRemaining === 2 ? '1 stakt par' : `${electronsRemaining / 2} stök pör`}
+          </div>
+
+          {/* Interactive lone pair placement, drawn as the board's own steppers are: the
+                solid orange button is the action row's alone. */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 phone:gap-2">
+            {/* Central atom */}
+            <div className="p-4 bg-warm-50 rounded-lg border-2 border-warm-200 phone:p-2">
+              <div className="font-bold text-warm-800 mb-2 flex items-center justify-between gap-2 phone:mb-1">
+                <span>{centralAtom?.symbol} (miðatóm)</span>
+                <span className="text-sm bg-white px-2 py-0.5 rounded whitespace-nowrap">
+                  {pairCount(getAtomLonePairs(centralAtom?.symbol || ''))}
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleAddLonePair(centralAtom?.symbol || '')}
+                  disabled={closed || electronsRemaining < 2}
+                  aria-label={`Bæta stöku pari við ${centralAtom?.symbol} (miðatóm)`}
+                  className={`${pairButton} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
+                >
+                  + Par
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveLonePair(centralAtom?.symbol || '')}
+                  disabled={closed || getAtomLonePairs(centralAtom?.symbol || '') === 0}
+                  aria-label={`Taka stakt par af ${centralAtom?.symbol} (miðatóm)`}
+                  className={`${pairButton} bg-warm-200 hover:bg-warm-300 text-warm-800`}
+                >
+                  − Par
+                </button>
+              </div>
             </div>
 
-            {/* Interactive lone pair placement */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {/* Central atom */}
-              <div className="p-4 bg-warm-50 rounded-lg border-2 border-warm-200">
-                <div className="font-bold text-warm-800 mb-2 flex items-center justify-between gap-2">
-                  <span>{centralAtom?.symbol} (miðatóm)</span>
+            {/* Surrounding atoms */}
+            {uniqueSurrounding.map((atom) => (
+              <div
+                key={atom.symbol}
+                className="p-4 bg-warm-50 rounded-lg border-2 border-warm-200 phone:p-2"
+              >
+                <div className="font-bold text-warm-800 mb-2 flex items-center justify-between gap-2 phone:mb-1">
+                  <span>
+                    {atom.symbol} (ytri
+                    {surroundingAtoms.filter((a) => a.symbol === atom.symbol).length > 1 &&
+                      `, ${surroundingAtoms.filter((a) => a.symbol === atom.symbol).length} atóm`}
+                    )
+                  </span>
                   <span className="text-sm bg-white px-2 py-0.5 rounded whitespace-nowrap">
-                    {pairCount(getAtomLonePairs(centralAtom?.symbol || ''))}
+                    {pairCount(getAtomLonePairs(atom.symbol))}
                   </span>
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => handleAddLonePair(centralAtom?.symbol || '')}
-                    disabled={electronsRemaining < 2}
-                    aria-label={`Bæta stöku pari við ${centralAtom?.symbol} (miðatóm)`}
-                    className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white py-2 rounded pointer-coarse:min-h-11"
+                    type="button"
+                    onClick={() => handleAddLonePair(atom.symbol)}
+                    disabled={closed || electronsRemaining < 2}
+                    aria-label={`Bæta stöku pari við ${atom.symbol} (ytri)`}
+                    className={`${pairButton} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
                   >
                     + Par
                   </button>
                   <button
-                    onClick={() => handleRemoveLonePair(centralAtom?.symbol || '')}
-                    disabled={getAtomLonePairs(centralAtom?.symbol || '') === 0}
-                    aria-label={`Taka stakt par af ${centralAtom?.symbol} (miðatóm)`}
-                    className="flex-1 bg-warm-300 hover:bg-warm-400 disabled:bg-warm-200 text-warm-700 py-2 rounded pointer-coarse:min-h-11"
+                    type="button"
+                    onClick={() => handleRemoveLonePair(atom.symbol)}
+                    disabled={closed || getAtomLonePairs(atom.symbol) === 0}
+                    aria-label={`Taka stakt par af ${atom.symbol} (ytri)`}
+                    className={`${pairButton} bg-warm-200 hover:bg-warm-300 text-warm-800`}
                   >
                     − Par
                   </button>
                 </div>
               </div>
-
-              {/* Surrounding atoms */}
-              {uniqueSurrounding.map((atom) => (
-                <div
-                  key={atom.symbol}
-                  className="p-4 bg-warm-50 rounded-lg border-2 border-warm-200"
-                >
-                  <div className="font-bold text-warm-800 mb-2 flex items-center justify-between gap-2">
-                    <span>
-                      {atom.symbol} (ytri
-                      {surroundingAtoms.filter((a) => a.symbol === atom.symbol).length > 1 &&
-                        `, ${surroundingAtoms.filter((a) => a.symbol === atom.symbol).length} atóm`}
-                      )
-                    </span>
-                    <span className="text-sm bg-white px-2 py-0.5 rounded whitespace-nowrap">
-                      {pairCount(getAtomLonePairs(atom.symbol))}
-                    </span>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleAddLonePair(atom.symbol)}
-                      disabled={electronsRemaining < 2}
-                      aria-label={`Bæta stöku pari við ${atom.symbol} (ytri)`}
-                      className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white py-2 rounded pointer-coarse:min-h-11"
-                    >
-                      + Par
-                    </button>
-                    <button
-                      onClick={() => handleRemoveLonePair(atom.symbol)}
-                      disabled={getAtomLonePairs(atom.symbol) === 0}
-                      aria-label={`Taka stakt par af ${atom.symbol} (ytri)`}
-                      className="flex-1 bg-warm-300 hover:bg-warm-400 disabled:bg-warm-200 text-warm-700 py-2 rounded pointer-coarse:min-h-11"
-                    >
-                      − Par
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <button
-              onClick={checkDistribution}
-              disabled={electronsRemaining !== 0}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white font-bold py-3 px-4 rounded-lg transition-all"
-            >
-              Athuga dreifingu
-            </button>
+            ))}
           </div>
-        )}
+        </div>
+      )}
 
-        {step.action === 'check-octet' && !showFeedback && (
-          <div className="space-y-4">
-            {structure}
-            <div className="bg-white p-3 sm:p-4 rounded-lg border">
-              <div className="text-sm font-medium text-warm-600 mb-3">Athugun á áttureglunni:</div>
+      {step.action === 'check-octet' && (
+        <div className="space-y-4 phone:space-y-2">
+          {!wide && structure}
+          <div className="bg-white p-3 sm:p-4 rounded-lg border">
+            <div className="text-sm font-medium text-warm-600 mb-3">Athugun á áttureglunni:</div>
 
-              {/* Central atom */}
-              <div className="mb-3 p-3 bg-warm-50 rounded">
-                <div className="flex justify-between items-center gap-3">
-                  <span className="font-bold text-warm-800">{centralAtom?.symbol}</span>
-                  <span className="text-sm text-right">
-                    {bondsDrawn.length * 2} (tengi) +{' '}
-                    {getAtomLonePairs(centralAtom?.symbol || '') * 2} (pör) ={' '}
-                    <span
-                      className={`font-bold ${
-                        bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2 ===
-                        8
-                          ? 'text-green-600'
-                          : 'text-orange-600'
-                      }`}
-                    >
-                      {bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2}{' '}
-                      rafeindir
-                    </span>
+            {/* Central atom */}
+            <div className="mb-3 p-3 bg-warm-50 rounded">
+              <div className="flex justify-between items-center gap-3">
+                <span className="font-bold text-warm-800">{centralAtom?.symbol}</span>
+                <span className="text-sm text-right">
+                  {bondsDrawn.length * 2} (tengi) +{' '}
+                  {getAtomLonePairs(centralAtom?.symbol || '') * 2} (pör) ={' '}
+                  <span
+                    className={`font-bold ${
+                      bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2 === 8
+                        ? 'text-teal-700'
+                        : 'text-amber-700'
+                    }`}
+                  >
+                    {bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2}{' '}
+                    rafeindir
                   </span>
-                </div>
+                </span>
               </div>
+            </div>
 
-              {/* Surrounding atoms */}
-              {surroundingAtoms.map((atom, idx) => {
-                // H is full at 2, not at 8 — and only at 2: it was drawn green
-                // whatever it held.
-                const electrons = 2 + pairsPerAtom(atom.symbol) * 2;
-                const full = electrons === (atom.symbol === 'H' ? 2 : 8);
-                return (
-                  <div key={idx} className="mb-2 p-3 bg-warm-50 rounded">
-                    <div className="flex justify-between items-center gap-3">
-                      <span className="font-bold text-warm-800">{atom.symbol}</span>
-                      <span className="text-sm text-right">
-                        2 (tengi) + {pairsPerAtom(atom.symbol) * 2} (pör) ={' '}
-                        <span
-                          className={`font-bold ${full ? 'text-green-600' : 'text-orange-600'}`}
-                        >
-                          {electrons} rafeindir
-                        </span>
+            {/* Surrounding atoms */}
+            {surroundingAtoms.map((atom, idx) => {
+              // H is full at 2, not at 8 — and only at 2: it was marked full
+              // whatever it held.
+              const electrons = 2 + pairsPerAtom(atom.symbol) * 2;
+              const full = electrons === (atom.symbol === 'H' ? 2 : 8);
+              return (
+                <div key={idx} className="mb-2 p-3 bg-warm-50 rounded">
+                  <div className="flex justify-between items-center gap-3">
+                    <span className="font-bold text-warm-800">{atom.symbol}</span>
+                    <span className="text-sm text-right">
+                      2 (tengi) + {pairsPerAtom(atom.symbol) * 2} (pör) ={' '}
+                      <span className={`font-bold ${full ? 'text-teal-700' : 'text-amber-700'}`}>
+                        {electrons} rafeindir
                       </span>
-                    </div>
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() => {
-                setIsCorrect(true);
-                setShowFeedback(true);
-              }}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-4 rounded-lg transition-all"
-            >
-              Athugað - áfram!
-            </button>
+                </div>
+              );
+            })}
           </div>
-        )}
+        </div>
+      )}
 
-        {step.action === 'complete' && (
-          <div className="text-center py-4">
-            <p className="text-warm-800 font-medium mb-4">
-              Þú hefur lokið við Lewis-formúlu fyrir {molecule}!
-            </p>
-            {structure}
-            {/* Reached by "Næsta skref": the same guard, so a double tap on it
-                cannot close the walkthrough unread. */}
-            <button
-              onClick={armed(() => onComplete?.())}
-              className="bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-6 rounded-lg transition-all"
+      {step.action === 'complete' && (
+        <div className="text-center py-4 phone:py-1">
+          <p className="text-warm-800 font-medium mb-4 phone:mb-2">
+            Þú hefur lokið við Lewis-formúlu fyrir {molecule}!
+          </p>
+          {!wide && structure}
+        </div>
+      )}
+
+      {/* The verdict of a step with an answer: the group focused after a check (P3). The
+            panel prints `Rétt!` or `Rangt` itself. */}
+      {showFeedback && (
+        <div
+          ref={feedbackRef}
+          role="group"
+          tabIndex={-1}
+          aria-label="Niðurstaða"
+          className="mt-4 phone:mt-3 focus:outline-none"
+        >
+          <FeedbackPanel
+            feedback={{ isCorrect, explanation: reason() }}
+            config={{
+              showExplanation: true,
+              showMisconceptions: false,
+              showRelatedConcepts: false,
+              showNextSteps: false,
+            }}
+          />
+        </div>
+      )}
+
+      {/* The step's one action. Athuga where the step has an answer; Áfram where it only
+            shows something, and after a right answer; Reyna aftur after a wrong one, since a
+            worked example is followed to its end. Everything that appears where another button
+            stood ignores a press for 400 ms, so a double tap cannot skip a step unread. */}
+      <div ref={actionRowRef} className="flex mt-4 phone:mt-3">
+        {step.action === 'complete' ? (
+          <ActionButton key="start" onClick={armed(() => onComplete?.())}>
+            Byrja
+          </ActionButton>
+        ) : showFeedback ? (
+          isCorrect ? (
+            <ActionButton key="next" buttonRef={feedbackActionRef} onClick={armed(handleNextStep)}>
+              Áfram
+            </ActionButton>
+          ) : (
+            <ActionButton
+              key="retry"
+              kind="help"
+              buttonRef={feedbackActionRef}
+              onClick={armed(retryStep)}
             >
-              {completeLabel}
-            </button>
-          </div>
-        )}
-
-        {/* Feedback */}
-        {/* The group focused after a check (P3), named by its verdict. */}
-        {showFeedback && step.action !== 'complete' && (
-          <div
-            ref={feedbackRef}
-            role="group"
-            tabIndex={-1}
-            aria-labelledby={verdictId}
-            className={`mt-4 p-4 phone:mt-3 phone:p-3 rounded-lg focus:outline-none ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
+              Reyna aftur
+            </ActionButton>
+          )
+        ) : step.action === 'place-central' || step.action === 'check-octet' ? (
+          <ActionButton key={`on-${currentStep}`} onClick={armed(handleNextStep)}>
+            Áfram
+          </ActionButton>
+        ) : (
+          <ActionButton
+            key="check"
+            onClick={afterRetry(
+              step.action === 'distribute' ? checkDistribution : handleCheckValue
+            )}
+            disabled={step.action === 'distribute' ? electronsRemaining !== 0 : userValue === null}
           >
-            <div
-              id={verdictId}
-              className={`font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-            >
-              {isCorrect ? '✓ Rétt!' : '✗ Ekki rétt'}
-            </div>
-            {!isCorrect && step.action === 'distribute' && (
-              <p className="text-sm text-warm-700 mt-1">
-                Rétt dreifing: {centralAtom?.symbol} (miðatóm){' '}
-                {pairCount(expectedLonePairs.get(centralAtom?.symbol ?? '') ?? 0)}
-                {uniqueSurrounding.map(
-                  (a) => `, ${a.symbol} ${pairCount(expectedLonePairs.get(a.symbol) ?? 0)}`
-                )}
-              </p>
-            )}
-            {!isCorrect && step.action !== 'distribute' && step.targetValue !== undefined && (
-              <p className="text-sm text-warm-700 mt-1">Rétt svar: {step.targetValue}</p>
-            )}
-            {!isCorrect && (
-              <button
-                key="retry"
-                ref={feedbackActionRef}
-                onClick={armed(retryStep)}
-                className="mt-3 w-full bg-warm-200 hover:bg-warm-300 text-warm-700 font-bold py-2 px-4 rounded-lg transition-all pointer-coarse:min-h-11"
-              >
-                Reyna aftur
-              </button>
-            )}
-            {isCorrect && (
-              <button
-                key="next"
-                ref={feedbackActionRef}
-                onClick={armed(handleNextStep)}
-                className="mt-3 w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-2 px-4 rounded-lg transition-all pointer-coarse:min-h-11"
-              >
-                Næsta skref →
-              </button>
-            )}
-          </div>
+            Athuga
+          </ActionButton>
         )}
       </div>
+    </div>
+  );
 
-      {/* Tip box */}
-      <div className="bg-warm-50 border border-warm-200 rounded-lg p-3 text-sm">
-        <div className="font-medium text-warm-800 mb-1 flex items-center gap-1.5">
-          <Lightbulb size={16} className="text-kvenno-orange-700" aria-hidden="true" />
-          Ráð:
-        </div>
-        <div className="text-warm-700">
-          {step.action === 'count' &&
-            'Leggðu saman gildisrafeindir allra atóma. Hópnúmer segir fjölda gildisrafeinda.'}
-          {step.action === 'place-central' &&
-            'Miðatómið er venjulega það sem getur myndað flest tengi (ekki H).'}
-          {step.action === 'draw-bonds' &&
-            'Byrjaðu alltaf á eintengjum. Tví- og þrítengi koma seinna ef þarf.'}
-          {step.action === 'distribute' && 'Settu stök pör á ytri atóm fyrst, síðan miðatómið.'}
-          {step.action === 'check-octet' && 'H vill 2 rafeindir, flest önnur vilja 8 rafeindir.'}
-          {step.action === 'complete' &&
-            'Sömu skref virka á hverja sameind: telja, velja miðatóm, eintengi, stök pör, athuga.'}
-        </div>
+  const tip = (
+    <div className="bg-warm-50 border border-warm-200 rounded-lg p-3 text-sm">
+      <div className="font-medium text-warm-800 mb-1 flex items-center gap-1.5">
+        <Lightbulb size={16} className="text-kvenno-orange-700" aria-hidden="true" />
+        Ráð:
       </div>
+      <div className="text-warm-700">
+        {step.action === 'count' &&
+          'Leggðu saman gildisrafeindir allra atóma. Hópnúmer segir fjölda gildisrafeinda.'}
+        {step.action === 'place-central' &&
+          'Miðatómið er venjulega það sem getur myndað flest tengi (ekki H).'}
+        {step.action === 'draw-bonds' &&
+          'Byrjaðu alltaf á eintengjum. Tví- og þrítengi koma seinna ef þarf.'}
+        {step.action === 'distribute' && 'Settu stök pör á ytri atóm fyrst, síðan miðatómið.'}
+        {step.action === 'check-octet' && 'H vill 2 rafeindir, flest önnur vilja 8 rafeindir.'}
+        {step.action === 'complete' &&
+          'Sömu skref virka á hverja sameind: telja, velja miðatóm, eintengi, stök pör, athuga.'}
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={`bg-white rounded-xl border border-warm-200 phone:p-3 ${compact ? 'p-4' : 'p-4 sm:p-6'}`}
+    >
+      {wide ? (
+        // A laptop: the molecule as it stands, with the count and the advice | the step and its
+        // action, so the verdict and the way on are on screen with the picture.
+        <div className="grid grid-cols-2 gap-x-6 items-start">
+          <div>
+            {head}
+            {showsStructure && (
+              <div className="bg-white rounded-lg p-4 mb-4 shadow-xs">{structure}</div>
+            )}
+            {tip}
+          </div>
+          {stepCard}
+        </div>
+      ) : (
+        <>
+          {head}
+          {stepCard}
+          {tip}
+        </>
+      )}
     </div>
   );
 }

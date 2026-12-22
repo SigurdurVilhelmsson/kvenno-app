@@ -5166,385 +5166,377 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   ],
   '2-ar/lewis-structures': [
     {
+      name: 'Valmynd',
+      steps: [{ wait: 200 }],
+    },
+    {
+      name: 'Stig 1 — kennslusíða',
+      steps: [{ clickRole: ['button', 'Stig 1: Gildisrafeindir'] }],
+    },
+    {
       name: 'Stig 1 — spurning',
       steps: [
-        {
-          click: 'Stig 1: Gildisrafeindir',
-        },
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
       ],
     },
     {
       name: 'Stig 1 — vísbendingar opnaðar',
       steps: [
-        {
-          click: 'Stig 1: Gildisrafeindir',
-        },
-        {
-          clickRole: ['button', 'Vísbending 1/4'],
-        },
-        {
-          clickRole: ['button', 'Vísbending 2/4'],
-        },
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending 1/4'] },
+        { clickRole: ['button', 'Vísbending 2/4'] },
       ],
     },
     {
       name: 'Stig 1 — rangt svar, endurgjöf',
       steps: [
-        {
-          click: 'Stig 1: Gildisrafeindir',
-        },
-        {
-          fill: ['input[type=number]', '99'],
-        },
-        {
-          click: 'Athuga svar',
-        },
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[type=number]', '99'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Stig 1 — annað rangt svar, svarið prentað',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[type=number]', '99'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Reyna aftur ignores a press within 400 ms of appearing, and Athuga one within
+        // 400 ms of Reyna aftur, since the typed answer stays.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Stig 1 — rétt svar, endurgjöf',
       steps: [
-        {
-          click: 'Stig 1: Gildisrafeindir',
-        },
-        {
-          fill: ['input[type=number]', '4'],
-        },
-        {
-          click: 'Athuga svar',
-        },
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[type=number]', '4'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Stig 1 — sameind með gildisrafeindum (H₂O)',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['input[type=number]', '4'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        // Athuga ignores a press within 400 ms of Næsta.
+        { wait: 450 },
+        { fill: ['input[type=number]', '7'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
       ],
     },
     {
       name: 'Stig 2 — dæmi á undan (PCl₃)',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] }],
     },
     {
-      name: 'Stig 2 — teikniborð',
+      name: 'Stig 2 — leiðsögn, rangt svar',
       steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — rangt teiknað, endurgjöf',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
-        {
-          css: 'svg g[role=button]',
-        },
-        {
-          click: 'Athuga',
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — of margar rafeindir',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(1)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(1)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(1)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(2)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(2)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(2)',
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — vísbendingar opnaðar',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
-        {
-          click: 'Sýna vísbendingu',
-        },
-        {
-          click: 'Sýna fleiri vísbendingar',
-        },
-        {
-          click: 'Sýna fleiri vísbendingar',
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — rétt teiknað, Lewis-formúla',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(1)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(2)',
-        },
-        {
-          clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'],
-        },
-        {
-          clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'],
-        },
-        {
-          click: 'Athuga',
-        },
-      ],
-    },
-    {
-      name: 'Stig 2 — rétt teiknað, þrívíddarlögun',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(1)',
-        },
-        {
-          css: 'svg g[role=button]:nth-of-type(2)',
-        },
-        {
-          clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'],
-        },
-        {
-          clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'],
-        },
-        {
-          click: 'Athuga',
-        },
-        {
-          click: '3D lögun',
-        },
-        {
-          wait: 500,
-        },
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { fill: ['input[type=number]', '5'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Stig 2 — leiðsögn, dreifing rafeinda',
       steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          fill: ['input[type=number]', '26'],
-        },
-        {
-          click: 'Athuga',
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap
-        // guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta skref',
-        },
-        {
-          click: 'Ég skil',
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap
-        // guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta skref',
-        },
-        {
-          fill: ['input[type=number]', '3'],
-        },
-        {
-          click: 'Athuga',
-        },
-        {
-          wait: 700,
-        },
-        {
-          click: 'Næsta skref',
-        },
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { fill: ['input[type=number]', '26'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Every button that appears where another stood ignores a press for 400 ms.
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { fill: ['input[type=number]', '3'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 700 },
+        { clickRole: ['button', 'Áfram'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — leiðsögn, lokaskref',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { fill: ['input[type=number]', '26'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { fill: ['input[type=number]', '3'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 700 },
+        { clickRole: ['button', 'Áfram'] },
+        // PCl₃: three pairs on each Cl, nine on the counter the three share, and the last
+        // pair on P.
+        ...Array.from({ length: 9 }, (): ScreenStep => ({
+          clickRole: ['button', 'Bæta stöku pari við Cl (ytri)'],
+        })),
+        { clickRole: ['button', 'Bæta stöku pari við P (miðatóm)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — teikniborð',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — rangt teiknað, endurgjöf',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { css: 'svg g[role=button]' },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — of margar rafeindir',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+      ],
+    },
+    {
+      name: 'Stig 2 — vísbendingar opnaðar',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — lausnin opnuð',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        // Two wrong drawings bring up the way to the solution. A change to the drawing
+        // takes the verdict away, so each check is of a new drawing.
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { clickRole: ['button', 'Athuga'] },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { clickRole: ['button', 'Athuga'] },
+        { clickRole: ['button', 'Sýna lausn'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — rétt teiknað, Lewis-formúla',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Stig 2 — rétt teiknað, þrívíddarlögun',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { clickRole: ['button', '3D lögun'] },
+        { wait: 500 },
       ],
     },
     {
       name: 'Stig 3 — dæmi á undan (CO₂ og SO₂)',
-      steps: [
-        {
-          click: 'Stig 3: Formleg hleðsla',
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] }],
     },
     {
       name: 'Stig 3 — spurning, vísbending og rangt svar',
       steps: [
-        {
-          click: 'Stig 3: Formleg hleðsla',
-        },
-        {
-          click: 'Áfram í spurningarnar',
-        },
-        {
-          click: 'Sýna vísbendingu',
-        },
-        {
-          click: 'FC = Gildisraf. + óbundnar - bundnar',
-        },
-        {
-          click: 'Athuga svar',
-        },
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Stig 3 — annað rangt svar, svarið prentað',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
+        { wait: 450 },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Stig 3 — formleg hleðsla atóms, niðurstaða',
       steps: [
-        {
-          click: 'Stig 3: Formleg hleðsla',
-        },
-        {
-          click: 'Áfram í spurningarnar',
-        },
-        {
-          click: 'FC = Gildisraf. - (óbundnar + ½ bundnar)',
-        },
-        {
-          click: 'Athuga svar',
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap
-        // guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta þraut',
-        },
-        {
-          clickRole: ['button', '+1'],
-        },
-        {
-          click: 'Athuga svar',
-        },
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '+1'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Stig 3 — samanburður Lewis-formúla (CO)',
       steps: [
-        {
-          click: 'Stig 3: Formleg hleðsla',
-        },
-        {
-          click: 'Áfram í spurningarnar',
-        },
-        {
-          click: 'FC = Gildisraf. - (óbundnar + ½ bundnar)',
-        },
-        {
-          click: 'Athuga svar',
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap
-        // guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta þraut',
-        },
-        {
-          clickRole: ['button', '+1'],
-        },
-        {
-          click: 'Athuga svar',
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap
-        // guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta þraut',
-        },
-        {
-          clickRole: ['button', '+1'],
-        },
-        {
-          click: 'Athuga svar',
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap
-        // guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          click: 'Næsta þraut',
-        },
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '+1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+      ],
+    },
+    {
+      name: 'Stig 3 — samanburður, niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '+1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        // Two structures to choose between: one try, and the wrong one is told why.
+        { clickRole: ['radio', 'C=O með tvítengi'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Stig 3 — vokmyndir (NO₂⁻)',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', '+1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'C=O með tvítengi'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+      ],
+    },
+    {
+      name: 'Stig 3 — niðurstöður',
+      // Eight questions, the first option of each: whatever the shuffle put first, the
+      // way on is Næsta, with or without a second try beside it.
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        ...Array.from({ length: 7 }).flatMap((): ScreenStep[] => [
+          { css: '[role="radio"]' },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', 'Næsta'] },
+          { wait: 450 },
+        ]),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Sjá niðurstöður'] },
       ],
     },
     {
       name: 'Stig 1 — leikur',
       steps: [
-        {
-          click: 'Stig 1: Gildisrafeindir',
-        },
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['input[type=number]', '99'] }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta þraut' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
         together: [[{ text: 'Hversu margar gildisrafeindir' }, { css: 'input[type=number]' }]],
-        // Landscape keeps the weaker "usable" check (§6.2.10): the feedback is
-        // taller than the screen there, and its top stays where it opened (§5).
         viewports: ['android', 'iphone', 'se'],
-        landscapeScrollsToAction: 1,
         typed: true,
       },
     },
     {
       name: 'Stig 2 — teikning',
       steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-        {
-          click: 'Sleppa dæminu og byrja að teikna',
-        },
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5557,8 +5549,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
           { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
         ],
-        verdict: { css: '#lewis-l2-verdict' },
-        next: { role: 'button', name: 'Næsta sameind' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The board and its action on screen together: Athuga pinned to the
         // bottom of a portrait phone, beside the board on its side.
         together: [[{ css: 'svg[aria-label^="Teikniborð"]' }, { role: 'button', name: 'Athuga' }]],
@@ -5568,16 +5560,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 2 — leiðsögn, leikur',
-      steps: [
-        {
-          click: 'Stig 2: Teikna Lewis',
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['input[type=number]', '5'] }],
-        verdict: { text: 'Ekki rétt' },
+        verdict: { css: '.feedback-panel' },
+        // A worked example is followed to its end, so a wrong step is tried again.
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
@@ -5585,8 +5574,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
             { wait: 450 },
             { fill: ['input[type=number]', '26'] },
             { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
           ],
-          next: { role: 'button', name: 'Næsta skref →' },
+          next: { role: 'button', name: 'Áfram' },
         },
         together: [[{ text: 'Útreikningur' }, { css: 'input[type=number]' }]],
         viewports: ['android', 'iphone', 'se'],
@@ -5596,20 +5586,26 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — leikur',
       steps: [
-        {
-          click: 'Stig 3: Formleg hleðsla',
-        },
-        {
-          click: 'Áfram í spurningarnar',
-        },
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ click: 'FC = Gildisraf. + óbundnar - bundnar' }],
-        verdict: { css: '#lewis-l3-verdict' },
-        next: { role: 'button', name: 'Næsta þraut' },
-        viewports: ['android', 'iphone'],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
+          steps: [
+            { wait: 450 },
+            { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + bundnar)'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se'],
       },
     },
   ],

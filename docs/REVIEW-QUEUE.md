@@ -2486,6 +2486,86 @@ stigum lokið` and the reset, asked twice.
       the browser checks every verdict and action row was on screen at 360 by 640, 375 by 548,
       1366 by 657 and 1440 by 789. Nærmynd's `Áfram` is below the fold on a phone, as before.
 
+**Lewis-formúlur: wording to read**
+
+- [ ] **Stig 1, a wrong first try** says what the number typed is, where that can be told
+      (`utils/slips.ts` in the game): `14 er hópnúmerið, ekki fjöldi gildisrafeinda. Í hópum
+13–18 eru gildisrafeindirnar hópnúmerið mínus 10.`, `6 er sætistalan. Óhlaðið C-atóm hefur
+jafnmargar rafeindir alls, en gildisrafeindir eru aðeins þær sem eru í ysta hvolfi.`, `Þú færð
+7 ef hvert frumefni er talið einu sinni. Margfaldaðu gildisrafeindir hvers frumefnis með fjölda
+atóma þess í formúlunni.`, `10 er fjöldi allra rafeinda í H₂O. Teldu aðeins gildisrafeindirnar,
+þær sem eru í ysta hvolfi hvers atóms.`, `3 er fjöldi atóma í H₂O. Spurt er um gildisrafeindir:
+leggðu saman gildisrafeindir allra atómanna.`, `Þú færð 7 ef hleðslan er ekki talin með. OH⁻ er
+jón: neikvæð hleðsla bætir rafeindum við og jákvæð dregur þær frá.`, `Þú færð 6 ef rafeind er
+dregin frá vegna hleðslunnar. Neikvæð hleðsla þýðir að jónin hefur rafeindir umfram, svo þeim
+er bætt við.`, `7 er fjöldinn sem atómið hefur. Spurt er hve margar rafeindir vantar upp á
+átta.`, `8 er fjöldinn sem áttureglan miðar við. Spurt er hve margar rafeindir vantar upp á
+hann.`
+- [ ] **Stig 1, a wrong number that is none of those** gets the rule alone: `Gildisrafeindir eru
+rafeindirnar í ysta hvolfi. Finndu hópinn sem C er í. Í hópum 13–18 eru gildisrafeindirnar
+hópnúmerið mínus 10.`, `Leggðu saman gildisrafeindir allra atómanna: fjöldi atóma af hverri
+tegund sinnum gildisrafeindir hennar.` (with `OH⁻ er jón, svo hleðslan breytir fjöldanum.` for
+      the ion), `Áttureglan miðar við 8 rafeindir í ysta hvolfi. Berðu það saman við
+gildisrafeindirnar sem atómið hefur.`
+- [ ] **Stig 1, the choice about the octet rule:** the option `6 rafeindir` now answers `Súrefni
+HEFUR 6 gildisrafeindir. Spurt er hve margar það VILL hafa.`, in capitals for the stress.
+- [ ] **Stig 1, a field that holds no whole number** is asked for again and uses no try:
+      `Skrifaðu fjöldann sem heila tölu, t.d. 12.`
+- [ ] **Stig 1's first page** has the heading `Hvað eru Lewis-formúlur?` over what the menu's
+      intro said, then `Gildisrafeindir og hópnúmer` with the new sentence `Gildisrafeindir eru
+rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af hópnum sem frumefnið er í.`, the
+      group rule and the octet rule.
+- [ ] **Stig 2, the walkthrough:** a first wrong try at the lone pairs reads `Settu stök pör á
+ytri atómin fyrst, þar til hvert þeirra hefur 8 rafeindir í kringum sig (H fær engin). Það sem
+þá er eftir fer á miðatómið.`, a second prints `Rétt dreifing: P (miðatóm) 1 par, Cl 9 pör alls
+(3 á hvert atóm)`; a first wrong count of bonds reads `Eitt eintengi liggur frá miðatóminu til
+hvers ytra atóms.`, and a second wrong number `Rétt svar: 26`. The button past the example is
+      `Sleppa dæminu` (it was `Sleppa dæminu og byrja að teikna`).
+- [ ] **Stig 2, a molecule finished with the solution open:** `Lausnin var opnuð, svo sameindin
+telst ekki með.` under `Rétt!`.
+- [ ] **Stig 3, reasons written for wrong options that had none or gave the answer:** `Óbundnar
+rafeindir tilheyra atóminu, svo þær eru dregnar frá en ekki lagðar við.`, `Neikvæð formleg
+hleðsla myndi þýða fleiri rafeindir en gildisrafeindir. Reiknaðu FC = V − (L + ½B) með tölunum
+við myndina.`, `Tvítengið þarf ekki að vera við sama O-atómið í öllum formúlunum.`, `Teldu
+O-atómin sem tvítengið getur verið við.`, `Sameindin breytist ekki: tengin tvö í ósóni eru
+alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir sameindinni ein.`
+- [ ] **Stig 3, the hint for CO₃²⁻** reads `Tvítengið getur verið við hvaða O-atóm sem er`; it
+      said `Hvert súrefni getur haft tvöfalda tengið`, where the game's word is `tvítengi`.
+- [ ] **A second wrong try** prints `Rétt svar: …` before the explanation in Stig 1 and Stig 3,
+      and negative charges are written with a true minus (`−1`) everywhere.
+
+**Lewis-formúlur: rulings**
+
+- [ ] **Stig 2's board has no `Reyna aftur` and no `Næsta` after a wrong check.** A drawing is
+      changed and checked again as often as it takes; each wrong check names the rule broken,
+      never the key. After two wrong checks `Sýna lausn` is offered, and a molecule finished with
+      it open is not counted. So the result counts molecules drawn right unaided, however many
+      checks they took, where every other practice counts a second try at most. Say if a
+      molecule should stop counting after some number of wrong checks.
+- [ ] **Stig 3's hints come close to the answer on some questions** (`FC = 6 − (4 óbundnar + ½ ×
+4 bundnar)` leaves one sum to do). The hint changes nothing in the count, as before. Stig 1
+      does not count a right answer given after the hint tier that states it (C3); say whether
+      Stig 3 should get the same rule or new hints.
+- [ ] **Stig 3's question with two options has no second try**: a wrong pick prints the answer
+      and its reason at once.
+- [ ] **A typed count that is not a whole number is asked for again and uses no try** (`8,5`).
+      Before, it was marked wrong.
+- [ ] **The screen `Öllum stigum lokið`, with its five lines under `Hvað lærðir þú?`, is gone**,
+      and so is the `Tengd efni:` line under Stig 1's verdicts. The menu shows `3 af 3 stigum
+lokið` and the reset.
+- [ ] **`Hvað eru Lewis-formúlur?` moved from the menu to the first page of Stig 1.** The menu
+      keeps its table of valence electrons and `Af hverju Lewis-formúlur?`.
+- [ ] **With the solution open, what differs from it is marked amber, not red**, and the electron
+      counter is amber when too many are placed. Red and green are the verdict's alone.
+
+**Lewis-formúlur: hand checks**
+
+- [ ] Draw PCl₅ or SF₆ on a phone and on a school laptop, once wrong and once right. In the
+      browser checks the board and `Athuga` were on screen together for all nine molecules at 360
+      by 640, 375 by 548, 1366 by 657 and 1440 by 789, and every question of Stig 1 and Stig 3 fit
+      the two phones with its `Athuga`. On the phones the walkthrough's lone-pair step is a short
+      scroll at 375 by 548, and Stig 2's `Vísbending` is under the lone pairs.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched

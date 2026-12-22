@@ -1,40 +1,82 @@
 # Lewis-formúlur
 
-Chain position 2 in Year 2, between Rafeindabygging and VSEPR. The game teaches counting valence
-electrons and the octet rule, drawing Lewis structures (with the octet exceptions: BF₃, NO, PCl₅,
-SF₆), and formal charge and resonance (`formleg hleðsla`, `vokmyndir`), following Brown ch. 8 as
-the menu cites it.
+Sixth of the eight Year 2 games in the order the course teaches (`Námsleiðin`), between Oxun og
+afoxun and VSEPR. The game teaches counting valence electrons and the octet rule, drawing Lewis
+structures (with the octet exceptions: BF₃, NO, PCl₅, SF₆), and formal charge and resonance
+(`formleg hleðsla`, `vokmyndir`). The menu cites `Kafli 7 — Efnafræði 2e`.
 
 ## Structure
 
-Three levels, none gated, picked from the menu. Each ends `N af M rétt`, which the menu and the
-completion screen show as the level's best count; progress saved before counts were kept shows
-`Lokið`. Progress lives under the localStorage key `lewis-structures-progress`.
+Three levels, none gated, picked from the menu's `MenuCard`s. Each level opens with a `SectionBar`,
+teaches before it asks, and ends on the shared `ResultScreen` (`N af M rétt`); the menu card shows
+the level's best count, and progress saved before counts were kept shows `Lokið`. Progress lives
+under the localStorage key `lewis-structures-progress`.
 
-| Stig | Menu name                            | What it asks                                                               |
-| ---- | ------------------------------------ | -------------------------------------------------------------------------- |
-| 1    | Stig 1: Gildisrafeindir              | 8 questions: 7 typed counts (valence electrons, totals, OH⁻) and 1 choice  |
-| 2    | Stig 2: Teikna Lewis-formúlur        | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆)    |
-| 3    | Stig 3: Formleg hleðsla og vokmyndir | Worked CO₂/SO₂ example, then 8 multiple-choice formal-charge and vok items |
+| Stig | Menu name                            | What it asks                                                             |
+| ---- | ------------------------------------ | ------------------------------------------------------------------------ |
+| 1    | Stig 1: Gildisrafeindir              | A teaching page, then 8 questions: 7 typed counts and 1 choice           |
+| 2    | Stig 2: Teikna Lewis-formúlur        | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆)  |
+| 3    | Stig 3: Formleg hleðsla og vokmyndir | Worked CO₂/SO₂ example, then 8 choice questions on formal charge and vok |
 
-- **Stig 1** grades a count as the number itself: the field is `type="number"` and the grader
-  requires `Number.isInteger` and equality (`components/Level1.tsx`). Its hints are the shared
-  `HintSystem`, four tiers, with `showPointCost={false}`. The one multiple-choice item shuffles its
-  options and reassigns the letters a–d by position.
-- **Stig 2** is the board in `components/LewisDrawingCanvas.tsx`: tap a bond to cycle it, step the
-  lone pairs with +/−. A wrong check is answered by the rule the drawing breaks
-  (`utils/lewisDiagnosis.ts`); after two misses (`MISSES_BEFORE_SOLUTION`) "Sýna lausn" offers
-  the key, and a molecule solved with it open is not counted. A right drawing shows the structure
-  again, with a "Lewis-formúla" / "3D lögun" toggle; that toggle is the only place the game mounts
-  the 3D viewer.
-- **Stig 3** shuffles each item's options once per item; grading reads each option's own
-  `correct` flag. One hint per item, which changes nothing.
+- **Stig 1** (`components/Level1.tsx`, data in `data/level1.ts`) is the standard's practice loop:
+  `usePracticeRun`, `PracticeActions`, the verdict in a `FeedbackPanel`. A count is read by
+  `parseWholeNumber` (`utils/answers.ts`), so `8.5` is not 8; the field stays `type="number"`,
+  and a field that holds no whole number is asked for again in a `role="alert"` line and uses
+  no try. Its hints are the shared `HintSystem`, four tiers, with `showPointCost={false}`. The
+  one choice is the shared `OptionList`, shuffled.
+- **Stig 2** (`components/Level2.tsx`, data in `data/level2.ts`) is the board in
+  `components/LewisDrawingCanvas.tsx`: tap a bond to cycle it, step the lone pairs with +/−,
+  then `Athuga`. A wrong check is answered by the rule the drawing breaks
+  (`utils/lewisDiagnosis.ts`) and the board stays open, to be changed and checked again as
+  often as it takes. After two misses (`MISSES_BEFORE_SOLUTION`) `Sýna lausn` offers the key,
+  and a molecule finished with it open is not counted, which the verdict says
+  (`SOLUTION_WAS_OPEN`). A right drawing shows the structure again, with a "Lewis-formúla" /
+  "3D lögun" switch; that switch is the only place the game mounts the 3D viewer.
+- **Stig 3** (`components/Level3.tsx`, data in `data/level3.ts`) asks each question through an
+  `OptionList`, shuffled once per item. Every wrong option carries its own reason (its `explanation`),
+  which is the first verdict. One hint per item, which changes nothing.
 
-The template for the platform's no-running-score rule is this game: `CLAUDE.md` names it
-(commit `a01736c`) as what a new game copies — `levelNCorrect` / `levelNTotal` beside the old
-`levelNCompleted`, and `resultLabel` in `App.tsx`.
+The platform's no-running-score rule took this game as its template: `CLAUDE.md` names it
+(commit `a01736c`) as what a new game copies, `levelNCorrect` / `levelNTotal` beside the old
+`levelNCompleted`. `resultLabel` is now the shared one from `@shared/components`.
 
 ## What matters before touching it
+
+**One interface with every other game (`docs/game-ux-standard.md`, 2026-12-22).**
+
+- **The words and parts are the shared ones.** `Athuga`, `Næsta`, `Reyna aftur`, `Vísbending`,
+  `Byrja`, `Áfram`, `Sjá niðurstöður` all come from `PracticeActions`, `ActionButton` and
+  `HintButton`; `packages/shared/i18n/__tests__/ux-standard.test.ts` lists the game in `ALIGNED`
+  and fails on a hand-written one. The game's own controls keep their words, in grey: `Hreinsa`,
+  `Sýna lausn`, `Sleppa dæminu`, the Lewis-formúla / 3D lögun switch.
+- **A first wrong try says what is wrong and keeps the answer back; a right second try counts; a
+  second wrong try prints the answer.** In Stig 1 the sentence is worked out from the number
+  typed (`utils/slips.ts`: the group number, the atomic number, each element counted once, the
+  charge left out or taken the wrong way, …) and names a slip only when the number given is that
+  slip. `slips.test.ts` holds every sentence to be true and to leave the answer out;
+  `level1-data.test.ts` and `level3-data.test.ts` recompute every stored answer from the
+  question's own numbers; `second-try.test.tsx` plays both levels through the buttons.
+- **Stig 3's two-option question has no second try**, since the second try could only be the
+  other option. No option is ever coloured right or wrong.
+- **Stig 2 is the one place without `Reyna aftur` and `Næsta` after a wrong check.** A drawing is
+  not an answer given once: the board stays live under its verdict and `Athuga` checks it again.
+  The count is of molecules drawn right without the solution open. Listed for Siggi in
+  `docs/REVIEW-QUEUE.md` C35.
+- **The walkthrough speaks the same words**: `Athuga` where a step has an answer, `Reyna aftur`
+  after a wrong one (a second wrong try prints the answer with its reason), `Áfram` between
+  steps and `Byrja` at the end. Its lone-pair counter is shared by the atoms of one symbol, so
+  PCl₃'s three Cl take nine pairs, and the printed answer says so: `Cl 9 pör alls (3 á hvert
+atóm)`.
+- **No "Til hamingju" screen.** The menu shows `N af 3 stigum lokið` and the reset.
+- **Colour.** Green and red are in the verdict panel and nowhere else: the electron counter is
+  teal when every electron is placed and amber when there are too many, and an atom that
+  differs from the opened solution is marked amber (it was red).
+- **On a laptop the view sits beside its controls** (`useIsWide`): the walkthrough's structure
+  beside the step, the board (sticky) beside the lone-pair steppers, which go two to a row
+  from five outer atoms up, so `Athuga` is on screen at 1366 by 657 for all nine molecules.
+  A verdict or an opened solution that ends under the window is brought into view at every
+  width, on a laptop down to the `Athuga` under it, and each new molecule starts with the
+  level's bar in view.
 
 **No score, and hints are free.**
 
@@ -60,11 +102,13 @@ The template for the platform's no-running-score rule is this game: `CLAUDE.md` 
 - **A formal charge of 0 printed as `+0`** in Stig 3 (fixed PR #70); `chargeText` in
   `lewisLayout.ts` writes charges as the book does.
 
-**Teach before test (C6, done 2026-10-01, PR #72).** Stig 2 opens on the walkthrough
-(`LewisGuidedMode`) for PCl₃, and Stig 3 on `FormalChargeExample` — the book's own O=C=O against
-O≡C–O, then SO₂ for vok, every number computed from the drawings. Neither level asks about those
-molecules. `teach-before-test.test.tsx` holds it; `__tests__/past-example.ts` is how other tests
-step past the example. Stig 1 still opens on a question, with the counting rule beside it.
+**Teach before test (C6, done 2026-10-01, PR #72; Stig 1 on 2026-12-22).** Stig 1 opens on a
+page that says what a Lewis structure is and how valence electrons are counted, ending in
+`Byrja`. Stig 2 opens on the walkthrough (`LewisGuidedMode`) for PCl₃, and Stig 3 on
+`FormalChargeExample`: the book's own O=C=O against O≡C–O, then SO₂ for vok, every number
+computed from the drawings. Neither level asks about those molecules. `teach-before-test.test.tsx`
+holds all three; `__tests__/playthrough.tsx` is how other tests step past the teaching and play a
+level (`correct`, `wrong`, `second`, `twice`).
 
 **Answer leaks closed.**
 
@@ -83,11 +127,12 @@ step past the example. Stig 1 still opens on a question, with the counting rule 
 **The walkthrough had no way forward after a wrong answer**, passed both H₂O pairs on H as right,
 and read a typed 0 as empty. `guided-mode.test.tsx` plays it through its buttons.
 
-**Chrome (C6).** The shared `Header` is on every screen, and on the level and completion screens its
-`onBack` returns to the menu rather than linking away. The level is named on the page, not in
-`gameTitle`, which `packages/shared/i18n/__tests__/game-titles-agree.test.ts` holds to the hub card
-(`Lewis-formúlur`, also the `<title>`). Every action is kvenno-orange (`-600` on hover); green and
-red mean only right and wrong; icons are lucide.
+**Chrome (C6, and the one interface since 2026-12-22).** The site `Header` is on the menu only;
+every level screen opens with a `SectionBar`, whose `← Til baka` returns to the menu and whose
+title names the level. `gameTitle` is held to the hub card by
+`packages/shared/i18n/__tests__/game-titles-agree.test.ts` (`Lewis-formúlur`, also the `<title>`).
+Every action is kvenno-orange (`-600` on hover); green and red mean only right and wrong; icons
+are lucide.
 
 **Terminology (decision 20's Lewis part, PR #72, and the 2026-09-23 sweep).** `eintengi` /
 `tvítengi` / `þrítengi`, `formleg hleðsla`, `vokmynd` / `vokblendingur`, `áttund`, `ofgild sameind`
@@ -97,11 +142,17 @@ for an expanded octet, `Samgild tengi`, `stakt rafeindapar` / `stök pör`, `fer
 lines; several are platform rows in `packages/shared/i18n/__tests__/governed-terms.test.ts`. Single
 pairs are counted in the singular through `pairCount` (`1 par`, `2 pör`).
 
-**Phones.** `phone-play.test.tsx` holds where the page and focus go: focus to the feedback after a
-check, never to Næsta, and Næsta guarded by `useArmedAfter`. The board crops to the molecule on a
-phone (`COMPACT_BOARD_QUERY`) and widens each bond's hit strip; its action bar is a `PinnedActions`
-listed in `PIN_USES` in `e2e/mobile-vertical.spec.ts`. Renaming a label the e2e paths in
-`e2e/mobile-game-screens.ts` click means updating them in the same change.
+**Phones.** `phone-play.test.tsx` holds where the page and focus go: focus to the verdict group
+after a check, never to `Næsta`, which the shared `PracticeActions` guards against a double tap.
+The board crops to the molecule on a phone (`COMPACT_BOARD_QUERY`) and widens each bond's hit
+strip; its action bar (`Hreinsa`, `Athuga`, with the electrons left as status) is a
+`PinnedActions` listed in `PIN_USES` in `e2e/mobile-vertical.spec.ts`. After a wrong check on a
+phone the verdict is revealed and focused every time, an unchanged drawing too: focus left on the
+pinned `Athuga` made the browser scroll the bar to its place in the page. Every question of Stig 1
+and Stig 3 fits 360 by 640 and 375 by 548 with its `Athuga`, measured in the wider font CI draws
+`system-ui` with; on the smallest portrait phone Stig 3 draws its picture at most 150 px tall.
+Renaming a label the e2e paths in `e2e/mobile-game-screens.ts` click means updating them in the
+same change.
 
 **The 3D view (see `CLAUDE.md`: "Three.js code-split", "drei barrel follow-up", "3D labels
 fixed").** This is one of the three games built with `singleFile: false` (`vite.config.ts`): it
@@ -119,10 +170,11 @@ on the viewer's `aria-busy`, not on the canvas.
 ## Layout
 
 ```
-src/App.tsx                          menu, completion screen, progress, resultLabel, Námsleiðin
-src/components/Level1.tsx            Stig 1: 8 challenges inline, HintSystem, FeedbackPanel
-src/components/Level2.tsx            Stig 2: 9 molecules inline, PCl₃ walkthrough, 3D toggle
-src/components/Level3.tsx            Stig 3: 8 challenges inline, shuffled options
+src/App.tsx                          menu (MenuCard), progress, Námsleiðin
+src/data/level1.ts, level2.ts, level3.ts   the questions, molecules and their reasons
+src/components/Level1.tsx            Stig 1: teaching page, 8 questions, HintSystem
+src/components/Level2.tsx            Stig 2: PCl₃ walkthrough, 9 molecules, 3D switch
+src/components/Level3.tsx            Stig 3: worked example, 8 questions, shuffled options
 src/components/LewisDrawingCanvas.tsx  the Stig 2 board, its diagnosis and "Sýna lausn"
 src/components/LewisGuidedMode.tsx   the step-by-step walkthrough Stig 2 opens on
 src/components/FormalChargeExample.tsx  the worked example Stig 3 opens on
@@ -130,12 +182,17 @@ src/components/LewisStructure.tsx    the one pen: bonds, symbols, dots, charge b
 src/utils/lewisLayout.ts             the one geometry every structure is drawn from
 src/utils/lonePairs.ts               where central lone pairs sit; pairCount
 src/utils/lewisDiagnosis.ts          what a wrong drawing breaks, said without the key
+src/utils/slips.ts                   what a wrong count in Stig 1 is, said without the answer
+src/utils/answers.ts                 parseWholeNumber
+src/utils/usePhoneLand.ts            a phone on its side
 src/utils/lewisConverter.ts          Lewis data → shared Molecule, for the 3D viewer
-src/__tests__/                       hint-cost, stig2-feedback, one-renderer, lewis-layout,
-                                     lone-pair-drawing, lewis-diagnosis, teach-before-test,
-                                     level1-grading, option-order, guided-mode, hint-focus,
-                                     phone-play, icelandic-text, lewisConverter
-src/__tests__/next-guard-clock.ts, past-example.ts   test helpers
+src/__tests__/                       second-try, slips, level1-data, level3-data, hint-cost,
+                                     hint-reveals-answer, stig2-feedback, one-renderer,
+                                     lewis-layout, lone-pair-drawing, lewis-diagnosis,
+                                     teach-before-test, level1-grading, option-order,
+                                     guided-mode, hint-focus, phone-play, icelandic-text,
+                                     lewisConverter
+src/__tests__/next-guard-clock.ts, playthrough.tsx   test helpers
 ```
 
 There are no side files. Run the tests from the repo root
@@ -144,10 +201,20 @@ DOM environment.
 
 ## Open
 
+- **Rulings and wording for Siggi** from the move onto the one interface are in
+  `docs/REVIEW-QUEUE.md` C35, under Lewis-formúlur: the board checked any number of times,
+  Stig 3's hints, the sentences drafted for wrong tries.
 - **Hand checks** in `docs/REVIEW-QUEUE.md` B: whether a screen reader announces Stig 2's
   wrong-drawing note twice, and Siggi playing the game on a phone.
 - **The no-WebGL panel's wording** (`Þrívíddarsýn er ekki tiltæk`), shared by all three 3D games,
   waits on Siggi in `docs/REVIEW-QUEUE.md` D2.
+- **On a phone Stig 2's `Vísbending` is under the lone-pair steppers**, below the fold for the
+  larger molecules, as the old hint button was. The pinned bar holds `Hreinsa` and `Athuga` and
+  has no room for a third button.
+- **The walkthrough's lone-pair step does not fit 375 by 548** (about 607 px): the structure,
+  the counters and `Athuga` are a short scroll there. It fits 360 by 640.
+- **A lone-pair stepper that disables itself under the finger drops focus to `<body>`** (the
+  `+` at an atom's last pair). It did before this pass too.
 
 **Closed.** All four C6 rulings (teach before test, one renderer, chrome, terms) were done by
 2026-10-01. Decisions 1, 2, 7, 8 (`klíptu eða skrunaðu`), 20, 65 and 66 are applied. The language
@@ -168,5 +235,3 @@ Not recorded anywhere else; found while writing this file.
 
 - **`createDiatomic`** in `utils/lewisConverter.ts` is exported and used only by
   `lewisConverter.test.ts`; no component calls it.
-- **`guided-mode.test.tsx`'s header** calls the walkthrough "Opna leiðsögn", a button that no
-  longer exists: since PR #72 the walkthrough is the example Stig 2 opens on.

@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { pastExample } from './past-example';
-import { Level2 } from '../components/Level2';
+import { open } from './playthrough';
 
 // Stig 2's hints open one at a time under the board. Opening the last one
 // unmounted the button just pressed, so focus fell to <body> (design P3.5).
@@ -13,12 +12,11 @@ afterEach(cleanup);
 
 describe('lewis-structures Stig 2 hint focus', () => {
   it('focuses each hint as it opens, and never <body>', () => {
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    const ui = within(container);
+    const { ui } = open(2);
     let opened = 0;
     for (;;) {
-      const button = ui.queryByRole('button', { name: /Sýna (vísbendingu|fleiri vísbendingar)/ });
+      // The yellow button every game's hint is asked for with (docs/game-ux-standard.md).
+      const button = ui.queryByRole('button', { name: 'Vísbending' });
       if (!button) break;
       button.focus();
       fireEvent.click(button);
@@ -26,6 +24,6 @@ describe('lewis-structures Stig 2 hint focus', () => {
       expect(document.activeElement).not.toBe(document.body);
       expect(document.activeElement?.textContent).toContain(`Vísbending ${opened}:`);
     }
-    expect(opened).toBeGreaterThan(1);
+    expect(opened).toBe(3);
   });
 });
