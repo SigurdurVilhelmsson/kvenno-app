@@ -7,225 +7,317 @@
  *
  * The rule-breakers are the point of the phase. A student who substitutes
  * √(Ka·C) without checking lands on a specific wrong number, and because it is
- * predictable the feedback names it — that is what the `misconception` slot is
- * for, and why it renders outside the collapse.
+ * predictable the first verdict can say so: each problem lists the numbers its
+ * known mistakes produce (`slips`), and a wrong answer that is one of them is
+ * told which mistake it is. Any other wrong number gets the problem's method.
+ * Neither gives the answer; a second wrong try prints it, with the worked line.
+ *
+ * The loop is the shared one (`docs/game-ux-standard.md`): a right second try
+ * counts, and what was typed stays in the field for the second try.
  *
  * Grading goes through `gradeApply`, so the comparison is the one the problem
  * declares. Each screen inventing its own is how a game comes to disagree with
  * itself about the same answer.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  EntryAlert,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  useRetryFocus,
+  usePracticeRun,
+  Verdict,
+  VerdictDetail,
+} from '@shared/components';
 import {
   formatDecimal,
   DECIMAL_INPUT_PROPS,
-  focusTarget,
-  isPhone,
   parseStudentNumber,
-  revealSpan,
-  usableArea,
-  useArmedAfter,
+  useColumns,
+  useCommitReveal,
   useItemTop,
-  useRevealAfterCommit,
+  useScreenTop,
+  type InvalidReason,
 } from '@shared/utils';
 
-import { useBackButton } from './BackButton';
 import { KlofnunBar } from './KlofnunBar';
 import { ScientificKeys } from './ScientificKeys';
 import { APPLY_PROBLEMS, gradeApply } from '../data/problems';
 import { percentDissociation } from '../engine/grade';
+import { matchSlip } from '../engine/slips';
 
 const fmt = formatDecimal;
 
+const EMPTY = 'Sláðu svarið inn í reitinn áður en þú athugar.';
+const UNREADABLE = 'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 2,87.';
+const UNREADABLE_SCIENTIFIC =
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 1,8e-5 fyrir 1,8 × 10⁻⁵.';
+
 interface ApplyScreenProps {
-  onComplete: () => void;
+  /** Called with the count as the result screen opens. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
 export function ApplyScreen({ onComplete, onBack }: ApplyScreenProps) {
-  const [index, setIndex] = useState(0);
+  const [result, setResult] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
+  const total = APPLY_PROBLEMS.length;
+
+  // The result opens at its top with its heading focused, and so does a new round.
+  useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
+
+  if (result !== null) {
+    return (
+      <ResultScreen
+        title="Beita"
+        correct={result}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          setResult(null);
+          setRound((n) => n + 1);
+        }}
+      />
+    );
+  }
+
+  return (
+    <ApplyRun
+      key={round}
+      onBack={onBack}
+      onDone={(correct) => {
+        setResult(correct);
+        onComplete(correct, total);
+      }}
+    />
+  );
+}
+
+function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
+  const run = usePracticeRun(APPLY_PROBLEMS.length);
   const [entry, setEntry] = useState('');
-  const [verdict, setVerdict] = useState<boolean | null>(null);
+  // What the wrong answer was, where it is one of the problem's known mistakes.
+  const [slip, setSlip] = useState<string | null>(null);
+  // An empty or unreadable check is not a try.
+  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
+  // Counts every check, so a repeat check that fails the same way still brings
+  // its message into view.
+  const [commits, setCommits] = useState(0);
   const [retries, setRetries] = useState(0);
-  const back = useBackButton(onBack);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);
   const answerRowRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const liveRef = useRef<HTMLDivElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  // One column, or the question beside its answer.
+  const { beside } = useColumns();
 
-  // Each "Næsta dæmi": on a phone, the card's top back under the header if it
-  // has scrolled away, and focus to the new question.
-  const cardRef = useItemTop<HTMLDivElement>(index);
-
-  // After "Svara": on a phone, from the question through "Næsta dæmi" if it
-  // fits, else from the answer, the bar or the verdict, the most that fits —
-  // the whole block, not only the verdict line. Where the explanation is long
-  // the verdict lands at the top and the student reads down to the button.
-  // Focus moves to the feedback, not to the button (design P3).
-  useRevealAfterCommit(verdict !== null, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, answerRowRef.current, feedbackRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  // A desktop window keeps what the game's own helper did there, at any width:
-  // a verdict that opened within 48 px of the bottom edge brings the feedback
-  // block in.
-  useEffect(() => {
-    const el = verdictRef.current;
-    if (verdict === null || !el || isPhone()) return;
-    if (el.getBoundingClientRect().top + 48 > usableArea().bottom) {
-      revealSpan(feedbackRef.current, [], { anyWidth: true, gap: 16 });
-    }
-  }, [verdict]);
-  // "Reyna aftur" unmounts with the feedback: focus goes back to the field.
-  useLayoutEffect(() => {
-    if (retries > 0) focusTarget(inputRef.current);
-  }, [retries]);
-  // A double tap on "Svara" must not press "Næsta dæmi" or "Reyna aftur".
-  const armed = useArmedAfter(400, `${index}:${verdict !== null}`);
-
-  const problem = APPLY_PROBLEMS[index];
-  const last = index + 1 === APPLY_PROBLEMS.length;
+  const problem = APPLY_PROBLEMS[run.index];
   // Ka and Kb are answered in scientific notation; pH and percent are not.
   const scientific = problem.kind === 'ka' || problem.kind === 'kb';
+  // The answer is out: right, or printed after a second wrong try.
+  const final = run.answered && (run.isRight || run.showAnswer);
 
-  const submit = () => {
-    if (verdict !== null) return;
-    setVerdict(gradeApply(problem, parseStudentNumber(entry)));
-  };
+  // Næsta: the new question from its start, focused.
+  const cardRef = useItemTop<HTMLDivElement>(run.index);
+  useCommitReveal(commits, () =>
+    invalid
+      ? {
+          // Nothing to grade: the message under the field, and focus stays in it.
+          bottom: checkRef.current,
+          tops: [answerRowRef.current, alertRef.current],
+          focus: null,
+          desktop: liveRef.current,
+        }
+      : {
+          // Beside its answer, the question is not above the verdict.
+          bottom: nextRef.current,
+          tops: [
+            ...(beside ? [] : [questionRef.current]),
+            answerRowRef.current,
+            verdictRef.current,
+          ],
+          focus: verdictRef.current,
+          desktop: liveRef.current,
+        }
+  );
+  useRetryFocus(retries, () => ({
+    bottom: checkRef.current,
+    tops: [beside ? null : questionRef.current, answerRowRef.current],
+    focus: inputRef.current,
+  }));
 
-  const next = () => {
-    if (last) {
-      onComplete();
+  const check = () => {
+    if (run.answered) return;
+    const value = parseStudentNumber(entry);
+    setCommits((n) => n + 1);
+    if (!Number.isFinite(value)) {
+      setInvalid(entry.trim() === '' ? 'tomt' : 'olaesilegt');
       return;
     }
-    setIndex(index + 1);
-    setEntry('');
-    setVerdict(null);
+    setInvalid(null);
+    const right = gradeApply(problem, value);
+    setSlip(right ? null : (matchSlip(value, problem.slips)?.text ?? null));
+    run.check(right);
   };
 
+  // What was typed stays, so the student corrects it.
   const retry = () => {
-    setEntry('');
-    setVerdict(null);
+    run.retry();
     setRetries((n) => n + 1);
   };
 
-  return (
-    <div className="mx-auto max-w-3xl">
-      {back.above}
+  const next = () => {
+    if (run.isLast) {
+      onDone(run.correctCount);
+      return;
+    }
+    run.next();
+    setEntry('');
+    setSlip(null);
+    setInvalid(null);
+  };
 
-      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-4 flex items-baseline justify-between phone:mb-3 phone:gap-3">
-          {back.inRow}
-          <h2 className="text-2xl font-bold text-warm-800 phone:min-w-0 phone:flex-1 phone:text-base">
-            Beita
-          </h2>
-          <span className="text-sm text-warm-500 phone:shrink-0">
-            Dæmi {index + 1} af {APPLY_PROBLEMS.length}
-          </span>
-        </div>
+  const reason = run.isRight
+    ? ''
+    : run.showAnswer
+      ? `${slip ? `${slip} ` : ''}Rétt svar: ${problem.answerText}.`
+      : (slip ?? problem.method);
 
-        {!problem.approximationValid && (
-          <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 phone:mb-3 phone:px-3 phone:py-2">
-            Ekki ganga út frá því að nálgunin megi standa. Athugaðu klofnunarhlutfallið fyrst.
-          </p>
-        )}
+  // What the answer rests on, once it is out. The bar shows the solution the
+  // question is about, so the 5 % verdict is visible next to the answer. Kb is
+  // a property of the conjugate base rather than of a solution, and pKa of the
+  // acid, so neither gets a bar (no solutionK).
+  const worked = final && (
+    <>
+      {problem.solutionK !== undefined && (
+        <KlofnunBar
+          percent={percentDissociation(problem.solutionK, problem.concentration)}
+          verb={problem.kind === 'basePH' ? 'hvarfast' : undefined}
+          valid={problem.approximationValid}
+        />
+      )}
+      <VerdictDetail>{problem.explanation}</VerdictDetail>
+    </>
+  );
 
-        <p ref={questionRef} data-item-start className="mb-5 text-lg text-warm-800 phone:mb-3">
-          {problem.question}
+  const question = (
+    <>
+      {!problem.approximationValid && (
+        <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 phone:mb-3 phone:px-3 phone:py-2">
+          Ekki ganga út frá því að nálgunin megi standa. Athugaðu klofnunarhlutfallið fyrst.
         </p>
+      )}
+      <p
+        ref={questionRef}
+        data-item-start
+        tabIndex={-1}
+        className="mb-5 text-lg text-warm-800 outline-none phone:mb-3 phone:text-base"
+      >
+        {problem.question}
+      </p>
+    </>
+  );
 
-        {/* On a portrait phone the field, the two keys and Svara share one row,
-            and the answer hint takes the line under them. */}
-        <div ref={answerRowRef} className="flex flex-wrap items-center gap-2 max-sm:gap-1.5">
-          <label htmlFor="apply-answer" className="sr-only">
-            Svar
-          </label>
-          <input
-            id="apply-answer"
-            ref={inputRef}
-            {...DECIMAL_INPUT_PROPS}
-            value={entry}
-            onChange={(e) => setEntry(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && verdict === null) submit();
-            }}
-            enterKeyHint="done"
-            disabled={verdict !== null}
-            className="w-36 rounded-lg border border-warm-300 p-3 font-mono text-warm-800 disabled:bg-warm-50 sm:w-48 max-sm:w-auto max-sm:min-w-0 max-sm:flex-[0_1_6.5rem] max-sm:px-2"
+  const answer = (
+    <>
+      {/* On a portrait phone the field and the two keys share one row, and the
+          answer hint takes the line under them. */}
+      <div
+        ref={answerRowRef}
+        className="mb-4 flex flex-wrap items-center gap-2 max-sm:gap-1.5 phone:mb-3"
+      >
+        <label htmlFor="apply-answer" className="sr-only">
+          Svar
+        </label>
+        <input
+          id="apply-answer"
+          ref={inputRef}
+          {...DECIMAL_INPUT_PROPS}
+          value={entry}
+          onChange={(e) => setEntry(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !run.answered) checkRef.current?.click();
+          }}
+          enterKeyHint="done"
+          disabled={run.answered}
+          className="w-36 rounded-lg border border-warm-300 p-3 font-mono text-warm-800 disabled:bg-warm-50 sm:w-48 max-sm:w-auto max-sm:min-w-0 max-sm:flex-[0_1_6.5rem] max-sm:px-2"
+        />
+        {scientific && !run.answered && (
+          <ScientificKeys inputRef={inputRef} value={entry} onChange={setEntry} />
+        )}
+        <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">
+          {problem.answerHint}
+        </span>
+      </div>
+
+      <div ref={liveRef}>
+        {!run.answered && invalid && (
+          <EntryAlert
+            alertRef={alertRef}
+            reason={invalid}
+            empty={EMPTY}
+            unreadable={scientific ? UNREADABLE_SCIENTIFIC : UNREADABLE}
           />
-          {scientific && verdict === null && (
-            <ScientificKeys inputRef={inputRef} value={entry} onChange={setEntry} />
-          )}
-          <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">
-            {problem.answerHint}
-          </span>
-          {verdict === null && (
-            <button
-              key="svara"
-              type="button"
-              onClick={submit}
-              className="game-btn rounded-lg bg-kvenno-orange px-5 py-2.5 text-white hover:bg-kvenno-orange-600 max-sm:shrink-0 max-sm:px-4"
-            >
-              Svara
-            </button>
-          )}
-        </div>
+        )}
+        {run.answered && (
+          <Verdict
+            groupRef={verdictRef}
+            right={run.isRight}
+            reason={reason}
+            className="mb-4 phone:mb-3"
+          >
+            {/* In one column the worked line is read before Næsta. */}
+            {!beside && worked}
+          </Verdict>
+        )}
+        <PracticeActions
+          run={run}
+          onCheck={check}
+          onRetry={retry}
+          onNext={next}
+          checkRef={checkRef}
+          nextRef={nextRef}
+        />
+      </div>
+    </>
+  );
 
-        {verdict !== null && (
-          <div ref={feedbackRef} className="fade-in mt-5 phone:mt-3">
-            {/* The bar shows the solution the question is about, so the 5 %
-                verdict is visible next to the answer. Kb is a property of the
-                conjugate base rather than of a solution, and pKa of the acid, so
-                neither gets a bar (no solutionK). */}
-            {problem.solutionK !== undefined && (
-              <div className="mb-4 phone:mb-3">
-                <KlofnunBar
-                  percent={percentDissociation(problem.solutionK, problem.concentration)}
-                  verb={problem.kind === 'basePH' ? 'hvarfast' : undefined}
-                  valid={problem.approximationValid}
-                />
-              </div>
-            )}
+  return (
+    <div className={`mx-auto ${beside ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <SectionBar
+        title="Beita"
+        onBack={onBack}
+        position={{ current: run.index + 1, total: run.total }}
+      />
 
-            {/* The group focus moves to after Svara; FeedbackPanel is itself
-                role=alert and announces the verdict. */}
-            <div ref={verdictRef} tabIndex={-1} role="group">
-              <FeedbackPanel
-                feedback={{
-                  isCorrect: verdict,
-                  explanation: problem.explanation,
-                  misconception: verdict ? undefined : problem.misconception,
-                }}
-              />
+      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        {beside ? (
+          <div className="grid grid-cols-2 items-start gap-6 phone:gap-3">
+            <div>
+              {question}
+              {/* Beside the answer, the worked line opens under the question it
+                  belongs to, and Næsta stays under the verdict. */}
+              {worked && <div className="space-y-2">{worked}</div>}
             </div>
-
-            <button
-              key="next"
-              ref={nextRef}
-              type="button"
-              onClick={armed(next)}
-              className="game-btn mt-4 rounded-lg bg-kvenno-orange px-5 py-2.5 text-white hover:bg-kvenno-orange-600"
-            >
-              {last ? 'Ljúka Beita' : 'Næsta dæmi'}
-            </button>
-            {!verdict && (
-              <button
-                type="button"
-                onClick={armed(retry)}
-                className="ml-3 rounded-lg px-4 py-2.5 text-warm-600 hover:text-warm-800"
-              >
-                Reyna aftur
-              </button>
-            )}
+            <div>{answer}</div>
           </div>
+        ) : (
+          <>
+            {question}
+            {answer}
+          </>
         )}
 
-        <p className="mt-6 border-t border-warm-200 pt-4 text-xs text-warm-500">
+        <p className="mt-6 border-t border-warm-200 pt-4 text-xs text-warm-500 phone:mt-3 phone:pt-2">
           Svar upp á{' '}
           {fmt(
             problem.grading.tolerance * (problem.grading.mode === 'relative' ? 100 : 1),

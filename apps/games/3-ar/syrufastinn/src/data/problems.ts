@@ -35,6 +35,7 @@ import {
   solveWeakAcid,
   solveWeakBase,
 } from '../engine/ka';
+import type { Slip } from '../engine/slips';
 
 export type ApplyKind = 'pH' | 'ka' | 'kb' | 'pKa' | 'klofnun' | 'basePH' | 'saltPH';
 
@@ -147,16 +148,31 @@ export interface ApplyProblem {
   grading: { mode: 'absolute' | 'relative'; tolerance: number };
   /** Unit or format hint shown beside the field. */
   answerHint: string;
-  /** Shown once answered, whether right or wrong. */
+  /** The answer as the screen prints it after `Rétt svar:`, with its symbol or unit. */
+  answerText: string;
+  /** Shown once the answer is out: after a right answer, or with the answer after a second wrong one. */
   explanation: string;
   /**
-   * Named only where the student's likely wrong answer is diagnosable from the
-   * problem itself. Left undefined elsewhere — `CLAUDE.md`'s rule, and the
-   * reason the misconception slot renders outside the collapse.
+   * What a first wrong verdict says when the answer typed is none of the slips
+   * below: what to do, never what comes out.
    */
-  misconception?: string;
+  method: string;
+  /**
+   * The numbers this problem's known mistakes produce, each with what the
+   * mistake is. A first wrong verdict names one only when the answer typed is
+   * that number (`matchSlip`); any other wrong number — a rounding, a typo —
+   * is not diagnosable and gets `method`.
+   */
+  slips: Slip[];
   approximationValid: boolean;
 }
+
+/** A minus left out of a logarithm: the answer with its sign turned. */
+const minusSlip = (answer: number, symbol: string, of: string): Slip => ({
+  value: -answer,
+  mode: 'absolute',
+  text: `Svarið er neikvætt, svo mínusinn gleymdist: ${symbol} = −log ${of}.`,
+});
 
 /** Icelandic decimal comma, since that is what the games print and accept. */
 const fmt = formatDecimal;
@@ -210,10 +226,20 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: referencePH(propansyra.ka, 0.25),
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pH, tveir aukastafir',
+    answerText: `pH = ${fmt(referencePH(propansyra.ka, 0.25), 2)}`,
     explanation:
       `x = √(Ka · C) = √(${sci(propansyra.ka)} · 0,25) og pH = −log x. ` +
       `Klofnunarhlutfallið er ${fmt(percentDissociation(propansyra.ka, 0.25), 2)} %, ` +
       'vel innan 5 %, svo nálgunina má nota.',
+    method: 'Finndu fyrst x = [H⁺] úr Ka og C, og síðan pH = −log x.',
+    slips: [
+      minusSlip(referencePH(propansyra.ka, 0.25), 'pH', '[H⁺]'),
+      {
+        value: -Math.log10(propansyra.ka * 0.25),
+        mode: 'absolute',
+        text: 'Þetta er −log af Ka · C. Það er x², ekki x: kvaðratrótina vantar áður en þú tekur logrann.',
+      },
+    ],
     approximationValid: true,
   });
 
@@ -231,6 +257,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: kaFromMeasuredPH(2.87, 0.1),
     grading: { mode: 'relative', tolerance: KA_FROM_PH_TOLERANCE },
     answerHint: 'Ka, t.d. 1,8e-5',
+    answerText: `Ka = ${formatScientific(kaFromMeasuredPH(2.87, 0.1), 2)}`,
     explanation:
       '[H⁺] = 10 í veldinu −2,87 = 1,3 × 10⁻³ M. Ka = x² / (C − x) = 1,8 × 10⁻⁵ — þetta er ediksýra. ' +
       'Þetta er áttin sem sýrufastinn er raunverulega ákvarðaður í: mælt pH, reiknaður Ka. ' +
@@ -238,8 +265,14 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       // calculation from the measured pH gives — not what the student's gave.
       'Taflan gefur 1,8 × 10⁻⁵; útreikningur út frá mældu pH gefur 1,84 × 10⁻⁵ og bæði teljast rétt, ' +
       'því pH upp á tvo aukastafi ræður ekki við fleiri markverða stafi en það.',
-    misconception:
-      'Ef svarið þitt var 1,3 × 10⁻³ þá skilaðirðu [H⁺], ekki Ka. Ka er hlutfallið x²/(C − x), ekki styrkurinn sjálfur.',
+    method: 'Byrjaðu á [H⁺] = 10 í veldinu −pH. Það er x, og Ka = x² / (C − x).',
+    slips: [
+      {
+        value: 10 ** -2.87,
+        mode: 'relative',
+        text: 'Þetta er [H⁺], ekki Ka. Ka er hlutfallið x²/(C − x), ekki styrkurinn sjálfur.',
+      },
+    ],
     approximationValid: true,
   });
 
@@ -252,11 +285,24 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: kbFromKa(ediksyra.ka),
     grading: { mode: 'relative', tolerance: KA_RELATIVE_TOLERANCE },
     answerHint: 'Kb, t.d. 5,6e-10',
+    answerText: `Kb = ${formatScientific(kbFromKa(ediksyra.ka), 2)}`,
     explanation:
       'Ka · Kb = Kw = 1,0 × 10⁻¹⁴, svo Kb = Kw / Ka = 5,6 × 10⁻¹⁰. ' +
       'Það er engin sérstök basareikningsfræði að læra — bara þetta samband.',
-    misconception:
-      'Ef þú dróst frá í stað þess að deila: sambandið er margföldun, Ka · Kb = Kw. Í pK-formi verður það pKa + pKb = 14, og þá má leggja saman.',
+    method: 'Notaðu sambandið Ka · Kb = Kw, með Kw = 1,0 × 10⁻¹⁴.',
+    slips: [
+      // Kw − Ka and Ka − Kw are both Ka to every figure a student would type.
+      ...[ediksyra.ka, -ediksyra.ka].map((value): Slip => ({
+        value,
+        mode: 'relative',
+        text: 'Þetta fæst með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með deilingu. Í pK-formi verður það pKa + pKb = 14, og þá má leggja saman.',
+      })),
+      {
+        value: ediksyra.ka / 1e-14,
+        mode: 'relative',
+        text: 'Þetta er Ka / Kw, hlutfallið á hvolfi. Deilt er í Kw með Ka.',
+      },
+    ],
     approximationValid: true,
   });
 
@@ -270,11 +316,19 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: pKa(maurasyra.ka),
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pKa, tveir aukastafir',
+    answerText: `pKa = ${fmt(pKa(maurasyra.ka), 2)}`,
     explanation:
       `pKa = −log Ka = −log(${sci(maurasyra.ka)}) = ${fmt(pKa(maurasyra.ka), 2)}. ` +
       `Því sterkari sem sýran er, því stærri er Ka og því lægri pKa: ${ediksyra.name.toLowerCase()} hefur pKa ${fmt(pKa(ediksyra.ka), 2)} ` +
       `og ${fenol.name.toLowerCase()} ${fmt(pKa(fenol.ka), 2)}.`,
-    misconception: `Ef svarið þitt var ${fmt(-pKa(maurasyra.ka), 2)} gleymdirðu mínusmerkinu: pKa = −log Ka, og fyrir veika sýru er það jákvæð tala.`,
+    method: 'pKa er skilgreint eins og pH: pKa = −log Ka.',
+    slips: [
+      {
+        value: -pKa(maurasyra.ka),
+        mode: 'absolute',
+        text: 'Mínusmerkið gleymdist: pKa = −log Ka, og fyrir veika sýru er það jákvæð tala.',
+      },
+    ],
     approximationValid: true,
   });
 
@@ -294,6 +348,8 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: percentDissociation(klofnunAcid.ka, KLOFNUN_C),
     grading: { mode: 'relative', tolerance: PERCENT_RELATIVE_TOLERANCE },
     answerHint: '% af sýrunni',
+    // The number the explanation's own division gives, so the two lines agree.
+    answerText: `${fmt((klofnunX / KLOFNUN_C) * 100, 2)} %`,
     // The sentence is the student's own check, done the book's way, so it divides
     // the x it prints: x_approx / C, 1,61 %. The graded answer stays the exact α
     // (1,60 %), which the relative tolerance admits either way. Decision 105 (a).
@@ -301,13 +357,22 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       `x = √(Ka · C) = ${formatScientific(klofnunX, 3)} M og klofnunarhlutfallið er x/C = ${fmt((klofnunX / KLOFNUN_C) * 100, 2)} %. ` +
       `Til samanburðar klofnar ${fenol.name.toLowerCase()} aðeins ` +
       `${fmt(percentDissociation(fenol.ka, 1.0), 4)} % í 1,0 M lausn — þúsundfalt minna, og samt er sú lausn súr.`,
-    // Each number named is the one that mistake produces at this C. The old text
-    // was written when this problem was fenól at 1,0 M, where x/C is x itself, so
+    method: 'Finndu x = √(Ka · C) og deildu með C. Svarið er í prósentum.',
+    // Each number is the one that mistake produces at this C. An earlier text was
+    // written when this problem was fenól at 1,0 M, where x/C is x itself, so
     // "1,3 × 10⁻³ means you forgot the 100" stopped being true when C changed.
-    misconception:
-      `Ef svarið þitt var ${fmt(percentDissociation(klofnunAcid.ka, KLOFNUN_C) / 100, 4)} gleymdirðu að margfalda með 100. ` +
-      `Ef það var ${sci(klofnunX)} skilaðirðu styrknum x. ` +
-      'Klofnunarhlutfallið er x/C sem prósenta, ekki x sjálft.',
+    slips: [
+      {
+        value: percentDissociation(klofnunAcid.ka, KLOFNUN_C) / 100,
+        mode: 'relative',
+        text: 'Þetta er hlutfallið x/C sem brot. Margfaldaðu með 100 til að fá prósentur.',
+      },
+      {
+        value: klofnunX,
+        mode: 'relative',
+        text: 'Þetta er styrkurinn x. Klofnunarhlutfallið er x/C sem prósenta, ekki x sjálft.',
+      },
+    ],
     approximationValid: true,
   });
 
@@ -326,12 +391,20 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: base.approximationValid ? base.pHApprox : base.pH,
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pH, tveir aukastafir',
+    answerText: `pH = ${fmt(base.approximationValid ? base.pHApprox : base.pH, 2)}`,
     explanation:
       `NH₃ + H₂O ⇌ NH₄⁺ + OH⁻. Sama aðferð og fyrir sýru, nema x er [OH⁻]: ` +
       `x = √(Kb · C) = ${formatScientific(base.hApprox, 3)} M, pOH = ${fmt(basePOH, 2)} ` +
       `og pH = 14,00 − pOH = ${fmt(14 - basePOH, 2)}. ` +
       `Ammóníakið hvarfast ${fmt(base.fractionDissociated * 100, 2)} %, vel innan 5 %.`,
-    misconception: `Ef svarið þitt var ${fmt(basePOH, 2)} þá er það pOH. x er styrkur OH⁻, svo −log x gefur pOH, og pH = 14,00 − pOH.`,
+    method: 'Sama aðferð og fyrir sýru, nema x er [OH⁻]: finndu pOH fyrst og breyttu því svo í pH.',
+    slips: [
+      {
+        value: basePOH,
+        mode: 'absolute',
+        text: 'Þetta er pOH. x er styrkur OH⁻, svo −log x gefur pOH, og pH = 14,00 − pOH.',
+      },
+    ],
     approximationValid: base.approximationValid,
   });
 
@@ -353,15 +426,31 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     answer: saltPH,
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pH, tveir aukastafir',
+    answerText: `pH = ${fmt(saltPH, 2)}`,
     explanation:
       'Klóríðjónin er samoka basi sterkrar sýru, svo hún hefur engin áhrif á pH: hún er meðjón. ' +
       `NH₄⁺ er samoka sýra ammóníaks: NH₄⁺ ⇌ NH₃ + H⁺, með Ka = Kw / Kb = ${sci(ammoniumKa)}. ` +
       `x = √(Ka · C) = ${formatScientific(salt.hApprox, 3)} M og pH = ${fmt(saltPH, 2)}. ` +
       'Lausn af salti er því ekki endilega hlutlaus: þetta er vatnsrof salta.',
-    misconception:
-      `Ef svarið þitt var ${fmt(kbAsKa, 2)} notaðirðu Kb ammóníaks sem Ka. Ka ammóníumjónarinnar er Kw / Kb. ` +
-      `Ef það var ${fmt(14 - saltPH, 2)} reiknaðirðu NH₄⁺ sem basa; hún gefur frá sér H⁺, svo lausnin er súr. ` +
-      'Ef það var 7 gerðirðu ráð fyrir að lausn af salti sé hlutlaus.',
+    method:
+      'Finndu fyrst hvor jónin hefur áhrif á pH og hvort hún er sýra eða basi. Fastinn hennar fæst úr Ka · Kb = Kw.',
+    slips: [
+      {
+        value: kbAsKa,
+        mode: 'absolute',
+        text: 'Hér var Kb ammóníaks notaður sem Ka. Ka ammóníumjónarinnar er Kw / Kb.',
+      },
+      {
+        value: 14 - saltPH,
+        mode: 'absolute',
+        text: 'Hér var NH₄⁺ reiknuð sem basi. Hún gefur frá sér H⁺, svo lausnin er súr.',
+      },
+      {
+        value: 7,
+        mode: 'absolute',
+        text: 'Lausn af salti er ekki endilega hlutlaus: önnur jónin hér er samoka sýra veiks basa.',
+      },
+    ],
     approximationValid: salt.approximationValid,
   });
 
@@ -377,10 +466,20 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       answer: p.answer,
       grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
       answerHint: 'pH, tveir aukastafir',
+      answerText: `pH = ${fmt(p.answer, 2)}`,
       explanation:
         `Klofnunarhlutfallið er ${fmt(p.percentDissociated, 2)} % — yfir 5 %, svo nálgunina má ekki nota hér. ` +
         `√(Ka · C) gefur pH = ${fmt(s.pHApprox, 2)}, en rétta svarið úr annars stigs jöfnunni er ${fmt(s.pH, 2)}.`,
-      misconception: `Ef þú svaraðir ${fmt(s.pHApprox, 2)} notaðirðu √(Ka · C). Það er nálgunin, og hún byggir á að x sé hverfandi miðað við C — en hér er x ${fmt(p.percentDissociated, 1)} % af C. Leystu x² + Ka·x − Ka·C = 0.`,
+      method:
+        'Finndu x og athugaðu klofnunarhlutfallið x/C áður en þú tekur logrann. Sé það yfir 5 % þarf að leysa x² + Ka·x − Ka·C = 0.',
+      slips: [
+        {
+          value: s.pHApprox,
+          mode: 'absolute',
+          text: `Þetta er það sem √(Ka · C) gefur. Það er nálgunin, og hún byggir á að x sé hverfandi miðað við C — en hér er x ${fmt(p.percentDissociated, 1)} % af C. Leystu x² + Ka·x − Ka·C = 0.`,
+        },
+        minusSlip(p.answer, 'pH', '[H⁺]'),
+      ],
       approximationValid: false,
     });
   }

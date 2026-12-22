@@ -182,15 +182,14 @@ describe('the apply set', () => {
     expect(gradeApply(p, Number(shown.replace(',', '.')))).toBe(true);
   });
 
-  it('names a misconception on every rule-breaking problem', () => {
+  it('names the skipped check on every rule-breaking problem', () => {
     // These are the ones whose wrong answer is diagnosable: a student who
-    // substituted √(Ka·C) lands on a specific number, and the feedback can say
-    // so. Where the wrong answer is not diagnosable the slot stays empty, per
-    // CLAUDE.md.
+    // substituted √(Ka·C) lands on a specific number, and a verdict on that
+    // number can say so. It is the first mistake each of them lists.
     for (const p of APPLY_PROBLEMS.filter((q) => !q.approximationValid)) {
-      expect(p.misconception, p.id).toBeTruthy();
       const s = solveWeakAcid(p.acid!.ka, p.concentration);
-      expect(p.misconception, p.id).toContain(s.pHApprox.toFixed(2).replace('.', ','));
+      expect(p.slips[0].value, p.id).toBeCloseTo(s.pHApprox, 12);
+      expect(p.slips[0].text, p.id).toMatch(/nálgunin/);
     }
   });
 
@@ -198,7 +197,7 @@ describe('the apply set', () => {
     // The repo-wide B9/B10 pass. A worked example printing 2.53 teaches a format
     // the graders reject.
     for (const p of APPLY_PROBLEMS) {
-      const text = [p.question, p.explanation, p.misconception ?? ''].join(' ');
+      const text = [p.question, p.explanation, p.method, ...p.slips.map((s) => s.text)].join(' ');
       const withDot = text.match(/\d+\.\d+/g);
       expect(withDot, `${p.id}: ${withDot?.join(', ')}`).toBeNull();
     }
@@ -280,9 +279,6 @@ describe('pKa', () => {
 describe('weak base and salt', () => {
   const base = APPLY_PROBLEMS.find((q) => q.id === 'apply-base')!;
   const salt = APPLY_PROBLEMS.find((q) => q.id === 'apply-salt')!;
-  const numbersIn = (text: string) =>
-    [...text.matchAll(/var (\d+(?:,\d+)?)/g)].map((m) => Number(m[1].replace(',', '.')));
-
   it('computes both answers from the engine and Appendix D.2', () => {
     const kb = APPENDIX_D2_BASES.ammonia.kb;
     expect(base.answer).toBeCloseTo(solveWeakBase(kb, base.concentration).pHApprox, 12);
@@ -295,13 +291,15 @@ describe('weak base and salt', () => {
     expect(gradeApply(salt, 7)).toBe(false);
   });
 
-  it('names only numbers that are graded wrong', () => {
+  it('names only mistakes whose number is graded wrong', () => {
     for (const p of [base, salt]) {
-      const named = numbersIn(p.misconception ?? '');
-      expect(named.length, p.id).toBeGreaterThan(0);
-      for (const n of named) expect(gradeApply(p, n), `${p.id}: ${n}`).toBe(false);
+      expect(p.slips.length, p.id).toBeGreaterThan(0);
+      for (const s of p.slips) expect(gradeApply(p, s.value), `${p.id}: ${s.value}`).toBe(false);
     }
-    expect(numbersIn(salt.misconception ?? '')).toHaveLength(3);
+    // The base read as pOH; the salt with Kb for Ka, read as a base, and as neutral.
+    expect(base.slips[0].value).toBeCloseTo(14 - base.answer, 12);
+    expect(salt.slips.map((s) => s.value)).toContain(7);
+    expect(salt.slips).toHaveLength(3);
   });
 
   it('accepts the answer rounded to two decimals', () => {

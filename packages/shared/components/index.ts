@@ -140,6 +140,10 @@ export { Presence, FadePresence } from './Transition';
 export { MenuCard, MenuProgress } from './GameMenu';
 export type { MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
 
+// The small parts a practice screen puts around the loop: the verdict group, the
+// neutral line under it, the unreadable-entry message, focus after "Reyna aftur"
+export { Verdict, VerdictDetail, EntryAlert, useRetryFocus, STEP_CHIP } from './Practice';
+
 // Practice - the parts every section screen is built from (docs/game-ux-standard.md)
 export {
   SectionBar,

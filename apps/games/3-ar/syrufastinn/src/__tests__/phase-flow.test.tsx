@@ -5,37 +5,54 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 
 /**
- * Kanna ends on "Áfram í Skilja" and Skilja on "Áfram í Æfa", and both used to
- * drop the student back on the menu instead — the button named a place it did
- * not go. `1-ar/reynsluformulur` and `1-ar/utfellingarhvorf` had the same defect
- * and the same fix. The phase screens are stood in for here, so the test is
- * about where each finish leads, not about playing the phases through.
+ * Kanna ends on "Áfram" and Skilja on "Byrja", and each goes on to the section
+ * that follows it; both used to drop the student back on the menu instead.
+ * `1-ar/reynsluformulur` and `1-ar/utfellingarhvorf` had the same defect and
+ * the same fix. Æfa and Beita end in their own result screen, which reports
+ * its count as it opens and leaves by its own button. The section screens are
+ * stood in for here, so the test is about where each finish leads, not about
+ * playing the sections through.
  */
 
 // Hoisted, because vi.mock factories run before the module body.
-const { stub } = vi.hoisted(() => {
-  type Props = { onComplete: () => void; onBack: () => void };
-  const stub = (heading: string, finish: string) =>
-    function Stub({ onComplete, onBack }: Props) {
+const { teaching, counted } = vi.hoisted(() => {
+  const teaching = (heading: string, finish: string) =>
+    function Stub({ onComplete, onBack }: { onComplete: () => void; onBack: () => void }) {
       return (
         <main>
-          <h2>{heading}</h2>
+          <h1>{heading}</h1>
           <button onClick={onComplete}>{finish}</button>
           <button onClick={onBack}>Til baka</button>
         </main>
       );
     };
-  return { stub };
+  const counted = (heading: string, correct: number, total: number) =>
+    function Stub({
+      onComplete,
+      onBack,
+    }: {
+      onComplete: (correct: number, total: number) => void;
+      onBack: () => void;
+    }) {
+      return (
+        <main>
+          <h1>{heading}</h1>
+          <button onClick={() => onComplete(correct, total)}>Sjá niðurstöður</button>
+          <button onClick={onBack}>Til baka í valmynd</button>
+        </main>
+      );
+    };
+  return { teaching, counted };
 });
 
 vi.mock('../components/ExploreScreen', () => ({
-  ExploreScreen: stub('Kanna-skjár', 'Áfram í Skilja'),
+  ExploreScreen: teaching('Kanna-skjár', 'Áfram'),
 }));
 vi.mock('../components/UnderstandScreen', () => ({
-  UnderstandScreen: stub('Skilja-skjár', 'Áfram í Æfa'),
+  UnderstandScreen: teaching('Skilja-skjár', 'Byrja'),
 }));
-vi.mock('../components/PracticeScreen', () => ({ PracticeScreen: stub('Æfa-skjár', 'Ljúka Æfa') }));
-vi.mock('../components/ApplyScreen', () => ({ ApplyScreen: stub('Beita-skjár', 'Ljúka Beita') }));
+vi.mock('../components/PracticeScreen', () => ({ PracticeScreen: counted('Æfa-skjár', 5, 7) }));
+vi.mock('../components/ApplyScreen', () => ({ ApplyScreen: counted('Beita-skjár', 10, 10) }));
 
 beforeEach(() => {
   localStorage.clear();
@@ -43,32 +60,39 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
-describe('the "Áfram í …" buttons go where they say', () => {
+describe('each section ends where its button says', () => {
   it('Kanna → Skilja → Æfa, each marked done on the menu', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
 
     fireEvent.click(ui.getByRole('button', { name: /Kanna/ }));
-    fireEvent.click(ui.getByRole('button', { name: 'Áfram í Skilja' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     expect(ui.getByRole('heading', { name: 'Skilja-skjár' })).toBeTruthy();
 
-    fireEvent.click(ui.getByRole('button', { name: 'Áfram í Æfa' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     expect(ui.getByRole('heading', { name: 'Æfa-skjár' })).toBeTruthy();
 
-    fireEvent.click(ui.getByRole('button', { name: 'Til baka' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(ui.getAllByText('✓ Lokið')).toHaveLength(2);
     unmount();
   });
 
-  it('Æfa and Beita still finish on the menu', () => {
+  it('Æfa and Beita stay on their result until the student leaves, and the menu has the count', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
 
     fireEvent.click(ui.getByRole('button', { name: /Æfa/ }));
-    fireEvent.click(ui.getByRole('button', { name: 'Ljúka Æfa' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Sjá niðurstöður' }));
+    // Reporting the count does not leave the section.
+    expect(ui.getByRole('heading', { name: 'Æfa-skjár' })).toBeTruthy();
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(ui.getByText('✓ 5 af 7 rétt')).toBeTruthy();
+
     fireEvent.click(ui.getByRole('button', { name: /Beita/ }));
-    fireEvent.click(ui.getByRole('button', { name: 'Ljúka Beita' }));
-    expect(ui.getAllByText('✓ Lokið')).toHaveLength(2);
+    fireEvent.click(ui.getByRole('button', { name: 'Sjá niðurstöður' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(ui.getByText('✓ 10 af 10 rétt')).toBeTruthy();
+    expect(ui.queryByText('✓ Lokið')).toBeNull();
     unmount();
   });
 });

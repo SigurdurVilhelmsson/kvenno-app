@@ -52,6 +52,23 @@ describe('the case forms in the data', () => {
     }
   );
 
+  it.each(COMPOUNDS.map((c) => [c.formula, c] as const))(
+    '%s — each form is one name, never two with a slash between',
+    (_formula, compound) => {
+      // Sucrose read `af súkrósa/sykri` inside every Stig 2 and 3 question until
+      // 2026-12-22: the label lost its slash on 2026-11-15 and the cases did not.
+      for (const form of [compound.name, compound.nameDative, compound.nameGenitive]) {
+        expect(form, form).not.toContain('/');
+      }
+    }
+  );
+
+  it('declines sucrose as the textbook does, in one word', () => {
+    expect(byFormula('C₁₂H₂₂O₁₁').name).toBe('Súkrósi');
+    expect(byFormula('C₁₂H₂₂O₁₁').nameDative).toBe('súkrósa');
+    expect(byFormula('C₁₂H₂₂O₁₁').nameGenitive).toBe('súkrósa');
+  });
+
   it('declines the names a student meets most, as the textbook does', () => {
     expect(byFormula('H₂O').nameDative).toBe('vatni');
     expect(byFormula('H₂O').nameGenitive).toBe('vatns');

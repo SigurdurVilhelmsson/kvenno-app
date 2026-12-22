@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /**
  * Drawings of tools that more than one virtual experiment puts on its bench
  * (`docs/game-ux-standard.md`, lab bench). A tool moves here when a second lab
@@ -20,6 +22,13 @@ export interface BalanceViewProps {
   size?: string;
   /** An earlier weighing, kept under the one shown now: "Tómt: 112,45 g". */
   earlier?: string;
+  /**
+   * A drawing of the game's own on the pan, in place of `onPan`: SVG in the
+   * balance's coordinates, where the pan's top is y = 44 and it runs from
+   * x = 18 to x = 122. For what only one game weighs (a heap of screws, a pile
+   * of carbon); something a second game weighs becomes an `OnPan` value.
+   */
+  load?: ReactNode;
 }
 
 /** The balance: a pan and its display, reading in grams. */
@@ -29,9 +38,11 @@ export function BalanceView({
   onPan = 'none',
   size = 'w-36 phone:w-28',
   earlier,
+  load,
 }: BalanceViewProps) {
+  const drawn = load ? 'none' : onPan;
   return (
-    <figure className={`mx-auto ${size}`} data-balance data-on-pan={onPan}>
+    <figure className={`mx-auto ${size}`} data-balance data-on-pan={load ? 'custom' : onPan}>
       {caption && (
         <figcaption className="text-center text-xs font-semibold text-warm-600">
           {caption}
@@ -43,7 +54,8 @@ export function BalanceView({
         role="img"
         aria-label={shown ? `Vog. Skjárinn sýnir ${shown} g.` : 'Vog. Ekkert er á henni enn.'}
       >
-        {onPan === 'powder' && (
+        {load}
+        {drawn === 'powder' && (
           <>
             <path d="M56 40 q14 -16 28 0 z" fill="#f5f5f4" stroke="#a8a29e" strokeWidth="1" />
             <path
@@ -55,10 +67,10 @@ export function BalanceView({
             />
           </>
         )}
-        {onPan !== 'none' && onPan !== 'powder' && (
+        {drawn !== 'none' && drawn !== 'powder' && (
           <>
-            {onPan === 'water' && <rect x="50" y="20" width="40" height="23" fill="#bae6fd" />}
-            {onPan === 'metal' && (
+            {drawn === 'water' && <rect x="50" y="20" width="40" height="23" fill="#bae6fd" />}
+            {drawn === 'metal' && (
               <rect x="58" y="29" width="24" height="14" rx="2" fill="#78716c" />
             )}
             <path
