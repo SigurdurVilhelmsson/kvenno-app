@@ -464,18 +464,21 @@ shared parts in `packages/shared/components/Practice/` build them:
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
   `LabField` is a field row and `BalanceView` the one balance every bench weighs on
   (`Practice/LabTools.tsx`); a tool a second bench needs moves there. `BalanceView` takes a `load`,
-  a drawing of the game's own for the pan (screws, a heap of carbon).
+  a drawing of the game's own for the pan (screws, a heap of carbon). `LabRecord` takes `dense`
+  for a table of four or more number columns: closer on a phone, a laptop unchanged.
 
 On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
 screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
 `ALIGNED` list to the standard; a game joins the list when it is reworked, and one screen of a game
-not yet moved joins `ALIGNED_FILES` (two benches in `2-ar/hess-law`, Varmabekkurinn and Tvær
-leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet, and that game's
-Kanna; Kanna in `1-ar/molmassi`: four predictions on counting by weighing, then Mólvogin, a balance
-that counts moles; a weighing there is a lab action, so focus stays on `Vigta`; and the practice
-Lengsta keðjan in `2-ar/organic-nomenclature`). The standard's table _Which games follow it_ says
-which games are there; the others are moved over in the order the courses teach them. A timed
-Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each keeps.
+not yet moved joins `ALIGNED_FILES` (three benches: Varmabekkurinn and Tvær leiðir in
+`2-ar/hess-law`, the second Hess's law with NaOH and saltsýra, beyond the class worksheet, and Ál
+og kopar in `1-ar/takmarkandi`, the class's limiting-reactant lab, group by group; Kanna in
+`2-ar/hess-law` and in `1-ar/molmassi`: four predictions on counting by weighing, then Mólvogin, a
+balance that counts moles; a weighing there is a lab action, so focus stays on `Vigta`; and the
+practice Lengsta keðjan in `2-ar/organic-nomenclature`). The standard's table _Which games follow
+it_ says which games are there; the others are moved over in the order the courses teach them. A
+timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
+keeps.
 
 ### Adding a new game
 

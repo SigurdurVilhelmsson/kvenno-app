@@ -1,16 +1,23 @@
 import { useState } from 'react';
 
-import { ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MoreGamesLink,
+  resultLabel as countLabel,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { AL_OG_KOPAR_TITLE, AlOgKopar } from './components/AlOgKopar';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 
 import './styles.css';
 
-type Screen = 'menu' | 'level1' | 'level2' | 'level3';
+type Screen = 'menu' | 'level1' | 'level2' | 'level3' | 'alOgKopar';
 
 type Level = 1 | 2 | 3;
 
@@ -40,6 +47,9 @@ interface Progress {
    * played before `level3Completed` existed. Never shown.
    */
   level3BestScore?: number;
+  /** The best run at the bench Ál og kopar, the class lab. Not one of the three levels. */
+  alOgKoparCorrect?: number;
+  alOgKoparTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -100,6 +110,23 @@ function App() {
 
   if (screen === 'level3') {
     return <Level3 onComplete={completeLevel(3)} onBack={() => setScreen('menu')} />;
+  }
+
+  // The bench shows its own result, so finishing it records the count and stays.
+  if (screen === 'alOgKopar') {
+    return (
+      <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white px-3 py-4 sm:p-4 phone:pt-2">
+        <AlOgKopar
+          onComplete={(correct, total) =>
+            updateProgress({
+              alOgKoparCorrect: Math.max(progress.alOgKoparCorrect ?? 0, correct),
+              alOgKoparTotal: total,
+            })
+          }
+          onBack={() => setScreen('menu')}
+        />
+      </main>
+    );
   }
 
   // Main Menu - Year 1: Orange/Amber theme
@@ -208,6 +235,23 @@ function App() {
                   </div>
                 </div>
               </button>
+
+              {/* The class lab as a bench: a card of its own, not a fourth level. */}
+              <MenuCard
+                tone="tilraun"
+                eyebrow="Tilraun"
+                icon="🧪"
+                data-level-card="alOgKopar"
+                onClick={() => setScreen('alOgKopar')}
+                title={AL_OG_KOPAR_TITLE}
+                subtitle="Verkleg æfing: Takmarkandi þáttur"
+                description="Æfðu þig fyrir verklegu æfinguna: vigtaðu ál og kopar(II)klóríð hópsins þíns, sjáðu hvað gerist í glasinu og fylltu út töflu verkseðilsins."
+                result={
+                  progress.alOgKoparTotal !== undefined
+                    ? countLabel(progress.alOgKoparCorrect ?? 0, progress.alOgKoparTotal)
+                    : null
+                }
+              />
             </div>
           </div>
 

@@ -204,8 +204,10 @@ The row is `LabField`. A balance is the shared `BalanceView` (`Practice/LabTools
 bench weighs on the same one; a tool a second bench needs moves there too. A bench that weighs
 something of its own (screws, a heap of carbon) draws it and passes it as `load`. A bench with two
 records (the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is
-named by its heading. A step that is worked out from numbers, with no tool to show, puts those
-numbers and the formulas where the apparatus was and passes `apparatusLabel`.
+named by its heading. A record with four or more number columns passes `dense`, which sets it
+closer on a phone and leaves a laptop as it was. A step that is worked out from numbers, with no
+tool to show, puts those numbers and the formulas where the apparatus was and passes
+`apparatusLabel`.
 
 A graded bench passes its verdict and its action row to `LabBench` as `feedback` and `actions`. On
 a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row
@@ -296,6 +298,7 @@ to the count.
 | --------------------------- | -------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                              |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
+| `1-ar/takmarkandi`          | Ál og kopar (the class lab) and its card aligned. Stig 1 to 3 are not.     |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?      |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |

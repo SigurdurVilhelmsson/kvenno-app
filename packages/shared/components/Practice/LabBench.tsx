@@ -206,6 +206,13 @@ export interface LabRecordProps {
   rows: LabRecordRow[];
   /** What the table records, read out with it. Defaults to "Mæliblað". */
   caption?: string;
+  /**
+   * For a record with four columns of numbers, as a table of an equation's four
+   * substances is. On a phone its cells sit closer and its text is a touch
+   * smaller under 375 px, so the whole table shows at 360 px with no sideways
+   * scroll. Nothing changes anywhere else.
+   */
+  dense?: boolean;
 }
 
 /**
@@ -213,26 +220,39 @@ export interface LabRecordProps {
  * in, with the worksheet's own columns. A cell stays empty until the student
  * has measured or worked out its value.
  */
-export function LabRecord({ rowHeading, columns, rows, caption = 'Mæliblað' }: LabRecordProps) {
+export function LabRecord({
+  rowHeading,
+  columns,
+  rows,
+  caption = 'Mæliblað',
+  dense = false,
+}: LabRecordProps) {
   // The heading names the table, so two records on one bench can be told apart.
   const headingId = useId();
+  const cell = dense ? 'py-1.5 px-2 phone:px-1' : 'py-1.5 px-2';
+  const heading = dense ? 'py-1.5 pr-2 phone:pr-1' : 'py-1.5 pr-2';
   return (
-    <section className="bg-white rounded-xl shadow-lg p-4 phone:p-3" data-lab-record>
+    <section
+      className={`bg-white rounded-xl shadow-lg p-4 ${dense ? 'phone:p-2' : 'phone:p-3'}`}
+      data-lab-record
+    >
       <h2 id={headingId} className="text-sm font-bold uppercase tracking-wide text-warm-600 mb-2">
         {caption}
       </h2>
       <div className="overflow-x-auto">
         <table
           aria-labelledby={headingId}
-          className="w-full text-sm text-left border-collapse phone:text-xs"
+          className={`w-full text-sm text-left border-collapse ${
+            dense ? 'phone:text-[length:clamp(11px,3.2vw,12px)]' : 'phone:text-xs'
+          }`}
         >
           <thead>
             <tr className="border-b-2 border-warm-300 text-warm-700 align-bottom">
-              <th scope="col" className="py-1.5 pr-2 font-semibold">
+              <th scope="col" className={`${heading} font-semibold`}>
                 {rowHeading}
               </th>
               {columns.map((column) => (
-                <th key={column.key} scope="col" className="py-1.5 px-2 font-semibold">
+                <th key={column.key} scope="col" className={`${cell} font-semibold`}>
                   {column.label}
                 </th>
               ))}
@@ -245,7 +265,7 @@ export function LabRecord({ rowHeading, columns, rows, caption = 'Mæliblað' }:
                 className={`border-b border-warm-200 ${row.current ? 'bg-orange-50' : ''}`}
                 {...(row.current ? { 'aria-current': 'true' as const } : {})}
               >
-                <th scope="row" className="py-1.5 pr-2 font-semibold text-warm-800">
+                <th scope="row" className={`${heading} font-semibold text-warm-800`}>
                   {row.label}
                 </th>
                 {columns.map((column) => {
@@ -254,7 +274,7 @@ export function LabRecord({ rowHeading, columns, rows, caption = 'Mæliblað' }:
                   return (
                     <td
                       key={column.key}
-                      className={`py-1.5 px-2 tabular-nums ${empty ? 'text-warm-400' : 'text-warm-900'}`}
+                      className={`${cell} tabular-nums ${empty ? 'text-warm-400' : 'text-warm-900'}`}
                     >
                       {empty ? <span aria-label="óútfyllt">·</span> : value}
                     </td>

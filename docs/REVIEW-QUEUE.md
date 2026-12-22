@@ -2198,6 +2198,102 @@ drafted every word.
 - [ ] With a screen reader: the picture of the two routes reads its three values, or says which is
       not measured yet; the two bars read as a comparison without the number for hvarf 3.
 
+### C40. Ál og kopar: the limiting-reactant lab as a bench in Takmarkandi hvarfefni (2026-12-22)
+
+The fourth card on the game's menu, the class lab _Verkleg æfing: Takmarkandi þáttur_ (EFNA2MH03).
+The student picks their group from the worksheet's table, weighs out kopar(II)klóríð and ál,
+dissolves the salt, puts the ál in and fills in the worksheet's table line by line. Nine graded
+items and one prediction. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **Is the kopar(II)klóríð on the shelf CuCl₂ or CuCl₂·2H₂O?** The bench takes it as the
+      worksheet writes it, CuCl₂, 134,45 g/mól. The dihydrate is 170,48 g/mól. With it every
+      group's moles of salt change, and group 3's limiting reactant becomes the salt instead of
+      the ál; the other five groups keep theirs. For the dihydrate speaks the worksheet's own
+      sentence that water forms and need not be written in the equation. For CuCl₂ speak the
+      group masses: only with 134,45 do three groups get each limiting reactant, with group 3 as
+      the close case. The jar tells: a brown or yellow-brown powder is CuCl₂, blue-green crystals
+      are the dihydrate. The formula stands in one place in the code (`WEIGHED_SALT`).
+- [ ] **The six groups and their masses** are the worksheet's table: 1,00, 0,50, 0,25, 0,50, 1,00
+      and 0,25 g of ál against 2,00, 2,00, 2,00, 6,00, 5,00 and 6,00 g of salt. Say if the table
+      in use differs.
+- [ ] **The molar masses**, to two decimals from the platform's atomic masses: Al 26,98, Cu 63,55,
+      CuCl₂ 134,45 and AlCl₃ 133,33 g/mól. The student works out the last two and is held to
+      0,25 %, so a sum from a table with one decimal still passes.
+- [ ] **A calculated answer may be 3 % off.** Rounding each line to two figures moves an answer by
+      up to 2,8 %; the nearest wrong method is 6,8 % off.
+- [ ] **Moles print with three significant figures and grams with two decimals**; what is left
+      of the reactant in excess is a difference and keeps the decimals of the coarser of its two
+      terms (group 3: 0,0149 − 0,0139 = 0,0010). Each line is worked out from the line above as
+      printed, so it can be redone by hand.
+- [ ] **The row heads follow the worksheet with its square brackets turned into parentheses:**
+      `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
+      `Mól í lokin (mól)` and `Massi í lok (g)`.
+- [ ] **`takmarkandi hvarfefni` where the worksheet says `takmarkandi þáttur`.** The bench keeps
+      the worksheet's title as a name and uses the governed term in its own sentences. Say if the
+      worksheet's word should stand on the bench too.
+- [ ] **The second item asks what settles on the ál**, after the four lab actions, with the glass
+      described only by what is seen. Its options are álklóríð, kopar, kopar(II)klóríð and ál.
+- [ ] **The prediction** stands once the limiting reactant is known and before the changes are
+      worked out: what the glass looks like next lesson if the reaction runs to its end. It
+      takes the solution as colourless when the salt is used up and as lighter blue-green when
+      ál runs out. Say if that is what the class sees, and whether the glass does run to its
+      end by the next lesson.
+- [ ] **The mass of AlCl₃ at the end is named `fræðilegar heimtur`** in the last item's note and
+      on the result screen, as the worksheet's second question asks for it.
+- [ ] **An entry that cannot be read, or is rounded too far to mark, is asked for again and uses
+      no try**, as on the levels moved onto the standard. Varmabekkurinn and Tvær leiðir use a
+      try. Say which the benches should do.
+- [ ] **The menu shows the best run**, and the bench is never marked done.
+
+**Wording to read**
+
+- [ ] **The name `Ál og kopar`**, the card's subtitle `Verkleg æfing: Takmarkandi þáttur` and its
+      description, which says `töflu verkseðilsins`. Say if the class calls the sheet a
+      `verkseðill`.
+- [ ] **The opening page:** `Veldu hópinn þinn.` and
+      `Hóparnir vigta mismikið, eins og á verkseðlinum. Bekkurinn fylgir þínum hópi.`
+- [ ] **The four lab actions:** `Vigta kopar(II)klóríðið`, `Leysa upp í vatninu`, `Vigta álið` and
+      `Setja álið út í lausnina`.
+- [ ] **The status lines under the bench:** `Vogin er tóm og bikarglasið líka.`,
+      `Vogin sýnir 2,00 g af kopar(II)klóríði.`,
+      `Kopar(II)klóríðið er uppleyst í 100 mL af vatni. Lausnin er blágræn.`,
+      `Vogin sýnir 1,00 g af áli.` and `Rauðbrúnt efni sest á álið og lausnin hitnar.`
+- [ ] **What a screen reader hears for the glass:**
+      `Bikarglas með blágrænni lausn. Rauðbrúnt efni sest á álið.`,
+      `Bikarglas með ljósblágrænni lausn. Á botninum er aðeins kopar.` and
+      `Bikarglas með litlausri lausn. Á botninum er ál, þakið kopar.`
+- [ ] **The nine task lines and their notes**, such as
+      `Skrifaðu efnajöfnu hvarfsins og stilltu hana.`,
+      `Hve mörg mól af hvoru hvarfefni eyðast í hvarfinu?` and
+      `Reiknaðu massa efnanna sem eru í glasinu í lokin.`
+- [ ] **The hints after a first wrong try**, above all
+      `Efnin hvarfast ekki í hlutföllunum 1 : 1. Notaðu stuðlana úr stilltu jöfnunni.`,
+      `Tölustafirnir eru réttir en komman er ekki á réttum stað.`,
+      `Tölurnar eru réttar en hafa víxlast á milli reitanna.` and the equation's, which begins
+      `Jafnan er ekki stillt:` and lists each element with its count on both sides.
+- [ ] **The lines that ask again:**
+      `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 0,025.` and
+      `Þetta er of gróft námundað til að meta það. Skráðu mólfjöldann með þremur markverðum stöfum.`
+- [ ] **The reasons under the limiting-reactant options**, such as
+      `Deildu mólfjölda hvors hvarfefnis með stuðli þess í jöfnunni og berðu saman.`
+- [ ] **The prediction:** `Hvernig lítur glasið út ef hvarfið gengur til enda?`, its four options,
+      the captions `Núna` and `Í næstu kennslustund`, and the two explanations, which end
+      `Berðu þetta saman við glasið ykkar í næstu kennslustund.`
+- [ ] **The small table's caption `Af mæliblaðinu`** and the result screen's lines:
+      `Spáin telst ekki með.` and
+      `Hjá hópi 1 var CuCl₂ takmarkandi hvarfefnið og fræðilegar heimtur álklóríðs voru 1,32 g.`
+
+**Hand checks**
+
+- [ ] Play one group of each kind (1 and 3) on a phone and on a school laptop (1366 by 768): the
+      equation's steppers, the four lab actions, the typed items with the keyboard up, and the
+      prediction's two glasses.
+- [ ] With a screen reader: the group table reads each line whole; the atom table reads its
+      counts; the line that asks again is announced; the Mæliblað reads with its row and column
+      heads.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
