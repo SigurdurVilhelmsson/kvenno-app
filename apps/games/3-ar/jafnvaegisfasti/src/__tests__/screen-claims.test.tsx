@@ -38,13 +38,16 @@ describe("Kanna's counter", () => {
     // used to read 0/4 beside it, and a student who tried the other three was
     // held at 3/4 until they tapped the one already chosen.
     render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
-    expect(screen.getByText(/Prófaðu allar fjórar blöndurnar \(1\/4\)/)).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Prófaðu allar fjórar blöndurnar (1/4)');
+    // No button stands there that cannot be pressed: the line is in its place.
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
 
     for (const preset of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
       fireEvent.click(screen.getByText(preset));
     }
-    const done = screen.getByRole('button', { name: 'Áfram í Skilja' }) as HTMLButtonElement;
+    const done = screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
     expect(done.disabled).toBe(false);
+    expect(screen.queryByRole('status')).toBeNull();
     expect(screen.getByText('Tókstu eftir þessu?')).toBeTruthy();
   });
 });

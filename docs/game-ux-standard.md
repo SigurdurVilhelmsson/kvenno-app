@@ -61,7 +61,9 @@ Under the bar a section is one of six things.
 
 **A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
 `Áfram` when another page follows. A practice that can be opened before its topic has been taught
-opens with one (teach before test).
+opens with one (teach before test). A page whose point is to try things (Kanna) shows a line where
+the button will stand, saying what is left to try (`Prófaðu allar fjórar blöndurnar (2/4)`), and
+the button once all of it has been tried. Its own controls are grey, and nothing on it is graded.
 
 **A prediction** (`PredictionStep`). The student is asked what will happen before seeing it:
 
@@ -111,6 +113,19 @@ step is the exception, since a number cannot be found by trying: its second wron
 values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
 column). A right step opens the next at once, with a line saying so (`Massasúlan er rétt.`).
 
+A step with two options has no second try: the other option is the answer, so `Reyna aftur` would
+hand it over. It is checked once with `Athuga`, the verdict gives the reason, and the next step
+opens under it (the direction and the five per cent question in Jafnvægisfastinn's Beita). An item
+of several steps counts only when every step was right. It shows one verdict panel at a time: once
+a later step has been checked, the earlier step's reason stays as a plain blue line. On a phone a
+verdict that explains a table stands over the table, so the table is right above the field the
+next answer is typed in, and both are on screen with a keyboard up.
+
+A section with several tasks (Jafnvægisfastinn's Æfa has four) is one run. The bar counts over all
+of its items, the task chips are grey and can be opened in any order, and there is one result
+screen. A task's last item reads `Sjá niðurstöður` only when the other tasks are done; otherwise
+it reads `Næsta` and opens the next task.
+
 **A timed mode** (Keppnishamur). A game's timed, scored mode keeps what makes it a competition:
 the clock, the points and the streak, one try at each item, and the answer printed with the verdict.
 The rest is the practice loop. The bar is named for the mode and the section (`Keppnishamur: Stig
@@ -152,7 +167,9 @@ A bench built for a class lab uses that lab's substances, tools and amounts. Whe
 **Nærmynd** (`docs/particle-view-template.md`). The bar says `Nærmynd` and its position is the
 scene. The numbered scene chips stay under the heading, in neutral grey. The row under the view is
 a grey `Fyrra skref` and the orange `Áfram`; on the last scene the orange button is `Til baka í
-valmynd`. Nothing in a Nærmynd is graded.
+valmynd`. Nothing in a Nærmynd is graded. A Nærmynd that is one view driven by a slider, with no
+scenes, has the bar without a position, and its play button is grey: `Spila`, and `Stöðva` while it
+runs (Jafnvægisfastinn).
 
 ### 3. Result
 
@@ -179,6 +196,7 @@ One word for one job, in every game.
 | Start practice after a teaching page  | `Byrja`                              |
 | Go on inside teaching or a prediction | `Áfram`                              |
 | Go back one scene in a Nærmynd        | `Fyrra skref`                        |
+| Run a view by itself, and stop it     | `Spila` / `Stöðva`                   |
 | Commit a prediction                   | `Sjá hvað gerist`                    |
 | A prediction that held, or did not    | `Spáin stóðst` / `Spáin stóðst ekki` |
 | The result                            | `N af M rétt`, or `Lokið`            |
@@ -222,15 +240,16 @@ to the count.
 
 ## Which games follow it
 
-| Game                         | State on 2026-12-22                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| `1-ar/stilla-efnajofnur`     | Aligned: menu, levels, Kanna, both practices.                                         |
-| `1-ar/reynsluformulur`       | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                             |
-| `1-ar/dimensional-analysis`  | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not.           |
-| `2-ar/hess-law`              | Kanna, Varmabekkurinn and their menu cards aligned. The levels and Varmamælingar not. |
-| `3-ar/gas-law-challenge`     | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.                   |
-| The other seven year-3 games | Menu cards only (`MenuCard`, 2026-11-17).                                             |
-| The other fourteen           | Not yet.                                                                              |
+| Game                        | State on 2026-12-22                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                                         |
+| `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                             |
+| `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not.           |
+| `2-ar/hess-law`             | Kanna, Varmabekkurinn and their menu cards aligned. The levels and Varmamælingar not. |
+| `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.                   |
+| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.            |
+| The other six year-3 games  | Menu cards only (`MenuCard`, 2026-11-17).                                             |
+| The other fourteen          | Not yet.                                                                              |
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
 game changes once and not twice.

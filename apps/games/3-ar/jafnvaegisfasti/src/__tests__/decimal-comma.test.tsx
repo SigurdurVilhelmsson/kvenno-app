@@ -5,10 +5,21 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import {
+  checkExtent,
+  checkRule,
+  checkWay,
+  onward,
+  openAefa,
+  playAefaRight,
+  RULE_YES,
+  wayOf,
+} from './play';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { SkiljaScreen } from '../components/SkiljaScreen';
+import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
  * Every number a student reads in this game is written with the decimal comma.
@@ -43,7 +54,7 @@ describe('the decimal comma on screen', () => {
     for (let step = 0; step < 5; step += 1) {
       expectCommaOnly(`Skilja step ${step + 1}`);
       if (step === 2) expect(document.body.textContent).toContain('R = 0,0821');
-      fireEvent.click(screen.getByText(step === 4 ? 'Áfram í Æfa' : 'Næsta'));
+      fireEvent.click(screen.getByText(step === 4 ? 'Byrja' : 'Áfram'));
     }
   });
 
@@ -69,10 +80,29 @@ describe('the decimal comma on screen', () => {
     }
     cleanup();
 
+    // Every Beita problem, at every step, with the verdicts and the worked lines.
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    expectCommaOnly('Beita, direction step');
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
-    expectCommaOnly('Beita, extent step');
+    for (const problem of BEITA_PROBLEMS) {
+      expectCommaOnly(`Beita ${problem.id}, direction step`);
+      checkWay(wayOf(problem));
+      expectCommaOnly(`Beita ${problem.id}, extent step`);
+      checkExtent(problem);
+      expectCommaOnly(`Beita ${problem.id}, with x`);
+      if (screen.queryByRole('radio', { name: RULE_YES })) {
+        checkRule(problem);
+        expectCommaOnly(`Beita ${problem.id}, the rule's verdict`);
+      }
+      onward();
+    }
+    expect(document.body.textContent).toContain(
+      `${BEITA_PROBLEMS.length} af ${BEITA_PROBLEMS.length} rétt`
+    );
+  });
+
+  it('Æfa prints no full-stop decimal in any verdict or worked line', () => {
+    openAefa();
+    playAefaRight();
+    expectCommaOnly('Æfa, the result');
   });
 });
 

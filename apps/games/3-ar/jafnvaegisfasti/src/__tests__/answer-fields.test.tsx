@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { gradeScientific } from '@shared/utils';
 
+import { clockPastNextGuard } from './next-guard-clock';
+import { checkWay, DIRECTION_LABEL, FORWARD, panelText } from './play';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
@@ -25,6 +27,9 @@ import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
  * which is the same leak one field over. The check is 5 %, wider than any
  * tolerance the game grades at, so a nearby answer added later is caught too.
  */
+
+// The buttons a check brings in ignore a press within 400 ms; these tests press at once.
+clockPastNextGuard();
 
 afterEach(cleanup);
 
@@ -85,7 +90,7 @@ describe('no answer field shows an answer as its example', () => {
       if (step.reversed) fireEvent.click(within(cards[i]).getByText('Snúa við'));
       if (step.factor !== 1) fireEvent.click(within(cards[i]).getByText(String(step.factor)));
     });
-    fireEvent.click(screen.getByText('Athuga jöfnuna'));
+    fireEvent.click(screen.getByText('Athuga'));
     expectNotAnAnswer(
       'coupled placeholder',
       placeholders(),
@@ -95,7 +100,7 @@ describe('no answer field shows an answer as its example', () => {
 
   it('Beita', () => {
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
+    checkWay(FORWARD);
     expectNotAnAnswer(
       'Beita placeholder',
       placeholders(),
@@ -107,10 +112,10 @@ describe('no answer field shows an answer as its example', () => {
 });
 
 describe('an empty check is not an answer', () => {
-  // Kc→Kp grades once and then shows the answer. An empty "Athuga" used to be
-  // that one attempt: the fields locked, Kp was printed, and the message above
-  // it said "Fylltu í báða reitina" about two fields that could no longer be
-  // filled. The coupled task and Beita already let an empty check be retried.
+  // An empty "Athuga" used to be Kc→Kp's one attempt: the fields locked, Kp
+  // was printed, and the message above it said "Fylltu í báða reitina" about
+  // two fields that could no longer be filled. It is not a try: the fields
+  // stay open, and neither of the two tries is spent.
   it('Kc → Kp keeps the fields open and the answer hidden', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByText('Kc yfir í Kp'));
@@ -121,7 +126,8 @@ describe('an empty check is not an answer', () => {
     const exponent = screen.getByLabelText('Veldisvísir') as HTMLInputElement;
     expect(mantissa.disabled, 'the fields it asks to be filled are locked').toBe(false);
     expect(exponent.disabled).toBe(false);
-    expect(screen.queryByText('Næsta dæmi'), 'an empty check moved on').toBeNull();
+    expect(screen.queryByRole('button', { name: 'Næsta' }), 'an empty check moved on').toBeNull();
+    expect(panelText(), 'an empty check was given a verdict').toBe('');
     expect(
       document.body.textContent,
       'an empty check printed the answer it was meant to be asked for'
@@ -135,8 +141,18 @@ describe('an empty check is not an answer', () => {
     });
     fireEvent.change(exponent, { target: { value: String(power) } });
     fireEvent.click(screen.getByText('Athuga'));
-    expect(screen.getByText('Rétt.')).toBeTruthy();
-    expect(screen.getByText('Næsta dæmi')).toBeTruthy();
+    expect(panelText()).toContain('Rétt!');
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('Beita keeps the field for x open, and spends no try', () => {
+    render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    checkWay(FORWARD);
+    fireEvent.click(screen.getByText('Athuga'));
+    expect(screen.getByText(/Fylltu í báða reitina/)).toBeTruthy();
+    expect((screen.getByLabelText('Tala') as HTMLInputElement).disabled).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Rétt svar/);
   });
 });
 
@@ -154,7 +170,7 @@ describe('every answer row says what it is an answer for', () => {
 
   it('Beita names its row by the unknown', () => {
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
+    checkWay(FORWARD);
     const row = screen.getByRole('group', { name: 'x =' });
     expect(within(row).getByLabelText('Tala')).toBeTruthy();
   });
@@ -175,6 +191,16 @@ describe('every choice says whether it is chosen', () => {
     fireEvent.click(second);
     expect(pressed(first)).toBe('false');
     expect(pressed(second)).toBe('true');
+  });
+
+  it('Spá fyrir um stefnu marks the direction chosen, one of a group', () => {
+    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    fireEvent.click(screen.getByText('Spá fyrir um stefnu'));
+    const group = screen.getByRole('radiogroup', { name: 'Hvora áttina gengur hvarfið?' });
+    const radios = within(group).getAllByRole('radio');
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false']);
+    fireEvent.click(within(group).getByRole('radio', { name: DIRECTION_LABEL.afturabak }));
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
   });
 
   it('Skrifa stæðuna marks the species picked', () => {

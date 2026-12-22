@@ -1320,6 +1320,48 @@ stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærm
       at 360 by 640. With a screen reader: after `Athuga` focus is on the verdict, and after
       `Reyna aftur` on the answer card's heading.
 
+**Jafnvægisfastinn (2026-12-22)**
+
+- [ ] **Wording to read.** Æfa, a wrong first try at the expression: `Það vantar efni í stæðuna.
+Öll gös og uppleyst efni eiga heima í henni.`, `Ekki eiga öll efnin sem þú valdir heima í
+stæðunni. Föst efni og hreinir vökvar eru ekki í henni.` and `Sumt vantar og sumt sem þú valdir á
+ekki heima í stæðunni. Gös og uppleyst efni eru í henni, föst efni og hreinir vökvar ekki.` At
+      the direction: `Þú valdir áfram. Þá þyrfti Q að vera minna en K.` (and the two like it), then
+      `Reiknaðu Q úr styrkjunum og berðu það saman við K.` The answers a second wrong try prints:
+      `Rétt svar: H₂ (g), I₂ (g), HI (g).`, `Rétt svar: Áfram (til hægri).`, `Rétt svar: Kp = …`,
+      `Rétt svar: K = …` and in Beita `Rétt svar: x = …`. Tengd jafnvægi after a second wrong
+      equation: `Þessi jafna er ekki markjafnan heldur. Réttu aðgerðirnar eru nú valdar hér fyrir
+ofan. Nú fastinn: …`, and `Réttu aðgerðirnar eru valdar hér fyrir ofan.` Kanna's button reads
+      `Áfram` (was `Áfram í Skilja`), and Skilja's `Áfram` and `Byrja` (were `Næsta` and `Ljúka`).
+- [ ] **The direction question.** Beita asked `hvora áttina gengur hvarfið?` in its text; the same
+      words now name the two options there and the three in Æfa, where the third is `Þegar í
+jafnvægi`. Say if Æfa wants a question that does not presuppose two directions.
+- [ ] **The second try replaces decision 95's way out.** A wrong equation in Tengd jafnvægi used
+      to offer `Sýna svarið og halda áfram` at once. Now it has `Reyna aftur`, and a second wrong
+      one sets the operations for the student; the item then does not count, and the student still
+      works out K.
+- [ ] **A step with two options has no second try**: Beita's direction and its five per cent
+      question. The other option would be the answer. Decision 96 graded the direction while both
+      buttons moved on; now it is chosen, then checked with `Athuga`. The standard says this for
+      every game.
+- [ ] **A Beita item counts only when every step was right** (the direction, x before it was
+      printed, and the five per cent question where it is asked), so Beita ends in `N af 11 rétt`.
+      A wrong direction followed by a right x counts nothing. Say if the steps should count one by
+      one instead.
+- [ ] **Æfa has one result over its four tasks**, `N af 26 rétt`, and its bar counts 1 to 26. The
+      four tasks no longer end one by one.
+- [ ] **The menu keeps the best count** of Æfa and of Beita, and shows `Lokið` for a section
+      finished before this change, since no count was saved then.
+- [ ] **Nothing is marked done by reading.** Kanna shows `Prófaðu allar fjórar blöndurnar (2/4)`
+      as a line until all four have been tried, then `Áfram`; it used to be a disabled button with
+      those words.
+- [ ] **Hand checks.** Play Æfa's four tasks and two Beita problems on a phone, on a phone on its
+      side and on a school laptop. In the browser checks at 360 by 640 the problem, the table, the
+      field and the verdict shared a screen at each Beita step, and at 1366 by 768 a whole Beita
+      item fits one screen with the step beside the table. With a screen reader: each option list
+      reads its question, after `Athuga` focus is on the verdict, and after `Reyna aftur` on the
+      options or the field.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The

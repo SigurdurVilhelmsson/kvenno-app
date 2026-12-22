@@ -420,7 +420,9 @@ export interface ScreenTopOptions {
   /**
    * Start the new screen at the top of the page at any width, not only on a
    * phone. Only for a game whose own helper already did that on every screen
-   * swap (nafnakerfid's `scrollPageToTop`), so a desktop user keeps it. The
+   * swap (nafnakerfid's `scrollPageToTop`), so a desktop user keeps it, or whose
+   * menu is taller than a laptop screen, where a section opened from its last
+   * cards would start with its title under the header (Einingagreining). The
    * reveal of `target` stays phone-only: on desktop the page goes to the top,
    * as it did, and only focus moves to the target.
    */

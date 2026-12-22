@@ -1,8 +1,17 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { BeitaScreen } from '../components/BeitaScreen';
+import {
+  BACKWARD,
+  checkExtent,
+  checkWay,
+  choose,
+  FORWARD,
+  openBeitaProblem as openProblem,
+  panelText,
+  RULE_YES,
+} from './play';
 import { BEITA_PROBLEMS, DIRECTION_PROBLEMS } from '../data/problems';
 
 /**
@@ -12,34 +21,17 @@ import { BEITA_PROBLEMS, DIRECTION_PROBLEMS } from '../data/problems';
  * because ch. 13 has the example). Both direction buttons moved on with no
  * verdict, and all ten problems started with no products, so Q = 0 and the
  * answer was `Áfram` every time: a student could learn to press the first
- * button. Now the Q-against-K line opens with `Rétt.` or `Ekki rétt.`, and the
- * book's Tilraun 2 — the water-gas mixture its worked example says runs
- * backwards — is a Beita problem, with x asked for as a size and the signs in
- * the change column turned round.
+ * button. Now the direction is chosen and checked with Athuga, its verdict
+ * says `Rétt!` or `Rangt` with Q against K under it, and the book's Tilraun 2
+ * — the water-gas mixture its worked example says runs backwards — is a Beita
+ * problem, with x asked for as a size and the signs in the change column
+ * turned round.
  */
 
 // "Næsta" ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
 
 afterEach(cleanup);
-
-const FORWARD = 'Áfram — myndefnin aukast';
-const BACKWARD = 'Afturábak — hvarfefnin aukast';
-
-/** Walk the screen to `index` by playing each earlier problem to the end. */
-function openProblem(index: number) {
-  render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-  for (let i = 0; i < index; i += 1) {
-    fireEvent.click(screen.getByText(FORWARD));
-    fireEvent.click(screen.getByText('Athuga'));
-    fireEvent.click(screen.getByText('Sýna svarið og halda áfram'));
-    // NH₄Cl skips the five per cent question (decision 97 (a)), so it is answered only where
-    // it is asked.
-    const rule = screen.queryByText(/nálgunin hefði dugað/i);
-    if (rule) fireEvent.click(rule);
-    fireEvent.click(screen.getByText(/Næsta dæmi|Ljúka/));
-  }
-}
 
 /** The change-column cell of the table row for `formula`. */
 function changeOf(formula: string): string {
@@ -51,18 +43,31 @@ function changeOf(formula: string): string {
 }
 
 describe('the direction step', () => {
-  it('says Rétt. for the direction Q gives', () => {
-    expect(BEITA_PROBLEMS[0].result.direction).toBe('afram');
+  it('grades nothing until Athuga is pressed', () => {
     openProblem(0);
-    fireEvent.click(screen.getByText(FORWARD));
-    expect(screen.getByText('Rétt.')).toBeTruthy();
+    const check = screen.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
+    expect(check.disabled).toBe(true);
+    choose(FORWARD);
+    expect(check.disabled).toBe(false);
+    expect(panelText()).toBe('');
   });
 
-  it('says Ekki rétt. for the other one, and still moves on', () => {
+  it('says Rétt! for the direction Q gives', () => {
+    expect(BEITA_PROBLEMS[0].result.direction).toBe('afram');
     openProblem(0);
-    fireEvent.click(screen.getByText(BACKWARD));
-    expect(screen.getByText('Ekki rétt.')).toBeTruthy();
+    checkWay(FORWARD);
+    expect(panelText()).toContain('Rétt!');
+    expect(panelText()).toContain('svo hvarfið gengur áfram');
+  });
+
+  it('says Rangt for the other one, says which way it goes, and still moves on', () => {
+    openProblem(0);
+    checkWay(BACKWARD);
+    expect(panelText()).toContain('Rangt');
+    expect(panelText()).toContain('svo hvarfið gengur áfram');
     expect(screen.getByLabelText('Tala')).toBeTruthy();
+    // One of two: a second try would be no try.
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 });
 
@@ -85,8 +90,9 @@ describe('the problem that runs backwards', () => {
 
   it('marks Afturábak right and turns the signs in the change column round', () => {
     openProblem(index);
-    fireEvent.click(screen.getByText(BACKWARD));
-    expect(screen.getByText('Rétt.')).toBeTruthy();
+    checkWay(BACKWARD);
+    expect(panelText()).toContain('Rétt!');
+    expect(panelText()).toContain('svo hvarfið gengur afturábak');
     expect(changeOf('CO')).toBe('+x');
     expect(changeOf('H₂O')).toBe('+x');
     expect(changeOf('CO₂')).toBe('−x');
@@ -94,19 +100,15 @@ describe('the problem that runs backwards', () => {
   });
 
   it('asks for x as a size, and accepts it', () => {
-    const x = Math.abs(BEITA_PROBLEMS[index].result.extent);
-    const power = Math.floor(Math.log10(x));
     openProblem(index);
-    fireEvent.click(screen.getByText(BACKWARD));
-    fireEvent.change(screen.getByLabelText('Tala'), {
-      target: { value: (x / 10 ** power).toFixed(3).replace('.', ',') },
-    });
-    fireEvent.change(screen.getByLabelText('Veldisvísir'), { target: { value: String(power) } });
-    fireEvent.click(screen.getByText('Athuga'));
-    // A correct x goes straight to the verdict: no five per cent question, since every
+    checkWay(BACKWARD);
+    checkExtent(BEITA_PROBLEMS[index]);
+    // A correct x is the item's last verdict: no five per cent question, since every
     // species is present at the start, and no percentage of a starting amount that grows.
-    expect(screen.queryByText(/nálgunin hefði dugað/)).toBeNull();
+    expect(panelText()).toContain('Rétt!');
+    expect(screen.queryByRole('radio', { name: RULE_YES })).toBeNull();
     expect(screen.getByText(/nálgunin á ekki við/)).toBeTruthy();
     expect(screen.queryByText(/Stærsta breytingin/)).toBeNull();
+    expect(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })).toBeTruthy();
   });
 });
