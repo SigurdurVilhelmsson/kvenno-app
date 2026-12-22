@@ -123,7 +123,7 @@ describe('PracticeActions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     pastGuard();
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
-    // Athuga has just come back where the finger is, with the old answer still in place.
+    // Athuga is back where the finger is, over the answer that was wrong.
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
@@ -132,24 +132,10 @@ describe('PracticeActions', () => {
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
 
-  it('drops the second tap of a double tap on Næsta', () => {
+  it('takes a first Athuga at once', () => {
     render(<Loop />);
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-    pastGuard();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
-    expect(screen.getByTestId('state').textContent).toBe('1:0:false');
-    // The next item's Athuga is where Næsta was.
-    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
-    pastGuard();
-    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
-  });
-
-  it('checks at once on a screen that has just opened', () => {
-    render(<Loop />);
-    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
 
   it('drops the second tap of a double tap on Athuga', () => {
@@ -168,6 +154,20 @@ describe('PracticeActions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.getByRole('button', { name: 'Sjá niðurstöður' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+  });
+
+  it('drops the second tap of a double tap on Næsta', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    expect(screen.getByTestId('state').textContent).toBe('1:0:false');
+    // The next item's Athuga is where Næsta was, over an item nobody has read.
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
   });
 
   it('disables Athuga while there is nothing to check', () => {

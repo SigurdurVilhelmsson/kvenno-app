@@ -42,31 +42,30 @@ export function useArmedAfter(
   );
 }
 
-type Guard = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
-
 /**
- * The same guard, started by hand, for the other direction: Athuga comes back where
- * `Reyna aftur` was, and where Næsta was on the next item. The second tap of a double tap
- * on either would check an answer nobody has looked at again: after `Reyna aftur` the old
- * answer is still in place, so it would be marked wrong a second time and the answer
- * printed (found on a phone in Reynsluformúlur, 2026-12-22).
+ * The same guard for a button that takes the place of the one just pressed.
+ * "Reyna aftur" gives way to Athuga where it stood, so the second tap of a
+ * double tap would check the unchanged answer again and spend the second try.
+ * Call `mark()` in the first button's handler and wrap the second's in `guard`.
  *
- * `start()` goes in the handler that makes the swap, `guard(fn)` round the handler of the
- * button that appears. Before the first `start()` nothing is dropped, so a press right
- * after a screen opens goes through, which a guard set on mount would not allow.
+ * Unlike `useArmedAfter` the clock starts only at `mark()`, never on mount, so
+ * a first Athuga is never dropped.
  */
-export function useArmedSince(ms = 400): { start: () => void; guard: Guard } {
+export function useArmedSince(ms = 400): {
+  mark: () => void;
+  guard: <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
+} {
   const since = useRef(Number.NEGATIVE_INFINITY);
-  const start = useCallback(() => {
+  const mark = useCallback(() => {
     since.current = now();
   }, []);
-  const guard = useCallback<Guard>(
-    (fn) =>
-      (...args) => {
+  const guard = useCallback(
+    <A extends unknown[]>(fn: (...args: A) => void) =>
+      (...args: A) => {
         if (now() - since.current < ms) return;
         fn(...args);
       },
     [ms]
   );
-  return { start, guard };
+  return { mark, guard };
 }

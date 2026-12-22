@@ -58,9 +58,9 @@ export function ActionButton({
  *
  * Athuga and Næsta are separate elements, and everything that appears after a
  * commit is guarded by `useArmedAfter`, so the second tap of a double tap on
- * Athuga cannot skip the verdict. The other way round is guarded too: Athuga
- * comes back where `Reyna aftur` or Næsta was, and drops a press within 400 ms
- * of either, so a double tap cannot check the old answer a second time.
+ * Athuga cannot skip the verdict. Athuga is guarded the same way for 400 ms
+ * after "Reyna aftur", which stands where Athuga comes back: a double tap
+ * there would check the unchanged answer again and spend the second try.
  */
 export function PracticeActions({
   run,
@@ -74,7 +74,7 @@ export function PracticeActions({
   className = '',
 }: PracticeActionsProps) {
   const armed = useArmedAfter(400, run.armKey);
-  const swap = useArmedSince(400);
+  const afterRetry = useArmedSince(400);
   return (
     <div className={`flex gap-3 phone:gap-2 ${className}`} data-practice-actions>
       {!run.answered ? (
@@ -83,7 +83,7 @@ export function PracticeActions({
             key="check"
             type="button"
             ref={checkRef}
-            onClick={swap.guard(onCheck)}
+            onClick={afterRetry.guard(onCheck)}
             disabled={!canCheck}
             className={PRIMARY}
           >
@@ -98,7 +98,7 @@ export function PracticeActions({
               key="retry"
               type="button"
               onClick={armed(() => {
-                swap.start();
+                afterRetry.mark();
                 onRetry();
               })}
               className={HELP}
@@ -110,8 +110,10 @@ export function PracticeActions({
             key="next"
             type="button"
             ref={nextRef}
+            // The next item's Athuga stands where Næsta was, so the same guard
+            // covers a double tap here: it must not check an item nobody has read.
             onClick={armed(() => {
-              swap.start();
+              afterRetry.mark();
               onNext();
             })}
             className={PRIMARY}

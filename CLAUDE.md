@@ -159,10 +159,9 @@ read it before using any of these. Design: `docs/plans/2026-09-23-vertical-scrol
   laptop pass after it). False in jsdom, so tests see the narrow layout.
 - **`useArmedAfter(ms = 400, key)`** (`utils/armed.ts`) wraps every post-commit Næsta so the
   second tap of a double tap cannot skip the feedback. It grades nothing and shows nothing, so it
-  is not a timer in the no-timers sense. **`useArmedSince(ms = 400)`** is the same guard started by
-  hand, for the other direction (2026-12-22): Athuga comes back where `Reyna aftur` or Næsta was,
-  and a double tap on either would check the old answer again. `PracticeActions` uses it; a row
-  built by hand from `ActionButton` must too.
+  is not a timer in the no-timers sense. **`useArmedSince(ms = 400)`** is the same guard started
+  by `mark()` instead of on mount: `PracticeActions` uses it so the `Athuga` that comes back where
+  `Reyna aftur` stood drops the second tap of a double tap, which would spend the second try.
 - **`TaskStrip` / `PinnedActions`** (`components/PinnedTask/`) wrap the game's own target strip
   and action bar and pin them on a portrait phone only while they take at most 28 % of the
   screen; everywhere else they are `display: contents`. Pinning a screen with a text input throws

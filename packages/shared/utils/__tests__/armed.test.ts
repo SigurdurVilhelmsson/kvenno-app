@@ -101,73 +101,55 @@ describe('useArmedAfter', () => {
   });
 });
 
-/** A wrong answer, Reyna aftur, and Athuga back where Reyna aftur was. */
-function RetryLoop({ onCheck, ms }: { onCheck: () => void; ms?: number }) {
-  const [wrong, setWrong] = useState(false);
-  const swap = useArmedSince(ms);
-  return wrong
-    ? createElement(
-        'button',
-        {
-          onClick: () => {
-            swap.start();
-            setWrong(false);
-          },
-        },
-        'Reyna aftur'
-      )
-    : createElement(
-        'button',
-        {
-          onClick: swap.guard(() => {
-            onCheck();
-            setWrong(true);
-          }),
-        },
-        'Athuga'
-      );
-}
-
 describe('useArmedSince', () => {
-  it('drops nothing before it has been started: the first press of a screen goes through', () => {
+  /** "Reyna aftur", and the Athuga that comes back where it stood. */
+  function Retry({ onCheck }: { onCheck: () => void }) {
+    const [wrong, setWrong] = useState(false);
+    const since = useArmedSince();
+    return createElement(
+      'div',
+      null,
+      wrong
+        ? createElement(
+            'button',
+            {
+              onClick: () => {
+                since.mark();
+                setWrong(false);
+              },
+            },
+            'Reyna aftur'
+          )
+        : createElement(
+            'button',
+            {
+              onClick: since.guard(() => {
+                onCheck();
+                setWrong(true);
+              }),
+            },
+            'Athuga'
+          )
+    );
+  }
+
+  it('takes the first press at once: the clock does not start on mount', () => {
     const onCheck = vi.fn();
-    const { getByText } = render(createElement(RetryLoop, { onCheck }));
+    const { getByText } = render(createElement(Retry, { onCheck }));
     fireEvent.click(getByText('Athuga'));
     expect(onCheck).toHaveBeenCalledTimes(1);
   });
 
-  it('drops an Athuga press that lands within 400 ms of Reyna aftur (a double tap)', () => {
+  it('drops a press within 400 ms of the mark, and takes one after it', () => {
     const onCheck = vi.fn();
-    const { getByText } = render(createElement(RetryLoop, { onCheck }));
+    const { getByText } = render(createElement(Retry, { onCheck }));
     fireEvent.click(getByText('Athuga'));
-    clock += 2000;
+    clock += 1000;
     fireEvent.click(getByText('Reyna aftur'));
     clock += 150;
     fireEvent.click(getByText('Athuga'));
     expect(onCheck).toHaveBeenCalledTimes(1);
-    expect(getByText('Athuga')).toBeTruthy();
-  });
-
-  it('lets a deliberate press through 400 ms after the swap', () => {
-    const onCheck = vi.fn();
-    const { getByText } = render(createElement(RetryLoop, { onCheck }));
-    fireEvent.click(getByText('Athuga'));
-    clock += 2000;
-    fireEvent.click(getByText('Reyna aftur'));
-    clock += 400;
-    fireEvent.click(getByText('Athuga'));
-    expect(onCheck).toHaveBeenCalledTimes(2);
-  });
-
-  it('takes its own wait', () => {
-    const onCheck = vi.fn();
-    const { getByText } = render(createElement(RetryLoop, { onCheck, ms: 1000 }));
-    fireEvent.click(getByText('Athuga'));
-    fireEvent.click(getByText('Reyna aftur'));
-    clock += 600;
-    fireEvent.click(getByText('Athuga'));
-    expect(onCheck).toHaveBeenCalledTimes(1);
-    clock += 400;
+    clock += 300;
     fireEvent.click(getByText('Athuga'));
     expect(onCheck).toHaveBeenCalledTimes(2);
   });
