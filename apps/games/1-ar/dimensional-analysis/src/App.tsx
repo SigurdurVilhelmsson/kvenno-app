@@ -60,9 +60,12 @@ function App() {
   // Each screen swap starts the new screen at its top on a phone with its
   // heading focused (the button that caused the swap has unmounted, and focus
   // would otherwise fall to <body>). Back on the menu, the first level not yet
-  // done is revealed and focused instead.
+  // done is revealed and focused instead. A section starts at its top on a laptop
+  // too: the last cards are below the fold there, and a section opened from them
+  // kept the menu's scroll, with its title under the header.
   const nextLevel = [0, 1, 2, 3].find((level) => !completedLevels.includes(level));
   useScreenTop(screen, {
+    anyWidth: screen !== 'menu',
     target: () =>
       screen === 'menu' && nextLevel !== undefined
         ? document.querySelector(`[data-level-card="${nextLevel}"]`)

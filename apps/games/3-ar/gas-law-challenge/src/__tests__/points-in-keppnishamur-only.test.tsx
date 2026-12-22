@@ -12,11 +12,11 @@ import { answerText } from '../utils/gas-calculations';
  * every right answer, and both modes added to one saved score, so the menu's "Stig" and
  * "Besta röð" mixed practice with Keppnishamur.
  *
- * Now a practice round plays every question of its level once and ends with `N af M rétt`.
- * A right answer counts unless the worked solution, which prints the answer, was opened
- * before it was checked; hints are free, except the last, which states the answer
- * (`last-hint-reveals-answer.test.tsx`). Keppnishamur keeps its points and streak, starting
- * each run from 0.
+ * Now a practice round plays every question of its level once and ends in the shared
+ * result screen, `N af M rétt` (docs/game-ux-standard.md). A right answer counts unless
+ * the worked solution, which prints the answer, was opened before it was checked; hints are
+ * free, except the last, which states the answer (`last-hint-reveals-answer.test.tsx`).
+ * Keppnishamur keeps its points and streak, starting each run from 0.
  *
  * Math.random is pinned to 0, so a round plays its level in the level's own order.
  */
@@ -32,16 +32,31 @@ function settle(ms = 500) {
   });
 }
 
-/** Answer the question on screen, skipping the law step where there is one. */
-function answer(value: string) {
-  const skip = screen.queryByRole('button', { name: /Sleppa/ });
+function skipLaw() {
+  const skip = screen.queryByRole('button', { name: 'Sleppa' });
   if (skip) {
     fireEvent.click(skip);
     settle();
   }
+}
+
+/** Answer the question on screen, skipping the law step where there is one. */
+function answer(value: string) {
+  skipLaw();
   fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value } });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga Svar/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
   settle();
+}
+
+/** Næsta, or Sjá niðurstöður after the last question. */
+function next() {
+  fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
+  settle();
+}
+
+function back() {
+  fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
+  settle(1000);
 }
 
 beforeEach(() => {
@@ -71,48 +86,46 @@ describe('Æfingahamur', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
     settle();
-    expect(screen.getByText(/Spurning 1 af 4/)).toBeTruthy();
+    expect(screen.getByLabelText('1 af 4')).toBeTruthy();
 
     // 1: right, unaided. Counts.
     expect(container.textContent).not.toMatch(SCORE_TEXT);
     answer(answerText(level3[0]));
     expect(container.textContent).not.toMatch(SCORE_TEXT);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    settle();
+    next();
 
     // 2: right, but typed after opening the worked solution. Does not count.
-    fireEvent.click(screen.getByRole('button', { name: /Sleppa/ }));
-    settle();
-    fireEvent.click(screen.getByRole('button', { name: /Sýna lausn/ }));
+    skipLaw();
+    fireEvent.click(screen.getByRole('button', { name: 'Sýna lausn' }));
     answer(answerText(level3[1]));
     expect(screen.getByText(/svarið telst ekki með/)).toBeTruthy();
     expect(container.textContent).not.toMatch(SCORE_TEXT);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    settle();
+    next();
 
-    // 3: wrong.
+    // 3: wrong, and left without a second try.
     answer('999999');
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    settle();
+    next();
 
     // 4: right after every hint but the last. Counts: the earlier tiers are free. This
     // opened every hint until Siggi ruled on 2026-10-23 that the last, which states the
     // answer, counts as a revealed answer.
-    fireEvent.click(screen.getByRole('button', { name: /Sleppa/ }));
-    settle();
+    skipLaw();
     for (let i = 0; i < level3[3].hints.length - 1; i++) {
-      fireEvent.click(screen.getByRole('button', { name: /Vísbending \(H\)/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
     }
     expect(container.textContent).not.toMatch(SCORE_TEXT);
     answer(answerText(level3[3]));
 
-    expect(screen.getByText('Stigi 3 lokið')).toBeTruthy();
+    // The round ends in the shared result screen, and is recorded as that opens.
+    expect(JSON.parse(localStorage.getItem(KEY) ?? '{}').practice).toBeUndefined();
+    next();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stig 3: Samanburður');
     expect(screen.getByText('2 af 4 rétt')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Næsta spurning/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
     expect(container.textContent).not.toMatch(SCORE_TEXT);
 
     // The menu shows the round, not points.
-    fireEvent.click(screen.getByRole('button', { name: /📊 Valmynd/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
     settle(1000);
     expect(screen.getByRole('button', { name: /Stig 3: Samanburður/ }).textContent).toContain(
       '✓ 2 af 4 rétt'
@@ -130,16 +143,47 @@ describe('Æfingahamur', () => {
     settle();
     for (let i = 0; i < 4; i++) {
       answer('999999');
-      if (i < 3) {
-        fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-        settle();
-      }
+      next();
     }
     expect(screen.getByText('0 af 4 rétt')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Æfa stigið aftur/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
     settle();
-    expect(screen.getByText(/Spurning 1 af 4/)).toBeTruthy();
+    expect(screen.getByLabelText('1 af 4')).toBeTruthy();
+
+    // The new round counts from 0: one right answer of four.
+    answer(answerText(getQuestionsForLevel(3)[0]));
+    next();
+    for (let i = 1; i < 4; i++) {
+      answer('999999');
+      next();
+    }
+    expect(screen.getByText('1 af 4 rétt')).toBeTruthy();
+  });
+
+  it('keeps the best round, not the last', () => {
+    render(<App />);
+    const level3 = getQuestionsForLevel(3);
+    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
+    settle();
+    answer(answerText(level3[0]));
+    next();
+    for (let i = 1; i < 4; i++) {
+      answer('999999');
+      next();
+    }
+    expect(screen.getByText('1 af 4 rétt')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
+    settle();
+    for (let i = 0; i < 4; i++) {
+      answer('999999');
+      next();
+    }
+    expect(screen.getByText('0 af 4 rétt')).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(KEY)!).practice).toEqual({
+      3: { correct: 1, total: 4 },
+    });
   });
 });
 
@@ -152,11 +196,11 @@ describe('Keppnishamur', () => {
     fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
     settle();
     answer(answerText(first));
-    fireEvent.click(screen.getByRole('button', { name: /📊 Valmynd/ }));
-    settle(1000);
+    back();
 
     fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
     settle();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Keppnishamur: Stig 1');
     expect(container.textContent).toContain('🏆 0');
     expect(container.textContent).toContain('🔥 0');
 
@@ -165,10 +209,17 @@ describe('Keppnishamur', () => {
     expect(screen.getByText('+200 stig')).toBeTruthy();
     expect(screen.getByText('Árangur:')).toBeTruthy();
     expect(screen.getByText('Núverandi röð')).toBeTruthy();
+    // One try a question, and no end: the row is Næsta alone.
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /📊 Valmynd/ }));
-    settle(1000);
+    back();
     expect(screen.getByText(/Met: 200 stig/)).toBeTruthy();
+
+    // A new run starts from 0.
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    settle();
+    expect(container.textContent).toContain('🏆 0');
   });
 });
 

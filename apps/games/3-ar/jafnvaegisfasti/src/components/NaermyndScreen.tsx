@@ -3,18 +3,17 @@
  * one from products, running to the same equilibrium. Nothing is graded or
  * stored. Built on the particle-view template (docs/particle-view-template.md);
  * every number comes from `engine/naermynd.ts`.
+ *
+ * It has no scenes to step through: one slider is the whole control, with the
+ * game's own "Spila" and "Stöðva" beside it, in grey as every game's own
+ * control is (`docs/game-ux-standard.md`). The bar is the way back.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import { SectionBar } from '@shared/components';
 import { equationOf } from '@shared/engine/equilibrium';
-import {
-  focusTarget,
-  formatDecimal,
-  formatScientific,
-  prefersReducedMotion,
-  useIsWide,
-} from '@shared/utils';
+import { formatDecimal, formatScientific, prefersReducedMotion, useIsWide } from '@shared/utils';
 
 import {
   C0,
@@ -286,11 +285,6 @@ export function NaermyndScreen({ onBack }: Props) {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [offset, setOffset] = useState(0);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useLayoutEffect(() => {
-    focusTarget(headingRef.current);
-  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -350,26 +344,15 @@ export function NaermyndScreen({ onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-4xl lg:max-w-6xl">
+      <SectionBar title="Nærmynd" onBack={onBack} />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-3 flex items-baseline justify-between gap-3 phone:mb-2">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base"
-          >
-            Nærmynd: tvær leiðir að sama jafnvægi
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:px-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
+        <h2 className="mb-3 text-lg font-bold text-warm-800 sm:text-xl phone:mb-2 phone:text-base">
+          Tvær leiðir að sama jafnvægi
+        </h2>
 
-        <div className="mb-3 rounded-xl border border-green-200 bg-green-50 p-3 text-center">
-          <p className="font-mono text-sm text-green-900 sm:text-base">{equationOf(REACTION)}</p>
-          <p className="text-sm text-green-900">Vatnsgashvarfið við 800 °C, K = {showQ(K)}</p>
+        <div className="mb-3 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
+          <p className="font-mono text-sm text-warm-900 sm:text-base">{equationOf(REACTION)}</p>
+          <p className="text-sm text-warm-700">Vatnsgashvarfið við 800 °C, K = {showQ(K)}</p>
         </div>
 
         {/* From a laptop up the Q graph sits beside the two flasks, so the slider below
@@ -415,15 +398,16 @@ export function NaermyndScreen({ onBack }: Props) {
           ))}
         </ul>
 
-        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border-2 border-green-200 bg-green-50 p-3">
+        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
+          {/* At the end of the run "Spila" starts it again from the beginning. */}
           <button
             type="button"
             onClick={play}
-            className="min-w-24 rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 pointer-coarse:min-h-11"
+            className="min-w-24 rounded-lg border-2 border-warm-300 bg-white px-4 py-2 font-semibold text-warm-800 hover:bg-warm-100 pointer-coarse:min-h-11"
           >
-            {playing ? 'Stöðva' : t >= T_MAX ? 'Byrja aftur' : 'Spila'}
+            {playing ? 'Stöðva' : 'Spila'}
           </button>
-          <label className="flex min-w-48 flex-1 items-center gap-2 text-sm font-semibold text-green-900">
+          <label className="flex min-w-48 flex-1 items-center gap-2 text-sm font-semibold text-warm-800">
             Tími
             <input
               type="range"

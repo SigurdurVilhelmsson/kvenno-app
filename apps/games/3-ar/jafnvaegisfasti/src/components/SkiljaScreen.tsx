@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 
+import { SectionBar } from '@shared/components';
 import {
   deltaNGas,
   equationOf,
@@ -20,6 +21,7 @@ import {
   useRevealTopOnDesktop,
 } from '@shared/utils';
 
+import { CHIP } from './practice';
 import { reactionBy } from '../data/reactions';
 
 /**
@@ -34,6 +36,10 @@ import { reactionBy } from '../data/reactions';
  * is a leysnimargfeldi, so a student who has played Leysnijafnvægi meets a
  * quantity they already know arriving from the general rule rather than as a
  * separate fact — which is the whole claim this node makes about the topic.
+ *
+ * A teaching page in five steps (`docs/game-ux-standard.md`): the bar counts
+ * the steps, each ends in one orange "Áfram", and the last in "Byrja", since
+ * practice follows. Nothing here is a verdict, so nothing is green or red.
  */
 
 const ammoniak = reactionBy('ammoniak');
@@ -67,7 +73,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   const shownStep = useRef(step);
   const labelId = useId();
 
-  // "Næsta" sits at the foot of a step taller than a phone screen, so the next
+  // "Áfram" sits at the foot of a step taller than a phone screen, so the next
   // step would otherwise open with its first paragraphs scrolled away. Focus
   // moves to the new step, a group named by its label in the strip, since the
   // button just pressed may be gone. On a phone the step is brought in down to
@@ -82,26 +88,19 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   // A desktop window keeps what the game's own helper did there: the strip
   // back under the header if it had scrolled above it.
   useRevealTopOnDesktop(stepsRef, step);
-  // A double tap on "Næsta" must not press the next one, or "Ljúka".
+  // A double tap on "Áfram" must not press the next one, or "Byrja".
   const armed = useArmedAfter(400, step);
 
   const last = step + 1 >= STEPS.length;
 
   return (
     <div className="mx-auto max-w-3xl">
+      <SectionBar
+        title="Skilja"
+        onBack={onBack}
+        position={{ current: step + 1, total: STEPS.length }}
+      />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-4 flex items-baseline justify-between gap-3 sm:mb-6 phone:mb-2">
-          <h2 className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base">
-            Skilja — hvað K er
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:px-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
-
         {/* Below `md` only the current step is named and the rest are numbers:
             five full labels wrap to five rows on a phone and push every
             step's content a third of the way down the screen, and to three
@@ -111,12 +110,12 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             <li
               key={label}
               id={i === step ? labelId : undefined}
-              className={`rounded-full px-3 py-1 ${
+              className={`rounded-full border px-3 py-1 ${
                 i === step
-                  ? 'bg-kvenno-orange font-semibold text-white'
+                  ? CHIP.open
                   : i < step
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-warm-100 text-warm-500'
+                    ? CHIP.other
+                    : 'border-warm-200 bg-warm-100 text-warm-600'
               }`}
             >
               {i + 1}.<span className={i === step ? undefined : 'hidden md:inline'}> {label}</span>
@@ -264,9 +263,9 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                   Of mikið af myndefnum. Hvarfið gengur afturábak þar til Q hefur lækkað niður í K.
                 </p>
               </div>
-              <div className="rounded-lg border-2 border-green-300 bg-green-50 p-4 text-sm phone:p-3">
-                <p className="mb-1 font-mono font-bold text-green-900">Q = K</p>
-                <p className="text-green-900">
+              <div className="rounded-lg border-2 border-warm-300 bg-warm-50 p-4 text-sm phone:p-3">
+                <p className="mb-1 font-mono font-bold text-warm-900">Q = K</p>
+                <p className="text-warm-900">
                   Jafnvægi. Bæði hvörfin ganga enn, jafn hratt, svo ekkert breytist á yfirborðinu.
                 </p>
               </div>
@@ -355,7 +354,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
           </section>
         )}
 
-        {/* Separate keyed buttons, so the one that replaces "Næsta" on the last
+        {/* Separate keyed buttons, so the one that replaces "Áfram" on the last
             step is a new element, not the same one relabelled. */}
         {last ? (
           <button
@@ -363,9 +362,9 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             ref={onwardRef}
             type="button"
             onClick={armed(onComplete)}
-            className="game-btn mt-6 w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600 phone:mt-4"
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
           >
-            Áfram í Æfa
+            Byrja
           </button>
         ) : (
           <button
@@ -373,9 +372,9 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             ref={onwardRef}
             type="button"
             onClick={armed(() => setStep(step + 1))}
-            className="game-btn mt-6 w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600 phone:mt-4"
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
           >
-            Næsta
+            Áfram
           </button>
         )}
       </div>

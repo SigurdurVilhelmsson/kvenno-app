@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { gradeScientific } from '@shared/utils';
 
+import { checkWay, FORWARD, RULE_YES } from './play';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { toggleSign } from '../components/ScientificInput';
@@ -65,7 +66,7 @@ describe('a negative power can be entered without a minus key', () => {
     const mantissa = (problem.result.extent / 10 ** power).toFixed(3).replace('.', ',');
 
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
+    checkWay(FORWARD);
     fireEvent.change(screen.getByLabelText('Tala'), { target: { value: mantissa } });
     // Only digits, as the decimal keypad allows.
     fireEvent.change(screen.getByLabelText('Veldisvísir'), {
@@ -76,7 +77,7 @@ describe('a negative power can be entered without a minus key', () => {
 
     fireEvent.click(screen.getByText('Athuga'));
     // A correct extent moves straight on to the five-per-cent question.
-    expect(screen.getByText(/nálgunin hefði dugað/)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: RULE_YES })).toBeTruthy();
   });
 
   it('in the Kc→Kp task: the sign button is there and flips the field', () => {

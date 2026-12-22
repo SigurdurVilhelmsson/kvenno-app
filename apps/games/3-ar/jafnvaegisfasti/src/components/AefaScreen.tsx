@@ -1,14 +1,13 @@
-import {
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { TaskStrip } from '@shared/components';
+import {
+  ActionButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  TaskStrip,
+  usePracticeRun,
+} from '@shared/components';
 import {
   activeProducts,
   activeReactants,
@@ -26,17 +25,21 @@ import {
   formatDecimal,
   formatScientific,
   gradeScientific,
-  INVALID_ENTRY_MESSAGE,
   isPhone,
+  revealSpan,
   revealTop,
   useArmedAfter,
+  useArmedSince,
   useCommitReveal,
   useIsPhone,
   useItemStart,
   useRevealTopOnDesktop,
+  useScreenTop,
+  type GradeOutcome,
   type InvalidReason,
 } from '@shared/utils';
 
+import { CHIP, Detail, EntryAlert, OptionList, useRetryFocus, Verdict } from './practice';
 import { ScientificInput } from './ScientificInput';
 import { COUPLED_PROBLEMS } from '../data/coupled';
 import {
@@ -48,7 +51,8 @@ import {
 } from '../data/problems';
 
 /**
- * Æfa — three skills, in the order the book teaches them.
+ * Æfa — four skills, in the order the book teaches them, as one counted
+ * section (`docs/game-ux-standard.md`).
  *
  * 1. Write the expression. Graded by having the student pick which species are
  *    in it, not by typing it: the exponents come from the equation and the only
@@ -57,12 +61,24 @@ import {
  * 3. Convert Kc to Kp.
  * 4. Build an equation out of coupled ones, and carry K through with it.
  *
- * The fourth is graded in two stages, and the first stage is graded
- * **structurally**: the operations the student picks are applied for real and
- * the result compared with the target equation, rather than checked against a
- * stored list of correct choices. So a route nobody anticipated is still
- * marked right if it lands on the target, and the number in stage two is the
- * one their own operations produced.
+ * **One section, four tasks.** The bar counts the items of all four together
+ * and the section ends in one result, `N af M rétt`. The chips under the bar
+ * are the game's own way to open a task out of order; a task's last item goes
+ * on to the next task without a result, and the last task left opens the
+ * result.
+ *
+ * **Every item follows the practice loop**: Athuga, and after a wrong first try
+ * a reason that does not give the answer, with "Reyna aftur" beside the way on.
+ * A right second try counts; a second wrong one prints the answer.
+ *
+ * The fourth task has two steps, and the first is graded **structurally**: the
+ * operations the student picks are applied for real and the result compared
+ * with the target equation, rather than checked against a stored list of
+ * correct choices. So a route nobody anticipated is still marked right if it
+ * lands on the target, and the number in step two is the one their own
+ * operations produced. The equation has to stand before the constant opens, so
+ * a second wrong try sets the operations for the student, and the item then
+ * does not count.
  *
  * The third uses two fields for mantissa and power of ten, for the reason
  * `@shared/utils` explains: Kp here runs from 10⁻⁵ to 10², a single box cannot
@@ -74,16 +90,17 @@ import {
  * from a mention.
  *
  * **On a phone** (the vertical-scroll pass, design §4): after every check the
- * problem, the answer, the verdict and "Næsta dæmi" are brought in together
- * where they fit, and focus moves to the feedback — a group named by its
- * verdict — never to the button, so a second Enter or tap cannot skip it.
- * "Næsta dæmi" also ignores a press within 400 ms of appearing. A new problem
- * opens at its start with focus on it. A desktop window keeps the scrolling
- * the game's own helper did (`utils/desktopReveal.ts`).
+ * problem, the answer, the verdict and the action row are brought in together
+ * where they fit, and focus moves to the verdict, never to a button, so a
+ * second Enter or tap cannot skip it. The buttons a check brings in also ignore
+ * a press within 400 ms of appearing. A new problem opens at its start with
+ * focus on it. A desktop window keeps the scrolling the game's own helper did
+ * (`utils/desktopReveal.ts`).
  */
 
 interface Props {
-  onComplete: () => void;
+  /** Called as the result screen opens, with the count over all four tasks. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
@@ -96,6 +113,27 @@ const TASKS: { id: Task; label: string; count: number }[] = [
   { id: 'coupled', label: 'Tengd jafnvægi', count: COUPLED_PROBLEMS.length },
 ];
 
+/** Every item of the section, over the four tasks. */
+export const AEFA_TOTAL = TASKS.reduce((sum, t) => sum + t.count, 0);
+
+/** How many items stand before a task's first. */
+function offsetOf(task: Task): number {
+  let before = 0;
+  for (const t of TASKS) {
+    if (t.id === task) break;
+    before += t.count;
+  }
+  return before;
+}
+
+interface TaskProps {
+  /** Every other task has a result, so this one's last item opens the result. */
+  closes: boolean;
+  /** The item now open, from 0, for the bar. */
+  onItem: (index: number) => void;
+  onDone: (correct: number) => void;
+}
+
 /**
  * Around a problem and its answer: on a phone held sideways, the problem beside
  * the answer. A plain block anywhere else, so a desktop window lays out as
@@ -104,222 +142,262 @@ const TASKS: { id: Task; label: string; count: number }[] = [
 const SIDE_BY_SIDE =
   'phone-land:grid phone-land:grid-cols-2 phone-land:items-start phone-land:gap-4';
 
+const PROBLEM_CARD =
+  'mb-4 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:mb-3 phone:p-3';
+
+/** A chip or toggle the student has switched on: the choice in orange, as on every screen. */
+const CHOSEN = 'border-kvenno-orange bg-orange-50 font-semibold text-warm-900';
+const NOT_CHOSEN = 'border-warm-300 bg-white text-warm-700';
+
 export function AefaScreen({ onComplete, onBack }: Props) {
   const [task, setTask] = useState<Task>('expression');
-  const [done, setDone] = useState<Task[]>([]);
+  const [item, setItem] = useState(0);
+  const [results, setResults] = useState<Partial<Record<Task, number>>>({});
+  const [finished, setFinished] = useState(false);
+  // "Æfa aftur" starts every task from its first item.
+  const [round, setRound] = useState(0);
   const tabsRef = useRef<HTMLDivElement>(null);
   const shownTask = useRef(task);
-  // The number strip exists only on a phone: a desktop window keeps the tabs'
-  // markup exactly as it was.
+  // The number strip exists only on a phone.
   const phone = useIsPhone();
 
   // Finishing a task switches to the next one from the foot of the card; on a
-  // phone the tabs that say which task is now open are a screen above. The
-  // button pressed to finish is gone, so focus goes to the new task's first
-  // problem; a tab the student chose keeps its focus.
+  // phone the chips that say which task is now open are a screen above. They
+  // are brought back with the new task's first problem, down to its Athuga
+  // where that fits; on a small phone a tall first problem is shown from its
+  // own top instead, so Athuga is on screen and the chips are a short scroll
+  // up. The button pressed to finish is gone, so focus goes to the new task's
+  // first problem; a chip the student chose keeps its focus.
   useLayoutEffect(() => {
     if (shownTask.current === task) return;
     shownTask.current = task;
-    revealTop(tabsRef.current);
+    const start = document.querySelector<HTMLElement>('main [data-item-start]');
+    const actions = document.querySelector('main [data-practice-actions]');
+    if (actions) revealSpan(actions, [tabsRef.current, start]);
+    else revealTop(tabsRef.current);
     const active = document.activeElement;
-    if (!active || active === document.body || !active.isConnected) {
-      focusTarget(document.querySelector<HTMLElement>('main [data-item-start]'));
-    }
+    if (!active || active === document.body || !active.isConnected) focusTarget(start);
   }, [task]);
   // A desktop window keeps what the game's own helper did there.
   useRevealTopOnDesktop(tabsRef, task);
+  // The result opens at its top, with focus on its heading.
+  useScreenTop(finished ? 'done' : `play-${round}`, { anyWidth: true });
 
-  const finish = (which: Task) => {
-    const next = done.includes(which) ? done : [...done, which];
-    setDone(next);
-    const remaining = TASKS.find((t) => !next.includes(t.id));
-    if (remaining) setTask(remaining.id);
-    else onComplete();
+  const open = (which: Task) => {
+    if (which === task) return;
+    setTask(which);
+    setItem(0);
   };
+
+  const finish = (which: Task, correct: number) => {
+    const next = { ...results, [which]: correct };
+    setResults(next);
+    const remaining = TASKS.find((t) => next[t.id] === undefined);
+    if (remaining) {
+      setTask(remaining.id);
+      setItem(0);
+      return;
+    }
+    onComplete(
+      TASKS.reduce((sum, t) => sum + (next[t.id] ?? 0), 0),
+      AEFA_TOTAL
+    );
+    setFinished(true);
+  };
+
+  const again = () => {
+    setResults({});
+    setTask('expression');
+    setItem(0);
+    setFinished(false);
+    setRound((n) => n + 1);
+  };
+
+  if (finished) {
+    return (
+      <ResultScreen
+        title="Æfa"
+        correct={TASKS.reduce((sum, t) => sum + (results[t.id] ?? 0), 0)}
+        total={AEFA_TOTAL}
+        onMenu={onBack}
+        onAgain={again}
+      />
+    );
+  }
+
+  const taskProps = (which: Task): TaskProps => ({
+    closes: TASKS.every((t) => t.id === which || results[t.id] !== undefined),
+    onItem: setItem,
+    onDone: (correct) => finish(which, correct),
+  });
 
   return (
     <div className="mx-auto max-w-3xl">
+      <SectionBar
+        title="Æfa"
+        onBack={onBack}
+        position={{ current: offsetOf(task) + item + 1, total: AEFA_TOTAL }}
+      />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-4 flex items-baseline justify-between gap-3 sm:mb-6 phone:mb-2">
-          <h2 className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base">
-            Æfa
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:px-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
-
-        {/* On a phone the tabs are a number strip, as Skilja's steps are: the
-            open task keeps its label and the others show their number, their
-            label kept for a screen reader (the number is hidden from it, so
-            each tab's name is its label, as before). Four labels wrap to three rows on a
-            phone and push every problem a sixth of the screen down. */}
+        {/* The four tasks. On a phone the chips are a number strip, as Skilja's
+            steps are: the open task keeps its label and the others show their
+            number, their label kept for a screen reader (the number is hidden
+            from it, so each chip's name is its label). Four labels wrap to
+            three rows on a phone and push every problem a sixth of the screen
+            down. */}
         <div ref={tabsRef} className="mb-6 flex flex-wrap gap-2 phone:mb-2 phone:gap-1.5">
-          {TASKS.map((t, i) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTask(t.id)}
-              className={`rounded-full px-3 py-1.5 text-sm transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 sm:px-4 phone:px-2.5 ${
-                task === t.id
-                  ? 'bg-kvenno-orange font-semibold text-white'
-                  : done.includes(t.id)
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-warm-100 text-warm-600 hover:bg-warm-200'
-              }`}
-            >
-              {phone ? (
-                <>
-                  <span aria-hidden="true">
-                    {i + 1}
-                    {task === t.id && '. '}
-                  </span>
-                  <span className={task === t.id ? undefined : 'sr-only'}>{t.label}</span>
-                </>
-              ) : (
-                t.label
-              )}
-              {done.includes(t.id) && <span className="ml-1.5 phone:ml-1">✓</span>}
-            </button>
-          ))}
+          {TASKS.map((t, i) => {
+            const isOpen = task === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-current={isOpen ? 'step' : undefined}
+                onClick={() => open(t.id)}
+                className={`rounded-full border px-3 py-1.5 text-sm transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 sm:px-4 phone:px-2.5 ${
+                  isOpen ? CHIP.open : `${CHIP.other} hover:bg-warm-100`
+                }`}
+              >
+                {phone ? (
+                  <>
+                    <span aria-hidden="true">
+                      {i + 1}
+                      {isOpen && '. '}
+                    </span>
+                    <span className={isOpen ? undefined : 'sr-only'}>{t.label}</span>
+                  </>
+                ) : (
+                  t.label
+                )}
+                {results[t.id] !== undefined && <span className="ml-1.5 phone:ml-1">✓</span>}
+              </button>
+            );
+          })}
         </div>
 
-        {task === 'expression' && <ExpressionTask onDone={() => finish('expression')} />}
-        {task === 'direction' && <DirectionTask onDone={() => finish('direction')} />}
-        {task === 'kp' && <KpTask onDone={() => finish('kp')} />}
-        {task === 'coupled' && <CoupledTask onDone={() => finish('coupled')} />}
+        {task === 'expression' && <ExpressionTask key={round} {...taskProps('expression')} />}
+        {task === 'direction' && <DirectionTask key={round} {...taskProps('direction')} />}
+        {task === 'kp' && <KpTask key={round} {...taskProps('kp')} />}
+        {task === 'coupled' && <CoupledTask key={round} {...taskProps('coupled')} />}
       </div>
     </div>
   );
 }
 
-/** "Dæmi n af N", the line every task opens with. */
-function Counter({ index, count }: { index: number; count: number }) {
-  return (
-    <p className="mb-4 text-sm text-warm-600 phone:mb-2">
-      Dæmi {index + 1} af {count}
-    </p>
-  );
-}
+const EXPRESSION_QUESTION = 'Hvaða efni eiga heima í jafnvægisstæðunni?';
 
-/** "Næsta dæmi", or "Ljúka" on the last problem, at the foot of the feedback. */
-function NextButton({
-  buttonRef,
-  onClick,
-  last,
-  spacing = 'mt-4 phone:mt-3',
-}: {
-  buttonRef: RefObject<HTMLButtonElement | null>;
-  onClick: () => void;
-  last: boolean;
-  spacing?: string;
-}) {
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      onClick={onClick}
-      className={[
-        'game-btn',
-        spacing,
-        'rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 pointer-coarse:py-2.5',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      {last ? 'Ljúka' : 'Næsta dæmi'}
-    </button>
-  );
-}
+/** What a wrong first choice is told: which way it is wrong, and the rule, not the answer. */
+const EXPRESSION_WRONG = {
+  missing: 'Það vantar efni í stæðuna. Öll gös og uppleyst efni eiga heima í henni.',
+  extra:
+    'Ekki eiga öll efnin sem þú valdir heima í stæðunni. Föst efni og hreinir vökvar eru ekki í henni.',
+  both: 'Sumt vantar og sumt sem þú valdir á ekki heima í stæðunni. Gös og uppleyst efni eru í henni, föst efni og hreinir vökvar ekki.',
+};
 
 /** Pick the species that belong in K. The exponents follow from the equation. */
-function ExpressionTask({ onDone }: { onDone: () => void }) {
-  const [index, setIndex] = useState(0);
+function ExpressionTask({ closes, onItem, onDone }: TaskProps) {
+  const run = usePracticeRun(EXPRESSION_PROBLEMS.length);
   const [picked, setPicked] = useState<string[]>([]);
-  const [checked, setChecked] = useState(false);
-  const verdictId = useId();
+  const [checks, setChecks] = useState(0);
+  const [retries, setRetries] = useState(0);
   const problemRef = useRef<HTMLDivElement>(null);
   const choiceRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  const rootRef = useItemStart<HTMLDivElement>(index);
-  useCommitReveal(checked, () => ({
+  const rootRef = useItemStart<HTMLDivElement>(run.index);
+  useCommitReveal(checks, () => ({
     bottom: nextRef.current,
     tops: [problemRef.current, choiceRef.current, feedbackRef.current],
     focus: feedbackRef.current,
-    desktop: feedbackRef.current,
+    desktop: afterRef.current,
   }));
-  // A double tap on Athuga must not press "Næsta dæmi".
-  const armed = useArmedAfter(400, `${index}:${checked}`);
+  useRetryFocus(retries, () => ({
+    bottom: checkRef.current,
+    tops: [problemRef.current, choiceRef.current],
+    focus: choiceRef.current,
+  }));
 
-  const problem = EXPRESSION_PROBLEMS[index];
+  const problem = EXPRESSION_PROBLEMS[run.index];
   const species = useMemo(
     () => [...problem.reaction.reactants, ...problem.reaction.products],
     [problem]
   );
-  const correct = useMemo(
-    () =>
-      [...activeReactants(problem.reaction), ...activeProducts(problem.reaction)].map(
-        (s) => `${s.formula}-${s.phase}`
-      ),
+  const inK = useMemo(
+    () => [...activeReactants(problem.reaction), ...activeProducts(problem.reaction)],
     [problem]
   );
-
   const key = (s: (typeof species)[number]) => `${s.formula}-${s.phase}`;
-  const isRight = picked.length === correct.length && correct.every((c) => picked.includes(c));
+  const correct = inK.map(key);
+  const missing = correct.some((c) => !picked.includes(c));
+  const extra = picked.some((p) => !correct.includes(p));
+  const omitted = omittedFromK(problem.reaction);
+
+  const check = () => {
+    if (run.answered) return;
+    run.check(!missing && !extra);
+    setChecks((n) => n + 1);
+  };
+
+  // The picks stay, so the student changes the one that was wrong.
+  const retry = () => {
+    run.retry();
+    setRetries((n) => n + 1);
+  };
 
   const next = () => {
-    if (index + 1 >= EXPRESSION_PROBLEMS.length) {
-      onDone();
+    if (run.isLast) {
+      onDone(run.correctCount);
       return;
     }
-    setIndex(index + 1);
+    run.next();
+    onItem(run.index + 1);
     setPicked([]);
-    setChecked(false);
   };
+
+  const revealed = run.answered && (run.isRight || run.showAnswer);
+  const reason = run.isRight
+    ? problem.point
+    : run.showAnswer
+      ? `Rétt svar: ${inK.map((s) => `${s.formula} (${s.phase})`).join(', ')}. ${problem.point}`
+      : missing && extra
+        ? EXPRESSION_WRONG.both
+        : missing
+          ? EXPRESSION_WRONG.missing
+          : EXPRESSION_WRONG.extra;
 
   return (
     <div ref={rootRef}>
-      <Counter index={index} count={EXPRESSION_PROBLEMS.length} />
       <div className={SIDE_BY_SIDE}>
-        <div
-          ref={problemRef}
-          data-item-start
-          className="mb-4 rounded-xl border-2 border-warm-200 bg-warm-50 p-5 phone:mb-3 phone:p-3"
-        >
+        <div ref={problemRef} data-item-start className={PROBLEM_CARD}>
           <p className="mb-2 font-mono text-lg text-warm-800 phone:mb-1">
             {equationOf(problem.reaction)}
           </p>
-          <p className="text-sm text-warm-600">Hvaða efni eiga heima í jafnvægisstæðunni?</p>
+          <p className="text-sm text-warm-600">{EXPRESSION_QUESTION}</p>
         </div>
 
         <div>
-          <div ref={choiceRef} className="mb-4 flex flex-wrap gap-2 phone:mb-3">
+          <div
+            ref={choiceRef}
+            role="group"
+            tabIndex={-1}
+            aria-label={EXPRESSION_QUESTION}
+            className="mb-4 flex flex-wrap gap-2 outline-none phone:mb-3"
+          >
             {species.map((s) => {
               const k = key(s);
               const on = picked.includes(k);
-              const right = correct.includes(k);
               return (
                 <button
                   key={k}
                   type="button"
                   aria-pressed={on}
-                  disabled={checked}
+                  disabled={run.answered}
                   onClick={() => setPicked(on ? picked.filter((p) => p !== k) : [...picked, k])}
-                  className={`rounded-lg border-2 px-4 py-2 font-mono transition-colors ${
-                    checked
-                      ? right
-                        ? 'border-green-500 bg-green-50 text-green-900'
-                        : on
-                          ? 'border-red-400 bg-red-50 text-red-900 line-through'
-                          : 'border-warm-200 bg-white text-warm-400'
-                      : on
-                        ? 'border-kvenno-orange bg-orange-50 text-kvenno-orange-700'
-                        : 'border-warm-300 bg-white text-warm-700 hover:border-warm-400'
+                  className={`rounded-lg border-2 px-4 py-2 font-mono transition-colors disabled:cursor-not-allowed ${
+                    on ? CHOSEN : `${NOT_CHOSEN} hover:border-warm-400`
                   }`}
                 >
                   {s.formula}
@@ -329,48 +407,40 @@ function ExpressionTask({ onDone }: { onDone: () => void }) {
             })}
           </div>
 
-          {!checked ? (
-            <button
-              key="check"
-              type="button"
-              onClick={() => setChecked(true)}
-              className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
-            >
-              Athuga
-            </button>
-          ) : (
-            // The group focus moves to after Athuga, named by the verdict.
-            <div
-              key="feedback"
-              ref={feedbackRef}
-              role="group"
-              aria-labelledby={verdictId}
-              tabIndex={-1}
-              className={`rounded-lg border-2 p-4 phone:p-3 ${
-                isRight ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'
-              }`}
-            >
-              <p id={verdictId} className="mb-2 font-semibold text-warm-900">
-                {isRight ? 'Rétt.' : 'Ekki alveg.'}
-              </p>
-              <p className="mb-2 font-mono text-warm-800">{kcExpression(problem.reaction)}</p>
-              {omittedFromK(problem.reaction).length > 0 && (
-                <p className="mb-2 text-sm text-warm-700">
-                  Utan stæðu:{' '}
-                  {omittedFromK(problem.reaction)
-                    .map((s) => `${s.formula} (${s.phase === 's' ? 'fast' : 'hreinn vökvi'})`)
-                    .join(', ')}
-                  .
-                </p>
-              )}
-              <p className="text-sm text-warm-700">{problem.point}</p>
-              <NextButton
-                buttonRef={nextRef}
-                onClick={armed(next)}
-                last={index + 1 >= EXPRESSION_PROBLEMS.length}
-              />
-            </div>
-          )}
+          <div ref={afterRef}>
+            {run.answered && (
+              <Verdict
+                groupRef={feedbackRef}
+                right={run.isRight}
+                reason={reason}
+                className="mb-4 phone:mb-3"
+              >
+                {revealed && (
+                  <Detail>
+                    <p className="font-mono">{kcExpression(problem.reaction)}</p>
+                    {omitted.length > 0 && (
+                      <p className="mt-1">
+                        Utan stæðu:{' '}
+                        {omitted
+                          .map((s) => `${s.formula} (${s.phase === 's' ? 'fast' : 'hreinn vökvi'})`)
+                          .join(', ')}
+                        .
+                      </p>
+                    )}
+                  </Detail>
+                )}
+              </Verdict>
+            )}
+            <PracticeActions
+              run={{ ...run, isLast: run.isLast && closes }}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              canCheck={picked.length > 0}
+              checkRef={checkRef}
+              nextRef={nextRef}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -383,45 +453,77 @@ const DIRECTION_LABEL: Record<Direction, string> = {
   jafnvaegi: 'Þegar í jafnvægi',
 };
 
-function DirectionTask({ onDone }: { onDone: () => void }) {
-  const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState<Direction | null>(null);
-  const verdictId = useId();
+const DIRECTION_QUESTION = 'Hvora áttina gengur hvarfið?';
+
+/** What the choice would need to be true, without saying which way it is. */
+const DIRECTION_WRONG: Record<Direction, string> = {
+  afram: 'Þú valdir áfram. Þá þyrfti Q að vera minna en K.',
+  afturabak: 'Þú valdir afturábak. Þá þyrfti Q að vera stærra en K.',
+  jafnvaegi: 'Þú valdir jafnvægi. Þá þyrfti Q að vera jafnt K.',
+};
+
+const DIRECTIONS: Direction[] = ['afram', 'afturabak', 'jafnvaegi'];
+
+function DirectionTask({ closes, onItem, onDone }: TaskProps) {
+  const run = usePracticeRun(DIRECTION_PROBLEMS.length);
+  const [choice, setChoice] = useState<Direction | null>(null);
+  const [checks, setChecks] = useState(0);
+  const [retries, setRetries] = useState(0);
   const problemRef = useRef<HTMLDivElement>(null);
   const choiceRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  const rootRef = useItemStart<HTMLDivElement>(index);
-  useCommitReveal(answer !== null, () => ({
+  const rootRef = useItemStart<HTMLDivElement>(run.index);
+  useCommitReveal(checks, () => ({
     bottom: nextRef.current,
     tops: [problemRef.current, choiceRef.current, feedbackRef.current],
     focus: feedbackRef.current,
-    desktop: feedbackRef.current,
+    desktop: afterRef.current,
   }));
-  const armed = useArmedAfter(400, `${index}:${answer !== null}`);
+  useRetryFocus(retries, () => ({
+    bottom: checkRef.current,
+    tops: [problemRef.current, choiceRef.current],
+    focus: choiceRef.current,
+  }));
 
-  const problem = DIRECTION_PROBLEMS[index];
-  const options: Direction[] = ['afram', 'afturabak', 'jafnvaegi'];
+  const problem = DIRECTION_PROBLEMS[run.index];
+
+  const check = () => {
+    if (run.answered || choice === null) return;
+    run.check(choice === problem.direction);
+    setChecks((n) => n + 1);
+  };
+
+  const retry = () => {
+    run.retry();
+    setChoice(null);
+    setRetries((n) => n + 1);
+  };
 
   const next = () => {
-    if (index + 1 >= DIRECTION_PROBLEMS.length) {
-      onDone();
+    if (run.isLast) {
+      onDone(run.correctCount);
       return;
     }
-    setIndex(index + 1);
-    setAnswer(null);
+    run.next();
+    onItem(run.index + 1);
+    setChoice(null);
   };
+
+  const revealed = run.answered && (run.isRight || run.showAnswer);
+  const reason = run.isRight
+    ? problem.context
+    : run.showAnswer
+      ? `Rétt svar: ${DIRECTION_LABEL[problem.direction]}. ${problem.context}`
+      : `${choice ? DIRECTION_WRONG[choice] : ''} Reiknaðu Q úr styrkjunum og berðu það saman við K.`;
 
   return (
     <div ref={rootRef}>
-      <Counter index={index} count={DIRECTION_PROBLEMS.length} />
       <div className={SIDE_BY_SIDE}>
-        <div
-          ref={problemRef}
-          data-item-start
-          className="mb-4 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:mb-3 phone:p-3"
-        >
+        <div ref={problemRef} data-item-start className={PROBLEM_CARD}>
           <p className="mb-2 font-mono text-warm-800 phone:mb-1">{equationOf(problem.reaction)}</p>
           <p className="mb-3 font-mono text-sm text-warm-700 phone:mb-2">
             K = <span className="whitespace-nowrap">{formatScientific(problem.k, 2)}</span>
@@ -434,160 +536,184 @@ function DirectionTask({ onDone }: { onDone: () => void }) {
               </div>
             ))}
           </dl>
+          <p className="mt-3 text-sm text-warm-600 phone:mt-2">{DIRECTION_QUESTION}</p>
         </div>
 
         <div>
-          <div ref={choiceRef} className="mb-4 grid gap-2 phone:mb-3">
-            {options.map((option) => (
-              <button
-                key={option}
-                type="button"
-                disabled={answer !== null}
-                onClick={() => setAnswer(option)}
-                className={`rounded-lg border-2 px-4 py-3 text-left transition-colors pointer-coarse:min-h-11 phone:py-2 ${
-                  answer === null
-                    ? 'border-warm-300 bg-white text-warm-700 hover:border-kvenno-orange'
-                    : option === problem.direction
-                      ? 'border-green-500 bg-green-50 text-green-900'
-                      : option === answer
-                        ? 'border-red-400 bg-red-50 text-red-900'
-                        : 'border-warm-200 bg-white text-warm-400'
-                }`}
-              >
-                {DIRECTION_LABEL[option]}
-              </button>
-            ))}
-          </div>
+          <OptionList
+            listRef={choiceRef}
+            label={DIRECTION_QUESTION}
+            options={DIRECTIONS.map((id) => ({ id, label: DIRECTION_LABEL[id] }))}
+            value={choice}
+            onChange={setChoice}
+            disabled={run.answered}
+            className="mb-4 phone:mb-3"
+          />
 
-          {answer !== null && (
-            // The group focus moves to after an answer, named by the verdict.
-            <div
-              ref={feedbackRef}
-              role="group"
-              aria-labelledby={verdictId}
-              tabIndex={-1}
-              className="rounded-lg border-2 border-warm-300 bg-warm-50 p-4 phone:p-3"
-            >
-              <p id={verdictId} className="mb-2 font-semibold text-warm-900">
-                {answer === problem.direction ? 'Rétt.' : 'Rangt.'}
-              </p>
-              <p className="mb-2 font-mono text-sm text-warm-800">
-                <span className="whitespace-nowrap">
-                  Q = {Number.isFinite(problem.q) ? formatScientific(problem.q, 3) : '∞'}
-                </span>{' '}
-                · <span className="whitespace-nowrap">K = {formatScientific(problem.k, 2)}</span> ·{' '}
-                <span className="whitespace-nowrap">
-                  Q{' '}
-                  {problem.direction === 'afram'
-                    ? '<'
-                    : problem.direction === 'afturabak'
-                      ? '>'
-                      : '='}{' '}
-                  K
-                </span>
-              </p>
-              <p className="text-sm text-warm-700">{problem.context}</p>
-              <NextButton
-                buttonRef={nextRef}
-                onClick={armed(next)}
-                last={index + 1 >= DIRECTION_PROBLEMS.length}
-              />
-            </div>
-          )}
+          <div ref={afterRef}>
+            {run.answered && (
+              <Verdict
+                groupRef={feedbackRef}
+                right={run.isRight}
+                reason={reason}
+                className="mb-4 phone:mb-3"
+              >
+                {revealed && (
+                  <Detail>
+                    <p className="font-mono">
+                      <span className="whitespace-nowrap">
+                        Q = {Number.isFinite(problem.q) ? formatScientific(problem.q, 3) : '∞'}
+                      </span>{' '}
+                      ·{' '}
+                      <span className="whitespace-nowrap">
+                        K = {formatScientific(problem.k, 2)}
+                      </span>{' '}
+                      ·{' '}
+                      <span className="whitespace-nowrap">
+                        Q{' '}
+                        {problem.direction === 'afram'
+                          ? '<'
+                          : problem.direction === 'afturabak'
+                            ? '>'
+                            : '='}{' '}
+                        K
+                      </span>
+                    </p>
+                  </Detail>
+                )}
+              </Verdict>
+            )}
+            <PracticeActions
+              run={{ ...run, isLast: run.isLast && closes }}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              canCheck={choice !== null}
+              checkRef={checkRef}
+              nextRef={nextRef}
+            />
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function KpTask({ onDone }: { onDone: () => void }) {
-  const [index, setIndex] = useState(0);
+type WrongOutcome = Exclude<GradeOutcome, 'rett' | 'ogilt'>;
+
+const KP_WRONG: Record<WrongOutcome, string> = {
+  veldisvisir:
+    'Tölustafirnir stemma en veldisvísirinn ekki: talan er rétt en tíuveldið skakkt. Athugaðu formerkið á veldisvísinum og hvort kommunni hafi verið hliðrað.',
+  tolustafir: 'Rétt stærðarþrep en tölurnar stemma ekki. Reiknaðu (R·T) aftur.',
+  baedi: 'Hvorugt stemmir. Byrjaðu á Δn og skrifaðu svo (R·T) í rétt veldi.',
+};
+
+// A slip that can be read off the value outranks the generic message for its outcome.
+const KP_SLIP: Record<KpSlip, string> = {
+  formerki: 'Þetta er það sem fæst með Δn öfugt. Δn er gasmól myndefna mínus gasmól hvarfefna.',
+  celsius:
+    'Þetta er það sem fæst með hitastigið í °C. Í R·T fer hitastigið í kelvin: T = t + 273,15.',
+};
+
+const KP_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi, t.d. 2,8 og -3.';
+
+function KpTask({ closes, onItem, onDone }: TaskProps) {
+  const run = usePracticeRun(KP_PROBLEMS.length);
   const [mantissa, setMantissa] = useState('');
   const [exponent, setExponent] = useState('');
-  const [outcome, setOutcome] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState<WrongOutcome | null>(null);
   const [slip, setSlip] = useState<KpSlip | null>(null);
-  const [invalid, setInvalid] = useState<InvalidReason | undefined>();
+  // An empty or unreadable check is not a try: the fields stay open and the
+  // message asks for what is missing.
+  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
   // Counts every check, so a repeated empty check still brings its message
   // into view.
   const [checks, setChecks] = useState(0);
-  const verdictId = useId();
+  const [retries, setRetries] = useState(0);
   const problemRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  const problem = KP_PROBLEMS[index];
-  // One attempt, then the answer — but an empty or unreadable check is not an
-  // attempt. It used to be: the fields locked and Kp was printed under a
-  // message asking the student to fill in the fields it had just locked.
-  const graded = outcome !== null && outcome !== 'ogilt';
+  const problem = KP_PROBLEMS[run.index];
 
-  const rootRef = useItemStart<HTMLDivElement>(index);
+  const rootRef = useItemStart<HTMLDivElement>(run.index);
   // An empty check brings its message in under the fields and leaves focus in
   // them, so the student can do what it asks; a graded one moves focus to the
-  // feedback.
+  // verdict.
   useCommitReveal(checks, () =>
-    graded
+    run.answered
       ? {
           bottom: nextRef.current,
           tops: [problemRef.current, answerRef.current, feedbackRef.current],
           focus: feedbackRef.current,
-          desktop: feedbackRef.current,
+          desktop: afterRef.current,
         }
       : {
-          bottom: feedbackRef.current,
-          tops: [answerRef.current, feedbackRef.current],
+          bottom: checkRef.current,
+          tops: [answerRef.current, alertRef.current],
           focus: null,
-          desktop: feedbackRef.current,
+          desktop: afterRef.current,
         }
   );
-  const armed = useArmedAfter(400, `${index}:${graded}`);
-
-  const MESSAGE: Record<string, string> = {
-    rett: 'Rétt.',
-    veldisvisir:
-      'Tölustafirnir stemma en veldisvísirinn ekki: talan er rétt en tíuveldið skakkt. Athugaðu formerkið á veldisvísinum og hvort kommunni hafi verið hliðrað.',
-    tolustafir: 'Rétt stærðarþrep en tölurnar stemma ekki. Reiknaðu (R·T) aftur.',
-    baedi: 'Hvorugt stemmir. Byrjaðu á Δn og skrifaðu svo (R·T) í rétt veldi.',
-    ogilt: 'Fylltu í báða reitina — tölu og veldisvísi, t.d. 2,8 og -3.',
-  };
-  // A slip that can be read off the value outranks the generic message for its outcome.
-  const SLIP: Record<KpSlip, string> = {
-    formerki: 'Þetta er það sem fæst með Δn öfugt. Δn er gasmól myndefna mínus gasmól hvarfefna.',
-    celsius:
-      'Þetta er það sem fæst með hitastigið í °C. Í R·T fer hitastigið í kelvin: T = t + 273,15.',
-  };
+  useRetryFocus(retries, () => ({
+    bottom: checkRef.current,
+    tops: [problemRef.current, answerRef.current],
+    focus: answerRef.current?.querySelector('input') ?? null,
+  }));
 
   const check = () => {
-    if (graded) return;
+    if (run.answered) return;
     const result = gradeScientific({ mantissa, exponent }, problem.kp);
-    setOutcome(result.outcome);
-    setInvalid(result.reason);
-    setSlip(result.outcome === 'rett' ? null : kpSlip(problem, result.value));
     setChecks((n) => n + 1);
+    if (result.outcome === 'ogilt') {
+      setInvalid(result.reason ?? 'tomt');
+      return;
+    }
+    setInvalid(null);
+    setOutcome(result.outcome === 'rett' ? null : result.outcome);
+    setSlip(result.outcome === 'rett' ? null : kpSlip(problem, result.value));
+    run.check(result.outcome === 'rett');
+  };
+
+  // What was typed stays, so the student corrects it.
+  const retry = () => {
+    run.retry();
+    setRetries((n) => n + 1);
   };
 
   const next = () => {
-    if (index + 1 >= KP_PROBLEMS.length) {
-      onDone();
+    if (run.isLast) {
+      onDone(run.correctCount);
       return;
     }
-    setIndex(index + 1);
+    run.next();
+    onItem(run.index + 1);
     setMantissa('');
     setExponent('');
     setOutcome(null);
     setSlip(null);
+    setInvalid(null);
   };
+
+  const revealed = run.answered && (run.isRight || run.showAnswer);
+  const reason = run.isRight
+    ? ''
+    : run.showAnswer
+      ? `${slip ? `${KP_SLIP[slip]} ` : ''}Rétt svar: Kp = ${formatScientific(problem.kp, 3)}.`
+      : slip
+        ? KP_SLIP[slip]
+        : outcome
+          ? KP_WRONG[outcome]
+          : '';
 
   return (
     <div ref={rootRef}>
-      <Counter index={index} count={KP_PROBLEMS.length} />
       <div className={SIDE_BY_SIDE}>
-        <div
-          ref={problemRef}
-          data-item-start
-          className="mb-4 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:mb-3 phone:p-3"
-        >
+        <div ref={problemRef} data-item-start className={PROBLEM_CARD}>
           <p className="mb-2 font-mono text-warm-800 phone:mb-1">{equationOf(problem.reaction)}</p>
           <p className="font-mono text-sm text-warm-700">
             Kc = <span className="whitespace-nowrap">{formatScientific(problem.kc, 3)}</span> við{' '}
@@ -616,7 +742,7 @@ function KpTask({ onDone }: { onDone: () => void }) {
               onExponentChange={setExponent}
               mantissaPlaceholder="2,8"
               exponentPlaceholder="-3"
-              disabled={graded}
+              disabled={run.answered}
               onSubmit={check}
             />
             <p className="mt-2 text-xs text-warm-500 phone:mt-1">
@@ -624,72 +750,82 @@ function KpTask({ onDone }: { onDone: () => void }) {
             </p>
           </div>
 
-          {!graded ? (
-            <div key="check">
-              <button
-                type="button"
-                onClick={check}
-                className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
+          <div ref={afterRef}>
+            {!run.answered && invalid && (
+              <EntryAlert alertRef={alertRef} reason={invalid} empty={KP_EMPTY} />
+            )}
+            {run.answered && (
+              <Verdict
+                groupRef={feedbackRef}
+                right={run.isRight}
+                reason={reason}
+                className="mb-4 phone:mb-3"
               >
-                Athuga
-              </button>
-              {outcome === 'ogilt' && (
-                <div
-                  ref={feedbackRef}
-                  role="alert"
-                  className="mt-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 phone:mt-3 phone:p-3"
-                >
-                  {invalid && invalid !== 'tomt' ? INVALID_ENTRY_MESSAGE[invalid] : MESSAGE.ogilt}
-                </div>
-              )}
-            </div>
-          ) : (
-            // The group focus moves to after Athuga, named by the verdict.
-            <div
-              key="feedback"
-              ref={feedbackRef}
-              role="group"
-              aria-labelledby={verdictId}
-              tabIndex={-1}
-              className={`rounded-lg border-2 p-4 phone:p-3 ${
-                outcome === 'rett' ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'
-              }`}
-            >
-              <p id={verdictId} className="mb-2 font-semibold text-warm-900">
-                {slip ? SLIP[slip] : MESSAGE[outcome]}
-              </p>
-              <p className="font-mono text-sm text-warm-800">
-                <span className="whitespace-nowrap">Δn = {problem.deltaN}</span> ·{' '}
-                <span className="whitespace-nowrap">T = {problem.temperatureC} + 273,15 K</span> ·{' '}
-                <span className="whitespace-nowrap">Kp = {formatScientific(problem.kp, 3)}</span>
-              </p>
-              {problem.deltaN === 0 && (
-                <p className="mt-2 text-sm text-warm-700">
-                  Δn er núll, svo (R·T)<sup className="pointer-coarse:text-[12px]">0</sup> = 1 og Kp
-                  er nákvæmlega sama talan og Kc.
-                </p>
-              )}
-              <NextButton
-                buttonRef={nextRef}
-                onClick={armed(next)}
-                last={index + 1 >= KP_PROBLEMS.length}
-              />
-            </div>
-          )}
+                {revealed && (
+                  <Detail>
+                    <p className="font-mono">
+                      <span className="whitespace-nowrap">Δn = {problem.deltaN}</span> ·{' '}
+                      <span className="whitespace-nowrap">
+                        T = {problem.temperatureC} + 273,15 K
+                      </span>{' '}
+                      ·{' '}
+                      <span className="whitespace-nowrap">
+                        Kp = {formatScientific(problem.kp, 3)}
+                      </span>
+                    </p>
+                    {problem.deltaN === 0 && (
+                      <p className="mt-1">
+                        Δn er núll, svo (R·T)<sup className="pointer-coarse:text-[12px]">0</sup> = 1
+                        og Kp er nákvæmlega sama talan og Kc.
+                      </p>
+                    )}
+                  </Detail>
+                )}
+              </Verdict>
+            )}
+            <PracticeActions
+              run={{ ...run, isLast: run.isLast && closes }}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              checkRef={checkRef}
+              nextRef={nextRef}
+            />
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-type Stage = 'operations' | 'constant' | 'done';
+interface Choice {
+  reversed: boolean;
+  factor: number;
+}
+
+/** Where the equation stands: being set, checked and wrong, right, or set by the game. */
+type Shape = 'open' | 'wrong' | 'right' | 'shown';
+
+const SHAPE_WRONG =
+  'Þessi jafna er ekki markjafnan enn. Berðu saman hlið fyrir hlið: hvaða efni eiga að standa vinstra megin og hvaða stuðlar? Það efni sem á að styttast út þarf að standa sitt hvorum megin með sama stuðli.';
+
+const CONSTANT_WRONG: Record<WrongOutcome, string> = {
+  veldisvisir:
+    'Tölustafirnir stemma en veldisvísirinn ekki. Fór margföldunarstuðullinn í veldi á öllum fastanum?',
+  tolustafir:
+    'Rétt stærðarþrep en tölurnar stemma ekki. Athugaðu hvort þú hafir snúið réttum fasta við.',
+  baedi:
+    'Hvorugt stemmir enn. Farðu í gegnum aðgerðirnar eina í einu: umhverfa, svo veldi, svo margfeldi.',
+};
+
+const CONSTANT_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi.';
 
 /**
  * The operations chosen for one given, as one line, for a phone once they are
  * locked (design P10): the button row it replaces takes two rows there. The
  * words are the buttons' own.
  */
-function chosenOperations(choice: { reversed: boolean; factor: number }): string | null {
+function chosenOperations(choice: Choice): string | null {
   const parts = [
     choice.reversed ? 'Snúa við' : null,
     choice.factor > 1 ? `Margfalda með ${choice.factor}` : null,
@@ -700,10 +836,18 @@ function chosenOperations(choice: { reversed: boolean; factor: number }): string
 /**
  * Build the target equation out of the given ones, then carry K through.
  *
- * **Stage one is graded by doing it, not by comparison with a stored answer.**
+ * **Step one is graded by doing it, not by comparison with a stored answer.**
  * The chosen operations are applied through the same engine the data uses, and
  * the equation that comes out is compared with the target. That is what lets
  * the feedback say which side is wrong rather than only that something is.
+ *
+ * **Two steps, each checked with Athuga.** The equation has to stand before
+ * the constant opens, so a wrong equation has "Reyna aftur" and no way on. A
+ * second wrong one sets the operations the data found, so the student still
+ * works out K (mobile-pass decision 95, which used a link for this). The
+ * constant is the item's last step and takes the practice loop's row. The item
+ * counts when the student's own equation was right and the constant was right
+ * before it was printed.
  *
  * **On a portrait phone the target and the equation being built stay pinned
  * together** under the header while the student works on the givens below
@@ -714,74 +858,100 @@ function chosenOperations(choice: { reversed: boolean; factor: number }): string
  * nothing is pinned over a keyboard — and on a phone each given's buttons fold
  * into one line naming what was chosen.
  */
-function CoupledTask({ onDone }: { onDone: () => void }) {
+function CoupledTask({ closes, onItem, onDone }: TaskProps) {
   const [index, setIndex] = useState(0);
-  const [choices, setChoices] = useState<{ reversed: boolean; factor: number }[]>([]);
-  const [stage, setStage] = useState<Stage>('operations');
+  const [choices, setChoices] = useState<Choice[]>([]);
+  const [shape, setShape] = useState<Shape>('open');
+  const [shapeTries, setShapeTries] = useState(0);
   const [mantissa, setMantissa] = useState('');
   const [exponent, setExponent] = useState('');
-  const [outcome, setOutcome] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<InvalidReason | undefined>();
-  const [wrongShape, setWrongShape] = useState(false);
+  // The verdict on the constant that is on screen, and how often it was tried.
+  const [constant, setConstant] = useState<GradeOutcome | null>(null);
+  const [constantTries, setConstantTries] = useState(0);
+  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
+  const [correctCount, setCorrectCount] = useState(0);
   // Counts every check, so feedback is brought into view on a repeat check
   // with the same outcome as well as on a new one.
   const [checks, setChecks] = useState(0);
+  const [retries, setRetries] = useState(0);
   const phone = useIsPhone();
-  const matchId = useId();
-  const answerId = useId();
   const targetRef = useRef<HTMLDivElement>(null);
   const givensRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
   const shapeRef = useRef<HTMLDivElement>(null);
-  const matchRef = useRef<HTMLDivElement>(null);
+  const shapeActionsRef = useRef<HTMLDivElement>(null);
   const inputRowRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
-  const constantWrongRef = useRef<HTMLDivElement>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
+  const constantRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+
+  const building = shape === 'open' || shape === 'wrong';
+  const constantRight = constant === 'rett';
+  const printed = constant !== null && !constantRight && constantTries >= 2;
+  const last = index + 1 >= COUPLED_PROBLEMS.length;
 
   const rootRef = useItemStart<HTMLDivElement>(index);
   useCommitReveal(checks, () => {
-    const desktop = feedbackRef.current;
-    if (stage === 'operations') {
-      // The equation is not the target yet: its message, under the button.
+    const desktop = afterRef.current;
+    if (shape === 'wrong') {
+      // The equation is not the target yet: its verdict, with "Reyna aftur".
       return {
-        bottom: shapeRef.current,
+        bottom: shapeActionsRef.current,
         tops: [givensRef.current, shapeRef.current],
         focus: shapeRef.current,
         desktop,
       };
     }
-    if (stage === 'done') {
+    if (constant !== null) {
       return {
         bottom: nextRef.current,
-        tops: [matchRef.current, answerRef.current],
-        focus: answerRef.current,
+        tops: [inputRowRef.current, constantRef.current],
+        focus: constantRef.current,
         desktop,
       };
     }
-    if (outcome !== null) {
+    if (invalid) {
       return {
-        bottom: constantWrongRef.current,
-        tops: [inputRowRef.current, constantWrongRef.current],
-        focus: constantWrongRef.current,
+        bottom: checkRef.current,
+        tops: [inputRowRef.current, alertRef.current],
+        focus: null,
         desktop,
       };
     }
-    // The equation matched and the constant is next. A phone goes straight to
-    // the number field, with the givens' constants above it (design P10); a
-    // desktop window to the verdict, so no field lights up with a focus ring.
+    // The equation stands and the constant is next. When the student's own
+    // equation matched, a phone goes straight to the number field, with the
+    // givens' constants above it (design P10); a desktop window goes to the
+    // verdict, so no field lights up with a focus ring. When the game set the
+    // operations, focus goes to the verdict that says so, at every width.
     const field = inputRowRef.current?.querySelector('input') ?? null;
     return {
       bottom: checkRef.current,
-      tops: [targetRef.current, givensRef.current, matchRef.current],
-      focus: isPhone() && field ? field : matchRef.current,
+      tops: [targetRef.current, givensRef.current, shapeRef.current],
+      focus: shape === 'right' && isPhone() && field ? field : shapeRef.current,
       desktop,
     };
   });
-  // Keyed on every check too: a double tap on Athuga must not press the
-  // "Sýna svarið" a wrong constant brings in under the finger.
-  const armed = useArmedAfter(400, `${index}:${stage}:${checks}`);
+  useRetryFocus(retries, () =>
+    building
+      ? {
+          bottom: shapeActionsRef.current,
+          tops: [givensRef.current],
+          focus: givensRef.current?.querySelector('button') ?? null,
+        }
+      : {
+          bottom: checkRef.current,
+          tops: [shapeRef.current, inputRowRef.current],
+          focus: inputRowRef.current?.querySelector('input') ?? null,
+        }
+  );
+  // A double tap on the equation's Athuga must not press what it brings in
+  // under the finger: "Reyna aftur", or the constant's own Athuga. Nor one on
+  // Næsta the next equation's Athuga, which would check it untouched.
+  const armed = useArmedAfter(400, `${index}:${shape}:${checks}`);
+  // Nor may a double tap on "Reyna aftur" press the Athuga that comes back in
+  // its place: the operations are kept, so it would spend the second try.
+  const afterRetry = useArmedSince(400);
 
   const problem = COUPLED_PROBLEMS[index];
   const answer = problem.result.constant!.value;
@@ -800,57 +970,78 @@ function CoupledTask({ onDone }: { onDone: () => void }) {
     return applyCoupledSteps(steps, 'tilraun', 'tilraun');
   }, [problem, current]);
 
-  const set = (i: number, patch: Partial<{ reversed: boolean; factor: number }>) => {
+  const set = (i: number, patch: Partial<Choice>) => {
     const next = problem.givens.map((_, j) => ({ ...current[j] }));
     next[i] = { ...next[i], ...patch };
     setChoices(next);
-    setWrongShape(false);
   };
 
   const checkOperations = () => {
-    if (sameEquation(composed, problem.target)) setStage('constant');
-    else setWrongShape(true);
+    if (shape !== 'open') return;
+    const tries = shapeTries + 1;
+    setShapeTries(tries);
+    if (sameEquation(composed, problem.target)) setShape('right');
+    else if (tries >= 2) {
+      // The second wrong try: the operations the data found, and on to K.
+      setChoices(problem.route.map(({ reversed, factor }) => ({ reversed, factor })));
+      setShape('shown');
+    } else setShape('wrong');
     setChecks((n) => n + 1);
   };
 
-  // After a wrong equation: set the givens to the route the data found and go
-  // on to the constant, so the student still computes K (decision 95).
-  const showRoute = () => {
-    setChoices(problem.route.map(({ reversed, factor }) => ({ reversed, factor })));
-    setWrongShape(false);
-    setStage('constant');
-    setChecks((n) => n + 1);
+  // The operations stay as they were set, so the student changes one.
+  const retryOperations = () => {
+    afterRetry.mark();
+    setShape('open');
+    setRetries((n) => n + 1);
   };
 
   const checkConstant = () => {
-    if (stage !== 'constant') return;
+    if (building || constant !== null) return;
     const graded = gradeScientific({ mantissa, exponent }, answer, 0.03);
-    setOutcome(graded.outcome);
-    setInvalid(graded.reason);
-    if (graded.outcome === 'rett') setStage('done');
     setChecks((n) => n + 1);
+    if (graded.outcome === 'ogilt') {
+      setInvalid(graded.reason ?? 'tomt');
+      return;
+    }
+    setInvalid(null);
+    setConstant(graded.outcome);
+    setConstantTries((n) => n + 1);
+    if (graded.outcome === 'rett' && shape === 'right') setCorrectCount((n) => n + 1);
   };
 
-  const showAnswer = () => {
-    setStage('done');
-    setChecks((n) => n + 1);
+  const retryConstant = () => {
+    setConstant(null);
+    setRetries((n) => n + 1);
   };
 
   const next = () => {
-    if (index + 1 >= COUPLED_PROBLEMS.length) {
-      onDone();
+    if (last) {
+      onDone(correctCount);
       return;
     }
     setIndex(index + 1);
+    onItem(index + 1);
     setChoices([]);
-    setStage('operations');
+    setShape('open');
+    setShapeTries(0);
     setMantissa('');
     setExponent('');
-    setOutcome(null);
-    setWrongShape(false);
+    setConstant(null);
+    setConstantTries(0);
+    setInvalid(null);
   };
 
-  const folded = phone && stage !== 'operations';
+  const folded = phone && !building;
+
+  // What carrying K through means for the operations now set.
+  const rules = [
+    current.some((c) => c.reversed) && 'snúið → umhverfa',
+    current.some((c) => c.factor > 1) && 'margfaldað → veldi',
+    problem.givens.length > 1 ? 'lagt saman → margfeldi' : 'einn fasti eftir',
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   // The equation being built. On a phone it sits under the target, pinned with
   // it; on a desktop window it keeps its place under the givens, in the DOM as
@@ -873,7 +1064,7 @@ function CoupledTask({ onDone }: { onDone: () => void }) {
       <div
         ref={targetRef}
         data-item-start
-        className="mb-4 rounded-xl border-2 border-kvenno-orange bg-orange-50 p-5 phone:mb-1.5 phone:flex phone:flex-wrap phone:items-baseline phone:gap-x-2 phone:px-3 phone:py-1.5"
+        className="mb-4 rounded-xl border-2 border-warm-300 bg-warm-50 p-5 phone:mb-1.5 phone:flex phone:flex-wrap phone:items-baseline phone:gap-x-2 phone:px-3 phone:py-1.5"
       >
         <p className="mb-1 text-sm font-semibold text-warm-800 phone:mb-0 phone:text-xs">
           Markjafnan — finndu K fyrir hana
@@ -891,13 +1082,11 @@ function CoupledTask({ onDone }: { onDone: () => void }) {
 
   return (
     <div ref={rootRef}>
-      <Counter index={index} count={COUPLED_PROBLEMS.length} />
-
       {/* A column, so the pinned strip stays stuck until the student reaches
           the check below the givens. Its children carry only bottom margins,
           so it lays them out exactly as the page flow did. */}
       <div className="flex flex-col">
-        {stage === 'operations' ? <TaskStrip>{strip}</TaskStrip> : strip}
+        {building ? <TaskStrip>{strip}</TaskStrip> : strip}
 
         <div ref={givensRef}>
           {problem.givens.map((given, i) => {
@@ -926,12 +1115,10 @@ function CoupledTask({ onDone }: { onDone: () => void }) {
                     <button
                       type="button"
                       aria-pressed={current[i].reversed}
-                      disabled={stage !== 'operations'}
+                      disabled={shape !== 'open'}
                       onClick={() => set(i, { reversed: !current[i].reversed })}
-                      className={`rounded-lg border-2 px-3 py-1.5 text-sm transition-colors disabled:opacity-60 pointer-coarse:min-h-11 ${
-                        current[i].reversed
-                          ? 'border-kvenno-orange bg-kvenno-orange font-semibold text-white'
-                          : 'border-warm-300 bg-white text-warm-700'
+                      className={`rounded-lg border-2 px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-11 ${
+                        current[i].reversed ? CHOSEN : NOT_CHOSEN
                       }`}
                     >
                       Snúa við
@@ -944,12 +1131,10 @@ function CoupledTask({ onDone }: { onDone: () => void }) {
                             key={f}
                             type="button"
                             aria-pressed={current[i].factor === f}
-                            disabled={stage !== 'operations'}
+                            disabled={shape !== 'open'}
                             onClick={() => set(i, { factor: f })}
-                            className={`h-9 w-9 rounded-lg border-2 text-sm transition-colors disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:w-11 ${
-                              current[i].factor === f
-                                ? 'border-kvenno-orange bg-kvenno-orange font-semibold text-white'
-                                : 'border-warm-300 bg-white text-warm-700'
+                            className={`h-9 w-9 rounded-lg border-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:w-11 ${
+                              current[i].factor === f ? CHOSEN : NOT_CHOSEN
                             }`}
                           >
                             {f}
@@ -966,130 +1151,115 @@ function CoupledTask({ onDone }: { onDone: () => void }) {
 
         {!phone && composedBox}
 
-        {stage === 'operations' && (
-          <div ref={feedbackRef}>
-            <button
-              key="check-equation"
-              type="button"
-              onClick={checkOperations}
-              className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600 phone:py-2.5"
-            >
-              Athuga jöfnuna
-            </button>
-            {wrongShape && (
-              // Focus moves here after a check that does not match.
-              <div
-                ref={shapeRef}
-                role="group"
-                tabIndex={-1}
-                className="mt-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 phone:mt-3 phone:p-3"
-              >
-                Þessi jafna er ekki markjafnan enn. Berðu saman hlið fyrir hlið: hvaða efni eiga að
-                standa vinstra megin og hvaða stuðlar? Það efni sem á að styttast út þarf að standa
-                sitt hvorum megin með sama stuðli.
-                <button
-                  type="button"
-                  onClick={armed(showRoute)}
-                  className="mt-3 block text-xs underline pointer-coarse:-mt-0.5 pointer-coarse:-mb-3.5 pointer-coarse:py-3.5 pointer-coarse:pr-4"
-                >
-                  Sýna svarið og halda áfram
-                </button>
+        <div ref={afterRef}>
+          {/* The verdict on the equation. Once it stands, it stays above the
+              constant and says what the operations do to K. It is the verdict
+              panel only until the constant has been tried: after that it is a
+              plain line, so the screen never shows two verdicts at once. */}
+          {shape !== 'open' &&
+            (constantTries === 0 ? (
+              <Verdict
+                groupRef={shapeRef}
+                right={shape === 'right'}
+                reason={
+                  shape === 'wrong'
+                    ? SHAPE_WRONG
+                    : shape === 'right'
+                      ? `Jafnan stemmir. Nú fastinn: ${rules}.`
+                      : `Þessi jafna er ekki markjafnan heldur. Réttu aðgerðirnar eru nú valdar hér fyrir ofan. Nú fastinn: ${rules}.`
+                }
+                className="mb-4 phone:mb-3"
+              />
+            ) : (
+              <div ref={shapeRef} className="mb-4 phone:mb-3">
+                <Detail>
+                  <p>
+                    {shape === 'right'
+                      ? 'Jafnan stemmir.'
+                      : 'Réttu aðgerðirnar eru valdar hér fyrir ofan.'}{' '}
+                    Nú fastinn: {rules}.
+                  </p>
+                </Detail>
               </div>
-            )}
-          </div>
-        )}
+            ))}
 
-        {(stage === 'constant' || stage === 'done') && (
-          // Named by the verdict on the equation; focus moves into it once the
-          // equation matches.
-          <div ref={feedbackRef} role="group" aria-labelledby={matchId}>
-            <div
-              ref={matchRef}
-              id={matchId}
-              className="mb-4 rounded-lg border-2 border-green-300 bg-green-50 p-4 text-sm text-green-900 phone:mb-3 phone:p-3"
-            >
-              Jafnan stemmir. Nú fastinn: {current.some((c) => c.reversed) && 'snúið → umhverfa, '}
-              {current.some((c) => c.factor > 1) && 'margfaldað → veldi, '}
-              {problem.givens.length > 1 && 'lagt saman → margfeldi'}
-              {problem.givens.length === 1 && 'einn fasti eftir'}.
-            </div>
-
-            {stage === 'constant' ? (
-              <div>
-                <div ref={inputRowRef}>
-                  <ScientificInput
-                    prefix="K ="
-                    mantissa={mantissa}
-                    exponent={exponent}
-                    onMantissaChange={setMantissa}
-                    onExponentChange={setExponent}
-                    mantissaPlaceholder="3,7"
-                    exponentPlaceholder="4"
-                    className="mb-4 phone:mb-3"
-                    onSubmit={checkConstant}
-                  />
-                </div>
-                <button
-                  key="check-constant"
-                  ref={checkRef}
-                  type="button"
-                  onClick={checkConstant}
-                  className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
+          {building ? (
+            <div ref={shapeActionsRef} className="flex gap-3 phone:gap-2">
+              {shape === 'open' ? (
+                <ActionButton
+                  key="check-equation"
+                  onClick={afterRetry.guard(armed(checkOperations))}
                 >
                   Athuga
-                </button>
-                {outcome !== null && outcome !== 'rett' && (
-                  // Focus moves here after a wrong constant.
-                  <div
-                    ref={constantWrongRef}
-                    role="group"
-                    tabIndex={-1}
-                    className="mt-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 phone:mt-3 phone:p-3"
-                  >
-                    {outcome === 'veldisvisir' &&
-                      'Tölustafirnir stemma en veldisvísirinn ekki. Fór margföldunarstuðullinn í veldi á öllum fastanum?'}
-                    {outcome === 'tolustafir' &&
-                      'Rétt stærðarþrep en tölurnar stemma ekki. Athugaðu hvort þú hafir snúið réttum fasta við.'}
-                    {outcome === 'baedi' &&
-                      'Hvorugt stemmir enn. Farðu í gegnum aðgerðirnar eina í einu: umhverfa, svo veldi, svo margfeldi.'}
-                    {outcome === 'ogilt' &&
-                      (invalid && invalid !== 'tomt'
-                        ? INVALID_ENTRY_MESSAGE[invalid]
-                        : 'Fylltu í báða reitina — tölu og veldisvísi.')}
-                    <button
-                      type="button"
-                      onClick={armed(showAnswer)}
-                      className="mt-3 block text-xs underline pointer-coarse:-mt-0.5 pointer-coarse:-mb-3.5 pointer-coarse:py-3.5 pointer-coarse:pr-4"
-                    >
-                      Sýna svarið og halda áfram
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              // Focus moves here once the constant is right or shown.
-              <div
-                key="answer"
-                ref={answerRef}
-                role="group"
-                aria-labelledby={answerId}
-                tabIndex={-1}
-                className="rounded-lg border-2 border-green-300 bg-green-50 p-4 phone:p-3"
-              >
-                <p id={answerId} className="mb-2 font-mono text-green-900">
-                  K = <span className="whitespace-nowrap">{formatScientific(answer, 2)}</span>
-                </p>
-                <p className="mb-3 text-sm text-warm-700">{problem.context}</p>
-                <NextButton
-                  buttonRef={nextRef}
-                  onClick={armed(next)}
-                  last={index + 1 >= COUPLED_PROBLEMS.length}
-                  spacing=""
+                </ActionButton>
+              ) : (
+                <ActionButton key="retry-equation" kind="help" onClick={armed(retryOperations)}>
+                  Reyna aftur
+                </ActionButton>
+              )}
+            </div>
+          ) : (
+            <>
+              <div ref={inputRowRef}>
+                <ScientificInput
+                  prefix="K ="
+                  mantissa={mantissa}
+                  exponent={exponent}
+                  onMantissaChange={setMantissa}
+                  onExponentChange={setExponent}
+                  mantissaPlaceholder="3,7"
+                  exponentPlaceholder="4"
+                  className="mb-4 phone:mb-3"
+                  disabled={constant !== null}
+                  onSubmit={checkConstant}
                 />
               </div>
-            )}
-          </div>
-        )}
+              {constant === null && invalid && (
+                <EntryAlert alertRef={alertRef} reason={invalid} empty={CONSTANT_EMPTY} />
+              )}
+              {constant !== null && (
+                <Verdict
+                  groupRef={constantRef}
+                  right={constantRight}
+                  reason={
+                    constantRight
+                      ? problem.context
+                      : printed
+                        ? `Rétt svar: K = ${formatScientific(answer, 2)}.`
+                        : CONSTANT_WRONG[constant as WrongOutcome]
+                  }
+                  className="mb-4 phone:mb-3"
+                >
+                  {constantRight && (
+                    <Detail>
+                      <p className="font-mono">
+                        K = <span className="whitespace-nowrap">{formatScientific(answer, 2)}</span>
+                      </p>
+                    </Detail>
+                  )}
+                  {printed && (
+                    <Detail>
+                      <p>{problem.context}</p>
+                    </Detail>
+                  )}
+                </Verdict>
+              )}
+              <PracticeActions
+                run={{
+                  answered: constant !== null,
+                  canRetry: constant !== null && !constantRight && !printed,
+                  isLast: last && closes,
+                  armKey: `${index}:${constant}:${constantTries}`,
+                }}
+                onCheck={armed(checkConstant)}
+                onRetry={retryConstant}
+                onNext={next}
+                checkRef={checkRef}
+                nextRef={nextRef}
+              />
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

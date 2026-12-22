@@ -232,6 +232,61 @@ the lesson the `saltpetur(?!ssyrlingur)` row was written after.
 sentence. That is the book's word in the place that matters, and `andhverfa` is taken by the
 reaction sense, so there is no competitor — but one hit is thin evidence and Siggi may want to look.
 
+## On the shared design since 2026-12-22
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The section names are the game's own, as
+Siggi ruled in November. What changed, and what to keep:
+
+- **Every section opens with `SectionBar`** and has no game `Header`, which is on the menu only:
+  Kanna, Skilja (position = the step), Æfa and Beita (position = the item) and Nærmynd (no
+  position: it is one view driven by a slider).
+- **Æfa is one counted section of 26 items over its four tasks**, with one result, `N af 26 rétt`.
+  The task chips are grey and open a task out of order. A task's last item reads `Næsta` and opens
+  the next task not yet done; the last task left reads `Sjá niðurstöður`. On a small phone a task
+  opens with its `Athuga` on screen, and the chips are a short scroll up where both do not fit.
+- **Every Æfa item has the practice loop's second try.** A wrong first try gets a reason that does
+  not give the answer, with `Reyna aftur` and `Næsta`; a right second try counts; a second wrong
+  one prints `Rétt svar: …`. Multiple choice is a radio group checked with `Athuga`
+  (`OptionList` in `components/practice.tsx`), with no green or red on the options.
+- **Tengd jafnvægi has two steps.** The equation must stand before the constant opens, so a wrong
+  equation has `Reyna aftur` and no `Næsta`, and a second wrong one sets the operations for the
+  student, after which the item does not count. The constant then takes the ordinary row. **This
+  replaced decision 95's `Sýna svarið og halda áfram`**, which did the same thing on the first
+  wrong try.
+- **A Beita item has three steps, each checked with `Athuga`:** the direction, x, and the five per
+  cent rule. The direction and the rule have two options each, so neither has a second try: the
+  other option would be the answer. x has one, on a row of `Reyna aftur` alone, since the rule
+  needs x; a second wrong x prints it. Where the rule is skipped (no denominator, or a run
+  backwards) x is the last step and takes the ordinary row. **An item counts only when every step
+  was right**, and Beita ends in `N af 11 rétt`. Decision 96's direction step was graded but both
+  buttons moved on; now it is chosen, then checked.
+- **One verdict panel at a time.** When a later step has been checked, the earlier step's reason
+  stays as a plain blue line (`Detail`), so a screen never shows a green panel and a red one.
+- **Where the direction's verdict stands depends on the layout** (`useColumns` in
+  `components/practice.tsx`). In one column it stands between the problem and the table, so the
+  table is right above the field for x and both are on screen with a keyboard up. In two columns
+  (a phone on its side, and a laptop) the problem and the table are on the left and the step on the
+  right, the verdict at its top. A reveal there measures from the step's own column: a span taken
+  from the problem cut the verdict off. On a phone on its side `Næsta` stands directly under the
+  last verdict, and the worked numbers below it.
+- **Kanna ends in `Áfram`**, which opens Skilja. Until all four mixtures have been tried a status
+  line stands where the button will be (`Prófaðu allar fjórar blöndurnar (2/4)`). **Skilja ends in
+  `Áfram` four times and then `Byrja`**, which opens Æfa.
+- **Nærmynd's play button is grey**: `Spila`, and `Stöðva` while it runs.
+- **The menu shows each counted section's result**, `N af M rétt`, and keeps the best count. A
+  section finished before this change shows `Lokið`, as do Kanna and Skilja. A result is recorded
+  when its screen opens; leaving before that records nothing. The storage key is unchanged.
+- **The tests play through `src/__tests__/play.tsx`**: one helper per step of each task, so a test
+  says what the student does. `aefa-result`, `beita-result` and `menu-results` hold the counts.
+- **No recorded path reaches a result screen.** A browser test has 30 seconds, and 26 items do not
+  fit in it; the shared `ResultScreen` is replayed in Gaslögmál's paths and counted in the unit
+  tests here.
+- **Skilja's loop in `e2e/mobile-game-screens.ts` names `main h1` as its prompt**, and the steps
+  carry no `data-item-start`. The double-tap check compares the item before and after two presses
+  on `Áfram`, so what identifies the item must be the same on every step; what it then holds is
+  that the second step is still standing.
+
 ## Layout
 
 ```
@@ -242,8 +297,9 @@ src/data/problems.ts        7 expression · 6 direction · 8 Kc→Kp · 7 ICE (M
 src/data/coupled.ts         5 coupled: 3 single-rule, then the book's 2 combinations
 src/engine/naermynd.ts       Nærmynd's two flasks: path, counts and Q at each moment
 src/components/             NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
-                            ScientificInput (the `× 10` answer row, with a ± sign button on touch)
-src/__tests__/              197 tests
+                            ScientificInput (the `× 10` answer row, with a ± sign button on touch),
+                            practice (the option list, the verdict group, the blue line)
+src/__tests__/              237 tests, and play.tsx, the helpers they play through
 ```
 
 ## Phones
@@ -267,7 +323,9 @@ a checked answer's feedback into view when they were off screen.
 
 **The vertical-scroll pass (2026-09)** put each play loop on one phone screen, with the shared
 helpers in `@shared/utils` (`useScreenTop`, `revealSpan`, `focusTarget`, `useArmedAfter`); the
-game's own `src/utils/reveal.ts` is gone. What it changed, all phone-only unless it says otherwise:
+game's own `src/utils/reveal.ts` is gone. What it changed, all phone-only unless it says otherwise.
+**The button names in this list are September's;** the section on the shared design above gives
+the ones on screen since 2026-12-22, and the guarantees are the same:
 
 - **Every screen swap opens at its heading**, and back on the menu the next phase not yet done is
   brought in and focused. The menu shows all four phases at 360 × 640.

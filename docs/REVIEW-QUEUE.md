@@ -1234,6 +1234,87 @@ moved on the same reasoning, from their course plans, without a ruling of their 
 - [ ] Open the three games hubs and one menu per year after the deploy: the cards and the
       `Námsleiðin` line run in the same order.
 
+### C33. Year-3 games on the shared design (2026-12-22)
+
+The eight Year-3 games are moved onto `docs/game-ux-standard.md` one pull request at a time, in the
+order the course teaches them. Each game's open items are added here as it is moved. Claude drafted
+every word below.
+
+**Gaslögmál (2026-12-22)**
+
+- [ ] **Wording to read.** The verdict's reasons: `Svarið er innan vikmarka.` (was `Rétt! Innan
+vikmarka ✓`), `Næstum rétt, en utan vikmarka.`, `Athugaðu útreikninga þína.` and, once the
+      answer is printed, `Rétt svar er 3,67 atm.` after it. The law step: `Rétt lögmál. Reiknaðu nú
+svarið.`, and after a wrong pick `Lögmál Boyles gildir þegar T og n eru fastar. Skoðaðu hvaða
+stærðir breytast í verkefninu og hverjar eru fastar.` Gasblöndur: `Farðu aftur yfir gefnu
+stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærmynd: the heading
+      `Sameindirnar á bak við PV = nRT` (the bar above it now says `Nærmynd`) and `Fyrra skref`
+      without its arrow.
+- [ ] **A timed mode in the standard.** Keppnishamur keeps its clock, points, streak, single try
+      and the answer with the verdict, and takes the shared bar (`Keppnishamur: Stig 1`), words and
+      buttons. It has no result screen. The standard now says this for every game's timed mode;
+      say if a timed run should end in a result screen too.
+- [ ] **The second try replaces decision 93 (a).** `Reyna aftur` used to come only after a near
+      miss and never counted. Now every wrong first try has one, the first verdict does not give
+      the answer, and a right second try counts, as in Stilla efnajöfnur.
+- [ ] **The law step on Stig 2 and 3** gets one second try and is then told the law. It is still
+      not counted, and `Sleppa` still skips it.
+- [ ] **A round is saved when the result screen opens**, after `Sjá niðurstöður`. A student who
+      answers the last question and closes the tab has no result saved for that round.
+- [ ] **`Sleppa` and `Sýna lausn` keep their words**, in grey, as controls only this game has.
+      The letters `(H)` and `(S)` are off the buttons; the keys still work.
+- [ ] **`Fyrra skref` names its object**, against the standard's rule, so it is not read as
+      `← Til baka`. Say if another word is better.
+- [ ] **Found in passing, not changed.** The law cards say `T og n eru fastar` and Nærmynd says
+      `T og n eru föst` for the same thing.
+- [ ] **Hand checks.** Play one level, a Keppnishamur run, Gasblöndur and Nærmynd on a phone and
+      on a school laptop. In the browser checks the verdict, `Næsta` and the simulator shared one
+      screen at 1366 by 768, and the question, the field, the verdict and the action row one screen
+      at 360 by 640. With a screen reader: after `Athuga` focus is on the verdict, and after
+      `Reyna aftur` on the answer card's heading.
+
+**Jafnvægisfastinn (2026-12-22)**
+
+- [ ] **Wording to read.** Æfa, a wrong first try at the expression: `Það vantar efni í stæðuna.
+Öll gös og uppleyst efni eiga heima í henni.`, `Ekki eiga öll efnin sem þú valdir heima í
+stæðunni. Föst efni og hreinir vökvar eru ekki í henni.` and `Sumt vantar og sumt sem þú valdir á
+ekki heima í stæðunni. Gös og uppleyst efni eru í henni, föst efni og hreinir vökvar ekki.` At
+      the direction: `Þú valdir áfram. Þá þyrfti Q að vera minna en K.` (and the two like it), then
+      `Reiknaðu Q úr styrkjunum og berðu það saman við K.` The answers a second wrong try prints:
+      `Rétt svar: H₂ (g), I₂ (g), HI (g).`, `Rétt svar: Áfram (til hægri).`, `Rétt svar: Kp = …`,
+      `Rétt svar: K = …` and in Beita `Rétt svar: x = …`. Tengd jafnvægi after a second wrong
+      equation: `Þessi jafna er ekki markjafnan heldur. Réttu aðgerðirnar eru nú valdar hér fyrir
+ofan. Nú fastinn: …`, and `Réttu aðgerðirnar eru valdar hér fyrir ofan.` Kanna's button reads
+      `Áfram` (was `Áfram í Skilja`), and Skilja's `Áfram` and `Byrja` (were `Næsta` and `Ljúka`).
+- [ ] **The direction question.** Beita asked `hvora áttina gengur hvarfið?` in its text; the same
+      words now name the two options there and the three in Æfa, where the third is `Þegar í
+jafnvægi`. Say if Æfa wants a question that does not presuppose two directions.
+- [ ] **The second try replaces decision 95's way out.** A wrong equation in Tengd jafnvægi used
+      to offer `Sýna svarið og halda áfram` at once. Now it has `Reyna aftur`, and a second wrong
+      one sets the operations for the student; the item then does not count, and the student still
+      works out K.
+- [ ] **A step with two options has no second try**: Beita's direction and its five per cent
+      question. The other option would be the answer. Decision 96 graded the direction while both
+      buttons moved on; now it is chosen, then checked with `Athuga`. The standard says this for
+      every game.
+- [ ] **A Beita item counts only when every step was right** (the direction, x before it was
+      printed, and the five per cent question where it is asked), so Beita ends in `N af 11 rétt`.
+      A wrong direction followed by a right x counts nothing. Say if the steps should count one by
+      one instead.
+- [ ] **Æfa has one result over its four tasks**, `N af 26 rétt`, and its bar counts 1 to 26. The
+      four tasks no longer end one by one.
+- [ ] **The menu keeps the best count** of Æfa and of Beita, and shows `Lokið` for a section
+      finished before this change, since no count was saved then.
+- [ ] **Nothing is marked done by reading.** Kanna shows `Prófaðu allar fjórar blöndurnar (2/4)`
+      as a line until all four have been tried, then `Áfram`; it used to be a disabled button with
+      those words.
+- [ ] **Hand checks.** Play Æfa's four tasks and two Beita problems on a phone, on a phone on its
+      side and on a school laptop. In the browser checks at 360 by 640 the problem, the table, the
+      field and the verdict shared a screen at each Beita step, and at 1366 by 768 a whole Beita
+      item fits one screen with the step beside the table. With a screen reader: each option list
+      reads its question, after `Athuga` focus is on the verdict, and after `Reyna aftur` on the
+      options or the field.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The
