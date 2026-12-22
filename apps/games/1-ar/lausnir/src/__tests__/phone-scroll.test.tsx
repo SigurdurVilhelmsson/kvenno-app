@@ -2,17 +2,15 @@
 /**
  * Where focus goes and when the page moves, as a student plays.
  *
- * - A screen swap (menu → level, and back) starts the new screen at the top of
- *   the page, at every width as it always has, and focuses its heading. Back
- *   on the menu, the first level not yet done is focused.
- * - A new item (Næsta, and Stig 1's prediction → task) brings the card's top
- *   back when it has scrolled above the screen, at every width as the old
- *   helper did, and focuses the new item.
- * - A commit focuses the feedback, never Næsta, and Næsta ignores a press
+ * - A screen swap (menu → level and back, a teaching page → practice, Stig 1's
+ *   prediction → beaker) starts the new screen at the top of the page, at every
+ *   width, and focuses its heading. Back on the menu, the first level not yet
+ *   done is focused.
+ * - A new item (Næsta) brings its prompt back when it has scrolled above the
+ *   screen, at every width, and focuses it.
+ * - A commit focuses the verdict, never Næsta, and Næsta ignores a press
  *   within 400 ms of appearing, so a double tap cannot skip the feedback.
- *   Stig 1's "Athuga spá" and "Áfram í verkefni" are two elements.
- * - On a phone the feedback and the next action are brought into view; on a
- *   desktop the page does not move after a commit.
+ * - On a phone the verdict and the action row are brought into view.
  *
  * jsdom has no layout, so every box is stubbed at one place (`top`).
  */
@@ -105,12 +103,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** The focused element is a feedback group: role=group, not a button. */
-function expectFeedbackFocused(text: RegExp) {
+/** The focused element is a verdict group: role=group, not a button. */
+function expectVerdictFocused(text: RegExp) {
   const f = focused();
   expect(f?.getAttribute('role')).toBe('group');
   expect(f?.textContent).toMatch(text);
 }
+
+const button = (ui: ReturnType<typeof within>, name: string | RegExp) =>
+  ui.getByRole('button', { name });
 
 describe('the menu', () => {
   it('starts a level at the top, on a desktop too, and not on first load', () => {
@@ -120,16 +121,17 @@ describe('the menu', () => {
 
     // The menu scroll position used to carry over into the level: on a phone
     // Stig 2 opened in the middle of its answer options.
-    press(within(container).getByRole('button', { name: /Stig 2: Rökstuðningur/ }));
+    press(button(within(container), /Stig 2: Rökstuðningur/));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(within(container).getByText('Atburðarás 1: Þynning með vatni')).toBeTruthy();
+    expect(within(container).getByText('Þynning með vatni')).toBeTruthy();
     expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Stig 2: Rökstuðningur');
   });
 
-  it('keeps Stig 3 on its answer field when it opens', () => {
+  it('opens Stig 3 at its heading, as every section opens', () => {
     const { container } = render(<App />);
-    press(within(container).getByRole('button', { name: /Stig 3: Útreikningar/ }));
-    expect(focused()?.tagName).toBe('INPUT');
+    press(button(within(container), /Stig 3: Útreikningar/));
+    expect(focused()?.tagName).toBe('H1');
   });
 
   it('focuses the first level not yet done when the student comes back', () => {
@@ -139,224 +141,286 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const ui = within(container);
-    press(ui.getByRole('button', { name: /Stig 3: Útreikningar/ }));
+    press(button(ui, /Stig 3: Útreikningar/));
     scrollTo.mockClear();
-    press(ui.getAllByRole('button', { name: /Til baka í valmynd/ })[0]);
+    press(button(ui, /Til baka/));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.getAttribute('data-level-card')).toBe('1');
+  });
+
+  it('shows the site header on the menu only', () => {
+    const { container } = render(<App />);
+    const ui = within(container);
+    expect(container.querySelector('header')).not.toBeNull();
+    press(button(ui, /Nærmynd/));
+    expect(container.querySelector('header')).toBeNull();
+    expect(ui.getByRole('heading', { level: 1, name: 'Nærmynd' })).toBeTruthy();
   });
 });
 
 describe('Stig 0', () => {
-  it('focuses the verdict after a choice and the next solute after Næsta', () => {
+  it('focuses the verdict after Athuga and the next solute after Næsta', () => {
     const { container } = render(<Level0Electrolytes onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    press(ui.getByRole('button', { name: 'Byrja að flokka' }));
-    expect(focused()?.tagName).toBe('H2');
+    press(button(ui, 'Byrja'));
+    expect(focused()?.tagName).toBe('H1');
 
-    press(ui.getByRole('button', { name: 'Veikur rafkleyfi' }));
-    expectFeedbackFocused(/^(Rétt\.|Nei —)/);
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('lausnir-l0-verdict');
+    press(ui.getByRole('radio', { name: 'Veikur rafkleyfi' }));
+    // Choosing commits nothing: there is no verdict until Athuga.
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Rétt!|Rangt/);
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
     // On a phone the verdict and Næsta are brought into view.
     expect(scrollBy).toHaveBeenCalled();
 
     // A press at once — the second tap of a double tap — is dropped.
-    const next = ui.getByRole('button', { name: 'Næsta' });
+    const next = button(ui, 'Næsta');
     press(next);
-    expect(ui.getByText(/^Efni 1 af/)).toBeTruthy();
+    expect(ui.getByLabelText('1 af 15')).toBeTruthy();
 
     later();
     press(next);
-    expect(ui.getByText(/^Efni 2 af/)).toBeTruthy();
+    expect(ui.getByLabelText('2 af 15')).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+  });
+
+  it('returns focus to the choices after Reyna aftur', () => {
+    const { container } = render(<Level0Electrolytes onComplete={() => {}} onBack={() => {}} />);
+    const ui = within(container);
+    press(button(ui, 'Byrja'));
+    // One of these two is wrong for every solute but a weak one or a strong one.
+    for (const name of ['Sterkur rafkleyfi', 'Órafkleyft efni']) {
+      press(ui.getByRole('radio', { name }));
+      press(button(ui, 'Athuga'));
+      const retry = ui.queryByRole('button', { name: 'Reyna aftur' });
+      if (!retry) return; // it was right
+      later();
+      press(retry);
+      expect(focused()?.getAttribute('role')).toBe('radiogroup');
+      expect(
+        ui.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')
+      ).toBe(true);
+      later();
+      if (name === 'Órafkleyft efni') return;
+    }
   });
 });
 
 describe('Stig 1', () => {
-  it('keeps "Athuga spá" and "Áfram í verkefni" apart and focuses the feedback', () => {
+  /** Through the teaching page and the first prediction, to the first beaker. */
+  function toBeaker(ui: ReturnType<typeof within>, pick = 'Minnkar') {
+    later();
+    press(button(ui, 'Byrja'));
+    press(ui.getByRole('radio', { name: pick }));
+    press(button(ui, 'Sjá hvað gerist'));
+    later();
+    press(button(ui, 'Áfram'));
+  }
+
+  it('opens on a teaching page, and a double tap on the menu card does not press Byrja', () => {
     const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-
-    press(ui.getByRole('button', { name: /Eykst/ }));
-    press(ui.getByRole('button', { name: 'Athuga spá' }));
-    expectFeedbackFocused(/Rangt/);
-
-    const check = ui.getByRole('button', { name: 'Athuga spá' });
-    press(ui.getByRole('button', { name: /Minnkar/ }));
-    press(check);
-    expectFeedbackFocused(/Rétt/);
-    expect(check.isConnected).toBe(false);
-
-    // The second tap of a double tap is dropped.
-    const onward = ui.getByRole('button', { name: /Áfram í verkefni/ });
-    press(onward);
-    expect(ui.getByRole('heading', { name: 'Hugsaðu fyrst!' })).toBeTruthy();
-
+    press(button(ui, 'Byrja'));
+    expect(ui.getByText('Um einingar í þessu verkefni')).toBeTruthy();
     later();
-    press(onward);
-    expect(ui.queryByRole('heading', { name: 'Hugsaðu fyrst!' })).toBeNull();
-    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toMatch(/^Verkefni 1:/);
+    press(button(ui, 'Byrja'));
+    expect(ui.queryByText('Um einingar í þessu verkefni')).toBeNull();
+    expect(focused()?.tagName).toBe('H1');
   });
 
-  it('focuses the concept panel after a right "Athuga lausn"', () => {
+  it('shows what happens after the prediction, focuses it, and never grades it', () => {
     const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    press(ui.getByRole('button', { name: '2' }));
-    press(ui.getByRole('button', { name: /Eykst/ }));
-    press(ui.getByRole('button', { name: 'Athuga spá' }));
     later();
-    press(ui.getByRole('button', { name: /Áfram í verkefni/ }));
+    press(button(ui, 'Byrja'));
 
-    // 20 → 30 eindir in 200 mL is the 1,5 M asked for.
-    press(ui.getByRole('button', { name: '+10' }));
-    press(ui.getByRole('button', { name: /Athuga lausn/ }));
-    expectFeedbackFocused(/Rétt/);
+    press(ui.getByRole('radio', { name: 'Eykst' }));
+    // The numbers that answer the question are not on screen before the commit.
+    expect(container.textContent).not.toContain('Tvöfalt rúmmál');
+    press(button(ui, 'Sjá hvað gerist'));
+    expect(focused()?.getAttribute('role')).toBe('group');
+    expect(focused()?.textContent).toContain('Spáin stóðst ekki');
+    // 50 eindir in 100 mL, then in 200 mL.
+    expect(focused()?.textContent).toContain('5,00 M');
+    expect(focused()?.textContent).toContain('2,50 M');
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    expect(container.textContent).not.toMatch(/Rangt|Reyna aftur/);
+
+    // The second tap of a double tap is dropped.
+    const onward = button(ui, 'Áfram');
+    press(onward);
+    expect(ui.getByText('Spá')).toBeTruthy();
+    later();
+    press(onward);
+    expect(ui.queryByText('Spá')).toBeNull();
+    expect(ui.getByRole('slider')).toBeTruthy();
+    expect(focused()?.tagName).toBe('H1');
   });
 
   // Vertical-scroll §7.7, settled 2026-10-23: the concept panel gave way to the next
-  // challenge after 2,5 s by itself, a timer in a learning phase. It now stays until
-  // "Næsta verkefni", which ignores a press within 400 ms of appearing.
-  it('keeps the concept panel until "Næsta verkefni", which a double tap cannot skip to', () => {
+  // challenge after 2,5 s by itself, a timer in a learning phase. It stays until
+  // Næsta, which ignores a press within 400 ms of appearing.
+  it('focuses the verdict after a right Athuga and keeps it until Næsta', () => {
     const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    press(ui.getByRole('button', { name: '2' }));
-    press(ui.getByRole('button', { name: /Eykst/ }));
-    press(ui.getByRole('button', { name: 'Athuga spá' }));
-    later();
-    press(ui.getByRole('button', { name: /Áfram í verkefni/ }));
-    press(ui.getByRole('button', { name: '+10' }));
-    press(ui.getByRole('button', { name: /Athuga lausn/ }));
+    toBeaker(ui);
 
-    expect(ui.queryByRole('button', { name: /Athuga lausn/ })).toBeNull();
-    const onward = ui.getByRole('button', { name: /Næsta verkefni/ });
+    // 50 eindir in 250 mL is the 2,0 M asked for.
+    fireEvent.change(ui.getByRole('slider'), { target: { value: '250' } });
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Rétt!/);
+    expect(ui.queryByRole('button', { name: 'Athuga' })).toBeNull();
+    // The beaker is closed once it is right.
+    expect((ui.getByRole('slider') as HTMLInputElement).disabled).toBe(true);
+
+    const onward = button(ui, 'Næsta');
     press(onward);
     expect(container.querySelector('.feedback-panel')).not.toBeNull();
     later();
     press(onward);
     expect(container.querySelector('.feedback-panel')).toBeNull();
-    expect(ui.getByRole('heading', { name: 'Hugsaðu fyrst!' })).toBeTruthy();
+    expect(ui.getByText('Spá')).toBeTruthy();
+    expect(ui.getByLabelText('2 af 6')).toBeTruthy();
   });
 
-  // Decisions item 60: a wrong "Athuga lausn" used to do nothing at all.
-  it('says which way a wrong "Athuga lausn" is off, and drops it once the beaker changes', () => {
+  // Decisions item 60: a wrong check used to do nothing at all.
+  it('says which way a wrong Athuga is off, and drops it once the beaker changes', () => {
     const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    press(ui.getByRole('button', { name: '2' }));
-    press(ui.getByRole('button', { name: /Eykst/ }));
-    press(ui.getByRole('button', { name: 'Athuga spá' }));
-    later();
-    press(ui.getByRole('button', { name: /Áfram í verkefni/ }));
+    toBeaker(ui);
 
-    // 20 eindir in 200 mL is 1,0 M, under the 1,5 M asked for.
-    press(ui.getByRole('button', { name: /Athuga lausn/ }));
-    expectFeedbackFocused(/Ekki alveg — styrkurinn er of lágur\./);
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('lausnir-l1-miss');
+    // 50 eindir in 100 mL is 5,0 M, over the 2,0 M asked for.
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Rangt.*Styrkurinn er of hár\./);
     expect(scrollBy).toHaveBeenCalled();
+    // A miss leaves the beaker live: Athuga stays, and nothing else is offered.
+    expect(button(ui, 'Athuga')).toBeTruthy();
+    expect(ui.queryByRole('button', { name: /^(Næsta|Reyna aftur)$/ })).toBeNull();
 
-    // 21 eindir is still too low, but the message was about 20: it goes.
-    press(ui.getByRole('button', { name: '+1' }));
-    expect(ui.queryByText(/Ekki alveg/)).toBeNull();
+    // 400 mL is too dilute, but the message was about 100 mL: it goes.
+    fireEvent.change(ui.getByRole('slider'), { target: { value: '400' } });
+    expect(container.querySelector('.feedback-panel')).toBeNull();
 
-    // Too high says so.
-    press(ui.getByRole('button', { name: '+10' }));
-    press(ui.getByRole('button', { name: '+10' }));
-    press(ui.getByRole('button', { name: /Athuga lausn/ }));
-    expectFeedbackFocused(/styrkurinn er of hár\./);
+    later();
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Styrkurinn er of lágur\./);
 
-    // Right: the concept panel, and no miss message beside it.
-    press(ui.getByRole('button', { name: '-10' }));
-    press(ui.getByRole('button', { name: '-1' }));
-    press(ui.getByRole('button', { name: /Athuga lausn/ }));
-    expectFeedbackFocused(/Rétt/);
-    expect(ui.queryByText(/Ekki alveg/)).toBeNull();
+    // Right: the one verdict, and no miss beside it.
+    fireEvent.change(ui.getByRole('slider'), { target: { value: '250' } });
+    later();
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Rétt!/);
+    expect(container.textContent).not.toContain('Styrkurinn er of');
   });
 
   it('focuses the hint when it opens', () => {
     const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    press(ui.getByRole('button', { name: /Minnkar/ }));
-    press(ui.getByRole('button', { name: 'Athuga spá' }));
-    later();
-    press(ui.getByRole('button', { name: /Áfram í verkefni/ }));
-    press(ui.getByRole('button', { name: 'Sýna vísbendingu' }));
-    expect(focused()?.textContent).toMatch(/Vísbending:/);
+    toBeaker(ui);
+    press(button(ui, 'Vísbending'));
+    expect(focused()?.textContent).toMatch(/^Vísbending:/);
+    expect(ui.queryByRole('button', { name: 'Vísbending' })).toBeNull();
   });
 });
 
 describe('Stig 2', () => {
-  it('focuses the result after "Staðfesta svar" and the next scenario after Næsta', () => {
+  it('focuses the verdict after Athuga and the next scenario after Næsta', () => {
     const { container } = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    const options = ui
-      .getAllByRole('button')
-      .filter((b) => b.className.includes('rounded-xl border-2'));
-    press(options[0]);
-    press(ui.getByRole('button', { name: 'Staðfesta svar' }));
-    expectFeedbackFocused(/Rétt|Ekki alveg rétt/);
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('lausnir-l2-verdict');
+    press(ui.getAllByRole('radio')[0]);
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Rétt!|Rangt/);
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
     expect(scrollBy).toHaveBeenCalled();
 
-    const next = ui.getByRole('button', { name: /Næsta spurning/ });
+    const next = button(ui, 'Næsta');
     press(next);
-    expect(ui.getByText(/^Atburðarás 1:/)).toBeTruthy();
+    expect(ui.getByLabelText('1 af 12')).toBeTruthy();
 
     later();
     press(next);
-    expect(focused()?.textContent).toMatch(/^Atburðarás 2:/);
+    expect(ui.getByLabelText('2 af 12')).toBeTruthy();
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect(focused()?.textContent).toMatch(/^Bæta við uppleystu efni/);
   });
 
-  it('on a desktop, does not move the page after a commit, but still brings back a card scrolled above', () => {
+  it('on a desktop, leaves the page alone when all is on screen, and brings back a prompt scrolled above', () => {
     phone = false;
-    top = 0;
+    // Everything on screen, clear of the top edge.
+    top = 100;
     const { container } = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    const options = ui
-      .getAllByRole('button')
-      .filter((b) => b.className.includes('rounded-xl border-2'));
-    press(options[0]);
-    press(ui.getByRole('button', { name: 'Staðfesta svar' }));
+    press(ui.getAllByRole('radio')[0]);
+    press(button(ui, 'Athuga'));
     expect(scrollBy).not.toHaveBeenCalled();
-    expectFeedbackFocused(/Rétt|Ekki alveg rétt/);
+    expectVerdictFocused(/Rétt!|Rangt/);
 
-    // The student has scrolled down to Næsta; the card's top is gone.
+    // The student has scrolled down past the prompt.
     top = -600;
     later();
-    press(ui.getByRole('button', { name: /Næsta spurning/ }));
-    expect(scrollBy).toHaveBeenCalledWith({ top: -600, behavior: 'smooth' });
+    press(button(ui, 'Næsta'));
+    expect(scrollBy).toHaveBeenCalled();
+  });
+
+  it('focuses the hint when it opens, and the explorer when it opens', () => {
+    const { container } = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    const ui = within(container);
+    press(button(ui, 'Vísbending'));
+    expect(focused()?.textContent).toMatch(/^Vísbending:/);
+
+    const open = button(ui, 'Kanna leysni');
+    press(open);
+    expect(focused()?.tagName).toBe('H2');
+    expect(ui.getByRole('dialog')).toBeTruthy();
+    press(ui.getAllByRole('button', { name: 'Loka' })[1]);
+    expect(ui.queryByRole('dialog')).toBeNull();
+    expect(focused()).toBe(open);
   });
 });
 
 describe('Stig 3', () => {
-  it('focuses the feedback after Athuga and the answer field after Næsta', () => {
+  it('focuses the verdict after Athuga and the next problem after Næsta', () => {
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '1' } });
-    press(ui.getByRole('button', { name: 'Athuga' }));
-    expectFeedbackFocused(/Rétt svar/);
+    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    press(button(ui, 'Athuga'));
+    expectVerdictFocused(/Rangt/);
 
-    const next = ui.getByRole('button', { name: /Næsta dæmi/ });
+    const next = button(ui, 'Næsta');
     press(next);
-    expect(ui.getByText('Dæmi 1/11')).toBeTruthy();
+    expect(ui.getByLabelText('1 af 11')).toBeTruthy();
 
     later();
     press(next);
-    expect(ui.getByText('Dæmi 2/11')).toBeTruthy();
+    expect(ui.getByLabelText('2 af 11')).toBeTruthy();
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect((ui.getByPlaceholderText('0,000') as HTMLInputElement).value).toBe('');
+  });
+
+  it('returns focus to the field after Reyna aftur', () => {
+    const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    const ui = within(container);
+    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    press(button(ui, 'Athuga'));
+    later();
+    press(button(ui, 'Reyna aftur'));
     expect(focused()?.tagName).toBe('INPUT');
   });
 
   it('brings the next problem back into view on a desktop too, as it always has', () => {
     phone = false;
-    top = 0;
+    // Everything on screen, clear of the top edge.
+    top = 100;
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '1' } });
-    press(ui.getByRole('button', { name: 'Athuga' }));
+    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    press(button(ui, 'Athuga'));
     expect(scrollBy).not.toHaveBeenCalled();
 
     top = -800;
     later();
-    press(ui.getByRole('button', { name: /Næsta dæmi/ }));
-    expect(scrollBy).toHaveBeenCalledWith({ top: -800, behavior: 'smooth' });
+    press(button(ui, 'Næsta'));
+    expect(scrollBy).toHaveBeenCalled();
   });
 });

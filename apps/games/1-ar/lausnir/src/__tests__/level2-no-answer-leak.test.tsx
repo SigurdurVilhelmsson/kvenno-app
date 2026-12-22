@@ -28,17 +28,16 @@ const CONCENTRATION_SCENARIOS = SCENARIOS.filter((s) => s.type === 'concentratio
 
 /** The before/after strip, so the assertion is not confused by the options. */
 function visual(): HTMLElement {
-  const el = document.querySelector('.flex.items-center.justify-center.gap-4.my-4');
+  const el = document.querySelector('[data-item-start] .flex.items-center.justify-center.gap-4');
   expect(el, 'the before/after visual is not on screen').not.toBeNull();
   return el as HTMLElement;
 }
 
-function answerCurrentScenario() {
-  const options = screen
-    .getAllByRole('button')
-    .filter((b) => b.className.includes('rounded-xl border-2'));
-  fireEvent.click(options[0]);
-  fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
+/** Check the right option, or a wrong one. */
+function answerCurrentScenario(scenario: (typeof SCENARIOS)[number], correct: boolean) {
+  const option = scenario.options.find((o) => o.isCorrect === correct)!;
+  fireEvent.click(screen.getByText(option.text).closest('button')!);
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
 
 describe('Lausnir Level 2 does not show the answer before the student answers', () => {
@@ -73,18 +72,25 @@ describe('Lausnir Level 2 does not show the answer before the student answers', 
         expect(screen.getByLabelText('Óþekkt')).toBeDefined();
       }
 
-      answerCurrentScenario();
+      // A wrong first try is still before the answer: the picture stays unknown.
+      answerCurrentScenario(scenario, false);
+      if (isConcentration) {
+        expect(visual().textContent).toContain('? M');
+        expect(screen.getByLabelText('Óþekkt')).toBeDefined();
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+      answerCurrentScenario(scenario, true);
 
       if (isConcentration) {
         const after = scenario.visualAfter;
         const text = visual().textContent ?? '';
-        // Revealed once committed — that is where the checking happens.
+        // Revealed once the answer is right — that is where the checking happens.
         expect(text).toContain(`${formatDecimal(after.concentration, 1)} M`);
         expect(text).toContain(`${after.volumeML} mL`);
         expect(screen.queryByLabelText('Óþekkt')).toBeNull();
       }
 
-      fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Ljúka Stigi 2/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
     }
   });
 });

@@ -4,21 +4,33 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 
 /**
- * The menu's counters and the level-to-level routing must agree with the game
- * the student is playing.
+ * The menu's cards must agree with the game the student is playing: each level
+ * records its result as its result screen opens, and the card shows it.
  *
  * Stig 1 and Stig 3 are replaced by stand-ins here: playing them through for
  * real would take the test past what it is about, which is what App does with
  * the result. `level-results.test.tsx` plays the real levels.
  */
 vi.mock('../components/Level1', () => ({
-  Level1: ({ onComplete }: { onComplete: () => void }) => (
-    <button onClick={() => onComplete()}>Áfram í Stig 2 →</button>
+  Level1: ({ onComplete, onBack }: { onComplete: () => void; onBack: () => void }) => (
+    <>
+      <button onClick={() => onComplete()}>result opens</button>
+      <button onClick={onBack}>back</button>
+    </>
   ),
 }));
 vi.mock('../components/Level3', () => ({
-  Level3: ({ onComplete }: { onComplete: (correct: number, total: number) => void }) => (
-    <button onClick={() => onComplete(3, 8)}>Ljúka stigi →</button>
+  Level3: ({
+    onComplete,
+    onBack,
+  }: {
+    onComplete: (correct: number, total: number) => void;
+    onBack: () => void;
+  }) => (
+    <>
+      <button onClick={() => onComplete(3, 11)}>result opens</button>
+      <button onClick={onBack}>back</button>
+    </>
   ),
 }));
 
@@ -35,12 +47,6 @@ afterEach(() => {
   localStorage.clear();
 });
 
-/** The "Stigum lokið" tile's figure. */
-function levelsCompleted(): string {
-  const label = screen.getByText('Stigum lokið');
-  return label.previousElementSibling?.textContent ?? '';
-}
-
 /** Progress as the game saved it before counts replaced points. */
 const OLD_FORMAT_ALL_DONE = {
   level0Score: 150,
@@ -54,75 +60,108 @@ const OLD_FORMAT_ALL_DONE = {
   totalGamesPlayed: 4,
 };
 
-describe('the menu counts all four levels', () => {
-  it('counts Stig 0 as a level', () => {
-    // Stig 0 landed on 2026-09-20; the counter still read "x/3" and ignored it,
-    // so a student who had finished Stig 0 was told they had finished nothing.
+const card = (name: RegExp) => screen.getByRole('button', { name });
+
+describe('the menu is five cards in the platform order', () => {
+  it('lists Nærmynd, then Stig 0 to Stig 3', () => {
+    const { container } = render(<App />);
+    const cards = [...container.querySelectorAll('[data-level-card]')].map((el) =>
+      el.getAttribute('data-level-card')
+    );
+    expect(cards).toEqual(['naermynd', '0', '1', '2', '3']);
+  });
+
+  it('has no progress tile, no formula list and no "how it works" box', () => {
+    // The cards carry each level's result; the rest was the old menu's own.
+    localStorage.setItem(KEY, JSON.stringify(OLD_FORMAT_ALL_DONE));
+    const { container } = render(<App />);
+    expect(container.textContent).not.toMatch(
+      /Stigum lokið|Hvernig virkar þetta|Formúlur \(Stig 3\)/
+    );
+  });
+});
+
+describe('a card shows a count per level, never points (decision 58 (b))', () => {
+  it('shows Stig 0, which the old counter once left out', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({ level0Completed: true, level0Correct: 9, level0Total: 15 })
     );
     render(<App />);
-    expect(levelsCompleted()).toBe('1/4');
+    expect(card(/Stig 0: Rafkleyfi/).textContent).toContain('✓ 9 af 15 rétt');
   });
 
-  it('reads 4/4 only when every level is done', () => {
-    localStorage.setItem(KEY, JSON.stringify(OLD_FORMAT_ALL_DONE));
-    render(<App />);
-    expect(levelsCompleted()).toBe('4/4');
-  });
-});
-
-describe('the menu shows a count per level, never points (decision 58 (b))', () => {
   it('shows "N af M rétt" on a level played since the change', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({ level2Completed: true, level2Correct: 9, level2Total: 12 })
     );
     render(<App />);
-    expect(screen.getByRole('button', { name: /Stig 2: Rökstuðningur/ }).textContent).toContain(
-      '✓ 9 af 12 rétt'
-    );
+    expect(card(/Stig 2: Rökstuðningur/).textContent).toContain('✓ 9 af 12 rétt');
   });
 
   it('shows old saved points as "Lokið", with no count and no total', () => {
     localStorage.setItem(KEY, JSON.stringify(OLD_FORMAT_ALL_DONE));
     const { container } = render(<App />);
-    const card = screen.getByRole('button', { name: /Stig 2: Rökstuðningur/ });
-    expect(card.textContent).toContain('✓ Lokið');
-    expect(card.textContent).not.toContain('1200');
+    expect(card(/Stig 2: Rökstuðningur/).textContent).toContain('✓ Lokið');
+    expect(card(/Stig 2: Rökstuðningur/).textContent).not.toContain('1200');
     expect(container.textContent).not.toMatch(/Heildarstig|\d+\s*stig\b|Leikir/);
   });
 });
 
-describe('"Áfram í Stig 2 →" goes to Stig 2', () => {
-  it('opens Stig 2 when Stig 1 is finished, and records Stig 1', () => {
+describe('a level is recorded as its result opens, and stays on its result', () => {
+  it('records Stig 1 as done with no count, and does not open Stig 2', () => {
     render(<App />);
-    fireEvent.click(screen.getByText('Stig 1: Hugtök'));
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram í Stig 2 →' }));
+    fireEvent.click(card(/Stig 1: Hugtök/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Lausnir - Stig 2' })).toBeDefined();
+    // Still in Stig 1: the result screen is the level's own, with the way back on it.
+    expect(screen.getByRole('button', { name: 'back' })).toBeDefined();
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     expect(saved.level1Completed).toBe(true);
     expect(saved.level1Correct).toBeUndefined();
-  });
-});
 
-describe('the closing screen opens only when all four levels are done', () => {
-  it('goes back to the menu when Stig 3 is the only level played', () => {
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
+    expect(card(/Stig 1: Hugtök/).textContent).toContain('✓ Lokið');
+  });
+
+  it('records Stig 3 with its count', () => {
     render(<App />);
-    fireEvent.click(screen.getByText('Stig 3: Útreikningar'));
-    fireEvent.click(screen.getByRole('button', { name: 'Ljúka stigi →' }));
+    fireEvent.click(card(/Stig 3: Útreikningar/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
 
-    expect(screen.queryByText('Þú hefur lokið öllum stigum!')).toBeNull();
-    expect(screen.getByRole('button', { name: /Stig 3: Útreikningar/ }).textContent).toContain(
-      '✓ 3 af 8 rétt'
-    );
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 3 af 11 rétt');
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    expect(saved).toMatchObject({ level3Completed: true, level3Correct: 3, level3Total: 8 });
+    expect(saved).toMatchObject({ level3Completed: true, level3Correct: 3, level3Total: 11 });
   });
 
-  it('opens when Stig 3 finishes the set, and shows each level with no total', () => {
+  it('keeps the best run', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ level3Completed: true, level3Correct: 9, level3Total: 11 })
+    );
+    render(<App />);
+    fireEvent.click(card(/Stig 3: Útreikningar/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 9 af 11 rétt');
+  });
+
+  it('does not compare with a count out of another total', () => {
+    // Stig 3 was eight problems until the other concentration units joined it.
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ level3Completed: true, level3Correct: 8, level3Total: 8 })
+    );
+    render(<App />);
+    fireEvent.click(card(/Stig 3: Útreikningar/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 3 af 11 rétt');
+  });
+
+  it('has no closing screen: the menu is where every level ends', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
@@ -137,14 +176,23 @@ describe('the closing screen opens only when all four levels are done', () => {
       })
     );
     const { container } = render(<App />);
-    fireEvent.click(screen.getByText('Stig 3: Útreikningar'));
-    fireEvent.click(screen.getByRole('button', { name: 'Ljúka stigi →' }));
+    fireEvent.click(card(/Stig 3: Útreikningar/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
 
-    expect(screen.getByText('Þú hefur lokið öllum stigum!')).toBeDefined();
-    const text = container.textContent ?? '';
-    expect(text).toContain('12 af 15 rétt');
-    expect(text).toContain('10 af 12 rétt');
-    expect(text).toContain('3 af 8 rétt');
-    expect(text).not.toContain('Heildarstig');
+    expect(container.textContent).not.toContain('Þú hefur lokið öllum stigum!');
+    expect(card(/Stig 0: Rafkleyfi/).textContent).toContain('12 af 15 rétt');
+    expect(card(/Stig 2: Rökstuðningur/).textContent).toContain('10 af 12 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('3 af 11 rétt');
+  });
+
+  it('offers the reset only once something is done', () => {
+    render(<App />);
+    expect(screen.queryByRole('button', { name: 'Endurstilla' })).toBeNull();
+    fireEvent.click(card(/Stig 1: Hugtök/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Endurstilla' }));
+    expect(card(/Stig 1: Hugtök/).textContent).not.toContain('Lokið');
   });
 });

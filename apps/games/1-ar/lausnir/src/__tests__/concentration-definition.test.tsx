@@ -35,13 +35,13 @@ describe('Stig 1 defines concentration as the book does', () => {
 });
 
 describe('Stig 2 marks the chosen answer for a screen reader', () => {
-  it('sets aria-pressed on the option chosen and only on it', () => {
+  it('is a radio group, with only the option chosen checked', () => {
     render(<Level2 onComplete={() => {}} onBack={() => {}} />);
-    const options = screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-pressed'));
-    expect(options.length).toBeGreaterThanOrEqual(2);
-    expect(options.every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
+    const options = screen.getAllByRole('radio');
+    expect(options).toHaveLength(4);
+    expect(options.every((b) => b.getAttribute('aria-checked') === 'false')).toBe(true);
     fireEvent.click(options[1]);
-    expect(options.map((b) => b.getAttribute('aria-pressed'))).toEqual(
+    expect(options.map((b) => b.getAttribute('aria-checked'))).toEqual(
       options.map((_, i) => String(i === 1))
     );
   });

@@ -106,7 +106,14 @@ own (an equation and its atom table) is not put inside the prompt's card, so it 
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
 row on the right, so all of them show at 1366 by 768 and `Næsta` is where `Athuga` was. An item whose
 control is fields or a list of choices is laid out by `PracticeFrame`, which puts the prompt on the
-left with the verdict under it and the control and the action row on the right.
+left with the verdict under it and the control and the action row on the right. Under a prompt made
+tall by a picture the verdict can end below the screen; the frame then moves the page by the least
+that shows it.
+
+A control that stays live (a beaker set to a target concentration in Lausnir) is committed only
+when it is right. A miss is a `Rangt` verdict that says which way it is off and goes when the control
+moves; the row keeps `Athuga` and has no `Reyna aftur`, since nothing was closed. Such a section
+cannot end wrong, so it ends `Lokið`.
 
 An item with two steps (pick the substances, then balance them) commits each step with `Athuga` and
 gives each one second try. A step that must be right before the next opens has `Reyna aftur` and no
@@ -265,6 +272,7 @@ to the count.
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?       |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                        |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
 | `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.   |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |

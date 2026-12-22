@@ -78,7 +78,7 @@ export function getContextualFeedback(userValue: number, correctAnswer: number):
   if (percentError > 50) {
     return 'Mjög langt frá! Athugaðu hvort þú valdir rétta formúlu';
   } else if (percentError > 20) {
-    return 'Ekki rétt. Athugaðu hvort þú breyttir mL í L';
+    return 'Athugaðu hvort þú breyttir mL í L';
   } else if (percentError > 5) {
     return 'Nálægt! Kannski reiknivilla eða aukastafavilla';
   } else {

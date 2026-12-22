@@ -3054,188 +3054,180 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // Nærmynd, the particle view (2026-11-15), opened from its own menu card: one
+    // beaker, the exaggerated acetic acid pair, and the three side by side.
     {
-      name: 'Stig 0 — kennsla',
-      steps: [
-        {
-          clickRole: ['button', 'Rafkleyfi'],
-        },
-        {
-          wait: 300,
-        },
-      ],
-    },
-    // Stig 0's Nærmynd, the particle view (2026-11-15): one beaker, the exaggerated
-    // acetic acid pair, and the three side by side.
-    {
-      name: 'Stig 0 — Nærmynd',
-      steps: [
-        { clickRole: ['button', 'Rafkleyfi'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Nærmynd'] },
-        { wait: 300 },
-      ],
+      name: 'Nærmynd',
+      steps: [{ css: '[data-level-card="naermynd"]' }, { wait: 300 }],
     },
     {
-      name: 'Stig 0 — Nærmynd, ediksýra',
+      name: 'Nærmynd — ediksýra',
       steps: [
-        { clickRole: ['button', 'Rafkleyfi'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Nærmynd'] },
+        { css: '[data-level-card="naermynd"]' },
         { wait: 300 },
         { clickRole: ['button', '3. Ediksýra'] },
         { wait: 600 },
       ],
     },
     {
-      name: 'Stig 0 — Nærmynd, allar þrjár',
+      name: 'Nærmynd — allar þrjár',
       steps: [
-        { clickRole: ['button', 'Rafkleyfi'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Nærmynd'] },
+        { css: '[data-level-card="naermynd"]' },
         { wait: 300 },
         { clickRole: ['button', '4. Allar þrjár saman'] },
         { wait: 600 },
       ],
     },
     {
-      name: 'Stig 0 — endurgjöf',
-      steps: [
-        {
-          clickRole: ['button', 'Rafkleyfi'],
-        },
-        {
-          clickRole: ['button', 'Byrja að flokka'],
-        },
-        {
-          clickRole: ['button', 'Sterkur rafkleyfi'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      name: 'Stig 0 — kennsla',
+      steps: [{ css: '[data-level-card="0"]' }, { wait: 300 }],
     },
     {
+      // Which solute comes up is shuffled, so the choice is right for some and
+      // wrong for others; either way the verdict and Næsta follow.
       name: 'Stig 0 — flokkun',
-      steps: [
-        {
-          clickRole: ['button', 'Rafkleyfi'],
-        },
-        {
-          clickRole: ['button', 'Byrja að flokka'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ css: '[data-level-card="0"]' }, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
       loop: {
-        prompt: { css: 'p[data-item-start]' },
-        action: { role: 'button', name: 'Veikur rafkleyfi' },
-        answer: [],
-        verdict: { css: '#lausnir-l0-verdict' },
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Veikur rafkleyfi'] }],
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se'],
       },
     },
     {
+      name: 'Stig 0 — endurgjöf',
+      steps: [
+        { css: '[data-level-card="0"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Sterkur rafkleyfi'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — kennsla',
+      steps: [{ css: '[data-level-card="1"]' }, { wait: 300 }],
+    },
+    {
       name: 'Stig 1 — spá',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugtök'],
-        },
-        {
-          wait: 300,
-        },
+        { css: '[data-level-card="1"]' },
+        // Byrja ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
       ],
       loop: {
-        prompt: { text: 'Ef þú bætir við vatni' },
-        action: { role: 'button', name: 'Athuga spá' },
-        answer: [{ clickRole: ['button', 'Minnkar'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Áfram í verkefni' },
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ clickRole: ['radio', 'Eykst'] }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
         viewports: ['android', 'iphone', 'se'],
-        // Verkefni 1 carries the note on the units the level uses, above the
-        // question: one scroll to "Athuga spá". Later challenges need none.
+      },
+    },
+    {
+      name: 'Stig 1 — spáin stóðst',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Minnkar'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // Verkefni 1: 50 eindir, and the slider at 250 mL makes the 2,00 M asked for.
+      name: 'Stig 1 — bikarglas',
+      steps: [
+        { css: '[data-level-card="1"]' },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Minnkar'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing.
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['input[type="range"]', '250'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [
+          [
+            { css: 'svg[aria-label^="Bikarglas"]' },
+            { css: '[data-concentration-indicator]' },
+            { css: 'input[type="range"]' },
+          ],
+        ],
+        viewports: ['android', 'iphone', 'se'],
         scrollsToAction: 1,
       },
     },
     {
-      name: 'Stig 1 — röng spá',
+      // A beaker that misses: which way it is off, and Athuga stays.
+      name: 'Stig 1 — bikarglas, of sterkt',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugtök'],
-        },
-        {
-          clickRole: ['button', 'Eykst'],
-        },
-        {
-          clickRole: ['button', 'Athuga spá'],
-        },
-        {
-          wait: 300,
-        },
+        { css: '[data-level-card="1"]' },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Minnkar'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — verkefni',
+      name: 'Stig 1 — bikarglas og vísbending',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugtök'],
-        },
-        {
-          clickRole: ['button', 'Minnkar'],
-        },
-        {
-          clickRole: ['button', 'Athuga spá'],
-        },
-        {
-          // "Áfram í verkefni" ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Áfram í verkefni'],
-        },
-        {
-          wait: 500,
-        },
+        { css: '[data-level-card="1"]' },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Minnkar'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
+      // Verkefni 2: the volume is fixed and the particles are stepped. +10 makes
+      // 30 eindir in 200 mL, the 1,50 M asked for.
       name: 'Stig 1 — verkefni 2 (eindir)',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugtök'],
-        },
-        {
-          clickRole: ['button', '2'],
-        },
-        {
-          clickRole: ['button', 'Eykst'],
-        },
-        {
-          clickRole: ['button', 'Athuga spá'],
-        },
-        {
-          // "Áfram í verkefni" ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Áfram í verkefni'],
-        },
-        {
-          wait: 500,
-        },
+        { css: '[data-level-card="1"]' },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Minnkar'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { fill: ['input[type="range"]', '250'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing.
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { clickRole: ['radio', 'Eykst'] },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
       ],
       loop: {
-        prompt: { text: 'Verkefni 2:' },
-        action: { role: 'button', name: 'Athuga lausn' },
-        // +10 makes 30 eindir in 200 mL, the 1,5 M asked for: "Athuga
-        // lausn" answers only a solution that is right.
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ clickRole: ['button', '+10'] }],
         verdict: { css: '.feedback-panel' },
-        // The concept panel stays until Næsta (design §7.7, settled 2026-10-23: it used to
-        // give way to the next challenge after 2,5 s by itself).
-        next: { role: 'button', name: 'Næsta verkefni' },
+        next: { role: 'button', name: 'Næsta' },
         together: [
           [
             { css: 'svg[aria-label^="Bikarglas"]' },
@@ -3248,223 +3240,199 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
+      // The scenarios keep their order and only the options are dealt anew, so an
+      // option is named by its text: this one is wrong.
       name: 'Stig 2 — atburðarás',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Rökstuðningur'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ css: '[data-level-card="2"]' }, { wait: 300 }],
       loop: {
-        prompt: { text: 'Hvað gerist við styrkinn' },
-        action: { role: 'button', name: 'Staðfesta svar' },
-        answer: [{ css: 'button.rounded-xl.border-2' }],
-        verdict: { css: '#lausnir-l2-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        prompt: { css: '#lausnir-l2-question' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Styrkurinn verður núll'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se'],
         // The before/after picture sits between the setup and the question.
         scrollsToAction: 1,
       },
     },
     {
+      // A wrong first try: Reyna aftur clears the choice, and a right second try counts.
+      name: 'Stig 2 — reyna aftur',
+      steps: [{ css: '[data-level-card="2"]' }, { wait: 300 }],
+      loop: {
+        prompt: { css: '#lausnir-l2-question' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Styrkurinn verður núll'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { clickRole: ['radio', 'Styrkurinn helmingast'] },
+            { wait: 450 },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone'],
+        scrollsToAction: 1,
+      },
+    },
+    {
       name: 'Stig 2 — atburðarás og vísbending',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Rökstuðningur'],
-        },
-        {
-          clickRole: ['button', 'Vísbending'],
-        },
-        {
-          wait: 300,
-        },
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — niðurstaða',
+      // Right: the "after" picture, the key idea and the summary of what changed.
+      name: 'Stig 2 — rétt svar',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Rökstuðningur'],
-        },
-        {
-          css: 'button.rounded-xl.border-2',
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
-        {
-          wait: 300,
-        },
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['radio', 'Styrkurinn helmingast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — hitastig, niðurstaða',
+      name: 'Stig 2 — svarið sýnt eftir tvær tilraunir',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Rökstuðningur'],
-        },
-        {
-          css: 'button.rounded-xl.border-2',
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
-        {
-          // Næsta ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          css: 'button.rounded-xl.border-2',
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
-        {
-          // Næsta ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          css: 'button.rounded-xl.border-2',
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
-        {
-          // Næsta ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          css: 'button.rounded-xl.border-2',
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['radio', 'Styrkurinn verður núll'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', 'Styrkurinn tvöfaldast'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The fourth scenario is the first with the temperature picture.
+      name: 'Stig 2 — hitastig, rétt svar',
+      steps: [
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['radio', 'Styrkurinn helmingast'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing, and so does the
+        // Athuga that follows it.
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 250 },
+        { clickRole: ['radio', 'Styrkurinn eykst'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 250 },
+        { clickRole: ['radio', 'Nákvæmlega 2,0 M'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 250 },
+        { clickRole: ['radio', 'Leysni eykst lítillega'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Stig 2 — Kanna leysni',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Rökstuðningur'],
-        },
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          wait: 400,
-        },
+        { css: '[data-level-card="2"]' },
+        { clickRole: ['button', 'Kanna leysni'] },
+        { wait: 400 },
       ],
     },
     {
-      name: 'Stig 3 — dæmi og ábendingar',
+      name: 'Stig 3 — dæmi og vísbendingar',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          clickRole: ['button', 'Ábending 1'],
-        },
-        {
-          clickRole: ['button', 'Ábending 2'],
-        },
-        {
-          clickRole: ['button', 'Ábending 3'],
-        },
-        {
-          wait: 300,
-        },
+        { css: '[data-level-card="3"]' },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
+      // The problems are generated; no answer reaches 999, the most the field takes.
       name: 'Stig 3 — dæmi',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ css: '[data-level-card="3"]' }, { wait: 300 }],
       loop: {
-        prompt: { css: 'p.text-lg.font-medium' },
+        prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['input[inputmode=decimal]', '1'] }],
+        answer: [{ fill: ['#lausnir-l3-answer', '999'] }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta dæmi' },
-        together: [[{ css: 'p.text-lg.font-medium' }, { css: 'input[inputmode=decimal]' }]],
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-item-start]' }, { css: '#lausnir-l3-answer' }]],
         viewports: ['android', 'iphone', 'se'],
         typed: true,
-        // The worked solution follows the verdict and is read in full (§5).
-        teachingFeedback: true,
+      },
+    },
+    {
+      // A wrong first try names the slip and keeps the answer back; the second
+      // wrong try prints it with the worked solution, read in full (§5).
+      name: 'Stig 3 — reyna aftur',
+      steps: [{ css: '[data-level-card="3"]' }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#lausnir-l3-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The field keeps what was typed.
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 450 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: '#lausnir-l3-answer' }]],
+        viewports: ['android', 'iphone'],
+        typed: true,
       },
     },
     {
       name: 'Stig 3 — endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          fill: ['input[inputmode=decimal]', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
+        { css: '[data-level-card="3"]' },
+        { fill: ['#lausnir-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — svarið sýnt eftir tvær tilraunir',
+      steps: [
+        { css: '[data-level-card="3"]' },
+        { fill: ['#lausnir-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
       // The ninth problem is the first in another unit (massaprósenta, ppm or
-      // mólhlutfall), answered wrong so its worked solution shows.
-      name: 'Stig 3 — önnur styrkeining, endurgjöf',
+      // mólhlutfall), answered wrong twice so its worked solution shows.
+      name: 'Stig 3 — önnur styrkeining, svarið sýnt',
       steps: [
-        { clickRole: ['button', 'Stig 3: Útreikningar'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
+        { css: '[data-level-card="3"]' },
+        ...Array.from({ length: 8 }, (): ScreenStep[] => [
+          { fill: ['#lausnir-l3-answer', '999'] },
+          { clickRole: ['button', 'Athuga'] },
+          // Næsta ignores a press within 400 ms of appearing, and so does the
+          // Athuga that follows it.
+          { wait: 450 },
+          { clickRole: ['button', 'Næsta'] },
+          { wait: 150 },
+        ]).flat(),
+        { fill: ['#lausnir-l3-answer', '999'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
+        { clickRole: ['button', 'Reyna aftur'] },
         { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
-        { fill: ['input[inputmode=decimal]', '1'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],

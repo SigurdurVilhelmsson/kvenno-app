@@ -8,6 +8,14 @@ interface BeakerProps {
   label?: string;
   animate?: boolean;
   animationType?: 'fill' | 'pour' | 'mix' | 'dissolve';
+  /**
+   * Drawn 160 px tall instead of 200, with its text set larger in the drawing's
+   * own units so it reads the same size. For a laptop, where the beaker shares
+   * a column with the task above it and the verdict below.
+   */
+  compact?: boolean;
+  /** The label under the drawing; false where the caller prints it beside. */
+  caption?: boolean;
 }
 
 export function Beaker({
@@ -18,6 +26,8 @@ export function Beaker({
   label,
   animate = false,
   animationType = 'fill',
+  compact = false,
+  caption = true,
 }: BeakerProps) {
   const phone = useIsPhone();
   const height = 200;
@@ -46,7 +56,7 @@ export function Beaker({
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         overflow="visible"
-        className="mx-auto phone:h-32 phone:w-auto"
+        className={`mx-auto phone:h-32 phone:w-auto ${compact ? 'h-40 w-auto' : ''}`}
         role="img"
         aria-label={`Bikarglas: ${volume} mL${concentration ? `, ${formatDecimal(concentration, 2)} M` : ''}${label ? `, ${label}` : ''}`}
       >
@@ -73,7 +83,7 @@ export function Beaker({
                   fontSize="8"
                   fill="#6b7280"
                   textAnchor="end"
-                  className="text-[8px] max-sm:text-[13px] pointer-coarse:text-[13px] phone:text-[18px]"
+                  className={`max-sm:text-[13px] pointer-coarse:text-[13px] phone:text-[18px] ${compact ? 'text-[10px]' : 'text-[8px]'}`}
                 >
                   {vol}
                 </text>
@@ -107,7 +117,7 @@ export function Beaker({
             y={180 - fillHeight / 2}
             fontSize="11"
             fontWeight="700"
-            className="text-[11px] max-sm:text-[13px] pointer-coarse:text-[13px] phone:text-[18px]"
+            className={`max-sm:text-[13px] pointer-coarse:text-[13px] phone:text-[18px] ${compact ? 'text-[14px]' : 'text-[11px]'}`}
             fill="#1f2937"
             textAnchor="middle"
             style={{ paintOrder: 'stroke', stroke: 'white', strokeWidth: 3 }}
@@ -120,7 +130,7 @@ export function Beaker({
           and the beaker is drawn 128 px tall instead of 200 (its text is set
           larger in the drawing's own units, so it still reads at 11-12 px).
           Beaker, readout and slider then fit on one screen together. */}
-      {label && (
+      {label && caption && (
         <div className="text-sm mt-2 font-semibold text-warm-700 whitespace-pre-line phone:mt-1">
           {phone ? label.split('\n').join(' · ') : label}
         </div>

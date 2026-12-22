@@ -44,6 +44,7 @@ const ALIGNED = [
   '1-ar/stilla-efnajofnur',
   '1-ar/reynsluformulur',
   '1-ar/utfellingarhvorf',
+  '1-ar/lausnir',
   // Year 2
   // Year 3
   '3-ar/gas-law-challenge',
