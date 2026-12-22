@@ -141,8 +141,10 @@ hvarfhraði?`, the course line and the reset, through shared `MenuProgress`. The
   entered, to be corrected.
 - **Heildun** picks a choice and then checks it with `Athuga`, like a typed answer; it used to
   commit on the click.
-- **Nærmynd** has the step as the bar's position, `Fyrra skref` and `Áfram` with no arrows, and
-  `Til baka í valmynd` on the last step.
+- **Nærmynd** follows the pattern Gaslögmál's set the same day: the bar says `Nærmynd` with the
+  step as its position, the topic (`Helmingunartími`) is the heading under it, the step chips are
+  neutral grey, and the row is a grey `Fyrra skref` and the orange `Áfram`, with `Til baka í
+valmynd` on the last step. `__tests__/naermynd-screen.test.tsx`.
 - **Laptop.** Stig 2 and 3 set the data or mechanism beside the controls from `lg`, and Nærmynd
   sets the flasks beside the step's text and `Áfram` (`useIsWide`). Measured in Chromium at
   1366 by 657 and 1440 by 789: every verdict and action row is on screen, and only Stig 1's
@@ -251,7 +253,7 @@ Not recorded anywhere else; found while writing this file.
 - **Three of Stig 1's hints state the answer** (found 2026-12-22): the `method` tier for the
   catalyst, surface-area and collision-theory questions is the right option in other words. The
   level shows only that tier (below). Left as it is: which tier to show, or new hints, is a
-  teacher's call (REVIEW-QUEUE C34).
+  teacher's call (REVIEW-QUEUE C35).
 - **Stig 2's `Reikna k` opens `Þú veist nú stig efnahvarfsins`**, though the student still picks
   the orders from the table.
 

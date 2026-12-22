@@ -1157,12 +1157,12 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
 
-### C34. Year 2 games moved onto the one interface (2026-12-22)
+### C35. Year 2 games moved onto the one interface (2026-12-22)
 
 Each existing Year 2 game is moved onto `docs/game-ux-standard.md` in its own PR, in the order
 Hvarfhraði, Rafeindabygging, Oxun og afoxun, Lewis-formúlur, VSEPR-rúmfræði, Millisameindakraftar,
 and Lögmál Hess and Lífræn nafnagift once their new screens are on main. Claude drafted every word
-below. (C30 to C33 are left for the threads working beside this one.)
+below. (C30 to C34 are held by the threads working beside this one.)
 
 **Hvarfhraði: wording to read**
 
@@ -1178,8 +1178,9 @@ efnahvarfsins.`, and `Annars stigs hvörf` is now `Niðurbrot NO₂`.
 útreikninginn aftur: styrkbreytingin er 0,5 M og tíminn 10 s.` (Stig 1) and `Þetta fæst
 beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.` (Stig 3).
 - [ ] **A second wrong try** prints `Rétt svar: …` before the reason, as Stilla efnajöfnur does.
-- [ ] **Nærmynd's step row** reads `Fyrra skref` and `Áfram`, and `Til baka í valmynd` on the last
-      step. The other eight Nærmynd screens still say `Næsta skref`.
+- [ ] **Nærmynd** has the bar `Nærmynd`, the heading `Helmingunartími` under it, and the step row
+      `Fyrra skref` and `Áfram`, with `Til baka í valmynd` on the last step, as Gaslögmál's does
+      (C33). The other Nærmynd screens still say `Næsta skref`.
 
 **Hvarfhraði: rulings**
 

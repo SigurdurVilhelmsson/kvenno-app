@@ -93,8 +93,8 @@ function Flask({
   );
 }
 
-/** The section's name on its bar. Its menu card says `Nærmynd`. */
-export const NAERMYND_TITLE = 'Nærmynd: helmingunartími';
+/** The section's name, on its menu card and its bar; the topic is the heading under the bar. */
+export const NAERMYND_TITLE = 'Nærmynd';
 
 interface NaermyndScreenProps {
   onBack: () => void;
@@ -116,7 +116,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       return;
     }
     revealTop(stepTopRef.current, { anyWidth: true });
-    focusTarget(stepTopRef.current?.querySelector('h2') ?? null);
+    focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
   }, [stepIndex]);
 
   const step = STEPS[stepIndex];
@@ -131,9 +131,9 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
 
   const heading = (
     <div ref={stepTopRef} className="scroll-mt-4">
-      <h2 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
+      <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-base">
         {stepIndex + 1}. {step.title}
-      </h2>
+      </h3>
       <p className="mb-3 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center font-semibold text-teal-900">
         t = {h(t)}
         <span className="font-normal text-teal-800">
@@ -203,7 +203,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         type="button"
         onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
         disabled={stepIndex === 0}
-        className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Fyrra skref
       </button>
@@ -225,6 +225,9 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         />
       </div>
       <div className="mx-auto max-w-4xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
+        <h2 className="mb-3 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-lg">
+          Helmingunartími
+        </h2>
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
           <ol className="flex flex-wrap gap-1.5">
             {STEPS.map((s, i) => (
@@ -236,8 +239,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   title={s.title}
                   className={`h-9 min-w-9 rounded-lg border-2 px-2 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-teal-200 bg-white text-teal-800 hover:bg-teal-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
