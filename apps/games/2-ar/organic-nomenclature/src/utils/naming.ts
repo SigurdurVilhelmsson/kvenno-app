@@ -54,8 +54,8 @@ export const BOND_ENDINGS: Record<BondType, string> = {
   triple: 'ýn',
 };
 
-/** Multiplier prefixes for more than one methyl branch (`2,3-dímetýl…`). */
-const BRANCH_MULTIPLIERS: Record<number, string> = {
+/** Multiplier prefixes for more than one branch of a kind (`2,3-dímetýl…`). */
+export const BRANCH_MULTIPLIERS: Record<number, string> = {
   1: '',
   2: 'dí',
   3: 'trí',
