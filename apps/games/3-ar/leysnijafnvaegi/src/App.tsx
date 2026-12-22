@@ -231,7 +231,7 @@ function App() {
 
               <div className="mt-3 text-center text-xs text-warm-500 phone:order-1">
                 <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →
-                Sýrufastinn → Varmafræði → pH Títrun → Stuðpúðar → <u>Leysnijafnvægi</u>
+                Sýrufastinn → Stuðpúðar → pH Títrun → <u>Leysnijafnvægi</u> → Varmafræði
               </div>
               <div className="mt-2 text-center text-xs text-warm-400 phone:order-1">
                 Kafli 15 — Efnafræði 2e

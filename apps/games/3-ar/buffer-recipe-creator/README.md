@@ -1,7 +1,7 @@
 # Stuðpúðasmíði
 
-Chain position 7 in Year 3, between pH Títrun and Leysnijafnvægi (the chain chip labels this node
-`Stuðpúðar`). The game teaches buffers through the Henderson–Hasselbalch equation,
+Chain position 5 in Year 3, between Sýrufastinn and pH Títrun, the order the course teaches in
+since 2026-12-22 (the chain chip labels this node `Stuðpúðar`). The game teaches buffers through the Henderson–Hasselbalch equation,
 pH = pKa + log([A⁻]/[HA]): first as a ratio you can see, then as masses to weigh out, then as
 volumes to draw from stock solutions. The menu cites Brown et al., chapter 17.
 
