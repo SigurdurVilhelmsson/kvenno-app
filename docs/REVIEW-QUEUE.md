@@ -1562,6 +1562,116 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       `Reyna aftur` in the field or on the first choice, and Stig 1's line is read out as the pH
       changes.
 
+**pH Títrun (2026-12-22)**
+
+- [ ] **Wording to read.** Stig 2's two bench buttons: `Setja litvísinn í flöskuna` (was
+      `Staðfesta val →`) and `Skrá endapunkt` (was `Liturinn breyttist — skrá endapunkt`); the
+      field's label `Styrkur HCl`, with `M` after it; the three chips `1. Litvísir`, `2. Títra`,
+      `3. Reikna`, named `Skref títrunarinnar` for a screen reader; the heading over what the
+      bench shows once the answer is out, `Títrunin þín`, and its line `Góðir litvísar hér:`,
+      shown only when the litvísir was wrong. The printed answers: `Rétt svar: ferill b.` on a
+      question whose options are curves, `Rétt svar:` and the option's own text on the others,
+      `Rétt svar: jafngildisrúmmálið er 25,00 mL og styrkur sýrunnar er 0,100 M.` in Stig 2 and
+      `Rétt svar: 0,130 M.` in Stig 3. For an entry that is not a number:
+      `Sláðu styrkinn inn í reitinn áður en þú athugar.`,
+      `Þetta les leikurinn ekki sem tölu. Skrifaðu styrkinn með tölustöfum, t.d. 0,0950.`,
+      `Sláðu svarið inn í reitinn áður en þú athugar.` and
+      `Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 4,57.` Stig 3's
+      worked steps open under the word `Útreikningur` (was the button `Sýna útreikningsgang`). In
+      Nærmynd the orange button says `Áfram` (was `Næsta skref →`), the grey one that drips a
+      scene again `Spila` (was `Spila aftur`), and the page has the heading
+      `Ediksýra títruð með NaOH` under the bar.
+- [ ] **What Stig 2 says to a wrong first try**, none of it a number from the answer. The
+      litvísir: `Metýlappelsínugult skiptir um lit of langt frá jafngildispunktinum í þessari títrun. Veldu litvísi sem skiptir um lit þar sem ferillinn er brattastur.`
+      The endpoint, short of it:
+      `Endapunkturinn er meira en 0,2 mL frá jafngildispunktinum. Þú stöðvaðir of snemma: títraðu þar til liturinn hefur breyst og helst.`
+      and past it:
+      `Endapunkturinn er meira en 0,2 mL frá jafngildispunktinum. Þú fórst fram yfir hann: farðu dropa fyrir dropa (+0,05 mL) þegar liturinn fer að breytast.`
+      The concentration:
+      `Styrkurinn fylgir ekki af endapunktinum sem þú skráðir. Mólfjöldi títrantsins er styrkur hans sinnum rúmmálið úr búrettunni í lítrum, og hvarfið gengur 1:1.`
+      With a wrong litvísir the endpoint is not judged beside it, since the flask is titrated
+      again with the new one.
+- [ ] **The sentences Stig 3 gives a known mistake** (`src/data/level3-slips.ts`; any other wrong
+      number gets the problem's hint). Problems 1 and 2:
+      `Rúmmálin hafa víxlast. Mólfjöldi basans er styrkur hans sinnum rúmmál hans, og þeim mólfjölda er deilt með rúmmáli sýnisins.`
+      and `Þetta er mólfjöldinn, ekki styrkurinn. Deildu honum með rúmmáli sýnisins í lítrum.`
+      Problem 3:
+      `Styrkirnir hafa víxlast. Mólfjöldi sýrunnar er styrkur hennar sinnum rúmmál hennar, og honum er deilt með styrk basans.`
+      and `Þetta er rúmmálið í lítrum. Spurt er um millilítra.` Problem 4:
+      `Þetta er rúmmálið að fyrsta jafngildispunkti. Við annan jafngildispunkt hafa bæði H⁺ hvarfast, svo það þarf tvöfalt meira af NaOH.`
+      Problem 5:
+      `Þetta er rúmmálið að öðrum jafngildispunkti. Við þann fyrsta hefur aðeins eitt H⁺ hvarfast.`
+      and the same for `þriðja jafngildispunkti`. Problem 6:
+      `Þetta er log af hlutfallinu. Hlutfallið sjálft er 10 í því veldi.` and
+      `Þetta er hlutfallið [NH₄⁺]/[NH₃]. Spurt er um [NH₃]/[NH₄⁺], þar sem basinn er í teljara.`
+      Problem 7:
+      `Þetta er pH sýrunnar áður en nokkru NaOH er bætt við. Nú hefur hluti sýrunnar hvarfast og lausnin er stuðpúði.`
+      Problem 8:
+      `Þetta er pH sterkrar sýru af þessum styrk. Ediksýra er veik og klofnar aðeins að litlu leyti, svo [H⁺] er miklu minni en styrkur sýrunnar.`
+      and
+      `Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er enginn basi kominn í flöskuna.`
+      Problem 9:
+      `Hlutfallið snýr öfugt. Í Henderson-Hasselbalch-jöfnunni er samoka basinn (CH₃COO⁻) í teljara og sýran (CH₃COOH) í nefnara.`,
+      `Sýran sem hvarfaðist er ekki lengur í lausninni. Dragðu mólfjölda OH⁻ frá upphaflegum mólfjölda sýrunnar áður en þú reiknar hlutfallið.`
+      and the pKₐ sentence ending `og hér er meira eftir af sýrunni.` Problem 10:
+      `pH er 7 við jafngildispunkt aðeins þegar bæði sýran og basinn eru sterk. Hér er sýran veik, svo samoka basinn gerir lausnina basíska.`,
+      `Þetta er pOH. pH = 14,00 − pOH.` and
+      `Rúmmálið hefur aukist við títrunina, svo styrkur asetatjónarinnar er minni en upphafsstyrkur sýrunnar. Deildu mólfjöldanum með heildarrúmmálinu.`
+      Problem 11: the pOH sentence,
+      `Hluti af OH⁻ fór í að hlutleysa sýruna. Aðeins það sem er umfram ræður pH.` and
+      `Deildu umframmagninu með heildarrúmmálinu: sýninu og NaOH-lausninni samanlagt.`
+- [ ] **Every question has a second try.** A wrong first answer gets a reason and `Reyna aftur`
+      beside `Næsta`; a right second answer counts; a second wrong one prints the answer. Until
+      now each question of Stig 1 and Stig 3 was answered once and the answer shown at once, and
+      Stig 2 printed the true concentration after the first check.
+- [ ] **Stig 1: a tap picks, `Athuga` checks.** The options are lettered as before. A wrong first
+      try shows the question's second hint (`Hugsaðu um upphafs-pH og hvar jafngildispunkturinn er.`),
+      or its third when the student had already opened two. The note on the common mistake, the
+      explanation and, on a question whose options are curves, the curve with its description come
+      only with the answer.
+- [ ] **Stig 1's fourth hint is no longer offered.** It stated the answer, which the loop now
+      prints itself after a second wrong try. Three remain. **The third hint still gives the
+      answer on questions 3, 4 and 5** (`Metýlappelsínugult er rautt undir pH 3,1, …`), as it did
+      before. A student who has opened two hints and then answers wrong is shown that third hint
+      as the reason, so on those three questions the first verdict can give the answer too. Say if
+      the three should be reworded; the hints are otherwise as they were.
+- [ ] **Stig 2: `Reyna aftur` reopens only what was wrong, on the same sample.** A litvísir that
+      does not suit goes back to the list and the flask is titrated again; a missed endpoint goes
+      back to the búretta, refilled, with the litvísir kept; a wrong calculation goes back to the
+      field with the entry kept. The sample's concentration is the same throughout, so the second
+      try is on a new portion of the same solution. A titration counts when all three parts are
+      right at the first or the second check. Until now a second go came only after the answer
+      was shown, on a new sample, and did not count.
+- [ ] **Stig 2: what the bench shows once the answer is out** stands under the bench as
+      `Títrunin þín`: the student's endpoint and the equivalence volume, their concentration and
+      what their endpoint gives, the true concentration, their litvísir and what it does on this
+      curve. The star for the equivalence point is drawn on the curve only then.
+- [ ] **Stig 2's hint closes when the bench moves to its next step**, so `Vísbending` is offered
+      again where the hint text no longer applies to what is on screen. It is the same one hint
+      per titration as before.
+- [ ] **Stig 3's worked steps are closed under a right answer** and open when the answer was
+      printed. A student who was right can still open them.
+- [ ] **No closing screen.** The trophy screen that opened when the last of the three levels was
+      finished is gone: each level ends in the shared result (`N af 7 rétt`, `N af 6 rétt`,
+      `N af 11 rétt`) with `Til baka í valmynd` and `Æfa aftur`, and the menu's line counts the
+      levels done. The menu keeps a level's best count.
+- [ ] **On a phone** the curve in a Stig 1 question or verdict is lower (190 px, was 240), and
+      once a verdict shows, the text options that were not picked are folded away so that the
+      verdict and its buttons share the screen with the question. The three curves stay.
+- [ ] **Left as it was:** on the smallest phone (375 by 548) questions 5 and 7 of Stig 1 open
+      with `Athuga` just under the screen, and a long last verdict in Stig 1 or Stig 3 leaves
+      `Næsta` under it; one short scroll reaches both. On a phone on its side Stig 1's last
+      verdict is taller than the screen.
+- [ ] **Hand checks.** Play Stig 1, two titrations of Stig 2 (one with a litvísir that does not
+      suit, one stopped past the endpoint) and four Stig 3 problems on a phone, on a phone on its
+      side and on a school laptop. In the browser checks at 360 by 640 and 390 by 664, in both
+      the local font and the wider one CI uses, every question showed its prompt and `Athuga` on
+      arrival and each verdict shared the screen with its buttons; Stig 2's endpoint reading and
+      Stig 3's `Gefið` stayed within the 352 px a keyboard leaves above the field. With a screen
+      reader: each curve option is read with its description, after `Athuga` focus is on the
+      verdict, and after `Reyna aftur` it is on the options, the heading of the list of litvísar,
+      the pour buttons or the field, whichever was reopened.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The

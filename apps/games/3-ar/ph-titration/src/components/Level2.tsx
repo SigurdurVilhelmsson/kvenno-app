@@ -1,6 +1,19 @@
-import { useState, useRef, useEffect, useCallback, useLayoutEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { Presence } from '@shared/components';
+import {
+  EntryAlert,
+  HintButton,
+  LabAction,
+  LabBench,
+  LabField,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  STEP_CHIP,
+  usePracticeRun,
+  Verdict,
+  VerdictDetail,
+} from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -8,11 +21,10 @@ import {
   parseStudentNumber,
   revealSpan,
   revealTop,
-  useArmedAfter,
-  useIsPhone,
   useIsWide,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
 import { BenchReadings } from './BenchReadings';
@@ -35,8 +47,17 @@ import { getTitrationById } from '../data/titrations';
 import type { MonoproticTitration, IndicatorType } from '../types';
 import { calculatePH, generateTitrationCurve } from '../utils/ph-calculations';
 
+const TITLE = 'Stig 2: Framkvæmd';
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
+
+const EMPTY = 'Sláðu styrkinn inn í reitinn áður en þú athugar.';
+const UNREADABLE =
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu styrkinn með tölustöfum, t.d. 0,0950.';
+
 interface Level2Props {
-  /** How many of the problems were answered right. Hints never change it. */
+  /** Called with the count as the result screen opens. The hint never changes it. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
   /**
@@ -46,65 +67,123 @@ interface Level2Props {
   drawMolarity?: (base: MonoproticTitration) => number;
 }
 
-/** Exit duration of the Presences here (the indicator list, the pour controls, the hint). */
-const PANEL_EXIT_MS = 250;
+type Stage = 'choose' | 'titrating' | 'calculate';
 
-type Phase = 'choose' | 'titrating' | 'calculate' | 'result';
+const STAGES: [Stage, string][] = [
+  ['choose', 'Litvísir'],
+  ['titrating', 'Títra'],
+  ['calculate', 'Reikna'],
+];
+
+/** Which of the three things a titration is graded on were right. */
+interface Parts {
+  endpoint: boolean;
+  indicator: boolean;
+  concentration: boolean;
+}
+
+/** A pour button: something done at the bench, so sky blue like a `LabAction`. */
+const POUR =
+  'flex-1 min-h-11 whitespace-nowrap rounded-xl border-2 border-sky-300 bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-900 transition-colors hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700';
 
 /**
  * Stig 2 runs as a titration in the lab does (2026-11-14, Siggi's go-ahead):
  * choose the litvísir, titrate until it changes colour and read the burette
  * (the endpoint), then work out the sample's concentration, which the task
- * does not give. Until then the concentration was printed, so the titration
- * found nothing, and the litvísir was picked after pouring, from a flask that
- * had shown a rainbow of pH colours, so no endpoint was ever seen.
+ * does not give.
+ *
+ * It is a lab bench (`docs/game-ux-standard.md`): the apparatus, the controls
+ * beside it on a laptop and under it on a phone, and the curve a pH meter in
+ * the flask would draw. What is done with the hands is sky blue (the litvísir
+ * into the flask, the pouring, recording the endpoint); the concentration is
+ * the one thing typed, and `Athuga` checks the whole titration.
  *
  * A puzzle is right when the endpoint is within the puzzle's tolerance of the
  * equivalence volume, the litvísir changes colour there (Siggi's rule,
- * `acceptableIndicatorsFor`), and the concentration follows from the
- * student's own endpoint.
+ * `acceptableIndicatorsFor`), and the concentration follows from the student's
+ * own endpoint. A wrong first try says which of the three was wrong and gives
+ * none of the answers; `Reyna aftur` reopens only what was wrong, on the same
+ * sample, and a right second try counts. A second wrong try prints the
+ * equivalence volume and the concentration.
  */
 export function Level2({ onComplete, onBack, drawMolarity = randomMolarity }: Level2Props) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  // Puzzles solved, counted flat: the hint never changes it, and there is no
-  // running score on screen (mobile-pass decisions 1 (b) and 2 (b)).
-  const [correctCount, setCorrectCount] = useState(0);
-  // Whether this puzzle's result has been shown. The result prints the
-  // equivalence volume, the concentration and the good indicators, so a
-  // "Reyna aftur" after it does not count.
-  const [answerShown, setAnswerShown] = useState(false);
-  const [, setHintsUsed] = useState(0);
-  const [completed, setCompleted] = useState(0);
-  const levelCompleteReported = useRef(false);
-  const [attempt, setAttempt] = useState(0);
-  const phone = useIsPhone();
-  // From a laptop up the curve sits in the right-hand column, beside the bench, so the
-  // burette, the flask, the pour controls and the curve are on one screen together.
-  // Below that it stays under the bench, where the column is the whole width.
+  const [result, setResult] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
+  const total = LEVEL2_PUZZLES.length;
+
+  // The result opens at its top with its heading focused, and so does a new round.
+  useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
+
+  if (result !== null) {
+    return (
+      <div className={PAGE}>
+        <ResultScreen
+          title={TITLE}
+          correct={result}
+          total={total}
+          onMenu={onBack}
+          onAgain={() => {
+            setResult(null);
+            setRound((n) => n + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className={PAGE}>
+      <Level2Run
+        key={round}
+        onBack={onBack}
+        drawMolarity={drawMolarity}
+        onDone={(correct) => {
+          setResult(correct);
+          onComplete(correct, total);
+        }}
+      />
+    </div>
+  );
+}
+
+function Level2Run({
+  onBack,
+  onDone,
+  drawMolarity,
+}: {
+  onBack: () => void;
+  onDone: (correct: number) => void;
+  drawMolarity: (base: MonoproticTitration) => number;
+}) {
+  const run = usePracticeRun(LEVEL2_PUZZLES.length);
+  const puzzle = LEVEL2_PUZZLES[run.index];
+  const base = getTitrationById(puzzle.titrationId) as MonoproticTitration | undefined;
+  // From a laptop up the curve sits in the apparatus, beside the burette, and the
+  // controls beside both. Below that it follows the controls, so on a phone the
+  // flask and the pour buttons are on one screen.
   const wide = useIsWide();
 
+  const [stage, setStage] = useState<Stage>('choose');
+  // Every arrival at a stage after the first, and how it came about.
+  const [arrival, setArrival] = useState({ n: 0, retry: false });
   const [volumeAdded, setVolumeAdded] = useState(0);
   const [selectedIndicator, setSelectedIndicator] = useState<IndicatorType | null>(null);
   const [isPouring, setIsPouring] = useState(false);
   const [isSwirling, setIsSwirling] = useState(false);
-
-  const [showHint, setShowHint] = useState(false);
-  const [phase, setPhase] = useState<Phase>('choose');
   const [endpoint, setEndpoint] = useState<number | null>(null);
-  const [answer, setAnswer] = useState('');
-  const [verdict, setVerdict] = useState({
-    endpoint: false,
-    indicator: false,
-    concentration: false,
+  const [entry, setEntry] = useState('');
+  // An entry that is not a number is asked again, and is not a try.
+  const [unreadable, setUnreadable] = useState(false);
+  const [parts, setParts] = useState<Parts>({
+    endpoint: true,
+    indicator: true,
+    concentration: true,
   });
-  const isCorrect = verdict.endpoint && verdict.indicator && verdict.concentration;
+  const [hintOpen, setHintOpen] = useState(false);
 
-  const puzzle = LEVEL2_PUZZLES[currentIndex];
-  const base = getTitrationById(puzzle.titrationId) as MonoproticTitration | undefined;
-
-  // A new sample for each puzzle and each "Reyna aftur".
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- drawn once per puzzle and attempt, on purpose
-  const molarity = useMemo(() => (base ? drawMolarity(base) : 0), [currentIndex, attempt]);
+  // One sample for the puzzle: a second try titrates the same one.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- drawn once per puzzle, on purpose
+  const molarity = useMemo(() => (base ? drawMolarity(base) : 0), [run.index]);
   const titration = useMemo(
     () => (base ? sampleOf(base, molarity) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the sample follows the drawn molarity
@@ -118,100 +197,128 @@ export function Level2({ onComplete, onBack, drawMolarity = randomMolarity }: Le
     () => (titration ? generateTitrationCurve(titration, 60) : []),
     [titration]
   );
-
   const currentPH = titration ? calculatePH(titration, volumeAdded) : 7;
 
-  // Reset when the puzzle changes.
-  useEffect(() => {
-    setVolumeAdded(0);
-    setSelectedIndicator(null);
-    setPhase('choose');
-    setShowHint(false);
-    setEndpoint(null);
-    setAnswer('');
-    setAnswerShown(false);
-  }, [currentIndex]);
-
-  // The level heading takes focus as the level mounts.
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    focusTarget(headingRef.current);
-  }, []);
-
-  // "Næsta" and "Reyna aftur" start the puzzle again at the level's top and
-  // focus the indicator list's heading (`data-item-start`).
-  const levelRef = useItemTop<HTMLDivElement>(`${currentIndex}:${attempt}`, { anyWidth: true });
-
-  // After "Staðfesta val" the list leaves and the pour controls take its
-  // place: focus goes to the first of them, and on a phone the bench comes up.
-  const benchRef = useRef<HTMLDivElement>(null);
-  const controlsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (phase !== 'titrating') return;
-    const timer = window.setTimeout(() => {
-      // On a phone the bench comes to the top. Wider, the whole bench is brought on
-      // screen if it is not, by the least scroll, so the flask is never cut off.
-      if (isPhone()) revealTop(benchRef.current);
-      else revealSpan(benchRef.current, [benchRef.current], { anyWidth: true });
-      focusTarget(controlsRef.current?.querySelector('button'));
-    }, PANEL_EXIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [phase, attempt]);
-
-  // At 320 px and in landscape the list is taller than the screen: once a
-  // litvísir is picked, bring "Staðfesta val" up with the list's heading and
-  // the chosen card where they fit (phone only, as `revealSpan` is).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const taskRef = useRef<HTMLDivElement>(null);
   const chooseRef = useRef<HTMLDivElement>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (phase !== 'choose' || !selectedIndicator) return;
-    const list = chooseRef.current;
-    revealSpan(confirmRef.current, [
-      list?.querySelector('h3') ?? null,
-      list?.querySelector('[aria-pressed="true"]') ?? null,
-    ]);
-  }, [phase, selectedIndicator]);
-
-  // "Skrá endapunkt" opens the calculation: its heading takes focus as it
-  // mounts and, on a phone, the panel comes to the top once the pour controls
-  // have gone. Done as the heading mounts, since the panel's Presence mounts
-  // it a frame after the phase changes.
+  const putRef = useRef<HTMLDivElement>(null);
+  const pourRef = useRef<HTMLDivElement>(null);
   const calcRef = useRef<HTMLDivElement>(null);
-  const calcHeadingRef = useCallback((el: HTMLHeadingElement | null) => {
-    if (!el) return;
-    focusTarget(el);
-    if (isPhone()) revealTop(el.parentElement, { afterExit: PANEL_EXIT_MS, always: true });
-    // Wider, the panel comes on screen by the least scroll, keeping the bench in view.
-    else revealSpan(el.parentElement, [], { anyWidth: true, afterExit: PANEL_EXIT_MS });
+  const calcHeadingRef = useRef<HTMLHeadingElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+
+  const region = (name: 'apparatus' | 'controls') =>
+    rootRef.current?.querySelector<HTMLElement>(`[data-lab-${name}]`) ?? null;
+  const field = () => calcRef.current?.querySelector<HTMLInputElement>('input') ?? null;
+
+  // The level's name takes focus as the level opens (the menu card that opened
+  // it has gone).
+  useLayoutEffect(() => {
+    focusTarget(rootRef.current?.querySelector<HTMLElement>('h1'));
   }, []);
 
-  // The result: focus goes to it, not to "Næsta" (P3).
-  const resultRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(
-    phase === 'result',
-    () => ({ bottom: nextRef.current, tops: [resultRef.current], focus: resultRef.current }),
-    // At every width: on a laptop the result sits in the right-hand column, under the
-    // curve, and the student is lower down, at the calculation.
-    { afterExit: PANEL_EXIT_MS + 50, anyWidth: true }
-  );
-  const hintRef = useRef<HTMLDivElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: hintRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
-  // A double tap on a commit must not press what replaces it.
-  const armed = useArmedAfter(400, `${currentIndex}:${attempt}:${phase}`);
+  // Næsta: the new task from its start, focused.
+  const benchRef = useItemTop<HTMLDivElement>(run.index, { anyWidth: true });
 
-  useEffect(() => {
-    if (completed >= LEVEL2_PUZZLES.length && !levelCompleteReported.current) {
-      levelCompleteReported.current = true;
-      onComplete(correctCount, LEVEL2_PUZZLES.length);
+  // Each stage is brought on screen as it opens, and focus goes to what the
+  // student does next: the pour buttons, the calculation, or after
+  // `Reyna aftur` whatever has to be done again.
+  const shownArrival = useRef(arrival.n);
+  useLayoutEffect(() => {
+    if (shownArrival.current === arrival.n) return;
+    shownArrival.current = arrival.n;
+    if (stage === 'choose') {
+      revealTop(taskRef.current, { anyWidth: true });
+      focusTarget(chooseRef.current?.querySelector<HTMLElement>('h3'));
+    } else if (stage === 'titrating') {
+      // On a phone the apparatus comes to the top, with the pour buttons under
+      // it. Wider, the whole apparatus is brought on screen by the least scroll,
+      // so the flask is never cut off.
+      if (isPhone()) revealTop(region('apparatus'));
+      else revealSpan(region('apparatus'), [region('apparatus')], { anyWidth: true });
+      focusTarget(pourRef.current?.querySelector<HTMLElement>('button'));
+    } else if (arrival.retry) {
+      // Only the concentration was wrong: the field again, with what was typed.
+      revealSpan(actionsRef.current, [calcHeadingRef.current]);
+      focusTarget(field());
+    } else {
+      // The burette has been read: the calculation, with the endpoint in it.
+      if (isPhone()) revealTop(region('controls'), { always: true });
+      else revealSpan(actionsRef.current, [region('controls')], { anyWidth: true });
+      focusTarget(calcHeadingRef.current);
     }
-  }, [completed, correctCount, onComplete]);
+  }, [arrival, stage]);
 
-  // Pouring interval
+  // The list is taller than a small phone's screen, and on a laptop it ends
+  // below the fold: once a litvísir is picked, the button under the list comes
+  // up with the list's heading, or with the chosen card, where they fit.
+  useEffect(() => {
+    if (stage !== 'choose' || !selectedIndicator) return;
+    const list = chooseRef.current;
+    revealSpan(
+      putRef.current,
+      [list?.querySelector('h3') ?? null, list?.querySelector('[aria-pressed="true"]') ?? null],
+      { anyWidth: true }
+    );
+  }, [stage, selectedIndicator]);
+
+  // After Athuga: the verdict with the action row, and focus on the verdict,
+  // never on the button that follows it. On a laptop the verdict opens under
+  // the apparatus, below the action row, so it is the foot of what must show.
+  const verdictTargets = () => {
+    const actions = actionsRef.current;
+    const panel = verdictRef.current;
+    const panelIsFoot =
+      wide &&
+      panel !== null &&
+      actions !== null &&
+      panel.getBoundingClientRect().bottom > actions.getBoundingClientRect().bottom;
+    return {
+      bottom: panelIsFoot ? panel : actions,
+      tops: panelIsFoot ? [region('apparatus'), actions, panel] : [calcHeadingRef.current, panel],
+      focus: panel,
+    };
+  };
+  useRevealAfterCommit(run.answered, verdictTargets, { anyWidth: true });
+  // With reduced motion every style change is a transition of a hundredth of
+  // a millisecond, so the gap between the apparatus and the verdict under it
+  // is applied a frame after the verdict is drawn. On a laptop the verdict is
+  // measured once more when that has settled, or its last line ends below the
+  // screen.
+  const settleVerdict = useRef(verdictTargets);
+  settleVerdict.current = verdictTargets;
+  useEffect(() => {
+    if (!run.answered || !wide) return;
+    const id = setTimeout(() => {
+      const t = settleVerdict.current();
+      revealSpan(t.bottom, t.tops, { anyWidth: true });
+    }, 80);
+    return () => clearTimeout(id);
+  }, [run.answered, wide]);
+
+  // The hint takes focus as it opens, since its button has gone, and a phone
+  // brings it on screen.
+  const shownHint = useRef(hintOpen);
+  useLayoutEffect(() => {
+    if (shownHint.current === hintOpen) return;
+    shownHint.current = hintOpen;
+    if (!hintOpen) return;
+    revealSpan(hintRef.current, [hintRef.current]);
+    focusTarget(hintRef.current);
+  }, [hintOpen]);
+
+  // The message about an entry that cannot be read opens under the field: a
+  // phone keeps Athuga on screen with it, and focus stays in the field.
+  useLayoutEffect(() => {
+    if (unreadable) revealSpan(checkRef.current, [calcHeadingRef.current, alertRef.current]);
+  }, [unreadable]);
+
+  // Pouring while the button is held.
   useEffect(() => {
     if (!isPouring || !titration) return;
     const interval = setInterval(() => {
@@ -224,243 +331,440 @@ export function Level2({ onComplete, onBack, drawMolarity = randomMolarity }: Le
     };
   }, [isPouring, titration]);
 
+  if (!titration) {
+    return <div className="p-8 text-center text-warm-800">Villa: Títrun fannst ekki</div>;
+  }
+
   const pour = (ml: number, swirlMs: number) => {
-    if (phase !== 'titrating') return;
+    if (stage !== 'titrating') return;
     setVolumeAdded((prev) => Math.round(Math.min(prev + ml, 60) * 1000) / 1000);
     setIsSwirling(true);
     setTimeout(() => setIsSwirling(false), swirlMs);
   };
 
-  const handleConfirmIndicator = () => {
-    if (selectedIndicator) setPhase('titrating');
+  // The hint is about the step it was opened on, so it closes as the bench
+  // moves to another step; its button is there again to open it.
+  const arrive = (next: Stage, retry = false) => {
+    setStage(next);
+    setHintOpen(false);
+    setArrival((a) => ({ n: a.n + 1, retry }));
   };
 
-  const handleRecordEndpoint = () => {
+  const putIndicator = () => {
+    if (selectedIndicator) arrive('titrating');
+  };
+
+  const recordEndpoint = () => {
     setIsPouring(false);
     setEndpoint(volumeAdded);
-    setPhase('calculate');
+    arrive('calculate');
   };
 
-  const handleSubmitAnswer = () => {
-    if (!titration || endpoint === null || !selectedIndicator) return;
-    const value = parseStudentNumber(answer);
-    if (!Number.isFinite(value)) return;
+  /** A fresh flask of the same sample. */
+  const refill = () => {
+    setVolumeAdded(0);
+    setEndpoint(null);
+    setEntry('');
+    setUnreadable(false);
+  };
+
+  const check = () => {
+    if (run.answered || endpoint === null || !selectedIndicator || entry.trim() === '') return;
+    const value = parseStudentNumber(entry);
+    if (!Number.isFinite(value)) {
+      setUnreadable(true);
+      return;
+    }
+    setUnreadable(false);
     const fromEndpoint = molarityFromEndpoint(titration, endpoint);
-    const next = {
+    const next: Parts = {
       endpoint: Math.abs(endpoint - titration.equivalenceVolume) <= puzzle.volumeTolerance + 1e-9,
       indicator: acceptable.includes(selectedIndicator),
       concentration: Math.abs(value - fromEndpoint) <= CONCENTRATION_TOLERANCE * fromEndpoint,
     };
-    setVerdict(next);
-    setPhase('result');
-    if (next.endpoint && next.indicator && next.concentration && !answerShown) {
-      setCorrectCount((prev) => prev + 1);
-    }
-    setAnswerShown(true);
+    setParts(next);
+    run.check(next.endpoint && next.indicator && next.concentration);
   };
 
-  const handleShowHint = () => {
-    if (!showHint) {
-      setShowHint(true);
-      setHintsUsed((prev) => prev + 1);
-    }
-  };
-
-  const handleNext = () => {
-    setCompleted((prev) => prev + 1);
-    if (currentIndex < LEVEL2_PUZZLES.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
-      setPhase('choose');
+  // `Reyna aftur` reopens only what was wrong, on the same sample: the choice
+  // of litvísir, the titration, or the calculation alone.
+  const retry = () => {
+    run.retry();
+    if (!parts.indicator) {
+      setSelectedIndicator(null);
+      refill();
+      arrive('choose', true);
+    } else if (!parts.endpoint) {
+      refill();
+      arrive('titrating', true);
+    } else {
+      arrive('calculate', true);
     }
   };
 
-  // A new sample, from the start: the result printed this one's answers.
-  const handleReset = () => {
-    setVolumeAdded(0);
+  const next = () => {
+    if (run.isLast) {
+      onDone(run.correctCount);
+      return;
+    }
     setSelectedIndicator(null);
-    setPhase('choose');
-    setEndpoint(null);
-    setAnswer('');
-    setAttempt((prev) => prev + 1);
+    refill();
+    setHintOpen(false);
+    setStage('choose');
+    run.next();
   };
-
-  if (!titration) {
-    return <div className="p-8 text-center text-red-600">Villa: Títrun fannst ekki</div>;
-  }
 
   const chosen = indicators.find((i) => i.id === selectedIndicator);
   const fromEndpoint = endpoint !== null ? molarityFromEndpoint(titration, endpoint) : null;
   const sampleWord = titration.type === 'strong-weak' ? 'basans' : 'sýrunnar';
+  // The answer is out: right, or printed after a second wrong try.
+  const final = run.answered && (run.isRight || run.showAnswer);
+  const tolerance = formatDecimal(puzzle.volumeTolerance, 1);
 
-  const hint = (
-    <Presence show={phase !== 'result'} exitDuration={PANEL_EXIT_MS}>
-      {showHint ? (
-        <div
-          ref={hintRef}
-          className="bg-yellow-50 border border-yellow-300 rounded-xl p-4 phone:p-3"
-        >
-          <div className="font-bold text-yellow-800 mb-1">💡 Vísbending:</div>
-          <p className="text-yellow-900 text-sm">{puzzle.hintIs}</p>
-        </div>
-      ) : (
-        <button
-          onClick={handleShowHint}
-          className="text-yellow-600 hover:text-yellow-800 text-sm flex items-center gap-2 pointer-coarse:min-h-11"
-        >
-          💡 Sýna vísbendingu
-        </button>
-      )}
-    </Presence>
-  );
+  // What was wrong, in words that give none of the answers. A litvísir that
+  // does not suit is chosen again and the flask titrated again, so its endpoint
+  // is not judged beside it.
+  const wrong: string[] = [];
+  if (run.answered && !run.isRight) {
+    if (!parts.indicator) {
+      wrong.push(
+        `${chosen?.name ?? 'Litvísirinn'} skiptir um lit of langt frá jafngildispunktinum í þessari títrun. Veldu litvísi sem skiptir um lit þar sem ferillinn er brattastur.`
+      );
+    } else if (!parts.endpoint && endpoint !== null) {
+      wrong.push(
+        endpoint < titration.equivalenceVolume
+          ? `Endapunkturinn er meira en ${tolerance} mL frá jafngildispunktinum. Þú stöðvaðir of snemma: títraðu þar til liturinn hefur breyst og helst.`
+          : `Endapunkturinn er meira en ${tolerance} mL frá jafngildispunktinum. Þú fórst fram yfir hann: farðu dropa fyrir dropa (+0,05 mL) þegar liturinn fer að breytast.`
+      );
+    }
+    if (!parts.concentration) {
+      wrong.push(
+        'Styrkurinn fylgir ekki af endapunktinum sem þú skráðir. Mólfjöldi títrantsins er styrkur hans sinnum rúmmálið úr búrettunni í lítrum, og hvarfið gengur 1:1.'
+      );
+    }
+  }
+  const answerLine = `Rétt svar: jafngildisrúmmálið er ${formatDecimal(titration.equivalenceVolume, 2)} mL og styrkur ${sampleWord} er ${formatMolarity(molarity)} M.`;
+  const reason = run.isRight
+    ? puzzle.explanationIs
+    : run.showAnswer
+      ? [...wrong, answerLine].join(' ')
+      : wrong.join(' ');
 
-  const STAGES: [Phase, string][] = [
-    ['choose', 'Litvísir'],
-    ['titrating', 'Títra'],
-    ['calculate', 'Reikna'],
-    ['result', 'Niðurstaða'],
-  ];
-  const stageIndex = STAGES.findIndex(([p]) => p === phase);
-  const phaseBar = (
-    <div className="bg-warm-100 rounded-xl p-3 phone:px-2 phone:py-1.5">
-      <div className="text-xs text-warm-500 mb-2 phone:sr-only">Framvinda:</div>
-      <div className="flex gap-2">
-        {STAGES.map(([p], i) => (
-          <div
-            key={p}
-            className={`flex-1 h-2 rounded ${i === stageIndex ? 'bg-green-500' : i < stageIndex ? 'bg-green-200' : 'bg-warm-300'}`}
-          />
-        ))}
-      </div>
-      <div className="flex justify-between text-xs text-warm-600 mt-1">
-        {STAGES.map(([p, label]) => (
-          <span key={p}>{label}</span>
-        ))}
-      </div>
-    </div>
-  );
-
-  // The curve a pH meter in the flask would draw, as far as poured.
+  // The curve a pH meter in the flask would draw, as far as poured. The
+  // equivalence point is drawn on it only once the answer is out.
   const curve = (
     <TitrationCurve
       curveData={curveData.filter((p) => p.volume <= volumeAdded)}
       currentVolume={volumeAdded}
       currentPH={currentPH}
       titration={titration}
-      showEquivalencePoints={phase === 'result'}
-      markedVolume={phase === 'calculate' || phase === 'result' ? endpoint : null}
+      showEquivalencePoints={final}
+      markedVolume={stage === 'calculate' ? endpoint : null}
       markedLabel="Endapunktur"
       width={600}
       height={300}
     />
   );
 
-  const endpointOk = verdict.endpoint;
+  const hintButton = hintOpen ? undefined : <HintButton onClick={() => setHintOpen(true)} />;
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3">
-      <div ref={levelRef} className="max-w-7xl mx-auto scroll-mt-4 phone:scroll-mt-3">
-        {/* Header. On a phone it folds to one row (design P4). */}
-        <div className="bg-white rounded-2xl shadow-xl p-4 mb-4 phone:flex phone:flex-wrap phone:items-center phone:gap-x-1.5 phone:px-2.5 phone:py-2 phone:mb-3">
-          <div className="flex justify-between items-center phone:contents">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:py-3 pointer-coarse:-my-3 phone:order-1 phone:shrink-0 phone:text-sm"
-            >
-              ← Til baka
-            </button>
-            <div className="flex items-center gap-4 phone:order-3 phone:shrink-0 phone:flex-col phone:items-end phone:gap-0">
-              <div className="text-sm text-warm-500 phone:text-xs">
-                {currentIndex + 1} / {LEVEL2_PUZZLES.length}
-              </div>
-            </div>
-          </div>
+  const verdict = run.answered ? (
+    <Verdict groupRef={verdictRef} right={run.isRight} reason={reason} />
+  ) : null;
 
-          <h1
-            ref={headingRef}
-            className="text-xl md:text-2xl font-bold text-green-600 mt-2 phone:order-2 phone:flex-1 phone:min-w-0 phone:mt-0 phone:text-base"
+  // What the titration found, once the answer is out. It follows the bench as
+  // a region of its own, so the verdict and Næsta stay on one screen and this
+  // is read below them.
+  const details = final ? (
+    <section
+      aria-labelledby="ph-l2-details"
+      data-titration-details
+      className="rounded-xl bg-white p-4 shadow-lg phone:p-3"
+    >
+      <h3 id="ph-l2-details" className="mb-2 font-bold text-warm-800">
+        Títrunin þín
+      </h3>
+      <div className={wide ? 'grid auto-cols-fr grid-flow-col items-start gap-3' : 'space-y-2'}>
+        {run.showAnswer && <VerdictDetail>{puzzle.explanationIs}</VerdictDetail>}
+        <VerdictDetail>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+            <dt className="font-semibold">Þinn endapunktur:</dt>
+            <dd>{endpoint !== null ? formatDecimal(endpoint, 2) : '?'} mL</dd>
+            <dt className="font-semibold">Jafngildisrúmmál:</dt>
+            <dd>{formatDecimal(titration.equivalenceVolume, 2)} mL</dd>
+            <dt className="font-semibold">Þinn styrkur:</dt>
+            <dd>{entry} M</dd>
+            <dt className="font-semibold">Út frá þínum endapunkti:</dt>
+            <dd>{fromEndpoint !== null ? formatMolarity(fromEndpoint) : '?'} M</dd>
+            <dt className="font-semibold">Raunverulegur styrkur:</dt>
+            <dd>{formatMolarity(molarity)} M</dd>
+            <dt className="font-semibold">Þinn litvísir:</dt>
+            <dd>
+              {chosen?.name}. {chosen?.description}.
+            </dd>
+            {!parts.indicator && (
+              <>
+                <dt className="font-semibold">Góðir litvísar hér:</dt>
+                <dd>
+                  {indicators
+                    .filter((i) => acceptable.includes(i.id))
+                    .map((i) => i.name)
+                    .join(', ')}
+                </dd>
+              </>
+            )}
+          </dl>
+        </VerdictDetail>
+        {chosen && (
+          <VerdictDetail>
+            <div className="mb-1 font-bold">Jafngildispunktur ≠ Endapunktur</div>
+            <strong>Jafngildispunktur:</strong> {formatDecimal(titration.equivalenceVolume, 2)} mL
+            (pH {formatDecimal(calculatePH(titration, titration.equivalenceVolume), 1)}) — þar sem
+            mólfjöldi sýru = mólfjöldi basa.
+            <br />
+            <strong>Endapunktur:</strong> þar sem litvísirinn skiptir um lit. {chosen.name} breytist
+            við pH {chosen.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')}, sem þessi ferill
+            nær milli{' '}
+            {colourChangeWindow(titration, chosen.id)
+              .map((dv) => formatDecimal(titration.equivalenceVolume + dv, 2))
+              .join(' og ')}{' '}
+            mL.
+            <br />
+            Góður litvísir skiptir um lit innan við {formatDecimal(ENDPOINT_WINDOW_ML, 1)} mL frá
+            jafngildispunktinum.
+          </VerdictDetail>
+        )}
+      </div>
+    </section>
+  ) : null;
+
+  const controls = (
+    <>
+      <ol className="flex flex-wrap gap-2 text-xs" aria-label="Skref títrunarinnar">
+        {STAGES.map(([name, label], i) => (
+          <li
+            key={name}
+            aria-current={name === stage ? 'step' : undefined}
+            className={`rounded-full border px-2.5 py-0.5 ${
+              name === stage ? STEP_CHIP.open : STEP_CHIP.other
+            }`}
           >
-            🧪 Stig 2: Gagnvirk títrun
-          </h1>
+            {i + 1}. {label}
+          </li>
+        ))}
+      </ol>
 
-          <div className="w-full bg-warm-200 rounded-full h-2 mt-3 phone:order-4 phone:basis-full phone:mt-1.5 phone:h-1.5">
-            <div
-              className="bg-green-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-              style={{ width: `${(completed / LEVEL2_PUZZLES.length) * 100}%` }}
-            />
+      {hintOpen && !run.answered && (
+        <div
+          ref={hintRef}
+          data-hints
+          tabIndex={-1}
+          className="animate-fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
+        >
+          {puzzle.hintIs}
+        </div>
+      )}
+
+      {/* Stage 1: the litvísir goes in first, as in the lab. */}
+      {stage === 'choose' && (
+        <div ref={chooseRef} className="space-y-3 phone:space-y-2">
+          <IndicatorSelector
+            selectedIndicator={selectedIndicator}
+            onSelect={setSelectedIndicator}
+            intro="Litvísirinn fer í flöskuna áður en þú títrar. Þú stöðvar þegar hann skiptir um lit."
+          />
+          <div ref={putRef}>
+            <LabAction onClick={putIndicator} disabled={!selectedIndicator}>
+              Setja litvísinn í flöskuna
+            </LabAction>
           </div>
         </div>
+      )}
 
-        {/* Task card */}
-        <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 mb-4 phone:p-3 phone:mb-3">
-          <div className="flex items-start gap-3 phone:gap-2">
-            <span className="bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full">
-              {puzzle.id}
-            </span>
-            <div className="flex-1">
-              <h2 className="text-lg font-bold text-green-800 mb-1 phone:text-base phone:mb-0.5">
-                {titration.name}
-              </h2>
-              <p className="text-green-900">{puzzle.taskIs}</p>
-              {/* The names are nominative, so they stand after the colon. */}
-              <p className="text-sm text-green-700 mt-2 phone:mt-1">
-                <span className="font-semibold">Sýni:</span> {titration.analyte.name} (
-                {titration.analyte.formula}),{' '}
-                <span className="whitespace-nowrap">
-                  {formatDecimal(titration.analyte.volume, 1)} mL
-                </span>
-                , <span className="whitespace-nowrap">styrkur óþekktur</span>
-                <br />
-                <span className="font-semibold">Títrantur:</span> {titration.titrant.name} (
-                {titration.titrant.formula}),{' '}
-                <span className="whitespace-nowrap">
-                  {formatDecimal(titration.titrant.molarity, 3)} M
-                </span>
-                {chosen && phase !== 'choose' && (
-                  <>
-                    <br />
-                    <span className="font-semibold">Litvísir:</span> {chosen.name}
-                  </>
-                )}
-              </p>
-            </div>
+      {/* Stage 2: pour until the colour changes, then read the burette. */}
+      {stage === 'titrating' && (
+        <div ref={pourRef} className="space-y-2">
+          <p className="rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800 phone:leading-snug">
+            Bættu við títranti þar til liturinn í flöskunni breytist og helst. Farðu dropa fyrir
+            dropa (+0,05 mL) þegar nálgast. Lestu þá af búrettunni: það er endapunkturinn.{' '}
+            <span className="whitespace-nowrap">Leyfilegt svigrúm: ±{tolerance} mL</span> frá
+            jafngildispunktinum.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => pour(0.05, 200)}
+              aria-label="Bæta við 0,05 mL títrants"
+              className={POUR}
+            >
+              +0,05 mL
+            </button>
+            <button
+              type="button"
+              onClick={() => pour(1, 300)}
+              aria-label="Bæta við 1 mL títrants"
+              className={POUR}
+            >
+              +1 mL
+            </button>
+            <button
+              type="button"
+              onClick={() => pour(5, 500)}
+              aria-label="Bæta við 5 mL títrants"
+              className={POUR}
+            >
+              +5 mL
+            </button>
           </div>
-          {phone && (
-            <div className="mt-2 space-y-1">
-              {phaseBar}
-              {hint}
-            </div>
+          {/* Pointer events cover mouse, touch and pen in one path, and
+              pointercancel stops a hold the browser cancelled. */}
+          <button
+            type="button"
+            onPointerDown={() => setIsPouring(true)}
+            onPointerUp={() => setIsPouring(false)}
+            onPointerLeave={() => setIsPouring(false)}
+            onPointerCancel={() => setIsPouring(false)}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                setIsPouring(true);
+              }
+            }}
+            onKeyUp={(e) => {
+              if (e.code === 'Space' || e.code === 'Enter') setIsPouring(false);
+            }}
+            onBlur={() => setIsPouring(false)}
+            aria-label="Halda inni til að hella títranti samfellt"
+            className={`${POUR} w-full touch-none select-none`}
+          >
+            Halda inni til að hella
+          </button>
+          <LabAction onClick={recordEndpoint} disabled={volumeAdded <= 0}>
+            Skrá endapunkt
+          </LabAction>
+        </div>
+      )}
+
+      {/* Stage 3: the concentration from the endpoint. */}
+      {stage === 'calculate' && (
+        <div ref={calcRef} className="space-y-2">
+          <h3
+            ref={calcHeadingRef}
+            tabIndex={-1}
+            data-item-start
+            className="font-bold text-warm-800 outline-none"
+          >
+            Reiknaðu styrk {sampleWord}
+          </h3>
+          <ul className="space-y-0.5 text-sm text-warm-800">
+            <li>
+              Endapunktur:{' '}
+              <strong>{endpoint !== null ? formatDecimal(endpoint, 2) : '?'} mL</strong> af{' '}
+              {formatDecimal(titration.titrant.molarity, 3)} M {titration.titrant.formula}
+            </li>
+            <li>
+              Sýni: {formatDecimal(titration.analyte.volume, 1)} mL af {titration.analyte.formula}
+            </li>
+            <li>Hvarfið gengur 1:1.</li>
+          </ul>
+          <LabField
+            label={`Styrkur ${titration.analyte.formula}`}
+            unit="M"
+            value={entry}
+            onChange={(value) => {
+              setEntry(value);
+              setUnreadable(false);
+            }}
+            onEnter={() => checkRef.current?.click()}
+            disabled={run.answered}
+          />
+          <p className="text-xs text-warm-600">
+            Skekkjumörk: ±{formatDecimal(CONCENTRATION_TOLERANCE * 100, 0)}% af því sem þinn
+            endapunktur gefur.
+          </p>
+          {unreadable && !run.answered && (
+            <EntryAlert
+              alertRef={alertRef}
+              reason="olaesilegt"
+              empty={EMPTY}
+              unreadable={UNREADABLE}
+            />
           )}
         </div>
+      )}
+    </>
+  );
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Left: the indicator, the bench, the curve and the calculation */}
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-lg p-3 md:p-4">
-            {/* Stage 1: the indicator goes in first, as in the lab. */}
-            <Presence show={phase === 'choose'} exitDuration={PANEL_EXIT_MS}>
-              <div ref={chooseRef} className="mb-4 phone:mb-3">
-                <div data-item-start="" className="scroll-mt-4 phone:scroll-mt-3">
-                  <IndicatorSelector
-                    selectedIndicator={selectedIndicator}
-                    onSelect={setSelectedIndicator}
-                    intro="Litvísirinn fer í flöskuna áður en þú títrar. Þú stöðvar þegar hann skiptir um lit."
-                  />
-                </div>
-                <button
-                  ref={confirmRef}
-                  onClick={handleConfirmIndicator}
-                  disabled={!selectedIndicator}
-                  className="mt-3 w-full px-6 py-3 phone:py-2.5 bg-orange-500 hover:bg-orange-600 disabled:bg-warm-300 disabled:cursor-not-allowed text-white rounded-xl font-bold"
-                >
-                  Staðfesta val →
-                </button>
-              </div>
-            </Presence>
+  const actions =
+    stage === 'calculate' ? (
+      <div ref={actionsRef}>
+        <PracticeActions
+          run={run}
+          onCheck={check}
+          onRetry={retry}
+          onNext={next}
+          canCheck={entry.trim() !== ''}
+          checkRef={checkRef}
+          secondary={hintButton}
+        />
+      </div>
+    ) : (
+      hintButton
+    );
 
-            {/* The bench: the apparatus, with the readings beside it and the
-                pour controls under the readings (under both below md). */}
+  return (
+    <div ref={rootRef} className="mx-auto max-w-6xl">
+      <SectionBar
+        title={TITLE}
+        onBack={onBack}
+        position={{ current: run.index + 1, total: run.total }}
+      />
+
+      <div ref={benchRef} className="space-y-4 phone:space-y-2">
+        {/* The task at this station. It is where a new task starts; once the
+            calculation is open, that is. */}
+        <div
+          ref={taskRef}
+          data-item-start={stage === 'calculate' ? undefined : ''}
+          tabIndex={-1}
+          className="rounded-xl bg-white p-4 text-warm-800 shadow-md outline-none phone:p-3 phone:text-sm"
+        >
+          <h2 className="mb-1 text-lg font-bold text-warm-800 phone:mb-0.5 phone:text-base">
+            {titration.name}
+          </h2>
+          <p>{puzzle.taskIs}</p>
+          {/* The names are nominative, so they stand after the colon. */}
+          <p className="mt-2 text-sm text-warm-700 phone:mt-1">
+            <span className="font-semibold">Sýni:</span> {titration.analyte.name} (
+            {titration.analyte.formula}),{' '}
+            <span className="whitespace-nowrap">
+              {formatDecimal(titration.analyte.volume, 1)} mL
+            </span>
+            , <span className="whitespace-nowrap">styrkur óþekktur</span>
+            <br />
+            <span className="font-semibold">Títrantur:</span> {titration.titrant.name} (
+            {titration.titrant.formula}),{' '}
+            <span className="whitespace-nowrap">
+              {formatDecimal(titration.titrant.molarity, 3)} M
+            </span>
+            {chosen && stage !== 'choose' && (
+              <>
+                <br />
+                <span className="font-semibold">Litvísir:</span> {chosen.name}
+              </>
+            )}
+          </p>
+        </div>
+
+        <LabBench
+          apparatus={
             <div
-              ref={benchRef}
-              className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 md:items-start md:gap-x-8 phone:gap-x-3 phone:gap-y-3 scroll-mt-4 phone:scroll-mt-3"
+              className={
+                wide
+                  ? 'grid grid-cols-[auto_1fr] items-start gap-6'
+                  : 'grid grid-cols-[auto_1fr] items-center gap-x-4 md:items-start md:gap-x-8 phone:gap-x-3'
+              }
             >
               <div className="flex justify-center">
                 <TitrationApparatus
@@ -468,280 +772,38 @@ export function Level2({ onComplete, onBack, drawMolarity = randomMolarity }: Le
                   maxVolume={60}
                   volumeAnalyte={titration.analyte.volume}
                   pH={currentPH}
-                  selectedIndicator={phase === 'choose' ? null : selectedIndicator}
-                  colourless={phase === 'choose'}
+                  selectedIndicator={stage === 'choose' ? null : selectedIndicator}
+                  colourless={stage === 'choose'}
                   isPouring={isPouring || isSwirling}
                 />
               </div>
-
-              <div className="contents md:flex md:flex-col md:gap-6 md:pt-4">
+              <div className="min-w-0 space-y-4 md:pt-4">
                 <BenchReadings
                   volumeAdded={volumeAdded}
                   totalVolume={titration.analyte.volume + volumeAdded}
                   pH={currentPH}
                 />
-
-                <div className="col-span-2 empty:hidden">
-                  <Presence show={phase === 'titrating'} exitDuration={PANEL_EXIT_MS}>
-                    <div ref={controlsRef} className="space-y-2">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => pour(0.05, 200)}
-                          aria-label="Bæta við 0,05 mL títrants"
-                          className="flex-1 md:flex-none whitespace-nowrap px-3 py-2 pointer-coarse:py-3 bg-blue-100 hover:bg-blue-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 text-blue-800 rounded-lg text-sm font-semibold"
-                        >
-                          +0,05 mL
-                        </button>
-                        <button
-                          onClick={() => pour(1, 300)}
-                          aria-label="Bæta við 1 mL títrants"
-                          className="flex-1 md:flex-none whitespace-nowrap px-3 py-2 pointer-coarse:py-3 bg-blue-200 hover:bg-blue-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 text-blue-800 rounded-lg text-sm font-semibold"
-                        >
-                          +1 mL
-                        </button>
-                        <button
-                          onClick={() => pour(5, 500)}
-                          aria-label="Bæta við 5 mL títrants"
-                          className="flex-1 md:flex-none whitespace-nowrap px-3 py-2 pointer-coarse:py-3 bg-blue-300 hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 text-blue-800 rounded-lg text-sm font-semibold"
-                        >
-                          +5 mL
-                        </button>
-                      </div>
-                      {/* Pointer events cover mouse, touch and pen in one path,
-                          and pointercancel stops a hold the browser cancelled. */}
-                      <button
-                        onPointerDown={() => setIsPouring(true)}
-                        onPointerUp={() => setIsPouring(false)}
-                        onPointerLeave={() => setIsPouring(false)}
-                        onPointerCancel={() => setIsPouring(false)}
-                        onContextMenu={(e) => e.preventDefault()}
-                        onKeyDown={(e) => {
-                          if (e.code === 'Space' || e.code === 'Enter') {
-                            e.preventDefault();
-                            setIsPouring(true);
-                          }
-                        }}
-                        onKeyUp={(e) => {
-                          if (e.code === 'Space' || e.code === 'Enter') setIsPouring(false);
-                        }}
-                        onBlur={() => setIsPouring(false)}
-                        aria-label="Halda inni til að hella títranti samfellt"
-                        className="w-full px-4 py-3 bg-indigo-500 hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 text-white rounded-lg font-bold touch-none select-none"
-                      >
-                        Halda inni til að hella
-                      </button>
-                      <p className="text-sm text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg p-2">
-                        Bættu við títranti þar til liturinn í flöskunni breytist og helst. Farðu
-                        dropa fyrir dropa (+0,05 mL) þegar nálgast. Lestu þá af búrettunni: það er
-                        endapunkturinn.{' '}
-                        <span className="whitespace-nowrap">
-                          Leyfilegt svigrúm: ±{formatDecimal(puzzle.volumeTolerance, 1)} mL
-                        </span>{' '}
-                        frá jafngildispunktinum.
-                      </p>
-                      <button
-                        onClick={handleRecordEndpoint}
-                        disabled={volumeAdded <= 0}
-                        className="w-full px-6 py-3 phone:py-2.5 bg-green-500 hover:bg-green-600 disabled:bg-warm-300 disabled:cursor-not-allowed text-white rounded-xl font-bold"
-                      >
-                        Liturinn breyttist — skrá endapunkt
-                      </button>
-                    </div>
-                  </Presence>
-                </div>
+                {wide && curve}
               </div>
             </div>
-
-            {!wide && <div className="mt-6 phone:mt-3">{curve}</div>}
-
-            {/* Stage 3: the concentration from the endpoint. */}
-            <Presence
-              show={phase === 'calculate' || phase === 'result'}
-              exitDuration={PANEL_EXIT_MS}
-            >
-              <div
-                ref={calcRef}
-                className="mt-4 bg-orange-50 border border-orange-200 rounded-xl p-4 phone:mt-3 phone:p-3 scroll-mt-4 phone:scroll-mt-3"
-              >
-                <h3
-                  ref={calcHeadingRef}
-                  tabIndex={-1}
-                  data-item-start={phase === 'calculate' || phase === 'result' ? '' : undefined}
-                  className="font-bold text-orange-800 mb-2 phone:mb-1 focus:outline-none"
+          }
+          controls={controls}
+          feedback={verdict}
+          actions={actions}
+          record={
+            <>
+              {details}
+              {!wide && (
+                <section
+                  aria-label="Títrunarferill"
+                  className="rounded-xl bg-white p-3 shadow-lg phone:p-2"
                 >
-                  Reiknaðu styrk {sampleWord}
-                </h3>
-                <ul className="text-sm text-orange-900 mb-3 space-y-0.5 phone:mb-2">
-                  <li>
-                    Endapunktur:{' '}
-                    <strong>{endpoint !== null ? formatDecimal(endpoint, 2) : '?'} mL</strong> af{' '}
-                    {formatDecimal(titration.titrant.molarity, 3)} M {titration.titrant.formula}
-                  </li>
-                  <li>
-                    Sýni: {formatDecimal(titration.analyte.volume, 1)} mL af{' '}
-                    {titration.analyte.formula}
-                  </li>
-                  <li>Hvarfið gengur 1:1.</li>
-                </ul>
-                <label
-                  htmlFor="ph-l2-concentration"
-                  className="block text-sm font-semibold text-orange-800 mb-1"
-                >
-                  Styrkur {titration.analyte.formula} (M):
-                </label>
-                <div className="flex gap-2 phone:flex-wrap">
-                  <input
-                    id="ph-l2-concentration"
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    enterKeyHint="done"
-                    value={answer}
-                    disabled={phase !== 'calculate'}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSubmitAnswer();
-                    }}
-                    placeholder="t.d. 0,0950"
-                    className="flex-1 min-w-0 phone:basis-24 px-4 py-3 phone:px-3 phone:py-2 border-2 border-warm-300 rounded-xl text-lg font-mono focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-                  />
-                  <span className="flex items-center px-4 py-3 phone:px-3 phone:py-2 bg-warm-100 rounded-xl font-semibold text-warm-700">
-                    M
-                  </span>
-                  {phase === 'calculate' && (
-                    <button
-                      onClick={armed(handleSubmitAnswer)}
-                      className="px-6 py-3 phone:grow phone:py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold"
-                    >
-                      Staðfesta svar
-                    </button>
-                  )}
-                </div>
-                <p className="text-xs text-warm-600 mt-1">
-                  Skekkjumörk: ±{formatDecimal(CONCENTRATION_TOLERANCE * 100, 0)}% af því sem þinn
-                  endapunktur gefur.
-                </p>
-              </div>
-            </Presence>
-          </div>
-
-          {/* Right: hint, stage bar and result */}
-          <div className="space-y-4">
-            {wide && <div className="bg-white rounded-xl shadow-lg p-3">{curve}</div>}
-            {!phone && hint}
-
-            <Presence show={phase === 'result'} exitDuration={PANEL_EXIT_MS}>
-              <div
-                ref={resultRef}
-                tabIndex={-1}
-                role="group"
-                aria-labelledby="ph-l2-verdict"
-                className={`p-4 phone:p-3 rounded-xl focus:outline-none ${isCorrect ? 'bg-green-50 border border-green-300' : 'bg-red-50 border border-red-300'}`}
-              >
-                <div
-                  id="ph-l2-verdict"
-                  className={`font-bold mb-2 ${isCorrect ? 'text-green-800' : 'text-red-800'}`}
-                >
-                  {isCorrect ? '✓ Rétt!' : '✗ Ekki rétt'}
-                </div>
-
-                <div className="text-sm space-y-2">
-                  <div>
-                    <span className="font-semibold">Þinn endapunktur:</span>{' '}
-                    {endpoint !== null ? formatDecimal(endpoint, 2) : '?'} mL
-                    <br />
-                    <span className="font-semibold">Jafngildisrúmmál:</span>{' '}
-                    {formatDecimal(titration.equivalenceVolume, 2)} mL
-                    <br />
-                    <span className={endpointOk ? 'text-green-600' : 'text-red-600'}>
-                      Skekkja:{' '}
-                      {endpoint !== null
-                        ? formatDecimal(Math.abs(endpoint - titration.equivalenceVolume), 2)
-                        : '?'}{' '}
-                      mL (leyfilegt ±{formatDecimal(puzzle.volumeTolerance, 1)}){' '}
-                      {endpointOk ? '✓' : '✗'}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="font-semibold">Þinn litvísir:</span> {chosen?.name}
-                    <br />
-                    <span className={verdict.indicator ? 'text-green-600' : 'text-red-600'}>
-                      {verdict.indicator ? '✓ Góður litvísir' : '✗ Ekki góður litvísir hér'}
-                    </span>
-                    <br />
-                    <span className="text-xs italic text-warm-600">{chosen?.description}</span>
-                  </div>
-
-                  <div>
-                    <span className="font-semibold">Þinn styrkur:</span> {answer} M
-                    <br />
-                    <span className="font-semibold">Út frá þínum endapunkti:</span>{' '}
-                    {fromEndpoint !== null ? formatMolarity(fromEndpoint) : '?'} M{' '}
-                    <span className={verdict.concentration ? 'text-green-600' : 'text-red-600'}>
-                      {verdict.concentration ? '✓' : '✗'}
-                    </span>
-                    <br />
-                    <span className="font-semibold">Raunverulegur styrkur:</span>{' '}
-                    {formatMolarity(molarity)} M
-                  </div>
-                </div>
-
-                <div className="mt-4 flex gap-2 phone:mt-3">
-                  <button
-                    key="retry"
-                    onClick={armed(handleReset)}
-                    className="flex-1 px-4 py-2 pointer-coarse:py-3 bg-warm-200 hover:bg-warm-300 text-warm-800 rounded-lg font-semibold"
-                  >
-                    Reyna aftur
-                  </button>
-                  <button
-                    key="next"
-                    ref={nextRef}
-                    onClick={armed(handleNext)}
-                    className="flex-1 px-4 py-2 pointer-coarse:py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-bold"
-                  >
-                    {currentIndex < LEVEL2_PUZZLES.length - 1 ? 'Næsta →' : 'Ljúka →'}
-                  </button>
-                </div>
-                {chosen && (
-                  <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm phone:p-2">
-                    <div className="font-bold text-purple-800 mb-1">
-                      Jafngildispunktur ≠ Endapunktur
-                    </div>
-                    <div className="text-purple-700">
-                      <strong>Jafngildispunktur:</strong>{' '}
-                      {formatDecimal(titration.equivalenceVolume, 2)} mL (pH{' '}
-                      {formatDecimal(calculatePH(titration, titration.equivalenceVolume), 1)}) — þar
-                      sem mólfjöldi sýru = mólfjöldi basa.
-                      <br />
-                      <strong>Endapunktur:</strong> þar sem litvísirinn skiptir um lit.{' '}
-                      {chosen.name} breytist við pH{' '}
-                      {chosen.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')}, sem þessi ferill
-                      nær milli{' '}
-                      {colourChangeWindow(titration, chosen.id)
-                        .map((dv) => formatDecimal(titration.equivalenceVolume + dv, 2))
-                        .join(' og ')}{' '}
-                      mL.
-                      <br />
-                      Góður litvísir skiptir um lit innan við {formatDecimal(
-                        ENDPOINT_WINDOW_ML,
-                        1
-                      )}{' '}
-                      mL frá jafngildispunktinum.
-                    </div>
-                  </div>
-                )}
-
-                <div className={`mt-3 text-sm ${isCorrect ? 'text-green-900' : 'text-red-900'}`}>
-                  {puzzle.explanationIs}
-                </div>
-              </div>
-            </Presence>
-
-            {!phone && phaseBar}
-          </div>
-        </div>
+                  {curve}
+                </section>
+              )}
+            </>
+          }
+        />
       </div>
     </div>
   );

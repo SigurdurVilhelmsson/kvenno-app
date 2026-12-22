@@ -1,44 +1,104 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import {
+  button,
+  chooseIndicator,
+  hintsShown,
+  openLevel1,
+  openLevel2,
+  openLevel3,
+  pour,
+  press,
+  recordEndpoint,
+  settle,
+  stubBrowser,
+} from './play';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 // Stig 2 and 3 open the hint in place of the button that opened it, so focus
 // went with the button to <body> (design P3.5: focus never falls to <body>).
-// Both now move focus to the hint. (Stig 1's tiers are the shared HintSystem,
-// which carries its own test.) jsdom has no matchMedia, so this is the desktop
+// Both move focus to the hint. Stig 1 opens its hints one at a time from the
+// same button, which goes with the last of them, so it does the same: focus is
+// on the hint just opened. jsdom has no matchMedia, so this is the desktop
 // path: focus moves, the page does not.
 
-beforeAll(() => {
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  // The titration curve sizes itself with a ResizeObserver, which jsdom lacks.
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof ResizeObserver;
+beforeAll(stubBrowser);
+
+beforeEach(() => vi.useFakeTimers());
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
 });
 
-afterEach(cleanup);
+const focused = () => document.activeElement as HTMLElement;
 
-async function openHintAndExpectFocus() {
-  const button = screen.getByRole('button', { name: /Sýna vísbendingu/ });
-  button.focus();
-  fireEvent.click(button);
-  await waitFor(() => expect(document.activeElement).not.toBe(document.body));
-  expect(document.activeElement?.textContent).toContain('Vísbending:');
+/** Opens the hint from the keyboard, as its button had focus. */
+function openHint() {
+  const hint = button('Vísbending')!;
+  hint.focus();
+  fireEvent.click(hint);
+  settle();
 }
 
 describe('ph-titration hint focus', () => {
-  it('Stig 2: opening the hint focuses the hint, not <body>', async () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} />);
-    await openHintAndExpectFocus();
+  it('Stig 1: each hint takes focus as it opens, the last one too', () => {
+    openLevel1();
+    const { topic, strategy, method } = LEVEL1_CHALLENGES[0].hints;
+    for (const hint of [topic, strategy, method]) {
+      openHint();
+      expect(focused()).not.toBe(document.body);
+      expect(focused().textContent).toBe(hint);
+    }
+    expect(button('Vísbending')).toBeNull();
   });
 
-  it('Stig 3: opening the hint focuses the hint, not <body>', async () => {
-    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
-    await openHintAndExpectFocus();
+  it('Stig 2: opening the hint focuses the hint, not <body>', () => {
+    openLevel2();
+    openHint();
+    expect(focused().textContent).toBe(LEVEL2_PUZZLES[0].hintIs);
+    expect(button('Vísbending')).toBeNull();
+  });
+
+  it('Stig 3: opening the hint focuses the hint, not <body>', () => {
+    openLevel3();
+    openHint();
+    expect(focused().textContent).toBe(LEVEL3_CHALLENGES[0].hintIs);
+    expect(button('Vísbending')).toBeNull();
+  });
+});
+
+describe('Stig 2: the hint belongs to the step it was opened on', () => {
+  const puzzle = LEVEL2_PUZZLES[0];
+
+  it('is offered at every step of the bench', () => {
+    openLevel2();
+    expect(button('Vísbending')).toBeTruthy();
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    expect(button('Vísbending')).toBeTruthy();
+    pour(5);
+    recordEndpoint();
+    expect(button('Vísbending')).toBeTruthy();
+  });
+
+  it('closes as the bench moves to the next step, and its button is there again', () => {
+    openLevel2();
+    press('Vísbending');
+    expect(hintsShown()).toEqual([puzzle.hintIs]);
+
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    expect(hintsShown()).toEqual([]);
+    expect(button('Vísbending')).toBeTruthy();
+
+    press('Vísbending');
+    expect(hintsShown()).toEqual([puzzle.hintIs]);
+    pour(5);
+    recordEndpoint();
+    expect(hintsShown()).toEqual([]);
+    expect(button('Vísbending')).toBeTruthy();
   });
 });

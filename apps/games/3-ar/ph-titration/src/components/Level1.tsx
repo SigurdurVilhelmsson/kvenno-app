@@ -1,19 +1,26 @@
-import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { HintSystem, InteractiveGraph, FeedbackPanel, Presence } from '@shared/components';
-import type { DataPoint, DataSeries, MarkerConfig } from '@shared/components';
 import {
-  focusTarget,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-} from '@shared/utils';
+  ActionButton,
+  FeedbackPanel,
+  HintButton,
+  InteractiveGraph,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+  VerdictDetail,
+} from '@shared/components';
+import type { DataPoint, DataSeries, MarkerConfig } from '@shared/components';
+import { focusTarget, revealSpan, shuffleArray, useIsPhone, useScreenTop } from '@shared/utils';
 
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data/level1-challenges';
 import { titrations } from '../data/titrations';
 import type { MonoproticTitration } from '../types';
 import { calculatePH, generateTitrationCurve } from '../utils/ph-calculations';
+
+const TITLE = 'Stig 1: Skilningur';
 
 // Misconceptions for titration concepts
 const TITRATION_MISCONCEPTIONS = {
@@ -30,12 +37,15 @@ const TITRATION_MISCONCEPTIONS = {
 };
 
 /**
- * The note a wrong answer shows, by question id: the mistake that question can
- * diagnose, or none. Questions 3 and 4 read a colour off an indicator's range,
- * and no note here names that mistake, so they show none. Until 2026-10-23
- * every wrong answer showed one note about pH 7 at equivalence, so a student
- * wrong about methyl orange's colour at pH 2 was told about pH 7 (mobile-pass
- * decision 112).
+ * The note the last wrong answer shows, by question id: the mistake that
+ * question can diagnose, or none. Questions 3 and 4 read a colour off an
+ * indicator's range, and no note here names that mistake, so they show none.
+ * Until 2026-10-23 every wrong answer showed one note about pH 7 at
+ * equivalence, so a student wrong about methyl orange's colour at pH 2 was
+ * told about pH 7 (mobile-pass decision 112).
+ *
+ * Each note states the fact the question asks for, so it comes with the answer
+ * and not with the first wrong try.
  */
 const MISCONCEPTION_BY_CHALLENGE: Partial<Record<number, string>> = {
   1: TITRATION_MISCONCEPTIONS.strong_strong,
@@ -45,26 +55,27 @@ const MISCONCEPTION_BY_CHALLENGE: Partial<Record<number, string>> = {
   7: TITRATION_MISCONCEPTIONS.weak_base,
 };
 
-/**
- * What a wrong answer suggests next, by question type. It said "Skoðaðu
- * ferilinn" after every wrong answer, including the colour questions, which
- * show no curve.
- */
-const NEXT_STEP_BY_TYPE: Record<string, string> = {
-  'match-curve': 'Skoðaðu ferilinn: hvar byrjar pH og hvar er jafngildispunkturinn?',
-  'curve-feature': 'Skoðaðu ferilinn og athugaðu hvar pH breytist mest og hvar minnst.',
-  'predict-color': 'Berðu pH-gildið saman við litabreytingasvið litvísisins.',
-  'find-equivalence': 'Skoðaðu ferilinn og athugaðu hvar pH breytist mest.',
+const TYPE_HEADING: Record<Level1Challenge['type'], string> = {
+  'match-curve': 'Þekktu ferilinn',
+  'predict-color': 'Spáðu um litinn',
+  'find-equivalence': 'Finndu jafngildispunkt',
+  'curve-feature': 'Einkenni ferilsins',
 };
 
-/** Exit duration of the hint panel's Presence, which leaves as the feedback enters. */
-const HINT_EXIT_MS = 250;
-
-// Related concepts for titration
-const TITRATION_RELATED: string[] = ['Títrun', 'Jafngildispunktur', 'Litvísar', 'Stuðpúðasvæði'];
+/**
+ * The hints `Vísbending` opens, one at a time: what the question is about, how
+ * to think about it, and the method. The data's fourth tier states the answer;
+ * it is not offered, since the loop prints the answer itself after a second
+ * wrong try (2026-12-22).
+ */
+const hintsOf = (challenge: Level1Challenge): string[] => [
+  challenge.hints.topic,
+  challenge.hints.strategy,
+  challenge.hints.method,
+];
 
 interface Level1Props {
-  /** How many of the questions were answered right. Hints never change it. */
+  /** Called with the count as the result screen opens. Hints never change it. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -85,408 +96,372 @@ const TITRATION_BY_CURVE: Record<string, MonoproticTitration | undefined> = {
   'strong-weak': strongWeakTitration,
 };
 
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
+
+/**
+ * Stig 1: a teaching page, then seven questions on titration curves and
+ * litvísar, as one practice loop (`docs/game-ux-standard.md`): an answer is
+ * picked and checked with `Athuga`, a wrong first try is told how to think
+ * about the question and may be tried again, a right second try counts, and a
+ * second wrong try prints the answer. The level ends in the shared result.
+ */
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [showIntro, setShowIntro] = useState(true);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  // Right answers, counted flat: a hint never lowers it, and there is no running
-  // score on screen (mobile-pass decisions 1 (b) and 2 (b)). It used to be 100
-  // points a question, shown as "Stig: N" in the header.
-  const [correctCount, setCorrectCount] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
-  const [, setHintsUsed] = useState(0);
-  const [hintUsedThisChallenge, setHintUsedThisChallenge] = useState(false);
-  const [hintResetKey, setHintResetKey] = useState(0);
-  const [completed, setCompleted] = useState(0);
-  const levelCompleteReported = useRef(false);
+  const [intro, setIntro] = useState(true);
+  const [result, setResult] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
+  const total = LEVEL1_CHALLENGES.length;
 
-  const challenge = LEVEL1_CHALLENGES[currentIndex];
+  // The practice and the result each open at the top with their heading focused.
+  useScreenTop(intro ? 'intro' : result !== null ? 'done' : `play-${round}`, { anyWidth: true });
 
-  // The level opens on its intro, whose heading takes focus as it mounts (the
-  // menu button that opened it has gone).
+  // The level opens on its teaching page, whose heading takes focus as it
+  // mounts (the menu card that opened it has gone).
   const introHeadingRef = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     focusTarget(introHeadingRef.current);
   }, []);
 
-  // "Byrja æfingu" and each "Næsta" open the next question at the card's top
-  // when that top has scrolled above the screen, and focus the question's
-  // heading (`data-item-start`). The card was revealed like this at every width
-  // before it moved to the shared helper, so it still is (`anyWidth`).
-  const levelRef = useItemTop<HTMLDivElement>(showIntro ? -1 : currentIndex, {
-    anyWidth: true,
-  });
-
-  // After "Staðfesta": the question through "Næsta" if it fits, else from the
-  // options, else the verdict at the top; measured once the hint panel above the
-  // feedback has left. Focus goes to the feedback, not to "Næsta", so a second
-  // Enter lands on nothing (design P3). At every width: a "which curve" answer
-  // draws the curve above the options, which on a laptop pushed the verdict a
-  // screen below where the student clicked.
-  const questionRef = useRef<HTMLParagraphElement>(null);
-  const optionsRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(
-    showResult,
-    () => ({
-      bottom: nextRef.current,
-      tops: [questionRef.current, optionsRef.current, feedbackRef.current],
-      focus: feedbackRef.current,
-    }),
-    { afterExit: HINT_EXIT_MS + 50, anyWidth: true }
-  );
-  // A double tap on "Staðfesta" must not press "Næsta".
-  const armed = useArmedAfter(400, `${currentIndex}:${showResult}`);
-
-  // Shuffle options for current challenge - memoize to keep stable during challenge
-  const shuffledOptions = useMemo(() => {
-    if (!challenge.options) return [];
-    const shuffled = shuffleArray(challenge.options);
-    // Assign new sequential IDs (a, b, c, d) after shuffling
-    return shuffled.map((opt, idx) => ({
-      ...opt,
-      id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when challenge index changes
-  }, [currentIndex, challenge.options]);
-
-  useEffect(() => {
-    if (completed >= LEVEL1_CHALLENGES.length && !levelCompleteReported.current) {
-      levelCompleteReported.current = true;
-      onComplete(correctCount, LEVEL1_CHALLENGES.length);
-    }
-  }, [completed, correctCount, onComplete]);
-
-  const handleOptionSelect = (optionId: string) => {
-    if (showResult) return;
-    setSelectedOption(optionId);
-  };
-
-  const handleCheck = () => {
-    if (!selectedOption || showResult) return;
-
-    const selectedOpt = shuffledOptions.find((o) => o.id === selectedOption);
-    const isCorrect = selectedOpt?.isCorrect ?? false;
-
-    setShowResult(true);
-
-    // Hints are free (the April 2026 restructure, and decision 2 (b)): the tier
-    // reached never changes whether the answer counts. Each question is answered
-    // once, so there is no retry to guard.
-    if (isCorrect) setCorrectCount((prev) => prev + 1);
-  };
-
-  const handleNext = () => {
-    setCompleted((prev) => prev + 1);
-
-    if (currentIndex < LEVEL1_CHALLENGES.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
-      setSelectedOption(null);
-      setShowResult(false);
-      setHintResetKey((prev) => prev + 1);
-      setHintUsedThisChallenge(false);
-    }
-  };
-
-  const handleHintUsed = () => {
-    setHintsUsed((prev) => prev + 1);
-    setHintUsedThisChallenge(true);
-  };
-
-  const selectedOpt = shuffledOptions.find((o) => o.id === selectedOption);
-  const isCorrect = selectedOpt?.isCorrect ?? false;
-
-  if (showIntro) {
+  if (intro) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 space-y-4 phone:p-3 phone:space-y-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 text-sm pointer-coarse:min-h-11"
-          >
-            ← Til baka
-          </button>
-          <h2 ref={introHeadingRef} className="text-2xl font-bold text-purple-700 phone:text-xl">
-            Títrun — um hvað snýst þetta?
-          </h2>
-          <p className="text-warm-700">
-            Í títrun bætum við hægt og rólega basa (eða sýru) úr búrettu við óþekkt magn af sýru
-            (eða basa) í kolbu. Við fylgjumst með pH-gildi á meðan — og teiknum{' '}
-            <strong>títrunarferil</strong> (pH sem fall af rúmmáli sem bætt er við).
-          </p>
-          <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 phone:p-3">
-            <div className="font-bold text-blue-800 mb-1">Mikilvægustu atriði á ferlinum:</div>
-            <ul className="text-sm text-blue-900 space-y-1 list-disc list-inside">
-              <li>
-                <strong>Jafngildispunktur</strong> = þar sem mólfjöldi sýru = mólfjöldi basa.
-                Ferillinn er brattastur þar — pH breytist mest á lítilli rúmmálsviðbót.
-              </li>
-              <li>
-                <strong>Endapunktur</strong> = þar sem litvísirinn skiptir um lit. Þetta er nálgun á
-                jafngildispunkt — ekki alveg það sama!
-              </li>
-            </ul>
-          </div>
-          <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 phone:p-3">
-            <div className="font-bold text-purple-800 mb-1">Hvað ræður lögun ferilsins?</div>
-            <p className="text-sm text-purple-900">
-              <strong>Sterk sýra + sterkur basi</strong> → jafngildispunktur við pH 7 (hlutlaust).
-              <br />
-              <strong>Veik sýra + sterkur basi</strong> → jafngildispunktur við pH &gt; 7 (samoka
-              basinn er eftir).
-              <br />
-              <strong>Sterk sýra + veikur basi</strong> → jafngildispunktur við pH &lt; 7.
+      <div className={PAGE}>
+        <div className="mx-auto max-w-2xl">
+          <SectionBar title={TITLE} onBack={onBack} />
+          <div className="space-y-4 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
+            <h2
+              ref={introHeadingRef}
+              tabIndex={-1}
+              className="text-xl font-bold text-warm-800 outline-none phone:text-lg"
+            >
+              Títrun — um hvað snýst þetta?
+            </h2>
+            <p className="text-warm-700">
+              Í títrun bætum við hægt og rólega basa (eða sýru) úr búrettu við óþekkt magn af sýru
+              (eða basa) í kolbu. Við fylgjumst með pH-gildi á meðan — og teiknum{' '}
+              <strong>títrunarferil</strong> (pH sem fall af rúmmáli sem bætt er við).
             </p>
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
+              <div className="mb-1 font-bold text-blue-800">Mikilvægustu atriði á ferlinum:</div>
+              <ul className="list-inside list-disc space-y-1 text-sm text-blue-900">
+                <li>
+                  <strong>Jafngildispunktur</strong> = þar sem mólfjöldi sýru = mólfjöldi basa.
+                  Ferillinn er brattastur þar — pH breytist mest á lítilli rúmmálsviðbót.
+                </li>
+                <li>
+                  <strong>Endapunktur</strong> = þar sem litvísirinn skiptir um lit. Þetta er nálgun
+                  á jafngildispunkt — ekki alveg það sama!
+                </li>
+              </ul>
+            </div>
+            <div className="rounded-lg border border-warm-200 bg-warm-50 p-4 phone:p-3">
+              <div className="mb-1 font-bold text-warm-800">Hvað ræður lögun ferilsins?</div>
+              <p className="text-sm text-warm-800">
+                <strong>Sterk sýra + sterkur basi</strong> → jafngildispunktur við pH 7 (hlutlaust).
+                <br />
+                <strong>Veik sýra + sterkur basi</strong> → jafngildispunktur við pH &gt; 7 (samoka
+                basinn er eftir).
+                <br />
+                <strong>Sterk sýra + veikur basi</strong> → jafngildispunktur við pH &lt; 7.
+              </p>
+            </div>
+            <div className="flex">
+              <ActionButton onClick={() => setIntro(false)}>Byrja</ActionButton>
+            </div>
           </div>
-          <button
-            onClick={() => setShowIntro(false)}
-            className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 rounded-xl"
-          >
-            Byrja æfingu →
-          </button>
         </div>
       </div>
     );
   }
 
+  if (result !== null) {
+    return (
+      <div className={PAGE}>
+        <ResultScreen
+          title={TITLE}
+          correct={result}
+          total={total}
+          onMenu={onBack}
+          onAgain={() => {
+            setResult(null);
+            setRound((n) => n + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3">
-      <div
-        ref={levelRef}
-        className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 scroll-mt-4 phone:p-3 phone:scroll-mt-3"
-      >
-        {/* Header. On a phone it folds to one row (design P4): Til baka, the
-            title, the question counter. Til baka comes first in the DOM as well
-            as on screen, and the counter holds nothing focusable. */}
-        <div className="phone:flex phone:items-center phone:gap-2 phone:mb-2">
-          <div className="flex justify-between items-center mb-6 phone:contents">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:py-3 pointer-coarse:-my-3 phone:order-1 phone:shrink-0 phone:text-sm"
-            >
-              ← Til baka
-            </button>
-            <div className="flex items-center gap-4 phone:order-3 phone:shrink-0 phone:flex-col phone:items-end phone:gap-0">
-              <div className="text-sm text-warm-500 phone:text-xs">
-                {currentIndex + 1} / {LEVEL1_CHALLENGES.length}
-              </div>
-            </div>
-          </div>
+    <div className={PAGE}>
+      <Level1Run
+        key={round}
+        onBack={onBack}
+        onDone={(correct) => {
+          setResult(correct);
+          onComplete(correct, total);
+        }}
+      />
+    </div>
+  );
+}
 
-          {/* Title */}
-          <h1 className="text-2xl md:text-3xl font-bold text-blue-600 mb-2 phone:order-2 phone:flex-1 phone:min-w-0 phone:mb-0 phone:text-base phone:max-[339.98px]:text-sm">
-            📈 Stig 1: Skilningur á títrunarferlum
-          </h1>
-          <p className="text-warm-600 mb-6 phone:sr-only">
-            Lærðu að þekkja mismunandi títrunarferla og skilja hvernig pH breytist.
-          </p>
-        </div>
+function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
+  const phone = useIsPhone();
+  const run = usePracticeRun(LEVEL1_CHALLENGES.length);
+  const challenge = LEVEL1_CHALLENGES[run.index];
+  const [picked, setPicked] = useState<string | null>(null);
+  const [retries, setRetries] = useState(0);
+  const [hintsOpen, setHintsOpen] = useState(0);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  const hintListRef = useRef<HTMLUListElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
 
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-blue-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${(completed / LEVEL1_CHALLENGES.length) * 100}%` }}
-          />
-        </div>
+  // Shuffled once a question, and lettered a, b, c… by position, so the order
+  // is the same on a second try.
+  const options = useMemo(
+    () =>
+      shuffleArray(challenge.options ?? []).map((option, i) => ({
+        ...option,
+        id: String.fromCharCode(97 + i),
+      })),
+    [challenge]
+  );
+  const correct = options.find((o) => o.isCorrect);
+  const curves = options.some((o) => o.curve);
+  // The answer is out: right, or printed after a second wrong try.
+  const final = run.answered && (run.isRight || run.showAnswer);
 
-        {/* Challenge card */}
-        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-3 sm:p-6 mb-6 phone:mb-3">
-          <div className="flex items-start gap-3 mb-4 phone:mb-2 phone:items-center">
-            <span className="bg-blue-500 text-white text-sm font-bold px-3 py-1 rounded-full">
-              {challenge.id}
-            </span>
-            <div>
-              <h2 data-item-start className="text-lg font-bold text-blue-800">
-                {challenge.type === 'match-curve' && 'Þekktu ferilinn'}
-                {challenge.type === 'predict-color' && 'Spáðu um litinn'}
-                {challenge.type === 'find-equivalence' && 'Finndu jafngildispunkt'}
-                {challenge.type === 'curve-feature' && 'Einkenni ferilsins'}
+  const hints = hintsOf(challenge);
+
+  // A new hint stays on screen with the options and Athuga, at any width, and
+  // takes focus: opening the last one removes the button that was pressed.
+  const shownHints = useRef(hintsOpen);
+  useLayoutEffect(() => {
+    if (shownHints.current === hintsOpen) return;
+    shownHints.current = hintsOpen;
+    if (hintsOpen === 0) return;
+    const hint = hintListRef.current?.lastElementChild ?? null;
+    revealSpan(checkRef.current, [optionsRef.current, hint], { anyWidth: true });
+    focusTarget(hint as HTMLElement | null);
+  }, [hintsOpen]);
+
+  const check = () => {
+    if (picked === null || !correct) return;
+    run.check(picked === correct.id);
+  };
+  // The choice is cleared, so the second try is a choice and not a second press.
+  const retry = () => {
+    setPicked(null);
+    run.retry();
+    setRetries((n) => n + 1);
+  };
+  const next = () => {
+    if (run.isLast) {
+      onDone(run.correctCount);
+      return;
+    }
+    setPicked(null);
+    setHintsOpen(0);
+    run.next();
+  };
+
+  // The panel prints `Rétt!` or `Rangt`; this is the reason under it. A first
+  // wrong try gets how to think about the question, in the hints' words: the
+  // strategy, or the method where the strategy has been opened already.
+  const answerText = !correct
+    ? ''
+    : correct.curve
+      ? `Rétt svar: ferill ${correct.id}.`
+      : `Rétt svar: ${correct.labelIs}.`;
+  const reason = run.isRight
+    ? challenge.explanationIs
+    : run.showAnswer
+      ? answerText
+      : hintsOpen >= 2
+        ? challenge.hints.method
+        : challenge.hints.strategy;
+
+  // The curve a "which curve" question is about answers it, so it is drawn only
+  // once the answer is out. A question about a feature of one curve shows that
+  // curve from the start; one with no curve of its own draws none.
+  const curveInPrompt = challenge.curveType && challenge.type === 'curve-feature';
+  const curveInVerdict = challenge.curveType && challenge.type === 'match-curve' && final;
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  // The level opens at the top of its page. On a small phone that can leave
+  // Athuga a few pixels under the screen, so the first question is then moved
+  // by the least that shows it whole (after the screen has been put at its top).
+  useEffect(() => {
+    const prompt = frameRef.current?.querySelector('[data-item-start]') ?? null;
+    revealSpan(checkRef.current, [prompt]);
+  }, []);
+
+  // The shared graph takes its height a moment after the item is drawn, so an
+  // item with a curve in its prompt is measured once more then: the question,
+  // its options and Athuga on one screen where they fit, at any width.
+  const hasPromptCurve = Boolean(curveInPrompt);
+  useEffect(() => {
+    if (!hasPromptCurve) return;
+    const id = setTimeout(() => {
+      const prompt = frameRef.current?.querySelector('[data-item-start]') ?? null;
+      revealSpan(checkRef.current, [prompt], { anyWidth: true });
+    }, 80);
+    return () => clearTimeout(id);
+  }, [run.index, hasPromptCurve]);
+  // The same for the curve drawn under a verdict on a phone: the verdict and
+  // Næsta on one screen, with the options above them where those fit too.
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const hasVerdictCurve = Boolean(curveInVerdict);
+  useEffect(() => {
+    if (!hasVerdictCurve || !phone) return;
+    const id = setTimeout(() => {
+      const frame = frameRef.current;
+      revealSpan(nextRef.current, [
+        optionsRef.current,
+        frame?.querySelector('[role="group"][aria-label="Niðurstaða"]') ?? null,
+      ]);
+    }, 80);
+    return () => clearTimeout(id);
+  }, [hasVerdictCurve, phone]);
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <SectionBar
+        title={TITLE}
+        onBack={onBack}
+        position={{ current: run.index + 1, total: run.total }}
+      />
+
+      <div ref={frameRef} className="rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={String(run.index)}
+          answered={run.answered}
+          retries={retries}
+          retryFocus={() => optionsRef.current}
+          prompt={
+            <>
+              <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-warm-600">
+                {TYPE_HEADING[challenge.type]}
               </h2>
-            </div>
-          </div>
-
-          {/* On a phone on its side: the question and its curve | the options.
-              Both groups are plain blocks, so desktop margins are unchanged. */}
-          <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-3">
-            <div>
-              <p
-                ref={questionRef}
-                className="text-blue-900 text-lg mb-6 phone:text-base phone:mb-3"
-              >
-                {challenge.questionIs}
-              </p>
-
-              {/* The curve a question is about. A "which curve" question
-                  shows it only with the result, since the curve answers it:
-                  question 1 drew the strong-acid curve with its equivalence
-                  point marked at pH 7 beside the options describing it. A
-                  question with no curve of its own draws none (question 6
-                  used to get a made-up curve). */}
-              {challenge.curveType &&
-                (challenge.type === 'curve-feature' ||
-                  (challenge.type === 'match-curve' && showResult)) && (
-                  <div className="mb-6 phone:mb-3 phone-land:mb-0">
-                    <TitrationCurvePreview curveType={challenge.curveType} />
-                  </div>
-                )}
-            </div>
-
-            {/* Options */}
+              <p className="text-lg text-warm-900 phone:text-base">{challenge.questionIs}</p>
+              {curveInPrompt && (
+                <div className="mt-4 phone:mt-2">
+                  <TitrationCurvePreview curveType={challenge.curveType} compact={phone} />
+                </div>
+              )}
+            </>
+          }
+          control={
             <div
               ref={optionsRef}
-              data-options=""
-              className={
-                shuffledOptions.some((o) => o.curve)
-                  ? 'grid grid-cols-3 gap-2 sm:gap-3'
-                  : 'space-y-3 phone:space-y-2'
-              }
+              role="radiogroup"
+              tabIndex={-1}
+              aria-label={challenge.questionIs}
+              className={`outline-none ${curves ? 'grid grid-cols-3 gap-2 sm:gap-3' : 'grid gap-2'}`}
             >
-              {shuffledOptions.map((option) => {
-                const isSelected = selectedOption === option.id;
-                const isOptionCorrect = option.isCorrect;
-
-                let bgColor = 'bg-white hover:bg-blue-50';
-                let borderColor = 'border-warm-200';
-
-                if (showResult) {
-                  if (isOptionCorrect) {
-                    bgColor = 'bg-green-100';
-                    borderColor = 'border-green-500';
-                  } else if (isSelected && !isOptionCorrect) {
-                    bgColor = 'bg-red-100';
-                    borderColor = 'border-red-500';
-                  }
-                } else if (isSelected) {
-                  bgColor = 'bg-blue-100';
-                  borderColor = 'border-blue-500';
-                }
-
+              {options.map((option) => {
+                const chosen = picked === option.id;
                 return (
                   <button
                     key={option.id}
-                    onClick={() => handleOptionSelect(option.id)}
-                    disabled={showResult}
-                    aria-pressed={isSelected}
-                    className={`w-full p-4 phone:p-3 rounded-xl border-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${bgColor} ${borderColor} ${
-                      showResult ? 'cursor-default' : 'cursor-pointer'
+                    type="button"
+                    role="radio"
+                    aria-checked={chosen}
+                    disabled={run.answered}
+                    onClick={() => setPicked(option.id)}
+                    className={`min-h-11 rounded-lg border-2 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed phone:px-2 ${
+                      chosen
+                        ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                        : 'border-warm-200 bg-white text-warm-800 hover:border-warm-400'
+                    } ${
+                      // Once the verdict shows, a phone keeps only the answer that was picked.
+                      run.answered && !chosen && !curves ? 'phone:hidden' : ''
                     }`}
                   >
                     {option.curve ? (
                       // A curve to read, unlabelled. Its description is for a
-                      // screen reader until the result, then for everyone.
-                      <div className="flex flex-col items-center gap-1">
-                        <span
-                          className={`self-start font-bold ${showResult && isOptionCorrect ? 'text-green-600' : 'text-blue-600'}`}
-                        >
-                          {option.id}.
-                        </span>
+                      // screen reader until the answer is out, then for everyone.
+                      <span className="flex flex-col items-center gap-1">
+                        <span className="self-start font-bold text-warm-700">{option.id}.</span>
                         <MiniCurve curveType={option.curve} />
-                        <span className={showResult ? 'text-xs text-warm-800' : 'sr-only'}>
+                        <span className={final ? 'text-xs text-warm-800' : 'sr-only'}>
                           {option.labelIs}
                         </span>
-                      </div>
+                      </span>
                     ) : (
-                      <div className="flex items-start gap-3">
-                        <span
-                          className={`font-bold ${showResult && isOptionCorrect ? 'text-green-600' : 'text-blue-600'}`}
-                        >
-                          {option.id}.
-                        </span>
-                        <span className="text-warm-800">{option.labelIs}</span>
-                      </div>
+                      <span className="flex items-start gap-3 phone:gap-2">
+                        <span className="font-bold text-warm-700">{option.id}.</span>
+                        <span>{option.labelIs}</span>
+                      </span>
                     )}
                   </button>
                 );
               })}
             </div>
-          </div>
-        </div>
-
-        {/* Tiered Hint System / Result feedback (mutually exclusive) */}
-        <Presence show={!showResult} exitDuration={250}>
-          <div className="mb-4 phone:mb-3">
-            <HintSystem
-              hints={challenge.hints}
-              onHintUsed={handleHintUsed}
-              showPointCost={false}
-              disabled={showResult}
-              resetKey={hintResetKey}
-            />
-          </div>
-        </Presence>
-
-        <Presence show={showResult} exitDuration={250}>
-          {/* The feedback region focus moves to after "Staðfesta" (P3).
-              FeedbackPanel is itself role=alert and announces the verdict. */}
-          <div
-            ref={feedbackRef}
-            tabIndex={-1}
-            role="group"
-            className="mb-6 phone:mb-3 focus:outline-none"
-          >
-            <FeedbackPanel
-              feedback={{
-                isCorrect,
-                explanation: `${isCorrect ? '✓ Rétt!' : '✗ Rangt'}\n\n${challenge.explanationIs}`,
-                misconception: isCorrect ? undefined : MISCONCEPTION_BY_CHALLENGE[challenge.id],
-                relatedConcepts: TITRATION_RELATED,
-                nextSteps: isCorrect
-                  ? 'Rétt. Haltu áfram í næstu spurningu.'
-                  : NEXT_STEP_BY_TYPE[challenge.type],
-              }}
-              config={{
-                showExplanation: true,
-                showMisconceptions: !isCorrect,
-                showRelatedConcepts: true,
-                showNextSteps: true,
-              }}
-            />
-          </div>
-        </Presence>
-
-        {/* Action buttons */}
-        <div className="flex justify-between gap-3">
-          <div className="min-w-0 text-sm text-warm-500">
-            {hintUsedThisChallenge && '💡 Vísbending notuð'}
-          </div>
-          <div className="flex shrink-0 gap-3">
-            {/* "Staðfesta" and "Næsta" are separate (keyed) elements, never one
-                button relabelled, and "Næsta" drops a press within 400 ms of
-                appearing. */}
-            {!showResult ? (
-              <button
-                key="check"
-                onClick={handleCheck}
-                disabled={!selectedOption}
-                className={`px-6 py-3 rounded-xl font-bold transition-colors ${
-                  selectedOption
-                    ? 'bg-blue-500 hover:bg-blue-600 text-white'
-                    : 'bg-warm-200 text-warm-400 cursor-not-allowed'
-                }`}
-              >
-                Staðfesta
-              </button>
-            ) : (
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(handleNext)}
-                className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-bold transition-colors"
-              >
-                {currentIndex < LEVEL1_CHALLENGES.length - 1 ? 'Næsta →' : 'Ljúka stigi →'}
-              </button>
-            )}
-          </div>
-        </div>
+          }
+          verdict={
+            run.answered ? (
+              <div className="space-y-2">
+                <FeedbackPanel
+                  key={`${run.index}-${run.attempts}`}
+                  feedback={{
+                    isCorrect: run.isRight,
+                    explanation: reason,
+                    misconception: run.showAnswer
+                      ? MISCONCEPTION_BY_CHALLENGE[challenge.id]
+                      : undefined,
+                  }}
+                  config={{ showExplanation: true, showMisconceptions: run.showAnswer }}
+                />
+                {run.showAnswer && <VerdictDetail>{challenge.explanationIs}</VerdictDetail>}
+                {curveInVerdict && (
+                  <TitrationCurvePreview curveType={challenge.curveType} compact={phone} />
+                )}
+              </div>
+            ) : null
+          }
+          actions={
+            <>
+              {hintsOpen > 0 && !run.answered && (
+                <ul ref={hintListRef} data-hints className="mb-3 space-y-1 phone:mb-2">
+                  {hints.slice(0, hintsOpen).map((hint) => (
+                    <li
+                      key={hint}
+                      tabIndex={-1}
+                      className="animate-fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
+                    >
+                      {hint}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <PracticeActions
+                run={run}
+                onCheck={check}
+                onRetry={retry}
+                onNext={next}
+                canCheck={picked !== null}
+                checkRef={checkRef}
+                nextRef={nextRef}
+                secondary={
+                  hintsOpen < hints.length ? (
+                    <HintButton onClick={() => setHintsOpen((n) => n + 1)} />
+                  ) : undefined
+                }
+              />
+            </>
+          }
+        />
       </div>
     </div>
   );
 }
 
-// Curve preview using InteractiveGraph
-function TitrationCurvePreview({ curveType }: { curveType?: string }) {
+/**
+ * The curve a question is about, drawn with the shared graph. `compact` is for
+ * the prompt on a phone: a lower graph, so the question, its options and
+ * `Athuga` share one screen.
+ */
+function TitrationCurvePreview({ curveType, compact }: { curveType?: string; compact?: boolean }) {
   const { series, marker } = useMemo(() => {
     let curveData: { volume: number; pH: number }[];
     let equivVolume = 25;
@@ -510,10 +485,11 @@ function TitrationCurvePreview({ curveType }: { curveType?: string }) {
       lineWidth: 3,
     };
 
+    // The game's own colours for a picture, never the verdict's green.
     const equivMarker: MarkerConfig = {
       x: equivVolume,
       y: equivPH,
-      color: '#22c55e',
+      color: '#7c3aed',
       radius: 6,
       label: 'Jafngildispunktur',
     };
@@ -522,10 +498,10 @@ function TitrationCurvePreview({ curveType }: { curveType?: string }) {
   }, [curveType]);
 
   return (
-    <div className="bg-white rounded-lg p-1 sm:p-2 border border-warm-200">
+    <div className="rounded-lg border border-warm-200 bg-white p-1 sm:p-2">
       <InteractiveGraph
         width={500}
-        height={300}
+        height={compact ? 190 : 300}
         series={series}
         xAxis={{ min: 0, max: 50, label: 'Rúmmál (mL)', tickInterval: 10 }}
         yAxis={{ min: 0, max: 14, label: 'pH', tickInterval: 2 }}

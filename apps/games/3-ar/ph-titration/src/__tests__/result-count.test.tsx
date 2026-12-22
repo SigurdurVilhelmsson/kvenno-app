@@ -1,24 +1,37 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  answer,
+  answer1,
+  answer3,
+  button,
+  chooseIndicator,
+  concentrationFrom,
+  failPuzzle,
+  onward,
+  openHints,
+  openLevel1,
+  openLevel2,
+  openLevel3,
+  playLevel1,
+  playLevel3,
+  playPuzzle,
+  position,
+  pour,
+  press,
+  reading,
+  recordEndpoint,
+  settle,
+  stubBrowser,
+  titrationOf,
+  verdict,
+} from './play';
 import App from '../App';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
 import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
-import { getTitrationById } from '../data/titrations';
-import type { MonoproticTitration } from '../types';
-import {
-  answer,
-  chooseIndicator,
-  concentrationFrom,
-  pour,
-  recordEndpoint,
-  stockMolarity,
-} from './level2-driver';
 
 /**
  * No running score inside a level, and a count of right answers at its end
@@ -26,25 +39,19 @@ import {
  * `(+100 stig)` / `(+20 stig)` on the verdict; the menu showed `N stig` per
  * level and a `Heildarstig` total, and the end screen the same.
  *
- * The counting rule: a right answer counts, except one given after the game
- * had already shown it. Stig 2's result prints the equivalence volume and its
- * explanation names the good indicators, so a "Reyna aftur" after a result is
- * not counted — and a retry after a right answer no longer pays twice.
+ * The counting rule since 2026-12-22 (`docs/game-ux-standard.md`): an answer
+ * counts when it is right on the first or the second try, and not once the
+ * game has printed it. A level ends in the shared result, `N af M rétt`, and
+ * the menu shows the best count per level. The game has no closing screen: a
+ * level's result leads back to the menu.
  */
 
-beforeAll(() => {
-  // Wider than a phone the level scrolls too (the bench, the result), and jsdom has no
-  // scrollBy.
-  window.scrollBy = (() => {}) as never;
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as never;
-});
+beforeAll(stubBrowser);
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+});
 
 afterEach(() => {
   cleanup();
@@ -52,127 +59,132 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const settle = () => act(() => vi.advanceTimersByTime(400));
+const STORAGE_KEY = 'ph-titration-progress';
+const text = () => document.body.textContent ?? '';
 
 function expectNoRunningScore(where: string) {
-  const text = document.body.textContent ?? '';
-  expect(text, where).not.toMatch(/Stig:\s*\d/);
-  expect(text, where).not.toMatch(/\d+\s*stig\b/);
-  expect(text, where).not.toMatch(/Heildarstig/);
+  expect(text(), where).not.toMatch(/Stig:\s*\d/);
+  expect(text(), where).not.toMatch(/\d+\s*stig\b/);
+  expect(text(), where).not.toMatch(/Heildarstig/);
 }
 
-/** Answers Stig 1 through, right on the questions `right` names (by index). */
-function playLevel1(right: (i: number) => boolean) {
-  const onComplete = vi.fn();
-  render(<Level1 onComplete={onComplete} onBack={() => {}} />);
-  fireEvent.click(screen.getByText(/Byrja æfingu/));
-  settle();
-  LEVEL1_CHALLENGES.forEach((challenge, i) => {
-    const option = challenge.options!.find((o) => o.isCorrect === right(i))!;
-    fireEvent.click(screen.getByText(option.labelIs));
-    expectNoRunningScore(`Stig 1, question ${i + 1}`);
-    fireEvent.click(screen.getByRole('button', { name: 'Staðfesta' }));
-    settle();
-    expectNoRunningScore(`Stig 1, feedback ${i + 1}`);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta →|Ljúka stigi →/ }));
-    settle();
-  });
-  return onComplete;
-}
+const card = (title: RegExp) => screen.getByRole('button', { name: title });
 
-/** One submission on the current Stig 2 puzzle: right, or with the endpoint far off. */
-function submitLevel2(puzzleIndex: number, right: boolean) {
-  const puzzle = LEVEL2_PUZZLES[puzzleIndex];
-  const t = getTitrationById(puzzle.titrationId) as MonoproticTitration;
-  chooseIndicator(puzzle.acceptableIndicators[0]);
-  expectNoRunningScore(`Stig 2, puzzle ${puzzle.id}`);
-  const endpoint = right ? Math.round(t.equivalenceVolume * 20) / 20 : 5;
-  pour(endpoint);
-  recordEndpoint();
-  answer(concentrationFrom(t, endpoint));
-  expect(document.getElementById('ph-l2-verdict')?.textContent).toBe(
-    right ? '✓ Rétt!' : '✗ Ekki rétt'
-  );
-  expectNoRunningScore(`Stig 2, result ${puzzle.id}`);
-}
-
-const retry = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+/** Opens a level from the menu, past the fade and the menu card's guard. */
+function openFromMenu(title: RegExp) {
+  fireEvent.click(card(title));
   settle();
-};
-const next = () => {
-  fireEvent.click(screen.getByRole('button', { name: /Næsta →|Ljúka →/ }));
-  settle();
-};
-
-function answerLevel3(right: (i: number) => boolean) {
-  LEVEL3_CHALLENGES.forEach((challenge, i) => {
-    fireEvent.click(screen.getByRole('button', { name: /Sýna vísbendingu/ }));
-    expectNoRunningScore(`Stig 3, problem ${i + 1}`);
-    const value = right(i) ? String(challenge.correctAnswer).replace('.', ',') : '999';
-    fireEvent.change(screen.getByLabelText(/Svar/), { target: { value } });
-    fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
-    settle();
-    expectNoRunningScore(`Stig 3, result ${i + 1}`);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta →|Ljúka stigi →/ }));
-    settle();
-  });
 }
 
 describe('Stig 1 counts right answers', () => {
   it('reports every question right as N of N, with no score on the way', () => {
+    const onComplete = vi.fn();
+    openLevel1(onComplete);
     const n = LEVEL1_CHALLENGES.length;
-    expect(playLevel1(() => true)).toHaveBeenCalledWith(n, n);
+    LEVEL1_CHALLENGES.forEach((challenge, i) => {
+      expectNoRunningScore(`Stig 1, question ${i + 1}`);
+      answer1(challenge);
+      expectNoRunningScore(`Stig 1, verdict ${i + 1}`);
+      // Nothing is reported before the result opens.
+      expect(onComplete).not.toHaveBeenCalled();
+      onward();
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(n, n);
+    expect(text()).toContain(`${n} af ${n} rétt`);
+    expectNoRunningScore('Stig 1, result');
   });
 
-  it('leaves a wrong answer out of the count', () => {
+  it('leaves a question wrong twice out of the count, and counts a right second try', () => {
+    const onComplete = vi.fn();
+    openLevel1(onComplete);
+    playLevel1((i) => (i === 0 || i === 3 ? 'twice' : i === 1 ? 'second' : 'right'));
     const n = LEVEL1_CHALLENGES.length;
-    expect(playLevel1((i) => i !== 0 && i !== 3)).toHaveBeenCalledWith(n - 2, n);
+    expect(onComplete).toHaveBeenCalledWith(n - 2, n);
+  });
+
+  it('leaves a question passed after one wrong try out of the count', () => {
+    const onComplete = vi.fn();
+    openLevel1(onComplete);
+    LEVEL1_CHALLENGES.forEach((challenge, i) => {
+      if (i === 2) {
+        // Wrong once, and on with "Næsta" without the second try.
+        const wrong = challenge.options!.find((o) => !o.isCorrect)!;
+        fireEvent.click(screen.getByText(wrong.labelIs));
+        press('Athuga');
+      } else answer1(challenge);
+      onward();
+    });
+    const n = LEVEL1_CHALLENGES.length;
+    expect(onComplete).toHaveBeenCalledWith(n - 1, n);
   });
 });
 
-describe('Stig 2 counts puzzles solved before the answer was shown', () => {
-  it('counts a first-try solve once, and a solve after the result not at all', () => {
+describe('Stig 2 counts titrations right within two tries', () => {
+  it('shows no score at the bench, and reports the count as the result opens', () => {
     const onComplete = vi.fn();
-    render(<Level2 onComplete={onComplete} onBack={() => {}} drawMolarity={stockMolarity} />);
+    openLevel2(onComplete);
+    LEVEL2_PUZZLES.forEach((puzzle, i) => {
+      const where = `Stig 2, puzzle ${puzzle.id}`;
+      const t = titrationOf(puzzle);
+      expectNoRunningScore(where);
+      if (i < 2) {
+        chooseIndicator(puzzle.acceptableIndicators[0]);
+        expectNoRunningScore(`${where}, titrating`);
+        pour(reading(t.equivalenceVolume));
+        recordEndpoint();
+        expectNoRunningScore(`${where}, calculating`);
+        if (i === 1) {
+          // A wrong number first, then the right one: it counts.
+          answer('9,99');
+          expect(verdict(), where).toBe(false);
+          expectNoRunningScore(`${where}, first verdict`);
+          press('Reyna aftur');
+        }
+        answer(concentrationFrom(t, reading(t.equivalenceVolume)));
+        expect(verdict(), where).toBe(true);
+      } else failPuzzle(puzzle);
+      expectNoRunningScore(`${where}, verdict`);
+      expect(onComplete).not.toHaveBeenCalled();
+      onward();
+    });
+    const n = LEVEL2_PUZZLES.length;
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(2, n);
+    expect(text()).toContain(`2 af ${n} rétt`);
+  });
 
-    // Puzzle 1: right first time — counts.
-    submitLevel2(0, true);
-    next();
-    // Puzzle 2: wrong, then right after the result printed the volume — does not.
-    submitLevel2(1, false);
-    retry();
-    submitLevel2(1, true);
-    next();
-    // Puzzle 3: right, then right again on a retry — counts once, not twice.
-    submitLevel2(2, true);
-    retry();
-    submitLevel2(2, true);
-    next();
-    // The rest wrong.
-    for (let i = 3; i < LEVEL2_PUZZLES.length; i++) {
-      submitLevel2(i, false);
-      next();
-    }
-
-    expect(onComplete).toHaveBeenCalledWith(2, LEVEL2_PUZZLES.length);
+  it('has no second go at a titration once its answer is out', () => {
+    openLevel2();
+    playPuzzle(LEVEL2_PUZZLES[0]);
+    expect(button('Reyna aftur')).toBeNull();
+    onward();
+    failPuzzle(LEVEL2_PUZZLES[1]);
+    expect(button('Reyna aftur')).toBeNull();
+    expect(position()).toBe(`2/${LEVEL2_PUZZLES.length}`);
   });
 });
 
 describe('Stig 3 counts right answers', () => {
   it('reports the right answers out of the problems, hint or no hint', () => {
     const onComplete = vi.fn();
-    render(<Level3 onComplete={onComplete} onBack={() => {}} />);
-    answerLevel3((i) => i % 2 === 0);
+    openLevel3(onComplete);
+    LEVEL3_CHALLENGES.forEach((challenge, i) => {
+      expect(openHints()).toBe(1);
+      expectNoRunningScore(`Stig 3, problem ${i + 1}`);
+      answer3(challenge, i % 2 === 0 ? 'right' : 'twice');
+      expectNoRunningScore(`Stig 3, verdict ${i + 1}`);
+      onward();
+    });
     const n = LEVEL3_CHALLENGES.length;
     expect(onComplete).toHaveBeenCalledWith(Math.ceil(n / 2), n);
   });
 });
 
-describe('the menu and the end screen', () => {
-  it('show a level finished under the old points format as Lokið, not as a count', () => {
+describe('the menu', () => {
+  it('shows a level finished under the old points format as Lokið, not as a count', () => {
     localStorage.setItem(
-      'ph-titration-progress',
+      STORAGE_KEY,
       JSON.stringify({
         level1Completed: true,
         level1Score: 500,
@@ -184,22 +196,18 @@ describe('the menu and the end screen', () => {
       })
     );
     render(<App />);
-    expect(screen.getByRole('button', { name: /Stig 1: Skilningur/ }).textContent).toContain(
-      '✓ Lokið'
-    );
-    expect(document.body.textContent).toContain('Framvinda: 1 af 3 stigum lokið');
+    expect(card(/Stig 1: Skilningur/).textContent).toContain('✓ Lokið');
+    expect(text()).toContain('Framvinda: 1 af 3 stigum lokið');
     expectNoRunningScore('menu');
   });
 
-  it('show N af M rétt per level after Stig 3, and no total', () => {
+  it('shows N af M rétt per level, and no total', () => {
     localStorage.setItem(
-      'ph-titration-progress',
+      STORAGE_KEY,
       JSON.stringify({
         level1Completed: true,
         level1Correct: 5,
-        level1Total: 6,
-        // Stig 2 done too: the end screen opens only when Stig 3 completes the set
-        // (completion-screen.test.tsx).
+        level1Total: 7,
         level2Completed: true,
         level2Correct: 4,
         level2Total: 6,
@@ -207,54 +215,95 @@ describe('the menu and the end screen', () => {
       })
     );
     render(<App />);
-    expect(screen.getByRole('button', { name: /Stig 1: Skilningur/ }).textContent).toContain(
-      '✓ 5 af 6 rétt'
-    );
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Útreikningar/ }));
-    settle();
-    const n = LEVEL3_CHALLENGES.length;
-    answerLevel3((i) => i !== 1);
-    settle();
-
-    expect(screen.getByRole('heading', { name: 'Til hamingju!' })).toBeTruthy();
-    const text = document.body.textContent ?? '';
-    expect(text).toContain('5 af 6 rétt');
-    expect(text).toContain('4 af 6 rétt');
-    expect(text).toContain(`${n - 1} af ${n} rétt`);
-    expectNoRunningScore('end screen');
+    expect(card(/Stig 1: Skilningur/).textContent).toContain('✓ 5 af 7 rétt');
+    expect(card(/Stig 2: Framkvæmd/).textContent).toContain('✓ 4 af 6 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).not.toContain('✓');
+    expect(text()).toContain('Framvinda: 2 af 3 stigum lokið');
+    expectNoRunningScore('menu');
   });
 });
 
-describe('the end screen celebrates only a good result', () => {
-  function finishWith(level1Correct: number, level2Correct: number) {
+describe('a level ends in its result, and the result leads to the menu', () => {
+  function finishLevel3(how: (i: number) => 'right' | 'twice') {
+    openFromMenu(/Stig 3: Útreikningar/);
+    playLevel3(how);
+  }
+
+  it('has no closing screen, even when the level completes the set', () => {
     localStorage.setItem(
-      'ph-titration-progress',
+      STORAGE_KEY,
       JSON.stringify({
         level1Completed: true,
-        level1Correct,
-        level1Total: 6,
+        level1Correct: 5,
+        level1Total: 7,
         level2Completed: true,
-        level2Correct,
+        level2Correct: 4,
         level2Total: 6,
         level3Completed: false,
       })
     );
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Útreikningar/ }));
-    settle();
-    answerLevel3(() => true);
-    settle();
-  }
+    const n = LEVEL3_CHALLENGES.length;
+    finishLevel3((i) => (i === 1 ? 'twice' : 'right'));
 
-  it('says Til hamingju with four in five right', () => {
-    finishWith(6, 6);
-    expect(screen.getByRole('heading', { name: 'Til hamingju!' })).toBeTruthy();
+    // The shared result, for this level alone.
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stig 3: Útreikningar');
+    expect(document.querySelector('[data-result]')!.textContent).toBe(`${n - 1} af ${n} rétt`);
+    expect(text()).not.toContain('Til hamingju');
+    expect(text()).not.toContain('Þú hefur lokið öllum stigum');
+    expect(text()).not.toContain('🏆');
+    expectNoRunningScore('result');
+
+    press('Til baka í valmynd');
+    expect(card(/Stig 1: Skilningur/).textContent).toContain('✓ 5 af 7 rétt');
+    expect(card(/Stig 2: Framkvæmd/).textContent).toContain('✓ 4 af 6 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain(`✓ ${n - 1} af ${n} rétt`);
+    expect(text()).toContain('Framvinda: 3 af 3 stigum lokið');
+    expect(text()).not.toContain('Þú hefur lokið öllum stigum');
+    expectNoRunningScore('menu after the result');
   });
 
-  it('does not congratulate a student with few right', () => {
-    finishWith(0, 0);
-    expect(screen.queryByRole('heading', { name: 'Til hamingju!' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Samantekt' })).toBeTruthy();
-    expect(document.body.textContent).not.toContain('🏆');
+  it('records the level when its result opens, not when the student leaves it', () => {
+    render(<App />);
+    finishLevel3(() => 'right');
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    const n = LEVEL3_CHALLENGES.length;
+    expect(saved.level3Completed).toBe(true);
+    expect(saved.level3Correct).toBe(n);
+    expect(saved.level3Total).toBe(n);
+    // The other levels are untouched: no level is marked done by another.
+    expect(saved.level1Completed).toBe(false);
+    expect(saved.level2Completed).toBe(false);
+  });
+
+  it('keeps the best count of a level when it is played again and goes worse', () => {
+    const n = LEVEL3_CHALLENGES.length;
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        level1Completed: false,
+        level2Completed: false,
+        level3Completed: true,
+        level3Correct: n - 1,
+        level3Total: n,
+      })
+    );
+    render(<App />);
+    finishLevel3((i) => (i < 2 ? 'right' : 'twice'));
+    // The run just played is what its result says.
+    expect(document.querySelector('[data-result]')!.textContent).toBe(`2 af ${n} rétt`);
+    press('Til baka í valmynd');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain(`✓ ${n - 1} af ${n} rétt`);
+  });
+
+  it('raises the count of a level played again and better, from "Æfa aftur" too', () => {
+    const n = LEVEL3_CHALLENGES.length;
+    render(<App />);
+    finishLevel3((i) => (i < 2 ? 'right' : 'twice'));
+    press('Æfa aftur');
+    expect(position()).toBe(`1/${n}`);
+    playLevel3(() => 'right');
+    press('Til baka í valmynd');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain(`✓ ${n} af ${n} rétt`);
   });
 });

@@ -1,11 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
-import { answer, chooseIndicator, pour, recordEndpoint, stockMolarity } from './level2-driver';
-import { Level2 } from '../components/Level2';
+import {
+  chooseIndicator,
+  indicatorCard,
+  indicatorName,
+  openLevel2,
+  press,
+  stubBrowser,
+  titrate,
+  verdict,
+  wrongIndicator,
+} from './play';
 import { indicators } from '../data/indicators';
 import { LEVEL2_PUZZLES, printedEquivalencePH } from '../data/level2-puzzles';
 import { getTitrationById } from '../data/titrations';
@@ -17,23 +26,18 @@ import { getTitrationById } from '../data/titrations';
  * 114 (c), 2026-10-23: the description is shown after the result, beside the
  * verdict on the chosen indicator, and not while choosing.
  *
+ * Since 2026-12-22 a wrong first try may be tried again, so "after the
+ * result" is once the answer is out: after a right titration or a second
+ * wrong one, in the region under the bench. A first wrong verdict shows no
+ * description, which would tell which litvísir to take on the second try.
+ *
  * Shown beside a verdict, it must not contradict it. Two did: methyl orange
  * claimed to suit a strong acid, which no puzzle accepts it for, and
  * phenolphthalein every weak acid, which HF's puzzle (pH 8,0) does not accept
  * it for. Both now state the bound their range sets.
  */
 
-beforeAll(() => {
-  // Wider than a phone the level scrolls too (the bench, the result), and jsdom has no
-  // scrollBy.
-  window.scrollBy = (() => {}) as never;
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as never;
-});
+beforeAll(stubBrowser);
 
 beforeEach(() => vi.useFakeTimers());
 
@@ -43,42 +47,81 @@ afterEach(() => {
 });
 
 const shown = (text: string) => (document.body.textContent ?? '').includes(text);
+const puzzle = LEVEL2_PUZZLES[0];
 
 describe('Stig 2 indicator cards', () => {
   it('say which is chosen, and name their colours, to a screen reader', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
-    const card = screen.getByRole('button', { name: /^Fenólftalín/ });
+    openLevel2();
+    const card = indicatorCard('phenolphthalein');
     expect(card.getAttribute('aria-pressed')).toBe('false');
     expect(card.textContent).toContain('Súr: litlaus');
     expect(card.textContent).toContain('Basísk: bleik');
     fireEvent.click(card);
-    expect(screen.getByRole('button', { name: /^Fenólftalín/ }).getAttribute('aria-pressed')).toBe(
-      'true'
+    expect(indicatorCard('phenolphthalein').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('change the choice on a second card, and one at most is chosen', () => {
+    openLevel2();
+    fireEvent.click(indicatorCard('phenolphthalein'));
+    fireEvent.click(indicatorCard('methyl-red'));
+    const pressed = indicators.filter(
+      (i) => indicatorCard(i.id).getAttribute('aria-pressed') === 'true'
     );
+    expect(pressed.map((i) => i.id)).toEqual(['methyl-red']);
+  });
+
+  it('name the litvísir in the task once it is in the flask, and not before', () => {
+    openLevel2();
+    const id = puzzle.acceptableIndicators[0];
+    fireEvent.click(indicatorCard(id));
+    expect(shown(`Litvísir: ${indicatorName(id)}`)).toBe(false);
+    press('Setja litvísinn í flöskuna');
+    expect(shown(`Litvísir: ${indicatorName(id)}`)).toBe(true);
   });
 });
 
 describe('Stig 2 indicator descriptions', () => {
-  it('are hidden while choosing and shown for the chosen one after the result', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
+  it('are hidden while choosing and titrating, and shown for the chosen one with a right answer', () => {
+    openLevel2();
+    const id = puzzle.acceptableIndicators[0];
 
-    // The list is on screen to choose from, with no description on any card.
-    expect(screen.getByRole('button', { name: /^Metýlrautt/ })).toBeTruthy();
-    for (const { id, description } of indicators) expect(shown(description), id).toBe(false);
+    expect(indicatorCard(id)).toBeTruthy();
+    for (const { id: other, description } of indicators) {
+      expect(shown(description), other).toBe(false);
+    }
 
-    chooseIndicator('methyl-red');
-    for (const { id, description } of indicators) expect(shown(description), id).toBe(false);
-    pour(25);
-    recordEndpoint();
-    answer('0,100');
+    chooseIndicator(id);
+    for (const { id: other, description } of indicators) {
+      expect(shown(description), other).toBe(false);
+    }
+    titrate(puzzle);
+    expect(verdict()).toBe(true);
 
-    for (const { id, description } of indicators) {
-      expect(shown(description), id).toBe(id === 'methyl-red');
+    for (const { id: other, description } of indicators) {
+      expect(shown(description), other).toBe(other === id);
+    }
+  });
+
+  it('are not shown with a first wrong verdict, and are with the second', () => {
+    openLevel2();
+    const id = wrongIndicator(puzzle);
+    chooseIndicator(id);
+    titrate(puzzle);
+    expect(verdict()).toBe(false);
+    for (const { id: other, description } of indicators) {
+      expect(shown(description), other).toBe(false);
+    }
+
+    press('Reyna aftur');
+    chooseIndicator(id);
+    titrate(puzzle);
+    expect(verdict()).toBe(false);
+    for (const { id: other, description } of indicators) {
+      expect(shown(description), other).toBe(other === id);
     }
   });
 });
 
-/** How each description names a kind of titration. */
 const KIND: Record<string, string> = {
   'strong-strong': 'sterkrar sýru með sterkum basa',
   'weak-strong': 'veikrar sýru með sterkum basa',
