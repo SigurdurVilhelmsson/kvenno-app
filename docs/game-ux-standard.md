@@ -111,8 +111,11 @@ order on a phone and with the controls beside the apparatus on a laptop:
 
 Something the student does with their hands (weigh, pour, read off) is a `LabAction`: a sky-blue
 button named by the act (`Vigta ílátið`), one at a time, in the order of the worksheet's procedure.
-It is guarded like `Næsta`, so a double tap cannot do two steps. A field the student fills in is one
-row: the quantity's name, the field, the unit. The label names the quantity alone.
+It is guarded like `Næsta`, so a double tap cannot do two steps. The acts in one place are one
+button that is renamed (`armKey`, never a `key` that remounts it), so focus stays on it from one act
+to the next. When the last act opens the fields, focus moves to the group that holds them. A field
+the student fills in is one row: the quantity's name, the field, the unit. The label names the
+quantity alone.
 
 A graded bench passes its verdict and its action row to `LabBench` as `feedback` and `actions`. On
 a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row

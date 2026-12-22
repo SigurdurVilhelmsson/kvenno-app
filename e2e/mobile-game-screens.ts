@@ -641,6 +641,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { css: '[data-lab-action]' },
         { wait: 300 },
       ],
+      // Arrives by the last lab action, whose button is gone: focus is on the fields.
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { fill: ['[data-lab-controls] > div > div:nth-child(1) input', '1'] },
+          { fill: ['[data-lab-controls] > div > div:nth-child(2) input', '1'] },
+          { fill: ['[data-lab-controls] > div > div:nth-child(3) input', '1'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: '[data-lab-controls] input' }]],
+      },
     },
   ],
   '1-ar/lotukerfid': [

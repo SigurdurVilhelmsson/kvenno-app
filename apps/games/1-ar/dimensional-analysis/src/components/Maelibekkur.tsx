@@ -223,10 +223,13 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
   }, [retries]);
 
   // The fields open where the last lab action was. A phone brings them and
-  // Athuga into view, under as much of the bench as fits.
+  // Athuga into view, under as much of the bench as fits, and focus goes to
+  // them: the button that had it is gone, and it must not fall to <body>.
   const measuredAll = item.type === 'sample' && measured === 3;
   useLayoutEffect(() => {
-    if (measuredAll) revealSpan(checkRef.current, [promptRef.current, controlRef.current]);
+    if (!measuredAll) return;
+    revealSpan(checkRef.current, [promptRef.current, controlRef.current]);
+    focusTarget(controlRef.current);
   }, [measuredAll]);
 
   const report = useRef(onComplete);
@@ -622,7 +625,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 className="space-y-3 outline-none phone:space-y-2"
               >
                 {nextStep ? (
-                  <LabAction key={nextStep.label} onClick={() => setMeasured((n) => n + 1)}>
+                  <LabAction armKey={nextStep.label} onClick={() => setMeasured((n) => n + 1)}>
                     {nextStep.label}
                   </LabAction>
                 ) : (

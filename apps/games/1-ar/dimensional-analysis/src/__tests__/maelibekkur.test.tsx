@@ -243,6 +243,31 @@ describe("Mæliblað: the worksheet's two tables", () => {
     expect(row('Mæliglas lítið')).toEqual(['Rúmmál', '·', '·']);
   });
 
+  it('keeps focus on the lab action from one act to the next, then moves it to the fields', () => {
+    openBench();
+    predict('Of hár');
+    BENCH_ITEMS.slice(0, 5).forEach((item) => {
+      answer(item);
+      press('Athuga');
+      press('Næsta');
+    });
+    predict(/Nei/);
+
+    const action = () => document.querySelector<HTMLButtonElement>('[data-lab-action]');
+    for (let step = 0; step < 2; step++) {
+      action()?.focus();
+      fireEvent.click(action() as HTMLElement);
+      // The same button, renamed: a keyboard user presses on without finding it again.
+      expect(document.activeElement).toBe(action());
+    }
+    action()?.focus();
+    fireEvent.click(action() as HTMLElement);
+    // The button is gone. Focus is on the group that holds the fields, never on <body>.
+    expect(action()).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement?.contains(screen.getByLabelText('Massi efnis'))).toBe(true);
+  });
+
   it("fills the substances' table as each thing is measured, then worked out", () => {
     openBench();
     predict('Of hár');
