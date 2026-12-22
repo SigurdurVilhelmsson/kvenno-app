@@ -34,7 +34,12 @@ const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
 /** Games whose every screen follows the standard. */
-const ALIGNED = ['1-ar/stilla-efnajofnur', '1-ar/reynsluformulur', '1-ar/utfellingarhvorf'];
+const ALIGNED = [
+  '1-ar/stilla-efnajofnur',
+  '1-ar/reynsluformulur',
+  '1-ar/utfellingarhvorf',
+  '3-ar/gas-law-challenge',
+];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
 const ALIGNED_FILES: string[] = [
@@ -138,10 +143,14 @@ describe('an aligned game is built from the shared parts', () => {
   });
 
   it.each(ALIGNED)('%s: the menu is MenuCard, with no card written as a button', (game) => {
-    const app = withoutComments(readFileSync(join(gamesRoot, game, 'src', 'App.tsx'), 'utf8'));
-    expect(app).toMatch(/<MenuCard\b/);
+    // The menu is in `App.tsx`, or in `components/MenuScreen.tsx` where a game keeps it there.
+    const own = join(gamesRoot, game, 'src', 'components', 'MenuScreen.tsx');
+    const menu = withoutComments(
+      readFileSync(existsSync(own) ? own : join(gamesRoot, game, 'src', 'App.tsx'), 'utf8')
+    );
+    expect(menu).toMatch(/<MenuCard\b/);
     // A card is the element that carries `data-level-card`; none is a bare button.
-    expect(app).not.toMatch(/<button[^>]*data-level-card/s);
+    expect(menu).not.toMatch(/<button[^>]*data-level-card/s);
   });
 
   it.each(ALIGNED)('%s: every screen with a back control opens with SectionBar', (game) => {
