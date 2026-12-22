@@ -4015,8 +4015,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '.feedback-panel' },
         // A wrong first try: the second try is the way on that stays in the item.
         next: { role: 'button', name: 'Reyna aftur' },
+        // The answer stays for the second try. Athuga is not pressed at once: a press within
+        // 400 ms of Reyna aftur is the second tap of a double tap.
         advance: {
-          steps: [{ clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
           next: { role: 'button', name: 'Næsta' },
         },
         together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
@@ -4048,6 +4050,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // The row after a check ignores a press within 400 ms of appearing.
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -4219,6 +4222,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
         {
           clickRole: ['button', 'Reyna aftur'],
+        },
+        {
+          wait: 450,
         },
         {
           clickRole: ['button', 'Athuga'],
