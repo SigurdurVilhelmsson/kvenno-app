@@ -16,66 +16,95 @@ interface GameCard {
   slug: string;
 }
 
-interface YearGamesConfig {
-  breadcrumbLabel: string;
-  yearLabel: string;
+/** One course of a year that is taught as two: its games under its own heading. */
+interface CourseSection {
+  /** The course's name in the school's course plan */
+  name: string;
+  /** The course code, which students know the course by */
+  code: string;
+  /** The term the course runs in */
+  term: string;
   games: GameCard[];
 }
 
+/** A year lists its games flat, or under its courses when it has more than one. */
+type YearGamesConfig = {
+  breadcrumbLabel: string;
+  yearLabel: string;
+} & ({ games: GameCard[]; courses?: undefined } | { courses: CourseSection[]; games?: undefined });
+
 const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
+  // The cards of years 1 and 2 are listed in the order the courses teach in
+  // (course plans, 2026), which is not the book's order: the spring course of
+  // year 1 opens on balancing equations. Each game's Námsleiðin line runs in
+  // the same order, and its chain-string test holds the two together.
   '1-ar': {
     breadcrumbLabel: '1. ár',
     yearLabel: '1. árs',
-    games: [
+    courses: [
       {
-        title: 'Einingagreining',
-        description: 'Námsleikur um einingagreiningu í efnafræði',
-        slug: 'dimensional-analysis',
+        name: 'Atóm og tengi',
+        code: 'EFNA2AT02',
+        term: 'haustönn',
+        games: [
+          {
+            title: 'Einingagreining',
+            description: 'Námsleikur um einingagreiningu í efnafræði',
+            slug: 'dimensional-analysis',
+          },
+          {
+            title: 'Lotukerfið',
+            description: 'Kynntu þér lotukerfið, frumefni og atómbyggingu',
+            slug: 'lotukerfid',
+          },
+          {
+            title: 'Nafnakerfið',
+            description: 'Læra nöfn efnasambanda og nafnareglur',
+            slug: 'nafnakerfid',
+          },
+        ],
       },
       {
-        title: 'Lotukerfið',
-        description: 'Kynntu þér lotukerfið, frumefni og atómbyggingu',
-        slug: 'lotukerfid',
-      },
-      {
-        title: 'Nafnakerfið',
-        description: 'Læra nöfn efnasambanda og nafnareglur',
-        slug: 'nafnakerfid',
-      },
-      {
-        title: 'Mólhugtakið',
-        description: 'Mólmassi, mól-umbreytingar og tala Avogadros',
-        slug: 'molmassi',
-      },
-      {
-        title: 'Reynsluformúlur',
-        description: 'Frá prósentusamsetningu að reynsluformúlu, og þaðan að sameindaformúlu',
-        slug: 'reynsluformulur',
-      },
-      {
-        title: 'Stilla efnajöfnur',
-        description: 'Lærðu að stilla efnajöfnur',
-        slug: 'stilla-efnajofnur',
-      },
-      {
-        title: 'Útfellingarhvörf',
-        description: 'Leysnireglur, botnfall og nettójónajöfnur',
-        slug: 'utfellingarhvorf',
-      },
-      {
-        title: 'Takmarkandi hvarfefni',
-        description: 'Takmarkandi hvarfefni og hlutfallaefnafræði',
-        slug: 'takmarkandi',
-      },
-      {
-        title: 'Lausnir',
-        description: 'Mólstyrkur og þynning lausna',
-        slug: 'lausnir',
-      },
-      {
-        title: 'Einingakeðjan',
-        description: 'Byggðu leiðina frá mælingu að svari og láttu einingarnar styttast út',
-        slug: 'einingakedjan',
+        name: 'Mól og efnahvörf',
+        code: 'EFNA2MH03',
+        term: 'vorönn',
+        games: [
+          {
+            title: 'Stilla efnajöfnur',
+            description: 'Lærðu að stilla efnajöfnur',
+            slug: 'stilla-efnajofnur',
+          },
+          {
+            title: 'Mólhugtakið',
+            description: 'Mólmassi, mól-umbreytingar og tala Avogadros',
+            slug: 'molmassi',
+          },
+          {
+            title: 'Reynsluformúlur',
+            description: 'Frá prósentusamsetningu að reynsluformúlu, og þaðan að sameindaformúlu',
+            slug: 'reynsluformulur',
+          },
+          {
+            title: 'Takmarkandi hvarfefni',
+            description: 'Takmarkandi hvarfefni og hlutfallaefnafræði',
+            slug: 'takmarkandi',
+          },
+          {
+            title: 'Útfellingarhvörf',
+            description: 'Leysnireglur, botnfall og nettójónajöfnur',
+            slug: 'utfellingarhvorf',
+          },
+          {
+            title: 'Lausnir',
+            description: 'Mólstyrkur og þynning lausna',
+            slug: 'lausnir',
+          },
+          {
+            title: 'Einingakeðjan',
+            description: 'Byggðu leiðina frá mælingu að svari og láttu einingarnar styttast út',
+            slug: 'einingakedjan',
+          },
+        ],
       },
     ],
   },
@@ -89,9 +118,24 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         slug: 'hess-law',
       },
       {
+        title: 'Lífræn nafnagift',
+        description: 'Lærðu IUPAC-nafnakerfið fyrir alkana, alkena, alkýna og virka hópa',
+        slug: 'organic-nomenclature',
+      },
+      {
         title: 'Hvarfhraði',
         description: 'Lærðu um hvarfhraða, hraðalögmál og hvarfgang í efnahvörfum',
         slug: 'kinetics',
+      },
+      {
+        title: 'Rafeindabygging',
+        description: 'Skammtatölur, svigrúm og rafeindaskipan (Kafli 6)',
+        slug: 'rafeindabygging',
+      },
+      {
+        title: 'Oxun og afoxun',
+        description: 'Lærðu um oxunartölur, rafeindaflutning og hvernig redox-hvörf eru stillt',
+        slug: 'redox-reactions',
       },
       {
         title: 'Lewis-formúlur',
@@ -107,21 +151,6 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         title: 'Millisameindakraftar',
         description: 'Lærðu um millisameindakrafta og áhrif þeirra á eðliseiginleika',
         slug: 'intermolecular-forces',
-      },
-      {
-        title: 'Lífræn nafnagift',
-        description: 'Lærðu IUPAC-nafnakerfið fyrir alkana, alkena, alkýna og virka hópa',
-        slug: 'organic-nomenclature',
-      },
-      {
-        title: 'Oxun og afoxun',
-        description: 'Lærðu um oxunartölur, rafeindaflutning og hvernig redox-hvörf eru stillt',
-        slug: 'redox-reactions',
-      },
-      {
-        title: 'Rafeindabygging',
-        description: 'Skammtatölur, svigrúm og rafeindaskipan (Kafli 6)',
-        slug: 'rafeindabygging',
       },
     ],
   },
@@ -173,6 +202,36 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
   },
 };
 
+function GamesGrid({
+  year,
+  games,
+  titleAs: Title,
+}: {
+  year: YearKey;
+  games: GameCard[];
+  titleAs: 'h2' | 'h3';
+}) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 md:gap-8 mb-12">
+      {games.map((game) => (
+        <a
+          key={game.slug}
+          href={`/efnafraedi/${year}/games/${game.slug}.html`}
+          className="bg-surface-raised border-2 border-kvenno-orange rounded-card p-5 md:p-8 no-underline text-warm-800 shadow-md flex flex-col transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-orange"
+        >
+          <Title className="font-heading text-kvenno-orange text-xl md:text-2xl font-bold mb-2 md:mb-4 wrap-break-word md:wrap-normal">
+            {game.title}
+          </Title>
+          <p className="text-warm-500 flex-grow">{game.description}</p>
+          <Badge variant="success" className="mt-3 md:mt-4 self-start">
+            ✓ Í notkun
+          </Badge>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function GamesHub({ year }: GamesHubProps) {
   const config = yearGamesConfigs[year];
 
@@ -213,24 +272,29 @@ export function GamesHub({ year }: GamesHubProps) {
           sideways (sm:), and the desktop grid from md: on. The card padding and
           title size step down below md: so a long one-word title such as
           "Millisameindakraftar" fits a 320px screen, with wrap-break-word as the
-          backstop; md:wrap-normal keeps tablet and desktop wrapping as it was. */}
-      <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 md:gap-8 mb-12">
-        {config.games.map((game) => (
-          <a
-            key={game.slug}
-            href={`/efnafraedi/${year}/games/${game.slug}.html`}
-            className="bg-surface-raised border-2 border-kvenno-orange rounded-card p-5 md:p-8 no-underline text-warm-800 shadow-md flex flex-col transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-orange"
-          >
-            <h2 className="font-heading text-kvenno-orange text-xl md:text-2xl font-bold mb-2 md:mb-4 wrap-break-word md:wrap-normal">
-              {game.title}
-            </h2>
-            <p className="text-warm-500 flex-grow">{game.description}</p>
-            <Badge variant="success" className="mt-3 md:mt-4 self-start">
-              ✓ Í notkun
-            </Badge>
-          </a>
-        ))}
-      </div>
+          backstop; md:wrap-normal keeps tablet and desktop wrapping as it was.
+          A year with two courses shows each under its name, so a student finds
+          the games of the course they are in; the card titles are then h3. */}
+      {config.courses ? (
+        config.courses.map((course) => (
+          <section key={course.code} aria-labelledby={`afangi-${course.code}`}>
+            <div className="mb-4 md:mb-6">
+              <h2
+                id={`afangi-${course.code}`}
+                className="font-heading text-warm-800 text-2xl md:text-3xl font-bold"
+              >
+                {course.name}
+              </h2>
+              <p className="text-sm md:text-base text-warm-500">
+                {course.code}, {course.term}
+              </p>
+            </div>
+            <GamesGrid year={year} games={course.games} titleAs="h3" />
+          </section>
+        ))
+      ) : (
+        <GamesGrid year={year} games={config.games} titleAs="h2" />
+      )}
     </>
   );
 }

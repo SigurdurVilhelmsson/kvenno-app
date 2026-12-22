@@ -427,10 +427,20 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 ### Curriculum chains
 
 ```
-Y1: Einingagreining → Lotukerfið → Nafnakerfið → Mólmassi → Reynsluformúlur → Stilla efnajöfnur → Útfellingarhvörf → Takmarkandi → Lausnir → Einingakeðjan
-Y2: Rafeindabygging → Lewis-formúlur → VSEPR → Millisameindakraftar → Lögmál Hess → Hvarfhraði → Oxun og afoxun → Lífræn nafnagift
+Y1: Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan
+Y2: Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
 Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Varmafræði → pH Títrun → Stuðpúðar → Leysnijafnvægi
 ```
+
+**Years 1 and 2 run in the order the courses teach in, not the book's (2026-12-22).** Siggi ruled
+that the first-year courses keep their order when the Icelandic book replaces Brown, so the hub and
+every `Námsleiðin` line follow the course plans: EFNA2AT02 in the autumn (the first three Y1 games)
+and EFNA2MH03 in the spring, which opens on balancing equations, and EFNA2EH05 for Y2. The chapter
+each menu cites is still the Icelandic book's, so the numbers under the lines do not run in order.
+The Y1 hub shows its games under the two course names. Each year's `chain-string.test.ts` also
+holds the line to the hub's card order. Y3 is still in the book's order; its course plan has not
+been seen. Notes below that place a game "between" two others in a chain describe the book's order
+at the time they were written.
 
 ## Development Guidelines
 
@@ -459,7 +469,7 @@ are moved over in the order the courses teach them.
 
 1. Create `apps/games/[year]/[game-name]/` following existing game pattern
 2. Add entry to `scripts/build-games.mjs` games array
-3. Add a game card to `yearGamesConfigs` in `apps/landing/src/pages/GamesHub.tsx` (title, description, and `slug` matching the build-games.mjs output name). **Not `YearHub.tsx`** — that file holds only the three aggregate "Leikir og æfingar" links, so editing it leaves the new game unreachable.
+3. Add a game card to `yearGamesConfigs` in `apps/landing/src/pages/GamesHub.tsx` (title, description, and `slug` matching the build-games.mjs output name), at the place the course teaches it; year 1 lists its cards under its two courses. **Not `YearHub.tsx`** — that file holds only the three aggregate "Leikir og æfingar" links, so editing it leaves the new game unreachable.
 4. Update the `Námsleiðin` chain string in every sibling game's `App.tsx` for that year (`src/components/MenuScreen.tsx` for gas-law-challenge)
    and put the book chapter under the new game's own chain line, `Kafli N — Efnafræði 2e` (the
    Icelandic book's numbering, not Brown's; Siggi, 2026-11-15). `menu-cites-book.test.ts` holds

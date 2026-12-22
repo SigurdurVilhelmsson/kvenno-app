@@ -22,19 +22,26 @@ import { describe, it, expect } from 'vitest';
 const repoRoot = join(__dirname, '../../../../../..');
 
 const CHAIN_FILES = [
+  'apps/games/2-ar/hess-law/src/App.tsx',
+  'apps/games/2-ar/organic-nomenclature/src/App.tsx',
+  'apps/games/2-ar/kinetics/src/App.tsx',
   'apps/games/2-ar/rafeindabygging/src/App.tsx',
+  'apps/games/2-ar/redox-reactions/src/App.tsx',
   'apps/games/2-ar/lewis-structures/src/App.tsx',
   'apps/games/2-ar/vsepr-geometry/src/App.tsx',
   'apps/games/2-ar/intermolecular-forces/src/App.tsx',
-  'apps/games/2-ar/hess-law/src/App.tsx',
-  'apps/games/2-ar/kinetics/src/App.tsx',
-  'apps/games/2-ar/redox-reactions/src/App.tsx',
-  'apps/games/2-ar/organic-nomenclature/src/App.tsx',
 ];
 
+/**
+ * The order is the order EFNA2EH05 teaches in (course plan, spring 2026): energy,
+ * organic names, rates, electron configuration, redox, bonds, shapes, forces.
+ * Until 2026-12-22 the line ran in the book's order, Rafeindabygging first, and
+ * the hub in a third order. The hub lists the cards in this order too, and a
+ * test below holds the two together.
+ */
 const EXPECTED =
-  'Rafeindabygging → Lewis-formúlur → VSEPR → Millisameindakraftar → Lögmál Hess → ' +
-  'Hvarfhraði → Oxun og afoxun → Lífræn nafnagift';
+  'Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → ' +
+  'Lewis-formúlur → VSEPR → Millisameindakraftar';
 
 function chainOf(relative: string): string {
   const src = readFileSync(join(repoRoot, relative), 'utf8');
@@ -81,6 +88,14 @@ describe('the Y2 Námsleiðin chain', () => {
     for (const file of CHAIN_FILES) {
       expect(chainOf(file), file).not.toMatch(/\b(IMF|Kinetics|Redox|Organic)\b|→ Hess →/);
     }
+  });
+
+  it('lists the games in the order the hub does', () => {
+    const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
+    const year = hub.slice(hub.indexOf("'2-ar': {"), hub.indexOf("'3-ar': {"));
+    const titles = [...year.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
+    // The line keeps the acronym where the card spells the game's whole name.
+    expect(titles.join(' → ').replace('VSEPR-rúmfræði', 'VSEPR')).toBe(EXPECTED);
   });
 
   it('covers every game the build script emits for 2-ar', () => {
