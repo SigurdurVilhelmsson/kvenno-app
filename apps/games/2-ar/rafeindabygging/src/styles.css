@@ -24,81 +24,9 @@
   @apply border-gray-300 bg-gray-50;
 }
 
-/* Quantum number card styles */
-/* A phone draws the cards tighter (design §4). This file's rules sit outside
-   Tailwind's layers, so a `phone:` utility in the markup would lose to them. */
-.quantum-card {
-  @apply bg-white border-2 border-gray-200 rounded-xl p-4 cursor-pointer transition-all duration-200;
-  @variant phone {
-    @apply p-3;
-  }
-}
-
-/* Hover only where a real pointer hovers: on a phone :hover sticks after a tap,
-   so a card tapped off again would keep a teal border and still look chosen. */
-@media (hover: hover) and (pointer: fine) {
-  .quantum-card:hover {
-    @apply shadow-lg border-teal-400;
-  }
-}
-
-.quantum-card.selected {
-  @apply ring-4 ring-teal-400/50 border-teal-500 bg-teal-50;
-}
-
-.quantum-card.correct {
-  @apply border-green-500 bg-green-50;
-}
-
-.quantum-card.incorrect {
-  @apply border-red-500 bg-red-50;
-}
-
 /* Config input */
 .config-input {
   @apply font-mono text-lg px-4 py-3 border-2 border-gray-300 rounded-xl w-full focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all;
-}
-
-/* Multiple choice */
-.mc-option {
-  @apply w-full p-4 rounded-xl border-2 border-gray-200 bg-white text-left font-mono transition-all duration-200 cursor-pointer;
-  @variant phone {
-    @apply p-3;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mc-option:hover:not(:disabled) {
-    @apply border-teal-400 shadow-md;
-  }
-}
-
-.mc-option.correct {
-  @apply border-green-500 bg-green-50;
-}
-
-.mc-option.incorrect {
-  @apply border-red-500 bg-red-50;
-}
-
-.mc-option:disabled {
-  @apply cursor-not-allowed;
-}
-
-/* Animations */
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-slide-in {
-  animation: slideIn 0.3s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

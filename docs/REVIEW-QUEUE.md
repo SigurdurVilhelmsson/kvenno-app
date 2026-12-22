@@ -1991,6 +1991,68 @@ beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.
 - [ ] Play one level and the practice on a phone and on a school laptop. In the browser checks
       every verdict and action row was on screen at 360 by 640 and at 1366 by 768.
 
+**Rafeindabygging: wording to read**
+
+Every sentence a wrong first try gets is worked out from the answer given (`utils/slips.ts` in the
+game), so none is stored beside an option.
+
+- [ ] **Stig 1, a wrong first try** names the rule and a count, never the option: `Ein samsetning
+sem þú valdir brýtur regluna um l: l nær mest upp í n − 1.` (`Tvær samsetningar sem þú valdir
+brjóta …`, and the same for `regluna um mₗ: mₗ nær frá −l til +l.` and `regluna um mₛ: mₛ er
+annaðhvort +½ eða −½.`), then `Það vantar líka eina gilda samsetningu.` or, with no wrong
+      tick, `Allt sem þú valdir er gilt, en það vantar tvær gildar samsetningar.`
+- [ ] **Stig 1, a second wrong try** lists the valid combinations under `Rétt svar:` and each
+      wrong tick with its numbers: `l = 2 er ógilt þegar n = 2: l nær mest upp í n − 1.`, `mₗ = 2 er
+ógilt þegar l = 1: mₗ nær frá −1 til +1.`, `mₗ = 1 er ógilt þegar l = 0: þá er mₗ aðeins 0.`,
+      `mₛ = 0 er ógilt: mₛ er annaðhvort +½ eða −½.`
+- [ ] **Stig 2, a wrong first try:** `Þú skrifaðir 2s tvisvar. Hvert undirhvolf er skrifað einu
+sinni.`, `2p-undirhvolfið rúmar mest 6 rafeindir.`, and for the right count in the wrong
+      subshells `Rafeindirnar eru rétt taldar, en ekki í réttum undirhvolfum. Hvert undirhvolf
+fyllist alveg áður en það næsta í Aufbau-röðinni byrjar.` The count and order sentences are the
+      ones the level already had.
+- [ ] **Stig 2, text that is not a configuration** is asked for again and uses no try: `Skrifaðu
+alla rafeindaskipanina frá 1s, án eðalgasstyttingar.` (a shorthand was typed) or `Leikurinn les
+þetta ekki sem rafeindaskipan. Skrifaðu hvert undirhvolf með fjölda rafeinda og bil á milli,
+t.d. 1s2 2s2 2p1 (bór).`
+- [ ] **Stig 3, a wrong first try**, one of: `[Kr] er eðalgasið á eftir frumefninu í lotukerfinu.
+Styttingin byrjar á eðalgasinu á undan því.`, `3d-undirhvolf rúmar mest 10 rafeindir.`,
+      `Rafeindafjöldinn hér er 36, en frumefnið hefur 35 rafeindir.`, `Rafeindirnar eru rétt
+taldar, en styttingin byrjar á eðalgasinu næst á undan frumefninu.`, `3d fyllist alveg áður en
+4p byrjar að fyllast.`, `Þetta gefur Aufbau-röðin, en frumefnið er ein af undantekningunum.`,
+      `Hér er 4s tómt, en rafeindir fara í 4s á undan 3d.`, `4s fyllist alveg áður en 3d byrjar
+að fyllast.` No option in the data needs the fallback, `Berðu skipanina saman við Aufbau-röðina,
+undirhvolf fyrir undirhvolf.`
+- [ ] **Minus signs** in Stig 1's rules line, explanations and the menu's reference are now `−`,
+      as the options print them, where some were a hyphen.
+- [ ] **Stig 2's heading over the orbital diagram is `Svigrúmsmynd:`**, where it said
+      `Svigrúmamynd:`. `ordabok.md` has no entry for an orbital diagram; the thread building the
+      game's new screens counted the book's chapter 6 at 12 `svigrúmsmynd` to 1, and those
+      screens will use the same word. Say if it should be the other form.
+
+**Rafeindabygging: rulings**
+
+- [ ] **Stig 1's first verdict does not say which tick is wrong.** An option is ticked or not, so
+      pointing at a wrong tick is the answer; the verdict names the rule and how many ticks break
+      it. Say if it should point at the option instead.
+- [ ] **The ticks stay for the second try, and so does a typed configuration**; a single choice
+      (Stig 3, the practice) is cleared.
+- [ ] **Ruling out the first wrong choice on the second try** was considered and not built. With
+      four options a second try is then one in three by guessing, and it changes what a second try
+      measures. Say if it is wanted, for every game at once.
+- [ ] **Stig 3 still marks Cr and Cu `⚠️ Undantekning` above the question.** With a second try
+      that mark and the first verdict (`… ein af undantekningunum`) say the same thing. Say whether
+      the mark should wait for the verdict.
+- [ ] **The orbital diagram in Stig 2 comes only with the answer** (right, or the second wrong
+      try). It used to follow every check, drawn from the key.
+- [ ] **`Hvað er rafeindabygging?` moved from the menu to the first page of Stig 1**, and the
+      practice Gildisrafeindir og jónir shows its best count on its card, as Hvarfhraði's does.
+
+**Rafeindabygging: hand checks**
+
+- [ ] Play Stig 1 on a phone: with five options and two wrong tries the question scrolls off the
+      top, the verdict and `Næsta` stay on screen. In the browser checks every verdict and action
+      row was on screen at 360 by 640, 1366 by 657 and 1440 by 789.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched

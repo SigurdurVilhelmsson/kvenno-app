@@ -49,6 +49,7 @@ const ALIGNED = [
   '1-ar/lotukerfid',
   // Year 2
   '2-ar/kinetics',
+  '2-ar/rafeindabygging',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',

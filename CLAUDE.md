@@ -494,9 +494,9 @@ Nærmynd take the same bar and buttons, and the standard says what each keeps.
    **`packages/shared/i18n/__tests__/game-titles-agree.test.ts` enforces it**, with the hub card as
    the source of truth since it is the only one of the three a student reads before choosing the
    game. It also bans `Gas Law Challenge` by name and the `| Kvennaskólinn` suffix form.
-   **`2-ar/rafeindabygging` is the one header exemption**: it sets `gameTitle` per screen
-   (`Skammtatölur`, `Rafeindasmíð`, …) so the header names the sub-topic, which is deliberate — and
-   the test asserts the waiver is still earned, so it cannot outlive its reason
+   **No game is exempt from the header check since 2026-12-22.** `2-ar/rafeindabygging` was, while
+   it set `gameTitle` per screen; its sections now open with a `SectionBar` that names them, and
+   the test's `HEADER_EXEMPT` is empty
 
    The test exists because **10 of the 22 games disagreed with themselves** on 2026-09-19 — details
    in `docs/plans/2026-09-19-session-record.md`. All are now fixed. Three were more than drift:

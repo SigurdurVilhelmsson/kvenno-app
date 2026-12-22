@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { Level2 } from '../components/Level2';
+import { startLevel2 } from './playthrough';
 import { configPuzzles } from '../data/electron-configs';
 
 /**
@@ -18,6 +18,10 @@ import { configPuzzles } from '../data/electron-configs';
  * - The orbital diagram paired electrons before Hund's rule allows, so it drew
  *   carbon's 2p² as one full box and two empty ones directly above an
  *   explanation saying the opposite.
+ *
+ * Since 2026-12-22 a first wrong try shows only what is wrong (docs/game-ux-standard.md):
+ * the configuration, its explanation and the orbital diagram come with a right answer or a
+ * second wrong one. Text that is not a configuration at all is asked for again and uses no try.
  *
  * Queries are scoped to this render's container: vitest runs with `retry: 2`
  * and no RTL auto-cleanup, so a failed attempt leaves its DOM behind.
@@ -37,10 +41,8 @@ afterEach(() => {
 });
 
 function startLevel() {
-  const rendered = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-  const ui = within(rendered.container);
-  fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
-  return { ui, container: rendered.container };
+  const { ui, container } = startLevel2();
+  return { ui, container };
 }
 
 function input(ui: ReturnType<typeof within>): HTMLInputElement {
@@ -49,7 +51,7 @@ function input(ui: ReturnType<typeof within>): HTMLInputElement {
 
 function submit(ui: ReturnType<typeof within>, answer: string) {
   fireEvent.change(input(ui), { target: { value: answer } });
-  fireEvent.click(ui.getByRole('button', { name: /Athuga svar/ }));
+  fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
 }
 
 /** The element symbol on screen now. */
@@ -63,15 +65,13 @@ function advanceTo(ui: ReturnType<typeof within>, container: HTMLElement, elemen
     if (guard >= configPuzzles.length) throw new Error(`no puzzle for ${element}`);
     const here = configPuzzles.find((p) => p.element === currentElement(container))!;
     submit(ui, here.correctConfig);
-    fireEvent.click(ui.getByRole('button', { name: /Næsta frumefni/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
   }
 }
 
+/** What the verdict says is wrong: the text under "Af hverju?" in the feedback panel. */
 function hint(container: HTMLElement): string | null {
-  const label = Array.from(container.querySelectorAll('span')).find(
-    (s) => s.textContent === 'Athugaðu: '
-  );
-  return label?.parentElement?.textContent?.replace('Athugaðu: ', '') ?? null;
+  return container.querySelector('.feedback-panel .whitespace-pre-line')?.textContent ?? null;
 }
 
 describe('the electron-count hint', () => {
@@ -102,11 +102,34 @@ describe('the electron-count hint', () => {
     expect(hint(container)).toBe('Þú ert með 1 rafeind aukalega (heild: 12, ætti að vera 11).');
   });
 
-  it('stays silent rather than guess at something that is not a list of subshells', () => {
+  it('asks again, without a verdict or a used try, for text that is not a list of subshells', () => {
     const { ui, container } = startLevel();
     advanceTo(ui, container, 'Na');
     submit(ui, '[Ne] 3s2');
     expect(hint(container)).toBeNull();
+    expect(container.textContent).not.toMatch(/Rangt|Rétt!/);
+    // The feedback panel is an alert too; this is the line under the field.
+    const asked = () => container.querySelector('p[role="alert"]');
+    expect(asked()?.textContent).toBe(
+      'Skrifaðu alla rafeindaskipanina frá 1s, án eðalgasstyttingar.'
+    );
+    // The field is still open and Athuga still there: the try was not used.
+    expect(input(ui).disabled).toBe(false);
+    submit(ui, '1s2 2s2 2p6 3s1');
+    expect(container.textContent).toContain('Rétt!');
+    expect(asked()).toBeNull();
+  });
+
+  it('keeps what was typed in the field for the second try', () => {
+    const { ui, container } = startLevel();
+    advanceTo(ui, container, 'C');
+    submit(ui, '1s2 2s2 2p1');
+    expect(input(ui).disabled).toBe(true);
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    expect(input(ui).disabled).toBe(false);
+    expect(input(ui).value).toBe('1s2 2s2 2p1');
+    submit(ui, '1s2 2s2 2p2');
+    expect(container.textContent).toContain('Rétt!');
   });
 });
 
@@ -148,7 +171,8 @@ describe('the format and order of an answer (decisions item 64)', () => {
     advanceTo(ui, container, 'Fe');
     // Right total, wrong distribution: 3d⁷ 4s¹ is not a reordering of the key.
     submit(ui, '1s2 2s2 2p6 3s2 3p6 3d7 4s1');
-    expect(hint(container)).toBeNull();
+    expect(hint(container)).toMatch(/^Rafeindirnar eru rétt taldar, en ekki í réttum undirhvolfum/);
+    expect(hint(container)).not.toMatch(/fyllist á undan/);
   });
 });
 
@@ -198,7 +222,7 @@ describe('the orbital diagram', () => {
         }
       });
       if (i < configPuzzles.length - 1) {
-        fireEvent.click(ui.getByRole('button', { name: /Næsta frumefni/ }));
+        fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
       }
     });
 
@@ -212,7 +236,7 @@ describe('the orbital diagram', () => {
       const puzzle = configPuzzles.find((p) => p.element === element)!;
       submit(ui, puzzle.correctConfig);
       const drawn = diagram(container);
-      fireEvent.click(ui.getByRole('button', { name: /Næsta frumefni/ }));
+      fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
       return drawn;
     };
     // "2p rafeindir dreifast í aðskilin svigrúm"

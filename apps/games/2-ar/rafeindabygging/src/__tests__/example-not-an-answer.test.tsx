@@ -38,7 +38,7 @@ describe('the example a student sees while answering', () => {
     const ui = within(rendered.container);
     const intro = rendered.container.textContent ?? '';
     const formatNote = intro.slice(intro.indexOf('Skrifaðu svona'));
-    fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
 
     const box = ui.getByRole('textbox', { name: /Sláðu inn rafeindaskipan/ }) as HTMLInputElement;
     const label = rendered.container.querySelector(`label[for="${box.id}"]`)?.textContent ?? '';

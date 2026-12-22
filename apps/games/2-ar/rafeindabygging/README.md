@@ -1,39 +1,83 @@
 # Rafeindabygging
 
-Chain position 1 in Year 2, before Lewis-formúlur (`App.tsx`, the `Námsleiðin` line). The game
+Chain position 4 in Year 2, between Hvarfhraði and Oxun og afoxun (`App.tsx`, the `Námsleiðin`
+line, in course order since 2026-12-22). The game
 teaches the electronic structure of atoms from Brown ch. 6: the four quantum numbers and which
 combinations are allowed, writing an electron configuration in Aufbau order with Hund's rule, and
 the noble-gas shorthand, including the Cr and Cu exceptions.
 
 ## Structure
 
-Three levels, none gated (Siggi's ruling, 2026-08-29). Each opens with teaching screens before its
+The menu is four cards: three levels, none gated (Siggi's ruling, 2026-08-29), and the practice
+Gildisrafeindir og jónir. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
+[One interface](#one-interface-2026-12-22) below. Each level opens with teaching pages before its
 eight graded items.
 
 | Stig | Menu name                        | What it asks                                                                                            |
 | ---- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Skammtatölur`           | Three teaching steps, then 8 puzzles: tick every valid (l, mₗ, mₛ) for a given n among 4 or 5 cards     |
+| 1    | `Stig 1: Skammtatölur`           | Three teaching pages, then 8 puzzles: tick every valid (l, mₗ, mₛ) for a given n among 4 or 5 options   |
 | 2    | `Stig 2: Rafeindasmíð`           | Intro, then type the configuration of 8 elements (H, C, N, O, Na, Cl, Fe, Kr); an orbital diagram after |
 | 3    | `Stig 3: Lotukerfi og rafeindir` | Intro, then pick the noble-gas shorthand of 8 elements (Ca, Ti, Cr, Cu, Br, Sr, Fe, Se) from 4 options  |
 
-- **Stig 1** is right only when every valid card is ticked and every invalid one left alone
-  (`Level1.tsx`, `handleSubmit`). The cards are toggles and say so with `aria-pressed`.
+- **Stig 1** is right only when every valid combination is ticked and every invalid one left alone.
+  The options are the shared `OptionList` with `multiple`: tick boxes (`role="checkbox"`).
 - **Stig 2** reads a `type="text"` field through `normalizeConfig` (`data/electron-configs.ts`),
   which strips spaces, commas, semicolons and a caret before an exponent and reads superscripts as
   digits, so `1s2, 2s2`, `1s^2 2s^2` and `1s² 2s²` are one answer. Order is graded: the subshells
   must come in filling order (decision 64 (a), below). There is no decimal and no count field.
 - **Stig 3** grades the option's text, not its position.
-- No level offers a retry, so a right answer is a right first answer. The menu shows `N af M rétt`
-  per level, or `Lokið` for one finished under the old points format (`utils/progress.ts`,
-  `resultLabel`); there is no running score anywhere (mobile-pass decision 1 (b)). Progress is
-  kept under the localStorage key `rafeindabygging-progress`.
+- A wrong first try gets `Reyna aftur` beside `Næsta`, and a right second try counts (below). Each
+  section ends on the shared result screen and reports `N af M rétt` to the menu, which keeps the
+  best run, or shows `Lokið` for a level finished under the old points format (`resultLabel` from
+  `@shared/components`); there is no running score anywhere (mobile-pass decision 1 (b)). Progress
+  is kept under the localStorage key `rafeindabygging-progress`.
 
-**The one header exemption on the platform.** Every other game gives the shared `Header` one
-`gameTitle` that matches its hub card. This one names the sub-topic per screen: `Rafeindabygging`
-on the menu, `Skammtatölur — Kennsla` and `Skammtatölur` in Stig 1, `Rafeindasmíð — Kennsla` and
-`Rafeindasmíð` in Stig 2, `Eðalgasstytting — Kennsla` and `Lotukerfi og rafeindir` in Stig 3.
-`packages/shared/i18n/__tests__/game-titles-agree.test.ts` lists it in `HEADER_EXEMPT` and asserts
-the waiver is still earned, so collapsing the levels to one title means deleting the exemption.
+**The header names the game, on the menu only.** Until 2026-12-22 this was the one game exempt from
+`game-titles-agree.test.ts`, because it set the shared `Header`'s `gameTitle` per screen
+(`Skammtatölur — Kennsla`, `Rafeindasmíð`, `Eðalgasstytting — Kennsla`, …). Section screens now open
+with a `SectionBar` that names the section as its menu card does, and the test's `HEADER_EXEMPT`
+is empty.
+
+## One interface (2026-12-22)
+
+The game was moved onto `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`.
+
+- **Menu**: `MenuCard`s, the practice on an `Æfing` card that records its best count, the
+  `📐 Skammtatölur` reference, `Af hverju rafeindabygging?`, the course line, then `MenuProgress`.
+  The box `Hvað er rafeindabygging?` moved from the menu to the first page of Stig 1.
+- **Section screens** open with `SectionBar` (name, `← Til baka`, position `3 af 8` in practice).
+  A teaching page ends in one orange button: `Áfram` to the next page, `Byrja` into practice.
+- **The practice loop** is `usePracticeRun` with `PracticeActions` and the shared `FeedbackPanel`
+  in all four sections: `Athuga`, then `Rétt!` or `Rangt`; a wrong first try shows `Reyna aftur`
+  and `Næsta`; a second wrong try prints `Rétt svar: …`; the last item's `Næsta` reads
+  `Sjá niðurstöður`.
+- **No option is coloured right or wrong**, so a first wrong try cannot read the answer off the
+  screen. Green and red appear only in the verdict panel; the teaching tiles that were green and
+  red are teal and amber.
+- **What a first wrong try is told is worked out from the answer given**, in `utils/slips.ts`,
+  and never contains the key (`slips.test.ts`):
+  - Stig 1 names the rule a ticked combination breaks and counts how many break it, and counts the
+    valid ones missing (`brokenRuleLines`, `missingLine`). It points at no option: a tick is there
+    or not, so naming a wrong tick would be the answer. The ticks stay for the second try. The
+    second wrong verdict lists the valid combinations and each invalid tick with its own numbers
+    (`quantumSlip`).
+  - Stig 2: a subshell written twice, one over capacity, the electron count, the Aufbau order, or
+    the right count in the wrong subshells (`configSlip`). What was typed stays in the field.
+    Text that is not a configuration at all (a noble-gas shorthand, words) is asked for again in
+    a line under the field and uses no try (`unreadableConfig`). The orbital diagram draws the
+    answer, so it comes with a right answer or the second wrong one.
+  - Stig 3: the core is the noble gas after the element or an earlier one than the nearest, a
+    subshell over capacity, the wrong electron count, p started before d is full, an exception
+    filled the regular way, s left empty or half full (`shorthandSlip`). All 24 wrong options in
+    the data get one of these. The choice is cleared for the second try.
+  - Gildisrafeindir og jónir: the slip stored with the option chosen, as before.
+- **No "Til hamingju" screen.** A level ends on its result, which leads to the menu.
+  `completion.test.tsx`.
+
+Tests: `second-try.test.tsx` (the loop and what each try prints, all four sections),
+`slips.test.ts`, `right-count.test.tsx`, `completion.test.tsx`, `phone-scroll.test.tsx`; the
+helper is `playthrough.tsx`. Open questions from this pass are in `docs/REVIEW-QUEUE.md` C35.
 
 ## What matters before touching it
 
@@ -44,7 +88,7 @@ the waiver is still earned, so collapsing the levels to one title means deleting
   `data-integrity.test.ts` checks the answer is offered, is not always in one slot, and that every
   puzzle has four distinct options.
 - **Stig 1 listed every valid combination before every invalid one**, and drew them in data order,
-  so ticking the first two or three cards passed all eight. It now shuffles per question, and the
+  so ticking the first two or three passed all eight. It now shuffles per question, and the
   grader reads the shuffled list (the half a careless fix leaves out; see the kinetics note in
   `docs/README.md`). `level1-options.test.tsx` guards both, and that mₛ prints `+½` / `−½`, not the
   decimal point it once printed.
@@ -89,12 +133,6 @@ cover the rest:
   `ordabok.md`'s old pair to the book's. Both appear in the menu's `📐 Skammtatölur` reference.
 - **`nitur`** for nitrogen (decision 15, 2026-10-02).
 
-**The summary screen opens only when all three levels are done.** It says `Þú hefur lokið öllum
-stigum!`, and it used to follow Stig 3 unconditionally, congratulating a student who started there
-beside two empty results. `screenAfterLevel` in `utils/progress.ts` now opens it after Stig 3 or
-after whichever level completes the set. The screen also named Stig 3 `Eðalgasstytting` where the
-menu says `Lotukerfi og rafeindir`. `completion.test.tsx`.
-
 **The Y2 chain lives here.** `src/__tests__/chain-string.test.ts` (2026-10-01) holds the
 `Námsleiðin` line in all eight Y2 games to the hub-card names and checks that every 2-ar game
 `scripts/build-games.mjs` emits has an entry, so a ninth Y2 game fails here until its chain is
@@ -105,28 +143,33 @@ its `LanguageSwitcher` translated nothing a student reads past the header. The s
 `i18n.ts` are gone, and `switcher-earns-its-place.test.ts` lists the game so they stay gone.
 
 **Phones (2026-09).** Every screen and every next item starts at the top at any width, focus moves
-to the verdict after `Athuga svar`, and `Næsta` ignores a press within 400 ms (`useArmedAfter`).
+to the verdict after `Athuga`, and `Næsta` ignores a press within 400 ms (`useArmedAfter`).
 `phone-scroll.test.tsx`. On a phone Stig 2's diagram draws a pair side by side, ↑↓, halving each
 box's height (`styles.css`); REVIEW-QUEUE C1 item 6 settled that desktop keeps its stacked layout.
 
 ## Layout
 
 ```
-src/App.tsx                     menu, summary screen, level routing, progress
-src/components/Level1.tsx       Stig 1: three teaching steps, then the option cards
-src/components/Level2.tsx       Stig 2: intro, typed configuration, orbital diagram, feedback
+src/App.tsx                     menu, level routing, progress
+src/components/Level1.tsx       Stig 1: three teaching pages, then the tick boxes
+src/components/Level2.tsx       Stig 2: intro, typed configuration, orbital diagram with the answer
 src/components/Level3.tsx       Stig 3: intro, multiple choice, valence feedback
+src/components/GildiScreen.tsx  Gildisrafeindir og jónir: teaching page with Kanna, ten questions
 src/data/quantum-numbers.ts     Stig 1's 8 puzzles
 src/data/electron-configs.ts    Stig 2's 8 elements and normalizeConfig
 src/data/periodic-configs.ts    Stig 3's 8 elements, shorthand and options
+src/data/gildi.ts               the practice's ten items and their options
+src/engine/gildi.ts             configurations, valence electrons, Lewis symbols and ions from Z
 src/utils/electrons.ts          countElectrons, firstOutOfOrder, hundFilling, rafeindir,
-                                formatQuantum, valenceOf
-src/utils/progress.ts           Progress, resultLabel, screenAfterLevel
-src/utils/itemStart.ts          the focus target when a level's exercises open
-src/styles.css                  orbital boxes and cards, phone variants
-src/__tests__/                  data-integrity, electrons, level1-options, level2-feedback,
-                                level3-feedback, right-count, completion, phone-scroll,
-                                icelandic-text, chain-string; next-guard-clock.ts is a helper
+                                formatQuantum, valenceOf, readSubshells
+src/utils/slips.ts              what is wrong with an answer, worded from the answer itself
+src/utils/progress.ts           Progress
+src/styles.css                  orbital boxes and the configuration field, phone variants
+src/__tests__/                  data-integrity, electrons, gildi, slips, second-try, right-count,
+                                completion, level1-options, level2-feedback, level3-feedback,
+                                gildi-screen, phone-scroll, example-not-an-answer,
+                                icelandic-text, chain-string; playthrough.tsx and
+                                next-guard-clock.ts are helpers
 ```
 
 There are no side files. Run the tests from the repo root:
@@ -134,12 +177,12 @@ There are no side files. Run the tests from the repo root:
 
 ## Gildisrafeindir og jónir (2026-11-15)
 
-The amber card below the levels opens the bridge to Lewis-formúlur, the one February's spec
-asked for (year-2 audit, Phase 3). It is not a level: it is never marked done and counts toward
-nothing. Skilja teaches valence and core electrons (book ch. 6, m68734), Lewis symbols (ch. 7,
+The `Æfing` card below the levels opens the bridge to Lewis-formúlur, the one February's spec
+asked for (year-2 audit, Phase 3). It is not a level: it does not count toward `N af 3 stigum
+lokið`, though its card shows the best count since 2026-12-22. Skilja teaches valence and core electrons (book ch. 6, m68734), Lewis symbols (ch. 7,
 m68739) and the configurations of ions (m68734, "Rafeindaskipan jóna"); an ungraded Kanna takes
 any main-group element of periods 2–4 to its configuration, valence electrons, Lewis symbol and
-usual ion; Æfa asks ten questions, one attempt each, ending `N af M rétt`.
+usual ion; the practice asks ten questions on the shared loop, ending `N af M rétt`.
 
 - **Nothing is stored per element.** `engine/gildi.ts` builds a configuration from Z in Aufbau
   order, with Cr and Cu as Stig 3 teaches them, and agrees with every Stig 3 key up to krypton
