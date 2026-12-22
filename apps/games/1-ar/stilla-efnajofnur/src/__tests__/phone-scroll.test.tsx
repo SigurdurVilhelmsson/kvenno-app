@@ -129,12 +129,12 @@ describe('an equation', () => {
 
     press(ui.getByRole('button', { name: 'Athuga' }));
     expectFeedbackFocused();
-    expect(focused()?.textContent).toMatch(/Rétt|Rangt/);
+    expect(focused()?.textContent).toMatch(/Rétt!|Rangt/);
     // On a phone the verdict and Næsta are brought into view.
     expect(scrollBy).toHaveBeenCalled();
 
     // A press at once — the second tap of a double tap — is dropped.
-    const next = ui.getByRole('button', { name: /Næsta efnajafna/ });
+    const next = ui.getByRole('button', { name: 'Næsta' });
     press(next);
     expect(ui.getByText('1/6')).toBeTruthy();
     expectFeedbackFocused();
@@ -153,7 +153,7 @@ describe('an equation', () => {
     const check = ui.getByRole('button', { name: 'Athuga' });
     press(check);
     expect(check.isConnected).toBe(false);
-    expect(ui.getByRole('button', { name: /Næsta efnajafna/ })).not.toBe(check);
+    expect(ui.getByRole('button', { name: 'Næsta' })).not.toBe(check);
   });
 
   it('focuses the hint when it opens', () => {
@@ -188,7 +188,7 @@ describe('screen swaps', () => {
     );
     const ui = within(container);
 
-    press(ui.getByRole('button', { name: /Byrja æfingar/ }));
+    press(ui.getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
     expect(ui.getByText('1/7')).toBeTruthy();
@@ -197,16 +197,16 @@ describe('screen swaps', () => {
       press(ui.getByRole('button', { name: 'Athuga' }));
       later();
       scrollTo.mockClear();
-      press(ui.getByRole('button', { name: /Næsta efnajafna|Sjá niðurstöður/ }));
+      press(ui.getByRole('button', { name: /^Næsta$|Sjá niðurstöður/ }));
     }
-    expect(ui.getByText('Niðurstöður')).toBeTruthy();
+    expect(container.querySelector('[data-result]')?.textContent).toBe('0 af 7 rétt');
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Niðurstöður');
+    expect(focused()?.tagName).toBe('H1');
 
     // A new run is a screen swap too: back to the top, the heading focused.
     later();
     scrollTo.mockClear();
-    press(ui.getByRole('button', { name: 'Reyna aftur' }));
+    press(ui.getByRole('button', { name: 'Æfa aftur' }));
     expect(ui.getByText('1/7')).toBeTruthy();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
@@ -217,7 +217,7 @@ describe('screen swaps', () => {
     const { container } = render(
       <Level config={LEVEL1_CONFIG} onBack={() => {}} onComplete={() => {}} />
     );
-    press(within(container).getByRole('button', { name: /Byrja æfingar/ }));
+    press(within(container).getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
   });
 });

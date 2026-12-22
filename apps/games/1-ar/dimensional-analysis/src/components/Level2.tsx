@@ -337,13 +337,22 @@ export function Level2({
   };
 
   // Trigger cancellation animation when factors change
+  // The timer is cleared when the level unmounts: left running, it set state
+  // after the page was gone (seen as a stray error at the end of a test run).
+  const cancellationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (cancellationTimer.current) clearTimeout(cancellationTimer.current);
+    },
+    []
+  );
   const triggerCancellationAnimation = useCallback(() => {
     setShowCancellationAnimation(true);
     // Reset animation flag after animation completes
-    const timer = setTimeout(() => {
+    if (cancellationTimer.current) clearTimeout(cancellationTimer.current);
+    cancellationTimer.current = setTimeout(() => {
       setShowCancellationAnimation(false);
     }, 1500);
-    return () => clearTimeout(timer);
   }, []);
 
   // Auto-trigger animation whenever the chain changes. The visualiser below is

@@ -1,0 +1,296 @@
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  LabBench,
+  LabRecord,
+  PracticeActions,
+  PredictionStep,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '../Practice';
+
+/** Næsta and its neighbours drop a press within 400 ms of appearing; step past it. */
+function pastGuard() {
+  act(() => {
+    vi.advanceTimersByTime(500);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: [
+      'performance',
+      'Date',
+      'setTimeout',
+      'clearTimeout',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+    ],
+  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('usePracticeRun', () => {
+  it('counts a right answer on the second try', () => {
+    const { result } = renderHook(() => usePracticeRun(2));
+    act(() => result.current.check(false));
+    expect(result.current.canRetry).toBe(true);
+    expect(result.current.showAnswer).toBe(false);
+    act(() => result.current.retry());
+    act(() => result.current.check(true));
+    expect(result.current.correctCount).toBe(1);
+    expect(result.current.canRetry).toBe(false);
+  });
+
+  it('prints the answer after a second wrong try, and then counts nothing for the item', () => {
+    const { result } = renderHook(() => usePracticeRun(2));
+    act(() => result.current.check(false));
+    act(() => result.current.retry());
+    act(() => result.current.check(false));
+    expect(result.current.showAnswer).toBe(true);
+    expect(result.current.canRetry).toBe(false);
+    expect(result.current.correctCount).toBe(0);
+  });
+
+  it('ignores a second check while a verdict is showing', () => {
+    const { result } = renderHook(() => usePracticeRun(3));
+    act(() => result.current.check(true));
+    act(() => result.current.check(true));
+    expect(result.current.correctCount).toBe(1);
+    expect(result.current.attempts).toBe(1);
+  });
+
+  it('starts each item with its attempts cleared, and ends after the last', () => {
+    const { result } = renderHook(() => usePracticeRun(2));
+    act(() => result.current.check(false));
+    act(() => result.current.next());
+    expect(result.current.index).toBe(1);
+    expect(result.current.attempts).toBe(0);
+    expect(result.current.isLast).toBe(true);
+    act(() => result.current.check(true));
+    act(() => result.current.next());
+    expect(result.current.done).toBe(true);
+    expect(result.current.correctCount).toBe(1);
+    act(() => result.current.restart());
+    expect(result.current.done).toBe(false);
+    expect(result.current.index).toBe(0);
+    expect(result.current.correctCount).toBe(0);
+  });
+});
+
+describe('PracticeActions', () => {
+  function Loop({ total = 2 }: { total?: number }) {
+    const run = usePracticeRun(total);
+    return (
+      <>
+        <p data-testid="state">
+          {run.index}:{run.correctCount}:{String(run.done)}
+        </p>
+        <PracticeActions
+          run={run}
+          onCheck={() => run.check(false)}
+          onRetry={run.retry}
+          onNext={run.next}
+        />
+      </>
+    );
+  }
+
+  it('shows Athuga alone, then Reyna aftur and Næsta, then Næsta alone', () => {
+    render(<Loop />);
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('drops the second tap of a double tap on Athuga', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    // Næsta has just appeared where the finger is.
+    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    expect(screen.getByTestId('state').textContent).toBe('0:0:false');
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    expect(screen.getByTestId('state').textContent).toBe('1:0:false');
+  });
+
+  it('reads Sjá niðurstöður on the last item', () => {
+    render(<Loop total={1} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Sjá niðurstöður' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+  });
+
+  it('disables Athuga while there is nothing to check', () => {
+    const run = { answered: false, canRetry: false, isLast: false, armKey: 'a' };
+    render(
+      <PracticeActions
+        run={run}
+        canCheck={false}
+        onCheck={() => {}}
+        onRetry={() => {}}
+        onNext={() => {}}
+      />
+    );
+    expect((screen.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+  });
+});
+
+describe('SectionBar', () => {
+  it('puts Til baka, the name and the position in one bar', () => {
+    const onBack = vi.fn();
+    render(<SectionBar title="Stig 1" onBack={onBack} position={{ current: 3, total: 7 }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { level: 1, name: 'Stig 1' })).toBeTruthy();
+    expect(screen.getByLabelText('3 af 7').textContent).toBe('3/7');
+  });
+
+  it('draws no position where the page is not a sequence', () => {
+    render(<SectionBar title="Kanna" onBack={() => {}} />);
+    expect(screen.queryByText(/\d\/\d/)).toBeNull();
+  });
+});
+
+describe('ResultScreen', () => {
+  it('says N af M rétt and offers the menu and another run', () => {
+    const onMenu = vi.fn();
+    const onAgain = vi.fn();
+    render(<ResultScreen title="Stig 1" correct={5} total={7} onMenu={onMenu} onAgain={onAgain} />);
+    expect(screen.getByText('5 af 7 rétt')).toBeTruthy();
+    // A double tap on "Sjá niðurstöður" lands here; it must not leave the screen.
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onMenu).not.toHaveBeenCalled();
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
+    expect(onMenu).toHaveBeenCalledTimes(1);
+    expect(onAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('says Lokið where a section cannot end wrong', () => {
+    render(<ResultScreen title="Kanna" onMenu={() => {}} />);
+    expect(screen.getByText('Lokið')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Æfa aftur' })).toBeNull();
+  });
+});
+
+describe('PredictionStep', () => {
+  function Step({ onDone = () => {} }: { onDone?: (picked: string) => void }) {
+    return (
+      <PredictionStep
+        question="Hvað sýnir vogin á eftir?"
+        options={[
+          { id: 'minna', label: 'Minna' },
+          { id: 'sama', label: 'Það sama' },
+        ]}
+        outcome="sama"
+        explanation="Ekkert atóm fór úr flöskunni."
+        onDone={onDone}
+      >
+        <p>Vogin sýnir 225,0 g.</p>
+      </PredictionStep>
+    );
+  }
+
+  it('shows what happens only after the prediction is in', () => {
+    render(<Step />);
+    expect(screen.queryByText('Vogin sýnir 225,0 g.')).toBeNull();
+    const reveal = screen.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement;
+    expect(reveal.disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Minna' }));
+    expect(reveal.disabled).toBe(false);
+    fireEvent.click(reveal);
+    expect(screen.getByText('Vogin sýnir 225,0 g.')).toBeTruthy();
+    expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
+    expect(screen.getByText('Ekkert atóm fór úr flöskunni.')).toBeTruthy();
+  });
+
+  it('lets the prediction change until it is committed, and not after', () => {
+    render(<Step />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Minna' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Það sama' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sjá hvað gerist' }));
+    expect(screen.getByText('Spáin stóðst')).toBeTruthy();
+    expect((screen.getByRole('radio', { name: 'Minna' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('is never a verdict: no alert, nothing counted, and Áfram reports the pick', () => {
+    const onDone = vi.fn();
+    render(<Step onDone={onDone} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Minna' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sjá hvað gerist' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.querySelector('.bg-red-50')).toBeNull();
+    // Focus is on what happened, so a second Enter does nothing.
+    pastGuard();
+    expect(document.activeElement?.getAttribute('role')).toBe('group');
+    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    expect(onDone).toHaveBeenCalledWith('minna');
+  });
+});
+
+describe('LabBench', () => {
+  it('keeps the apparatus, the controls and the record in that order', () => {
+    render(
+      <LabBench
+        task="Lestu af mæliglasinu."
+        apparatus={<p>mæliglas</p>}
+        controls={<button>Hella</button>}
+        record={
+          <LabRecord
+            rowHeading="Efni"
+            columns={[
+              { key: 'massi', label: 'Massi efnis' },
+              { key: 'rummal', label: 'Rúmmál' },
+            ]}
+            rows={[
+              { key: 'vatn', label: 'Vatn', cells: { massi: '25,1 g' }, current: true },
+              { key: 'al', label: 'Ál', cells: {} },
+            ]}
+          />
+        }
+      />
+    );
+    const bench = document.querySelector('[data-lab-bench]') as HTMLElement;
+    const order = Array.from(
+      bench.querySelectorAll('[data-lab-apparatus], [data-lab-controls], [data-lab-record]')
+    ).map((el) => Object.keys((el as HTMLElement).dataset)[0]);
+    expect(order).toEqual(['labApparatus', 'labControls', 'labRecord']);
+  });
+
+  it('leaves a cell empty until it has a value, under the worksheet headings', () => {
+    render(
+      <LabRecord
+        rowHeading="Efni"
+        columns={[
+          { key: 'massi', label: 'Massi efnis' },
+          { key: 'rummal', label: 'Rúmmál' },
+        ]}
+        rows={[{ key: 'vatn', label: 'Vatn', cells: { massi: '25,1 g' }, current: true }]}
+      />
+    );
+    expect(screen.getByRole('columnheader', { name: 'Massi efnis' })).toBeTruthy();
+    expect(screen.getByRole('rowheader', { name: 'Vatn' })).toBeTruthy();
+    expect(screen.getByText('25,1 g')).toBeTruthy();
+    expect(screen.getAllByLabelText('óútfyllt')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Mæliblað' })).toBeTruthy();
+  });
+});

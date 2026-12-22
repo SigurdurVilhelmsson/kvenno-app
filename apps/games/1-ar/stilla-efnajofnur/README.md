@@ -8,7 +8,8 @@ coefficient.
 
 ## Structure
 
-Three levels, none gated; any can be opened from the menu. All three are one component,
+The menu has six cards: `Kanna`, three levels, and the practices `Frá lýsingu til jöfnu` and
+`Tegundir efnahvarfa`. None is gated; any can be opened from the menu. All three are one component,
 `components/Level.tsx`, configured per level in `components/levelConfigs.tsx`. Each plays every
 equation of its tier once, in a shuffled order, from the 20 in `data/reactions.ts`.
 
@@ -19,15 +20,46 @@ equation of its tier once, in a shuffled order, from the 20 in `data/reactions.t
 | 3    | `Stig 3: Erfiðar jöfnur`   | 6 equations: two combustions of hydrocarbons, glucose, ammonia, two single displacements; the hint is computed from the live counts |
 
 The student sets each coefficient with `+` and `−` steppers (1 to 9, `EquationEditor.tsx`), so
-there is no typed input. `Athuga` grades once per equation: right means the atoms balance **and**
-the coefficients are the lowest whole numbers (`isBalanced && isReduced`). A wrong answer shows
-the right coefficients, so there is no retry. In Stig 1 the hint also highlights the unbalanced
-rows of the atom counter. Stig 2's reaction 13, CaCO₃ → CaO + CO₂, is balanced as printed, and its
-hint says so.
+there is no typed input. `Athuga` grades: right means the atoms balance **and** the coefficients are
+the lowest whole numbers (`isBalanced && isReduced`). **Since 2026-12-22 a wrong first try gets a
+second** (`usePracticeRun`): the verdict names the element that is off and never the coefficients,
+and offers `Reyna aftur` and `Næsta`. A right second try counts; a second wrong one prints the right
+coefficients and does not. Stig 1 also draws the equation as whole units of each substance
+(`MoleculeTray.tsx`), so a student sees that a coefficient adds whole molecules. In Stig 1 the hint
+also highlights the unbalanced rows of the atom counter. Stig 2's reaction 13, CaCO₃ → CaO + CO₂, is
+balanced as printed, and its hint says so.
 
-There is no running score: each level ends `Þú stilltir N af M jöfnum rétt` with `Reyna aftur` (a
-fresh shuffle) and `Ljúka stigi`, which marks the level done at any score; the menu shows a ✓
-beside each level done. Progress is saved under `stillaEfnajofnurProgress`.
+There is no running score: each level ends on the shared `ResultScreen` (`N af M rétt`,
+`Til baka í valmynd`, `Æfa aftur` for a fresh shuffle), and the menu shows `N af M rétt` under each
+level played. Progress is saved under `stillaEfnajofnurProgress`.
+
+## One interface (2026-12-22)
+
+This game is the first built on `docs/game-ux-standard.md`: the menu is `MenuCard`s, every section
+opens with `SectionBar`, the levels and both practices run on `usePracticeRun` and
+`PracticeActions`, and every label is from the standard's table of words (`Athuga`, `Reyna aftur`,
+`Næsta`, `Sjá niðurstöður`, `Byrja`, `Áfram`). `ux-standard.test.ts` in `packages/shared` holds it.
+Read the standard before adding a screen.
+
+## Kanna
+
+The first card on the menu (`KannaScreen.tsx`), four steps and nothing counted. Three predictions
+on the shared `PredictionStep`: vinegar and baking soda in an open bottle on a balance (the mass
+falls by the 2,6 g of CO₂ that 5,0 g of baking soda gives), the same in a closed bottle (the mass
+stays, and the law of conservation of mass is named), and whether H₂ + O₂ → H₂O may be fixed by
+writing H₂O₂ (no: that is another substance). Then the student balances that equation by adding
+whole units, with the tray and the atom table. `kanna.test.tsx` holds the numbers and the order.
+
+## Tegundir efnahvarfa
+
+A practice card (`ReactionKindsScreen.tsx`, `data/reaction-kinds.ts`) for section 3.2 of the spring
+course: samruni, niðurbrot and bruni, the three kinds Siggi named on 2026-12-22, and no
+displacement. A teaching page gives each kind one sign and one example, none of which is asked
+about later. Then twelve items: six ask which kind an equation is (one is two kinds, and either is
+right), three ask what forms from given reactants, and each of those is followed by the same
+reaction to balance. A first wrong try is answered with a question about the choice made, never
+with the answer. `reaction-kinds.test.tsx` holds all of it. Wording drafted by Claude
+(`docs/REVIEW-QUEUE.md` C29).
 
 ## Frá lýsingu til jöfnu
 
@@ -40,8 +72,8 @@ and products with their states, (s), (l), (g) or (aq), the four the same module 
 Each side offers the right substances, each again in its likeliest wrong state, and a decoy
 formula (`O` for súrefnisgas, `MgOH` for magnesíumhýdroxíð). A wrong pick names the side, and
 for a wrong state the formula, never the right state, so a retry still counts. Then it balances
-with the levels' `EquationEditor` and `AtomCounter`; a wrong set of coefficients shows the
-balanced equation, as the levels do. An item counts when the substances were right at the first
+with the levels' `EquationEditor` and `AtomCounter`; a first wrong set of coefficients gets one
+more try and a second shows the balanced equation, as the levels do. An item counts when the substances were right at the first
 try and the coefficients are right. `data/descriptions.ts` writes out each formula's atoms,
 since some carry brackets, and `from-description.test.tsx` holds them to `parseFormula`, the
 coefficients to the atoms, each state to a word in the description, and plays a run to a perfect

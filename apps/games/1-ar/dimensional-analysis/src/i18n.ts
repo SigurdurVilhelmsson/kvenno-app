@@ -11,6 +11,7 @@ export const gameTranslations = createGameTranslations({
     },
     menu: {
       selectLevel: 'Veldu stig',
+      level: 'Stig',
       problemsCompleted: 'Verkefni kláruð',
       challenges: 'Áskoranir',
       problems: 'Verkefni',
@@ -76,6 +77,7 @@ export const gameTranslations = createGameTranslations({
     },
     menu: {
       selectLevel: 'Select level',
+      level: 'Level',
       problemsCompleted: 'Problems completed',
       challenges: 'Challenges',
       problems: 'Problems',
@@ -141,6 +143,7 @@ export const gameTranslations = createGameTranslations({
     },
     menu: {
       selectLevel: 'Wybierz poziom',
+      level: 'Poziom',
       problemsCompleted: 'Ukończone zadania',
       challenges: 'Wyzwania',
       problems: 'Zadania',

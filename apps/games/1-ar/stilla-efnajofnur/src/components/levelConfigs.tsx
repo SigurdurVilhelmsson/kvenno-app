@@ -90,25 +90,26 @@ function Level1Intro() {
 
 export const LEVEL1_CONFIG: LevelConfig = {
   difficulty: 'easy',
-  title: 'Einfaldar jöfnur – Stig 1',
+  title: 'Stig 1: Einfaldar jöfnur',
   bgFrom: 'from-green-50',
   intro: <Level1Intro />,
   instructions:
     'Notaðu + og - takkana til að breyta stuðlum og stilla efnajöfnuna. Notaðu lægstu heilu tölurnar sem ganga upp.',
   highlightUnbalancedOnHint: true,
+  showTray: true,
   hintSource: 'reaction-hint',
 };
 
 export const LEVEL2_CONFIG: LevelConfig = {
   difficulty: 'medium',
-  title: 'Miðlungs jöfnur – Stig 2',
+  title: 'Stig 2: Miðlungs jöfnur',
   bgFrom: 'from-blue-50',
   hintSource: 'reaction-hint',
 };
 
 export const LEVEL3_CONFIG: LevelConfig = {
   difficulty: 'hard',
-  title: 'Erfiðar jöfnur – Stig 3',
+  title: 'Stig 3: Erfiðar jöfnur',
   bgFrom: 'from-purple-50',
   hintSource: 'dynamic-unbalanced',
 };

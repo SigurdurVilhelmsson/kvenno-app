@@ -539,6 +539,109 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone'],
       },
     },
+    {
+      name: 'Mælibekkurinn — spá um aflestur',
+      steps: [{ css: '[data-level-card="maelibekkur"]' }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Mælibekkurinn — aflestur af mæliglasi',
+      steps: [
+        { css: '[data-level-card="maelibekkur"]' },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Read from above, so wrong whatever is typed.
+        answer: [{ fill: ['[data-lab-controls] input', '64,5'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-cylinder] svg' }, { css: '[data-lab-controls] input' }]],
+      },
+    },
+    {
+      name: 'Mælibekkurinn — mælitæki og óvissa',
+      steps: [
+        { css: '[data-level-card="maelibekkur"]' },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { fill: ['[data-lab-controls] input', '64,5'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Mælibekkurinn — efni mælt og Mæliblað',
+      steps: [
+        { css: '[data-level-card="maelibekkur"]' },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { fill: ['[data-lab-controls] input', '64,5'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(1) input', '1'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(2) input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(1) input', '1'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(2) input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(1) input', '1'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(2) input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(1) input', '1'] },
+        { fill: ['[data-lab-controls] > div > div:nth-child(2) input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        // Each lab action ignores a press within 400 ms of appearing.
+        { wait: 450 },
+        { css: '[data-lab-action]' },
+        { wait: 450 },
+        { css: '[data-lab-action]' },
+        { wait: 450 },
+        { css: '[data-lab-action]' },
+        { wait: 300 },
+      ],
+    },
   ],
   '1-ar/lotukerfid': [
     {
@@ -2234,7 +2337,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1'],
         },
         {
-          click: 'Byrja æfingar',
+          clickRole: ['button', 'Byrja'],
         },
         {
           wait: 300,
@@ -2245,7 +2348,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         action: { role: 'button', name: 'Athuga' },
         answer: [{ css: 'button[aria-label^="Hækka"]' }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta efnajafna' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: 'table' }]],
         // On the SE the action row is pinned (design §4). On a phone on its
         // side Athuga is one short scroll below the atom table (a §5 landscape
@@ -2260,7 +2363,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1'],
         },
         {
-          click: 'Byrja æfingar',
+          clickRole: ['button', 'Byrja'],
         },
         {
           clickRole: ['button', 'Vísbending'],
@@ -2277,7 +2380,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1'],
         },
         {
-          click: 'Byrja æfingar',
+          clickRole: ['button', 'Byrja'],
         },
         {
           clickRole: ['button', 'Athuga'],
@@ -2302,7 +2405,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         action: { role: 'button', name: 'Athuga' },
         answer: [{ css: 'button[aria-label^="Hækka"]' }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta efnajafna' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: 'table' }]],
         // On the SE the action row is pinned (design §4). On a phone on its
         // side Athuga is one short scroll below the atom table (a §5 landscape
@@ -2353,7 +2456,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         action: { role: 'button', name: 'Athuga' },
         answer: [{ css: 'button[aria-label^="Hækka"]' }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta efnajafna' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: 'table' }]],
         // On the SE the action row is pinned (design §4). On a phone on its
         // side Athuga is one short scroll below the atom table (a §5 landscape
@@ -2406,7 +2509,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 500,
         },
         {
-          clickRole: ['button', 'Næsta efnajafna'],
+          clickRole: ['button', 'Næsta'],
         },
         {
           wait: 300,
@@ -2419,7 +2522,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Frá lýsingu til jöfnu'] },
         { cssAll: '[role="group"][aria-label="Hvarfefni (vinstra megin)"] button' },
         { css: '[role="group"][aria-label="Myndefni (hægra megin)"] button' },
-        { clickRole: ['button', 'Athuga efnin'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 400 },
       ],
     },
@@ -2428,7 +2531,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ clickRole: ['button', 'Frá lýsingu til jöfnu'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga efnin' },
+        action: { role: 'button', name: 'Athuga' },
         // Every reactant chip: each right one's wrong-state twin is among them, so the pick
         // is always wrong. The first chip alone is sometimes right, since the chips shuffle.
         answer: [
@@ -2439,6 +2542,71 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         next: { role: 'button', name: 'Reyna aftur' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
+    },
+    {
+      name: 'Kanna — spá',
+      steps: [{ css: '[data-level-card="kanna"]' }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Kanna — fyrsta jafnan stillt með einingum',
+      steps: [
+        { css: '[data-level-card="kanna"]' },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        // Áfram ignores a press within 400 ms of appearing (the double-tap guard).
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Tegundir efnahvarfa — kynning',
+      steps: [{ css: '[data-level-card="kinds"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Tegundir efnahvarfa — hvers konar efnahvarf',
+      steps: [
+        { css: '[data-level-card="kinds"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The first item is a decomposition, so this pick is wrong.
+        answer: [{ clickRole: ['radio', 'Samrunaefnahvarf'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+      },
+    },
+    {
+      name: 'Tegundir efnahvarfa — reyna aftur',
+      steps: [
+        { css: '[data-level-card="kinds"]' },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Samrunaefnahvarf'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 300 },
+      ],
     },
   ],
   '1-ar/takmarkandi': [

@@ -103,7 +103,10 @@ vi.mock('@shared/hooks/useAchievements', () => ({
   }),
 }));
 
-vi.mock('@shared/components', () => ({
+// The menu's cards are the real shared `MenuCard`, so axe audits what ships;
+// only the page chrome is stubbed.
+vi.mock('@shared/components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@shared/components')>()),
   Header: ({
     backHref,
     gameTitle,

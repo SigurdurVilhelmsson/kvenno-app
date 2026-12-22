@@ -132,7 +132,6 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
 
   it('names them with the governed term', () => {
     expect(at('is', 'menu.level3.description')).toMatch(/einföld skiptihvörf/);
-    expect(at('is', 'menu.level3.tags.displacement')).toBe('Einföld skiptihvörf');
   });
 
   // A double displacement swaps partners between two compounds, AB + CD → AD + CB,
@@ -150,34 +149,6 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
     expect(at('is', 'menu.level3.description')).not.toMatch(/tvöf|tvíb/i);
     expect(at('en', 'menu.level3.description')).not.toMatch(/double/i);
     expect(at('pl', 'menu.level3.description')).not.toMatch(/podwójn/i);
-  });
-});
-
-describe("the learning path's element counts match the levels", () => {
-  // Step 1 said "með 2 frumefnum", and Li + H₂O → LiOH + H₂ has three.
-  const elementCount = (r: (typeof REACTIONS)[number]) =>
-    new Set([...r.reactants, ...r.products].flatMap((m) => Object.keys(m.elements))).size;
-  const counts = (difficulty: string) =>
-    REACTIONS.filter((r) => r.difficulty === difficulty).map(elementCount);
-
-  it.each(['is', 'en', 'pl'] as const)('%s', (lang) => {
-    const step1 = String(at(lang, 'menu.learningPath.step1.description'));
-    const range = step1.match(/(\d+)(?:\s*[–-]\s*(\d+))?/);
-    expect(range, step1).not.toBeNull();
-    const lo = Number(range![1]);
-    const hi = Number(range![2] ?? range![1]);
-    for (const n of counts('easy')) {
-      const why = `Stig 1 has a ${n}-element equation; step 1 says "${step1}"`;
-      expect(n >= lo && n <= hi, why).toBe(true);
-    }
-
-    const step2 = String(at(lang, 'menu.learningPath.step2.description'));
-    const floor = step2.match(/(\d+)\+/);
-    expect(floor, step2).not.toBeNull();
-    for (const n of counts('medium')) {
-      const why = `Stig 2 has a ${n}-element equation; step 2 says "${step2}"`;
-      expect(n >= Number(floor![1]), why).toBe(true);
-    }
   });
 });
 

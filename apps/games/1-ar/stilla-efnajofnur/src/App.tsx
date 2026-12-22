@@ -1,23 +1,38 @@
 import { useState } from 'react';
 
-import { LanguageSwitcher, ErrorBoundary, Header } from '@shared/components';
+import { LanguageSwitcher, ErrorBoundary, Header, MenuCard, resultLabel } from '@shared/components';
 import { useGameI18n, useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { FromDescription } from './components/FromDescription';
+import { KannaScreen } from './components/KannaScreen';
 import { Level } from './components/Level';
 import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from './components/levelConfigs';
+import { REACTION_KINDS_TITLE, ReactionKindsScreen } from './components/ReactionKindsScreen';
 import { gameTranslations } from './i18n';
 
-type AppMode = 'menu' | 'level1' | 'level2' | 'level3' | 'description';
+type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'description' | 'kinds';
+type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
   level1Completed: boolean;
   level2Completed: boolean;
   level3Completed: boolean;
+  /** The best run of each level, shown on its card as "N af M rétt". */
+  level1Correct?: number;
+  level1Total?: number;
+  level2Correct?: number;
+  level2Total?: number;
+  level3Correct?: number;
+  level3Total?: number;
+  /** Kanna has been played through. It cannot end wrong, so its card says "Lokið". */
+  kannaCompleted?: boolean;
   /** "Frá lýsingu til jöfnu", a practice beside the levels, not a fourth one. */
   descriptionCorrect?: number;
   descriptionTotal?: number;
+  /** "Tegundir efnahvarfa", the other practice beside the levels. */
+  kindsCorrect?: number;
+  kindsTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -26,11 +41,18 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
-const LEVEL_KEYS: Record<1 | 2 | 3, keyof Progress> = {
+const LEVEL_KEYS: Record<LevelNumber, 'level1Completed' | 'level2Completed' | 'level3Completed'> = {
   1: 'level1Completed',
   2: 'level2Completed',
   3: 'level3Completed',
 };
+
+const LEVELS: { level: LevelNumber; mode: AppMode; icon: string; config: typeof LEVEL1_CONFIG }[] =
+  [
+    { level: 1, mode: 'level1', icon: '⚖️', config: LEVEL1_CONFIG },
+    { level: 2, mode: 'level2', icon: '🔬', config: LEVEL2_CONFIG },
+    { level: 3, mode: 'level3', icon: '🧪', config: LEVEL3_CONFIG },
+  ];
 
 const LEGACY_PROGRESS_KEYS = ['jafnaJofnurProgress'] as const;
 
@@ -58,58 +80,80 @@ function App() {
       mode === 'menu' ? document.querySelector(`[data-level-card="${nextLevel}"]`) : null,
   });
 
-  const completeLevel = (level: 1 | 2 | 3) => {
-    updateProgress({ [LEVEL_KEYS[level]]: true } as Partial<Progress>);
-    setMode('menu');
+  const toMenu = () => setMode('menu');
+
+  /** A level's result is recorded when its result screen opens; the best run is kept. */
+  const recordLevel = (level: LevelNumber, correct: number, total: number) => {
+    const best = progress[`level${level}Correct`];
+    updateProgress({
+      [LEVEL_KEYS[level]]: true,
+      [`level${level}Correct`]: Math.max(best ?? 0, correct),
+      [`level${level}Total`]: total,
+    } as Partial<Progress>);
   };
 
-  // Render current mode
-  if (mode === 'level1') {
+  /** "N af M rétt" once a level has a counted run; "Lokið" for one finished before counts were kept. */
+  const levelResult = (level: LevelNumber): string | null => {
+    if (!progress[LEVEL_KEYS[level]]) return null;
+    return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
+  };
+
+  const playing = LEVELS.find((entry) => entry.mode === mode);
+  if (playing) {
     return (
       <Level
-        config={LEVEL1_CONFIG}
-        onBack={() => setMode('menu')}
-        onComplete={() => completeLevel(1)}
+        key={playing.level}
+        config={playing.config}
+        onBack={toMenu}
+        onComplete={(correct, total) => recordLevel(playing.level, correct, total)}
       />
     );
   }
 
-  if (mode === 'level2') {
+  if (mode === 'kanna') {
     return (
-      <Level
-        config={LEVEL2_CONFIG}
-        onBack={() => setMode('menu')}
-        onComplete={() => completeLevel(2)}
-      />
-    );
-  }
-
-  if (mode === 'level3') {
-    return (
-      <Level
-        config={LEVEL3_CONFIG}
-        onBack={() => setMode('menu')}
-        onComplete={() => completeLevel(3)}
-      />
+      <KannaScreen onBack={toMenu} onComplete={() => updateProgress({ kannaCompleted: true })} />
     );
   }
 
   if (mode === 'description') {
     return (
       <FromDescription
-        onBack={() => setMode('menu')}
-        onComplete={(correct, total) => {
+        onBack={toMenu}
+        onComplete={(correct, total) =>
           updateProgress({
             descriptionCorrect: Math.max(progress.descriptionCorrect ?? 0, correct),
             descriptionTotal: total,
-          });
-          setMode('menu');
-        }}
+          })
+        }
       />
     );
   }
 
-  // Main Menu
+  if (mode === 'kinds') {
+    return (
+      <ReactionKindsScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            kindsCorrect: Math.max(progress.kindsCorrect ?? 0, correct),
+            kindsTotal: total,
+          })
+        }
+      />
+    );
+  }
+
+  const anyProgress =
+    progress.level1Completed ||
+    progress.level2Completed ||
+    progress.level3Completed ||
+    progress.kannaCompleted ||
+    progress.descriptionTotal !== undefined ||
+    progress.kindsTotal !== undefined;
+
+  // The menu, in the order every game's menu has (docs/game-ux-standard.md):
+  // the explore step, the levels, then the practices beside them.
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
       <Header
@@ -120,226 +164,96 @@ function App() {
           <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
         }
       />
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-lg w-full">
-          {/* Title */}
-          <div className="text-center mb-8 phone:mb-4">
-            <p className="text-warm-600">{t('game.subtitle')}</p>
-          </div>
+      <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">{t('game.subtitle')}</p>
 
-          {/* Level Cards. On a phone the tiles are tighter, the icons smaller
-              and the tag chips, which restate each description, are hidden, so
-              all three levels show on first load. */}
-          <div className="space-y-4 phone:space-y-3">
-            {/* Level 1: Simple Equations */}
-            <button
-              data-level-card={1}
-              onClick={() => setMode('level1')}
-              className="game-card w-full bg-white rounded-2xl shadow-lg p-6 phone:p-4 text-left hover:shadow-xl transition-all transform hover:scale-[1.02]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-11 phone:h-11 shrink-0 rounded-xl bg-green-100 flex items-center justify-center text-2xl phone:text-xl">
-                    ⚖️
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        {t('menu.level1.title')}
-                      </h2>
-                      {progress.level1Completed && (
-                        <span className="text-green-500 text-lg">✓</span>
-                      )}
-                    </div>
-                    <p className="text-warm-600 text-sm">{t('menu.level1.description')}</p>
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 phone:hidden">
-                <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  {t('menu.level1.tags.simple')}
-                </span>
-                <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  {t('menu.level1.tags.smallCoeffs')}
-                </span>
-                <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  {t('menu.level1.tags.hints')}
-                </span>
-              </div>
-            </button>
+        <div className="space-y-4 phone:space-y-3">
+          <MenuCard
+            tone="naermynd"
+            icon="🔎"
+            data-level-card="kanna"
+            onClick={() => setMode('kanna')}
+            title="Kanna"
+            subtitle="Hvað verður um atómin í efnahvarfi?"
+            description="Þrjár spár um flösku á vog og um formúlu vatns, og fyrsta jafnan stillt með heilum einingum."
+            result={progress.kannaCompleted ? resultLabel() : null}
+          />
 
-            {/* Level 2: Medium Equations */}
-            <button
-              data-level-card={2}
-              onClick={() => setMode('level2')}
-              className="game-card w-full bg-white rounded-2xl shadow-lg p-6 phone:p-4 text-left hover:shadow-xl transition-all transform hover:scale-[1.02]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-11 phone:h-11 shrink-0 rounded-xl bg-blue-100 flex items-center justify-center text-2xl phone:text-xl">
-                    🔬
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        {t('menu.level2.title')}
-                      </h2>
-                      {progress.level2Completed && (
-                        <span className="text-green-500 text-lg">✓</span>
-                      )}
-                    </div>
-                    <p className="text-warm-600 text-sm">{t('menu.level2.description')}</p>
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 phone:hidden">
-                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                  {t('menu.level2.tags.medium')}
-                </span>
-                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                  {t('menu.level2.tags.multiElement')}
-                </span>
-                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                  {t('menu.level2.tags.larger')}
-                </span>
-              </div>
-            </button>
+          {LEVELS.map(({ level, mode: levelMode, icon }) => (
+            <MenuCard
+              key={level}
+              tone={level}
+              icon={icon}
+              data-level-card={level}
+              onClick={() => setMode(levelMode)}
+              title={t(`menu.level${level}.title`)}
+              description={t(`menu.level${level}.description`)}
+              result={levelResult(level)}
+            />
+          ))}
 
-            {/* Level 3: Hard Equations */}
-            <button
-              data-level-card={3}
-              onClick={() => setMode('level3')}
-              className="game-card w-full bg-white rounded-2xl shadow-lg p-6 phone:p-4 text-left hover:shadow-xl transition-all transform hover:scale-[1.02]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-11 phone:h-11 shrink-0 rounded-xl bg-purple-100 flex items-center justify-center text-2xl phone:text-xl">
-                    🧪
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        {t('menu.level3.title')}
-                      </h2>
-                      {progress.level3Completed && (
-                        <span className="text-green-500 text-lg">✓</span>
-                      )}
-                    </div>
-                    <p className="text-warm-600 text-sm">{t('menu.level3.description')}</p>
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 phone:hidden">
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                  {t('menu.level3.tags.combustion')}
-                </span>
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                  {t('menu.level3.tags.displacement')}
-                </span>
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                  {t('menu.level3.tags.complex')}
-                </span>
-              </div>
-            </button>
+          <MenuCard
+            tone="aefing"
+            eyebrow="Æfing"
+            icon="📝"
+            data-level-card="description"
+            onClick={() => setMode('description')}
+            title="Frá lýsingu til jöfnu"
+            description="Lestu lýsingu á efnahvarfi, veldu efnin og ham þeirra og stilltu jöfnuna."
+            result={
+              progress.descriptionTotal !== undefined
+                ? resultLabel(progress.descriptionCorrect, progress.descriptionTotal)
+                : null
+            }
+          />
 
-            {/* Not a fourth level (2026-08-29): the book's word problems
-                (ch04/m68709), kept apart so the levels stay three. */}
-            <button
-              data-level-card="description"
-              onClick={() => setMode('description')}
-              className="game-card w-full bg-white rounded-2xl border-2 border-dashed border-sky-300 p-6 phone:p-4 text-left hover:border-sky-500 transition-all"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-11 phone:h-11 shrink-0 rounded-xl bg-sky-100 flex items-center justify-center text-2xl phone:text-xl">
-                    📝
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="bg-sky-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                        Æfing
-                      </span>
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        Frá lýsingu til jöfnu
-                      </h2>
-                    </div>
-                    <p className="text-warm-600 text-sm">
-                      Lestu lýsingu á efnahvarfi, veldu efnin og ham þeirra og stilltu jöfnuna.
-                    </p>
-                    {progress.descriptionTotal !== undefined && (
-                      <p className="text-green-700 text-sm font-bold mt-1">
-                        ✓ {progress.descriptionCorrect} af {progress.descriptionTotal} rétt
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-            </button>
-          </div>
-
-          {/* Learning Path */}
-          <div className="mt-8 bg-white rounded-2xl shadow-lg p-6">
-            <h3 className="font-bold text-warm-800 mb-3">{t('menu.learningPath.title')}</h3>
-            <div className="space-y-3 text-sm text-warm-600">
-              {([1, 2, 3] as const).map((step) => {
-                const completed = progress[LEVEL_KEYS[step]];
-                return (
-                  <div key={step} className="flex items-start gap-3">
-                    <div
-                      className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
-                        completed ? 'bg-green-500 text-white' : 'bg-warm-200 text-warm-600'
-                      }`}
-                    >
-                      {step}
-                    </div>
-                    <div>
-                      <span className="font-medium text-warm-800">
-                        {t(`menu.learningPath.step${step}.title`)}
-                      </span>{' '}
-                      - {t(`menu.learningPath.step${step}.description`)}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Why this matters + curriculum */}
-          <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-            <h3 className="font-semibold text-amber-800 mb-2">Af hverju að stilla efnajöfnur?</h3>
-            <p className="text-sm text-amber-700">
-              Massavarðveislulögmálið segir að atóm hverfa ekki og myndast ekki — þau raðast bara
-              saman á nýjan hátt. Stillt efnajafna tryggir að fjöldi atóma er sá sami beggja megin.
-            </p>
-          </div>
-          <div className="mt-3 text-center text-xs text-warm-500">
-            <strong>Námsleiðin:</strong> Einingagreining → Lotukerfið → Nafnakerfið → Mólmassi →
-            Reynsluformúlur → <u>Stilla efnajöfnur</u> → Útfellingarhvörf → Takmarkandi → Lausnir →
-            Einingakeðjan
-          </div>
-          <div className="mt-2 text-center text-xs text-warm-400">Kafli 4 — Efnafræði 2e</div>
-
-          {/* Reset */}
-          {(progress.level1Completed || progress.level2Completed || progress.level3Completed) && (
-            <div className="mt-6 text-center">
-              <button
-                onClick={() => {
-                  if (confirm(t('menu.resetConfirm'))) {
-                    resetProgress();
-                  }
-                }}
-                className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
-              >
-                {t('menu.resetProgress')}
-              </button>
-            </div>
-          )}
+          <MenuCard
+            tone="aefing"
+            eyebrow="Æfing"
+            icon="🔥"
+            data-level-card="kinds"
+            onClick={() => setMode('kinds')}
+            title={REACTION_KINDS_TITLE}
+            description="Samruni, niðurbrot og bruni: þekktu hvarfið, spáðu fyrir um myndefnin og stilltu jöfnuna."
+            result={
+              progress.kindsTotal !== undefined
+                ? resultLabel(progress.kindsCorrect, progress.kindsTotal)
+                : null
+            }
+          />
         </div>
-      </div>
+
+        {/* Why this matters + curriculum */}
+        <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
+          <h2 className="font-semibold text-amber-800 mb-2">Af hverju að stilla efnajöfnur?</h2>
+          <p className="text-sm text-amber-700">
+            Massavarðveislulögmálið segir að atóm hverfa ekki og myndast ekki — þau raðast bara
+            saman á nýjan hátt. Stillt efnajafna tryggir að fjöldi atóma er sá sami beggja megin.
+          </p>
+        </div>
+        <div className="mt-3 text-center text-xs text-warm-500">
+          <strong>Námsleiðin:</strong> Einingagreining → Lotukerfið → Nafnakerfið → Mólmassi →
+          Reynsluformúlur → <u>Stilla efnajöfnur</u> → Útfellingarhvörf → Takmarkandi → Lausnir →
+          Einingakeðjan
+        </div>
+        <div className="mt-2 text-center text-xs text-warm-400">Kafli 4 — Efnafræði 2e</div>
+
+        {/* Reset */}
+        {anyProgress && (
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => {
+                if (confirm(t('menu.resetConfirm'))) {
+                  resetProgress();
+                }
+              }}
+              className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
+            >
+              {t('menu.resetProgress')}
+            </button>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

@@ -6,8 +6,12 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
  * explore step) amber, then the sections blue, green, purple and orange, whatever
  * each game calls them (Stig 1–3, Kanna/Skilja/Æfa/Beita). Siggi's ruling,
  * 2026-11-17: one card look, each game keeps its own section names.
+ *
+ * Two more sit under the sections (`docs/game-ux-standard.md`, 2026-12-22):
+ * `aefing`, practice beside the sections, and `tilraun`, a virtual experiment
+ * tied to a class lab. Both are dashed, so they read as apart from the sections.
  */
-export type MenuCardTone = 'naermynd' | 1 | 2 | 3 | 4;
+export type MenuCardTone = 'naermynd' | 1 | 2 | 3 | 4 | 'aefing' | 'tilraun';
 
 const TONES: Record<MenuCardTone, { card: string; title: string; subtitle: string }> = {
   naermynd: {
@@ -35,6 +39,16 @@ const TONES: Record<MenuCardTone, { card: string; title: string; subtitle: strin
     title: 'text-orange-800',
     subtitle: 'text-orange-700',
   },
+  aefing: {
+    card: 'border-dashed border-sky-400 bg-white hover:bg-sky-50',
+    title: 'text-warm-800',
+    subtitle: 'text-sky-700',
+  },
+  tilraun: {
+    card: 'border-dashed border-teal-500 bg-white hover:bg-teal-50',
+    title: 'text-warm-800',
+    subtitle: 'text-teal-700',
+  },
 };
 
 export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'title'> {
@@ -43,6 +57,11 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
   icon: string;
   /** "Stig 1: Skilningur", "Kanna", "Nærmynd". */
   title: ReactNode;
+  /**
+   * A small word above the title saying what kind of card this is: `Æfing`,
+   * `Tilraun`. The sections carry none.
+   */
+  eyebrow?: string;
   /** One line under the title. */
   subtitle?: ReactNode;
   /** A sentence or two on what the section does. */
@@ -63,6 +82,7 @@ export function MenuCard({
   tone,
   icon,
   title,
+  eyebrow,
   subtitle,
   description,
   result,
@@ -82,6 +102,11 @@ export function MenuCard({
           {icon}
         </div>
         <div className="flex-1 min-w-0">
+          {eyebrow && (
+            <div className={`text-xs font-semibold uppercase tracking-wide ${t.subtitle}`}>
+              {eyebrow}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={`text-xl font-bold phone:text-lg ${t.title}`}>{title}</span>
             {result && (

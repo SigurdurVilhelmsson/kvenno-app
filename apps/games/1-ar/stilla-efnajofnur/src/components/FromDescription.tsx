@@ -1,6 +1,12 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  ActionButton,
+  FeedbackPanel,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+} from '@shared/components';
 import {
   focusTarget,
   revealSpan,
@@ -8,6 +14,7 @@ import {
   useArmedAfter,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
 import { AtomCounter } from './AtomCounter';
@@ -87,7 +94,10 @@ export function equationText(reaction: DescribedReaction): string {
   return `${side(reaction.reactants)} → ${side(reaction.products)}`;
 }
 
+const TITLE = 'Frá lýsingu til jöfnu';
+
 interface Props {
+  /** Called once per run, as the result opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -95,14 +105,18 @@ interface Props {
 /**
  * "Frá lýsingu til jöfnu" (year-1 plan item 17): read a reaction told in
  * words, pick its substances with their states, then balance it with the same
- * steppers and atom counter as the levels. Counted right when the substances
- * were right at the first try and the coefficients are right; a wrong set of
- * coefficients shows the right ones, as the levels do.
+ * steppers and atom counter as the levels. Each step has one second try, as
+ * every practice loop has (docs/game-ux-standard.md): the item counts when the
+ * substances were right within two tries and the coefficients were right
+ * before the equation was printed. The substances are never printed, since
+ * the next step shows them: that step opens only on the right ones.
  */
 export function FromDescription({ onComplete, onBack }: Props) {
-  const items = useMemo(() => shuffleArray(DESCRIBED_REACTIONS).slice(0, DESCRIPTION_ITEMS), []);
+  const draw = () => shuffleArray(DESCRIBED_REACTIONS).slice(0, DESCRIPTION_ITEMS);
+  const [items, setItems] = useState(draw);
   const total = items.length;
   const [idx, setIdx] = useState(0);
+  const [done, setDone] = useState(false);
   const reaction = items[idx];
   const chips = useMemo(
     () => ({
@@ -124,12 +138,14 @@ export function FromDescription({ onComplete, onBack }: Props) {
   const [rc, setRc] = useState<number[]>([]);
   const [pc, setPc] = useState<number[]>([]);
   const [answered, setAnswered] = useState(false);
+  const [balanceTries, setBalanceTries] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
 
   const balance = balancing ? checkBalance(reactants, products, rc, pc) : null;
   const right = balance ? balance.isBalanced && balance.isReduced : false;
 
   const cardRef = useItemTop<HTMLDivElement>(idx, { anyWidth: true, gap: 0 });
+  useScreenTop(done ? 'done' : 'play', { anyWidth: true });
   const promptRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -139,17 +155,24 @@ export function FromDescription({ onComplete, onBack }: Props) {
     tops: [promptRef.current, feedbackRef.current],
     focus: feedbackRef.current,
   }));
-  const armed = useArmedAfter(400, `${idx}:${answered}:${pickTries}`);
+  const armKey = `${idx}:${answered}:${pickTries}:${balanceTries}`;
+  const armed = useArmedAfter(400, armKey);
+  // The second try at the coefficients is open after one wrong check; the
+  // second wrong check prints the equation.
+  const canRetryBalance = answered && !right && balanceTries === 1;
+  const showEquation = answered && !right && balanceTries >= 2;
   // "Reyna aftur" brings the chips back: focus moves to them, not to <body>,
   // and a phone shows them with the button below.
   const chipsRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   const [retries, setRetries] = useState(0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
     shownRetries.current = retries;
-    revealSpan(actionsRef.current, [chipsRef.current]);
-    focusTarget(chipsRef.current);
+    const control = chipsRef.current ?? editorRef.current;
+    revealSpan(actionsRef.current, [control]);
+    focusTarget(control);
   }, [retries]);
 
   const toggle = (side: Side, chip: string) => {
@@ -177,20 +200,43 @@ export function FromDescription({ onComplete, onBack }: Props) {
 
   const checkBalanceAnswer = () => {
     setAnswered(true);
-    if (right && pickTries === 1) setCorrectCount((n) => n + 1);
+    setBalanceTries((n) => n + 1);
+    // Right within two tries at each step; the equation is printed only after
+    // the second wrong check, and then Næsta is the one button left.
+    if (right && pickTries <= 2) setCorrectCount((n) => n + 1);
   };
 
-  const next = () => {
-    if (idx + 1 >= total) {
-      onComplete(correctCount, total);
-      return;
-    }
-    setIdx(idx + 1);
+  const retryBalance = () => {
+    setAnswered(false);
+    setRetries((n) => n + 1);
+  };
+
+  const clearItem = () => {
     setPicked({ reactants: new Set(), products: new Set() });
     setPickMessage(null);
     setPickTries(0);
     setBalancing(false);
     setAnswered(false);
+    setBalanceTries(0);
+  };
+
+  const next = () => {
+    if (idx + 1 >= total) {
+      // The result is recorded as its screen opens.
+      onComplete(correctCount, total);
+      setDone(true);
+      return;
+    }
+    setIdx(idx + 1);
+    clearItem();
+  };
+
+  const again = () => {
+    setItems(draw());
+    setIdx(0);
+    setCorrectCount(0);
+    clearItem();
+    setDone(false);
   };
 
   const chipRow = (side: Side, heading: string) => (
@@ -224,24 +270,26 @@ export function FromDescription({ onComplete, onBack }: Props) {
       ? diagnoseMisconception(reactants, products, rc, pc, balance)
       : undefined;
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-3 sm:p-4">
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-4 phone:py-2 phone:mb-3 flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
-          {/* Armed like the button at the foot of the screen. */}
-          <button
-            onClick={armed(onBack)}
-            className="whitespace-nowrap text-warm-500 hover:text-warm-700 font-semibold text-sm pointer-coarse:py-3 pointer-coarse:-my-3 pointer-coarse:px-2 pointer-coarse:-mx-2"
-          >
-            Til baka
-          </button>
-          <h1 className="whitespace-nowrap text-base sm:text-lg font-bold text-warm-800">
-            Frá lýsingu til jöfnu
-          </h1>
-          <div className="text-lg font-bold text-warm-700">
-            {idx + 1}/{total}
-          </div>
+  if (done) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white p-3 sm:p-4 flex items-center justify-center">
+        <div className="w-full">
+          <ResultScreen
+            title={TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={again}
+          />
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white p-3 sm:p-4 phone:pt-2">
+      <div className="max-w-2xl mx-auto">
+        <SectionBar title={TITLE} onBack={onBack} position={{ current: idx + 1, total }} />
 
         <div
           ref={cardRef}
@@ -267,7 +315,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
                     isCorrect: right,
                     explanation: right
                       ? `${equationText(reaction)}`
-                      : `${balance && !balance.isBalanced ? buildUnbalancedDiagnostic(balance.elements) + ' ' : 'Atómin stemma, en stuðlarnir eru ekki lægstu heilu tölurnar. '}Rétt jafna: ${equationText(reaction)}`,
+                      : `${balance && !balance.isBalanced ? buildUnbalancedDiagnostic(balance.elements) : 'Atómin stemma, en stuðlarnir eru ekki lægstu heilu tölurnar.'}${showEquation ? ` Rétt jafna: ${equationText(reaction)}` : ''}`,
                     misconception,
                   }}
                   config={{ showExplanation: true }}
@@ -287,8 +335,8 @@ export function FromDescription({ onComplete, onBack }: Props) {
               {chipRow('products', 'Myndefni (hægra megin)')}
             </div>
           ) : (
-            <div className="space-y-3">
-              {pickTries === 1 && !answered && (
+            <div ref={editorRef} tabIndex={-1} className="space-y-3 outline-none">
+              {pickTries === 1 && balanceTries === 0 && !answered && (
                 <p className="text-sm text-green-700 font-semibold">
                   Efnin og hamur þeirra eru rétt. Stilltu nú jöfnuna.
                 </p>
@@ -307,56 +355,46 @@ export function FromDescription({ onComplete, onBack }: Props) {
           )}
         </div>
 
-        <div ref={actionsRef} className="flex gap-3">
+        <div ref={actionsRef}>
           {!balancing ? (
-            pickMessage ? (
-              <button
-                key="retry"
-                onClick={armed(() => {
-                  setPickMessage(null);
-                  setRetries((n) => n + 1);
-                })}
-                className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                Reyna aftur
-              </button>
-            ) : (
-              <button
-                key="pick"
-                onClick={checkPick}
-                disabled={picked.reactants.size === 0 || picked.products.size === 0}
-                className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Athuga efnin
-              </button>
-            )
-          ) : !answered ? (
-            <button
-              key="check"
-              onClick={checkBalanceAnswer}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Athuga
-            </button>
+            // The substances must be right before the equation opens, so this
+            // step has no Næsta: a wrong pick is tried again.
+            <div className="flex gap-3 phone:gap-2">
+              {pickMessage ? (
+                <ActionButton
+                  key="retry"
+                  kind="help"
+                  onClick={armed(() => {
+                    setPickMessage(null);
+                    setRetries((n) => n + 1);
+                  })}
+                >
+                  Reyna aftur
+                </ActionButton>
+              ) : (
+                <ActionButton
+                  key="pick"
+                  onClick={checkPick}
+                  disabled={picked.reactants.size === 0 || picked.products.size === 0}
+                >
+                  Athuga
+                </ActionButton>
+              )}
+            </div>
           ) : (
-            <button
-              key="next"
-              onClick={armed(next)}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              {idx + 1 < total ? 'Næsta lýsing →' : 'Sjá niðurstöður'}
-            </button>
+            <PracticeActions
+              run={{
+                answered,
+                canRetry: canRetryBalance,
+                isLast: idx + 1 >= total,
+                armKey,
+              }}
+              onCheck={checkBalanceAnswer}
+              onRetry={retryBalance}
+              onNext={next}
+            />
           )}
         </div>
-
-        {/* Armed: after a wrong pick the chips fold away on a phone and this button rises
-            under the finger, where the second tap of a double tap lands. */}
-        <button
-          onClick={armed(onBack)}
-          className="mt-4 w-full text-warm-500 hover:text-warm-700 font-semibold py-2 text-sm pointer-coarse:py-3"
-        >
-          Til baka í valmynd
-        </button>
       </div>
     </div>
   );
