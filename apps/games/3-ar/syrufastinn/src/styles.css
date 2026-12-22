@@ -40,7 +40,8 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: #b45309;
+  /* Dark, so the line shows on the indigo fill and on the amber one. */
+  background: #292524;
 }
 
 @media (prefers-reduced-motion: reduce) {

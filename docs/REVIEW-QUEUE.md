@@ -1412,6 +1412,63 @@ Hvort hvarfið, fram eða bak, eyðir hluta af því?`), with `Reyna aftur` and 
       verdict, after `Reyna aftur` on the answers, and the clock is announced as `17 sekúndur
 eftir`.
 
+**Sýrufastinn (2026-12-22)**
+
+- [ ] **Wording to read.** In Kanna: the line `Mældu að minnsta kosti þrjár lausnir til að sjá
+mynstrið (2/3)`, the guess's lead-in `Þú hefur mælt 3 lausnir af maurasýru. pH-gildin eru
+ólík.` with the question `Hvað heldurðu að Ka-dálkurinn sýni þegar hann birtist?`, and the
+      button to Skilja, now `Áfram` (was `Áfram í Skilja`). In Æfa: the check on x written out,
+      `Klofnunarhlutfallið er x / C = 1,14 × 10⁻⁵ / 1,000 = 0,0011 %. Það er undir 5 %, svo
+forsendan x ≪ C hélt og nálgunin má standa.`, and the sentences a wrong x or pH gets
+      (`src/engine/slips.ts`): `Þetta er Ka · C, sem er x² en ekki x: kvaðratrótina vantar.`,
+      `Þetta er C sjálft, en aðeins hluti sýrunnar klofnar, svo x er miklu minna en C. Notaðu Ka.`,
+      `Tölustafirnir stemma en veldisvísirinn ekki. Athugaðu formerkið á veldisvísinum og hvort
+kommunni hafi verið hliðrað.`, `Forsendan er að x sé hverfandi miðað við C, svo Ka ≈ x² / C.
+Leystu x úr því.`, `Þetta er [H⁺] sjálft. pH er −log₁₀ af þeirri tölu.`, `Þetta er það sem
+náttúrulegi lograrinn (ln) gefur. pH notar log₁₀, sem er log-takkinn á reiknivélinni.` and
+      `x úr skrefi 1 er styrkur vetnisjóna, [H⁺], og pH = −log₁₀[H⁺].` In Beita: one method
+      sentence and a sentence per known mistake for each problem (`method` and `slips` in
+      `src/data/problems.ts`), rewritten from the old "if your answer was…" paragraphs, such as
+      `Þetta er pOH. x er styrkur OH⁻, svo −log x gefur pOH, og pH = 14,00 − pOH.` and `Þetta fæst
+með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með deilingu.` The lines
+      for an entry that is not a number: `Sláðu x inn í reitinn, t.d. 1,3e-3 fyrir 1,3 × 10⁻³.`,
+      `Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 1,3e-3 fyrir
+1,3 × 10⁻³.`, `Svarið þarf að vera stærra en núll.`, `Sláðu pH inn í reitinn, t.d. 2,87.` and
+      `Sláðu svarið inn í reitinn áður en þú athugar.`
+- [ ] **Kanna's guess is the shared prediction step**, made once and never counted. Its own
+      opening line (`Rétt hjá þér, og taktu eftir hvað það þýðir:`) is gone, since the step says
+      `Spáin stóðst` or `Spáin stóðst ekki`. Another acid measured afterwards shows its Ka column
+      at once, where the guess used to be asked again for each acid.
+- [ ] **Æfa: x has to stand before anything else opens.** A wrong x has `Reyna aftur` and no
+      `Næsta`, and a second wrong x prints it with its working. It used to show the whole solution
+      after one wrong try, with `Reyna aftur` beside `Áfram`.
+- [ ] **Æfa: the check on x and the pH field open together.** Step 2 is read, with the division
+      written out and the bar, and has no button of its own; it used to be a screen between two
+      presses of `Áfram`. A right x shows no working, only `Rétt!`.
+- [ ] **Æfa and Beita end in a count**, `N af 7 rétt` and `N af 10 rétt`, and the menu keeps the
+      best one (`Lokið` for a section finished before this change). An Æfa problem counts when x
+      and pH were both right before either was printed, so a right pH worked from a printed x does
+      not count. Say if the two numbers should count one by one.
+- [ ] **Beita has a second try.** A first wrong answer gets the mistake or the method, never the
+      answer; a second prints `Rétt svar: …` with the worked solution. The solution used to show
+      after one wrong try. Some of the mistake sentences leave the answer one step away (`pH =
+14,00 − pOH` for a pOH, `Margfaldaðu með 100` for a fraction). Say if that is too close.
+- [ ] **An entry that is not a number uses no try**: an empty field, text the game cannot read, and
+      zero or less for x. In Beita a negative number is a wrong try, since the forgotten minus is
+      one of the mistakes it names.
+- [ ] **Skilja's six steps end in one `Áfram`, the last in `Byrja`**, which opens Æfa. The chips
+      above them are grey.
+- [ ] **No green or red outside the verdict.** The dissociation bar is indigo under the five per
+      cent line and amber over it (was green and red), and the boxes in Skilja and Nærmynd are
+      neutral.
+- [ ] **Hand checks.** Play Kanna, three Æfa problems and three Beita problems on a phone, on a
+      phone on its side and on a school laptop. In the browser checks at 360 by 640 and 375 by 548
+      a right x left the problem, the check and the pH field on one screen, and each verdict shared
+      the screen with its buttons; at 1366 by 768 and 1440 by 900 every state of Æfa and Beita fit
+      without scrolling, with the problem beside the step. With a screen reader: after `Athuga`
+      focus is on the verdict, after `Reyna aftur` in the field, and the line for an entry that is
+      not a number is read out.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The
