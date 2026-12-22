@@ -123,15 +123,14 @@ const verdictGroup = () => screen.queryByRole('group', { name: 'Niðurstaða' })
 const button = (name: string) => screen.getByRole('button', { name });
 
 /**
- * Rects for elements that do not exist until the tap: the verdict, and with
- * `promptOff` the frame of the item or step that follows.
+ * Rects for elements that do not exist until the tap: the verdict, and the
+ * prompt of the item or step that follows.
  */
-function place(where: { verdict?: DOMRect; actions?: DOMRect; prompt?: DOMRect; frame?: DOMRect }) {
+function place(where: { verdict?: DOMRect; actions?: DOMRect; prompt?: DOMRect }) {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (where.verdict && this.getAttribute('aria-label') === 'Niðurstaða') return where.verdict;
     if (where.actions && this === actionsBox()) return where.actions;
     if (where.prompt && this.hasAttribute('data-item-start')) return where.prompt;
-    if (where.frame && this === frameBox()) return where.frame;
     return rects.get(this) ?? box(200, 300);
   });
 }
@@ -428,7 +427,7 @@ describe('Æfa', () => {
     stickyHeader();
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fill(0);
-    place({ frame: box(-400, -300) });
+    place({ prompt: box(-400, -300) });
     later();
     fireEvent.click(button('Athuga'));
 
@@ -576,7 +575,7 @@ describe('Beita', () => {
     expect(scrollBy.mock.calls[0][0].top).toBeGreaterThan(0);
 
     // The next problem starts above the top once the student has scrolled down.
-    place({ frame: box(-400, -300) });
+    place({ prompt: box(-400, -300) });
     later();
     fireEvent.click(button('Næsta'));
 

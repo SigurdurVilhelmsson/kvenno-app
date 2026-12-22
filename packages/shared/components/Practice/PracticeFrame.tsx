@@ -1,14 +1,8 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-import {
-  focusTarget,
-  revealSpan,
-  useIsWide,
-  useItemTop,
-  useRevealAfterCommit,
-} from '@shared/utils';
+import { focusTarget, revealSpan, useIsWide, useRevealAfterCommit } from '../../utils/reveal';
 
-interface Props {
+export interface PracticeFrameProps {
   /**
    * Changes with the item, and with the step inside it. The new one is brought
    * under the header where it has scrolled away, and focus moves to its prompt.
@@ -29,8 +23,10 @@ interface Props {
 
 /**
  * One practice item, laid out as `docs/game-ux-standard.md` orders it: prompt,
- * control, verdict, action row. Æfa and Beita both use it, so the two phases
- * look and move alike.
+ * control, verdict, action row. For an item whose control is fields or a list
+ * of choices; a control with a view of its own (an equation and its atom
+ * table) lays itself out, as the standard says. Written for Reynsluformúlur
+ * and moved here when Útfellingarhvörf needed the same frame.
  *
  * On a phone the four follow one another. On a laptop (`useIsWide`) the prompt
  * is on the left with the verdict under it, and the control and the action row
@@ -58,16 +54,27 @@ export function PracticeFrame({
   control,
   verdict,
   actions,
-}: Props) {
+}: PracticeFrameProps) {
   const wide = useIsWide();
-  // A new item, or a new step of one, starts with its prompt on screen and
-  // focused: the button that brought it has gone, or belongs to the last step.
-  // At any width, as the game's own helper did.
-  const boxRef = useItemTop<HTMLDivElement>(itemKey, { anyWidth: true });
   const promptRef = useRef<HTMLDivElement>(null);
   const controlRef = useRef<HTMLDivElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+
+  // A new item, or a new step of one, starts with its prompt on screen and
+  // focused: the button that brought it has gone, or belongs to the last step.
+  // Where the whole of it fits, from the prompt down to `Athuga`, the page
+  // moves by the least that shows it all, so a step taller than what is left
+  // of a small phone needs no scroll to reach the button. Where it does not
+  // fit, the prompt comes under the top of the screen. At any width, as the
+  // game's own helper did.
+  const shownItem = useRef(itemKey);
+  useLayoutEffect(() => {
+    if (shownItem.current === itemKey) return;
+    shownItem.current = itemKey;
+    revealSpan(actionsRef.current, [promptRef.current], { anyWidth: true });
+    focusTarget(promptRef.current);
+  }, [itemKey]);
 
   // After Athuga: the action row with as much above it as fits (the prompt,
   // else the control, else the verdict), and focus on the verdict, never on
@@ -109,7 +116,6 @@ export function PracticeFrame({
 
   return (
     <div
-      ref={boxRef}
       className={
         wide
           ? 'grid grid-cols-2 items-start gap-6'

@@ -1364,6 +1364,59 @@ _Hand checks_
 - [ ] With a screen reader: after `Athuga` focus is on the verdict (`Niðurstaða`), after
       `Reyna aftur` in the first wrong field, and after a right column on the line that names it.
 
+**Útfellingarhvörf**
+
+_Wording to read_
+
+- [ ] **Æfa, a wrong first try**, which says which of the two answers to look at again:
+      `Fyrra svarið er rétt, en það er önnur regla sem ræður því.`, `Reglan er rétt valin, en fyrra
+svarið ekki. Lestu hana aftur með undantekningunum:` with the rule after it, and `Hvorugt
+svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.`
+- [ ] **Beita's opening page:** the heading `Spáðu fyrir um hvarfið` and `Í hverju dæmi er tveimur
+lausnum hellt saman. Þú spáir í þremur skrefum: myndast botnfall, hvort efnið fellur út og hver
+nettójónajafnan er.` The four `Lykilskref` under it came from the menu unchanged.
+- [ ] **Beita, the reason at a step that has to be right:** `Það myndast botnfall hér: annað efnanna
+sem jónirnar geta myndað er óleysanlegt.` and `KNO₃ er leysanlegt.` with the rule after it.
+- [ ] **Beita, a wrong first equation:** `Þú valdir meðjón. Jón sem er eins fyrir og eftir hvarfið á
+ekki heima í nettójónajöfnunni.`, `Það vantar jón. Botnfallið PbI₂ er úr katjón og anjón, og
+báðar þurfa að vera í jöfnunni.` and `Jónirnar eru réttar en stuðlarnir ekki. Formúla
+botnfallsins, PbI₂, segir hve margar jónir af hvorri gerð þarf.`
+- [ ] **Beita, what the steps behind settled**, printed over the next question: `✓ Botnfall
+myndast.` and `✓ PbI₂ fellur út.` After a second wrong equation: `Rétt jafna:` with the
+      equation.
+- [ ] **Hvers konar hvarf?, after a second wrong try:** `Rétt svar: Útfellingarhvarf.` with the
+      reason after it.
+- [ ] **Headings:** `Helltu saman og sjáðu` (Kanna), `Þrjár jöfnur, ein saga` (Skilja), `Blýnítrat
+og kalíumjoðíð` (Nærmynd). Each was the second half of a longer heading.
+
+_Rulings_
+
+- [ ] **Three blocks left the menu:** the overview paragraph, the "Þú lærir" list and the
+      "Lykilskref" box. The box is now on Beita's opening page. Say if the other two should come
+      back, and where.
+- [ ] **In Beita the two questions with two options have to be right before the next opens.**
+      Before, a wrong answer at any of the three steps ended the scenario with the answer printed.
+      Answered wrong, the student is told why, `Reyna aftur` opens the question again, and the
+      scenario is then not counted, since the second try at two options cannot be wrong. Where no
+      precipitate forms the first question is the whole scenario, so it has one try and the reason
+      comes with the verdict. The standard now says this for any step with two options.
+- [ ] **In Æfa a right second try counts, also when only the first answer (two options) was
+      wrong.** The item is the pair, and the rule has seven options. Say if a second try that only
+      flips the first answer should not count.
+
+_Hand checks_
+
+- [ ] On a phone: one compound in Æfa answered wrong and tried again, and one Beita scenario with
+      each step wrong once. In the browser checks every verdict and its buttons were on screen at
+      360 by 640 and 390 by 664. On the smallest phone (375 by 548) `Athuga` is 12 px under the
+      fold on the one scenario whose equation takes five ions, Ca₃(PO₄)₂.
+- [ ] On a school laptop (1366 by 768): Kanna, Æfa, Beita and Hvers konar hvarf? with nothing
+      scrolled. **Nærmynd still scrolls there**, as before: its picture and its table are taller
+      than the screen, and `Áfram` is under them. Fitting it means moving the table beside the
+      picture and shrinking the picture; say if it should be done.
+- [ ] With a screen reader: in Beita, after `Athuga` on a question that has to be right, focus is
+      on the verdict, and after `Reyna aftur` on the options.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
