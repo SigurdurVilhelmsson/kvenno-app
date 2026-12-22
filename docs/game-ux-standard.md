@@ -93,6 +93,10 @@ is a `max-w-4xl` frame.
 A right answer on the second try counts. One given after the answer was printed does not (mobile-pass
 decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 
+`Athuga` comes back where `Reyna aftur` stood, so `PracticeActions` drops a press on it for 400 ms
+after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
+and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`.
+
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
@@ -120,6 +124,12 @@ button that is renamed (`armKey`, never a `key` that remounts it), so focus stay
 to the next. When the last act opens the fields, focus moves to the group that holds them. A field
 the student fills in is one row: the quantity's name, the field, the unit. The label names the
 quantity alone.
+
+The row is `LabField`. A balance is the shared `BalanceView` (`Practice/LabTools.tsx`), so every
+bench weighs on the same one; a tool a second bench needs moves there too. A bench with two records
+(the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is named by
+its heading. A step that is worked out from numbers, with no tool to show, puts those numbers and
+the formulas where the apparatus was and passes `apparatusLabel`.
 
 A graded bench passes its verdict and its action row to `LabBench` as `feedback` and `actions`. On
 a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row
@@ -195,6 +205,7 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
+| `2-ar/hess-law`             | Varmabekkurinn and its menu card aligned. The levels and Varmamælingar not. |
 | The eight year-3 games      | Menu cards only (`MenuCard`, 2026-11-17).                                   |
 | The other fifteen           | Not yet.                                                                    |
 

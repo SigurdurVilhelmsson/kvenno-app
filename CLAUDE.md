@@ -159,7 +159,9 @@ read it before using any of these. Design: `docs/plans/2026-09-23-vertical-scrol
   laptop pass after it). False in jsdom, so tests see the narrow layout.
 - **`useArmedAfter(ms = 400, key)`** (`utils/armed.ts`) wraps every post-commit Næsta so the
   second tap of a double tap cannot skip the feedback. It grades nothing and shows nothing, so it
-  is not a timer in the no-timers sense.
+  is not a timer in the no-timers sense. **`useArmedSince(ms = 400)`** is the same guard started
+  by `mark()` instead of on mount: `PracticeActions` uses it so the `Athuga` that comes back where
+  `Reyna aftur` stood drops the second tap of a double tap, which would spend the second try.
 - **`TaskStrip` / `PinnedActions`** (`components/PinnedTask/`) wrap the game's own target strip
   and action bar and pin them on a portrait phone only while they take at most 28 % of the
   screen; everywhere else they are `display: contents`. Pinning a screen with a text input throws
@@ -460,12 +462,15 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
+  `LabField` is a field row and `BalanceView` the one balance every bench weighs on
+  (`Practice/LabTools.tsx`); a tool a second bench needs moves there.
 
 On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
 screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
 `ALIGNED` list to the standard; a game joins the list when it is reworked. On 2026-12-22 that is
-`1-ar/stilla-efnajofnur` and the measuring bench in `1-ar/dimensional-analysis`. The other games
-are moved over in the order the courses teach them.
+`1-ar/stilla-efnajofnur` and two benches: Mælibekkurinn in `1-ar/dimensional-analysis` and
+Varmabekkurinn in `2-ar/hess-law`. The other games are moved over in the order the courses teach
+them.
 
 ### Adding a new game
 

@@ -1159,6 +1159,54 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
 
+### C30. Varmabekkurinn: the class lab Tilraun 1, Orka í efnahvörfum, as a bench (2026-12-22)
+
+The last card on Lögmál Hess's menu. It follows the worksheet's second part (NaOH and NH₄NO₃
+dissolved in 100 mL of water in a weighed beaker) on the shared standard. Claude drafted every word.
+
+**Wording to read**
+
+- [ ] **The name `Varmabekkurinn`**, made on the pattern of `Mælibekkurinn`, and the card's
+      description.
+- [ ] **The three predictions** and their explanations: which way the temperature goes for each
+      salt, and whether an open beaker makes the measured value larger or smaller than the accepted
+      one.
+- [ ] **The task lines, the lab-action labels** (`Vigta bikarglasið`, `Setja 100 mL af vatni í
+bikarglasið og vigta`, `Mæla hitastig vatnsins`, `Vigta NaOH`), the field names (`Massi
+vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the worked answers.
+- [ ] **The second record is headed `Úrvinnsla`**, the worksheet's word for its working-out.
+
+**Rulings**
+
+- [ ] **The readings are invented.** NaOH: 4,10 g in 99,60 g of water, 21,5 °C rising to 29,4 °C.
+      NH₄NO₃: 10,02 g in 99,68 g, 21,3 °C falling to 15,9 °C. They come from the accepted values
+      less 8 % of the heat, lost to or gained from the room, so the measured values are −40,7 and
+      +23,7 kJ/mól, 8,1 % and 7,7 % short. Say if the class's results usually land elsewhere.
+- [ ] **Worksheet words against the games'.** The worksheet says `mólarleysnivarmi` and
+      `hvarfvarmi`; the bench says `upplausnarvermi` (the book's word, on the governed `vermi`)
+      and names the worksheet's word once. The worksheet writes `Cs` and `J/g°C`; the bench writes
+      `c(vatn)`, `c(gler)` and `J/(g·°C)`.
+- [ ] **4,18 here and 4,184 in Varmamælingar**, on the same menu. The bench uses the worksheet's
+      constant, the practice the book's. Say if one should give way.
+- [ ] **Lokahiti is the highest reading for NaOH and the lowest for NH₄NO₃**, not the last one. The
+      worksheet says to record `hæsta hitastigið sem lausnin nær` and then to do `alveg eins` with
+      NH₄NO₃, which cools; the bench takes the lowest there. The worksheet has the student watch the
+      thermometer the whole time. The bench shows a reading every 30 seconds instead, which is its
+      own device.
+- [ ] **The sign of ΔH is asked for**, and the percentage is taken by size with either sign.
+- [ ] **The open-beaker prediction** gives away part of the report's discussion of error. Say if it
+      should go.
+- [ ] **Left out:** the worksheet's first part (the hand warmer), and a third run, NaOH(s) into
+      acid, that would make Hess's law at the bench.
+
+**Hand checks**
+
+- [ ] Play it on a phone and on a school laptop (1366 by 768). In the browser checks the action
+      row and the verdict were on screen at 360 by 640 and at 1366 by 768 on every item.
+- [ ] With a keyboard: focus stays on the lab-action button from one act to the next, and moves to
+      the fields when the last act opens them. This was also fixed in Mælibekkurinn.
+- [ ] With a screen reader: the two tables are read as `Mæliblað` and `Úrvinnsla`.
+
 ### C32. The hub and the Námsleiðin lines in the order the courses teach in (2026-12-22)
 
 Siggi ruled on 2026-12-22 that the first-year courses keep their order when the Icelandic book

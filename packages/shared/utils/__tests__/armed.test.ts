@@ -3,7 +3,7 @@ import { createElement, useState } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useArmedAfter } from '../armed';
+import { useArmedAfter, useArmedSince } from '../armed';
 
 let clock = 1000;
 
@@ -98,5 +98,59 @@ describe('useArmedAfter', () => {
     const { getByText } = render(createElement(Loop, { onNext: vi.fn() }));
     fireEvent.click(getByText('Athuga'));
     expect((getByText('Næsta') as HTMLButtonElement).disabled).toBe(false);
+  });
+});
+
+describe('useArmedSince', () => {
+  /** "Reyna aftur", and the Athuga that comes back where it stood. */
+  function Retry({ onCheck }: { onCheck: () => void }) {
+    const [wrong, setWrong] = useState(false);
+    const since = useArmedSince();
+    return createElement(
+      'div',
+      null,
+      wrong
+        ? createElement(
+            'button',
+            {
+              onClick: () => {
+                since.mark();
+                setWrong(false);
+              },
+            },
+            'Reyna aftur'
+          )
+        : createElement(
+            'button',
+            {
+              onClick: since.guard(() => {
+                onCheck();
+                setWrong(true);
+              }),
+            },
+            'Athuga'
+          )
+    );
+  }
+
+  it('takes the first press at once: the clock does not start on mount', () => {
+    const onCheck = vi.fn();
+    const { getByText } = render(createElement(Retry, { onCheck }));
+    fireEvent.click(getByText('Athuga'));
+    expect(onCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a press within 400 ms of the mark, and takes one after it', () => {
+    const onCheck = vi.fn();
+    const { getByText } = render(createElement(Retry, { onCheck }));
+    fireEvent.click(getByText('Athuga'));
+    clock += 1000;
+    fireEvent.click(getByText('Reyna aftur'));
+    clock += 150;
+    fireEvent.click(getByText('Athuga'));
+    expect(onCheck).toHaveBeenCalledTimes(1);
+    clock += 300;
+    fireEvent.click(getByText('Athuga'));
+    expect(onCheck).toHaveBeenCalledTimes(2);
   });
 });

@@ -41,3 +41,31 @@ export function useArmedAfter(
     [ms]
   );
 }
+
+/**
+ * The same guard for a button that takes the place of the one just pressed.
+ * "Reyna aftur" gives way to Athuga where it stood, so the second tap of a
+ * double tap would check the unchanged answer again and spend the second try.
+ * Call `mark()` in the first button's handler and wrap the second's in `guard`.
+ *
+ * Unlike `useArmedAfter` the clock starts only at `mark()`, never on mount, so
+ * a first Athuga is never dropped.
+ */
+export function useArmedSince(ms = 400): {
+  mark: () => void;
+  guard: <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
+} {
+  const since = useRef(Number.NEGATIVE_INFINITY);
+  const mark = useCallback(() => {
+    since.current = now();
+  }, []);
+  const guard = useCallback(
+    <A extends unknown[]>(fn: (...args: A) => void) =>
+      (...args: A) => {
+        if (now() - since.current < ms) return;
+        fn(...args);
+      },
+    [ms]
+  );
+  return { mark, guard };
+}
