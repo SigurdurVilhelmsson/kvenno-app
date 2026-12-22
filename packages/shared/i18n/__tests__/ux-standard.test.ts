@@ -39,6 +39,7 @@ const ALIGNED = [
   '1-ar/reynsluformulur',
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
+  '3-ar/equilibrium-shifter',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */

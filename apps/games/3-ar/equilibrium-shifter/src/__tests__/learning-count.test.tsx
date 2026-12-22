@@ -1,216 +1,228 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import App from '../App';
-import { clockPastNextGuard } from './next-guard-clock';
+import {
+  advance,
+  answer,
+  challengeStress,
+  chooseStress,
+  HINT_GAVE_ANSWER,
+  LEARNING_KEY,
+  openChallenge,
+  openLearning,
+  pick,
+  playSetup,
+  press,
+  savedProblems,
+  seedProblems,
+} from './play';
 import { equilibria } from '../data/equilibria';
-import type { ShiftDirection } from '../types';
-import { calculateShift } from '../utils/le-chatelier';
+import { getStressDescriptionIs } from '../utils/le-chatelier';
 
 /**
  * Points and streaks belong to Keppnishamur only (mobile-pass decision 1 (b), ruled
- * platform-wide). Lærdómshamur already showed none; it also kept a hidden score and streak,
- * and said nothing about how a sitting went.
+ * platform-wide). Lærdómshamur counts instead, and since 2026-12-22 on the shared design:
+ * a run is ten questions, shows where it is in the bar and ends in `N af 10 rétt`, which the
+ * menu keeps (the best run). A run left before its result screen records nothing.
  *
- * Now a Lærdómshamur sitting counts, and the menu shows the last one as `N af M rétt` once the
- * student goes back to it. The same stress on the same equilibrium, answered again after its
- * explanation has shown the answer, is not counted. The first three hint tiers never change the
- * count (mobile-pass decision 2); the fourth states the answer, so an answer given with it open
- * is one the game had shown and is not counted either (Item 1 as applied, call 3, Siggi
- * 2026-10-23). Keppnishamur keeps its points and streak, and has no hints.
+ * What counts: a right answer, on the first try or the second, unless the game had given it.
+ * The first three hints never change the count (mobile-pass decision 2); the fourth states
+ * the answer, so an answer checked with it open is not counted (Item 1 as applied, call 3,
+ * Siggi 2026-10-23). A second wrong try prints the answer and counts nothing.
  *
- * The gate in front of Keppnishamur promises it opens after five problems in Lærdómshamur, but
- * only Keppnishamur wrote the count it reads, so it never opened. Each counted right answer in
- * Lærdómshamur is now a finished problem (mobile-pass decision 101 (a), ruled 2026-10-23): one
- * the game had already shown, the fourth hint tier included, or a wrong one, is not.
+ * Each counted right answer is a finished problem, and five open Keppnishamur, as its card
+ * promises (mobile-pass decision 101 (a), ruled 2026-10-23).
  */
 
-const HINT_GAVE_ANSWER = 'Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.';
-
-const STORAGE_KEY = 'kvenno-chemistry-equilibrium-shifter';
-
 /** Anything that reads as a running score or streak. */
-const SCORE_TEXT = /Stig:|stig!|röð|🔥|Heildarstig/;
+const SCORE_TEXT = /Stig:|\d stig|í röð|Besta röð|🔥|Heildarstig/;
 
-const LABEL: Record<ShiftDirection, RegExp> = {
-  left: /Til vinstri/,
-  right: /Til hægri/,
-  none: /Engin hliðrun/,
-};
+const position = () => screen.getByLabelText(/^\d+ af 10$/).textContent;
 
-const advance = (ms: number) =>
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
-
-/** Put stress `i` of the first equilibrium on it, open `tiers` hint tiers, and answer. */
-function answerStress(i: number, right: boolean, tiers = 0) {
-  fireEvent.click(document.querySelectorAll('.stress-btn')[i]);
-  for (let tier = 1; tier <= tiers; tier++) {
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Vísbending ${tier}/4`) }));
-  }
-  const direction = calculateShift(equilibria[0], equilibria[0].possibleStresses[i]).direction;
-  const pick = right
-    ? direction
-    : (['left', 'right', 'none'] as const).find((d) => d !== direction)!;
-  fireEvent.click(screen.getByRole('button', { name: LABEL[pick] }));
-}
-
-beforeEach(() => {
-  localStorage.clear();
-  vi.useFakeTimers();
-  Element.prototype.scrollIntoView = vi.fn();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  // Every draw lands on the first equilibrium, N₂O₄ ⇌ 2NO₂.
-  vi.spyOn(Math, 'random').mockReturnValue(0);
-});
-// After vi.useFakeTimers() above, which would otherwise replace the clock it spies on.
-clockPastNextGuard();
-
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-  localStorage.clear();
-});
+playSetup();
 
 describe('Lærdómshamur', () => {
-  it('scores nothing, and the menu shows the sitting as N af M rétt by the counting rule', () => {
-    const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Lærdómshamur/ }));
-    advance(300);
+  it('is a run of ten questions, counted by the rule, ending in N af 10 rétt', () => {
+    openLearning();
+    const text = () => document.querySelector('main')!.textContent ?? '';
 
     // 1: right. Counts.
-    answerStress(0, true);
-    expect(container.textContent).not.toMatch(SCORE_TEXT);
+    expect(position()).toBe('1/10');
+    answer(chooseStress(0), true);
+    expect(savedProblems()).toBe(1);
+    expect(text()).not.toMatch(SCORE_TEXT);
 
-    // The same stress again, after its explanation showed the answer: not counted.
-    fireEvent.click(screen.getByRole('button', { name: 'Prófa annað álag' }));
-    answerStress(0, true);
+    // 2: another stress on the same equilibrium, wrong, and left with Næsta.
+    const first = equilibria[0];
+    press('Prófa annað álag');
+    expect(position()).toBe('2/10');
+    // The stress already asked is not offered again.
+    expect(
+      screen.queryByRole('button', { name: getStressDescriptionIs(first.possibleStresses[0]) })
+    ).toBeNull();
+    answer(chooseStress(1), false);
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+    press('Næsta');
+    expect(savedProblems()).toBe(1);
 
-    // 2: wrong.
-    fireEvent.click(screen.getByRole('button', { name: 'Prófa annað álag' }));
-    answerStress(1, false);
-    expect(container.textContent).not.toMatch(SCORE_TEXT);
+    // 3: wrong, then right on the second try. Counts.
+    expect(position()).toBe('3/10');
+    const third = chooseStress(0);
+    answer(third, false);
+    press('Reyna aftur');
+    answer(third, true);
+    expect(savedProblems()).toBe(2);
+    press('Næsta');
 
-    // 3: on the next equilibrium (the same one, as Math.random is pinned), right after the
-    // first three hints. Counts: those tiers never change the count. (This opened all four
-    // until 2026-10-23, when Siggi ruled that the fourth, which states the answer, makes the
-    // answer one the game had shown; the next test holds that.)
-    fireEvent.click(screen.getByRole('button', { name: /Næsta jafnvægi/ }));
-    advance(300);
-    answerStress(2, true, 3);
-    expect(screen.queryByText(HINT_GAVE_ANSWER)).toBeNull();
-    expect(container.textContent).not.toMatch(SCORE_TEXT);
+    // 4: wrong twice. The answer is printed and nothing is counted.
+    const fourth = chooseStress(0);
+    answer(fourth, false);
+    press('Reyna aftur');
+    pick(fourth, false, true);
+    press('Athuga');
+    expect(text()).toMatch(/Rétt svar:/);
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(savedProblems()).toBe(2);
+    press('Næsta');
 
-    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
-    advance(300);
-    expect(screen.getByText('✓ Síðasta lota: 2 af 3 rétt')).toBeTruthy();
-    expect(container.textContent).not.toMatch(SCORE_TEXT);
+    // 5: right after the first three hints. Counts: those never change the count.
+    const fifth = chooseStress(0);
+    for (let n = 0; n < 3; n++) press('Vísbending');
+    expect(text()).not.toMatch(/Rétt svar:/);
+    answer(fifth, true);
+    expect(screen.queryByText(new RegExp(HINT_GAVE_ANSWER))).toBeNull();
+    expect(savedProblems()).toBe(3);
+    press('Næsta');
 
-    // The two counted right answers are finished problems; the repeat and the wrong one are
-    // not. Two of the five the Keppnishamur gate asks for.
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).problemsCompleted).toBe(2);
-    expect(screen.getByText(/Verkefni kláruð: 2/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
-      true
-    );
-    expect(screen.getByText(/\(3 eftir\)/)).toBeTruthy();
-  });
+    // 6: right with the fourth hint open, which states the answer. Not counted, and the
+    // verdict says why.
+    const sixth = chooseStress(0);
+    for (let n = 0; n < 4; n++) press('Vísbending');
+    expect(text()).toMatch(/Rétt svar:/);
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    answer(sixth, true);
+    expect(text()).toContain(HINT_GAVE_ANSWER);
+    expect(savedProblems()).toBe(3);
+    press('Næsta');
 
-  it('does not count an answer the fourth hint tier gave, nor make it a finished problem', () => {
-    const problems = () =>
-      JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{"problemsCompleted":0}').problemsCompleted;
-    const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Lærdómshamur/ }));
-    advance(300);
-
-    // 1: right, no hint. Counts.
-    answerStress(0, true);
-    expect(problems()).toBe(1);
-
-    // 2: right, with every tier open. The fourth tier is the worked answer, so it is not
-    // counted and the feedback says why.
-    fireEvent.click(screen.getByRole('button', { name: 'Prófa annað álag' }));
-    fireEvent.click(document.querySelectorAll('.stress-btn')[1]);
-    for (let tier = 1; tier <= 4; tier++) {
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Vísbending ${tier}/4`) }));
+    // 7 to 10: right. The hints closed with the new question.
+    for (let n = 7; n <= 10; n++) {
+      expect(position()).toBe(`${n}/10`);
+      answer(chooseStress(0), true);
+      expect(text()).not.toContain(HINT_GAVE_ANSWER);
+      if (n < 10) press('Næsta');
     }
-    expect(container.textContent).toMatch(/Rétt svar:/);
-    const direction = calculateShift(equilibria[0], equilibria[0].possibleStresses[1]).direction;
-    fireEvent.click(screen.getByRole('button', { name: LABEL[direction] }));
-    expect(screen.getByText('✅ Rétt!')).toBeTruthy();
-    expect(screen.getByText(HINT_GAVE_ANSWER)).toBeTruthy();
-    expect(problems()).toBe(1);
-
-    // 3: right after the first three tiers. Counts, and says nothing about the hints: the
-    // tiers close with the new stress, so the fourth from answer 2 does not carry over.
-    fireEvent.click(screen.getByRole('button', { name: 'Prófa annað álag' }));
-    answerStress(2, true, 3);
-    expect(screen.queryByText(HINT_GAVE_ANSWER)).toBeNull();
-    expect(problems()).toBe(2);
-
-    // 4: wrong with the fourth tier open. Not counted either, as a wrong repeat is not.
-    fireEvent.click(screen.getByRole('button', { name: 'Prófa annað álag' }));
-    answerStress(3, false, 4);
-    expect(screen.queryByText(HINT_GAVE_ANSWER)).toBeNull();
-    expect(problems()).toBe(2);
-
-    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    // The last question has no other stress to try, only the way to the result.
+    expect(screen.queryByRole('button', { name: 'Prófa annað álag' })).toBeNull();
+    press('Sjá niðurstöður');
     advance(300);
-    expect(screen.getByText('✓ Síðasta lota: 2 af 2 rétt')).toBeTruthy();
-    expect(screen.getByText(/Verkefni kláruð: 2/)).toBeTruthy();
+
+    expect(screen.getByRole('heading', { name: 'Lærdómshamur' })).toBeTruthy();
+    expect(screen.getByText('7 af 10 rétt')).toBeTruthy();
+    expect(text()).not.toMatch(SCORE_TEXT);
+
+    press('Til baka í valmynd');
+    advance(300);
+    expect(screen.getByText('✓ 7 af 10 rétt')).toBeTruthy();
+    expect(screen.getByText(/Verkefni kláruð: 7/)).toBeTruthy();
+    expect(savedProblems()).toBe(7);
   });
 
   it('five right answers open Keppnishamur, as its card promises', () => {
-    render(<App />);
-    expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
-      true
-    );
-    fireEvent.click(screen.getByRole('button', { name: /Lærdómshamur/ }));
-    advance(300);
+    openLearning();
     for (let i = 0; i < 5; i++) {
-      if (i > 0) fireEvent.click(screen.getByRole('button', { name: 'Prófa annað álag' }));
-      answerStress(i, true);
+      answer(chooseStress(0), true);
+      press('Næsta');
     }
-    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    press(/Til baka/);
     advance(300);
 
     expect(screen.getByText(/Verkefni kláruð: 5/)).toBeTruthy();
     const challenge = screen.getByRole('button', { name: /Keppnishamur/ });
     expect(challenge.hasAttribute('disabled')).toBe(false);
-    fireEvent.click(challenge);
+    press(/Keppnishamur/);
     advance(300);
     expect(screen.getByText('Stig: 0')).toBeTruthy();
   });
 
-  it('shows no sitting on the menu before one is played', () => {
+  it('a run left before its result records no result, and keeps its finished problems', () => {
+    openLearning();
+    answer(chooseStress(0), true);
+    press(/Til baka/);
+    advance(300);
+
+    expect(screen.queryByText(/af 10 rétt/)).toBeNull();
+    expect(JSON.parse(localStorage.getItem(LEARNING_KEY) ?? '{}').total).toBeUndefined();
+    expect(screen.getByText(/Verkefni kláruð: 1/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
+      true
+    );
+    expect(screen.getByText(/\(4 eftir\)/)).toBeTruthy();
+  });
+
+  it('shows no run on the menu before one is played', () => {
     render(<App />);
-    expect(screen.queryByText(/síðasta lota/)).toBeNull();
+    expect(screen.queryByText(/af 10 rétt/)).toBeNull();
+    expect(screen.queryByText('✓ Lokið')).toBeNull();
+  });
+
+  it('a sitting saved before the runs had ten questions shows as Lokið', () => {
+    localStorage.setItem(LEARNING_KEY, JSON.stringify({ correct: 2, total: 3 }));
+    render(<App />);
+    expect(screen.getByText('✓ Lokið')).toBeTruthy();
+    expect(screen.queryByText(/2 af 3/)).toBeNull();
+  });
+
+  it('keeps the best run', () => {
+    localStorage.setItem(LEARNING_KEY, JSON.stringify({ correct: 9, total: 10 }));
+    openLearning();
+    for (let n = 1; n <= 10; n++) {
+      answer(chooseStress(0), n <= 2);
+      press(n < 10 ? 'Næsta' : 'Sjá niðurstöður');
+    }
+    advance(300);
+    expect(screen.getByText('2 af 10 rétt')).toBeTruthy();
+    press('Til baka í valmynd');
+    advance(300);
+    expect(screen.getByText('✓ 9 af 10 rétt')).toBeTruthy();
+  });
+
+  it('Æfa aftur starts a new run at 1/10 with nothing counted', () => {
+    openLearning();
+    for (let n = 1; n <= 10; n++) {
+      answer(chooseStress(0), true);
+      press(n < 10 ? 'Næsta' : 'Sjá niðurstöður');
+    }
+    advance(300);
+    expect(screen.getByText('10 af 10 rétt')).toBeTruthy();
+    press('Æfa aftur');
+    advance(300);
+    expect(position()).toBe('1/10');
+    for (let n = 1; n <= 10; n++) {
+      answer(chooseStress(0), false);
+      press(n < 10 ? 'Næsta' : 'Sjá niðurstöður');
+    }
+    advance(300);
+    expect(screen.getByText('0 af 10 rétt')).toBeTruthy();
   });
 });
 
 describe('Keppnishamur', () => {
   it('keeps its points', () => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        currentLevel: 0,
-        problemsCompleted: 5,
-        lastPlayedDate: '2026-01-01T00:00:00.000Z',
-        totalTimeSpent: 0,
-        levelProgress: {},
-      })
-    );
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Keppnishamur/ }));
-    advance(300);
+    openChallenge();
     expect(screen.getByText('Stig: 0')).toBeTruthy();
-
-    const direction = calculateShift(equilibria[0], equilibria[0].possibleStresses[0]).direction;
-    fireEvent.click(screen.getByRole('button', { name: LABEL[direction] }));
-    expect(screen.getByText(/^\+\d+ stig!$/)).toBeTruthy();
+    answer(challengeStress(), true);
+    expect(document.querySelector('.feedback-panel')?.textContent).toMatch(/\+\d+ stig/);
     expect(screen.getByText(/^Stig: [1-9]\d*$/)).toBeTruthy();
+  });
+
+  it('is locked until five problems are finished', () => {
+    seedProblems(4);
+    render(<App />);
+    expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
+      true
+    );
+    expect(screen.getByText(/\(1 eftir\)/)).toBeTruthy();
   });
 });

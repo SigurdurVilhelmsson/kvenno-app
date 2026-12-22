@@ -75,7 +75,15 @@ const UNTOUCHED_LIGHT_SURFACES: Record<string, string> = {
   'from-purple-50 (the page, under the footer)': '#faf5ff',
   '.reactants-side (Hvarfefni)': '#dbeafe',
   '.products-side (Myndefni)': '#fce7f3',
-  '.explanation-box': '#e0e7ff',
+  // The shared design's panels (2026-12-22), which replaced the game's own explanation box.
+  'bg-green-50 (the verdict, right)': '#f0fdf4',
+  'bg-red-50 (the verdict, wrong)': '#fef2f2',
+  'bg-blue-50 (Rökstuðningur, Sameindasjónarhorn)': '#eff6ff',
+  'bg-blue-100': '#dbeafe',
+  'bg-orange-50 (the answer picked)': '#fff7ed',
+  'bg-amber-100': '#fef3c7',
+  'bg-yellow-100': '#fef9c3',
+  'bg-warm-200 (a grey button)': '#e8e4df',
 };
 
 const WARM_TEXT = ['500', '600', '700', '800'].map((n) => `.high-contrast .text-warm-${n}`);

@@ -134,6 +134,21 @@ run that has no second try and no last item, so the row is `Athuga`, then `Næst
 no result screen: the points are on screen all the way and the menu keeps the best run. Points,
 clocks and streaks appear nowhere else.
 
+A timed round of a fixed length is the one difference (Jafnvægisstjóri's ten questions): its bar
+shows the position, its last `Næsta` reads `Sjá niðurstöður`, and it ends in the result screen
+with the round's points on a line under the count. The clock stops while a verdict shows, and
+nothing in a timed mode moves on by itself: a screen that changes without a press is an interface
+of its own. Running out of time is a wrong answer whose reason says so.
+
+**A question the student sets up** (Jafnvægisstjóri's Lærdómshamur). Where the student first
+chooses what to do to the system, the choices are a grey list under the system. Choosing one
+replaces the list with the question, its answers and `Athuga`, and focus moves to the question. A
+game's button for the next question on the same material (`Prófa annað álag`) is grey, stands
+under the action row and uses one of the run's items. Everything that draws the answer (a
+highlighted side, an arrow, a later frame of a picture, a panel of numbers) waits until the answer
+is out, so a first wrong verdict cannot be read off the screen around it. A picture that shows a
+direction does it in the game's own colours, never in green or red.
+
 **A lab bench** (`LabBench`, `LabRecord`). A virtual experiment has three regions, always in this
 order on a phone and with the controls beside the apparatus on a laptop:
 
@@ -248,7 +263,8 @@ to the count.
 | `2-ar/hess-law`             | Varmabekkurinn and its menu card aligned. The levels and Varmamælingar not. |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.  |
-| The other six year-3 games  | Menu cards only (`MenuCard`, 2026-11-17).                                   |
+| `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.            |
+| The other five year-3 games | Menu cards only (`MenuCard`, 2026-11-17).                                   |
 | The other fourteen          | Not yet.                                                                    |
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
@@ -259,4 +275,5 @@ game changes once and not twice.
 `Sjá hvað gerist`, `Spáin stóðst`, `Spáin stóðst ekki`, `Hér sést hvað gerist þegar þú hefur spáð.`,
 `Mæliblað`, `Æfa aftur` and the eyebrow `Tilraun` were drafted on 2026-12-22 and wait for a
 teacher's read (`docs/REVIEW-QUEUE.md` C29). `Fyrra skref` without its arrow and the bar title
-`Keppnishamur: Stig N` came with Gaslögmál the same day (C33).
+`Keppnishamur: Stig N` came with Gaslögmál the same day (C33), and each Year-3 game's new wording
+is listed in its own block there.
