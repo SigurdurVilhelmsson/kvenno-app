@@ -299,7 +299,7 @@ to the count.
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
 | `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
 | `1-ar/molmassi`             | Kanna (four predictions, Mólvogin) and its card aligned. Stig 1 to 3 not.  |
-| `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.  |
+| `2-ar/hess-law`             | Kanna, Varmabekkurinn, Tvær leiðir aligned. Levels and Varmamælingar not.  |
 | `2-ar/organic-nomenclature` | Lengsta keðjan and its menu card aligned. The three levels are not.        |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |

@@ -157,6 +157,29 @@ const VARMABEKKUR_TO_HEAT = [...VARMABEKKUR_TO_READINGS, ...varmabekkurAnswer(2)
 const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)];
 const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
 const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
+/**
+ * Tvær leiðir in the same game: Varmabekkurinn's steps, with three measurements
+ * to a run. Hvarf 2, the value the law gives for hvarf 3, then hvarf 3.
+ */
+const TVAER_LEIDIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="tvaerleidir"]' }];
+const TVAER_LEIDIR_MEASURE: ScreenStep[] = VARMABEKKUR_MEASURE.slice(0, 6);
+const TVAER_LEIDIR_TO_MIXING = [
+  ...TVAER_LEIDIR_OPEN,
+  ...TVAER_LEIDIR_MEASURE,
+  ...varmabekkurAnswer(1),
+];
+const TVAER_LEIDIR_TO_READINGS = [...TVAER_LEIDIR_TO_MIXING, ...VARMABEKKUR_PREDICT];
+const TVAER_LEIDIR_TO_HEAT = [...TVAER_LEIDIR_TO_READINGS, ...varmabekkurAnswer(2)];
+const TVAER_LEIDIR_TO_SUM = [...TVAER_LEIDIR_TO_HEAT, ...varmabekkurAnswer(2)];
+const TVAER_LEIDIR_TO_DIRECT = [...TVAER_LEIDIR_TO_SUM, ...varmabekkurAnswer(1)];
+const TVAER_LEIDIR_TO_WARMING = [
+  ...TVAER_LEIDIR_TO_DIRECT,
+  ...TVAER_LEIDIR_MEASURE,
+  ...varmabekkurAnswer(1),
+];
+const TVAER_LEIDIR_TO_DIRECT_READINGS = [...TVAER_LEIDIR_TO_WARMING, ...VARMABEKKUR_PREDICT];
+const TVAER_LEIDIR_TO_DIRECT_HEAT = [...TVAER_LEIDIR_TO_DIRECT_READINGS, ...varmabekkurAnswer(2)];
+const TVAER_LEIDIR_TO_COMPARE = [...TVAER_LEIDIR_TO_DIRECT_HEAT, ...varmabekkurAnswer(2)];
 /** Kanna in the same game: five predictions, each answered and left with Áfram. */
 const HESS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
 const hessKannaPast = (steps: number): ScreenStep[] => [
@@ -4270,6 +4293,146 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...VARMABEKKUR_MEASURE,
         SETTLE,
       ],
+    },
+    {
+      name: 'Tvær leiðir — hvarf 1 á Mæliblaðinu, ekkert mælt',
+      steps: [...TVAER_LEIDIR_OPEN, SETTLE],
+    },
+    {
+      name: 'Tvær leiðir — hvarf 2 vigtað',
+      steps: [...TVAER_LEIDIR_OPEN, ...TVAER_LEIDIR_MEASURE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The NaOH solution without the acid: wrong, and the longest hint.
+        answer: [{ fill: [varmabekkurField(1), '103,70'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — spá um blöndun',
+      steps: [...TVAER_LEIDIR_TO_MIXING, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Tvær leiðir — lokahiti og ΔT í hvarfi 2',
+      steps: [...TVAER_LEIDIR_TO_READINGS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The last reading, not the highest.
+        answer: [{ fill: [varmabekkurField(1), '27,9'] }, { fill: [varmabekkurField(2), '6,5'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-readings]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — varmi og ΔH í hvarfi 2',
+      steps: [...TVAER_LEIDIR_TO_HEAT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The solution alone, and the size of ΔH without its sign.
+        answer: [{ fill: [varmabekkurField(1), '4845'] }, { fill: [varmabekkurField(2), '53,7'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — ΔH₃ samkvæmt lögmáli Hess',
+      steps: [...TVAER_LEIDIR_TO_SUM, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The two values subtracted.
+        answer: [{ fill: [varmabekkurField(1), '13,0'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        // The picture of the two routes prints the two values the answer is made of.
+        together: [[{ css: '[data-route-diagram]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — hvarf 3 vigtað',
+      steps: [...TVAER_LEIDIR_TO_DIRECT, ...TVAER_LEIDIR_MEASURE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The diluted acid without the NaOH.
+        answer: [{ fill: [varmabekkurField(1), '161,50'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — spá um hitabreytinguna',
+      steps: [...TVAER_LEIDIR_TO_WARMING, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Tvær leiðir — lokahiti og ΔT í hvarfi 3',
+      steps: [...TVAER_LEIDIR_TO_DIRECT_READINGS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The last reading, not the highest.
+        answer: [{ fill: [varmabekkurField(1), '32,8'] }, { fill: [varmabekkurField(2), '11,2'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-readings]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — varmi og ΔH í hvarfi 3',
+      steps: [...TVAER_LEIDIR_TO_DIRECT_HEAT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Divided by the moles of acid, which is in excess.
+        answer: [{ fill: [varmabekkurField(1), '9439'] }, { fill: [varmabekkurField(2), '-78,7'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — munur á leiðunum í prósentum',
+      steps: [...TVAER_LEIDIR_TO_COMPARE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The ratio, not the percentage.
+        answer: [{ fill: [varmabekkurField(1), '-0,024'] }],
+        verdict: { css: '.feedback-panel' },
+        // The last item of the bench.
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
     },
   ],
   '2-ar/kinetics': [

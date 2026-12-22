@@ -23,7 +23,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { BeakerView, ReadingsTable } from './VarmabekkurApparatus';
+import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
 import {
   BENCH_ITEMS,
   C_GLASS,
@@ -92,27 +92,6 @@ const WORK_COLUMNS = [
   { key: 'dh', label: 'ΔH (kJ/mól)' },
   { key: 'munur', label: 'Munur (%)' },
 ];
-
-/** A few named numbers or formulas, where a station has no tools to show. */
-function Given({ lines, formulas }: { lines: [string, string][]; formulas: string[] }) {
-  return (
-    <div className="space-y-3 phone:space-y-2" data-given>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-warm-800">
-        {lines.map(([name, value]) => (
-          <div key={name} className="contents">
-            <dt className="font-semibold text-warm-700">{name}</dt>
-            <dd className="tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul className="space-y-1 rounded-lg border-2 border-warm-200 bg-warm-50 p-3 text-sm font-semibold text-warm-800 phone:p-2">
-        {formulas.map((formula) => (
-          <li key={formula}>{formula}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 interface Props {
   onBack: () => void;
