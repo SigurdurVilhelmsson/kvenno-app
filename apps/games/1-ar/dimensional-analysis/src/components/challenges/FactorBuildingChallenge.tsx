@@ -190,7 +190,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
               }}
               className="mt-4 w-full text-sm text-warm-500 hover:text-warm-700"
             >
-              Byrja upp á nýtt
+              Hreinsa
             </button>
           )}
         </div>

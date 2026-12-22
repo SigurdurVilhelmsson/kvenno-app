@@ -27,8 +27,6 @@ import { Level2 } from '../components/Level2';
 const CORRECT = '1 g1000 mg';
 const INVERTED = '1000 mg1 g';
 
-const STARTED = { problemsCompleted: 0, finalAnswersCorrect: 0, mastered: false };
-
 function pool() {
   return document.querySelector('.items-pool') as HTMLElement;
 }
@@ -85,7 +83,7 @@ function toDragMode() {
 }
 function submit(answer: string) {
   fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: answer } });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
 function renderLevel() {
   const onCorrect = vi.fn();
@@ -94,11 +92,11 @@ function renderLevel() {
     <Level2
       onComplete={vi.fn()}
       onBack={vi.fn()}
-      initialProgress={{ ...STARTED }}
       onCorrectAnswer={onCorrect}
       onIncorrectAnswer={onIncorrect}
     />
   );
+  fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
   return { onCorrect, onIncorrect };
 }
 
@@ -178,7 +176,7 @@ describe('Level 2 — switching mode keeps one chain', () => {
     expect(itemsIn(pool())).toContain(INVERTED);
     // Nothing left to grade, so there is nothing to submit.
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: '0,5' } });
-    expect(screen.getByRole('button', { name: /Athuga svar/ })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
   });
 });
 

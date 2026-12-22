@@ -22,16 +22,25 @@ import { Temperature } from './components/Temperature';
 import { gameTranslations } from './i18n';
 
 interface Progress {
+  /** Levels finished before a level reported a count: their cards read `Lokið`. */
   completed: number[];
-  /** The latest run of the Hitastig practice, kept apart from the levels. */
+  /** The best run of each level, as `N af M rétt` (`resultLabel`). */
+  level0Correct?: number;
+  level0Total?: number;
+  level2Correct?: number;
+  level2Total?: number;
+  level3Correct?: number;
+  level3Total?: number;
+  /** The best run of each practice and of the bench, kept apart from the levels. */
   temperatureCorrect?: number;
   temperatureTotal?: number;
   accuracyCorrect?: number;
   accuracyTotal?: number;
-  /** The latest run of Mælibekkurinn, the bench for the density lab. */
   maelibekkurCorrect?: number;
   maelibekkurTotal?: number;
 }
+
+type CountedSection = 'level0' | 'level2' | 'level3' | 'temperature' | 'accuracy' | 'maelibekkur';
 
 /**
  * Main application component for Dimensional Analysis Game
@@ -49,6 +58,23 @@ function App() {
   // On one line: `level1-wording.test.tsx` reads this call out of the source.
   const level1Text = t('levels.level1.description', 'Sjónrænn lærdómur – engir útreikningar');
 
+  /** A counted section is recorded as its result screen opens; the best run is kept. */
+  const recordCount = (key: CountedSection, correct: number, total: number) => {
+    // A count out of another total (a run of another length) is not comparable.
+    const best = progress[`${key}Total`] === total ? (progress[`${key}Correct`] ?? 0) : 0;
+    updateProgress({
+      [`${key}Correct`]: Math.max(best, correct),
+      [`${key}Total`]: total,
+    } as Partial<Progress>);
+  };
+
+  /** `N af M rétt`, or `Lokið` for a level finished before counts were kept. */
+  const levelResult = (level: 0 | 2 | 3): string | null => {
+    const total = progress[`level${level}Total`];
+    if (total !== undefined) return resultLabel(progress[`level${level}Correct`] ?? 0, total);
+    return completedLevels.includes(level) ? resultLabel() : null;
+  };
+
   const markCompleted = useCallback(
     (level: number) => {
       if (completedLevels.includes(level)) return;
@@ -63,7 +89,11 @@ function App() {
   // done is revealed and focused instead. A section starts at its top on a laptop
   // too: the last cards are below the fold there, and a section opened from them
   // kept the menu's scroll, with its title under the header.
-  const nextLevel = [0, 1, 2, 3].find((level) => !completedLevels.includes(level));
+  // A level is done once it is in `completed` (Stig 1, and old saves) or has a count.
+  const levelDone = (level: number) =>
+    completedLevels.includes(level) ||
+    (level !== 1 && progress[`level${level as 0 | 2 | 3}Total`] !== undefined);
+  const nextLevel = [0, 1, 2, 3].find((level) => !levelDone(level));
   useScreenTop(screen, {
     anyWidth: screen !== 'menu',
     target: () =>
@@ -74,14 +104,24 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/1-ar/games/"
-        gameTitle={t('game.title')}
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      {/* The site header is the menu's. A section screen has one bar, its
+          `SectionBar`, and so one way back; it also starts at the top of the
+          window, which is part of what lets a laptop show a verdict and its
+          action row without scrolling. */}
+      {screen === 'menu' && (
+        <Header
+          variant="game"
+          backHref="/efnafraedi/1-ar/games/"
+          gameTitle={t('game.title')}
+          authSlot={
+            <LanguageSwitcher
+              language={language}
+              onLanguageChange={setLanguage}
+              variant="compact"
+            />
+          }
+        />
+      )}
       <div className="min-h-screen">
         {/* Accessibility Skip Link */}
         <a href="#main-content" className="skip-link">
@@ -112,7 +152,7 @@ function App() {
                   onClick={() => setScreen('level0')}
                   title={`${levelWord} 0: Markverðir stafir`}
                   description="Hversu nákvæm er mælingin — og hvernig skrifarðu það niður"
-                  result={completedLevels.includes(0) ? resultLabel() : null}
+                  result={levelResult(0)}
                 />
                 <MenuCard
                   tone={2}
@@ -130,7 +170,7 @@ function App() {
                   onClick={() => setScreen('level2')}
                   title={`${levelWord} 2: ${t('levels.level2.name', 'Beiting')}`}
                   description={t('levels.level2.description', 'Byggja umbreytingarkeðjur')}
-                  result={completedLevels.includes(2) ? resultLabel() : null}
+                  result={levelResult(2)}
                 />
                 <MenuCard
                   tone={4}
@@ -139,7 +179,7 @@ function App() {
                   onClick={() => setScreen('level3')}
                   title={`${levelWord} 3: ${t('levels.level3.name', 'Útreikningar')}`}
                   description={t('levels.level3.description', 'Fullir útreikningar með formúlum')}
-                  result={completedLevels.includes(3) ? resultLabel() : null}
+                  result={levelResult(3)}
                 />
 
                 {/* Practice beside the levels, not a level (year-1 plan item 14):
@@ -214,67 +254,46 @@ function App() {
           {/* Level Screens */}
           {screen === 'level0' && (
             <Level0SigFigs
-              onComplete={(levelProgress) => {
-                if (levelProgress.mastered) markCompleted(0);
-                setScreen('menu');
-              }}
+              onComplete={(correct, total) => recordCount('level0', correct, total)}
               onBack={() => setScreen('menu')}
             />
           )}
 
           {screen === 'level1' && (
             <Level1Conceptual
-              onComplete={(levelProgress) => {
-                if (levelProgress.mastered) markCompleted(1);
-                setScreen('menu');
-              }}
+              onComplete={() => markCompleted(1)}
               onBack={() => setScreen('menu')}
-              initialProgress={undefined}
             />
           )}
 
           {screen === 'level2' && (
             <Level2
-              onComplete={(levelProgress) => {
-                if (levelProgress.mastered) markCompleted(2);
-                setScreen('menu');
-              }}
+              onComplete={(correct, total) => recordCount('level2', correct, total)}
               onBack={() => setScreen('menu')}
-              initialProgress={undefined}
             />
           )}
 
           {screen === 'level3' && (
             <Level3
-              onComplete={(levelProgress) => {
-                if (levelProgress.mastered) markCompleted(3);
-                setScreen('menu');
-              }}
+              onComplete={(correct, total) => recordCount('level3', correct, total)}
               onBack={() => setScreen('menu')}
-              initialProgress={undefined}
             />
           )}
           {screen === 'temperature' && (
             <Temperature
-              onComplete={(correct, total) =>
-                updateProgress({ temperatureCorrect: correct, temperatureTotal: total })
-              }
+              onComplete={(correct, total) => recordCount('temperature', correct, total)}
               onBack={() => setScreen('menu')}
             />
           )}
           {screen === 'accuracy' && (
             <Accuracy
-              onComplete={(correct, total) =>
-                updateProgress({ accuracyCorrect: correct, accuracyTotal: total })
-              }
+              onComplete={(correct, total) => recordCount('accuracy', correct, total)}
               onBack={() => setScreen('menu')}
             />
           )}
           {screen === 'maelibekkur' && (
             <Maelibekkur
-              onComplete={(correct, total) =>
-                updateProgress({ maelibekkurCorrect: correct, maelibekkurTotal: total })
-              }
+              onComplete={(correct, total) => recordCount('maelibekkur', correct, total)}
               onBack={() => setScreen('menu')}
             />
           )}

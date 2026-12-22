@@ -45,6 +45,7 @@ const ALIGNED = [
   '1-ar/reynsluformulur',
   '1-ar/utfellingarhvorf',
   '1-ar/lausnir',
+  '1-ar/dimensional-analysis',
   // Year 2
   // Year 3
   '3-ar/gas-law-challenge',
@@ -54,7 +55,6 @@ const ALIGNED = [
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
 const ALIGNED_FILES: string[] = [
-  '1-ar/dimensional-analysis/src/components/Maelibekkur.tsx',
   '2-ar/hess-law/src/components/Varmabekkur.tsx',
   '2-ar/hess-law/src/components/KannaScreen.tsx',
   '2-ar/hess-law/src/components/KannaViews.tsx',
