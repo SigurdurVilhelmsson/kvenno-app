@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Header, LanguageSwitcher, ErrorBoundary } from '@shared/components';
+import { Header, LanguageSwitcher, ErrorBoundary, MoreGamesLink } from '@shared/components';
 import { useGameI18n } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
@@ -197,7 +197,7 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header
         variant="game"
-        backHref="/efnafraedi/2-ar/"
+        backHref="/efnafraedi/2-ar/games/"
         gameTitle="Lögmál Hess"
         authSlot={
           <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
@@ -380,6 +380,7 @@ function App() {
             nafnagift
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 5 — Efnafræði 2e</div>
+          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
         </div>
       </div>
     </div>

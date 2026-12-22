@@ -4,6 +4,8 @@ export type { HeaderVariant } from './Header';
 export { Breadcrumbs } from './Breadcrumbs';
 export type { BreadcrumbItem } from './Breadcrumbs';
 export { Footer } from './Footer';
+export { MoreGamesLink } from './MoreGamesLink';
+export type { MoreGamesLinkProps } from './MoreGamesLink';
 export { BottomNav } from './BottomNav';
 export type { BottomNavProps } from './BottomNav';
 

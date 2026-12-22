@@ -75,6 +75,7 @@ vi.mock('@shared/components', () => ({
     <div data-testid="language-switcher">Lang: {props.language}</div>
   ),
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
 }));
 
 vi.mock('../components/Level1', () => ({
@@ -256,12 +257,12 @@ describe('Nafnakerfid App', () => {
     expect(container.textContent).not.toContain('óháð tungumáli');
   });
 
-  it('renders the game header with back link to year hub', () => {
+  it('renders the game header with a link to the list of games', () => {
     render(<App />);
     const header = screen.getByTestId('game-header');
     expect(header).toBeDefined();
     const backLink = screen.getByTestId('back-link');
     expect(backLink).toBeDefined();
-    expect(backLink.getAttribute('href')).toBe('/efnafraedi/1-ar/');
+    expect(backLink.getAttribute('href')).toBe('/efnafraedi/1-ar/games/');
   });
 });

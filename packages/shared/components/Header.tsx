@@ -34,7 +34,10 @@ interface HeaderProps {
   activeTrack?: string;
   /** Back link URL (used in game variant) */
   backHref?: string;
-  /** Back link label (used in game variant) */
+  /**
+   * Back control label (game variant). Defaults to `Fleiri leikir` for a link out to
+   * `backHref`, the list of games, and to `Til baka` otherwise.
+   */
   backLabel?: string;
   /**
    * Game variant: go back inside the game rather than leave it. When given, the
@@ -59,11 +62,12 @@ export const Header: React.FC<HeaderProps> = ({
   variant = 'default',
   activeTrack,
   backHref,
-  backLabel = 'Til baka',
+  backLabel,
   onBack,
   gameTitle,
 }) => {
   if (variant === 'game') {
+    const label = backLabel ?? (backHref && !onBack ? 'Fleiri leikir' : 'Til baka');
     // Phone notes. On a short landscape screen the header scrolls away rather
     // than holding 56 of ~360 px. Below `sm` the back link is the bare arrow,
     // so it is widened to a 44 px target and pulled left by the added
@@ -78,14 +82,14 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14">
             {onBack ? (
-              <button type="button" onClick={onBack} className={backClass} aria-label={backLabel}>
+              <button type="button" onClick={onBack} className={backClass} aria-label={label}>
                 <ArrowLeft size={18} />
-                <span className="hidden sm:inline">{backLabel}</span>
+                <span className="hidden sm:inline">{label}</span>
               </button>
             ) : (
-              <a href={backHref ?? '/'} className={backClass} aria-label={backLabel}>
+              <a href={backHref ?? '/'} className={backClass} aria-label={label}>
                 <ArrowLeft size={18} />
-                <span className="hidden sm:inline">{backLabel}</span>
+                <span className="hidden sm:inline">{label}</span>
               </a>
             )}
             {gameTitle && (
