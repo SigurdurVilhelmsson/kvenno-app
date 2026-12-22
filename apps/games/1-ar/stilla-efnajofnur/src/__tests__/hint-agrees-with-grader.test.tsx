@@ -85,15 +85,16 @@ describe('Stig 3 hint', () => {
         expect(document.body.textContent).toMatch(/ekki í lægstu heilu tölum/);
       } else {
         fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-        expect(document.body.textContent).toMatch(/Rétt! Efnajafnan er stillt/);
+        expect(document.body.textContent).toMatch(/Rétt!.*Efnajafnan er stillt/);
       }
 
-      fireEvent.click(screen.getByRole('button', { name: /Næsta efnajafna|Sjá niðurstöður/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Næsta$|Sjá niðurstöður/ }));
     }
 
     // Fe + H₂O and Al + Fe₂O₃ both double within the steppers' range; without
     // them the doubled branch would pass vacuously.
     expect(doubledSeen).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Niðurstöður')).toBeTruthy();
+    // The result screen: `N af M rétt`.
+    expect(document.querySelector('[data-result]')?.textContent).toMatch(/^\d+ af \d+ rétt$/);
   });
 });

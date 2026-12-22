@@ -38,6 +38,38 @@ significant-figure panel on Stig 3's synthesis items is feedback only; it is not
 The menu shows `Lokið` under a mastered level and nothing else. Progress is `{ completed: number[] }`
 under the localStorage key `dimensional-analysis-progress` (`useGameProgress` in `App.tsx`).
 
+## Mælibekkurinn (2026-12-22)
+
+The last card on the menu, badged `Tilraun`: a virtual version of the spring course's Tilraun 1,
+Eðlismassi, to do before the lab (`components/Maelibekkur.tsx`, `MaelibekkurApparatus.tsx`,
+`data/maelibekkur.ts`). It is the first screen built on the shared `LabBench` of
+`docs/game-ux-standard.md`, and its two `Mæliblað` tables carry **the columns of the paper
+worksheet**, in the worksheet's words.
+
+Fourteen steps, twelve of them counted:
+
+1. a prediction: read a cylinder from above, level or below (`PredictionStep`, not counted);
+2. read the larger cylinder, which only counts with the eye level with the surface;
+3. the smallest division and the uncertainty (± half of it) of the ruler, both cylinders and the
+   balance, filling the worksheet's first table;
+4. a prediction: does a balance that is not zeroed spoil a mass found by difference (not counted);
+5. water, aluminium, copper and lead: three lab actions each (`LabAction`), then the mass, the
+   volume and the density, graded on the value **and** on the figures the measurements allow
+   (`gradeWritten`, with Stig 0's `sigFigsAfterMultiply` and `decimalPlacesAfterAdd`);
+6. the error of the aluminium result against the listed value, by the worksheet's formula;
+7. two unit conversions from the worksheet's questions (g/cm³ to g/L and to kg/m³).
+
+Every number shown is derived in `data/maelibekkur.ts` from the readings (`massOf`, `volumeOf`,
+`densityOf`, `errorOf`); nothing is stored as an answer. A wrong first try gets a second, as in
+every practice on the standard. The drawings take their scale lines from the same data
+(`scaleLines`), so a picture cannot disagree with the division asked for. `maelibekkur-data.test.ts`
+and `maelibekkur.test.tsx` hold it, the second by playing the bench through its buttons. The
+readings are invented to be plausible and the wording is Claude's (`docs/REVIEW-QUEUE.md` C29).
+
+**The menu is `MenuCard`s since the same day**, in the standard's order: the four levels, the
+practices `Hitastig` and `Hittni og nákvæmni` badged `Æfing`, then the bench. The levels themselves
+are not yet on the standard.
+
 ## Stig 0 — Markverðir stafir
 
 Added 2026-09-19 on Siggi's ruling that significant figures live **inside Einingagreining**, not in a

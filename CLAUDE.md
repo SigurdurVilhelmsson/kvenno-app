@@ -434,6 +434,27 @@ Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn �
 
 ## Development Guidelines
 
+### One interface for every game and lab: `docs/game-ux-standard.md`
+
+**Read it before building or reworking any game screen** (Siggi, 2026-12-22: all labs and games get
+one consistent design, so a student thinks about the chemistry and not the interface). It fixes the
+three kinds of screen, the words on every button, the colours and the order on the page, and the
+shared parts in `packages/shared/components/Practice/` build them:
+
+- `MenuCard` (menu), `SectionBar` (every section screen), `ResultScreen` (`N af M rétt`).
+- `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
+  `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an
+  `Athuga`, `Næsta` or `Reyna aftur` button by hand.
+- `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
+- `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
+  the paper worksheet the class fills in, and it uses that lab's substances and tools.
+
+On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
+screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
+`ALIGNED` list to the standard; a game joins the list when it is reworked. On 2026-12-22 that is
+`1-ar/stilla-efnajofnur` and the measuring bench in `1-ar/dimensional-analysis`. The other games
+are moved over in the order the courses teach them.
+
 ### Adding a new game
 
 1. Create `apps/games/[year]/[game-name]/` following existing game pattern

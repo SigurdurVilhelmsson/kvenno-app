@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseFormula } from '@shared/utils';
 
@@ -111,7 +111,7 @@ describe('the screen', () => {
         for (const s of r[side])
           fireEvent.click(within(group).getByRole('button', { name: label(s.formula, s.state) }));
       }
-      fireEvent.click(screen.getByRole('button', { name: 'Athuga efnin' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
       for (const s of [...r.reactants, ...r.products]) {
         const up = screen.getByRole('button', {
           name: `Hækka stuðul ${label(s.formula, s.state)}`,
@@ -122,8 +122,153 @@ describe('the screen', () => {
       expect(screen.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain(
         equationText(r)
       );
-      fireEvent.click(screen.getByRole('button', { name: /Næsta lýsing|Sjá niðurstöður/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Næsta$|Sjá niðurstöður/ }));
     }
     expect(onComplete).toHaveBeenCalledWith(DESCRIPTION_ITEMS, DESCRIPTION_ITEMS);
+  });
+});
+
+/**
+ * Each step has one second try, as every practice loop has
+ * (docs/game-ux-standard.md). These play the first item several ways and the
+ * rest right, and read the count the run reports.
+ */
+describe('the second try', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const current = () => {
+    const text = document.querySelector('[data-item-start] p')!.textContent;
+    return DESCRIBED_REACTIONS.find((x) => x.description === text)!;
+  };
+  const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+  const verdict = () => screen.getByRole('group', { name: 'Niðurstaða' }).textContent ?? '';
+
+  function pickRight(r = current()) {
+    for (const [side, heading] of [
+      ['reactants', 'Hvarfefni (vinstra megin)'],
+      ['products', 'Myndefni (hægra megin)'],
+    ] as const) {
+      const group = screen.getByRole('group', { name: heading });
+      for (const s of r[side])
+        fireEvent.click(within(group).getByRole('button', { name: label(s.formula, s.state) }));
+    }
+    press('Athuga');
+  }
+
+  /** One wrong pick: the reactants' chips chosen on the products' side too few. */
+  function pickWrong() {
+    const r = current();
+    const group = (heading: string) => screen.getByRole('group', { name: heading });
+    const first = r.reactants[0];
+    fireEvent.click(
+      within(group('Hvarfefni (vinstra megin)')).getByRole('button', {
+        name: label(first.formula, first.state),
+      })
+    );
+    const decoy = chipsFor(r, 'products').find(
+      (chip) => !r.products.some((s) => label(s.formula, s.state) === chip)
+    )!;
+    fireEvent.click(within(group('Myndefni (hægra megin)')).getByRole('button', { name: decoy }));
+    press('Athuga');
+    expect(verdict()).toMatch(/Rangt/);
+    press('Reyna aftur');
+    // Clear what was picked, so the right set can be chosen cleanly.
+    for (const pressed of screen.getAllByRole('button', { pressed: true }))
+      fireEvent.click(pressed);
+  }
+
+  function balanceRight(r = current()) {
+    for (const s of [...r.reactants, ...r.products]) {
+      const up = screen.getByRole('button', { name: `Hækka stuðul ${label(s.formula, s.state)}` });
+      const spin = screen.getByRole('spinbutton', { name: `Stuðull ${label(s.formula, s.state)}` });
+      while (Number(spin.getAttribute('aria-valuenow')) < s.coefficient) fireEvent.click(up);
+    }
+    press('Athuga');
+  }
+
+  /** A wrong set of coefficients: the first one a step too high. */
+  function balanceWrong(r = current()) {
+    const s = r.reactants[0];
+    const name = label(s.formula, s.state);
+    const spin = screen.getByRole('spinbutton', { name: `Stuðull ${name}` });
+    const up = screen.getByRole('button', { name: `Hækka stuðul ${name}` });
+    while (Number(spin.getAttribute('aria-valuenow')) <= s.coefficient) fireEvent.click(up);
+    press('Athuga');
+  }
+
+  function finishRest() {
+    for (let q = 1; q < DESCRIPTION_ITEMS; q++) {
+      pickRight();
+      balanceRight();
+      press(/^Næsta$|Sjá niðurstöður/);
+    }
+  }
+
+  it('keeps the equation back after a first wrong set of coefficients, and counts a right second try', () => {
+    const onComplete = vi.fn();
+    render(<FromDescription onComplete={onComplete} onBack={vi.fn()} />);
+    const r = current();
+    pickRight(r);
+    balanceWrong(r);
+    expect(verdict()).toMatch(/Rangt/);
+    expect(verdict()).not.toContain('Rétt jafna');
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+
+    press('Reyna aftur');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    // The second try starts from the student's own coefficients.
+    const first = r.reactants[0];
+    expect(
+      Number(
+        screen
+          .getByRole('spinbutton', { name: `Stuðull ${label(first.formula, first.state)}` })
+          .getAttribute('aria-valuenow')
+      )
+    ).toBe(first.coefficient + 1);
+    fireEvent.click(
+      screen.getByRole('button', { name: `Lækka stuðul ${label(first.formula, first.state)}` })
+    );
+    balanceRight(r);
+    expect(verdict()).toMatch(/Rétt!/);
+    press('Næsta');
+    finishRest();
+    expect(onComplete).toHaveBeenCalledWith(DESCRIPTION_ITEMS, DESCRIPTION_ITEMS);
+  });
+
+  it('prints the equation after a second wrong set, offers only Næsta and does not count', () => {
+    const onComplete = vi.fn();
+    render(<FromDescription onComplete={onComplete} onBack={vi.fn()} />);
+    const r = current();
+    pickRight(r);
+    balanceWrong(r);
+    press('Reyna aftur');
+    press('Athuga');
+    expect(verdict()).toContain(`Rétt jafna: ${equationText(r)}`);
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    press('Næsta');
+    finishRest();
+    expect(onComplete).toHaveBeenCalledWith(DESCRIPTION_ITEMS - 1, DESCRIPTION_ITEMS);
+  });
+
+  it('counts the substances right on the second try, and not on the third', () => {
+    for (const [wrongPicks, counted] of [
+      [1, true],
+      [2, false],
+    ] as const) {
+      const onComplete = vi.fn();
+      render(<FromDescription onComplete={onComplete} onBack={vi.fn()} />);
+      for (let i = 0; i < wrongPicks; i++) pickWrong();
+      pickRight();
+      balanceRight();
+      press('Næsta');
+      finishRest();
+      expect(onComplete).toHaveBeenCalledWith(
+        counted ? DESCRIPTION_ITEMS : DESCRIPTION_ITEMS - 1,
+        DESCRIPTION_ITEMS
+      );
+      cleanup();
+    }
   });
 });

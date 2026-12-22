@@ -48,6 +48,10 @@ truncating, and counters stay, only smaller.
 comes _after_ the title in the DOM, leave its position alone rather than reorder it with CSS
 (focus order would then disagree with what is seen, WCAG 2.4.3); fold the rest.
 
+**Since 2026-12-22 a new or reworked section screen opens with the shared `SectionBar`**
+(`components/Practice/`, `docs/game-ux-standard.md`): back control, name, position and a progress
+line, the same in every game. The paragraph below describes the games not yet moved to it.
+
 **There is no shared `PhaseHeader` component.** The design assumed one for the six four-phase games
 (einingakedjan, reynsluformulur, utfellingarhvorf, jafnvaegisfasti, syrufastinn, leysnijafnvaegi),
 but each carries its own markup, and not all the same shape. reynsluformulur, utfellingarhvorf,

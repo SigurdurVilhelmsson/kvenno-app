@@ -139,3 +139,30 @@ export { Presence, FadePresence } from './Transition';
 // Game menus: the card and progress line every Year-3 menu shares (2026-11-17)
 export { MenuCard, MenuProgress } from './GameMenu';
 export type { MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
+
+// Practice - the parts every section screen is built from (docs/game-ux-standard.md)
+export {
+  SectionBar,
+  PracticeActions,
+  ActionButton,
+  HintButton,
+  ResultScreen,
+  resultLabel,
+  PredictionStep,
+  LabBench,
+  LabRecord,
+  LabAction,
+  usePracticeRun,
+} from './Practice';
+export type {
+  SectionBarProps,
+  PracticeActionsProps,
+  ResultScreenProps,
+  PredictionStepProps,
+  PredictionOption,
+  LabBenchProps,
+  LabRecordProps,
+  LabRecordColumn,
+  LabRecordRow,
+  PracticeRun,
+} from './Practice';

@@ -1086,7 +1086,7 @@ PR removed or reworded what did not fit; these need a ruling or the teacher's ey
 
 - [ ] **`viðkomu` for touch.** The Áferð question and frame now read `Hvernig er það viðkomu?` and
       `Það er ___ viðkomu.` (were `Hvernig finnst það við snertingu?` / `Það finnst ___ við
-  snertingu.`).
+snertingu.`).
 - [ ] **Sound as `Það heyrist ___ í því.`** (was `Það hljómar ___.`), with `ekkert` for the old
       `þögult`, on Dýr and Farartæki. The builder gained a dative pronoun for it (`í honum`,
       `í henni`).
@@ -1106,6 +1106,56 @@ PR removed or reworded what did not fit; these need a ruling or the teacher's ey
       person does, where and when; a teacher may want more job verbs (`keppir`, `æfir`).
 - [ ] **Dýr's `Hvað gerir það?` has only three verbs at every level.** More (`klifrar`, `hoppar`,
       `skríður`) would need a teacher's level and a BÍN fetch.
+
+### C29. One interface for every game, and the first three screens built on it (2026-12-22)
+
+Siggi asked that all labs and games have one consistent design before more is built
+(`docs/game-ux-standard.md`). Stilla efnajöfnur, the practice Tegundir efnahvarfa and the measuring
+bench in Einingagreining are the first screens on it. Claude drafted every word below.
+
+**Wording to read**
+
+- [ ] **The standard's fixed words:** `Sjá hvað gerist`, `Spáin stóðst`, `Spáin stóðst ekki`,
+      `Hér sést hvað gerist þegar þú hefur spáð.`, `Mæliblað`, `Æfa aftur`, and the menu eyebrows
+      `Æfing` and `Tilraun`.
+- [ ] **Stilla efnajöfnur, Kanna:** the three predictions (an open and a closed bottle of vinegar
+      and baking soda on a balance, and whether H₂O may be changed to H₂O₂), their explanations and
+      the closing sentence. The numbers: 100 mL of vinegar and 5,0 g of baking soda, 225,0 g before,
+      2,6 g of CO₂ lost from the open bottle.
+- [ ] **Tegundir efnahvarfa:** the teaching page (one sign and one example each for samruni,
+      niðurbrot and bruni), the twelve items and their notes. The three kinds are the ones taught in
+      3.2 (Siggi, 2026-12-22). The combustion rule reads `Efni úr kolefni og vetni mynda þá CO₂ og
+H₂O.`
+- [ ] **Mælibekkurinn:** the two predictions, every task line, the lab-action labels (`Vigta
+ílátið`, `Vigta málminn í ílátinu`, `Setja málminn í mæliglasið`, `Hella vatni í mæliglasið
+og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
+
+**Rulings**
+
+- [ ] **Reading from above gives too high a reading.** The bench says so because the scale is on
+      the front of the cylinder and the lowest part of the surface is in the middle of it. That
+      follows from the geometry; no source was checked for the wording.
+- [ ] **What the metals are weighed in.** Tilraun 1's worksheet lists measuring cylinders, a
+      balance and a ruler. The bench weighs water in the cylinder and each metal in `ílát`.
+- [ ] **The bench's numbers are made up to be plausible:** water 49,75 g in 50,0 mL, aluminium
+      26,80 g and 10,0 mL, copper 44,31 g and 5,0 mL, lead 56,90 g and 5,0 mL. Say if the class's
+      samples are a different size.
+- [ ] **Worksheet words against the games' words.** The worksheet writes `ml`, the games `mL`. Its
+      formula says `uppgefinn eðlismassi` and its table `Skráður eðlismassi`; the bench keeps the
+      table's heading and writes `uppgefinn (skráður)` once in the error task.
+- [ ] **`kolvetni` in Útfellingarhvörf's sign for combustion** means a hydrocarbon there, and the
+      new practice avoids the word. Which word should the games use for a hydrocarbon?
+- [ ] **A wrong first try offers both `Reyna aftur` and `Næsta`.** A student may move on without
+      a second try; the item then counts as wrong. Say if `Næsta` should wait for the second try.
+
+**Hand checks**
+
+- [ ] Play Kanna, one level, Tegundir efnahvarfa and Mælibekkurinn on a phone. In the browser
+      checks every action row was on screen at 360 by 640.
+- [ ] The same on a school laptop (1366 by 768): a prediction and a balancing item show the view
+      beside the question, and `Næsta` comes where `Athuga` was.
+- [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
+      its quantity with the unit read after it.
 
 ## D. Work that needs no ruling
 

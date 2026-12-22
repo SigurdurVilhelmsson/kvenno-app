@@ -66,3 +66,22 @@ describe('MenuProgress', () => {
     expect(screen.getByRole('button', { name: 'Endurstilla' })).toBeTruthy();
   });
 });
+
+describe('MenuCard kinds beside the sections', () => {
+  it('marks a practice and an experiment with an eyebrow and a dashed border', () => {
+    render(
+      <>
+        <MenuCard tone="aefing" eyebrow="Æfing" icon="✏️" title="Tegundir efnahvarfa" />
+        <MenuCard tone="tilraun" eyebrow="Tilraun" icon="⚗️" title="Mælibekkurinn" />
+        <MenuCard tone={1} icon="📈" title="Stig 1" />
+      </>
+    );
+    const practice = screen.getByRole('button', { name: /Tegundir efnahvarfa/ });
+    const lab = screen.getByRole('button', { name: /Mælibekkurinn/ });
+    expect(practice.textContent).toContain('Æfing');
+    expect(lab.textContent).toContain('Tilraun');
+    expect(practice.className).toContain('border-dashed');
+    expect(lab.className).toContain('border-dashed');
+    expect(screen.getByRole('button', { name: /Stig 1/ }).className).not.toContain('border-dashed');
+  });
+});

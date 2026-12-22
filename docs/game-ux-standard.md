@@ -1,0 +1,204 @@
+# One interface for every game and virtual lab
+
+Siggi's ruling, 2026-12-22: all labs and games have one consistent design and UX, so a student
+spends attention on the chemistry and none on working out the interface. This file is that design.
+A new screen follows it. An existing game is brought to it when it is next reworked, and
+`packages/shared/i18n/__tests__/ux-standard.test.ts` holds every game that has been.
+
+It adds to, and does not replace, the phone recipes in `packages/shared/styles/README.md`, the
+particle-view template in `docs/particle-view-template.md` and the rules in `CLAUDE.md` (no scores
+or timers in learning phases, `N af M rétt`, scrolling through `@shared/utils`, focus to the
+feedback after a commit).
+
+## Why a standard was needed
+
+A count on 2026-12-22 of the 26 games' own source found the same job done several ways:
+
+| Job             | Ways in use                                                                           |
+| --------------- | ------------------------------------------------------------------------------------- |
+| Commit          | `Athuga` (11 games), `Athuga svar` (12), `Staðfesta` (3), `Senda inn` (1)             |
+| Go on           | `Næsta` (9), `Næsta spurning` (13), `Næsta` + a noun (19), `Halda áfram` (3), `Áfram` |
+| Hint            | `Vísbending` (18), `Sýna vísbendingu` or `Fá vísbendingu` (10)                        |
+| Menu card       | shared `MenuCard` (the 8 year-3 games), solid colour buttons, white cards, own markup |
+| Section heading | each game's own markup; no shared part                                                |
+| Second try      | present in a few practices, absent in most levels                                     |
+| Prediction      | written per game where it exists (14 games use the word)                              |
+
+None of these differences teaches anything.
+
+## The three kinds of screen
+
+A game has a **menu**, **section screens** and a **result**. Nothing else.
+
+### 1. Menu
+
+Top to bottom, always in this order:
+
+1. `Header variant="game"` with the game's one name.
+2. One sentence on what the game is for.
+3. The cards, all `MenuCard`, in this order and these colours:
+   - the explore step or Nærmynd: `tone="naermynd"` (amber);
+   - the sections, in teaching order: `tone={1}` to `{4}` (blue, green, purple, orange). A game
+     keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
+   - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`;
+   - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
+4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
+   (`MoreGamesLink`), to the year's list of games.
+5. The reset link.
+
+A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
+cannot end wrong.
+
+### 2. Section screen
+
+Every section screen starts with `SectionBar`: `← Til baka` on the left, the section's name in the
+middle, the position `3/7` on the right and a thin progress line under them. The back control is
+always in that place and always says `Til baka`.
+
+Under the bar a section is one of four things.
+
+**A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
+`Áfram` when another page follows. A practice that can be opened before its topic has been taught
+opens with one (teach before test).
+
+**A prediction** (`PredictionStep`). The student is asked what will happen before seeing it:
+
+1. the eyebrow `Spá`, the question, two to four options;
+2. `Sjá hvað gerist`, enabled once an option is picked;
+3. what happens, shown by the game, with `Spáin stóðst` or `Spáin stóðst ekki` in the neutral blue
+   panel, and one or two sentences of why;
+4. `Áfram`.
+
+A prediction is never counted and never red. It can be changed until `Sjá hvað gerist` is pressed.
+Where the outcome has a before and an after, both stay on screen, each named. Once the outcome
+shows, a phone keeps only the option that was picked.
+
+On a laptop (`useIsWide`) what happens is shown on the left and the question on the right, as a lab
+bench shows its apparatus beside its controls, so `Áfram` comes where `Sjá hvað gerist` was. The
+set-up stays above the outcome. A prediction with no set-up says `Hér sést hvað gerist þegar þú
+hefur spáð.` on the left until then. `PredictionStep` sets its own width, so the screen around it
+is a `max-w-4xl` frame.
+
+**A practice loop** (`usePracticeRun`, `PracticeActions`, `FeedbackPanel`). One item at a time:
+
+1. the prompt, marked `data-item-start`;
+2. the control;
+3. `Athuga`, with `Vísbending` beside it where the item has a hint;
+4. the verdict in a `FeedbackPanel`, inside the group focus moves to. The panel prints the verdict
+   itself, `Rétt!` or `Rangt`; the text under it gives the reason and does not repeat the verdict;
+5. after a wrong first try: `Reyna aftur` and `Næsta`. The first verdict says what is wrong and does
+   not give the answer. A second wrong try prints the answer and leaves `Næsta` alone;
+6. after the last item `Næsta` reads `Sjá niðurstöður`.
+
+A right answer on the second try counts. One given after the answer was printed does not (mobile-pass
+decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
+
+The order on the page is always prompt, control, verdict, action row. A control with a view of its
+own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
+of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
+row on the right, so all of them show at 1366 by 768 and `Næsta` is where `Athuga` was.
+
+An item with two steps (pick the substances, then balance them) commits each step with `Athuga` and
+gives each one second try. A step that must be right before the next opens has `Reyna aftur` and no
+`Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it.
+
+**A lab bench** (`LabBench`, `LabRecord`). A virtual experiment has three regions, always in this
+order on a phone and with the controls beside the apparatus on a laptop:
+
+1. the apparatus: what the student would see on the bench;
+2. the controls: what the student would do with their hands;
+3. `Mæliblað`: the record, a table with **the columns of the paper worksheet the class fills in**,
+   in the worksheet's words. A cell is empty until the student has measured or worked it out.
+
+Something the student does with their hands (weigh, pour, read off) is a `LabAction`: a sky-blue
+button named by the act (`Vigta ílátið`), one at a time, in the order of the worksheet's procedure.
+It is guarded like `Næsta`, so a double tap cannot do two steps. The acts in one place are one
+button that is renamed (`armKey`, never a `key` that remounts it), so focus stays on it from one act
+to the next. When the last act opens the fields, focus moves to the group that holds them. A field
+the student fills in is one row: the quantity's name, the field, the unit. The label names the
+quantity alone.
+
+A graded bench passes its verdict and its action row to `LabBench` as `feedback` and `actions`. On
+a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row
+does not move and `Næsta` is where `Athuga` was.
+
+A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
+`ordabok.md` use different words, the glossary's word is used and the difference goes to
+`docs/REVIEW-QUEUE.md`.
+
+### 3. Result
+
+`ResultScreen`: the section's name, `N af M rétt`, then `Til baka í valmynd` (orange) and
+`Æfa aftur` (grey). The result is recorded when the screen opens. There is no separate button to
+"finish" a section.
+
+## The words
+
+One word for one job, in every game.
+
+| Job                                   | Word                                 |
+| ------------------------------------- | ------------------------------------ |
+| Commit an answer                      | `Athuga`                             |
+| Try the same item again               | `Reyna aftur`                        |
+| The verdict                           | `Rétt!` / `Rangt`                    |
+| Go to the next item                   | `Næsta`                              |
+| Leave the last item                   | `Sjá niðurstöður`                    |
+| Ask for a hint                        | `Vísbending`                         |
+| Leave a section                       | `← Til baka`                         |
+| Leave the game for the list of games  | `Fleiri leikir`                      |
+| Leave a result                        | `Til baka í valmynd`                 |
+| Run a section again                   | `Æfa aftur`                          |
+| Start practice after a teaching page  | `Byrja`                              |
+| Go on inside teaching or a prediction | `Áfram`                              |
+| Commit a prediction                   | `Sjá hvað gerist`                    |
+| A prediction that held, or did not    | `Spáin stóðst` / `Spáin stóðst ekki` |
+| The result                            | `N af M rétt`, or `Lokið`            |
+| The record on a lab bench             | `Mæliblað`                           |
+| Card eyebrows                         | `Æfing`, `Tilraun`                   |
+
+No label carries an arrow except `← Til baka`. No label names the thing it acts on (`Athuga`, not
+`Athuga svar`; `Næsta`, not `Næsta efnajafna`): the screen already says what the item is.
+
+## The colours
+
+- Orange (`kvenno-orange`) is the one primary action on a screen: `Athuga`, `Næsta`, `Byrja`,
+  `Áfram`, `Sjá hvað gerist`.
+- Yellow is help and a second try: `Vísbending`, `Reyna aftur`.
+- Green and red appear only in a verdict, through `FeedbackPanel`.
+- Blue panels are neutral information: a prediction's outcome, an instruction.
+- Sky blue is something done with the hands at a bench (`LabAction`).
+- Menu colours follow position, as `MenuCard` sets them.
+
+## Checklist for a new or reworked screen
+
+- [ ] Menu cards are `MenuCard`, in the order above.
+- [ ] The screen opens with `SectionBar`.
+- [ ] Every label is from the table of words.
+- [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
+- [ ] No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand.
+- [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
+      answer.
+- [ ] A view the student should think about first is behind a `PredictionStep`.
+- [ ] An experiment is a `LabBench` whose `Mæliblað` has the worksheet's columns.
+- [ ] On a 1366 by 768 laptop the view, the verdict and the action row are on screen together.
+- [ ] A heading under the menu cards (`Af hverju …?`) is an `h2`, since the cards have no heading.
+- [ ] The phone loop fits (`e2e/mobile-game-screens.ts`), and the game is in `ALIGNED` in
+      `ux-standard.test.ts`.
+
+## Which games follow it
+
+| Game                        | State on 2026-12-22                                                         |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
+| `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
+| The eight year-3 games      | Menu cards only (`MenuCard`, 2026-11-17).                                   |
+| The other sixteen           | Not yet.                                                                    |
+
+The rest are aligned in the order the courses teach them, each when its own changes are built, so a
+game changes once and not twice.
+
+## Wording drafted by Claude
+
+`Sjá hvað gerist`, `Spáin stóðst`, `Spáin stóðst ekki`, `Hér sést hvað gerist þegar þú hefur spáð.`,
+`Mæliblað`, `Æfa aftur` and the eyebrow `Tilraun` were drafted on 2026-12-22 and wait for a
+teacher's read (`docs/REVIEW-QUEUE.md` C29).

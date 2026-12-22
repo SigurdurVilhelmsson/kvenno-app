@@ -1,12 +1,28 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
-import { FeedbackPanel, PinnedActions } from '@shared/components';
+import {
+  FeedbackPanel,
+  HintButton,
+  PinnedActions,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import {
+  focusTarget,
   isPhone,
   revealSpan,
   shuffleArray,
-  useArmedAfter,
   useIsPhone,
   useItemTop,
   useRevealAfterCommit,
@@ -15,6 +31,7 @@ import {
 
 import { AtomCounter } from './AtomCounter';
 import { EquationEditor } from './EquationEditor';
+import { MoleculeTray } from './MoleculeTray';
 import { REACTIONS, type Reaction } from '../data/reactions';
 import {
   checkBalance,
@@ -27,7 +44,7 @@ type HintSource = 'reaction-hint' | 'dynamic-unbalanced';
 
 export interface LevelConfig {
   difficulty: Difficulty;
-  /** Page title shown in the header (e.g. "Einfaldar jöfnur – Stig 1") */
+  /** The section's name, as its menu card says it: "Stig 1: Einfaldar jöfnur". */
   title: string;
   /** Tailwind background class for the page gradient, e.g. "from-green-50" */
   bgFrom: string;
@@ -35,6 +52,11 @@ export interface LevelConfig {
   intro?: ReactNode;
   /** Optional inline instructions banner shown above the editor */
   instructions?: string;
+  /**
+   * Draws the equation as whole units under the steppers. Stig 1 only: the
+   * picture is taken away once the count in the atom table carries the idea.
+   */
+  showTray?: boolean;
   /** Whether hint mode highlights unbalanced elements in the AtomCounter */
   highlightUnbalancedOnHint?: boolean;
   /** How hints are generated — from reaction data or dynamically from balance state */
@@ -44,7 +66,8 @@ export interface LevelConfig {
 interface LevelProps {
   config: LevelConfig;
   onBack: () => void;
-  onComplete: () => void;
+  /** Called once, when the result opens, with the run's count. */
+  onComplete: (correct: number, total: number) => void;
 }
 
 function selectProblems(difficulty: Difficulty): Reaction[] {
@@ -86,23 +109,21 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
   const [showIntro, setShowIntro] = useState(Boolean(config.intro));
   useEscapeKey(onBack, showIntro);
   const [problems, setProblems] = useState<Reaction[]>(() => selectProblems(config.difficulty));
-  const [index, setIndex] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
+  // One item at a time, one uncounted second try, then the answer
+  // (docs/game-ux-standard.md).
+  const run = usePracticeRun(problems.length);
+  const { index, answered, total, done } = run;
   const [showHint, setShowHint] = useState(false);
-  const [done, setDone] = useState(false);
 
   const reaction = problems[index];
-  const total = problems.length;
 
   // Each new equation starts at the top of the page, as it always has at every
   // width (`anyWidth`), and with the same jump (`instant`): a student who taps
-  // "Næsta efnajafna" at the foot of the page would otherwise land below the
-  // next equation's coefficient buttons. Focus moves to the new equation
+  // Næsta at the foot of the page would otherwise land below the next
+  // equation's coefficient buttons. Focus moves to the new equation
   // (`data-item-start`), because the Næsta button that was pressed has unmounted.
   const topRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: true });
-  // A screen swap — teaching intro → exercises → summary, and a new run —
+  // A screen swap — teaching intro → exercises → result, and a new run —
   // starts at the top too, with the screen's heading focused. Declared after
   // the item hook so that on a new run, where both fire, the heading wins.
   useScreenTop(showIntro ? 'intro' : done ? 'done' : 'play', { anyWidth: true });
@@ -131,6 +152,17 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     }
   }, [answered]);
 
+  // "Reyna aftur" takes the verdict away: focus returns to the equation, not
+  // to <body>, and a phone shows it with Athuga below.
+  const [retries, setRetries] = useState(0);
+  const shownRetries = useRef(retries);
+  useLayoutEffect(() => {
+    if (shownRetries.current === retries) return;
+    shownRetries.current = retries;
+    revealSpan(checkRef.current, [editorRef.current]);
+    focusTarget(editorRef.current);
+  }, [retries]);
+
   // Opening the hint removes the Vísbending button, so focus moves to the hint
   // itself; on a phone the hint opens above the action row, and Athuga is kept
   // on screen with it.
@@ -139,12 +171,6 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     tops: [hintRef.current],
     focus: hintRef.current,
   }));
-
-  // A press within 400 ms of Næsta (or the results buttons) appearing is
-  // dropped, so the second tap of a double tap on Athuga cannot skip the
-  // feedback.
-  const armed = useArmedAfter(400, `${index}:${answered}`);
-  const armedResults = useArmedAfter(400, done);
 
   const phoneLayout = useIsPhone();
   const pinActions = useShortPortraitPhone();
@@ -161,40 +187,45 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     [reaction, reactantCoeffs, productCoeffs]
   );
 
+  // The result is recorded when its screen opens: there is no button to
+  // "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  const { correctCount } = run;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
   const handleCheck = () => {
     // Balanced is not enough: the convention is the smallest whole numbers, so a
     // doubled set is not yet an answer (B12).
-    const correct = balanceResult.isBalanced && balanceResult.isReduced;
-    setIsCorrect(correct);
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setAnswered(true);
+    run.check(balanceResult.isBalanced && balanceResult.isReduced);
   };
 
   const handleNext = () => {
-    if (index + 1 >= total) {
-      setDone(true);
-      return;
-    }
     const nextReaction = problems[index + 1];
-    setIndex((prev) => prev + 1);
-    setReactantCoeffs(nextReaction.reactants.map(() => 1));
-    setProductCoeffs(nextReaction.products.map(() => 1));
-    setAnswered(false);
-    setIsCorrect(false);
+    if (nextReaction) {
+      setReactantCoeffs(nextReaction.reactants.map(() => 1));
+      setProductCoeffs(nextReaction.products.map(() => 1));
+    }
     setShowHint(false);
+    run.next();
   };
 
+  // The coefficients stay as the student left them: a second try starts from
+  // the attempt, not from nothing.
   const handleRetry = () => {
+    run.retry();
+    setRetries((n) => n + 1);
+  };
+
+  const handleAgain = () => {
     const newProblems = selectProblems(config.difficulty);
     setProblems(newProblems);
-    setIndex(0);
-    setCorrectCount(0);
-    setAnswered(false);
-    setIsCorrect(false);
     setShowHint(false);
-    setDone(false);
     setReactantCoeffs(newProblems[0].reactants.map(() => 1));
     setProductCoeffs(newProblems[0].products.map(() => 1));
+    run.restart();
   };
 
   const hintAvailable = config.hintSource === 'dynamic-unbalanced' || Boolean(reaction.hint);
@@ -216,98 +247,42 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     return `${el.element} er óstillt: ${el.left} á vinstri, ${el.right} á hægri. ${direction}`;
   };
 
+  const page = `min-h-screen bg-gradient-to-b ${config.bgFrom} to-white px-3 py-4 sm:p-4 phone:pt-2`;
+
   // --- Teaching intro ---
   if (showIntro && config.intro) {
     return (
-      <div ref={topRef} className={`min-h-screen bg-gradient-to-b ${config.bgFrom} to-white p-4`}>
+      <div ref={topRef} className={page}>
         <div className="max-w-lg mx-auto">
-          <button
-            onClick={onBack}
-            className="text-warm-500 hover:text-warm-700 font-semibold text-sm mb-4 pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
-          >
-            ← Til baka
-          </button>
+          <SectionBar title={config.title} onBack={onBack} />
           {config.intro}
           <button
             onClick={() => setShowIntro(false)}
             className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors text-lg"
           >
-            Byrja æfingar →
+            Byrja
           </button>
         </div>
       </div>
     );
   }
 
-  // --- Summary screen ---
+  // --- Result ---
   if (done) {
     return (
-      <div
-        ref={topRef}
-        className={`min-h-screen bg-gradient-to-b ${config.bgFrom} to-white p-4 flex items-center justify-center`}
-      >
-        <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-6 sm:p-8 text-center space-y-6">
-          <div className="text-5xl">
-            {correctCount >= 5 ? '🎉' : correctCount >= 3 ? '👍' : '📚'}
-          </div>
-          <h2 className="text-2xl font-bold text-warm-800">Niðurstöður</h2>
-          <p className="text-lg text-warm-700">
-            Þú stilltir <span className="font-bold text-kvenno-orange">{correctCount}</span> af{' '}
-            <span className="font-bold">{total}</span> jöfnum rétt
-          </p>
-          <div className="h-3 bg-warm-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-700"
-              style={{ width: `${(correctCount / total) * 100}%` }}
-            />
-          </div>
-          <div className="flex gap-3">
-            <button
-              onClick={armedResults(handleRetry)}
-              className="flex-1 bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold px-2 py-3 rounded-xl transition-colors"
-            >
-              Reyna aftur
-            </button>
-            <button
-              onClick={armedResults(onComplete)}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold px-2 py-3 rounded-xl transition-colors"
-            >
-              Ljúka stigi
-            </button>
-          </div>
-          <button
-            onClick={armedResults(onBack)}
-            className="text-warm-500 hover:text-warm-700 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            Til baka í valmynd
-          </button>
+      <div ref={topRef} className={`${page} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={config.title}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
         </div>
       </div>
     );
   }
-
-  // Athuga and Vísbending. A plain block on a desktop, where the wrapper
-  // changes nothing (each button's bottom margin collapses through it); one
-  // row on a phone.
-  const actionRow = (
-    <div className="phone:flex phone:gap-2 phone:mb-2">
-      <button
-        ref={checkRef}
-        onClick={handleCheck}
-        className="w-full mb-3 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors phone:mb-0 phone:flex-1 phone:min-w-0"
-      >
-        Athuga
-      </button>
-      {!showHint && hintAvailable && (
-        <button
-          onClick={() => setShowHint(true)}
-          className="w-full mb-4 px-4 py-2.5 pointer-coarse:py-3 rounded-xl text-sm font-semibold bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition-colors phone:mb-0 phone:flex-1 phone:min-w-0 phone:px-2"
-        >
-          Vísbending
-        </button>
-      )}
-    </div>
-  );
 
   const hint = showHint && !answered && hintAvailable && (
     <div
@@ -318,47 +293,47 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     </div>
   );
 
+  const actions = (
+    <PracticeActions
+      run={run}
+      onCheck={handleCheck}
+      onRetry={handleRetry}
+      onNext={handleNext}
+      checkRef={checkRef}
+      nextRef={nextRef}
+      secondary={
+        !showHint && hintAvailable ? <HintButton onClick={() => setShowHint(true)} /> : undefined
+      }
+    />
+  );
+
+  const rightCoefficients = `Réttir stuðlar eru: ${[
+    ...reaction.reactants.map((m) => m.coefficient),
+    ...reaction.products.map((m) => m.coefficient),
+  ].join(', ')}.`;
+  // The first verdict says what is wrong and keeps the answer back; the second
+  // prints it (docs/game-ux-standard.md).
+  const answerLine = run.showAnswer ? ` ${rightCoefficients}` : '';
+
   // --- Main gameplay ---
   return (
-    <div
-      ref={topRef}
-      className={`min-h-screen bg-gradient-to-b ${config.bgFrom} to-white px-3 py-4 sm:p-4 phone:pt-2`}
-    >
+    <div ref={topRef} className={page}>
       {/* A landscape phone is too short for the equation to wrap onto a second
           row of steppers, so give it the width to stay on one. */}
       <div className="max-w-lg mx-auto [@media(max-height:500px)]:max-w-2xl">
-        {/* Header */}
-        {/* Header: already one row; on a phone it is tighter (design P4). */}
-        <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:px-3 phone:py-2 phone:mb-2">
-          <div className="flex justify-between items-center gap-2">
-            <button
-              onClick={onBack}
-              className="shrink-0 whitespace-nowrap text-warm-500 hover:text-warm-700 font-semibold text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-            >
-              ← Til baka
-            </button>
-            <h1 className="min-w-0 text-center text-pretty text-base leading-tight sm:text-lg sm:leading-7 font-bold text-warm-800">
-              {config.title}
-            </h1>
-            <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-warm-600">
-              {index + 1}/{total}
-            </span>
-          </div>
-          <div className="mt-3 h-2 bg-warm-200 rounded-full overflow-hidden phone:mt-2 phone:h-1.5">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-500"
-              style={{ width: `${((index + 1) / total) * 100}%` }}
-            />
-          </div>
-        </div>
+        <SectionBar title={config.title} onBack={onBack} position={{ current: index + 1, total }} />
 
         {config.instructions && (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-3 mb-4 text-sm text-green-800 phone:px-3 phone:py-2 phone:mb-2">
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-sm text-blue-900 phone:px-3 phone:py-2 phone:mb-2">
             {config.instructions}
           </div>
         )}
 
-        <div ref={editorRef} data-item-start className="mb-4 phone:mb-2">
+        <div
+          ref={editorRef}
+          data-item-start
+          className="mb-4 space-y-2 outline-none phone:mb-2 phone:space-y-1"
+        >
           <EquationEditor
             reactants={reaction.reactants}
             products={reaction.products}
@@ -380,6 +355,14 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
             }}
             disabled={answered}
           />
+          {config.showTray && (
+            <MoleculeTray
+              reactants={reaction.reactants}
+              products={reaction.products}
+              reactantCoeffs={reactantCoeffs}
+              productCoeffs={productCoeffs}
+            />
+          )}
         </div>
 
         <div ref={atomsRef} className="mb-4 phone:mb-2">
@@ -389,46 +372,39 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
           />
         </div>
 
-        {/* On a phone the hint opens above the action row, which is one row:
-            Athuga | Vísbending, in DOM order. On a desktop both stay where they
-            always were: Athuga, then Vísbending or the opened hint below it. */}
+        {/* On a phone the hint opens above the action row; elsewhere below it. */}
         {phoneLayout && hint}
 
         {!answered &&
           (pinActions ? (
             // The SE only: after compaction the loop is still a little taller
             // than the screen there, so the row is pinned to its bottom. It
-            // holds Athuga | Vísbending only and leaves with them on commit,
+            // holds Athuga and Vísbending only and leaves with them on commit,
             // so it never sits over the feedback.
-            <PinnedActions>{actionRow}</PinnedActions>
+            <PinnedActions>{actions}</PinnedActions>
           ) : (
-            actionRow
+            <div className="mb-4 phone:mb-2">{actions}</div>
           ))}
 
         {!phoneLayout && hint}
 
         {answered && (
           <div ref={feedbackBlockRef} className="space-y-4 phone:space-y-2">
-            {/* The region focus moves to after Athuga. FeedbackPanel keeps its
-                own role="alert" and exposes no id to label the group with. */}
-            <div ref={feedbackRef} role="group" tabIndex={-1}>
+            {/* The region focus moves to after Athuga. */}
+            <div ref={feedbackRef} role="group" tabIndex={-1} aria-label="Niðurstaða">
               <FeedbackPanel
                 feedback={{
-                  isCorrect,
-                  explanation: isCorrect
-                    ? 'Rétt! Efnajafnan er stillt.'
+                  isCorrect: run.isRight,
+                  // The panel prints the verdict itself, `Rétt!` or `Rangt`; this is
+                  // the reason under it.
+                  explanation: run.isRight
+                    ? 'Efnajafnan er stillt.'
                     : balanceResult.isBalanced
                       ? // Atoms balance but the coefficients share a common factor. Say
                         // that plainly — the student has done the hard part and is being
                         // held to a convention nothing had told them about.
-                        `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum — þú getur deilt þeim öllum með sömu tölu. Réttir stuðlar eru: ${[
-                          ...reaction.reactants.map((m) => m.coefficient),
-                          ...reaction.products.map((m) => m.coefficient),
-                        ].join(', ')}.`
-                      : `Rangt. ${buildUnbalancedDiagnostic(balanceResult.elements)} Réttir stuðlar eru: ${[
-                          ...reaction.reactants.map((m) => m.coefficient),
-                          ...reaction.products.map((m) => m.coefficient),
-                        ].join(', ')}.`,
+                        `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum — þú getur deilt þeim öllum með sömu tölu.${answerLine}`
+                      : `${buildUnbalancedDiagnostic(balanceResult.elements)}${answerLine}`,
                   // Renders outside the collapsible explanation, so it is the one
                   // thing a student who reads nothing else still sees.
                   misconception: diagnoseMisconception(
@@ -442,14 +418,7 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
                 config={{ showExplanation: true }}
               />
             </div>
-
-            <button
-              ref={nextRef}
-              onClick={armed(handleNext)}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              {index + 1 < total ? 'Næsta efnajafna →' : 'Sjá niðurstöður →'}
-            </button>
+            {actions}
           </div>
         )}
       </div>
