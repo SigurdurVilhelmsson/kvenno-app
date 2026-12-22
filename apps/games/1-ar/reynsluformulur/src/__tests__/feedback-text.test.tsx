@@ -2,12 +2,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { fillColumn, playBeita, press } from './play';
+import { AEFA_ITEMS } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { ATOMIC_MASSES, type ElementSymbol } from '../data/elements';
-import { COMPOUNDS, MOLECULAR_PROBLEMS, PROBLEMS } from '../data/problems';
-import { deriveEmpirical } from '../engine/empirical';
+import { COMPOUNDS, MOLECULAR_PROBLEMS } from '../data/problems';
 
 /**
  * What the game says about a student's answer, and about the compound on
@@ -19,8 +20,13 @@ import { deriveEmpirical } from '../engine/empirical';
  *    called it wrong.
  *  - Kanna named the first element in the formula as the one with "the most
  *    atoms" when two tied — H₂O₂, the compound it opens on, and NaCl.
- *  - Æfa's verdict pasted `súlan` onto the column label, which put two of the
- *    three compounds in the wrong case.
+ *  - Æfa named a column by pasting `súlan` onto its label, which put two of
+ *    the three compounds in the wrong case. The name now stands in the line
+ *    that opens the next column.
+ *
+ * A wrong first try is told what went wrong and not the answer
+ * (`docs/game-ux-standard.md`); the working comes with a right answer and
+ * after a second wrong one.
  */
 
 const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
@@ -48,19 +54,21 @@ afterEach(() => {
 });
 
 describe('Beita: the line about the student’s own n', () => {
-  /** Render Beita on problem `index` and submit `entry`; the verdict's text. */
-  function answer(index: number, entry: string): string {
-    const { unmount } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    for (let i = 0; i < index; i++) {
-      fireEvent.change(screen.getByLabelText('n ='), {
-        target: { value: String(MOLECULAR_PROBLEMS[i].n) },
-      });
-      fireEvent.click(screen.getByRole('button', { name: 'Svara' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    }
+  /**
+   * Render Beita on problem `index` and submit `entry`, `tries` times over;
+   * the verdict's text.
+   */
+  function answer(index: number, entry: string, tries = 1): string {
+    const { container, unmount } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    press(container, 'Byrja');
+    playBeita(container, 0, index);
     fireEvent.change(screen.getByLabelText('n ='), { target: { value: entry } });
-    fireEvent.click(screen.getByRole('button', { name: 'Svara' }));
-    const text = screen.getByText(/Ekki alveg|Rétt/).parentElement!.textContent ?? '';
+    press(container, 'Athuga');
+    for (let i = 1; i < tries; i++) {
+      press(container, 'Reyna aftur');
+      press(container, 'Athuga');
+    }
+    const text = container.querySelector('.feedback-panel')!.textContent ?? '';
     unmount();
     return text;
   }
@@ -71,7 +79,7 @@ describe('Beita: the line about the student’s own n', () => {
     const problem = MOLECULAR_PROBLEMS.find((p) => p.id === 'vetnisperoxid-sameind')!;
     const text = answer(MOLECULAR_PROBLEMS.indexOf(problem), '1,5');
 
-    expect(text).toMatch(/Ekki alveg/);
+    expect(text).toMatch(/Rangt/);
     expect(text).not.toMatch(/Þitt n gaf/);
   });
 
@@ -110,14 +118,34 @@ describe('Beita: the line about the student’s own n', () => {
     }
   });
 
-  it('says nothing about a fractional n, which builds no formula', () => {
+  it('builds no formula from a fractional n, and says n is a whole number', () => {
     MOLECULAR_PROBLEMS.forEach((_, index) => {
       for (const entry of ['1,5', '2,3', '0,5']) {
-        expect(answer(index, entry), `problem ${index + 1}, n = ${entry}`).not.toMatch(
-          /Þitt n gaf/
-        );
+        const text = answer(index, entry);
+        expect(text, `problem ${index + 1}, n = ${entry}`).not.toMatch(/Þitt n gaf/);
+        expect(text, `problem ${index + 1}, n = ${entry}`).toContain('n er alltaf heil tala');
       }
     });
+  });
+
+  it('does not give the answer on a first wrong try, and gives the working on a second', () => {
+    MOLECULAR_PROBLEMS.forEach((problem, index) => {
+      const first = answer(index, '99');
+      expect(first, problem.name).not.toContain('Sameindaformúlan er');
+      expect(first, problem.name).not.toContain(`= ${problem.n}.`);
+
+      const second = answer(index, '99', 2);
+      expect(second, problem.name).toContain(`Sameindaformúlan er ${problem.answer}.`);
+      expect(second, problem.name).toContain(`= ${problem.n}.`);
+      expect(second, problem.name).toContain(problem.context);
+    });
+  });
+
+  it('gives the working with a right answer', () => {
+    const problem = MOLECULAR_PROBLEMS[0];
+    const text = answer(0, String(problem.n));
+    expect(text).toMatch(/Rétt!/);
+    expect(text).toContain(`Sameindaformúlan er ${problem.answer}.`);
   });
 });
 
@@ -150,34 +178,46 @@ describe('Kanna: which element has the most atoms', () => {
   });
 });
 
-describe('Æfa: the verdict names the column that went wrong', () => {
-  it('in the right form for each of the three columns', () => {
-    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    const derived = deriveEmpirical(
-      Object.fromEntries(PROBLEMS[0].percentages.map((p) => [p.element, p.percent]))
-    );
-    const columns = [
-      ['moles', 'Mól', 'Mólsúlan'],
-      ['ratio', 'Hlutfall', 'Hlutfallssúlan'],
-      ['subscript', 'Lágstafur', 'Lágstafasúlan'],
-    ] as const;
+describe('Æfa: the line that opens the next column names the one just passed', () => {
+  it('in the right form for each column that has one after it', () => {
+    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    // A percent table, then an empirical one.
+    const percent = AEFA_ITEMS[0];
+    const empirical = AEFA_ITEMS.find((item) => item.part === 'empirical')!;
 
-    for (const [key, label, heading] of columns) {
-      for (const r of derived.rows) {
-        fireEvent.change(screen.getByLabelText(`${label} fyrir ${r.element}`), {
-          target: { value: '0' },
-        });
-      }
-      fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-      expect(screen.getByText(/^Ekki alveg — /).textContent).toBe(`Ekki alveg — ${heading}`);
+    fillColumn(container, percent, 0);
+    press(container, 'Athuga');
+    expect(container.textContent).toContain('Massasúlan er rétt.');
 
-      for (const r of derived.rows) {
-        fireEvent.change(screen.getByLabelText(`${label} fyrir ${r.element}`), {
-          target: { value: String(r[key]).replace('.', ',') },
-        });
-      }
-      fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-      fireEvent.click(screen.getByRole('button', { name: /Næsta súla|Næsta efni/ }));
+    press(container, 'Beint í reynsluformúluna');
+    for (const [index, heading] of ['Mólsúlan', 'Hlutfallssúlan'].entries()) {
+      fillColumn(container, empirical, index);
+      press(container, 'Athuga');
+      expect(container.textContent).toContain(`${heading} er rétt.`);
+    }
+    // The line stays while its column is on screen, checked or not: taking it
+    // away at Athuga would move the fields. It goes with the compound.
+    fillColumn(container, empirical, 2, '0');
+    press(container, 'Athuga');
+    expect(container.textContent).toContain('Hlutfallssúlan er rétt.');
+    press(container, 'Næsta');
+    expect(container.textContent).not.toContain('er rétt.');
+  });
+
+  it('has a written form for every column that opens another, and none for the last', () => {
+    // `Hlutfall` + `súlan` would be `Hlutfallsúlan`: the compound takes the genitive.
+    const forms: Record<string, string> = {
+      'Massi í 1 mól': 'Massasúlan',
+      Mól: 'Mólsúlan',
+      Hlutfall: 'Hlutfallssúlan',
+    };
+    for (const item of AEFA_ITEMS) {
+      item.columns.forEach((column, index) => {
+        const last = index + 1 === item.columns.length;
+        expect(column.heading, `${item.name}: ${column.label}`).toBe(
+          last ? undefined : forms[column.label]
+        );
+      });
     }
   });
 });

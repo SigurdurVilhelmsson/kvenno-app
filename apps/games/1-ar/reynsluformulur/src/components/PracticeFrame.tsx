@@ -1,0 +1,151 @@
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+
+import {
+  focusTarget,
+  revealSpan,
+  useIsWide,
+  useItemTop,
+  useRevealAfterCommit,
+} from '@shared/utils';
+
+interface Props {
+  /**
+   * Changes with the item, and with the step inside it. The new one is brought
+   * under the header where it has scrolled away, and focus moves to its prompt.
+   */
+  itemKey: string;
+  /** A verdict is on screen. */
+  answered: boolean;
+  /** Presses of `Reyna aftur` so far. Each returns focus to `retryFocus()`. */
+  retries?: number;
+  /** The field to change after `Reyna aftur`; the control as a whole when left out. */
+  retryFocus?: () => HTMLElement | null;
+  prompt: ReactNode;
+  control: ReactNode;
+  /** The `FeedbackPanel`, once there is a verdict. */
+  verdict: ReactNode;
+  actions: ReactNode;
+}
+
+/**
+ * One practice item, laid out as `docs/game-ux-standard.md` orders it: prompt,
+ * control, verdict, action row. Æfa and Beita both use it, so the two phases
+ * look and move alike.
+ *
+ * On a phone the four follow one another. On a laptop (`useIsWide`) the prompt
+ * is on the left with the verdict under it, and the control and the action row
+ * are on the right, so the verdict opens without moving the action row: `Næsta`
+ * is where `Athuga` was, and all four show at 1366 by 768.
+ *
+ * On a phone on its side the prompt sits beside the control, with `Athuga`
+ * under the control. The verdict then opens across both columns, between them
+ * and the action row: half the width made it seven lines of text, and it did
+ * not fit a 340 px screen together with the button that follows it.
+ *
+ * Only the verdict changes place with the width, as it does on a `LabBench`.
+ * The prompt, the control and the action row are the same elements at every
+ * width, so resizing a window, or turning a phone, takes no field away from
+ * under the student. That is why the phone-on-its-side layout is CSS alone:
+ * the right-hand cell becomes `display: contents`, and its three children are
+ * placed in the grid in the order they have in the document.
+ */
+export function PracticeFrame({
+  itemKey,
+  answered,
+  retries = 0,
+  retryFocus,
+  prompt,
+  control,
+  verdict,
+  actions,
+}: Props) {
+  const wide = useIsWide();
+  // A new item, or a new step of one, starts with its prompt on screen and
+  // focused: the button that brought it has gone, or belongs to the last step.
+  // At any width, as the game's own helper did.
+  const boxRef = useItemTop<HTMLDivElement>(itemKey, { anyWidth: true });
+  const promptRef = useRef<HTMLDivElement>(null);
+  const controlRef = useRef<HTMLDivElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  // After Athuga: the action row with as much above it as fits (the prompt,
+  // else the control, else the verdict), and focus on the verdict, never on
+  // the button that follows it, so a second Enter does nothing.
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: actionsRef.current,
+      tops: [promptRef.current, controlRef.current, verdictRef.current],
+      focus: verdictRef.current,
+    }),
+    { anyWidth: true }
+  );
+
+  // `Reyna aftur` takes the verdict away: focus returns to the field to change,
+  // not to <body>, and a phone shows the control with Athuga below it.
+  const shownRetries = useRef(retries);
+  const latestFocus = useRef(retryFocus);
+  latestFocus.current = retryFocus;
+  useLayoutEffect(() => {
+    if (shownRetries.current === retries) return;
+    shownRetries.current = retries;
+    revealSpan(actionsRef.current, [promptRef.current, controlRef.current]);
+    focusTarget(latestFocus.current?.() ?? controlRef.current);
+  }, [retries]);
+
+  // The group focus moves to after Athuga.
+  const verdictGroup = verdict ? (
+    <div
+      ref={verdictRef}
+      role="group"
+      tabIndex={-1}
+      aria-label="Niðurstaða"
+      className="min-w-0 phone-land:col-span-2 phone-land:col-start-1 phone-land:row-start-2"
+    >
+      {verdict}
+    </div>
+  ) : null;
+
+  return (
+    <div
+      ref={boxRef}
+      className={
+        wide
+          ? 'grid grid-cols-2 items-start gap-6'
+          : // On its side: two columns, and the rows spaced by the right-hand
+            // cell's own margins. With no verdict the prompt spans the control's
+            // row and the action row, and whatever it has in height over the two
+            // goes below the buttons, not between the fields and Athuga.
+            `grid grid-cols-1 gap-4 phone:gap-3 phone-land:grid-cols-2 phone-land:items-start phone-land:gap-x-4 phone-land:gap-y-0 ${
+              verdict ? '' : 'phone-land:grid-rows-[auto_1fr]'
+            }`
+      }
+    >
+      <div
+        className={`min-w-0 space-y-4 phone-land:col-start-1 phone-land:row-start-1 ${
+          verdict ? '' : 'phone-land:row-span-2'
+        }`}
+      >
+        <div ref={promptRef} data-item-start>
+          {prompt}
+        </div>
+        {wide && verdictGroup}
+      </div>
+      <div className="min-w-0 space-y-4 phone:space-y-3 phone-land:contents">
+        <div ref={controlRef} className="min-w-0 phone-land:col-start-2 phone-land:row-start-1">
+          {control}
+        </div>
+        {!wide && verdictGroup}
+        <div
+          ref={actionsRef}
+          className={`min-w-0 phone-land:col-start-2 ${
+            verdict ? 'phone-land:row-start-3' : 'phone-land:row-start-2'
+          }`}
+        >
+          {actions}
+        </div>
+      </div>
+    </div>
+  );
+}

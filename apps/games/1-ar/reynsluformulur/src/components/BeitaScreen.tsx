@@ -1,229 +1,300 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
+  FeedbackPanel,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
   DECIMAL_INPUT_PROPS,
-  isPhone,
+  formatDecimal,
   parseStudentNumber,
-  revealOnDesktop,
   useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  useIsWide,
+  useScreenTop,
 } from '@shared/utils';
 
-import { MOLECULAR_PROBLEMS } from '../data/problems';
+import {
+  BEITA_ITEMS,
+  COMBUSTION_MESSAGES,
+  combustionStatement,
+  combustionSteps,
+  judgeCombustion,
+  judgeMolecular,
+  molecularHint,
+  molecularWorking,
+} from './beitaItems';
+import { FormulaFields } from './FormulaFields';
+import { PracticeFrame } from './PracticeFrame';
+import { solveCombustion } from '../data/combustion';
 import { formatFormula } from '../engine/empirical';
 
 /**
- * Beita — empirical formula plus a measured molar mass gives the molecular one.
+ * Beita — seven problems in one practice run (`docs/game-ux-standard.md`),
+ * ending in `N af M rétt`.
  *
- * The phase exists because the empirical formula is not the answer to "what is
+ * The first four give an empirical formula and a measured molar mass. The
+ * phase exists because the empirical formula is not the answer to "what is
  * this substance". CH₂O is formaldehyde, acetic acid, glucose and half a dozen
  * sugars; the molar mass is what chooses between them. Glucose is in the set
  * for exactly that reason — the student has already derived CH₂O in Æfa from
  * formaldehyde's percentages, and meets the same formula again here attached to
- * a different compound.
+ * a different compound. The student enters `n` rather than the formula, so the
+ * grader is comparing a number and can say what their own `n` would build.
  *
- * The student enters `n` rather than the formula, so the grader is comparing a
- * number and can say whether the division went wrong or the scaling did. The
- * formula is then shown built from their own `n`.
+ * The last three are brunaefnagreining (combustion analysis, book
+ * `ch04/m68716`, Siggi's Phase 4 ruling of 2026-11-15). The masses of CO₂ and
+ * H₂O give the masses of C and H; from there it is the table Æfa drilled. The
+ * student writes the formula as counts of C and H.
+ *
+ * A wrong first try says what went wrong and does not give the answer; the
+ * working is shown with a right answer and after a second wrong one.
+ *
+ * Levels are not gated, so Beita can be opened first. It therefore opens on a
+ * short teaching page (teach before test): how `n` is found, which the menu's
+ * "Lykilskref" box said until the menu took the platform's one shape, and
+ * what a combustion analysis measures, which each of those problems used to
+ * say above itself, and on a phone only to a screen reader.
  */
 
 interface Props {
-  onComplete: () => void;
+  /** Called once per run, as the result opens. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-const fmt = (n: number, dp: number) => n.toFixed(dp).replace('.', ',');
+const TITLE = 'Beita';
+
+const fmt = (n: number, dp: number) => formatDecimal(n, dp);
 
 export function BeitaScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
-  const [entry, setEntry] = useState('');
-  const [answered, setAnswered] = useState(false);
+  const run = usePracticeRun(BEITA_ITEMS.length);
+  // What is typed: n for a molecular formula, the counts of C and H for a
+  // combustion analysis. Locked while a verdict shows, so the verdict can be
+  // worked out from them.
+  const [n, setN] = useState('');
+  const [c, setC] = useState('');
+  const [h, setH] = useState('');
+  const [retries, setRetries] = useState(0);
+  const [intro, setIntro] = useState(true);
 
-  const problem = MOLECULAR_PROBLEMS[index];
-  const given = parseStudentNumber(entry);
-  const correct = answered && Math.abs(given - problem.n) < 0.01;
+  const wide = useIsWide();
+  useScreenTop(intro ? 'intro' : run.done ? 'done' : 'play', { anyWidth: true });
+  // The second tap of a double tap on the menu card must not press `Byrja`,
+  // and one on `Reyna aftur` must not check the same wrong answer a second
+  // time: Athuga takes its place, and the answer is still in the field.
+  const armed = useArmedAfter(400, `${intro}:${retries}`);
+  const firstFieldRef = useRef<HTMLInputElement>(null);
 
-  // Only a whole n builds a formula whose mass can be set against the measured
-  // one. A fractional n builds none: rounding each subscript on its own can
-  // land back on the right formula — 1,5 on HO rounds to H₂O₂ at exactly the
-  // measured mass — which the line below would then call wrong. A safe integer,
-  // not merely an integer: `1e21` parses as a whole number, but it prints in
-  // exponent form, which the subscript writer turns into "undefined".
-  const givenWhole = Number.isSafeInteger(given) && given >= 1;
+  const item = BEITA_ITEMS[run.index];
+  const given = parseStudentNumber(n);
+  const cn = Number.parseInt(c, 10);
+  const hn = Number.parseInt(h, 10);
+  const canCheck = item.kind === 'molecular' ? n.trim() !== '' : cn >= 1 && hn >= 1;
 
-  const counterRef = useRef<HTMLParagraphElement>(null);
-  const problemRef = useRef<HTMLDivElement>(null);
-  const inputRowRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLParagraphElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const check = () => {
+    if (!canCheck || run.answered) return;
+    run.check(
+      item.kind === 'molecular'
+        ? judgeMolecular(item.problem, given)
+        : judgeCombustion(item.problem, cn, hn) === 'right'
+    );
+  };
 
-  // "Næsta dæmi" swaps in a new problem at the top of a card the student has
-  // scrolled past. On a phone the card's top comes back under the header, and
-  // focus moves to the new problem at every width.
-  const cardRef = useItemTop<HTMLDivElement>(index);
+  const retry = () => {
+    run.retry();
+    setRetries((count) => count + 1);
+  };
 
-  // "Svara" puts the verdict under the input, below the fold of a landscape
-  // phone. On a phone, the most that fits of problem → answer → feedback →
-  // "Næsta dæmi"; where the explanation is long, the verdict at the top, read
-  // down to the button. Focus moves to the feedback, not to the button
-  // (design P3). "Svara" and "Næsta dæmi" are separate buttons, and a double
-  // tap cannot press the second.
-  useRevealAfterCommit(answered, () => ({
-    bottom: nextRef.current,
-    tops: [problemRef.current, inputRowRef.current, feedbackRef.current, verdictRef.current],
-    focus: feedbackRef.current,
-  }));
-
-  // A desktop window keeps what the game's own helper did there, at any
-  // width: the feedback and the button after "Svara", the problem and its
-  // input after "Næsta dæmi", each brought into view when it is not.
-  const indexBefore = useRef(index);
-  useEffect(() => {
-    if (!isPhone()) {
-      if (answered) revealOnDesktop(feedbackRef.current, nextRef.current);
-      else if (index !== indexBefore.current) {
-        revealOnDesktop(counterRef.current, inputRowRef.current);
-      }
-    }
-    indexBefore.current = index;
-  }, [answered, index]);
-
-  const armed = useArmedAfter(400, `${index}:${answered}`);
-
-  const submit = () => {
-    if (answered || entry.trim() === '') return;
-    setAnswered(true);
+  const clear = () => {
+    setN('');
+    setC('');
+    setH('');
   };
 
   const next = () => {
-    setEntry('');
-    setAnswered(false);
-    if (index + 1 < MOLECULAR_PROBLEMS.length) setIndex(index + 1);
-    else onComplete();
+    // The result is recorded as its screen opens.
+    if (run.isLast) onComplete(run.correctCount, run.total);
+    run.next();
+    clear();
   };
 
-  return (
-    <div className="mx-auto max-w-3xl">
-      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-4 flex items-baseline justify-between gap-3 phone:mb-2">
-          <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:min-w-0 phone:text-base">
-            Beita — frá reynslu að sameind
+  const again = () => {
+    run.restart();
+    clear();
+  };
+
+  if (intro) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <SectionBar title={TITLE} onBack={onBack} />
+
+        <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+          <h2 className="mb-2 text-lg font-bold text-warm-800 phone:text-base">
+            Frá reynslu að sameind
           </h2>
+          <p className="text-warm-700">
+            Reynsluformúlan ein og sér segir ekki hvaða efni þú ert með; til þess þarf mólmassann.
+            Sameindaformúlan er reynsluformúlan margfölduð með heilli tölu, <em>n</em>.
+          </p>
+          <p className="mt-3 rounded-lg bg-warm-50 p-3 font-mono text-sm text-warm-700">
+            n = mólmassi / massi reynsluformúlu
+          </p>
+
+          <h2 className="mb-2 mt-6 text-lg font-bold text-warm-800 phone:mt-4 phone:text-base">
+            Brunaefnagreining
+          </h2>
+          <p className="mb-6 text-warm-700 phone:mb-4">
+            Sýnið er brennt í súrefni. Allt kolefnið fer í koldíoxíð og allt vetnið í vatn, svo
+            massi þeirra segir hve mikið C og H var í sýninu. Eftir það er leiðin sama taflan og í
+            Æfa: mól, hlutfall, lágstafur.
+          </p>
+
           <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:py-3"
+            type="button"
+            onClick={armed(() => setIntro(false))}
+            className="w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600"
           >
-            Til baka
+            Byrja
           </button>
         </div>
+      </div>
+    );
+  }
 
-        <p ref={counterRef} className="mb-4 text-sm text-warm-500 phone:mb-2">
-          Dæmi {index + 1} af {MOLECULAR_PROBLEMS.length}
+  if (run.done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={run.correctCount}
+        total={run.total}
+        onMenu={onBack}
+        onAgain={again}
+      />
+    );
+  }
+
+  let prompt;
+  let control;
+  let explanation;
+
+  if (item.kind === 'molecular') {
+    const problem = item.problem;
+    prompt = (
+      <>
+        <p className="text-sm text-warm-500">Frá reynslu að sameind</p>
+        <p className="mt-1 text-warm-800">
+          Reynsluformúla efnisins er{' '}
+          <strong className="font-mono text-lg">{formatFormula(problem.empirical)}</strong>, og
+          mældur mólmassi þess er{' '}
+          <strong className="whitespace-nowrap font-mono text-lg">
+            {fmt(problem.molarMass, 2)} g/mól
+          </strong>
+          .
         </p>
+        <p id="beita-prompt" className="mt-2 text-sm text-warm-700">
+          Hversu mörgum sinnum passar reynsluformúlan inn í sameindina? Þessi tala heitir <em>n</em>
+          .
+        </p>
+      </>
+    );
+    control = (
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="n-input" className="font-semibold text-warm-700">
+          n =
+        </label>
+        <input
+          {...DECIMAL_INPUT_PROPS}
+          ref={firstFieldRef}
+          id="n-input"
+          value={n}
+          onChange={(e) => setN(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') check();
+          }}
+          enterKeyHint="done"
+          disabled={run.answered}
+          autoComplete="off"
+          className="w-28 rounded-lg border-2 border-warm-300 px-3 py-2 text-lg"
+        />
+      </div>
+    );
+    explanation = run.isRight
+      ? molecularWorking(problem)
+      : run.showAnswer
+        ? `${molecularHint(problem, given)}\n${molecularWorking(problem)}`
+        : molecularHint(problem, given);
+  } else {
+    const problem = item.problem;
+    const asksMolecular = solveCombustion(problem).molecular !== undefined;
+    const verdict = run.answered ? judgeCombustion(problem, cn, hn) : null;
+    prompt = (
+      <>
+        <p className="text-sm text-warm-500">Brunaefnagreining</p>
+        <p className="mt-1 font-semibold text-warm-800">{problem.name}</p>
+        <p className="text-sm text-warm-600">{problem.context}</p>
+        <p id="beita-prompt" className="mt-2 text-warm-800">
+          {combustionStatement(problem)}
+        </p>
+      </>
+    );
+    control = (
+      <FormulaFields
+        label={asksMolecular ? 'Sameindaformúla:' : 'Reynsluformúla:'}
+        c={c}
+        h={h}
+        locked={run.answered}
+        onC={setC}
+        onH={setH}
+        onEnter={check}
+        firstRef={firstFieldRef}
+      />
+    );
+    explanation =
+      verdict === null || verdict === 'right'
+        ? combustionSteps(problem)
+        : run.showAnswer
+          ? `${COMBUSTION_MESSAGES[verdict]}\n${combustionSteps(problem)}`
+          : COMBUSTION_MESSAGES[verdict];
+  }
 
-        <div
-          ref={problemRef}
-          data-item-start
-          className="mb-6 rounded-lg bg-warm-50 p-4 phone:mb-3 phone:p-3"
-        >
-          <p className="text-warm-800">
-            Reynsluformúla efnisins er{' '}
-            <strong className="font-mono text-lg">{formatFormula(problem.empirical)}</strong>, og
-            mældur mólmassi þess er{' '}
-            <strong className="whitespace-nowrap font-mono text-lg">
-              {fmt(problem.molarMass, 2)} g/mól
-            </strong>
-            .
-          </p>
-          <p className="mt-2 text-sm text-warm-600">
-            Hversu mörgum sinnum passar reynsluformúlan inn í sameindina? Þessi tala heitir{' '}
-            <em>n</em>.
-          </p>
-        </div>
+  return (
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <SectionBar
+        title={TITLE}
+        onBack={onBack}
+        position={{ current: run.index + 1, total: run.total }}
+      />
 
-        <div ref={inputRowRef} className="mb-4 flex flex-wrap items-center gap-3 phone:mb-3">
-          <label htmlFor="n-input" className="font-semibold text-warm-700">
-            n =
-          </label>
-          <input
-            {...DECIMAL_INPUT_PROPS}
-            id="n-input"
-            value={entry}
-            onChange={(e) => setEntry(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') submit();
-            }}
-            enterKeyHint="done"
-            disabled={answered}
-            autoComplete="off"
-            className="w-28 rounded-lg border-2 border-warm-300 px-3 py-2 text-lg"
-          />
-          {!answered && (
-            <button
-              key="svara"
-              onClick={submit}
-              disabled={entry.trim() === ''}
-              className="game-btn rounded-lg bg-kvenno-orange px-5 py-2 font-semibold text-white disabled:opacity-40 pointer-coarse:min-h-11"
-            >
-              Svara
-            </button>
-          )}
-        </div>
-
-        {answered && (
-          <div
-            ref={feedbackRef}
-            role="group"
-            aria-labelledby="beita-verdict"
-            className={`mb-4 rounded-lg border p-4 text-sm phone:mb-3 phone:p-3 ${
-              correct
-                ? 'border-green-200 bg-green-50 text-green-900'
-                : 'border-amber-300 bg-amber-50 text-amber-900'
-            }`}
-          >
-            <p ref={verdictRef} id="beita-verdict" className="mb-1 font-semibold">
-              {correct ? 'Rétt' : 'Ekki alveg'}
-            </p>
-            <p>
-              Massi reynsluformúlunnar er{' '}
-              <span className="whitespace-nowrap">{fmt(problem.empiricalMass, 2)} g/mól</span>. n ={' '}
-              {fmt(problem.molarMass, 2)} ÷ {fmt(problem.empiricalMass, 2)} ={' '}
-              <strong>{problem.n}</strong>.
-            </p>
-            <p className="mt-2">
-              Sameindaformúlan er <strong className="font-mono text-base">{problem.answer}</strong>.
-            </p>
-            {!correct && givenWhole && (
-              <p className="mt-2">
-                Þitt n gaf{' '}
-                <span className="font-mono">
-                  {formatFormula(
-                    problem.empirical.map((e) => ({ ...e, subscript: e.subscript * given }))
-                  )}
-                </span>
-                , sem hefur mólmassa{' '}
-                <span className="whitespace-nowrap">
-                  {fmt(problem.empiricalMass * given, 2)} g/mól
-                </span>{' '}
-                — ekki þann sem var mældur.
-              </p>
-            )}
-            <p className="mt-2 text-warm-600">{problem.context}</p>
-          </div>
-        )}
-
-        {answered && (
-          <button
-            key="next"
-            ref={nextRef}
-            onClick={armed(next)}
-            className="game-btn rounded-lg bg-kvenno-orange px-6 py-3 font-semibold text-white"
-          >
-            {index + 1 === MOLECULAR_PROBLEMS.length ? 'Klára' : 'Næsta dæmi'}
-          </button>
-        )}
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={String(run.index)}
+          answered={run.answered}
+          retries={retries}
+          retryFocus={() => firstFieldRef.current}
+          prompt={prompt}
+          control={control}
+          verdict={
+            run.answered ? (
+              <FeedbackPanel
+                key={`${run.index}-${run.attempts}`}
+                feedback={{ isCorrect: run.isRight, explanation }}
+                config={{ showExplanation: true }}
+              />
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              onCheck={armed(check)}
+              onRetry={retry}
+              onNext={next}
+              canCheck={canCheck}
+            />
+          }
+        />
       </div>
     </div>
   );
