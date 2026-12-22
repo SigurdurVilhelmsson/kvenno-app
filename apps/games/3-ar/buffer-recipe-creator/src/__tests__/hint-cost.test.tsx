@@ -1,193 +1,145 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
+import {
+  onward,
+  openHints,
+  openLevel2,
+  openLevel3,
+  playDirection,
+  playMasses,
+  playMoles,
+  playRatio,
+  playVolumes,
+  truth2,
+  truth3,
+} from './play';
 import Level1 from '../components/Level1';
-import Level2 from '../components/Level2';
-import Level3 from '../components/Level3';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
-import { BUFFER_PROBLEMS } from '../data/problems';
-import { solveBuffer, solveStockRecipe } from '../engine/buffer';
+import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
 
 /**
- * Hints are free, and no level keeps a running score (mobile-pass decisions 2 (b)
- * and 1 (b)).
+ * Hints are free, and nothing here is paid in points (mobile-pass decisions
+ * 2 (b) and 1 (b)).
  *
- * All three levels paid 100 points times the shared HintSystem's tier multiplier
- * (1.0 / 0.8 / 0.6 / 0.4), so a student who opened every tier earned 40, and the
- * HintSystem said so with its "Stig: x / y" line; the verdict read "+40 stig" and
- * the header kept the running total. Each level is now played through twice, once
- * opening every hint tier before answering, and the two runs must end the same
- * way, with no point anywhere on screen in either.
+ * All three levels once paid 100 points times the shared HintSystem's tier
+ * multiplier (1.0 / 0.8 / 0.6 / 0.4), so a student who opened every tier earned
+ * 40. Stig 2 and Stig 3 are played here twice, once opening every hint of every
+ * step before answering, and the two runs must end on the same count, with no
+ * point on screen in either. Stig 1 has nothing to check and so no hint at all.
  */
 
+clockPastNextGuard();
+
 beforeEach(() => {
-  vi.useFakeTimers();
-  Element.prototype.scrollIntoView = vi.fn();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  localStorage.clear();
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
+  document.body.innerHTML = '';
 });
 
-/** Past the 400 ms Næsta guard and any step's fade-out. */
-const settle = () => act(() => void vi.advanceTimersByTime(400));
-
-function expectNoPoints(container: HTMLElement, where: string) {
-  const text = container.textContent ?? '';
-  // No running score, no award and no hint cost. The level headings ("Stig 2") are
-  // not matched: neither has a colon or a number before the word.
+function expectNoPoints(where: string) {
+  const text = document.body.textContent ?? '';
+  // The level headings ("Stig 2: …") are not matched: neither form has a number
+  // before the word or a number straight after its colon.
   expect(text, where).not.toMatch(/Stig:\s*\d/);
   expect(text, where).not.toMatch(/\d+\s*stig\b/);
 }
 
-/** Opens every hint tier offered, as a student who wanted all the help would. */
-function openEveryHint(container: HTMLElement) {
-  for (let tier = 1; tier <= 4; tier++) {
-    const button = within(container).queryByRole('button', {
-      name: new RegExp(`Vísbending ${tier}/4`),
-    });
-    if (button) fireEvent.click(button);
-  }
-}
-
-function lastButton(container: HTMLElement, name: string | RegExp) {
-  const all = within(container).getAllByRole('button', { name });
-  return all[all.length - 1];
-}
-
-function fillLast(container: HTMLElement, values: string[]) {
-  const fields = Array.from(container.querySelectorAll('input[inputmode="decimal"]'));
-  const mine = fields.slice(fields.length - values.length);
-  mine.forEach((field, i) => fireEvent.change(field, { target: { value: values[i] } }));
-}
-
-const comma = (n: number, dp: number) => n.toFixed(dp).replace('.', ',');
-const problemOf = (id: number) => BUFFER_PROBLEMS.find((p) => p.id === id)!;
-
-// Base molecules to add (+) or remove (−) from the 5 : 5 start of each Stig 1 challenge.
-const SOLVE_L1 = [0, 4, -2, 0, 3, 0];
-
-function playLevel1(withHints: boolean) {
-  const onLevelComplete = vi.fn();
-  const { container } = render(<Level1 onLevelComplete={onLevelComplete} />);
-  const tap = (name: string, times = 1) => {
-    for (let i = 0; i < times; i++) {
-      fireEvent.click(within(container).getByRole('button', { name }));
-    }
+/** Stig 2 played right throughout; returns what it reported and how many hints opened. */
+function runLevel2(withHints: boolean) {
+  const onResult = vi.fn();
+  let opened = 0;
+  const help = () => {
+    if (withHints) opened += openHints();
+    expectNoPoints('Stig 2');
   };
-  const verdicts: string[] = [];
-  expect(SOLVE_L1).toHaveLength(LEVEL1_CHALLENGES.length);
-  SOLVE_L1.forEach((change, i) => {
-    if (withHints) openEveryHint(container);
-    expectNoPoints(container, `Stig 1, challenge ${i + 1}`);
-    if (change > 0) tap('Bæta við basasameind', change);
-    if (change < 0) tap('Fjarlægja basasameind', -change);
-    tap('Athuga stuðpúða');
-    settle();
-    expectNoPoints(container, `Stig 1, feedback ${i + 1}`);
-    verdicts.push(container.querySelector('[aria-live="polite"]')?.textContent ?? '');
-    tap(i < SOLVE_L1.length - 1 ? 'Næsta verkefni →' : 'Ljúka stigi →');
-    settle();
-  });
-  return { onLevelComplete, verdicts };
+  openLevel2(0, onResult);
+  for (const puzzle of LEVEL2_PUZZLES) {
+    help();
+    playDirection(puzzle);
+    help();
+    playRatio(truth2(puzzle).ratio);
+    help();
+    playMasses(puzzle);
+    expectNoPoints('Stig 2');
+    onward();
+  }
+  const shown = document.querySelector('[data-result]')?.textContent;
+  cleanup();
+  return { result: onResult.mock.calls, shown, opened };
 }
 
-function playLevel2(withHints: boolean) {
-  const onComplete = vi.fn();
-  const { container } = render(<Level2 onComplete={onComplete} onBack={() => {}} />);
-  const verdicts: string[] = [];
-  LEVEL2_PUZZLES.forEach((puzzle, i) => {
-    const p = problemOf(puzzle.problemId);
-    const r = solveBuffer(p);
-    if (withHints) openEveryHint(container);
-    expectNoPoints(container, `Stig 2, puzzle ${puzzle.id}`);
-    const diff = p.targetPH - p.pKa;
-    const direction = Math.abs(diff) < 0.01 ? /Jafnt/ : diff > 0 ? /Hærra/ : /Lægra/;
-    fireEvent.click(within(container).getByRole('button', { name: direction }));
-    fireEvent.click(lastButton(container, 'Athuga svar'));
-    settle();
-    fillLast(container, [comma(r.ratio, 3)]);
-    fireEvent.click(lastButton(container, 'Athuga svar'));
-    settle();
-    fillLast(container, [comma(r.acidMass, 3), comma(r.baseMass, 3)]);
-    fireEvent.click(lastButton(container, 'Athuga svar'));
-    expectNoPoints(container, `Stig 2, verdict ${puzzle.id}`);
-    verdicts.push(container.querySelector('.bg-green-100')?.textContent ?? '');
-    settle();
-    expectNoPoints(container, `Stig 2, solution ${puzzle.id}`);
-    fireEvent.click(lastButton(container, i < LEVEL2_PUZZLES.length - 1 ? /Næsta/ : /Ljúka/));
-    settle();
-  });
-  return { onComplete, verdicts };
-}
-
-function playLevel3(withHints: boolean) {
-  const onComplete = vi.fn();
-  const { container } = render(<Level3 onComplete={onComplete} onBack={() => {}} />);
-  fireEvent.click(within(container).getByRole('button', { name: /Byrja/ }));
-  settle();
-  const verdicts: string[] = [];
-  LEVEL3_PUZZLES.forEach((puzzle, i) => {
-    const r = solveStockRecipe(problemOf(puzzle.problemId), puzzle);
-    if (withHints) openEveryHint(container);
-    expectNoPoints(container, `Stig 3, puzzle ${puzzle.id}`);
-    fillLast(container, [comma(r.ratio, 3)]);
-    fireEvent.click(lastButton(container, 'Athuga svar'));
-    settle();
-    fillLast(container, [comma(r.acidMoles, 6), comma(r.baseMoles, 6)]);
-    fireEvent.click(lastButton(container, 'Athuga svar'));
-    settle();
-    fillLast(container, [comma(r.acidVolume, 2), comma(r.baseVolume, 2)]);
-    fireEvent.click(lastButton(container, 'Athuga svar'));
-    expectNoPoints(container, `Stig 3, verdict ${puzzle.id}`);
-    verdicts.push(container.querySelector('.bg-green-100')?.textContent ?? '');
-    settle();
-    expectNoPoints(container, `Stig 3, solution ${puzzle.id}`);
-    fireEvent.click(lastButton(container, i < LEVEL3_PUZZLES.length - 1 ? /Næsta/ : /Ljúka/));
-    settle();
-  });
-  return { onComplete, verdicts };
+function runLevel3(withHints: boolean) {
+  const onResult = vi.fn();
+  let opened = 0;
+  const help = () => {
+    if (withHints) opened += openHints();
+    expectNoPoints('Stig 3');
+  };
+  openLevel3(0, onResult);
+  for (const puzzle of LEVEL3_PUZZLES) {
+    help();
+    playRatio(truth3(puzzle).ratio);
+    help();
+    playMoles(puzzle);
+    help();
+    playVolumes(puzzle);
+    expectNoPoints('Stig 3');
+    onward();
+  }
+  const shown = document.querySelector('[data-result]')?.textContent;
+  cleanup();
+  return { result: onResult.mock.calls, shown, opened };
 }
 
 describe('a hint never changes the result', () => {
-  it('Stig 1 ends the same with or without every hint tier open', () => {
-    const plain = playLevel1(false);
-    cleanup();
-    const hinted = playLevel1(true);
-    // The level reports that it is done, with nothing attached: every challenge must
-    // be solved to move on, so there is no count to report (decision 1 (b)).
-    expect(plain.onLevelComplete).toHaveBeenCalledTimes(1);
-    expect(plain.onLevelComplete).toHaveBeenCalledWith();
-    expect(hinted.onLevelComplete.mock.calls).toEqual(plain.onLevelComplete.mock.calls);
-    expect(hinted.verdicts).toEqual(plain.verdicts);
-    expect(plain.verdicts.every((v) => v.includes('Frábært! Stuðpúðinn er tilbúinn!'))).toBe(true);
+  it('Stig 2 ends the same with or without every hint open', () => {
+    const plain = runLevel2(false);
+    const helped = runLevel2(true);
+    // Three steps a puzzle, each with at least two hints.
+    expect(helped.opened).toBeGreaterThanOrEqual(LEVEL2_PUZZLES.length * 6);
+    expect(plain.opened).toBe(0);
+    expect(helped.result).toEqual(plain.result);
+    expect(helped.result).toEqual([[5, 5]]);
+    expect(helped.shown).toBe('5 af 5 rétt');
   });
 
-  it('Stig 2 ends the same with or without every hint tier open', () => {
-    const plain = playLevel2(false);
-    cleanup();
-    const hinted = playLevel2(true);
-    expect(plain.onComplete).toHaveBeenCalledTimes(1);
-    expect(plain.onComplete).toHaveBeenCalledWith();
-    expect(hinted.onComplete.mock.calls).toEqual(plain.onComplete.mock.calls);
-    expect(hinted.verdicts).toEqual(plain.verdicts);
-    expect(plain.verdicts.every((v) => v === 'Frábært!')).toBe(true);
+  it('Stig 3 ends the same with or without every hint open', () => {
+    const plain = runLevel3(false);
+    const helped = runLevel3(true);
+    expect(helped.opened).toBeGreaterThanOrEqual(LEVEL3_PUZZLES.length * 6);
+    expect(helped.result).toEqual(plain.result);
+    expect(helped.result).toEqual([[5, 5]]);
+    expect(helped.shown).toBe('5 af 5 rétt');
   });
 
-  it('Stig 3 ends the same with or without every hint tier open', () => {
-    const plain = playLevel3(false);
-    cleanup();
-    const hinted = playLevel3(true);
-    expect(plain.onComplete).toHaveBeenCalledTimes(1);
-    expect(plain.onComplete).toHaveBeenCalledWith();
-    expect(hinted.onComplete.mock.calls).toEqual(plain.onComplete.mock.calls);
-    expect(hinted.verdicts).toEqual(plain.verdicts);
-    expect(plain.verdicts.every((v) => v === 'Frábært!')).toBe(true);
+  it('Stig 1 offers no hint and shows no point', () => {
+    render(<Level1 onComplete={() => {}} onBack={() => {}} />);
+    expect(screen.queryByRole('button', { name: /Vísbending/ })).toBeNull();
+    expectNoPoints('Stig 1');
+  });
+});
+
+describe('the hints of a step', () => {
+  it('open one at a time, stay open, and are gone once the step is checked', () => {
+    const puzzle = openLevel2();
+    const hints = () => document.querySelectorAll('[data-hints] li').length;
+    expect(hints()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
+    expect(hints()).toBe(1);
+    const all = 1 + openHints();
+    expect(hints()).toBe(all);
+    // Every hint is open: no button offers another.
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    playDirection(puzzle);
+    // The next step has its own hints, and opens with none showing.
+    expect(hints()).toBe(0);
+    expect(screen.getByRole('button', { name: 'Vísbending' })).toBeTruthy();
   });
 });

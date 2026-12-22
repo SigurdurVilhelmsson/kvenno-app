@@ -189,24 +189,24 @@ export default function FlaskComparison({
           style={{ left: `${(bufferedPH / 14) * 100}%` }}
           title={`Stuðpúðaður: pH ${formatDecimal(bufferedPH, 2)}`}
         >
-          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-green-400" />
+          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-violet-400" />
         </div>
         <div
           className="absolute top-[-4px] transition-all duration-300"
           style={{ left: `${(unbufferedPH / 14) * 100}%` }}
           title={`Óstuðpúðaður: pH ${formatDecimal(unbufferedPH, 2)}`}
         >
-          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-red-400" />
+          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-sky-400" />
         </div>
       </div>
 
       {/* Legend */}
       <div className="flex justify-center gap-4 mt-2 text-xs md:text-[10px] md:leading-normal text-warm-400">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-green-400 inline-block" /> Stuðpúðaður
+          <span className="w-2 h-2 rounded-full bg-violet-400 inline-block" /> Stuðpúðaður
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-red-400 inline-block" /> Óstuðpúðaður
+          <span className="w-2 h-2 rounded-full bg-sky-400 inline-block" /> Óstuðpúðaður
         </span>
       </div>
 

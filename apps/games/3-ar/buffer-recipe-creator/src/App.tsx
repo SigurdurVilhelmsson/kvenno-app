@@ -19,20 +19,26 @@ import './styles.css';
 
 type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3';
 
+/** The two levels that end in a count. */
+type Counted = 'level2' | 'level3';
+
 /**
- * What the game remembers: which levels are done. There is no score — points were dropped
- * from every level (mobile-pass decision 1 (b)), and a hint costs nothing (decision 2 (b)).
+ * What the game remembers: which levels are done, and the best count of the two
+ * that are counted. There is no score: points were dropped from every level
+ * (mobile-pass decision 1 (b)), and a hint costs nothing (decision 2 (b)).
  *
- * No level keeps a count of right answers either. None can be left unsolved — Næsta waits
- * for a right answer, and Stig 1's pH bar names the verdict before the check — so every run
- * would read "N af N rétt". Each level reports that it is done instead, as Einingakeðjan's
- * Stig 1 does (decision 23). Progress saved before this carries `levelNScore` and
- * `totalGamesPlayed`; they are ignored, and a finished level shows "Lokið" either way.
+ * Stig 1 is a page to try things on, so it cannot end wrong and shows "Lokið".
+ * Stig 2 and 3 end "N af M rétt" since 2026-12-22, when a second wrong try began
+ * to print the answer and move on (`docs/game-ux-standard.md`); until then
+ * "Næsta" waited for a right answer and every run would have read "N af N".
+ * Progress saved before the counts has only the booleans and shows "Lokið";
+ * older saves also carry `levelNScore` and `totalGamesPlayed`, which are ignored.
  */
 interface Progress {
   level1Completed: boolean;
   level2Completed: boolean;
   level3Completed: boolean;
+  results?: Partial<Record<Counted, { correct: number; total: number }>>;
 }
 
 /** How long a screen takes to fade out (each FadePresence's exitDuration below). */
@@ -45,11 +51,12 @@ const DEFAULT_PROGRESS: Progress = {
 };
 
 /**
- * Buffer Builder - Conceptual Chemistry Game
+ * Stuðpúðasmíði.
  *
- * Level 1: Visual molecule manipulation (NO calculations)
- * Level 2: Henderson-Hasselbalch calculations (3-step process)
- * Level 3: Stock solutions and volumes
+ * Nærmynd: a buffer and water side by side, scene by scene.
+ * Stig 1: the ratio and the pH, by adding and removing molecules (nothing graded).
+ * Stig 2: Henderson-Hasselbalch to grams, three steps a puzzle.
+ * Stig 3: the same from stock solutions, to millilitres.
  */
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
@@ -94,14 +101,25 @@ function App() {
     if (card) window.setTimeout(() => revealSpan(card), SCREEN_FADE_MS + 20);
   }, []);
 
-  const applyLevelResult = (level: 1 | 2 | 3) => {
-    updateProgress({ [`level${level}Completed`]: true } as Partial<Progress>);
-    setActiveLevel('menu');
+  // A level ends on its own result screen, which stays up: the result is
+  // recorded as that screen opens, and the best count is kept for the menu.
+  const recordResult = (level: Counted, correct: number, total: number) => {
+    const best = progress.results?.[level];
+    const better = !best || best.total !== total || correct >= best.correct;
+    updateProgress({
+      [`${level}Completed`]: true,
+      ...(better ? { results: { ...progress.results, [level]: { correct, total } } } : {}),
+    } as Partial<Progress>);
   };
 
-  const handleLevel1Complete = () => applyLevelResult(1);
-  const handleLevel2Complete = () => applyLevelResult(2);
-  const handleLevel3Complete = () => applyLevelResult(3);
+  /** What a level's menu card says: its best count, or "Lokið" where it has none. */
+  const resultOf = (level: 'level1' | Counted): string | null => {
+    const counted = level === 'level1' ? undefined : progress.results?.[level];
+    if (counted) return `${counted.correct} af ${counted.total} rétt`;
+    return progress[`${level}Completed`] ? 'Lokið' : null;
+  };
+
+  const toMenu = () => setActiveLevel('menu');
 
   // Main Menu computed values
   const levelsCompleted = [
@@ -112,33 +130,27 @@ function App() {
 
   return (
     <div ref={pageTopRef}>
+      {/* The game's header is the menu's. A section opens with its own bar. */}
       <FadePresence show={activeLevel === 'naermynd'} exitDuration={SCREEN_FADE_MS}>
-        <Naermynd onBack={() => setActiveLevel('menu')} />
+        <Naermynd onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'level1'} exitDuration={SCREEN_FADE_MS}>
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-          {/* Back button */}
-          {/* In flow on phones, where a fixed button covered the level as it scrolled. */}
-          <div className="px-4 pt-4 md:p-0 md:fixed md:top-4 md:left-4 z-40">
-            <button
-              onClick={() => setActiveLevel('menu')}
-              className="bg-white px-4 py-2 min-h-11 md:min-h-0 rounded-lg shadow-md text-warm-600 hover:text-warm-800 flex items-center gap-2"
-            >
-              ← Til baka
-            </button>
-          </div>
-
-          <Level1 onLevelComplete={handleLevel1Complete} />
-        </div>
+        <Level1 onComplete={() => updateProgress({ level1Completed: true })} onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'level2'} exitDuration={SCREEN_FADE_MS}>
-        <Level2 onComplete={handleLevel2Complete} onBack={() => setActiveLevel('menu')} />
+        <Level2
+          onComplete={(correct, total) => recordResult('level2', correct, total)}
+          onBack={toMenu}
+        />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'level3'} exitDuration={SCREEN_FADE_MS}>
-        <Level3 onComplete={handleLevel3Complete} onBack={() => setActiveLevel('menu')} />
+        <Level3
+          onComplete={(correct, total) => recordResult('level3', correct, total)}
+          onBack={toMenu}
+        />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'menu'} exitDuration={SCREEN_FADE_MS}>
@@ -185,7 +197,7 @@ function App() {
                   title="Stig 1: Hugmyndafræði"
                   subtitle="Sjónræn sameindameðferð - engar tölur!"
                   description="Skildu hvernig hlutfall sýru/basa hefur áhrif á pH. Lærðu að pH = pKa þegar jafnt er af hvoru tveggja."
-                  result={progress.level1Completed ? 'Lokið' : null}
+                  result={resultOf('level1')}
                   data-level-card="level1"
                   onClick={() => setActiveLevel('level1')}
                 />
@@ -195,7 +207,7 @@ function App() {
                   title="Stig 2: Útreikningar"
                   subtitle="Henderson-Hasselbalch útreikningar"
                   description="Reiknaðu hlutfall [Basi]/[Sýra] og massa hvers efnis. 3-skrefa ferli: stefna → hlutfall → massi."
-                  result={progress.level2Completed ? 'Lokið' : null}
+                  result={resultOf('level2')}
                   data-level-card="level2"
                   onClick={() => setActiveLevel('level2')}
                 />
@@ -205,7 +217,7 @@ function App() {
                   title="Stig 3: Hönnun"
                   subtitle="Birgðalausnir og rúmmálsútreikningar"
                   description="Notaðu tilbúnar birgðalausnir til að búa til stuðpúða. Reiknaðu rúmmál til að taka úr hverri birgðalausn."
-                  result={progress.level3Completed ? 'Lokið' : null}
+                  result={resultOf('level3')}
                   data-level-card="level3"
                   onClick={() => setActiveLevel('level3')}
                 />

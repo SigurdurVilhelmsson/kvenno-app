@@ -244,6 +244,49 @@ const syrufastinnApplyWrong = (count: number): ScreenStep[] =>
     { clickRole: ['button', 'Næsta'] },
   ]).flat();
 
+// Stuðpúðasmíði. `change` base molecules added to (or, below zero, taken from) Stig 1's flask.
+const bufferBase = (change: number): ScreenStep[] =>
+  Array.from({ length: Math.abs(change) }, (): ScreenStep => ({
+    clickRole: ['button', change > 0 ? 'Bæta við basasameind' : 'Fjarlægja basasameind'],
+  }));
+// Stig 2 and Stig 3 past their teaching page, and then with the first puzzle's
+// earlier steps answered right: fosfat at pH 7,40 against pKa 7,20.
+const BUFFER_STIG2: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 2: Útreikningar'] },
+  { wait: 400 },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const BUFFER_STIG2_RATIO: ScreenStep[] = [
+  ...BUFFER_STIG2,
+  { clickRole: ['radio', 'Hærra'] },
+  { clickRole: ['button', 'Athuga'] },
+];
+const BUFFER_STIG2_MASS: ScreenStep[] = [
+  ...BUFFER_STIG2_RATIO,
+  { fill: ['#buffer-l2-ratio', '1,585'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+const BUFFER_STIG3: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 3: Hönnun'] },
+  { wait: 400 },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const BUFFER_STIG3_MOLES: ScreenStep[] = [
+  ...BUFFER_STIG3,
+  { fill: ['#buffer-l3-ratio', '1,585'] },
+  { clickRole: ['button', 'Athuga'] },
+];
+const BUFFER_STIG3_VOLUMES: ScreenStep[] = [
+  ...BUFFER_STIG3_MOLES,
+  { fill: ['#buffer-l3-acid-moles', '0,00387'] },
+  { fill: ['#buffer-l3-base-moles', '0,00613'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -9387,11 +9430,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '3-ar/buffer-recipe-creator': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     // Nærmynd, a buffer beside water (2026-11-15): the two glasses, the buffer run out,
     // and the slider with NaOH chosen.
@@ -9409,450 +9448,447 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
         { clickRole: ['button', 'Nærmynd'] },
         { wait: 600 },
-        { clickRole: ['button', '6. Kannaðu sjálf/ur'] },
-        { wait: 600 },
+        ...Array.from({ length: 5 }, (): ScreenStep[] => [
+          { clickRole: ['button', 'Áfram'] },
+          { wait: 300 },
+        ]).flat(),
         { clickRole: ['button', 'Natríumhýdroxíð, NaOH'] },
         { wait: 300 },
       ],
     },
+    // Stig 1 is a page to try things on: nothing is checked, and "Áfram" opens on target.
     {
-      name: 'Stig 1 — rangt svar (endurgjöf)',
+      name: 'Stig 1 — ekki stuðpúði',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugmyndafræði'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Bæta við sýrusameind'],
-        },
-        {
-          clickRole: ['button', 'Athuga stuðpúða'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
+        { wait: 400 },
+        // The first task opens with six of the acid and two of the base.
+        { clickRole: ['button', 'Fjarlægja basasameind'] },
+        { clickRole: ['button', 'Fjarlægja basasameind'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — rétt svar og samanburður við vatn',
+      name: 'Stig 1 — markmiði náð og samanburður við vatn',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugmyndafræði'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Athuga stuðpúða'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Bæta við 0,01 M sterkri sýru'],
-        },
-        {
-          clickRole: ['button', 'Sýna samanburð við vatn'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
+        { wait: 400 },
+        ...bufferBase(4),
+        { clickRole: ['button', 'Bæta við 0,01 M sterkri sýru'] },
+        { clickRole: ['button', 'Sýna samanburð við vatn'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — stefna, rangt svar',
+      name: 'Stig 1 — niðurstaða',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Lægra'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
+        { wait: 400 },
+        // Base molecules to add or take away from what each task opens with.
+        ...[4, 4, -2, -4, 3, 3].flatMap((change): ScreenStep[] => [
+          ...bufferBase(change),
+          WAIT_GUARD,
+          { clickRole: ['button', 'Áfram'] },
+        ]),
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — allar vísbendingar',
+      name: 'Stig 2 — kynning',
+      steps: [{ clickRole: ['button', 'Stig 2: Útreikningar'] }, { wait: 400 }],
+    },
+    {
+      name: 'Stig 2 — stefna, svarið gefið upp',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Vísbending'],
-        },
-        {
-          clickRole: ['button', 'Vísbending'],
-        },
-        {
-          clickRole: ['button', 'Vísbending'],
-        },
-        {
-          clickRole: ['button', 'Vísbending'],
-        },
-        {
-          wait: 400,
-        },
+        ...BUFFER_STIG2,
+        { clickRole: ['radio', 'Lægra'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', 'Jafnt'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — massi, rangt svar',
+      name: 'Stig 2 — hlutfall, allar vísbendingar',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Hærra'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          fill: ['input[inputmode=decimal]', '1,585'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Sýrumassi")) > input', '1'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Basamassi")) > input', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
+        ...BUFFER_STIG2_RATIO,
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — lokið, útreikningur og stuðpúðageta',
+      // The ratio upside down: the first verdict names the mistake.
+      name: 'Stig 2 — hlutfall, öfugt hlutfall',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Hærra'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          fill: ['input[inputmode=decimal]', '1,585'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Sýrumassi")) > input', '4,64'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Basamassi")) > input', '8,70'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 500,
-        },
+        ...BUFFER_STIG2_RATIO,
+        { fill: ['#buffer-l2-ratio', '0,631'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — massi, mólin slegin inn',
+      steps: [
+        ...BUFFER_STIG2_MASS,
+        { fill: ['#buffer-l2-acid-mass', '0,0387'] },
+        { fill: ['#buffer-l2-base-mass', '0,0613'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — massi, svarið gefið upp og útreikningur',
+      steps: [
+        ...BUFFER_STIG2_MASS,
+        { fill: ['#buffer-l2-acid-mass', '99'] },
+        { fill: ['#buffer-l2-base-mass', '99'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — rétt svar, flöskur og stuðpúðageta',
+      steps: [
+        ...BUFFER_STIG2_MASS,
+        { fill: ['#buffer-l2-acid-mass', '4,64'] },
+        { fill: ['#buffer-l2-base-mass', '8,70'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — niðurstaða',
+      steps: [
+        ...BUFFER_STIG2,
+        ...(
+          [
+            ['Hærra', '1,585', '4,64', '8,70'],
+            ['Hærra', '1,82', '2,13', '5,29'],
+            ['Lægra', '0,355', '6,20', '2,78'],
+            ['Hærra', '1,82', '1,63', '4,39'],
+            ['Lægra', '0,631', '7,36', '5,49'],
+          ] as const
+        ).flatMap(([direction, ratio, acid, base], i): ScreenStep[] => [
+          { clickRole: ['radio', direction] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l2-ratio', ratio] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l2-acid-mass', acid] },
+          { fill: ['#buffer-l2-base-mass', base] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          WAIT_GUARD,
+          { clickRole: ['button', i < 4 ? 'Næsta' : 'Sjá niðurstöður'] },
+        ]),
+        { wait: 300 },
       ],
     },
     {
       name: 'Stig 3 — kynning',
+      steps: [{ clickRole: ['button', 'Stig 3: Hönnun'] }, { wait: 400 }],
+    },
+    {
+      name: 'Stig 3 — hlutfall, svarið gefið upp',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hönnun'],
-        },
-        {
-          wait: 400,
-        },
+        ...BUFFER_STIG3,
+        { fill: ['#buffer-l3-ratio', '99'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 3 — hlutfall, rangt svar',
+      name: 'Stig 3 — mól, víxluð',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hönnun'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          fill: ['input[inputmode=decimal]', '99'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
+        ...BUFFER_STIG3_MOLES,
+        { fill: ['#buffer-l3-acid-moles', '0,00613'] },
+        { fill: ['#buffer-l3-base-moles', '0,00387'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 3 — lokið, uppskrift',
+      name: 'Stig 3 — mól, svarið gefið upp og útreikningur',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hönnun'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          fill: ['input[inputmode=decimal]', '1,585'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Mól sýru")) > input', '0,00387'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Mól basa")) > input', '0,00613'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Rúmmál sýru")) > input', '7,76'],
-        },
-        {
-          fill: ['div:has(> label:has-text("Rúmmál basa")) > input', '12,24'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 500,
-        },
+        ...BUFFER_STIG3_MOLES,
+        { fill: ['#buffer-l3-acid-moles', '99'] },
+        { fill: ['#buffer-l3-base-moles', '99'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — leikur',
+      name: 'Stig 3 — rúmmál í lítrum',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hugmyndafræði'],
-        },
-        {
-          wait: 400,
-        },
+        ...BUFFER_STIG3_VOLUMES,
+        { fill: ['#buffer-l3-acid-volume', '0,00774'] },
+        { fill: ['#buffer-l3-base-volume', '0,01226'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
+    },
+    {
+      name: 'Stig 3 — rétt svar, uppskrift',
+      steps: [
+        ...BUFFER_STIG3_VOLUMES,
+        { fill: ['#buffer-l3-acid-volume', '7,74'] },
+        { fill: ['#buffer-l3-base-volume', '12,26'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — niðurstaða',
+      steps: [
+        ...BUFFER_STIG3,
+        ...(
+          [
+            ['1,585', '0,00387', '0,00613', '7,74', '12,26'],
+            ['1,82', '0,00887', '0,01613', '8,87', '16,13'],
+            ['0,631', '0,01533', '0,00967', '15,33', '9,67'],
+            ['1,738', '0,01461', '0,02539', '7,31', '12,69'],
+            ['0,398', '0,07153', '0,02847', '143,05', '56,95'],
+          ] as const
+        ).flatMap(([ratio, acidMol, baseMol, acidMl, baseMl], i): ScreenStep[] => [
+          { fill: ['#buffer-l3-ratio', ratio] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l3-acid-moles', acidMol] },
+          { fill: ['#buffer-l3-base-moles', baseMol] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l3-acid-volume', acidMl] },
+          { fill: ['#buffer-l3-base-volume', baseMl] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          WAIT_GUARD,
+          { clickRole: ['button', i < 4 ? 'Næsta' : 'Sjá niðurstöður'] },
+        ]),
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — blandan',
+      steps: [{ clickRole: ['button', 'Stig 1: Hugmyndafræði'] }, { wait: 400 }],
       loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga stuðpúða' },
-        // Challenge 1 starts at 5 : 5, inside its band: the check is correct.
+        // The task's own sentence: three tasks share a heading (the acetate pair).
+        prompt: { css: '[data-item-start] + p' },
+        action: { role: 'button', name: 'Bæta við basasameind' },
         answer: [],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta verkefni' },
-        // On a phone the pH, the ratio and its target sit right above the buttons that
-        // change them (design §4: 680 px apart before).
+        // Nothing is checked: the pH follows each tap, in the group the buttons are in.
+        verdict: { css: '[data-ph]' },
+        next: { role: 'button', name: 'Fjarlægja basasameind' },
+        // On target, "Áfram" opens the next task from its top.
+        advance: {
+          steps: [...bufferBase(4), WAIT_GUARD],
+          next: { role: 'button', name: 'Áfram' },
+        },
+        // The pH, the buttons that change it, how it lies and the way on, on one screen.
         together: [
           [
-            { text: 'Núverandi pH:' },
-            { text: 'Markmið:' },
+            { css: '[data-ph]' },
             { role: 'button', name: 'Bæta við basasameind' },
-            { role: 'button', name: 'Athuga stuðpúða' },
+            { css: '[role="status"]' },
+            { role: 'button', name: 'Áfram' },
           ],
         ],
-        // On a phone on its side the flask card's own column, pH through Athuga, is
-        // taller than the screen (a design §5 landscape residual); "stays usable" still runs.
         viewports: ['android', 'iphone', 'se'],
-        scrollsToAction: 1,
       },
     },
     {
-      name: 'Stig 2 — stefna, leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      name: 'Stig 2 — skref 1, stefna',
+      steps: BUFFER_STIG2,
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ clickRole: ['button', 'Lægra'] }],
-        verdict: { text: 'Ekki rétt' },
-        // A wrong step is answered again: the choices and "Athuga svar" stay with the
-        // feedback, which follows them on a phone.
-        next: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Lægra'] }],
+        verdict: { css: '.feedback-panel' },
+        // The ratio is worked from the direction, so a wrong one has no way on.
+        next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            // Past the 400 ms guard on what `next` brought up.
-            { wait: 450 },
-            { clickRole: ['button', 'Hærra'] },
-            { clickRole: ['button', 'Athuga svar'] },
-            { wait: 400 },
-            { fill: ['input[inputmode=decimal]', '1,585'] },
-            { clickRole: ['button', 'Athuga svar'] },
-            { wait: 400 },
-            { fill: ['div:has(> label:has-text("Sýrumassi")) > input', '4,64'] },
-            { fill: ['div:has(> label:has-text("Basamassi")) > input', '8,70'] },
-            { clickRole: ['button', 'Athuga svar'] },
+            { clickRole: ['radio', 'Hærra'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
+            { fill: ['#buffer-l2-ratio', '1,585'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
+            { fill: ['#buffer-l2-acid-mass', '99'] },
+            { fill: ['#buffer-l2-base-mass', '99'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
           ],
-          next: { role: 'button', name: 'Næsta verkefni' },
+          next: { role: 'button', name: 'Næsta' },
         },
         together: [
-          [{ text: 'pKa' }, { text: 'Markmiðs-pH' }, { role: 'button', name: 'Athuga svar' }],
-        ],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        scrollsToAction: 1,
-      },
-    },
-    {
-      name: 'Stig 2 — heilt verkefni',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-      ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        // The whole puzzle, from its arrival: the direction, the ratio, then both masses.
-        answer: [
-          { clickRole: ['button', 'Hærra'] },
-          { clickRole: ['button', 'Athuga svar'] },
-          { wait: 400 },
-          { fill: ['input[inputmode=decimal]', '1,585'] },
-          { clickRole: ['button', 'Athuga svar'] },
-          { wait: 400 },
-          { fill: ['div:has(> label:has-text("Sýrumassi")) > input', '4,64'] },
-          { fill: ['div:has(> label:has-text("Basamassi")) > input', '8,70'] },
-        ],
-        verdict: { role: 'heading', name: 'Rétt svar!' },
-        next: { role: 'button', name: 'Næsta verkefni' },
-        scrollsToAction: 1,
-        // On a phone on its side the worked solution is read down to Næsta (a design §5
-        // landscape residual); "stays usable" still runs.
-        viewports: ['android', 'iphone', 'se'],
-        typed: true,
-        typedTogether: [
           [
-            { text: 'Notaðu heildarstyrkinn' },
-            { text: 'Mólmassi:' },
-            { css: 'div:has(> label:has-text("Basamassi")) > input' },
+            { text: 'Markmiðs-pH' },
+            { css: '[role="radiogroup"]' },
+            { role: 'button', name: 'Athuga' },
           ],
         ],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
-      name: 'Stig 3 — hlutfall, leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hönnun'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      name: 'Stig 2 — skref 2, hlutfall',
+      steps: BUFFER_STIG2,
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ fill: ['input[inputmode=decimal]', '99'] }],
-        verdict: { text: 'Ekki rétt' },
-        next: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
+        // From the puzzle's arrival: the direction right, then the ratio wrong.
+        answer: [
+          { clickRole: ['radio', 'Hærra'] },
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l2-ratio', '99'] },
+          WAIT_GUARD,
+        ],
+        // By its text: the direction's verdict is a panel too, until the ratio is checked.
+        verdict: { text: 'Hlutfallið er 10 í veldinu pH − pKa' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        // The ratio is typed from the two numbers the direction's verdict repeats.
+        typedTogether: [
+          [{ text: 'Markmiðs-pH (7,40) er hærra en pKa (7,20)' }, { css: '#buffer-l2-ratio' }],
+        ],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Stig 2 — skref 3, massi',
+      steps: BUFFER_STIG2,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // From the puzzle's arrival: the direction and the ratio right, then the masses wrong.
+        answer: [
+          { clickRole: ['radio', 'Hærra'] },
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l2-ratio', '1,585'] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l2-acid-mass', '99'] },
+          { fill: ['#buffer-l2-base-mass', '99'] },
+          WAIT_GUARD,
+        ],
+        verdict: { text: 'Massi sýrunnar er of hár' },
+        next: { role: 'button', name: 'Næsta' },
+        // The masses are typed from the ratio, which the step before left written above.
+        typedTogether: [[{ text: 'Hlutfallið [Basi]/[Sýra] er' }, { css: '#buffer-l2-base-mass' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Stig 3 — skref 1, hlutfall',
+      steps: BUFFER_STIG3,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#buffer-l3-ratio', '99'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            // Past the 400 ms guard on what `next` brought up.
-            { wait: 450 },
-            { fill: ['input[inputmode=decimal]', '1,585'] },
-            { clickRole: ['button', 'Athuga svar'] },
-            { wait: 400 },
-            { fill: ['div:has(> label:has-text("Mól sýru")) > input', '0,00387'] },
-            { fill: ['div:has(> label:has-text("Mól basa")) > input', '0,00613'] },
-            { clickRole: ['button', 'Athuga svar'] },
-            { wait: 400 },
-            { fill: ['div:has(> label:has-text("Rúmmál sýru")) > input', '7,76'] },
-            { fill: ['div:has(> label:has-text("Rúmmál basa")) > input', '12,24'] },
-            { clickRole: ['button', 'Athuga svar'] },
+            { fill: ['#buffer-l3-ratio', '1,585'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
+            { fill: ['#buffer-l3-acid-moles', '0,00387'] },
+            { fill: ['#buffer-l3-base-moles', '0,00613'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
+            { fill: ['#buffer-l3-acid-volume', '99'] },
+            { fill: ['#buffer-l3-base-volume', '99'] },
+            WAIT_GUARD,
+            { clickRole: ['button', 'Athuga'] },
           ],
-          next: { role: 'button', name: 'Næsta verkefni' },
+          next: { role: 'button', name: 'Næsta' },
         },
-        together: [[{ text: 'Formúla:' }, { css: 'input[inputmode=decimal]' }]],
+        together: [[{ text: 'Markmiðs-pH' }, { css: '#buffer-l3-ratio' }]],
+        // The method box writes both numbers out right above the field.
+        typedTogether: [[{ text: 'Hér: hlutfall' }, { css: '#buffer-l3-ratio' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
-        scrollsToAction: 1,
         typed: true,
       },
     },
     {
-      name: 'Stig 3 — heilt verkefni',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hönnun'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      name: 'Stig 3 — skref 2, mól',
+      steps: BUFFER_STIG3,
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        // The whole puzzle, from its arrival: the ratio, the moles, then both volumes.
+        action: { role: 'button', name: 'Athuga' },
+        // From the puzzle's arrival: the ratio right, then the moles wrong.
         answer: [
-          { fill: ['input[inputmode=decimal]', '1,585'] },
-          { clickRole: ['button', 'Athuga svar'] },
-          { wait: 400 },
-          { fill: ['div:has(> label:has-text("Mól sýru")) > input', '0,00387'] },
-          { fill: ['div:has(> label:has-text("Mól basa")) > input', '0,00613'] },
-          { clickRole: ['button', 'Athuga svar'] },
-          { wait: 400 },
-          { fill: ['div:has(> label:has-text("Rúmmál sýru")) > input', '7,76'] },
-          { fill: ['div:has(> label:has-text("Rúmmál basa")) > input', '12,24'] },
+          { fill: ['#buffer-l3-ratio', '1,585'] },
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l3-acid-moles', '99'] },
+          { fill: ['#buffer-l3-base-moles', '99'] },
+          WAIT_GUARD,
         ],
-        verdict: { role: 'heading', name: 'Rétt svar!' },
-        next: { role: 'button', name: 'Næsta verkefni' },
-        scrollsToAction: 1,
+        verdict: { text: 'Mól sýru eru of mörg' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        // The moles are typed from the ratio, which the step before left written above.
+        typedTogether: [
+          [{ text: 'Hlutfallið [Basi]/[Sýra] er' }, { css: '#buffer-l3-base-moles' }],
+        ],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
-        typedTogether: [
-          [{ text: 'Sýrubirgð er' }, { css: 'div:has(> label:has-text("Rúmmál basa")) > input' }],
+      },
+    },
+    {
+      name: 'Stig 3 — skref 3, rúmmál',
+      steps: BUFFER_STIG3,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // From the puzzle's arrival: the ratio and the moles right, then the volumes wrong.
+        answer: [
+          { fill: ['#buffer-l3-ratio', '1,585'] },
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l3-acid-moles', '0,00387'] },
+          { fill: ['#buffer-l3-base-moles', '0,00613'] },
+          WAIT_GUARD,
+          { clickRole: ['button', 'Athuga'] },
+          { fill: ['#buffer-l3-acid-volume', '99'] },
+          { fill: ['#buffer-l3-base-volume', '99'] },
+          WAIT_GUARD,
         ],
-        // The recipe is a worked solution, read in full: Næsta may be a scroll below it.
-        teachingFeedback: true,
+        verdict: { text: 'Rúmmál sýrubirgðar er of hátt' },
+        next: { role: 'button', name: 'Næsta' },
+        // The volumes are typed from the moles, which the step before left written above.
+        typedTogether: [[{ text: 'Mól sýru:' }, { css: '#buffer-l3-base-volume' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
       },
     },
   ],

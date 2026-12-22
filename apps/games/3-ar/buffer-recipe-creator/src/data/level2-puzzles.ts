@@ -1,26 +1,32 @@
 // Level 2: Henderson-Hasselbalch Calculations
 // Students apply the formula to calculate ratios and masses
 
-import type { TieredHints } from '@shared/types';
-
 import { solveBuffer } from '../engine/buffer';
 import type { BufferProblem } from '../types';
 import { BUFFER_PROBLEMS } from './problems';
 
+/** The three steps of a Stig 2 puzzle, in order. */
+export type Level2Step = 'stefna' | 'hlutfall' | 'massi';
+
 /**
  * A Level 2 puzzle as the level renders it.
  *
- * **Every number in `hints` and `explanationIs` is derived, not written.**
- * Until 2026-09-22 the four hint tiers and the explanation were typed out by
- * hand, and they were never re-derived when `engine/buffer.ts` took over the
- * grading on 2026-09-19 or when Appendix D corrected ammonium's pKa to 9,26.
- * So the level graded against one set of numbers and handed out another: the
- * worked solution for the formate puzzle gave the ratio as 1,78 and the acid
- * mass as 2,58 g (the grader wants 1,82 and 1,63 g, and the acid and base moles
- * were swapped), the ammonium puzzle still taught pKa 9,25, and on three of the
+ * **Every number in `stepHints` and `explanationIs` is derived, not written.**
+ * Until 2026-09-22 the hint tiers and the explanation were typed out by hand,
+ * and they were never re-derived when `engine/buffer.ts` took over the grading
+ * on 2026-09-19 or when Appendix D corrected ammonium's pKa to 9,26. So the
+ * level graded against one set of numbers and handed out another: the worked
+ * solution for the formate puzzle gave the ratio as 1,78 and the acid mass as
+ * 2,58 g (the grader wants 1,82 and 1,63 g, and the acid and base moles were
+ * swapped), the ammonium puzzle still taught pKa 9,25, and on three of the
  * five puzzles a student who copied the revealed solution was marked wrong.
  * Only the prose around the numbers is authored now; the numbers come from the
  * same `solveBuffer` the grader calls, so the two cannot disagree again.
+ *
+ * **The hints belong to a step and never give its answer** (2026-12-22,
+ * `docs/game-ux-standard.md`). Until then a puzzle had four tiers for the whole
+ * of it, the last of which was the worked solution; the level now prints that
+ * itself, once the answer is out. A hint may quote what an earlier step found.
  */
 export interface Level2Puzzle {
   id: number;
@@ -28,7 +34,8 @@ export interface Level2Puzzle {
   taskIs: string; // Icelandic task description
   ratioTolerance: number; // Relative tolerance for ratio (e.g., 0.1 = ±10%)
   massTolerance: number; // Relative tolerance for mass (e.g., 0.05 = ±5%)
-  hints: TieredHints;
+  /** Opened one at a time with "Vísbending", for the step being worked. */
+  stepHints: Record<Level2Step, string[]>;
   explanationIs: string;
 }
 
@@ -39,7 +46,7 @@ interface Level2PuzzleSource {
   taskIs: string;
   ratioTolerance: number;
   massTolerance: number;
-  /** The first hint tier, naming the system. May quote the problem's pKa. */
+  /** The first hint of the first step, naming the system. May quote the problem's pKa. */
   topicIs: (problem: BufferProblem) => string;
   /** A sentence appended to the derived explanation — context, not arithmetic. */
   noteIs: string;
@@ -78,26 +85,23 @@ function build(source: Level2PuzzleSource): Level2Puzzle {
   const ratio = fmt(r.ratio, 2);
   const totalMoles = problem.totalConcentration * problem.volume;
 
-  const direction =
-    diff > 0
-      ? 'HÆRRA en pKa (' + pKa + '), svo þú þarft meira af basa en sýru'
-      : diff < 0
-        ? 'LÆGRA en pKa (' + pKa + '), svo þú þarft meira af sýru en basa'
-        : 'JAFNT pKa (' + pKa + '), svo þú þarft jafnmikið af sýru og basa';
-
-  const hints: TieredHints = {
-    topic: source.topicIs(problem),
-    strategy: `Markmiðs-pH (${pH}) er ${direction}. Reiknaðu hlutfallið fyrst.`,
-    method:
-      `Skref 1: pH − pKa = ${pH} − ${pKa} = ${signed(diff)}. ` +
-      `Skref 2: Hlutfall [Basi]/[Sýra] = 10^(${signed(diff)}) ≈ ${ratio}.`,
-    solution:
-      `Hlutfall = ${ratio}. Heildarmagn = ${fmt(problem.totalConcentration, 3)} M × ` +
-      `${fmt(problem.volume, 1)} L = ${fmt(totalMoles, 4)} mól. ` +
-      `Sýra: ${fmt(r.acidMoles, 4)} mól × ${fmt(problem.acidMolarMass, 2)} g/mól = ` +
-      `${fmt(r.acidMass, 2)} g. ` +
-      `Basi: ${fmt(r.baseMoles, 4)} mól × ${fmt(problem.baseMolarMass, 2)} g/mól = ` +
-      `${fmt(r.baseMass, 2)} g.`,
+  const side = diff > 0 ? 'hærra' : diff < 0 ? 'lægra' : null;
+  const stepHints: Record<Level2Step, string[]> = {
+    stefna: [source.topicIs(problem), `Berðu markmiðs-pH (${pH}) saman við pKa (${pKa}).`],
+    hlutfall: [
+      side
+        ? `Markmiðs-pH er ${side} en pKa, svo hlutfallið á að vera ${diff > 0 ? 'stærra' : 'minna'} en 1.`
+        : 'Markmiðs-pH er jafnt pKa, svo veldisvísirinn er 0.',
+      `Notaðu 10ˣ á reiknivélinni: 10^(${signed(diff)}).`,
+    ],
+    massi: [
+      `Heildarmól = ${fmt(problem.totalConcentration, 3)} M × ${fmt(problem.volume, 1)} L = ` +
+        `${fmt(totalMoles, 4)} mól.`,
+      `Mól sýru = heildarmól / (1 + hlutfall) = ${fmt(totalMoles, 4)} / (1 + ${ratio}). ` +
+        'Mól basa eru afgangurinn.',
+      `Massi = mól × mólmassi: ${fmt(problem.acidMolarMass, 2)} g/mól fyrir sýruna og ` +
+        `${fmt(problem.baseMolarMass, 2)} g/mól fyrir basann.`,
+    ],
   };
 
   const where = diff > 0 ? 'yfir' : diff < 0 ? 'undir' : 'jafnt';
@@ -114,7 +118,7 @@ function build(source: Level2PuzzleSource): Level2Puzzle {
     taskIs: source.taskIs,
     ratioTolerance: source.ratioTolerance,
     massTolerance: source.massTolerance,
-    hints,
+    stepHints,
     explanationIs,
   };
 }
@@ -167,7 +171,7 @@ const SOURCES: Level2PuzzleSource[] = [
     taskIs: 'Búðu til fosfatstuðpúða við pH 7,00 (hlutlaust).',
     ratioTolerance: 0.1,
     massTolerance: 0.05,
-    topicIs: () => 'Fosfatstuðpúði við hlutlaust pH þarf meira af sýru.',
+    topicIs: (p) => `Í fosfatstuðpúða er sýran H₂PO₄⁻ og basinn HPO₄²⁻, pKa = ${fmt(p.pKa, 2)}.`,
     noteIs: 'Þetta þýðir um 60 % meira af sýru en basa.',
   },
 ];

@@ -1469,6 +1469,99 @@ með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með de
       focus is on the verdict, after `Reyna aftur` in the field, and the line for an entry that is
       not a number is read out.
 
+**Stuðpúðasmíði (2026-12-22)**
+
+- [ ] **Wording to read.** Stig 1's line where `Áfram` stands: `pH er of lágt: markmiðið er 5,00.`,
+      `pH er of hátt: markmiðið er 5,00.`, `Þetta er ekki stuðpúði: hann þarf bæði sýru og basa.`,
+      `Markmiðinu er náð.` and, where whole molecules do not land on the target, `Markmiðinu er
+náð: pH er 4,94, nógu nálægt 5,00.`, each followed by the task's own explanation; the group's
+      name for a screen reader, `Blandan`; and the result's sentence, `Hlutfallið [Basi]/[Sýra]
+ræður pH stuðpúðans. Í stigi 2 reiknar þú það.` Stig 2's new teaching page: the heading `Frá
+pH til massa`, `Í stigi 1 stilltir þú hlutfallið með því að bæta við sameindum. Hér reiknar
+þú það og finnur hve mörg grömm þarf að vigta af hvoru efni.`, `Umraðað gefur jafnan
+hlutfallið: [Basi]/[Sýra] = 10^(pH − pKa). Ef pH er hærra en pKa er hlutfallið stærra en 1
+og meira þarf af basa en sýru.` and the three steps (`Stefna: er markmiðs-pH hærra eða lægra
+en pKa?`, `Hlutfall [Basi]/[Sýra] úr Henderson-Hasselbalch`, `Massi hvors efnis: mól ×
+mólmassi`). Stig 3's page has the new heading `Frá massa til rúmmála`, and `hvers efnis`
+      became `hvors efnis`. In Nærmynd the grey button that drips a scene again says `Spila` (was
+      `Spila aftur`, which the standard's guard keeps for `Æfa aftur`). The lines a step leaves
+      once it stands: `Markmiðs-pH (7,40) er hærra en
+pKa (7,20), svo meira þarf af basa en sýru.`, `Hlutfallið [Basi]/[Sýra] er 1,58.`, `Vigta
+þarf 4,64 g af NaH₂PO₄ og 8,70 g af Na₂HPO₄.`, `Mól sýru: 0,00387 mól. Mól basa: 0,00613
+mól.` and `Draga þarf 7,74 mL af sýrubirgð og 12,26 mL af basabirgð.` Under a right last step
+      whose puzzle does not count: `Svar við fyrra skrefi var gefið upp, svo verkefnið telst ekki
+með.` For an entry that is not a number: `Sláðu hlutfallið inn í reitinn, t.d. 1,25.`,
+      `Sláðu inn báða massana í grömmum, t.d. 3,50.`, `Sláðu inn mól sýru og mól basa, t.d.
+0,0125.`, `Sláðu inn bæði rúmmálin í mL, t.d. 25,00.` and `Þetta les leikurinn ekki sem tölu.
+Skrifaðu töluna með kommu, t.d. 1,25.`
+- [ ] **The sentences a wrong number gets** (`src/engine/slips.ts`). The ratio: `Þetta er
+hlutfallið [Sýra]/[Basi]. Veldisvísirinn er pH − pKa, ekki pKa − pH.`, `Þetta er mismunurinn á
+pH og pKa. Hlutfallið er 10 í veldinu pH − pKa.`, `Grunntalan á að vera 10 (10ˣ á
+reiknivélinni), ekki e.`, `Þetta er pH deilt með pKa. Hlutfallið fæst úr mismuninum: 10 í
+veldinu pH − pKa.` and otherwise `Hlutfallið er 10 í veldinu pH − pKa. Reiknaðu fyrst
+mismuninn og notaðu svo 10ˣ.` The masses: `Þetta eru mólin. Margfaldaðu hvort þeirra með
+mólmassa efnisins til að fá grömm.`, `Massarnir hafa víxlast á milli reita: massi sýrunnar
+fer í fyrri reitinn og massi basans í þann seinni.`, `Hlutfallið snýr öfugt hjá þér.
+[Basi]/[Sýra] = 1,58 þýðir að mól basa eru 1,58 sinnum mól sýru.`, `Þú skiptir mólunum jafnt
+á milli sýru og basa. Skiptu þeim eftir hlutfallinu [Basi]/[Sýra].`, `Þú notaðir öll mólin
+fyrir hvort efni. Skiptu heildarmólunum fyrst á milli sýru og basa eftir hlutfallinu.` and
+      otherwise `Massi sýrunnar er of hár.` or `of lágur`, the same for `Massi basans`. The moles:
+      `Rúmmálið á að vera í lítrum í n = C × V: 100 mL = 0,1 L.`, `Mólin hafa víxlast. …`, `Þetta
+eru heildarmólin í báðum reitum. Skiptu þeim á milli sýru og basa eftir hlutfallinu.`, and
+      `Mól sýru eru of mörg.` or `of fá`. The volumes: `Þetta eru rúmmálin í lítrum. Svarið á að
+vera í mL: margfaldaðu með 1000.`, `Rúmmálin hafa víxlast á milli reita: sýrubirgðin fer í
+fyrri reitinn og basabirgðin í þann seinni.`, `V = n / C: deildu mólunum með styrk
+birgðalausnarinnar í stað þess að margfalda með honum.`, and `Rúmmál sýrubirgðar er of hátt.`
+      or `of lágt`.
+- [ ] **The hints, now per step** (`stepHints` in `src/data/level2-puzzles.ts` and
+      `level3-puzzles.ts`), rewritten from the old four tiers so that none gives its step's answer:
+      `Berðu markmiðs-pH (7,40) saman við pKa (7,20).`, `Markmiðs-pH er hærra en pKa, svo
+hlutfallið á að vera stærra en 1.`, `Notaðu 10ˣ á reiknivélinni: 10^(0,20).`, `Heildarmól =
+0,100 M × 1,0 L = 0,1000 mól.`, `Mól sýru = heildarmól / (1 + hlutfall) = 0,1000 / (1 +
+1,58). Mól basa eru afgangurinn.`, `Massi = mól × mólmassi: 119,98 g/mól fyrir sýruna og
+141,96 g/mól fyrir basann.`, `Mól basa = heildarmól − mól sýru.`, `Rúmmál sýrubirgðar = mól
+sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmálið í lítrum.` and
+      `Breyttu í millilítra: 1 L = 1000 mL.` The third mass hint and the volume hints leave one
+      multiplication or division to the answer. Say if that is too close.
+- [ ] **Stig 1 is a page to try things on, with no check.** It used to grade the ratio with
+      `Athuga stuðpúða`, give `Rétt!` or a miss, and carry tiered hints. Now the pH and the ratio
+      are read live, a blue line says which way the pH lies from the target, and `Áfram` opens
+      once the mixture is on it. Nothing is counted, so the level ends `Lokið`. The target band of
+      the ratio is no longer shown, since it was the answer; the hint fields are gone from
+      `src/data/level1-challenges.ts`. Say if Stig 1 should be a counted practice instead.
+- [ ] **Stig 1's starting mixtures.** Each task opens off its target: five of each wherever that is
+      not the answer, and six acid to two base, two to six, or seven to four on the three tasks
+      whose answer is five of each (`startMixture` in `Level1.tsx`).
+- [ ] **Stig 2 and 3 are counted, with second tries.** Each puzzle is three steps. A wrong first
+      or second step has `Reyna aftur` and no `Næsta`; a second wrong answer prints the step's
+      answer with its working and opens the next step, and the puzzle then does not count. The
+      last step has `Reyna aftur` and `Næsta`. The levels used to wait for a right answer at every
+      step, show the whole solution as the fourth hint, and end `Lokið`. The menu keeps the best
+      count (`N af 5 rétt`).
+- [ ] **Stig 2's first step, the direction, has three options and a second try.** With `Hærra`,
+      `Jafnt` and `Lægra` a second try still leaves two, so it is treated as a typed step is: the
+      choice is cleared, and a second wrong one prints the comparison.
+- [ ] **Stig 2 opens on a teaching page**, as Stig 3 did. It is short and drafted from the level's
+      own formula card.
+- [ ] **The two pictures lost their green and red.** `Stuðpúðageta` and the two flasks use violet,
+      sky, amber and indigo for the buffer, the water, acid and base. The flasks' liquid keeps the
+      indicator's colours.
+- [ ] **A step with two fields has them side by side on a phone**, each under its label, and the
+      method box is set closer, so the numbers the step is typed from stay above the keyboard.
+- [ ] **Left as it was:** Nærmynd's row with `Áfram` ends about 18 px under the window of a 1366
+      by 768 laptop from the second scene on (it fits 1440 by 900). On the smallest phone the page
+      stops at a printed answer's working, with the next step's `Athuga` under the screen.
+- [ ] **Hand checks.** Play Stig 1, two Stig 2 puzzles and two Stig 3 puzzles on a phone, on a
+      phone on its side and on a school laptop. In the browser checks at 360 by 640, in both the
+      local font and the wider one CI uses, every step showed its prompt, its fields and `Athuga`,
+      each verdict shared the screen with its buttons, and what a step is typed from stayed within
+      the 352 px a keyboard leaves; at 375 by 548 the first puzzle moves just far enough to show
+      `Athuga`; at 1366 by 768 and 1440 by 900 Stig 1 fit without scrolling, and every state of
+      Stig 2 and 3 kept its verdict and its buttons on screen, the page moving by itself when
+      hints open. With a screen reader: after `Athuga` focus is on the verdict, after
+      `Reyna aftur` in the field or on the first choice, and Stig 1's line is read out as the pH
+      changes.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The
