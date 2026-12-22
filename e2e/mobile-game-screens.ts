@@ -113,6 +113,52 @@ export interface GameScreen {
   loop?: LoopCheck;
 }
 
+/**
+ * Varmabekkurinn (`2-ar/hess-law`): the steps that carry a path past each of
+ * its items. Each is answered wrong once and left with Næsta, which a first
+ * wrong try offers beside Reyna aftur.
+ */
+const WAIT_GUARD: ScreenStep = { wait: 450 }; // Næsta, Áfram and a lab action ignore 400 ms
+const varmabekkurField = (n: number) =>
+  `[data-lab-controls] [data-lab-field]:nth-child(${n}) input`;
+const VARMABEKKUR_OPEN: ScreenStep[] = [{ css: '[data-level-card="varmabekkur"]' }];
+const VARMABEKKUR_MEASURE: ScreenStep[] = [
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+];
+const varmabekkurAnswer = (fields: number): ScreenStep[] => [
+  ...Array.from({ length: fields }, (_, i): ScreenStep => ({
+    fill: [varmabekkurField(i + 1), '1'],
+  })),
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const VARMABEKKUR_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** To the prediction before the readings, to the readings, the heat, ΔH, and so on. */
+const VARMABEKKUR_TO_PREDICTION = [
+  ...VARMABEKKUR_OPEN,
+  ...VARMABEKKUR_MEASURE,
+  ...varmabekkurAnswer(2),
+];
+const VARMABEKKUR_TO_READINGS = [...VARMABEKKUR_TO_PREDICTION, ...VARMABEKKUR_PREDICT];
+const VARMABEKKUR_TO_HEAT = [...VARMABEKKUR_TO_READINGS, ...varmabekkurAnswer(2)];
+const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)];
+const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
+const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
+const SETTLE: ScreenStep = { wait: 300 };
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -1524,19 +1570,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/reynsluformulur': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     {
       name: 'Kanna — tafla',
-      steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Kanna'] }],
       loop: {
         prompt: { css: 'main h2' },
         // The last compound in the list; the table and its sentence open under it.
@@ -1551,113 +1589,74 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — Magnesíumfosfat valið',
-      steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          clickRole: ['button', 'Magnesíumfosfat'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Kanna'] }, { clickRole: ['button', 'Magnesíumfosfat'] }],
     },
     {
       name: 'Valmynd eftir Kanna (Lokið)',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          clickRole: ['button', 'Áfram í Skilja'],
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Til baka'] },
       ],
     },
     {
       name: 'Skilja — fyrsta súla',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        // "Næsta súla" ignores a press within 400 ms of appearing or of opening a
+        { clickRole: ['button', 'Skilja'] },
+        // Áfram ignores a press within 400 ms of appearing or of opening a
         // column, as every Næsta does; a student reads the column first.
-        {
-          wait: 300,
-        },
+        { wait: 300 },
       ],
       loop: {
         prompt: { css: 'main h2' },
-        action: { role: 'button', name: 'Næsta súla' },
+        action: { role: 'button', name: 'Áfram' },
         answer: [],
-        // The caption of the column just added, which focus moves to.
-        verdict: { text: 'Deildu massanum með mólmassa' },
-        next: { role: 'button', name: 'Næsta súla' },
+        // The line about the column just added, which focus moves to. The
+        // lines before it stay, so the newest is named: a double tap that
+        // opened two columns would leave another line as the newest.
+        verdict: { css: 'li[aria-current="step"]:has-text("Deildu massanum með mólmassa")' },
+        next: { role: 'button', name: 'Áfram' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
       name: 'Skilja — þriðja súla (1,5-gildran)',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
       ],
-      // The last column: "Áfram í Æfa" takes the place of "Næsta súla", so a
-      // double tap here is the one that could skip the answer column.
+      // The last column: Byrja takes the place of Áfram, so a double tap here
+      // is the one that could skip the answer column.
       loop: {
         prompt: { css: 'main h2' },
-        action: { role: 'button', name: 'Næsta súla' },
+        action: { role: 'button', name: 'Áfram' },
         answer: [],
-        verdict: { text: 'Margfaldaðu upp þangað til' },
-        next: { role: 'button', name: 'Áfram í Æfa' },
+        verdict: { css: 'li[aria-current="step"]:has-text("Margfaldaðu upp þangað til")' },
+        next: { role: 'button', name: 'Byrja' },
       },
     },
     {
       name: 'Skilja — fjórar súlur (tafla skrunar)',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
+        { clickRole: ['button', 'Skilja'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Áfram'] },
       ],
     },
     {
+      // A column that must be right before the next opens: a wrong one has
+      // Reyna aftur and no Næsta. Answered right, it opens the next column
+      // with no button between, so Athuga is the swap (`advance`).
       name: 'Æfa — prósentusamsetning, massi',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Æfa'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -1665,8 +1664,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '0'] },
           { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '0'] },
         ],
-        verdict: { css: '#percent-verdict' },
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'] },
+            { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'] },
+          ],
+          next: { role: 'button', name: 'Athuga' },
+        },
         together: [
           [{ css: '[data-item-start]' }, { css: 'input[aria-label="Massi í 1 mól fyrir H"]' }],
         ],
@@ -1675,46 +1681,49 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
+      // The last column ends the compound as every practice item ends: a
+      // wrong first try has Reyna aftur and Næsta.
+      name: 'Æfa — prósentusamsetning, massaprósenta',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'] },
+        { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { fill: ['input[aria-label="Massaprósenta fyrir N"]', '0'] },
+          { fill: ['input[aria-label="Massaprósenta fyrir H"]', '0'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [
+          [{ css: '[data-item-start]' }, { css: 'input[aria-label="Massaprósenta fyrir H"]' }],
+        ],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    {
       name: 'Æfa — prósentusamsetning, prósentur réttar',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'],
-        },
-        {
-          fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          fill: ['input[aria-label="Massaprósenta fyrir N"]', '82,24'],
-        },
-        {
-          fill: ['input[aria-label="Massaprósenta fyrir H"]', '17,76'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'] },
+        { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Massaprósenta fyrir N"]', '82,24'] },
+        { fill: ['input[aria-label="Massaprósenta fyrir H"]', '17,76'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Æfa — Mól',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Beint í reynsluformúluna'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -1723,34 +1732,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['input[aria-label="Mól fyrir H"]', '0'] },
           { fill: ['input[aria-label="Mól fyrir O"]', '0'] },
         ],
-        verdict: { css: '#aefa-verdict' },
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
-        together: [[{ css: '[data-item-start]' }, { css: 'input[aria-label="Mól fyrir O"]' }]],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        typed: true,
-      },
-    },
-    {
-      name: 'Æfa — Mól rétt',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
+        advance: {
+          steps: [
+            { fill: ['input[aria-label="Mól fyrir H"]', '5,883'] },
+            { fill: ['input[aria-label="Mól fyrir O"]', '5,880'] },
+          ],
+          next: { role: 'button', name: 'Athuga' },
         },
-        {
-          clickRole: ['button', 'Beint í reynsluformúluna'],
-        },
-      ],
-      // A right column opens no verdict box: the ticks beside the fields are the
-      // verdict, and "Næsta súla" takes the place of "Athuga".
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [
-          { fill: ['input[aria-label="Mól fyrir H"]', '5,883'] },
-          { fill: ['input[aria-label="Mól fyrir O"]', '5,880'] },
-        ],
-        verdict: { css: '[role="group"][aria-labelledby="aefa-prompt"]' },
-        next: { role: 'button', name: 'Næsta súla' },
         together: [[{ css: '[data-item-start]' }, { css: 'input[aria-label="Mól fyrir O"]' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
@@ -1759,121 +1749,123 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Æfa — Mól, röng svör',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Beint í reynsluformúluna'],
-        },
-        {
-          fill: ['input[aria-label="Mól fyrir H"]', '0'],
-        },
-        {
-          fill: ['input[aria-label="Mól fyrir O"]', '0'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
+        { fill: ['input[aria-label="Mól fyrir H"]', '0'] },
+        { fill: ['input[aria-label="Mól fyrir O"]', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Æfa — Mól, tvisvar rangt (rétt gildi sýnd)',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
+        { fill: ['input[aria-label="Mól fyrir H"]', '0'] },
+        { fill: ['input[aria-label="Mól fyrir O"]', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Æfa — Hlutfall, röng svör',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Beint í reynsluformúluna'],
-        },
-        {
-          fill: ['input[aria-label="Mól fyrir H"]', '5,883'],
-        },
-        {
-          fill: ['input[aria-label="Mól fyrir O"]', '5,880'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          fill: ['input[aria-label="Hlutfall fyrir H"]', '0'],
-        },
-        {
-          fill: ['input[aria-label="Hlutfall fyrir O"]', '0'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
+        { fill: ['input[aria-label="Mól fyrir H"]', '5,883'] },
+        { fill: ['input[aria-label="Mól fyrir O"]', '5,880'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Hlutfall fyrir H"]', '0'] },
+        { fill: ['input[aria-label="Hlutfall fyrir O"]', '0'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
+    },
+    {
+      name: 'Æfa — Lágstafur',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
+        { fill: ['input[aria-label="Mól fyrir H"]', '5,883'] },
+        { fill: ['input[aria-label="Mól fyrir O"]', '5,880'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Hlutfall fyrir H"]', '1'] },
+        { fill: ['input[aria-label="Hlutfall fyrir O"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { fill: ['input[aria-label="Lágstafur fyrir H"]', '2'] },
+          { fill: ['input[aria-label="Lágstafur fyrir O"]', '1'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [
+          [{ css: '[data-item-start]' }, { css: 'input[aria-label="Lágstafur fyrir O"]' }],
+        ],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
     },
     {
       name: 'Æfa — Lágstafur réttur, reynsluformúla sýnd',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Beint í reynsluformúluna'],
-        },
-        {
-          fill: ['input[aria-label="Mól fyrir H"]', '5,883'],
-        },
-        {
-          fill: ['input[aria-label="Mól fyrir O"]', '5,880'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          fill: ['input[aria-label="Hlutfall fyrir H"]', '1'],
-        },
-        {
-          fill: ['input[aria-label="Hlutfall fyrir O"]', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta súla'],
-        },
-        {
-          fill: ['input[aria-label="Lágstafur fyrir H"]', '1'],
-        },
-        {
-          fill: ['input[aria-label="Lágstafur fyrir O"]', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
+        { fill: ['input[aria-label="Mól fyrir H"]', '5,883'] },
+        { fill: ['input[aria-label="Mól fyrir O"]', '5,880'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Hlutfall fyrir H"]', '1'] },
+        { fill: ['input[aria-label="Hlutfall fyrir O"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Lágstafur fyrir H"]', '1'] },
+        { fill: ['input[aria-label="Lágstafur fyrir O"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
+    },
+    {
+      // The longest feedback in Æfa: the right values, the hint and the formula.
+      name: 'Æfa — Lágstafur tvisvar rangur (svarið sýnt)',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Beint í reynsluformúluna'] },
+        { fill: ['input[aria-label="Mól fyrir H"]', '5,883'] },
+        { fill: ['input[aria-label="Mól fyrir O"]', '5,880'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Hlutfall fyrir H"]', '1'] },
+        { fill: ['input[aria-label="Hlutfall fyrir O"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Lágstafur fyrir H"]', '2'] },
+        { fill: ['input[aria-label="Lágstafur fyrir O"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Beita — kynning',
+      steps: [{ clickRole: ['button', 'Beita'] }, { wait: 300 }],
     },
     {
       name: 'Beita — spurning',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Svara' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#n-input', '3'] }],
-        verdict: { css: '#beita-verdict' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: '#n-input' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
@@ -1883,32 +1875,34 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Beita — brunaefnagreining',
       steps: [
         { clickRole: ['button', 'Beita'] },
-        { fill: ['#n-input', '1'] },
-        { clickRole: ['button', 'Svara'] },
         { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
+        { clickRole: ['button', 'Byrja'] },
         { fill: ['#n-input', '1'] },
-        { clickRole: ['button', 'Svara'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
+        { clickRole: ['button', 'Næsta'] },
         { fill: ['#n-input', '1'] },
-        { clickRole: ['button', 'Svara'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
-        { clickRole: ['button', 'Næsta dæmi'] },
+        { clickRole: ['button', 'Næsta'] },
         { fill: ['#n-input', '1'] },
-        { clickRole: ['button', 'Svara'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
-        { clickRole: ['button', 'Klára'] },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Svara' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [
           { fill: ['input[aria-label="Fjöldi C"]', '1'] },
           { fill: ['input[aria-label="Fjöldi H"]', '1'] },
         ],
-        verdict: { css: '#bruni-verdict' },
-        next: { role: 'button', name: 'Reyna aftur' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: 'input[aria-label="Fjöldi H"]' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
@@ -1917,53 +1911,107 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Beita — rangt svar',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          fill: ['#n-input', '3'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['#n-input', '3'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
-      name: 'Beita — síðasta dæmi svarað (Klára)',
+      // The longest feedback in Beita: what the student's n would build, and the working.
+      name: 'Beita — tvisvar rangt (svarið sýnt)',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          fill: ['#n-input', '2'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          fill: ['#n-input', '6'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          fill: ['#n-input', '6'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['#n-input', '3'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      name: 'Beita — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['#n-input', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '6'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '6'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['input[aria-label="Fjöldi C"]', '1'] },
+        { fill: ['input[aria-label="Fjöldi H"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['input[aria-label="Fjöldi C"]', '1'] },
+        { fill: ['input[aria-label="Fjöldi H"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['input[aria-label="Fjöldi C"]', '1'] },
+        { fill: ['input[aria-label="Fjöldi H"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Valmynd eftir Beita (N af M rétt)',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['#n-input', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '6'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '6'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#n-input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['input[aria-label="Fjöldi C"]', '1'] },
+        { fill: ['input[aria-label="Fjöldi H"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['input[aria-label="Fjöldi C"]', '1'] },
+        { fill: ['input[aria-label="Fjöldi H"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['input[aria-label="Fjöldi C"]', '1'] },
+        { fill: ['input[aria-label="Fjöldi H"]', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Til baka í valmynd'] },
       ],
     },
   ],
@@ -3984,6 +4032,113 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         typed: true,
       },
     },
+    {
+      name: 'Varmabekkurinn — vigtað og mælt',
+      steps: [...VARMABEKKUR_OPEN, ...VARMABEKKUR_MEASURE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The mass with the beaker still in it: wrong, and the longest hint.
+        answer: [{ fill: [varmabekkurField(1), '212,05'] }, { fill: [varmabekkurField(2), '1'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: varmabekkurField(2) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — spá um hitastig',
+      steps: [...VARMABEKKUR_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Varmabekkurinn — lokahiti og ΔT',
+      steps: [...VARMABEKKUR_TO_READINGS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The last reading, not the highest.
+        answer: [{ fill: [varmabekkurField(1), '28,8'] }, { fill: [varmabekkurField(2), '7,3'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-readings]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — varmi í lausn og gleri',
+      steps: [...VARMABEKKUR_TO_HEAT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { fill: [varmabekkurField(1), '3424'] },
+          { fill: [varmabekkurField(2), '1'] },
+          { fill: [varmabekkurField(3), '1'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — ΔH á hvert mól',
+      steps: [...VARMABEKKUR_TO_ENTHALPY, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The size is right and the sign is missing.
+        answer: [
+          { fill: [varmabekkurField(1), '0,1025'] },
+          { fill: [varmabekkurField(2), '40,7'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(2) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — spá um opið bikarglas',
+      steps: [...VARMABEKKUR_TO_OPEN_BEAKER, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Varmabekkurinn — munur í prósentum',
+      steps: [...VARMABEKKUR_TO_DIFFERENCE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The ratio, not the percentage.
+        answer: [{ fill: [varmabekkurField(1), '0,081'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Varmabekkurinn — seinna saltið, Mæliblað og Úrvinnsla',
+      steps: [
+        ...VARMABEKKUR_TO_DIFFERENCE,
+        ...varmabekkurAnswer(1),
+        ...VARMABEKKUR_MEASURE,
+        SETTLE,
+      ],
+    },
   ],
   '2-ar/kinetics': [
     {
@@ -4293,6 +4448,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { clickRole: ['button', 'Athuga'] },
           { wait: 500 },
           { clickRole: ['button', 'Næsta'] },
+          // Athuga ignores a press within 400 ms of Næsta, which stood where it stands.
+          { wait: 450 },
         ]).flat(),
         { css: '[role="radio"]' },
         { clickRole: ['button', 'Athuga'] },

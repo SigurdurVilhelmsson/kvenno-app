@@ -1,7 +1,8 @@
 # Reynsluformúlur
 
-**Status: complete and registered.** Four phases, 86 tests of its own, in `build-games.mjs`, on the hub, and
-in the Y1 `Námsleiðin` chain between Mólmassi and Stilla efnajöfnur.
+**Status: complete and registered.** Four phases, 146 tests of its own, in `build-games.mjs`, on the
+hub, and in the Y1 `Námsleiðin` chain. On the platform's one interface since 2026-12-22
+(`docs/game-ux-standard.md`); see "One interface" below.
 
 Phase 5 of the games roadmap, first of the four confirmed curriculum gaps to be built after
 Sýrufastinn closed Ka/Kb. Empirical formula was **absent from all three years** — confirmed
@@ -22,12 +23,72 @@ Then the second half: empirical formula plus a measured molar mass gives the mol
 
 **The last column is the whole difficulty**, and the February review named the exact failure —
 _"Students frequently round 1.5 to 2"_ (`docs/FEBRUARY-DECISIONS-RECOVERED.md:372`). 1,5 is not a
-rounding error, it is a halving: the answer is to double everything. Four of the eight compounds
+rounding error, it is a halving: the answer is to double everything. Five of the ten compounds
 need a multiplier, and Skilja teaches the method on Járn(III)oxíð precisely because its ratios come
 out 1 : 1,5. Teaching it on a compound where every ratio is already whole would hide the only hard
 part.
 
+## One interface (2026-12-22)
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. What that changed:
+
+- **Menu.** Four `MenuCard`s, one sentence, `Af hverju reynsluformúlur?`, the chain line, the
+  chapter line and `Fleiri leikir`. Three blocks left it: the overview paragraph, the "Þú lærir"
+  list and the "Lykilskref" box. The box's `n` line is on the page Beita opens with. The site
+  header shows on the menu only; a section screen has its `SectionBar` and nothing above it.
+- **Kanna and Skilja are teaching pages.** Kanna ends in `Áfram`. In Skilja `Áfram` opens the next
+  column and `Byrja` opens Æfa. "Fyrri súla" is gone: the line said about each opened column stays
+  in a list beside the table, so there is nothing to go back for.
+- **Æfa is one counted run of 13 compounds**: the three of prósentusamsetning, then the ten
+  reynsluformúlur, ending in `N af M rétt`. It was two screens, each with its own buttons. Every
+  column is a step committed with `Athuga`:
+  - a column that is not the last must be right before the next opens, so a wrong one has
+    `Reyna aftur` and no `Næsta`; a right one opens the next at once, under a line that says so
+    (`Mólsúlan er rétt.`). The line stays while that column is open, checked or not: taking it
+    away at `Athuga` moved the fields under the student's finger, which the phone check for a
+    double tap caught;
+  - the last column ends the compound as every practice item ends: `Rétt!` or `Rangt`, one second
+    try, then the answer and `Næsta`;
+  - the two tiers of decisions item 46 (b) are kept: a first wrong try marks the wrong fields and
+    gives the column's hint, a second prints `rétt: x` beside them. A typed number cannot be found by
+    trying, so a column that must be right prints its values too, which the standard now says.
+  - a compound counts when no column had its values printed. "Beint í reynsluformúluna" still skips
+    the first three; they are then not counted, out of 13.
+- **Beita is one counted run of 7**: the four molecular formulas, then the three combustion
+  analyses, on `usePracticeRun` and `PracticeActions`. A wrong first try says what went wrong and
+  does not give the answer; the working comes with a right answer and after a second wrong one. It
+  opens on a short teaching page, since levels are not gated and Beita can be opened first: how `n`
+  is found, and what a combustion analysis measures (the sentence each of those problems used to
+  carry above itself).
+- **One frame for both** (`PracticeFrame`): prompt, control, verdict, action row. On a laptop the
+  prompt is on the left with the verdict under it and the control and action row on the right, so
+  every verdict and its buttons show at 1366 by 768 and `Næsta` is where `Athuga` was. On a phone on
+  its side the verdict opens across both columns.
+- **Results are counted.** The menu cards show `N af M rétt` for Æfa and Beita (the best run),
+  `Lokið` for Kanna and Skilja and for a save made before counts were kept.
+
+A double tap on `Reyna aftur` used to be able to check the same wrong numbers a second time, since
+`Athuga` takes its place with the fields still filled; both screens guard `Athuga` for 400 ms after
+it (`phone-reveal.test.tsx`).
+
+The Icelandic written for this is Claude's draft and waits on a teacher's read
+(`docs/REVIEW-QUEUE.md` C34).
+
 ## Percent composition first, and the book's own examples (2026-11-15)
+
+Siggi's ruling on the year-1 plan (decision 3): percent composition is drilled here, as the first
+part of Æfa, because that is the book's order. `ch03/m68702` opens with it and then turns it round
+to find a formula. It asks two columns, filled one at a time like the empirical table: the grams
+of each element in one mole, then each as a percent of the molar mass. Its three compounds are the
+book's: ammonia (82,24 % N), iron(III) oxide (69,9 % Fe) and aspirin (C₉H₈O₄), and like everything
+else here they are written as formulas, with every number derived (`src/data/percent.ts`). It is
+not gated: "Beint í reynsluformúluna" goes straight to the table.
+
+The same pass added the book's other worked examples where the game lacked them: koldíoxíð in Æfa,
+díklórheptaoxíð as a problem given in **grams** (5,31 g Cl and 8,40 g O, which gives Cl₂O₇ after a
+×2; Siggi confirmed the name), and nikótín in Beita. A grams problem skips the sum-to-100 check
+(`deriveEmpirical(…, { grams: true })`) and says "sýni sem inniheldur" instead of a percentage.
 
 ## Brunaefnagreining in Beita (2026-11-15)
 
@@ -38,21 +99,7 @@ pólýstýren (CH) and naftalen, where only CO₂ is given, hydrogen is the samp
 carbon's, and the molar mass makes C₅H₄ into C₁₀H₈ (`src/data/combustion.ts`). The student writes
 the formula as two counts; the grader names three slips (forgetting the two H per water, giving
 the empirical formula where the molecular one is asked, swapping the counts), and the worked steps
-show after a right answer or a second wrong one (`CombustionScreen.tsx`). Beita is marked done
-after this part.
-
-Siggi's ruling on the year-1 plan (decision 3): percent composition is drilled here, as the first
-part of Æfa, because that is the book's order. `ch03/m68702` opens with it and then turns it round
-to find a formula. `PercentScreen` asks two columns, filled one at a time like the empirical table:
-the grams of each element in one mole, then each as a percent of the molar mass. Its three
-compounds are the book's: ammonia (82,24 % N), iron(III) oxide (69,9 % Fe) and aspirin
-(C₉H₈O₄), and like everything else here they are written as formulas, with every number derived
-(`src/data/percent.ts`). It is not gated: "Beint í reynsluformúluna" goes straight to the table.
-
-The same pass added the book's other worked examples where the game lacked them: koldíoxíð in Æfa,
-díklórheptaoxíð as a problem given in **grams** (5,31 g Cl and 8,40 g O, which gives Cl₂O₇ after a
-×2; Siggi confirmed the name), and nikótín in Beita. A grams problem skips the sum-to-100 check
-(`deriveEmpirical(…, { grams: true })`) and says "sýni sem inniheldur" instead of a percentage.
+show after a right answer or a second wrong one (`beitaItems.ts`).
 
 ## Where the content came from, and what was wrong with it
 
@@ -125,18 +172,24 @@ src/data/elements.ts          atomic masses, re-exported from @shared/data/eleme
 src/data/problems.ts          compounds as formulas; percentages and keys derived
 src/data/percent.ts           percent composition, the book's three compounds
 src/data/combustion.ts        combustion analysis, the book's three hydrocarbons
-src/components/               KannaScreen, SkiljaScreen, PercentScreen, AefaScreen, BeitaScreen
-src/__tests__/                86 tests across empirical, problems, feedback-text, phase-flow and phone-reveal
+src/components/               KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen
+src/components/PracticeFrame  prompt, control, verdict, action row: the layout Æfa and Beita share
+src/components/aefaItems.ts   Æfa's 13 tables as data: columns, prompts, hints, what was found
+src/components/beitaItems.ts  Beita's 7 problems, how each is judged and what its feedback says
+src/components/FormulaFields  the C and H count fields of a combustion answer
+src/__tests__/play.ts         how the tests play Æfa and Beita, through the fields and buttons
+src/__tests__/                146 tests in ten files
 ```
 
 ## Open
 
-- **Percent composition itself is still unplaced.** The assessment recommended
-  `hlutfallsgreining` become "a fourth `molmassi` level **plus** a new Reynsluformúlur node"
-  (`:581`). This is the node; the `molmassi` level is not built. The Kanna phase here shows percent
-  composition but does not drill it.
-- **Combustion analysis** — the other route into an empirical formula, and the one a lab actually
-  uses — is not covered.
+- Nothing is open in the game itself. Percent composition is drilled in Æfa and combustion
+  analysis in Beita (both 2026-11-15, above); this list named both as missing until 2026-12-22.
+- **A phone on its side** shows a first wrong try with its buttons on one screen; the answer after a
+  second wrong try is longer, and `Næsta` is then a short scroll below it.
+
+The paragraphs below record earlier fixes. The labels they quote (`Næsta súla`, `Áfram í Skilja`,
+`Lágstafasúlan`, the "Lykilskref" box) were the game's own until 2026-12-22.
 
 Fixed 2026-09-23, each held by `feedback-text.test.tsx`: Beita's "Þitt n gaf …" line called the
 right formula wrong for a fractional n (1,5 on HO rounded back to H₂O₂ at the measured mass) and now
@@ -161,10 +214,8 @@ Built for 360 × 740 first; from `sm` up every screen keeps its desktop layout. 
 pass (`docs/plans/2026-09-23-vertical-scroll-design.md` §4) then fitted each play loop to one screen
 at 360 × 640 and 390 × 664, with every change behind `phone:` or `phone-land:`:
 
-- **The menu shows all four phases on the first screen.** The cards are compacted, `Lokið` is a
-  corner badge, and the overview paragraph follows the phases on a phone — it says where they go
-  rather than teaching, and holds nothing focusable. On a phone on its side the phases are 2 × 2.
-  Back from a phase, the next one not yet done is focused, and on a phone brought into view.
+- **The menu shows all four phases on the first screen.** Back from a phase, the next one not yet
+  done is focused, and on a phone brought into view.
 - **Kanna: choosing a compound shows the list, the table and its sentence together**, so the next
   compound is a tap away with no scroll. On the SE only the table and the sentence fit, and the
   list's first rows are one scroll up. On a phone on its side the table and the sentence sit side
@@ -174,18 +225,19 @@ at 360 × 640 and 390 × 664, with every change behind `phone:` or `phone-land:`
   clipping box and never seen on a phone.
 - **Skilja's table scrolls sideways from the fourth column at 360 px** (the third at 320 px). Five
   numeric columns do not fit a phone, and no narrower wording exists. The element column is pinned
-  while it scrolls, and "Næsta súla" scrolls the table to the column it just added, so the new
-  column is on screen with the element it belongs to. On a phone the page shows the new column,
-  its caption and any note down to the button; focus moves to the caption. Skilja keeps one column
-  on its side: after compaction each step fits there as it is, and in a half-width column the table
-  would scroll sideways as it does in portrait.
-- **Æfa keeps its layout** — one column per step is the model the design holds the other games
-  to. On a phone on its side the compound sits beside the table being filled.
-- **After a check, focus goes to the feedback, never to the button that follows it**: Æfa's verdict
-  box (or, when a right column opens no box, the fields with their ticks), Beita's feedback. That
-  button is a new element, not "Athuga" relabelled, and "Næsta súla", "Næsta efni", "Næsta dæmi",
-  "Áfram í Æfa" and "Reyna aftur" ignore a press within 400 ms of appearing, so a double tap cannot
-  skip what the check just said. "Reyna aftur" puts focus back in the first field that was wrong.
+  while it scrolls, and `Áfram` scrolls the table to the column it just added, so the new column is
+  on screen with the element it belongs to. On a phone the page shows the heading, the table, the
+  lines about its columns and any note down to the button; focus moves to the newest line. The
+  heading stands over the table, under the sentence that says what was measured, so that it is
+  still on screen from the third column on. Skilja keeps one column on its side: in a half-width
+  column the table would scroll sideways as it does in portrait.
+- **Æfa keeps one column per step**, the model the design holds the other games to. On a phone on
+  its side the compound sits beside the fields, and the verdict opens across both.
+- **After a check, focus goes to the verdict, never to the button that follows it**; when a right
+  column opens the next one, to the new step. That button is a new element, not `Athuga`
+  relabelled, and `Næsta`, `Reyna aftur`, `Áfram`, `Byrja` and the `Athuga` that follows
+  `Reyna aftur` ignore a press within 400 ms of appearing, so a double tap cannot skip what the
+  check just said. `Reyna aftur` puts focus back in the first field that was wrong.
 - **Enter answers**: in Beita's field, and in Æfa's last field (the fields before it move on to the
   next). The phone keyboard's key reads "next" or "done" to match.
 - **Scrolling goes through `@shared/utils`.** The game's own `src/utils/reveal.ts` is gone. A

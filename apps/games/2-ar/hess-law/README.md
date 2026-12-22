@@ -7,7 +7,8 @@ how equations combine to reach a target, and how ΔH°rxn follows from formation
 
 ## Structure
 
-Three levels, none gated, each picked from the menu.
+Three levels, none gated, each picked from the menu, and two cards beside them:
+Varmamælingar og tengjaorka and the bench Varmabekkurinn, each described further down.
 
 | Stig | Menu name              | What it asks                                                                               |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------ |
@@ -149,6 +150,34 @@ problems with one attempt each, ending `N af M rétt`.
   for carbon monoxide's C≡O.
 - **Term:** bond energy is `tengjaorka`, as `ordabok.md` says (Siggi, 2026-11-15), although the
   book writes `tengisorka`. `governed-terms.test.ts` bans the book's form.
+
+## Varmabekkurinn (2026-12-22)
+
+The last menu card, `Tilraun`, opens the class lab Tilraun 1 — Orka í efnahvörfum, 2. hluti, as a
+bench on the shared standard (`docs/game-ux-standard.md`): dissolve about 4 g of NaOH, then about
+10,0 g of NH₄NO₃, in 100 mL of water in a weighed 250 mL beaker. Ten counted items, five for each
+salt, and three predictions that are never counted. It ends `N af M rétt` and completes no level.
+
+- **The worksheet is the source.** The `Mæliblað` has its table's columns, the second record,
+  `Úrvinnsla`, its working-out, and the constants are its own: 4,18 J/(g·°C) for the solution, 0,84
+  for the glass, and the accepted values −44,27 and +25,69 kJ/mól. Varmamælingar beside it uses the
+  book's 4,184, so the two screens differ in the fourth figure on purpose.
+- **Nothing is stored that can be worked out.** `data/varmabekkur.ts` holds what a student reads
+  off a tool (two balance readings, the salt's mass, the start temperature) as the text the tool
+  shows, and derives the rest in the order the student does, from the printed numbers. A test
+  redoes each step from what the screen prints.
+- **The readings are invented**, from the accepted value less a share of the heat that an open
+  beaker exchanges with the room (`HEAT_EXCHANGED`, 8 %). They rise or fall to one extreme and
+  drift back, so the last reading is not the answer, and the measured value is about 8 % short of
+  the accepted one, which is what the open-beaker prediction is about.
+- **Grading** is 2 % relative on worked-out values (`TOLERANCE`): rounding to two or three figures
+  along the way moves an answer by up to 1,6 %, and the nearest wrong method, the water's mass for
+  the solution's, is 3,9 % off. Each judge names the slip it can recognise in a first-try hint and
+  never prints the answer there. The percentage counts by size, with either sign.
+- **Words.** The worksheet says `mólarleysnivarmi` and `hvarfvarmi`; the game says
+  `upplausnarvermi`, the book's word, and names the worksheet's once. `docs/REVIEW-QUEUE.md` C30.
+- **Left out:** the worksheet's first part (the hand warmer), which is a discovery task for the
+  class, and a third run that would make Hess's law at the bench (NaOH(s) into acid).
 
 ## Open
 

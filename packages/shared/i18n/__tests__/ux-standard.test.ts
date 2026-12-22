@@ -34,10 +34,13 @@ const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
 /** Games whose every screen follows the standard. */
-const ALIGNED = ['1-ar/stilla-efnajofnur', '2-ar/kinetics'];
+const ALIGNED = ['1-ar/stilla-efnajofnur', '1-ar/reynsluformulur', '2-ar/kinetics'];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
-const ALIGNED_FILES: string[] = ['1-ar/dimensional-analysis/src/components/Maelibekkur.tsx'];
+const ALIGNED_FILES: string[] = [
+  '1-ar/dimensional-analysis/src/components/Maelibekkur.tsx',
+  '2-ar/hess-law/src/components/Varmabekkur.tsx',
+];
 
 /** Labels the standard replaced, with the word that replaced each. */
 const REPLACED: { pattern: RegExp; use: string }[] = [

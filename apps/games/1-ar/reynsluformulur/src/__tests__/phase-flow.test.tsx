@@ -2,13 +2,19 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { answerBeita, playBeita, playTable, playTables, press } from './play';
 import App from '../App';
+import { AEFA_ITEMS } from '../components/aefaItems';
+import { BEITA_ITEMS } from '../components/beitaItems';
 
 /**
- * Kanna ends on "Áfram í Skilja" and Skilja on "Áfram í Æfa", and both used to
- * drop the student back on the menu instead — the button named a place it did
- * not go. `1-ar/utfellingarhvorf` had the same defect and the same fix. Each
- * now records the phase as done and opens the one it names.
+ * The game on the platform's one interface (`docs/game-ux-standard.md`): a
+ * menu of four cards, section screens that each open with `← Til baka`, the
+ * section's name and the position, and results that read `N af M rétt`.
+ *
+ * Kanna ends on `Áfram` and Skilja on `Byrja`, and each opens the phase that
+ * follows it. They once dropped the student back on the menu instead; the
+ * buttons then named a place they did not go.
  */
 
 clockPastNextGuard();
@@ -23,26 +29,100 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('the "Áfram í …" buttons go where they say', () => {
-  it('Kanna → Skilja → Æfa, each marked done on the menu', () => {
+const card = (container: HTMLElement, phase: string) =>
+  container.querySelector<HTMLButtonElement>(`[data-phase-card="${phase}"]`)!;
+const open = (container: HTMLElement, phase: string) => fireEvent.click(card(container, phase));
+
+describe('the teaching phases lead on to the next phase', () => {
+  it('Kanna → Skilja → Æfa, each marked Lokið on the menu', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
 
-    fireEvent.click(ui.getByRole('button', { name: /Kanna/ }));
-    fireEvent.click(ui.getByRole('button', { name: 'Áfram í Skilja' }));
+    open(container, 'kanna');
+    expect(ui.getByRole('heading', { level: 1, name: 'Kanna' })).toBeTruthy();
+    press(container, 'Áfram');
 
-    expect(ui.getByRole('heading', { name: 'Skilja — fjórar súlur' })).toBeTruthy();
-
-    for (let i = 0; i < 3; i++) fireEvent.click(ui.getByRole('button', { name: 'Næsta súla' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Áfram í Æfa' }));
+    expect(ui.getByRole('heading', { level: 1, name: 'Skilja' })).toBeTruthy();
+    expect(ui.getByLabelText('1 af 4')).toBeTruthy();
+    for (let i = 0; i < 3; i++) press(container, 'Áfram');
+    expect(ui.getByLabelText('4 af 4')).toBeTruthy();
+    // Nothing steps back: what was said about each column is still there.
+    expect(ui.queryByRole('button', { name: /Fyrri/ })).toBeNull();
+    expect(container.textContent).toContain('Prósenta: Taktu 100 g sýni.');
+    press(container, 'Byrja');
 
     // Æfa opens on percent composition (decision 3, 2026-11-15); the link skips to the table.
-    expect(ui.getByRole('heading', { name: 'Æfa — prósentusamsetning' })).toBeTruthy();
-    fireEvent.click(ui.getByRole('button', { name: 'Beint í reynsluformúluna' }));
-    expect(ui.getByRole('heading', { name: 'Æfa' })).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: 'Æfa' })).toBeTruthy();
+    expect(container.textContent).toContain('Prósentusamsetning');
+    press(container, 'Beint í reynsluformúluna');
+    expect(container.textContent).toContain('Reynsluformúla · súla 1 af 3');
 
-    fireEvent.click(ui.getByRole('button', { name: 'Til baka' }));
-    expect(ui.getAllByText('Lokið')).toHaveLength(2);
+    press(container, '← Til baka');
+    expect(card(container, 'kanna').textContent).toContain('Lokið');
+    expect(card(container, 'skilja').textContent).toContain('Lokið');
+    // Æfa was opened and left: no result yet.
+    expect(card(container, 'aefa').textContent).not.toMatch(/Lokið|rétt/);
+    unmount();
+  });
+});
+
+describe('the counted phases end in N af M rétt, on the screen and on the card', () => {
+  it('Æfa', () => {
+    const { container, unmount } = render(<App />);
+    const total = AEFA_ITEMS.length;
+
+    open(container, 'aefa');
+    // One compound with its values printed, the rest right.
+    playTable(container, AEFA_ITEMS[0], 2);
+    press(container, 'Næsta');
+    playTables(container, 1, total - 1);
+    playTable(container, AEFA_ITEMS[total - 1]);
+    press(container, 'Sjá niðurstöður');
+
+    expect(container.querySelector('[data-result]')!.textContent).toBe(
+      `${total - 1} af ${total} rétt`
+    );
+    press(container, 'Til baka í valmynd');
+    expect(card(container, 'aefa').textContent).toContain(`${total - 1} af ${total} rétt`);
+    unmount();
+  });
+
+  it('Beita, and the card keeps the best run', () => {
+    const { container, unmount } = render(<App />);
+    const total = BEITA_ITEMS.length;
+
+    open(container, 'beita');
+    press(container, 'Byrja');
+    playBeita(container, 0, total - 1);
+    answerBeita(container, BEITA_ITEMS[total - 1]);
+    press(container, 'Sjá niðurstöður');
+    press(container, 'Til baka í valmynd');
+    expect(card(container, 'beita').textContent).toContain(`${total} af ${total} rétt`);
+
+    // A worse run afterwards does not take the result away.
+    open(container, 'beita');
+    press(container, 'Byrja');
+    answerBeita(container, BEITA_ITEMS[0], { n: '99' });
+    press(container, 'Næsta');
+    playBeita(container, 1, total - 1);
+    answerBeita(container, BEITA_ITEMS[total - 1]);
+    press(container, 'Sjá niðurstöður');
+    expect(container.querySelector('[data-result]')!.textContent).toBe(
+      `${total - 1} af ${total} rétt`
+    );
+    press(container, 'Til baka í valmynd');
+    expect(card(container, 'beita').textContent).toContain(`${total} af ${total} rétt`);
+    unmount();
+  });
+
+  it('a phase finished before results were counted still shows Lokið', () => {
+    localStorage.setItem(
+      'reynsluformulur-progress',
+      JSON.stringify({ completed: ['kanna', 'aefa'] })
+    );
+    const { container, unmount } = render(<App />);
+    expect(card(container, 'aefa').textContent).toContain('Lokið');
+    expect(card(container, 'beita').textContent).not.toMatch(/Lokið|rétt/);
     unmount();
   });
 });

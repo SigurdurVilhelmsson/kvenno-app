@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { useId, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 
 import { useArmedAfter } from '../../utils/armed';
 import { useIsWide } from '../../utils/reveal';
@@ -16,6 +16,12 @@ export interface LabBenchProps {
   record?: ReactNode;
   /** A line above the bench: the task at this station. */
   task?: ReactNode;
+  /**
+   * What the first region is, read out with it. "Tækin" unless the station has
+   * no tools: the working-out after the measuring shows its numbers and
+   * formulas there instead.
+   */
+  apparatusLabel?: string;
 }
 
 /**
@@ -29,11 +35,19 @@ export interface LabBenchProps {
  * the action row does not move down when it opens and `Næsta` is where
  * `Athuga` was, on screen at 1366 by 768.
  */
-export function LabBench({ apparatus, controls, feedback, actions, record, task }: LabBenchProps) {
+export function LabBench({
+  apparatus,
+  controls,
+  feedback,
+  actions,
+  record,
+  task,
+  apparatusLabel = 'Tækin',
+}: LabBenchProps) {
   const wide = useIsWide();
   const apparatusSection = (
     <section
-      aria-label="Tækin"
+      aria-label={apparatusLabel}
       className="bg-white rounded-xl shadow-lg p-4 phone:p-2"
       data-lab-apparatus
     >
@@ -103,6 +117,69 @@ export function LabAction({
   );
 }
 
+export interface LabFieldProps {
+  /** The quantity alone: "Massi efnis". The unit stands beside the field. */
+  label: string;
+  unit: string;
+  /** A mark before the field, such as the ± of an uncertainty. */
+  prefix?: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** Enter in the field commits, as `Athuga` does. */
+  onEnter: () => void;
+  disabled?: boolean;
+}
+
+/**
+ * A number the student writes at the bench, as one row: the quantity's name,
+ * the field, the unit. It is a text field with the decimal keypad, never
+ * `type="number"`, which eats the Icelandic decimal comma. One row each, so
+ * three fields and `Athuga` fit under the apparatus on a phone.
+ */
+export function LabField({
+  label,
+  unit,
+  prefix,
+  value,
+  onChange,
+  onEnter,
+  disabled = false,
+}: LabFieldProps) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2" data-lab-field>
+      <label htmlFor={id} className="min-w-0 flex-1 text-sm font-semibold text-warm-700">
+        {label}
+      </label>
+      {prefix && (
+        <span className="shrink-0 font-semibold text-warm-700" aria-hidden="true">
+          {prefix}
+        </span>
+      )}
+      <input
+        id={id}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        aria-describedby={`${id}-unit`}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onEnter();
+          }
+        }}
+        className="w-28 shrink-0 rounded-lg border-2 border-warm-300 bg-white px-3 py-2 text-base text-warm-900 focus:border-kvenno-orange focus:outline-none disabled:bg-warm-100 disabled:text-warm-700"
+      />
+      <span id={`${id}-unit`} className="w-12 shrink-0 text-sm font-semibold text-warm-600">
+        {unit}
+      </span>
+    </div>
+  );
+}
+
 export interface LabRecordColumn {
   key: string;
   /** The column's heading, in the paper worksheet's words. */
@@ -134,11 +211,18 @@ export interface LabRecordProps {
  * has measured or worked out its value.
  */
 export function LabRecord({ rowHeading, columns, rows, caption = 'Mæliblað' }: LabRecordProps) {
+  // The heading names the table, so two records on one bench can be told apart.
+  const headingId = useId();
   return (
     <section className="bg-white rounded-xl shadow-lg p-4 phone:p-3" data-lab-record>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-warm-600 mb-2">{caption}</h2>
+      <h2 id={headingId} className="text-sm font-bold uppercase tracking-wide text-warm-600 mb-2">
+        {caption}
+      </h2>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left border-collapse phone:text-xs">
+        <table
+          aria-labelledby={headingId}
+          className="w-full text-sm text-left border-collapse phone:text-xs"
+        >
           <thead>
             <tr className="border-b-2 border-warm-300 text-warm-700 align-bottom">
               <th scope="col" className="py-1.5 pr-2 font-semibold">

@@ -1030,11 +1030,12 @@ From the Year-1 plan (`/mnt/project-files/1-ar-throun/throunaraaetlun-2026-11-15
 and numbers follow the Icelandic book; the student-facing sentences around them were drafted by
 Claude and want a teacher's read. Tick each with the date once read.
 
-- [ ] **Reynsluformúlur, percent composition** (`PercentScreen.tsx`, `data/percent.ts`): the two
+- [ ] **Reynsluformúlur, percent composition** (`aefaItems.ts`, `data/percent.ts`): the two
       column headings, the per-column feedback, and the grams-problem prompts ("sýni sem
       inniheldur …") for díklórheptaoxíð.
-- [ ] **Reynsluformúlur, brunaefnagreining** (`CombustionScreen.tsx`): the intro sentence, the three
-      slip messages and the worked steps. Numbers are the book's (ch04/m68716).
+- [ ] **Reynsluformúlur, brunaefnagreining** (`beitaItems.ts`, `BeitaScreen.tsx`): the intro
+      sentence, the three slip messages and the worked steps. Numbers are the book's
+      (ch04/m68716).
 - [ ] **Lotukerfið Stig 3, ions and average atomic mass** (`Level3.tsx`, `data/ions.ts`,
       `data/isotopes.ts`): the two new question prompts and their wrong-answer messages.
 - [ ] **Nafnakerfið, acids, hydrates and Frá nafni til formúlu** (`Level3.tsx`, `NameToFormula.tsx`,
@@ -1158,6 +1159,54 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
 
+### C30. Varmabekkurinn: the class lab Tilraun 1, Orka í efnahvörfum, as a bench (2026-12-22)
+
+The last card on Lögmál Hess's menu. It follows the worksheet's second part (NaOH and NH₄NO₃
+dissolved in 100 mL of water in a weighed beaker) on the shared standard. Claude drafted every word.
+
+**Wording to read**
+
+- [ ] **The name `Varmabekkurinn`**, made on the pattern of `Mælibekkurinn`, and the card's
+      description.
+- [ ] **The three predictions** and their explanations: which way the temperature goes for each
+      salt, and whether an open beaker makes the measured value larger or smaller than the accepted
+      one.
+- [ ] **The task lines, the lab-action labels** (`Vigta bikarglasið`, `Setja 100 mL af vatni í
+bikarglasið og vigta`, `Mæla hitastig vatnsins`, `Vigta NaOH`), the field names (`Massi
+vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the worked answers.
+- [ ] **The second record is headed `Úrvinnsla`**, the worksheet's word for its working-out.
+
+**Rulings**
+
+- [ ] **The readings are invented.** NaOH: 4,10 g in 99,60 g of water, 21,5 °C rising to 29,4 °C.
+      NH₄NO₃: 10,02 g in 99,68 g, 21,3 °C falling to 15,9 °C. They come from the accepted values
+      less 8 % of the heat, lost to or gained from the room, so the measured values are −40,7 and
+      +23,7 kJ/mól, 8,1 % and 7,7 % short. Say if the class's results usually land elsewhere.
+- [ ] **Worksheet words against the games'.** The worksheet says `mólarleysnivarmi` and
+      `hvarfvarmi`; the bench says `upplausnarvermi` (the book's word, on the governed `vermi`)
+      and names the worksheet's word once. The worksheet writes `Cs` and `J/g°C`; the bench writes
+      `c(vatn)`, `c(gler)` and `J/(g·°C)`.
+- [ ] **4,18 here and 4,184 in Varmamælingar**, on the same menu. The bench uses the worksheet's
+      constant, the practice the book's. Say if one should give way.
+- [ ] **Lokahiti is the highest reading for NaOH and the lowest for NH₄NO₃**, not the last one. The
+      worksheet says to record `hæsta hitastigið sem lausnin nær` and then to do `alveg eins` with
+      NH₄NO₃, which cools; the bench takes the lowest there. The worksheet has the student watch the
+      thermometer the whole time. The bench shows a reading every 30 seconds instead, which is its
+      own device.
+- [ ] **The sign of ΔH is asked for**, and the percentage is taken by size with either sign.
+- [ ] **The open-beaker prediction** gives away part of the report's discussion of error. Say if it
+      should go.
+- [ ] **Left out:** the worksheet's first part (the hand warmer), and a third run, NaOH(s) into
+      acid, that would make Hess's law at the bench.
+
+**Hand checks**
+
+- [ ] Play it on a phone and on a school laptop (1366 by 768). In the browser checks the action
+      row and the verdict were on screen at 360 by 640 and at 1366 by 768 on every item.
+- [ ] With a keyboard: focus stays on the lab-action button from one act to the next, and moves to
+      the fields when the last act opens them. This was also fixed in Mælibekkurinn.
+- [ ] With a screen reader: the two tables are read as `Mæliblað` and `Úrvinnsla`.
+
 ### C32. The hub and the Námsleiðin lines in the order the courses teach in (2026-12-22)
 
 Siggi ruled on 2026-12-22 that the first-year courses keep their order when the Icelandic book
@@ -1184,6 +1233,55 @@ moved on the same reasoning, from their course plans, without a ruling of their 
 
 - [ ] Open the three games hubs and one menu per year after the deploy: the cards and the
       `Námsleiðin` line run in the same order.
+
+### C34. The Year-1 games on the one interface (from 2026-12-22)
+
+Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The
+move changes labels, layout and where a result is counted; the chemistry and the numbers are not
+touched. What Claude drafted or decided on the way is listed per game.
+
+**Reynsluformúlur**
+
+_Wording to read_
+
+- [ ] **The line over each table:** `Prósentusamsetning · súla 1 af 2: Massi í 1 mól`,
+      `Reynsluformúla · súla 2 af 3: Hlutfall`.
+- [ ] **The line that opens the next column:** `Massasúlan er rétt.`, `Mólsúlan er rétt.`,
+      `Hlutfallssúlan er rétt.`
+- [ ] **The second prompt of prósentusamsetning:** `Mólmassi efnisins er 17,03 g/mól. Deildu massa
+hvers frumefnis með honum og margfaldaðu með 100.`
+- [ ] **Beita's opening page:** `Sameindaformúlan er reynsluformúlan margfölduð með heilli tölu,
+n.` and, about combustion analysis, `Eftir það er leiðin sama taflan og í Æfa: mól, hlutfall,
+lágstafur.` The other sentences on it were in the game already.
+- [ ] **Beita, an n that is not a whole number:** `n er alltaf heil tala. Deildu mælda mólmassanum
+með massa reynsluformúlunnar.`
+- [ ] **Headings:** `Massi er ekki fjöldi` (Kanna), `Fjórar súlur` (Skilja), `Frá reynslu að
+sameind` and `Brunaefnagreining` (Beita). Each was the second half of a longer heading.
+
+_Rulings_
+
+- [ ] **Three blocks left the menu**, which in the standard holds one sentence and the cards: the
+      overview paragraph, the "Þú lærir" list and the "Lykilskref" box. The box's `n = mólmassi /
+massi reynsluformúlu` is on Beita's opening page; its `mól = massi / mólmassi` line is said in
+      words in Skilja. Say if any of it should come back, and where.
+- [ ] **A column that must be right prints its values after a second wrong try**, and the compound
+      is then not counted. The standard's rule for a step that must be right is that its answer is
+      not printed; a typed number cannot be found by trying, so the standard now names this
+      exception.
+- [ ] **`Beint í reynsluformúluna` skips three compounds, and the result is still out of 13.** Say
+      if a run that skipped them should read out of 10.
+- [ ] **Skilja has no `Fyrri súla`.** The line about each opened column stays beside the table.
+- [ ] **Beita opens on its teaching page every time**, since it can be opened before Skilja. Say if
+      a student who has finished Æfa should go straight to the problems.
+
+_Hand checks_
+
+- [ ] On a phone: fill one table in Æfa with a wrong column on the way, and answer one Beita
+      problem wrong twice. In the browser checks every verdict and its buttons were on screen at
+      360 by 640 and 390 by 664.
+- [ ] On a school laptop (1366 by 768): the same, with nothing scrolled.
+- [ ] With a screen reader: after `Athuga` focus is on the verdict (`Niðurstaða`), after
+      `Reyna aftur` in the first wrong field, and after a right column on the line that names it.
 
 ### C35. Year 2 games moved onto the one interface (2026-12-22)
 
