@@ -1,18 +1,26 @@
 import { useState } from 'react';
 
-import { Header, LanguageSwitcher, ErrorBoundary, MoreGamesLink } from '@shared/components';
-import { useGameI18n } from '@shared/hooks';
-import { useGameProgress } from '@shared/hooks';
+import {
+  ErrorBoundary,
+  Header,
+  LanguageSwitcher,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
+import { useGameI18n, useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
-import { KerspennaScreen } from './components/KerspennaScreen';
+import { KERSPENNA_TITLE, KerspennaScreen } from './components/KerspennaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
-import { NaermyndScreen } from './components/NaermyndScreen';
+import { NAERMYND_TITLE, NaermyndScreen } from './components/NaermyndScreen';
 import { gameTranslations } from './i18n';
 
-type ActiveLevel = 'menu' | 'naermynd' | 'kerspenna' | 'level1' | 'level2' | 'level3' | 'complete';
+type LevelNumber = 1 | 2 | 3;
+type ActiveLevel = 'menu' | 'naermynd' | 'kerspenna' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -22,6 +30,9 @@ type ActiveLevel = 'menu' | 'naermynd' | 'kerspenna' | 'level1' | 'level2' | 'le
  * Progress saved before that change carries `levelNScore` in points and no
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
+ *
+ * The practice beside the levels (Kerspenna) keeps its best count too since
+ * 2026-12-22. It is not a level, so it is not part of "N af 3 stigum lokið".
  */
 interface Progress {
   level1Completed: boolean;
@@ -33,6 +44,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  kerspennaCorrect?: number;
+  kerspennaTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -40,6 +53,22 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
+
+const LEVELS: { level: LevelNumber; mode: ActiveLevel; icon: string }[] = [
+  { level: 1, mode: 'level1', icon: '🔢' },
+  { level: 2, mode: 'level2', icon: '🔄' },
+  { level: 3, mode: 'level3', icon: '⚖️' },
+];
+
+/** The best of the stored count and the new one. A count out of another total is replaced. */
+function best(
+  stored: number | undefined,
+  storedTotal: number | undefined,
+  correct: number,
+  total: number
+) {
+  return storedTotal === total ? Math.max(stored ?? 0, correct) : correct;
+}
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
@@ -49,132 +78,72 @@ function App() {
     DEFAULT_PROGRESS
   );
 
-  // Each screen swap starts the new screen at its top on a phone, with its heading focused
-  // (the button that caused the swap has unmounted, and focus would otherwise fall to
-  // <body>). Back on the menu, the first level not yet done is revealed and focused instead.
+  // Each screen swap starts the new screen at the top of the page and focuses its heading (the
+  // button that caused the swap has unmounted, and focus would otherwise fall to <body>). Back
+  // on the menu, a phone reveals the first level not yet done, and focus goes to it at every
+  // width.
   const nextLevel = ([1, 2, 3] as const).find((n) => !progress[`level${n}Completed`]);
   useScreenTop(activeLevel, {
+    anyWidth: true,
     target: () =>
       activeLevel === 'menu' && nextLevel !== undefined
         ? document.querySelector(`[data-level-card="${nextLevel}"]`)
         : null,
   });
 
-  // The closing screen says "Þú hefur lokið öllum stigum!", so it follows whichever level
-  // completes the set. Levels are not gated, and sending Stig 3 there unconditionally told a
-  // student who had played only Stig 3 that they had finished all three.
-  const applyLevelResult = (level: 1 | 2 | 3, correct: number, total: number) => {
+  const toMenu = () => setActiveLevel('menu');
+
+  /**
+   * A level's result is recorded when its result screen opens; the best run is kept. Levels are
+   * not gated (ruling 2026-08-29), so they can be finished in any order, and a finished level
+   * leads back to the menu from its own result screen. There is no screen for having finished
+   * all three: a game has a menu, section screens and a result, nothing else
+   * (docs/game-ux-standard.md).
+   */
+  const recordLevel = (level: LevelNumber, correct: number, total: number) => {
     const key = `level${level}` as const;
-    const update = {
+    updateProgress({
       [`${key}Completed`]: true,
-      [`${key}Correct`]: Math.max(progress[`${key}Correct`] ?? 0, correct),
+      [`${key}Correct`]: best(progress[`${key}Correct`], progress[`${key}Total`], correct, total),
       [`${key}Total`]: total,
-    } as Partial<Progress>;
-    const next = { ...progress, ...update };
-    updateProgress(update);
-    const allDone = next.level1Completed && next.level2Completed && next.level3Completed;
-    setActiveLevel(allDone ? 'complete' : 'menu');
+    } as Partial<Progress>);
   };
 
-  const handleLevel1Complete = (correct: number, total: number) =>
-    applyLevelResult(1, correct, total);
-  const handleLevel2Complete = (correct: number, total: number) =>
-    applyLevelResult(2, correct, total);
-  const handleLevel3Complete = (correct: number, total: number) =>
-    applyLevelResult(3, correct, total);
-
   /** "6 af 8 rétt", or "Lokið" for a level finished before counts were kept. */
-  const resultLabel = (level: 1 | 2 | 3): string => {
-    const correct = progress[`level${level}Correct`];
-    const total = progress[`level${level}Total`];
-    return correct === undefined || total === undefined
-      ? t('progress.done', 'Lokið')
-      : `${correct} ${t('progress.of', 'af')} ${total} ${t('progress.correct', 'rétt')}`;
+  const levelResult = (level: LevelNumber): string | null => {
+    if (!progress[`level${level}Completed`]) return null;
+    return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
   if (activeLevel === 'kerspenna') {
-    return <KerspennaScreen onBack={() => setActiveLevel('menu')} />;
+    return (
+      <KerspennaScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            kerspennaCorrect: best(
+              progress.kerspennaCorrect,
+              progress.kerspennaTotal,
+              correct,
+              total
+            ),
+            kerspennaTotal: total,
+          })
+        }
+      />
+    );
   }
   if (activeLevel === 'naermynd') {
-    return <NaermyndScreen onBack={() => setActiveLevel('menu')} />;
+    return <NaermyndScreen onBack={toMenu} />;
   }
   if (activeLevel === 'level1') {
-    return <Level1 t={t} onComplete={handleLevel1Complete} onBack={() => setActiveLevel('menu')} />;
+    return <Level1 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
   if (activeLevel === 'level2') {
-    return <Level2 t={t} onComplete={handleLevel2Complete} onBack={() => setActiveLevel('menu')} />;
+    return <Level2 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
   }
   if (activeLevel === 'level3') {
-    return <Level3 t={t} onComplete={handleLevel3Complete} onBack={() => setActiveLevel('menu')} />;
-  }
-
-  if (activeLevel === 'complete') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-center mb-6 phone:mb-3 text-amber-600">
-            {t('complete.title')}
-          </h1>
-          <div className="text-center mb-8 phone:mb-4">
-            <div className="text-6xl mb-4 phone:text-4xl phone:mb-2">🏆</div>
-            <div className="text-2xl font-bold text-warm-800">{t('complete.allCompleted')}</div>
-          </div>
-
-          {/* A phone on its side: the results | what was learned. The two groups are plain
-              blocks, so desktop margins are unchanged. */}
-          <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start">
-            <div className="space-y-4 mb-8 phone:space-y-2 phone:mb-4">
-              <div className="bg-blue-50 p-4 phone:p-3 rounded-xl flex justify-between items-center gap-3">
-                <div className="min-w-0">
-                  <div className="font-bold text-blue-800">{t('complete.level1Name')}</div>
-                  <div className="text-sm text-blue-600">{t('complete.level1Desc')}</div>
-                </div>
-                <div className="font-bold text-blue-700 whitespace-nowrap">{resultLabel(1)}</div>
-              </div>
-              <div className="bg-green-50 p-4 phone:p-3 rounded-xl flex justify-between items-center gap-3">
-                <div className="min-w-0">
-                  <div className="font-bold text-green-800">{t('complete.level2Name')}</div>
-                  <div className="text-sm text-green-600">{t('complete.level2Desc')}</div>
-                </div>
-                <div className="font-bold text-green-700 whitespace-nowrap">{resultLabel(2)}</div>
-              </div>
-              <div className="bg-purple-50 p-4 phone:p-3 rounded-xl flex justify-between items-center gap-3">
-                <div className="min-w-0">
-                  <div className="font-bold text-purple-800">{t('complete.level3Name')}</div>
-                  <div className="text-sm text-purple-600">{t('complete.level3Desc')}</div>
-                </div>
-                <div className="font-bold text-purple-700 whitespace-nowrap">{resultLabel(3)}</div>
-              </div>
-            </div>
-
-            <div className="bg-amber-50 p-6 rounded-xl mb-6 phone:p-4 phone:mb-4">
-              <h2 className="font-bold text-amber-800 mb-3">{t('complete.whatLearned')}</h2>
-              <ul className="space-y-2 text-amber-900 text-sm">
-                <li>
-                  ✓ <strong>{t('concepts.oxidationNumber')}:</strong> {t('complete.learnOxNum')}
-                </li>
-                <li>
-                  ✓ <strong>{t('concepts.oxidation')}:</strong> {t('complete.learnOx')}
-                </li>
-                <li>
-                  ✓ <strong>{t('concepts.reduction')}:</strong> {t('complete.learnRed')}
-                </li>
-                <li>
-                  ✓ <strong>{t('concepts.balancing')}:</strong> {t('complete.learnBalance')}
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setActiveLevel('menu')}
-            className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-          >
-            {t('complete.backToMenu')}
-          </button>
-        </div>
-      </div>
-    );
+    return <Level3 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
   // Main menu
@@ -183,7 +152,12 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
+  const anyProgress = levelsCompleted > 0 || progress.kerspennaTotal !== undefined;
 
+  // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
+  // cards (Nærmynd, the levels, the practice beside them), the reference, why it matters and
+  // the course line, then the way to start over. What a redox reaction is, which used to stand
+  // above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header
@@ -195,151 +169,56 @@ function App() {
         }
       />
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
-        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-4">
+        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
             {t('menu.subtitle')}
           </p>
 
-          {/* Teaching that comes before the level choice stays first on a phone: it is read
-              first on purpose, and costs one scroll (design §5). */}
-          <div className="bg-amber-50 p-4 sm:p-6 rounded-xl mb-8 phone:p-3 phone:mb-4">
-            <h2 className="font-bold text-amber-800 mb-3 phone:mb-2">{t('intro.title')}</h2>
-            <p className="text-amber-900 text-sm mb-4 phone:mb-3">{t('intro.description')}</p>
-            <div className="grid grid-cols-2 gap-4 text-sm phone:gap-3">
-              <div className="bg-blue-100 p-3 rounded-lg text-center">
-                <div className="font-bold text-blue-800">{t('concepts.oxidation')}</div>
-                <div className="text-blue-600">{t('concepts.oxidationSubline')}</div>
-              </div>
-              <div className="bg-red-100 p-3 rounded-lg text-center">
-                <div className="font-bold text-red-800">{t('concepts.reduction')}</div>
-                <div className="text-red-600">{t('concepts.reductionSubline')}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Nærmynd: the particles behind the reaction. Not a level and never marked done;
-              nothing in it is graded. */}
-          <button
-            type="button"
-            onClick={() => setActiveLevel('naermynd')}
-            className="game-card mb-4 w-full rounded-xl border-4 border-amber-400 bg-amber-50 p-4 text-left transition-colors hover:bg-amber-100 sm:p-5 phone:mb-3 phone:p-3"
-          >
-            <h2 className="text-xl font-bold text-amber-900 phone:text-lg">Nærmynd</h2>
-            <p className="text-sm text-amber-800">
-              Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar og meðjónin
-              stendur í stað.
-            </p>
-          </button>
-
           <div className="space-y-4 phone:space-y-3">
-            <button
-              data-level-card="1"
-              onClick={() => setActiveLevel('level1')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-blue-400 bg-blue-50 hover:bg-blue-100 transition-all text-left"
-            >
-              <div className="flex items-center gap-4 phone:gap-3">
-                <div className="text-4xl phone:text-2xl">🔢</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xl font-bold text-blue-800 phone:text-lg">
-                      {t('levels.level1.name')}
-                    </span>
-                    {progress.level1Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(1)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-blue-600 mt-1">{t('menu.level1Desc')}</div>
-                </div>
-              </div>
-            </button>
+            {/* Nærmynd: the particles behind the reaction. Not a level and never marked done;
+                nothing in it is graded. */}
+            <MenuCard
+              tone="naermynd"
+              icon="🔎"
+              data-level-card="naermynd"
+              onClick={() => setActiveLevel('naermynd')}
+              title={NAERMYND_TITLE}
+              description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar og meðjónin stendur í stað."
+            />
 
-            <button
-              data-level-card="2"
-              onClick={() => setActiveLevel('level2')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-green-400 bg-green-50 hover:bg-green-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-4 phone:gap-3">
-                <div className="text-4xl phone:text-2xl">🔄</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xl font-bold text-green-800 phone:text-lg">
-                      {t('levels.level2.name')}
-                    </span>
-                    {progress.level2Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(2)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-green-600 mt-1">{t('menu.level2Desc')}</div>
-                </div>
-              </div>
-            </button>
-
-            <button
-              data-level-card="3"
-              onClick={() => setActiveLevel('level3')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-purple-400 bg-purple-50 hover:bg-purple-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-4 phone:gap-3">
-                <div className="text-4xl phone:text-2xl">⚖️</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xl font-bold text-purple-800 phone:text-lg">
-                      {t('levels.level3.name')}
-                    </span>
-                    {progress.level3Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(3)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-purple-600 mt-1">{t('menu.level3Desc')}</div>
-                </div>
-              </div>
-            </button>
+            {LEVELS.map(({ level, mode, icon }) => (
+              <MenuCard
+                key={level}
+                tone={level}
+                icon={icon}
+                data-level-card={level}
+                onClick={() => setActiveLevel(mode)}
+                title={t(`levels.level${level}.name`)}
+                description={t(`menu.level${level}Desc`)}
+                result={levelResult(level)}
+              />
+            ))}
 
             {/* Not a level: cell potentials and half-reactions in acid, with its own ten
-                questions. It is never marked done and counts toward nothing. */}
-            <button
-              type="button"
+                questions. Its best count shows on the card and counts toward nothing else. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🔋"
+              data-level-card="kerspenna"
               onClick={() => setActiveLevel('kerspenna')}
-              className="game-card w-full p-4 sm:p-6 phone:p-3 rounded-xl border-4 border-amber-400 bg-amber-50 hover:bg-amber-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-4 phone:gap-3">
-                <div className="text-4xl phone:text-2xl" aria-hidden="true">
-                  🔋
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-xl font-bold text-amber-900 phone:text-lg">Kerspenna</span>
-                  <div className="text-sm text-amber-800 mt-1">
-                    E°ker úr töflu bókarinnar, ΔG° og hálfhvörf í súrri lausn
-                  </div>
-                </div>
-              </div>
-            </button>
+              title={KERSPENNA_TITLE}
+              description="E°ker úr töflu bókarinnar, ΔG° og hálfhvörf í súrri lausn"
+              result={
+                progress.kerspennaTotal !== undefined
+                  ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
+                  : null
+              }
+            />
           </div>
 
-          {/* Progress: which levels are done, and the way to start over. */}
-          {levelsCompleted > 0 && (
-            <div className="mt-8 bg-warm-50 p-3 sm:p-4 rounded-xl flex justify-between items-center gap-3">
-              <div className="text-warm-700">
-                <span className="font-semibold">{t('progress.levelsCompleted')}:</span>{' '}
-                {levelsCompleted} {t('progress.of', 'af')} 3
-              </div>
-              <button
-                onClick={resetProgress}
-                className="text-sm text-warm-500 hover:text-red-500 transition-colors pointer-coarse:py-3 pointer-coarse:-my-3"
-              >
-                {t('progress.reset')}
-              </button>
-            </div>
-          )}
-
-          <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-            <h3 className="font-semibold text-warm-700 mb-2">📋 {t('menu.rulesTitle')}</h3>
+          <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
+            <h2 className="font-semibold text-warm-700 mb-2">📋 {t('menu.rulesTitle')}</h2>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-sm">
               <div className="bg-white p-2 rounded border">{t('menu.ruleElement')}</div>
               <div className="bg-white p-2 rounded border">{t('menu.ruleMonatomic')}</div>
@@ -350,7 +229,7 @@ function App() {
 
           {/* Why this matters + curriculum */}
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-            <h3 className="font-semibold text-amber-800 mb-2">Af hverju oxun og afoxun?</h3>
+            <h2 className="font-semibold text-amber-800 mb-2">Af hverju oxun og afoxun?</h2>
             <p className="text-sm text-amber-700">
               Rafhlöður, ryð, rafgreining og ljóstillífun — allt eru redox-hvörf. Skilningur á
               rafeindaflutningi er lykillinn að orkutækni og efnafræði lífsins.
@@ -364,6 +243,13 @@ function App() {
             Kaflar 4 og 17 — Efnafræði 2e
           </div>
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+
+          {/* Progress: which levels are done, and the way to start over, asked for twice. */}
+          {anyProgress && (
+            <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
+              {levelsCompleted} af 3 stigum lokið
+            </MenuProgress>
+          )}
         </div>
       </div>
     </div>

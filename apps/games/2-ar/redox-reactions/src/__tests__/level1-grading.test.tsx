@@ -1,40 +1,50 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { Level1 } from '../components/Level1';
+import { check, startLevel1, typeNumber, verdictText } from './playthrough';
 
 /**
  * Stig 1 grades an oxidation number, which is a whole number. It read the field with `parseInt`,
- * which takes `-1.5` as -1, so a non-integer answer was marked correct. Queries are scoped to the
- * rendered container and every render is unmounted (vitest `retry: 2`, no RTL auto-cleanup).
+ * which takes `-1.5` as -1, so a non-integer answer was marked correct. A number that is not
+ * whole is a wrong answer, and its verdict works the sum out with it like any other. Queries are
+ * scoped to the rendered container and every render is unmounted (vitest `retry: 2`).
  */
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 afterEach(cleanup);
 
+/** Answers question 1, Cl in NaCl, whose oxidation number is −1, and reads the verdict. */
 function answerFirstQuestion(value: string) {
-  const { container, unmount } = render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-  const view = within(container);
-  for (let i = 0; i < 5; i++) fireEvent.click(view.getByRole('button', { name: /Næsta/ }));
-  fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-  // Question 1: Cl in NaCl, whose oxidation number is -1.
-  fireEvent.change(view.getByRole('spinbutton', { name: 'Oxunartala' }), { target: { value } });
-  fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
-  const retried = view.queryByRole('button', { name: 'Reyna aftur' }) !== null;
+  const { container, ui, unmount } = startLevel1();
+  typeNumber(ui, value);
+  check(ui);
+  const verdict = verdictText(container);
   unmount();
-  return retried ? 'wrong' : 'right';
+  return verdict;
 }
 
 describe('Stig 1 oxidation numbers are whole numbers', () => {
   it('accepts -1 for Cl in NaCl, also written -1.0', () => {
-    expect(answerFirstQuestion('-1')).toBe('right');
-    expect(answerFirstQuestion('-1.0')).toBe('right');
+    for (const value of ['-1', '-1.0']) {
+      const verdict = answerFirstQuestion(value);
+      expect(verdict, value).toContain('Rétt!');
+      expect(verdict, value).toContain('Oxunartala Cl í NaCl er −1: (+1) + (−1) = 0.');
+    }
   });
 
   it('rejects -1.5, -1.9 and the other near misses parseInt used to round away', () => {
     for (const value of ['-1.5', '-1.9', '-1.01', '1', '0', '-2']) {
-      expect(answerFirstQuestion(value), value).toBe('wrong');
+      const verdict = answerFirstQuestion(value);
+      expect(verdict, value).toContain('Rangt');
+      expect(verdict, value).not.toContain('Rétt svar');
     }
+  });
+
+  it('works the sum out with the number given, whole or not', () => {
+    expect(answerFirstQuestion('-1.5')).toContain(
+      'Með Cl = −1,5 er summan (+1) + (−1,5) = −0,5, en hún á að vera 0.'
+    );
+    expect(answerFirstQuestion('-2')).toContain(
+      'Með Cl = −2 er summan (+1) + (−2) = −1, en hún á að vera 0.'
+    );
   });
 });

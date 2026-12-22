@@ -115,6 +115,14 @@ since a tick is either there or not. A typed answer stays in its field for the s
 corrected. Text the game cannot read as an answer at all is asked for again in a line under the
 field and uses no try.
 
+A question with two options has no second try, since the second try could only be the other
+option: a wrong pick prints `Rétt svar: …` and the reason at once, and the row is `Næsta` alone
+(`run={{ ...run, canRetry: false }}`). Where a problem is worked in several steps that each have an
+answer (name the species, count the electrons, find the multipliers), every step is an item of the
+one run, so the bar counts steps and the result is `N af M rétt` over all of them; what the steps
+build (the balanced equation) comes under the last step's final verdict. A right answer given with
+a hint open that states it is said to be so in the verdict and is not counted (review queue C3).
+
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
@@ -316,6 +324,7 @@ to the count.
 | `2-ar/organic-nomenclature` | Lengsta keðjan and its menu card aligned. The three levels are not.        |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, the Heildun practice.                |
 | `2-ar/rafeindabygging`      | Aligned: menu, three levels, the Gildisrafeindir practice.                 |
+| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, the Kerspenna practice.              |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |

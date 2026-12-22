@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { check, startLevel1, startLevel3 } from './playthrough';
 import { ElectrochemicalCell, cellLabelSize } from '../components/ElectrochemicalCell';
-import { Level1 } from '../components/Level1';
-import { Level3 } from '../components/Level3';
 
 /**
  * Phone play of the redox game. jsdom has no layout, so these hold the mechanics behind the
@@ -15,46 +14,39 @@ import { Level3 } from '../components/Level3';
  * scrolling into view in Stig 3, and the galvanic-cell labels that must not shrink with the
  * diagram. Queries are scoped to the rendered container (vitest `retry: 2`, no RTL cleanup).
  */
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 clockPastNextGuard();
 
 describe('answer fields ask for the right phone keyboard', () => {
   it('Stig 1 keeps a plain number field, so the keyboard still offers a minus sign', () => {
-    const { container } = render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    // Six rules, then the practice screen.
-    for (let i = 0; i < 5; i++) fireEvent.click(view.getByRole('button', { name: /Næsta/ }));
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-
-    const field = view.getByRole('spinbutton', { name: 'Oxunartala' });
+    // Two teaching pages, then the practice screen.
+    const { ui, unmount } = startLevel1();
+    const field = ui.getByRole('spinbutton', { name: 'Oxunartala' });
     expect(field.getAttribute('type')).toBe('number');
     // inputmode="numeric" is the digits-only pad on iOS, with no minus key: -1, -2 and -3
     // are answers here, so the field must not ask for it.
     expect(field.hasAttribute('inputmode')).toBe(false);
+    unmount();
   });
 
   it('Stig 3 asks for digits on the counts and keeps autocorrect off the element symbols', () => {
-    const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-
+    const { ui, unmount } = startLevel3();
     for (const label of ['Hvað oxast?', 'Hvað afoxast?']) {
-      const symbol = view.getByLabelText(label);
+      const symbol = ui.getByLabelText(label);
       expect(symbol.getAttribute('autocorrect')).toBe('off');
       expect(symbol.getAttribute('spellcheck')).toBe('false');
       expect(symbol.getAttribute('autocomplete')).toBe('off');
     }
 
-    fireEvent.change(view.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });
-    fireEvent.change(view.getByLabelText('Hvað afoxast?'), { target: { value: 'Cu' } });
-    fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
-    fireEvent.click(view.getByRole('button', { name: /Halda áfram/ }));
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Cu' } });
+    check(ui);
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
 
     // Electrons lost and electrons gained are whole positive counts.
-    const count = view.getByRole('spinbutton');
+    const count = ui.getByRole('spinbutton');
     expect(count.getAttribute('type')).toBe('number');
     expect(count.getAttribute('inputmode')).toBe('numeric');
+    unmount();
   });
 });
 
@@ -64,9 +56,7 @@ describe('Stig 3 verdict', () => {
    * keyboard (which stays open) they sit under it, so they are brought into view through the
    * shared helper in `@shared/utils`: on a phone together with the step they answer when that
    * fits, and focus moves to the verdict, not to Næsta, so a second Enter lands on nothing.
-   * This used `scrollIntoView({ block: 'nearest' })` at every width before the shared helper
-   * existed, so a desktop window still gets the least move that shows the verdict and Næsta,
-   * flush with the edge (`anyWidth`, `gap: 0`).
+   * A desktop window gets the same move (`anyWidth`), as every aligned game does.
    *
    * jsdom has no layout, so every box is stubbed: the viewport is 640 px tall, and every
    * element reports the same box, 400 px down and 500 px tall.
@@ -118,22 +108,20 @@ describe('Stig 3 verdict', () => {
 
   /** Opens Stig 3 and commits the identify step with Enter, as a phone keyboard does. */
   function commitIdentify() {
-    const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-    fireEvent.change(view.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });
-    fireEvent.change(view.getByLabelText('Hvað afoxast?'), { target: { value: 'Yy' } });
+    const { ui } = startLevel3();
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Yy' } });
     expect(scrollBy).not.toHaveBeenCalled();
-    fireEvent.keyDown(view.getByLabelText('Hvað afoxast?'), { key: 'Enter' });
+    fireEvent.keyDown(ui.getByLabelText('Hvað afoxast?'), { key: 'Enter' });
     // The frame the reveal waits for, so the verdict has painted.
     act(() => {
       vi.advanceTimersByTime(50);
     });
-    return view;
+    return ui;
   }
 
   it('on a phone brings the verdict and Næsta into view once, and not before', () => {
-    const view = commitIdentify();
+    const ui = commitIdentify();
     // The step through Næsta ends at 900 in a 640 px viewport: its bottom goes to 8 px
     // above the edge.
     expect(scrollBy).toHaveBeenCalledTimes(1);
@@ -144,20 +132,22 @@ describe('Stig 3 verdict', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    fireEvent.click(view.getByRole('button', { name: /Halda áfram/ }));
-    fireEvent.change(view.getByRole('spinbutton'), { target: { value: '2' } });
-    fireEvent.keyDown(view.getByRole('spinbutton'), { key: 'Enter' });
+    scrollBy.mockClear();
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    scrollBy.mockClear();
+    fireEvent.change(ui.getByRole('spinbutton'), { target: { value: '2' } });
+    fireEvent.keyDown(ui.getByRole('spinbutton'), { key: 'Enter' });
     act(() => {
       vi.advanceTimersByTime(50);
     });
-    expect(scrollBy).toHaveBeenCalledTimes(2);
+    expect(scrollBy).toHaveBeenCalledTimes(1);
   });
 
-  it('still does so on desktop, as it did before the shared helper, flush with the edge', () => {
+  it('does the same in a desktop window, where the verdict can land below the fold too', () => {
     phone = false;
     commitIdentify();
     expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: 260, behavior: 'smooth' });
+    expect(scrollBy).toHaveBeenCalledWith({ top: 268, behavior: 'smooth' });
   });
 
   it('does not move a verdict that is already on screen, on a phone or on desktop', () => {
@@ -170,10 +160,11 @@ describe('Stig 3 verdict', () => {
   });
 
   it('moves focus to the verdict, not to Næsta or <body>', () => {
-    const view = commitIdentify();
-    const verdict = view.getByRole('group', { name: /oxast/ });
+    const ui = commitIdentify();
+    const verdict = ui.getByRole('group', { name: 'Niðurstaða' });
     expect(document.activeElement).toBe(verdict);
-    expect(verdict.contains(view.getByRole('button', { name: /Halda áfram/ }))).toBe(false);
+    expect(verdict.contains(ui.getByRole('button', { name: 'Næsta' }))).toBe(false);
+    expect(verdict.contains(ui.getByRole('button', { name: 'Reyna aftur' }))).toBe(false);
   });
 });
 

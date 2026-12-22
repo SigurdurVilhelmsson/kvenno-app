@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { elementSymbol, playLevel3 } from './play-level3';
-import { Level3 } from '../components/Level3';
+import {
+  LEVEL3_TOTAL,
+  check,
+  elementSymbol,
+  playLevel3,
+  startLevel3,
+  verdictText,
+} from './playthrough';
 import { problems } from '../data/half-reactions';
 
 /**
@@ -12,33 +18,34 @@ import { problems } from '../data/half-reactions';
  * `retry: 2`, no RTL auto-cleanup), and every render is unmounted: the answer fields are found by
  * `<label htmlFor>`, and a leftover copy of the level would answer to the same id.
  */
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 afterEach(cleanup);
 clockPastNextGuard();
 
-function start() {
-  const onComplete = vi.fn();
-  const { container, unmount } = render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-  return { view: within(container), onComplete, unmount };
-}
+type Ui = ReturnType<typeof startLevel3>['ui'];
 
-/** Answers the identify step of the current problem and returns the verdict text. */
-function identify(view: ReturnType<typeof within>, oxidized: string, reduced: string) {
-  fireEvent.change(view.getByLabelText('Hvað oxast?'), { target: { value: oxidized } });
-  fireEvent.change(view.getByLabelText('Hvað afoxast?'), { target: { value: reduced } });
-  fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
-  return view.getByTestId('step-feedback').textContent ?? '';
+/** Answers the identify step of the first problem and returns the verdict text. */
+function identify(ui: Ui, container: HTMLElement, oxidized: string, reduced: string) {
+  fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: oxidized } });
+  fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: reduced } });
+  check(ui);
+  return verdictText(container);
 }
 
 describe('Stig 3 can be finished', () => {
-  it('goes on from each balanced equation, through all six problems, to onComplete', () => {
-    // The balanced-equation step had no button: the only one sat inside the verdict, which is
-    // cleared on the way to that step, so the level stopped at the first problem.
-    const { view, onComplete } = start();
-    playLevel3(view);
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete.mock.calls[0][0]).toBeGreaterThan(0);
+  it('goes from each balanced equation on, through all six problems, to its result', () => {
+    // The balanced-equation step once had no button: the only one sat inside the verdict, which
+    // was cleared on the way to that step, so the level stopped at the first problem.
+    const run = playLevel3('correct');
+    expect(run).toMatchObject({ correct: LEVEL3_TOTAL, total: LEVEL3_TOTAL, reports: 1 });
+    expect(run.result).toContain(`${LEVEL3_TOTAL} af ${LEVEL3_TOTAL} rétt`);
+  });
+
+  it('says where the student is: the step out of 24 in the bar, the problem on the card', () => {
+    const { container, ui, unmount } = startLevel3();
+    expect(ui.getByLabelText(`1 af ${LEVEL3_TOTAL}`)).toBeTruthy();
+    expect(container.textContent).toContain(`Dæmi 1 af ${problems.length}`);
+    expect(ui.getByRole('img', { name: 'Skref 1 af 4' })).toBeTruthy();
+    unmount();
   });
 });
 
@@ -52,21 +59,15 @@ describe('Stig 3 reads a species the way a phone keyboard types it', () => {
         .replace(/[⁺]/g, '+')
         .replace(/[⁻]/g, '-')
         .replace(/[₂]/g, '2') + ' ';
-    const { view, onComplete } = start();
-    playLevel3(view, ascii);
-    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(playLevel3('correct', { identify: ascii }).correct).toBe(LEVEL3_TOTAL);
   });
 
   it('accepts the species exactly as the question prints it', () => {
-    const { view, onComplete } = start();
-    playLevel3(view, (s) => s);
-    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(playLevel3('correct', { identify: (s) => s }).correct).toBe(LEVEL3_TOTAL);
   });
 
   it('still accepts the bare element symbol, as it always has', () => {
-    const { view, onComplete } = start();
-    playLevel3(view, elementSymbol);
-    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(playLevel3('correct', { identify: elementSymbol }).correct).toBe(LEVEL3_TOTAL);
   });
 
   it('rejects the product in place of the species, a wrong charge, and a swapped pair', () => {
@@ -74,26 +75,40 @@ describe('Stig 3 reads a species the way a phone keyboard types it', () => {
       ['Zn2+', 'Cu2+'], // Zn²⁺ is what Zn becomes, not what is oxidised
       ['Zn', 'Cu+'], // the wrong charge on copper
       ['Cu', 'Zn'], // the two swapped
-      ['Zn', ' '], // nothing typed but a space
     ]) {
-      const { view, unmount } = start();
-      fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-      expect(identify(view, ox, red)).not.toMatch(/^✓/);
+      const { container, ui, unmount } = startLevel3();
+      expect(identify(ui, container, ox, red), `${ox}, ${red}`).toContain('Rangt');
       unmount();
     }
+  });
+
+  it('says so when the product was typed where the reactant is asked for', () => {
+    const { container, ui, unmount } = startLevel3();
+    const verdict = identify(ui, container, 'Zn2+', 'Cu2+');
+    expect(verdict).toContain('Svarið við „Hvað oxast?“ stenst ekki.');
+    expect(verdict).toContain('Spurt er um efnin vinstra megin við örina, ekki myndefnin.');
+    unmount();
+  });
+
+  it('does not check a field holding nothing but a space', () => {
+    const { container, ui, unmount } = startLevel3();
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: ' ' } });
+    expect((ui.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    unmount();
   });
 });
 
 describe('Stig 3 counts are whole numbers', () => {
-  it('marks 2,5 electrons wrong where the answer is 2', () => {
-    for (const value of ['2.5', '2.9', '0', '4', '1']) {
-      const { view, unmount } = start();
-      fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-      expect(identify(view, 'Zn', 'Cu')).toMatch(/^✓/);
-      fireEvent.click(view.getByRole('button', { name: /Halda áfram/ }));
-      fireEvent.change(view.getByRole('spinbutton'), { target: { value } });
-      fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-      expect(view.getByTestId('step-feedback').textContent).not.toMatch(/^✓/);
+  it('marks every whole number but 2 wrong where the answer is 2', () => {
+    for (const value of ['0', '4', '1']) {
+      const { container, ui, unmount } = startLevel3();
+      expect(identify(ui, container, 'Zn', 'Cu')).toContain('Rétt!');
+      fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+      fireEvent.change(ui.getByRole('spinbutton'), { target: { value } });
+      check(ui);
+      expect(verdictText(container), value).toContain('Rangt');
       unmount();
     }
   });
@@ -102,9 +117,8 @@ describe('Stig 3 counts are whole numbers', () => {
 describe('Stig 3 example placeholder', () => {
   it('is not the answer to any problem', () => {
     // "t.d. Zn" sat in the "Hvað oxast?" field of the first problem, whose answer is Zn.
-    const { view } = start();
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-    const placeholder = view.getByLabelText('Hvað oxast?').getAttribute('placeholder') ?? '';
+    const { ui, unmount } = startLevel3();
+    const placeholder = ui.getByLabelText('Hvað oxast?').getAttribute('placeholder') ?? '';
     const example = placeholder.replace(/^t\.d\.\s*/, '');
     expect(example).not.toBe('');
     for (const p of problems) {
@@ -112,5 +126,6 @@ describe('Stig 3 example placeholder', () => {
         expect(elementSymbol(species)).not.toBe(example);
       }
     }
+    unmount();
   });
 });

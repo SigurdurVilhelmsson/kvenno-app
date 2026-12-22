@@ -313,9 +313,10 @@ export function HalfReactionBalancer({
         {interactive && (
           <button
             onClick={() => setShowHint(!showHint)}
+            aria-expanded={showHint}
             className="text-yellow-400 hover:text-yellow-300 text-sm underline pointer-coarse:py-3 pointer-coarse:-my-3"
           >
-            {showHint ? 'Fela vísbendingu' : 'Sýna vísbendingu'}
+            {showHint ? 'Fela vísbendingu' : 'Vísbending um skrefið'}
           </button>
         )}
 
@@ -337,7 +338,7 @@ export function HalfReactionBalancer({
             disabled={currentStep === 0}
             className="flex-1 px-4 py-2 rounded-lg bg-warm-700 text-warm-300 hover:bg-warm-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors pointer-coarse:min-h-11"
           >
-            ← Fyrra skref
+            Fyrra skref
           </button>
           <button
             onClick={handleNextStep}
@@ -347,7 +348,7 @@ export function HalfReactionBalancer({
                 : 'bg-purple-500 text-white hover:bg-purple-600'
             }`}
           >
-            {isComplete ? 'Lokið!' : 'Næsta skref →'}
+            {isComplete ? 'Lokið!' : 'Áfram'}
           </button>
         </div>
       )}
