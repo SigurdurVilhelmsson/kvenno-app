@@ -28,7 +28,7 @@ import App from '../App';
  */
 
 /**
- * The Keppnishamur run as its feedback screen shows it. Points belong to the run and are
+ * The Keppnishamur run as the verdict shows it. Points belong to the run and are
  * not saved (mobile-pass decision 1 (b)); only the best run is.
  */
 function run() {
@@ -100,16 +100,45 @@ describe('challenge timer', () => {
     expect(run().score).toBe(150);
   });
 
-  it('lets the student leave a timed-out feedback screen for the menu', () => {
+  it('stops the clock once the question has ended', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
+    tick(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('timer').textContent).toContain('70s');
+
+    tick(120);
+
+    // Still the first verdict, at the time it was given.
+    expect(screen.getByRole('timer').textContent).toContain('70s');
+    expect(run().questionsAnswered).toBe(1);
+    expect(screen.queryByText('Tíminn rann út!')).toBeNull();
+  });
+
+  it('gives the next question a full clock', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    tick(90);
+    expect(screen.getByText('Tíminn rann út!')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(500); // Næsta drops a press within 400 ms of appearing
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+
+    expect(screen.getByRole('timer').textContent).toContain('90s');
+    expect(screen.queryByText('Tíminn rann út!')).toBeNull();
+    expect((screen.getByLabelText(/Svar fyrir/) as HTMLInputElement).disabled).toBe(false);
+  });
+
+  it('lets the student leave a timed-out question for the menu', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
     tick(90);
-    act(() => {
-      vi.advanceTimersByTime(500); // let the question screen finish fading out
-    });
 
-    fireEvent.click(screen.getByRole('button', { name: /📊 Valmynd/ }));
+    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
     act(() => {
       vi.advanceTimersByTime(1000);
     });
@@ -178,6 +207,29 @@ describe('Enter key', () => {
     expect(screen.getByRole('button', { name: /Fela lausn/ })).toBeTruthy();
   });
 
+  it('opens no solution with S in Keppnishamur, which has none', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+
+    fireEvent.keyDown(document.body, { key: 's' });
+
+    expect(screen.queryByText(/^Svar:/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /lausn/ })).toBeNull();
+  });
+
+  it('does nothing on a second Enter once the verdict is on screen', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '999999' } });
+
+    fireEvent.keyDown(document.body, { key: 'Enter' });
+    fireEvent.keyDown(document.body, { key: 'Enter' });
+
+    // Still the first verdict: the second Enter spent no second try.
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+  });
+
   it('still checks the answer on Enter from outside the field once the law is chosen', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
@@ -195,10 +247,10 @@ describe('validation message', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: 'abc' } });
-    fireEvent.click(screen.getByRole('button', { name: /Athuga Svar/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.getByRole('alert').textContent).toBe('Vinsamlegast sláðu inn gilt númer');
 
-    fireEvent.click(screen.getByRole('button', { name: /Valmynd/ }));
+    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
     act(() => {
       vi.advanceTimersByTime(1000);
     });

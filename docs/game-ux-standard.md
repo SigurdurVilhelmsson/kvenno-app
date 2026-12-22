@@ -53,9 +53,11 @@ cannot end wrong.
 
 Every section screen starts with `SectionBar`: `← Til baka` on the left, the section's name in the
 middle, the position `3/7` on the right and a thin progress line under them. The back control is
-always in that place and always says `Til baka`.
+always in that place and always says `Til baka`. A screen with no position to show (a teaching
+page, a timed run) leaves the position and the line out. A section screen carries no game `Header`:
+the bar is the one way back, and the menu holds `Fleiri leikir`.
 
-Under the bar a section is one of four things.
+Under the bar a section is one of six things.
 
 **A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
 `Áfram` when another page follows. A practice that can be opened before its topic has been taught
@@ -102,6 +104,14 @@ An item with two steps (pick the substances, then balance them) commits each ste
 gives each one second try. A step that must be right before the next opens has `Reyna aftur` and no
 `Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it.
 
+**A timed mode** (Keppnishamur). A game's timed, scored mode keeps what makes it a competition:
+the clock, the points and the streak, one try at each item, and the answer printed with the verdict.
+The rest is the practice loop. The bar is named for the mode and the section (`Keppnishamur: Stig
+1`) and shows no position, since a run has no last item. The buttons are `PracticeActions` with a
+run that has no second try and no last item, so the row is `Athuga`, then `Næsta` alone. There is
+no result screen: the points are on screen all the way and the menu keeps the best run. Points,
+clocks and streaks appear nowhere else.
+
 **A lab bench** (`LabBench`, `LabRecord`). A virtual experiment has three regions, always in this
 order on a phone and with the controls beside the apparatus on a laptop:
 
@@ -125,6 +135,11 @@ does not move and `Næsta` is where `Athuga` was.
 A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
 `ordabok.md` use different words, the glossary's word is used and the difference goes to
 `docs/REVIEW-QUEUE.md`.
+
+**Nærmynd** (`docs/particle-view-template.md`). The bar says `Nærmynd` and its position is the
+scene. The numbered scene chips stay under the heading, in neutral grey. The row under the view is
+a grey `Fyrra skref` and the orange `Áfram`; on the last scene the orange button is `Til baka í
+valmynd`. Nothing in a Nærmynd is graded.
 
 ### 3. Result
 
@@ -150,6 +165,7 @@ One word for one job, in every game.
 | Run a section again                   | `Æfa aftur`                          |
 | Start practice after a teaching page  | `Byrja`                              |
 | Go on inside teaching or a prediction | `Áfram`                              |
+| Go back one scene in a Nærmynd        | `Fyrra skref`                        |
 | Commit a prediction                   | `Sjá hvað gerist`                    |
 | A prediction that held, or did not    | `Spáin stóðst` / `Spáin stóðst ekki` |
 | The result                            | `N af M rétt`, or `Lokið`            |
@@ -158,12 +174,18 @@ One word for one job, in every game.
 
 No label carries an arrow except `← Til baka`. No label names the thing it acts on (`Athuga`, not
 `Athuga svar`; `Næsta`, not `Næsta efnajafna`): the screen already says what the item is.
+`Fyrra skref` is the one exception, so that it cannot be taken for `← Til baka`.
+
+A control only one game has keeps that game's word (`Sleppa` past the law step in Gaslögmál, `Sýna
+lausn` under its answer field). It is grey, never orange, and the game's README says what it does
+to the count.
 
 ## The colours
 
 - Orange (`kvenno-orange`) is the one primary action on a screen: `Athuga`, `Næsta`, `Byrja`,
   `Áfram`, `Sjá hvað gerist`.
 - Yellow is help and a second try: `Vísbending`, `Reyna aftur`.
+- Grey is a second way that is not help: `Æfa aftur`, `Fyrra skref`, a game's own `Sleppa`.
 - Green and red appear only in a verdict, through `FeedbackPanel`.
 - Blue panels are neutral information: a prediction's outcome, an instruction.
 - Sky blue is something done with the hands at a bench (`LabAction`).
@@ -187,12 +209,13 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 
 ## Which games follow it
 
-| Game                        | State on 2026-12-22                                                         |
-| --------------------------- | --------------------------------------------------------------------------- |
-| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                               |
-| `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
-| The eight year-3 games      | Menu cards only (`MenuCard`, 2026-11-17).                                   |
-| The other sixteen           | Not yet.                                                                    |
+| Game                         | State on 2026-12-22                                                         |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `1-ar/stilla-efnajofnur`     | Aligned: menu, levels, Kanna, both practices.                               |
+| `1-ar/dimensional-analysis`  | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
+| `3-ar/gas-law-challenge`     | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
+| The other seven year-3 games | Menu cards only (`MenuCard`, 2026-11-17).                                   |
+| The other sixteen            | Not yet.                                                                    |
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
 game changes once and not twice.
@@ -201,4 +224,5 @@ game changes once and not twice.
 
 `Sjá hvað gerist`, `Spáin stóðst`, `Spáin stóðst ekki`, `Hér sést hvað gerist þegar þú hefur spáð.`,
 `Mæliblað`, `Æfa aftur` and the eyebrow `Tilraun` were drafted on 2026-12-22 and wait for a
-teacher's read (`docs/REVIEW-QUEUE.md` C29).
+teacher's read (`docs/REVIEW-QUEUE.md` C29). `Fyrra skref` without its arrow and the bar title
+`Keppnishamur: Stig N` came with Gaslögmál the same day (C33).

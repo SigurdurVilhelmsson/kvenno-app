@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GameScreen } from '../components/GameScreen';
 import { questions } from '../data';
-import type { GameStats, Variable } from '../types';
+import type { Variable } from '../types';
+
+const deck = vi.hoisted(() => ({ questions: [] as unknown[] }));
+vi.mock('../data', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../data')>();
+  return { ...actual, getPracticeDeck: () => deck.questions };
+});
 
 /**
  * Misspellings, wrong words and broken agreement that shipped in this game's Icelandic.
@@ -84,14 +90,6 @@ describe('Icelandic in this game', () => {
 });
 
 describe('the answer label', () => {
-  const STATS: GameStats = {
-    score: 0,
-    questionsAnswered: 0,
-    correctAnswers: 0,
-    streak: 0,
-    bestStreak: 0,
-    hintsUsed: 0,
-  };
   const noop = () => {};
 
   beforeEach(() => {
@@ -113,31 +111,16 @@ describe('the answer label', () => {
   };
 
   it.each(Object.entries(EXPECTED))('asks for %s in the accusative', (variable, label) => {
-    const question = questions.find((q) => q.find === variable)!;
+    // The round is a deck of the one question under test.
+    deck.questions = [questions.find((q) => q.find === variable)!];
     render(
       <GameScreen
-        currentQuestion={question}
-        selectedLevel={1}
-        gameMode="practice"
-        gameStep="solve"
-        selectedLaw={null}
-        setSelectedLaw={noop}
-        timeRemaining={null}
-        userAnswer=""
-        setUserAnswer={noop}
-        showHint={0}
-        showSolution={false}
-        setShowSolution={noop}
-        validationError={null}
-        lawFeedback={null}
-        stats={STATS}
-        isGameScreenActive={false}
-        simulatorShowAnswer={false}
-        onCheckAnswer={noop}
-        onGetHint={noop}
-        onCheckLaw={noop}
-        onSkipLaw={noop}
-        onBackToMenu={noop}
+        mode="practice"
+        level={1}
+        active={false}
+        onBack={noop}
+        onComplete={noop}
+        onChallengeAnswer={noop}
       />
     );
     const field = screen.getByRole('textbox') as HTMLInputElement;

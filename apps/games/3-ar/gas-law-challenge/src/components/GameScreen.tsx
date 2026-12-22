@@ -1,48 +1,116 @@
-import { useEffect, useRef, type Ref } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type Ref,
+} from 'react';
 
-import { Presence } from '@shared/components';
-import { focusTarget, revealSpan } from '@shared/utils';
+import {
+  ActionButton,
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
+  focusTarget,
+  formatDecimal,
+  isPhone,
+  parseStudentNumber,
+  revealSpan,
+  useArmedAfter,
+  useIsPhone,
+  useItemTop,
+  useScreenTop,
+} from '@shared/utils';
 
-import type { Level } from '../data';
+import { getPracticeDeck, getRandomQuestionForLevel, levelTitle, type Level } from '../data';
 import { GasLawQuestion, GameMode, GameStats, GasLaw, GAS_LAW_INFO } from '../types';
 import { FormulaText } from './FormulaText';
 import { GasLawSimulator } from './GasLawSimulator';
 import {
   answerText,
   answerUnit,
+  calculateError,
+  checkAnswer,
+  formatDifference,
   getVariableNameAccusative,
   hintsOffered,
 } from '../utils/gas-calculations';
 import { givenLabel } from '../utils/given';
 
 interface GameScreenProps {
-  currentQuestion: GasLawQuestion;
-  selectedLevel: Level;
-  gameMode: GameMode;
-  gameStep: 'select-law' | 'solve';
-  selectedLaw: GasLaw | null;
-  setSelectedLaw: (law: GasLaw) => void;
-  timeRemaining: number | null;
-  userAnswer: string;
-  setUserAnswer: (s: string) => void;
-  showHint: number;
-  showSolution: boolean;
-  setShowSolution: (b: boolean) => void;
-  validationError: string | null;
-  lawFeedback: { correct: boolean; message: string } | null;
-  /** The Keppnishamur run; shown only in Keppnishamur. */
-  stats: GameStats;
-  /** Where a practice round stands: question `index` of `total`. */
-  questionPosition?: { index: number; total: number };
-  isGameScreenActive: boolean;
-  simulatorShowAnswer: boolean;
-  onCheckAnswer: () => void;
-  onGetHint: () => void;
-  onCheckLaw: () => void;
-  onSkipLaw: () => void;
-  onBackToMenu: () => void;
+  mode: GameMode;
+  level: Level;
+  /** False while the screen fades out: the clock and the keyboard shortcuts stop. */
+  active: boolean;
+  onBack: () => void;
+  /** Called once per practice round, as its result opens. */
+  onComplete: (correct: number, total: number) => void;
+  /** Called after each Keppnishamur answer, with the run's points and longest streak. */
+  onChallengeAnswer: (score: number, bestStreak: number) => void;
   /** The screen's root, for App's screen-swap anchoring. */
   rootRef?: Ref<HTMLDivElement>;
+}
+
+/**
+ * Where the screen lays the view and the answer side by side: from Tailwind's `md` up,
+ * and on a phone on its side (`phone-land:grid-cols-2` below). Næsta then sits under the
+ * verdict, beside the view, and the worked solution is read under it.
+ */
+const SIDE_BY_SIDE =
+  '(min-width: 768px) and (min-height: 501px), (orientation: landscape) and (max-height: 500px)';
+
+function sideBySide(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(SIDE_BY_SIDE).matches;
+}
+
+function onSideBySide(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const list = window.matchMedia(SIDE_BY_SIDE);
+  list.addEventListener?.('change', onChange);
+  return () => list.removeEventListener?.('change', onChange);
+}
+
+/** A Keppnishamur run before its first answer: every run starts from 0. */
+const NEW_RUN: GameStats = {
+  score: 0,
+  questionsAnswered: 0,
+  correctAnswers: 0,
+  streak: 0,
+  bestStreak: 0,
+  hintsUsed: 0,
+};
+
+/** Seconds on the Keppnishamur clock for each question. */
+const CHALLENGE_SECONDS = 90;
+
+/** What the check of one answer found. */
+interface Verdict {
+  isCorrect: boolean;
+  /** Wrong, but within 5 % of the answer. */
+  nearMiss: boolean;
+  /** Within 1 % of the answer. */
+  exact: boolean;
+  /** `null` when the Keppnishamur clock ran out before a readable answer was given. */
+  userAnswer: number | null;
+  /** Keppnishamur only. */
+  points: number;
+  /** The game had printed the answer before this check: a right answer is not counted. */
+  revealed: 'solution' | 'hint' | null;
+}
+
+/** Why a parsed answer cannot be graded, or null when it can. */
+function answerProblem(userNum: number): string | null {
+  if (isNaN(userNum)) return 'Vinsamlegast sláðu inn gilt númer';
+  if (userNum < 0) return 'Gildi má ekki vera neikvætt';
+  if (userNum === 0) return 'Gildi má ekki vera núll';
+  if (userNum > 1_000_000) return 'Gildi er of hátt — athugaðu einingarnar';
+  return null;
 }
 
 /** Runs `fn` on the first animation frame in which `ready()` holds, giving up after ~10 frames. */
@@ -57,117 +125,550 @@ function whenPainted(ready: () => boolean, fn: () => void): () => void {
   return () => cancelAnimationFrame(id);
 }
 
+/** The givens of a question, one chip each. */
+function Givens({ question, chip }: { question: GasLawQuestion; chip: string }) {
+  return (
+    <>
+      {(['P', 'V', 'T', 'n'] as const).map((v) => {
+        const given = question.given[v];
+        return given ? (
+          <div key={v} className={chip}>
+            <span className="font-semibold">{v}:</span> {givenLabel(given)} {given.unit}
+          </div>
+        ) : null;
+      })}
+    </>
+  );
+}
+
+/**
+ * One level of Gaslögmál, in either mode, on the shared practice parts
+ * (docs/game-ux-standard.md): the section bar, the question, the answer field,
+ * `Athuga` with `Vísbending` beside it, the verdict under the field and the
+ * action row after it.
+ *
+ * - **Æfingahamur** plays every question of the level once. A wrong first try
+ *   says what is wrong and offers `Reyna aftur` beside `Næsta`; a second wrong
+ *   try prints the answer and its worked solution. The round ends in the shared
+ *   result screen, `N af M rétt`. A right answer counts unless the game had
+ *   printed the answer first: the worked solution was opened, or the last hint,
+ *   which states the answer (Siggi, 2026-10-23).
+ * - **Keppnishamur** is timed and scored: 90 seconds a question, one try, the
+ *   answer printed with the verdict, and points and a streak that belong to the
+ *   run. It draws its questions at random and has no end.
+ */
 export function GameScreen({
-  currentQuestion,
-  selectedLevel,
-  gameMode,
-  gameStep,
-  selectedLaw,
-  setSelectedLaw,
-  timeRemaining,
-  userAnswer,
-  setUserAnswer,
-  showHint,
-  showSolution,
-  setShowSolution,
-  validationError,
-  lawFeedback,
-  stats,
-  questionPosition,
-  isGameScreenActive,
-  simulatorShowAnswer,
-  onCheckAnswer,
-  onGetHint,
-  onCheckLaw,
-  onSkipLaw,
-  onBackToMenu,
+  mode,
+  level,
+  active,
+  onBack,
+  onComplete,
+  onChallengeAnswer,
   rootRef,
 }: GameScreenProps) {
-  const lawStep = gameStep === 'select-law' && gameMode === 'practice';
+  const practice = mode === 'practice';
+  const [deck, setDeck] = useState<GasLawQuestion[]>(() =>
+    practice ? getPracticeDeck(level) : []
+  );
+  // Practice only: one item at a time, one second try, then the answer.
+  const run = usePracticeRun(deck.length);
+  const [drawn, setDrawn] = useState<GasLawQuestion | null>(() =>
+    practice ? null : getRandomQuestionForLevel(level)
+  );
+  /** How many Keppnishamur questions have been drawn after the first. */
+  const [draws, setDraws] = useState(0);
+  const question = practice ? deck[Math.min(run.index, deck.length - 1)] : drawn!;
 
-  // After "Athuga lögmál": the verdict opens between the law choices and the buttons, so on a
-  // phone the verdict and the buttons are kept on screen together, and at every width focus
-  // moves to the verdict (the button stays, so a second press only re-checks).
-  const lawButtonsRef = useRef<HTMLDivElement>(null);
-  const lawFeedbackRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!lawFeedback) return;
-    return whenPainted(
-      () => !!lawFeedbackRef.current,
-      () => {
-        revealSpan(lawButtonsRef.current, [lawFeedbackRef.current]);
-        focusTarget(lawFeedbackRef.current);
-      }
-    );
-  }, [lawFeedback]);
+  const [userAnswer, setUserAnswer] = useState('');
+  const [hintsShown, setHintsShown] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  // The worked solution prints the answer. Opening it before a check is remembered for
+  // the whole question, second try included.
+  const [solutionSeen, setSolutionSeen] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  /** Right answers the round does not count, because the answer had been printed. */
+  const [uncounted, setUncounted] = useState(0);
 
-  // Law step → solve step (after the automatic advance, or "Sleppa"): the law card leaves and
-  // the solve section opens in its place. On a phone the question, its data and "Athuga Svar"
-  // are brought on screen together where they fit, else the question at the top, with its
-  // data under it; focus goes to the answer card's heading, never to the field, so a phone
-  // does not open its keyboard unasked.
+  // Levels 2 and 3 hold several laws, so a practice question opens on "which law?".
+  const hasLawStep = practice && level !== 1;
+  const [lawStep, setLawStep] = useState(hasLawStep);
+  const [selectedLaw, setSelectedLaw] = useState<GasLaw | null>(null);
+  const [lawTries, setLawTries] = useState(0);
+  const [lawWrong, setLawWrong] = useState(false);
+  const [lawRight, setLawRight] = useState(false);
+
+  const [timeRemaining, setTimeRemaining] = useState(CHALLENGE_SECONDS);
+  const [stats, setStats] = useState<GameStats>(NEW_RUN);
+
+  const answered = verdict !== null;
+  const offered = hintsOffered(question, mode);
+  /** The last hint tier is open: every question's last hint ends on the answer itself. */
+  const answerHinted = question.hints.length > 0 && hintsShown >= question.hints.length;
+  // The answer is on screen with the verdict: always in Keppnishamur, and in practice once
+  // the answer is right or the second try was wrong too.
+  const answerShown = answered && (!practice || verdict.isCorrect || run.showAnswer);
+
+  const phoneLayout = useIsPhone();
+  const beside = useSyncExternalStore(onSideBySide, sideBySide, () => false);
+
+  const frameRef = useItemTop<HTMLDivElement>(practice ? run.index : draws, {
+    anyWidth: true,
+    gap: 0,
+    instant: true,
+  });
+  // The round's result, and a new round from it, start at the top with the heading focused.
+  useScreenTop(run.done ? 'done' : 'play', { anyWidth: true });
+
   const scenarioRef = useRef<HTMLDivElement>(null);
+  const answerCardRef = useRef<HTMLDivElement>(null);
   const answerHeadingRef = useRef<HTMLHeadingElement>(null);
-  const checkButtonRef = useRef<HTMLButtonElement>(null);
-  const shownStep = useRef(gameStep);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const hintsRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const lawChoicesRef = useRef<HTMLDivElement>(null);
+  const lawFeedbackRef = useRef<HTMLDivElement>(null);
+  const lawActionsRef = useRef<HTMLDivElement>(null);
+
+  // After Athuga focus moves to the verdict, never to Næsta, so a second Enter does
+  // nothing. Næsta is brought on screen with as much above it as fits: the whole
+  // question from the section bar down, else from the question, the answer card or the
+  // verdict. Where even the verdict and Næsta do not fit together (a worked solution
+  // read before Næsta), the verdict is put at the top and the student reads down.
+  const attempts = practice ? run.attempts : answered ? 1 : 0;
+  useLayoutEffect(() => {
+    if (!answered) return;
+    focusTarget(feedbackRef.current);
+    revealSpan(
+      nextRef.current,
+      [
+        isPhone() ? null : frameRef.current,
+        scenarioRef.current,
+        answerCardRef.current,
+        feedbackRef.current,
+      ],
+      { anyWidth: true }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the refs are stable
+  }, [answered, attempts]);
+
+  // "Reyna aftur" takes the verdict away: focus returns to the answer card's heading, not
+  // to <body> and not to the field, so a phone does not open its keyboard unasked.
+  const [retries, setRetries] = useState(0);
+  const shownRetries = useRef(retries);
+  useLayoutEffect(() => {
+    if (shownRetries.current === retries) return;
+    shownRetries.current = retries;
+    revealSpan(checkRef.current, [scenarioRef.current, answerCardRef.current]);
+    focusTarget(answerHeadingRef.current);
+  }, [retries]);
+
+  // A new hint is kept on screen with Athuga on a phone. Opening the last one removes
+  // the Vísbending button, so focus moves to the hints.
+  const shownHints = useRef(hintsShown);
+  useLayoutEffect(() => {
+    if (shownHints.current === hintsShown) return;
+    const opened = hintsShown > shownHints.current;
+    shownHints.current = hintsShown;
+    if (!opened) return;
+    revealSpan(checkRef.current, [hintsRef.current]);
+    if (hintsShown >= offered) focusTarget(hintsRef.current);
+  }, [hintsShown, offered]);
+
+  // A wrong law: the verdict opens between the choices and the row, and focus moves to it.
+  // The row is brought on screen with the choices above it where they fit, else with the
+  // verdict, at any width: on a 1366 by 768 laptop the row opens below the fold.
+  useLayoutEffect(() => {
+    if (!lawWrong) return;
+    focusTarget(lawFeedbackRef.current);
+    revealSpan(lawActionsRef.current, [lawChoicesRef.current, lawFeedbackRef.current], {
+      anyWidth: true,
+    });
+  }, [lawWrong, lawTries]);
+
+  // Law step → solve step: the law card leaves and the solve section opens in its place.
+  // On a phone the question, its data and Athuga are brought on screen together where they
+  // fit, else the question at the top; focus goes to the answer card's heading, never to
+  // the field.
+  const shownLawStep = useRef(lawStep);
   useEffect(() => {
-    const from = shownStep.current;
-    shownStep.current = gameStep;
-    if (from !== 'select-law' || gameStep !== 'solve') return;
+    const from = shownLawStep.current;
+    shownLawStep.current = lawStep;
+    if (!from || lawStep) return;
     return whenPainted(
-      () => !!checkButtonRef.current,
+      () => !!checkRef.current,
       () => {
-        revealSpan(checkButtonRef.current, [scenarioRef.current]);
+        revealSpan(checkRef.current, [scenarioRef.current]);
         focusTarget(answerHeadingRef.current);
       }
     );
-  }, [gameStep]);
+  }, [lawStep]);
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  const counted = run.correctCount - uncounted;
+  useEffect(() => {
+    if (practice && run.done) report.current(counted, run.total);
+  }, [practice, run.done, counted, run.total]);
+
+  /** Everything one question holds, cleared for the next. */
+  const clearQuestion = () => {
+    setUserAnswer('');
+    setHintsShown(0);
+    shownHints.current = 0;
+    setShowSolution(false);
+    setSolutionSeen(false);
+    setValidationError(null);
+    setVerdict(null);
+    setLawStep(hasLawStep);
+    setSelectedLaw(null);
+    setLawTries(0);
+    setLawWrong(false);
+    setLawRight(false);
+    setTimeRemaining(CHALLENGE_SECONDS);
+  };
+
+  /** End the question. `null` means the time ran out before a readable answer was given. */
+  const finish = (userNum: number | null) => {
+    let isCorrect = false;
+    let nearMiss = false;
+    let exact = false;
+    let points = 0;
+    if (userNum !== null) {
+      isCorrect = checkAnswer(userNum, question.answer, question.tolerance);
+      const error = calculateError(userNum, question.answer);
+      exact = isCorrect && error < 1;
+      nearMiss = !isCorrect && error < 5;
+      if (isCorrect && !practice) {
+        points = exact ? 150 : 100;
+        if (timeRemaining > 60) points += 50;
+      }
+    }
+    const revealed = practice ? (solutionSeen ? 'solution' : answerHinted ? 'hint' : null) : null;
+    if (practice) {
+      run.check(isCorrect);
+      if (isCorrect && revealed) setUncounted((n) => n + 1);
+    } else {
+      const next: GameStats = {
+        questionsAnswered: stats.questionsAnswered + 1,
+        correctAnswers: isCorrect ? stats.correctAnswers + 1 : stats.correctAnswers,
+        streak: isCorrect ? stats.streak + 1 : 0,
+        bestStreak: isCorrect ? Math.max(stats.bestStreak, stats.streak + 1) : stats.bestStreak,
+        score: stats.score + points,
+        hintsUsed: stats.hintsUsed + hintsShown,
+      };
+      setStats(next);
+      onChallengeAnswer(next.score, next.bestStreak);
+    }
+    setVerdict({ isCorrect, nearMiss, exact, userAnswer: userNum, points, revealed });
+    setValidationError(null);
+    setShowSolution(false);
+  };
+
+  const check = () => {
+    if (answered || lawStep) return;
+    const userNum = parseStudentNumber(userAnswer);
+    const problem = answerProblem(userNum);
+    if (problem) {
+      setValidationError(problem);
+      return;
+    }
+    finish(userNum);
+  };
+
+  // The clock runs only while a Keppnishamur question is open, and running out ends the
+  // question once: it grades what is in the field if it can be read, and otherwise
+  // records the question as unanswered.
+  useEffect(() => {
+    if (practice || !active || answered) return;
+    if (timeRemaining > 0) {
+      const timer = setTimeout(() => setTimeRemaining(timeRemaining - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+    const userNum = parseStudentNumber(userAnswer);
+    finish(answerProblem(userNum) ? null : userNum);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: only the clock and the question's state drive it
+  }, [practice, active, answered, timeRemaining]);
+
+  const getHint = () => {
+    if (answered || lawStep || hintsShown >= offered) return;
+    setHintsShown(hintsShown + 1);
+  };
+
+  /** Open or close the worked solution; opening it before answering is remembered. */
+  const toggleSolution = () => {
+    if (!practice || answered || lawStep) return;
+    if (!showSolution) setSolutionSeen(true);
+    setShowSolution(!showSolution);
+  };
+
+  // The second try keeps what was typed, so a slip in rounding or units is mended rather
+  // than typed again.
+  const retry = () => {
+    run.retry();
+    setVerdict(null);
+    setRetries((n) => n + 1);
+  };
+
+  const next = () => {
+    clearQuestion();
+    if (practice) run.next();
+    else {
+      setDrawn(getRandomQuestionForLevel(level));
+      setDraws((n) => n + 1);
+    }
+  };
+
+  const again = () => {
+    clearQuestion();
+    setUncounted(0);
+    setDeck(getPracticeDeck(level));
+    run.restart();
+  };
+
+  const checkLaw = () => {
+    if (!selectedLaw) return;
+    if (selectedLaw === question.gasLaw) {
+      setLawRight(true);
+      setLawStep(false);
+      return;
+    }
+    setLawTries((n) => n + 1);
+    setLawWrong(true);
+  };
+
+  const lawArmed = useArmedAfter(400, `${practice ? run.index : draws}:${lawTries}:${lawWrong}`);
+
+  // The window listener reads the handlers through a ref, so it always sees this render's
+  // state: a closure refreshed only on a keystroke graded with a stale clock.
+  const keys = useRef({ check, getHint, toggleSolution, active, done: run.done });
+  useLayoutEffect(() => {
+    keys.current = { check, getHint, toggleSolution, active, done: run.done };
+  });
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      const current = keys.current;
+      if (!current.active || current.done || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target instanceof Element ? e.target : null;
+      // A key typed into the answer field belongs to the field: H and S are letters there,
+      // and Enter submits through the field's own handler.
+      if (target?.closest('input, textarea, select')) return;
+      if (e.key === 'Enter') {
+        // Enter on a focused button or link is that control's own action.
+        if (target?.closest('button, a')) return;
+        e.preventDefault();
+        current.check();
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        current.getHint();
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        current.toggleSolution();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  const title = practice ? levelTitle(level) : `Keppnishamur: Stig ${level}`;
+  const difficultyChip = (extra: string) => (
+    <div
+      className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg border shrink-0 ${
+        question.difficulty === 'Auðvelt'
+          ? 'bg-green-50 border-green-200 text-green-800'
+          : question.difficulty === 'Miðlungs'
+            ? 'bg-yellow-50 border-yellow-200 text-yellow-800'
+            : 'bg-red-50 border-red-200 text-red-800'
+      } ${extra}`}
+    >
+      <span className="font-bold">{question.difficulty}</span>
+    </div>
+  );
+  const page = 'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100';
+
+  // --- Result ---
+  if (practice && run.done) {
+    return (
+      <div ref={rootRef}>
+        <div className={`${page} flex items-center justify-center px-3 py-4`}>
+          <div className="w-full">
+            <ResultScreen
+              title={title}
+              correct={counted}
+              total={run.total}
+              onMenu={onBack}
+              onAgain={again}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const unit = answerUnit(question);
+  const lawInfo = GAS_LAW_INFO[question.gasLaw];
+  const pickedInfo = selectedLaw ? GAS_LAW_INFO[selectedLaw] : null;
+  /** The second wrong pick prints the law; the first says only why the pick does not fit. */
+  const lawPrinted = lawWrong && lawTries >= 2;
+  const lawReason = lawPrinted
+    ? `Þetta verkefni notar ${lawInfo.nameIs}: ${lawInfo.formula}. ${lawInfo.description}.`
+    : `${
+        pickedInfo && pickedInfo.id !== 'ideal'
+          ? `${pickedInfo.nameIs} gildir þegar ${pickedInfo.constants}. `
+          : ''
+      }Skoðaðu hvaða stærðir breytast í verkefninu og hverjar eru fastar.`;
+
+  // The reason under the verdict: the panel prints `Rétt!` or `Rangt` itself.
+  const reason = (): string => {
+    if (!verdict) return '';
+    if (verdict.userAnswer === null) return 'Tíminn rann út!';
+    if (verdict.isCorrect) {
+      const praise = verdict.exact ? 'Fullkomið! Mjög nákvæmt svar!' : 'Svarið er innan vikmarka.';
+      if (verdict.revealed === 'solution')
+        return `${praise}\nLausnin var opin þegar þú svaraðir, svo svarið telst ekki með.`;
+      if (verdict.revealed === 'hint')
+        return `${praise}\nSíðasta vísbendingin gaf svarið, svo svarið telst ekki með.`;
+      return praise;
+    }
+    const what = verdict.nearMiss ? 'Næstum rétt, en utan vikmarka.' : 'Athugaðu útreikninga þína.';
+    return answerShown ? `${what} Rétt svar er ${answerText(question)} ${unit}.` : what;
+  };
+
+  const hints = hintsShown > 0 && !answered && (
+    <div
+      ref={hintsRef}
+      className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mb-4 space-y-2 text-sm text-yellow-900 outline-none phone:p-3 phone:mb-2.5"
+    >
+      <h3 className="font-bold">Vísbendingar:</h3>
+      {question.hints.slice(0, hintsShown).map((hint, idx) => (
+        <p key={idx}>
+          <span className="font-bold">💡 {idx + 1}:</span> <FormulaText text={hint} />
+        </p>
+      ))}
+    </div>
+  );
+
+  const actions = (
+    <PracticeActions
+      run={
+        practice
+          ? run
+          : {
+              answered,
+              canRetry: false,
+              isLast: false,
+              armKey: `${draws}:${answered}`,
+            }
+      }
+      onCheck={check}
+      onRetry={retry}
+      onNext={next}
+      checkRef={checkRef}
+      nextRef={nextRef}
+      secondary={hintsShown < offered ? <HintButton onClick={getHint} /> : undefined}
+    />
+  );
+
+  // What is read once the answer is on screen: the worked solution, why the law holds
+  // and, in Keppnishamur, the run so far.
+  const reading = answerShown && (
+    <div className="space-y-4 phone:space-y-3">
+      <div className="bg-warm-50 p-4 rounded-lg border border-warm-200 phone:p-3">
+        <h3 className="font-bold text-warm-800 mb-3 phone:mb-2">Skref fyrir skref lausn:</h3>
+        <div className="space-y-2 text-sm">
+          {question.solution.steps.map((step, idx) => (
+            <div key={idx} className="flex gap-2">
+              <span className="font-bold text-warm-600">{idx + 1}.</span>
+              <span className="text-warm-700 min-w-0">
+                <FormulaText text={step} />
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 bg-white p-3 rounded border border-warm-300 phone:mt-3 phone:p-2">
+          <p className="text-sm">
+            <span className="font-bold">Formúla:</span>{' '}
+            <FormulaText text={question.solution.formula} />
+          </p>
+          <p className="text-sm">
+            <span className="font-bold">Innsetning:</span>{' '}
+            <FormulaText text={question.solution.substitution} />
+          </p>
+          <p className="text-sm">
+            <span className="font-bold">Útreikningur:</span>{' '}
+            <FormulaText text={question.solution.calculation} />
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 phone:p-3">
+        <h3 className="font-bold text-purple-900 mb-2">Af hverju virkar {lawInfo.nameIs}?</h3>
+        <p className="text-sm text-purple-800">{lawInfo.principleIs}</p>
+      </div>
+
+      {/* Árangur is Keppnishamur's only: this run's points and streak (decision 1 (b)). */}
+      {!practice && (
+        <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 phone:p-2.5">
+          <h3 className="font-bold text-blue-900 mb-2 phone:mb-1 phone:text-sm">Árangur:</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-sm phone:min-[360px]:grid-cols-4 phone:gap-1 phone:text-xs">
+            <div>
+              <div className="text-2xl font-bold text-yellow-600 phone:text-lg">{stats.score}</div>
+              <div className="text-warm-600">Stig</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-green-600 phone:text-lg">
+                {stats.correctAnswers}/{stats.questionsAnswered}
+              </div>
+              <div className="text-warm-600">Rétt</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-blue-600 phone:text-lg">{stats.streak}</div>
+              <div className="text-warm-600">Núverandi röð</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-purple-600 phone:text-lg">
+                {stats.bestStreak}
+              </div>
+              <div className="text-warm-600">Besta röð</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div ref={rootRef}>
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-        <main className="max-w-5xl mx-auto px-3 py-4 sm:px-4 sm:py-8 phone:py-2">
-          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-8 phone:p-3">
-            <div className="flex flex-wrap justify-between items-center gap-3 mb-6 phone:gap-2 phone:mb-2">
-              <div className="min-w-0 flex-1 basis-32 phone:min-[360px]:basis-0">
-                <h1
-                  className="text-xl sm:text-2xl font-bold phone:text-lg phone:leading-tight"
-                  style={{ color: '#f36b22' }}
-                >
-                  Gaslögmál
-                </h1>
-                <p className="text-sm text-warm-600 phone:text-xs">
-                  Stig {selectedLevel} • {gameMode === 'practice' ? 'Æfingahamur' : 'Keppnishamur'}
-                  {!questionPosition && <> • Spurning {currentQuestion.id}</>}
-                </p>
-              </div>
-              <div className="flex gap-2 shrink-0">
-                {gameMode === 'challenge' && timeRemaining !== null && (
+      <div ref={frameRef} className={page}>
+        <main className="max-w-5xl mx-auto px-3 py-4 sm:px-4 sm:py-6 phone:py-2">
+          <SectionBar
+            title={title}
+            onBack={onBack}
+            position={practice ? { current: run.index + 1, total: run.total } : undefined}
+          />
+
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 phone:p-3">
+            {/* The clock, the run and the difficulty: compacted on a phone, never hidden
+                (design §4). The points and the streak are Keppnishamur's only: a practice
+                round keeps no running score (mobile-pass decision 1 (b)). In practice the row
+                holds the difficulty alone, so on a phone it rides in the first card's heading
+                row instead, and the field and Athuga stay on a small screen. */}
+            <div
+              className={`flex flex-wrap gap-2 sm:gap-3 mb-4 text-sm phone:gap-1.5 phone:mb-2.5 phone:text-xs ${practice ? 'phone:hidden' : ''}`}
+            >
+              {!practice && (
+                <>
                   <div
                     role="timer"
                     aria-live={timeRemaining < 10 ? 'assertive' : 'off'}
                     aria-label={`${timeRemaining} sekúndur eftir${timeRemaining < 30 ? ' — stutt eftir' : ''}`}
-                    className={`px-4 py-2 phone:px-2.5 rounded-lg font-bold whitespace-nowrap ${timeRemaining < 30 ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`}
+                    className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg font-bold whitespace-nowrap ${timeRemaining < 30 ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`}
                   >
                     ⏱️ {timeRemaining < 30 ? '⚠️ ' : ''}
                     {timeRemaining}s
                   </div>
-                )}
-                <button
-                  onClick={onBackToMenu}
-                  className="px-3 sm:px-4 py-2 bg-warm-200 rounded-lg hover:bg-warm-300 transition whitespace-nowrap pointer-coarse:min-h-11 phone:px-2.5 phone:text-sm"
-                >
-                  ← Valmynd
-                </button>
-              </div>
-            </div>
-
-            {/* Score, streak and difficulty: compacted on a phone, never hidden (design §4). The
-                score and streak are Keppnishamur's only: a practice round keeps no running score
-                (mobile-pass decision 1 (b)). */}
-            <div className="flex flex-wrap gap-2 sm:gap-4 mb-6 text-sm phone:gap-1.5 phone:mb-2.5 phone:text-xs">
-              {gameMode === 'challenge' && (
-                <>
                   <div className="bg-yellow-50 px-3 py-2 phone:px-2 phone:py-1 rounded-lg border border-yellow-200">
                     <span className="font-bold text-yellow-800">🏆 {stats.score}</span>
                   </div>
@@ -181,201 +682,167 @@ export function GameScreen({
                   </div>
                 </>
               )}
-              {/* Where the practice round stands, in the row the score chips leave free. */}
-              {questionPosition && (
-                <div className="bg-warm-50 px-3 py-2 phone:px-2 phone:py-1 rounded-lg border border-warm-200">
-                  <span className="font-bold text-warm-800">
-                    Spurning {questionPosition.index} af {questionPosition.total}
-                  </span>
-                </div>
-              )}
-              <div
-                className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg border ${
-                  currentQuestion.difficulty === 'Auðvelt'
-                    ? 'bg-green-50 border-green-200 text-green-800'
-                    : currentQuestion.difficulty === 'Miðlungs'
-                      ? 'bg-yellow-50 border-yellow-200 text-yellow-800'
-                      : 'bg-red-50 border-red-200 text-red-800'
-                }`}
-              >
-                <span className="font-bold">{currentQuestion.difficulty}</span>
-              </div>
+              {difficultyChip('')}
             </div>
 
-            {/* Law Selection Step (Practice Mode Only) */}
+            {/* The law step, practice on Stig 2 and 3: which law fits, before any number. A
+                wrong pick is tried again; a second wrong pick is told the law. It is not
+                counted: the round counts the answers. */}
             {lawStep && (
               <div className="mb-6 phone:mb-3">
                 <div className="bg-gradient-to-r from-indigo-50 to-purple-50 p-4 sm:p-6 rounded-xl border-2 border-indigo-200 phone:p-2">
-                  <h3 className="text-lg font-bold text-indigo-900 mb-4 flex items-center gap-2 phone:text-base phone:mb-2">
-                    <span className="text-2xl phone:text-lg">📚</span> Skref 1: Hvaða lögmál á við?
-                  </h3>
+                  <div className="mb-4 flex items-center justify-between gap-2 phone:mb-2">
+                    <h2 className="text-lg font-bold text-indigo-900 flex items-center gap-2 phone:text-base">
+                      <span className="text-2xl phone:text-lg" aria-hidden="true">
+                        📚
+                      </span>{' '}
+                      Skref 1: Hvaða lögmál á við?
+                    </h2>
+                    {difficultyChip('hidden phone:block text-xs')}
+                  </div>
 
                   <div className="bg-white p-3 rounded-lg border border-warm-200 mb-4 phone:p-2 phone:mb-2">
-                    <h4 data-item-start className="font-bold text-warm-800 mb-1 phone:mb-0">
-                      {currentQuestion.emoji} {currentQuestion.scenario_is}
-                    </h4>
+                    <h3 data-item-start className="font-bold text-warm-800 mb-1 phone:mb-0">
+                      {question.emoji} {question.scenario_is}
+                    </h3>
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4 text-xs phone:gap-1.5 phone:mb-2 phone-land:grid-cols-5">
-                    {currentQuestion.given.P && (
-                      <div className="bg-blue-50 px-2 py-1 rounded text-center">
-                        <span className="font-semibold">P:</span>{' '}
-                        {givenLabel(currentQuestion.given.P)} {currentQuestion.given.P.unit}
-                      </div>
-                    )}
-                    {currentQuestion.given.V && (
-                      <div className="bg-blue-50 px-2 py-1 rounded text-center">
-                        <span className="font-semibold">V:</span>{' '}
-                        {givenLabel(currentQuestion.given.V)} {currentQuestion.given.V.unit}
-                      </div>
-                    )}
-                    {currentQuestion.given.T && (
-                      <div className="bg-blue-50 px-2 py-1 rounded text-center">
-                        <span className="font-semibold">T:</span>{' '}
-                        {givenLabel(currentQuestion.given.T)} {currentQuestion.given.T.unit}
-                      </div>
-                    )}
-                    {currentQuestion.given.n && (
-                      <div className="bg-blue-50 px-2 py-1 rounded text-center">
-                        <span className="font-semibold">n:</span>{' '}
-                        {givenLabel(currentQuestion.given.n)} {currentQuestion.given.n.unit}
-                      </div>
-                    )}
+                    <Givens question={question} chip="bg-blue-50 px-2 py-1 rounded text-center" />
                     <div className="bg-orange-50 px-2 py-1 rounded text-center">
-                      <span className="font-semibold text-orange-700">
-                        Finna: {currentQuestion.find}
-                      </span>
+                      <span className="font-semibold text-orange-700">Finna: {question.find}</span>
                     </div>
                   </div>
 
-                  {/* Two law cards a row on a portrait phone from 360 px (one below, where a law's
-                      name would break mid-word), three on its side. */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4 phone:min-[360px]:grid-cols-2 phone:gap-1.5 phone:mb-2 phone-land:grid-cols-3">
-                    {Object.entries(GAS_LAW_INFO).map(([law, info]) => {
-                      return (
-                        <button
-                          key={law}
-                          onClick={() => setSelectedLaw(law as GasLaw)}
-                          className={`p-3 phone:px-1.5 phone:py-2 rounded-lg border-2 transition-all text-left ${
-                            selectedLaw === law
-                              ? 'border-indigo-500 bg-indigo-50'
-                              : 'border-warm-200 hover:border-indigo-300 bg-white'
-                          }`}
-                        >
-                          <div className="font-semibold text-sm text-warm-800 phone:text-[0.8125rem]">
-                            {info.nameIs}
-                          </div>
-                          {/* A phone column is too narrow for the longest formula on one line;
-                              it breaks at its spaces, never inside a term. */}
-                          <div className="font-mono text-xs text-indigo-600 whitespace-nowrap phone:whitespace-normal">
-                            {info.formula}
-                          </div>
-                          <div className="text-xs text-warm-500 mt-1 phone:mt-0.5">
-                            {info.constants}
-                          </div>
-                        </button>
-                      );
-                    })}
+                  {/* Two law cards a row on a portrait phone from 360 px (one below, where a
+                      law's name would break mid-word), three on its side. */}
+                  <div
+                    ref={lawChoicesRef}
+                    role="group"
+                    aria-label="Lögmálin"
+                    tabIndex={-1}
+                    className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4 outline-none phone:min-[360px]:grid-cols-2 phone:gap-1.5 phone:mb-2 phone-land:grid-cols-3"
+                  >
+                    {Object.entries(GAS_LAW_INFO).map(([law, info]) => (
+                      <button
+                        key={law}
+                        type="button"
+                        aria-pressed={selectedLaw === law}
+                        disabled={lawWrong}
+                        onClick={() => setSelectedLaw(law as GasLaw)}
+                        className={`p-3 phone:px-1.5 phone:py-2 rounded-lg border-2 transition-all text-left disabled:cursor-not-allowed ${
+                          selectedLaw === law
+                            ? 'border-indigo-500 bg-indigo-50'
+                            : 'border-warm-200 hover:border-indigo-300 bg-white'
+                        }`}
+                      >
+                        <div className="font-semibold text-sm text-warm-800 phone:text-[0.8125rem]">
+                          {info.nameIs}
+                        </div>
+                        {/* A phone column is too narrow for the longest formula on one line;
+                            it breaks at its spaces, never inside a term. */}
+                        <div className="font-mono text-xs text-indigo-700 whitespace-nowrap phone:whitespace-normal">
+                          {info.formula}
+                        </div>
+                        <div className="text-xs text-warm-600 mt-1 phone:mt-0.5">
+                          {info.constants}
+                        </div>
+                      </button>
+                    ))}
                   </div>
 
-                  <Presence show={!!lawFeedback} exitDuration={250}>
+                  {lawWrong && (
                     <div
                       ref={lawFeedbackRef}
-                      tabIndex={-1}
+                      id="gas-law-law-verdict"
                       role="group"
-                      aria-labelledby="gas-law-law-verdict"
-                      className={`p-3 rounded-lg mb-4 phone:p-2 phone:mb-2 focus:outline-none ${
-                        lawFeedback?.correct
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}
+                      tabIndex={-1}
+                      aria-label="Niðurstaða"
+                      className="mb-4 outline-none phone:mb-2"
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-xl">{lawFeedback?.correct ? '✅' : '❌'}</span>
-                        <span id="gas-law-law-verdict">{lawFeedback?.message}</span>
-                      </div>
+                      <FeedbackPanel
+                        feedback={{ isCorrect: false, explanation: lawReason }}
+                        config={{ showExplanation: true }}
+                      />
                     </div>
-                  </Presence>
+                  )}
 
-                  <div ref={lawButtonsRef} className="flex gap-2">
-                    <button
-                      onClick={onCheckLaw}
-                      disabled={!selectedLaw}
-                      className="flex-1 py-2 px-4 rounded-lg font-bold text-white transition-colors disabled:bg-warm-300 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700 pointer-coarse:min-h-11"
-                    >
-                      Athuga lögmál
-                    </button>
-                    <button
-                      onClick={onSkipLaw}
-                      className="px-4 py-2 bg-warm-200 text-warm-700 rounded-lg hover:bg-warm-300 transition text-sm whitespace-nowrap pointer-coarse:min-h-11"
-                    >
-                      Sleppa →
-                    </button>
+                  <div ref={lawActionsRef} className="flex gap-3 phone:gap-2">
+                    {!lawWrong ? (
+                      <>
+                        <ActionButton key="law-check" onClick={checkLaw} disabled={!selectedLaw}>
+                          Athuga
+                        </ActionButton>
+                        <button
+                          type="button"
+                          onClick={() => setLawStep(false)}
+                          className="px-4 py-3 bg-warm-200 text-warm-800 rounded-xl hover:bg-warm-300 transition-colors font-semibold text-sm whitespace-nowrap"
+                        >
+                          Sleppa
+                        </button>
+                      </>
+                    ) : lawPrinted ? (
+                      <ActionButton key="law-on" onClick={lawArmed(() => setLawStep(false))}>
+                        Áfram
+                      </ActionButton>
+                    ) : (
+                      <ActionButton
+                        key="law-retry"
+                        kind="help"
+                        onClick={lawArmed(() => {
+                          setLawWrong(false);
+                          setSelectedLaw(null);
+                          focusTarget(lawChoicesRef.current);
+                        })}
+                      >
+                        Reyna aftur
+                      </ActionButton>
+                    )}
                   </div>
                 </div>
               </div>
             )}
 
-            {/* On a portrait phone the two columns flatten into one, in the order the question is
-                played: the question, its data, the law, the answer, hints and solution, then the
-                simulator and the reminder. Only the blocks with nothing to focus (question, data,
-                simulator, reminder) are moved with `order`; the rest keep DOM order. On its side
-                the phone gets the two columns back, the data above the simulator. While the law
-                is still being chosen, this whole section is the next step and is hidden on a
-                phone (design P10); from sm up it shows, dimmed, as it always did. */}
+            {/* On a portrait phone the two columns flatten into one, in the order the
+                question is played: the question, its data, the law, the answer with its
+                verdict and action row, then the simulator and the reminder. Only the blocks
+                with nothing to focus (question, data, simulator, reminder) are moved with
+                `order`; the rest keep DOM order. On its side the phone gets the two columns
+                back. While the law is still being chosen, this whole section is the next
+                step and is hidden on a phone (design P10); from sm up it shows, dimmed. */}
             <div
               className={`grid md:grid-cols-2 gap-6 phone:grid-cols-1 phone:gap-2.5 phone-land:grid-cols-2 ${lawStep ? 'phone:hidden' : ''}`}
             >
-              {/* Left: Visualization */}
+              {/* Left: the question and the view of it */}
               <div className="min-w-0 phone:contents phone-land:flex phone-land:flex-col phone-land:gap-2.5">
                 <div
                   ref={scenarioRef}
                   className="bg-warm-50 p-4 rounded-lg border border-warm-200 mb-4 phone:p-3 phone:mb-0 phone:-order-2"
                 >
-                  <h3
+                  <h2
                     data-item-start={lawStep ? undefined : ''}
-                    className="font-bold text-warm-800 mb-2 phone:mb-0"
+                    className="font-bold text-warm-800 phone:mb-0"
                   >
-                    {currentQuestion.emoji} {currentQuestion.scenario_is}
-                  </h3>
+                    {question.emoji} {question.scenario_is}
+                  </h2>
                 </div>
 
                 <div className="phone:order-1">
                   <GasLawSimulator
-                    question={currentQuestion}
-                    isRunning={isGameScreenActive}
-                    showAnswer={simulatorShowAnswer}
-                    correctAnswer={currentQuestion.answer}
+                    question={question}
+                    isRunning={active}
+                    showAnswer={answerShown}
+                    correctAnswer={question.answer}
                   />
                 </div>
 
                 <div className="mt-4 bg-blue-50 p-4 rounded-lg border border-blue-200 phone:mt-0 phone:p-2.5 phone:-order-1">
-                  <h3 className="font-bold text-blue-900 mb-2 phone:mb-1.5">Gefnar upplýsingar:</h3>
+                  <div className="mb-2 flex items-center justify-between gap-2 phone:mb-1.5">
+                    <h3 className="font-bold text-blue-900">Gefnar upplýsingar:</h3>
+                    {practice && difficultyChip('hidden phone:block text-xs')}
+                  </div>
                   <div className="grid grid-cols-2 gap-2 text-sm phone:gap-1.5">
-                    {currentQuestion.given.P && (
-                      <div className="bg-white px-3 py-2 rounded phone:py-1">
-                        <span className="font-semibold">P:</span>{' '}
-                        {givenLabel(currentQuestion.given.P)} {currentQuestion.given.P.unit}
-                      </div>
-                    )}
-                    {currentQuestion.given.V && (
-                      <div className="bg-white px-3 py-2 rounded phone:py-1">
-                        <span className="font-semibold">V:</span>{' '}
-                        {givenLabel(currentQuestion.given.V)} {currentQuestion.given.V.unit}
-                      </div>
-                    )}
-                    {currentQuestion.given.T && (
-                      <div className="bg-white px-3 py-2 rounded phone:py-1">
-                        <span className="font-semibold">T:</span>{' '}
-                        {givenLabel(currentQuestion.given.T)} {currentQuestion.given.T.unit}
-                      </div>
-                    )}
-                    {currentQuestion.given.n && (
-                      <div className="bg-white px-3 py-2 rounded phone:py-1">
-                        <span className="font-semibold">n:</span>{' '}
-                        {givenLabel(currentQuestion.given.n)} {currentQuestion.given.n.unit}
-                      </div>
-                    )}
+                    <Givens question={question} chip="bg-white px-3 py-2 rounded phone:py-1" />
                   </div>
                   <div className="mt-2 text-xs text-blue-800 font-mono bg-white px-2 py-1 rounded">
                     PV = nRT þar sem R = 0,08206 L·atm/(mól·K)
@@ -383,25 +850,29 @@ export function GameScreen({
                 </div>
               </div>
 
-              {/* Right: Input and Hints */}
+              {/* Right: the answer, its verdict and the action row */}
               <div className="min-w-0 phone:contents phone-land:flex phone-land:flex-col phone-land:gap-2.5">
-                {gameMode === 'practice' && gameStep === 'solve' && currentQuestion.gasLaw && (
+                {practice && !lawStep && (
                   <div className="bg-indigo-50 p-3 rounded-lg border border-indigo-200 mb-4 phone:p-2 phone:mb-0">
+                    {lawRight && (
+                      <p className="text-sm font-semibold text-green-700 mb-1">
+                        Rétt lögmál. Reiknaðu nú svarið.
+                      </p>
+                    )}
                     <div className="flex flex-wrap items-center gap-2 text-sm phone:gap-x-1.5 phone:gap-y-0.5">
-                      <span className="text-indigo-600 font-semibold">📚 Lögmál:</span>
+                      <span className="text-indigo-700 font-semibold">📚 Lögmál:</span>
                       <span className="font-mono bg-white px-2 py-1 rounded text-indigo-800 whitespace-nowrap phone:px-1.5 phone:py-0.5">
-                        {GAS_LAW_INFO[currentQuestion.gasLaw].formula}
+                        {lawInfo.formula}
                       </span>
-                      <span className="text-warm-600 phone:text-xs">
-                        ({GAS_LAW_INFO[currentQuestion.gasLaw].nameIs})
-                      </span>
+                      <span className="text-warm-600 phone:text-xs">({lawInfo.nameIs})</span>
                     </div>
                   </div>
                 )}
 
                 <div
+                  ref={answerCardRef}
                   className={`bg-orange-50 p-4 rounded-lg border-2 border-orange-200 mb-4 phone:p-3 phone:mb-0 ${
-                    gameMode === 'practice' && gameStep === 'select-law' ? 'opacity-50' : ''
+                    lawStep ? 'opacity-50' : ''
                   }`}
                 >
                   <h3
@@ -409,14 +880,14 @@ export function GameScreen({
                     className="font-bold text-orange-900 mb-2 flex flex-wrap items-baseline justify-between gap-x-3 md:block phone:mb-1.5"
                   >
                     <label htmlFor="gas-law-answer">
-                      {gameMode === 'practice' && gameStep === 'select-law' && '(Skref 2) '}
-                      Finndu {getVariableNameAccusative(currentQuestion.find)} (
-                      {currentQuestion.find}):
+                      {lawStep && '(Skref 2) '}
+                      Finndu {getVariableNameAccusative(question.find)} ({question.find}):
                     </label>
-                    {/* In the one-column layout the timer at the top of the page is scrolled out
-                        of sight by the time the student reaches this field, so it is repeated
-                        here. The role="timer" chip above stays the one screen readers announce. */}
-                    {gameMode === 'challenge' && timeRemaining !== null && (
+                    {/* In the one-column layout the timer at the top of the page is scrolled
+                        out of sight by the time the student reaches this field, so it is
+                        repeated here. The role="timer" chip above stays the one screen
+                        readers announce. */}
+                    {!practice && (
                       <span
                         aria-hidden="true"
                         className={`md:hidden whitespace-nowrap ${timeRemaining < 30 ? 'text-red-800' : 'text-blue-800'}`}
@@ -431,105 +902,148 @@ export function GameScreen({
                       id="gas-law-answer"
                       type="text"
                       inputMode="decimal"
+                      autoComplete="off"
                       value={userAnswer}
                       onChange={(e) => setUserAnswer(e.target.value)}
-                      placeholder={
-                        gameMode === 'practice' && gameStep === 'select-law'
-                          ? 'Veldu lögmál fyrst...'
-                          : 'Sláðu inn svar...'
-                      }
+                      placeholder={lawStep ? 'Veldu lögmál fyrst...' : 'Sláðu inn svar...'}
                       className="flex-1 px-4 py-3 phone:py-2 rounded-lg border-2 border-warm-300 focus:border-orange-500 focus:outline-none text-lg disabled:bg-warm-100 disabled:cursor-not-allowed"
-                      onKeyDown={(e) =>
-                        e.key === 'Enter' && gameStep === 'solve' && onCheckAnswer()
-                      }
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        check();
+                      }}
                       enterKeyHint="done"
-                      disabled={gameMode === 'practice' && gameStep === 'select-law'}
-                      aria-label={`Svar fyrir ${getVariableNameAccusative(currentQuestion.find)} í einingunni ${answerUnit(currentQuestion)}`}
+                      disabled={lawStep || answered}
+                      aria-label={`Svar fyrir ${getVariableNameAccusative(question.find)} í einingunni ${unit}`}
                     />
                     <div className="bg-white px-4 py-3 phone:py-2 rounded-lg border-2 border-warm-300 font-bold text-warm-700 shrink-0">
-                      {answerUnit(currentQuestion)}
+                      {unit}
                     </div>
                   </div>
                   {validationError && (
-                    <div className="mt-2 text-sm text-red-600 font-medium" role="alert">
+                    <div
+                      className="mt-2 text-sm text-red-700 font-medium"
+                      role="alert"
+                      data-validation
+                    >
                       {validationError}
                     </div>
                   )}
-                  <button
-                    ref={checkButtonRef}
-                    onClick={onCheckAnswer}
-                    disabled={gameMode === 'practice' && gameStep === 'select-law'}
-                    className="w-full mt-3 phone:mt-2 py-3 phone:py-2.5 px-6 rounded-lg font-bold text-white transition hover:opacity-90 disabled:bg-warm-300 disabled:cursor-not-allowed"
-                    style={{
-                      backgroundColor:
-                        gameMode !== 'practice' || gameStep !== 'select-law'
-                          ? '#f36b22'
-                          : undefined,
-                    }}
-                  >
-                    Athuga Svar (Enter)
-                  </button>
                 </div>
 
-                <div className="bg-warm-50 p-4 rounded-lg border border-warm-200 mb-4 phone:p-3 phone:mb-0">
-                  <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-                    <h3 className="font-bold text-warm-800">Vísbendingar:</h3>
-                    <button
-                      onClick={onGetHint}
-                      disabled={showHint >= hintsOffered(currentQuestion, gameMode)}
-                      className={`px-3 py-1 rounded-lg text-sm font-bold transition pointer-coarse:min-h-11 pointer-coarse:px-4 ${
-                        showHint >= hintsOffered(currentQuestion, gameMode)
-                          ? 'bg-warm-300 text-warm-500 cursor-not-allowed'
-                          : 'bg-blue-500 text-white hover:bg-blue-600'
-                      }`}
-                    >
-                      Vísbending (H)
-                    </button>
-                  </div>
-                  {showHint > 0 ? (
-                    <div className="space-y-2">
-                      {currentQuestion.hints.slice(0, showHint).map((hint, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-blue-50 px-3 py-2 rounded border border-blue-200 text-sm"
+                {!lawStep && !answered && (
+                  <>
+                    {/* On a phone the hints open above the action row; elsewhere below it. */}
+                    {phoneLayout && hints}
+                    <div className="mb-4 phone:mb-0">{actions}</div>
+                    {!phoneLayout && hints}
+
+                    {practice && (
+                      <div className="bg-warm-50 p-4 rounded-lg border border-warm-200 phone:p-3">
+                        <button
+                          type="button"
+                          onClick={toggleSolution}
+                          aria-expanded={showSolution}
+                          className="w-full px-3 py-2 bg-warm-200 text-warm-800 rounded-lg hover:bg-warm-300 transition font-bold text-sm pointer-coarse:min-h-11"
                         >
-                          <span className="font-bold text-blue-800">💡 {idx + 1}:</span>{' '}
-                          <FormulaText text={hint} />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-warm-600">Smelltu á "Vísbending" til að fá hjálp</p>
-                  )}
-                </div>
-
-                {gameMode === 'practice' && (
-                  <div className="bg-warm-50 p-4 rounded-lg border border-warm-200 phone:p-3">
-                    <button
-                      onClick={() => setShowSolution(!showSolution)}
-                      className="w-full px-3 py-2 bg-warm-700 text-white rounded-lg hover:bg-warm-800 transition font-bold text-sm pointer-coarse:min-h-11"
-                    >
-                      {showSolution ? '🔒 Fela lausn' : '🔓 Sýna lausn (S)'}
-                    </button>
-                    <Presence show={showSolution} exitDuration={250}>
-                      <div className="mt-3 space-y-2 text-sm">
-                        <div className="bg-white px-3 py-2 rounded border border-warm-300">
-                          <span className="font-bold">Formúla:</span>{' '}
-                          <FormulaText text={currentQuestion.solution.formula} />
-                        </div>
-                        <div className="bg-white px-3 py-2 rounded border border-warm-300">
-                          <span className="font-bold">Innsetning:</span>{' '}
-                          <FormulaText text={currentQuestion.solution.substitution} />
-                        </div>
-                        <div className="bg-white px-3 py-2 rounded border border-warm-300">
-                          <span className="font-bold">Útreikningur:</span>{' '}
-                          <FormulaText text={currentQuestion.solution.calculation} />
-                        </div>
-                        <div className="bg-green-50 px-3 py-2 rounded border border-green-300 font-bold text-green-800">
-                          Svar: {answerText(currentQuestion)} {answerUnit(currentQuestion)}
-                        </div>
+                          {showSolution ? 'Fela lausn' : 'Sýna lausn'}
+                        </button>
+                        {showSolution && (
+                          <div className="mt-3 space-y-2 text-sm">
+                            <div className="bg-white px-3 py-2 rounded border border-warm-300">
+                              <span className="font-bold">Formúla:</span>{' '}
+                              <FormulaText text={question.solution.formula} />
+                            </div>
+                            <div className="bg-white px-3 py-2 rounded border border-warm-300">
+                              <span className="font-bold">Innsetning:</span>{' '}
+                              <FormulaText text={question.solution.substitution} />
+                            </div>
+                            <div className="bg-white px-3 py-2 rounded border border-warm-300">
+                              <span className="font-bold">Útreikningur:</span>{' '}
+                              <FormulaText text={question.solution.calculation} />
+                            </div>
+                            <div className="bg-white px-3 py-2 rounded border border-warm-300 font-bold text-warm-800">
+                              Svar: {answerText(question)} {unit}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </Presence>
+                    )}
+                  </>
+                )}
+
+                {answered && (
+                  <div className="space-y-4 phone:space-y-3">
+                    {/* The region focus moves to after Athuga. */}
+                    <div
+                      ref={feedbackRef}
+                      id="gas-law-verdict"
+                      data-feedback-verdict
+                      role="group"
+                      tabIndex={-1}
+                      aria-label="Niðurstaða"
+                      className="space-y-4 outline-none phone:space-y-3"
+                    >
+                      <FeedbackPanel
+                        feedback={{ isCorrect: verdict.isCorrect, explanation: reason() }}
+                        config={{ showExplanation: true }}
+                      />
+                      {!practice && verdict.isCorrect && (
+                        <p className="text-xl font-bold text-yellow-700 text-center phone:text-base">
+                          +{verdict.points} stig
+                        </p>
+                      )}
+                      {!practice && stats.questionsAnswered === 15 && (
+                        <div className="bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-yellow-400 rounded-xl p-4 text-center phone:p-3">
+                          <p className="font-bold text-yellow-800 text-lg">
+                            Þú hefur lokið Gaslögmálum!
+                          </p>
+                          <p className="text-yellow-700 text-sm">
+                            15 spurningum svarað — þú getur haldið áfram til að bæta stigin þín.
+                          </p>
+                        </div>
+                      )}
+                      {answerShown && (
+                        <>
+                          {/* The two answers side by side, as one comparison row. */}
+                          <div className="grid grid-cols-2 gap-4 phone:gap-2">
+                            <div className="bg-blue-50 p-3 rounded-lg border border-blue-200 min-w-0 phone:p-2.5">
+                              <h3 className="font-bold text-blue-900 mb-1 text-sm phone:mb-0.5">
+                                Þitt svar:
+                              </h3>
+                              <p className="text-xl font-bold text-blue-800 phone:text-lg">
+                                {verdict.userAnswer === null
+                                  ? '—'
+                                  : `${formatDecimal(verdict.userAnswer)} ${unit}`}
+                              </p>
+                            </div>
+                            <div className="bg-warm-50 p-3 rounded-lg border border-warm-300 min-w-0 phone:p-2.5">
+                              <h3 className="font-bold text-warm-800 mb-1 text-sm phone:mb-0.5">
+                                Rétt svar:
+                              </h3>
+                              <p className="text-xl font-bold text-warm-900 phone:text-lg">
+                                {answerText(question)} {unit}
+                              </p>
+                            </div>
+                          </div>
+                          {!verdict.isCorrect && verdict.userAnswer !== null && (
+                            <p className="text-sm text-warm-700">
+                              <span className="font-bold">Mismunur:</span>{' '}
+                              <span>
+                                {formatDifference(verdict.userAnswer, question.answer)} {unit} frá
+                                réttu svari
+                              </span>
+                            </p>
+                          )}
+                        </>
+                      )}
+                      {/* In one column the worked solution is read before Næsta (design
+                          §5); side by side, Næsta stays beside the view, with the solution
+                          under it. */}
+                      {!beside && reading}
+                    </div>
+                    {actions}
+                    {beside && reading}
                   </div>
                 )}
 

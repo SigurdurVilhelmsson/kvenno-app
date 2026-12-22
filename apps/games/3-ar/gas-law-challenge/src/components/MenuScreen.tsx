@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 
 import { Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 
-import { questions, type Level } from '../data';
+import { LEVELS, questions, type Level } from '../data';
 import { GameMode, GasLawProgress } from '../types';
 
 interface MenuScreenProps {
@@ -24,36 +24,6 @@ function roundLabel(progress: GasLawProgress, level: Level): string | null {
   return result ? `${result.correct} af ${result.total} rétt` : null;
 }
 
-const LEVELS: {
-  level: Level;
-  icon: string;
-  title: string;
-  subtitle: string;
-  description: string;
-}[] = [
-  {
-    level: 1,
-    icon: '🎈',
-    title: 'Stig 1: Kjörgaslögmálið',
-    subtitle: 'PV = nRT',
-    description: 'Lærðu miðlögmálið og allar fjórar breyturnar.',
-  },
-  {
-    level: 2,
-    icon: '🔧',
-    title: 'Stig 2: Sérstök tilvik',
-    subtitle: 'Boyle / Charles / Gay-Lussac',
-    description: 'Sjáðu hvað gerist þegar ein breyta er föst.',
-  },
-  {
-    level: 3,
-    icon: '⚖️',
-    title: 'Stig 3: Samanburður',
-    subtitle: 'Sameinað + Avogadro',
-    description: 'Beittu mörgum lögmálum saman.',
-  },
-];
-
 /**
  * Gaslögmál's menu, in pH Títrun's order (2026-11-17): the teaching box, Nærmynd, the
  * three levels as cards that start a practice round, Gasblöndur, then Keppnishamur and
@@ -71,6 +41,7 @@ export function MenuScreen({
   const levelsDone = ([1, 2, 3] as const).filter((level) => progress.practice?.[level]).length;
   const hasProgress =
     levelsDone > 0 ||
+    progress.blondur !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0 ||
     (progress.challengeBestStreak ?? 0) > 0;
   return (
@@ -132,6 +103,7 @@ export function MenuScreen({
                 title="Nærmynd"
                 subtitle="Strokkur með stimpli"
                 description="Ýttu, hitaðu og bættu gasi við, og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
+                data-menu-card="naermynd"
                 onClick={onNaermynd}
               />
               {LEVELS.map(({ level, ...card }) => (
@@ -150,6 +122,12 @@ export function MenuScreen({
                 title="Gasblöndur og efnahvörf"
                 subtitle="Lögmál Daltons og rúmmál lofttegunda í efnahvörfum"
                 description="Mólbrot, gas safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
+                result={
+                  progress.blondur
+                    ? `${progress.blondur.correct} af ${progress.blondur.total} rétt`
+                    : null
+                }
+                data-menu-card="blondur"
                 onClick={onBlondur}
               />
             </div>

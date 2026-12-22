@@ -11,8 +11,7 @@ import { answerText } from '../utils/gas-calculations';
  * The last hint states the answer, so a right answer given with it open does not count
  * (Item 1 as applied, call 3, Siggi 2026-10-23). Every question's fourth hint ends on the
  * number the grader accepts (`Reiknaðu: V = 3,82 L`): typing it back is copying the answer,
- * as it is after "Sýna lausn" or on a retry (mobile-pass decision 93). The earlier tiers stay
- * free (decision 2).
+ * as it is after "Sýna lausn". The earlier tiers stay free (decision 2).
  *
  * Until this ruling a right answer counted after every hint, so a student could open four
  * hints on each question and finish a round "13 af 13 rétt" without working one.
@@ -34,7 +33,7 @@ function settle(ms = 500) {
 
 /** Skip the law step where there is one. */
 function skipLaw() {
-  const skip = screen.queryByRole('button', { name: /Sleppa/ });
+  const skip = screen.queryByRole('button', { name: 'Sleppa' });
   if (skip) {
     fireEvent.click(skip);
     settle();
@@ -43,19 +42,19 @@ function skipLaw() {
 
 function openHints(count: number) {
   for (let i = 0; i < count; i++) {
-    fireEvent.click(screen.getByRole('button', { name: /Vísbending \(H\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
   }
 }
 
 function answer(value: string) {
   skipLaw();
   fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value } });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga Svar/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
   settle();
 }
 
 function next() {
-  fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
   settle();
 }
 
@@ -103,7 +102,7 @@ describe('Æfingahamur', () => {
     skipLaw();
     openHints(level3[0].hints.length);
     answer(answerText(level3[0]));
-    expect(screen.getByText(NOT_COUNTED)).toBeTruthy();
+    expect(document.getElementById('gas-law-verdict')?.textContent).toContain(NOT_COUNTED);
     next();
 
     // 2: right with every hint but the last open. Counts, and says nothing.
@@ -120,6 +119,7 @@ describe('Æfingahamur', () => {
     expect(container.textContent).not.toContain('telst ekki með');
     next();
     answer('999999');
+    next();
 
     expect(screen.getByText('1 af 4 rétt')).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(KEY)!).practice).toEqual({
@@ -139,15 +139,13 @@ describe('Keppnishamur', () => {
     settle();
 
     openHints(first.hints.length - 1);
-    const hintButton = screen.getByRole('button', {
-      name: /Vísbending \(H\)/,
-    }) as HTMLButtonElement;
-    expect(hintButton.disabled).toBe(true);
-    fireEvent.click(hintButton);
+    // With the last offered hint open the button is gone: nothing is left to ask for.
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(container.textContent).toContain(first.hints[first.hints.length - 2]);
     expect(container.textContent).not.toContain(first.hints[first.hints.length - 1]);
 
     answer(answerText(first));
-    expect(screen.queryByText(NOT_COUNTED)).toBeNull();
+    expect(document.getElementById('gas-law-verdict')?.textContent).not.toContain(NOT_COUNTED);
     // Exact (150) with more than 60 s left (+50).
     expect(screen.getByText('+200 stig')).toBeTruthy();
   });
