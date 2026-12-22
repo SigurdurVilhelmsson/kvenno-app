@@ -10,15 +10,57 @@ solute becomes when it dissolves and whether the solution conducts.
 
 ## Structure
 
-Four levels, none gated. Stig 1–3 are the original concept → prediction → calculation progression;
-Stig 0 was added on 2026-09-20.
+Five menu cards, none gated: Nærmynd and four levels. Stig 1–3 are the original concept →
+prediction → calculation progression; Stig 0 was added on 2026-09-20.
 
 | Stig | Menu name     | What it asks                                                                              |
 | ---- | ------------- | ----------------------------------------------------------------------------------------- |
-| 0    | Rafkleyfi     | Teach phase, then classify 15 solutes as sterkur rafkleyfi, veikur or órafkleyft efni     |
-| 1    | Hugtök        | 6 challenges: predict the direction, then hit a target concentration with sliders         |
+| 0    | Rafkleyfi     | Teaching page, then classify 15 solutes as sterkur rafkleyfi, veikur or órafkleyft efni   |
+| 1    | Hugtök        | Teaching page, then 6 challenges: a prediction, then a beaker set to a concentration      |
 | 2    | Rökstuðningur | 12 "what happens if…?" multiple-choice scenarios, 5 on concentration and 7 on temperature |
 | 3    | Útreikningar  | 11 generated calculations — 4 easy, 4 medium, then one each in the other units            |
+
+## The one interface (2026-12-22)
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The chemistry, the numbers and the grading
+did not change; what did:
+
+- **The menu** is the site header, one sentence, five `MenuCard`s, `Af hverju lausnir?`, the
+  Námsleiðin and chapter lines, `Fleiri leikir` and the reset link. The "how it works" box, the
+  progress tile, the formula list and the closing "Til hamingju" screen are gone. Each card shows
+  its own result: `N af M rétt` for Stig 0, 2 and 3 (the best run; a count out of another total is
+  not compared), `Lokið` for Stig 1.
+- **Every section screen** opens with `SectionBar` and has no site header. A level ends on its own
+  `ResultScreen` and goes back to the menu; Stig 1 no longer runs on into Stig 2.
+- **Stig 0, 2 and 3 are one counted run each** on `usePracticeRun`, `PracticeActions` and the shared
+  `PracticeFrame`: choose or type, `Athuga`, and after a wrong first try `Reyna aftur` beside
+  `Næsta`. A right second try counts. A first wrong verdict gives the reason for the choice made
+  (Stig 0 and 2) or names the slip (Stig 3) and keeps the answer back; the second prints
+  `Rétt svar: …`. Stig 2's "after" picture, key idea and summary, and Stig 3's worked solution,
+  show once the answer is known.
+- **Stig 1** opens on a short teaching page (the note on units, which used to stand over the first
+  prediction). Each challenge is a `PredictionStep`, never counted and not a gate, shown on the
+  challenge's own numbers in a table, and then the beaker. A beaker that misses is not committed:
+  the verdict says which way it is off and `Athuga` stays over a beaker that is still live, so the
+  row never says `Reyna aftur`. Only the right concentration is committed, so the level ends
+  `Lokið` and has no count.
+- **The readout over the controls in Stig 1 turns yellow and green before `Athuga`.** It is the
+  level's instrument, like Stilla efnajöfnur's atom counter, and the one place green shows outside
+  a verdict. The "after" boxes of Stig 2's summary, which stand under a verdict, are blue.
+- **`Kanna leysni`** (Stig 2) is the game's own control: a grey button under the card that opens
+  the solubility curves in a dialog, closed with `Loka`. It does nothing to the count.
+- **On a laptop** the prompt and the verdict are on the left and the control and the action row on
+  the right. Stig 1's beaker is drawn 160 px tall there, with what is fixed and the live
+  calculation beside it. Stig 2's question stands with its options at every width. Stig 3's
+  formula card is beside the problem on a laptop and under it elsewhere; it is no longer fixed to
+  the corner of the screen.
+- **Focus.** A screen opens with focus on its heading, a new item on its prompt, a verdict on the
+  verdict (`Niðurstaða`), `Reyna aftur` on the options or the field. Stig 3 no longer puts focus in
+  the answer field on opening.
+
+`phone-scroll.test.tsx` holds the focus and scroll rules, `level-results.test.tsx` and
+`app-progress.test.tsx` the counts, and `e2e/mobile-game-screens.ts` the phone loops.
 
 Stig 3 grades at a 2 % relative tolerance (`utils/validation.ts`), and its input is `type="text"`
 read through `parseStudentNumber`, so the Icelandic decimal comma works.
@@ -78,8 +120,9 @@ uses `t()`**, since `en`/`pl` blocks would mean coining Polish chemistry terms a
 
 ### Nærmynd (2026-11-15)
 
-The teaching page opens **Nærmynd** (year-1 plan item 11), on the particle-view template
-(`docs/particle-view-template.md`), and returns to it: 20,0 mL of 0,100 M natríumklóríð, glúkósi
+**Nærmynd** (year-1 plan item 11) is on the particle-view template
+(`docs/particle-view-template.md`). It was opened from Stig 0's teaching page until 2026-12-22 and
+is a menu card of its own since, as in the other games: 20,0 mL of 0,100 M natríumklóríð, glúkósi
 and ediksýra, one beaker at a time and then side by side, each with the conductivity bulb.
 `src/utils/naermynd.ts` takes the solutes, their equations and their classes from
 `data/electrolytes.ts`, so the bulb is `classify()`'s, and acetic acid's Ka from
@@ -138,11 +181,12 @@ source.
 
 ```
 src/App.tsx                                  menu, level routing, progress (localStorage key lausnirProgress)
-src/i18n.ts                                  is/en/pl strings for Stig 1–3 and the menu
+src/i18n.ts                                  is/en/pl strings for the menu: title, level cards, reset
 src/components/Level0Electrolytes.tsx        Stig 0, hardcoded Icelandic
 src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
 src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
-src/components/Level3.tsx                    Stig 3, 8 problems pre-generated per run
+src/components/Level3.tsx                    Stig 3, 11 problems pre-generated per run
+src/components/NaermyndElectrolytes.tsx      Nærmynd
 src/components/Beaker.tsx                    Stig 1 beaker
 src/components/StoichiometryVisualization.tsx  Stig 2 concentration before/after
 src/components/TemperatureSolubility.tsx     SOLUBILITY_DATA, curves, Stig 2 temperature visuals
@@ -155,8 +199,9 @@ src/types.ts
 src/__tests__/                               electrolytes, weighable-substances, problem-generator,
                                              solubility-data, cooling-scenarios,
                                              level2-no-answer-leak, level2-results,
-                                             stig3-grading, app-progress,
-                                             icelandic-text, decimal-comma, reveal-top, utils
+                                             level-results, stig3-grading, app-progress,
+                                             phone-scroll, naermynd, concentration-definition,
+                                             icelandic-text, decimal-comma, utils
 HARVEST.md                                   the 2026-08-27 saturation harvest
 LEVEL1_README.md                             April prototype notes; stale, see below
 ```
@@ -178,7 +223,7 @@ test needs the root config's DOM environment.
   book uses for solvent as often as for anything; it is now `Bæta við uppleystu efni`, the book's
   word for solute.
 - **Stig 2's options carry `aria-pressed`**, so a screen reader hears which one is chosen before
-  Athuga.
+  Athuga. Since 2026-12-22 they are a radiogroup with `aria-checked`, as in every aligned game.
 - **`data/facts.ts` is gone**: exported, rendered nowhere, and the last place the game said
   `Avogadros tala`.
 
@@ -192,9 +237,15 @@ test needs the root config's DOM environment.
   rounded to whole numbers, so NaCl is 58,5 here and 58,44 in Mólhugtakið. Every rounded value is
   inside Stig 3's 2 % tolerance. Weighing them with `packages/shared/utils/formula.ts` needs it to
   read parentheses first (`Ca(OH)₂`).
-- **i18n.** Stig 1–3 use `t()` with `en` and `pl` blocks while Stig 0 is hardcoded Icelandic. That
-  split sits inside the platform-wide undecided `useGameI18n` question (see `CLAUDE.md`) rather than
-  answering it.
+- **i18n.** The menu uses `t()` with `en` and `pl` blocks while every level is hardcoded
+  Icelandic. That split sits inside the platform-wide undecided `useGameI18n` question (see
+  `CLAUDE.md`) rather than answering it. The strings of the removed menu blocks left `i18n.ts` on
+  2026-12-22.
+- **Nærmynd scrolls on a 1366 by 768 laptop**: its picture and table are taller than the screen and
+  `Áfram` is under them (`docs/REVIEW-QUEUE.md` C34).
+- **Stig 1 asks the same prediction before each of its three dilution challenges**, and Stig 3's
+  fallback slip for an answer 20 to 50 % off says `Athugaðu hvort þú breyttir mL í L` on problems
+  that have no mL in them (C34).
 
 **Closed.** The three levels' different points scales went with mobile-pass decision 1 (b),
 PR #85: every level reports `N af M rétt`, or completion where it cannot end wrong. Stig 1's silent
@@ -202,7 +253,8 @@ wrong "Athuga lausn" went with decision 60: it now says which way the concentrat
 vertical-scroll design's §7.7, settled on Claude's recommendation) Stig 1 stopped moving on by
 itself 2,5 s after a right answer, a timer in a learning phase that took the concept panel away
 half-read: the panel stays until `Næsta verkefni` (`Ljúka stigi` on the last task), which ignores a
-press within 400 ms of appearing. `phone-scroll.test.tsx` holds it.
+press within 400 ms of appearing. `phone-scroll.test.tsx` holds it. Since 2026-12-22 those buttons
+are the standard's `Næsta` and `Sjá niðurstöður`, and the button under the beaker is `Athuga`.
 
 ## Leftovers
 

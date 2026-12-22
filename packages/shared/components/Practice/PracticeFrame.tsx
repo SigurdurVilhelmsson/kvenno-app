@@ -79,13 +79,29 @@ export function PracticeFrame({
   // After Athuga: the action row with as much above it as fits (the prompt,
   // else the control, else the verdict), and focus on the verdict, never on
   // the button that follows it, so a second Enter does nothing.
+  //
+  // On a laptop the verdict is under the prompt and the action row beside it,
+  // so either can be the foot of what must show. Under a tall prompt (a
+  // picture) the verdict panel ends below the screen while the action row is
+  // in view: the page then moves by the least that shows the panel. What
+  // follows the panel in the verdict (a worked solution) is read by scrolling.
   useRevealAfterCommit(
     answered,
-    () => ({
-      bottom: actionsRef.current,
-      tops: [promptRef.current, controlRef.current, verdictRef.current],
-      focus: verdictRef.current,
-    }),
+    () => {
+      const actions = actionsRef.current;
+      const panel =
+        verdictRef.current?.querySelector<HTMLElement>('.feedback-panel') ?? verdictRef.current;
+      const panelIsFoot =
+        wide &&
+        panel !== null &&
+        actions !== null &&
+        panel.getBoundingClientRect().bottom > actions.getBoundingClientRect().bottom;
+      return {
+        bottom: panelIsFoot ? panel : actions,
+        tops: [promptRef.current, controlRef.current, verdictRef.current],
+        focus: verdictRef.current,
+      };
+    },
     { anyWidth: true }
   );
 

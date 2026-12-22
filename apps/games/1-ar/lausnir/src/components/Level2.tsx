@@ -1,12 +1,22 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
+  focusTarget,
   formatDecimal,
+  revealSpan,
   shuffleArray,
-  useArmedAfter,
   useIsPhone,
-  useItemTop,
-  useRevealAfterCommit,
+  useIsWide,
+  useScreenTop,
 } from '@shared/utils';
 
 import { ConcentrationComparison } from './StoichiometryVisualization';
@@ -104,25 +114,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Styrkurinn tvöfaldast (4,0 M)',
         isCorrect: false,
-        explanation: 'Nei - að bæta við vatni þynnir lausnina, eykur hana ekki.',
+        explanation: 'Að bæta við vatni þynnir lausnina, eykur hana ekki.',
       },
       {
         id: 'b',
         text: 'Styrkurinn helst óbreyttur (2,0 M)',
         isCorrect: false,
-        explanation: 'Nei - þegar rúmmál eykst en eindir haldast, lækkar styrkur.',
+        explanation: 'Þegar rúmmál eykst en eindir haldast, lækkar styrkur.',
       },
       {
         id: 'c',
         text: 'Styrkurinn helmingast (1,0 M)',
         isCorrect: true,
-        explanation: 'Rétt! Tvöfalt rúmmál með sama fjölda einda = helmingur styrks.',
+        explanation: 'Tvöfalt rúmmál með sama fjölda einda = helmingur styrks.',
       },
       {
         id: 'd',
         text: 'Styrkurinn verður núll (0 M)',
         isCorrect: false,
-        explanation: 'Nei - eindir hverfa ekki, þær dreifast bara á stærra rúmmál.',
+        explanation: 'Eindir hverfa ekki, þær dreifast bara á stærra rúmmál.',
       },
     ],
     concept: 'Við þynningu: eindir haldast, rúmmál eykst → styrkur minnkar í réttu hlutfalli.',
@@ -142,25 +152,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Styrkurinn eykst',
         isCorrect: true,
-        explanation: 'Rétt! Fleiri eindir í sama rúmmáli = hærri styrkur.',
+        explanation: 'Fleiri eindir í sama rúmmáli = hærri styrkur.',
       },
       {
         id: 'b',
         text: 'Styrkurinn minnkar',
         isCorrect: false,
-        explanation: 'Nei - að bæta við eindum eykur styrk, ekki minnkar.',
+        explanation: 'Að bæta við eindum eykur styrk, ekki minnkar.',
       },
       {
         id: 'c',
         text: 'Styrkurinn helst óbreyttur',
         isCorrect: false,
-        explanation: 'Nei - fleiri eindir í sama rúmmáli breytir styrknum.',
+        explanation: 'Fleiri eindir í sama rúmmáli breytir styrknum.',
       },
       {
         id: 'd',
         text: 'Lausnin verður ómöguleg',
         isCorrect: false,
-        explanation: 'Nei - þú getur bætt við efni að vissu marki (mettunarpunkti).',
+        explanation: 'Þú getur bætt við efni að vissu marki (mettunarpunkti).',
       },
     ],
     concept: 'Mólstyrkur = mól / L. Fleiri eindir í sama rúmmáli = hærri styrkur.',
@@ -179,25 +189,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Nákvæmlega 2,0 M (meðaltal)',
         isCorrect: true,
-        explanation: 'Rétt! Þegar rúmmálin eru jöfn er lokastyrkur meðaltal beggja.',
+        explanation: 'Þegar rúmmálin eru jöfn er lokastyrkur meðaltal beggja.',
       },
       {
         id: 'b',
         text: 'Nákvæmlega 4,0 M (summa)',
         isCorrect: false,
-        explanation: 'Nei - styrkur legst ekki saman svona. Eindir dreifast á heildarrúmmálið.',
+        explanation: 'Styrkur legst ekki saman svona. Eindir dreifast á heildarrúmmálið.',
       },
       {
         id: 'c',
         text: 'Nákvæmlega 3,0 M (hærri styrkurinn)',
         isCorrect: false,
-        explanation: 'Nei - veikari lausnin þynnir þá sterkari.',
+        explanation: 'Veikari lausnin þynnir þá sterkari.',
       },
       {
         id: 'd',
         text: 'Nákvæmlega 1,0 M (lægri styrkurinn)',
         isCorrect: false,
-        explanation: 'Nei - sterkari lausnin hækkar heildarstyrk.',
+        explanation: 'Sterkari lausnin hækkar heildarstyrk.',
       },
     ],
     concept:
@@ -218,26 +228,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Leysni eykst talsvert',
         isCorrect: false,
-        explanation: 'Nei - NaCl er óvenjulegt. Leysni þess breytist mjög lítið með hitastigi.',
+        explanation: 'NaCl er óvenjulegt. Leysni þess breytist mjög lítið með hitastigi.',
       },
       {
         id: 'b',
         text: 'Leysni eykst lítillega',
         isCorrect: true,
-        explanation:
-          'Rétt! NaCl fer úr 36 g/100g við 20°C í 38 g/100g við 80°C - bara ~6% aukning!',
+        explanation: 'NaCl fer úr 36 g/100g við 20°C í 38 g/100g við 80°C - bara ~6% aukning!',
       },
       {
         id: 'c',
         text: 'Leysni minnkar',
         isCorrect: false,
-        explanation: 'Nei - leysni NaCl minnkar ekki við hitun.',
+        explanation: 'Leysni NaCl minnkar ekki við hitun.',
       },
       {
         id: 'd',
         text: 'Leysni helst nákvæmlega óbreytt',
         isCorrect: false,
-        explanation: 'Nei - hún breytist aðeins, en minna en flest önnur efni.',
+        explanation: 'Hún breytist aðeins, en minna en flest önnur efni.',
       },
     ],
     concept:
@@ -258,26 +267,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Leysni eykst mikið (meira en tvöfaldast)',
         isCorrect: true,
-        explanation:
-          'Rétt! KNO₃ fer úr 32 g/100g við 20°C í 110 g/100g við 60°C - meira en þrefaldast!',
+        explanation: 'KNO₃ fer úr 32 g/100g við 20°C í 110 g/100g við 60°C - meira en þrefaldast!',
       },
       {
         id: 'b',
         text: 'Leysni eykst lítillega',
         isCorrect: false,
-        explanation: 'Nei - KNO₃ hefur eina hæstu hitabreytni í leysni. Hún eykst gríðarlega.',
+        explanation: 'KNO₃ hefur eina hæstu hitabreytni í leysni. Hún eykst gríðarlega.',
       },
       {
         id: 'c',
         text: 'Leysni minnkar',
         isCorrect: false,
-        explanation: 'Nei - fyrir flest fast efni eykst leysni við hitun.',
+        explanation: 'Fyrir flest fast efni eykst leysni við hitun.',
       },
       {
         id: 'd',
         text: 'Leysni helst óbreytt',
         isCorrect: false,
-        explanation: 'Nei - KNO₃ er þekkt fyrir mikla hitaháða leysni.',
+        explanation: 'KNO₃ er þekkt fyrir mikla hitaháða leysni.',
       },
     ],
     concept:
@@ -299,25 +307,25 @@ export const SCENARIOS: Scenario[] = [
         text: 'Meira CO₂ leysist upp',
         isCorrect: true,
         explanation:
-          'Rétt! Lofttegundir leysast betur í köldu vatni. Þess vegna helst kalt gos lengur kolsýrt!',
+          'Lofttegundir leysast betur í köldu vatni. Þess vegna helst kalt gos lengur kolsýrt!',
       },
       {
         id: 'b',
         text: 'Minna CO₂ leysist upp',
         isCorrect: false,
-        explanation: 'Nei - þetta á við um föst efni, ekki lofttegundir.',
+        explanation: 'Þetta á við um föst efni, ekki lofttegundir.',
       },
       {
         id: 'c',
         text: 'CO₂ innihald helst óbreytt',
         isCorrect: false,
-        explanation: 'Nei - hitastig hefur mikil áhrif á leysni lofttegunda.',
+        explanation: 'Hitastig hefur mikil áhrif á leysni lofttegunda.',
       },
       {
         id: 'd',
         text: 'Allt CO₂ gufar upp',
         isCorrect: false,
-        explanation: 'Nei - kæling hjálpar að halda CO₂ í vatninu.',
+        explanation: 'Kæling hjálpar að halda CO₂ í vatninu.',
       },
     ],
     concept: 'Lofttegundir (eins og CO₂, O₂) leysast BETUR í köldu vatni - öfugt við föst efni!',
@@ -338,25 +346,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Styrkurinn helmingast (0,25 M)',
         isCorrect: false,
-        explanation: 'Nei - minna rúmmál með sama fjölda einda = hærri styrkur.',
+        explanation: 'Minna rúmmál með sama fjölda einda = hærri styrkur.',
       },
       {
         id: 'b',
         text: 'Styrkurinn tvöfaldast (1,0 M)',
         isCorrect: true,
-        explanation: 'Rétt! Helmingur rúmmáls með sama fjölda einda = tvöfaldur styrkur.',
+        explanation: 'Helmingur rúmmáls með sama fjölda einda = tvöfaldur styrkur.',
       },
       {
         id: 'c',
         text: 'Styrkurinn helst óbreyttur',
         isCorrect: false,
-        explanation: 'Nei - minna rúmmál þýðir meiri þéttleika einda.',
+        explanation: 'Minna rúmmál þýðir meiri þéttleika einda.',
       },
       {
         id: 'd',
         text: 'Saltið gufar líka upp',
         isCorrect: false,
-        explanation: 'Nei - salt (NaCl) gufar ekki upp við venjulegt hitastig.',
+        explanation: 'Salt (NaCl) gufar ekki upp við venjulegt hitastig.',
       },
     ],
     concept: 'Uppgufun er andstæða þynningar: rúmmál minnkar en eindir haldast → styrkur eykst.',
@@ -375,25 +383,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Súrefni í vatninu minnkar',
         isCorrect: true,
-        explanation: 'Rétt! Lofttegundir leysast verr í heitu vatni. Þetta getur skaðað fiska!',
+        explanation: 'Lofttegundir leysast verr í heitu vatni. Þetta getur skaðað fiska!',
       },
       {
         id: 'b',
         text: 'Súrefni í vatninu eykst',
         isCorrect: false,
-        explanation: 'Nei - lofttegundir leysast VERR í heitu vatni, ekki betur.',
+        explanation: 'Lofttegundir leysast VERR í heitu vatni, ekki betur.',
       },
       {
         id: 'c',
         text: 'Súrefni helst óbreytt',
         isCorrect: false,
-        explanation: 'Nei - hitastig hefur mikil áhrif á leysni lofttegunda.',
+        explanation: 'Hitastig hefur mikil áhrif á leysni lofttegunda.',
       },
       {
         id: 'd',
         text: 'Fiskar þurfa ekki súrefni',
         isCorrect: false,
-        explanation: 'Nei - fiskar anda súrefni sem leyst er í vatninu!',
+        explanation: 'Fiskar anda súrefni sem leyst er í vatninu!',
       },
     ],
     concept:
@@ -414,25 +422,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Tvöfalda rúmmálið',
         isCorrect: false,
-        explanation: 'Nei - tvöfalt rúmmál gefur 3,0 M (helmingur), ekki 2,0 M.',
+        explanation: 'Tvöfalt rúmmál gefur 3,0 M (helmingur), ekki 2,0 M.',
       },
       {
         id: 'b',
         text: 'Þrífalda rúmmálið',
         isCorrect: true,
-        explanation: 'Rétt! 6,0 M ÷ 3 = 2,0 M. Þrefalda rúmmálið = þriðjungur styrks.',
+        explanation: '6,0 M ÷ 3 = 2,0 M. Þrefalda rúmmálið = þriðjungur styrks.',
       },
       {
         id: 'c',
         text: 'Sexfalda rúmmálið',
         isCorrect: false,
-        explanation: 'Nei - það myndi gefa 1,0 M (of þunnt).',
+        explanation: 'Það myndi gefa 1,0 M (of þunnt).',
       },
       {
         id: 'd',
         text: 'Bæta við jafn miklu vatni',
         isCorrect: false,
-        explanation: 'Nei - það tvöfaldar rúmmálið og gefur 3,0 M.',
+        explanation: 'Það tvöfaldar rúmmálið og gefur 3,0 M.',
       },
     ],
     concept: 'Til að þynna um ákveðið hlutfall þarftu að margfalda rúmmálið um sama hlutfall.',
@@ -451,26 +459,25 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Já, miklu meira',
         isCorrect: true,
-        explanation:
-          'Rétt! Sykur fer úr 204 g/100g við 20°C í 362 g/100g við 80°C - næstum tvöfaldast!',
+        explanation: 'Sykur fer úr 204 g/100g við 20°C í 362 g/100g við 80°C - næstum tvöfaldast!',
       },
       {
         id: 'b',
         text: 'Já, aðeins meira',
         isCorrect: false,
-        explanation: 'Nei - sykur hefur mikla hitabreytni í leysni, ekki litla.',
+        explanation: 'Sykur hefur mikla hitabreytni í leysni, ekki litla.',
       },
       {
         id: 'c',
         text: 'Nei, leysni helst óbreytt',
         isCorrect: false,
-        explanation: 'Nei - sykur leysist mun betur í heitu vatni.',
+        explanation: 'Sykur leysist mun betur í heitu vatni.',
       },
       {
         id: 'd',
         text: 'Nei, sykurinn brennur',
         isCorrect: false,
-        explanation: 'Nei - við 80°C er sykurinn enn langt frá brennslumarki.',
+        explanation: 'Við 80°C er sykurinn enn langt frá brennslumarki.',
       },
     ],
     concept:
@@ -497,28 +504,28 @@ export const SCENARIOS: Scenario[] = [
         text: 'Um 168 g falla út sem kristallar',
         isCorrect: true,
         explanation:
-          'Rétt! Við 100°C leysast 246 g/100g, svo 200 g haldast uppleyst. Við 20°C leysast aðeins 32 g/100g — mismunurinn, 200 - 32 = 168 g, fellur út.',
+          'Við 100°C leysast 246 g/100g, svo 200 g haldast uppleyst. Við 20°C leysast aðeins 32 g/100g — mismunurinn, 200 - 32 = 168 g, fellur út.',
       },
       {
         id: 'b',
         text: 'Ekkert gerist, lausnin helst óbreytt',
         isCorrect: false,
         explanation:
-          'Nei - leysni KNO₃ hrynur við kælingu, úr 246 g/100g niður í 32 g/100g. Vatnið rúmar einfaldlega ekki 200 g við 20°C.',
+          'Leysni KNO₃ hrynur við kælingu, úr 246 g/100g niður í 32 g/100g. Vatnið rúmar einfaldlega ekki 200 g við 20°C.',
       },
       {
         id: 'c',
         text: 'Um 32 g falla út',
         isCorrect: false,
         explanation:
-          'Nei - 32 g er það sem helst uppleyst við 20°C, ekki það sem fellur út. Það sem fellur út er afgangurinn: 200 - 32.',
+          '32 g er það sem helst uppleyst við 20°C, ekki það sem fellur út. Það sem fellur út er afgangurinn: 200 - 32.',
       },
       {
         id: 'd',
         text: 'Vatnið gufar upp og skilur saltið eftir',
         isCorrect: false,
         explanation:
-          'Nei - lausnin er að kólna, ekki hitna. Vatnsmagnið helst óbreytt; það er leysnin sem breytist.',
+          'Lausnin er að kólna, ekki hitna. Vatnsmagnið helst óbreytt; það er leysnin sem breytist.',
       },
     ],
     concept:
@@ -540,27 +547,27 @@ export const SCENARIOS: Scenario[] = [
         text: 'Hluti þess fellur út og sest sem skán á heitasta flötinn',
         isCorrect: true,
         explanation:
-          'Rétt! Leysni CaSO₄ minnkar við hitun, úr 0,21 g/100g við 40°C í 0,16 g/100g við 80°C. Umframefnið sest þar sem heitast er — þess vegna kalkar á hitaelementum.',
+          'Leysni CaSO₄ minnkar við hitun, úr 0,21 g/100g við 40°C í 0,16 g/100g við 80°C. Umframefnið sest þar sem heitast er — þess vegna kalkar á hitaelementum.',
       },
       {
         id: 'b',
         text: 'Meira leysist upp, eins og hjá flestum söltum',
         isCorrect: false,
         explanation:
-          'Nei - CaSO₄ er einmitt undantekningin. Flest föst efni leysast betur við hitun; CaSO₄ gerir það ekki.',
+          'CaSO₄ er einmitt undantekningin. Flest föst efni leysast betur við hitun; CaSO₄ gerir það ekki.',
       },
       {
         id: 'c',
         text: 'Ekkert breytist',
         isCorrect: false,
         explanation:
-          'Nei - leysnin fer úr 0,21 í 0,16 g/100g. Munurinn er lítill í grömmum en hann er raunverulegur og safnast upp með tímanum.',
+          'Leysnin fer úr 0,21 í 0,16 g/100g. Munurinn er lítill í grömmum en hann er raunverulegur og safnast upp með tímanum.',
       },
       {
         id: 'd',
         text: 'Það breytist í gas og hverfur',
         isCorrect: false,
-        explanation: 'Nei - CaSO₄ er fast salt. Það gufar ekki upp við 80°C.',
+        explanation: 'CaSO₄ er fast salt. Það gufar ekki upp við 80°C.',
       },
     ],
     concept:
@@ -734,106 +741,146 @@ interface Level2Props {
   onBack: () => void;
 }
 
+const TITLE = 'Stig 2: Rökstuðningur';
+
+const GREY =
+  'rounded-lg bg-warm-200 px-4 py-2 text-sm font-semibold text-warm-800 transition-colors hover:bg-warm-300 pointer-coarse:min-h-11';
+
+/**
+ * Stig 2 — twelve "what happens if…" questions in one practice run
+ * (`docs/game-ux-standard.md`), ending in `N af M rétt`. No calculating: the
+ * student reasons from particles and volume, or from a solubility curve.
+ *
+ * A wrong first try is given the reason its own option fails and nothing
+ * else: the "after" picture stays a question mark, since it is the answer
+ * drawn. A right second try counts. The right option, the key idea and the
+ * summary of the change are shown with a right answer and after a second
+ * wrong one.
+ *
+ * `Kanna leysni` is the level's own control, in grey: it opens the solubility
+ * curves over the question, to read an answer off rather than recall it.
+ */
 export function Level2({ onComplete, onBack }: Level2Props) {
-  const [currentScenario, setCurrentScenario] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
-  const [completed, setCompleted] = useState<number[]>([]);
+  const run = usePracticeRun(SCENARIOS.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [retries, setRetries] = useState(0);
+  // Counts runs, so `Æfa aftur` deals each question's options afresh.
+  const [round, setRound] = useState(0);
   const [showExplorer, setShowExplorer] = useState(false);
   const [explorerTemp, setExplorerTemp] = useState(25);
   const [selectedCompounds, setSelectedCompounds] = useState<string[]>(['KNO₃', 'NaCl', 'CO₂']);
 
-  const scenario = SCENARIOS[currentScenario];
-
-  // "Næsta spurning" is at the bottom of a card that, with every option's
-  // explanation open, is two phone screens tall. The next scenario's setup
-  // and picture would otherwise start above the screen. The card's top comes
-  // back into view, as it always has at every width (`anyWidth`; no gap, as
-  // with the scrollIntoView this replaces), and focus moves to the new
-  // scenario (`data-item-start`), because the Næsta that was pressed has
-  // unmounted.
-  const scenarioRef = useItemTop<HTMLDivElement>(currentScenario, { anyWidth: true, gap: 0 });
-  const questionRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-  const submitRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  const explorerButtonRef = useRef<HTMLButtonElement>(null);
+  const explorerHeadingRef = useRef<HTMLHeadingElement>(null);
   const phoneLayout = useIsPhone();
+  const wide = useIsWide();
 
-  // After "Staðfesta svar", focus moves to the result, not to Næsta (a second
-  // Enter then does nothing), and a phone shows Næsta with as much as fits
-  // above it: the question, else the student's own choice, else the verdict.
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [
-      questionRef.current,
-      optionsRef.current?.querySelector('[data-chosen]') ?? null,
-      resultRef.current,
-    ],
-    focus: resultRef.current,
-  }));
+  // The practice and its result each replace the screen: it opens at its heading.
+  useScreenTop(done ? 'done' : 'play', { anyWidth: true });
+
+  // The result is recorded as its screen opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   // Opening the hint removes the button that opened it, so focus moves to the
-  // hint itself, and a phone keeps "Staðfesta svar" on screen with it.
-  useRevealAfterCommit(showHint && !showResult, () => ({
-    bottom: submitRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
+  // hint itself, and a phone keeps Athuga on screen with it.
+  useEffect(() => {
+    if (!showHint) return;
+    const id = requestAnimationFrame(() => {
+      const actions = cardRef.current?.querySelector<HTMLElement>('[data-practice-actions]');
+      revealSpan(actions ?? null, [hintRef.current]);
+      focusTarget(hintRef.current);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [showHint]);
 
-  // A press within 400 ms of Næsta appearing is dropped, so the second tap of a
-  // double tap on "Staðfesta svar" cannot skip the feedback.
-  const armed = useArmedAfter(400, `${currentScenario}:${showResult}`);
+  // The explorer opens over the question: focus goes into it, and comes back
+  // to the button that opened it.
+  const explorerWasOpen = useRef(false);
+  useEffect(() => {
+    if (showExplorer) focusTarget(explorerHeadingRef.current);
+    else if (explorerWasOpen.current) explorerButtonRef.current?.focus();
+    explorerWasOpen.current = showExplorer;
+  }, [showExplorer]);
 
-  // Shuffle options for current scenario - memoize to keep stable during scenario
-  const shuffledOptions = useMemo(() => {
-    const shuffled = shuffleArray(scenario.options);
-    // Assign new sequential IDs (a, b, c, d) after shuffling
-    return shuffled.map((opt, idx) => ({
-      ...opt,
-      id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when scenario index changes
-  }, [currentScenario, scenario.options]);
+  const scenario = SCENARIOS[Math.min(index, SCENARIOS.length - 1)];
 
-  const selectedOption = shuffledOptions.find((o) => o.id === selectedAnswer);
-  const isCorrect = selectedOption?.isCorrect ?? false;
+  // The options are dealt once per question and run, and lettered by place.
+  const options = useMemo(
+    () =>
+      shuffleArray(scenario.options).map((opt, i) => ({
+        ...opt,
+        id: String.fromCharCode(97 + i), // 'a', 'b', 'c', 'd'
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dealt afresh for each question and each run
+    [index, round, scenario.options]
+  );
 
-  const handleSubmit = useCallback(() => {
-    if (!selectedAnswer) return;
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={correctCount}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          setSelected(null);
+          setShowHint(false);
+          setRound((n) => n + 1);
+          run.restart();
+        }}
+      />
+    );
+  }
 
-    setShowResult(true);
-    if (isCorrect) {
-      setCompleted((prev) => [...prev, scenario.id]);
-    }
-  }, [selectedAnswer, isCorrect, scenario.id]);
+  const chosen = options.find((o) => o.id === selected);
+  const right = options.find((o) => o.isCorrect)!;
+  const known = run.isRight || run.showAnswer;
 
-  const handleNext = useCallback(() => {
-    if (currentScenario < SCENARIOS.length - 1) {
-      setShowHint(false);
-      setCurrentScenario((prev) => prev + 1);
-      setSelectedAnswer(null);
-      setShowResult(false);
-    } else {
-      // `completed` already holds this scenario if it was right: handleSubmit
-      // added it when the answer was checked. Each answer is one try, and the
-      // right option is shown only after it, so every right one counts.
-      onComplete(completed.length, SCENARIOS.length);
-    }
-  }, [currentScenario, completed, onComplete]);
+  const check = () => {
+    if (!chosen) return;
+    run.check(chosen.isCorrect);
+  };
+  const retry = () => {
+    setSelected(null);
+    run.retry();
+    setRetries((n) => n + 1);
+  };
+  const next = () => {
+    setSelected(null);
+    setShowHint(false);
+    run.next();
+  };
 
-  const allComplete = currentScenario === SCENARIOS.length - 1 && showResult;
+  // The panel prints the verdict itself, `Rétt!` or `Rangt`; this is the reason
+  // under it. A first wrong try is given the reason its own option fails,
+  // never the answer.
+  const explanation = !chosen
+    ? ''
+    : run.isRight
+      ? chosen.explanation
+      : run.showAnswer
+        ? `${chosen.explanation}\nRétt svar: ${right.text}. ${right.explanation}`
+        : chosen.explanation;
 
   // The Kanna modal's compound choice.
   const compoundPicker = (
     <div className="mb-4 phone:mb-0">
-      <div className="text-sm font-semibold text-warm-700 mb-2">Veldu efni til að skoða:</div>
+      <div className="mb-2 text-sm font-semibold text-warm-700">Veldu efni til að skoða:</div>
       <div className="flex flex-wrap gap-2">
         {SOLUBILITY_DATA.map((compound) => (
           <button
             key={compound.formula}
+            type="button"
+            aria-pressed={selectedCompounds.includes(compound.formula)}
             onClick={() => {
               setSelectedCompounds((prev) =>
                 prev.includes(compound.formula)
@@ -841,7 +888,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   : [...prev, compound.formula]
               );
             }}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
+            className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
               selectedCompounds.includes(compound.formula)
                 ? 'text-white'
                 : 'bg-warm-100 text-warm-700 hover:bg-warm-200'
@@ -861,315 +908,211 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header. On a phone it is tighter (design P4): the title on its own
-            line, the tagline for screen readers only, and the controls and
-            smaller counters on one row below it. */}
-        <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 phone:px-3 phone:py-2 phone:mb-3">
-          <div className="flex justify-between items-center flex-wrap gap-4 phone:gap-x-3 phone:gap-y-1">
-            <div className="phone:min-w-0">
-              <h1 className="text-2xl md:text-3xl font-bold text-green-600 phone:text-base">
-                Lausnir - Stig 2
-              </h1>
-              <p className="text-sm text-warm-600 phone:sr-only">
-                Spáðu fyrir um breytingar - ENGIR útreikningar!
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-lg'}`}>
+      <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+      <div ref={cardRef} className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={`${round}:${index}`}
+          answered={answered}
+          retries={retries}
+          retryFocus={() => optionsRef.current}
+          prompt={
+            <>
+              <p className="text-sm font-semibold text-warm-500">{scenario.title}</p>
+              <p className="mt-1 rounded-lg bg-warm-50 px-3 py-2 text-warm-800">{scenario.setup}</p>
+
+              {/* The picture. Its "after" half is the answer drawn, so it stays
+                  a question mark until the answer is right or has been given. */}
+              {scenario.type === 'concentration' ? (
+                <BeforeAfterVisual
+                  before={scenario.visualBefore}
+                  after={scenario.visualAfter}
+                  showAfter={known}
+                />
+              ) : (
+                <TemperatureComparison
+                  compound={scenario.compound}
+                  tempBefore={scenario.tempBefore}
+                  tempAfter={scenario.tempAfter}
+                  showAfter={known}
+                />
+              )}
+            </>
+          }
+          control={
+            <>
+              {/* The question sits with its options: on a laptop that is the
+                  right-hand column, beside the picture it asks about. */}
+              <p
+                id="lausnir-l2-question"
+                className="mb-3 text-lg font-semibold text-warm-800 phone:mb-2"
+              >
+                {scenario.question}
               </p>
-            </div>
-
-            <div className="flex flex-wrap gap-x-3 gap-y-2 sm:gap-4 items-center phone:gap-x-3">
-              <button
-                onClick={onBack}
-                className="whitespace-nowrap text-warm-600 hover:text-warm-800 text-sm pointer-coarse:py-3 pointer-coarse:-my-3 pointer-coarse:px-2 pointer-coarse:-mx-2"
-              >
-                ← Til baka
-              </button>
-              <button
-                onClick={() => setShowExplorer(true)}
-                className="whitespace-nowrap bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1 rounded-lg text-sm font-medium transition-colors pointer-coarse:min-h-11 phone:px-2"
-                title="Kanna leysni"
-              >
-                🔬 Kanna
-              </button>
-              {/* How far along, not how many right: no running score inside a
-                  level (decision 58 (b)); the count is on the menu after. */}
-              <div className="text-center">
-                <div className="text-xl font-bold text-blue-600 phone:text-base">
-                  {currentScenario + (showResult ? 1 : 0)}/{SCENARIOS.length}
-                </div>
-                <div className="text-xs text-warm-600">Lokið</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Progress bar */}
-          <div className="mt-4 bg-warm-200 rounded-full h-2 phone:mt-2 phone:h-1.5">
-            <div
-              className="bg-green-500 h-2 rounded-full transition-all duration-500 phone:h-1.5"
-              style={{
-                width: `${((currentScenario + (showResult ? 1 : 0)) / SCENARIOS.length) * 100}%`,
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Scenario card */}
-        <div
-          ref={scenarioRef}
-          className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3"
-        >
-          <div className="mb-6 phone:mb-3">
-            <div
-              data-item-start
-              className="inline-block bg-green-100 px-4 py-2 rounded-full text-sm font-semibold text-green-800 mb-2 phone:px-3 phone:py-1"
-            >
-              Atburðarás {currentScenario + 1}: {scenario.title}
-            </div>
-
-            {/* Setup */}
-            <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:px-3 phone:py-2 phone:mb-2">
-              <p className="text-lg text-warm-800 phone:text-base">{scenario.setup}</p>
-            </div>
-
-            {/* Visual representation - depends on scenario type */}
-            {scenario.type === 'concentration' ? (
-              <BeforeAfterVisual
-                before={scenario.visualBefore}
-                after={scenario.visualAfter}
-                showAfter={showResult}
-              />
-            ) : (
-              <TemperatureComparison
-                compound={scenario.compound}
-                tempBefore={scenario.tempBefore}
-                tempAfter={scenario.tempAfter}
-                showAfter={showResult}
-              />
-            )}
-
-            {/* Question */}
-            <div
-              ref={questionRef}
-              className="text-xl font-semibold text-warm-800 mb-4 phone:text-lg phone:mb-2"
-            >
-              {scenario.question}
-            </div>
-
-            {/* Hint display */}
-            {showHint && (
-              <div
-                ref={hintRef}
-                className="mb-4 bg-yellow-50 border-2 border-yellow-300 p-4 rounded-xl phone:p-3 phone:mb-0"
-              >
-                <h4 className="font-semibold text-yellow-800 mb-1">💡 Vísbending:</h4>
-                <p className="text-yellow-900">{scenario.hint}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Options */}
-          <div ref={optionsRef} className="space-y-3 mb-6 phone:space-y-2 phone:mb-3">
-            {shuffledOptions.map((option) => {
-              let bgColor = 'bg-white hover:bg-warm-50';
-              let borderColor = 'border-warm-200';
-              let textColor = 'text-warm-800';
-
-              if (selectedAnswer === option.id && !showResult) {
-                bgColor = 'bg-green-50';
-                borderColor = 'border-green-500';
-              }
-
-              if (showResult) {
-                if (option.isCorrect) {
-                  bgColor = 'bg-green-100';
-                  borderColor = 'border-green-500';
-                  textColor = 'text-green-800';
-                } else if (selectedAnswer === option.id) {
-                  bgColor = 'bg-red-100';
-                  borderColor = 'border-red-500';
-                  textColor = 'text-red-800';
-                }
-              }
-
-              return (
-                <button
-                  key={option.id}
-                  data-chosen={selectedAnswer === option.id ? '' : undefined}
-                  aria-pressed={selectedAnswer === option.id}
-                  onClick={() => !showResult && setSelectedAnswer(option.id)}
-                  disabled={showResult}
-                  className={`w-full p-4 phone:px-3 phone:py-2.5 rounded-xl border-2 text-left transition-all ${bgColor} ${borderColor} ${textColor} ${showResult ? 'cursor-default' : 'cursor-pointer'}`}
+              {showHint && (
+                <p
+                  ref={hintRef}
+                  className="mb-3 rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 phone:mb-2 phone:p-2"
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="font-bold text-lg">{option.id.toUpperCase()}.</span>
-                    <span className="flex-1">{option.text}</span>
-                  </div>
-                  {showResult && (
-                    <div
-                      className={`mt-2 text-sm ${option.isCorrect ? 'text-green-700' : 'text-warm-600'}`}
-                    >
-                      {option.explanation}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Result and concept */}
-          {showResult && (
-            // The region focus moves to after "Staðfesta svar", named by its
-            // verdict.
-            <div
-              ref={resultRef}
-              role="group"
-              tabIndex={-1}
-              aria-labelledby="lausnir-l2-verdict"
-              className={`p-3 sm:p-4 rounded-xl mb-6 phone:mb-3 ${isCorrect ? 'bg-green-50 border-2 border-green-400' : 'bg-yellow-50 border-2 border-yellow-400'}`}
-            >
-              <div id="lausnir-l2-verdict" className="text-xl font-bold mb-2 phone:mb-1">
-                {isCorrect ? '✓ Rétt!' : '✗ Ekki alveg rétt'}
+                  <span className="font-semibold">Vísbending:</span> {scenario.hint}
+                </p>
+              )}
+              <div
+                ref={optionsRef}
+                role="radiogroup"
+                tabIndex={-1}
+                aria-labelledby="lausnir-l2-question"
+                className="grid gap-2 outline-none"
+              >
+                {options.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected === option.id}
+                    disabled={answered}
+                    onClick={() => setSelected(option.id)}
+                    className={`flex min-h-11 items-start gap-2 rounded-lg border-2 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed ${
+                      selected === option.id
+                        ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                        : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
+                    } ${
+                      // Once the verdict shows, a phone keeps only the option that was picked.
+                      answered && selected !== option.id ? 'phone:hidden' : ''
+                    }`}
+                  >
+                    <span className="font-bold">{option.id.toUpperCase()}.</span>
+                    <span className="min-w-0 flex-1">{option.text}</span>
+                  </button>
+                ))}
               </div>
-              <div className="text-warm-700 mb-4 phone:mb-2">
-                <strong>Lykilhugtak:</strong> {scenario.concept}
-              </div>
+            </>
+          }
+          verdict={
+            answered ? (
+              <div className="space-y-3 phone:space-y-2">
+                <FeedbackPanel
+                  key={`${index}-${run.attempts}`}
+                  feedback={{ isCorrect: run.isRight, explanation }}
+                  config={{ showExplanation: true }}
+                />
+                {known && (
+                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 phone:p-2">
+                    <p className="text-sm text-warm-800">
+                      <strong>Lykilhugtak:</strong> {scenario.concept}
+                    </p>
 
-              {/* Visual comparison - depends on scenario type */}
-              <div className="mt-4 p-3 sm:p-4 bg-white rounded-xl phone:mt-2">
-                <div className="text-sm font-semibold text-warm-600 text-center mb-3">
-                  Samantekt á breytingum:
-                </div>
-                {scenario.type === 'concentration' ? (
-                  <ConcentrationComparison
-                    before={{
-                      molecules: particlesIn(scenario.visualBefore),
-                      volumeML: scenario.visualBefore.volumeML,
-                    }}
-                    after={{
-                      molecules: particlesIn(scenario.visualAfter),
-                      volumeML: scenario.visualAfter.volumeML,
-                    }}
-                    showParticles={true}
-                    animate={false}
-                  />
-                ) : (
-                  <div className="text-center">
-                    <div className="flex justify-center items-center gap-4 text-lg">
-                      <span className="font-mono bg-blue-100 px-3 py-1 rounded">
-                        {scenario.tempBefore}°C
-                      </span>
-                      <span className="text-warm-400">→</span>
-                      <span className="font-mono bg-red-100 px-3 py-1 rounded">
-                        {scenario.tempAfter}°C
-                      </span>
-                    </div>
-                    <div className="mt-3 text-sm text-warm-700">
-                      {scenario.compound.type === 'gas' ? (
-                        <span>
-                          Lofttegundir leysast{' '}
-                          {scenario.tempAfter < scenario.tempBefore ? 'betur' : 'verr'} við{' '}
-                          {scenario.tempAfter < scenario.tempBefore ? 'lægra' : 'hærra'} hitastig
-                        </span>
+                    {/* The change in numbers: particles and volume, or the two temperatures. */}
+                    <div className="mt-3 rounded-lg bg-white p-3 phone:mt-2 phone:p-2">
+                      <div className="mb-3 text-center text-sm font-semibold text-warm-600 phone:mb-2">
+                        Samantekt á breytingum:
+                      </div>
+                      {scenario.type === 'concentration' ? (
+                        <ConcentrationComparison
+                          before={{
+                            molecules: particlesIn(scenario.visualBefore),
+                            volumeML: scenario.visualBefore.volumeML,
+                          }}
+                          after={{
+                            molecules: particlesIn(scenario.visualAfter),
+                            volumeML: scenario.visualAfter.volumeML,
+                          }}
+                          showParticles={true}
+                          animate={false}
+                        />
                       ) : (
-                        <span>
-                          Flest föst efni leysast{' '}
-                          {scenario.tempAfter > scenario.tempBefore ? 'betur' : 'verr'} við{' '}
-                          {scenario.tempAfter > scenario.tempBefore ? 'hærra' : 'lægra'} hitastig
-                        </span>
+                        <div className="text-center">
+                          <div className="flex items-center justify-center gap-4 text-lg">
+                            <span className="rounded bg-warm-100 px-3 py-1 font-mono">
+                              {scenario.tempBefore}°C
+                            </span>
+                            <span className="text-warm-400">→</span>
+                            <span className="rounded bg-warm-100 px-3 py-1 font-mono">
+                              {scenario.tempAfter}°C
+                            </span>
+                          </div>
+                          <div className="mt-3 text-sm text-warm-700 phone:mt-2">
+                            {scenario.compound.type === 'gas' ? (
+                              <span>
+                                Lofttegundir leysast{' '}
+                                {scenario.tempAfter < scenario.tempBefore ? 'betur' : 'verr'} við{' '}
+                                {scenario.tempAfter < scenario.tempBefore ? 'lægra' : 'hærra'}{' '}
+                                hitastig
+                              </span>
+                            ) : (
+                              <span>
+                                Flest föst efni leysast{' '}
+                                {scenario.tempAfter > scenario.tempBefore ? 'betur' : 'verr'} við{' '}
+                                {scenario.tempAfter > scenario.tempBefore ? 'hærra' : 'lægra'}{' '}
+                                hitastig
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       )}
                     </div>
                   </div>
                 )}
               </div>
-            </div>
-          )}
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              canCheck={selected !== null}
+              secondary={!showHint ? <HintButton onClick={() => setShowHint(true)} /> : undefined}
+            />
+          }
+        />
+      </div>
 
-          {/* Action button. On a phone the hint and "Staðfesta svar" share a
-              row. "Staðfesta svar" and Næsta are two elements (keyed), never
-              one relabelled button, and Næsta ignores a press within 400 ms of
-              appearing. */}
-          <div className="flex flex-col items-center phone:flex-row phone:flex-wrap phone:justify-center phone:gap-2">
-            {!showResult ? (
-              <>
-                {!showHint && (
-                  <button
-                    key="hint"
-                    onClick={() => setShowHint(true)}
-                    className="mb-3 text-sm px-4 py-2 rounded-full bg-yellow-100 hover:bg-yellow-200 text-yellow-700 font-medium transition-colors pointer-coarse:min-h-11 phone:mb-0"
-                  >
-                    💡 Vísbending
-                  </button>
-                )}
-                <button
-                  key="submit"
-                  ref={submitRef}
-                  onClick={handleSubmit}
-                  disabled={!selectedAnswer}
-                  className={`px-8 py-3 rounded-xl font-bold transition-colors ${
-                    selectedAnswer
-                      ? 'bg-green-500 hover:bg-green-600 text-white'
-                      : 'bg-warm-200 text-warm-500 cursor-not-allowed'
-                  }`}
-                >
-                  Staðfesta svar
-                </button>
-              </>
-            ) : (
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(handleNext)}
-                className="px-8 py-3 rounded-xl font-bold bg-green-500 hover:bg-green-600 text-white transition-colors"
-              >
-                {allComplete ? 'Ljúka Stigi 2 →' : 'Næsta spurning →'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Scenario navigation */}
-        {/* Twelve 32 px dots need 472 px; on a phone they wrap into two rows
-            of six instead of being squeezed. */}
-        <div className="mt-6 mx-auto max-w-60 sm:max-w-none flex flex-wrap justify-center gap-2 phone:mt-3">
-          {SCENARIOS.map((s, i) => (
-            <div
-              key={s.id}
-              className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
-                completed.includes(s.id)
-                  ? 'bg-green-500 text-white'
-                  : i === currentScenario
-                    ? 'bg-green-200 text-green-800 border-2 border-green-500'
-                    : i < currentScenario
-                      ? 'bg-red-200 text-red-800'
-                      : 'bg-warm-200 text-warm-600'
-              }`}
-            >
-              {completed.includes(s.id) ? '✓' : i + 1}
-            </div>
-          ))}
-        </div>
+      {/* The level's own control, in grey: the solubility curves, to read from. */}
+      <div className="mt-4 flex justify-center phone:mt-3">
+        <button
+          ref={explorerButtonRef}
+          type="button"
+          onClick={() => setShowExplorer(true)}
+          className={GREY}
+        >
+          Kanna leysni
+        </button>
       </div>
 
       {/* Temperature Explorer Modal */}
       {showExplorer && (
         // Full screen on a phone (design §3, Modal).
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-2 sm:p-4 z-50 phone:p-0">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto phone:max-h-[100dvh] phone:h-[100dvh] phone:rounded-none phone:max-w-none">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 phone:p-0">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lausnir-l2-explorer"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl phone:h-[100dvh] phone:max-h-[100dvh] phone:max-w-none phone:rounded-none"
+          >
             <div className="p-4 sm:p-6 phone:p-3">
-              <div className="flex justify-between items-center gap-2 mb-4 phone:mb-2">
-                <h2 className="text-2xl font-bold text-purple-700 phone:text-xl">
-                  🔬 Könnun á leysni
+              <div className="mb-4 flex items-center justify-between gap-2 phone:mb-2">
+                <h2
+                  ref={explorerHeadingRef}
+                  id="lausnir-l2-explorer"
+                  tabIndex={-1}
+                  className="text-2xl font-bold text-warm-800 outline-none phone:text-xl"
+                >
+                  Kanna leysni
                 </h2>
                 <button
+                  type="button"
                   onClick={() => setShowExplorer(false)}
                   aria-label="Loka"
-                  className="shrink-0 text-warm-500 hover:text-warm-700 text-2xl pointer-coarse:min-w-11 pointer-coarse:min-h-11"
+                  className="shrink-0 text-2xl text-warm-500 hover:text-warm-700 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 >
                   ×
                 </button>
               </div>
 
-              <p className="text-warm-600 mb-4 phone:mb-2 phone:text-sm">
+              <p className="mb-4 text-warm-600 phone:mb-2 phone:text-sm">
                 Dragðu sleðann til að sjá hvernig hitastig hefur áhrif á leysni mismunandi efna.
                 Taktu eftir muninum á föstum efnum og lofttegundum!
               </p>
@@ -1190,9 +1133,9 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               {phoneLayout && <div className="mt-3">{compoundPicker}</div>}
 
               {/* Key insight */}
-              <div className="mt-4 bg-purple-50 p-4 rounded-xl phone:mt-3 phone:p-3">
-                <h3 className="font-bold text-purple-800 mb-2">Lykilatriði</h3>
-                <ul className="text-sm text-purple-900 space-y-1">
+              <div className="mt-4 rounded-xl bg-warm-50 p-4 phone:mt-3 phone:p-3">
+                <h3 className="mb-2 font-bold text-warm-800">Lykilatriði</h3>
+                <ul className="space-y-1 text-sm text-warm-800">
                   <li>
                     • <strong>Föst efni:</strong> Flest leysast betur við hærra hitastig (KNO₃,
                     sykur)
@@ -1211,10 +1154,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowExplorer(false)}
-                className="mt-4 w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 rounded-xl transition-colors"
+                className={`mt-4 w-full py-3 ${GREY}`}
               >
-                Loka og halda áfram
+                Loka
               </button>
             </div>
           </div>
