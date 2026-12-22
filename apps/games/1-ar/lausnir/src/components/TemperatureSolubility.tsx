@@ -513,10 +513,13 @@ export function TemperatureComparison({
 
       {showAfter && (
         // On a phone there is no room beside the two beakers, so the summary
-        // takes its own line below them.
-        <div className="w-full text-center sm:w-auto sm:text-left sm:ml-4 bg-warm-50 p-3 rounded-lg text-sm">
+        // takes its own line below them. Elsewhere it is narrow enough to stay
+        // beside them in half a laptop's width, where a line of its own pushed
+        // the verdict off the screen. Its numbers are not a verdict, so they
+        // are not green or red (`docs/game-ux-standard.md`).
+        <div className="w-full text-center sm:w-auto sm:max-w-40 sm:text-left bg-warm-50 p-3 rounded-lg text-sm">
           <div className="font-semibold text-warm-700 mb-1">Breyting:</div>
-          <div className={solAfter > solBefore ? 'text-green-600' : 'text-red-600'}>
+          <div className="font-semibold text-warm-800">
             {formatSolubility(solBefore)} → {formatSolubility(solAfter)} g/100g
             <br />({solAfter > solBefore ? '+' : ''}
             {formatDecimal(((solAfter - solBefore) / solBefore) * 100, 0)}%)

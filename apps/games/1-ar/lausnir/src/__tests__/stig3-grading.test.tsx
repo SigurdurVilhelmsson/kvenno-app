@@ -270,7 +270,7 @@ describe('a worked step reproduces the answer from the numbers it prints', () =>
 describe('Stig 3 screen', () => {
   /** The text of the question on screen. */
   function question(): string {
-    const el = document.querySelector('p.text-lg.text-warm-800');
+    const el = document.querySelector('[data-item-start] p.text-lg');
     expect(el, 'no question on screen').not.toBeNull();
     return el!.textContent ?? '';
   }
@@ -282,27 +282,64 @@ describe('Stig 3 screen', () => {
       seen.push(question());
       fireEvent.change(screen.getByPlaceholderText('0,000'), { target: { value: '1' } });
       fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-      fireEvent.click(screen.getByRole('button', { name: /Næsta dæmi|Sjá niðurstöður/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
     }
     return seen;
   }
 
-  it('"Reyna aftur" deals a new set, not the one whose solutions were just shown', () => {
+  it('"Æfa aftur" deals a new set, not the one whose solutions were just shown', () => {
     render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const first = playThrough();
-    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
     const second = playThrough();
     expect(second).toHaveLength(11);
     expect(second).not.toEqual(first);
   });
 
-  it('draws "Athuga" while it is disabled', () => {
-    // It was white text on no background at 40 % opacity: invisible on the
-    // white card, so a student saw only the hint button until they typed.
+  it('keeps "Athuga" closed until something is typed', () => {
     render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const athuga = screen.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
     expect(athuga.disabled).toBe(true);
-    expect(athuga.className).toMatch(/\bdisabled:bg-\S+/);
-    expect(athuga.className).toMatch(/\bdisabled:text-\S+/);
+    fireEvent.change(screen.getByPlaceholderText('0,000'), { target: { value: '1' } });
+    expect(athuga.disabled).toBe(false);
+  });
+
+  it('a first wrong try keeps the answer and the worked solution back', () => {
+    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    // 999 is in range for the field and right for no problem.
+    fireEvent.change(screen.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(document.querySelector('.feedback-panel')?.textContent).toContain('Rangt');
+    expect(document.body.textContent).not.toContain('Rétt svar');
+    expect(document.body.textContent).not.toContain('Lausn með skrefum');
+
+    // `Reyna aftur` reopens the field with the number still in it.
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    const field = screen.getByPlaceholderText('0,000') as HTMLInputElement;
+    expect(field.disabled).toBe(false);
+    expect(field.value).toBe('999');
+
+    // A second wrong try prints both, and there is no third.
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(document.body.textContent).toContain('Rétt svar');
+    expect(document.body.textContent).toContain('Lausn með skrefum');
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
+  it('opens up to three hints, one press at a time, under the one word', () => {
+    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    for (let i = 1; i <= 3; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
+      expect(document.body.textContent).toContain(`Vísbending ${i}:`);
+    }
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+  });
+
+  it('refuses a number the field cannot take, and says why', () => {
+    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    fireEvent.change(screen.getByPlaceholderText('0,000'), { target: { value: '-3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByText('Sláðu inn jákvæða tölu')).toBeTruthy();
+    expect(document.querySelector('.feedback-panel')).toBeNull();
   });
 });

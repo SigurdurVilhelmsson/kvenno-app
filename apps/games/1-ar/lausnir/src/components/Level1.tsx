@@ -1,46 +1,32 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  PracticeFrame,
+  PredictionStep,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+  type PracticeRun,
+} from '@shared/components';
 import type { TieredHints } from '@shared/types';
 import {
   focusTarget,
   formatDecimal,
   revealSpan,
   useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
 import { Beaker } from './Beaker';
 
-// Challenge types for categorizing feedback
-type ChallengeType = 'dilution' | 'mixing' | 'buildSolution' | 'concentrationMatch';
-
-// Misconceptions for each challenge type
-const MISCONCEPTIONS: Record<ChallengeType, string> = {
-  dilution:
-    'Algeng villa er að halda að eindir hverfi við þynningu. Eindir haldast óbreyttar - þær dreifast bara á stærra svæði.',
-  mixing:
-    'Þegar lausnir blandast, þarf að taka tillit til rúmmáls beggja lausnanna og fjölda einda í hvorum.',
-  buildSolution:
-    'Mundu að mólstyrkur = mól / L, og hver eind táknar 0,01 mól. Bæði fjöldi einda og rúmmálið hafa áhrif á lokastyrkinn.',
-  concentrationMatch:
-    'Til að auka styrk með föstu rúmmáli, verður þú að bæta við eindum. Fleiri eindir = hærri styrkur.',
-};
-
-// Related concepts for each challenge type
-const RELATED_CONCEPTS: Record<ChallengeType, string[]> = {
-  dilution: ['Þynning', 'Styrkur og rúmmál', 'Öfug tengsl'],
-  mixing: ['Lausnablöndun', 'Magnjöfnun', 'Meðaltalsstyrkur'],
-  buildSolution: ['Styrkformúla', 'Mólstyrkur', 'Rúmmálseiningar'],
-  concentrationMatch: ['Styrkur', 'Fjöldi einda', 'Föst rúmmál'],
-};
-
 // Types for Level 1
 interface Challenge {
   id: number;
-  type: 'dilution' | 'mixing' | 'buildSolution' | 'concentrationMatch';
+  type: 'dilution' | 'buildSolution' | 'concentrationMatch';
   title: string;
   description: string;
   targetConcentration: number;
@@ -224,10 +210,13 @@ function ConcentrationIndicator({
   current,
   target,
   tolerance,
+  compact = false,
 }: {
   current: number;
   target: number;
   tolerance: number;
+  /** The phone's tighter spacing at any width: a laptop has the height of a phone to spare. */
+  compact?: boolean;
 }) {
   const difference = Math.abs(current - target);
   const percentOff = (difference / target) * 100;
@@ -255,20 +244,26 @@ function ConcentrationIndicator({
   return (
     <div
       data-concentration-indicator
-      className={`p-4 phone:p-3 rounded-xl border-2 ${bgColor} transition-all duration-300`}
+      className={`${compact ? 'p-3' : 'p-4'} phone:p-3 rounded-xl border-2 ${bgColor} transition-all duration-300`}
     >
       <div className="text-center">
-        <div className="text-sm text-warm-600 mb-1 phone:mb-0">Núverandi styrkur</div>
-        <div className={`text-3xl phone:text-2xl font-bold ${textColor}`}>
+        <div className={`text-sm text-warm-600 ${compact ? '' : 'mb-1'} phone:mb-0`}>
+          Núverandi styrkur
+        </div>
+        <div
+          className={`${compact ? 'text-2xl' : 'text-3xl'} phone:text-2xl font-bold ${textColor}`}
+        >
           {formatDecimal(current, 2)} M {indicator}
         </div>
-        <div className="text-sm text-warm-500 mt-1">
+        <div className={`text-sm text-warm-500 ${compact ? '' : 'mt-1'}`}>
           Markmið: {formatDecimal(target, 2)} M (±{tolerance}%)
         </div>
       </div>
 
       {/* Visual bar comparison */}
-      <div className="mt-3 phone:mt-2 relative h-4 phone:h-3 bg-warm-200 rounded-full overflow-hidden">
+      <div
+        className={`${compact ? 'mt-2 h-3' : 'mt-3 h-4'} phone:mt-2 relative phone:h-3 bg-warm-200 rounded-full overflow-hidden`}
+      >
         <div
           className="absolute h-full bg-warm-400 opacity-50"
           style={{
@@ -292,772 +287,494 @@ interface Level1Props {
   onBack: () => void;
 }
 
-// Prediction question types based on challenge type
-type PredictionAnswer = 'increase' | 'decrease' | 'unchanged';
+const TITLE = 'Stig 1: Hugtök';
 
-interface PredictionQuestion {
+/** Moles one drawn particle stands for. */
+const MOL_PER_PARTICLE = 0.01;
+
+const molarity = (molecules: number, volumeML: number) =>
+  (molecules * MOL_PER_PARTICLE) / (volumeML / 1000);
+
+const PREDICTION_OPTIONS = [
+  { id: 'increase', label: 'Eykst' },
+  { id: 'decrease', label: 'Minnkar' },
+  { id: 'unchanged', label: 'Óbreytt' },
+];
+
+interface Prediction {
   question: string;
-  correctAnswer: PredictionAnswer;
+  outcome: 'increase' | 'decrease' | 'unchanged';
   explanation: string;
+  /** The challenge's own beaker, before and after the change the question names. */
+  rows: { label: string; molecules: number; volumeML: number }[];
 }
 
-function getPredictionQuestion(challenge: Challenge): PredictionQuestion {
+/**
+ * What each challenge asks the student to predict before the beaker opens, and
+ * the numbers that answer it: the challenge's starting beaker, then the same
+ * beaker after the change the question names.
+ */
+function predictionFor(challenge: Challenge): Prediction {
+  const { molecules, volumeML } = challenge.initialState;
+  const before = { label: 'Fyrir', molecules, volumeML };
   if (challenge.type === 'dilution') {
     return {
       question: 'Ef þú bætir við vatni (eykur rúmmál), hvað gerist við styrkinn?',
-      correctAnswer: 'decrease',
-      explanation:
-        'Rétt! Þegar þú bætir við vatni, dreifast eindir á stærra svæði og styrkur MINNKAR.',
-    };
-  } else if (challenge.type === 'concentrationMatch') {
-    return {
-      question: 'Ef þú bætir við fleiri eindum í sama rúmmáli, hvað gerist við styrkinn?',
-      correctAnswer: 'increase',
-      explanation: 'Rétt! Fleiri eindir í sama rúmmáli þýðir HÆRRI styrk.',
-    };
-  } else {
-    // buildSolution. The question has to be one that "Eykst / Minnkar /
-    // Óbreytt" answers: it used to ask what the student could do to raise the
-    // concentration, which none of the three options is.
-    return {
-      question: 'Ef þú bætir við eindum eða minnkar rúmmálið, hvað gerist við styrkinn?',
-      correctAnswer: 'increase',
-      explanation: 'Rétt! Þú getur bætt við eindum EÐA minnkað rúmmálið til að auka styrk.',
+      outcome: 'decrease',
+      explanation: 'Þegar þú bætir við vatni, dreifast eindir á stærra svæði og styrkur MINNKAR.',
+      rows: [before, { label: 'Tvöfalt rúmmál', molecules, volumeML: volumeML * 2 }],
     };
   }
+  if (challenge.type === 'concentrationMatch') {
+    return {
+      question: 'Ef þú bætir við fleiri eindum í sama rúmmáli, hvað gerist við styrkinn?',
+      outcome: 'increase',
+      explanation: 'Fleiri eindir í sama rúmmáli þýðir HÆRRI styrk.',
+      rows: [before, { label: '10 eindum bætt við', molecules: molecules + 10, volumeML }],
+    };
+  }
+  // buildSolution. The question has to be one that "Eykst / Minnkar /
+  // Óbreytt" answers: it used to ask what the student could do to raise the
+  // concentration, which none of the three options is.
+  return {
+    question: 'Ef þú bætir við eindum eða minnkar rúmmálið, hvað gerist við styrkinn?',
+    outcome: 'increase',
+    explanation: 'Þú getur bætt við eindum EÐA minnkað rúmmálið til að auka styrk.',
+    rows: [
+      before,
+      { label: '10 eindum bætt við', molecules: molecules + 10, volumeML },
+      { label: 'Hálft rúmmál', molecules, volumeML: volumeML / 2 },
+    ],
+  };
 }
 
-// Main Level1 component
+const ORANGE =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+const STEP =
+  'rounded-lg bg-warm-200 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40';
+
+/**
+ * Stig 1 — six beakers to bring to a target concentration, with no
+ * calculating (`docs/game-ux-standard.md`).
+ *
+ * It opens on a short teaching page: what an "eind" stands for. Each challenge
+ * is then two steps. A prediction (`PredictionStep`): what will the change do
+ * to the concentration? It is shown on the challenge's own beaker, and never
+ * counted. Then the beaker itself: the student changes particles and volume
+ * and presses `Athuga`. A miss says which way the concentration is off and
+ * leaves the beaker live, so there is no `Reyna aftur`; `Næsta` comes only
+ * with the right concentration.
+ *
+ * The level cannot end wrong, so it reports completion and its result screen
+ * says `Lokið`, not a count (decision 58 (b)).
+ */
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  const [molecules, setMolecules] = useState(50);
-  const [volumeML, setVolumeML] = useState(100);
-  const [showHint, setShowHint] = useState(false);
-  const [completed, setCompleted] = useState<number[]>([]);
-  const [showConcept, setShowConcept] = useState(false);
-  const [gameComplete, setGameComplete] = useState(false);
+  const [phase, setPhase] = useState<'intro' | 'predict' | 'bench'>('intro');
+  // The run keeps the place and the action row's words. Only a right beaker is
+  // ever committed to it, so its count is not a result and is not shown.
+  const run = usePracticeRun(CHALLENGES.length);
+  const { index, done, total } = run;
+  const challenge = CHALLENGES[Math.min(index, CHALLENGES.length - 1)];
 
-  // Prediction phase state
-  const [showPrediction, setShowPrediction] = useState(true);
-  const [predictionAnswer, setPredictionAnswer] = useState<PredictionAnswer | null>(null);
-  const [predictionFeedback, setPredictionFeedback] = useState<string | null>(null);
-  const [predictionComplete, setPredictionComplete] = useState(false);
+  // Each step replaces the screen: it opens at its heading.
+  useScreenTop(done ? 'done' : `${phase}:${index}`, { anyWidth: true });
+  // The second tap of a double tap on the menu card must not press `Byrja`.
+  const armed = useArmedAfter(400);
 
-  const challenge = CHALLENGES[currentChallenge];
-  const predictionQuestion = getPredictionQuestion(challenge);
-
-  const questionRef = useRef<HTMLParagraphElement>(null);
-  const optionsRef = useRef<HTMLDivElement>(null);
-  const predictionFeedbackRef = useRef<HTMLDivElement>(null);
-  const predictionActionRef = useRef<HTMLButtonElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const conceptRef = useRef<HTMLDivElement>(null);
-  const checkRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  const missRef = useRef<HTMLDivElement>(null);
-  // Bumped on every "Athuga spá", right or wrong: each check moves focus to
-  // the feedback, and a second wrong guess replaces the first's text.
-  const [predictionChecks, setPredictionChecks] = useState(0);
-  // A wrong "Athuga lausn" says so, and which way the concentration is off.
-  // `missAt` is the concentration it was said about: once the student moves
-  // the beaker the message no longer describes it, so it goes. Bumped on every
-  // miss so each one moves focus to it.
-  const [missAt, setMissAt] = useState<number | null>(null);
-  const [misses, setMisses] = useState(0);
-
-  // Calculate current concentration (molecules per liter)
-  // Using a scale where 10 molecules = 0.1 mol for simplicity
-  const moleFactor = 0.01; // Each "molecule" represents 0.01 mol
-  const currentConcentration = (molecules * moleFactor) / (volumeML / 1000);
-
-  // Check if answer is within tolerance
-  const isCorrect =
-    (Math.abs(currentConcentration - challenge.targetConcentration) /
-      challenge.targetConcentration) *
-      100 <=
-    challenge.tolerance;
-
-  // Reset state when challenge changes
+  // Completion is recorded as the result opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    if (challenge) {
-      setMolecules(challenge.initialState.molecules);
-      setVolumeML(challenge.initialState.volumeML);
-      setShowHint(false);
-      setShowConcept(false);
-      setMissAt(null);
-      // Reset prediction state
-      setShowPrediction(true);
-      setPredictionAnswer(null);
-      setPredictionFeedback(null);
-      setPredictionComplete(false);
-    }
-  }, [currentChallenge, challenge]);
+    if (done) report.current();
+  }, [done]);
 
-  // A new challenge, or the step from prediction to challenge, replaces a card
-  // the student had scrolled to the bottom of. On a phone that leaves the new
-  // card's title and description above the screen. The card's top comes back
-  // into view, as it always has at every width (`anyWidth`, with no gap: the
-  // old helper used scrollIntoView), and focus moves to the new task
-  // (`data-item-start`), because the button that was pressed has unmounted.
-  const cardRef = useItemTop<HTMLDivElement>(`${currentChallenge}:${showPrediction}`, {
-    anyWidth: true,
-    gap: 0,
-  });
-  // The results screen replaces the whole level: it opens at its heading.
-  useScreenTop(gameComplete);
-
-  // After "Athuga spá", focus moves to the feedback, not to the button below
-  // it (a second Enter then does nothing), and a phone shows the button
-  // together with as much as fits above it: the question, else the options,
-  // else the feedback.
-  useEffect(() => {
-    if (predictionChecks === 0) return;
-    const id = requestAnimationFrame(() => {
-      revealSpan(predictionActionRef.current, [
-        questionRef.current,
-        optionsRef.current,
-        predictionFeedbackRef.current,
-      ]);
-      focusTarget(predictionFeedbackRef.current);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [predictionChecks]);
-
-  // A correct "Athuga lausn" opens the concept panel above the action row.
-  // Focus moves to it, and a phone shows it with the concentration readout
-  // above it where both fit.
-  useRevealAfterCommit(showConcept, () => ({
-    bottom: nextRef.current ?? checkRef.current,
-    tops: [
-      cardRef.current?.querySelector('[data-concentration-indicator]') ?? null,
-      conceptRef.current,
-    ],
-    focus: conceptRef.current,
-  }));
-
-  // After a wrong "Athuga lausn", focus moves to the message, and a phone
-  // shows it with the concentration readout above it where both fit.
-  useEffect(() => {
-    if (misses === 0) return;
-    const id = requestAnimationFrame(() => {
-      revealSpan(checkRef.current, [
-        cardRef.current?.querySelector('[data-concentration-indicator]') ?? null,
-        missRef.current,
-      ]);
-      focusTarget(missRef.current);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [misses, cardRef]);
-
-  // Opening the hint removes the button that opened it, so focus moves to the
-  // hint itself, and a phone keeps "Athuga lausn" on screen with it.
-  useRevealAfterCommit(showHint, () => ({
-    bottom: checkRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
-
-  // A press within 400 ms of "Áfram í verkefni" appearing is dropped, so the
-  // second tap of a double tap on "Athuga spá" cannot skip the feedback.
-  const armed = useArmedAfter(400, `${currentChallenge}:${predictionComplete}`);
-  // The same guard for "Næsta verkefni" after a right "Athuga lausn".
-  const nextArmed = useArmedAfter(400, `${currentChallenge}:${showConcept}`);
-
-  // Handle prediction submission
-  const handlePredictionSubmit = () => {
-    if (!predictionAnswer) return;
-
-    const isCorrect = predictionAnswer === predictionQuestion.correctAnswer;
-    setPredictionChecks((n) => n + 1);
-    if (isCorrect) {
-      setPredictionFeedback(predictionQuestion.explanation);
-      setPredictionComplete(true);
-    } else {
-      const wrongFeedback =
-        predictionAnswer === 'increase'
-          ? 'Ekki rétt. Hugsaðu um hvað gerist þegar rúmmál eykst en eindir haldast óbreyttar.'
-          : predictionAnswer === 'decrease'
-            ? 'Ekki rétt. Hugsaðu um vensl einda og styrks.'
-            : 'Ekki rétt. Breytingar á rúmmáli eða eindum hafa áhrif á styrk.';
-      setPredictionFeedback(wrongFeedback);
-    }
-  };
-
-  // Continue to main challenge after prediction
-  const handleContinueToChallenge = () => {
-    setShowPrediction(false);
-  };
-
-  // Handle molecule change
-  const changeMolecules = useCallback(
-    (delta: number) => {
-      if (!challenge.constraints.canChangeMolecules) return;
-      setMolecules((prev) =>
-        Math.max(
-          challenge.constraints.minMolecules,
-          Math.min(challenge.constraints.maxMolecules, prev + delta)
-        )
-      );
-    },
-    [challenge]
-  );
-
-  // Handle volume change
-  const changeVolume = useCallback(
-    (newVolume: number) => {
-      if (!challenge.constraints.canChangeVolume) return;
-      setVolumeML(
-        Math.max(
-          challenge.constraints.minVolume,
-          Math.min(challenge.constraints.maxVolume, newVolume)
-        )
-      );
-    },
-    [challenge]
-  );
-
-  // Submit answer
-  const checkAnswer = useCallback(() => {
-    if (isCorrect) {
-      setCompleted((prev) => [...prev, challenge.id]);
-      // The concept panel stays until the student moves on. It used to give way to the
-      // next challenge after 2,5 s by itself, a timer in a learning phase that took the
-      // panel away half-read (vertical-scroll §7.7, settled 2026-10-23).
-      setShowConcept(true);
-    } else {
-      setMissAt(currentConcentration);
-      setMisses((n) => n + 1);
-    }
-  }, [isCorrect, challenge.id, currentConcentration]);
-
-  const goToNext = () => {
-    if (currentChallenge < CHALLENGES.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-    } else {
-      setGameComplete(true);
-    }
-  };
-
-  const missShown = missAt !== null && missAt === currentConcentration && !isCorrect;
-
-  // Game complete screen
-  if (gameComplete) {
+  if (phase === 'intro') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100 p-4 md:p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-8 phone:p-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-center mb-6 text-blue-600 phone:mb-3 phone:text-2xl">
-            Til hamingju!
-          </h1>
-
-          <div className="text-center mb-8 phone:mb-4">
-            <div className="text-6xl mb-4 phone:text-4xl phone:mb-2">🎉</div>
-            <div className="text-2xl font-bold text-warm-800 mb-2">Þú hefur lokið Stigi 1!</div>
-            {/* Completion, not a count: every challenge ends at the right
-                concentration, and the readout turns green before "Athuga
-                lausn" is pressed, so a count could only ever read full
-                marks (decision 58 (b), as item 23 did in Einingagreining). */}
-            <div className="text-lg text-warm-600">
-              Þú kláraðir öll {CHALLENGES.length} verkefnin
-            </div>
-          </div>
-
-          <div className="bg-blue-50 p-6 rounded-xl mb-6 phone:p-4 phone:mb-4">
-            <h2 className="font-bold text-blue-800 mb-3">Hvað lærðir þú?</h2>
-            <ul className="space-y-2 text-blue-900">
-              <li>✓ Mólstyrkur = mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum</li>
-              <li>✓ Þynning: eindir haldast, rúmmál eykst → styrkur minnkar</li>
-              <li>✓ Fleiri eindir í sama rúmmáli = hærri styrkur</li>
-              <li>✓ Styrkur og rúmmál hafa öfug tengsl við þynningu</li>
+      <div className="mx-auto max-w-2xl">
+        <SectionBar title={TITLE} onBack={onBack} />
+        <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
+          <p className="mb-4 text-warm-700 phone:mb-3">Skildu hugtökin - ENGIR útreikningar!</p>
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 phone:p-3">
+            <h2 className="mb-2 font-semibold text-blue-900">Um einingar í þessu verkefni</h2>
+            <ul className="space-y-1 text-sm text-blue-900">
+              <li>
+                Í þessu stigi notum við <strong>&laquo;eindir&raquo;</strong> sem abstrakta einingu
+                &mdash; hver eind táknar 0,01 mól.
+              </li>
+              <li>Á stigi 3 notum við raunverulegar einingar: grömm, mól og mólmassa.</li>
+              <li>
+                Hugmyndin er sú sama: <strong>styrkur = magn efnis &divide; rúmmál lausnar</strong>.
+              </li>
             </ul>
           </div>
-
-          <div className="flex flex-col md:flex-row gap-4">
-            <button
-              onClick={() => {
-                setGameComplete(false);
-                setCurrentChallenge(0);
-                setCompleted([]);
-              }}
-              className="flex-1 bg-warm-600 hover:bg-warm-700 text-white font-bold py-3 px-8 rounded-xl transition-colors"
-            >
-              Spila aftur
-            </button>
-            <button
-              onClick={() => onComplete()}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-colors"
-            >
-              Áfram í Stig 2 →
-            </button>
-          </div>
         </div>
+        <button type="button" onClick={armed(() => setPhase('predict'))} className={ORANGE}>
+          Byrja
+        </button>
+      </div>
+    );
+  }
+
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        onMenu={onBack}
+        onAgain={() => {
+          run.restart();
+          setPhase('predict');
+        }}
+      >
+        <ul className="space-y-1 text-left">
+          <li>Mólstyrkur = mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum</li>
+          <li>Þynning: eindir haldast, rúmmál eykst → styrkur minnkar</li>
+          <li>Fleiri eindir í sama rúmmáli = hærri styrkur</li>
+          <li>Styrkur og rúmmál hafa öfug tengsl við þynningu</li>
+        </ul>
+      </ResultScreen>
+    );
+  }
+
+  const bar = <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />;
+  const task = (
+    <div className="rounded-lg bg-warm-50 px-3 py-2">
+      <p className="text-sm font-semibold text-warm-500">{challenge.title}</p>
+      <p className="mt-1 text-warm-800">{challenge.description}</p>
+    </div>
+  );
+
+  if (phase === 'predict') {
+    const prediction = predictionFor(challenge);
+    return (
+      <div>
+        <div className="mx-auto max-w-4xl">{bar}</div>
+        <PredictionStep
+          key={index}
+          setup={task}
+          question={prediction.question}
+          options={PREDICTION_OPTIONS}
+          outcome={prediction.outcome}
+          explanation={prediction.explanation}
+          onDone={() => setPhase('bench')}
+        >
+          <table className="w-full text-sm">
+            <caption className="sr-only">Styrkurinn fyrir og eftir</caption>
+            <thead>
+              <tr className="border-b border-warm-200 text-left text-warm-600">
+                <td />
+                <th scope="col" className="py-1 pr-2 text-right font-normal">
+                  Eindir
+                </th>
+                <th scope="col" className="py-1 pr-2 text-right font-normal">
+                  Rúmmál
+                </th>
+                <th scope="col" className="py-1 text-right font-normal">
+                  Styrkur
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {prediction.rows.map((row) => (
+                <tr key={row.label} className="border-b border-warm-100 last:border-0">
+                  <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
+                    {row.label}
+                  </th>
+                  <td className="py-1 pr-2 text-right font-mono text-warm-900">{row.molecules}</td>
+                  <td className="whitespace-nowrap py-1 pr-2 text-right font-mono text-warm-900">
+                    {row.volumeML} mL
+                  </td>
+                  <td className="whitespace-nowrap py-1 text-right font-mono font-bold text-warm-900">
+                    {formatDecimal(molarity(row.molecules, row.volumeML), 2)} M
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </PredictionStep>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header. On a phone it folds to one row (design P4): the title
-            takes the room the controls leave, the tagline is for screen
-            readers only, and the counters are smaller. It wraps rather than
-            overflowing on the narrowest phones. */}
-        <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 phone:px-3 phone:py-2 phone:mb-3">
-          <div className="flex justify-between items-center flex-wrap gap-4 phone:gap-x-3 phone:gap-y-1">
-            <div className="phone:flex-1 phone:min-w-0">
-              <h1 className="text-2xl md:text-3xl font-bold text-blue-600 phone:text-base">
-                Lausnir - Stig 1
-              </h1>
-              <p className="text-sm text-warm-600 phone:sr-only">
-                Skildu hugtökin - ENGIR útreikningar!
-              </p>
-            </div>
+    <Bench
+      key={index}
+      bar={bar}
+      task={task}
+      challenge={challenge}
+      run={run}
+      onNext={() => {
+        run.next();
+        setPhase('predict');
+      }}
+    />
+  );
+}
 
-            <div className="flex gap-4 items-center phone:gap-3">
-              <button
-                onClick={onBack}
-                className="whitespace-nowrap text-warm-600 hover:text-warm-800 text-sm pointer-coarse:py-3 pointer-coarse:-my-3 pointer-coarse:px-2 pointer-coarse:-mx-2"
-              >
-                ← Til baka
-              </button>
-              <div className="text-center">
-                <div className="text-xl font-bold text-green-600 phone:text-base">
-                  {completed.length}/{CHALLENGES.length}
-                </div>
-                <div className="text-xs text-warm-600">Lokið</div>
-              </div>
-            </div>
-          </div>
+/** One challenge's beaker: change particles and volume until the concentration is the target. */
+function Bench({
+  bar,
+  task,
+  challenge,
+  run,
+  onNext,
+}: {
+  bar: ReactNode;
+  task: ReactNode;
+  challenge: Challenge;
+  run: PracticeRun;
+  onNext: () => void;
+}) {
+  const { constraints, targetConcentration, tolerance } = challenge;
+  const [molecules, setMolecules] = useState(challenge.initialState.molecules);
+  const [volumeML, setVolumeML] = useState(challenge.initialState.volumeML);
+  const [showHint, setShowHint] = useState(false);
+  // Only the right concentration is committed, so a verdict on the run is `Rétt!`.
+  const solved = run.answered;
+  // A wrong `Athuga` says so, and which way the concentration is off. `missAt`
+  // is the concentration it was said about: once the student moves the beaker
+  // the message no longer describes it, so it goes.
+  const [missAt, setMissAt] = useState<number | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  const wide = useIsWide();
 
-          {/* Progress bar */}
-          <div className="mt-4 bg-warm-200 rounded-full h-2 phone:mt-2 phone:h-1.5">
-            <div
-              className="bg-blue-500 h-2 rounded-full transition-all duration-500 phone:h-1.5"
-              style={{ width: `${(completed.length / CHALLENGES.length) * 100}%` }}
-            />
-          </div>
+  const current = molarity(molecules, volumeML);
+  const isCorrect =
+    (Math.abs(current - targetConcentration) / targetConcentration) * 100 <= tolerance;
+  const missShown = !solved && missAt !== null && missAt === current && !isCorrect;
+
+  // Opening the hint removes the button that opened it, so focus moves to the
+  // hint itself, and a phone keeps `Athuga` on screen with it.
+  useEffect(() => {
+    if (!showHint) return;
+    const id = requestAnimationFrame(() => {
+      const actions = cardRef.current?.querySelector<HTMLElement>('[data-practice-actions]');
+      revealSpan(actions ?? null, [hintRef.current]);
+      focusTarget(hintRef.current);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [showHint]);
+
+  const changeMolecules = (delta: number) => {
+    if (solved || !constraints.canChangeMolecules) return;
+    setMolecules((prev) =>
+      Math.max(constraints.minMolecules, Math.min(constraints.maxMolecules, prev + delta))
+    );
+  };
+  const changeVolume = (value: number) => {
+    if (solved || !constraints.canChangeVolume) return;
+    setVolumeML(Math.max(constraints.minVolume, Math.min(constraints.maxVolume, value)));
+  };
+
+  const check = () => {
+    if (isCorrect) run.check(true);
+    else setMissAt(current);
+  };
+
+  // What is held fixed in this challenge, and the calculation the readout
+  // stands for, live. Under the controls on a phone; on a laptop beside the
+  // beaker, so the controls and `Athuga` fit the screen with a hint open.
+  const facts = (
+    <>
+      {!constraints.canChangeMolecules && (
+        <div className="rounded-lg bg-warm-100 p-2 text-center text-sm text-warm-600">
+          Eindir eru fastar við {molecules} (þetta er þynning!)
         </div>
+      )}
+      {!constraints.canChangeVolume && (
+        <div className="rounded-lg bg-warm-100 p-2 text-center text-sm text-warm-600">
+          Rúmmál er fast við {volumeML} mL
+        </div>
+      )}
+      <div className="rounded-lg bg-warm-50 p-2 text-center">
+        <div className="mb-1 text-xs text-warm-500">
+          Mólstyrkur = mól ÷ L · hver eind = 0,01 mól
+        </div>
+        <div className="font-mono text-sm text-warm-700">
+          {molecules} × 0,01 mól ÷ {formatDecimal(volumeML / 1000, 3)} L ={' '}
+          <span className="whitespace-nowrap font-bold text-blue-700">
+            {formatDecimal(current, 2)} M
+          </span>
+        </div>
+      </div>
+    </>
+  );
 
-        {/* Prediction Phase */}
-        {showPrediction && (
-          <div
-            ref={cardRef}
-            className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 mb-6 phone:p-3 phone:mb-3"
-          >
-            {/* On a phone the decorative emoji goes and the tagline, the same
-                on every challenge, is for screen readers only. */}
-            <div className="text-center mb-6 phone:mb-3">
-              <div className="text-4xl mb-2 phone:hidden">🤔</div>
-              <h2 className="text-2xl font-bold text-blue-800 phone:text-xl">Hugsaðu fyrst!</h2>
-              <p className="text-warm-600 mt-2 phone:sr-only">
-                Áður en þú byrjar, spáðu fyrir um útkomuna
-              </p>
-            </div>
-
-            {/* Bridging note: connect abstract units to real chemistry (shown on first challenge) */}
-            {currentChallenge === 0 && (
-              <div className="bg-indigo-50 border border-indigo-200 p-4 rounded-xl mb-6 phone:p-3 phone:mb-3">
-                <h3 className="font-semibold text-indigo-800 mb-2">Um einingar í þessu verkefni</h3>
-                <ul className="text-sm text-indigo-700 space-y-1">
-                  <li>
-                    Í þessu stigi notum við <strong>&laquo;eindir&raquo;</strong> sem abstrakta
-                    einingu &mdash; hver eind táknar 0,01 mól.
-                  </li>
-                  <li>Á stigi 3 notum við raunverulegar einingar: grömm, mól og mólmassa.</li>
-                  <li>
-                    Hugmyndin er sú sama:{' '}
-                    <strong>styrkur = magn efnis &divide; rúmmál lausnar</strong>.
-                  </li>
-                </ul>
-              </div>
-            )}
-
-            <div data-item-start className="bg-blue-50 p-4 rounded-xl mb-6 phone:p-3 phone:mb-3">
-              <div className="text-sm text-warm-600 mb-2 phone:mb-1">
-                Verkefni {currentChallenge + 1}: {challenge.title}
-              </div>
-              <p className="font-semibold text-warm-800">{challenge.description}</p>
-            </div>
-
-            <div className="mb-6 phone:mb-3">
-              <p
-                ref={questionRef}
-                className="font-semibold text-warm-700 mb-4 text-center text-lg phone:mb-2 phone:text-base"
-              >
-                {predictionQuestion.question}
-              </p>
-
-              {/* Three short choices: one row on a phone too. */}
-              <div
-                ref={optionsRef}
-                className="grid grid-cols-1 md:grid-cols-3 gap-3 phone:grid-cols-3 phone:gap-2"
-              >
-                <button
-                  onClick={() => setPredictionAnswer('increase')}
-                  className={`p-4 phone:px-1 phone:py-2 rounded-xl border-2 transition-all ${
-                    predictionAnswer === 'increase'
-                      ? 'border-blue-500 bg-blue-50 text-blue-800'
-                      : 'border-warm-200 hover:border-warm-300 text-warm-700'
-                  }`}
-                >
-                  <div className="text-2xl mb-1 phone:text-xl phone:mb-0">📈</div>
-                  <div className="font-semibold phone:text-sm">Eykst</div>
-                </button>
-                <button
-                  onClick={() => setPredictionAnswer('decrease')}
-                  className={`p-4 phone:px-1 phone:py-2 rounded-xl border-2 transition-all ${
-                    predictionAnswer === 'decrease'
-                      ? 'border-blue-500 bg-blue-50 text-blue-800'
-                      : 'border-warm-200 hover:border-warm-300 text-warm-700'
-                  }`}
-                >
-                  <div className="text-2xl mb-1 phone:text-xl phone:mb-0">📉</div>
-                  <div className="font-semibold phone:text-sm">Minnkar</div>
-                </button>
-                <button
-                  onClick={() => setPredictionAnswer('unchanged')}
-                  className={`p-4 phone:px-1 phone:py-2 rounded-xl border-2 transition-all ${
-                    predictionAnswer === 'unchanged'
-                      ? 'border-blue-500 bg-blue-50 text-blue-800'
-                      : 'border-warm-200 hover:border-warm-300 text-warm-700'
-                  }`}
-                >
-                  <div className="text-2xl mb-1 phone:text-xl phone:mb-0">➡️</div>
-                  <div className="font-semibold phone:text-sm">Óbreytt</div>
-                </button>
-              </div>
-            </div>
-
-            {predictionFeedback && (
-              // The region focus moves to after "Athuga spá". FeedbackPanel
-              // keeps its own role="alert" and exposes no id to label it with.
-              <div
-                ref={predictionFeedbackRef}
-                role="group"
-                tabIndex={-1}
-                className="mb-4 phone:mb-3"
-              >
-                <FeedbackPanel
-                  feedback={{
-                    isCorrect: predictionComplete,
-                    explanation: predictionFeedback,
-                    misconception: predictionComplete
-                      ? undefined
-                      : MISCONCEPTIONS[challenge.type as ChallengeType],
-                    relatedConcepts: RELATED_CONCEPTS[challenge.type as ChallengeType],
-                    nextSteps: predictionComplete
-                      ? 'Þú skilur venslin! Nú skaltu prófa að ná markmiðsstyrknum.'
-                      : 'Hugsaðu um hvað gerist við styrk þegar rúmmál eða eindir breytast.',
-                  }}
-                  config={{
-                    showExplanation: true,
-                    showMisconceptions: !predictionComplete,
-                    showRelatedConcepts: true,
-                    showNextSteps: true,
-                  }}
-                />
-              </div>
-            )}
-
-            {/* "Athuga spá" and "Áfram í verkefni" are two elements (keyed),
-                never one relabelled button, and "Áfram" ignores a press within
-                400 ms of appearing: a double tap or Enter cannot skip the
-                feedback. */}
-            <div className="flex gap-3">
-              {!predictionComplete ? (
-                <button
-                  key="check"
-                  ref={predictionActionRef}
-                  onClick={handlePredictionSubmit}
-                  disabled={!predictionAnswer}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-warm-300 disabled:cursor-not-allowed text-white font-bold py-3 px-6 rounded-xl transition-colors"
-                >
-                  Athuga spá
-                </button>
-              ) : (
-                <button
-                  key="continue"
-                  ref={predictionActionRef}
-                  onClick={armed(handleContinueToChallenge)}
-                  className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-xl transition-colors"
-                >
-                  Áfram í verkefni →
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Challenge area */}
-        {!showPrediction && (
-          <div
-            ref={cardRef}
-            className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3"
-          >
-            {/* Challenge header */}
-            <div className="mb-6 phone:mb-3">
-              <div
-                data-item-start
-                className="inline-block bg-blue-100 px-4 py-2 rounded-full text-sm font-semibold text-blue-800 mb-2 phone:px-3 phone:py-1 phone:mb-1"
-              >
-                Verkefni {currentChallenge + 1}: {challenge.title}
-              </div>
-              <p className="text-lg text-warm-700 phone:text-base">{challenge.description}</p>
-            </div>
-
-            {/* Main interaction area. On a phone the two columns dissolve
-                (`contents`) into one list so the worked formula can drop
-                below the controls: the beaker, the concentration and the
-                slider then sit together on one screen while the student
-                drags. From `sm` the two columns are restored, which also
-                puts the beaker beside the controls on a landscape phone. */}
-            <div className="grid gap-4 sm:grid-cols-2 sm:gap-8 mb-6 phone:gap-3 phone:mb-3">
-              {/* Static labeled beaker */}
-              <div className="contents sm:flex sm:flex-col sm:items-center">
-                <Beaker
-                  volume={volumeML}
-                  maxVolume={challenge.constraints.maxVolume}
-                  concentration={currentConcentration}
-                  color={challenge.type === 'dilution' ? '#f97316' : '#3b82f6'}
-                  label={`${molecules} eindir\n${volumeML} mL\n${formatDecimal(currentConcentration, 2)} M`}
-                />
-
-                <div className="order-last sm:order-none sm:mt-4 bg-warm-50 rounded-lg p-3 text-center w-full phone:p-2">
-                  <div className="text-xs text-warm-500 mb-1">
-                    Mólstyrkur = mól ÷ L · hver eind = 0,01 mól
+  return (
+    <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
+      {bar}
+      <div ref={cardRef} className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <PracticeFrame
+          itemKey={String(challenge.id)}
+          answered={solved || missShown}
+          prompt={
+            <>
+              {task}
+              <div className={wide ? 'mt-3 flex items-center gap-4 pl-4' : 'mt-3 phone:mt-2'}>
+                <div className="shrink-0">
+                  <Beaker
+                    volume={volumeML}
+                    maxVolume={constraints.maxVolume}
+                    concentration={current}
+                    color={challenge.type === 'dilution' ? '#f97316' : '#3b82f6'}
+                    label={`${molecules} eindir\n${volumeML} mL\n${formatDecimal(current, 2)} M`}
+                    compact={wide}
+                    caption={!wide}
+                  />
+                </div>
+                {wide && (
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="text-center text-sm font-semibold text-warm-700">
+                      {molecules} eindir · {volumeML} mL · {formatDecimal(current, 2)} M
+                    </p>
+                    {facts}
                   </div>
-                  <div className="font-mono text-sm text-warm-700">
-                    {molecules} × 0,01 mól ÷ {formatDecimal(volumeML / 1000, 3)} L ={' '}
-                    <span className="whitespace-nowrap font-bold text-blue-600">
-                      {formatDecimal(currentConcentration, 2)} M
+                )}
+              </div>
+            </>
+          }
+          control={
+            <div className="space-y-3 phone:space-y-2">
+              <ConcentrationIndicator
+                current={current}
+                target={targetConcentration}
+                tolerance={tolerance}
+                compact={wide}
+              />
+
+              {constraints.canChangeMolecules && (
+                <div
+                  className={`rounded-xl bg-warm-50 p-3 phone:p-2 ${
+                    wide ? 'flex items-center justify-between gap-3' : ''
+                  }`}
+                >
+                  <div
+                    className={`text-sm font-semibold text-warm-700 ${wide ? '' : 'mb-2 phone:mb-1'}`}
+                  >
+                    Eindir
+                  </div>
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => changeMolecules(-10)}
+                      disabled={solved || molecules <= constraints.minMolecules}
+                      className={`h-11 w-12 ${STEP}`}
+                    >
+                      -10
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => changeMolecules(-1)}
+                      disabled={solved || molecules <= constraints.minMolecules}
+                      className={`h-11 w-11 ${STEP}`}
+                    >
+                      -1
+                    </button>
+                    <span className="w-14 text-center text-2xl font-bold text-warm-900">
+                      {molecules}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => changeMolecules(1)}
+                      disabled={solved || molecules >= constraints.maxMolecules}
+                      className={`h-11 w-11 ${STEP}`}
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => changeMolecules(10)}
+                      disabled={solved || molecules >= constraints.maxMolecules}
+                      className={`h-11 w-12 ${STEP}`}
+                    >
+                      +10
+                    </button>
                   </div>
                 </div>
-              </div>
-
-              {/* Controls and feedback */}
-              <div className="contents sm:block sm:space-y-6">
-                <ConcentrationIndicator
-                  current={currentConcentration}
-                  target={challenge.targetConcentration}
-                  tolerance={challenge.tolerance}
-                />
-
-                {/* Molecule controls */}
-                {challenge.constraints.canChangeMolecules && (
-                  <div className="bg-orange-50 p-4 rounded-xl phone:p-3">
-                    <div className="text-sm font-semibold text-warm-700 mb-2 phone:mb-1">
-                      Eindir
-                    </div>
-                    {/* Below lg the count sits on its own line above the four
-                        buttons: the one-row stepper is 304 px wide and fits
-                        neither a phone nor a half-width column. */}
-                    <div className="flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap lg:gap-4">
-                      <button
-                        onClick={() => changeMolecules(-10)}
-                        className="bg-orange-500 hover:bg-orange-600 text-white font-bold w-12 h-12 rounded-lg text-xl transition-colors"
-                        disabled={molecules <= challenge.constraints.minMolecules}
-                      >
-                        -10
-                      </button>
-                      <button
-                        onClick={() => changeMolecules(-1)}
-                        className="bg-orange-400 hover:bg-orange-500 text-white font-bold w-11 h-11 lg:w-10 lg:h-10 rounded-lg transition-colors"
-                        disabled={molecules <= challenge.constraints.minMolecules}
-                      >
-                        -1
-                      </button>
-                      <span className="order-first basis-full lg:order-none lg:basis-auto text-2xl font-bold w-16 text-center">
-                        {molecules}
-                      </span>
-                      <button
-                        onClick={() => changeMolecules(1)}
-                        className="bg-orange-400 hover:bg-orange-500 text-white font-bold w-11 h-11 lg:w-10 lg:h-10 rounded-lg transition-colors"
-                        disabled={molecules >= challenge.constraints.maxMolecules}
-                      >
-                        +1
-                      </button>
-                      <button
-                        onClick={() => changeMolecules(10)}
-                        className="bg-orange-500 hover:bg-orange-600 text-white font-bold w-12 h-12 rounded-lg text-xl transition-colors"
-                        disabled={molecules >= challenge.constraints.maxMolecules}
-                      >
-                        +10
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Volume controls */}
-                {challenge.constraints.canChangeVolume && (
-                  <div className="bg-blue-50 p-4 rounded-xl phone:p-3">
-                    <div className="text-sm font-semibold text-warm-700 mb-2 phone:mb-0">
-                      Rúmmál (mL)
-                    </div>
-                    {/* On touch the track itself is 44 px tall, with the thin
-                        bar painted as a background stripe. Padding would not
-                        do: a drag that starts in a range input's padding does
-                        not move the thumb, and a sideways swipe there can
-                        become the browser's back gesture. */}
-                    <input
-                      type="range"
-                      min={challenge.constraints.minVolume}
-                      max={challenge.constraints.maxVolume}
-                      value={volumeML}
-                      onChange={(e) => changeVolume(parseInt(e.target.value, 10))}
-                      aria-label="Rúmmál lausnar í millilítrum"
-                      aria-valuetext={`${volumeML} millilítrar af ${challenge.constraints.maxVolume}`}
-                      className="w-full h-3 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-blue-200),var(--color-blue-200))] pointer-coarse:bg-[length:100%_12px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
-                    />
-                    <div className="flex justify-between text-sm text-warm-600 mt-1">
-                      <span>{challenge.constraints.minVolume} mL</span>
-                      <span className="font-bold text-blue-600">{volumeML} mL</span>
-                      <span>{challenge.constraints.maxVolume} mL</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Fixed parameter notice */}
-                {!challenge.constraints.canChangeMolecules && (
-                  <div className="bg-warm-100 p-3 rounded-lg text-center text-sm text-warm-600 phone:p-2">
-                    Eindir eru fastar við {molecules} (þetta er þynning!)
-                  </div>
-                )}
-                {!challenge.constraints.canChangeVolume && (
-                  <div className="bg-warm-100 p-3 rounded-lg text-center text-sm text-warm-600 phone:p-2">
-                    Rúmmál er fast við {volumeML} mL
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Hint section */}
-            {showHint && (
-              <div
-                ref={hintRef}
-                className="mb-6 bg-yellow-50 border-2 border-yellow-300 p-4 rounded-xl phone:p-3 phone:mb-3"
-              >
-                <h4 className="font-semibold text-yellow-800 mb-2 phone:mb-1">💡 Vísbending:</h4>
-                <p className="text-yellow-900">{challenge.hints.method}</p>
-              </div>
-            )}
-
-            {/* A wrong "Athuga lausn": the readout's arrows already say which
-                way to go, so the message points at them. The wording is a
-                draft for Siggi (decisions item 60). */}
-            {missShown && (
-              <div
-                ref={missRef}
-                role="group"
-                tabIndex={-1}
-                aria-labelledby="lausnir-l1-miss"
-                className="mb-6 bg-orange-50 border-2 border-orange-300 p-4 rounded-xl phone:p-3 phone:mb-3"
-              >
-                <p id="lausnir-l1-miss" className="font-semibold text-orange-800">
-                  Ekki alveg — styrkurinn er of{' '}
-                  {currentConcentration < challenge.targetConcentration ? 'lágur' : 'hár'}.
-                </p>
-                <p className="text-orange-900">
-                  Fylgstu með örvunum við núverandi styrk: þær sýna í hvaða átt þú átt að fara.
-                </p>
-              </div>
-            )}
-
-            {/* Concept reveal after correct answer */}
-            {showConcept && isCorrect && (
-              // The region focus moves to after a correct "Athuga lausn".
-              // FeedbackPanel keeps its own role="alert".
-              <div ref={conceptRef} role="group" tabIndex={-1} className="mb-6 phone:mb-3">
-                <FeedbackPanel
-                  feedback={{
-                    isCorrect: true,
-                    explanation:
-                      challenge.type === 'dilution'
-                        ? 'Við þynningu haldast eindir óbreyttar. Meira rúmmál = lægri styrkur!'
-                        : 'Mólstyrkur = mól / L. Þú getur breytt fjölda einda og rúmmáli til að ná markmiði!',
-                    relatedConcepts: RELATED_CONCEPTS[challenge.type as ChallengeType],
-                    nextSteps:
-                      currentChallenge < CHALLENGES.length - 1
-                        ? 'Næsta verkefni mun reyna meira á skilning þinn.'
-                        : 'Þú ert að ljúka stiginu! Sjáum hvað þú lærðir.',
-                  }}
-                  config={{
-                    showExplanation: true,
-                    showMisconceptions: false,
-                    showRelatedConcepts: true,
-                    showNextSteps: true,
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Action buttons: one row on a phone. */}
-            <div className="flex flex-col md:flex-row gap-4 phone:flex-row phone:gap-2">
-              {!showHint && !showConcept && (
-                <button
-                  onClick={() => setShowHint(true)}
-                  className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-6 rounded-xl transition-colors phone:min-w-0 phone:px-2"
-                >
-                  Sýna vísbendingu
-                </button>
               )}
 
-              {/* "Athuga lausn" and "Næsta verkefni" are two elements (keyed), and
-                  Næsta ignores a press within 400 ms of appearing. */}
-              {!showConcept ? (
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  className={`flex-1 font-bold py-3 px-6 rounded-xl transition-colors phone:min-w-0 phone:px-2 ${
-                    isCorrect
-                      ? 'bg-green-500 hover:bg-green-600 text-white'
-                      : 'bg-blue-500 hover:bg-blue-600 text-white'
-                  }`}
+              {constraints.canChangeVolume && (
+                <div className="rounded-xl bg-warm-50 p-3 phone:p-2">
+                  <div className="mb-2 text-sm font-semibold text-warm-700 phone:mb-0">
+                    Rúmmál (mL)
+                  </div>
+                  {/* On touch the track itself is 44 px tall, with the thin
+                      bar painted as a background stripe. Padding would not
+                      do: a drag that starts in a range input's padding does
+                      not move the thumb, and a sideways swipe there can
+                      become the browser's back gesture. */}
+                  <input
+                    type="range"
+                    min={constraints.minVolume}
+                    max={constraints.maxVolume}
+                    value={volumeML}
+                    disabled={solved}
+                    onChange={(e) => changeVolume(parseInt(e.target.value, 10))}
+                    aria-label="Rúmmál lausnar í millilítrum"
+                    aria-valuetext={`${volumeML} millilítrar af ${constraints.maxVolume}`}
+                    className="h-3 w-full cursor-pointer appearance-none rounded-lg bg-blue-200 accent-blue-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-blue-200),var(--color-blue-200))] pointer-coarse:bg-[length:100%_12px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                  />
+                  <div className="mt-1 flex justify-between text-sm text-warm-600">
+                    <span>{constraints.minVolume} mL</span>
+                    <span className="font-bold text-blue-700">{volumeML} mL</span>
+                    <span>{constraints.maxVolume} mL</span>
+                  </div>
+                </div>
+              )}
+
+              {!wide && facts}
+
+              {showHint && !solved && (
+                <p
+                  ref={hintRef}
+                  className="rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 phone:p-2"
                 >
-                  Athuga lausn ✓
-                </button>
-              ) : (
-                <button
-                  key="next"
-                  ref={nextRef}
-                  onClick={nextArmed(goToNext)}
-                  className="flex-1 font-bold py-3 px-6 rounded-xl transition-colors phone:min-w-0 phone:px-2 bg-green-600 hover:bg-green-700 text-white"
-                >
-                  {currentChallenge < CHALLENGES.length - 1 ? 'Næsta verkefni →' : 'Ljúka stigi →'}
-                </button>
+                  <span className="font-semibold">Vísbending:</span> {challenge.hints.method}
+                </p>
               )}
             </div>
-          </div>
-        )}
-
-        {/* Challenge navigation */}
-        <div className="mt-6 flex justify-center gap-2 pointer-coarse:gap-1 phone:mt-3">
-          {CHALLENGES.map((c, i) => (
-            <button
-              key={c.id}
-              onClick={() =>
-                !completed.includes(c.id) &&
-                i <=
-                  Math.max(
-                    ...completed.map((id) => CHALLENGES.findIndex((ch) => ch.id === id)),
-                    0
-                  ) +
-                    1 &&
-                setCurrentChallenge(i)
-              }
-              className={`w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full font-bold transition-colors ${
-                completed.includes(c.id)
-                  ? 'bg-green-500 text-white'
-                  : i === currentChallenge
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-warm-200 text-warm-600 hover:bg-warm-300'
-              }`}
-              disabled={completed.includes(c.id)}
-            >
-              {completed.includes(c.id) ? '✓' : i + 1}
-            </button>
-          ))}
-        </div>
+          }
+          verdict={
+            solved ? (
+              <FeedbackPanel
+                key="right"
+                feedback={{
+                  isCorrect: true,
+                  explanation:
+                    challenge.type === 'dilution'
+                      ? 'Við þynningu haldast eindir óbreyttar. Meira rúmmál = lægri styrkur!'
+                      : 'Mólstyrkur = mól / L. Þú getur breytt fjölda einda og rúmmáli til að ná markmiði!',
+                }}
+                config={{ showExplanation: true }}
+              />
+            ) : missShown ? (
+              // The readout's arrows already say which way to go, so the
+              // message points at them.
+              <FeedbackPanel
+                key={`miss-${missAt}`}
+                feedback={{
+                  isCorrect: false,
+                  explanation: `Styrkurinn er of ${
+                    current < targetConcentration ? 'lágur' : 'hár'
+                  }. Fylgstu með örvunum við núverandi styrk: þær sýna í hvaða átt þú átt að fara.`,
+                }}
+                config={{ showExplanation: true }}
+              />
+            ) : null
+          }
+          actions={
+            // A miss is not committed: `Athuga` stays, over a beaker that is
+            // still live. The right concentration is, and the row then says
+            // `Næsta`.
+            <PracticeActions
+              run={run}
+              onCheck={check}
+              onRetry={() => {}}
+              onNext={onNext}
+              secondary={!showHint ? <HintButton onClick={() => setShowHint(true)} /> : undefined}
+            />
+          }
+        />
       </div>
     </div>
   );

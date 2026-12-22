@@ -181,7 +181,7 @@ export function ConcentrationComparison({
               />
             </div>
           )}
-          <div className="text-xs text-warm-500">{before.molecules} agnir</div>
+          <div className="text-xs text-warm-500">{before.molecules} eindir</div>
           <div className="text-xs text-warm-500">{before.volumeML} mL</div>
           <div className="text-lg font-bold text-blue-600 mt-1">
             {formatDecimal(beforeConc, 2)} M
@@ -192,11 +192,12 @@ export function ConcentrationComparison({
       {/* Arrow */}
       <div className={`text-3xl text-warm-400 ${animate ? 'animate-pulse' : ''}`}>→</div>
 
-      {/* After state */}
+      {/* After state. It stands under a verdict, so it is not green: green
+          and red are the verdict's (`docs/game-ux-standard.md`). */}
       <div className="text-center min-w-0 flex-1 sm:flex-initial">
         <div className="text-sm font-semibold text-warm-600 mb-2">Eftir</div>
         <div
-          className={`bg-green-50 border-2 border-green-200 rounded-xl p-2 sm:p-4 sm:min-w-[120px] ${
+          className={`bg-blue-50 border-2 border-blue-200 rounded-xl p-2 sm:p-4 sm:min-w-[120px] ${
             animate ? 'animate-fade-in' : ''
           }`}
         >
@@ -210,9 +211,9 @@ export function ConcentrationComparison({
               />
             </div>
           )}
-          <div className="text-xs text-warm-500">{after.molecules} agnir</div>
+          <div className="text-xs text-warm-500">{after.molecules} eindir</div>
           <div className="text-xs text-warm-500">{after.volumeML} mL</div>
-          <div className="text-lg font-bold text-green-600 mt-1">
+          <div className="text-lg font-bold text-blue-600 mt-1">
             {formatDecimal(afterConc, 2)} M
           </div>
         </div>

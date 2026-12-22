@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Level0Electrolytes } from '../components/Level0Electrolytes';
@@ -12,12 +12,13 @@ import { clockPastNextGuard } from './next-guard-clock';
 /**
  * No points anywhere in Lausnir — mobile-pass decision 58 (b), item 1 (b)
  * applied to this game. No running score inside a level, and each level ends
- * with how many the student got right: `N af M rétt`. Stig 1 cannot be got
- * wrong (every challenge ends at the right concentration, and the readout goes
- * green first), so it reports completion instead. Stig 3 no longer holds back
- * "Ljúka stigi" below 5 of 8.
+ * on the shared result screen with how many the student got right:
+ * `N af M rétt` (`docs/game-ux-standard.md`). Stig 1 cannot be got wrong (a
+ * miss leaves the beaker live, and `Næsta` comes only with the right
+ * concentration), so it reports completion and says `Lokið`.
  *
- * Every level here is the real component, played through its buttons.
+ * A wrong first try may be tried again, and a right second try counts. Every
+ * level here is the real component, played through its buttons.
  */
 
 // Stig 3's problems are random; record each one the real generator makes, so
@@ -62,61 +63,174 @@ function expectNoRunningScore(container: HTMLElement) {
   expect(tiles).toEqual([]);
 }
 
-describe('Stig 0 counts first answers and ends with "N af M rétt"', () => {
-  it('counts only the right ones, shows no tally while playing, and reports the count', () => {
+const button = (ui: ReturnType<typeof within>, name: string | RegExp) =>
+  ui.getByRole('button', { name });
+const radio = (ui: ReturnType<typeof within>, name: string | RegExp) =>
+  ui.getByRole('radio', { name });
+/** `Næsta`, or `Sjá niðurstöður` on the last item. */
+const next = (ui: ReturnType<typeof within>) =>
+  fireEvent.click(button(ui, /^(Næsta|Sjá niðurstöður)$/));
+
+describe('Stig 0 ends with "N af M rétt"', () => {
+  it('counts a right second try, shows no tally while playing, and reports the count', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level0Electrolytes onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: 'Byrja að flokka' }));
+    fireEvent.click(button(ui, 'Byrja'));
 
     let right = 0;
     SOLUTES.forEach((_, i) => {
       expectNoRunningScore(container);
-      expect(container.textContent).not.toMatch(/·\s*\d+ rétt/);
-      const formula = container.querySelector('[data-item-start]')?.textContent;
+      const formula = container.querySelector('[data-item-start] .font-mono')?.textContent;
       const solute = SOLUTES.find((s) => s.formula === formula)!;
       const truth = classOf(solute);
-      // Every third answered wrong.
-      const pick =
-        i % 3 === 2
-          ? (Object.keys(CLASSES) as (keyof typeof CLASSES)[]).find((c) => c !== truth)!
-          : truth;
-      if (pick === truth) right++;
-      fireEvent.click(ui.getByRole('button', { name: CLASSES[pick].name }));
-      fireEvent.click(ui.getByRole('button', { name: /^(Næsta|Ljúka)/ }));
+      const wrong = (Object.keys(CLASSES) as (keyof typeof CLASSES)[]).find((c) => c !== truth)!;
+
+      if (i % 3 === 0) {
+        // Right at once.
+        fireEvent.click(radio(ui, CLASSES[truth].name));
+        fireEvent.click(button(ui, 'Athuga'));
+        right++;
+      } else if (i % 3 === 1) {
+        // Wrong, then right on the second try: it counts.
+        fireEvent.click(radio(ui, CLASSES[wrong].name));
+        fireEvent.click(button(ui, 'Athuga'));
+        // The first wrong verdict does not name the class.
+        expect(container.querySelector('.feedback-panel')?.textContent).not.toContain('Rétt svar');
+        fireEvent.click(button(ui, 'Reyna aftur'));
+        fireEvent.click(radio(ui, CLASSES[truth].name));
+        fireEvent.click(button(ui, 'Athuga'));
+        right++;
+      } else {
+        // Wrong, and on: not counted.
+        fireEvent.click(radio(ui, CLASSES[wrong].name));
+        fireEvent.click(button(ui, 'Athuga'));
+      }
+      next(ui);
     });
 
     expect(right).toBeLessThan(SOLUTES.length);
-    expect(container.textContent).toContain(`${right} af ${SOLUTES.length} rétt`);
-    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(container.querySelector('[data-result]')?.textContent).toBe(
+      `${right} af ${SOLUTES.length} rétt`
+    );
+    // Recorded as the result opens: no button finishes the level.
+    expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(right, SOLUTES.length);
+  });
+
+  it('prints the class after a second wrong try, and lights the bulb only then', () => {
+    const { container } = render(<Level0Electrolytes onComplete={vi.fn()} onBack={vi.fn()} />);
+    const ui = within(container);
+    fireEvent.click(button(ui, 'Byrja'));
+    const formula = container.querySelector('[data-item-start] .font-mono')?.textContent;
+    const solute = SOLUTES.find((s) => s.formula === formula)!;
+    const truth = classOf(solute);
+    const wrong = (Object.keys(CLASSES) as (keyof typeof CLASSES)[]).filter((c) => c !== truth);
+    const bulb = () => container.querySelector('[data-item-start] svg')?.getAttribute('aria-label');
+    const unknown = bulb();
+
+    fireEvent.click(radio(ui, CLASSES[wrong[0]].name));
+    fireEvent.click(button(ui, 'Athuga'));
+    expect(bulb()).toBe(unknown);
+    fireEvent.click(button(ui, 'Reyna aftur'));
+    fireEvent.click(radio(ui, CLASSES[wrong[1]].name));
+    fireEvent.click(button(ui, 'Athuga'));
+
+    expect(container.querySelector('.feedback-panel')?.textContent).toContain(
+      `Rétt svar: ${CLASSES[truth].name}.`
+    );
+    expect(bulb()).not.toBe(unknown);
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 });
 
-describe('Stig 1 shows no score', () => {
-  it('has no points counter while playing', () => {
+/** Volume, or particles, that bring each Stig 1 beaker to its target. */
+const STIG1_MOVES: ((ui: ReturnType<typeof within>) => void)[] = [
+  (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '250' } }),
+  (ui) => fireEvent.click(button(ui, '+10')),
+  (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '500' } }),
+  (ui) => {
+    fireEvent.click(button(ui, '+10'));
+    for (let i = 0; i < 5; i++) fireEvent.click(button(ui, '+1'));
+  },
+  (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '300' } }),
+  (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '100' } }),
+];
+
+describe('Stig 1 reports completion, not a count', () => {
+  it('has no score while playing, and ends on "Lokið"', () => {
+    const onComplete = vi.fn();
+    const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
+    const ui = within(container);
+    fireEvent.click(button(ui, 'Byrja'));
+
+    STIG1_MOVES.forEach((move) => {
+      expectNoRunningScore(container);
+      // The prediction is never counted, right or wrong.
+      fireEvent.click(radio(ui, 'Óbreytt'));
+      fireEvent.click(button(ui, 'Sjá hvað gerist'));
+      expect(container.textContent).toContain('Spáin stóðst ekki');
+      fireEvent.click(button(ui, 'Áfram'));
+
+      move(ui);
+      fireEvent.click(button(ui, 'Athuga'));
+      expect(container.querySelector('.feedback-panel')?.textContent).toContain('Rétt!');
+      expect(onComplete).not.toHaveBeenCalled();
+      next(ui);
+    });
+
+    expect(container.querySelector('[data-result]')?.textContent).toBe('Lokið');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives no way on from a beaker at the wrong concentration', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    expectNoRunningScore(container);
+    const ui = within(container);
+    fireEvent.click(button(ui, 'Byrja'));
+    fireEvent.click(radio(ui, 'Minnkar'));
+    fireEvent.click(button(ui, 'Sjá hvað gerist'));
+    expect(container.textContent).toContain('Spáin stóðst');
+    fireEvent.click(button(ui, 'Áfram'));
+
+    fireEvent.click(button(ui, 'Athuga'));
+    expect(container.querySelector('.feedback-panel')?.textContent).toContain('Rangt');
+    expect(ui.queryByRole('button', { name: /^(Næsta|Sjá niðurstöður|Reyna aftur)$/ })).toBeNull();
+    expect(button(ui, 'Athuga')).toBeTruthy();
   });
 });
 
 describe('Stig 2 shows no running score and reports a count', () => {
-  it('has no points or right-answer tally while playing, and reports right answers', () => {
+  it('counts a right second try and reports as the result opens', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
+    const ui = within(container);
     let right = 0;
     SCENARIOS.forEach((scenario, i) => {
       expectNoRunningScore(container);
-      const correct = i % 2 === 0;
-      if (correct) right++;
-      const option = scenario.options.find((o) => o.isCorrect === correct)!;
-      fireEvent.click(screen.getByText(option.text).closest('button')!);
-      fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
+      const good = scenario.options.find((o) => o.isCorrect)!;
+      const bad = scenario.options.find((o) => !o.isCorrect)!;
+      if (i % 3 === 0) {
+        fireEvent.click(radio(ui, new RegExp(escape(good.text))));
+        fireEvent.click(button(ui, 'Athuga'));
+        right++;
+      } else if (i % 3 === 1) {
+        fireEvent.click(radio(ui, new RegExp(escape(bad.text))));
+        fireEvent.click(button(ui, 'Athuga'));
+        fireEvent.click(button(ui, 'Reyna aftur'));
+        fireEvent.click(radio(ui, new RegExp(escape(good.text))));
+        fireEvent.click(button(ui, 'Athuga'));
+        right++;
+      } else {
+        fireEvent.click(radio(ui, new RegExp(escape(bad.text))));
+        fireEvent.click(button(ui, 'Athuga'));
+      }
       expectNoRunningScore(container);
-      // The header tile counts how far along, not how many right.
-      expect(container.textContent).toContain(`${i + 1}/${SCENARIOS.length}Lokið`);
-      fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Ljúka Stigi 2/ }));
+      next(ui);
     });
+    expect(container.querySelector('[data-result]')?.textContent).toBe(
+      `${right} af ${SCENARIOS.length} rétt`
+    );
+    expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(right, SCENARIOS.length);
   });
 });
@@ -129,32 +243,33 @@ describe('Stig 3 counts right answers and never gates completion', () => {
     const ui = within(container);
     for (let i = 0; i < 11; i++) {
       expectNoRunningScore(container);
-      // The old header showed "N/8" over "Rétt".
-      expect(container.textContent).not.toMatch(/\d\/(8|11)Rétt/);
-      const question = container.querySelector('p.text-lg')?.textContent;
+      const question = container.querySelector('[data-item-start] p.text-lg')?.textContent;
       const problem = generated.find((p) => p.question === question)!;
       // A wrong answer is a third of the right one: positive and in range, so
       // the field takes it.
       const value = rightAt(i) ? problem.answer : problem.answer / 3;
       const typed = String(value).replace('.', ',');
       fireEvent.change(ui.getByRole('textbox'), { target: { value: typed } });
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-      fireEvent.click(ui.getByRole('button', { name: /Næsta dæmi|Sjá niðurstöður/ }));
+      fireEvent.click(button(ui, 'Athuga'));
+      next(ui);
     }
     return { onComplete, container, ui };
   }
 
   it('reports 3 of 11 when three are right', () => {
-    const { onComplete, container, ui } = play((i) => i < 3);
-    expect(container.textContent).toContain('3 af 11 rétt');
-    fireEvent.click(ui.getByRole('button', { name: 'Ljúka stigi →' }));
+    const { onComplete, container } = play((i) => i < 3);
+    expect(container.querySelector('[data-result]')?.textContent).toBe('3 af 11 rétt');
     expect(onComplete).toHaveBeenCalledWith(3, 11);
   });
 
-  it('offers "Ljúka stigi" at 0 of 11 too, where it used to need 5', () => {
+  it('ends at 0 of 11 too, where it once needed 5 to finish', () => {
     const { onComplete, container, ui } = play(() => false);
-    expect(container.textContent).toContain('0 af 11 rétt');
-    fireEvent.click(ui.getByRole('button', { name: 'Ljúka stigi →' }));
+    expect(container.querySelector('[data-result]')?.textContent).toBe('0 af 11 rétt');
     expect(onComplete).toHaveBeenCalledWith(0, 11);
+    expect(button(ui, 'Til baka í valmynd')).toBeTruthy();
   });
 });
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

@@ -11,7 +11,9 @@
   --kvenno-orange-dark: #d95a1a;
 }
 
-/* Equilibrium Arrow Styles */
+/* Equilibrium Arrow Styles. Once the answer is out the arrows and the side that
+   grows say which way the equilibrium went. That is not a verdict, so neither is
+   green or red: those belong to the verdict panel (docs/game-ux-standard.md). */
 .equilibrium-arrows {
   font-size: 3rem;
   transition: all 0.5s ease;
@@ -19,20 +21,19 @@
 }
 
 .equilibrium-arrows.shift-right {
-  color: #22c55e;
+  color: #4338ca;
   transform: scale(1.2);
   animation: pulse-right 0.6s ease-in-out;
 }
 
 .equilibrium-arrows.shift-left {
-  color: #22c55e;
+  color: #4338ca;
   transform: scale(1.2) scaleX(-1);
   animation: pulse-left 0.6s ease-in-out;
 }
 
 .equilibrium-arrows.no-shift {
-  color: #eab308;
-  animation: shake 0.5s ease;
+  color: #57534e;
 }
 
 /* Molecule Container */
@@ -79,8 +80,8 @@
 }
 
 .products-side.glowing {
-  background: linear-gradient(135deg, #86efac 0%, #4ade80 100%);
-  box-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
+  background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%);
+  box-shadow: 0 0 20px rgba(244, 114, 182, 0.5);
   animation: glow-pulse 1s ease-in-out;
 }
 
@@ -109,140 +110,41 @@
   color: #44403c;
 }
 
-/* Stress Buttons */
+/* Stress buttons: the game's own control, so neutral. */
 .stress-btn {
-  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
-  color: white;
-  border: none;
-  padding: 12px 20px;
+  background: #fff;
+  color: var(--color-warm-800);
+  border: 2px solid var(--color-warm-300);
+  padding: 10px 16px;
   min-height: 44px;
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
+  text-align: left;
 }
 
-/* Hover lifts only on devices that really hover: on a phone a tap leaves
-   :hover stuck, so the lift would stay on until the next tap elsewhere. */
+/* Hover only on devices that really hover: on a phone a tap leaves :hover
+   stuck until the next tap elsewhere. */
 @media (hover: hover) and (pointer: fine) {
   .stress-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    border-color: var(--color-warm-500);
+    background: var(--color-warm-50);
   }
 }
 
 .stress-btn:focus-visible {
-  outline: 3px solid #6366f1;
+  outline: 3px solid var(--color-warm-800);
   outline-offset: 2px;
-}
-
-.stress-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.stress-btn.selected {
-  background: linear-gradient(135deg, #eab308 0%, #f59e0b 100%);
-  box-shadow: 0 0 20px rgba(234, 179, 8, 0.5);
-  animation: stress-pulse 1.5s ease-in-out infinite;
-}
-
-/* Prediction Buttons */
-.predict-btn {
-  flex: 1;
-  padding: 20px;
-  min-height: 44px;
-  border-radius: 16px;
-  font-size: 1.25rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: 3px solid transparent;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .predict-btn:hover:not(:disabled) {
-    transform: scale(1.05);
-  }
-}
-
-.predict-btn:focus-visible {
-  outline: 3px solid #1e293b;
-  outline-offset: 2px;
-}
-
-.predict-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.predict-btn.left {
-  background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
-  color: #1e3a8a;
-}
-
-.predict-btn.none {
-  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
-  color: #78350f;
-}
-
-.predict-btn.right {
-  background: linear-gradient(135deg, #86efac 0%, #4ade80 100%);
-  color: #14532d;
-}
-
-.predict-btn.correct {
-  border-color: #22c55e;
-  animation: pulse-success 0.6s ease-in-out;
-}
-
-.predict-btn.correct::after {
-  content: ' ✓';
-}
-
-.predict-btn.incorrect {
-  border-color: #ef4444;
-  animation: shake 0.4s ease-in-out;
-}
-
-.predict-btn.incorrect::after {
-  content: ' ✗';
-}
-
-/* Explanation Box */
-.explanation-box {
-  background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
-  border-left: 4px solid #6366f1;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 20px;
-}
-
-.explanation-box.correct {
-  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-  border-left-color: #22c55e;
-}
-
-.explanation-box.incorrect {
-  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-  border-left-color: #ef4444;
 }
 
 /* Animations */
-@keyframes pulse-success {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
-
 @keyframes pulse-right {
   0%,
   100% {
@@ -263,212 +165,14 @@
   }
 }
 
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0) rotate(0deg);
-  }
-  25% {
-    transform: translateX(-10px) rotate(-2deg);
-  }
-  75% {
-    transform: translateX(10px) rotate(2deg);
-  }
-}
-
 @keyframes glow-pulse {
   0%,
   100% {
-    box-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(74, 222, 128, 0.8);
-  }
-}
-
-@keyframes stress-pulse {
-  0%,
-  100% {
-    transform: scale(1);
     filter: brightness(1);
   }
   50% {
-    transform: scale(1.05);
-    filter: brightness(1.2);
+    filter: brightness(1.08);
   }
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.slide-in-right {
-  animation: slideInRight 0.5s ease-out;
-}
-
-/* Enhanced Molecule Animations */
-@keyframes molecule-increase {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.3);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes molecule-decrease {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(0.7);
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.molecule-increasing {
-  animation: molecule-increase 1s ease-in-out;
-}
-
-.molecule-decreasing {
-  animation: molecule-decrease 1s ease-in-out;
-}
-
-/* Stressed Component Highlighting */
-.stressed-component {
-  position: relative;
-  animation: stress-pulse 1.5s ease-in-out infinite;
-}
-
-/* Celebration Effect */
-@keyframes celebrate {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  25% {
-    transform: scale(1.1) rotate(-5deg);
-  }
-  50% {
-    transform: scale(1.2) rotate(5deg);
-  }
-  75% {
-    transform: scale(1.1) rotate(-5deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-.celebrate {
-  animation: celebrate 0.6s ease-in-out;
-}
-
-/* Mode selection cards */
-.mode-card {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mode-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  }
-}
-
-.mode-card:focus-visible {
-  outline: 3px solid #f36b22;
-  outline-offset: 2px;
-}
-
-.mode-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  transition: left 0.5s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mode-card:hover::before {
-    left: 100%;
-  }
-}
-
-/* Timer display */
-.timer-display {
-  font-size: 2rem;
-  font-weight: bold;
-  padding: 12px 24px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  color: #92400e;
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
-}
-
-.timer-display.warning {
-  background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
-  color: #7f1d1d;
-  animation: timer-pulse 1s ease-in-out infinite;
-}
-
-@keyframes timer-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
-
-/* Score display */
-.score-display {
-  font-size: 1.5rem;
-  font-weight: bold;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #ddd6fe 0%, #c4b5fd 100%);
-  color: #5b21b6;
-}
-
-/* Streak indicator */
-.streak-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  color: #92400e;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.streak-indicator.active {
-  animation: celebrate 0.6s ease-in-out;
 }
 
 /* Mobile responsive adjustments */
@@ -485,21 +189,6 @@
     min-height: 80px;
     padding: 15px;
   }
-
-  .predict-btn {
-    padding: 15px;
-    font-size: 1rem;
-  }
-
-  .timer-display {
-    font-size: 1.5rem;
-    padding: 8px 16px;
-  }
-
-  .score-display {
-    font-size: 1.25rem;
-    padding: 6px 12px;
-  }
 }
 
 /* Phones (below Tailwind's sm). Everything here only narrows what the 768 px
@@ -510,17 +199,6 @@
   .molecule-container {
     min-height: 72px;
     padding: 10px 6px;
-  }
-
-  /* Three direction buttons in one row at 320 px: less padding and a
-     slightly smaller label keep "hliðrun" whole inside its button. */
-  .predict-btn {
-    padding: 12px 6px;
-    font-size: 0.9375rem;
-  }
-
-  .explanation-box {
-    padding: 14px 10px;
   }
 
   /* The numbers table scrolls sideways when a row of scientific notation is
@@ -545,36 +223,6 @@
     left: 0;
     padding-right: 0.5rem;
     background: #fff;
-  }
-
-  .timer-display {
-    font-size: 1.25rem;
-    padding: 6px 12px;
-  }
-
-  .score-display {
-    font-size: 1.125rem;
-    padding: 4px 10px;
-  }
-}
-
-/* A phone on its side (the `phone:` variant's height query). The game card is
-   two columns there, so the three direction buttons share half the screen:
-   the portrait padding keeps "hliðrun" whole inside its button. */
-@media (max-height: 500px) {
-  .predict-btn {
-    padding: 12px 6px;
-    font-size: 0.9375rem;
-  }
-}
-
-/* Phones narrower than 360 px. With the large text setting at 320 px the three
-   direction buttons are about 80 px wide, and "hliðrun" no longer fits
-   inside one at the size above. */
-@media (max-width: 359px) {
-  .predict-btn {
-    padding: 12px 4px;
-    font-size: 0.875rem;
   }
 }
 
