@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -19,6 +19,8 @@ const DEFAULT_PROGRESS: {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  formulaCorrect?: number;
+  formulaTotal?: number;
   // Fields of the old, points-based format, as a returning student's
   // browser still holds them.
   level1Score?: number;
@@ -51,7 +53,9 @@ vi.mock('@shared/hooks/useGameProgress', () => ({
   }),
 }));
 
-vi.mock('@shared/components', () => ({
+// The menu's own parts are the real ones: `MenuCard` and `resultLabel`.
+vi.mock('@shared/components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@shared/components')>()),
   Header: ({
     backHref,
     gameTitle,
@@ -79,9 +83,16 @@ vi.mock('@shared/components', () => ({
 }));
 
 vi.mock('../components/Level1', () => ({
-  Level1: ({ onBack }: { onBack: () => void }) => (
+  Level1: ({
+    onBack,
+    onComplete,
+  }: {
+    onBack: () => void;
+    onComplete: (c: number, n: number) => void;
+  }) => (
     <div data-testid="level1-screen">
       <button onClick={onBack}>back-from-level1</button>
+      <button onClick={() => onComplete(15, 18)}>finish-level1</button>
     </div>
   ),
 }));
@@ -98,6 +109,21 @@ vi.mock('../components/Level3', () => ({
   Level3: ({ onBack }: { onBack: () => void }) => (
     <div data-testid="level3-screen">
       <button onClick={onBack}>back-from-level3</button>
+    </div>
+  ),
+}));
+
+vi.mock('../components/NameToFormula', () => ({
+  NameToFormula: ({
+    onBack,
+    onComplete,
+  }: {
+    onBack: () => void;
+    onComplete: (c: number, n: number) => void;
+  }) => (
+    <div data-testid="formula-screen">
+      <button onClick={onBack}>back-from-formula</button>
+      <button onClick={() => onComplete(6, 8)}>finish-formula</button>
     </div>
   ),
 }));
@@ -126,31 +152,27 @@ describe('Nafnakerfid App', () => {
     mockResetProgress.mockClear();
     mockUpdateProgress.mockClear();
   });
+  afterEach(cleanup);
 
-  it('renders main menu with all level buttons', () => {
+  const card = (name: RegExp) => screen.getByRole('button', { name });
+
+  it('renders the menu as three level cards and the practice card', () => {
     render(<App />);
-
-    expect(screen.getByText('levels.level1.name')).toBeDefined();
-    expect(screen.getByText('levels.level1.title')).toBeDefined();
-    expect(screen.getByText('levels.level2.name')).toBeDefined();
-    expect(screen.getByText('levels.level2.title')).toBeDefined();
-    expect(screen.getByText('levels.level3.name')).toBeDefined();
-    expect(screen.getByText('levels.level3.title')).toBeDefined();
+    for (const level of [1, 2, 3]) {
+      expect(
+        card(new RegExp(`levels\\.level${level}\\.name: levels\\.level${level}\\.title`))
+      ).toBeDefined();
+    }
+    const practice = card(/Frá nafni til formúlu/);
+    expect(practice.textContent).toContain('Æfing');
+    expect(practice.className).toContain('border-dashed');
   });
 
   it('all levels are freely accessible (no locks)', () => {
-    setMockProgress({ level1Completed: false, level2Completed: false });
     render(<App />);
-
-    const level2Button = screen.getByText('levels.level2.title').closest('button');
-    expect(level2Button).toBeDefined();
-    expect(level2Button!.className).not.toContain('opacity-60');
-    expect(level2Button!.className).not.toContain('cursor-not-allowed');
-
-    const level3Button = screen.getByText('levels.level3.title').closest('button');
-    expect(level3Button).toBeDefined();
-    expect(level3Button!.className).not.toContain('opacity-60');
-    expect(level3Button!.className).not.toContain('cursor-not-allowed');
+    for (const level of [1, 2, 3]) {
+      expect(card(new RegExp(`levels\\.level${level}\\.title`))).toHaveProperty('disabled', false);
+    }
   });
 
   it('renders the LanguageSwitcher component', () => {
@@ -158,81 +180,107 @@ describe('Nafnakerfid App', () => {
     expect(screen.getByTestId('language-switcher')).toBeDefined();
   });
 
-  it('displays progress summary when a level is done, with no total', () => {
-    setMockProgress({ level1Completed: true, level1Correct: 8, level1Total: 10 });
-    render(<App />);
-
-    expect(screen.getByText('menu.progress')).toBeDefined();
-    expect(screen.getByText('1/3')).toBeDefined();
-    expect(screen.queryByText('menu.totalPoints')).toBeNull();
-    expect(screen.queryByText('menu.gamesPlayed')).toBeNull();
+  // The standard's menu has no progress box: each card carries its own result.
+  it('has no progress box, done or not', () => {
+    setMockProgress({ level1Completed: true, level1Correct: 15, level1Total: 18 });
+    const { container } = render(<App />);
+    expect(container.textContent).not.toContain('menu.progress');
+    expect(container.textContent).not.toMatch(/\d\/3/);
   });
 
-  it('does not display progress summary when no level is done', () => {
-    render(<App />);
-    expect(screen.queryByText('menu.progress')).toBeNull();
-  });
+  it('offers the reset link only once something is done', () => {
+    const { unmount } = render(<App />);
+    expect(screen.queryByText('menu.reset')).toBeNull();
+    unmount();
 
-  it('calls resetProgress when reset button is clicked', () => {
     setMockProgress({ level1Completed: true });
     render(<App />);
-
-    const resetButton = screen.getByText('menu.reset');
-    fireEvent.click(resetButton);
+    fireEvent.click(screen.getByText('menu.reset'));
     expect(mockResetProgress).toHaveBeenCalledTimes(1);
   });
 
-  it('navigates to Level 1 screen when level 1 button is clicked', () => {
+  it.each([1, 2, 3])('opens Stig %i from its card', (level) => {
     render(<App />);
-    const level1Button = screen.getByText('levels.level1.title').closest('button')!;
-    fireEvent.click(level1Button);
-    expect(screen.getByTestId('level1-screen')).toBeDefined();
+    fireEvent.click(card(new RegExp(`levels\\.level${level}\\.title`)));
+    expect(screen.getByTestId(`level${level}-screen`)).toBeDefined();
   });
 
-  it('navigates to Level 2 screen when level 2 button is clicked', () => {
+  it('opens the practice from its card', () => {
     render(<App />);
-    const level2Button = screen.getByText('levels.level2.title').closest('button')!;
-    fireEvent.click(level2Button);
-    expect(screen.getByTestId('level2-screen')).toBeDefined();
-  });
-
-  it('navigates to Level 3 screen when level 3 button is clicked', () => {
-    render(<App />);
-    const level3Button = screen.getByText('levels.level3.title').closest('button')!;
-    fireEvent.click(level3Button);
-    expect(screen.getByTestId('level3-screen')).toBeDefined();
+    fireEvent.click(card(/Frá nafni til formúlu/));
+    expect(screen.getByTestId('formula-screen')).toBeDefined();
   });
 
   it('navigates back to menu from level screen', () => {
     render(<App />);
-
-    const level1Button = screen.getByText('levels.level1.title').closest('button')!;
-    fireEvent.click(level1Button);
-    expect(screen.getByTestId('level1-screen')).toBeDefined();
-
+    fireEvent.click(card(/levels\.level1\.title/));
     fireEvent.click(screen.getByText('back-from-level1'));
     expect(screen.getByText('game.title')).toBeDefined();
   });
 
-  // Decision 1 (b): each level shows how many were right, never points. The
-  // menu used to show points over three different denominators (Level 3's
-  // over none at all).
-  it('shows each level as "N af M rétt"', () => {
+  // A result is recorded when the section's result screen opens, and the
+  // section stays on screen: the student leaves it with "Til baka í valmynd".
+  it('records a level as its result opens, without leaving it', () => {
+    render(<App />);
+    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(screen.getByText('finish-level1'));
+    expect(mockUpdateProgress).toHaveBeenCalledWith({
+      level1Completed: true,
+      level1Correct: 15,
+      level1Total: 18,
+    });
+    expect(screen.getByTestId('level1-screen')).toBeDefined();
+  });
+
+  it('keeps the best run of a level', () => {
+    setMockProgress({ level1Completed: true, level1Correct: 17, level1Total: 18 });
+    render(<App />);
+    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(screen.getByText('finish-level1'));
+    expect(mockUpdateProgress).toHaveBeenCalledWith(
+      expect.objectContaining({ level1Correct: 17, level1Total: 18 })
+    );
+  });
+
+  // Stig 1 counted ten questions until 2026-12-22 and counts eighteen now: a
+  // best of 10 af 10 is not a better run than 15 af 18.
+  it('does not compare a count out of another total', () => {
+    setMockProgress({ level1Completed: true, level1Correct: 10, level1Total: 10 });
+    render(<App />);
+    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(screen.getByText('finish-level1'));
+    expect(mockUpdateProgress).toHaveBeenCalledWith(
+      expect.objectContaining({ level1Correct: 15, level1Total: 18 })
+    );
+  });
+
+  it('records the practice the same way', () => {
+    render(<App />);
+    fireEvent.click(card(/Frá nafni til formúlu/));
+    fireEvent.click(screen.getByText('finish-formula'));
+    expect(mockUpdateProgress).toHaveBeenCalledWith({ formulaCorrect: 6, formulaTotal: 8 });
+  });
+
+  // Decision 1 (b): each card shows how many were right, never points.
+  it('shows each section as "N af M rétt"', () => {
     setMockProgress({
       level1Completed: true,
-      level1Correct: 9,
-      level1Total: 10,
+      level1Correct: 16,
+      level1Total: 18,
       level2Completed: true,
       level2Correct: 11,
       level2Total: 12,
       level3Completed: true,
       level3Correct: 7,
       level3Total: 10,
+      formulaCorrect: 6,
+      formulaTotal: 8,
     });
     render(<App />);
-    expect(screen.getByText('✓ 9 menu.of 10 menu.correct')).toBeDefined();
-    expect(screen.getByText('✓ 11 menu.of 12 menu.correct')).toBeDefined();
-    expect(screen.getByText('✓ 7 menu.of 10 menu.correct')).toBeDefined();
+    expect(screen.getByText('✓ 16 af 18 rétt')).toBeDefined();
+    expect(screen.getByText('✓ 11 af 12 rétt')).toBeDefined();
+    expect(screen.getByText('✓ 7 af 10 rétt')).toBeDefined();
+    expect(screen.getByText('✓ 6 af 8 rétt')).toBeDefined();
   });
 
   it('shows a level finished under the old points as done, with no count', () => {
@@ -244,7 +292,7 @@ describe('Nafnakerfid App', () => {
       totalGamesPlayed: 2,
     });
     const { container } = render(<App />);
-    expect(screen.getAllByText('✓ menu.completed')).toHaveLength(2);
+    expect(screen.getAllByText('✓ Lokið')).toHaveLength(2);
     expect(container.textContent).not.toMatch(/90|75/);
   });
 

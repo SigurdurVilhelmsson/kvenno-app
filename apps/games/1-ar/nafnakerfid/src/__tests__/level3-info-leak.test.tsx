@@ -1,6 +1,8 @@
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { COMPOUNDS, type Compound } from '../data/compounds';
 import { POLYATOMIC_IONS } from '../data/naming';
 
@@ -24,6 +26,9 @@ vi.mock('../utils/nameParts', async (importOriginal) => {
 const { Level3 } = await import('../components/Level3');
 
 const t = (_key: string, fallback?: string) => fallback ?? '';
+
+clockPastNextGuard();
+afterEach(cleanup);
 
 const byFormula = (formula: string) => COMPOUNDS.find((c) => c.formula === formula)!;
 
@@ -58,29 +63,38 @@ describe('the line under the formula, before the answer', () => {
   });
 });
 
+/**
+ * One part, checked twice: the first verdict, then the second, which is where
+ * the answer comes out. Whether the part is right does not matter here.
+ */
 function play(formula: string) {
   pool.current = [byFormula(formula)];
   const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
   const view = within(container);
   const before = container.textContent ?? '';
-  // Any one part is enough to check; whether it is right does not matter here.
-  const tray = view.getByText('Tiltækir partar:').parentElement as HTMLElement;
+  const tray = view.getByRole('group', { name: 'Tiltækir partar:' });
   fireEvent.click(within(tray).getAllByRole('button')[0]);
   fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-  return { view, before, after: container.textContent ?? '' };
+  const first = container.textContent ?? '';
+  fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
+  fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+  return { view, before, first, after: container.textContent ?? '' };
 }
 
-describe('Level 3 on screen', () => {
-  it('shows the charge behind Járn(III)nítrat only once the name is checked', () => {
-    const { before, after } = play('Fe(NO₃)₃');
+describe('Stig 3 on screen', () => {
+  it('shows the charge behind Járn(III)nítrat only once the answer is out', () => {
+    const { before, first, after } = play('Fe(NO₃)₃');
     expect(before).not.toContain('Járn +3');
+    // A wrong first try still has a second one coming: no charge yet.
+    expect(first).not.toContain('Járn +3');
     expect(after).toContain('Járn +3, þrjú nítrat');
   });
 
   it('shows what is observable before, and the reason after', () => {
-    const { before, after } = play('NaOH');
+    const { before, first, after } = play('NaOH');
     expect(before).toContain('Sterkur basi');
     expect(before).not.toContain('OH⁻');
+    expect(first).not.toContain('OH⁻');
     expect(after).toContain('Hýdroxíð (OH⁻)');
   });
 
@@ -88,7 +102,7 @@ describe('Level 3 on screen', () => {
     expect(play('Fe₃O₄').before).toContain('blanda Fe²⁺ og Fe³⁺');
   });
 
-  it('teaches, in the rules panel, the four ions Levels 1–2 do not', () => {
+  it('teaches, in the rules panel, the four ions Stig 1–2 do not', () => {
     pool.current = [byFormula('NH₄Cl')];
     const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
     fireEvent.click(within(container).getByRole('button', { name: /Nafnareglur/ }));

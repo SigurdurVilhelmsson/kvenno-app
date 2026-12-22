@@ -1793,6 +1793,98 @@ _Hand checks_
       once picked); after `Athuga` focus is on the verdict (`Niðurstaða`), after `Reyna aftur` on
       the table or the options, and in Stig 3 in the answer field.
 
+**Nafnakerfið**
+
+_Wording to read_
+
+- [ ] **Stig 1, the reason under a wrong first try**, one for each wrong option of the ten rule
+      questions (thirty sentences in `src/data/rules.ts`). They say what is wrong with the option
+      picked and not which option is right: `Klórat er fjölatóma jón, klór með súrefni (ClO₃⁻). Hér
+er spurt um klór einan.`, `Grísk forskeyti eru notuð í sameindaefnum. Þetta er málmur og
+málmleysingi.`, `Rómversk tala er aðeins höfð með málmum sem geta haft fleiri en eina hleðslu.
+Magnesíum hefur alltaf sömu hleðslu.` After a second wrong try: `Rétt svar: -íð (klóríð).` and
+      the sentence that was the last hint.
+- [ ] **Stig 2, a wrong type**, a question about the type picked, in place of the answer:
+      `Einfalt jónaefni er úr málmi sem hefur alltaf sömu hleðslu og einum málmleysingja. Á það við
+hér?`, `Þá þarf málmurinn að geta haft fleiri en eina hleðslu, eins og járn, kopar, tin og
+blý. Á það við hér?`, `Þá þarf að vera hópur atóma í formúlunni sem myndar eina jón, eins og
+SO₄, NO₃, CO₃ eða OH. Á það við hér?` and `Sameindaefni eru eingöngu úr málmleysingjum. Á það
+við hér?` Under a compound whose type took more than two tries: `Efnið telst ekki með: tegundin
+kom ekki í tveimur tilraunum.`
+- [ ] **Stig 2, a wrong name on the first try** (`src/utils/nameSlips.ts`, thirteen sentences), the
+      first thing wrong with what was typed: `Það vantar hleðslu málmsins: rómverska tölu í sviga
+strax á eftir nafni hans.`, `Rómverska talan passar ekki við hleðslu málmsins. Leggðu saman
+hleðslur anjónanna: heildin á að vera núll.`, `Fyrra frumefnið er aðeins eitt atóm, svo það
+fær ekkert forskeyti.`, `Málmurinn er rétt nefndur og endingin -íð líka. Líttu aftur á hvaða
+málmleysingi er í formúlunni.`, `Næstum því: einn stafur passar ekki. Farðu yfir
+stafsetninguna.` After a second wrong try: `Rétt nafn: Kalíumbrómíð.` and the sentence that
+      builds it. A right name typed without its Icelandic letters: `Skrifaðu það samt með íslensku
+stöfunum: Kalíumbrómíð.`
+- [ ] **Stig 3, a wrong name on the first try** (`src/utils/builderSlips.ts`, about twenty
+      sentences): `Partarnir eru réttir en röðin ekki. Frumefnin standa í sömu röð og í formúlunni
+og hvert forskeyti beint fyrir framan frumefnið sem það telur.`, `Þessi málmur getur haft
+fleiri en eina hleðslu. Þá þarf rómverska tölu í sviga beint á eftir nafni hans.`, `Grísk
+forskeyti eru ekki notuð um jónaefni. Fjöldi jónanna ræðst af hleðslum þeirra og kemur ekki
+fram í nafninu.`, `Mónó- er sleppt fyrir framan fyrra frumefnið.`, `Þetta er hýdrat: á eftir
+nafni efnisins kemur sérstakt orð sem segir hve margar vatnssameindir fylgja.`, `Nafn sýru er
+stofn og sýruending. Tvíundarsýra (vetni og eitt frumefni) er vetnis- + anjónin + sýra. Oxósýra
+tekur stofn anjónarinnar: -at verður -sýra og -ít verður -sýrlingur.` The prompt is now
+      `Hvað heitir efnið?`.
+- [ ] **Frá nafni til formúlu, a wrong first try:** `Katjónin sem þú valdir passar ekki við nafnið.
+Fyrri hluti þess, „Litíum“, segir hver hún er.`, the same for the anion (`Seinni hluti þess`),
+      `Hleðslurnar eru samtals +2, en jónaefni er óhlaðið. Breyttu fjöldanum svo þær núllist.` and
+      `Hleðslurnar núllast, en formúla jónaefnis notar lægstu heilu tölurnar sem gera það.` The
+      prompt is `Hver er formúlan?`, and the count buttons read `Færri Li⁺` and `Fleiri Li⁺`
+      (`Færri katjónir` before an ion is picked).
+- [ ] **One misconception reworded**, since the panel prints `Algeng villa:` before it: `Jónaefnum
+og sameindaefnum er oft ruglað saman. Jónaefni eru málmur + málmleysingi og nota ekki grísk
+forskeyti.`
+
+_Rulings_
+
+- [ ] **Stig 1 is one counted run of eighteen:** the eight elements (metal or non-metal) and the
+      ten rule questions. The elements were a warm-up before a quiz of ten. Say if they should not
+      be counted; the result would then be `N af 10 rétt` again.
+- [ ] **A tap picks and `Athuga` checks, with a second try**, in Stig 1 and Stig 2. Before, a tap
+      on an option was the answer. An element has two options, so it has one try.
+- [ ] **Stig 2's type is asked until it is right**, and a compound counts only when the type came
+      within two tries and the name before it was printed. Before, a wrong type showed the right
+      one and the game went on by itself after 1,5 s.
+- [ ] **Stig 2 moves on with `Áfram`**, after the type and after the worked step, which ended in
+      `Ég skil - skrifa nafnið`.
+- [ ] **The name field in Stig 2 no longer takes focus when its step opens**, so a phone's keyboard
+      does not cover the formula and the type. Focus goes to the top of the step.
+- [ ] **Stig 3 keeps the parts picked through `Reyna aftur`** and no longer prints the name at the
+      first wrong check. `Hreinsa` returns the parts to the tray as they were dealt; it used to
+      deal a new tray, which showed which parts were only there to mislead.
+- [ ] **Frá nafni til formúlu no longer prints the formula or the ion at the first wrong check.**
+      The ions and counts set stay for the second try.
+- [ ] **No option turns green or red** in any section. The pick has an orange outline; the verdict
+      panel alone says right or wrong, and on a phone only the option picked stays under it.
+- [ ] **The menu lost its "Framvinda" box**; each card shows its own best run. A Stig 1 result saved
+      as `N af 10` stays on its card until the level is played again.
+- [ ] **The buttons and verdict words are Icelandic in every language** the game's switcher offers
+      (`Athuga`, `Næsta`, `Rétt!`), as in the other aligned games that keep a switcher.
+- [ ] **`hópur` or `flokkur` for a group of the periodic table?** This game's hints say `Í hópi 1
+(alkalímálmar)`, as `2-ar/lewis-structures` does, where Lotukerfið, Útfellingarhvörf and
+      Millisameindakraftar say `flokkur`. `ordabok.md` lists both under _group_. Not changed here.
+
+_Hand checks_
+
+- [ ] On a phone: one item of each section answered wrong and tried again. In the browser checks
+      every question, verdict and button was on screen without scrolling at 360 by 640, and at 375
+      by 548 too. The one screen that scrolls on the smaller phone is Stig 2's worked step for a
+      molecular compound, which prints the table of Greek prefixes: `Áfram` is one scroll down.
+- [ ] On a phone held on its side: after `Athuga` the verdict and its buttons are on screen in
+      every section. Before it, `Athuga` is a short scroll (30 to 100 px) under the options in
+      Stig 2's type step, under the tray in Stig 3 and under the counts in Frá nafni til formúlu.
+- [ ] On a school laptop (1366 by 768) and at 1440 by 900: every section fits in every state, with
+      the options beside the question.
+- [ ] With a screen reader: the options read as a group of radio buttons named by the question;
+      after `Athuga` focus is on the verdict (`Niðurstaða`); after `Reyna aftur` on the options, the
+      name field, or the name being built. In Stig 3 a part pressed in the tray hands focus to the
+      next part, and the last one to the name being built.
+
 ### C36. Mólhugtakið: the Kanna opening, counting by weighing (2026-12-22)
 
 A new first menu card in Mólhugtakið, for the weeks the spring course gives the mole (3.4): four

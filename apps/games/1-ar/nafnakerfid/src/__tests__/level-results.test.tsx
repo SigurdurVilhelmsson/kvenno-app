@@ -1,199 +1,179 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { Level1, quizQuestions } from '../components/Level1';
+import {
+  buildRight,
+  buildWrong,
+  challenge2,
+  check,
+  clearBuild,
+  hasRunningScore,
+  next,
+  otherType,
+  pick1,
+  pickType,
+  result,
+  retry,
+  setup,
+  startLevel1,
+  t,
+  toNameStep,
+  typeName,
+  verdictText,
+} from './play';
+import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
 import { Level2, challenges } from '../components/Level2';
 import { Level3 } from '../components/Level3';
-import { COMPOUNDS } from '../data/compounds';
-import { segmentName } from '../data/naming';
 
-clockPastNextGuard();
+setup();
 
 /**
- * No running score while a student practises — mobile-pass decision 1 (b),
- * applied to this game. Every level showed `Stig: N` as it went (and the
- * warm-up a `Rétt: x / y` tally); the menu then showed points over three
- * different denominators. Each level now reports how many were right, and the
- * menu shows `N af M rétt`.
+ * What each level counts (`docs/game-ux-standard.md`): no running score while
+ * a student practises, and `N af M rétt` at the end, reported as the result
+ * screen opens. A right answer counts, also at a second try, except one the
+ * game had already printed.
  *
- * The counting rule: a right answer counts, except one given after the game
- * had already shown it. Level 3 prints "Rétt nafn: …" on a wrong check and
- * then offers "Reyna aftur", so a name built after that is not counted.
- *
- * These play the real components through their buttons. Queries are scoped to
- * each rendered container (the repo runs vitest with `retry: 2`).
+ * These play the real components through their buttons.
  */
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-function clickButton(container: HTMLElement, name: RegExp) {
-  fireEvent.click(within(container).getByRole('button', { name }));
-}
-
-/** A running score: "Stig: 30", "30 stig", or a "Rétt: x / y" tally. */
-function expectNoRunningScore(container: HTMLElement) {
-  const text = container.textContent ?? '';
-  expect(text).not.toMatch(/\bStig:\s*\d/);
-  expect(text).not.toMatch(/\d+\s*stig\b/);
-  expect(text).not.toMatch(/Rétt:\s*\d/);
-  const tiles = [...container.querySelectorAll('div')].filter(
-    (d) => d.children.length === 0 && d.textContent === 'Stig'
-  );
-  expect(tiles).toEqual([]);
-}
-
-describe('Level 1', () => {
-  function play(rightAt: (q: number) => boolean) {
+describe('Stig 1', () => {
+  function play(rightAt: (i: number) => boolean) {
     const onComplete = vi.fn();
-    const { container } = render(<Level1 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-
-    // Four rules, then the warm-up, which is not counted for the level.
-    for (let i = 0; i < 3; i++) clickButton(container, /Næsta regla/);
-    clickButton(container, /Hefja próf/);
-    for (let i = 0; i < 8; i++) {
-      clickButton(container, /^Málmur/);
-      expectNoRunningScore(container);
-      clickButton(container, i < 7 ? /Næsta frumefni/ : /Hefja próf/);
-    }
-
-    // The options are shuffled at render, so find them by their text.
-    for (let q = 0; q < quizQuestions.length; q++) {
-      expectNoRunningScore(container);
-      const { options, correctIndex } = quizQuestions[q];
-      const pick = rightAt(q) ? correctIndex : (correctIndex + 1) % options.length;
-      const button = within(container)
-        .getAllByRole('button')
-        .find((b) => b.textContent?.replace(/^[A-D]\./, '') === options[pick]);
-      expect(button, `question ${q + 1}`).toBeDefined();
-      fireEvent.click(button!);
-      expectNoRunningScore(container);
-      clickButton(container, q < quizQuestions.length - 1 ? /Næsta spurning/ : /Ljúka stigi/);
+    render(<Level1 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+    startLevel1();
+    for (let i = 0; i < LEVEL1_ITEMS; i++) {
+      expect(hasRunningScore()).toBe(false);
+      pick1(rightAt(i));
+      check();
+      expect(hasRunningScore()).toBe(false);
+      next();
     }
     return onComplete;
   }
 
-  it('reports every question right on a perfect run', () => {
-    const onComplete = play(() => true);
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(quizQuestions.length, quizQuestions.length);
-    expect(quizQuestions.length).toBe(10);
+  it('is one run of eighteen: eight elements, then ten questions on the rules', () => {
+    expect(LEVEL1_ITEMS).toBe(18);
   });
 
-  it('does not count a wrong answer', () => {
-    const onComplete = play((q) => q % 2 === 0);
-    expect(onComplete).toHaveBeenCalledWith(5, 10);
+  it('reports every item right on a perfect run, as the result opens', () => {
+    const onComplete = play(() => true);
+    expect(result()).toBe('18 af 18 rétt');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(18, 18);
+  });
+
+  it('does not count an item left wrong', () => {
+    const onComplete = play((i) => i % 2 === 0);
+    expect(result()).toBe('9 af 18 rétt');
+    expect(onComplete).toHaveBeenCalledWith(9, 18);
   });
 });
 
-describe('Level 2', () => {
-  const TYPE_LABELS = {
-    'ionic-simple': 'Einfalt jónaefni',
-    'ionic-variable': 'Jónaefni (breytileg hleðsla)',
-    'ionic-polyatomic': 'Jónaefni (fjölatóma jón)',
-    molecular: 'Sameindaefni',
-  } as const;
-
-  function play(nameRightAt: (i: number) => boolean) {
-    vi.useFakeTimers();
+describe('Stig 2', () => {
+  /** `types[i]` wrong type picks before the right one; `nameAt(i)` is what is typed. */
+  function play(typeMisses: (i: number) => number, nameRight: (i: number) => boolean) {
     const onComplete = vi.fn();
-    const { container } = render(<Level2 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-
+    render(<Level2 t={t} onComplete={onComplete} onBack={vi.fn()} />);
     challenges.forEach((challenge, i) => {
-      expectNoRunningScore(container);
-      // Every third item picks the wrong type: the type is a step towards the
-      // name, and is not counted on its own.
-      const type =
-        i % 3 === 2
-          ? (Object.keys(TYPE_LABELS) as (keyof typeof TYPE_LABELS)[]).find(
-              (k) => k !== challenge.type
-            )!
-          : challenge.type;
-      const typeButton = within(container)
-        .getAllByRole('button')
-        .find((b) => b.textContent?.startsWith(TYPE_LABELS[type]));
-      fireEvent.click(typeButton!);
-      // Step 1 moves on by itself after 1.5 s.
-      act(() => {
-        vi.advanceTimersByTime(1600);
-      });
-      clickButton(container, /skrifa nafnið/);
-      fireEvent.change(within(container).getByRole('textbox'), {
-        target: { value: nameRightAt(i) ? challenge.correctName : 'Vatn' },
-      });
-      clickButton(container, /^Athuga svar$/);
-      expectNoRunningScore(container);
-      // Fake timers own the clock here: step past the Næsta guard.
-      act(() => {
-        vi.advanceTimersByTime(500);
-      });
-      clickButton(container, i < challenges.length - 1 ? /Næsta efnasamband/ : /Ljúka stigi/);
+      expect(challenge2()).toBe(challenge);
+      expect(hasRunningScore()).toBe(false);
+      for (let miss = 0; miss < typeMisses(i); miss++) {
+        pickType(otherType(challenge.type));
+        check();
+        retry();
+      }
+      toNameStep();
+      typeName(nameRight(i) ? challenge.correctName : 'Vatn');
+      check();
+      expect(hasRunningScore()).toBe(false);
+      if (!nameRight(i)) {
+        // The second try, wrong again: the name is printed and the item is over.
+        retry();
+        check();
+      }
+      next();
     });
     return onComplete;
   }
 
   it('reports every compound right on a perfect run', () => {
-    const onComplete = play(() => true);
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(challenges.length, challenges.length);
+    const onComplete = play(
+      () => 0,
+      () => true
+    );
     expect(challenges.length).toBe(12);
+    expect(result()).toBe('12 af 12 rétt');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(12, 12);
   });
 
   it('counts the names, and not a wrong one', () => {
-    const onComplete = play((i) => i < 9);
+    const onComplete = play(
+      () => 0,
+      (i) => i < 9
+    );
     expect(onComplete).toHaveBeenCalledWith(9, 12);
+  });
+
+  it('counts a compound whose type was right at the second try, and not at the third', () => {
+    // Compounds 0–3 miss the type once, 4–5 twice; every name is right.
+    const onComplete = play(
+      (i) => (i < 4 ? 1 : i < 6 ? 2 : 0),
+      () => true
+    );
+    expect(onComplete).toHaveBeenCalledWith(10, 12);
+  });
+
+  it('says so under a right name that does not count', () => {
+    render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+    const challenge = challenge2();
+    for (let miss = 0; miss < 2; miss++) {
+      pickType(otherType(challenge.type));
+      check();
+      retry();
+    }
+    toNameStep();
+    typeName(challenge.correctName);
+    check();
+    expect(verdictText()).toContain('Rétt!');
+    expect(verdictText()).toContain('Efnið telst ekki með');
   });
 });
 
-describe('Level 3', () => {
-  const nameFor = (formula: string) => COMPOUNDS.find((c) => c.formula === formula)!.name;
-
-  it('does not count a name built after "Rétt nafn" has shown it', () => {
+describe('Stig 3', () => {
+  it('counts a name built right at the second try, and not one built after it was printed', () => {
     const onComplete = vi.fn();
-    const { container } = render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-    const ui = within(container);
-    const tray = () => ui.getByText('Tiltækir partar:').parentElement as HTMLElement;
-
-    const build = (formula: string) => {
-      for (const segment of segmentName(nameFor(formula))!) {
-        const part = within(tray())
-          .getAllByRole('button')
-          .find((b) => b.textContent === segment.text);
-        fireEvent.click(part!);
-      }
-    };
+    render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
 
     for (let question = 0; question < 10; question++) {
-      expectNoRunningScore(container);
-      const formula = ui
-        .getByText('Efnaformúla:')
-        .parentElement!.querySelector('.font-mono')!
-        .textContent!.trim();
+      expect(hasRunningScore()).toBe(false);
       if (question < 3) {
-        // Wrong first: one part that is not the name, checked.
-        const wrong = within(tray())
-          .getAllByRole('button')
-          .find((b) => !nameFor(formula).toLowerCase().startsWith(b.textContent!.toLowerCase()));
-        fireEvent.click(wrong!);
-        fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-        expect(container.textContent).toContain(`Rétt nafn: ${nameFor(formula)}`);
-        expectNoRunningScore(container);
-        // Then right, after the answer was shown.
-        fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+        // Wrong, then right: the first verdict did not print the name.
+        buildWrong();
+        check();
+        expect(verdictText()).not.toContain('Rétt nafn:');
+        retry();
+        clearBuild();
+      } else if (question < 5) {
+        // Wrong twice: the name is printed, and the item is over.
+        buildWrong();
+        check();
+        retry();
+        check();
+        expect(verdictText()).toContain('Rétt nafn:');
+        next();
+        continue;
       }
-      build(formula);
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-      expectNoRunningScore(container);
-      const next = ui.queryByRole('button', { name: /Næsta efni/ });
-      fireEvent.click(next ?? ui.getByRole('button', { name: 'Sjá niðurstöður' }));
+      buildRight();
+      check();
+      expect(verdictText()).toContain('Rétt!');
+      expect(hasRunningScore()).toBe(false);
+      next();
     }
 
+    expect(result()).toBe('8 af 10 rétt');
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(7, 10);
+    expect(onComplete).toHaveBeenCalledWith(8, 10);
   });
 });

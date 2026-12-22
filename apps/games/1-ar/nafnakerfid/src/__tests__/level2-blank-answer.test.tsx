@@ -1,57 +1,45 @@
-import { act, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
+import { nameField, setup, t, toNameStep, typeName, verdict, verdictText } from './play';
 import { Level2 } from '../components/Level2';
 
+setup();
+
 /**
- * A blank answer is not an answer. The "Athuga svar" button is disabled while
- * the field holds only whitespace, but Enter checked `userAnswer` untrimmed, so
- * a student who typed a space and pressed Enter was marked wrong on an answer
- * they never gave — "Þú skrifaðir:" followed by nothing.
+ * A blank answer is not an answer. `Athuga` is disabled while the field holds
+ * only whitespace, but Enter once checked the answer untrimmed, so a student
+ * who typed a space and pressed Enter was marked wrong on an answer they never
+ * gave.
  */
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
-afterEach(() => {
-  vi.useRealTimers();
-});
-
 function reachAnswerStep() {
-  vi.useFakeTimers();
-  const onIncorrectAnswer = vi.fn();
-  const view = render(
-    <Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} onIncorrectAnswer={onIncorrectAnswer} />
-  );
-  const typeButton = within(view.container)
-    .getAllByRole('button')
-    .find((b) => b.textContent?.startsWith('Einfalt jónaefni'));
-  fireEvent.click(typeButton!);
-  act(() => {
-    vi.advanceTimersByTime(1600);
-  });
-  fireEvent.click(within(view.container).getByRole('button', { name: /skrifa nafnið/ }));
-  return { ...view, onIncorrectAnswer };
+  render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  toNameStep();
 }
 
-describe('Level 2 with a blank answer', () => {
-  it('Enter on whitespace does not submit', () => {
-    const { container, onIncorrectAnswer } = reachAnswerStep();
-    const input = within(container).getByRole('textbox');
-    fireEvent.change(input, { target: { value: '   ' } });
-    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', charCode: 13 });
+const enter = () => fireEvent.keyDown(nameField(), { key: 'Enter', code: 'Enter', charCode: 13 });
 
-    expect(onIncorrectAnswer).not.toHaveBeenCalled();
-    expect(within(container).queryByText(/Ekki alveg/)).toBeNull();
-    expect(within(container).getByRole('textbox')).toBeDefined();
+describe('Stig 2 with a blank answer', () => {
+  it('Enter on whitespace does not check', () => {
+    reachAnswerStep();
+    typeName('   ');
+    enter();
+    expect(verdict()).toBeNull();
   });
 
-  it('Enter on a real answer still submits', () => {
-    const { container } = reachAnswerStep();
-    const input = within(container).getByRole('textbox');
-    fireEvent.change(input, { target: { value: 'Kalíumbrómíð' } });
-    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', charCode: 13 });
+  it('Enter on a real answer still checks', () => {
+    reachAnswerStep();
+    typeName('Kalíumbrómíð');
+    enter();
+    expect(verdictText()).toContain('Rétt!');
+  });
 
-    expect(within(container).queryByRole('textbox')).toBeNull();
-    expect(within(container).getAllByText('Kalíumbrómíð').length).toBeGreaterThan(0);
+  it('Enter while an input method is composing does not check', () => {
+    reachAnswerStep();
+    typeName('Kalíumbrómíð');
+    fireEvent.keyDown(nameField(), { key: 'Enter', isComposing: true });
+    expect(verdict()).toBeNull();
   });
 });

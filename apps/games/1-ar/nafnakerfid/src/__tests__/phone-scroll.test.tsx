@@ -2,22 +2,23 @@
 /**
  * Where the screen lands, and where focus goes, as the student moves through the game.
  *
- * The levels swap content in place, and on a phone the buttons that move on sit below the
- * content they replace. The game used to carry its own reveal helper; it now uses the shared
- * ones in `@shared/utils` (`reveal.ts`, `armed.ts`), and these tests hold it to them:
+ * The sections are built on the shared frame (`PracticeFrame`, `PracticeActions`), which has
+ * its own tests. These hold what this game adds around it:
  *
- * - A screen swap starts the new screen at the top of the page — at every width, as the old
- *   helper did — and focuses its heading; back on the menu, the first level not yet done is
- *   focused.
- * - Each "next" brings the new rule, element, question or compound back when its top went
- *   above the viewport — also at every width, as before — and focuses it. A rule dot keeps
- *   focus on itself.
- * - After an answer, focus moves to the feedback, not to Næsta, so a second Enter lands on
+ * - A screen swap starts the new screen at the top of the page, at every width, and focuses
+ *   its heading; back on the menu, the first level not yet done is focused.
+ * - `Áfram` on a rule page brings the new rule back when its top went above the viewport and
+ *   focuses it. A rule chip keeps focus on itself.
+ * - After `Athuga`, focus moves to the verdict, not to Næsta, so a second Enter lands on
  *   nothing; and Næsta ignores a press within 400 ms of appearing, so a second tap cannot
- *   skip the feedback either. "Athuga" and "Næsta efni" are separate elements.
- * - A tap on the feedback in its first 400 ms (the second half of a double tap on the answer,
- *   once the page has moved to show the feedback) is dropped, so 'Af hverju?' stays open.
- * - On a phone the Level 2 hint follows the buttons, and the spent Level 3 tray is hidden.
+ *   skip the verdict either.
+ * - A tap on the verdict in its first 400 ms (the second half of a double tap on `Athuga`,
+ *   once the page has moved to show the verdict) is dropped, so 'Af hverju?' stays open.
+ * - Stig 2: a wrong type keeps the step, and `Reyna aftur` returns focus to the types; the
+ *   name field does not take focus by itself; an opened hint takes focus and stays; Enter
+ *   in the field is dropped within 400 ms of `Reyna aftur`.
+ * - Stig 3: a part pressed moves, and focus goes to the part that took its place; the spent
+ *   tray is hidden on a phone, and `Reyna aftur` brings it back with the name as it was built.
  *
  * jsdom has no layout, so every box is stubbed: each element's top is `top`.
  */
@@ -30,6 +31,7 @@ import App from '../App';
 import { Level1, quizQuestions, shortOptions } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
+import { warmupQuestions } from '../data/rules';
 
 const t = (_key: string, fallback?: string) => fallback ?? '';
 
@@ -122,13 +124,13 @@ describe('screen swaps', () => {
     const view = within(render(<App />).container);
     press(view.getByRole('button', { name: /Grunnreglur/ }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Reglur um nafnagift');
+    expect(focused()?.textContent).toBe('Stig 1: Grunnreglur');
   });
 
   it('back on the menu, the first level not yet done is focused', () => {
     const view = within(render(<App />).container);
     press(view.getByRole('button', { name: /Byggja nöfn/ }));
-    press(view.getByRole('button', { name: 'Til baka í valmynd' }));
+    press(view.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('level1');
   });
 
@@ -147,116 +149,137 @@ describe('screen swaps', () => {
     );
     const view = within(render(<App />).container);
     press(view.getByRole('button', { name: /Byggja nöfn/ }));
-    press(view.getByRole('button', { name: 'Til baka í valmynd' }));
+    press(view.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('level1');
   });
 
-  it('on a phone, the warm-up starts at the top with its heading focused', () => {
+  it('the questions open at the top after the rules, with the heading focused', () => {
     const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
-    fireEvent.click(view.getByRole('button', { name: /Regla 4/ }));
+    fireEvent.click(view.getByRole('button', { name: /^4\./ }));
     scrollTo.mockClear();
-    press(view.getByRole('button', { name: /Hefja próf/ }));
+    press(view.getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Upphitun: Málmur eða málmleysingi?');
+    expect(focused()?.textContent).toBe('Stig 1: Grunnreglur');
   });
 });
 
-describe('Level 1', () => {
+describe('Stig 1', () => {
   it.each([
     ['a phone', true],
     ['a desktop', false],
-  ])(
-    'on %s, "Næsta regla" brings the new rule back where it went above the screen',
-    (_, isPhone) => {
-      phone = isPhone;
-      const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
-      press(view.getByRole('button', { name: /Næsta regla/ }));
-      // No sticky header on a level screen: the rule card lands at the very top,
-      // exactly where the old scrollIntoView({ block: 'start' }) put it.
-      expect(scrollBy).toHaveBeenCalledWith({ top: -300, behavior: 'smooth' });
-      expect(focused()?.textContent).toBe('Málmar með breytilega hleðslu');
-    }
-  );
+  ])('on %s, "Áfram" brings the new rule back where it went above the screen', (_, isPhone) => {
+    phone = isPhone;
+    const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    press(view.getByRole('button', { name: 'Áfram' }));
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
+    expect(focused()?.textContent).toBe('Málmar með breytilega hleðslu');
+  });
 
   it('nothing moves when the new rule is already in view', () => {
     top = 40;
     const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
-    press(view.getByRole('button', { name: /Næsta regla/ }));
+    press(view.getByRole('button', { name: 'Áfram' }));
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('a rule dot keeps focus on itself', () => {
+  it('a rule chip keeps focus on itself', () => {
     const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
-    const dot = view.getByRole('button', { name: /Regla 3/ });
-    dot.focus();
-    press(dot);
-    expect(focused()).toBe(dot);
+    const chip = view.getByRole('button', { name: /^3\./ });
+    chip.focus();
+    press(chip);
+    expect(focused()).toBe(chip);
+    expect(chip.getAttribute('aria-current')).toBe('step');
     expect(view.getByRole('heading', { level: 2 }).textContent).toBe('Fjölatóma jónir');
   });
 
-  function toWarmup() {
+  function toQuestions() {
     const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
-    fireEvent.click(view.getByRole('button', { name: /Regla 4/ }));
-    press(view.getByRole('button', { name: /Hefja próf/ }));
+    fireEvent.click(view.getByRole('button', { name: /^4\./ }));
+    press(view.getByRole('button', { name: 'Byrja' }));
+    later();
     return view;
   }
 
-  it('warm-up: the answer moves focus to the verdict, and Næsta ignores an early press', () => {
-    const view = toWarmup();
-    press(view.getByRole('button', { name: /Málmleysingi/ }));
-    const verdict = view.getByRole('group', { name: /Ekki rétt/ });
+  it('an element: Athuga moves focus to the verdict, there is no second try, and Næsta ignores an early press', () => {
+    const view = toQuestions();
+    const [first, second] = warmupQuestions;
+    expect(view.getByText(first.symbol)).toBeTruthy();
+    // The wrong one of the two.
+    press(view.getByRole('radio', { name: first.isMetal ? /^Málmleysingi/ : /^Málmur/ }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    const verdict = view.getByRole('group', { name: 'Niðurstaða' });
     expect(focused()).toBe(verdict);
+    expect(verdict.textContent).toContain('Rangt');
+    expect(view.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
 
-    press(view.getByRole('button', { name: /Næsta frumefni/ }));
-    expect(view.getByText('Na')).toBeTruthy();
+    press(view.getByRole('button', { name: 'Næsta' }));
+    expect(view.getByText(first.symbol)).toBeTruthy();
     later();
-    press(view.getByRole('button', { name: /Næsta frumefni/ }));
-    expect(view.getByText('Cl')).toBeTruthy();
+    press(view.getByRole('button', { name: 'Næsta' }));
+    expect(view.getByText(second.symbol)).toBeTruthy();
     // The new element is the item start, and focus goes there.
-    expect(focused()?.textContent).toContain('Klór');
+    expect(focused()?.textContent).toContain(second.name);
   });
 
-  function toQuiz() {
-    const view = toWarmup();
-    for (let i = 0; i < 8; i++) {
-      press(view.getByRole('button', { name: /^Málmur/ }));
+  function toRules() {
+    const view = toQuestions();
+    for (const element of warmupQuestions) {
+      press(view.getByRole('radio', { name: element.isMetal ? /^Málmur/ : /^Málmleysingi/ }));
+      press(view.getByRole('button', { name: 'Athuga' }));
       later();
-      press(view.getByRole('button', { name: /Næsta frumefni|Hefja próf/ }));
+      press(view.getByRole('button', { name: 'Næsta' }));
+      later();
     }
     return view;
   }
 
-  it.each([
-    ['a phone', true, true],
-    ['a desktop', false, false],
-  ])(
-    'quiz on %s: the answer moves focus to the feedback group (scrolls: %s)',
-    (_, isPhone, scrolls) => {
-      phone = isPhone;
-      const view = toQuiz();
-      scrollBy.mockClear();
-      press(view.getByRole('button', { name: /^B\./ }));
-      const group = focused();
-      expect(group?.getAttribute('role')).toBe('group');
-      expect(group?.querySelector('.feedback-panel')).not.toBeNull();
-      expect(scrollBy.mock.calls.length > 0).toBe(scrolls);
-    }
-  );
+  /** A wrong option of the first rule question. */
+  const wrongOption = () => {
+    const { options, correctIndex } = quizQuestions[0];
+    return options[(correctIndex + 1) % options.length];
+  };
 
-  it('quiz: Næsta ignores an early press and then brings the next question', () => {
-    const view = toQuiz();
-    press(view.getByRole('button', { name: /^B\./ }));
-    press(view.getByRole('button', { name: /Næsta spurning/ }));
+  it.each([
+    ['a phone', true],
+    ['a desktop', false],
+  ])('a rule question on %s: Athuga moves focus to the verdict group', (_, isPhone) => {
+    phone = isPhone;
+    const view = toRules();
+    press(view.getByRole('radio', { name: wrongOption() }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    const group = focused();
+    expect(group?.getAttribute('role')).toBe('group');
+    expect(group?.querySelector('.feedback-panel')).not.toBeNull();
+  });
+
+  it('"Reyna aftur" clears the pick and returns focus to the options', () => {
+    const view = toRules();
+    press(view.getByRole('radio', { name: wrongOption() }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    later();
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(view.queryAllByRole('radio', { checked: true })).toHaveLength(0);
+    expect(focused()?.getAttribute('role')).toBe('radiogroup');
+  });
+
+  it('Næsta ignores an early press and then brings the next question', () => {
+    const view = toRules();
+    const { options, correctIndex } = quizQuestions[0];
+    press(view.getByRole('radio', { name: options[correctIndex] }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    press(view.getByRole('button', { name: 'Næsta' }));
     expect(view.getByText(quizQuestions[0].question)).toBeTruthy();
     later();
-    press(view.getByRole('button', { name: /Næsta spurning/ }));
+    press(view.getByRole('button', { name: 'Næsta' }));
     expect(view.getByText(quizQuestions[1].question)).toBeTruthy();
     expect(focused()?.textContent).toContain(quizQuestions[1].question);
   });
 
-  it("quiz: a tap on 'Af hverju?' in the answer's first 400 ms is dropped, not folded shut", () => {
-    const view = toQuiz();
-    press(view.getByRole('button', { name: /^B\./ }));
+  it("a tap on 'Af hverju?' in the verdict's first 400 ms is dropped, not folded shut", () => {
+    const view = toRules();
+    press(view.getByRole('radio', { name: wrongOption() }));
+    press(view.getByRole('button', { name: 'Athuga' }));
     const why = view.getByRole('button', { name: /Af hverju/ });
     press(why);
     expect(why.getAttribute('aria-expanded')).toBe('true');
@@ -274,122 +297,153 @@ describe('Level 1', () => {
   });
 });
 
-describe('Level 2', () => {
-  /** Step 1 moves on by itself after 1.5 s; only timeouts are faked, so the guard clock stays. */
-  function render2() {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    return within(render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
-  }
-  function chooseType(view: ReturnType<typeof render2>, name: RegExp) {
-    press(view.getByRole('button', { name }));
-    act(() => {
-      vi.advanceTimersByTime(1600);
-    });
+describe('Stig 2', () => {
+  const render2 = () =>
+    within(render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+
+  /** KBr: the right type, then the worked step, to the name field. */
+  function toName(view: ReturnType<typeof render2>) {
+    press(view.getByRole('radio', { name: /^Einfalt jónaefni/ }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    later();
+    press(view.getByRole('button', { name: 'Áfram' }));
+    later();
   }
 
-  it('Step 1: the choice moves focus to the verdict; a desktop scrolls the least that shows it', () => {
-    phone = false;
+  it('a wrong type keeps the step: focus on the verdict, then back on the types', () => {
     const view = render2();
-    press(view.getByRole('button', { name: /^Sameindaefni/ }));
-    expect(focused()?.id).toBe('nk-l2-type-verdict');
-    expect(scrollBy).toHaveBeenCalledWith({ top: -300, behavior: 'smooth' });
+    press(view.getByRole('radio', { name: /^Sameindaefni/ }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(focused()).toBe(view.getByRole('group', { name: 'Niðurstaða' }));
+    // The step must be right before the next opens: no way past it.
+    expect(view.queryByRole('button', { name: 'Næsta' })).toBeNull();
+    expect(view.queryByRole('button', { name: 'Áfram' })).toBeNull();
+
+    // An early press of what stands where Athuga was is dropped.
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(view.queryByRole('group', { name: 'Niðurstaða' })).not.toBeNull();
+    later();
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(view.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(view.queryAllByRole('radio', { checked: true })).toHaveLength(0);
+    expect(focused()?.getAttribute('role')).toBe('radiogroup');
   });
 
-  it('Step 2 focuses its heading; Step 3 leaves focus in the field', () => {
+  it('each step opens with focus on its formula, and the name field does not take it', () => {
     const view = render2();
-    chooseType(view, /^Einfalt jónaefni/);
-    expect(focused()?.textContent).toBe('Skref 2: Hvernig er nafnið byggt upp?');
-    press(view.getByRole('button', { name: /skrifa nafnið/ }));
-    expect(focused()).toBe(view.getByRole('textbox'));
+    press(view.getByRole('radio', { name: /^Einfalt jónaefni/ }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(focused()?.textContent).toContain('Skref 2 af 3');
+    expect(focused()?.textContent).toContain('KBr');
+    later();
+    press(view.getByRole('button', { name: 'Áfram' }));
+    expect(focused()?.textContent).toContain('Skref 3 af 3');
+    expect(focused()).not.toBe(view.getByRole('textbox'));
+  });
+
+  it('after a wrong type and a second try, the name step still opens on its formula', () => {
+    const view = render2();
+    press(view.getByRole('radio', { name: /^Sameindaefni/ }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    later();
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    later();
+    toName(view);
+    // Not the field: on a phone that would bring the keyboard up over the formula.
+    expect(focused()).not.toBe(view.getByRole('textbox'));
+    expect(focused()?.textContent).toContain('Skref 3 af 3');
   });
 
   it('the check moves focus to the verdict group, and Næsta ignores an early press', () => {
     const view = render2();
-    chooseType(view, /^Einfalt jónaefni/);
-    press(view.getByRole('button', { name: /skrifa nafnið/ }));
+    toName(view);
     fireEvent.change(view.getByRole('textbox'), { target: { value: 'Kalíumbrómíð' } });
-    press(view.getByRole('button', { name: 'Athuga svar' }));
-    expect(focused()).toBe(view.getByRole('group', { name: 'Rétt!' }));
-    press(view.getByRole('button', { name: /Næsta efnasamband/ }));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(focused()).toBe(view.getByRole('group', { name: 'Niðurstaða' }));
+    press(view.getByRole('button', { name: 'Næsta' }));
     expect(view.getByText('KBr')).toBeTruthy();
-  });
-
-  it.each([
-    ['a phone', true],
-    ['a desktop', false],
-  ])('on %s the next compound lands on its formula, and only there', (_, isPhone) => {
-    phone = isPhone;
-    const view = render2();
-    chooseType(view, /^Einfalt jónaefni/);
-    press(view.getByRole('button', { name: /skrifa nafnið/ }));
-    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Kalíumbrómíð' } });
-    press(view.getByRole('button', { name: 'Athuga svar' }));
     later();
-    scrollBy.mockClear();
-    press(view.getByRole('button', { name: /Næsta efnasamband/ }));
-    // Item and step change together; a second scroll to the step panel would
-    // carry the formula Step 1 asks about back out of view.
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: -300, behavior: 'smooth' });
-    expect(focused()?.textContent).toBe('CaO');
+    press(view.getByRole('button', { name: 'Næsta' }));
+    expect(view.getByText('CaO')).toBeTruthy();
+    expect(focused()?.textContent).toContain('Skref 1 af 3');
   });
 
-  it.each([
-    ['a phone', true, 'after'],
-    ['a desktop', false, 'before'],
-  ])('on %s the hint sits %s the buttons, and takes focus', (_, isPhone, where) => {
-    phone = isPhone;
+  it('an opened hint takes focus, and stays through the verdict', () => {
     const view = render2();
-    chooseType(view, /^Einfalt jónaefni/);
-    press(view.getByRole('button', { name: /skrifa nafnið/ }));
-    press(view.getByRole('button', { name: /Vísbending/ }));
-    const hint = view.getByText(/K er málmur í hópi 1/).closest('div.rounded-xl') as HTMLElement;
+    toName(view);
+    press(view.getByRole('button', { name: 'Vísbending' }));
+    const hint = view.getByRole('note');
+    expect(hint.textContent).toMatch(/K er málmur í hópi 1/);
     expect(focused()).toBe(hint);
-    const check = view.getByRole('button', { name: 'Athuga svar' });
-    const after = !!(check.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(after ? 'after' : 'before').toBe(where);
+    expect(view.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+
+    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Kalíumklóríð' } });
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(view.getByRole('note')).toBe(hint);
+    later();
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    // Back in the field, not on the hint again.
+    expect(view.getByRole('note')).toBe(hint);
+    expect(focused()).toBe(view.getByRole('textbox'));
+  });
+
+  it('Enter in the field within 400 ms of "Reyna aftur" does not spend the second try', () => {
+    const view = render2();
+    toName(view);
+    const field = () => view.getByRole('textbox');
+    fireEvent.change(field(), { target: { value: 'Kalíumklóríð' } });
+    press(view.getByRole('button', { name: 'Athuga' }));
+    later();
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    // The second Enter of a double press lands in the field, which has focus.
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    frame();
+    expect(view.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    later();
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    frame();
+    expect(view.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain('Rétt nafn:');
   });
 });
 
-describe('Level 3', () => {
-  function tray(view: ReturnType<typeof within>) {
-    return view.getByText('Tiltækir partar:').parentElement as HTMLElement;
-  }
+describe('Stig 3', () => {
+  const render3 = () =>
+    within(render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+  const tray = (view: ReturnType<typeof render3>) =>
+    view.getByRole('group', { name: 'Tiltækir partar:' });
+  const formula = (view: ReturnType<typeof render3>) =>
+    view.getByText('Hvað heitir efnið?').nextElementSibling?.textContent;
 
-  it('"Athuga" never turns into "Næsta efni" in place, and focus moves to the feedback', () => {
-    const view = within(render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+  it('"Athuga" never turns into "Næsta" in place, and focus moves to the verdict', () => {
+    const view = render3();
     press(within(tray(view)).getAllByRole('button')[0]);
     const check = view.getByRole('button', { name: 'Athuga' });
     press(check);
     expect(check.isConnected).toBe(false);
-    const next = view.getByRole('button', { name: /Næsta efni/ });
-    expect(next).not.toBe(check);
+    expect(view.getByRole('button', { name: 'Næsta' })).not.toBe(check);
     const group = focused();
-    expect(group?.getAttribute('role')).toBe('group');
+    expect(group).toBe(view.getByRole('group', { name: 'Niðurstaða' }));
     expect(group?.querySelector('.feedback-panel')).not.toBeNull();
-    // On a phone the spent tray gives its place to the feedback.
-    expect(tray(view).className).toContain('phone:hidden');
+    // On a phone the spent tray gives its place to the verdict.
+    expect(tray(view).parentElement?.className).toContain('phone:hidden');
   });
 
-  it('"Næsta efni" ignores an early press, then brings the next formula back and focuses it', () => {
+  it('"Næsta" ignores an early press, then brings the next formula and focuses it', () => {
     phone = false;
-    const view = within(render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    const view = render3();
     press(within(tray(view)).getAllByRole('button')[0]);
     press(view.getByRole('button', { name: 'Athuga' }));
-    const first = view.getByText('Efnaformúla:').parentElement?.textContent;
-    press(view.getByRole('button', { name: /Næsta efni/ }));
-    expect(view.getByText('Efnaformúla:').parentElement?.textContent).toBe(first);
+    const first = formula(view);
+    press(view.getByRole('button', { name: 'Næsta' }));
+    expect(formula(view)).toBe(first);
     later();
-    scrollBy.mockClear();
-    press(view.getByRole('button', { name: /Næsta efni/ }));
-    expect(view.getByText('Efnaformúla:').parentElement?.textContent).not.toBe(first);
-    // At any width, as the old helper did, and to the very top.
-    expect(scrollBy).toHaveBeenCalledWith({ top: -300, behavior: 'smooth' });
-    expect(focused()?.textContent).toContain('Efnaformúla:');
+    press(view.getByRole('button', { name: 'Næsta' }));
+    expect(formula(view)).not.toBe(first);
+    expect(focused()?.textContent).toContain('Hvað heitir efnið?');
   });
 
-  it("a tap on 'Af hverju?' in the answer's first 400 ms is dropped, not folded shut", () => {
-    const view = within(render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+  it("a tap on 'Af hverju?' in the verdict's first 400 ms is dropped, not folded shut", () => {
+    const view = render3();
     press(within(tray(view)).getAllByRole('button')[0]);
     press(view.getByRole('button', { name: 'Athuga' }));
     const why = view.getByRole('button', { name: /Af hverju/ });
@@ -400,14 +454,42 @@ describe('Level 3', () => {
     expect(why.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('"Reyna aftur" brings the tray back and focuses the name being built', () => {
-    const view = within(render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+  it('a part pressed hands focus to the part that took its place, never to the page', () => {
+    const view = render3();
+    const parts = () => within(tray(view)).getAllByRole('button');
+    const dealt = parts().map((b) => b.textContent);
+    parts()[1].focus();
+    press(parts()[1]);
+    // The tray closes up, and the part now in second place has focus.
+    expect(parts().map((b) => b.textContent)).toEqual(dealt.filter((_, i) => i !== 1));
+    expect(focused()).toBe(parts()[1]);
+
+    // Taken back, it returns to its own place; with the name empty, focus is on the name.
+    const build = view.getByRole('group', { name: 'Þitt nafn:' });
+    press(within(build).getByRole('button'));
+    expect(parts().map((b) => b.textContent)).toEqual(dealt);
+    expect(focused()).toBe(build);
+
+    // Hreinsa returns the same parts in the same order, not a new deal.
+    press(parts()[0]);
+    press(parts()[0]);
+    press(view.getByRole('button', { name: 'Hreinsa' }));
+    expect(parts().map((b) => b.textContent)).toEqual(dealt);
+    expect(focused()).toBe(parts()[0]);
+  });
+
+  it('"Reyna aftur" brings the tray back and focuses the name, kept as it was built', () => {
+    const view = render3();
     // One part is never a whole name, so this answer is wrong.
-    press(within(tray(view)).getAllByRole('button')[0]);
+    const part = within(tray(view)).getAllByRole('button')[0];
+    const text = part.textContent;
+    press(part);
     press(view.getByRole('button', { name: 'Athuga' }));
     later();
     press(view.getByRole('button', { name: 'Reyna aftur' }));
-    expect(tray(view).className).not.toContain('phone:hidden');
-    expect(focused()?.textContent).toBe('Veldu parta hér að neðan...');
+    expect(tray(view).parentElement?.className ?? '').not.toContain('phone:hidden');
+    const build = view.getByRole('group', { name: 'Þitt nafn:' });
+    expect(focused()).toBe(build);
+    expect(within(build).getByRole('button').textContent).toContain(text);
   });
 });

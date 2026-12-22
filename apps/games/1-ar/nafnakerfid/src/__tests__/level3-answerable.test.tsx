@@ -1,16 +1,26 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { render, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
+import {
+  addPart,
+  check,
+  formula,
+  nameFor,
+  next,
+  result,
+  setup,
+  t,
+  tray,
+  verdictText,
+} from './play';
 import { Level3 } from '../components/Level3';
-import { COMPOUNDS } from '../data/compounds';
 import { segmentName } from '../data/naming';
 
-clockPastNextGuard();
+setup();
 
 /**
- * Play Level 3 the way a student does, and require every question to be
+ * Play Stig 3 the way a student does, and require every question to be
  * answerable.
  *
  * This is the direct guard on the defect. The level asks the student to build a
@@ -20,75 +30,44 @@ clockPastNextGuard();
  * the data was fine; the tray was not.
  *
  * So this drives the real component: read the formula it is showing, look up how
- * that name decomposes, click those parts in order, and require "Rétt". Ten
+ * that name decomposes, click those parts in order, and require "Rétt!". Ten
  * questions per run, and the run is repeated, because the compounds and the
  * distractors are both shuffled.
  */
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
-const nameFor = (formula: string) => COMPOUNDS.find((c) => c.formula === formula)!.name;
-
-/** The formula currently on screen — rendered in the big monospace heading. */
-function currentFormula(): string {
-  const label = screen.getByText('Efnaformúla:');
-  const shown = label.parentElement!.querySelector('.font-mono');
-  return shown!.textContent!.trim();
-}
-
-/** The tray of clickable parts, which is the region under "Tiltækir partar:". */
-function tray(): HTMLElement {
-  return screen.getByText('Tiltækir partar:').parentElement as HTMLElement;
-}
-
-describe('every question Level 3 asks can be answered', () => {
+describe('every question Stig 3 asks can be answered', () => {
   const playOneRun = () => {
     const onComplete = vi.fn();
-    const { unmount } = render(
-      <Level3 t={t} onComplete={onComplete} onBack={vi.fn()} onCorrectAnswer={vi.fn()} />
-    );
+    render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
 
     for (let question = 0; question < 10; question++) {
-      const formula = currentFormula();
-      const expected = nameFor(formula);
+      const shown = formula();
+      const expected = nameFor(shown);
       const segments = segmentName(expected);
-      expect(segments, `${formula} did not decompose`).not.toBeNull();
+      expect(segments, `${shown} did not decompose`).not.toBeNull();
 
+      const offered = within(tray())
+        .getAllByRole('button')
+        .map((b) => b.textContent);
       for (const segment of segments!) {
-        const button = within(tray())
-          .getAllByRole('button')
-          .find((b) => b.textContent === segment.text);
-        expect(
-          button,
-          `no "${segment.text}" part offered for ${formula} (${expected}); tray held [${within(
-            tray()
-          )
-            .getAllByRole('button')
-            .map((b) => b.textContent)
-            .join(', ')}]`
-        ).toBeDefined();
-        fireEvent.click(button!);
+        expect(offered, `no "${segment.text}" part offered for ${shown} (${expected})`).toContain(
+          segment.text
+        );
+        addPart(segment.text);
       }
 
-      fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-
-      // The level renders the built name; a correct answer must be graded so.
-      expect(
-        screen.queryByText(`Rétt nafn: ${expected}.`, { exact: false }),
-        `${formula} was marked wrong for its own name, ${expected}`
-      ).toBeNull();
-
-      const next = screen.queryByRole('button', { name: /Næsta efni/ });
-      fireEvent.click(next ?? screen.getByRole('button', { name: 'Sjá niðurstöður' }));
+      check();
+      // A correct answer must be graded so, at the first check.
+      expect(verdictText(), `${shown} was marked wrong for its own name, ${expected}`).toContain(
+        'Rétt!'
+      );
+      next();
     }
 
-    expect(onComplete).toHaveBeenCalledTimes(1);
     // Full marks: ten questions, each right at the first check.
-    const [correct, total] = onComplete.mock.calls[0];
-    expect(total).toBe(10);
-    expect(correct).toBe(10);
-
-    unmount();
+    expect(result()).toBe('10 af 10 rétt');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(10, 10);
   };
 
   it.each([0, 1, 2, 3, 4])('run %i', () => {

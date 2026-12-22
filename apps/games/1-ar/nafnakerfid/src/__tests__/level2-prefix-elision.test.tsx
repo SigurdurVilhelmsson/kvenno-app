@@ -1,7 +1,9 @@
-import { act, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { Level2, challenges } from '../components/Level2';
+import { check, next, result, setup, t, toNameStep, typeName, verdictText } from './play';
+import { challenges } from '../components/Level2';
 
 /**
  * Step 2 builds N₂O₄ as `dí + nitur + tetra + oxíð`, and the textbook's naming
@@ -13,82 +15,59 @@ import { Level2, challenges } from '../components/Level2';
  * the elided one.
  */
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
-const TYPE_LABELS = {
-  'ionic-simple': 'Einfalt jónaefni',
-  'ionic-variable': 'Jónaefni (breytileg hleðsla)',
-  'ionic-polyatomic': 'Jónaefni (fjölatóma jón)',
-  molecular: 'Sameindaefni',
-} as const;
-
-const N2O4 = challenges.findIndex((c) => c.formula === 'N₂O₄');
-
-afterEach(() => {
-  vi.useRealTimers();
+// N₂O₄ alone, so the count on the result screen is this answer's.
+vi.mock('../data/challenges', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../data/challenges')>();
+  return { ...actual, challenges: actual.challenges.filter((c) => c.formula === 'N₂O₄') };
 });
 
-/** Play Level 2 up to N₂O₄, answer it with `typed`, and report the verdict. */
-function answerN2O4(typed: string) {
-  vi.useFakeTimers();
-  const onCorrectAnswer = vi.fn();
-  const onIncorrectAnswer = vi.fn();
-  const { container } = render(
-    <Level2
-      t={t}
-      onComplete={vi.fn()}
-      onBack={vi.fn()}
-      onCorrectAnswer={onCorrectAnswer}
-      onIncorrectAnswer={onIncorrectAnswer}
-    />
-  );
-  const click = (name: RegExp) => fireEvent.click(within(container).getByRole('button', { name }));
+const { Level2 } = await import('../components/Level2');
+const { nameSlip } = await import('../utils/nameSlips');
 
-  for (let i = 0; i <= N2O4; i++) {
-    const challenge = challenges[i];
-    fireEvent.click(
-      within(container)
-        .getAllByRole('button')
-        .find((b) => b.textContent?.startsWith(TYPE_LABELS[challenge.type]))!
-    );
-    act(() => {
-      vi.advanceTimersByTime(1600);
-    });
-    click(/skrifa nafnið/);
-    fireEvent.change(within(container).getByRole('textbox'), {
-      target: { value: i === N2O4 ? typed : challenge.correctName },
-    });
-    click(/^Athuga svar$/);
-    // "Næsta" ignores a press within 400 ms of appearing (the double-tap guard).
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
-    if (i < N2O4) click(/Næsta efnasamband/);
-  }
+setup();
 
-  return {
-    correct: onCorrectAnswer.mock.calls.length === N2O4 + 1,
-    wrong: onIncorrectAnswer.mock.calls.length,
-    notQuite: within(container).queryByText('Ekki alveg') !== null,
-  };
+/** Answer N₂O₄ with `typed`: the verdict, and whether it counted. */
+function answer(typed: string) {
+  render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  toNameStep();
+  typeName(typed);
+  check();
+  const text = verdictText();
+  next();
+  return { right: text.includes('Rétt!'), counted: result() === '1 af 1 rétt', text };
 }
 
-describe('Level 2 on N₂O₄', () => {
+describe('Stig 2 on N₂O₄', () => {
   it('is in the level', () => {
-    expect(N2O4).toBeGreaterThanOrEqual(0);
-    expect(challenges[N2O4].correctName).toBe('Díniturtetraoxíð');
+    expect(challenges).toHaveLength(1);
+    expect(challenges[0].correctName).toBe('Díniturtetraoxíð');
   });
 
   it('accepts the name the steps build, with the prefix vowel kept', () => {
-    expect(answerN2O4('Díniturtetraoxíð')).toEqual({ correct: true, wrong: 0, notQuite: false });
+    expect(answer('Díniturtetraoxíð')).toMatchObject({ right: true, counted: true });
   });
 
   it('still accepts the elided name', () => {
-    expect(answerN2O4('Díniturtetroxíð')).toEqual({ correct: true, wrong: 0, notQuite: false });
+    expect(answer('Díniturtetroxíð')).toMatchObject({ right: true, counted: true });
   });
 
-  it('still rejects a name with the wrong prefix', () => {
-    expect(answerN2O4('Díniturpentaoxíð')).toEqual({ correct: false, wrong: 1, notQuite: true });
-    expect(answerN2O4('Niturtetraoxíð')).toEqual({ correct: false, wrong: 1, notQuite: true });
+  it('still rejects a name with the wrong prefix, and says which part to look at', () => {
+    const second = answer('Díniturpentaoxíð');
+    expect(second).toMatchObject({ right: false, counted: false });
+    expect(second.text).toContain(nameSlip(challenges[0], 'Díniturpentaoxíð'));
+    expect(second.text).not.toContain('tetra');
+  });
+
+  it('rejects a name missing its first prefix', () => {
+    expect(answer('Niturtetraoxíð')).toMatchObject({ right: false, counted: false });
+  });
+
+  // A dropped vowel is not a slip: the second prefix is right either way, so a
+  // name wrong somewhere else is not told to look at it.
+  it('does not blame the second prefix for a dropped vowel', () => {
+    expect(nameSlip(challenges[0], 'Díniturtetroxíði')).toBe('Seinna frumefnið fær endinguna -íð.');
+    expect(nameSlip(challenges[0], 'Díniturtetraoxíði')).toBe(
+      'Seinna frumefnið fær endinguna -íð.'
+    );
   });
 });
