@@ -171,6 +171,41 @@ const HESS_KANNA_PREDICTION: LoopCheck = {
   next: { role: 'button', name: 'Áfram' },
 };
 const SETTLE: ScreenStep = { wait: 300 };
+/**
+ * Kanna in `1-ar/molmassi`: four predictions, each answered and left with
+ * Áfram, then Mólvogin, a balance that also counts moles. A weighing there is a
+ * lab action, not a commit: focus stays on Vigta for the next try, so the
+ * balance is held as paths and the predictions as loops.
+ */
+const MOL_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const MOL_KANNA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const molKannaPast = (steps: number): ScreenStep[] => [
+  ...MOL_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => MOL_KANNA_PREDICT).flat(),
+];
+const MOL_KANNA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
+const molvogWeigh = (grams: string): ScreenStep[] => [
+  { fill: ['[data-lab-controls] input', grams] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Vigta'] },
+];
+const MOLVOG_TWO_MOLES: ScreenStep[] = [
+  ...molKannaPast(4),
+  ...molvogWeigh('12,01'),
+  { clickRole: ['radio', 'Súkrósi'] },
+  ...molvogWeigh('342,3'),
+];
 
 /**
  * Sýrufastinn (`3-ar/syrufastinn`): the steps that carry a path through Kanna's
@@ -1375,6 +1410,49 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 200,
         },
       ],
+    },
+    // Kanna (2026-12-22): counting by weighing, from screws to atoms. The second
+    // prediction (two balances before, two after) and the third (the table of
+    // moles and atoms) are the tallest on a phone, so each is a loop of its own.
+    {
+      name: 'Kanna — skrúfur, spá',
+      steps: [...MOL_KANNA_OPEN, SETTLE],
+      loop: MOL_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — rær, spá',
+      steps: [...molKannaPast(1), SETTLE],
+      loop: MOL_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — kolefni og magnesíum, spá',
+      steps: [...molKannaPast(2), SETTLE],
+      loop: MOL_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — kopar og ál, það sem gerist',
+      steps: [
+        ...molKannaPast(3),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna — Mólvogin, ekkert vigtað',
+      steps: [...molKannaPast(4), SETTLE],
+    },
+    {
+      name: 'Kanna — Mólvogin, ekki eitt mól',
+      steps: [...molKannaPast(4), ...molvogWeigh('10'), SETTLE],
+    },
+    {
+      name: 'Kanna — Mólvogin, tvö efni á mæliblaði',
+      steps: [...MOLVOG_TWO_MOLES, SETTLE],
+    },
+    {
+      name: 'Kanna — lokið',
+      steps: [...MOLVOG_TWO_MOLES, WAIT_GUARD, { clickRole: ['button', 'Áfram'] }, SETTLE],
     },
     {
       name: 'Stig 1 — kennsla',

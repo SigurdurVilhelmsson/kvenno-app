@@ -13,10 +13,9 @@ import {
 
 import { PeriodicTable } from './PeriodicTable';
 import { atomWord } from '../data/atomWords';
-import { COMPOUNDS, type Compound } from '../data/compounds';
+import { AVOGADRO, COMPOUNDS, type Compound } from '../data/compounds';
 import { parseScientificAnswer } from '../utils/parseAnswer';
 
-const AVOGADRO = 6.022e23;
 const TOTAL_QUESTIONS = 8;
 
 type ProblemType = 'mass-to-particles' | 'particles-to-mass' | 'mass-to-moles-of-atom';

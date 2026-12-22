@@ -89,6 +89,12 @@ function atomicMassOf(symbol: string): number {
  */
 export const STANDARD_MOLAR_VOLUME = 22.4;
 
+/**
+ * Avogadro's number, to the four figures the game prints: the particles in a
+ * mole. One constant for Kanna and for Stig 2 and 3, which each held a copy.
+ */
+export const AVOGADRO = 6.022e23;
+
 /** The conditions the constant above is quoted at, for any string that shows it. */
 export const STP_LABEL = 'STP (0 °C og 1 atm)';
 
@@ -388,8 +394,8 @@ const DEFINITIONS: CompoundDefinition[] = [
     formula: 'C₁₂H₂₂O₁₁',
     state: 'fast',
     name: 'Súkrósi',
-    nameDative: 'súkrósa/sykri',
-    nameGenitive: 'súkrósa/sykurs',
+    nameDative: 'súkrósa',
+    nameGenitive: 'súkrósa',
     ionic: false,
     elements: [
       { symbol: 'C', count: 12 },

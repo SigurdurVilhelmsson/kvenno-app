@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  BalanceView,
   LabBench,
   LabRecord,
   PracticeActions,
@@ -327,5 +328,34 @@ describe('LabBench', () => {
     expect(screen.getByText('25,1 g')).toBeTruthy();
     expect(screen.getAllByLabelText('óútfyllt')).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Mæliblað' })).toBeTruthy();
+  });
+});
+
+describe('BalanceView', () => {
+  it('draws what its game hands it on the pan, in place of the built-in drawings', () => {
+    const { container } = render(
+      <BalanceView
+        shown="25,0"
+        caption="10 skrúfur"
+        onPan="water"
+        load={<circle data-screw cx="70" cy="40" r="2" />}
+      />
+    );
+    const balance = container.querySelector('[data-balance]') as HTMLElement;
+    expect(balance.dataset.onPan).toBe('custom');
+    expect(balance.querySelector('[data-screw]')).not.toBeNull();
+    // The beaker and its water are not drawn under it.
+    expect(balance.querySelector('rect[fill="#bae6fd"]')).toBeNull();
+    expect(balance.querySelector('svg')?.getAttribute('aria-label')).toBe(
+      'Vog. Skjárinn sýnir 25,0 g.'
+    );
+    expect(screen.getByText('10 skrúfur')).toBeTruthy();
+  });
+
+  it('still draws its own beaker where no game drawing is given', () => {
+    const { container } = render(<BalanceView shown="112,45" onPan="water" />);
+    const balance = container.querySelector('[data-balance]') as HTMLElement;
+    expect(balance.dataset.onPan).toBe('water');
+    expect(balance.querySelector('rect[fill="#bae6fd"]')).not.toBeNull();
   });
 });
