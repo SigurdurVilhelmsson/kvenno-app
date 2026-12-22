@@ -1,15 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { fillColumn, press } from './play';
 import App from '../App';
+import { AEFA_ITEMS } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
+import { BeitaScreen } from '../components/BeitaScreen';
 import { SkiljaScreen } from '../components/SkiljaScreen';
-import { PROBLEMS } from '../data/problems';
-import { deriveEmpirical } from '../engine/empirical';
 
 /**
  * The subscript is a `lágstafur` (decisions item 13, option a), the word the textbook's
@@ -18,7 +19,9 @@ import { deriveEmpirical } from '../engine/empirical';
  * `lágstafur` masculine, so the hint and the verdict's compound were rewritten, not swapped.
  *
  * And the menu's "Lykilskref" box used `n` for the moles and, two lines down, for the
- * molecular multiplier (decisions item 47, option a): the moles line is now in words.
+ * molecular multiplier (decisions item 47, option a). The box went when the menu took the
+ * platform's one shape; its `n` line is on the page Beita opens with, where `n` still means
+ * one thing.
  *
  * Queries are scoped to the rendered container (vitest `retry: 2`, no RTL auto-cleanup).
  */
@@ -52,48 +55,41 @@ describe('the subscript is a lágstafur', () => {
   it('Skilja heads the fourth column Lágstafur', () => {
     const { container } = render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    for (let i = 0; i < 3; i++) fireEvent.click(ui.getByRole('button', { name: 'Næsta súla' }));
+    for (let i = 0; i < 3; i++) press(container, 'Áfram');
     expect(ui.getByRole('columnheader', { name: 'Lágstafur' })).toBeTruthy();
+    expect(container.textContent).toContain('Lágstafur: Margfaldaðu upp');
   });
 
-  it('Æfa labels the fields Lágstafur and names the column Lágstafasúlan', () => {
+  it('Æfa labels the fields Lágstafur and names the step by it', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    const derived = deriveEmpirical(
-      Object.fromEntries(PROBLEMS[0].percentages.map((p) => [p.element, p.percent]))
-    );
-    for (const key of ['moles', 'ratio'] as const) {
-      for (const r of derived.rows) {
-        fireEvent.change(
-          ui.getByLabelText(`${key === 'moles' ? 'Mól' : 'Hlutfall'} fyrir ${r.element}`),
-          {
-            target: { value: String(r[key]).replace('.', ',') },
-          }
-        );
-      }
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-      fireEvent.click(ui.getByRole('button', { name: 'Næsta súla' }));
+    const item = AEFA_ITEMS.find((x) => x.part === 'empirical')!;
+    press(container, 'Beint í reynsluformúluna');
+    for (const index of [0, 1]) {
+      fillColumn(container, item, index);
+      press(container, 'Athuga');
     }
 
-    for (const r of derived.rows) {
-      fireEvent.change(ui.getByLabelText(`Lágstafur fyrir ${r.element}`), {
-        target: { value: '0' },
-      });
+    expect(container.textContent).toContain('súla 3 af 3: Lágstafur');
+    for (const element of item.rows) {
+      expect(ui.getByLabelText(`Lágstafur fyrir ${element}`)).toBeTruthy();
     }
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    expect(ui.getByText(/^Ekki alveg — /).textContent).toBe('Ekki alveg — Lágstafasúlan');
+    fillColumn(container, item, 2, '0');
+    press(container, 'Athuga');
     expect(container.textContent).toMatch(/Lágstafirnir eru hlutföllin sjálf/);
     expect(container.textContent).not.toMatch(/vísit[aö]l/i);
   });
 
-  it('the menu says lágstafur, and n means one thing in Lykilskref', () => {
+  it('the menu says lágstafur', () => {
     const { container } = render(<App />);
     expect(container.textContent).not.toMatch(/vísit[aö]l/i);
     expect(container.textContent).toContain('prósenta → mól → hlutfall → lágstafur');
+  });
 
-    const box = within(container).getByRole('heading', { name: 'Lykilskref' }).parentElement!;
-    expect(box.textContent).toContain('mól = massi / mólmassi');
-    expect(box.textContent).toContain('Lágstafur:');
-    expect(box.textContent!.match(/\bn =/g)).toHaveLength(1);
+  it("n means one thing on Beita's teaching page", () => {
+    const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    expect(container.textContent).toContain('n = mólmassi / massi reynsluformúlu');
+    expect(container.textContent!.match(/\bn =/g)).toHaveLength(1);
+    expect(container.textContent).toContain('mól, hlutfall, lágstafur');
   });
 });

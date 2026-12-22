@@ -110,7 +110,12 @@ export function PracticeActions({
             key="next"
             type="button"
             ref={nextRef}
-            onClick={armed(onNext)}
+            // The next item's Athuga stands where Næsta was, so the same guard
+            // covers a double tap here: it must not check an item nobody has read.
+            onClick={armed(() => {
+              afterRetry.mark();
+              onNext();
+            })}
             className={PRIMARY}
           >
             {run.isLast ? 'Sjá niðurstöður' : 'Næsta'}

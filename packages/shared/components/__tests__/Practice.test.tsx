@@ -156,6 +156,20 @@ describe('PracticeActions', () => {
     expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
   });
 
+  it('drops the second tap of a double tap on Næsta', () => {
+    render(<Loop />);
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
+    expect(screen.getByTestId('state').textContent).toBe('1:0:false');
+    // The next item's Athuga is where Næsta was, over an item nobody has read.
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    pastGuard();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+  });
+
   it('disables Athuga while there is nothing to check', () => {
     const run = { answered: false, canRetry: false, isLast: false, armKey: 'a' };
     render(

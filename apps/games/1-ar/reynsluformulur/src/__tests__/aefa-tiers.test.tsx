@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { AefaScreen, subscriptHint } from '../components/AefaScreen';
+import { fillColumn, press } from './play';
+import { AEFA_ITEMS, subscriptHint } from '../components/aefaItems';
+import { AefaScreen } from '../components/AefaScreen';
 import { PROBLEMS } from '../data/problems';
 import { deriveEmpirical } from '../engine/empirical';
 
@@ -27,51 +29,59 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function fillZeros(container: HTMLElement) {
-  for (const input of container.querySelectorAll<HTMLInputElement>('input')) {
-    fireEvent.change(input, { target: { value: '0' } });
-  }
-}
+const FIRST = AEFA_ITEMS[0];
 
 describe('Æfa: a wrong column', () => {
   it('marks the wrong cells first and shows the right values only on a second try', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    const ui = within(container);
 
-    fillZeros(container);
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    fillColumn(container, FIRST, 0, '0');
+    press(container, 'Athuga');
     expect(container.textContent).not.toMatch(/rétt:/);
     expect(container.textContent).toMatch(/merktir ✗ eru rangir/);
-    expect(container.textContent).toMatch(/Mundu að deila, ekki margfalda/);
+    expect(container.textContent).toContain(FIRST.columns[0].hint);
 
-    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    press(container, 'Reyna aftur');
+    press(container, 'Athuga');
     expect(container.textContent).toMatch(/rétt: \d/);
     expect(container.textContent).toMatch(/Rétt gildi eru sýnd/);
   });
 
-  it('starts the next column back at the first tier', () => {
+  it('locks the fields while the verdict shows, and keeps the marks after Reyna aftur', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    const derived = deriveEmpirical(
-      Object.fromEntries(PROBLEMS[0].percentages.map((p) => [p.element, p.percent]))
-    );
-    // Two wrong tries on Mól, then the right moles.
-    fillZeros(container);
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    derived.rows.forEach((r) => {
-      fireEvent.change(ui.getByLabelText(`Mól fyrir ${r.element}`), {
-        target: { value: r.moles.toFixed(3).replace('.', ',') },
-      });
-    });
-    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Næsta súla' }));
+    const [first, second] = FIRST.rows;
+    const label = (element: string) => `${FIRST.columns[0].label} fyrir ${element}`;
 
-    fillZeros(container);
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    fillColumn(container, FIRST, 0, '0');
+    press(container, 'Athuga');
+    expect((ui.getByLabelText(label(first)) as HTMLInputElement).disabled).toBe(true);
+
+    // The verdict says "the fields marked ✗": after Reyna aftur the marks are
+    // still there, and focus is on the first of them.
+    press(container, 'Reyna aftur');
+    expect((ui.getByLabelText(label(first)) as HTMLInputElement).disabled).toBe(false);
+    expect(ui.getAllByText('rangt')).toHaveLength(2);
+    expect(document.activeElement).toBe(ui.getByLabelText(label(first)));
+
+    // A mark goes when its field is changed.
+    fillColumn(container, { ...FIRST, rows: [second] }, 0, '1');
+    expect(ui.getAllByText('rangt')).toHaveLength(1);
+  });
+
+  it('starts the next column back at the first tier', () => {
+    const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    // Two wrong tries on the first column, then the right values.
+    fillColumn(container, FIRST, 0, '0');
+    press(container, 'Athuga');
+    press(container, 'Reyna aftur');
+    press(container, 'Athuga');
+    press(container, 'Reyna aftur');
+    fillColumn(container, FIRST, 0);
+    press(container, 'Athuga');
+
+    fillColumn(container, FIRST, 1, '0');
+    press(container, 'Athuga');
     expect(container.textContent).not.toMatch(/rétt:/);
   });
 });
@@ -101,6 +111,13 @@ describe('Æfa: the Lágstafur hint', () => {
       if (derived.multiplier > 1)
         expect(hint, p.name).toMatch(new RegExp(`${derived.multiplier} dugar`));
       else expect(hint, p.name).toMatch(/þegar heilar tölur/);
+    }
+  });
+
+  it('is the hint the Lágstafur column of every empirical table gives', () => {
+    for (const item of AEFA_ITEMS.filter((x) => x.part === 'empirical')) {
+      const p = PROBLEMS.find((x) => x.id === item.id)!;
+      expect(item.columns[2].hint, item.name).toBe(subscriptHint(derivedOf(p.name)));
     }
   });
 });

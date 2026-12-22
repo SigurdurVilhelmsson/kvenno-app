@@ -1,6 +1,13 @@
 import { useState } from 'react';
 
-import { Header, LanguageSwitcher, ErrorBoundary, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  LanguageSwitcher,
+  MenuCard,
+  MoreGamesLink,
+  resultLabel as countLabel,
+} from '@shared/components';
 import { useGameI18n } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
@@ -8,10 +15,11 @@ import { useScreenTop } from '@shared/utils';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
 import { VarmiScreen } from './components/VarmiScreen';
 import { gameTranslations } from './i18n';
 
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'varmi' | 'complete';
+type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'varmi' | 'varmabekkur' | 'complete';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -32,6 +40,9 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** Varmabekkurinn, the bench for the class lab. Beside the levels: it completes nothing. */
+  varmabekkurCorrect?: number;
+  varmabekkurTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -99,6 +110,21 @@ function App() {
   // Render active level
   if (activeLevel === 'varmi') {
     return <VarmiScreen onBack={() => setActiveLevel('menu')} />;
+  }
+
+  // The bench for the class lab Tilraun 1 — Orka í efnahvörfum. A section screen opens
+  // with its own SectionBar and carries no game header, like the levels below.
+  if (activeLevel === 'varmabekkur') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <Varmabekkur
+          onComplete={(correct, total) =>
+            updateProgress({ varmabekkurCorrect: correct, varmabekkurTotal: total })
+          }
+          onBack={() => setActiveLevel('menu')}
+        />
+      </main>
+    );
   }
 
   if (activeLevel === 'level1') {
@@ -328,6 +354,23 @@ function App() {
                 </div>
               </div>
             </button>
+
+            {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
+            <MenuCard
+              tone="tilraun"
+              eyebrow="Tilraun"
+              icon="🧪"
+              data-level-card="varmabekkur"
+              onClick={() => setActiveLevel('varmabekkur')}
+              title={VARMABEKKUR_TITLE}
+              subtitle="Tilraun 1: Orka í efnahvörfum"
+              description="Æfðu þig fyrir tilraunina: leystu NaOH og NH₄NO₃ í vatni, mældu hitabreytinguna og reiknaðu upplausnarvermið á hvert mól."
+              result={
+                progress.varmabekkurTotal !== undefined
+                  ? countLabel(progress.varmabekkurCorrect ?? 0, progress.varmabekkurTotal)
+                  : null
+              }
+            />
           </div>
 
           {/* Progress: which levels are done, and the way to start over. */}

@@ -462,13 +462,16 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
+  `LabField` is a field row and `BalanceView` the one balance every bench weighs on
+  (`Practice/LabTools.tsx`); a tool a second bench needs moves there.
 
 On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
 screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
-`ALIGNED` list to the standard; a game joins the list when it is reworked. The standard's table
-_Which games follow it_ says which are there (`1-ar/stilla-efnajofnur` and `3-ar/gas-law-challenge`
-first, 2026-12-22); the others are moved over in the order the courses teach them. A timed
-Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each keeps.
+`ALIGNED` list to the standard; a game joins the list when it is reworked, and one screen of a game
+not yet moved joins `ALIGNED_FILES` (the benches Mælibekkurinn in `1-ar/dimensional-analysis` and
+Varmabekkurinn in `2-ar/hess-law`). The standard's table _Which games follow it_ says which games
+are there; the others are moved over in the order the courses teach them. A timed Keppnishamur and
+a Nærmynd take the same bar and buttons, and the standard says what each keeps.
 
 ### Adding a new game
 

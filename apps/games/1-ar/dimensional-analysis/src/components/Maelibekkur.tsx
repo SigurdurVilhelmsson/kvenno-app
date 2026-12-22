@@ -1,10 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import {
+  BalanceView,
   FeedbackPanel,
   HintButton,
   LabAction,
   LabBench,
+  LabField,
   LabRecord,
   PracticeActions,
   PredictionStep,
@@ -23,7 +25,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { BalanceView, CylinderView, RulerView } from './MaelibekkurApparatus';
+import { CylinderView, RulerView } from './MaelibekkurApparatus';
 import {
   BENCH_ITEMS,
   EYE_LABEL,
@@ -92,60 +94,6 @@ const SAMPLE_COLUMNS = [
 ];
 
 const FIRST_SAMPLE = BENCH_ITEMS.findIndex((entry) => entry.type === 'sample');
-
-function Field({
-  label,
-  unit,
-  prefix,
-  value,
-  onChange,
-  onEnter,
-  disabled,
-}: {
-  label: string;
-  unit: string;
-  prefix?: string;
-  value: string;
-  onChange: (value: string) => void;
-  onEnter: () => void;
-  disabled: boolean;
-}) {
-  // The label names the quantity alone; the unit beside the field describes it.
-  // One row each, so three fields and Athuga fit under the apparatus on a phone.
-  const id = useId();
-  return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="min-w-0 flex-1 text-sm font-semibold text-warm-700">
-        {label}
-      </label>
-      {prefix && (
-        <span className="shrink-0 font-semibold text-warm-700" aria-hidden="true">
-          {prefix}
-        </span>
-      )}
-      <input
-        id={id}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        aria-describedby={`${id}-unit`}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            onEnter();
-          }
-        }}
-        className="w-28 shrink-0 rounded-lg border-2 border-warm-300 bg-white px-3 py-2 text-base text-warm-900 focus:border-kvenno-orange focus:outline-none disabled:bg-warm-100 disabled:text-warm-700"
-      />
-      <span id={`${id}-unit`} className="w-12 shrink-0 text-sm font-semibold text-warm-600">
-        {unit}
-      </span>
-    </div>
-  );
-}
 
 interface Props {
   onBack: () => void;
@@ -504,7 +452,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                     </button>
                   ))}
                 </div>
-                <Field
+                <LabField
                   label="Rúmmál"
                   unit="mL"
                   value={field('rummal')}
@@ -542,7 +490,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 tabIndex={-1}
                 className="space-y-3 outline-none phone:space-y-2"
               >
-                <Field
+                <LabField
                   label="Minnsta bilið sem hægt er að lesa"
                   unit={tool.unit}
                   value={field('bil')}
@@ -550,7 +498,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                   onEnter={check}
                   disabled={answered}
                 />
-                <Field
+                <LabField
                   label="Óvissa"
                   prefix="±"
                   unit={tool.unit}
@@ -630,7 +578,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                   </LabAction>
                 ) : (
                   <>
-                    <Field
+                    <LabField
                       label="Massi efnis"
                       unit="g"
                       value={field('massi')}
@@ -638,7 +586,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                       onEnter={check}
                       disabled={answered}
                     />
-                    <Field
+                    <LabField
                       label="Rúmmál"
                       unit="cm³"
                       value={field('rummal')}
@@ -646,7 +594,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                       onEnter={check}
                       disabled={answered}
                     />
-                    <Field
+                    <LabField
                       label="Reiknaður eðlismassi"
                       unit="g/cm³"
                       value={field('edlismassi')}
@@ -681,7 +629,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 %
               </p>
               <div ref={controlRef} tabIndex={-1} className="outline-none">
-                <Field
+                <LabField
                   label="Skekkja"
                   unit="%"
                   value={field('skekkja')}
@@ -709,7 +657,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
               )}
             </div>
             <div ref={controlRef} tabIndex={-1} className="outline-none">
-              <Field
+              <LabField
                 label="Eðlismassi"
                 unit={conversion.toUnit}
                 value={field('svar')}
