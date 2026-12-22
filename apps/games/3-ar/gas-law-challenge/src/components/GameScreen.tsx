@@ -113,6 +113,9 @@ function answerProblem(userNum: number): string | null {
   return null;
 }
 
+/** How long the screen being left stays in the page: `exitDuration` on App's FadePresence. */
+const MENU_FADE_MS = 200;
+
 /** Runs `fn` on the first animation frame in which `ready()` holds, giving up after ~10 frames. */
 function whenPainted(ready: () => boolean, fn: () => void): () => void {
   let id = 0;
@@ -221,6 +224,7 @@ export function GameScreen({
   useScreenTop(run.done ? 'done' : 'play', { anyWidth: true });
 
   const scenarioRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLHeadingElement>(null);
   const answerCardRef = useRef<HTMLDivElement>(null);
   const answerHeadingRef = useRef<HTMLHeadingElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
@@ -287,10 +291,31 @@ export function GameScreen({
     });
   }, [lawWrong, lawTries]);
 
+  // A question that opens straight on its answer (Stig 1, and Keppnishamur there): on a
+  // phone Athuga is brought on screen with as much above it as fits. On most phones that
+  // is the whole screen from the bar down and nothing moves. On a small one (375 by 548)
+  // the bar is scrolled away, so the question, its data, the field and Athuga share the
+  // screen; a question too long for that opens from its first line.
+  // The first question waits for the menu to finish fading out (200 ms): until then the
+  // menu is still in the page above this screen, and every position is off by its height.
+  const item = practice ? run.index : draws;
+  const opened = useRef(false);
+  useEffect(() => {
+    const first = !opened.current;
+    opened.current = true;
+    if (lawStep) return;
+    revealSpan(
+      checkRef.current,
+      [frameRef.current, scenarioRef.current, questionRef.current],
+      first ? { afterExit: MENU_FADE_MS + 50 } : undefined
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new item only; the law step has its own effect below
+  }, [item]);
+
   // Law step → solve step: the law card leaves and the solve section opens in its place.
   // On a phone the question, its data and Athuga are brought on screen together where they
-  // fit, else the question at the top; focus goes to the answer card's heading, never to
-  // the field.
+  // fit, else the question from its first line; focus goes to the answer card's heading,
+  // never to the field.
   const shownLawStep = useRef(lawStep);
   useEffect(() => {
     const from = shownLawStep.current;
@@ -299,7 +324,7 @@ export function GameScreen({
     return whenPainted(
       () => !!checkRef.current,
       () => {
-        revealSpan(checkRef.current, [scenarioRef.current]);
+        revealSpan(checkRef.current, [scenarioRef.current, questionRef.current]);
         focusTarget(answerHeadingRef.current);
       }
     );
@@ -820,6 +845,7 @@ export function GameScreen({
                   className="bg-warm-50 p-4 rounded-lg border border-warm-200 mb-4 phone:p-3 phone:mb-0 phone:-order-2"
                 >
                   <h2
+                    ref={questionRef}
                     data-item-start={lawStep ? undefined : ''}
                     className="font-bold text-warm-800 phone:mb-0"
                   >

@@ -72,6 +72,16 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 - **`GameScreen` owns a level's state**, keyed by a run id in `App.tsx`, which keeps only the
   menu, the routing and the saved progress. Gasblöndur's result is saved as `progress.blondur` and
   shows on its menu card.
+- **On a small phone a question opens with `Athuga` on screen.** The bar, the question, its data,
+  the field and `Athuga` are a few pixels taller than a 375 by 548 screen, more in a wide font, so
+  each question that opens on its answer brings `Athuga` up with as much above it as fits, and the
+  bar is what scrolls away (`question-opens-with-athuga.test.tsx`). The first one waits for the
+  menu's fade, since the menu is still in the page above it until then. **The browser tests run in
+  DejaVu Sans on CI, which is wider than the font of a cloud session:** a screen that fits here by
+  12 px did not fit there. Every question of the three levels was measured at 375 by 548 in that
+  font (`FONTCONFIG_FILE` pointing at a file that maps `system-ui` to DejaVu Sans). One Stig 2
+  question is ten lines long and cannot fit, and the deck is shuffled, so the Stig 2 loop in
+  `e2e/mobile-game-screens.ts` leaves that size to Stig 3, which is the same screen.
 
 ## Before touching it
 
