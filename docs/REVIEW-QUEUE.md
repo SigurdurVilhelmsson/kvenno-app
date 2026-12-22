@@ -1234,6 +1234,45 @@ moved on the same reasoning, from their course plans, without a ruling of their 
 - [ ] Open the three games hubs and one menu per year after the deploy: the cards and the
       `Námsleiðin` line run in the same order.
 
+### C33. Year-3 games on the shared design (2026-12-22)
+
+The eight Year-3 games are moved onto `docs/game-ux-standard.md` one pull request at a time, in the
+order the course teaches them. Each game's open items are added here as it is moved. Claude drafted
+every word below.
+
+**Gaslögmál (2026-12-22)**
+
+- [ ] **Wording to read.** The verdict's reasons: `Svarið er innan vikmarka.` (was `Rétt! Innan
+vikmarka ✓`), `Næstum rétt, en utan vikmarka.`, `Athugaðu útreikninga þína.` and, once the
+      answer is printed, `Rétt svar er 3,67 atm.` after it. The law step: `Rétt lögmál. Reiknaðu nú
+svarið.`, and after a wrong pick `Lögmál Boyles gildir þegar T og n eru fastar. Skoðaðu hvaða
+stærðir breytast í verkefninu og hverjar eru fastar.` Gasblöndur: `Farðu aftur yfir gefnu
+stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærmynd: the heading
+      `Sameindirnar á bak við PV = nRT` (the bar above it now says `Nærmynd`) and `Fyrra skref`
+      without its arrow.
+- [ ] **A timed mode in the standard.** Keppnishamur keeps its clock, points, streak, single try
+      and the answer with the verdict, and takes the shared bar (`Keppnishamur: Stig 1`), words and
+      buttons. It has no result screen. The standard now says this for every game's timed mode;
+      say if a timed run should end in a result screen too.
+- [ ] **The second try replaces decision 93 (a).** `Reyna aftur` used to come only after a near
+      miss and never counted. Now every wrong first try has one, the first verdict does not give
+      the answer, and a right second try counts, as in Stilla efnajöfnur.
+- [ ] **The law step on Stig 2 and 3** gets one second try and is then told the law. It is still
+      not counted, and `Sleppa` still skips it.
+- [ ] **A round is saved when the result screen opens**, after `Sjá niðurstöður`. A student who
+      answers the last question and closes the tab has no result saved for that round.
+- [ ] **`Sleppa` and `Sýna lausn` keep their words**, in grey, as controls only this game has.
+      The letters `(H)` and `(S)` are off the buttons; the keys still work.
+- [ ] **`Fyrra skref` names its object**, against the standard's rule, so it is not read as
+      `← Til baka`. Say if another word is better.
+- [ ] **Found in passing, not changed.** The law cards say `T og n eru fastar` and Nærmynd says
+      `T og n eru föst` for the same thing.
+- [ ] **Hand checks.** Play one level, a Keppnishamur run, Gasblöndur and Nærmynd on a phone and
+      on a school laptop. In the browser checks the verdict, `Næsta` and the simulator shared one
+      screen at 1366 by 768, and the question, the field, the verdict and the action row one screen
+      at 360 by 640. With a screen reader: after `Athuga` focus is on the verdict, and after
+      `Reyna aftur` on the answer card's heading.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The

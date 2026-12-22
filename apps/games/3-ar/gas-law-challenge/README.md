@@ -26,25 +26,73 @@ a P3 failure. The iteration-5 restructure split them by law into the three curri
 above (`LEVEL_LAWS`, `src/data/questions.ts`).
 
 - **Æfingahamur** — no timer, unlimited hints, a "Sýna lausn" panel, and no points or streak. On
-  Levels 2 and 3 the student first picks which law applies ("Skref 1: Hvaða lögmál á við?") and is
-  told why if wrong. The round ends with `N af M rétt`, and the menu shows each level's best round.
+  Levels 2 and 3 the student first picks which law applies ("Skref 1: Hvaða lögmál á við?"); a
+  wrong pick is tried again, and a second wrong pick is told the law. A wrong answer gets `Reyna
+aftur` and `Næsta`, a right second try counts, and a second wrong try prints the answer. The
+  round ends in the shared result screen, `N af M rétt`, and the menu shows each level's best
+  round.
 - **Keppnishamur** — 90 seconds per question, no law-selection step, no solution panel, every
-  hint but the last (which states the answer), points, a streak, and a 50-point bonus for answering with more than 60 seconds left. Each run starts from
-  0; the menu shows the best run on the selected level and the longest streak.
+  hint but the last (which states the answer), points, a streak, and a 50-point bonus for answering
+  with more than 60 seconds left. One try, and the answer comes with the verdict. Each run starts
+  from 0; the menu shows the best run on the selected level and the longest streak.
 
-Feedback shows the student's and the correct answer, the step-by-step solution, and an
-"Af hverju virkar …?" card carrying the law's molecular-level `principleIs` from `src/types.ts`.
+The verdict opens under the answer field, on the same screen as the question and the simulator.
+Once the answer is printed it shows the student's and the correct answer, the step-by-step
+solution, and an "Af hverju virkar …?" card carrying the law's molecular-level `principleIs` from
+`src/types.ts`.
+
+## On the shared design since 2026-12-22
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. What that changed, and what to keep:
+
+- **Every section opens with `SectionBar`** and has no game `Header`: the three levels (bar named
+  for the level, position `3/13`), Keppnishamur (`Keppnishamur: Stig 1`, no position), Gasblöndur og
+  efnahvörf and Nærmynd (position = the scene).
+- **The practice loop is `usePracticeRun` + `PracticeActions` + `FeedbackPanel`**, in the levels
+  and in Gasblöndur. No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand; the law step's
+  `Athuga`, `Reyna aftur` and `Áfram` are `ActionButton`s, since that step has no `Næsta`.
+- **The second try replaced the near-miss retry.** Decision 93 (a) gave `Reyna aftur` only after a
+  near miss, on a screen that had printed the answer, so it never counted. Now any wrong first try
+  has one, the first verdict withholds the answer, and a right second try counts
+  (`second-try.test.tsx`). An answer checked with "Sýna lausn" or the last hint open is still left
+  out of the count, and the verdict says so.
+- **There is no feedback screen.** `FeedbackScreen.tsx` is gone; the verdict is a focus group
+  under the field (`#gas-law-verdict`), and the simulator shows the answer once the verdict prints
+  it. Side by side (from 768 px, and on a phone on its side) `Næsta` sits under the verdict with
+  the worked solution below it; in one column the solution is read before `Næsta`.
+- **A round is recorded when its result screen opens**, after `Sjá niðurstöður`, not on the last
+  answer. Leaving before that records nothing.
+- **Two controls are the game's own and grey:** `Sleppa` (past the law step, which is never
+  counted) and `Sýna lausn` (opens the worked solution; the answer then does not count).
+- **The shortcut letters are off the labels.** Enter, H and S (practice only) still work.
+- **Keppnishamur keeps its clock, points, streak and single try.** It takes the bar, the fixed
+  words and `PracticeActions` with a run that has no second try and no last item. The clock stops
+  while a verdict shows, and each question gets a full clock.
+- **`GameScreen` owns a level's state**, keyed by a run id in `App.tsx`, which keeps only the
+  menu, the routing and the saved progress. Gasblöndur's result is saved as `progress.blondur` and
+  shows on its menu card.
+- **On a small phone a question opens with `Athuga` on screen.** The bar, the question, its data,
+  the field and `Athuga` are a few pixels taller than a 375 by 548 screen, more in a wide font, so
+  each question that opens on its answer brings `Athuga` up with as much above it as fits, and the
+  bar is what scrolls away (`question-opens-with-athuga.test.tsx`). The first one waits for the
+  menu's fade, since the menu is still in the page above it until then. **The browser tests run in
+  DejaVu Sans on CI, which is wider than the font of a cloud session:** a screen that fits here by
+  12 px did not fit there. Every question of the three levels was measured at 375 by 548 in that
+  font (`FONTCONFIG_FILE` pointing at a file that maps `system-ui` to DejaVu Sans). One Stig 2
+  question is ten lines long and cannot fit, and the deck is shuffled, so the Stig 2 loop in
+  `e2e/mobile-game-screens.ts` leaves that size to Stig 3, which is the same screen.
 
 ## Before touching it
 
 - **Points and streaks are Keppnishamur's only** — mobile-pass decision 1 (b), ruled platform-wide.
-  A practice answer counts towards `N af M rétt` when it is right, unless "Sýna lausn" or the last
-  hint (both print the answer) was open when it was checked, or it is a retry. Progress saved
+  A practice answer counts towards `N af M rétt` when it is right, on the first or the second try,
+  unless "Sýna lausn" or the last hint (both print the answer) was open when it was checked. Progress saved
   before the change held one score both modes added to; it is not read, so a level shows no result
   until a round of it is played again.
   `points-in-keppnishamur-only.test.tsx` holds all of this.
 - **Hints cost nothing.** Keppnishamur points come from accuracy only — 100 within tolerance, 150
-  within 1 %, plus the time bonus (`finishQuestion` in `src/App.tsx`). In practice the earlier
+  within 1 %, plus the time bonus (`finish` in `src/components/GameScreen.tsx`). In practice the earlier
   hints never change a count; the last one states the answer, so it counts as a revealed answer. A
   phantom "hints cost points" string lived in the old `i18n.ts` and went with it (see
   `docs/README.md`).
@@ -84,13 +132,16 @@ Feedback shows the student's and the correct answer, the step-by-step solution, 
 
 ```
 index.html                      <title>Gaslögmál - Kvennaskólinn</title>
-src/App.tsx                     state, grading, timer, keyboard (Enter / H / S)
+src/App.tsx                     menu, routing between sections, saved progress
 src/types.ts                    GasLawQuestion, GAS_LAW_INFO (six laws), R
 src/data/questions.ts           23 questions, LEVEL_LAWS, level pools, the practice round
+src/data/levels.ts              the three levels' names, for the menu and the section bar
 src/utils/gas-calculations.ts   solveGasLaw, checkAnswer, calculateError, units, names
 src/components/MenuScreen.tsx   intro, level picker, modes, Námsleiðin chain
-src/components/GameScreen.tsx   law selection, answer input, hints, solution
-src/components/FeedbackScreen.tsx
+src/components/GameScreen.tsx   one level in either mode: law step, answer, hints, verdict,
+                                clock, keyboard (Enter / H / S), result
+src/components/BlondurScreen.tsx     Gasblöndur og efnahvörf: teaching page, eight problems
+src/components/NaermyndScreen.tsx    Nærmynd: one cylinder, four scenes
 src/components/GasLawSimulator.tsx   particle view of the question's P, V, T, n
 src/__tests__/gas-calculations.test.ts
 src/__tests__/icelandic-text.test.ts
@@ -101,7 +152,8 @@ src/__tests__/simulator-readouts.test.tsx     the simulator shows only what the 
 src/__tests__/challenge-timer-and-keys.test.tsx
 src/__tests__/icelandic-grammar.test.tsx
 src/__tests__/points-in-keppnishamur-only.test.tsx   practice counts, Keppnishamur points
-src/__tests__/near-miss-retry.test.tsx               Reyna aftur in practice, not in Keppnishamur
+src/__tests__/second-try.test.tsx                    Reyna aftur in practice, not in Keppnishamur
+src/__tests__/screen-scroll.test.tsx                 where focus goes after each step
 src/__tests__/last-hint-reveals-answer.test.tsx      the last hint gives the answer: not counted
 ```
 
@@ -168,12 +220,12 @@ offer stay free, so there is no points penalty. `hintsOffered` in `src/utils/gas
 sets the limit for the button and the H key alike, and `last-hint-reveals-answer.test.tsx` holds
 both.
 
-**Closed 2026-10-23.** A near miss said "Næstum rétt! Reyndu aftur." on a screen that offered only
-the next question (mobile-pass decision 93). In Æfingahamur it now comes with a `Reyna aftur`
-button (option (a)), which reopens the question past the law step with its hints still open. The
-feedback screen has printed the answer by then, so a right retry does not count and the retry adds
-no question to the round. Keppnishamur has no retry, so there the verdict reads `Næstum rétt — en
-utan vikmarka.` (option (b)). `near-miss-retry.test.tsx` holds both.
+**Closed 2026-10-23, replaced 2026-12-22.** A near miss said "Næstum rétt! Reyndu aftur." on a
+screen that offered only the next question (mobile-pass decision 93). In Æfingahamur it then came
+with a `Reyna aftur` button (option (a)) whose retry never counted, since the feedback screen had
+printed the answer. The shared second try replaced it on 2026-12-22 (above). Keppnishamur has no
+retry, so there a near miss reads `Næstum rétt, en utan vikmarka.` (option (b)).
+`second-try.test.tsx` holds both.
 
 **Closed 2026-10-03.** Score, streak and "Besta röð" showed in practice too, and both modes added
 to one saved score. Points now stay in Keppnishamur and practice ends with `N af M rétt` (decision 1

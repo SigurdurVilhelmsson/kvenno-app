@@ -6975,6 +6975,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 400 },
       ],
     },
+    {
+      name: 'Nærmynd — síðasta skref',
+      steps: [
+        { clickRole: ['button', 'Nærmynd'] },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 400 },
+      ],
+    },
     // Gasblöndur og efnahvörf (2026-11-15): Dalton's law and gas stoichiometry, the book's
     // m68752. The explanation with the mixture, the problem loop, and a worked solution.
     {
@@ -6990,7 +7000,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Gasblöndur og efnahvörf'] },
         { wait: 400 },
-        { clickRole: ['button', 'Æfa: átta dæmi'] },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
       ],
       loop: {
@@ -6998,7 +7008,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#gas-blondur-answer', '1,14'] }],
         verdict: { css: '#gas-blondur-feedback' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
         typedTogether: [[{ css: '[data-blondur-given]' }, { css: '#gas-blondur-answer' }]],
@@ -7009,7 +7019,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Gasblöndur og efnahvörf'] },
         { wait: 400 },
-        { clickRole: ['button', 'Æfa: átta dæmi'] },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
         { fill: ['#gas-blondur-answer', '0,0953'] },
         { clickRole: ['button', 'Athuga'] },
@@ -7025,23 +7035,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
       // The play loops (design §6.1): one per level and one for Keppnishamur. Stig 2 and 3
-      // skip the law step to reach the answer; the law step itself has no Næsta.
+      // skip the law step to reach the answer; the law step itself has no Næsta. A wrong
+      // first try opens a short verdict under the field, with Reyna aftur and Næsta.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga Svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#gas-law-answer', '999999'] }],
-        verdict: { css: '#gas-law-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        // The verdict is the panel; in Keppnishamur its group also holds the worked solution.
+        verdict: { css: '#gas-law-verdict .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
         together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
-        // The feedback is its own screen, and its worked solution is read in full (design
-        // §5): Næsta spurning stays at its foot, one flick below at 360x640 and 390x664,
-        // two on the SE and on its side.
-        commitLeavesScreen: true,
-        teachingFeedback: true,
-        teachingFeedbackScrolls: 2,
       },
     },
     {
@@ -7052,10 +7058,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Vísbending (H)'],
+          clickRole: ['button', 'Vísbending'],
         },
         {
-          clickRole: ['button', 'Vísbending (H)'],
+          clickRole: ['button', 'Vísbending'],
         },
         {
           clickRole: ['button', 'Sýna lausn'],
@@ -7076,7 +7082,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', 'abc'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
@@ -7094,15 +7100,30 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
       ],
     },
-    // A practice round ends with `N af M rétt` (mobile-pass decision 1 (b)); Stig 3 is the
-    // shortest, at four questions.
+    // The second wrong try prints the answer and its worked solution, and leaves Næsta.
+    {
+      name: 'Endurgjöf — lausn eftir aðra tilraun',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Kjörgaslögmálið'] },
+        { wait: 400 },
+        { fill: ['#gas-law-answer', '999999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    // A practice round ends in the shared result screen, `N af M rétt` (mobile-pass
+    // decision 1 (b)); Stig 3 is the shortest, at four questions.
     {
       name: 'Stig 3 — æfingu lokið',
       steps: [
@@ -7120,34 +7141,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Sleppa'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#gas-law-answer', '999999'],
-        },
-        {
-          clickRole: ['button', 'Athuga Svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
+          clickRole: ['button', 'Næsta'],
         },
         {
           wait: 400,
@@ -7162,13 +7162,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Næsta spurning'],
+          clickRole: ['button', 'Næsta'],
         },
         {
           wait: 400,
@@ -7183,7 +7183,34 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Næsta'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Sleppa'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          fill: ['#gas-law-answer', '999999'],
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 500,
+        },
+        {
+          clickRole: ['button', 'Sjá niðurstöður'],
         },
         {
           wait: 400,
@@ -7207,34 +7234,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Sleppa'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#gas-law-answer', '999999'],
-        },
-        {
-          clickRole: ['button', 'Athuga Svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
+          clickRole: ['button', 'Næsta'],
         },
         {
           wait: 400,
@@ -7249,13 +7255,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Næsta spurning'],
+          clickRole: ['button', 'Næsta'],
         },
         {
           wait: 400,
@@ -7270,13 +7276,43 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Valmynd'],
+          clickRole: ['button', 'Næsta'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Sleppa'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          fill: ['#gas-law-answer', '999999'],
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          wait: 500,
+        },
+        {
+          clickRole: ['button', 'Sjá niðurstöður'],
+        },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Til baka í valmynd'],
         },
         {
           wait: 400,
@@ -7303,11 +7339,26 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Kjörgaslögmálið'],
         },
         {
-          clickRole: ['button', 'Athuga lögmál'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
+      ],
+    },
+    {
+      name: 'Stig 2 — lögmálið sagt eftir aðra tilraun',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Sérstök tilvik'] },
+        { wait: 400 },
+        { clickRole: ['button', 'Kjörgaslögmálið'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 400 },
+        { clickRole: ['button', 'Kjörgaslögmálið'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
@@ -7324,10 +7375,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 400,
         },
         {
-          clickRole: ['button', 'Vísbending (H)'],
+          clickRole: ['button', 'Vísbending'],
         },
         {
-          clickRole: ['button', 'Vísbending (H)'],
+          clickRole: ['button', 'Vísbending'],
         },
         {
           clickRole: ['button', 'Sýna lausn'],
@@ -7352,23 +7403,23 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
       // The play loops (design §6.1): one per level and one for Keppnishamur. Stig 2 and 3
-      // skip the law step to reach the answer; the law step itself has no Næsta.
+      // skip the law step to reach the answer; the law step itself has no Næsta. A wrong
+      // first try opens a short verdict under the field, with Reyna aftur and Næsta.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga Svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#gas-law-answer', '999999'] }],
-        verdict: { css: '#gas-law-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        // The verdict is the panel; in Keppnishamur its group also holds the worked solution.
+        verdict: { css: '#gas-law-verdict .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
         together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
+        // Not the SE (375x548): one question of the six is ten lines long and cannot share
+        // that screen with Athuga, and the deck is shuffled, so the check would fail one run
+        // in six. Stig 3 below is the same screen and holds the SE: all four of its
+        // questions fit.
+        viewports: ['android', 'iphone', 'landscape'],
         typed: true,
-        // The feedback is its own screen, and its worked solution is read in full (design
-        // §5): Næsta spurning stays at its foot, one flick below at 360x640 and 390x664,
-        // two on the SE and on its side.
-        commitLeavesScreen: true,
-        teachingFeedback: true,
-        teachingFeedbackScrolls: 2,
       },
     },
     {
@@ -7386,23 +7437,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
       // The play loops (design §6.1): one per level and one for Keppnishamur. Stig 2 and 3
-      // skip the law step to reach the answer; the law step itself has no Næsta.
+      // skip the law step to reach the answer; the law step itself has no Næsta. A wrong
+      // first try opens a short verdict under the field, with Reyna aftur and Næsta.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga Svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#gas-law-answer', '999999'] }],
-        verdict: { css: '#gas-law-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        // The verdict is the panel; in Keppnishamur its group also holds the worked solution.
+        verdict: { css: '#gas-law-verdict .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
         together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
-        // The feedback is its own screen, and its worked solution is read in full (design
-        // §5): Næsta spurning stays at its foot, one flick below at 360x640 and 390x664,
-        // two on the SE and on its side.
-        commitLeavesScreen: true,
-        teachingFeedback: true,
-        teachingFeedbackScrolls: 2,
       },
     },
     {
@@ -7416,18 +7463,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // The 90 s clock runs through the loop; the answer is typed well inside it.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga Svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#gas-law-answer', '999999'] }],
-        verdict: { css: '#gas-law-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        // The verdict is the panel; in Keppnishamur its group also holds the worked solution.
+        verdict: { css: '#gas-law-verdict .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
         together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
-        // The feedback is its own screen, and its worked solution is read in full (design
-        // §5): Næsta spurning stays at its foot, one flick below at 360x640 and 390x664,
-        // two on the SE and on its side.
-        commitLeavesScreen: true,
+        // Keppnishamur gives one try, so the verdict prints the answer with its worked
+        // solution, which is read in full (design §5): Næsta stays at its foot, one flick
+        // below at 360x640 and 390x664, two on the SE and on its side.
         teachingFeedback: true,
         teachingFeedbackScrolls: 2,
       },
@@ -7443,7 +7490,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#gas-law-answer', '999999'],
         },
         {
-          clickRole: ['button', 'Athuga Svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
