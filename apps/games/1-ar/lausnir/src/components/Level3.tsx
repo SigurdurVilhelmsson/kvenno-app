@@ -14,6 +14,7 @@ import {
   parseStudentNumber,
   revealSpan,
   shuffleArray,
+  useArmedSince,
   useIsWide,
   useScreenTop,
 } from '@shared/utils';
@@ -85,6 +86,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // The practice and its result each replace the screen: it opens at its heading.
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
 
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
+
   // The result is recorded as its screen opens; there is no button to finish.
   const report = useRef(onComplete);
   report.current = onComplete;
@@ -143,6 +149,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     run.check(checkAnswer(v.value!, problem.answer));
   };
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -211,7 +218,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                     setInputError(null);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') check();
+                    if (e.key === 'Enter') afterRetry.guard(check)();
                   }}
                   enterKeyHint="done"
                   placeholder="0,000"

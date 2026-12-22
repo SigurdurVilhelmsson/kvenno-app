@@ -13,6 +13,7 @@ import {
   formatDecimal,
   parseStudentNumber,
   useArmedAfter,
+  useArmedSince,
   useIsWide,
   useScreenTop,
 } from '@shared/utils';
@@ -86,6 +87,11 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
   const wide = useIsWide();
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
+
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const item = AEFA_ITEMS[index];
@@ -133,6 +139,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   };
 
   const retry = () => {
+    afterRetry.mark();
     setAnswered(false);
     setRetries((n) => n + 1);
   };
@@ -167,7 +174,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const onEnter = (i: number) => {
     const nextRow = item.rows[i + 1];
     if (nextRow) inputRefs.current[nextRow]?.focus();
-    else submit();
+    else afterRetry.guard(submit)();
   };
 
   if (done) {

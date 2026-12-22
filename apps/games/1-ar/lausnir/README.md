@@ -58,6 +58,9 @@ did not change; what did:
 - **Focus.** A screen opens with focus on its heading, a new item on its prompt, a verdict on the
   verdict (`Niðurstaða`), `Reyna aftur` on the options or the field. Stig 3 no longer puts focus in
   the answer field on opening.
+- **Enter in Stig 3's field waits 400 ms after `Reyna aftur`,** as `Athuga` does. The field keeps
+  the answer and gets focus back, so the second press of a double Enter would otherwise check the
+  same answer and spend the second try.
 
 `phone-scroll.test.tsx` holds the focus and scroll rules, `level-results.test.tsx` and
 `app-progress.test.tsx` the counts, and `e2e/mobile-game-screens.ts` the phone loops.

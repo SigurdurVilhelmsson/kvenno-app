@@ -11,6 +11,7 @@ import {
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
+  useArmedSince,
   useIsWide,
   useScreenTop,
   type ScientificEntry,
@@ -277,6 +278,11 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
   // opens at its heading.
   useScreenTop(teaching ? 'teach' : done ? 'done' : 'play', { anyWidth: true });
 
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
+
   // The result is recorded as its screen opens; there is no button to finish.
   const report = useRef(onComplete);
   report.current = onComplete;
@@ -383,6 +389,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
   const retry = () => {
     // The wrong choice is cleared; a written answer stays in its fields to be mended.
     setChosen(null);
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -513,7 +520,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
                   onChange={edit}
                   disabled={answered}
                   digitsLabel="Svarið þitt"
-                  onEnter={check}
+                  onEnter={afterRetry.guard(check)}
                   enterKeyHint="done"
                 />
                 <p className="mt-2 text-xs text-warm-500">{WRITTEN_NUMBER_HELP}</p>

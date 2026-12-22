@@ -398,7 +398,7 @@ describe('Stig 3', () => {
     expect((ui.getByPlaceholderText('0,000') as HTMLInputElement).value).toBe('');
   });
 
-  it('returns focus to the field after Reyna aftur', () => {
+  it('returns focus to the field after Reyna aftur, and Enter there waits 400 ms', () => {
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
     fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
@@ -406,6 +406,15 @@ describe('Stig 3', () => {
     later();
     press(button(ui, 'Reyna aftur'));
     expect(focused()?.tagName).toBe('INPUT');
+
+    // The second Enter of a double press lands in the field, on the same wrong answer.
+    const field = ui.getByPlaceholderText('0,000');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    later();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(container.querySelector('.feedback-panel')).not.toBeNull();
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   it('brings the next problem back into view on a desktop too, as it always has', () => {

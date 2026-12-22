@@ -104,7 +104,9 @@ decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 
 `Athuga` comes back where `Reyna aftur` stood, so `PracticeActions` drops a press on it for 400 ms
 after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
-and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`.
+and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`. So
+does Enter in a field that keeps its answer and gets focus back: `mark()` in `onRetry`, and
+`guard(check)` on the key.
 
 Where the control is a choice it is an `OptionList`: the option picked is marked in orange and can
 be changed until `Athuga`, `Reyna aftur` clears it, and no option is ever coloured right or wrong,
