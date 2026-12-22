@@ -382,4 +382,21 @@ describe('The menu', () => {
     fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('level1');
   });
+
+  // The menu is taller than a laptop screen: Stig 3 opened from the bottom of it
+  // kept the menu's scroll and began with its heading above the screen.
+  it('opens every section at its top on a laptop too, and leaves the menu where it is', () => {
+    phone = false;
+    for (const card of ['level1', 'level2', 'level3', 'chain']) {
+      const rendered = render(<App />);
+      const button = rendered.container.querySelector(`[data-level-card="${card}"]`);
+      scrollTo.mockClear();
+      fireEvent.click(button as Element);
+      expect(scrollTo, card).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      scrollTo.mockClear();
+      fireEvent.click(within(rendered.container).getAllByRole('button', { name: /Til baka/ })[0]);
+      expect(scrollTo, `${card}, back`).not.toHaveBeenCalled();
+      rendered.unmount();
+    }
+  });
 });

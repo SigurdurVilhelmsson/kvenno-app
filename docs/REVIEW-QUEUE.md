@@ -1951,6 +1951,57 @@ word.
       lab action and the student goes straight on to the next try. That is why Mólvogin is recorded
       in `e2e/mobile-game-screens.ts` as paths and not as a loop.
 
+### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
+
+The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched
+molecule in Stig 2 is drawn with its longest chain in a straight row; here the chain turns a
+corner and the student has to find it. Claude drafted every word.
+
+**Wording to read**
+
+- [ ] **The card:** `Lengsta keðjan`, `Greinóttir alkanar`, and its description.
+- [ ] **The two predictions** and their explanations: how many carbons the longest chain has when
+      it turns a corner, and whether a molecule is `4-metýlpentan`, `2-metýlpentan` or both.
+- [ ] **The three steps** `1. Keðja`, `2. Númer`, `3. Nafn`, their prompts (`Merktu öll kolefnin í
+lengstu keðjunni.`, `Frá hvorum enda er keðjan númeruð?`, `Hvað heitir sameindin?`) and the
+      line under each.
+- [ ] **The reasons under a wrong try**, which name what was marked and not the answer (a chain
+      that forks, one that is broken, one that is whole but not the longest, numbering from the
+      wrong end, a wrong part of the name), and the worked name under the verdict.
+- [ ] **The chip rows** `Tölur`, `Hliðarhópur`, `Keðja`.
+
+**Rulings**
+
+- [ ] **`hliðarhópur` for a branch throughout**, the book's glossary word (m68846), since this
+      game may not say `grein` for one (Siggi, 2026-10-01). The older levels say `metýlhópur`,
+      which fits them because every branch there is a methyl; here one drawing has an ethyl. The
+      rule is worded as the book words it: `þannig að hliðarhóparnir fái lægstu mögulegu tölur`.
+- [ ] **What counts:** the name right at the first or second try, the chain found in at most two
+      tries and the numbering in one. The numbering is a choice of two ends, so a second try is
+      given away. Say if a wrong numbering should not cost the item.
+- [ ] **Only methyl and ethyl groups on chains of four to six carbons**, up to three groups,
+      named with `dí-` and `trí-` (`heptan` is among the chips only as a wrong choice). Two different groups on one chain (alphabetical order) are left
+      out, and so are double bonds.
+- [ ] **The name is put together from chips, not typed**, so a hyphen or a comma is never what
+      makes an answer wrong. The typed name stays in Stig 2.
+- [ ] **Where it sits:** last on the menu, after Stig 3. It belongs with Stig 2's branched
+      alkanes; say if it should sit there instead.
+
+**Hand checks**
+
+- [ ] Play it on a phone and on a school laptop (1366 by 768). In the browser checks the action
+      row and the verdict were on screen at 360 by 640, 390 by 664 and 1366 by 768 on the first
+      item. Items two to five are drawn at random, so the phone tests record only the first.
+- [ ] With a keyboard: each carbon is a button, and after `Athuga` focus goes to the verdict.
+- [ ] With a screen reader: a carbon is read with its row, its column and the carbons it is
+      bonded to, and the name so far is read as it is put together.
+
+**Fixed with it, no ruling needed**
+
+- [x] **Every section of Lífræn nafnagift starts at the top of the page on a laptop too**, the
+      standard's rule since C36. Stig 3 opened from the bottom of the menu began with its heading
+      above the screen. The desktop comparison reports the scroll position; it is meant.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

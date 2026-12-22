@@ -288,6 +288,40 @@ const BUFFER_STIG3_VOLUMES: ScreenStep[] = [
 ];
 
 /**
+ * Lengsta keðjan (`2-ar/organic-nomenclature`). The first drawing of every run is the
+ * same one, unmirrored: three carbons in a row with two more below the middle one, so
+ * its carbons can be named by their place (`row-column`). The later drawings are drawn
+ * at random and cannot be recorded.
+ */
+const kedjaCarbon = (id: string): ScreenStep => ({ css: `[data-cell="${id}"]` });
+const KEDJA_OPEN: ScreenStep[] = [{ css: '[data-level-card="chain"]' }];
+const KEDJA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const KEDJA_TO_ITEM = [...KEDJA_OPEN, ...KEDJA_PREDICT, ...KEDJA_PREDICT];
+/** The straight row: a chain, but not the longest. */
+const KEDJA_STRAIGHT_ROW = ['0-0', '0-1', '0-2'].map(kedjaCarbon);
+const KEDJA_TO_NUMBERING = [
+  ...KEDJA_TO_ITEM,
+  ...['0-0', '0-1', '1-1', '2-1'].map(kedjaCarbon),
+  { clickRole: ['button', 'Athuga'] } as ScreenStep,
+];
+const KEDJA_TO_NAME = [
+  ...KEDJA_TO_NUMBERING,
+  kedjaCarbon('0-0'),
+  { clickRole: ['button', 'Athuga'] } as ScreenStep,
+];
+/** 3-metýlbútan: the number the other end gives, so the name is wrong. */
+const KEDJA_WRONG_NAME: ScreenStep[] = [
+  { clickRole: ['button', '3'] },
+  { clickRole: ['button', 'metýl'] },
+  { clickRole: ['button', 'bútan'] },
+];
+
+/**
  * Einingagreining (`1-ar/dimensional-analysis`). Stig 3 draws its first
  * challenge at random, so its steps answer whatever kind comes up: a route or a
  * path is chosen where there is one (else the click lands on the explanation
@@ -6092,6 +6126,107 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         next: { role: 'button', name: 'Næsta áskorun' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
+    },
+    {
+      name: 'Lengsta keðjan — spá um lengd keðjunnar',
+      steps: [...KEDJA_OPEN, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Lengsta keðjan — spá um nafnið',
+      steps: [...KEDJA_OPEN, ...KEDJA_PREDICT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      // The chain must be right before the numbering opens, so a wrong chain has
+      // Reyna aftur and no Næsta.
+      name: 'Lengsta keðjan — keðjan merkt',
+      steps: [...KEDJA_TO_ITEM, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: KEDJA_STRAIGHT_ROW,
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        together: [[{ css: '[data-skeleton]' }, { role: 'button', name: 'Athuga' }]],
+      },
+    },
+    {
+      name: 'Lengsta keðjan — röng keðja reynd aftur',
+      steps: [
+        ...KEDJA_TO_ITEM,
+        ...KEDJA_STRAIGHT_ROW,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Lengsta keðjan — númerað frá enda',
+      steps: [...KEDJA_TO_NUMBERING, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The lower end of the chain, which puts the branch on carbon 3.
+        answer: [kedjaCarbon('2-1')],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        together: [[{ css: '[data-skeleton]' }, { role: 'button', name: 'Athuga' }]],
+      },
+    },
+    {
+      name: 'Lengsta keðjan — nafnið sett saman',
+      steps: [...KEDJA_TO_NAME, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: KEDJA_WRONG_NAME,
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The numbered drawing, every row of chips and Athuga on one screen.
+        together: [
+          [
+            { css: '[data-skeleton]' },
+            { role: 'button', name: 'heptan' },
+            { role: 'button', name: 'Athuga' },
+          ],
+        ],
+      },
+    },
+    {
+      name: 'Lengsta keðjan — rangt nafn reynt aftur',
+      steps: [
+        ...KEDJA_TO_NAME,
+        ...KEDJA_WRONG_NAME,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Lengsta keðjan — rétt nafn',
+      steps: [
+        ...KEDJA_TO_NAME,
+        { clickRole: ['button', '2'] },
+        { clickRole: ['button', 'metýl'] },
+        { clickRole: ['button', 'bútan'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
     },
   ],
   '2-ar/redox-reactions': [

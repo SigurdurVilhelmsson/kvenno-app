@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { Header, ErrorBoundary, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MoreGamesLink,
+  resultLabel as countLabel,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { CHAIN_TITLE, ChainScreen } from './components/ChainScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'complete';
+type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'chain' | 'complete';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -29,6 +36,9 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** The best run of "Lengsta keðjan", the practice beside the levels. */
+  chainCorrect?: number;
+  chainTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -56,12 +66,23 @@ function App() {
       : !progress.level3Completed
         ? 'level3'
         : null;
+  // The practice beside the levels comes back to its own card, where its result stands.
+  const cameFromChain = useRef(false);
   useScreenTop(activeLevel, {
-    target: () =>
-      activeLevel === 'menu' && nextLevel
-        ? document.querySelector(`[data-level-card="${nextLevel}"]`)
-        : null,
+    // A section starts at its top on a laptop too: the menu is taller than a
+    // laptop screen, and Stig 3 opened from the bottom of it began with its
+    // heading above the screen.
+    anyWidth: activeLevel !== 'menu',
+    target: () => {
+      if (activeLevel !== 'menu') return null;
+      const card = cameFromChain.current ? 'chain' : nextLevel;
+      return card ? document.querySelector(`[data-level-card="${card}"]`) : null;
+    },
   });
+  const openLevel = (level: ActiveLevel) => {
+    cameFromChain.current = level === 'chain';
+    setActiveLevel(level);
+  };
 
   const applyLevelResult = (level: 1 | 2 | 3, correct: number, total: number) => {
     const key = `level${level}` as const;
@@ -111,6 +132,22 @@ function App() {
   }
   if (activeLevel === 'level3') {
     return <Level3 onComplete={handleLevel3Complete} onBack={() => setActiveLevel('menu')} />;
+  }
+  // The practice on branched alkanes. A section screen opens with its own SectionBar and
+  // carries no game header.
+  if (activeLevel === 'chain') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <ChainScreen
+          onComplete={(correct, total) => {
+            // The best run is kept; every run has the same number of items.
+            if (progress.chainCorrect === undefined || correct >= progress.chainCorrect)
+              updateProgress({ chainCorrect: correct, chainTotal: total });
+          }}
+          onBack={() => setActiveLevel('menu')}
+        />
+      </main>
+    );
   }
 
   if (activeLevel === 'complete') {
@@ -218,7 +255,7 @@ function App() {
           <div className="space-y-4 phone:space-y-3">
             <button
               data-level-card="level1"
-              onClick={() => setActiveLevel('level1')}
+              onClick={() => openLevel('level1')}
               className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-warm-400 bg-warm-50 hover:bg-warm-100 transition-all text-left phone:p-3"
             >
               <div className="flex items-center gap-4 phone:gap-3">
@@ -241,7 +278,7 @@ function App() {
 
             <button
               data-level-card="level2"
-              onClick={() => setActiveLevel('level2')}
+              onClick={() => openLevel('level2')}
               className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-green-400 bg-green-50 hover:bg-green-100 transition-all text-left cursor-pointer phone:p-3"
             >
               <div className="flex items-center gap-4 phone:gap-3">
@@ -264,7 +301,7 @@ function App() {
 
             <button
               data-level-card="level3"
-              onClick={() => setActiveLevel('level3')}
+              onClick={() => openLevel('level3')}
               className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-purple-400 bg-purple-50 hover:bg-purple-100 transition-all text-left cursor-pointer phone:p-3"
             >
               <div className="flex items-center gap-4 phone:gap-3">
@@ -284,6 +321,24 @@ function App() {
                 </div>
               </div>
             </button>
+
+            {/* Practice beside the levels: Stig 2 draws every chain straight, so the
+                longest chain never has to be found. Here it does. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🔗"
+              data-level-card="chain"
+              onClick={() => openLevel('chain')}
+              title={CHAIN_TITLE}
+              subtitle="Greinóttir alkanar"
+              description="Finndu lengstu keðjuna þó að hún beygi fyrir horn, númeraðu hana frá réttum enda og settu nafnið saman."
+              result={
+                progress.chainTotal !== undefined
+                  ? countLabel(progress.chainCorrect ?? 0, progress.chainTotal)
+                  : null
+              }
+            />
           </div>
 
           {/* Progress: which levels are done, and the way to start over. */}
