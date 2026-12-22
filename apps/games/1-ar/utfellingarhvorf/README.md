@@ -134,8 +134,10 @@ to mean electrolyte, not that the word is wrong.
 src/data/ions.ts               ions, charges, and the school's solubility table
 src/engine/precipitation.ts    formulas, verdicts, balancing, the three equations
 src/data/problems.ts           17 scenarios as ion pairs; 24 drill compounds
-src/components/                KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen
+src/components/                NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
+                               ReactionTypesScreen
 src/__tests__/                 the engine, the data, the graders, and the screens played through
+src/__tests__/beita-play.ts    how the tests play a Beita scenario, through the options and buttons
 ```
 
 The engine is exercised over **every** soluble pairing in the pool, not just the shipped scenarios —
@@ -143,37 +145,73 @@ several hundred reactions, each checked for atom balance, charge balance, reduce
 a net ionic equation containing no spectator. A new ion is therefore tested the moment it is
 declared.
 
+## On the one interface (2026-12-22)
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The chemistry, the data and the engine were
+not touched; what changed is the frame round them.
+
+- **The menu is one sentence and six `MenuCard`s**: Nærmynd, the four phases and the practice
+  `Hvers konar hvarf?`. The site `Header` is on the menu only. Every section screen opens with
+  `SectionBar`. The overview paragraph and the "Þú lærir" list left the menu; the "Lykilskref" box
+  is on Beita's opening page.
+- **Kanna** pours with a `LabAction` (`Helltu saman`) and ends in `Áfram`. **Skilja** climbs its
+  ladder with `Áfram` and ends in `Byrja`. **Nærmynd** has grey scene chips, a grey `Fyrra skref`
+  and an orange `Áfram`, and its last scene says `Til baka í valmynd`.
+- **Æfa is a counted run of ten compounds** on `usePracticeRun` and `PracticeActions`, ending in
+  `ResultScreen`. A wrong first try says which of the two answers to look at again and never the
+  answer, `Reyna aftur` clears only the wrong one, and a right second try counts. A second wrong
+  try prints the verdict with the rule and its exceptions.
+- **Beita is a counted run of all seventeen scenarios**, each in up to three steps on the shared
+  `PracticeFrame`. The two questions with two options (does a precipitate form, which compound)
+  have to be right before the next opens: answered wrong, the student is told why and gets
+  `Reyna aftur` and no `Næsta`, and the scenario is then not counted, since a second try at two
+  options cannot be wrong. Where nothing precipitates that first question is the whole scenario, so
+  it has one try. The equation has the standard's two tries: `equationSlip` says whether a meðjón
+  was chosen, an ion is missing or the coefficients are off, and a second wrong try prints the
+  equation. What the steps behind settled stays over the question (`✓ Botnfall myndast.`).
+- **`Hvers konar hvarf?`** opens on its teaching page (`Byrja`) and is a counted run on the same
+  parts, four options to a question.
+- **`PracticeFrame` moved to `packages/shared/components/Practice/`** with this game, its second
+  user. A new item or step comes up whole where it fits: the prompt down to the action row.
+- **On a laptop** (1366 by 768 and 1440 by 900) Kanna, Æfa, Beita and the kinds practice show
+  the verdict and its buttons with nothing scrolled. Nærmynd still scrolls there
+  (`docs/REVIEW-QUEUE.md` C34).
+
+Wording drafted and choices made on the way: `docs/REVIEW-QUEUE.md` C34.
+
 ## On a phone
 
 Built for 360 × 740 first; from `sm` up every screen keeps its desktop layout. The vertical-scroll
 pass (`docs/plans/2026-09-23-vertical-scroll-design.md` §4) then fitted each play loop to one screen
 at 360 × 640 and 390 × 664, with every visible change behind `phone:`, `phone-land:` or `pin:`:
 
-- **The menu shows all four phases on the first screen.** The cards are compacted, `Lokið` is a
-  corner badge, and on a phone the overview paragraph follows the phases. It previews the game
-  rather than teaching it — its one statement of chemistry is Skilja's second rung, where the ladder
-  teaches it — and holds nothing focusable. On a phone on its side the phases are 2 × 2. Back from a
-  phase, the next one not yet done is focused, and on a phone brought into view.
+- **The menu is the shared `MenuCard`s**, close-set on a phone. Back from a phase, the next one not
+  yet done is focused, and on a phone brought into view.
 - **Kanna: after a pick or a pour, the pairs, the beakers and the result share the screen**, so
   the next pair is a tap away with no scroll. The pairs go three to a row with their formulas
   stacked (that markup exists only on a phone), and the beakers are smaller. On the SE only the
   beakers and the result fit. On a phone on its side the pairs sit beside the beakers and the
   result. After a pour, focus moves to the result.
-- **Skilja keeps its ladder.** On a phone "Næsta skref" shows the rung it opened down to the button,
-  and focus moves to the rung. The net ionic equation's box under the last rung is teaching, read in
-  full, so "Áfram í Æfa" may be a scroll below it.
+- **Skilja keeps its ladder.** On a phone `Áfram` shows the rung it opened down to the button, and
+  focus moves to the rung. The net ionic equation's box under the last rung is teaching, read in
+  full, so `Byrja` may be a scroll below it.
 - **Æfa: the first question sits inside the compound's card, and "Athuga" is pinned to the foot of
-  a portrait phone** (design P8: after compaction the compound to "Athuga" was still 602–622 px
-  against 584 px of screen; a choice screen, no text input). The bar leaves with "Athuga" on the
-  check, so it never covers the feedback. The rules keep their text; all but the last two show
+  a portrait phone** (design P8: after compaction the compound to "Athuga" is still 578–598 px
+  against 558 px of screen under the compound's top; a choice screen, no text input). The bar has
+  to be a direct child of the task card, which bounds it. It leaves with "Athuga" on the check, so
+  it never covers the feedback. The rules keep their text; all but the last two show
   above the bar at 360 × 640. On a phone on its side the compound and its question sit beside the
   rules.
-- **Beita: the four ions go two to a row**, so the build step fits under the scenario. Each new
-  question takes focus.
+- **Beita: the four ions go two to a row**, so the build step fits under the scenario. On the
+  equation step the line of ions in the glass is left out on a phone and the settled lines share
+  one row. Each new question takes focus and comes up whole. On the smallest phone (375 × 548) the
+  one scenario whose equation takes five ions leaves `Athuga` 12 px under the fold.
 - **After a check, focus goes to the feedback, never to the button that follows it**, and that
-  button is a new element, not the one pressed. "Næsta", "Næsta dæmi", "Næsta skref", "Áfram í
-  Æfa" and Beita's answer buttons ignore a press within 400 ms of appearing, so a double tap cannot
-  skip what the check just said, or answer the next question unread.
+  button is a new element, not the one pressed. `Næsta`, `Reyna aftur`, `Áfram`, `Byrja` and
+  Beita's options ignore a press within 400 ms of appearing, and so does `Athuga` after
+  `Reyna aftur`, so a double tap cannot skip what the check just said, answer the next question
+  unread or spend the second try.
 - **Scrolling goes through `@shared/utils`.** The game's own `src/utils/reveal.ts` is gone. A
   desktop window keeps exactly what it did — the same trigger and the same landing, at any width —
   through `revealOnDesktop` in `@shared/utils`, which only decides and leaves the scrolling to the shared
@@ -213,8 +251,9 @@ no Ksp for it — see its README.
 ## Fixed 2026-11-15
 
 Æfa's two choice groups, the verdict and the deciding rule, are select-then-check, and colour was
-the only cue to what was chosen before Athuga. Both now carry `aria-pressed` (year-1 audit, Phase 0
-item 6; `aefa-pressed.test.tsx`).
+the only cue to what was chosen before Athuga. Both carried `aria-pressed` from then (year-1 audit,
+Phase 0 item 6) and are radio groups with `aria-checked` since 2026-12-22
+(`aefa-chosen.test.tsx`).
 
 ## Hvers konar hvarf? (2026-11-15)
 
@@ -226,8 +265,8 @@ is computed. The items are picked to catch the look-alikes: a solid forming from
 solution (Cu + AgNO₃) or from two elements is redox, a solid dissolving in acid (Mg(OH)₂) is
 acid–base, a metal in acid (Zn + HCl) is redox, and a combustion is also redox, which its note says.
 A test holds that every non-precipitation item forming a solid carries a note. The run ends
-`N af M rétt`, kept as `flokkarCorrect`/`flokkarTotal`; a right answer after the answer was shown
-does not count (decision 1 (b)). `brunaefnahvarf` is `ordabok.md`'s (Siggi, 2026-08-27) where the
+`N af M rétt`, kept as `flokkarCorrect`/`flokkarTotal`; since 2026-12-22 a wrong first try gets
+`Reyna aftur`, a right second try counts, and a second wrong try shows the answer uncounted. `brunaefnahvarf` is `ordabok.md`'s (Siggi, 2026-08-27) where the
 book writes `brunahvarf`; `sýru-basa hvarf` is the book's.
 
 ## Open

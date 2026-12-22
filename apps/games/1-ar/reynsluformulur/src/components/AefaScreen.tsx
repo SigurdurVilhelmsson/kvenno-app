@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   PracticeActions,
+  PracticeFrame,
   ResultScreen,
   SectionBar,
 } from '@shared/components';
@@ -17,7 +18,6 @@ import {
 } from '@shared/utils';
 
 import { AEFA_ITEMS, PERCENT_TABLES } from './aefaItems';
-import { PracticeFrame } from './PracticeFrame';
 
 /**
  * Æfa — the student fills a table, one column at a time, compound by compound:

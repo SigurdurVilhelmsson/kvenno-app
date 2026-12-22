@@ -33,10 +33,19 @@ import { describe, it, expect } from 'vitest';
 const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
-/** Games whose every screen follows the standard. */
+/**
+ * Games whose every screen follows the standard.
+ *
+ * A year's games go under its line. The lines keep two years' additions apart, so two pull
+ * requests that each add a game merge without a conflict here.
+ */
 const ALIGNED = [
+  // Year 1
   '1-ar/stilla-efnajofnur',
   '1-ar/reynsluformulur',
+  '1-ar/utfellingarhvorf',
+  // Year 2
+  // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
   '3-ar/equilibrium-shifter',

@@ -18,3 +18,5 @@ export { BalanceView } from './LabTools';
 export type { BalanceViewProps, OnPan } from './LabTools';
 export { usePracticeRun } from './usePracticeRun';
 export type { PracticeRun } from './usePracticeRun';
+export { PracticeFrame } from './PracticeFrame';
+export type { PracticeFrameProps } from './PracticeFrame';

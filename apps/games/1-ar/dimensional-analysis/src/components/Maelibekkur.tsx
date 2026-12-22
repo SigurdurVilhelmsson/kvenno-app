@@ -148,7 +148,9 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
     (predicted.meniscus ? 1 : 0) +
     (predicted.zero && index >= PREDICT_ZERO_BEFORE ? 1 : 0);
 
-  const cardRef = useItemTop<HTMLDivElement>(`${index}:${predicting ?? 'item'}`, { gap: 0 });
+  // The whole screen, title bar included, so a new step never opens with the bar
+  // under the header.
+  const screenRef = useItemTop<HTMLDivElement>(`${index}:${predicting ?? 'item'}`, { gap: 0 });
   useScreenTop(done ? 'done' : 'play');
   const promptRef = useRef<HTMLDivElement>(null);
   const controlRef = useRef<HTMLDivElement>(null);
@@ -255,13 +257,13 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
 
   // Rendered inside the game's <main>, under its Header: no page frame here.
   const frame = (body: ReactNode) => (
-    <div className="max-w-4xl mx-auto">
+    <div ref={screenRef} className="max-w-4xl mx-auto">
       <SectionBar
         title={MAELIBEKKUR_TITLE}
         onBack={onBack}
         position={{ current: step, total: STEPS }}
       />
-      <div ref={cardRef}>{body}</div>
+      {body}
     </div>
   );
 

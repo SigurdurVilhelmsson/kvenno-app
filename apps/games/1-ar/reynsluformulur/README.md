@@ -61,7 +61,8 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   opens on a short teaching page, since levels are not gated and Beita can be opened first: how `n`
   is found, and what a combustion analysis measures (the sentence each of those problems used to
   carry above itself).
-- **One frame for both** (`PracticeFrame`): prompt, control, verdict, action row. On a laptop the
+- **One frame for both** (`PracticeFrame`, in `packages/shared/components/Practice/` since
+  Útfellingarhvörf became its second user): prompt, control, verdict, action row. On a laptop the
   prompt is on the left with the verdict under it and the control and action row on the right, so
   every verdict and its buttons show at 1366 by 768 and `Næsta` is where `Athuga` was. On a phone on
   its side the verdict opens across both columns.
@@ -173,7 +174,6 @@ src/data/problems.ts          compounds as formulas; percentages and keys derive
 src/data/percent.ts           percent composition, the book's three compounds
 src/data/combustion.ts        combustion analysis, the book's three hydrocarbons
 src/components/               KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen
-src/components/PracticeFrame  prompt, control, verdict, action row: the layout Æfa and Beita share
 src/components/aefaItems.ts   Æfa's 13 tables as data: columns, prompts, hints, what was found
 src/components/beitaItems.ts  Beita's 7 problems, how each is judged and what its feedback says
 src/components/FormulaFields  the C and H count fields of a combustion answer

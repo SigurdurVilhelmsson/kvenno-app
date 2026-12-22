@@ -12,7 +12,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { PhoneDisclosure } from '@shared/components';
+import { ActionButton, PhoneDisclosure, SectionBar } from '@shared/components';
 import { focusTarget, formatDecimal, revealTop } from '@shared/utils';
 
 import { STEPS, type Equation } from '../data/naermynd-steps';
@@ -261,23 +261,19 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base"
-          >
-            Nærmynd: blýnítrat og kalíumjoðíð
-          </h2>
-          <button
-            type="button"
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
+      <SectionBar
+        title="Nærmynd"
+        onBack={onBack}
+        position={{ current: stepIndex + 1, total: STEPS.length }}
+      />
+      <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="mb-2 text-lg font-bold text-warm-800 phone:text-base"
+        >
+          Blýnítrat og kalíumjoðíð
+        </h2>
 
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
           <ol className="flex flex-wrap gap-1.5">
@@ -290,8 +286,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   title={s.title}
                   className={`h-9 min-w-9 rounded-lg border-2 px-2 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-teal-200 bg-white text-teal-800 hover:bg-teal-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
@@ -398,31 +394,25 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
+            `Áfram` to the next scene, and from the last one back to the menu. */}
+        <div className="flex gap-3 phone:gap-2">
           <button
             type="button"
             onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
             disabled={stepIndex === 0}
-            className="min-w-24 flex-1 rounded-xl border-2 border-teal-300 px-4 py-3 font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40"
+            className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            ← Fyrra skref
+            Fyrra skref
           </button>
           {stepIndex < STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => setStepIndex((i) => i + 1)}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Næsta skref →
-            </button>
+            <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+              Áfram
+            </ActionButton>
           ) : (
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
+            <ActionButton key="menu" onClick={onBack}>
               Til baka í valmynd
-            </button>
+            </ActionButton>
           )}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import {
   FeedbackPanel,
   PracticeActions,
+  PracticeFrame,
   ResultScreen,
   SectionBar,
   usePracticeRun,
@@ -27,7 +28,6 @@ import {
   molecularWorking,
 } from './beitaItems';
 import { FormulaFields } from './FormulaFields';
-import { PracticeFrame } from './PracticeFrame';
 import { solveCombustion } from '../data/combustion';
 import { formatFormula } from '../engine/empirical';
 

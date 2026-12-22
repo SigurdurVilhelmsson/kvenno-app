@@ -1,12 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { PinnedActions } from '@shared/components';
 import {
-  isPhone,
-  revealOnDesktop,
+  FeedbackPanel,
+  PinnedActions,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
+  focusTarget,
+  revealSpan,
   useArmedAfter,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
 import { SOLUBILITY_RULES } from '../data/ions';
@@ -25,23 +34,32 @@ import { decidingRules } from '../engine/precipitation';
  * and by the nitrate row — and either is a right answer; `decidingRules` says
  * which, and the feedback prints every one of them.
  *
- * The order is shuffled once per session rather than fixed. Four games on the
- * platform ship option arrays that look constant but shuffle at render, and two
- * that genuinely did not were fixed in August; the idiom here is the one those
- * use — a `useMemo` keyed on nothing, so the order is stable within a run and
- * different between runs.
+ * The order is shuffled once per run rather than fixed, so it is stable within
+ * a run and different between runs.
  *
  * The exception items are the point of the drill and a test asserts they are
  * still in it. A drill of only general cases teaches "look at the anion" and
  * stops there, which is exactly the habit the exceptions exist to break.
+ *
+ * One practice loop, as `docs/game-ux-standard.md` sets it: `Athuga`, a wrong
+ * first try gets `Reyna aftur` and `Næsta` and is told which of the two
+ * answers to look at again, a right second try counts, and a second wrong try
+ * prints the answer. The run ends in the shared result screen.
  */
 
 interface Props {
-  onComplete: () => void;
+  /** Called once per run, as the result opens. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
+const TITLE = 'Æfa';
 const QUESTIONS = 10;
+
+const SOLUBLE_OPTIONS = [
+  { value: true, label: 'Leysanlegt' },
+  { value: false, label: 'Óleysanlegt' },
+];
 
 function shuffle<T>(items: T[]): T[] {
   const out = [...items];
@@ -52,113 +70,200 @@ function shuffle<T>(items: T[]): T[] {
   return out;
 }
 
-export function AefaScreen({ onComplete, onBack }: Props) {
-  // A run always contains every exception case, topped up to ten with general
-  // ones. Drawing ten at random would sometimes serve a run with no exception
-  // in it at all, which is the run that teaches the wrong habit.
-  const items = useMemo(() => {
-    const exceptions = DRILL_ITEMS.filter((d) => d.verdict.byException);
-    const general = DRILL_ITEMS.filter((d) => !d.verdict.byException);
-    return shuffle([
-      ...exceptions,
-      ...shuffle(general).slice(0, Math.max(0, QUESTIONS - exceptions.length)),
-    ]);
-  }, []);
+// A run always contains every exception case, topped up to ten with general
+// ones. Drawing ten at random would sometimes serve a run with no exception
+// in it at all, which is the run that teaches the wrong habit.
+function draw() {
+  const exceptions = DRILL_ITEMS.filter((d) => d.verdict.byException);
+  const general = DRILL_ITEMS.filter((d) => !d.verdict.byException);
+  return shuffle([
+    ...exceptions,
+    ...shuffle(general).slice(0, Math.max(0, QUESTIONS - exceptions.length)),
+  ]);
+}
 
-  const [index, setIndex] = useState(0);
+const CHOSEN = 'border-kvenno-orange bg-orange-50 text-warm-900';
+const UNCHOSEN = 'border-warm-200 bg-white text-warm-700 hover:bg-warm-50';
+
+export function AefaScreen({ onComplete, onBack }: Props) {
+  const [items, setItems] = useState(draw);
+  const run = usePracticeRun(items.length);
+  const { index, answered, done, correctCount, total } = run;
+
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [ruleId, setRuleId] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [correct, setCorrect] = useState(0);
+  const [retries, setRetries] = useState(0);
 
   const item = items[index];
   const rules = useMemo(() => decidingRules(item.salt), [item]);
   const verdictRight = answer === item.verdict.soluble;
   const ruleRight = rules.some((r) => r.id === ruleId);
-  const bothRight = verdictRight && ruleRight;
+  const picked = SOLUBILITY_RULES.find((r) => r.id === ruleId);
+
+  const wide = useIsWide();
+  useScreenTop(done ? 'done' : 'play', { anyWidth: true });
+
+  // A new compound starts with its formula on screen and focused. After
+  // `Athuga` the action row comes into view with as much above it as fits: the
+  // compound, else the chosen rule, else the verdict; focus moves to the
+  // verdict, never to the button that follows it, so a second Enter does
+  // nothing. At any width, as the game's own helper did.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
+  const compoundRef = useRef<HTMLDivElement>(null);
+  const solubleRef = useRef<HTMLDivElement>(null);
+  const rulesRef = useRef<HTMLDivElement>(null);
+  const ruleRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: actionsRef.current,
+      tops: [compoundRef.current, ruleId ? ruleRefs.current[ruleId] : null, verdictRef.current],
+      focus: verdictRef.current,
+    }),
+    { anyWidth: true }
+  );
+
+  // `Reyna aftur` takes the verdict away and clears the answer that was wrong:
+  // focus returns to that group, not to <body>, and the compound is back on
+  // screen to be read again, with `Athuga` where that fits too. (On a portrait
+  // phone `Athuga` is pinned to the foot of the screen, so it always is.)
+  const retryFocus = useRef<'soluble' | 'rules'>('rules');
+  const shownRetries = useRef(retries);
+  useLayoutEffect(() => {
+    if (shownRetries.current === retries) return;
+    shownRetries.current = retries;
+    revealSpan(checkRef.current, [compoundRef.current]);
+    focusTarget(retryFocus.current === 'soluble' ? solubleRef.current : rulesRef.current);
+  }, [retries]);
+
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  // `Athuga` takes no press within 400 ms of `Reyna aftur` or `Næsta`, whose
+  // place it takes: the second tap of a double tap would spend the second try,
+  // or check a compound nobody has read. `PracticeActions` guards this itself,
+  // but on a phone the row is mounted anew when the bar pins, which drops its
+  // guard, so the screen keeps its own.
+  const armed = useArmedAfter(400, `${index}:${retries}`);
 
   const check = () => {
-    setChecked(true);
-    if (verdictRight && ruleRight) setCorrect(correct + 1);
+    if (answer === null || ruleId === null) return;
+    run.check(verdictRight && ruleRight);
   };
 
-  // On a phone "Athuga" and "Næsta" sit at the bottom of a card taller than the
-  // screen, so "Athuga" is pinned to the foot of the screen while there is a
-  // choice to make (design §4, P8: a choice screen, no text input, and the
-  // feedback it brings is short). After "Athuga" the most that fits of the
-  // compound → the chosen rule → the verdict and its "Næsta" comes into view; where
-  // it does not, the verdict at the top, read down to the button. Focus moves
-  // to the verdict, not to the button (design P3), and "Næsta" drops a press
-  // within 400 ms of appearing, so a double tap cannot skip it. After "Næsta"
-  // the card's top comes back under the header and focus moves to the new
-  // compound.
-  const counterRef = useRef<HTMLParagraphElement>(null);
-  const compoundRef = useRef<HTMLDivElement>(null);
-  const ruleRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const cardRef = useItemTop<HTMLDivElement>(index);
-  useRevealAfterCommit(checked, () => ({
-    bottom: feedbackRef.current,
-    tops: [compoundRef.current, ruleId ? ruleRefs.current[ruleId] : null, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
+  const retry = () => {
+    retryFocus.current = verdictRight ? 'rules' : 'soluble';
+    if (!verdictRight) setAnswer(null);
+    if (!ruleRight) setRuleId(null);
+    run.retry();
+    setRetries((n) => n + 1);
+  };
 
-  // A desktop window keeps what the game's own helper did there, at any
-  // width: the verdict with its "Næsta" after "Athuga", and the counter with
-  // the new compound after "Næsta", each brought into view when it is not.
-  const shown = useRef({ index, checked });
-  useEffect(() => {
-    const before = shown.current;
-    shown.current = { index, checked };
-    if (isPhone()) return;
-    if (index !== before.index) revealOnDesktop(counterRef.current, compoundRef.current);
-    else if (checked && !before.checked) revealOnDesktop(feedbackRef.current);
-  }, [index, checked]);
-
-  const armed = useArmedAfter(400, `${index}:${checked}`);
-
-  const next = () => {
-    if (index + 1 >= items.length) {
-      onComplete();
-      return;
-    }
-    setIndex(index + 1);
+  const clear = () => {
     setAnswer(null);
     setRuleId(null);
-    setChecked(false);
   };
 
+  const next = () => {
+    clear();
+    run.next();
+  };
+
+  if (done) {
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={correctCount}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          setItems(draw());
+          clear();
+          run.restart();
+        }}
+      />
+    );
+  }
+
+  // The panel prints the verdict itself, `Rétt!` or `Rangt`; this is the reason
+  // under it. A first wrong try is told which of the two answers to look at
+  // again, never the answer.
+  const answerText =
+    `${item.salt.formula} er ${item.verdict.soluble ? 'leysanlegt' : 'óleysanlegt'}.` +
+    rules.map((r) => ` ${r.text} ${r.exceptionText}`).join('');
+  const explanation =
+    run.isRight || run.showAnswer
+      ? answerText
+      : verdictRight
+        ? 'Fyrra svarið er rétt, en það er önnur regla sem ræður því.'
+        : ruleRight && picked
+          ? `Reglan er rétt valin, en fyrra svarið ekki. Lestu hana aftur með undantekningunum: ${picked.text} ${picked.exceptionText}`
+          : 'Hvorugt svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.';
+
+  const verdict = answered ? (
+    <div
+      ref={verdictRef}
+      role="group"
+      tabIndex={-1}
+      aria-label="Niðurstaða"
+      className="min-w-0 space-y-2"
+    >
+      <FeedbackPanel
+        key={`${index}-${run.attempts}`}
+        feedback={{ isCorrect: run.isRight, explanation }}
+        config={{ showExplanation: true }}
+      />
+      {(run.isRight || run.showAnswer) && item.verdict.byException && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
+          Þetta er undantekning. Almenna reglan segir{' '}
+          {item.verdict.rule.soluble ? 'leysanlegt' : 'óleysanlegt'}, en {item.salt.cation.formula}{' '}
+          snýr því við. Undantekningarnar eru ekki aukaatriði — þær eru þar sem dæmin eru samin.
+        </p>
+      )}
+    </div>
+  ) : null;
+
+  const actionRow = (
+    <PracticeActions
+      run={run}
+      onCheck={armed(check)}
+      onRetry={retry}
+      onNext={next}
+      canCheck={answer !== null && ruleId !== null}
+      checkRef={checkRef}
+    />
+  );
+
   return (
-    <div className="mx-auto max-w-3xl">
-      <div ref={cardRef} className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-6 flex items-baseline justify-between gap-3 phone:mb-2">
-          <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:min-w-0 phone:text-base">
-            Æfa — leysanlegt eða ekki?
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
-        {/* On a phone on its side the compound and its first question sit
-            beside the rules, so the whole choice is on one screen. Plain blocks
-            elsewhere, so the spacing is what it was. */}
-        <div className="phone-land:mb-3 phone-land:grid phone-land:grid-cols-[2fr_3fr] phone-land:items-start phone-land:gap-4">
-          <div>
-            <p ref={counterRef} className="mb-2 text-sm text-warm-600 phone:mb-1">
-              Efni {index + 1} af {items.length}
-            </p>
-
+      <div ref={cardRef} className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+        {/* On a laptop, and on a phone on its side, the compound and its first
+            question sit beside the rules, so the whole choice is on one screen.
+            On a laptop the verdict opens under the compound and the action row
+            stays under the rules, so `Næsta` is where `Athuga` was. */}
+        <div
+          className={
+            wide
+              ? 'grid grid-cols-[2fr_3fr] items-start gap-6'
+              : 'space-y-4 phone:space-y-2 phone-land:grid phone-land:grid-cols-[2fr_3fr] phone-land:items-start phone-land:gap-4 phone-land:space-y-0'
+          }
+        >
+          <div className="min-w-0 space-y-4 phone:space-y-0">
             {/* On a phone the first question sits inside the compound's card:
                 the card loses its lower edge and the question carries it on, so
                 the two read as one block. */}
             <div
               ref={compoundRef}
               data-item-start
-              className="mb-6 rounded-lg border-2 border-warm-200 bg-warm-50 p-6 text-center phone:mb-0 phone:flex phone:flex-wrap phone:items-baseline phone:justify-center phone:gap-x-3 phone:rounded-b-none phone:border-b-0 phone:px-3 phone:pb-1 phone:pt-2"
+              className="rounded-lg border-2 border-warm-200 bg-warm-50 p-6 text-center phone:flex phone:flex-wrap phone:items-baseline phone:justify-center phone:gap-x-3 phone:rounded-b-none phone:border-b-0 phone:px-3 phone:pb-1 phone:pt-2"
             >
               <p className="font-mono text-3xl text-warm-900 phone:text-2xl">{item.salt.formula}</p>
               <p className="mt-2 text-sm text-warm-600 phone:mt-0">
@@ -166,116 +271,94 @@ export function AefaScreen({ onComplete, onBack }: Props) {
               </p>
             </div>
 
-            <fieldset
-              className="mb-4 phone:mb-2 phone:min-w-0 phone:rounded-b-lg phone:border-2 phone:border-t-0 phone:border-warm-200 phone:bg-warm-50 phone:px-3 phone:pb-1.5"
-              disabled={checked}
-            >
-              {/* Floated on a phone, so the fieldset's side borders run past it
-                  rather than breaking around it. */}
-              <legend className="mb-2 text-sm font-semibold text-warm-700 phone:float-left phone:mb-1 phone:w-full">
+            <div className="phone:rounded-b-lg phone:border-2 phone:border-t-0 phone:border-warm-200 phone:bg-warm-50 phone:px-3 phone:pb-1.5">
+              <p id="aefa-soluble" className="mb-2 text-sm font-semibold text-warm-700 phone:mb-1">
                 Leysist það upp í vatni?
-              </legend>
-              <div className="flex gap-2 sm:gap-3 phone:clear-both phone-land:flex-col">
-                {[
-                  { value: true, label: 'Leysanlegt' },
-                  { value: false, label: 'Óleysanlegt' },
-                ].map((option) => (
+              </p>
+              <div
+                ref={solubleRef}
+                role="radiogroup"
+                tabIndex={-1}
+                aria-labelledby="aefa-soluble"
+                className="flex gap-2 outline-none sm:gap-3 phone-land:flex-col"
+              >
+                {SOLUBLE_OPTIONS.map((option) => (
                   <button
                     key={String(option.value)}
                     type="button"
-                    aria-pressed={answer === option.value}
+                    role="radio"
+                    aria-checked={answer === option.value}
+                    disabled={answered}
                     onClick={() => setAnswer(option.value)}
-                    className={`game-btn flex-1 rounded-lg border-2 px-2 py-3 font-semibold sm:px-4 phone:px-2 phone:py-2 pointer-coarse:min-h-11 ${
-                      answer === option.value
-                        ? 'border-orange-400 bg-orange-50 text-orange-900'
-                        : 'border-warm-200 bg-white text-warm-700 hover:bg-warm-50'
+                    className={`game-btn flex-1 rounded-lg border-2 px-2 py-3 font-semibold disabled:cursor-not-allowed sm:px-4 phone:px-2 phone:py-2 pointer-coarse:min-h-11 ${
+                      answer === option.value ? CHOSEN : UNCHOSEN
                     }`}
                   >
                     {option.label}
                   </button>
                 ))}
               </div>
-            </fieldset>
+            </div>
+
+            {wide && verdict}
           </div>
 
-          <fieldset className="mb-6 phone:mb-2 phone:min-w-0 phone-land:mb-0" disabled={checked}>
-            <legend className="mb-2 text-sm font-semibold text-warm-700 phone:mb-1">
-              Hvaða regla ræður því?
-            </legend>
-            <div className="space-y-2 phone:space-y-1">
-              {SOLUBILITY_RULES.map((r) => (
-                <button
-                  key={r.id}
-                  ref={(el) => {
-                    ruleRefs.current[r.id] = el;
-                  }}
-                  type="button"
-                  aria-pressed={ruleId === r.id}
-                  onClick={() => setRuleId(r.id)}
-                  className={`game-btn block w-full rounded-lg border-2 px-3 py-2 text-left text-sm pointer-coarse:min-h-11 phone:py-1.5 ${
-                    ruleId === r.id
-                      ? 'border-orange-400 bg-orange-50 text-orange-900'
-                      : 'border-warm-200 bg-white text-warm-700 hover:bg-warm-50'
-                  }`}
-                >
-                  {r.text}
-                </button>
-              ))}
+          <div className="min-w-0 space-y-4 phone:space-y-2">
+            <div>
+              <p id="aefa-rule" className="mb-2 text-sm font-semibold text-warm-700 phone:mb-1">
+                Hvaða regla ræður því?
+              </p>
+              <div
+                ref={rulesRef}
+                role="radiogroup"
+                tabIndex={-1}
+                aria-labelledby="aefa-rule"
+                className="space-y-2 outline-none phone:space-y-1"
+              >
+                {SOLUBILITY_RULES.map((r) => (
+                  <button
+                    key={r.id}
+                    ref={(el) => {
+                      ruleRefs.current[r.id] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={ruleId === r.id}
+                    disabled={answered}
+                    onClick={() => setRuleId(r.id)}
+                    className={`game-btn block w-full rounded-lg border-2 px-3 py-2 text-left text-sm disabled:cursor-not-allowed pointer-coarse:min-h-11 phone:py-1.5 ${
+                      ruleId === r.id ? CHOSEN : UNCHOSEN
+                    } ${
+                      // Once the verdict shows, a phone keeps only the rule that was picked.
+                      answered && ruleId !== r.id ? 'phone:hidden' : ''
+                    }`}
+                  >
+                    {r.text}
+                  </button>
+                ))}
+              </div>
             </div>
-          </fieldset>
+
+            {wide && <div ref={actionsRef}>{actionRow}</div>}
+          </div>
         </div>
 
-        {!checked ? (
-          <PinnedActions pinnedClassName="pin:pt-1.5">
-            <button
-              key="athuga"
-              type="button"
-              onClick={check}
-              disabled={answer === null || ruleId === null}
-              className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600 disabled:cursor-not-allowed disabled:bg-warm-300 phone:py-2.5"
-            >
-              Athuga
-            </button>
-          </PinnedActions>
-        ) : (
-          <div
-            ref={feedbackRef}
-            role="group"
-            aria-labelledby="aefa-verdict"
-            className={`rounded-lg border-2 p-4 phone:p-3 ${
-              bothRight ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'
-            }`}
-          >
-            <p id="aefa-verdict" className="mb-2 font-semibold text-warm-900">
-              {bothRight
-                ? 'Rétt — bæði svarið og reglan.'
-                : verdictRight
-                  ? 'Rétt svar, en það er önnur regla sem ræður því.'
-                  : 'Ekki rétt.'}
-            </p>
-            <p className="text-sm text-warm-800">
-              {item.salt.formula} er{' '}
-              <strong>{item.verdict.soluble ? 'leysanlegt' : 'óleysanlegt'}</strong>.
-              {rules.map((r) => ` ${r.text} ${r.exceptionText}`).join('')}
-            </p>
-            {item.verdict.byException && (
-              <p className="mt-2 rounded border border-amber-300 bg-white p-2 text-sm text-amber-900">
-                Þetta er undantekning. Almenna reglan segir{' '}
-                {item.verdict.rule.soluble ? 'leysanlegt' : 'óleysanlegt'}, en{' '}
-                {item.salt.cation.formula} snýr því við. Undantekningarnar eru ekki aukaatriði — þær
-                eru þar sem dæmin eru samin.
-              </p>
-            )}
-            <button
-              key="naesta"
-              type="button"
-              onClick={armed(next)}
-              className="game-btn mt-4 rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 pointer-coarse:min-h-11"
-            >
-              {index + 1 >= items.length ? 'Ljúka' : 'Næsta'}
-            </button>
-          </div>
-        )}
+        {!wide && verdict && <div className="mt-4 phone:mt-2">{verdict}</div>}
+        {!wide &&
+          (answered ? (
+            <div ref={actionsRef} className="mt-4 phone:mt-3">
+              {actionRow}
+            </div>
+          ) : (
+            // On a portrait phone the rules run past the foot of the screen,
+            // so `Athuga` is pinned there while there is a choice to make
+            // (design §4, P8: a choice screen, no text input). The bar is a
+            // child of the card itself, which is what bounds it; it leaves
+            // with `Athuga` on commit, so it never sits over the verdict.
+            <PinnedActions pinnedClassName="pin:pt-0">
+              <div className="mt-4 phone:mt-2">{actionRow}</div>
+            </PinnedActions>
+          ))}
       </div>
     </div>
   );

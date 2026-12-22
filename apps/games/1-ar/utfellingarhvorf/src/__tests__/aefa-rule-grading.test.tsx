@@ -104,15 +104,17 @@ describe('Æfa grades every rule that settles the compound as right', () => {
     vi.restoreAllMocks();
   });
 
-  it('marks the other applicable rule "Rétt — bæði svarið og reglan."', () => {
+  it('marks the other applicable rule "Rétt!", and counts it', () => {
     // A random() just under 1 makes every shuffle the identity, so the run is
     // the seven exceptions followed by the first three general items, which
     // include NaNO₃ and KCl. The test reads each compound off the screen rather
     // than trusting that order, and fails if no alternate rule was exercised.
     vi.spyOn(Math, 'random').mockReturnValue(0.999999);
-    const { container, unmount } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    const onComplete = vi.fn();
+    const { container, unmount } = render(<AefaScreen onComplete={onComplete} onBack={() => {}} />);
     const ui = within(container);
     let alternatesTried = 0;
+    let played = 0;
 
     for (;;) {
       const formula = container.querySelector('p.text-3xl')!.textContent!;
@@ -122,21 +124,24 @@ describe('Æfa grades every rule that settles the compound as right', () => {
       if (alternate) alternatesTried++;
 
       fireEvent.click(
-        ui.getByRole('button', { name: item.verdict.soluble ? 'Leysanlegt' : 'Óleysanlegt' })
+        ui.getByRole('radio', { name: item.verdict.soluble ? 'Leysanlegt' : 'Óleysanlegt' })
       );
-      fireEvent.click(ui.getByRole('button', { name: rule.text }));
+      fireEvent.click(ui.getByRole('radio', { name: rule.text }));
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
       expect(
-        ui.getByText(/^Rétt/).textContent,
+        container.querySelector('.feedback-panel')!.textContent,
         `${formula} with "${rule.text}" was marked as the wrong rule`
-      ).toBe('Rétt — bæði svarið og reglan.');
+      ).toContain('Rétt!');
+      played++;
 
-      const next = ui.queryByRole('button', { name: 'Næsta' });
-      if (!next) break;
-      fireEvent.click(next);
+      const last = ui.queryByRole('button', { name: 'Sjá niðurstöður' });
+      fireEvent.click(last ?? ui.getByRole('button', { name: 'Næsta' }));
+      if (last) break;
     }
 
     expect(alternatesTried, 'the run exercised no second applicable rule').toBeGreaterThan(0);
+    expect(container.textContent).toContain(`${played} af ${played} rétt`);
+    expect(onComplete).toHaveBeenCalledWith(played, played);
     unmount();
   }, 30_000);
 });

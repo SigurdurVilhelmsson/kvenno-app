@@ -6,7 +6,9 @@ import { apparentLevel, scaleLines, written, type Eye, type Tool } from '../data
  * the student is asked for.
  */
 
-const GLASS = { left: 46, right: 106, top: 8, bottom: 196 };
+// The drawing is 120 wide. The glass leaves room for the scale's numbers on its
+// left and for the unit on its right: at 46 to 106 "mL" was cut to "m".
+const GLASS = { left: 34, right: 94, top: 8, bottom: 196 };
 
 /** Part of a measuring cylinder's scale, with water in it. */
 export function CylinderView({
