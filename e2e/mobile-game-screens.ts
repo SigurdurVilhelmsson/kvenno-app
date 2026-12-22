@@ -7582,11 +7582,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '3-ar/jafnvaegisfasti': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     {
       name: 'Nærmynd — upphaf',
@@ -7601,299 +7597,300 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 600 },
       ],
     },
+    // Kanna says how many mixtures are left until all four are tried, and only then
+    // shows "Áfram".
+    {
+      name: 'Kanna — tvær blöndur af fjórum',
+      steps: [
+        { clickRole: ['button', 'Kanna'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Bara myndefni'] },
+        { wait: 300 },
+      ],
+    },
     {
       name: 'Kanna — allar fjórar blöndur',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Bara myndefni'],
-        },
-        {
-          clickRole: ['button', 'Mikið af myndefnum'],
-        },
-        {
-          clickRole: ['button', 'Tífalt þynnra'],
-        },
-        {
-          clickRole: ['button', 'Bara hvarfefni'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Bara myndefni'] },
+        { clickRole: ['button', 'Mikið af myndefnum'] },
+        { clickRole: ['button', 'Tífalt þynnra'] },
+        { clickRole: ['button', 'Bara hvarfefni'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Skilja — beint eftir Kanna',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Bara myndefni'],
-        },
-        {
-          clickRole: ['button', 'Mikið af myndefnum'],
-        },
-        {
-          clickRole: ['button', 'Tífalt þynnra'],
-        },
-        {
-          clickRole: ['button', 'Bara hvarfefni'],
-        },
-        // "Áfram í Skilja" ignores a press within 400 ms of the fourth mixture.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram í Skilja'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Bara myndefni'] },
+        { clickRole: ['button', 'Mikið af myndefnum'] },
+        { clickRole: ['button', 'Tífalt þynnra'] },
+        { clickRole: ['button', 'Bara hvarfefni'] },
+        // "Áfram" ignores a press within 400 ms of the fourth mixture.
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Skilja — skref 5',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        // "Næsta" ignores a press within 400 ms of appearing (the double-tap
+        { clickRole: ['button', 'Skilja'] },
+        // "Áfram" ignores a press within 400 ms of appearing (the double-tap
         // guard); a student reads the step first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          wait: 400,
-        },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 400 },
       ],
     },
+    // Æfa: every item has the practice loop. A wrong first try shows a reason with
+    // "Reyna aftur" and "Næsta"; a second wrong one prints the answer.
     {
       name: 'Æfa — Skrifa stæðuna, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { css: 'main button[aria-pressed]' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Æfa — Skrifa stæðuna, svarið sýnt',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { css: 'main button[aria-pressed]' },
+        { clickRole: ['button', 'Athuga'] },
+        // "Reyna aftur" ignores a press within 400 ms of the check, and the Athuga
+        // that comes back in its place one within 400 ms of "Reyna aftur".
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Æfa — Spá fyrir um stefnu, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Spá fyrir um stefnu'],
-        },
-        {
-          clickRole: ['button', 'Þegar í jafnvægi'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Spá fyrir um stefnu'] },
+        { clickRole: ['radio', 'Þegar í jafnvægi'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Æfa — Spá fyrir um stefnu, rétt',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Spá fyrir um stefnu'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Æfa — Kc yfir í Kp, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Kc yfir í Kp'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9,9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '9'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Kc yfir í Kp'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
+      name: 'Æfa — Kc yfir í Kp, svarið sýnt',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Kc yfir í Kp'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    // Tengd jafnvægi: the equation's Athuga ignores a press within 400 ms of the
+    // task opening, and the constant's one within 400 ms of the equation's.
+    {
       name: 'Æfa — Tengd jafnvægi, röng jafna',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Tengd jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga jöfnuna'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Tengd jafnvægi'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Æfa — Tengd jafnvægi, aðgerðirnar valdar',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Tengd jafnvægi'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Æfa — Tengd jafnvægi, jafnan stemmir',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Tengd jafnvægi'] },
+        { clickRole: ['button', 'Snúa við'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Æfa — Tengd jafnvægi, fastinn rangur',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Tengd jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Snúa við'],
-        },
-        {
-          clickRole: ['button', 'Athuga jöfnuna'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9,9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '9'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Tengd jafnvægi'] },
+        { clickRole: ['button', 'Snúa við'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Æfa — Tengd jafnvægi, fastinn sýndur',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Tengd jafnvægi'] },
+        { clickRole: ['button', 'Snúa við'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    // Beita: the direction, x and the five per cent question are each chosen or
+    // typed and then checked with Athuga.
+    {
+      name: 'Beita — stefna valin',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { wait: 300 },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Beita — ICE-tafla, x',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram — myndefnin aukast'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { wait: 300 },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Beita — röng stefna',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { wait: 300 },
+        { clickRole: ['radio', 'Afturábak — hvarfefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Beita — rangt x, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram — myndefnin aukast'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9,9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '9'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { wait: 300 },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Beita — x sýnt, 5 % reglan',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        { wait: 300 },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Beita — 5 % reglan, niðurstaða',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram — myndefnin aukast'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        // "Sýna svarið" ignores a press within 400 ms of the check.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna svarið og halda áfram'],
-        },
-        {
-          clickRole: ['button', 'Nei — það verður að leysa'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { wait: 300 },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { clickRole: ['radio', 'Nei — það verður að leysa'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Kanna — blanda valin',
-      steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Kanna'] }],
       loop: {
-        prompt: { css: 'main h2' },
+        prompt: { css: 'main h1' },
         // Picking a mixture brings its result on screen with the mixtures, and
         // focus to the settled mixture; the mixtures stay in view for the next.
         action: { role: 'button', name: 'Bara myndefni' },
@@ -7905,21 +7902,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Skilja — næsta skref',
-      steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Skilja'] }, { wait: 300 }],
       loop: {
-        prompt: { css: 'main h2' },
-        action: { role: 'button', name: 'Næsta' },
+        // The section's name, which every step keeps: the five steps are one
+        // reading, so a double press must leave the second step standing.
+        prompt: { css: 'main h1' },
+        action: { role: 'button', name: 'Áfram' },
         answer: [],
         verdict: { text: 'Fast efni og hreinn vökvi fara' },
-        next: { role: 'button', name: 'Næsta' },
-        // A teaching step: "Næsta" sits at its foot, a reading scroll down.
+        next: { role: 'button', name: 'Áfram' },
+        // A teaching step: "Áfram" sits at its foot, a reading scroll down.
         scrollsToAction: 1,
         teachingFeedback: true,
         viewports: ['android', 'iphone', 'se', 'landscape'],
@@ -7927,49 +7919,32 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Æfa — Skrifa stæðuna, dæmi 1',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Æfa'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
+        // One species of two: too few, so the first try is wrong.
         answer: [{ css: 'main button[aria-pressed]' }],
-        verdict: { text: 'Ekki alveg.' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        verdict: { css: 'main .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
       name: 'Æfa — Spá fyrir um stefnu, dæmi 1',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Spá fyrir um stefnu'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Æfa'] }, { clickRole: ['button', 'Spá fyrir um stefnu'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Þegar í jafnvægi' },
-        answer: [],
-        verdict: { text: 'Rangt.' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Þegar í jafnvægi'] }],
+        verdict: { css: 'main .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
       name: 'Æfa — Kc yfir í Kp, dæmi 1',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Kc yfir í Kp'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Æfa'] }, { clickRole: ['button', 'Kc yfir í Kp'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -7977,8 +7952,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['input[aria-label="Tala"]', '9,9'] },
           { fill: ['input[aria-label="Veldisvísir"]', '9'] },
         ],
-        verdict: { text: 'Hvorugt stemmir' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        verdict: { css: 'main .feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: 'input[aria-label="Tala"]' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
@@ -7987,46 +7962,78 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Æfa — Tengd jafnvægi, dæmi 1',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          clickRole: ['button', 'Tengd jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Snúa við'],
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { clickRole: ['button', 'Tengd jafnvægi'] },
+        // Athuga ignores a press within 400 ms of the task opening.
+        { wait: 450 },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
         // The target and the equation being built are on screen together
-        // (pinned together on a portrait phone). A match opens the constant:
-        // focus goes to its number field, and its Athuga is the next action.
-        action: { role: 'button', name: 'Athuga jöfnuna' },
+        // (pinned together on a portrait phone). An equation that is not the
+        // target has "Reyna aftur" and no way on: the constant is for the
+        // target, so the equation has to stand first.
+        action: { role: 'button', name: 'Athuga' },
         answer: [],
-        verdict: { text: 'Jafnan stemmir' },
-        next: { role: 'button', name: 'Athuga' },
+        verdict: { css: 'main .feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            // Past the 400 ms guard on what `next` brought up.
+            // Past the 400 ms guard on the Athuga that "Reyna aftur" brought back.
             { wait: 450 },
-            { clickRole: ['button', 'Sýna svarið og halda áfram'] },
+            { clickRole: ['button', 'Snúa við'] },
+            { clickRole: ['button', 'Athuga'] },
+            { fill: ['input[aria-label="Tala"]', '9,9'] },
+            { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+            // And past the one on the constant's Athuga.
+            { wait: 450 },
+            { clickRole: ['button', 'Athuga'] },
           ],
-          next: { role: 'button', name: 'Næsta dæmi' },
+          next: { role: 'button', name: 'Næsta' },
         },
         together: [[{ css: '[data-item-start]' }, { text: 'Jafnan eins og þú stilltir hana' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
+      name: 'Beita — stefna',
+      steps: [{ clickRole: ['button', 'Beita'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The wrong direction: its verdict takes focus, so the reason is read
+        // before x. (A right one on a phone goes straight to the field for x.)
+        answer: [{ clickRole: ['radio', 'Afturábak — hvarfefnin aukast'] }],
+        verdict: { css: 'main .feedback-panel' },
+        // The step that follows is x, with its own Athuga.
+        next: { role: 'button', name: 'Athuga' },
+        advance: {
+          steps: [
+            { fill: ['input[aria-label="Tala"]', '9,9'] },
+            { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 450 },
+            { clickRole: ['button', 'Reyna aftur'] },
+            { wait: 450 },
+            { clickRole: ['button', 'Athuga'] },
+            { clickRole: ['radio', 'Nei — það verður að leysa'] },
+            { clickRole: ['button', 'Athuga'] },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        // On the SE (375x548) the problem is one short scroll above the
+        // verdict, and on a phone on its side the verdict fills the step's
+        // column, with the field for x and its button one scroll below
+        // (design §5: both are stretch targets).
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
       name: 'Beita — x',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          clickRole: ['button', 'Áfram — myndefnin aukast'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -8035,8 +8042,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['input[aria-label="Tala"]', '9,9'] },
           { fill: ['input[aria-label="Veldisvísir"]', '9'] },
         ],
+        // By its text: the verdict on the direction is a panel too, until x is checked.
         verdict: { text: 'Hvorugt stemmir enn' },
-        next: { role: 'button', name: 'Sýna svarið og halda áfram' },
+        // A wrong x has "Reyna aftur" and no way on: the five per cent question
+        // is about x, so it waits for it.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { wait: 450 },
+            { clickRole: ['button', 'Athuga'] },
+            { clickRole: ['radio', 'Nei — það verður að leysa'] },
+            { clickRole: ['button', 'Athuga'] },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
         together: [[{ css: 'main table' }, { css: 'input[aria-label="Tala"]' }]],
         // On the SE (375x548) the step opens from the table down to its
         // button, and the problem above it is one short scroll up (design §5:
@@ -8048,29 +8067,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Beita — 5 % reglan',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          clickRole: ['button', 'Áfram — myndefnin aukast'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        // "Sýna svarið" ignores a press within 400 ms of the check.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna svarið og halda áfram'],
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['button', 'Athuga'] },
+        { fill: ['input[aria-label="Tala"]', '9,9'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '9'] },
+        { clickRole: ['button', 'Athuga'] },
+        // "Reyna aftur" ignores a press within 400 ms of the check, and the
+        // Athuga that comes back one within 400 ms of "Reyna aftur".
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Nei — það verður að leysa' },
-        answer: [],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Nei — það verður að leysa'] }],
         verdict: { text: 'Stærsta breytingin er' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        next: { role: 'button', name: 'Næsta' },
         // On the SE (375x548) the step opens from the table down to its
         // button, and the problem above it is one short scroll up (design §5:
         // the SE is the stretch target).

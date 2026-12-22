@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { SectionBar } from '@shared/components';
 import {
   amountsAtExtent,
   directionFromQ,
@@ -26,6 +27,11 @@ import { reactionBy } from '../data/reactions';
  * build here settles to the same K, which is the observation the next phase
  * turns into a definition — and it is exactly what `equilibrium-shifter`
  * asserts in words without ever showing a number.
+ *
+ * A teaching page (`docs/game-ux-standard.md`): the bar, no position, and one
+ * orange "Áfram" at its foot once all four mixtures have been tried. Until
+ * then a line says how many are left, in place of a button that cannot be
+ * pressed. Nothing here is a verdict, so nothing is green or red.
  */
 
 const reaction = reactionBy('vatnsgas');
@@ -105,19 +111,8 @@ export function KannaScreen({ onComplete, onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <SectionBar title="Kanna" onBack={onBack} />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-4 flex items-baseline justify-between gap-3 sm:mb-6 phone:mb-2">
-          <h2 className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base">
-            Kanna — hvert endar blandan?
-          </h2>
-          <button
-            onClick={onBack}
-            className="shrink-0 whitespace-nowrap text-sm text-warm-500 underline pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:px-3 pointer-coarse:py-3"
-          >
-            Til baka
-          </button>
-        </div>
-
         {/* On a phone held sideways the reaction and the mixtures sit beside
             their result. The two wrappers are plain blocks, so a desktop
             window lays out exactly as before. */}
@@ -144,14 +139,14 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                   onClick={() => choose(index)}
                   className={`game-btn rounded-lg border-2 px-2 py-3 text-sm font-semibold transition-colors sm:px-4 phone:relative phone:py-2 pointer-coarse:min-h-11 ${
                     amounts === preset.amounts
-                      ? 'border-kvenno-orange bg-orange-50 text-kvenno-orange-700'
+                      ? 'border-kvenno-orange bg-orange-50 text-warm-900'
                       : 'border-warm-300 bg-white text-warm-700 hover:border-warm-400'
                   }`}
                 >
                   {preset.label}
                   {/* On a phone, a badge in the corner, so the label keeps its line. */}
                   {seen.includes(index) && (
-                    <span className="ml-2 text-xs text-green-600 phone:absolute phone:right-1 phone:top-0.5 phone:ml-0">
+                    <span className="ml-2 text-xs text-warm-500 phone:absolute phone:right-1 phone:top-0.5 phone:ml-0">
                       ✓
                     </span>
                   )}
@@ -188,14 +183,14 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                 ref={settledRef}
                 role="group"
                 aria-labelledby={settledId}
-                className="min-w-0 rounded-lg border-2 border-green-200 bg-green-50 p-2.5 sm:p-4"
+                className="min-w-0 rounded-lg border-2 border-warm-400 bg-warm-50 p-2.5 sm:p-4"
               >
-                <h3 id={settledId} className="mb-3 font-semibold text-green-900 phone:mb-1">
+                <h3 id={settledId} className="mb-3 font-semibold text-warm-900 phone:mb-1">
                   Í jafnvægi
                 </h3>
                 {settled ? (
                   <>
-                    <dl className="space-y-1 font-mono text-xs text-green-900 min-[360px]:text-sm">
+                    <dl className="space-y-1 font-mono text-xs text-warm-900 min-[360px]:text-sm">
                       {SPECIES.map((s) => (
                         <div key={s} className="flex justify-between gap-1">
                           <dt>[{s}]</dt>
@@ -203,12 +198,12 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                         </div>
                       ))}
                     </dl>
-                    <p className="mt-3 border-t border-green-200 pt-3 font-mono text-xs font-semibold text-green-900 min-[360px]:text-sm phone:mt-2 phone:pt-2">
+                    <p className="mt-3 border-t border-warm-300 pt-3 font-mono text-xs font-semibold text-warm-900 min-[360px]:text-sm phone:mt-2 phone:pt-2">
                       Q = {formatDecimal(settledQ!, 2)}
                     </p>
                   </>
                 ) : (
-                  <p className="text-sm text-green-900">
+                  <p className="text-sm text-warm-900">
                     Þessi blanda getur ekki hvarfast — það vantar bæði hvarfefni og myndefni.
                   </p>
                 )}
@@ -259,15 +254,20 @@ export function KannaScreen({ onComplete, onBack }: Props) {
               </div>
             )}
 
-            <button
-              ref={onwardRef}
-              type="button"
-              onClick={armed(onComplete)}
-              disabled={!allSeen}
-              className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600 disabled:cursor-not-allowed disabled:bg-warm-300"
-            >
-              {allSeen ? 'Áfram í Skilja' : `Prófaðu allar fjórar blöndurnar (${seen.length}/4)`}
-            </button>
+            {allSeen ? (
+              <button
+                ref={onwardRef}
+                type="button"
+                onClick={armed(onComplete)}
+                className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+              >
+                Áfram
+              </button>
+            ) : (
+              <p role="status" className="text-center text-sm text-warm-600">
+                Prófaðu allar fjórar blöndurnar ({seen.length}/4)
+              </p>
+            )}
           </div>
         </div>
       </div>
