@@ -1,39 +1,49 @@
 # VSEPR-rúmfræði
 
-Chain position 3 in Year 2, between Lewis-formúlur and Millisameindakraftar. The game teaches how
-the number of `svæði rafeindaþéttleika` around a central atom, bonding domains and lone pairs
-together, fixes a molecule's electron geometry, its shape and its bond angles; and then
-`svigrúmablöndun` and polarity, following Brown ch. 9 as the menu cites it.
+Seventh of the eight Year 2 games in the order the course teaches (`Námsleiðin`), between
+Lewis-formúlur and Millisameindakraftar. The game teaches how the number of `svæði
+rafeindaþéttleika` around a central atom, bonding domains and lone pairs together, fixes a
+molecule's electron geometry, its shape and its bond angles; and then `svigrúmablöndun` and
+polarity. The menu cites `Kaflar 7–8 — Efnafræði 2e`.
 
 ## Structure
 
-Three levels, none gated, picked from the menu. Each ends `N af M rétt`, which the menu and the
-completion screen show as the level's best count; progress saved before counts were kept shows
-`Lokið`. Progress lives under the localStorage key `vsepr-geometry-progress`. The completion screen
-("Þú hefur lokið öllum stigum!") follows whichever level completes the set, in any order.
+Three levels, none gated, picked from the menu's `MenuCard`s. Each level opens with a
+`SectionBar` and ends on the shared `ResultScreen` (`N af M rétt`); the menu card shows the
+level's best count, and progress saved before counts were kept shows `Lokið`. Progress lives
+under the localStorage key `vsepr-geometry-progress`.
 
 | Stig | Menu name                          | What it asks                                                                     |
 | ---- | ---------------------------------- | -------------------------------------------------------------------------------- |
 | 1    | Stig 1: VSEPR Kenning              | Explore 8 shapes with four widgets, then 8 multiple-choice questions             |
-| 2    | Stig 2: Spá fyrir um lögun         | 10 molecules, 4 steps each: count, shape, angle, written explanation             |
+| 2    | Stig 2: Spá fyrir um lögun         | 10 molecules, 3 counted steps each (count, shape, angle), then a written reason  |
 | 3    | Stig 3: Svigrúmablöndun og skautun | 16 multiple-choice questions: hybridization, polarity, two centres, σ/π, dipoles |
 
-- **Stig 1** opens on an explore phase: a shape picker (linear through octahedral, each with an
-  example from CO₂ to SF₆), a 2D/3D toggle, and four widgets — `ElectronRepulsionAnimation`,
-  `ShapeTransitionAnimation`, `BondAngleMeasurement` and a description — which on a phone become
-  tabs (`Fráhrinding`, `Lögunarbreyting`, `Tengihorn`, `Lýsing`). The questions follow, options
-  shuffled per question. One hint each.
-- **Stig 2** steps are `Telja svæði rafeindaþéttleika`, `Velja lögun`, `Tengihorn`, `Útskýra`. The
-  shape step offers only the shapes the molecule's domain count allows (`GEOMETRIES_BY_DOMAINS`,
-  the "constrained prediction"). The 2D/3D view of the molecule and the repulsion animation appear
-  only once the shape step is answered right; a wrong answer moves on without them. Three steps
-  are counted per molecule, so the level reports out of 30; the explanation is checked only for
-  length and never counted.
-- **Stig 3** is 4 hybridization, 4 polarity, 2 multi-centre (C₂H₄, C₂H₂), 4 σ/π and 2 dipole questions,
-  options shuffled per question. After a hybridization question the `HybridizationDiagram` shows
-  which orbitals mix into the hybrid set (`HYBRIDIZATION_CONFIGS` in `components/Level3.tsx`).
+- **Stig 1** (`components/Level1.tsx`) opens on its teaching page: what VSEPR is, then a shape
+  picker (linear through octahedral, each with an example from CO₂ to SF₆), a 2D/3D toggle, and
+  four widgets (`ElectronRepulsionAnimation`, `ShapeTransitionAnimation`,
+  `BondAngleMeasurement` and a description), which on a phone become tabs (`Fráhrinding`,
+  `Lögunarbreyting`, `Tengihorn`, `Lýsing`). `Byrja` starts the questions: the standard's
+  practice loop (`usePracticeRun`, `PracticeActions`, the verdict in a `FeedbackPanel`), the
+  options a shared `OptionList` shuffled per question, one `Vísbending` each.
+- **Stig 2** (`components/Level2.tsx`, data in `data/molecules.ts`) is one run of 30 steps: for
+  each molecule `Telja svæði rafeindaþéttleika` (two count fields), `Velja lögun` and
+  `Tengihorn`, each with its own `Athuga`, verdict and second try. The shape step offers only
+  the shapes the molecule's domain count allows (`GEOMETRIES_BY_DOMAINS`, the "constrained
+  prediction"). The 2D/3D view of the molecule and the repulsion animation appear once the
+  shape step is settled, right or wrong, since they are its answer; the angle is drawn
+  (`components/AngleDiagram.tsx`) once the angle step is settled. After the angle comes
+  `Útskýra`: the student writes why the molecule has its shape, `Áfram` shows an example of an
+  explanation, and `Næsta` moves on. Nothing reads the text, so it is never counted; `Áfram`
+  opens at ten characters (`explanationLongEnough`).
+- **Stig 3** (`components/Level3.tsx`) is 4 hybridization, 4 polarity, 2 multi-centre (C₂H₄,
+  C₂H₂), 4 σ/π and 2 dipole questions through the same loop, options shuffled per question.
+  Once a hybridization question is settled the `HybridizationDiagram` shows which orbitals mix
+  into the hybrid set (`HYBRIDIZATION_CONFIGS`).
 
-**Grading.** The two count fields are `type="number"`. The angle field is `type="text"`, because
+**Grading.** The two count fields are `type="number"`, read by `wholeCount`, so `2.5` is not 2:
+a field that holds no whole number is asked for again in a `role="alert"` line and uses no try,
+and so is an angle field with no number in it. The angle field is `type="text"`, because
 an answer may list several angles: `parseAngles` in `utils/bondAngles.ts` reads the decimal comma
 through `parseStudentNumber`, and `gradeBondAngle` accepts each stored angle within
 `ANGLE_TOLERANCE` (±2°) — a bent molecule also 103–106° — and refuses any written angle the shape
@@ -50,15 +60,48 @@ now gives its glossary forms `sigma-tengi` and `pí-tengi`, where it had them un
 
 ## What matters before touching it
 
-**No score; one counted try per item (mobile-pass decision 1 (b), applied 2026-10-03, PR #85).**
+**One interface with every other game (`docs/game-ux-standard.md`, 2026-12-22).**
+
+- **The words and parts are the shared ones.** `Athuga`, `Næsta`, `Reyna aftur`, `Vísbending`,
+  `Byrja`, `Áfram` and `Sjá niðurstöður` all come from `PracticeActions`, `ActionButton` and
+  `HintButton`; `packages/shared/i18n/__tests__/ux-standard.test.ts` lists the game in `ALIGNED`
+  and fails on a hand-written one. The game's own controls keep their words, in grey: the shape
+  picker and its tabs, the 2D/3D toggle.
+- **A first wrong try says what is wrong and keeps the answer back; a right second try counts; a
+  second wrong try prints the answer.** In Stig 1 and 3 every wrong option carries its own
+  reason, and a reason that named the right answer was reworded. In Stig 2 the sentence is
+  worked out from what was typed or picked (`utils/slips.ts`: electrons counted for pairs, a
+  multiple bond counted per bond, the electron geometry given for the shape, the ideal angle
+  given where lone pairs press it together, …) and names a slip only when the answer given is
+  that slip. `slips.test.ts` holds every sentence to be true and to leave the answer out;
+  `second-try.test.tsx` plays all three levels through the buttons.
+- **A shape step with two options has no second try** (BF₃, SF₆, XeF₄), since the second try
+  could only be the other option, and CO₂'s has one option. No option is ever coloured right or
+  wrong; green and red are in the verdict panel and nowhere else.
+- **Views that draw the answer come with the settled verdict**: Stig 2's molecule and angle
+  diagram, Stig 3's hybridization diagram, its `Hugtakaútskýring` and the polarity example for
+  the molecule on screen. Stig 1's misconception note shows only with the printed answer.
+- **Stig 2's steps are one run.** Each has `Athuga`, its own verdict and a second try; a step
+  used to have one try, checked with `Athuga svar` and left with `Næsta skref`. The count is
+  still out of 30.
+- **No "Til hamingju" screen**, and "Hvað er VSEPR?" moved from the menu to Stig 1's teaching
+  page. The menu shows `N af 3 stigum lokið` and the reset.
+- **On a laptop the view sits beside its controls** (`useIsWide`): Stig 1's picture beside the
+  question, Stig 2's molecule beside the step, Stig 3's formula, and after the verdict its
+  hybridization diagram, beside the question. Every question then shows its verdict and `Næsta`
+  at 1366 by 657 without scrolling. Every level opens at its top at every width, with its name
+  focused, and a verdict or a new item that ends under the window is brought into view at every
+  width.
+
+**No score, and hints are free (mobile-pass decision 1 (b), applied 2026-10-03, PR #85).**
 Every level showed `{score} stig`, Stig 1 paid 15 × a hint multiplier, and the menu summed the
 levels into a total. Now a level counts right answers, a hint changes nothing, and Stig 2 counts
-its three graded steps. The one exception is Stig 2's second angle tier, `horn nálægt …`, which
+its three graded steps. The one exception is Stig 2's second angle hint, `horn nálægt …`, which
 states the answer: a right angle after it is not counted and the verdict says
-`Rétt! Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.` (`docs/REVIEW-QUEUE.md` C3,
-2026-10-23). `__tests__/level-results.test.tsx` holds all of it; `completion.test.tsx` holds the
-completion screen, which used to follow Stig 3 alone and congratulate a student who had played only
-that.
+`Tengihornið er …. Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.`
+(`docs/REVIEW-QUEUE.md` C3, 2026-10-23). `__tests__/level-results.test.tsx` holds all of it, and
+that the menu keeps a level's best run. The game once had a completion screen, which followed
+Stig 3 alone and congratulated a student who had played only that; it is gone.
 
 **Stig 2's angle step.**
 
@@ -70,8 +113,8 @@ that.
   `90 104,5 107 109,5 120 180` was right for every molecule. `SHAPE_ANGLES` holds the ideal VSEPR
   set per shape; the see-saw and T-shape keep the ideal bipyramid angles, confirmed by Siggi
   2026-10-23.
-- **Decision 71:** the angle hint gave the number at once. The first press names the electron
-  geometry and asks what its angles are; `Sýna nánari vísbendingu` then gives the angle.
+- **Decision 71:** the angle hint gave the number at once. The first press of `Vísbending` names
+  the electron geometry and asks what its angles are; a second press gives the angle.
 
 **Stig 2's count step grades domains (decision 67).** CO₂'s key is 2, so a field labelled for
 bonding pairs marked a student who counted four wrong. The fields are `Tengisvæði` and `Stök pör`,
@@ -114,10 +157,19 @@ open `useGameI18n` question.
 compares only their boxes. A new animation without the mark shows up as a difference on every PR
 that touches the game.
 
-**Phones.** `phone-scroll.test.tsx` holds where the page and focus go. Between a phone and `md` the
-game keeps what its old scroll helper did there, through `utils/tabletBand.ts`; from `md` up the
-page never moves. Renaming a label the e2e paths in `e2e/mobile-game-screens.ts` click means
-updating them in the same change.
+**Phones and focus.** `phone-scroll.test.tsx` holds where the page and focus go: a level opens at
+its top with its name focused, a new item brings its card back, a verdict takes focus (never
+`Næsta`), and `Reyna aftur` returns focus to the control. On a phone each new question or step
+also brings `Athuga` on screen, with the card above it or, when the card is taller than the
+screen, with the question above it; the card's top comes back in one jump there (`instant`), so
+that reveal measures the page at rest. Measured 2026-12-22 at 360 by 640 and 375 by 548: every
+question and step has its control and `Athuga` on screen as it opens, and its verdict with
+`Næsta` after a check. Stig 2's drawn molecule opens above a settled shape step and is cut off
+there on a phone until the angle step. `utils/tabletBand.ts` is left with one use: between a
+phone and `md`, Stig 1's details panel opens under the fold and is brought into view as it always
+was. Renaming a label the e2e paths in
+`e2e/mobile-game-screens.ts` click means updating them in the same change; the three practice
+loops and Stig 2's three steps are each a `LoopCheck` there.
 
 **The 3D view (see `CLAUDE.md`: "Three.js code-split", "drei barrel follow-up", "3D labels
 fixed").** This is one of the three games built with `singleFile: false` (`vite.config.ts`): it
@@ -134,21 +186,25 @@ clicking `Stig 1`, `Línuleg` and `3D`, so renaming any of those breaks them.
 ## Layout
 
 ```
-src/App.tsx                              menu, completion screen, progress, resultLabel, Námsleiðin
-src/components/Level1.tsx                Stig 1: GEOMETRIES (8), explore tabs, 8 questions inline
-src/components/Level2.tsx                Stig 2: 10 molecules inline, the four steps, hints
-src/components/Level3.tsx                Stig 3: 12 questions inline, HybridizationDiagram
+src/App.tsx                              menu, progress, resultLabel, Námsleiðin
+src/components/Level1.tsx                Stig 1: GEOMETRIES (8), teaching page and tabs, 8 questions inline
+src/components/Level2.tsx                Stig 2: the run of 30 steps, hints, the written reason
+src/components/Level3.tsx                Stig 3: 16 questions inline, HybridizationDiagram
+src/components/AngleDiagram.tsx          Stig 2: the angle drawn once the angle step is settled
 src/components/ElectronRepulsionAnimation.tsx  repulsion widget (data-live)
 src/components/ShapeTransitionAnimation.tsx    shape-change widget (data-live)
 src/components/BondAngleMeasurement.tsx  bond-angle diagram and its scale
+src/data/molecules.ts                    Stig 2's ten molecules, GEOMETRIES_BY_DOMAINS, wholeCount
+src/utils/slips.ts                       Stig 2's first-wrong sentences: countSlip, shapeSlip, angleSlip
 src/utils/bondAngles.ts                  parseAngles, SHAPE_ANGLES, gradeBondAngle
 src/utils/vseprConverter.ts              shape data → shared Molecule, for 2D and 3D
-src/utils/tabletBand.ts                  scroll behaviour between a phone and md
-src/__tests__/                           level-results, completion, level1-quiz, level2-feedback,
-                                         bond-angle-grading, bond-angles, bond-angle-ticks,
-                                         level3-options, widgets-follow-selection,
-                                         phone-scroll, icelandic-text, vseprConverter
-src/__tests__/level2-play.ts, next-guard-clock.ts   test helpers
+src/utils/tabletBand.ts                  Stig 1's details reveal between a phone and md
+src/__tests__/                           level-results, second-try, slips, level1-quiz,
+                                         level2-feedback, level2-grading, bond-angle-grading,
+                                         bond-angles, bond-angle-ticks, level3-options, sigma-pi,
+                                         widgets-follow-selection, phone-scroll, icelandic-text,
+                                         vseprConverter
+src/__tests__/play.ts, next-guard-clock.ts   test helpers (play.ts: correct, wrong, second, twice)
 ```
 
 There are no side files. Run the tests from the repo root
@@ -166,8 +222,12 @@ Found 2026-11-02, a ruling for Siggi (`docs/REVIEW-QUEUE.md` C21):
   Siggi's call.
 
 Also open, tracked elsewhere: the hand checks in `docs/REVIEW-QUEUE.md` B, and the no-WebGL panel's
-wording (D2), shared by the three 3D games. The level screens build their own `← Til baka` and the
-completion screen keeps its 🏆 and no `Header`; C6's chrome ruling covered Lewis only.
+wording (D2), shared by the three 3D games.
+
+Waiting on Siggi since the move to the one interface (`docs/REVIEW-QUEUE.md` C35, the
+VSEPR-rúmfræði block): the reworded reasons and the slip sentences, which Claude drafted; the
+written reason staying in Stig 2 although nothing reads it; CO₂'s shape step, which offers one
+option; and the reference tables that stay open beside the questions on a laptop.
 
 **Fixed 2026-11-02**, found writing this file: CO₂ and SO₂ were drawn with single bonds; they
 are now O=C=O and, as Lewis-formúlur's first vokmynd, O=S–O (`MULTIPLE_BONDS` in
@@ -191,10 +251,13 @@ defect and retracted on 2026-10-02 (`docs/REVIEW-QUEUE.md`).
 
 Not recorded anywhere else; found while writing this file.
 
+- **The sp³ hybridization diagram draws its top lobe over its `4× sp³` label** (the wide
+  layout's fixed `viewBox`, at every width from `sm` up).
 - **Stig 1's hints carry four tiers and show one.** Each question's `hints` has `topic`,
   `strategy`, `method` and `solution`, but the level renders only `hints.topic`.
 - **`widgets-follow-selection.test.tsx`** says the shape cards carry an English subtitle; decision
   6 removed it, and the test picks cards by their Icelandic names.
-- **Shape data lives in seven places:** `GEOMETRIES` (Level 1), `GEOMETRY_OPTIONS` and the molecules
-  (Level 2), `HYBRIDIZATION_CONFIGS` (Level 3), `BOND_ANGLES`, the two animations' configs, and
-  `SHAPE_ANGLES`. `apps/games/2-ar/REVIEW_TRACKER.md` deferred consolidating it in April.
+- **Shape data lives in seven places:** `GEOMETRIES` (Level 1), `GEOMETRIES_BY_DOMAINS` and the
+  molecules (`data/molecules.ts`), `HYBRIDIZATION_CONFIGS` (Level 3), `BOND_ANGLES`, the two
+  animations' configs, and `SHAPE_ANGLES`. `apps/games/2-ar/REVIEW_TRACKER.md` deferred
+  consolidating it in April.
