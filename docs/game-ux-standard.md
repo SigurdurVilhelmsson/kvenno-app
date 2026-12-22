@@ -254,8 +254,10 @@ to the count.
 | `2-ar/hess-law`             | Varmabekkurinn and its menu card aligned. The levels and Varmamælingar not. |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.  |
-| The other six year-3 games  | Menu cards only (`MenuCard`, 2026-11-17).                                   |
-| The other thirteen          | Not yet.                                                                    |
+
+A game with no row has not been moved: a year-3 game among them carries the shared menu cards
+(`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,
+so that two pull requests adding a game each do not both rewrite one line.
 
 The rest are aligned in the order the courses teach them, each when its own changes are built, so a
 game changes once and not twice.
