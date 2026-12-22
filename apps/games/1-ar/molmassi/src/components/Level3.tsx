@@ -1,26 +1,36 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  STEP_CHIP,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import {
   formatDecimal,
   formatScientific,
   shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  useArmedSince,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
+import { AnswerField, ToolButton } from './AnswerField';
 import { PeriodicTable } from './PeriodicTable';
 import { atomWord } from '../data/atomWords';
 import { AVOGADRO, COMPOUNDS, type Compound } from '../data/compounds';
+import { ELEMENTS } from '../data/elements';
 import { parseScientificAnswer } from '../utils/parseAnswer';
+import { RELATIVE_TOLERANCE, conversionSlip, distinctSlips, type Slip } from '../utils/slips';
 
 const TOTAL_QUESTIONS = 8;
 
 type ProblemType = 'mass-to-particles' | 'particles-to-mass' | 'mass-to-moles-of-atom';
 
-interface Problem {
+export interface Problem {
   type: ProblemType;
   question: string;
   answer: number;
@@ -28,7 +38,23 @@ interface Problem {
   steps: string[];
   /** `sameindir`, or `formúlueiningar` for an ionic compound; names the badge. */
   particles: string;
+  /** The numbers known mistakes make on this problem, and what each is told on a first try. */
+  slips: Slip[];
 }
+
+/** The method the level asks for, for a wrong answer no known mistake makes. */
+export const MULTI_STEP_METHOD =
+  'Þetta dæmi er í fleiri en einu skrefi: finndu mólmassann, breyttu því sem er gefið í mól og síðan úr mólum í það sem spurt er um.';
+
+/** Why a factor is the wrong way up: the unit that should have cancelled did not. */
+const cancels = (unit: string): string =>
+  `Einingin ${unit} á að styttast út, svo hún þarf að vera í nefnara stuðulsins.`;
+
+const atomicMass = (symbol: string): number => {
+  const element = ELEMENTS.find((e) => e.symbol === symbol);
+  if (!element) throw new Error(`Ekkert frumefni með táknið ${symbol} í elements.ts`);
+  return element.atomicMass;
+};
 
 // --- Compact problem descriptors ---
 type Desc =
@@ -196,6 +222,20 @@ export function buildProblem(d: Desc): Problem {
       answer: N,
       unit: particles,
       particles,
+      slips: distinctSlips(N, [
+        {
+          value: n,
+          reason: `Þú virðist hafa numið staðar við mólin. Spurt er um fjölda ${c.ionic ? 'formúlueininga' : 'sameinda'}, svo eitt skref er eftir.`,
+        },
+        {
+          value: d.mass * AVOGADRO,
+          reason: 'Þú virðist hafa sleppt mólmassanum. Massanum þarf fyrst að breyta í mól.',
+        },
+        {
+          value: n / AVOGADRO,
+          reason: `Þú virðist hafa deilt með tölu Avogadros í seinna skrefinu. ${cancels('mól')}`,
+        },
+      ]),
       steps: [
         `Skref 1: Finna mólmassa\n  M(${c.formula}) = ${formatDecimal(M, 3)} g/mól`,
         `Skref 2: g → mól (einingagreining)\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 3)} g) = ${formatDecimal(n, 3)} mól\n  Einingin g styttist út.`,
@@ -212,6 +252,21 @@ export function buildProblem(d: Desc): Problem {
       answer: m,
       unit: 'g',
       particles,
+      slips: distinctSlips(m, [
+        {
+          value: n,
+          reason:
+            'Þú virðist hafa numið staðar við mólin. Spurt er um massa, svo eitt skref er eftir.',
+        },
+        {
+          value: n / M,
+          reason: `Þú virðist hafa deilt með mólmassanum í seinna skrefinu. ${cancels('mól')}`,
+        },
+        {
+          value: d.count * M,
+          reason: 'Þú virðist hafa sleppt tölu Avogadros. Fjölda einda þarf fyrst að breyta í mól.',
+        },
+      ]),
       steps: [
         `Skref 1: Finna mólmassa\n  M(${c.formula}) = ${formatDecimal(M, 3)} g/mól`,
         `Skref 2: ${particles} → mól (einingagreining)\n  ${d.countLabel} × (1 mól / 6,022 × 10²³) = ${formatDecimal(n, 3)} mól\n  Einingin ${particles} styttist út.`,
@@ -231,6 +286,28 @@ export function buildProblem(d: Desc): Problem {
     answer: nAtom,
     unit: 'mól',
     particles,
+    slips: distinctSlips(nAtom, [
+      {
+        value: n,
+        reason:
+          'Þú virðist hafa reiknað mól af efninu sjálfu. Spurt er um mól af atómum eins frumefnis, og formúlan gefur hlutfallið.',
+      },
+      {
+        value: n / d.atomCount,
+        reason:
+          'Þú virðist hafa deilt með fjölda atómanna í formúlunni. Í hverju móli af efninu eru fleiri mól af atómunum, ekki færri.',
+      },
+      {
+        value: nAtom * AVOGADRO,
+        reason:
+          'Þú virðist hafa reiknað fjölda atóma. Spurt er um mól, svo tala Avogadros á ekki við hér.',
+      },
+      {
+        value: d.mass / atomicMass(d.element),
+        reason:
+          'Þú virðist hafa notað atómmassa frumefnisins í stað mólmassa efnisins. Massinn sem er gefinn er massi efnisins alls.',
+      },
+    ]),
     steps: [
       `Skref 1: Finna mólmassa\n  M(${c.formula}) = ${formatDecimal(M, 2)} g/mól`,
       `Skref 2: g → mól (einingagreining)\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 2)} g) = ${formatDecimal(n, 3)} mól ${c.formula}\n  Einingin g styttist út.`,
@@ -245,325 +322,242 @@ function capitalize(word: string): string {
 
 function withinTolerance(user: number, correct: number): boolean {
   if (correct === 0) return Math.abs(user) < 1e-10;
-  return Math.abs(user - correct) / Math.abs(correct) <= 0.05;
+  return Math.abs(user - correct) / Math.abs(correct) <= RELATIVE_TOLERANCE;
 }
 
-// --- Props ---
+/** The answer as the verdict prints it, with its unit. */
+export function answerLabel(problem: Problem): string {
+  return `${fmtSci(problem.answer)} ${problem.unit}`;
+}
+
+/**
+ * How to write an answer. The examples here, in the placeholder and in the
+ * message for an entry that cannot be read must not be answers: they were
+ * `1,2e24` and `22,0`, when five of the six mass-to-molecules problems came to
+ * 1,20 × 10²⁴ and CO₂'s particles-to-mass one comes to 22,0 g.
+ */
+export const NOTATION_HELP = 'Hægt að nota vísisrithátt: 2,5e20, 2,5 × 10^20, eða venjulega tölu';
+export const PLACEHOLDER = 't.d. 2,5e20 eða 12,5';
+export const UNREADABLE_ANSWER = 'Ógilt gildi. Notaðu t.d. 2,5e20 eða 2,5 × 10^20';
+/** Nothing this level asks for is zero or less: such an entry is asked for again. */
+export const NOT_POSITIVE = 'Svarið þarf að vera stærra en núll.';
+
+const BADGE: Record<ProblemType, (particles: string) => string> = {
+  'mass-to-particles': (particles) => `Massi \u2192 ${capitalize(particles)}`,
+  'particles-to-mass': (particles) => `${capitalize(particles)} \u2192 Massi`,
+  'mass-to-moles-of-atom': () => 'Massi \u2192 Mól af atómi',
+};
+
 interface Level3Props {
+  /** The section's name, as its menu card shows it. */
+  title: string;
   onBack: () => void;
-  /**
-   * Called when the student presses `Ljúka stigi` on the summary, at any score,
-   * as Stig 1 does (decision 42 (c)). Reaching the summary records nothing: the
-   * level used to mark itself complete there, 0 of 8 included.
-   */
+  /** Called as the result screen opens (`docs/game-ux-standard.md`). */
   onComplete: (correct: number, total: number) => void;
-  onCorrectAnswer?: () => void;
-  onIncorrectAnswer?: () => void;
 }
 
-export function Level3({ onBack, onComplete, onCorrectAnswer, onIncorrectAnswer }: Level3Props) {
-  const [problems, setProblems] = useState(() =>
-    shuffleArray(DESCRIPTORS.map(buildProblem)).slice(0, TOTAL_QUESTIONS)
-  );
-  const [idx, setIdx] = useState(0);
+const deal = (): Problem[] => shuffleArray(DESCRIPTORS.map(buildProblem)).slice(0, TOTAL_QUESTIONS);
+
+/**
+ * Stig 3: eight problems of two or three steps, with no teaching page
+ * (`docs/game-ux-standard.md`, the practice loop).
+ *
+ * A wrong first try is told the slip its number makes (stopping at the moles,
+ * a step left out, the element's mass for the compound's: each problem carries
+ * its own `slips`), a power of ten gone astray, or the method. It never gives
+ * the answer; the worked steps come with it, after a right answer or a second
+ * wrong one. An entry that is no number is asked for again and is not a try.
+ */
+export function Level3({ title, onBack, onComplete }: Level3Props) {
+  const [problems, setProblems] = useState(deal);
+  const run = usePracticeRun(TOTAL_QUESTIONS);
+  const { index, answered, done } = run;
+  const p = problems[index];
+
   const [input, setInput] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [correct, setCorrect] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  // The number the verdict on screen is about.
+  const [given, setGiven] = useState<number | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
   const [showPT, setShowPT] = useState(false);
-  const [error, setError] = useState('');
+  const [retries, setRetries] = useState(0);
 
-  const done = idx >= TOTAL_QUESTIONS;
-  const p = done ? null : problems[idx];
+  const wide = useIsWide();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const tableButtonRef = useRef<HTMLDivElement>(null);
 
-  // The results, and a new run from them, start at the top on a phone with
-  // the heading focused.
-  useScreenTop(done);
-  // Each new question brings its card back under the top edge on a phone, and
-  // focus goes to the question (`data-item-start`).
-  const cardRef = useItemTop<HTMLDivElement>(idx);
-  const questionRef = useRef<HTMLParagraphElement>(null);
-  const answerRowRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  // After Svara, Næsta takes its place beside the answer and the verdict opens
-  // below them: the question down to the verdict if it fits, else the answer
-  // row and the verdict; the worked solution under it is read by scrolling.
-  // Focus moves to the feedback, not to Næsta (design P3).
-  useRevealAfterCommit(submitted, () => ({
-    bottom: feedbackRef.current?.querySelector('.feedback-panel') ?? feedbackRef.current,
-    tops: [questionRef.current, answerRowRef.current],
-    focus: feedbackRef.current,
-  }));
-  // Næsta is its own element, not Svara relabelled, and a press within 400 ms
-  // of it appearing is dropped, so a double tap on Svara cannot skip the
-  // feedback; the results buttons likewise.
-  const armed = useArmedAfter(400, `${idx}:${submitted}`);
-  const armedResults = useArmedAfter(400, done);
+  // The result, and a new run from it, open at the top with the heading
+  // focused, at every width.
+  useScreenTop(done, { anyWidth: true });
 
-  const submit = () => {
-    if (!p || !input.trim()) return;
-    const val = parseScientificAnswer(input);
-    if (val === null) {
-      setError('Ógilt gildi. Notaðu t.d. 2,5e20 eða 2,5 × 10^20');
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(run.correctCount, TOTAL_QUESTIONS);
+  }, [done, run.correctCount]);
+
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // Enter there within 400 ms would check the same answer again.
+  const afterRetry = useArmedSince(400);
+
+  const check = () => {
+    if (answered || !input.trim()) return;
+    const value = parseScientificAnswer(input);
+    if (value === null) {
+      setAlert(UNREADABLE_ANSWER);
       return;
     }
-    const ok = withinTolerance(val, p.answer);
-    setCorrect(ok);
-    setSubmitted(true);
-    setError('');
-    if (ok) {
-      setCorrectCount((c) => c + 1);
-      onCorrectAnswer?.();
-    } else {
-      onIncorrectAnswer?.();
-    }
-  };
-
-  const next = () => {
-    const ni = idx + 1;
-    if (ni >= TOTAL_QUESTIONS) {
-      // Shows the summary below. The level is recorded only from its
-      // `Ljúka stigi` button (decision 42 (c)).
-      setIdx(ni);
+    if (value <= 0) {
+      setAlert(NOT_POSITIVE);
       return;
     }
-    setIdx(ni);
-    setInput('');
-    setSubmitted(false);
-    setCorrect(false);
-    setError('');
+    setAlert(null);
+    setGiven(value);
+    run.check(withinTolerance(value, p.answer));
   };
 
-  const retry = () => {
-    setProblems(shuffleArray(DESCRIPTORS.map(buildProblem)).slice(0, TOTAL_QUESTIONS));
-    setIdx(0);
+  const clearItem = () => {
     setInput('');
-    setSubmitted(false);
-    setCorrect(false);
-    setCorrectCount(0);
-    setError('');
+    setGiven(null);
+    setAlert(null);
   };
 
-  // --- Summary ---
   if (done) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-red-50 to-white flex items-center justify-center p-4">
-        <div className="max-w-lg w-full bg-white rounded-xl shadow-lg p-8 animate-fade-in-up text-center">
-          <h2 className="text-3xl font-bold text-warm-800 mb-2">Æfingu lokið!</h2>
-          <p className="text-warm-600 mb-6">Samþætt mól-æfing</p>
-          {/* How many were right, and nothing more: no points and no
-              percentage grade (decision 1 (b)). */}
-          <p className="text-xl font-bold text-warm-800 mb-8">
-            Þú svaraðir {correctCount} af {TOTAL_QUESTIONS} rétt
-          </p>
-          {/* Stig 1's three ways on, at any score (decision 42 (c)): only
-              `Ljúka stigi` records the level. */}
-          <div className="flex flex-col min-[360px]:flex-row gap-3 mb-6">
-            <button
-              onClick={armedResults(retry)}
-              className="flex-1 bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold py-3 rounded-xl transition-colors"
-            >
-              Reyna aftur
-            </button>
-            <button
-              onClick={armedResults(() => onComplete(correctCount, TOTAL_QUESTIONS))}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Ljúka stigi
-            </button>
-          </div>
-          <button
-            onClick={armedResults(onBack)}
-            className="text-warm-500 hover:text-warm-700 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
+        <ResultScreen
+          title={title}
+          correct={run.correctCount}
+          total={TOTAL_QUESTIONS}
+          onMenu={onBack}
+          onAgain={() => {
+            setProblems(deal());
+            clearItem();
+            run.restart();
+          }}
+        />
       </div>
     );
   }
 
-  // --- Playing ---
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-red-50 to-white p-4">
-      <div className="max-w-3xl mx-auto">
-        {/* Header. On a phone it is tighter; the title and its progress line still
-            take a row of their own above the controls, which need the width. */}
-        <div className="bg-white rounded-xl shadow-md p-4 mb-4 flex flex-wrap justify-between items-center gap-3 phone:px-3 phone:py-2 phone:mb-3 phone:gap-2">
-          <div>
-            <h2 className="text-lg font-bold text-warm-800 phone:text-base">
-              Samþætt æfing — Stig 3
-            </h2>
-            <p className="text-sm text-warm-500">
-              Spurning {idx + 1} af {TOTAL_QUESTIONS}
-            </p>
-          </div>
-          {/* At 320px the two only fit on one row with a narrower gap. */}
-          <div className="flex items-center gap-2 min-[360px]:gap-3 whitespace-nowrap">
-            <button
-              onClick={() => setShowPT(true)}
-              className="bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold py-2 px-3 pointer-coarse:min-h-11 rounded-lg transition-colors"
-            >
-              Lotukerfið
-            </button>
-            <button
-              onClick={onBack}
-              className="bg-warm-200 hover:bg-warm-300 text-warm-700 text-sm font-semibold py-2 px-3 pointer-coarse:min-h-11 rounded-lg transition-colors"
-            >
-              Til baka
-            </button>
-          </div>
-        </div>
+  // The answer is out: after a right answer, or a second wrong one.
+  const known = run.isRight || run.showAnswer;
+  const explanation = !answered
+    ? ''
+    : known
+      ? `${run.isRight ? 'Svarið er' : 'Rétt svar er'} ${answerLabel(p)}.`
+      : conversionSlip(p.slips, p.answer, given ?? 0, MULTI_STEP_METHOD);
 
-        {/* Progress */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-4 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-kvenno-orange h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${(idx / TOTAL_QUESTIONS) * 100}%` }}
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
+      <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg phone-land:max-w-none'}`}>
+        <SectionBar
+          title={title}
+          onBack={onBack}
+          position={{ current: index + 1, total: TOTAL_QUESTIONS }}
+        />
+
+        <div className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+          <PracticeFrame
+            itemKey={String(index)}
+            answered={answered}
+            retries={retries}
+            retryFocus={() => inputRef.current}
+            prompt={
+              <div className="space-y-3 phone:space-y-2">
+                {/* Which way the problem goes. Grey, as every chip that names a task. */}
+                <span
+                  className={`inline-block rounded-full border px-3 py-1 text-xs ${STEP_CHIP.other}`}
+                >
+                  {BADGE[p.type](p.particles)}
+                </span>
+                <p id="molmassi-l3-question" className="text-lg font-semibold text-warm-800">
+                  {p.question}
+                </p>
+              </div>
+            }
+            control={
+              <AnswerField
+                id="molmassi-l3-answer"
+                unit={p.unit}
+                value={input}
+                onChange={(value) => {
+                  setInput(value);
+                  setAlert(null);
+                }}
+                onEnter={afterRetry.guard(check)}
+                inputRef={inputRef}
+                // Not the decimal keypad: most answers here are Avogadro-scale,
+                // and a keypad has no `e`, `×` or `^` to write them with.
+                inputMode="text"
+                placeholder={PLACEHOLDER}
+                readOnly={answered}
+                alert={alert}
+                help={NOTATION_HELP}
+              >
+                <div ref={tableButtonRef}>
+                  <ToolButton onClick={() => setShowPT(true)}>Lotukerfið</ToolButton>
+                </div>
+              </AnswerField>
+            }
+            verdict={
+              answered ? (
+                <div className="space-y-3 phone:space-y-2">
+                  <FeedbackPanel
+                    key={`${index}-${run.attempts}`}
+                    feedback={{ isCorrect: run.isRight, explanation }}
+                    config={{ showExplanation: true }}
+                  />
+                  {/* The worked steps state the answer, so they come with it. */}
+                  {known && (
+                    <div className="rounded-xl border border-warm-200 bg-warm-50 p-4 phone:p-3">
+                      <h2 className="mb-3 font-bold text-warm-700 phone:mb-2">Lausnarleiðin:</h2>
+                      <div className="space-y-3 phone:space-y-2">
+                        {p.steps.map((step, i) => (
+                          <div
+                            key={i}
+                            className="rounded-lg border border-warm-100 bg-white p-3 phone:p-2"
+                          >
+                            <pre className="whitespace-pre-wrap font-sans text-sm text-warm-700">
+                              {step}
+                            </pre>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null
+            }
+            actions={
+              <PracticeActions
+                run={run}
+                onCheck={check}
+                onRetry={() => {
+                  afterRetry.mark();
+                  run.retry();
+                  setRetries((n) => n + 1);
+                }}
+                onNext={() => {
+                  clearItem();
+                  run.next();
+                }}
+                canCheck={input.trim() !== ''}
+              />
+            }
           />
         </div>
-
-        {p && (
-          <div
-            ref={cardRef}
-            className="bg-white rounded-xl shadow-lg p-6 mb-4 card-enter phone:p-4 phone:mb-3"
-          >
-            {/* Type badge */}
-            <div className="mb-4 phone:mb-2">
-              <span
-                className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                  p.type === 'mass-to-particles'
-                    ? 'bg-blue-100 text-blue-700'
-                    : p.type === 'particles-to-mass'
-                      ? 'bg-purple-100 text-purple-700'
-                      : 'bg-teal-100 text-teal-700'
-                }`}
-              >
-                {p.type === 'mass-to-particles'
-                  ? `Massi \u2192 ${capitalize(p.particles)}`
-                  : p.type === 'particles-to-mass'
-                    ? `${capitalize(p.particles)} \u2192 Massi`
-                    : 'Massi \u2192 Mól af atómi'}
-              </span>
-            </div>
-
-            <p
-              ref={questionRef}
-              data-item-start
-              className="text-lg font-semibold text-warm-800 mb-6 phone:mb-3"
-            >
-              {p.question}
-            </p>
-
-            {/* Input */}
-            <div className="max-w-md">
-              <label className="block text-sm font-medium text-warm-600 mb-1">
-                Svar ({p.unit}):
-              </label>
-              <div ref={answerRowRef} className="flex gap-2">
-                {/* No inputMode="decimal" here, deliberately: most answers in this
-                    level are Avogadro-scale, and a phone's decimal keypad has no
-                    `e`, `×` or `^` to write them with. type="text" keeps the comma.
-                    The examples here, in the line below and in the error must not
-                    be answers: they were `1,2e24` and `22,0`, and five of the six
-                    mass-to-molecules problems come to 1,20 × 10²⁴ while CO₂'s
-                    particles-to-mass one comes to 22,0 g. */}
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    setError('');
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      if (submitted) armed(next)();
-                      else submit();
-                    }
-                  }}
-                  enterKeyHint="done"
-                  disabled={submitted}
-                  placeholder="t.d. 2,5e20 eða 12,5"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  className={`flex-1 px-4 py-3 text-lg border-2 rounded-xl focus:outline-none phone:min-w-0 phone:px-3 ${error ? 'border-red-400' : 'border-warm-300 focus:border-kvenno-orange'}`}
-                />
-                {/* Two elements, keyed apart: React would otherwise reuse the
-                    Svara button as Næsta, and the second tap of a double tap
-                    would press it. */}
-                {!submitted ? (
-                  <button
-                    key="check"
-                    onClick={submit}
-                    disabled={!input.trim()}
-                    className="bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white font-bold px-6 py-3 rounded-xl transition-colors phone:shrink-0 phone:px-4"
-                  >
-                    Svara
-                  </button>
-                ) : (
-                  <button
-                    key="next"
-                    onClick={armed(next)}
-                    className="bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-3 rounded-xl transition-colors phone:shrink-0 phone:px-4"
-                  >
-                    {idx + 1 < TOTAL_QUESTIONS ? 'Næsta \u2192' : 'Sjá niðurstöðu'}
-                  </button>
-                )}
-              </div>
-              {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
-              <p className="text-xs text-warm-400 mt-1">
-                Hægt að nota vísisrithátt: 2,5e20, 2,5 × 10^20, eða venjulega tölu
-              </p>
-            </div>
-
-            {/* Feedback + solution */}
-            {/* The verdict and the worked solution: the region focus moves to
-                after Svara. FeedbackPanel keeps its own role="alert". */}
-            {submitted && (
-              <div
-                ref={feedbackRef}
-                tabIndex={-1}
-                role="group"
-                className="mt-6 space-y-4 animate-fade-in-up phone:mt-3 phone:space-y-3"
-              >
-                <FeedbackPanel
-                  feedback={{
-                    isCorrect: correct,
-                    explanation: correct
-                      ? 'Vel gert! Þú reiknaðir öll skrefin rétt.'
-                      : `Rétt svar: ${fmtSci(p.answer)} ${p.unit}`,
-                  }}
-                  config={{
-                    showExplanation: true,
-                    showMisconceptions: false,
-                    showRelatedConcepts: false,
-                    showNextSteps: false,
-                  }}
-                />
-                <div className="bg-warm-50 border border-warm-200 rounded-xl p-4 phone:p-3">
-                  <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">Lausnarleiðin:</h3>
-                  <div className="space-y-3 phone:space-y-2">
-                    {p.steps.map((step, i) => (
-                      <div
-                        key={i}
-                        className="bg-white rounded-lg p-3 border border-warm-100 phone:p-2"
-                      >
-                        <pre className="text-sm text-warm-700 whitespace-pre-wrap font-sans">
-                          {step}
-                        </pre>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
-      {showPT && <PeriodicTable onClose={() => setShowPT(false)} />}
+      {/* The table is the game's own tool: it opens over the page and closes
+          back to the button that opened it. */}
+      {showPT && (
+        <PeriodicTable
+          onClose={() => {
+            setShowPT(false);
+            tableButtonRef.current?.querySelector('button')?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }

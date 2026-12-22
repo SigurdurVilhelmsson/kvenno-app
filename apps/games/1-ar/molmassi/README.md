@@ -26,12 +26,39 @@ card, and the menu sends a student who has done neither Kanna nor Stig 1 to it.
 | 2    | Mól-umbreytingar | An intro, then seven conversion types cycled: g→mól, mól→g, mól→sameindir, sameindir→mól, mól→atóm of one element, mól→L and L→mól of a gas | 10      |
 | 3    | Samþætt æfing    | Two-step problems from a fixed pool of 15: mass→particles, particles→mass, mass→moles of one element                                        | 8       |
 
-Stig 1 grades at an absolute tolerance by difficulty (0,5 / 1,0 / 2,0 g/mól) and, on a wrong answer,
-`diagnoseMistake` in `Level1.tsx` tries one extra or one missing atom of each element and names the
-likely miscount. Stig 2 and 3 grade at 5 % relative. Stig 2 marks itself complete only at 60 of 100;
-Stig 1 and 3 when the student presses `Ljúka stigi` on the summary, at any score.
-A periodic table with atomic masses is available in Stig 1 and 3; it is the student's route to the
-answer, so do not mask it.
+Stig 1 grades at an absolute tolerance by difficulty (0,5 / 1,0 / 2,0 g/mól); Stig 2 and 3 grade
+at 5 % relative. A periodic table with atomic masses is available in Stig 1 and 3 (the grey
+`Lotukerfið` button under the field); it is the student's route to the answer, so do not mask it.
+
+**All three levels are on the shared standard since 2026-12-22** (`docs/game-ux-standard.md`): the
+menu is four `MenuCard`s, each level opens with `SectionBar`, practises on `usePracticeRun`,
+`PracticeFrame`, `PracticeActions` and `FeedbackPanel`, and ends on `ResultScreen`. What that
+means here:
+
+- **Two tries.** A wrong first answer gets a reason and `Reyna aftur` beside `Næsta`; a right
+  second answer counts; a second wrong one prints the answer. The worked sum (Stig 1's breakdown,
+  Stig 2's `Útreikningur`, Stig 3's `Lausnarleiðin`) states the answer, so it comes only once the
+  answer is out.
+- **The first-try reason is worked out from the number given and never prints the answer**
+  (`src/utils/slips.ts`). Stig 1 reads the formula the wrong ways a student does (crystal water
+  left out or counted once, the number after a bracket skipped, subscripts ignored, atomic numbers
+  for masses), then tries one atom too many or too few, then says a near miss is near. Stig 2 and
+  3 carry `slips` on each problem: the numbers the usual mistakes make (a factor the wrong way up,
+  the wrong factor, a step left out), each with its sentence, and a power of ten gone astray.
+  `distinctSlips` drops a slip that lands on the answer or on another slip, and `slips.test.ts`
+  holds every sentence to its number and checks that none prints the answer.
+- **An entry that is no number, or is zero or less, is asked for again** in a `role="alert"` line
+  under the field and is not a try.
+- **A level is recorded as its result screen opens**, at any count, and the menu keeps the best
+  run. That replaced Stig 2's six-of-ten gate and both `Ljúka stigi` buttons (mobile-pass decision
+  42 (c) below is history). Held by `level-recorded.test.tsx`.
+- **No field takes focus as a question opens**, so no keyboard covers the question before it is
+  read: focus is on the prompt, after `Athuga` on the verdict, after `Reyna aftur` in the field.
+  Enter in the field waits 400 ms after `Reyna aftur`, as `Athuga` does (`phone-scroll.test.tsx`).
+- **Stig 2's card of conversion factors has four lines**, the gas factor added: on a replay, which
+  skips the teaching page, nothing on screen gave 22,4 L/mól. In one column the card stands above
+  the question, so the question is against the field when a phone's keyboard is up; on a laptop
+  the question is read first.
 
 ## Before touching it
 
@@ -102,9 +129,10 @@ src/components/KannaViews.tsx      what lies on the balance: screws, nuts, heaps
 src/components/Molvog.tsx          the balance that counts moles, and its Mæliblað
 src/data/kanna.ts                  Kanna's samples, predictions, readouts and sentences, all derived
 src/components/Level1.tsx          teach + molar-mass practice
-src/components/Level2.tsx          intro + seven conversion types
-src/components/Level3.tsx          fixed two-step problem pool
-src/components/CalculationBreakdown.tsx  per-element breakdown shown after Stig 1
+src/components/Level2.tsx          intro + seven conversion types, each with its slips
+src/components/Level3.tsx          fixed two-step problem pool, each with its slips
+src/components/AnswerField.tsx     the one answer field of all three levels, and the grey tool button
+src/components/CalculationBreakdown.tsx  per-element breakdown shown once Stig 1's answer is out
 src/components/PeriodicTable.tsx   the lookup table
 src/data/compounds.ts              29 compounds; molar mass derived, state at STP, dative and
                                    genitive name, ionic or molecular
@@ -113,13 +141,14 @@ src/data/elements.ts               atomic masses, with period, group and categor
 src/data/index.ts                  empty
 src/utils/calculations.ts          breakdown generator, including hydrates
 src/utils/parseAnswer.ts           parseScientificAnswer
-src/__tests__/                     breakdown-sums, compound-names, element-atoms,
-                                   gas-volume, parse-answer, phone-input, utils, and from
-                                   2026-09-23 ionic-particles, level1-teach-and-input,
-                                   level2-feedback, level3-summary, name-cases,
-                                   notation-examples, periodic-table, wording, and from
-                                   2026-10-23 level3-varied-answers, level3-completion, and
-                                   from 2026-12-22 kanna, kanna-screen
+src/utils/slips.ts                 what a first wrong answer is told: formula misreadings, slips
+src/__tests__/                     play.ts (how a test plays the game), breakdown-sums,
+                                   compound-names, element-atoms, gas-volume, parse-answer,
+                                   phone-input, utils, ionic-particles, level1-teach-and-input,
+                                   level2-feedback, name-cases, notation-examples,
+                                   periodic-table, wording, level3-varied-answers, kanna,
+                                   kanna-screen, and from the move to the standard slips,
+                                   second-try, level-results, level-recorded, phone-scroll
 HARVEST.md                         the 2026-08-27 harvest and the parser defect
 LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 that did not ship
 ```
@@ -127,9 +156,8 @@ LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 tha
 ## Open
 
 - **Kanna's wording and choices** await Siggi: `docs/REVIEW-QUEUE.md` C36.
-- **Stig 1 to 3 are not on the shared standard yet** (their own buttons, bars and result screens).
-  The menu holds one `MenuCard` (Kanna) above three hand-written cards until they are moved.
-
+- **The levels' drafted sentences and the choices made in moving them to the standard** await
+  Siggi: `docs/REVIEW-QUEUE.md` C34, Mólhugtakið.
 - **Percent composition** goes into Reynsluformúlur as an Æfa step (Siggi, 2026-11-15), not here.
 - **i18n.** Menu text uses `t()`; the level components are hardcoded Icelandic. Part of the
   platform-wide undecided `useGameI18n` question.
@@ -150,7 +178,9 @@ legend's `Eðallofttegundir` entry left this list: it was ruled `eðalgas` on 20
   `Reyna aftur` beside `Ljúka stigi` at any score and `Til baka í valmynd` below, behind the same
   400 ms guard, and only `Ljúka stigi` records the level, with its `N af 8 rétt`, and returns to the
   menu. A threshold would have made the tick a grade (`level3-completion.test.tsx`;
-  `level3-summary.test.tsx` and `level-results.test.tsx` now press the button).
+  `level3-summary.test.tsx` and `level-results.test.tsx` now press the button). **Replaced
+  2026-12-22:** the level is recorded as the shared result screen opens, at any count, and both
+  test files became `level-recorded.test.tsx`.
 - **Stig 3's mass-to-molecules answers were nearly all the same number** (decision 43, option
   (b)). Five of its six problems (36 g H₂O, 88 g CO₂, 117 g NaCl, 34 g NH₃, 64 g O₂) were two moles
   each, so all five came to 1,20 × 10²⁴, and a student who noticed could answer without
@@ -168,7 +198,7 @@ against the previous commit.
 
 - **Stig 3's summary was unreachable.** The last `Sjá niðurstöðu` called `onComplete`, whose App
   handler also switched to the menu. Level 3's `onComplete` now only records the level
-  (`level3-summary.test.tsx`).
+  (`level3-summary.test.tsx`, since 2026-12-22 `level-recorded.test.tsx`).
 - **Names in sentences take their case from the data** — `nameDative` after `af`, `nameGenitive`
   after `Mólmassi` — and atoms are compound words from `atomWords.ts`. The templates had read
   `af Köfnunarefni`, `af vatn`, `Mólmassi Vatn er`, `Súrefni-atóm` and `súrefni-atómi`. Stig 3's

@@ -1,9 +1,22 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
+import {
+  TITLES,
+  begin,
+  button,
+  check,
+  entryAlert,
+  field,
+  onward,
+  setup,
+  startLevel1,
+  verdict,
+  write,
+} from './play';
 import { Level1 } from '../components/Level1';
 
 /**
@@ -13,17 +26,15 @@ import { Level1 } from '../components/Level1';
  *   `18,015` — the molar mass with oxygen at 15,999, not the 16,00 on the same
  *   screen. A worked sum has to add up to what it shows.
  * - An answer `parseStudentNumber` could not read (`≈ 18`, `abc`) did nothing
- *   at all when Athuga was tapped: no feedback, no message. Stig 2 and 3 say
- *   `Ógilt gildi`; Stig 1 now does too.
- *
- * Queries are scoped to the rendered container (the repo runs `retry: 2`).
+ *   at all when Athuga was tapped: no feedback, no message. It is asked for
+ *   again in a line under the field, and is not a try
+ *   (`docs/game-ux-standard.md`).
  */
 
-afterEach(cleanup);
+setup();
 
 function start() {
-  const rendered = render(<Level1 onBack={vi.fn()} onComplete={vi.fn()} />);
-  return { ui: within(rendered.container), ...rendered };
+  return render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={vi.fn()} />);
 }
 
 function decimals(written: string): number {
@@ -42,36 +53,76 @@ function expectSumsAddUp(text: string) {
   }
 }
 
-describe('Stig 1 teaching examples', () => {
+describe('Stig 1 teaching pages', () => {
+  it('open under the level’s bar and go on with Áfram, Áfram, Byrja', () => {
+    start();
+    expect(screen.getByRole('heading', { level: 1, name: TITLES[1] })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Hvað er mólmassi?' })).toBeTruthy();
+    onward();
+    expect(screen.getByRole('heading', { level: 2, name: 'Dæmi: H₂O (Vatn)' })).toBeTruthy();
+    onward();
+    expect(screen.getByRole('heading', { level: 2, name: 'Dæmi: CO₂ (Koldíoxíð)' })).toBeTruthy();
+    expect(button('Áfram')).toBeNull();
+    begin();
+    expect(field()).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: TITLES[1] })).toBeTruthy();
+  });
+
   it('add up to the totals they print', () => {
-    const { ui, container } = start();
-
-    fireEvent.click(ui.getByRole('button', { name: /Sjáum dæmi/ }));
+    const { container } = start();
+    onward();
     expectSumsAddUp(container.textContent ?? '');
-
-    fireEvent.click(ui.getByRole('button', { name: /Eitt dæmi til/ }));
+    onward();
     expectSumsAddUp(container.textContent ?? '');
   });
 });
 
 describe('Stig 1 answer field', () => {
-  it('says so when an answer cannot be read, instead of doing nothing', () => {
-    const { ui, container } = start();
-    fireEvent.click(ui.getByRole('button', { name: /Sjáum dæmi/ }));
-    fireEvent.click(ui.getByRole('button', { name: /Eitt dæmi til/ }));
-    fireEvent.click(ui.getByRole('button', { name: /byrja æfingar/ }));
+  it('asks again for an answer that cannot be read, instead of doing nothing', () => {
+    start();
+    startLevel1();
 
-    const field = ui.getByRole('textbox');
-    fireEvent.change(field, { target: { value: '≈ 18' } });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-
-    expect(container.textContent).toMatch(/Ógilt gildi\. Skrifaðu tölu/);
-    expect(field.getAttribute('aria-invalid')).toBe('true');
+    write('≈ 18');
+    check();
+    expect(entryAlert()).toMatch(/Ógilt gildi\. Skrifaðu tölu/);
+    expect(field().getAttribute('aria-invalid')).toBe('true');
     // Nothing was graded.
-    expect(ui.queryByText('Útreikningur:', { exact: false })).toBeNull();
+    expect(verdict()).toBeNull();
 
     // Typing again clears it.
-    fireEvent.change(field, { target: { value: '18' } });
-    expect(container.textContent).not.toContain('Ógilt gildi');
+    write('18');
+    expect(entryAlert()).toBeNull();
+    expect(field().getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('asks again for zero, which no molar mass is', () => {
+    start();
+    startLevel1();
+    write('0');
+    check();
+    expect(entryAlert()).toMatch(/stærri en núll/);
+    expect(verdict()).toBeNull();
+  });
+
+  it('spends no try on an entry it cannot read', () => {
+    start();
+    startLevel1();
+    write('abc');
+    check();
+    write('≈ 18');
+    check();
+    // The first number checked is still the first try: it may be tried again.
+    write('5000');
+    check();
+    expect(verdict()).not.toBeNull();
+    expect(button('Reyna aftur')).not.toBeNull();
+  });
+
+  it('does not check an empty field', () => {
+    start();
+    startLevel1();
+    expect((button('Athuga') as HTMLButtonElement).disabled).toBe(true);
+    write('   ');
+    expect((button('Athuga') as HTMLButtonElement).disabled).toBe(true);
   });
 });

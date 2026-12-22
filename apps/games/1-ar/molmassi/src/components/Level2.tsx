@@ -1,17 +1,26 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  VerdictDetail,
+  usePracticeRun,
+} from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import {
   formatDecimal,
   formatScientific,
+  revealSpan,
   shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  useArmedSince,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
+import { AnswerField } from './AnswerField';
 import { atomWord } from '../data/atomWords';
 import {
   AVOGADRO,
@@ -21,6 +30,7 @@ import {
   type Compound,
 } from '../data/compounds';
 import { parseScientificAnswer } from '../utils/parseAnswer';
+import { RELATIVE_TOLERANCE, conversionSlip, distinctSlips, type Slip } from '../utils/slips';
 
 const TOTAL = 10;
 
@@ -45,21 +55,35 @@ export type ConvType =
   | 'gas_volume_to_moles';
 
 export interface Problem {
+  type: ConvType;
   compound: Compound;
   correctAnswer: number;
+  /** The unit the answer is in, named beside the field: `mól`, `g`, `L`, `sameindir`, `atóm`. */
+  unit: string;
   questionText: string;
   solutionFormula: string;
   solutionSteps: string;
+  /** The numbers known mistakes make on this problem, and what each is told on a first try. */
+  slips: Slip[];
 }
 
 interface Level2Props {
+  /** The section's name, as its menu card shows it. */
+  title: string;
   onBack: () => void;
+  /** Called as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
-  onCorrectAnswer?: () => void;
-  onIncorrectAnswer?: () => void;
   /** Whether the student has previously completed this level */
   initialProgress?: boolean;
 }
+
+/** The method the level teaches, for a wrong answer no known mistake makes. */
+export const CONVERSION_METHOD =
+  'Settu upp einingagreiningu: skrifaðu það sem er gefið með einingu sinni og margfaldaðu með umreikningsstuðli þar sem einingin sem á að hverfa er í nefnara.';
+
+/** Why a factor is the wrong way up: the unit that should have cancelled did not. */
+const cancels = (unit: string): string =>
+  `Einingin ${unit} á að styttast út, svo hún þarf að vera í nefnara stuðulsins.`;
 
 function sigfig(n: number, f: number): number {
   if (n === 0) return 0;
@@ -74,6 +98,11 @@ function sigfig(n: number, f: number): number {
  */
 function fmt(n: number): string {
   return Math.abs(n) >= 1e6 ? formatScientific(n, 4) : formatDecimal(sigfig(n, 4));
+}
+
+/** The answer as the verdict prints it, with its unit. */
+export function answerLabel(problem: Problem): string {
+  return `${fmt(problem.correctAnswer)} ${problem.unit}`;
 }
 
 /**
@@ -158,8 +187,21 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
     const m = randRange(5, 500, 5);
     const ans = m / M;
     return {
+      type,
       compound: c,
       correctAnswer: ans,
+      unit: 'mól',
+      slips: distinctSlips(ans, [
+        {
+          value: m * M,
+          reason: `Þú virðist hafa margfaldað með mólmassanum. ${cancels('g')}`,
+        },
+        {
+          value: M / m,
+          reason:
+            'Þú virðist hafa deilt mólmassanum með massanum. Byrjaðu á massanum sem er gefinn.',
+        },
+      ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(m)} g af ${label}?`,
       solutionFormula: 'Einingagreining: g × (1 mól / g) → mól',
       solutionSteps: `${formatDecimal(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${fmt(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
@@ -169,8 +211,21 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
     const n = randRange(0.1, 5.0, 0.1);
     const ans = n * M;
     return {
+      type,
       compound: c,
       correctAnswer: ans,
+      unit: 'g',
+      slips: distinctSlips(ans, [
+        {
+          value: n / M,
+          reason: `Þú virðist hafa deilt með mólmassanum. ${cancels('mól')}`,
+        },
+        {
+          value: n * AVOGADRO,
+          reason:
+            'Þú virðist hafa notað tölu Avogadros. Spurt er um massa, og hann fæst með mólmassanum.',
+        },
+      ]),
       questionText: `Hvað vega ${formatDecimal(n)} mól af ${label} í grömmum?`,
       solutionFormula: 'Einingagreining: mól × (g / 1 mól) → g',
       solutionSteps: `${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${fmt(ans)} g\nEiningin mól styttist út og g verður eftir.`,
@@ -181,8 +236,21 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
     const ans = n * AVOGADRO;
     const particles = particlesOf(c);
     return {
+      type,
       compound: c,
       correctAnswer: ans,
+      unit: particles,
+      slips: distinctSlips(ans, [
+        {
+          value: n / AVOGADRO,
+          reason: `Þú virðist hafa deilt með tölu Avogadros. ${cancels('mól')}`,
+        },
+        {
+          value: n * M,
+          reason:
+            'Þú virðist hafa notað mólmassann. Spurt er um fjölda einda, og hann fæst með tölu Avogadros.',
+        },
+      ]),
       questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} mól af ${label}?`,
       solutionFormula: `Einingagreining: mól × (${particles} / 1 mól) → ${particles}`,
       solutionSteps: `${formatDecimal(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${fmt(ans)} ${particles}\nEiningin mól styttist út.`,
@@ -200,9 +268,30 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
     const element = [...c.elements].sort((a, b) => b.count - a.count)[0];
     const n = randRange(0.1, 5.0, 0.1);
     const ans = n * element.count * AVOGADRO;
+    // `fjölda sameinda`, `í hverri sameind`, `fleiri en sameindirnar`: the cases a sentence needs.
+    const unitWord = c.ionic
+      ? { genitive: 'formúlueininga', each: 'formúlueiningu', definite: 'formúlueiningarnar' }
+      : { genitive: 'sameinda', each: 'sameind', definite: 'sameindirnar' };
     return {
+      type,
       compound: c,
       correctAnswer: ans,
+      unit: 'atóm',
+      slips: distinctSlips(ans, [
+        {
+          value: n * AVOGADRO,
+          reason: `Þú virðist hafa reiknað fjölda ${unitWord.genitive}. Spurt er um atóm eins frumefnis, og formúlan segir hve mörg þau eru í hverri ${unitWord.each}.`,
+        },
+        {
+          value: n * element.count,
+          reason:
+            'Þú virðist hafa reiknað mól af atómunum. Spurt er um fjölda atóma, svo skrefið með tölu Avogadros er eftir.',
+        },
+        {
+          value: (n * AVOGADRO) / element.count,
+          reason: `Þú virðist hafa deilt með fjölda atómanna í formúlunni. Atómin eru fleiri en ${unitWord.definite}, ekki færri.`,
+        },
+      ]),
       questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${formatDecimal(n)} mól af ${label}?`,
       // The first factor turns moles of compound into moles of the element, as
       // the worked line below does. It used to put atoms over moles there too,
@@ -222,8 +311,21 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
       const n = randRange(0.1, 5.0, 0.1);
       const ans = n * STANDARD_MOLAR_VOLUME;
       return {
+        type,
         compound: c,
         correctAnswer: ans,
+        unit: 'L',
+        slips: distinctSlips(ans, [
+          {
+            value: n / STANDARD_MOLAR_VOLUME,
+            reason: `Þú virðist hafa deilt með mólrúmmáli gassins. ${cancels('mól')}`,
+          },
+          {
+            value: n * M,
+            reason:
+              'Þú virðist hafa notað mólmassann. Spurt er um rúmmál gass, og það fæst með mólrúmmáli þess.',
+          },
+        ]),
         questionText: `Hvaða rúmmál taka ${formatDecimal(n)} mól af ${label} við ${STP_LABEL}?`,
         solutionFormula: 'Einingagreining: mól × (L / 1 mól) → L',
         solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${fmt(ans)} L\nEiningin mól styttist út. Þetta gildir aðeins um gas — 22,4 L/mól segir ekkert um fast efni eða vökva.`,
@@ -233,8 +335,21 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
     const volume = randRange(2, 60, 2);
     const ans = volume / STANDARD_MOLAR_VOLUME;
     return {
+      type,
       compound: c,
       correctAnswer: ans,
+      unit: 'mól',
+      slips: distinctSlips(ans, [
+        {
+          value: volume * STANDARD_MOLAR_VOLUME,
+          reason: `Þú virðist hafa margfaldað með mólrúmmáli gassins. ${cancels('L')}`,
+        },
+        {
+          value: volume / M,
+          reason:
+            'Þú virðist hafa notað mólmassann. Hér er gefið rúmmál gass, og það tengist mólum með mólrúmmáli þess.',
+        },
+      ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(volume)} L af ${label} við ${STP_LABEL}?`,
       solutionFormula: 'Einingagreining: L × (1 mól / L) → mól',
       solutionSteps: `${formatDecimal(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${fmt(ans)} mól\nEiningin L styttist út. Þetta gildir aðeins um gas.`,
@@ -245,8 +360,22 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
   const coeff = randRange(0.5, 9.0, 0.5);
   const ans = (coeff * 1e23) / AVOGADRO;
   return {
+    type: 'particles_to_moles',
     compound: c,
     correctAnswer: ans,
+    unit: 'mól',
+    slips: distinctSlips(ans, [
+      {
+        value: coeff * 1e23 * AVOGADRO,
+        reason:
+          'Þú virðist hafa margfaldað með tölu Avogadros. Sameindirnar eiga að styttast út, svo þær þurfa að vera í nefnara stuðulsins.',
+      },
+      {
+        value: AVOGADRO / (coeff * 1e23),
+        reason:
+          'Þú virðist hafa deilt tölu Avogadros með fjölda sameindanna. Byrjaðu á fjöldanum sem er gefinn.',
+      },
+    ]),
     questionText: `Hversu mörg mól eru ${formatDecimal(coeff)} × 10²³ sameindir?`,
     solutionFormula: 'Einingagreining: sameindir × (1 mól / sameindir) → mól',
     solutionSteps: `${formatDecimal(coeff)} × 10²³ sameindir × (1 mól / 6,022 × 10²³ sameindir) = ${fmt(ans)} mól\nEiningin sameindir styttist út.`,
@@ -279,115 +408,99 @@ export function unreadableAnswerMessage(mode: 'decimal' | 'text'): string {
 
 function withinTolerance(user: number, correct: number): boolean {
   if (correct === 0) return Math.abs(user) < 0.001;
-  return Math.abs(user - correct) / Math.abs(correct) <= 0.05;
+  return Math.abs(user - correct) / Math.abs(correct) <= RELATIVE_TOLERANCE;
 }
 
-export function Level2({
-  onBack,
-  onComplete,
-  onCorrectAnswer,
-  onIncorrectAnswer,
-  initialProgress,
-}: Level2Props) {
+/** Nothing this level asks for is zero or less: such an entry is asked for again. */
+export const NOT_POSITIVE = 'Svarið þarf að vera stærra en núll.';
+
+/** How to write a power of ten, under the field of an Avogadro-scale answer. */
+export const NOTATION_HELP = 'Hægt að nota vísisrithátt: 2,5e20, 2,5 × 10^20, eða venjulega tölu';
+
+/**
+ * Stig 2: a teaching page, then ten conversions between grams, moles,
+ * particles and litres of gas (`docs/game-ux-standard.md`, the practice loop).
+ *
+ * A wrong first try is told the slip its number makes (a factor the wrong way
+ * up, the wrong constant, a step left out: each problem carries its own
+ * `slips`), a power of ten gone astray, or the method. It never gives the
+ * answer; the worked line comes with it, after a right answer or a second
+ * wrong one. An entry that is no number is asked for again and is not a try.
+ */
+export function Level2({ title, onBack, onComplete, initialProgress }: Level2Props) {
   const [showIntro, setShowIntro] = useState(!initialProgress);
   useEscapeKey(onBack, showIntro);
   const [problems, setProblems] = useState<Problem[]>(generateAllProblems);
-  const [idx, setIdx] = useState(0);
-  const [input, setInput] = useState('');
-  const [correctCount, setCorrectCount] = useState(0);
-  const [feedback, setFeedback] = useState(false);
-  const [correct, setCorrect] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
-
-  const problem = problems[idx];
+  const run = usePracticeRun(TOTAL);
+  const { index, answered, done } = run;
+  const problem = problems[index];
   const inputMode = answerInputMode(problem.correctAnswer);
 
-  // Intro → practice → results each start at the top on a phone, with the
-  // screen's start focused: the answer field in the practice (it has always
-  // autofocused), the heading otherwise.
+  const [input, setInput] = useState('');
+  // The number the verdict on screen is about.
+  const [given, setGiven] = useState<number | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
+  const [retries, setRetries] = useState(0);
+
+  const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
-  useScreenTop(`${showIntro}:${done}`, { focus: inputRef });
-  // Each new question brings its card back under the top edge on a phone, and
-  // focus goes to the answer field (`data-item-start`), as its autofocus did.
-  const cardRef = useItemTop<HTMLDivElement>(idx);
-  const questionRef = useRef<HTMLParagraphElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After Svara: the question through Næsta if it fits, else the verdict at
-  // the top. Focus moves to the feedback, not to Næsta (design P3).
-  useRevealAfterCommit(feedback, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // A press on Næsta within 400 ms of it appearing is dropped, so a double tap
-  // on Svara cannot skip the feedback; the results buttons likewise.
-  const armed = useArmedAfter(400, `${idx}:${feedback}`);
-  const armedResults = useArmedAfter(400, done);
 
-  const submit = () => {
-    if (feedback) return;
-    const v = parseScientificAnswer(input);
-    if (v === null) {
-      // Say so, as Stig 3 does. Returning silently left a student who typed
-      // `3,5 × 10` tapping Svara with nothing happening at all.
-      setError(unreadableAnswerMessage(inputMode));
+  // The teaching page, the practice and the result each open at the top with
+  // the heading focused, at every width.
+  useScreenTop(`${showIntro}:${done}`, { anyWidth: true });
+
+  // The first item opens with the page at its top. Under a question of three
+  // lines the foot of a small phone then falls across Athuga, so a frame later
+  // the page moves by the least that shows the whole card. A frame later,
+  // because the screen's own move to the top comes after a child's effect.
+  // Every later item is the frame's to show.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const practising = !showIntro && !done;
+  useEffect(() => {
+    if (!practising) return;
+    const frame = requestAnimationFrame(() => revealSpan(cardRef.current, [cardRef.current]));
+    return () => cancelAnimationFrame(frame);
+  }, [practising]);
+
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(run.correctCount, TOTAL);
+  }, [done, run.correctCount]);
+
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // Enter there within 400 ms would check the same answer again.
+  const afterRetry = useArmedSince(400);
+
+  const check = () => {
+    if (answered || !input.trim()) return;
+    const value = parseScientificAnswer(input);
+    if (value === null) {
+      // Half a power of ten (`3,5 × 10`) is refused rather than graded as 3,5.
+      setAlert(unreadableAnswerMessage(inputMode));
       return;
     }
-    setError('');
-    const ok = withinTolerance(v, problem.correctAnswer);
-    setCorrect(ok);
-    setFeedback(true);
-    if (ok) {
-      setCorrectCount((c) => c + 1);
-      onCorrectAnswer?.();
-    } else {
-      onIncorrectAnswer?.();
-    }
-  };
-
-  const next = () => {
-    if (idx + 1 >= TOTAL) {
-      setDone(true);
+    if (value <= 0) {
+      setAlert(NOT_POSITIVE);
       return;
     }
-    setIdx((i) => i + 1);
-    setInput('');
-    setError('');
-    setFeedback(false);
+    setAlert(null);
+    setGiven(value);
+    run.check(withinTolerance(value, problem.correctAnswer));
   };
 
-  const retry = () => {
-    setProblems(generateAllProblems());
-    setIdx(0);
+  const clearItem = () => {
     setInput('');
-    setError('');
-    setCorrectCount(0);
-    setFeedback(false);
-    setDone(false);
+    setGiven(null);
+    setAlert(null);
   };
 
-  // ==================== TEACHING INTRO ====================
+  // ==================== TEACHING ====================
   if (showIntro) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4">
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
         <div className="max-w-lg mx-auto">
-          {/* On a phone the padding is tighter; the layout is unchanged. */}
-          <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3">
-            <div className="flex flex-wrap sm:flex-nowrap justify-between items-center">
-              <button
-                onClick={onBack}
-                className="text-warm-500 hover:text-warm-700 font-semibold text-sm whitespace-nowrap pointer-coarse:py-3 pointer-coarse:-my-3"
-              >
-                ← Til baka
-              </button>
-              <h1 className="order-last basis-full mt-1 sm:order-none sm:basis-auto sm:mt-0 text-lg font-bold text-warm-800">
-                Mól-umbreytingar — Kennsla
-              </h1>
-              <span className="text-sm text-warm-500 whitespace-nowrap">Stig 2</span>
-            </div>
-          </div>
+          <SectionBar title={title} onBack={onBack} />
 
           <div className="bg-white rounded-xl shadow-lg p-6 space-y-5 phone:p-4 phone:space-y-4">
             {/* What is a mole? */}
@@ -453,9 +566,9 @@ export function Level2({
             </div>
 
             {/* Worked example */}
-            <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4">
-              <h3 className="font-bold text-green-800 mb-2">Dæmi: Vatn (H₂O)</h3>
-              <p className="text-green-700 text-sm mb-3">
+            <div className="bg-teal-50 border-2 border-teal-200 rounded-xl p-4">
+              <h3 className="font-bold text-teal-800 mb-2">Dæmi: Vatn (H₂O)</h3>
+              <p className="text-teal-700 text-sm mb-3">
                 Mólmassi vatns er 18,02 g/mól. Það þýðir að 18,02 g af vatni er nákvæmlega 1 mól.
               </p>
               <div className="bg-white rounded-lg p-3 space-y-2">
@@ -469,10 +582,11 @@ export function Level2({
             </div>
 
             <button
+              type="button"
               onClick={() => setShowIntro(false)}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
+              className="w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600"
             >
-              Byrja æfingar →
+              Byrja
             </button>
           </div>
         </div>
@@ -480,213 +594,149 @@ export function Level2({
     );
   }
 
-  // ==================== SUMMARY SCREEN ====================
+  // ==================== RESULT ====================
   if (done) {
-    // Still six of ten to finish the level, as it was at 60 of 100 points:
-    // only the points went (decision 1 (b)), not the threshold.
-    const passed = correctCount >= 6;
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4">
-        <div className="max-w-lg mx-auto">
-          <div className="bg-white rounded-xl shadow-lg p-8 text-center">
-            <div className="text-5xl mb-4">{passed ? '🎉' : '📚'}</div>
-            <h2 className="text-2xl font-bold text-warm-800 mb-2">
-              {passed ? 'Vel gert!' : 'Haltu áfram að æfa!'}
-            </h2>
-            <p className="text-warm-600 mb-6">
-              Þú svaraðir {correctCount} af {TOTAL} rétt
-            </p>
-            <div className="h-3 bg-warm-200 rounded-full overflow-hidden mb-6">
-              <div
-                className={`h-full transition-all duration-700 ${passed ? 'bg-green-500' : 'bg-kvenno-orange'}`}
-                style={{ width: `${(correctCount / TOTAL) * 100}%` }}
-              />
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={armedResults(retry)}
-                className="bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-6 rounded-xl transition-colors"
-              >
-                Reyna aftur
-              </button>
-              {passed && (
-                <button
-                  onClick={armedResults(() => onComplete(correctCount, TOTAL))}
-                  className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-xl transition-colors"
-                >
-                  Ljúka stigi →
-                </button>
-              )}
-            </div>
-            <button
-              onClick={armedResults(onBack)}
-              className="mt-4 text-warm-500 hover:text-warm-700 font-semibold py-2 pointer-coarse:min-h-11"
-            >
-              ← Til baka í valmynd
-            </button>
-          </div>
-        </div>
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
+        <ResultScreen
+          title={title}
+          correct={run.correctCount}
+          total={TOTAL}
+          onMenu={onBack}
+          onAgain={() => {
+            setProblems(generateAllProblems());
+            clearItem();
+            run.restart();
+          }}
+        />
       </div>
     );
   }
+
+  // ==================== PRACTICE ====================
+  // The answer is out: after a right answer, or a second wrong one.
+  const known = run.isRight || run.showAnswer;
+  const explanation = !answered
+    ? ''
+    : known
+      ? `${run.isRight ? 'Svarið er' : 'Rétt svar er'} ${answerLabel(problem)}.`
+      : conversionSlip(problem.slips, problem.correctAnswer, given ?? 0, CONVERSION_METHOD);
+
+  const question = (
+    <p id="molmassi-l2-question" className="text-lg font-medium text-warm-800">
+      {problem.questionText}
+    </p>
+  );
+  // The conversion factors: a scaffold, so they stay beside the question.
+  const factors = (
+    <div className="rounded-xl border border-warm-200 bg-warm-50 p-3 phone:p-2">
+      <h2 className="mb-2 text-center text-xs font-normal text-warm-600 phone:mb-1">
+        Einingagreining — umreikningsstuðlar
+      </h2>
+      <div className="space-y-1 text-center font-mono text-sm text-warm-700">
+        <div>
+          g → mól: margfaldaðu með{' '}
+          <span className="whitespace-nowrap font-bold">(1 mól / M g)</span>
+        </div>
+        <div>
+          mól → g: margfaldaðu með{' '}
+          <span className="whitespace-nowrap font-bold">(M g / 1 mól)</span>
+        </div>
+        <div>
+          mól → sameindir: margfaldaðu með{' '}
+          <span className="whitespace-nowrap font-bold">(6,022×10²³ / 1 mól)</span>
+        </div>
+        <div>
+          mól → L af gasi við STP: margfaldaðu með{' '}
+          <span className="whitespace-nowrap font-bold">
+            ({formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól)
+          </span>
+        </div>
+      </div>
+      <p className="mt-2 text-center text-xs text-warm-600 phone:mt-1">
+        M = mólmassi (g/mól) — einingin sem á að hverfa fer í nefnara
+      </p>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4">
-      <div className="max-w-lg mx-auto phone-land:max-w-none">
-        {/* Header. On a phone the subtitle is kept for screen readers, and the
-            progress bar is thinner. No running score (decision 1 (b)): the
-            count of right answers comes at the end. */}
-        <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3">
-          <div className="phone:min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-warm-800 phone:text-base">
-              Mól-umbreytingar - Stig 2
-            </h1>
-            <p className="text-sm text-warm-600 phone:sr-only">Massi, mól og sameindir</p>
-          </div>
-          <div className="mt-3 phone:mt-2">
-            <div className="text-xs text-warm-500 mb-1">
-              Dæmi {idx + 1}/{TOTAL}
-            </div>
-            <div className="h-2 bg-warm-200 rounded-full overflow-hidden phone:h-1.5">
-              <div
-                className="h-full bg-kvenno-orange transition-all duration-500"
-                style={{ width: `${((idx + 1) / TOTAL) * 100}%` }}
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
+      <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg phone-land:max-w-none'}`}>
+        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total: TOTAL }} />
+
+        <div ref={cardRef} className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+          <PracticeFrame
+            itemKey={String(index)}
+            answered={answered}
+            retries={retries}
+            retryFocus={() => inputRef.current}
+            prompt={
+              <div className="space-y-3 phone:space-y-2">
+                {/* In one column the question stands against the field, with the
+                    conversion factors above it: a phone's keyboard leaves room
+                    for the question, the field and the foot of the card. On a
+                    laptop the question is read first. */}
+                {wide && question}
+                {factors}
+                {!wide && question}
+              </div>
+            }
+            control={
+              <AnswerField
+                id="molmassi-l2-answer"
+                unit={problem.unit}
+                value={input}
+                onChange={(value) => {
+                  setInput(value);
+                  setAlert(null);
+                }}
+                onEnter={afterRetry.guard(check)}
+                inputRef={inputRef}
+                inputMode={inputMode}
+                placeholder={inputMode === 'text' ? 't.d. 2,5e20' : ''}
+                readOnly={answered}
+                alert={alert}
+                help={inputMode === 'text' ? NOTATION_HELP : undefined}
               />
-            </div>
-          </div>
-        </div>
-
-        {/* On a phone on its side: the conversion factors on the left, the
-            question and its feedback on the right. The two groups are plain
-            blocks, so nothing moves anywhere else. */}
-        <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-3 phone-land:items-start">
-          {/* Dimensional analysis reference — a scaffold, so it stays in view. */}
-          <div className="bg-white/80 border border-warm-200 rounded-xl p-3 mb-4 phone:py-2 phone:mb-3">
-            <div className="text-center text-xs text-warm-500 mb-2 phone:mb-1">
-              Einingagreining — umreikningsstuðlar
-            </div>
-            <div className="text-sm font-mono text-warm-700 space-y-1 text-center">
-              <div>
-                g → mól: margfaldaðu með{' '}
-                <span className="font-bold whitespace-nowrap">(1 mól / M g)</span>
-              </div>
-              <div>
-                mól → g: margfaldaðu með{' '}
-                <span className="font-bold whitespace-nowrap">(M g / 1 mól)</span>
-              </div>
-              <div>
-                mól → sameindir: margfaldaðu með{' '}
-                <span className="font-bold whitespace-nowrap">(6,022×10²³ / 1 mól)</span>
-              </div>
-            </div>
-            <div className="text-center text-xs text-warm-400 mt-2 phone:mt-1">
-              M = mólmassi (g/mól) — einingin sem á að hverfa fer í nefnara
-            </div>
-          </div>
-
-          {/* Question card */}
-          <div
-            ref={cardRef}
-            className="bg-white rounded-xl shadow-lg p-3 min-[360px]:p-4 sm:p-6 mb-4 phone:mb-3"
-            key={idx}
-          >
-            <p
-              ref={questionRef}
-              id="molmassi-l2-question"
-              className="text-lg text-warm-800 font-medium mb-6 phone:mb-3"
-            >
-              {problem.questionText}
-            </p>
-
-            {!feedback && (
-              <div className="flex gap-3">
-                <input
-                  ref={inputRef}
-                  data-item-start
-                  type="text"
-                  inputMode={inputMode}
-                  enterKeyHint="done"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    setError('');
-                  }}
-                  onKeyDown={(e) => e.key === 'Enter' && submit()}
-                  placeholder="Svar..."
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  autoFocus
-                  aria-invalid={error ? true : undefined}
-                  className={`flex-1 border-2 ${error ? 'border-red-400' : 'border-warm-200 focus:border-kvenno-orange'} rounded-xl px-4 py-3 text-lg outline-none transition-colors phone:min-w-0 phone:px-3`}
-                />
-                <button
-                  key="check"
-                  onClick={submit}
-                  disabled={!input.trim()}
-                  className="bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:opacity-40 text-white font-bold px-6 py-3 rounded-xl transition-colors phone:shrink-0 phone:px-4"
-                >
-                  Svara
-                </button>
-              </div>
-            )}
-            {!feedback && error && <p className="text-red-600 text-sm mt-1">{error}</p>}
-            {!feedback && inputMode === 'text' && (
-              <p className="text-xs text-warm-500 mt-2">
-                Hægt að nota vísisrithátt: 2,5e20, 2,5 × 10^20, eða venjulega tölu
-              </p>
-            )}
-
-            {feedback && (
-              <div className="mt-2 space-y-3">
-                {/* The verdict and the worked solution: the region focus moves
-                    to after Svara. FeedbackPanel keeps its own role="alert". */}
-                <div ref={feedbackRef} tabIndex={-1} role="group" className="space-y-3">
+            }
+            verdict={
+              answered ? (
+                <div className="space-y-3 phone:space-y-2">
                   <FeedbackPanel
-                    feedback={{
-                      isCorrect: correct,
-                      explanation: `${problem.solutionFormula}\n${problem.solutionSteps}`,
-                      misconception: correct
-                        ? undefined
-                        : 'Notaðu einingagreiningu: settu eininguna sem á að hverfa í nefnara umreikningsstuðulsins.',
-                    }}
-                    config={{
-                      showExplanation: true,
-                      showMisconceptions: true,
-                      showRelatedConcepts: false,
-                      showNextSteps: false,
-                      // The same worked solution is printed in full just below, so
-                      // "Af hverju?" starts closed rather than showing it twice.
-                      defaultExpanded: false,
-                    }}
+                    key={`${index}-${run.attempts}`}
+                    feedback={{ isCorrect: run.isRight, explanation }}
+                    config={{ showExplanation: true }}
                   />
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
-                    <p className="font-semibold mb-1">Útreikningur:</p>
-                    <p className="font-mono">{problem.solutionFormula}</p>
-                    {/* The steps end on a line of their own saying which unit cancels. */}
-                    <p className="font-mono whitespace-pre-line">{problem.solutionSteps}</p>
-                  </div>
+                  {/* The worked line states the answer, so it comes with it. */}
+                  {known && (
+                    <VerdictDetail>
+                      <p className="mb-1 font-semibold">Útreikningur:</p>
+                      <p className="font-mono">{problem.solutionFormula}</p>
+                      {/* The steps end on a line of their own saying which unit cancels. */}
+                      <p className="whitespace-pre-line font-mono">{problem.solutionSteps}</p>
+                    </VerdictDetail>
+                  )}
                 </div>
-                <button
-                  key="next"
-                  ref={nextRef}
-                  onClick={armed(next)}
-                  className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-                >
-                  {idx + 1 < TOTAL ? 'Næsta dæmi →' : 'Sjá niðurstöður →'}
-                </button>
-              </div>
-            )}
-          </div>
+              ) : null
+            }
+            actions={
+              <PracticeActions
+                run={run}
+                onCheck={check}
+                onRetry={() => {
+                  afterRetry.mark();
+                  run.retry();
+                  setRetries((n) => n + 1);
+                }}
+                onNext={() => {
+                  clearItem();
+                  run.next();
+                }}
+                canCheck={input.trim() !== ''}
+              />
+            }
+          />
         </div>
-
-        <button
-          onClick={onBack}
-          className="w-full text-warm-500 hover:text-warm-700 font-semibold py-2 pointer-coarse:min-h-11"
-        >
-          ← Til baka í valmynd
-        </button>
       </div>
     </div>
   );
