@@ -21,6 +21,7 @@ import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
   parseStudentNumber,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -332,7 +333,12 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
   }));
   const picked = options.find((option) => option.id === chosen) ?? null;
 
-  const handleCheck = () => {
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it, nor Enter in the field, where
+  // focus goes after "Reyna aftur". A typed answer stays for the second try, so the screen
+  // drops a check within 400 ms of "Reyna aftur" itself: it would spend that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
     if (answered) return;
     if (!isNumeric(item)) {
       if (picked) run.check(picked.correct);
@@ -346,7 +352,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
     setInvalid(null);
     setSlip(numberSlip(item, value));
     run.check(closeTo(value, numericAnswer(item), toleranceOf(item)));
-  };
+  });
   const clearItem = () => {
     setTyped('');
     setChosen(null);
@@ -356,6 +362,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
   };
   // A typed answer stays for the second try, to be corrected; a choice is cleared.
   const handleRetry = () => {
+    afterRetry.mark();
     run.retry();
     setChosen(null);
     setRetrying(true);

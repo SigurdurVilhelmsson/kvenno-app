@@ -129,6 +129,28 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
+  it('Enter within 400 ms of "Reyna aftur" spends no try on the answer just marked wrong', () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    start();
+    fireEvent.change(screen.getByLabelText(/^Svar í/), { target: { value: '24,3' } });
+    check();
+    now += 500;
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+
+    // The second Enter of a double press lands in the field, which keeps what was typed.
+    now += 150;
+    fireEvent.keyDown(screen.getByLabelText(/^Svar í/), { key: 'Enter' });
+    expect(screen.queryByText('Rangt')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+    expect(screen.queryByText('Rangt')).toBeNull();
+
+    now += 400;
+    fireEvent.keyDown(screen.getByLabelText(/^Svar í/), { key: 'Enter' });
+    expect(screen.getByText('Rangt')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
   it('a second wrong number prints the answer, the working and the source', () => {
     start();
     fireEvent.change(screen.getByLabelText(/^Svar í/), { target: { value: '24,3' } });

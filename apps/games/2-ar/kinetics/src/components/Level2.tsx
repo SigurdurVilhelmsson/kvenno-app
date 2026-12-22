@@ -12,6 +12,7 @@ import {
 import {
   formatDecimal,
   parseStudentNumber,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -119,11 +120,17 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     setShowHint(false);
     setRetrying(false);
   };
-  const handleCheck = () => {
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it, nor Enter in the field. The
+  // answer stays for the second try, so the screen drops a check within 400 ms of
+  // "Reyna aftur" itself: it would spend the second try on the answer just marked wrong.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
     if (answerComplete) run.check(aCorrect && bCorrect && kCorrect);
-  };
+  });
   // The answer stays as the student left it: a second try starts from the attempt.
   const handleRetry = () => {
+    afterRetry.mark();
     run.retry();
     setRetrying(true);
   };

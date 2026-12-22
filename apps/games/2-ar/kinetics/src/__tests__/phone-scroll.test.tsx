@@ -267,6 +267,29 @@ describe('Stig 2', () => {
     expect(focused()?.getAttribute('aria-labelledby')).toBe('kinetics-l2-orders');
     expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(2);
   });
+
+  it('Athuga drops a press within 400 ms of "Reyna aftur", so a double press spends no try', () => {
+    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
+    for (const row of container.querySelectorAll('.space-y-4 > div')) {
+      fireEvent.click(row.querySelector('button')!);
+    }
+    press(view.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+
+    // The answer is still the one marked wrong, and Athuga is live again.
+    clock += 150;
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(view.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(view.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    clock += 400;
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
+    expect(view.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
 });
 
 describe('Stig 3', () => {
