@@ -850,8 +850,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           wait: 300,
         },
+        // The first question is drawn at random here. A count has a number field, an
+        // average mass a decimal text field, and an identify question the table's cells.
         {
-          css: 'input[type=number], button.element-cell:not([disabled])',
+          css: 'input[type=number], input[inputmode=decimal], button.element-cell:not([disabled])',
         },
         {
           press: '9',
