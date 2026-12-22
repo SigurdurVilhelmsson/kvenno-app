@@ -9,13 +9,15 @@
  *   task or problem whose top has scrolled away comes back, and feedback that
  *   ran past the bottom edge is brought up. Nothing else moves the page there.
  * - On a phone, a commit brings in as much as fits through the next button.
- * - Focus never falls to `<body>`: after a commit it goes to the feedback,
- *   never to the next button; after a problem change, to the new problem;
- *   after a Skilja step, to the new step; back on the menu, to the next phase
- *   not yet done. Where the next thing is a number to type, a phone focuses
- *   the field.
- * - Each next button ignores a press within 400 ms of appearing, so a double
- *   tap on the commit cannot skip the feedback.
+ * - Focus never falls to `<body>`: after a check it goes to the verdict,
+ *   never to the next button; after "Reyna aftur", back to the control; after
+ *   a problem change, to the new problem; after a Skilja step, to the new
+ *   step; on a new screen, to its heading; back on the menu, to the next
+ *   section not yet done. Where the next thing is a number to type and the
+ *   step before it was right, a phone focuses the field.
+ * - Each button a press brings in ignores a press within 400 ms of appearing,
+ *   so a double tap on Athuga cannot skip the verdict, and one on "Reyna
+ *   aftur" cannot spend the second try.
  *
  * jsdom lays nothing out, so every element reports the same box: `top` to
  * `top + 100`, in a 640 px tall window with no sticky header.
@@ -26,11 +28,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
+import {
+  BACKWARD,
+  choose,
+  DIRECTION_LABEL,
+  FORWARD,
+  playBeitaProblem,
+  RULE_NO,
+  typeScientific,
+} from './play';
 import App from '../App';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { SkiljaScreen } from '../components/SkiljaScreen';
+import { BEITA_PROBLEMS, DIRECTION_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 
 let top = 100;
 let phone = true;
@@ -96,22 +108,33 @@ const button = (name: string) => screen.getByRole('button', { name });
 const groupName = (el: HTMLElement | null) =>
   document.getElementById(el?.getAttribute('aria-labelledby') ?? '')?.textContent;
 
+/** The verdict panel inside the group focus moved to: `Rétt!` or `Rangt`, and the reason. */
+const verdictIn = (el: HTMLElement | null) => {
+  expect(el?.getAttribute('role')).toBe('group');
+  expect(el?.getAttribute('aria-label')).toBe('Niðurstaða');
+  return el?.querySelector('.feedback-panel')?.textContent ?? '';
+};
+const panel = () => document.querySelector('.feedback-panel');
+/** Where the bar says the student is. */
+const at = (n: number) => screen.getByLabelText(new RegExp(`^${n} af `));
+
 describe('the menu', () => {
-  it('opens a phase at its heading, goes on from Kanna to Skilja, and comes back to the next phase not yet done', () => {
+  it('opens a section at its heading, goes on from Kanna to Skilja, and comes back to the next section not yet done', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
-    expect(focused()?.tagName).toBe('H2');
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Kanna');
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
 
     for (const name of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
       fireEvent.click(button(name));
     }
     later();
-    fireEvent.click(button('Áfram í Skilja'));
-    expect(focused()?.tagName).toBe('H2');
-    expect(focused()?.textContent).toMatch(/Skilja/);
+    fireEvent.click(button('Áfram'));
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Skilja');
 
-    fireEvent.click(screen.getAllByRole('button', { name: /Til baka/ })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-phase-card')).toBe('skilja');
   });
 });
@@ -131,16 +154,16 @@ describe('Kanna', () => {
     expect(scrollBy).toHaveBeenCalled();
   });
 
-  it('ignores "Áfram í Skilja" pressed at once after the fourth mixture', () => {
+  it('ignores "Áfram" pressed at once after the fourth mixture', () => {
     const onComplete = vi.fn();
     render(<KannaScreen onComplete={onComplete} onBack={vi.fn()} />);
     for (const name of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
       fireEvent.click(button(name));
     }
-    fireEvent.click(button('Áfram í Skilja'));
+    fireEvent.click(button('Áfram'));
     expect(onComplete).not.toHaveBeenCalled();
     later();
-    fireEvent.click(button('Áfram í Skilja'));
+    fireEvent.click(button('Áfram'));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
@@ -149,67 +172,99 @@ describe('Skilja', () => {
   it('moves focus to each new step, and a double press moves on only once', () => {
     render(<SkiljaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     later();
-    fireEvent.click(button('Næsta'));
-    fireEvent.click(button('Næsta'));
+    fireEvent.click(button('Áfram'));
+    fireEvent.click(button('Áfram'));
     expect(focused()?.tagName).toBe('SECTION');
     expect(focused()?.textContent).toContain('Fast efni og hreinn vökvi');
+    expect(at(2)).toBeTruthy();
   });
 
-  it('makes "Áfram í Æfa" a new element, not "Næsta" relabelled', () => {
+  it('makes "Byrja" a new element, not "Áfram" relabelled', () => {
     const onComplete = vi.fn();
     render(<SkiljaScreen onComplete={onComplete} onBack={vi.fn()} />);
     for (let i = 0; i < 3; i++) {
       later();
-      fireEvent.click(button('Næsta'));
+      fireEvent.click(button('Áfram'));
     }
     later();
-    const lastNext = button('Næsta');
-    fireEvent.click(lastNext);
-    expect(lastNext.isConnected).toBe(false);
-    fireEvent.click(button('Áfram í Æfa'));
+    const lastOnward = button('Áfram');
+    fireEvent.click(lastOnward);
+    expect(lastOnward.isConnected).toBe(false);
+    fireEvent.click(button('Byrja'));
     expect(onComplete).not.toHaveBeenCalled();
+    later();
+    fireEvent.click(button('Byrja'));
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('Æfa', () => {
-  it('moves focus to the feedback after Athuga, not to "Næsta dæmi"', () => {
+  const open = (task?: string) => {
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    if (task) fireEvent.click(button(task));
+  };
+  /** One species switched on, so there is a choice to check. */
+  const pickOne = () => fireEvent.click(screen.getAllByRole('button', { pressed: false })[0]);
+
+  it('moves focus to the verdict after Athuga, not to "Næsta"', () => {
+    open();
+    pickOne();
     fireEvent.click(button('Athuga'));
     const group = focused();
-    expect(group?.getAttribute('role')).toBe('group');
-    expect(groupName(group)).toMatch(/^(Rétt|Ekki alveg)\.$/);
-    expect(group?.contains(button('Næsta dæmi'))).toBe(true);
-    expect(group).not.toBe(button('Næsta dæmi'));
+    expect(verdictIn(group)).toMatch(/Rétt!|Rangt/);
+    expect(group).not.toBe(button('Næsta'));
+    expect(group?.contains(button('Næsta'))).toBe(false);
   });
 
-  it('ignores "Næsta dæmi" pressed at once, then opens the next problem focused', () => {
-    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+  it('ignores "Næsta" pressed at once, then opens the next problem focused', () => {
+    open();
+    pickOne();
     fireEvent.click(button('Athuga'));
-    fireEvent.click(button('Næsta dæmi'));
-    expect(screen.getByText(/Dæmi 1 af/)).toBeTruthy();
+    fireEvent.click(button('Næsta'));
+    expect(at(1)).toBeTruthy();
     later();
-    fireEvent.click(button('Næsta dæmi'));
-    expect(screen.getByText(/Dæmi 2 af/)).toBeTruthy();
+    fireEvent.click(button('Næsta'));
+    expect(at(2)).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
   });
 
-  it('on a phone, brings the feedback through "Næsta dæmi" into view', () => {
+  it('on a phone, brings the verdict through "Næsta" into view', () => {
     top = 600;
-    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    open();
+    pickOne();
     fireEvent.click(button('Athuga'));
     expect(scrollBy).toHaveBeenCalled();
   });
 
-  it('in Spá fyrir um stefnu, moves focus to the feedback', () => {
-    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(button('Spá fyrir um stefnu'));
-    fireEvent.click(button('Þegar í jafnvægi'));
-    expect(groupName(focused())).toMatch(/^(Rétt|Rangt)\.$/);
+  it('in Spá fyrir um stefnu, moves focus to the verdict', () => {
+    open('Spá fyrir um stefnu');
+    choose('Þegar í jafnvægi');
+    fireEvent.click(button('Athuga'));
+    expect(verdictIn(focused())).toMatch(/Rétt!|Rangt/);
+  });
+
+  it('gives the choice back after "Reyna aftur", with focus on the options', () => {
+    const wrong = DIRECTION_PROBLEMS[0].direction === 'afram' ? 'afturabak' : 'afram';
+    open('Spá fyrir um stefnu');
+    choose(DIRECTION_LABEL[wrong]);
+    fireEvent.click(button('Athuga'));
+    expect(verdictIn(focused())).toContain('Rangt');
+    // The second tap of a double tap on Athuga lands where "Reyna aftur" came in.
+    fireEvent.click(button('Reyna aftur'));
+    expect(panel()).not.toBeNull();
+    later();
+    fireEvent.click(button('Reyna aftur'));
+    expect(panel()).toBeNull();
+    expect(focused()?.getAttribute('role')).toBe('radiogroup');
+    // The choice is cleared, so nothing is checked until a new one is made.
+    expect(
+      screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')
+    ).toBe(true);
+    expect((button('Athuga') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('in Kc yfir í Kp, leaves focus in the fields after an empty check', () => {
-    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(button('Kc yfir í Kp'));
+    open('Kc yfir í Kp');
     const field = screen.getByLabelText('Tala');
     field.focus();
     fireEvent.click(button('Athuga'));
@@ -218,127 +273,220 @@ describe('Æfa', () => {
   });
 
   it('in Kc yfir í Kp, checks on Enter in the power of ten', () => {
-    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(button('Kc yfir í Kp'));
+    open('Kc yfir í Kp');
     fireEvent.change(screen.getByLabelText('Tala'), { target: { value: '9,9' } });
     fireEvent.keyDown(screen.getByLabelText('Tala'), { key: 'Enter' });
     expect(focused()).toBe(screen.getByLabelText('Veldisvísir'));
     fireEvent.change(screen.getByLabelText('Veldisvísir'), { target: { value: '9' } });
     fireEvent.keyDown(screen.getByLabelText('Veldisvísir'), { key: 'Enter' });
-    expect(groupName(focused())).toMatch(/stemm/);
+    expect(verdictIn(focused())).toMatch(/Rangt.*stemm/);
+  });
+
+  it('in Kc yfir í Kp, a double tap on "Reyna aftur" does not spend the second try', () => {
+    // What was typed is kept, and Athuga comes back where "Reyna aftur" stood:
+    // unguarded, the second tap checked the same wrong number again and the
+    // answer was printed without a second try.
+    open('Kc yfir í Kp');
+    typeScientific(KP_PROBLEMS[0].kp * 7);
+    fireEvent.click(button('Athuga'));
+    expect(verdictIn(focused())).toContain('Rangt');
+    later();
+    fireEvent.click(button('Reyna aftur'));
+    expect(focused()).toBe(screen.getByLabelText('Tala'));
+    fireEvent.click(button('Athuga'));
+    expect(panel(), 'the second tap checked the kept answer').toBeNull();
+    expect(document.body.textContent).not.toContain('Rétt svar');
+    // The second try is still there to be used.
+    later();
+    fireEvent.click(button('Athuga'));
+    expect(verdictIn(focused())).toContain('Rétt svar: Kp =');
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   describe('Tengd jafnvægi', () => {
-    const open = () => {
-      render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-      fireEvent.click(button('Tengd jafnvægi'));
+    // The first equation is the target once it is turned round.
+    const openCoupled = () => {
+      open('Tengd jafnvægi');
+      later();
+    };
+    const checkEquation = () => {
+      fireEvent.click(button('Athuga'));
+      later();
     };
 
-    it('focuses the message when the equation is not the target yet', () => {
-      open();
-      fireEvent.click(button('Athuga jöfnuna'));
-      expect(focused()?.textContent).toContain('ekki markjafnan enn');
+    it('focuses the verdict when the equation is not the target yet, with no way on', () => {
+      openCoupled();
+      fireEvent.click(button('Athuga'));
+      expect(verdictIn(focused())).toContain('ekki markjafnan enn');
+      expect(button('Reyna aftur')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
     });
 
     it('on a phone, focuses the number field once the equation matches', () => {
-      open();
+      openCoupled();
       fireEvent.click(button('Snúa við'));
-      fireEvent.click(button('Athuga jöfnuna'));
+      fireEvent.click(button('Athuga'));
       expect(focused()).toBe(screen.getByLabelText('Tala'));
     });
 
     it('on a desktop window, focuses the verdict on the equation instead', () => {
       phone = false;
-      open();
+      openCoupled();
       fireEvent.click(button('Snúa við'));
-      fireEvent.click(button('Athuga jöfnuna'));
-      expect(focused()?.textContent).toMatch(/^Jafnan stemmir/);
+      fireEvent.click(button('Athuga'));
+      expect(verdictIn(focused())).toMatch(/Rétt!.*Jafnan stemmir/);
     });
 
     it('on a phone, folds each given’s buttons into one line once they are locked', () => {
-      open();
+      openCoupled();
       fireEvent.click(button('Snúa við'));
-      fireEvent.click(button('Athuga jöfnuna'));
+      fireEvent.click(button('Athuga'));
       expect(screen.queryByRole('button', { name: 'Snúa við' })).toBeNull();
       expect(screen.getByText('Snúa við')).toBeTruthy();
     });
 
-    it('ignores "Sýna svarið" pressed at once after a wrong constant', () => {
-      open();
-      fireEvent.click(button('Snúa við'));
-      fireEvent.click(button('Athuga jöfnuna'));
-      fireEvent.change(screen.getByLabelText('Tala'), { target: { value: '9,9' } });
-      fireEvent.change(screen.getByLabelText('Veldisvísir'), { target: { value: '9' } });
+    it('does not check the equation again on a double tap on "Reyna aftur"', () => {
+      openCoupled();
+      checkEquation();
+      fireEvent.click(button('Reyna aftur'));
+      // The operations stand as they were, and Athuga is back under the finger.
+      expect(focused()).toBe(button('Snúa við'));
+      fireEvent.click(button('Athuga'));
+      expect(panel(), 'the second tap spent the second try').toBeNull();
+      expect(screen.queryByLabelText('Tala')).toBeNull();
+    });
+
+    it('after a second wrong equation, focuses the verdict that says the operations are set', () => {
+      openCoupled();
+      checkEquation();
+      fireEvent.click(button('Reyna aftur'));
       later();
       fireEvent.click(button('Athuga'));
-      fireEvent.click(button('Sýna svarið og halda áfram'));
-      expect(screen.queryByText('Næsta dæmi')).toBeNull();
+      // Not the field: the student reads what was done for them first.
+      expect(verdictIn(focused())).toContain('Réttu aðgerðirnar eru nú valdar');
+      expect(screen.getByLabelText('Tala')).toBeTruthy();
+    });
+
+    it('ignores "Reyna aftur" pressed at once after a wrong constant, then gives the field back', () => {
+      openCoupled();
+      fireEvent.click(button('Snúa við'));
+      checkEquation();
+      fireEvent.change(screen.getByLabelText('Tala'), { target: { value: '9,9' } });
+      fireEvent.change(screen.getByLabelText('Veldisvísir'), { target: { value: '9' } });
+      fireEvent.click(button('Athuga'));
+      expect(verdictIn(focused())).toContain('Rangt');
+      fireEvent.click(button('Reyna aftur'));
+      expect(panel(), 'the second tap of a double tap took the verdict away').not.toBeNull();
       later();
-      fireEvent.click(button('Sýna svarið og halda áfram'));
-      expect(groupName(focused())).toMatch(/^K = /);
+      fireEvent.click(button('Reyna aftur'));
+      expect(panel()).toBeNull();
+      expect(focused()).toBe(screen.getByLabelText('Tala'));
+      later();
+      fireEvent.click(button('Athuga'));
+      expect(verdictIn(focused())).toContain('Rétt svar: K =');
     });
   });
 });
 
 describe('Beita', () => {
-  const toExtent = () => {
+  const first = BEITA_PROBLEMS[0];
+  /** The direction chosen and checked: the step where x is typed. */
+  const toExtent = (way = FORWARD) => {
     render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(button('Áfram — myndefnin aukast'));
+    choose(way);
+    fireEvent.click(button('Athuga'));
   };
 
-  it('on a phone, focuses the field for x once the direction is chosen', () => {
+  it('opens on a problem that runs forwards and asks the five per cent question', () => {
+    // What the tests below take for granted about the first problem.
+    expect(first.result.direction).toBe('afram');
+    render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    playBeitaProblem({ ...first, result: { ...first.result, extent: first.result.extent * 7 } });
+    expect(button('Reyna aftur')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+  });
+
+  it('on a phone, focuses the field for x once the right direction is checked', () => {
     toExtent();
     expect(focused()).toBe(screen.getByLabelText('Tala'));
   });
 
-  it('on a desktop window, focuses the Q-against-K line instead', () => {
-    phone = false;
-    toExtent();
-    // The line opens with the verdict on the direction (decision 96 (a)).
-    expect(focused()?.textContent).toMatch(/^Rétt\. Q = /);
+  it('on a phone, focuses the verdict on a wrong direction instead, so the reason is read', () => {
+    toExtent(BACKWARD);
+    expect(verdictIn(focused())).toMatch(/Rangt.*Q = /);
   });
 
-  it('moves focus through the steps and guards "Næsta dæmi"', () => {
+  it('on a desktop window, focuses the verdict on the direction', () => {
+    phone = false;
     toExtent();
+    expect(verdictIn(focused())).toMatch(/Rétt!.*Q = /);
+  });
+
+  it('moves focus through the steps, keeps the second try, and guards "Næsta"', () => {
+    toExtent();
+    typeScientific(Math.abs(first.result.extent) * 7);
+    fireEvent.click(button('Athuga'));
+    expect(verdictIn(focused())).toContain('Rangt');
+    expect(document.body.textContent).not.toContain('Rétt svar');
+
+    // The second tap of a double tap on Athuga lands on "Reyna aftur".
+    fireEvent.click(button('Reyna aftur'));
+    expect(panel(), 'the verdict was taken away unread').not.toBeNull();
+    later();
+    fireEvent.click(button('Reyna aftur'));
+    expect(focused()).toBe(screen.getByLabelText('Tala'));
+    // And the second tap of one on "Reyna aftur" lands on Athuga.
+    fireEvent.click(button('Athuga'));
+    expect(document.body.textContent, 'the second try was spent').not.toContain('Rétt svar');
     later();
     fireEvent.click(button('Athuga'));
-    expect(focused()?.textContent).toContain('Sýna svarið og halda áfram');
+    expect(verdictIn(focused())).toContain('Rétt svar: x =');
+
+    choose(RULE_NO);
+    fireEvent.click(button('Athuga'));
+    expect(verdictIn(focused())).toMatch(/(Rétt!|Rangt).*Stærsta breytingin/);
+
+    fireEvent.click(button('Næsta'));
+    expect(at(1)).toBeTruthy();
     later();
-    fireEvent.click(button('Sýna svarið og halda áfram'));
-    expect(focused()?.textContent).toMatch(/^x = /);
-    later();
-    fireEvent.click(button('Nei — það verður að leysa nákvæmlega'));
-    expect(groupName(focused())).toMatch(/^(Rétt|Ekki rétt)\.$/);
-    fireEvent.click(button('Næsta dæmi'));
-    expect(screen.getByText(/Dæmi 1 af/)).toBeTruthy();
-    later();
-    fireEvent.click(button('Næsta dæmi'));
-    expect(screen.getByText(/Dæmi 2 af/)).toBeTruthy();
+    fireEvent.click(button('Næsta'));
+    expect(at(2)).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
   });
 
   it('on a desktop window, brings the next problem’s start back as the old helper did', () => {
     phone = false;
-    toExtent();
-    later();
-    fireEvent.click(button('Athuga'));
-    later();
-    fireEvent.click(button('Sýna svarið og halda áfram'));
-    later();
-    fireEvent.click(button('Nei — það verður að leysa nákvæmlega'));
+    render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    playBeitaProblem(first);
     scrollBy.mockClear();
-    // The student has scrolled down to "Næsta dæmi": the problem is far above.
+    // The student has scrolled down to "Næsta": the problem is far above.
     top = -500;
     later();
-    fireEvent.click(button('Næsta dæmi'));
+    fireEvent.click(button('Næsta'));
     // 500 px above the viewport, plus the old helper's 8 px gap.
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: -508 }));
   });
 
-  it('on a desktop window, does not scroll when the direction is chosen', () => {
+  it('on a desktop window, does not scroll when the direction is checked', () => {
     phone = false;
     top = 600;
     toExtent();
     expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it('opens the result at its top, with focus on its heading', () => {
+    // Every read of the clock is past the guard here: the whole section is played.
+    vi.spyOn(performance, 'now').mockImplementation(() => (clock += 500));
+    const onComplete = vi.fn();
+    render(<BeitaScreen onComplete={onComplete} onBack={vi.fn()} />);
+    BEITA_PROBLEMS.forEach((problem, i) => {
+      playBeitaProblem(problem);
+      scrollTo.mockClear();
+      fireEvent.click(button(i + 1 < BEITA_PROBLEMS.length ? 'Næsta' : 'Sjá niðurstöður'));
+    });
+    expect(onComplete).toHaveBeenCalledWith(BEITA_PROBLEMS.length, BEITA_PROBLEMS.length);
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Beita');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
   });
 });

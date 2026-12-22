@@ -1,10 +1,18 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { activeProducts, activeReactants } from '@shared/engine/equilibrium';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { BeitaScreen } from '../components/BeitaScreen';
+import {
+  checkExtent,
+  checkWay,
+  openBeitaProblem as openProblem,
+  panelText,
+  RULE_NO,
+  RULE_YES,
+  wayOf,
+} from './play';
 import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
@@ -23,19 +31,6 @@ afterEach(cleanup);
 const SENTENCE = 'Hér er enginn nefnari — x² = Kp er leyst nákvæmlega og engin nálgun þarf.';
 const SALT = BEITA_PROBLEMS.findIndex((p) => p.reaction.id === 'ammoniumklorid');
 
-/** Walk the screen to `index`, playing each earlier problem through to the end. */
-function openProblem(index: number) {
-  render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-  for (let i = 0; i < index; i += 1) {
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
-    fireEvent.click(screen.getByText('Athuga'));
-    fireEvent.click(screen.getByText('Sýna svarið og halda áfram'));
-    const rule = screen.queryByText(/nálgunin hefði dugað/i);
-    if (rule) fireEvent.click(rule);
-    fireEvent.click(screen.getByText(/Næsta dæmi|Ljúka/));
-  }
-}
-
 describe('a Beita problem with no denominator', () => {
   it('is NH₄Cl, the only one, and the sentence fits it', () => {
     const none = BEITA_PROBLEMS.filter((p) => activeReactants(p.reaction).length === 0);
@@ -52,22 +47,34 @@ describe('a Beita problem with no denominator', () => {
   it('skips the five per cent question and says why', () => {
     expect(SALT).toBeGreaterThan(0);
     openProblem(SALT);
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
-    fireEvent.click(screen.getByText('Athuga'));
-    fireEvent.click(screen.getByText('Sýna svarið og halda áfram'));
-    expect(screen.queryByText(/nálgunin hefði dugað/i)).toBeNull();
-    expect(screen.queryByText(/leysa nákvæmlega/)).toBeNull();
-    expect(screen.queryByText('Ekki rétt.')).toBeNull();
+    checkWay(wayOf(BEITA_PROBLEMS[SALT]));
+    checkExtent(BEITA_PROBLEMS[SALT]);
+    expect(screen.queryByRole('radio', { name: RULE_YES })).toBeNull();
+    expect(screen.queryByRole('radio', { name: RULE_NO })).toBeNull();
+    // The verdict on screen is the one on x, which was right.
+    expect(panelText()).toContain('Rétt!');
+    expect(panelText()).not.toContain('Rangt');
     expect(screen.queryByText(/af upphafsþrýstingnum/)).toBeNull();
     expect(screen.getByText(SENTENCE)).toBeTruthy();
-    expect(screen.getByText(/Næsta dæmi|Ljúka/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })).toBeTruthy();
+  });
+
+  it('takes the practice row for x there, since x is the last step', () => {
+    // A wrong x where the rule follows must be put right before the rule opens. Here
+    // nothing follows, so the row is the loop's own: a second try beside the way on.
+    openProblem(SALT);
+    checkWay(wayOf(BEITA_PROBLEMS[SALT]));
+    checkExtent(BEITA_PROBLEMS[SALT], Math.abs(BEITA_PROBLEMS[SALT].result.extent) * 7);
+    expect(panelText()).toContain('Rangt');
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })).toBeTruthy();
+    expect(screen.queryByText(SENTENCE), 'the reason came before x was right').toBeNull();
   });
 
   it('still asks it on the problem before', () => {
     openProblem(SALT - 1);
-    fireEvent.click(screen.getByText('Áfram — myndefnin aukast'));
-    fireEvent.click(screen.getByText('Athuga'));
-    fireEvent.click(screen.getByText('Sýna svarið og halda áfram'));
-    expect(screen.getByText(/nálgunin hefði dugað/i)).toBeTruthy();
+    checkWay(wayOf(BEITA_PROBLEMS[SALT - 1]));
+    checkExtent(BEITA_PROBLEMS[SALT - 1]);
+    expect(screen.getByRole('radio', { name: RULE_YES })).toBeTruthy();
   });
 });

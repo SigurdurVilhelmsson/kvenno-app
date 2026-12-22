@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { formatScientific } from '@shared/utils';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { AefaScreen } from '../components/AefaScreen';
+import { givenCards, openAefa, panelText, press } from './play';
 import { COUPLED_PROBLEMS } from '../data/coupled';
 
 /**
@@ -27,17 +27,7 @@ clockPastNextGuard();
 
 afterEach(cleanup);
 
-function openCoupledTask() {
-  render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-  fireEvent.click(screen.getByText('Tengd jafnvægi'));
-}
-
-/** The card for the given equation at `index`, by its position on screen. */
-function givenCards() {
-  return screen
-    .getAllByText('Snúa við')
-    .map((button) => button.closest('div.rounded-xl') as HTMLElement);
-}
+const openCoupledTask = () => openAefa('Tengd jafnvægi');
 
 function playCurrentProblem(problem: (typeof COUPLED_PROBLEMS)[number]) {
   const cards = givenCards();
@@ -61,12 +51,12 @@ function playCurrentProblem(problem: (typeof COUPLED_PROBLEMS)[number]) {
     if (step.factor !== 1) fireEvent.click(within(card).getByText(String(step.factor)));
   });
 
-  fireEvent.click(screen.getByText('Athuga jöfnuna'));
+  press('Athuga');
   // Stage two only opens if the composed equation really is the target.
   expect(screen.queryByText(/Jafnan stemmir/), `${problem.id}: operations rejected`).not.toBeNull();
 
   enterConstant(problem.result.constant!.value);
-  fireEvent.click(screen.getByText('Athuga'));
+  press('Athuga');
 }
 
 /** Type K as the screen prints it, into the two fields. */
@@ -89,11 +79,13 @@ describe('the coupled-equilibria task', () => {
     for (let i = 0; i < COUPLED_PROBLEMS.length; i += 1) {
       const problem = COUPLED_PROBLEMS[i];
       playCurrentProblem(problem);
-      // A correct constant reveals the answer panel and the next-problem button.
-      const advance = i + 1 >= COUPLED_PROBLEMS.length ? 'Ljúka' : 'Næsta dæmi';
-      expect(screen.queryByText(advance), `${problem.id}: answer not accepted`).not.toBeNull();
-      fireEvent.click(screen.getByText(advance));
+      // A correct constant is marked right and brings in the way on. The other
+      // three tasks have no result yet, so even the last problem says Næsta.
+      expect(panelText(), `${problem.id}: answer not accepted`).toContain('Rétt!');
+      press('Næsta');
     }
+    // The last Næsta opened the first task still without a result.
+    expect(screen.getByText('Hvaða efni eiga heima í jafnvægisstæðunni?')).toBeTruthy();
   });
 
   it('refuses a wrong set of operations instead of letting it through', () => {
@@ -103,29 +95,60 @@ describe('the coupled-equilibria task', () => {
     const problem = COUPLED_PROBLEMS[0];
     expect(problem.route[0].reversed).toBe(true);
     // Leave it unreversed — the default — and check.
-    fireEvent.click(screen.getByText('Athuga jöfnuna'));
+    press('Athuga');
     expect(screen.queryByText(/Jafnan stemmir/)).toBeNull();
     expect(screen.getByText(/er ekki markjafnan enn/)).toBeTruthy();
+    // The equation must stand before the constant opens: a second try, and no way on.
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
+    expect(screen.queryByLabelText('Tala')).toBeNull();
   });
 
-  it('offers a way past a wrong equation that still leaves K to compute', () => {
-    // Mobile-pass decision 95, ruled 2026-10-23. Stage two and Beita offered
-    // "Sýna svarið og halda áfram" after a wrong check; stage one did not, so a
-    // student who could not find the operations could only try combinations.
-    // The same button now applies the route and moves on to the constant,
-    // which the student still has to compute.
+  it('sets the operations after a second wrong equation, and still leaves K to compute', () => {
+    // Mobile-pass decision 95, ruled 2026-10-23: a student who cannot find the
+    // operations must not be left trying combinations. It was a link, "show the
+    // answer and go on". On the shared design it is the second try: a second
+    // wrong equation sets the route the data found, and the constant, which the
+    // student still has to compute, opens under it.
     openCoupledTask();
-    fireEvent.click(screen.getByText('Athuga jöfnuna'));
-    fireEvent.click(screen.getByText('Sýna svarið og halda áfram'));
+    press('Athuga');
+    press('Reyna aftur');
+    press('Athuga');
 
-    expect(screen.getByText(/Jafnan stemmir/)).toBeTruthy();
+    expect(panelText()).toContain('Rangt');
+    expect(screen.getByText(/Réttu aðgerðirnar eru nú valdar/)).toBeTruthy();
+    expect(screen.queryByText(/Jafnan stemmir/)).toBeNull();
     expect(screen.getByLabelText('Tala')).toBeTruthy();
-    expect(screen.queryByText('Næsta dæmi'), 'the constant was given away too').toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Næsta' }),
+      'the constant was given away too'
+    ).toBeNull();
+    // The route is on the cards, where the student can read it.
+    const first = COUPLED_PROBLEMS[0].route[0];
+    const reverse = within(givenCards()[0]).getByText('Snúa við');
+    expect(reverse.getAttribute('aria-pressed')).toBe(String(first.reversed));
 
     // The constant the route gives is accepted.
     enterConstant(COUPLED_PROBLEMS[0].result.constant!.value);
-    fireEvent.click(screen.getByText('Athuga'));
-    expect(screen.getByText('Næsta dæmi')).toBeTruthy();
+    press('Athuga');
+    expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('gives the constant one second try, then prints it', () => {
+    openCoupledTask();
+    fireEvent.click(within(givenCards()[0]).getByText('Snúa við'));
+    press('Athuga');
+    enterConstant(COUPLED_PROBLEMS[0].result.constant!.value * 7);
+    press('Athuga');
+    expect(panelText()).toContain('Rangt');
+    expect(panelText(), 'a first wrong try printed the answer').not.toContain('Rétt svar');
+
+    press('Reyna aftur');
+    press('Athuga');
+    expect(panelText()).toContain(
+      `Rétt svar: K = ${formatScientific(COUPLED_PROBLEMS[0].result.constant!.value, 2)}`
+    );
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   it('shows the composed equation changing as the student works', () => {

@@ -14,8 +14,12 @@ import './styles.css';
 
 type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
 
+type Counted = 'aefa' | 'beita';
+
 interface Progress {
   completed: Screen[];
+  /** The best count of each counted section. Absent in progress saved before the counts were. */
+  results?: Partial<Record<Counted, { correct: number; total: number }>>;
 }
 
 const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
@@ -66,16 +70,36 @@ function App() {
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna and Skilja end on "Áfram í Skilja" / "Áfram í Æfa" and go on to the phase they
-  // name, as in Sýrufastinn and Leysnijafnvægi; Kanna's "Áfram" used to drop the student on
-  // the menu.
+  // Kanna ends on "Áfram" and Skilja on "Byrja", and each goes on to the phase that follows
+  // it, as in Sýrufastinn and Leysnijafnvægi.
   const markCompleted = useCallback(
-    (phase: Screen, next: Screen = 'menu') => {
+    (phase: Screen, next: Screen) => {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
     [completed, updateProgress]
   );
+
+  // Æfa and Beita end in their own result screen, which stays up: the count is recorded as it
+  // opens, and the best one is kept for the menu.
+  const recordResult = useCallback(
+    (phase: Counted, correct: number, total: number) => {
+      const best = progress.results?.[phase];
+      const better = !best || best.total !== total || correct >= best.correct;
+      updateProgress({
+        completed: completed.includes(phase) ? completed : [...completed, phase],
+        ...(better ? { results: { ...progress.results, [phase]: { correct, total } } } : {}),
+      });
+    },
+    [completed, progress.results, updateProgress]
+  );
+
+  /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
+  const resultOf = (phase: Screen): string | null => {
+    const counted = phase === 'aefa' || phase === 'beita' ? progress.results?.[phase] : undefined;
+    if (counted) return `${counted.correct} af ${counted.total} rétt`;
+    return completed.includes(phase) ? 'Lokið' : null;
+  };
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
 
@@ -97,7 +121,10 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
-      <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Jafnvægisfastinn" />
+      {/* The game's header is the menu's. A section opens with its own bar. */}
+      {screen === 'menu' && (
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Jafnvægisfastinn" />
+      )}
 
       <a href="#main-content" className="skip-link">
         Fara beint í efni
@@ -150,7 +177,7 @@ function App() {
                     icon={phase.icon}
                     title={`${phase.number}. ${phase.name}`}
                     subtitle={phase.description}
-                    result={completed.includes(phase.id) ? 'Lokið' : null}
+                    result={resultOf(phase.id)}
                     data-phase-card={phase.id}
                     onClick={() => setScreen(phase.id)}
                   />
@@ -253,11 +280,17 @@ function App() {
         )}
 
         {screen === 'aefa' && (
-          <AefaScreen onComplete={() => markCompleted('aefa')} onBack={backToMenu} />
+          <AefaScreen
+            onComplete={(correct, total) => recordResult('aefa', correct, total)}
+            onBack={backToMenu}
+          />
         )}
 
         {screen === 'beita' && (
-          <BeitaScreen onComplete={() => markCompleted('beita')} onBack={backToMenu} />
+          <BeitaScreen
+            onComplete={(correct, total) => recordResult('beita', correct, total)}
+            onBack={backToMenu}
+          />
         )}
       </main>
     </div>
