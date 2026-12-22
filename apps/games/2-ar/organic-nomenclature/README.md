@@ -1,6 +1,7 @@
 # Lífræn nafnagift
 
-Chain position 8 of 8 in Year 2, the last node, after Oxun og afoxun. The game teaches IUPAC naming
+Chain position 2 of 8 in Year 2, between Lögmál Hess and Hvarfhraði, the order the course teaches
+in (EFNA2EH05; the hub and the `Námsleiðin` line since 2026-12-22). The game teaches IUPAC naming
 of hydrocarbons in the textbook's Icelandic stems (efnafræði 2e, ch. 20): the prefix counts the
 carbons of the longest chain (`met-` … `dek-`), the ending names the bond (`-an`, `-en`, `-ýn`),
 a number places a multiple bond or a methyl group, and then eight functional groups (`-ól`, `-al`,
@@ -30,6 +31,45 @@ one Stig 2 result.
   other mode's total (`applyLevelResult` in `src/App.tsx`). A level saved in points before
   mobile-pass decision 1 (b) shows `Lokið`. Progress lives under the localStorage key
   `organic-nomenclature-progress`; `Endurstilla` asks for confirmation.
+
+## Lengsta keðjan (2026-12-22)
+
+The fourth menu card, an `Æfing` on the shared standard (`docs/game-ux-standard.md`): the one skill
+the levels never asked for. Every branched molecule in Stig 2 is drawn with its longest chain in a
+straight row, so a student could name all of them without ever having to find the chain.
+
+- **Two predictions first, never counted** (`PredictionStep`). A skeleton whose longest chain
+  turns a corner: 4, 5 or 6 carbons? Then one molecule numbered from each end: `4-metýlpentan` or
+  `2-metýlpentan`?
+- **Five drawings, three steps each.** `1. Keðja`: tap the carbons of the longest chain on the
+  skeleton. `2. Númer`: tap the end the numbering starts from. `3. Nafn`: put the name together
+  from three rows of chips (numbers, side group, chain). A step must be right before the next
+  opens, so the first two give `Reyna aftur` until it is, with a reason that names what was marked
+  and never the answer. The name follows the standard: a wrong first try gets `Reyna aftur` and
+  `Næsta`, a second wrong try prints the name.
+- **What counts.** An item counts when the name is right (first or second try), the chain took at
+  most two tries and the numbering one: the numbering is a choice of two ends, so a second try is
+  given away. The run ends in `N af M rétt`, and the menu keeps the best run (`chainCorrect`,
+  `chainTotal` in the saved progress).
+- **Nothing is stored that can be derived.** A drawing is a few lines of text
+  (`src/data/skeletons.ts`). `src/utils/skeleton.ts` finds every longest chain, the side groups on
+  it, the numbers from each end and the name; `src/utils/nameTray.ts` builds the chip rows and
+  every sentence of feedback from that. The eight practice drawings were chosen so that the longest
+  straight row is shorter than the longest chain, every longest chain a student can trace gives the
+  same name, and the two ends number differently; `skeletons.test.ts` holds all three, and the data
+  file throws on import if a drawing breaks the last two or needs a chip the tray does not offer. A
+  run is five of the eight, the first always the same T, the rest mirrored at random, so the first
+  item can be recorded for the phone tests and the others cannot.
+- **A side group is a `hliðarhópur`** in every sentence, the book's glossary word (m68846, 29
+  hits); this game may not say `grein` for one (`icelandic-text.test.tsx`, Siggi 2026-10-01). The
+  section's card says `Greinóttir alkanar`, which is the book's adjective and passes.
+- **It fits a phone and a laptop.** Each drawing is at most five carbons across and three down
+  (`skeletons.test.ts`). On a phone the name step draws the skeleton small and hides the chip
+  rows' headings from the eye, and the chips go away once the name is checked, so the verdict and
+  `Næsta` are on screen at 360 by 640. On a laptop the drawing sits left and the controls right.
+  The section has no game `Header`: it opens with `SectionBar`, as every section screen does.
+
+The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C37).
 
 ## What matters before touching it
 
@@ -122,6 +162,11 @@ src/components/MoleculeBuilder.tsx         Stig 1's Sameindasmiður (up to 8 car
 src/components/Level2.tsx                  Stig 2: mode screen and Nefna sameindir (the 15 molecules)
 src/components/StructureFromNameChallenge.tsx  Stig 2's Byggja sameindir (the 10 names)
 src/components/Level3.tsx                  Stig 3: functional-group cards and the 10 challenges
+src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, five items of three steps
+src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
+src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
+src/utils/skeleton.ts                      longest chain, side groups, numbering and name of a drawing
+src/utils/nameTray.ts                      the chip rows and every sentence of the section's feedback
 src/utils/naming.ts                        CHAIN_STEMS, chain naming and numbering, bond rules
 src/utils/organicConverter.ts              Stig 2 molecule → AnimatedMolecule, explicit positions
 src/__tests__/                             option-order, drag-builder-answers, name-builder-remove,
@@ -129,8 +174,9 @@ src/__tests__/                             option-order, drag-builder-answers, n
                                            branched-explanation, molecule-drawing, organicConverter,
                                            misconception-diagnosis, menu-explainer, book-stems,
                                            level-results, icelandic-text, phone-scroll,
-                                           more-groups;
-                                           next-guard-clock.ts is a helper
+                                           more-groups, skeletons, name-tray, chain-screen,
+                                           chain-menu;
+                                           next-guard-clock.ts and chain-play.ts are helpers
 ```
 
 There are no side files. Run the tests from the repo root
