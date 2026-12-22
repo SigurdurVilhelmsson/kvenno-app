@@ -268,6 +268,39 @@ const DA_L0_COUNT_PAST: ScreenStep[] = [
   { clickRole: ['button', 'Næsta'] },
 ];
 
+/**
+ * Lotukerfið (`1-ar/lotukerfid`). Every question is answered by a pick (a cell
+ * of the table, an option) or a typed number, then Athuga. `mobile-games.spec.ts`
+ * does not seed the shuffle, so its paths pick what every kind of question
+ * has: vetni's cell or the first option, and 9 in a field. Right or wrong,
+ * Næsta follows.
+ */
+const LOTU_STIG_1: ScreenStep = { clickRole: ['button', 'Stig 1: Þekkja frumefni'] };
+const LOTU_STIG_2: ScreenStep = {
+  clickRole: ['button', 'Stig 2: Flokkar og lotubundnir eiginleikar'],
+};
+const LOTU_STIG_3: ScreenStep = { clickRole: ['button', 'Stig 3: Atómbygging'] };
+const LOTU_BYRJA: ScreenStep = { clickRole: ['button', 'Byrja'] };
+const LOTU_ATHUGA: ScreenStep = { clickRole: ['button', 'Athuga'] };
+/** Stig 1: a cell of the table, or an option where the question asks for a name. */
+const LOTU_PICK_1: ScreenStep[] = [{ css: 'button[aria-label^="Vetni (H)"], [role="radio"]' }];
+const LOTU_PICK_2: ScreenStep[] = [{ css: '[role="radio"]' }];
+/** Stig 3: the answer field, or a cell where the question is which element. */
+const LOTU_PICK_3: ScreenStep[] = [
+  { css: '#lotukerfid-answer, button[aria-label^="Vetni (H)"]' },
+  { press: '9' },
+];
+/** A whole run: each question answered once and left. */
+const lotuRun = (pick: ScreenStep[], count: number): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    ...pick,
+    // Athuga takes no press within 400 ms of Næsta, and Næsta none within 400 ms of appearing.
+    { wait: 450 },
+    LOTU_ATHUGA,
+    { wait: 450 },
+    { clickRole: ['button', i === count - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]).flat();
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -752,301 +785,179 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
   ],
   '1-ar/lotukerfid': [
-    {
-      name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
-    },
-    {
-      name: 'Stig 1 — kennsla',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Þekkja frumefni'],
-        },
-        {
-          wait: 300,
-        },
-      ],
-    },
+    { name: 'Valmynd', steps: [{ wait: 300 }] },
+    { name: 'Stig 1 — kennsla', steps: [LOTU_STIG_1, { wait: 300 }] },
     {
       name: 'Stig 1 — spurning (lotukerfið eða valkostir)',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Þekkja frumefni'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [LOTU_STIG_1, LOTU_BYRJA, { wait: 300 }],
     },
     {
       name: 'Stig 1 — vísbending',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Þekkja frumefni'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        {
-          click: 'Vísbending',
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [LOTU_STIG_1, LOTU_BYRJA, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
+    },
+    { name: 'Stig 1 — valið', steps: [LOTU_STIG_1, LOTU_BYRJA, ...LOTU_PICK_1, { wait: 300 }] },
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [LOTU_STIG_1, LOTU_BYRJA, ...LOTU_PICK_1, LOTU_ATHUGA, { wait: 800 }],
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      // `Reyna aftur` is there after a wrong first try, which vetni or the
+      // first option nearly always is; `cssAll` presses it where it is.
+      name: 'Stig 1 — reynt aftur',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Þekkja frumefni'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        // A question ignores an answer within 400 ms of appearing (the guard against a
-        // double tap on "Byrja æfingar" or "Næsta" answering it unread).
-        {
-          wait: 300,
-        },
-        {
-          css: 'button.element-cell:not([disabled]), div.grid.grid-cols-2.max-w-lg > button',
-        },
-        {
-          wait: 800,
-        },
+        LOTU_STIG_1,
+        LOTU_BYRJA,
+        ...LOTU_PICK_1,
+        LOTU_ATHUGA,
+        { wait: 450 },
+        { cssAll: '[data-practice-actions] button:has-text("Reyna aftur")' },
+        { wait: 300 },
       ],
     },
     {
       name: 'Stig 1 — næsta spurning',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Þekkja frumefni'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        // A question ignores an answer within 400 ms of appearing (the guard against a
-        // double tap on "Byrja æfingar" or "Næsta" answering it unread).
-        {
-          wait: 300,
-        },
-        {
-          css: 'button.element-cell:not([disabled]), div.grid.grid-cols-2.max-w-lg > button',
-        },
-        {
-          wait: 800,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning →'],
-        },
-        {
-          wait: 300,
-        },
+        LOTU_STIG_1,
+        LOTU_BYRJA,
+        ...LOTU_PICK_1,
+        LOTU_ATHUGA,
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — kennsla',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Flokkar og lotubundnir eiginleikar'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      name: 'Stig 1 — niðurstöður',
+      steps: [LOTU_STIG_1, LOTU_BYRJA, ...lotuRun(LOTU_PICK_1, 10), { wait: 300 }],
     },
+    { name: 'Stig 2 — kennsla', steps: [LOTU_STIG_2, { wait: 300 }] },
     {
       name: 'Stig 2 — spurning með vísbendingu',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Flokkar og lotubundnir eiginleikar'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        {
-          click: 'Vísbending',
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [LOTU_STIG_2, LOTU_BYRJA, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 2 — endurgjöf',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Flokkar og lotubundnir eiginleikar'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        // A question ignores an answer within 400 ms of appearing (the guard against a
-        // double tap on "Byrja æfingar" or "Næsta" answering it unread).
-        {
-          wait: 300,
-        },
-        {
-          css: 'button.rounded-xl.border-2',
-        },
-        {
-          wait: 800,
-        },
-      ],
+      name: 'Stig 2 — niðurstaða',
+      steps: [LOTU_STIG_2, LOTU_BYRJA, ...LOTU_PICK_2, LOTU_ATHUGA, { wait: 800 }],
     },
     {
-      name: 'Stig 3 — kennsla',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Atómbygging'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      name: 'Stig 2 — niðurstöður',
+      steps: [LOTU_STIG_2, LOTU_BYRJA, ...lotuRun(LOTU_PICK_2, 10), { wait: 300 }],
     },
-    {
-      name: 'Stig 3 — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Atómbygging'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        {
-          wait: 300,
-        },
-      ],
-    },
+    { name: 'Stig 3 — kennsla', steps: [LOTU_STIG_3, { wait: 300 }] },
+    { name: 'Stig 3 — spurning', steps: [LOTU_STIG_3, LOTU_BYRJA, { wait: 300 }] },
     {
       name: 'Stig 3 — vísbending',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Atómbygging'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        {
-          click: 'Vísbending',
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [LOTU_STIG_3, LOTU_BYRJA, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 3 — endurgjöf',
+      name: 'Stig 3 — niðurstaða',
+      steps: [LOTU_STIG_3, LOTU_BYRJA, ...LOTU_PICK_3, LOTU_ATHUGA, { wait: 800 }],
+    },
+    {
+      name: 'Stig 3 — niðurstöður',
+      steps: [LOTU_STIG_3, LOTU_BYRJA, ...lotuRun(LOTU_PICK_3, 12), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir Stig 1',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Atómbygging'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        // A question ignores an answer within 400 ms of appearing (the guard against a
-        // double tap on "Byrja æfingar" or "Næsta" answering it unread).
-        {
-          wait: 300,
-        },
-        // The first question is drawn at random here. A count has a number field, an
-        // average mass a decimal text field, and an identify question the table's cells.
-        {
-          css: 'input[type=number], input[inputmode=decimal], button.element-cell:not([disabled])',
-        },
-        {
-          press: '9',
-        },
-        {
-          press: 'Enter',
-        },
-        {
-          wait: 800,
-        },
+        LOTU_STIG_1,
+        LOTU_BYRJA,
+        ...lotuRun(LOTU_PICK_1, 10),
+        { wait: 450 },
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
       ],
     },
-    // The play loops (design §6.1). Math.random is seeded in mobile-vertical.spec.ts, so each
-    // level opens on the same question every run: Stig 1 asks where kolefni (C) is, and the
-    // loop taps vetni (H), a wrong cell; Stig 2 asks for an order by mass, and the loop picks
-    // the first option, a wrong order; Stig 3 asks for the neutrons in helíum-4 and the loop
-    // types 9.
+    // The play loops (design §6.1). Math.random is seeded in
+    // mobile-vertical.spec.ts, so each level opens on the same question every
+    // run: Stig 1 asks where kolefni (C) is, and the loop picks vetni (H), a
+    // wrong cell; Stig 2 asks for vetni, járn and natríum in order of mass,
+    // and the loop picks the first option, a wrong order; Stig 3 asks for the
+    // electrons in gallíum and the loop types 9.
     {
       name: 'Stig 1 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Þekkja frumefni'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        // The answer is a tap, which the question ignores for 400 ms after it appears.
-        {
-          wait: 300,
-        },
-      ],
+      steps: [LOTU_STIG_1, LOTU_BYRJA, { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { css: 'button[aria-label^="Vetni (H)"]' },
-        answer: [],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: 'button[aria-label^="Vetni (H)"]' }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        // The question and every period of the table on one screen.
-        together: [[{ css: '[data-item-start]' }, { role: 'group', name: 'Lotukerfið' }]],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
+        next: { role: 'button', name: 'Næsta' },
+        // The question, every period of the table and Athuga on one screen.
+        together: [
+          [
+            { css: '[data-item-start]' },
+            { role: 'group', name: 'Lotukerfið' },
+            { role: 'button', name: 'Athuga' },
+          ],
+        ],
+      },
+    },
+    {
+      // A wrong first try: Reyna aftur clears the pick and returns focus to
+      // the table, and Athuga takes no press for 400 ms. Kolefni is then right.
+      name: 'Stig 1 — reyna aftur',
+      steps: [LOTU_STIG_1, LOTU_BYRJA, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: 'button[aria-label^="Vetni (H)"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { css: 'button[aria-label^="Kolefni (C)"]' },
+            { wait: 450 },
+            LOTU_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
       },
     },
     {
       name: 'Stig 2 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Flokkar og lotubundnir eiginleikar'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-        // The answer is a tap, which the question ignores for 400 ms after it appears.
-        {
-          wait: 300,
-        },
-      ],
+      steps: [LOTU_STIG_2, LOTU_BYRJA, { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { css: 'div.max-w-2xl.grid > button' },
-        answer: [],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'H < Fe < Na'] }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { clickRole: ['radio', 'H < Na < Fe'] },
+            { wait: 450 },
+            LOTU_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se'],
         // On a phone the table sits between the question and the options, where it is read:
-        // one downward scroll past it to the options.
+        // one downward scroll past it to the options and Athuga.
         scrollsToAction: 1,
       },
     },
     {
       name: 'Stig 3 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Atómbygging'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar →'],
-        },
-      ],
+      steps: [LOTU_STIG_3, LOTU_BYRJA],
       loop: {
-        prompt: { css: '.animate-fade-in-up > p.font-bold' },
+        prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['input[type=number]', '9'] }],
+        answer: [{ fill: ['#lotukerfid-answer', '9'] }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        together: [[{ css: '.animate-fade-in-up > p.font-bold' }, { css: 'input[type=number]' }]],
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { fill: ['#lotukerfid-answer', '31'] },
+            { wait: 450 },
+            LOTU_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: '#lotukerfid-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },

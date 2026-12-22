@@ -1,20 +1,20 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
-import { useEscapeKey } from '@shared/hooks';
 import {
-  formatDecimal,
-  revealSpan,
-  revealTop,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useIsWide,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import { useEscapeKey } from '@shared/hooks';
+import { formatDecimal, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
+import { Choices } from './Choices';
 import { PeriodicTable } from './PeriodicTable';
+import { TableFrame } from './TableFrame';
+import { TeachingPage } from './TeachingPage';
 import {
   ELEMENTS,
   CATEGORY_COLORS,
@@ -23,7 +23,10 @@ import {
   type Element,
 } from '../data/elements';
 import { tableClickMisconception } from '../utils/misconceptions';
-import { tabletBelowMd } from '../utils/tableLayout';
+import { usePhoneOnSide } from '../utils/tableLayout';
+
+/** The level's name: on its menu card, its bar and its result. */
+const TITLE = 'Stig 1: Þekkja frumefni';
 
 /** Generate a one-line hint tailored to the question type. Exported for tests. */
 export function hintFor(question: Question): string {
@@ -40,18 +43,42 @@ export function hintFor(question: Question): string {
   return `Frumefnið er ${categoryLabel}. Nafnið byrjar á "${el.name.charAt(0).toUpperCase()}".`;
 }
 
-/** The feedback explanation after an answer. Exported for tests. */
+/**
+ * The reason under a verdict once the answer is out: after a right answer, or
+ * after a second wrong one. The panel prints `Rétt!` or `Rangt` itself, so
+ * neither is repeated here. Exported for tests.
+ */
 export function feedbackText(question: Question, isCorrect: boolean): string {
   const el = question.element;
   const where = `í lotu ${el.period}, flokki ${el.group}`;
   return isCorrect
-    ? `Rétt! ${el.name} (${el.symbol}) er ${where}.`
-    : `Rangt. Rétt svar er ${nameInSentence(el)} (${el.symbol}), ${where}.`;
+    ? `${el.name} (${el.symbol}) er ${where}.`
+    : `Rétt svar: ${nameInSentence(el)} (${el.symbol}), ${where}.`;
+}
+
+/**
+ * The reason under a first wrong verdict. It says what the student picked and
+ * where the pick leaves them, and never what the answer is: a second try
+ * follows. `picked` is the symbol of the cell, or the option's text. Exported
+ * for tests.
+ */
+export function firstTryText(question: Question, picked: string): string {
+  if (question.type === 'name-by-symbol') {
+    const named = ELEMENTS.find((e) => e.name === picked);
+    return named ? `${named.name} hefur táknið ${named.symbol}.` : '';
+  }
+  const cell = ELEMENTS.find((e) => e.symbol === picked);
+  if (!cell) return '';
+  const chose = `Þú valdir ${nameInSentence(cell)} (${cell.symbol})`;
+  return question.type === 'find-by-name'
+    ? `${chose}. Leitaðu að tákninu ${question.element.symbol} í lotukerfinu.`
+    : `${chose}, sem er í lotu ${cell.period}, flokki ${cell.group}.`;
 }
 
 interface Level1Props {
   onBack: () => void;
-  onComplete: () => void;
+  /** Called as the result screen opens. */
+  onComplete: (correct: number, total: number) => void;
 }
 
 type QuestionType = 'find-by-name' | 'find-by-position' | 'name-by-symbol';
@@ -121,432 +148,267 @@ export function Level1({ onBack, onComplete }: Level1Props) {
   const [showIntro, setShowIntro] = useState(true);
   useEscapeKey(onBack, showIntro);
   const [questions, setQuestions] = useState<Question[]>(generateQuestions);
-  const [index, setIndex] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [correctSymbol, setCorrectSymbol] = useState<string | null>(null);
-  const [wrongSymbol, setWrongSymbol] = useState<string | null>(null);
-  /** The option the student picked on a name-by-symbol question. */
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [done, setDone] = useState(false);
+  const run = usePracticeRun(TOTAL);
+  const { index, answered, done, correctCount } = run;
   const question = questions[index];
+  /** What the student has picked: a cell's symbol, or an option's text. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const [retries, setRetries] = useState(0);
+  const choicesRef = useRef<HTMLDivElement>(null);
 
-  // Each screen (teaching, questions, results) starts at its top on a phone,
-  // with its heading focused; each new question brings its card back under
-  // the top of the screen, with focus on the question. The button that moved
-  // on has unmounted, and focus would otherwise fall to <body>.
+  // The teaching page, the practice and the result each replace the screen: it
+  // opens at its top, with its heading focused, at every width.
   const screen = showIntro ? 'intro' : done ? 'done' : 'play';
-  useScreenTop(screen);
-  const wide = useIsWide();
-  const itemRef = useItemTop<HTMLDivElement>(index);
+  useScreenTop(screen, { anyWidth: true });
 
-  // After an answer the feedback lands below the periodic table, out of sight
-  // on a phone: the question through "Næsta" if it fits, else the student's
-  // own choice, else the feedback at the top. Focus moves to the feedback, not
-  // to "Næsta", so a second tap or Enter lands on nothing (design P3).
-  const choiceRef = useRef<HTMLDivElement>(null);
-  const feedbackBoxRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(
-    answered,
-    () => ({
-      bottom: nextRef.current,
-      tops: [itemRef.current, choiceRef.current, feedbackRef.current],
-      focus: feedbackRef.current,
-    }),
-    // From a laptop up too: the feedback lands under the table there as well, below the
-    // screen. Tablets keep the old helper's scroll below.
-    { anyWidth: wide }
-  );
-  // "Næsta" ignores a press within 400 ms of appearing, so the second tap of a
-  // double tap on a cell or an option cannot skip the feedback; the results'
-  // buttons likewise, after the last "Næsta".
-  const armed = useArmedAfter(400, `${index}:${answered}`);
-  // One tap on a cell or an option is the answer, so the answers ignore a tap
-  // within 400 ms of a question appearing: the second tap of a double tap on
-  // "Byrja æfingar" or "Næsta" must not answer a question nobody has read.
-  const armedAnswer = useArmedAfter(400, `${screen}:${index}`);
-  const armedResults = useArmedAfter(400, done);
-
-  // Opening the hint replaces its button, which dropped focus to <body> and
-  // pushed the table or the options down: focus moves to the hint, and a
-  // phone keeps the hint and what it is about on screen together.
-  const hintRef = useRef<HTMLDivElement>(null);
-  useRevealAfterCommit(showHint && !answered, () => ({
-    bottom: choiceRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
-
-  // Below md but wider than a phone, the game's old helper started each screen
-  // and each question at the top of the page, in one jump, and brought the feedback into
-  // view the way `scrollIntoView({ block: 'nearest' })` does; it still does.
-  useLayoutEffect(() => {
-    if (tabletBelowMd())
-      revealTop(document.documentElement, { anyWidth: true, always: true, instant: true });
-  }, [screen, index]);
+  // The result is recorded as its screen opens; there is no button to finish.
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    if (answered && tabletBelowMd()) {
-      revealSpan(feedbackBoxRef.current, [], { anyWidth: true, gap: 0 });
-    }
-  }, [answered]);
-  const wrongElement = wrongSymbol
-    ? (ELEMENTS.find((e) => e.symbol === wrongSymbol) ?? null)
-    : null;
+    if (done) report.current(correctCount, TOTAL);
+  }, [done, correctCount]);
 
-  const handleElementClick = useCallback(
-    (element: Element) => {
-      if (answered) return;
-      const correct = element.symbol === question.element.symbol;
-      setIsCorrect(correct);
-      setCorrectSymbol(question.element.symbol);
-      if (!correct) setWrongSymbol(element.symbol);
-      if (correct) setCorrectCount((prev) => prev + 1);
-      setAnswered(true);
-    },
-    [answered, question]
-  );
+  // A name-by-symbol question is answered from four options and needs no
+  // table. Where the table has a column of its own it is shown all the same,
+  // with the element ringed, so the screen does not change shape from one
+  // question to the next and the student sees where the element stands.
+  const laptop = useIsWide();
+  const onSide = usePhoneOnSide();
+  const beside = laptop || onSide;
 
-  const handleOptionClick = (option: string) => {
-    if (answered) return;
-    const correct = option === question.correctOption;
-    setSelectedOption(option);
-    setIsCorrect(correct);
-    setCorrectSymbol(question.element.symbol);
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setAnswered(true);
-  };
-
-  const handleNext = () => {
-    if (index + 1 >= TOTAL) {
-      setDone(true);
-      return;
-    }
-    setIndex((prev) => prev + 1);
-    setAnswered(false);
-    setIsCorrect(false);
-    setCorrectSymbol(null);
-    setWrongSymbol(null);
-    setSelectedOption(null);
-    setShowHint(false);
-  };
-
-  const handleRetry = () => {
-    setQuestions(generateQuestions());
-    setIndex(0);
-    setCorrectCount(0);
-    setAnswered(false);
-    setIsCorrect(false);
-    setCorrectSymbol(null);
-    setWrongSymbol(null);
-    setSelectedOption(null);
-    setShowHint(false);
-    setDone(false);
-  };
-
-  // --- Teaching intro ---
   if (showIntro) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-4 phone:py-3">
-        <div className="max-w-3xl mx-auto">
-          <div className="mb-4 phone:mb-3">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 flex items-center gap-2 text-lg pointer-coarse:py-2 pointer-coarse:-my-2"
-            >
-              ← Til baka
-            </button>
-          </div>
+      <TeachingPage
+        title={TITLE}
+        tint="from-green-50"
+        onBack={onBack}
+        onStart={() => setShowIntro(false)}
+      >
+        <h2 className="text-2xl font-bold text-warm-800 text-center">
+          Hvernig á að lesa lotukerfið
+        </h2>
 
-          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 space-y-6 phone:space-y-4">
-            <h2 className="text-2xl font-bold text-warm-800 text-center">
-              Hvernig á að lesa lotukerfið
-            </h2>
+        {/* Rows = Periods */}
+        <div className="bg-green-50 rounded-xl p-4 sm:p-6 border-l-4 border-green-500">
+          <h3 className="font-bold text-green-800 mb-3">Lotur (raðir)</h3>
+          <p className="text-warm-700 mb-2">
+            Lotukerfið hefur <strong>7 lotur</strong> (láréttar raðir). Lota segir þér hversu mörg
+            rafeindahvolf frumefnið hefur.
+          </p>
+          <p className="text-warm-700 text-sm">
+            Dæmi: Vetni (H) er í <strong>lotu 1</strong> — það hefur 1 rafeindahvolf. Natríum (Na)
+            er í <strong>lotu 3</strong> — 3 rafeindahvolf.
+          </p>
+        </div>
 
-            {/* Rows = Periods */}
-            <div className="bg-green-50 rounded-xl p-4 sm:p-6 border-l-4 border-green-500">
-              <h3 className="font-bold text-green-800 mb-3">Lotur (raðir)</h3>
-              <p className="text-warm-700 mb-2">
-                Lotukerfið hefur <strong>7 lotur</strong> (láréttar raðir). Lota segir þér hversu
-                mörg rafeindahvolf frumefnið hefur.
-              </p>
-              <p className="text-warm-700 text-sm">
-                Dæmi: Vetni (H) er í <strong>lotu 1</strong> — það hefur 1 rafeindahvolf. Natríum
-                (Na) er í <strong>lotu 3</strong> — 3 rafeindahvolf.
-              </p>
+        {/* Columns = Groups */}
+        <div className="bg-blue-50 rounded-xl p-4 sm:p-6 border-l-4 border-blue-500">
+          <h3 className="font-bold text-blue-800 mb-3">Flokkar (dálkar)</h3>
+          <p className="text-warm-700 mb-2">
+            Það eru <strong>18 flokkar</strong> (lóðréttir dálkar). Frumefni í sama flokki hafa
+            svipaða efnaeiginleika vegna þess að þau hafa jafn margar{' '}
+            <strong>gildisrafeindir</strong>.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm">
+            <div className="bg-white p-3 rounded-lg">
+              <p className="font-semibold text-warm-800">Flokkur 1</p>
+              <p className="text-warm-600">Alkalímálmar — 1 gildisrafeind</p>
             </div>
-
-            {/* Columns = Groups */}
-            <div className="bg-blue-50 rounded-xl p-4 sm:p-6 border-l-4 border-blue-500">
-              <h3 className="font-bold text-blue-800 mb-3">Flokkar (dálkar)</h3>
-              <p className="text-warm-700 mb-2">
-                Það eru <strong>18 flokkar</strong> (lóðréttir dálkar). Frumefni í sama flokki hafa
-                svipaða efnaeiginleika vegna þess að þau hafa jafn margar{' '}
-                <strong>gildisrafeindir</strong>.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm">
-                <div className="bg-white p-3 rounded-lg">
-                  <p className="font-semibold text-warm-800">Flokkur 1</p>
-                  <p className="text-warm-600">Alkalímálmar — 1 gildisrafeind</p>
-                </div>
-                <div className="bg-white p-3 rounded-lg">
-                  <p className="font-semibold text-warm-800">Flokkur 18</p>
-                  <p className="text-warm-600">Eðalgös — fullt ysta hvolf</p>
-                </div>
-              </div>
+            <div className="bg-white p-3 rounded-lg">
+              <p className="font-semibold text-warm-800">Flokkur 18</p>
+              <p className="text-warm-600">Eðalgös — fullt ysta hvolf</p>
             </div>
-
-            {/* How to find an element */}
-            <div className="bg-amber-50 rounded-xl p-4 sm:p-6 border-l-4 border-amber-500">
-              <h3 className="font-bold text-amber-800 mb-3">Hvernig finnur þú frumefni?</h3>
-              <p className="text-warm-700 mb-2">
-                Hvert hólf sýnir <strong>efnatáknið</strong> (t.d. Na) og{' '}
-                <strong>sætistöluna</strong> (fjöldi róteinda), og <strong>liturinn</strong> segir
-                þér tegund frumefnisins (málmur, málmleysingi eða hálfmálmur).
-              </p>
-              <p className="text-warm-700 text-sm">
-                Til dæmis: Ef þú leitar að kopar (Cu), veistu að hann er málmur — leitaðu í miðjunni
-                á lotukerfinu, í lotu 4.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setShowIntro(false)}
-              className="w-full py-4 rounded-xl font-bold text-lg bg-green-600 hover:bg-green-700 text-white transition-colors"
-            >
-              Byrja æfingar →
-            </button>
           </div>
         </div>
-      </div>
+
+        {/* How to find an element */}
+        <div className="bg-amber-50 rounded-xl p-4 sm:p-6 border-l-4 border-amber-500">
+          <h3 className="font-bold text-amber-800 mb-3">Hvernig finnur þú frumefni?</h3>
+          <p className="text-warm-700 mb-2">
+            Hvert hólf sýnir <strong>efnatáknið</strong> (t.d. Na) og <strong>sætistöluna</strong>{' '}
+            (fjöldi róteinda), og <strong>liturinn</strong> segir þér tegund frumefnisins (málmur,
+            málmleysingi eða hálfmálmur).
+          </p>
+          <p className="text-warm-700 text-sm">
+            Til dæmis: Ef þú leitar að kopar (Cu), veistu að hann er málmur — leitaðu í miðjunni á
+            lotukerfinu, í lotu 4.
+          </p>
+        </div>
+      </TeachingPage>
     );
   }
 
-  // --- Summary screen ---
+  const again = () => {
+    setQuestions(generateQuestions());
+    run.restart();
+    setPicked(null);
+    setShowHint(false);
+  };
+
   if (done) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-4 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 text-center space-y-6 phone:p-6 phone:space-y-4">
-          <div className="text-5xl phone:text-4xl">
-            {correctCount >= 7 ? '🎉' : correctCount >= 4 ? '👍' : '📚'}
-          </div>
-          <h2 className="text-2xl font-bold text-warm-800">Niðurstöður</h2>
-          <p className="text-lg text-warm-700">
-            Þú svaraðir <span className="font-bold text-kvenno-orange">{correctCount}</span> af{' '}
-            <span className="font-bold">{TOTAL}</span> rétt
-          </p>
-          <div className="h-3 bg-warm-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-700"
-              style={{ width: `${(correctCount / TOTAL) * 100}%` }}
-            />
-          </div>
-          <div className="flex gap-3">
-            <button
-              onClick={armedResults(handleRetry)}
-              className="flex-1 bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold py-3 rounded-xl transition-colors"
-            >
-              Reyna aftur
-            </button>
-            <button
-              onClick={armedResults(onComplete)}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Ljúka stigi
-            </button>
-          </div>
-          <button
-            onClick={onBack}
-            className="text-warm-500 hover:text-warm-700 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
+      <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-4 phone:p-2">
+        <ResultScreen
+          title={TITLE}
+          correct={correctCount}
+          total={TOTAL}
+          onMenu={onBack}
+          onAgain={again}
+        />
       </div>
     );
   }
 
-  // --- Gameplay ---
-  const elementInfo = answered ? question.element : null;
-  const colors = elementInfo ? CATEGORY_COLORS[elementInfo.category] : null;
+  // --- Practice ---
+  const onTable = question.type !== 'name-by-symbol';
+  const answer = onTable ? question.element.symbol : question.correctOption!;
+  // The answer is out after a right answer and after a second wrong one. Until
+  // then nothing on screen says which cell or which option it is.
+  const known = answered && (run.isRight || run.showAnswer);
+  const pickedCell = onTable && picked ? (ELEMENTS.find((e) => e.symbol === picked) ?? null) : null;
+  const colors = CATEGORY_COLORS[question.element.category];
+
+  const explanation = !answered
+    ? ''
+    : known
+      ? feedbackText(question, run.isRight)
+      : firstTryText(question, picked ?? '');
+
+  const table = (
+    <PeriodicTable
+      onElementClick={(element) => setPicked(element.symbol)}
+      // A name-by-symbol question rings the cell it asks about from the start,
+      // and its cells keep the names to themselves.
+      highlightedElements={onTable ? undefined : new Set([question.element.symbol])}
+      nameless={!onTable && !known}
+      selectedElement={onTable ? picked : null}
+      answerElement={onTable && known ? question.element.symbol : null}
+      interactive={onTable && !answered}
+    />
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-2 sm:p-4 phone:p-2">
-      <div className="max-w-6xl mx-auto">
-        {/* Header: one short row on a phone (design P4) */}
-        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-3 phone:py-2 phone:mb-2">
-          <div className="flex justify-between items-center gap-2 phone:gap-3">
-            <button
-              onClick={onBack}
-              className="text-warm-500 hover:text-warm-700 font-semibold text-sm whitespace-nowrap pointer-coarse:py-3 pointer-coarse:-my-3 phone:shrink-0"
-            >
-              ← Til baka
-            </button>
-            <h1 className="min-w-0 text-center text-base sm:text-lg font-bold text-warm-800 phone:flex-1 phone:text-base">
-              Þekkja frumefni
-            </h1>
-            <span className="text-sm font-semibold text-warm-600 phone:shrink-0">
-              {index + 1}/{TOTAL}
-            </span>
-          </div>
-          <div className="mt-2 h-2 bg-warm-200 rounded-full overflow-hidden phone:mt-1.5 phone:h-1.5">
-            <div
-              className="h-full bg-kvenno-orange progress-fill"
-              style={{ width: `${((index + 1) / TOTAL) * 100}%` }}
-            />
-          </div>
-        </div>
+      <div className={`mx-auto ${laptop ? 'max-w-[86rem]' : 'max-w-6xl'}`}>
+        <SectionBar title={TITLE} onBack={onBack} position={{ current: index + 1, total: TOTAL }} />
 
-        {/* A phone on its side (below md, where the table scrolls sideways): the
-            question | the table or the options, with the feedback across both
-            below them. Everywhere else a plain block, so nothing moves. */}
-        <div className="max-md:phone-land:grid max-md:phone-land:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] max-md:phone-land:gap-x-3 max-md:phone-land:items-start">
-          {/* Question */}
-          <div
-            ref={itemRef}
-            className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-3 text-center animate-fade-in-up phone:p-3 phone:mb-2"
-            key={index}
-          >
-            <p data-item-start className="text-lg sm:text-xl font-bold text-warm-800 phone:text-lg">
-              {question.text}
-            </p>
-            {question.type !== 'name-by-symbol' && (
-              <p className="text-sm text-warm-500 mt-1">Smelltu á rétt frumefni í lotukerfinu</p>
-            )}
-            {!answered && !showHint && (
-              <button
-                onClick={() => setShowHint(true)}
-                className="mt-3 phone:mt-2 text-sm px-4 py-2 pointer-coarse:min-h-11 rounded-full bg-yellow-100 hover:bg-yellow-200 text-yellow-800 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-yellow-400 outline-none"
+        <TableFrame
+          picked={picked}
+          itemKey={String(index)}
+          answered={answered}
+          retries={retries}
+          retryFocus={() => (onTable ? null : choicesRef.current)}
+          table={table}
+          tableBesideOnly={!onTable}
+          prompt={
+            <>
+              <p
+                id="lotukerfid-question"
+                className="text-lg sm:text-xl font-bold text-warm-800 phone:text-lg"
               >
-                💡 Vísbending
-              </button>
-            )}
-            {!answered && showHint && (
-              <div
-                ref={hintRef}
-                className="mt-3 phone:mt-2 bg-yellow-50 border-2 border-yellow-200 rounded-xl p-3 text-sm text-yellow-900 text-left"
-              >
-                <span className="font-bold">Vísbending:</span> {hintFor(question)}
-              </div>
-            )}
-          </div>
-
-          {/* Multiple choice options for name-by-symbol */}
-          {question.type === 'name-by-symbol' && (
-            <div
-              ref={choiceRef}
-              className="grid grid-cols-2 gap-3 mb-3 max-w-lg mx-auto phone:gap-2 phone:mb-2 max-md:phone-land:col-start-2 max-md:phone-land:row-start-1 max-md:phone-land:w-full"
-            >
-              {question.options!.map((option) => {
-                // Marked the way Stig 2 marks its options: the right answer
-                // green, the student's own wrong pick red, the rest greyed.
-                let optionClass =
-                  'bg-white border-warm-300 text-warm-700 hover:border-kvenno-orange hover:bg-orange-50';
-                if (answered) {
-                  if (option === question.correctOption) {
-                    optionClass = 'bg-green-100 border-green-500 text-green-800';
-                  } else if (option === selectedOption) {
-                    optionClass = 'bg-red-100 border-red-400 text-red-700';
-                  } else {
-                    optionClass = 'bg-warm-100 border-warm-300 text-warm-400';
-                  }
-                }
-                return (
-                  <button
-                    key={option}
-                    onClick={armedAnswer(() => handleOptionClick(option))}
-                    disabled={answered}
-                    className={`p-3 rounded-xl border-2 font-semibold text-sm sm:text-base transition-all ${optionClass}`}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Periodic Table */}
-          {question.type !== 'name-by-symbol' && (
-            <div
-              ref={choiceRef}
-              className="bg-white rounded-xl shadow-lg p-2 sm:p-4 mb-3 phone:mb-2 phone:p-2 max-md:phone-land:col-start-2 max-md:phone-land:row-start-1"
-            >
-              <PeriodicTable
-                onElementClick={armedAnswer(handleElementClick)}
-                highlightedElements={answered ? new Set([question.element.symbol]) : undefined}
-                correctElement={answered && isCorrect ? correctSymbol : null}
-                wrongElement={wrongSymbol}
-                interactive={!answered}
+                {question.text}
+              </p>
+              {/* Kept in place once the table is closed, so nothing under it
+                  moves at Athuga; hidden, since there is no cell to pick then. */}
+              {onTable && (
+                <p
+                  aria-hidden={answered || undefined}
+                  className={`text-sm text-warm-600 mt-1 ${answered ? 'invisible' : ''}`}
+                >
+                  Veldu reit í lotukerfinu{beside ? '' : ' hér fyrir neðan'}.
+                </p>
+              )}
+            </>
+          }
+          hint={showHint ? hintFor(question) : null}
+          control={
+            onTable ? undefined : (
+              <Choices
+                groupRef={choicesRef}
+                labelledBy="lotukerfid-question"
+                options={question.options!}
+                chosen={picked}
+                onChoose={setPicked}
+                disabled={answered}
+                twoUp
+                dense={laptop}
               />
-            </div>
-          )}
-
-          {/* Feedback + element info */}
-          {answered && (
-            <div
-              ref={feedbackBoxRef}
-              className="space-y-3 mb-3 max-w-lg mx-auto animate-fade-in-up max-md:phone-land:col-span-2 max-md:phone-land:w-full"
-            >
-              {/* The verdict and the element card: the region focus moves to after
-                an answer. FeedbackPanel keeps its own role="alert". */}
-              <div ref={feedbackRef} tabIndex={-1} role="group" className="space-y-3">
+            )
+          }
+          verdict={
+            answered ? (
+              <>
                 <FeedbackPanel
+                  key={`${index}-${run.attempts}`}
                   feedback={{
-                    isCorrect,
-                    explanation: feedbackText(question, isCorrect),
-                    // Renders outside the collapsible explanation, so it is the one
+                    isCorrect: run.isRight,
+                    explanation,
+                    // Outside the collapsible explanation, so it is the one
                     // thing a student who reads nothing else still sees. Only a
-                    // table click carries enough signal to diagnose; an option
-                    // click does not say where in the table the student was looking.
-                    misconception: wrongElement
-                      ? tableClickMisconception(question.element, wrongElement)
-                      : undefined,
+                    // pick on the table carries enough to diagnose; an option
+                    // does not say where in the table the student was looking.
+                    misconception:
+                      !run.isRight && pickedCell
+                        ? tableClickMisconception(question.element, pickedCell)
+                        : undefined,
                   }}
                   config={{ showExplanation: true }}
                 />
 
-                {/* Element detail card */}
-                {elementInfo && colors && (
+                {/* The element's card, once the answer is out. Beside the table
+                    the answer is ringed in the table itself, number and mass
+                    with it, so the card is for one column, where the cell is
+                    small or the table is not shown. */}
+                {known && !beside && (
                   <div
                     className={`${colors.bg} ${colors.border} border-2 rounded-xl p-4 flex items-center gap-4 phone:p-3 phone:gap-3`}
                   >
                     <div
-                      className={`w-16 h-16 rounded-lg ${colors.bg} ${colors.border} border-2 flex flex-col items-center justify-center`}
+                      className={`w-16 h-16 shrink-0 rounded-lg ${colors.bg} ${colors.border} border-2 flex flex-col items-center justify-center`}
                     >
-                      <span className="text-xs text-warm-500">{elementInfo.atomicNumber}</span>
-                      <span className="text-2xl font-bold">{elementInfo.symbol}</span>
+                      <span className="text-xs text-warm-500">{question.element.atomicNumber}</span>
+                      <span className="text-2xl font-bold">{question.element.symbol}</span>
                     </div>
                     <div className="text-sm">
-                      <div className="font-bold text-warm-800">{elementInfo.name}</div>
-                      <div className="text-warm-600">Sætistala: {elementInfo.atomicNumber}</div>
-                      {/* The number printed at the foot of each cell. The textbook
-                      calls it meðalatómmassi and gives it in amu; the unit of
-                      a mass per mole belongs to mólmassi, the next game. */}
+                      <div className="font-bold text-warm-800">{question.element.name}</div>
                       <div className="text-warm-600">
-                        Meðalatómmassi: {formatDecimal(elementInfo.atomicMass)} amu
+                        Sætistala: {question.element.atomicNumber}
+                      </div>
+                      {/* The number printed at the foot of each cell. The textbook
+                          calls it meðalatómmassi and gives it in amu; the unit of
+                          a mass per mole belongs to mólmassi, the next game. */}
+                      <div className="text-warm-600">
+                        Meðalatómmassi: {formatDecimal(question.element.atomicMass)} amu
                       </div>
                       <div className="text-warm-600">
-                        Lota {elementInfo.period}, Flokkur {elementInfo.group}
+                        Lota {question.element.period}, Flokkur {question.element.group}
                       </div>
                     </div>
                   </div>
                 )}
-              </div>
-
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(handleNext)}
-                className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                {index + 1 < TOTAL ? 'Næsta spurning →' : 'Sjá niðurstöður →'}
-              </button>
-            </div>
-          )}
-        </div>
+              </>
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              canCheck={picked !== null}
+              onCheck={() => run.check(picked === answer)}
+              onRetry={() => {
+                run.retry();
+                setPicked(null);
+                setRetries((n) => n + 1);
+              }}
+              onNext={() => {
+                run.next();
+                setPicked(null);
+                setShowHint(false);
+              }}
+              secondary={showHint ? undefined : <HintButton onClick={() => setShowHint(true)} />}
+            />
+          }
+        />
       </div>
     </div>
   );

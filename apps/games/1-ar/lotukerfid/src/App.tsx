@@ -1,21 +1,35 @@
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { LanguageSwitcher, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  LanguageSwitcher,
+  MenuCard,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import { useGameI18n, useGameProgress } from '@shared/hooks';
-import { revealTop, useScreenTop } from '@shared/utils';
+import { useScreenTop } from '@shared/utils';
 
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { gameTranslations } from './i18n';
-import { tabletBelowMd } from './utils/tableLayout';
 
 type AppMode = 'menu' | 'level1' | 'level2' | 'level3';
+type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
   level1Completed: boolean;
   level2Completed: boolean;
   level3Completed: boolean;
+  /** The best run of each level, shown on its card as "N af M rétt". */
+  level1Correct?: number;
+  level1Total?: number;
+  level2Correct?: number;
+  level2Total?: number;
+  level3Correct?: number;
+  level3Total?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -24,11 +38,17 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
-const LEVEL_KEYS: Record<1 | 2 | 3, keyof Progress> = {
+const LEVEL_KEYS: Record<LevelNumber, 'level1Completed' | 'level2Completed' | 'level3Completed'> = {
   1: 'level1Completed',
   2: 'level2Completed',
   3: 'level3Completed',
 };
+
+const LEVELS: { level: LevelNumber; mode: AppMode; icon: string }[] = [
+  { level: 1, mode: 'level1', icon: '🔍' },
+  { level: 2, mode: 'level2', icon: '📊' },
+  { level: 3, mode: 'level3', icon: '⚛️' },
+];
 
 function App() {
   const [mode, setMode] = useState<AppMode>('menu');
@@ -39,42 +59,54 @@ function App() {
 
   const { t, language, setLanguage } = useGameI18n({ gameTranslations });
 
-  // A level opened from low on the menu would otherwise start scrolled down:
-  // each screen swap starts the new screen at its top on a phone, with its
-  // heading focused (the button that caused the swap has unmounted, and focus
-  // would otherwise fall to <body>). Back on the menu, the first level not yet
-  // done is revealed and focused instead — the first one once all are done.
+  // Each screen swap starts the new screen at the top of the page, a level at
+  // every width (the menu is taller than a laptop window, and a level opened
+  // from its last card would start with its bar above the window), and focuses
+  // its heading: the button that caused the swap has unmounted, and focus would
+  // otherwise fall to <body>. Back on the menu, a phone reveals the first level
+  // not yet done (Stig 1 once all are done), and focus goes to it at every width.
   const nextLevel = ([1, 2, 3] as const).find((level) => !progress[LEVEL_KEYS[level]]) ?? 1;
   useScreenTop(mode, {
+    anyWidth: true,
     target: () =>
       mode === 'menu' ? document.querySelector(`[data-level-card="${nextLevel}"]`) : null,
   });
-  // Below md but wider than a phone, the game's old helper started every
-  // screen at the top of the page too, in one jump, and still does.
-  useLayoutEffect(() => {
-    if (tabletBelowMd())
-      revealTop(document.documentElement, { anyWidth: true, always: true, instant: true });
-  }, [mode]);
 
-  const completeLevel = (level: 1 | 2 | 3) => {
-    updateProgress({ [LEVEL_KEYS[level]]: true } as Partial<Progress>);
-    setMode('menu');
+  const toMenu = () => setMode('menu');
+
+  /** A level's result is recorded when its result screen opens; the best run is kept. */
+  const recordLevel = (level: LevelNumber, correct: number, total: number) => {
+    // A count out of another total (a run of another length) is not comparable.
+    const best = progress[`level${level}Total`] === total ? progress[`level${level}Correct`] : 0;
+    updateProgress({
+      [LEVEL_KEYS[level]]: true,
+      [`level${level}Correct`]: Math.max(best ?? 0, correct),
+      [`level${level}Total`]: total,
+    } as Partial<Progress>);
   };
 
-  // Render current mode
+  /** "N af M rétt" once a level has a counted run; "Lokið" for one finished before counts were kept. */
+  const levelResult = (level: LevelNumber): string | null => {
+    if (!progress[LEVEL_KEYS[level]]) return null;
+    return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
+  };
+
   if (mode === 'level1') {
-    return <Level1 onBack={() => setMode('menu')} onComplete={() => completeLevel(1)} />;
+    return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
 
   if (mode === 'level2') {
-    return <Level2 onBack={() => setMode('menu')} onComplete={() => completeLevel(2)} />;
+    return <Level2 onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
   }
 
   if (mode === 'level3') {
-    return <Level3 onBack={() => setMode('menu')} onComplete={() => completeLevel(3)} />;
+    return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
-  // Main Menu
+  const anyProgress =
+    progress.level1Completed || progress.level2Completed || progress.level3Completed;
+
+  // The menu, in the order every game's menu has (docs/game-ux-standard.md).
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
       <Header
@@ -85,195 +117,57 @@ function App() {
           <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
         }
       />
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-lg w-full">
-          {/* Title */}
-          <div className="text-center mb-8 phone:mb-3">
-            <p className="text-warm-600">{t('game.subtitle')}</p>
-          </div>
+      <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">{t('game.subtitle')}</p>
 
-          {/* Level Cards. On a phone the wrapping title beside each icon tile
-              squeezed it into a narrow pill, so below md the tiles (and the
-              numbered circles further down) keep their size. On a phone the
-              cards are compact and the tag chips, which restate the
-              description, are hidden, so all three levels show at once. */}
-          <div className="space-y-4 phone:space-y-3">
-            {/* Level 1: Identify Elements */}
-            <button
-              data-level-card={1}
-              onClick={() => setMode('level1')}
-              className="game-card w-full bg-white rounded-2xl shadow-lg p-6 phone:p-4 text-left hover:shadow-xl transition-all transform hover:scale-[1.02]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-10 phone:h-10 shrink-0 md:shrink rounded-xl bg-green-100 flex items-center justify-center text-2xl phone:text-xl">
-                    🔍
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        {t('menu.level1.title')}
-                      </h2>
-                      {progress.level1Completed && (
-                        <span className="text-green-500 text-lg">✓</span>
-                      )}
-                    </div>
-                    <p className="text-warm-600 text-sm">{t('menu.level1.description')}</p>
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 phone:hidden">
-                <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  {t('menu.level1.tags.find')}
-                </span>
-                <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  {t('menu.level1.tags.symbols')}
-                </span>
-                <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  {t('menu.level1.tags.position')}
-                </span>
-              </div>
-            </button>
-
-            {/* Level 2: Groups and Trends */}
-            <button
-              data-level-card={2}
-              onClick={() => setMode('level2')}
-              className="game-card w-full bg-white rounded-2xl shadow-lg p-6 phone:p-4 text-left hover:shadow-xl transition-all transform hover:scale-[1.02]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-10 phone:h-10 shrink-0 md:shrink rounded-xl bg-blue-100 flex items-center justify-center text-2xl phone:text-xl">
-                    📊
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        {t('menu.level2.title')}
-                      </h2>
-                      {progress.level2Completed && (
-                        <span className="text-green-500 text-lg">✓</span>
-                      )}
-                    </div>
-                    <p className="text-warm-600 text-sm">{t('menu.level2.description')}</p>
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 phone:hidden">
-                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                  {t('menu.level2.tags.classify')}
-                </span>
-                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                  {t('menu.level2.tags.trends')}
-                </span>
-                <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                  {t('menu.level2.tags.groups')}
-                </span>
-              </div>
-            </button>
-
-            {/* Level 3: Atomic Structure */}
-            <button
-              data-level-card={3}
-              onClick={() => setMode('level3')}
-              className="game-card w-full bg-white rounded-2xl shadow-lg p-6 phone:p-4 text-left hover:shadow-xl transition-all transform hover:scale-[1.02]"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4 phone:gap-3">
-                  <div className="w-14 h-14 phone:w-10 phone:h-10 shrink-0 md:shrink rounded-xl bg-purple-100 flex items-center justify-center text-2xl phone:text-xl">
-                    ⚛️
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl phone:text-lg font-bold text-warm-800">
-                        {t('menu.level3.title')}
-                      </h2>
-                      {progress.level3Completed && (
-                        <span className="text-green-500 text-lg">✓</span>
-                      )}
-                    </div>
-                    <p className="text-warm-600 text-sm">{t('menu.level3.description')}</p>
-                  </div>
-                </div>
-                <span className="text-warm-400 text-2xl">→</span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 phone:hidden">
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                  {t('menu.level3.tags.protons')}
-                </span>
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                  {t('menu.level3.tags.neutrons')}
-                </span>
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                  {t('menu.level3.tags.electrons')}
-                </span>
-              </div>
-            </button>
-          </div>
-
-          {/* Learning Path */}
-          <div className="mt-8 bg-white rounded-2xl shadow-lg p-6">
-            <h3 className="font-bold text-warm-800 mb-3">{t('menu.learningPath.title')}</h3>
-            <div className="space-y-3 text-sm text-warm-600">
-              {([1, 2, 3] as const).map((step) => {
-                const completed = progress[LEVEL_KEYS[step]];
-                return (
-                  <div key={step} className="flex items-start gap-3">
-                    <div
-                      className={`w-6 h-6 shrink-0 md:shrink rounded-full flex items-center justify-center text-xs font-bold ${
-                        completed ? 'bg-green-500 text-white' : 'bg-warm-200 text-warm-600'
-                      }`}
-                    >
-                      {step}
-                    </div>
-                    <div>
-                      <span className="font-medium text-warm-800">
-                        {t(`menu.learningPath.step${step}.title`)}
-                      </span>{' '}
-                      - {t(`menu.learningPath.step${step}.description`)}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Why this matters + curriculum */}
-          <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-            <h3 className="font-semibold text-amber-800 mb-2">Af hverju lotukerfið?</h3>
-            <p className="text-sm text-amber-700">
-              Lotukerfið raðar frumefnum eftir eiginleikum — þannig getum við spáð fyrir um hegðun
-              óþekktra efna. Efnafræðingar notuðu lotukerfið til að spá fyrir um frumefni sem höfðu
-              ekki enn verið uppgötvuð.
-            </p>
-          </div>
-          <div className="mt-3 text-center text-xs text-warm-500">
-            <strong>Námsleiðin:</strong> Einingagreining → <u>Lotukerfið</u> → Nafnakerfið → Stilla
-            efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf →
-            Lausnir → Einingakeðjan
-          </div>
-          <div className="mt-2 text-center text-xs text-warm-400">Kaflar 2 og 6 — Efnafræði 2e</div>
-          <MoreGamesLink href="/efnafraedi/1-ar/games/" />
-
-          {/* Reset */}
-          {(progress.level1Completed || progress.level2Completed || progress.level3Completed) && (
-            <div className="mt-6 text-center">
-              <button
-                onClick={() => {
-                  if (confirm(t('menu.resetConfirm'))) {
-                    resetProgress();
-                  }
-                }}
-                className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
-              >
-                {t('menu.resetProgress')}
-              </button>
-            </div>
-          )}
+        <div className="space-y-4 phone:space-y-3">
+          {LEVELS.map(({ level, mode: levelMode, icon }) => (
+            <MenuCard
+              key={level}
+              tone={level}
+              icon={icon}
+              data-level-card={level}
+              onClick={() => setMode(levelMode)}
+              title={t(`menu.level${level}.title`)}
+              description={t(`menu.level${level}.description`)}
+              result={levelResult(level)}
+            />
+          ))}
         </div>
-      </div>
+
+        {/* Why this matters + curriculum */}
+        <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
+          <h2 className="font-semibold text-amber-800 mb-2">Af hverju lotukerfið?</h2>
+          <p className="text-sm text-amber-700">
+            Lotukerfið raðar frumefnum eftir eiginleikum — þannig getum við spáð fyrir um hegðun
+            óþekktra efna. Efnafræðingar notuðu lotukerfið til að spá fyrir um frumefni sem höfðu
+            ekki enn verið uppgötvuð.
+          </p>
+        </div>
+        <div className="mt-3 text-center text-xs text-warm-500">
+          <strong>Námsleiðin:</strong> Einingagreining → <u>Lotukerfið</u> → Nafnakerfið → Stilla
+          efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf →
+          Lausnir → Einingakeðjan
+        </div>
+        <div className="mt-2 text-center text-xs text-warm-400">Kaflar 2 og 6 — Efnafræði 2e</div>
+        <MoreGamesLink href="/efnafraedi/1-ar/games/" />
+
+        {/* Reset */}
+        {anyProgress && (
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => {
+                if (confirm(t('menu.resetConfirm'))) {
+                  resetProgress();
+                }
+              }}
+              className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
+            >
+              {t('menu.resetProgress')}
+            </button>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

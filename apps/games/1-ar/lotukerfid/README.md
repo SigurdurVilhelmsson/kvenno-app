@@ -19,17 +19,52 @@ then plays a fixed number of generated questions.
 The two trend questions in a Stig 2 run come from different trend types (`atómradíus`,
 `jónunarorka`, `rafneikvæðni`), and the two group questions are drawn without repeating.
 
-Every question is answered once; a wrong answer shows the right one with the feedback. Stig 3's
-typed counts are `type="number"` read through `parseStudentNumber` and must equal the key exactly —
-the field is on the count allow-list in `packages/shared/utils/__tests__/decimal-input.test.ts`.
-There is no running score: the header shows the question number, and each level ends
-`Þú svaraðir N af M rétt` with `Reyna aftur` (a fresh draw) and `Ljúka stigi`. `Ljúka stigi` marks
-the level done at any score, and the menu shows a ✓ beside each level done. Progress is saved under
-`lotukerfidProgress`.
+**The game is on the one interface for every game (`docs/game-ux-standard.md`, 2026-12-22).** The
+menu is three `MenuCard`s under one sentence; each level opens with `SectionBar` (the site header is
+on the menu only), a teaching page ending `Byrja`, the practice loop on `usePracticeRun` and
+`PracticeActions`, and the shared `ResultScreen`.
+
+- **A pick, then `Athuga`.** A tap on a cell or an option picks it (ringed in orange) and can be
+  changed; nothing is checked until `Athuga`. Stig 3's counts and average mass are typed. Before
+  the rework a tap on a cell was the answer.
+- **Two tries.** A wrong first try gets `Reyna aftur` and `Næsta` and a reason that does not give
+  the answer (below); a right second try counts; a second wrong try prints the answer. A Stig 2
+  trend question has two options and so one try.
+- **No cell or option is coloured right or wrong.** Green and red are the verdict panel's. Once the
+  answer is out its cell is ringed in blue, and what a question masks (Stig 2's colours or masses,
+  Stig 3's masses) stays masked until then, so a second try cannot be read off the table.
+- **One counted run per level.** `SectionBar` shows the position (`3/10`), the level ends
+  `N af M rétt` with `Til baka í valmynd` and `Æfa aftur` (a fresh draw), and the result is recorded
+  as that screen opens. The menu card keeps the best run; a level finished before runs were counted
+  shows `Lokið`. Progress is saved under `lotukerfidProgress`.
+- Stig 3's typed counts are `type="number"` read through `parseStudentNumber` and must equal the
+  key exactly; the field is on the count allow-list in
+  `packages/shared/utils/__tests__/decimal-input.test.ts`. Text that is not a number is asked for
+  again in a `role="alert"` line and uses no try.
+
+`second-try.test.tsx` plays each level through the loop, and `phone-scroll.test.tsx` holds where
+focus and the page go at each step.
 
 The tables are drawn by `components/PeriodicTable.tsx`, one shared 18-column table: Stig 1 and Stig
-3's identify-by-particles take the answer as a tap on it, and Stig 2 shows it as a non-interactive
-locator under each question. Below `md` it scrolls sideways inside its own box.
+3's identify-by-particles take the answer as a pick on it, and Stig 2 shows it as a non-interactive
+locator. Below `md` it scrolls sideways inside its own box.
+
+**One column or two (`components/TableFrame.tsx`).** On a laptop (`useIsWide`) and on a phone on its
+side (`usePhoneOnSide`) the table has the right column to itself and the question, the control, the
+verdict and the action row are on the left, so `Athuga`, the verdict and `Næsta` are on screen with
+the table at 1366 by 768. Elsewhere there is one column: the table between the question and the
+options, or under the action row for a typed question. What had to give for the laptop:
+
+- The table is `sticky` on a laptop. The longest Stig 3 verdicts make the left column taller than
+  the window; the page then moves up to about 160 px to the action row and the table stays put.
+- Stig 1's element card (number, mass, category) is printed under the verdict in one column only.
+  Beside the table the answer is ringed in the table itself, with the same data in its cell.
+- A caption that says what is masked sits in the table's empty block (periods 1 to 3, groups 3 to 12) from `md` up (`note` on `PeriodicTable`), and the legend keeps its height while hidden, so
+  the table does not grow when the answer comes out.
+- Options are set closer on a laptop (`dense` on `Choices`).
+
+On a phone the first question, a pick and a verdict each bring `Athuga` or `Næsta` on screen where
+it was under the fold; a Stig 2 question still opens with its options one scroll below the table.
 
 ## What matters before touching it
 
@@ -47,9 +82,9 @@ locator under each question. Below `md` it scrolls sideways inside its own box.
   `meðalatómmassi` printed on the table.
 
 **Stig 2's table does not answer its own question (B15, 2026-08-27).** Whichever datum the question
-asks about is masked until the student commits: category colours for classify and group questions,
-masses for order-by-mass. The caption says which is hidden. `level2-no-answer-leak.test.tsx` guards
-it.
+asks about is masked until the answer is out, so also under a first wrong try (2026-12-22): category
+colours for classify and group questions, masses for order-by-mass. The caption says which is
+hidden. `level2-no-answer-leak.test.tsx` guards it.
 
 - **Masking the masses left the order-by-mass items answerable only by the rule the intro teaches**
   (mass rises with `sætistala`), and inside the period 1–4 pool Ar/K and Co/Ni break that rule.
@@ -72,6 +107,18 @@ neutrons, and so on), Stig 1 reads where the wrong tap landed (same `lota`, same
 neighbouring cell), and Stig 2 names the confusion each question type invites. Each returns
 `undefined` when it cannot read the answer. `misconceptions.test.ts` guards it.
 
+**The reason under a first wrong try never gives the answer (2026-12-22)**, since a second try
+follows. Stig 1 names the cell picked and where it stands, or what the name picked is the symbol of
+(`firstTryText` in `Level1.tsx`); Stig 2 gives the rule for the kind of question
+(`level2FirstTry`), and its misconception text, which lists the metalloids, waits for the answer;
+Stig 3 says what the number given shows, or the rule (`firstTryText` in `Level3.tsx`), and four
+texts in `misconceptions.ts` that printed `A − Z` now say it in words. The worked answer, the
+particle counts and the isotope table come with the answer. `first-try.test.ts` builds every
+question many times over and reads the reason for every likely wrong answer.
+
+**An opened hint stays until the question is left, and nothing in the question changes at
+`Athuga`.** What disappears at `Athuga` moves everything under it, under a thumb.
+
 **Fixed 2026-09-23, each with a test:**
 
 - Stig 3 read its field with `parseInt`, so `6.5` graded as `6` and was marked right; the templates
@@ -84,7 +131,7 @@ neighbouring cell), and Stig 2 names the confusion each question type invites. E
 - Stig 3's intro put the `sætistala` at the bottom of a cell and the mass at the top, the reverse of
   the table it draws (`table-reading.test.tsx`).
 - Stig 1's name-by-symbol and Stig 3's identify-by-particles did not mark the student's wrong pick
-  (`answer-marking.test.tsx`).
+  (`answer-marking.test.tsx`; since 2026-12-22 it holds the orange pick and the blue answer cell).
 
 **Terminology.** `icelandic-text.test.ts` scans the game's own source for the words found here on
 2026-09-23 (a second word for proton, a coined word for the relative atomic mass, `g/mól` for a
@@ -110,22 +157,26 @@ for, as Stig 2 hides them for order-by-mass. `isotopes-ions.test.ts` holds all o
 ## Layout
 
 ```
-src/App.tsx                      menu, chain string, progress (key lotukerfidProgress)
+src/App.tsx                      menu, chain string, best run per level (key lotukerfidProgress)
 src/i18n.ts                      is/en/pl strings for the menu only
-src/components/Level1.tsx        Stig 1: intro, generateQuestions, hint and feedback text
-src/components/Level2.tsx        Stig 2: intro, the four generators, GROUP_QUESTIONS, masking
-src/components/Level3.tsx        Stig 3: intro, particle questions, typed or tapped answers
+src/components/Level1.tsx        Stig 1: generateQuestions, hint, first-try and feedback text
+src/components/Level2.tsx        Stig 2: the four generators, GROUP_QUESTIONS, masking
+src/components/Level3.tsx        Stig 3: particle questions, typed or picked answers, first-try text
+src/components/TableFrame.tsx    one practice item: one column or two, reveals and focus
+src/components/TeachingPage.tsx  a level's teaching page: SectionBar, card, Byrja
+src/components/Choices.tsx       the options as a radiogroup
 src/components/PeriodicTable.tsx the shared table, legend, sideways scroll on a phone
 src/data/elements.ts             42 elements with massNumber, categories, labels, nameInSentence
 src/data/trends.ts               TREND_INFO and the 12 TREND_QUESTIONS
 src/data/ions.ts                 the 12 ions Stig 3 asks about
 src/data/isotopes.ts             the book's five isotope samples and averageMass
-src/utils/misconceptions.ts      the misconception text for all three levels
-src/utils/tableLayout.ts         tabletBelowMd, the old below-md scroll kept for tablets
-src/__tests__/                   answer-marking, data-integrity, decimal-comma, icelandic-text,
-                                 level2-no-answer-leak, level2-options, level3-answers,
-                                 misconceptions, names-in-sentences, phone-scroll,
-                                 table-reading, trends; next-guard-clock.ts is a helper
+src/utils/misconceptions.ts      the misconception text for all three levels, level2FirstTry
+src/utils/tableLayout.ts         usePhoneOnSide: a phone on its side gets two columns
+src/__tests__/                   answer-marking, data-integrity, decimal-comma, first-try,
+                                 icelandic-text, isotopes-ions, level2-no-answer-leak,
+                                 level2-options, level3-answers, misconceptions,
+                                 names-in-sentences, phone-scroll, second-try, table-reading,
+                                 trends; next-guard-clock.ts and play.ts are helpers
 HARVEST.md                       the 2026-08-27 periodic-trends harvest; current
 ```
 
@@ -133,6 +184,11 @@ Run the tests from the repo root: `pnpm exec vitest run apps/games/1-ar/lotukerf
 
 ## Open
 
+- **What the move to the one interface left for Siggi** is in `docs/REVIEW-QUEUE.md` C34, under
+  Lotukerfið: the drafted reasons, two tries where there was one, the element card in one column
+  only, and the fit on a laptop and a small phone.
+- **The options are the game's own `Choices`**, written before a shared option list was on main.
+  Move to the shared one when it is there.
 - **i18n.** The menu goes through `t()` with `en` and `pl` blocks; all three levels are hardcoded
   Icelandic, so a student who picks English or Polish gets the menu only. This is one of the nine
   games that keep the switcher, inside the platform-wide undecided `useGameI18n` question

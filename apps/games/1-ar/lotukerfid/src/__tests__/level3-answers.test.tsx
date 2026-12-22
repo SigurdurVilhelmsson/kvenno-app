@@ -1,13 +1,16 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { cell, check, field, next, question, retry, start, type, verdict } from './play';
 import { Level3, generateQuestions } from '../components/Level3';
 import { ELEMENTS } from '../data/elements';
 import { averageMass, ISOTOPE_SAMPLES } from '../data/isotopes';
 
-// Næsta ignores a press within 400 ms of appearing; these tests press it at once.
+// The action row ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
+
+afterEach(cleanup);
 
 /**
  * Stig 3 grades the number the student typed, and writes its questions in
@@ -21,8 +24,12 @@ clockPastNextGuard();
  * `brennisteins` and `það` agrees with no masculine name.
  */
 
-function questionText(): string {
-  return document.querySelector('p.text-lg.font-bold')?.textContent ?? '';
+/** Gets past an item this test is not about. */
+function skip() {
+  if (field()) type(1);
+  else fireEvent.click(cell(1));
+  check();
+  next();
 }
 
 /** The answer to a numeric question, read back from its own text. */
@@ -47,61 +54,114 @@ function answerTo(text: string): number | string | null {
 describe('Stig 3 grader', () => {
   it('marks a non-whole count wrong instead of reading its integer part', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
+    start();
 
     let checked = 0;
     for (let i = 0; i < 12; i++) {
       const input = screen.queryByPlaceholderText('t.d. 12');
-      const decimal = screen.queryByPlaceholderText('t.d. 12,01');
       if (input) {
-        const answer = answerTo(questionText());
-        expect(answer, questionText()).not.toBeNull();
-        fireEvent.change(input, { target: { value: `${answer}.5` } });
-        fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-        expect(screen.getByRole('alert').textContent, `${answer}.5`).toMatch(/Rangt/);
+        const answer = answerTo(question());
+        expect(answer, question()).not.toBeNull();
+        type(`${answer}.5`);
+        check();
+        expect(verdict()!.textContent, `${answer}.5`).toContain('Rangt');
+        // It is a wrong try, told why, and the answer is not given away.
+        expect(verdict()!.textContent).toContain('Agnir eru taldar í heilum tölum.');
+        expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
         checked++;
-      } else if (decimal) {
-        fireEvent.change(decimal, { target: { value: String(answerTo(questionText())) } });
-        fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+        next();
       } else {
-        fireEvent.click(screen.getByRole('button', { name: /\(H\), sætistala 1,/ }));
+        skip();
       }
-      fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Sjá niðurstöður/ }));
     }
     expect(checked).toBe(8);
   });
 
   it('still marks the whole number right', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
+    start();
     for (let i = 0; i < 12; i++) {
-      const input = screen.queryByPlaceholderText(/^t\.d\. 12/);
-      if (input) {
-        fireEvent.change(input, { target: { value: String(answerTo(questionText())) } });
-        fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-        expect(screen.getByRole('alert').textContent).toMatch(/Rétt/);
+      if (field()) {
+        type(String(answerTo(question())));
+        check();
+        expect(verdict()!.textContent).toContain('Rétt');
         return;
       }
-      fireEvent.click(screen.getByRole('button', { name: /\(H\), sætistala 1,/ }));
-      fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Sjá niðurstöður/ }));
+      skip();
     }
     throw new Error('no numeric question in the run');
   });
 
   it('does not grade an empty field', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
+    start();
     for (let i = 0; i < 12; i++) {
-      const input = screen.queryByPlaceholderText(/^t\.d\. 12/);
+      const input = field();
       if (input) {
+        expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Athuga' }).disabled).toBe(
+          true
+        );
         fireEvent.keyDown(input, { key: 'Enter' });
-        expect(screen.queryByRole('alert')).toBeNull();
+        expect(verdict()).toBeNull();
         return;
       }
-      fireEvent.click(screen.getByRole('button', { name: /\(H\), sætistala 1,/ }));
-      fireEvent.click(screen.getByRole('button', { name: /Næsta spurning|Sjá niðurstöður/ }));
+      skip();
     }
     throw new Error('no numeric question in the run');
+  });
+
+  it('asks again for an entry that is not a number, and uses no try on it', () => {
+    render(<Level3 onBack={() => {}} onComplete={() => {}} />);
+    start();
+    for (let i = 0; i < 12; i++) {
+      // Only the average mass is typed into a text field; a count's field is
+      // a number field, which holds nothing but digits.
+      if (screen.queryByPlaceholderText('t.d. 12,01')) {
+        type('tólf');
+        check();
+        expect(verdict()).toBeNull();
+        expect(screen.getByRole('alert').textContent).toContain('Þetta er ekki tala.');
+
+        // Typing takes the line away, and the next answer is still the first try.
+        type('1');
+        expect(screen.queryByRole('alert')).toBeNull();
+        check();
+        expect(verdict()!.textContent).toContain('Rangt');
+        expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+        return;
+      }
+      skip();
+    }
+    throw new Error('no average-mass question in the run');
+  });
+
+  it('keeps a wrong answer in the field for the second try, and prints the answer after it', () => {
+    render(<Level3 onBack={() => {}} onComplete={() => {}} />);
+    start();
+    for (let i = 0; i < 12; i++) {
+      if (screen.queryByPlaceholderText('t.d. 12')) {
+        const answer = Number(answerTo(question()));
+        const wrong = answer + 100;
+        type(wrong);
+        check();
+        // The first verdict does not print the answer, and the field is closed.
+        expect(verdict()!.textContent).not.toMatch(new RegExp(`(^|\\D)${answer}(\\D|$)`));
+        expect(field()!.readOnly).toBe(true);
+
+        retry();
+        expect(verdict()).toBeNull();
+        expect(field()!.readOnly).toBe(false);
+        expect(field()!.value).toBe(String(wrong));
+
+        check();
+        // The second wrong try prints the worked answer and offers no third.
+        expect(verdict()!.textContent).toMatch(new RegExp(`(^|\\D)${answer}(\\D|$)`));
+        expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+        return;
+      }
+      skip();
+    }
+    throw new Error('no count question in the run');
   });
 });
 
