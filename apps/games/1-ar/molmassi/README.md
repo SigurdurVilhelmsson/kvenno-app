@@ -1,8 +1,9 @@
 # Mólhugtakið
 
-Chain position 4 of 10 in Year 1, between Nafnakerfið and Reynsluformúlur (the `Námsleiðin` string
-in `src/App.tsx` labels this node `Mólmassi`). The game teaches the mole: summing a molar mass from a
-formula, then converting between grams, moles, particles and — for a gas — litres.
+Chain position 5 of 10 in Year 1, between Stilla efnajöfnur and Reynsluformúlur, the order the
+spring course teaches in (EFNA2MH03; the hub and the `Námsleiðin` line since 2026-12-22). The game
+teaches the mole: summing a molar mass from a formula, then converting between grams, moles,
+particles and — for a gas — litres.
 
 > This file replaced an **unedited scaffold template** on 2026-09-22. The old one was headed
 > "Kvennaskólinn Chemistry Game Template", documented a `create-game.sh` that does not exist in this
@@ -14,7 +15,10 @@ stays `molmassi`.
 
 ## Structure
 
-Levels are not gated; any can be opened from the menu.
+Levels are not gated; any can be opened from the menu. Above them sits **Kanna** (2026-12-22),
+which is not a level and is never counted: four predictions (`PredictionStep`) and then Mólvogin
+(`LabBench`), built on the shared standard, `docs/game-ux-standard.md`. It shows `Lokið` on its
+card, and the menu sends a student who has done neither Kanna nor Stig 1 to it.
 
 | Stig | Menu title       | What it asks                                                                                                                                | Per run |
 | ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -30,6 +34,24 @@ A periodic table with atomic masses is available in Stig 1 and 3; it is the stud
 answer, so do not mask it.
 
 ## Before touching it
+
+**Kanna counts by weighing, and every number in it is derived** (`src/data/kanna.ts`, from the
+game's own atomic and molar masses). Three things there are load-bearing:
+
+- **The display decides.** A sample "is a mole" when the balance's own readout says `1,00 mól`
+  (predictions) or `1,000 mól` (Mólvogin), never by a tolerance beside it. `readsOneMole` compares
+  the printed strings, and `kanna.test.ts` holds the window of masses that read a mole for each
+  substance, worked out apart from the game, with both sides of each edge.
+- **The precisions avoid half-way values.** `formatDecimal` is `toFixed`, which rounds a binary
+  half-way case down (`24.305` prints `24,30`). The prediction samples are weighed to 0,1 g (12,0 g
+  of carbon, 24,3 g of magnesium), single particles print to three decimals as the periodic table
+  does, and Mólvogin shows the particle count to three figures, since the fourth wavers inside the
+  window that reads 1,000 mól.
+- **A weighing is a lab action, not an answer.** Mólvogin calls nothing right or wrong, keeps focus
+  on `Vigta` for the next try and says the reading in a `role="status"` line. It is recorded in
+  `e2e/mobile-game-screens.ts` as paths for that reason; the four predictions are loops.
+
+Its compounds take their names from `compounds.ts`, so one substance has one name in the game.
 
 **Molar masses are derived, never authored.** `src/data/compounds.ts` sums every `molarMass` from
 the element list and the masses in `src/data/elements.ts`. Until 2026-08-26 they were typed in by
@@ -75,6 +97,10 @@ The full history of the Phase 3 harvest is in `HARVEST.md`; the rulings are in t
 index.html                         <title>Mólhugtakið - Kvennaskólinn</title>
 src/App.tsx                        menu, progress (key `molhugtakidProgress`), chain string
 src/i18n.ts                        menu strings via t(), is/en/pl
+src/components/KannaScreen.tsx     Kanna: four predictions, then Mólvogin (not counted)
+src/components/KannaViews.tsx      what lies on the balance: screws, nuts, heaps; the count table
+src/components/Molvog.tsx          the balance that counts moles, and its Mæliblað
+src/data/kanna.ts                  Kanna's samples, predictions, readouts and sentences, all derived
 src/components/Level1.tsx          teach + molar-mass practice
 src/components/Level2.tsx          intro + seven conversion types
 src/components/Level3.tsx          fixed two-step problem pool
@@ -92,16 +118,25 @@ src/__tests__/                     breakdown-sums, compound-names, element-atoms
                                    2026-09-23 ionic-particles, level1-teach-and-input,
                                    level2-feedback, level3-summary, name-cases,
                                    notation-examples, periodic-table, wording, and from
-                                   2026-10-23 level3-varied-answers, level3-completion
+                                   2026-10-23 level3-varied-answers, level3-completion, and
+                                   from 2026-12-22 kanna, kanna-screen
 HARVEST.md                         the 2026-08-27 harvest and the parser defect
 LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 that did not ship
 ```
 
 ## Open
 
+- **Kanna's wording and choices** await Siggi: `docs/REVIEW-QUEUE.md` C36.
+- **Stig 1 to 3 are not on the shared standard yet** (their own buttons, bars and result screens).
+  The menu holds one `MenuCard` (Kanna) above three hand-written cards until they are moved.
+
 - **Percent composition** goes into Reynsluformúlur as an Æfa step (Siggi, 2026-11-15), not here.
 - **i18n.** Menu text uses `t()`; the level components are hardcoded Icelandic. Part of the
   platform-wide undecided `useGameI18n` question.
+
+**Fixed 2026-12-22 — sucrose's cases.** `nameDative` and `nameGenitive` were `súkrósa/sykri` and
+`súkrósa/sykurs`, so Stig 2 and 3 asked about `… g af súkrósa/sykri`. Both are `súkrósa`, and
+`name-cases.test.tsx` fails on a slash in any name form.
 
 **Fixed 2026-11-15 — the year-1 audit (Phase 0 item 4).** `Avogadro-talan` and `Avogadro-tölu`
 are `tala Avogadros` and `tölu Avogadros`, as the book writes them, with a `governed-terms.test.ts`

@@ -57,6 +57,11 @@ always in that place and always says `Til baka`. A screen with no position to sh
 page, a timed run) leaves the position and the line out. A section screen carries no game `Header`:
 the bar is the one way back, and the menu holds `Fleiri leikir`.
 
+A section opens at the top of the page at every width. A menu is often taller than a laptop screen,
+and a section opened from its lower cards would keep the menu's scroll and start with its bar above
+the screen. The game's `App.tsx` passes `anyWidth` to `useScreenTop` for every screen but the menu;
+the way back to the menu does not move a laptop.
+
 Under the bar a section is one of six things.
 
 **A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
@@ -156,10 +161,11 @@ the student fills in is one row: the quantity's name, the field, the unit. The l
 quantity alone.
 
 The row is `LabField`. A balance is the shared `BalanceView` (`Practice/LabTools.tsx`), so every
-bench weighs on the same one; a tool a second bench needs moves there too. A bench with two records
-(the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is named by
-its heading. A step that is worked out from numbers, with no tool to show, puts those numbers and
-the formulas where the apparatus was and passes `apparatusLabel`.
+bench weighs on the same one; a tool a second bench needs moves there too. A bench that weighs
+something of its own (screws, a heap of carbon) draws it and passes it as `load`. A bench with two
+records (the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is
+named by its heading. A step that is worked out from numbers, with no tool to show, puts those
+numbers and the formulas where the apparatus was and passes `apparatusLabel`.
 
 A graded bench passes its verdict and its action row to `LabBench` as `feedback` and `actions`. On
 a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row
@@ -230,7 +236,7 @@ to the count.
 ## Checklist for a new or reworked screen
 
 - [ ] Menu cards are `MenuCard`, in the order above.
-- [ ] The screen opens with `SectionBar`.
+- [ ] The screen opens with `SectionBar`, at the top of the page on a laptop as on a phone.
 - [ ] Every label is from the table of words.
 - [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
 - [ ] No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand.
@@ -251,6 +257,7 @@ to the count.
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                   |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?       |
 | `1-ar/dimensional-analysis` | Menu and the new Mælibekkur aligned. Stig 0 to 3 and two practices are not. |
+| `1-ar/molmassi`             | Kanna (four predictions, Mólvogin) and its card aligned. Stig 1 to 3 not.   |
 | `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.   |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.         |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd.  |
