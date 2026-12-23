@@ -1674,6 +1674,61 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       verdict, and after `Reyna aftur` it is on the options, the heading of the list of litvísar,
       the pour buttons or the field, whichever was reopened.
 
+**Leysnijafnvægi (2026-12-22)**
+
+- [ ] **Wording to read.** Kanna's line until the slider has moved: `Prófaðu að draga sleðann.`
+      (was `Prófaðu að draga sleðann áður en þú heldur áfram.`). Beita, a wrong first try at the
+      order of three, in two sentences:
+      `Reiknaðu fyrir hvert efni hvaða styrk af CO₃²⁻ þarf til að Q nái Ksp.`
+      `Það efni sem þarf minnstan styrk fellur út fyrst.` The line that prints an answer:
+      `Rétt svar: 1,34 × 10⁻⁵ M.`, `Rétt svar: Já, Q > Ksp.`, `Rétt svar: FeCO₃, SrCO₃, CaCO₃.`
+      The headings under the bar lost the section's name, which the bar carries:
+      `Hvað þýðir „óleysanlegt“?`, `Frá Ksp að mólarleysni`, `Jónirnar á bak við Ksp`.
+      `Rétt stærðarþrep, en tölurnar stemma ekki.` lost its `Reiknaðu aftur.`, which read oddly
+      before a printed answer.
+- [ ] **Æfa has a second try.** One check used to be final and printed the answer. Now a wrong
+      first answer gets the reason it got before (the square root on a 1:2 salt, the forgotten 4,
+      the digits or the power of ten) without the answer, and `Reyna aftur` with the entry kept. A
+      right second try counts; a second wrong one prints the answer. The note on the ratio
+      (`Hlutfallið er 1:2 …`) comes only with the answer, since it gives the method away.
+- [ ] **Beita: a tap picks, `Athuga` checks.** A tap on `Já, Q > Ksp` or `Nei, Q < Ksp` used to
+      be the answer, and the order had a button of its own, `Athuga röðina`. A yes or no, and the
+      Mohr pair (an order of two), have one of two answers, so they have one try and the working
+      comes with the verdict. The order of three carbonates has a second try: the first verdict
+      gives the method above, the taps stay, and a second wrong order prints the right one with
+      what each salt needs.
+- [ ] **Æfa and Beita end in a count**, `N af 10 rétt` and `N af 8 rétt`, with
+      `Til baka í valmynd` and `Æfa aftur`. The menu keeps the best count of each; progress saved
+      before this shows `Lokið`. The running `k rétt` beside the problem number is gone.
+- [ ] **An entry that is not a number uses no try**: an empty field, or one the game cannot read,
+      is asked again (`Fylltu í báða reitina — …`, as before).
+- [ ] **Kanna ends in `Áfram`; Skilja's rungs in `Áfram` and the last in `Byrja`**, which opens
+      Æfa. Kanna's button comes once the slider has moved, and is brought on screen when the
+      student lets go of it, on a laptop too. The note on samjónahrif under Skilja's ladder now
+      opens with the last rung only, above `Byrja`.
+- [ ] **Beita's reminder to dilute** (`Mundu að þynna fyrst. Heildarrúmmálið er 100 mL.`) stands
+      beside the two options and not in the problem's box. It goes when the working comes, as
+      before.
+- [ ] **No green or red outside the verdict.** Nærmynd's scene chips and the concentration
+      buttons are grey, its panels neutral, and the mark for Q past Ksp is amber (was red). A
+      picked salt, option or place in the order is ringed orange. **The particles keep their
+      colours:** chloride is still green, and the Ag₂CrO₄ that comes down is still brick red,
+      which is its real colour and the point of the Mohr scene. Say if the green should change.
+- [ ] **Left as it was:** the wording of every question (`Er AgCl látið falla út?`). The working
+      under the Mohr pair's verdict is the tallest in the game: on a 1366 by 768 laptop its last
+      lines run under the screen with the verdict and `Næsta` in view, and on the smallest phone
+      (375 by 548) `Næsta` is about 24 px under it. On a phone on its side Beita's last verdicts
+      are taller than the screen. Skilja's first rung opens with `Áfram` about 40 px under a 360
+      by 640 screen, where `Næsta skref` stood.
+- [ ] **Hand checks.** Play Kanna, three Æfa problems (one of them a 1:2 salt) and Beita through
+      its two orders on a phone, on a phone on its side and on a school laptop. In the browser
+      checks at 360 by 640 and 390 by 664, in both the local font and the wider one CI uses,
+      every Æfa problem and Beita item showed its prompt and `Athuga` on arrival and each verdict
+      shared the screen with its buttons; Æfa's problem stayed within the 352 px a keyboard
+      leaves above the field. With a screen reader: after `Athuga` focus is on the verdict; after
+      `Reyna aftur` it is on the number field in Æfa and on the first salt in Beita; the two
+      options are read as a radio group, and a salt in the order as pressed, with its place.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The

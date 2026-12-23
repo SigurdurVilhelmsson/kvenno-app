@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { focusTarget, formatDecimal, revealSpan } from '@shared/utils';
+import { SectionBar } from '@shared/components';
+import { focusTarget, formatDecimal, revealSpan, useArmedAfter } from '@shared/utils';
 
-import { BackButton } from './BackButton';
 import { Sci } from './Sci';
 import { SALTS, SALT_NOTES } from '../data/salts';
 import { formatScientific, molarSolubility, solubilityWithCommonIon } from '../engine/ksp';
@@ -53,6 +53,8 @@ export function KannaScreen({ onComplete, onBack }: Props) {
   const onwardRef = useRef<HTMLButtonElement>(null);
   const commonIonHeadingId = useId();
   const saltNameId = useId();
+  // The slider brings "Áfram" in: a press that lands on it at once is dropped.
+  const armed = useArmedAfter(400, moved);
 
   // On a phone, picking a salt from the lower rows of the list could leave its
   // card below the fold: the list and the card are brought on screen together
@@ -69,17 +71,28 @@ export function KannaScreen({ onComplete, onBack }: Props) {
 
   // When the student lets go of the slider — its native `change`, not the
   // `input` React's onChange follows, so the page never moves under a finger
-  // still dragging — the bars, the samjónahrif line and "Áfram í Skilja" are
-  // brought in with as much of the box above them as fits. Phone only.
+  // still dragging — the bars, the samjónahrif line and the button that the
+  // first move brings are shown with as much of the box above them as fits.
+  // At any width: on a laptop the button appears under the box, and the box
+  // is where the student is looking.
   useEffect(() => {
     const slider = sliderRef.current;
     if (!slider) return;
-    const settle = () =>
-      requestAnimationFrame(() =>
-        revealSpan(onwardRef.current, [commonIonRef.current, barsRef.current])
-      );
+    const reveal = () =>
+      revealSpan(onwardRef.current, [commonIonRef.current, barsRef.current], { anyWidth: true });
+    let again: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      requestAnimationFrame(reveal);
+      // With reduced motion a new block's margin lands a frame after the block:
+      // measured once more, or the button ends a few pixels under the screen.
+      clearTimeout(again);
+      again = setTimeout(reveal, 80);
+    };
     slider.addEventListener('change', settle);
-    return () => slider.removeEventListener('change', settle);
+    return () => {
+      clearTimeout(again);
+      slider.removeEventListener('change', settle);
+    };
   }, []);
 
   const salt = SALTS.find((s) => s.formula === formula)!;
@@ -98,13 +111,11 @@ export function KannaScreen({ onComplete, onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <SectionBar title="Kanna" onBack={onBack} />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-6 flex items-baseline justify-between gap-3 phone:mb-3">
-          <h2 className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base">
-            Kanna — hvað þýðir „óleysanlegt“?
-          </h2>
-          <BackButton onClick={onBack} />
-        </div>
+        <h2 className="mb-4 text-xl font-bold text-warm-800 sm:text-2xl phone:mb-2 phone:text-base">
+          Hvað þýðir „óleysanlegt“?
+        </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
           Í Útfellingarhvörfum lærðirðu að silfurklóríð sé óleysanlegt. Það er ekki alveg satt — það
@@ -248,21 +259,30 @@ export function KannaScreen({ onComplete, onBack }: Props) {
           </div>
         </div>
 
+        {/* A page to try things on (docs/game-ux-standard.md): a line says what
+            is left to try, and the one orange way on stands there once it has
+            been tried. */}
         <div className="border-t border-warm-200 pt-6 phone:pt-3">
-          <p className="mb-3 text-sm text-warm-600 phone:mb-2">
-            {moved
-              ? 'Taktu eftir að súlurnar eru á lógaritmískum kvarða — annars sæist hreina vatnið varla heldur.'
-              : 'Prófaðu að draga sleðann áður en þú heldur áfram.'}
-          </p>
-          <button
-            ref={onwardRef}
-            type="button"
-            onClick={onComplete}
-            disabled={!moved}
-            className="game-btn rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-warm-300 pointer-coarse:min-h-11"
-          >
-            Áfram í Skilja
-          </button>
+          {moved ? (
+            <>
+              <p className="mb-3 text-sm text-warm-600 phone:mb-2">
+                Taktu eftir að súlurnar eru á lógaritmískum kvarða — annars sæist hreina vatnið
+                varla heldur.
+              </p>
+              <button
+                ref={onwardRef}
+                type="button"
+                onClick={armed(onComplete)}
+                className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+              >
+                Áfram
+              </button>
+            </>
+          ) : (
+            <p role="status" className="text-center text-sm text-warm-600">
+              Prófaðu að draga sleðann.
+            </p>
+          )}
         </div>
       </div>
     </div>

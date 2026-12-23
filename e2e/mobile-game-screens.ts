@@ -504,6 +504,44 @@ const NK_TRAY = '[aria-labelledby="nk-l3-tray"] button';
 const NK_KATJON = '[aria-labelledby="nf-cation"] [role="radio"]';
 const NK_ANJON = '[aria-labelledby="nf-anion"] [role="radio"]';
 
+// Leysnijafnvægi. Æfa and Beita serve their items in a fixed order. 9 × 10⁻¹ is wrong on
+// every one of Æfa's ten; "Nei" is right on some of Beita's six yes-or-no items and wrong
+// on others, and one try either way, so it is a way past them.
+const LEYSNI_WRONG: ScreenStep[] = [
+  { fill: ['input[aria-label="Tala"]', '9'] },
+  { fill: ['input[aria-label="Veldisvísir"]', '-1'] },
+  { clickRole: ['button', 'Athuga'] },
+];
+const leysniAefaPast = (count: number, last = 'Næsta'): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    ...LEYSNI_WRONG,
+    WAIT_GUARD,
+    { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
+  ]).flat();
+const leysniBeitaPast = (count: number): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    // The seventh item is an order of two: tap both, in the order they stand.
+    ...(i < 6
+      ? [{ clickRole: ['radio', 'Nei, Q'] } as ScreenStep]
+      : [
+          { clickRole: ['button', 'Ag₂CrO₄'] } as ScreenStep,
+          { clickRole: ['button', 'AgCl'] } as ScreenStep,
+        ]),
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+  ]).flat();
+// The last item: three carbonates, tapped in the order that is wrong.
+const LEYSNI_THREE_WRONG: ScreenStep[] = [
+  ...leysniBeitaPast(7),
+  { clickRole: ['button', 'CaCO₃'] },
+  { clickRole: ['button', 'SrCO₃'] },
+  { clickRole: ['button', 'FeCO₃'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -10186,11 +10224,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '3-ar/leysnijafnvaegi': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     {
       name: 'Nærmynd — mettuð lausn',
@@ -10216,272 +10250,240 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
+      name: 'Nærmynd — síðasta sena með Áfram',
+      steps: [
+        { clickRole: ['button', 'Nærmynd'] },
+        { wait: 600 },
+        { clickRole: ['button', 'Áfram'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 600 },
+      ],
+    },
+    {
+      // Nothing is moved yet: the foot says what is left to try, and has no button.
+      name: 'Kanna — opnað',
+      steps: [{ clickRole: ['button', 'Kanna'] }, { wait: 300 }],
+    },
+    {
       name: 'Kanna — sleðinn færður',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          fill: ['input[type=range]', '3'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { fill: ['input[type=range]', '3'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Kanna — Mn(OH)₂ í mestu samjón',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          clickRole: ['button', 'Mn(OH)₂'],
-        },
-        {
-          fill: ['input[type=range]', '5'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', 'Mn(OH)₂'] },
+        { fill: ['input[type=range]', '5'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Valmynd — Kanna lokið',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          fill: ['input[type=range]', '3'],
-        },
-        // "Áfram í Skilja" opens Skilja, as it says; the menu is one step back.
-        {
-          clickRole: ['button', 'Áfram í Skilja'],
-        },
-        {
-          clickRole: ['button', 'Til baka'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Kanna'] },
+        { fill: ['input[type=range]', '3'] },
+        WAIT_GUARD,
+        // "Áfram" opens Skilja; the menu is one step back, by the bar.
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Til baka'] },
+        { wait: 300 },
       ],
+    },
+    {
+      name: 'Skilja — fyrsta skref',
+      steps: [{ clickRole: ['button', 'Skilja'] }, { wait: 300 }],
     },
     {
       name: 'Skilja — öll skref og samjónahrif',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        // "Næsta skref" ignores a press within 400 ms of appearing, as every
-        // Næsta does; a student reads the step first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          css: 'summary',
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Skilja'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        { css: 'summary' },
+        { wait: 300 },
       ],
     },
     {
       name: 'Æfa — fyrsta dæmi',
+      steps: [{ clickRole: ['button', 'Æfa'] }, { wait: 300 }],
+    },
+    {
+      name: 'Æfa — tómt svar',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Æfa — endurgjöf við röngu svari',
+      name: 'Æfa — fyrra rangt svar',
+      steps: [{ clickRole: ['button', 'Æfa'] }, ...LEYSNI_WRONG, { wait: 300 }],
+    },
+    {
+      name: 'Æfa — seinna rangt svar, svarið sýnt',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '-1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        ...LEYSNI_WRONG,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Æfa — endurgjöf á 1:2 salti',
+      // The first problem is AgCl: s = 1,34 × 10⁻⁵ M.
+      name: 'Æfa — rétt svar',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '-1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (the double-tap
-        // guard); a student reads the feedback first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '-1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (the double-tap
-        // guard); a student reads the feedback first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '-1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (the double-tap
-        // guard); a student reads the feedback first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          fill: ['input[aria-label="Tala"]', '9'],
-        },
-        {
-          fill: ['input[aria-label="Veldisvísir"]', '-1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Æfa'] },
+        { fill: ['input[aria-label="Tala"]', '1,34'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '-5'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The fourth problem is CaF₂, the first 1:2 salt. √Ksp is 6,24 × 10⁻⁶: the
+      // first verdict names that slip and keeps the answer.
+      name: 'Æfa — 1:2 salt, kvaðratrótin',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        ...leysniAefaPast(3),
+        { fill: ['input[aria-label="Tala"]', '6,24'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '-6'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Æfa — 1:2 salt, svarið sýnt',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        ...leysniAefaPast(3),
+        { fill: ['input[aria-label="Tala"]', '6,24'] },
+        { fill: ['input[aria-label="Veldisvísir"]', '-6'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Æfa — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        ...leysniAefaPast(10, 'Sjá niðurstöður'),
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Valmynd — niðurstaða á spjaldi',
+      steps: [
+        { clickRole: ['button', 'Æfa'] },
+        ...leysniAefaPast(10, 'Sjá niðurstöður'),
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Beita — myndast botnfall?',
+      steps: [{ clickRole: ['button', 'Beita'] }, { wait: 300 }],
+    },
+    {
+      name: 'Beita — spá valin',
+      steps: [{ clickRole: ['button', 'Beita'] }, { clickRole: ['radio', 'Já, Q'] }, { wait: 300 }],
+    },
+    {
+      // A yes or no has one try: the answer and the working come with the verdict.
+      name: 'Beita — endurgjöf eftir rétta spá',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['radio', 'Já, Q'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Beita — endurgjöf eftir spá',
+      name: 'Beita — endurgjöf eftir ranga spá',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          clickRole: ['button', 'Já, Q'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Beita'] },
+        { clickRole: ['radio', 'Nei, Q'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
+      // The fourth item mixes unequal volumes.
       name: 'Beita — ójöfn rúmmál, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          clickRole: ['button', 'Nei, Q'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (the double-tap
-        // guard); a student reads the feedback first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          clickRole: ['button', 'Nei, Q'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (the double-tap
-        // guard); a student reads the feedback first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          clickRole: ['button', 'Nei, Q'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (the double-tap
-        // guard); a student reads the feedback first.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
-        },
-        {
-          clickRole: ['button', 'Nei, Q'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Beita'] },
+        ...leysniBeitaPast(3),
+        { clickRole: ['radio', 'Nei, Q'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The seventh item is the Mohr pair: an order of two is one of two, so one try.
+      name: 'Beita — röð tveggja, endurgjöf',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        ...leysniBeitaPast(6),
+        { clickRole: ['button', 'Ag₂CrO₄'] },
+        { clickRole: ['button', 'AgCl'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The last item orders three carbonates: a wrong first try gets the method.
+      name: 'Beita — röð þriggja, fyrra svar',
+      steps: [{ clickRole: ['button', 'Beita'] }, ...LEYSNI_THREE_WRONG, { wait: 300 }],
+    },
+    {
+      name: 'Beita — röð þriggja, svarið sýnt',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        ...LEYSNI_THREE_WRONG,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Beita — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Beita'] },
+        ...LEYSNI_THREE_WRONG,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Kanna — salt valið',
-      steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Kanna'] }],
       loop: {
         prompt: { css: 'main h2' },
         // Picking a salt brings its card on screen with the list, and focus to
@@ -10498,23 +10500,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Skilja — næsta skref',
-      steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-        // "Næsta skref" ignores a press within 400 ms of appearing.
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Skilja'] }, { wait: 300 }],
       loop: {
-        prompt: { css: 'main h2' },
-        action: { role: 'button', name: 'Næsta skref' },
+        // The section's name, which every step keeps: the four rungs are one
+        // reading, so a double press must leave the second rung standing.
+        prompt: { css: 'main h1' },
+        action: { role: 'button', name: 'Áfram' },
         answer: [],
         verdict: { text: 'Hver jón fer í veldi' },
-        next: { role: 'button', name: 'Næsta skref' },
-        // A teaching step: "Næsta skref" sits at the foot of the four rungs,
-        // one reading scroll down.
+        next: { role: 'button', name: 'Áfram' },
+        // A teaching step: "Áfram" sits at the foot of the rungs, one reading
+        // scroll down.
         scrollsToAction: 1,
         teachingFeedback: true,
         viewports: ['android', 'iphone', 'se', 'landscape'],
@@ -10522,11 +10518,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Æfa — dæmi 1',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Æfa'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -10534,8 +10526,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['input[aria-label="Tala"]', '9'] },
           { fill: ['input[aria-label="Veldisvísir"]', '-1'] },
         ],
-        verdict: { text: 'Hvorki tölustafirnir né veldisvísirinn stemma.' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         together: [[{ css: '[data-item-start]' }, { css: 'input[aria-label="Tala"]' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
@@ -10543,18 +10535,30 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Beita — dæmi 1',
-      steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Beita'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Nei, Q' },
-        answer: [],
-        verdict: { text: 'Eftir þynningu' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Beita — röð þriggja',
+      steps: [{ clickRole: ['button', 'Beita'] }, ...leysniBeitaPast(7)],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [
+          { clickRole: ['button', 'CaCO₃'] },
+          { clickRole: ['button', 'SrCO₃'] },
+          { clickRole: ['button', 'FeCO₃'] },
+        ],
+        verdict: { css: '.feedback-panel' },
+        // The last item: the way on is to the result.
+        next: { role: 'button', name: 'Sjá niðurstöður' },
       },
     },
   ],

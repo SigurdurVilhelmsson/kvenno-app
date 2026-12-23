@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
+import { SectionBar } from '@shared/components';
 import { focusTarget, revealSpan, useArmedAfter } from '@shared/utils';
 
-import { BackButton } from './BackButton';
 import { Sci } from './Sci';
 import { saltBy } from '../data/salts';
 import {
@@ -38,7 +38,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   const shownStep = useRef(step);
   const s = molarSolubility(SALT);
 
-  // Each "Næsta skref" opens the next rung above the button. Focus moves to the
+  // Each `Áfram` opens the next rung above the button. Focus moves to the
   // new rung (a group named by its heading), since the button just pressed may
   // be gone; on a phone the rung is brought in down to the button where both
   // fit, or from its heading where they do not (design §3 Reading).
@@ -49,7 +49,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
     focusTarget(rung);
     revealSpan(onwardRef.current, [rung]);
   }, [step]);
-  // A double tap on "Næsta skref" must not press the next one, or "Áfram í Æfa".
+  // A double tap on `Áfram` must not press the next one, or `Byrja`.
   const armed = useArmedAfter(400, step);
   const naive = Math.sqrt(SALT.ksp);
 
@@ -86,13 +86,15 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <SectionBar
+        title="Skilja"
+        onBack={onBack}
+        position={{ current: step + 1, total: steps.length }}
+      />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-6 flex items-baseline justify-between gap-3 phone:mb-3">
-          <h2 className="min-w-0 text-xl font-bold text-warm-800 sm:text-2xl phone:text-base">
-            Skilja — frá Ksp að mólarleysni
-          </h2>
-          <BackButton onClick={onBack} />
-        </div>
+        <h2 className="mb-4 text-xl font-bold text-warm-800 sm:text-2xl phone:mb-2 phone:text-base">
+          Frá Ksp að mólarleysni
+        </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
           Silfurkrómat, <span className="font-mono">Ag₂CrO₄</span>. Það er valið hér af ástæðu:
@@ -160,47 +162,50 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
           </div>
         )}
 
-        {/* Separate keyed buttons, so the one that replaces "Næsta skref" on
-            the last rung is a new element, not the same one relabelled. */}
-        <div className="mt-8 flex gap-3 border-t border-warm-200 pt-6 phone:mt-4 phone:pt-3">
-          {step < steps.length - 1 ? (
-            <button
-              key="next-step"
-              ref={onwardRef}
-              type="button"
-              onClick={armed(() => setStep(step + 1))}
-              className="game-btn rounded-lg bg-kvenno-orange px-4 py-2 font-semibold text-white hover:bg-kvenno-orange-600 pointer-coarse:min-h-11"
-            >
-              Næsta skref
-            </button>
-          ) : (
-            <button
-              key="onward"
-              ref={onwardRef}
-              type="button"
-              onClick={armed(onComplete)}
-              className="game-btn rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 pointer-coarse:min-h-11"
-            >
-              Áfram í Æfa
-            </button>
-          )}
-        </div>
+        {/* An aside for after the ladder: it opens with the last rung. */}
+        {step === steps.length - 1 && (
+          <details className="mt-6 rounded-lg border border-warm-200 bg-white p-4 phone:mt-3 phone:p-3">
+            <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-3 pointer-coarse:py-3">
+              Samjónahrif — af hverju leysnin fellur
+            </summary>
+            <p className="mt-3 text-sm text-warm-700">
+              Ksp er fasti: hann breytist ekki þótt lausnin geri það. Ef þú eykur styrk annarrar
+              jónarinnar verður hin að minnka á móti til að margfeldið haldist það sama. Þess vegna
+              leysist silfurklóríð sjö þúsund sinnum verr í 0,10 M saltvatni en í hreinu vatni — það
+              er ekki nýtt efnahvarf, bara sama jafnan að halda sér.
+            </p>
+            <p className="mt-2 text-sm text-warm-700">
+              Þetta er Le Chatelier séð frá hinni hliðinni, og þú hefur reiknað sams konar dæmi í
+              Hliðrun jafnvægis.
+            </p>
+          </details>
+        )}
 
-        <details className="mt-8 rounded-lg phone:mt-4 border border-warm-200 bg-white p-4">
-          <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-3 pointer-coarse:py-3">
-            Samjónahrif — af hverju leysnin fellur
-          </summary>
-          <p className="mt-3 text-sm text-warm-700">
-            Ksp er fasti: hann breytist ekki þótt lausnin geri það. Ef þú eykur styrk annarrar
-            jónarinnar verður hin að minnka á móti til að margfeldið haldist það sama. Þess vegna
-            leysist silfurklóríð sjö þúsund sinnum verr í 0,10 M saltvatni en í hreinu vatni — það
-            er ekki nýtt efnahvarf, bara sama jafnan að halda sér.
-          </p>
-          <p className="mt-2 text-sm text-warm-700">
-            Þetta er Le Chatelier séð frá hinni hliðinni, og þú hefur reiknað sams konar dæmi í
-            Hliðrun jafnvægis.
-          </p>
-        </details>
+        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
+            "Áfram" to the next rung, and "Byrja" from the last, since Æfa
+            follows. Separate keyed buttons, so the one that replaces "Áfram" is
+            a new element, not the same one relabelled. */}
+        {step < steps.length - 1 ? (
+          <button
+            key="next-step"
+            ref={onwardRef}
+            type="button"
+            onClick={armed(() => setStep(step + 1))}
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
+          >
+            Áfram
+          </button>
+        ) : (
+          <button
+            key="onward"
+            ref={onwardRef}
+            type="button"
+            onClick={armed(onComplete)}
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
+          >
+            Byrja
+          </button>
+        )}
       </div>
     </div>
   );

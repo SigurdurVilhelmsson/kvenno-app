@@ -85,7 +85,7 @@ describe('an Æfa answer can be entered without a minus key', () => {
     expect((screen.getByLabelText('Veldisvísir') as HTMLInputElement).value).toBe(String(power));
 
     fireEvent.click(screen.getByText('Athuga'));
-    expect(screen.getByText('Rétt.')).toBeTruthy();
+    expect(document.querySelector('.feedback-panel')?.textContent).toMatch(/Rétt!/);
   });
 
   it('is locked with the fields once the answer has been checked', () => {

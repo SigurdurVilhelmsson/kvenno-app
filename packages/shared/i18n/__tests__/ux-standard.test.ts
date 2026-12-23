@@ -57,6 +57,7 @@ const ALIGNED = [
   '3-ar/syrufastinn',
   '3-ar/buffer-recipe-creator',
   '3-ar/ph-titration',
+  '3-ar/leysnijafnvaegi',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */

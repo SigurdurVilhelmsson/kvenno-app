@@ -1,29 +1,30 @@
 /**
  * Where the screen lands, and where focus goes, after the student acts.
  *
- * The game used to carry its own reveal helper (`src/utils/reveal.ts`). It now
- * uses the shared one in `@shared/utils`, and these tests hold the game to what
- * the old helper did plus what the vertical-scroll pass added:
+ * Every scroll goes through `@shared/utils`, and since the game moved onto the
+ * shared design (`docs/game-ux-standard.md`) Æfa and Beita are laid out by
+ * `PracticeFrame`. These tests hold the game to:
  *
- * - On a desktop window the old triggers stand, at any width: a new screen or a
- *   new problem whose top has scrolled away comes back, and feedback that ran
- *   past the bottom edge is brought up. Nothing else moves the page there.
- * - On a phone, a commit brings in as much as fits through the next button; a
- *   picked salt comes on screen with the list; letting go of the slider brings
- *   in the bars through "Áfram í Skilja"; a new Skilja rung comes in down to
- *   its button.
- * - Focus never falls to `<body>`: after a commit it goes to the feedback
- *   group, never to the next button; after a problem change, to the new
- *   question; after a Skilja step, to the new rung; back on the menu, to the
- *   next phase not yet done.
- * - Each next button ignores a press within 400 ms of appearing, so a double
- *   tap on the commit cannot skip the feedback.
+ * - A section opens at the top of the page at every width, with its name
+ *   focused. After `Athuga` the action row comes in with as much above it as
+ *   fits, and a new problem whose top has scrolled away comes back, also at
+ *   every width.
+ * - On a phone only: a picked salt comes on screen with the list; letting go
+ *   of the slider brings in the bars through "Áfram"; a new Skilja rung comes
+ *   in down to its button.
+ * - Focus never falls to `<body>`: after a check it goes to the verdict group,
+ *   never to the next button; after "Reyna aftur", to the control; after a
+ *   problem change, to the new problem; after a Skilja step, to the new rung;
+ *   back on the menu, to the next phase not yet done.
+ * - "Næsta" ignores a press within 400 ms of appearing, so a double tap on
+ *   "Athuga" cannot skip the verdict, and "Athuga" ignores one within 400 ms
+ *   of "Reyna aftur", which would spend the second try.
  *
  * jsdom lays nothing out, so every element reports the same box: `top` to
  * `top + 100`, in a 640 px tall window with no sticky header.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
@@ -33,6 +34,7 @@ import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { SkiljaScreen } from '../components/SkiljaScreen';
+import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS } from '../data/problems';
 
 let top = 100;
 let phone = true;
@@ -92,64 +94,113 @@ const focused = () => document.activeElement as HTMLElement | null;
 const later = () => {
   clock += 500;
 };
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const press = (name: string | RegExp) => fireEvent.click(button(name));
+/** Where the section's bar says the run is: `1 af 10`. */
+const position = () =>
+  document.querySelector('[aria-label$=" rétt"], [aria-label*=" af "]')?.getAttribute('aria-label');
+const panel = () => document.querySelector('.feedback-panel')?.textContent ?? null;
 
 /** A readable answer that is wrong for every problem. */
 function answerAefa() {
   fireEvent.change(screen.getByLabelText('Tala'), { target: { value: '9,9' } });
   fireEvent.change(screen.getByLabelText('Veldisvísir'), { target: { value: '-30' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
+  press('Athuga');
 }
 
-/** The verdict that names a focused group, through its aria-labelledby. */
+/** The heading that names a focused group, through its aria-labelledby. */
 const groupName = (el: HTMLElement | null) =>
   document.getElementById(el?.getAttribute('aria-labelledby') ?? '')?.textContent;
 
+/** Focus is on the verdict group, which holds the panel and not the buttons. */
+function expectVerdictFocused() {
+  const group = focused();
+  expect(group?.getAttribute('role')).toBe('group');
+  expect(group?.getAttribute('aria-label')).toBe('Niðurstaða');
+  expect(group?.querySelector('.feedback-panel')).toBeTruthy();
+  expect(group?.querySelector('button[class*="kvenno-orange"]')).toBeNull();
+}
+
 describe('Æfa', () => {
-  it('moves focus to the feedback after Athuga, not to Næsta dæmi', () => {
+  it('moves focus to the verdict after Athuga, not to Næsta', () => {
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    const check = button('Athuga');
     answerAefa();
-    const group = focused();
-    expect(group?.getAttribute('role')).toBe('group');
-    expect(groupName(group)).toBe('Hvorki tölustafirnir né veldisvísirinn stemma.');
-    expect(group?.contains(screen.getByRole('button', { name: 'Næsta dæmi' }))).toBe(true);
-    expect(group).not.toBe(screen.getByRole('button', { name: 'Næsta dæmi' }));
+    expectVerdictFocused();
+    expect(panel()).toMatch(/Hvorki tölustafirnir né veldisvísirinn stemma\./);
+    // Næsta is a new element, outside the group, where Athuga was.
+    expect(check.isConnected).toBe(false);
+    expect(focused()?.contains(button('Næsta'))).toBe(false);
   });
 
-  it('on a phone, brings the feedback through Næsta dæmi into view', () => {
+  it('brings the verdict in through Næsta, at any width, where it ran past the edge', () => {
+    for (const width of ['phone', 'desktop'] as const) {
+      phone = width === 'phone';
+      top = 100;
+      render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+      scrollBy.mockClear();
+      answerAefa();
+      expect(scrollBy, width).not.toHaveBeenCalled();
+      cleanup();
+
+      top = 600;
+      render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+      scrollBy.mockClear();
+      answerAefa();
+      // Everything is 100 px tall at 600: its bottom (700) goes to 640 − 8.
+      expect(scrollBy, width).toHaveBeenCalledTimes(1);
+      expect(scrollBy, width).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
+      cleanup();
+    }
+  });
+
+  it('on a phone, opens with the first problem down to Athuga on screen', () => {
     top = 600;
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    answerAefa();
-    // Everything is 100 px tall at 600: its bottom (700) goes to 640 − 8.
     expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
-  });
-
-  it('on a desktop window, moves only feedback that ran past the bottom edge', () => {
-    phone = false;
-    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    answerAefa();
-    expect(scrollBy).not.toHaveBeenCalled();
-
     cleanup();
-    top = 600;
+
+    // A laptop opens at the top of the page and is left there.
+    phone = false;
+    scrollBy.mockClear();
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    answerAefa();
-    // As the old helper: the bottom 8 px above the edge, and only once.
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('ignores Næsta dæmi within 400 ms of it appearing', () => {
+  it('ignores Næsta within 400 ms of it appearing', () => {
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     answerAefa();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    expect(screen.getByText(/Dæmi 1 af/)).toBeTruthy();
+    press('Næsta');
+    expect(position()).toBe('1 af 10');
 
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    expect(screen.getByText(/Dæmi 2 af/)).toBeTruthy();
+    press('Næsta');
+    expect(position()).toBe('2 af 10');
   });
 
-  it('brings the next problem back at any width, and focuses its question', () => {
+  it('ignores Athuga within 400 ms of Reyna aftur, which would spend the second try', () => {
+    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    answerAefa();
+    later();
+    press('Reyna aftur');
+    expect(panel()).toBeNull();
+    press('Athuga');
+    expect(panel()).toBeNull();
+
+    later();
+    press('Athuga');
+    expect(panel()).toMatch(/Rétt svar/);
+  });
+
+  it('focuses the first field after Reyna aftur', () => {
+    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    answerAefa();
+    later();
+    press('Reyna aftur');
+    expect(focused()).toBe(screen.getByLabelText('Tala'));
+  });
+
+  it('brings the next problem back at any width, and focuses it', () => {
     for (const width of ['phone', 'desktop'] as const) {
       phone = width === 'phone';
       render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
@@ -157,14 +208,25 @@ describe('Æfa', () => {
       top = -300;
       scrollBy.mockClear();
       later();
-      fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-      // No sticky header in jsdom: the card's top goes to 8 px.
+      press('Næsta');
+      // No sticky header in jsdom: the problem's top goes to 8 px.
       expect(scrollBy, width).toHaveBeenLastCalledWith({ top: -308, behavior: 'smooth' });
       expect(focused()?.hasAttribute('data-item-start'), width).toBe(true);
       expect(focused()?.textContent, width).toMatch(/^Hver er mólarleysni BaSO₄/);
       cleanup();
       top = 100;
     }
+  });
+
+  it('an empty check keeps focus in the fields, with the message on screen on a phone', () => {
+    top = 600;
+    render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    screen.getByLabelText('Veldisvísir').focus();
+    scrollBy.mockClear();
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toMatch(/^Fylltu í báða reitina/);
+    expect(focused()).toBe(screen.getByLabelText('Veldisvísir'));
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
   });
 
   it('moves from the number to the power of ten on Enter, and checks on Enter there', () => {
@@ -174,69 +236,96 @@ describe('Æfa', () => {
     expect(focused()).toBe(screen.getByLabelText('Veldisvísir'));
     fireEvent.change(screen.getByLabelText('Veldisvísir'), { target: { value: '-30' } });
     fireEvent.keyDown(screen.getByLabelText('Veldisvísir'), { key: 'Enter' });
-    expect(screen.getByText('Hvorki tölustafirnir né veldisvísirinn stemma.')).toBeTruthy();
+    expect(panel()).toMatch(/Hvorki tölustafirnir né veldisvísirinn stemma\./);
     expect(screen.getByLabelText('Tala').getAttribute('enterkeyhint')).toBe('next');
     expect(screen.getByLabelText('Veldisvísir').getAttribute('enterkeyhint')).toBe('done');
   });
 });
 
 describe('Beita', () => {
-  const predict = () => fireEvent.click(screen.getByRole('button', { name: /^Nei, Q/ }));
+  const answerNo = () => {
+    fireEvent.click(screen.getByRole('radio', { name: /^Nei, Q/ }));
+    press('Athuga');
+  };
 
-  it('moves focus to the working after the prediction, named by the verdict', () => {
+  it('moves focus to the verdict after Athuga, not to Næsta', () => {
     render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    predict();
-    const group = focused();
-    expect(group?.getAttribute('role')).toBe('group');
-    expect(groupName(group)).toMatch(/^(Ekki rétt|Rétt)\.$/);
-    expect(group).not.toBe(screen.getByRole('button', { name: 'Næsta dæmi' }));
+    const check = button('Athuga');
+    answerNo();
+    expectVerdictFocused();
+    expect(panel()).toMatch(/Rétt!|Rangt/);
+    expect(check.isConnected).toBe(false);
+    expect(focused()?.contains(button('Næsta'))).toBe(false);
   });
 
-  it('ignores Næsta dæmi within 400 ms, then focuses the next question', () => {
+  it('ignores Næsta within 400 ms, then focuses the next problem', () => {
     render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    predict();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    expect(screen.getByText(/Dæmi 1 af/)).toBeTruthy();
+    answerNo();
+    press('Næsta');
+    expect(position()).toBe('1 af 8');
 
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta dæmi' }));
-    expect(screen.getByText(/Dæmi 2 af/)).toBeTruthy();
+    press('Næsta');
+    expect(position()).toBe('2 af 8');
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toMatch(/látið falla út\?$/);
+    expect(focused()?.textContent).toMatch(/látið falla út\?/);
   });
 
-  it('on a phone, brings the working through Næsta dæmi into view', () => {
-    top = 600;
-    render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    predict();
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
+  it('brings the working in through Næsta, at any width, where it ran past the edge', () => {
+    for (const width of ['phone', 'desktop'] as const) {
+      phone = width === 'phone';
+      top = 100;
+      render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+      scrollBy.mockClear();
+      answerNo();
+      expect(scrollBy, width).not.toHaveBeenCalled();
+      cleanup();
+
+      top = 600;
+      render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+      scrollBy.mockClear();
+      answerNo();
+      expect(scrollBy, width).toHaveBeenCalledTimes(1);
+      expect(scrollBy, width).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
+      cleanup();
+    }
   });
 
-  it('on a desktop window, moves only working that ran past the bottom edge', () => {
-    phone = false;
+  it('focuses the first salt again after Reyna aftur on an order of three', () => {
     render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    predict();
-    expect(scrollBy).not.toHaveBeenCalled();
+    // Through the six mixing items and the order of two, each with its one try.
+    for (let i = 0; i < MIXING_PROBLEMS.length; i++) {
+      later();
+      answerNo();
+      later();
+      press('Næsta');
+    }
+    const group = () => screen.getByRole('group', { name: 'Röðin sem efnin falla út í' });
+    const tapAll = () => {
+      for (const chip of within(group()).getAllByRole('button')) fireEvent.click(chip);
+    };
+    later();
+    tapAll();
+    press('Athuga');
+    later();
+    press('Næsta');
 
-    cleanup();
-    top = 600;
-    render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    predict();
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
-  });
-
-  it('on a desktop window, working taller than the window comes up to its first line', () => {
-    phone = false;
-    top = 300;
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
-      () => ({ top, bottom: top + 900, left: 0, right: 100, width: 100, height: 900 }) as DOMRect
-    );
-    render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    predict();
-    // As the old helper: never further than its top, 8 px under the edge.
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 292, behavior: 'smooth' });
+    const three = FRACTIONAL_PROBLEMS.find((p) => p.candidates.length === 3)!;
+    // The candidates in the reverse of the right order: wrong, with a second try.
+    const wrong = [...three.order].reverse().map((o) => o.formula);
+    for (const formula of wrong) {
+      fireEvent.click(
+        within(group())
+          .getAllByRole('button')
+          .find((b) => b.textContent === formula)!
+      );
+    }
+    later();
+    press('Athuga');
+    expectVerdictFocused();
+    later();
+    press('Reyna aftur');
+    expect(focused()).toBe(within(group()).getAllByRole('button')[0]);
   });
 });
 
@@ -248,7 +337,7 @@ describe('Skilja', () => {
       scrollBy.mockClear();
       render(<SkiljaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
       later();
-      fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
+      press('Áfram');
       expect(focused()?.getAttribute('role'), width).toBe('group');
       expect(groupName(focused()), width).toBe('2. Skrifaðu leysnimargfeldið');
       if (phone) expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
@@ -257,23 +346,31 @@ describe('Skilja', () => {
     }
   });
 
-  it('ignores a second press within 400 ms, on Næsta skref and on Áfram í Æfa', () => {
+  it('ignores a second press within 400 ms, on Áfram and on Byrja', () => {
     const onComplete = vi.fn();
     render(<SkiljaScreen onComplete={onComplete} onBack={vi.fn()} />);
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
+    press('Áfram');
+    press('Áfram');
     expect(groupName(focused())).toBe('2. Skrifaðu leysnimargfeldið');
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
+    press('Áfram');
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref' }));
+    press('Áfram');
     // The last rung: the button is now a different one, and not yet live.
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram í Æfa' }));
+    press('Byrja');
     expect(onComplete).not.toHaveBeenCalled();
     later();
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram í Æfa' }));
+    press('Byrja');
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts its rungs in the bar', () => {
+    render(<SkiljaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    expect(position()).toBe('1 af 4');
+    later();
+    press('Áfram');
+    expect(position()).toBe('2 af 4');
   });
 });
 
@@ -281,61 +378,115 @@ describe('Kanna', () => {
   it('on a phone, brings a picked salt on screen with the list; not on a desktop', () => {
     top = 600;
     render(<KannaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'AgBr' }));
+    press('AgBr');
     expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
     cleanup();
 
     phone = false;
     scrollBy.mockClear();
     render(<KannaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'AgBr' }));
+    press('AgBr');
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('on a phone, letting go of the slider brings in the bars through Áfram í Skilja', () => {
-    top = 600;
-    render(<KannaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    const slider = screen.getByRole('slider');
-    // Dragging fires `input`, which moves nothing; the release fires `change`.
-    fireEvent.input(slider, { target: { value: '3' } });
-    expect(screen.getByRole('button', { name: 'Áfram í Skilja' }).hasAttribute('disabled')).toBe(
-      false
-    );
-    expect(scrollBy).not.toHaveBeenCalled();
-    fireEvent.change(slider, { target: { value: '3' } });
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
+  it('says what is left to try until the slider has moved, and then shows Áfram', () => {
+    const onComplete = vi.fn();
+    render(<KannaScreen onComplete={onComplete} onBack={vi.fn()} />);
+    expect(screen.getByRole('status').textContent).toBe('Prófaðu að draga sleðann.');
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });
+    expect(screen.queryByRole('status')).toBeNull();
+    // The slider brought the button in: a press that lands on it at once is dropped.
+    press('Áfram');
+    expect(onComplete).not.toHaveBeenCalled();
+    later();
+    press('Áfram');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('letting go of the slider brings in the bars through Áfram, on a laptop too', () => {
+    // The first move brings the button, under the box: at any width it is
+    // shown, since nothing else on the page says it has come.
+    for (const width of ['phone', 'desktop'] as const) {
+      phone = width === 'phone';
+      top = 600;
+      scrollBy.mockClear();
+      render(<KannaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+      const slider = screen.getByRole('slider');
+      // Dragging fires `input`, which moves nothing; the release fires `change`.
+      fireEvent.input(slider, { target: { value: '3' } });
+      expect(button('Áfram'), width).toBeTruthy();
+      expect(scrollBy, width).not.toHaveBeenCalled();
+      fireEvent.change(slider, { target: { value: '3' } });
+      expect(scrollBy, width).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
+      cleanup();
+    }
   });
 });
 
 describe('the menu', () => {
-  it('opens each phase at its heading, and focuses the next phase on the way back', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toMatch(/^Kanna — hvað þýðir/);
+  it('opens each phase at the top with its name focused, and focuses the next phase on the way back', () => {
+    for (const width of ['phone', 'desktop'] as const) {
+      phone = width === 'phone';
+      localStorage.clear();
+      scrollTo.mockClear();
+      render(<App />);
+      press(/Kanna/);
+      // At every width: a menu is taller than a laptop screen.
+      expect(scrollTo, width).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      expect(focused()?.tagName, width).toBe('H1');
+      expect(focused()?.textContent, width).toBe('Kanna');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Til baka' }));
-    expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
+      press(/Til baka/);
+      expect(focused()?.getAttribute('data-phase-card'), width).toBe('kanna');
 
-    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
-    fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });
-    // "Áfram í Skilja" opens Skilja, as it says; back on the menu, Skilja is next.
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram í Skilja' }));
-    expect(focused()?.textContent).toMatch(/^Skilja/);
-    fireEvent.click(screen.getByRole('button', { name: 'Til baka' }));
-    expect(focused()?.getAttribute('data-phase-card')).toBe('skilja');
+      press(/Kanna/);
+      fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });
+      later();
+      // "Áfram" opens Skilja; back on the menu, Skilja is next.
+      press('Áfram');
+      expect(focused()?.textContent, width).toBe('Skilja');
+      press(/Til baka/);
+      expect(focused()?.getAttribute('data-phase-card'), width).toBe('skilja');
+      cleanup();
+    }
   });
 
-  it('on a desktop window, brings <main> back only when its top scrolled away', () => {
-    phone = false;
+  it('shows the game’s header on the menu only: a section has its own bar', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Beita/ }));
-    expect(scrollBy).not.toHaveBeenCalled();
-    expect(scrollTo).not.toHaveBeenCalled();
+    expect(document.querySelector('header')).toBeTruthy();
+    for (const phase of [/Nærmynd/, /Kanna/, /Skilja/, /Æfa/, /Beita/]) {
+      press(phase);
+      expect(document.querySelector('header'), String(phase)).toBeNull();
+      expect(screen.getAllByRole('heading', { level: 1 }), String(phase)).toHaveLength(1);
+      later();
+      press(/Til baka/);
+      expect(document.querySelector('header'), String(phase)).toBeTruthy();
+    }
+  });
 
-    top = -700;
-    fireEvent.click(screen.getByRole('button', { name: 'Til baka' }));
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -708, behavior: 'smooth' });
-    expect(scrollTo).not.toHaveBeenCalled();
+  it('focuses the name of the phase on its result, and the first problem’s bar again on Æfa aftur', () => {
+    render(<App />);
+    press(/Beita/);
+    for (let i = 0; i < 8; i++) {
+      later();
+      const radio = screen.queryByRole('radio', { name: /^Nei, Q/ });
+      if (radio) fireEvent.click(radio);
+      else {
+        const group = screen.getByRole('group', { name: 'Röðin sem efnin falla út í' });
+        for (const chip of within(group).getAllByRole('button')) fireEvent.click(chip);
+      }
+      press('Athuga');
+      later();
+      press(/^(Næsta|Sjá niðurstöður)$/);
+    }
+    expect(document.querySelector('[data-result]')).toBeTruthy();
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Beita');
+    later();
+    press('Æfa aftur');
+    expect(focused()?.tagName).toBe('H1');
+    expect(position()).toBe('1 af 8');
   });
 });
