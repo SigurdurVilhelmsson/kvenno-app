@@ -59,6 +59,13 @@ að vera 0.` The number stays in the field. A right second try counts; a second 
 
 ## What matters before touching it
 
+**Kerspenna is an extra, Stig 3 is not** (Siggi, 2026-12-23). EFNA2EH05 gives oxidation and
+reduction one week, and the class's handout leaves cells and cell potentials for later, so the
+Kerspenna card carries the shared mark `Ítarefni` (`extra` on `MenuCard`). It stays and counts as
+before. Stig 3 carries no mark: the handout's exercise 5 asks for the half-reactions of a redox
+reaction and the balanced whole, which is what Stig 3 asks. Balancing with H₂O and H⁺ in acid
+stays inside Kerspenna. `extras-marked.test.tsx` holds the mark to that one card.
+
 **Nothing on screen answers a question before it is asked.**
 
 - **Stig 2's diagram labelled the answer.** It drew `↑ OXAST` and `↓ AFOXAST` on the species before
@@ -225,7 +232,7 @@ one of the two. That page also shows the worksheet's row of metals and its rule.
 eleven graded items (`N af 11 rétt`) and two predictions that are not counted.
 
 - **1. hluti**, 100 mL of 0,1 M solution: the molar mass, the grams, three acts at the bench
-  (`Vigta saltið`, `Leysa saltið upp`, `Fylla að markinu`) and why the flask is filled to the
+  (`Vigta saltið`, `Leysa saltið upp`, `Fylla að strikinu`) and why the flask is filled to the
   mark and not with 100 mL of water.
 - **2. hluti**, magnesium in both solutions: a prediction, then the explanation by the row, the
   equation, what is oxidised and reduced, and the four oxidation numbers.

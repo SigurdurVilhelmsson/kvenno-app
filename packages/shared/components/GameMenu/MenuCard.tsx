@@ -1,5 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
+import { ExtraMark } from './ExtraMark';
+
 /**
  * Where a card sits on a game's menu. The colour follows the position, so a student
  * meets the same colour at the same place in every game: Nærmynd (or the game's own
@@ -71,6 +73,11 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
    * end wrong — shown as a green chip beside the title. Nothing before it is done.
    */
   result?: string | null;
+  /**
+   * The section goes beyond the course the game is taught in: the card carries the
+   * `ExtraMark` chip beside its title. The section stays and counts as before.
+   */
+  extra?: boolean;
 }
 
 /**
@@ -86,6 +93,7 @@ export function MenuCard({
   subtitle,
   description,
   result,
+  extra = false,
   className = '',
   type = 'button',
   ...button
@@ -109,6 +117,7 @@ export function MenuCard({
           )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={`text-xl font-bold phone:text-lg ${t.title}`}>{title}</span>
+            {extra && <ExtraMark />}
             {result && (
               <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
                 ✓ {result}

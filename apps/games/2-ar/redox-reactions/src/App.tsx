@@ -232,7 +232,9 @@ function App() {
             ))}
 
             {/* Not a level: cell potentials and half-reactions in acid, with its own ten
-                questions. Its best count shows on the card and counts toward nothing else. */}
+                questions. Its best count shows on the card and counts toward nothing else.
+                It goes beyond EFNA2EH05, whose handout leaves cells for later (Siggi,
+                2026-12-23), so the card carries the shared mark for it. Stig 3 is taught. */}
             <MenuCard
               tone="aefing"
               eyebrow="Æfing"
@@ -240,6 +242,7 @@ function App() {
               data-level-card="kerspenna"
               onClick={() => setActiveLevel('kerspenna')}
               title={KERSPENNA_TITLE}
+              extra
               description="E°ker úr töflu bókarinnar, ΔG° og hálfhvörf í súrri lausn"
               result={
                 progress.kerspennaTotal !== undefined

@@ -278,6 +278,11 @@ Fasabreytingar) and 10.4 (m68769, Fasarit), which no game covered.
 
 ## Samþynningareiginleikar (2026-11-15)
 
+**An extra** (Siggi, 2026-12-23): EFNA2EH05 teaches the forces and the phase changes with phase
+diagrams, not colligative properties, so this card carries the shared mark `Ítarefni` (`extra` on
+`MenuCard`). It stays and counts as before. Fasabreytingar og fasarit is taught and carries no mark.
+`extras-marked.test.tsx` holds both.
+
 A second menu card opens colligative properties, the book's ch. 11.4 (m68783), on the same
 pattern: a teaching page (particles count, Raoult's law, ΔTb and ΔTf, osmosis) with an ungraded
 Kanna (sucrose, NaCl or CaCl₂ in water at a chosen molality), then ten items. It sits here, after vapour

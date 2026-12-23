@@ -1,8 +1,10 @@
 import { fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, vi, type MockInstance } from 'vitest';
 
+import { EXTRAS_OPEN } from '@shared/components';
+
 import { CHALLENGES } from '../data/challenges';
-import { type Puzzle } from '../data/puzzles';
+import { PUZZLES, type Puzzle } from '../data/puzzles';
 import { gameTranslations } from '../i18n';
 
 /**
@@ -118,6 +120,40 @@ export function missPuzzle(ui: Ui, container: HTMLElement) {
 export function skipPuzzle(ui: Ui, container: HTMLElement) {
   missPuzzle(ui, container);
   fireEvent.click(ui.getByRole('button', { name: 'Sleppa' }));
+}
+
+/** The puzzles Stig 2 counts, in order. Its result follows the last of them. */
+export const TAUGHT = PUZZLES.filter((p) => !p.extra);
+/** The Ítarefni puzzles, which Stig 2's result offers and never counts. */
+export const EXTRAS = PUZZLES.filter((p) => p.extra);
+
+/** On Stig 2's result: opens the Ítarefni puzzles at the first. */
+export const openExtras = (ui: Ui) =>
+  fireEvent.click(ui.getByRole('button', { name: EXTRAS_OPEN }));
+
+/** Solves every taught puzzle of Stig 2, which leaves its result on screen. */
+export function solveTaught(ui: Ui, container: HTMLElement) {
+  for (const puzzle of TAUGHT) {
+    solvePuzzle(ui, container, puzzle);
+    advance(ui);
+  }
+}
+
+/**
+ * Every puzzle of Stig 2 in the order a student meets it: the taught ones, the result, then
+ * the Ítarefni ones opened from it. `each` gets a puzzle when its cards are on screen and
+ * must leave it solved or skipped; this presses on.
+ */
+export function playAll(ui: Ui, each: (puzzle: Puzzle) => void) {
+  for (const puzzle of TAUGHT) {
+    each(puzzle);
+    if (ui.queryByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })) advance(ui);
+  }
+  openExtras(ui);
+  for (const puzzle of EXTRAS) {
+    each(puzzle);
+    if (ui.queryByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })) advance(ui);
+  }
 }
 
 /** Type `value` into the Stig 3 field and check it. */

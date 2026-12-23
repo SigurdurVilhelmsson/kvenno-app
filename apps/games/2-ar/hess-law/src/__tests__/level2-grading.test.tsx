@@ -2,6 +2,8 @@
 import { render, fireEvent, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
+import { Level2 } from '../components/Level2';
+import { PUZZLES } from '../data/puzzles';
 import {
   advance,
   check,
@@ -9,10 +11,9 @@ import {
   missPuzzle,
   skipPuzzle,
   solvePuzzle,
+  TAUGHT,
   verdictText,
 } from './level-play';
-import { Level2 } from '../components/Level2';
-import { PUZZLES } from '../data/puzzles';
 
 /**
  * Drives the real Level 2 on puzzle 5 (SO₂ + ½O₂ → SO₃, ΔH = −99,0 kJ).
@@ -97,11 +98,11 @@ describe('hess-law level 2 grading', () => {
     check(page);
     expect(verdictText(view.container)).toMatch(/Rétt!.*Snúa við jöfnu 1/);
     advance(page);
-    // Every later puzzle passed with Sleppa, and the level ends: four solved on the way
-    // here, and the fixed one.
-    for (let n = 6; n <= PUZZLES.length; n++) skipPuzzle(page, view.container);
+    // The one counted puzzle left is passed with Sleppa, and the level ends: four solved on
+    // the way here, and the fixed one. The Ítarefni puzzles are not in the count.
+    for (let n = 6; n <= TAUGHT.length; n++) skipPuzzle(page, view.container);
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(5, PUZZLES.length);
+    expect(onComplete).toHaveBeenCalledWith(5, TAUGHT.length);
   });
 
   it('keeps a wrong verdict when a multiplier already chosen is tapped again', () => {

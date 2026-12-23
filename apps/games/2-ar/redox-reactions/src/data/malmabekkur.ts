@@ -251,7 +251,7 @@ export const reacting = (part: 2 | 3): number[] =>
 // ------------------------------------------------------------ part 1, the lab
 
 /** The three acts of making up the solution, as the buttons name them. */
-export const LAB_ACTIONS = ['Vigta saltið', 'Leysa saltið upp', 'Fylla að markinu'];
+export const LAB_ACTIONS = ['Vigta saltið', 'Leysa saltið upp', 'Fylla að strikinu'];
 
 /** What the bench says after each act. */
 export function labStatus(salt: SaltId, done: number): string {
@@ -261,7 +261,7 @@ export function labStatus(salt: SaltId, done: number): string {
   if (done === 2) {
     return 'Saltið er komið í mæliflöskuna með um 50 mL af afjónuðu vatni. Flaskan var hrist með tappanum í þar til allt leystist upp.';
   }
-  return `Fyllt var að ${VOLUME_ML} mL markinu með afjónuðu vatni og flöskunni hvolft nokkrum sinnum.`;
+  return `Fyllt var að ${VOLUME_ML} mL strikinu með afjónuðu vatni og flöskunni hvolft nokkrum sinnum.`;
 }
 
 // ---------------------------------------------------------------- the items
@@ -353,7 +353,7 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
       id: 'markid',
       part: 1,
       lab: true,
-      prompt: `Saltið var leyst upp í minna vatni og svo fyllt að markinu. Hvers vegna er ${VOLUME_ML} mL af vatni ekki hellt beint á saltið?`,
+      prompt: `Saltið var leyst upp í minna vatni og svo fyllt að strikinu. Hvers vegna er ${VOLUME_ML} mL af vatni ekki hellt beint á saltið?`,
       options: [
         { id: 'a', text: 'Saltið leysist ekki upp í svo miklu vatni.', correct: false },
         {
@@ -363,7 +363,7 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
         },
         {
           id: 'c',
-          text: `Mólstyrkur miðast við rúmmál lausnarinnar. Þegar fyllt er að markinu er lausnin sjálf ${VOLUME_ML} mL.`,
+          text: `Mólstyrkur miðast við rúmmál lausnarinnar. Þegar fyllt er að strikinu er lausnin sjálf ${VOLUME_ML} mL.`,
           correct: true,
         },
         { id: 'd', text: `Þá þarf minna salt til að ná ${CONCENTRATION_TEXT} M.`, correct: false },

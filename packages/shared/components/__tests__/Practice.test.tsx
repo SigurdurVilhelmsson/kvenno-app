@@ -10,8 +10,12 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  bestCorrect,
   choiceReason,
+  EXTRAS_NOTE,
+  EXTRAS_OPEN,
   usePracticeRun,
+  useRunWithExtras,
   Verdict,
 } from '../Practice';
 
@@ -255,6 +259,151 @@ describe('ResultScreen', () => {
     render(<ResultScreen title="Kanna" onMenu={() => {}} />);
     expect(screen.getByText('Lokið')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Æfa aftur' })).toBeNull();
+  });
+
+  it('offers nothing beyond the result unless items follow it', () => {
+    const { container } = render(
+      <ResultScreen title="Stig 1" correct={5} total={7} onMenu={() => {}} onAgain={() => {}} />
+    );
+    expect(container.querySelector('[data-result-extras]')).toBeNull();
+    expect(screen.queryByRole('button', { name: EXTRAS_OPEN })).toBeNull();
+  });
+
+  it('offers the Ítarefni items under the two buttons, marked and never in orange', () => {
+    const onExtras = vi.fn();
+    const { container } = render(
+      <ResultScreen
+        title="Stig 2"
+        correct={5}
+        total={6}
+        onMenu={() => {}}
+        onAgain={() => {}}
+        onExtras={onExtras}
+      />
+    );
+    // The count is the section's own; the offer says the rest is outside it.
+    expect(screen.getByText('5 af 6 rétt')).toBeTruthy();
+    const box = container.querySelector('[data-result-extras]')!;
+    expect(box.textContent).toContain(EXTRAS_NOTE);
+    expect(box.querySelector('[data-extra-mark]')?.textContent).toBe('Ítarefni');
+    const open = screen.getByRole('button', { name: EXTRAS_OPEN });
+    expect(open.className).not.toMatch(/kvenno-orange/);
+    // It comes after the way out and the way to run again.
+    const names = Array.from(container.querySelectorAll('button')).map((b) => b.textContent);
+    expect(names).toEqual(['Til baka í valmynd', 'Æfa aftur', EXTRAS_OPEN]);
+    // A double tap on "Sjá niðurstöður" lands on the screen; it must not open them.
+    fireEvent.click(open);
+    expect(onExtras).not.toHaveBeenCalled();
+    pastGuard();
+    fireEvent.click(open);
+    expect(onExtras).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('bestCorrect', () => {
+  it('keeps the better of two runs over the same items', () => {
+    expect(bestCorrect(4, 6, 3, 6)).toBe(4);
+    expect(bestCorrect(4, 6, 5, 6)).toBe(5);
+  });
+
+  it('takes the new run where nothing was saved', () => {
+    expect(bestCorrect(undefined, undefined, 3, 6)).toBe(3);
+  });
+
+  it('replaces a run saved over another number of items', () => {
+    // Saved as 7 af 8 before two items left the count: never 7 af 6.
+    expect(bestCorrect(7, 8, 4, 6)).toBe(4);
+    expect(bestCorrect(7, 8, 6, 6)).toBe(6);
+  });
+});
+
+describe('useRunWithExtras', () => {
+  /** Answers the item on screen right or wrong and presses on. */
+  function pass(result: { current: ReturnType<typeof useRunWithExtras> }, right: boolean) {
+    act(() => result.current.run.check(right));
+    if (!right) act(() => result.current.run.check(false));
+    act(() => result.current.run.next());
+  }
+
+  it('ends the counted run in the result, over the taught items alone', () => {
+    const { result } = renderHook(() => useRunWithExtras(3, 2));
+    expect(result.current.total).toBe(3);
+    expect(result.current.run.total).toBe(3);
+    pass(result, true);
+    pass(result, false);
+    expect(result.current.showResult).toBe(false);
+    expect(result.current.run.isLast).toBe(true);
+    pass(result, true);
+    expect(result.current.showResult).toBe(true);
+    expect(result.current.inExtras).toBe(false);
+    expect(result.current.correctCount).toBe(2);
+    expect(result.current.extraCount).toBe(2);
+  });
+
+  it('runs the items that follow uncounted and comes back to the same result', () => {
+    const { result } = renderHook(() => useRunWithExtras(2, 2));
+    pass(result, true);
+    pass(result, false);
+    act(() => result.current.openExtras());
+    expect(result.current.inExtras).toBe(true);
+    expect(result.current.showResult).toBe(false);
+    expect(result.current.run.index).toBe(0);
+    expect(result.current.run.total).toBe(2);
+    pass(result, true);
+    expect(result.current.run.isLast).toBe(true);
+    pass(result, true);
+    expect(result.current.showResult).toBe(true);
+    expect(result.current.inExtras).toBe(false);
+    // Two right answers later, the count is where the taught items left it.
+    expect(result.current.correctCount).toBe(1);
+    expect(result.current.total).toBe(2);
+  });
+
+  it('opens them again from the first, at nothing answered', () => {
+    const { result } = renderHook(() => useRunWithExtras(1, 2));
+    pass(result, true);
+    act(() => result.current.openExtras());
+    pass(result, true);
+    pass(result, true);
+    act(() => result.current.openExtras());
+    expect(result.current.inExtras).toBe(true);
+    expect(result.current.run.index).toBe(0);
+    expect(result.current.run.answered).toBe(false);
+  });
+
+  it('starts the counted items again on restart, also from among the others', () => {
+    const { result } = renderHook(() => useRunWithExtras(2, 1));
+    pass(result, true);
+    pass(result, true);
+    act(() => result.current.openExtras());
+    act(() => result.current.restart());
+    expect(result.current.inExtras).toBe(false);
+    expect(result.current.showResult).toBe(false);
+    expect(result.current.run.index).toBe(0);
+    expect(result.current.correctCount).toBe(0);
+  });
+
+  it('changes its screen key at every swap, so the page goes to its top', () => {
+    const { result } = renderHook(() => useRunWithExtras(1, 1));
+    const keys = [result.current.screenKey];
+    pass(result, true);
+    keys.push(result.current.screenKey);
+    act(() => result.current.openExtras());
+    keys.push(result.current.screenKey);
+    pass(result, true);
+    keys.push(result.current.screenKey);
+    act(() => result.current.restart());
+    keys.push(result.current.screenKey);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('has nothing to open where no item follows', () => {
+    const { result } = renderHook(() => useRunWithExtras(1, 0));
+    pass(result, true);
+    expect(result.current.extraCount).toBe(0);
+    act(() => result.current.openExtras());
+    expect(result.current.inExtras).toBe(false);
+    expect(result.current.showResult).toBe(true);
   });
 });
 

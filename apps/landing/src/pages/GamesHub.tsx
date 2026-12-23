@@ -145,7 +145,7 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
       },
       {
         title: 'VSEPR-rúmfræði',
-        description: 'Lærðu um lögun sameinda með VSEPR kenningunni',
+        description: 'Lærðu um lögun sameinda með VSEPR-kenningunni',
         slug: 'vsepr-geometry',
       },
       {

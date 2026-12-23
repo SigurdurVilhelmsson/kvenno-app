@@ -272,6 +272,7 @@ function App() {
               data-level-card="lausnir"
               onClick={() => setActiveLevel('lausnir')}
               title={LAUSNIR_TITLE}
+              extra
               description="Gufunarþrýstingur, suðumark, frostmark og osmósa lausna"
               result={
                 progress.lausnirTotal !== undefined

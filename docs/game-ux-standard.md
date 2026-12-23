@@ -49,6 +49,30 @@ Top to bottom, always in this order:
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
 cannot end wrong.
 
+A section that goes beyond the course the game is taught in stays in the game and carries the mark
+`Ítarefni`: `extra` on its `MenuCard` draws the shared `ExtraMark` chip beside the title, grey on
+white so that it is not read as a result. Where only some items of a section go beyond the course,
+each of them carries the same chip beside its heading and the card carries none. The word stands
+in one constant, `EXTRA_LABEL` (`packages/shared/components/GameMenu/ExtraMark.tsx`), and which
+sections are extras is Siggi's ruling, course by course.
+
+A marked card counts as any other card. Marked items inside a counted section are not in its count
+(Siggi, 2026-12-23: "Each level counts its taught items only … The Ítarefni items follow, marked,
+and a student may stop before them."). They are the section's last items in the data. The taught
+items make the run, which ends `N af M rétt` over them alone, and the result offers the rest
+(`useRunWithExtras` for the two runs, `onExtras` on `ResultScreen` for the offer). Opened, they run
+with their own position (`1/2`), marked, never counted, and lead back to the same result.
+
+| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)          |
+| -------------------- | -------------------------------------------------------- |
+| Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)   |
+| Millisameindakraftar | the card Samþynningareiginleikar                         |
+| Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt` |
+
+Each of the three games has a test that holds the mark to those places and off every other card.
+Ruled the same day and still to mark: the ether, amine, amide and cis and trans items of Lífræn
+nafnagift's Stig 3, which the elective course on organic and biochemistry teaches.
+
 ### 2. Section screen
 
 Every section screen starts with `SectionBar`: `← Til baka` on the left, the section's name in the
@@ -275,6 +299,14 @@ runs (Jafnvægisfastinn).
 `Æfa aftur` (grey). The result is recorded when the screen opens. There is no separate button to
 "finish" a section.
 
+Where Ítarefni items follow a counted section, a box under the two buttons carries the chip, one
+sentence saying that what follows is beyond the course and not in the result, and the button
+`Opna ítarefni`. Coming back from those items records nothing new.
+
+A menu keeps a section's best run among runs over the same number of items (`bestCorrect`). A run
+saved over another number of items, as Stig 2's were before its Ítarefni puzzles left the count,
+shows as it was saved and is replaced by the next run.
+
 ## The words
 
 One word for one job, in every game.
@@ -300,10 +332,13 @@ One word for one job, in every game.
 | The result                            | `N af M rétt`, or `Lokið`            |
 | The record on a lab bench             | `Mæliblað`                           |
 | Card eyebrows                         | `Æfing`, `Tilraun`                   |
+| Beyond the course                     | `Ítarefni`                           |
+| Open a section's Ítarefni items       | `Opna ítarefni`                      |
 
 No label carries an arrow except `← Til baka`. No label names the thing it acts on (`Athuga`, not
 `Athuga svar`; `Næsta`, not `Næsta efnajafna`): the screen already says what the item is.
-`Fyrra skref` is the one exception, so that it cannot be taken for `← Til baka`.
+`Fyrra skref` is one exception, so that it cannot be taken for `← Til baka`. `Opna ítarefni` is the
+other: a result screen has no item on it to say what would open.
 
 A control only one game has keeps that game's word (`Sleppa` past the law step in Gaslögmál, `Sýna
 lausn` under its answer field). It is grey, never orange, and the game's README says what it does
@@ -319,10 +354,15 @@ to the count.
 - Blue panels are neutral information: a prediction's outcome, an instruction.
 - Sky blue is something done with the hands at a bench (`LabAction`).
 - Menu colours follow position, as `MenuCard` sets them.
+- Grey on white with a grey border is the mark `Ítarefni`, on a card or beside a heading, and the
+  button `Opna ítarefni` under a result.
 
 ## Checklist for a new or reworked screen
 
 - [ ] Menu cards are `MenuCard`, in the order above.
+- [ ] A section or item the course does not teach carries `Ítarefni` (`extra`, `ExtraMark`), once
+      Siggi has ruled that it is one. Marked items inside a counted section come last, behind its
+      result, and are not counted (`useRunWithExtras`).
 - [ ] The screen opens with `SectionBar`, at the top of the page on a laptop as on a phone.
 - [ ] Every label is from the table of words.
 - [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
@@ -382,4 +422,6 @@ game changes once and not twice.
 `Mæliblað`, `Æfa aftur` and the eyebrow `Tilraun` were drafted on 2026-12-22 and wait for a
 teacher's read (`docs/REVIEW-QUEUE.md` C29). `Fyrra skref` without its arrow and the bar title
 `Keppnishamur: Stig N` came with Gaslögmál the same day (C33), and each Year-3 game's new wording
-is listed in its own block there.
+is listed in its own block there. `Ítarefni` for material beyond the course is Siggi's word
+(2026-12-23, C51); `Opna ítarefni` and the sentence above it on a result were drafted the same day
+(C51).

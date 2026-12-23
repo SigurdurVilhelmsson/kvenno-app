@@ -294,6 +294,7 @@ homogeneous equilibrium;einsleitt jafnvægi
 hot plate;hitahræra
 Hund's rule;regla Hunds
 hydration;vötnun
+hydrocarbon;vetniskolefni
 hydrochloric acid;saltsýra
 hydrocyanic acid;blásýra
 hydrofluoric acid;flússýra
@@ -452,7 +453,7 @@ paramagnetic;meðseglandi
 partial pressure;hlutþrýstingur
 particle;eind
 Pasteur pipette;Pasteur pípetta
-Pauli exclusion principle;einsetulögmál Pauli
+Pauli exclusion principle;einsetulögmál Paulis
 pear flask;peruflaska
 percent dissociation;klofnunarhlutfall
 percent yield;prósentuheimtur

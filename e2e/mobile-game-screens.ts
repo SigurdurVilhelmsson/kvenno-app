@@ -1339,6 +1339,21 @@ const hessSkipPuzzles = (count: number): ScreenStep[] =>
     { clickRole: ['button', 'Sleppa'] },
     SETTLE,
   ]).flat();
+/**
+ * Stig 2's six counted puzzles passed, which leaves its result on screen: `0 af 6 rétt`, and
+ * under the two buttons the way into the two Ítarefni puzzles.
+ */
+const HESS_STIG2_RESULT: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 2: Þrautir'] },
+  ...hessSkipPuzzles(6),
+];
+/** From that result into the first Born-Haber puzzle. A result's buttons wait 400 ms. */
+const HESS_STIG2_EXTRAS: ScreenStep[] = [
+  ...HESS_STIG2_RESULT,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Opna ítarefni'] },
+  SETTLE,
+];
 /** Stig 2's first puzzle solved: the first card as it is, the second turned round. */
 const HESS_PUZZLE1_SOLVED: ScreenStep[] = [
   { css: 'button[data-equation-select]' },
@@ -5221,27 +5236,31 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Stig 2 is forward only: a later puzzle is reached by a wrong check and the grey Sleppa.
-    // Born-Haber (2026-11-15): puzzle 7 has five cards, each naming its step.
+    // Its result counts the six taught puzzles and offers the two Ítarefni ones (2026-12-23).
+    {
+      name: 'Stig 2 — niðurstaða með ítarefni',
+      steps: [...HESS_STIG2_RESULT, SETTLE],
+    },
+    // Born-Haber (2026-11-15): the first Ítarefni puzzle has five cards, each naming its step.
     {
       name: 'Stig 2 — Born-Haber',
-      steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
-        ...hessSkipPuzzles(6),
-        { css: 'button[data-equation-select]' },
-        SETTLE,
-      ],
+      steps: [...HESS_STIG2_EXTRAS, { css: 'button[data-equation-select]' }, SETTLE],
     },
     // The longest summed equation the level prints (2026-12-22): all five Born-Haber
     // cards as they come, so a species stands on the wrong side and three cancel.
     {
       name: 'Stig 2 — Born-Haber, samanlögð jafna',
       steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
-        ...hessSkipPuzzles(6),
+        ...HESS_STIG2_EXTRAS,
         { cssAll: 'button[data-equation-select]' },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
+    },
+    // Both Ítarefni puzzles passed: the same result as before them, and the offer again.
+    {
+      name: 'Stig 2 — niðurstaða eftir ítarefni',
+      steps: [...HESS_STIG2_EXTRAS, ...hessSkipPuzzles(2), SETTLE],
     },
     {
       name: 'Stig 2 — orkuferill',
@@ -8407,7 +8426,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...malmaActs(2), SETTLE],
     },
     {
-      name: 'Málmabekkurinn — fyllt að markinu',
+      name: 'Málmabekkurinn — fyllt að strikinu',
       steps: [...malmaActs(3), SETTLE],
       loop: malmaChoice(),
     },

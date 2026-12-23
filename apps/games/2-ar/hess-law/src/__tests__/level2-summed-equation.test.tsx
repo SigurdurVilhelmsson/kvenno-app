@@ -2,9 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { advance, clockPastNextGuard, solvePuzzle, verdictText } from './level-play';
 import { Level2 } from '../components/Level2';
-import { PUZZLES } from '../data/puzzles';
+import { clockPastNextGuard, playAll, solvePuzzle, verdictText } from './level-play';
 
 /**
  * Stig 2 writes out what the chosen cards add up to once the answer is checked: the
@@ -116,7 +115,7 @@ describe('hess-law level 2 summed equation', () => {
 
   it('prints the target equation and what cancelled for every solved puzzle', () => {
     const { container, page, sum, flagged } = open();
-    for (const puzzle of PUZZLES) {
+    playAll(page, (puzzle) => {
       solvePuzzle(page, container, puzzle);
       expect(page.getByText('Rétt!')).toBeTruthy();
 
@@ -127,21 +126,19 @@ describe('hess-law level 2 summed equation', () => {
         /^Stytt(i|a)st út: /
       );
       expect(flagged()).toEqual([]);
-      advance(page);
-    }
+    });
   });
 
   it('agrees in number with what cancels', () => {
     const { container, page } = open();
     const seen = new Set<string>();
-    for (const puzzle of PUZZLES) {
+    playAll(page, (puzzle) => {
       solvePuzzle(page, container, puzzle);
       const line = read(container.querySelector('[data-cancelled]'));
       const count = line.split(/, | og /).length;
       expect(line.startsWith(count === 1 ? 'Styttist út: ' : 'Styttast út: '), line).toBe(true);
       seen.add(count === 1 ? 'one' : 'many');
-      advance(page);
-    }
+    });
     // Both forms are in use, so both are held.
     expect([...seen].sort()).toEqual(['many', 'one']);
   });

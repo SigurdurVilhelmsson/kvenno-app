@@ -345,7 +345,7 @@ describe('the shared parts say the words the standard fixes', () => {
   it.each([
     ['PracticeActions.tsx', ['Athuga', 'Reyna aftur', 'Næsta', 'Sjá niðurstöður', 'Vísbending']],
     ['SectionBar.tsx', ['Til baka']],
-    ['ResultScreen.tsx', ['Til baka í valmynd', 'Æfa aftur', 'Lokið']],
+    ['ResultScreen.tsx', ['Til baka í valmynd', 'Æfa aftur', 'Lokið', 'Opna ítarefni']],
     [
       'PredictionStep.tsx',
       ['Spá', 'Sjá hvað gerist', 'Spáin stóðst', 'Spáin stóðst ekki', 'Áfram'],
@@ -367,6 +367,7 @@ describe('the shared parts say the words the standard fixes', () => {
       'Til baka',
       'Til baka í valmynd',
       'Æfa aftur',
+      'Opna ítarefni',
       'Byrja',
       'Áfram',
       'Sjá hvað gerist',
