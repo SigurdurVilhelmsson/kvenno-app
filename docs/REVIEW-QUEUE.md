@@ -3430,6 +3430,228 @@ page to read, so `Byrja` is below the fold at 375×548 and on a phone on its sid
 its side the two predictions open with their picture on screen, and the last options and
 `Sjá hvað gerist` are a short scroll down.
 
+### C44. Útfellingarhvörf: five predictions before the pouring in Kanna (2026-12-23)
+
+Kanna in Útfellingarhvörf let a student pour and look. It now opens on five glasses the student
+calls before they are poured, and the free pouring of the seventeen pairs comes after them. Nothing
+is counted. Claude drafted every word. Design and sources: the game's README, "Kanna opens on
+predictions".
+
+**Wording to read**
+
+- [ ] **The five predictions**, each with its set-up, its options and an explanation
+      (`src/data/kanna.ts`), the two lines under a poured glass (`Hvítt fast efni myndast og sest á
+botninn. Það heitir botnfall.` and `Hvítt botnfall myndast: AgCl`), and the table of the four
+      pairs: headings `Par`, `Efni`, `Í vatni`, and the lines `tær lausn, var í glasi`, `leysist
+upp í vatni`, `leysist ekki upp: botnfallið`. The words are plain ones (`botnfall`, `fast
+efni`, `tær lausn`, `leysist upp`); the glossary's `auðleystur` and `torleystur` are left to
+      Skilja, where the table is.
+
+**Rulings**
+
+- [ ] **The five glasses and their order.** AgNO₃ + NaCl (what happens), the same glass (which two
+      ions made the solid), AgNO₃ + KCl (the same solid with another ion beside the chloride),
+      NaCl + KNO₃ (nothing), Pb(NO₃)₂ + KI (yellow PbI₂). The last is the one the teacher shows in
+      the spring lab. Say if the class would rather open on it.
+- [ ] **The first solid is not named** until the student has said which two ions made it. The line
+      under the glass says only that a white solid forms and that it is called `botnfall`.
+- [ ] **The last explanation says the glass could not be called** from the ones before it:
+      `Það þarf að prófa, eða kunna reglurnar sem koma í næsta áfanga.` It is there to make the
+      table in Skilja wanted.
+- [ ] **The third glass, AgNO₃ + KCl, is not one of the seventeen pairs** of the bench, Æfa or
+      Beita. It comes from the same engine. Say if it should join the bench.
+- [ ] **The bench still asks for a glass of each kind** before `Áfram`, though the predictions have
+      shown both, so that every student pours something of their own choosing. Say if `Áfram`
+      should be open from the start.
+- [ ] **No prediction is asked before a pour on the bench.** It was weighed and left out: the pairs,
+      the beakers and the result fill a phone screen there, and a guess with nothing to reason from
+      teaches little. Say if it is wanted anyway.
+- [ ] **Not built yet, both advised in the Year 1 review:** the student writing down the pattern
+      from their own pours before Skilja shows the book's table, and an unknown-bottle task as the
+      last application. They follow as their own pieces unless you say otherwise.
+
+**Hand checks**
+
+- [ ] Play Kanna on a phone and on a school laptop. In the browser checks, at 360 by 640, 390 by
+      664 and 375 by 548 each prediction opens with its glasses, the question, the options and
+      `Sjá hvað gerist` on screen, and after it the picked option, what happened, why, and `Áfram`.
+      At 1366 by 768 and 1440 by 900 nothing scrolls.
+
+**Known limits of the fit**
+
+On a phone on its side (740 by 340) a prediction opens with its options and `Sjá hvað gerist` a
+short scroll below the glasses, and after the second prediction `Áfram` is below the table of
+pairs. The other games' predictions do the same there; a two-column prediction for a phone on its
+side would be a change to the shared `PredictionStep`.
+
+### C45. Útfellingarhvörf: Reglublaðið, the rules written from the glasses, in Skilja (2026-12-23)
+
+Skilja showed the three equations with the book's solubility table folded under them. It now opens
+on Reglublaðið: the salts of the bench's seventeen glasses, sorted by ion, and the student writes
+the rule each group follows before the book's table is shown beside their own. The three equations
+come after, unchanged. Nothing is counted. Claude drafted every word. Design and sources: the
+game's README, "Skilja opens on the rule sheet".
+
+**Wording to read**
+
+- [ ] **The rule item**: heading `Reglublaðið`; the first lead `Söltin úr glösunum á bekknum,
+flokkuð eftir jónum. Skrifaðu regluna sem þau fylgja, með sem fæstum undantekningum.` and the
+      later ones `Skrifaðu regluna sem þessi sölt fylgja, með sem fæstum undantekningum.`; the two
+      lists `Leystust upp í vatni` and `Mynduðu botnfall` (empty: `Mynduðu botnfall: ekkert
+salt.`); the controls `Klóríð og joðíð eru` over `leysanleg` (`leysast upp í vatni`) and
+      `óleysanleg` (`mynda botnfall`), and `nema með (engri, einni eða fleiri)` over the ions.
+- [ ] **The five group headings**: `Sölt með Na⁺, K⁺ eða NH₄⁺`, `Nítröt (NO₃⁻)`, `Klóríð (Cl⁻) og
+joðíð (I⁻)`, `Súlföt (SO₄²⁻)`, `Karbónöt (CO₃²⁻), krómöt (CrO₄²⁻), fosföt (PO₄³⁻) og súlfíð
+(S²⁻)`.
+- [ ] **The sentence the student builds** (`Reglan þín`): `Klóríð og joðíð eru leysanleg. Nema með
+Ag⁺ og Pb²⁺.`, and with no ion picked `Engar undantekningar.`
+- [ ] **The verdicts.** Right: `Reglan þín stenst öll 12 söltin í listunum tveimur.` A rule that
+      calls salts wrong: `Eftir reglunni þinni ættu 2 sölt sem mynduðu botnfall að leysast upp.
+Eftir henni ætti eitt salt sem leystist upp að mynda botnfall. Berðu regluna saman við
+listana tvo.` A rule that holds but the long way round: `Reglan þín stenst öll söltin í
+listunum, en undantekningarnar eru 4. Sé reglunni snúið við eru þær 2. Regla á að þurfa sem
+fæstar undantekningar.` (with no exception the other way: `eru þær engar`).
+- [ ] **The table page**: `Reglublaðið þitt og tafla kennslubókarinnar`; `Reglurnar sem þú
+skrifaðir eftir glösunum á bekknum eru reglur kennslubókarinnar. Bókin byggir á fleiri
+söltum en bekkurinn sýndi. Þess vegna telur hún upp fleiri jónir og fleiri undantekningar,
+og hefur reglur um sölt sem bekkurinn sker ekki úr um.`; the column labels `Þú skrifaðir`,
+      `Kennslubókin`, `sama reglan`, `nær lengra en bekkurinn`, and for fluorides and hydroxides
+      `Bekkurinn sker ekki úr` with `Hvor reglan sem er þyrfti jafn margar undantekningar.`
+- [ ] **Skilja's card on the menu**: `Skrifaðu leysnireglurnar eftir glösunum og sjáðu þrjár jöfnur
+um sama efnahvarfið.` It read `Sameindajafna → heildarjónajafna → nettójónajafna.`
+
+**Rulings**
+
+- [ ] **The rule sheet is the first part of Skilja**, not a card of its own and not the end of
+      Kanna. So Kanna stays free of rules, and a student who opens Skilja again writes the five
+      rules again before the equations. Say if it should be its own card on the menu, or skippable
+      the second time.
+- [ ] **Five of the book's seven rows are asked.** The bench's glasses show one fluoride that
+      dissolves and one that does not, and two hydroxides of each kind, so no rule can be written
+      from them; the table page says so and shows the book's rows. Adding a glass or two to the
+      bench would bring them in. Say if that is wanted.
+- [ ] **The rules the bench gives are narrower than the book's**: chlorides and iodides without
+      bromide, the exceptions Ag⁺ and Pb²⁺ without Hg₂²⁺, sulfates with Ba²⁺ and Sr²⁺ but not Ca²⁺,
+      Ag⁺ or Pb²⁺. The student's rule is marked right when it fits what the glasses showed, and the
+      table page marks the book's row `nær lengra en bekkurinn`.
+- [ ] **A wrong rule is told how many salts it gets wrong, never which.** The student finds them in
+      the two lists. Say if a second miss should point at one salt.
+- [ ] **Any number of tries, and nothing counted.** The rule stays open until it is right, as the
+      beaker in Lausnir does (`docs/game-ux-standard.md`, "A control that stays live"). The
+      alternative is the counted loop of two tries, which would print the rule after the second.
+- [ ] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru leysanleg. Nema með
+Ag⁺, Ca²⁺, Cu²⁺ og Zn²⁺.` accounts for the same nine salts as the book's rule and is sent
+      back with the count of exceptions each way (4 against 2; for the sulfates also 4 against 2).
+- [ ] **The words are `leysanleg` and `óleysanleg`**, the book's (104 and 44 in its text) and this
+      game's table's. `ordabok.md` says `auðleystur` and `torleystur`, which the book writes 0 and
+      11 times. Say if the glossary should follow the book here.
+- [ ] **The unknown-glass task advised in the same review** is built as its own practice,
+      `Hvað er í glösunum?` (C46).
+
+**Hand checks**
+
+- [ ] Play Skilja on a phone and on a school laptop. In the browser checks, at 360 by 640 and 390
+      by 664 each rule opens with its lists, the word, the ions and `Athuga` on screen; after a
+      miss the verdict, the ions and `Athuga` are on screen; after the right rule the sentence, the
+      verdict and `Næsta`. At 1366 by 768 and 1440 by 900 nothing scrolls on a rule.
+- [ ] With a screen reader: the sentence under `Reglan þín` is read as the rule changes, and after
+      `Athuga` focus is on the verdict.
+
+**Known limits of the fit**
+
+After a miss on the two tallest groups (chlorides and iodides; carbonates and the rest) a 360 by
+640 phone shows the verdict, the ions and `Athuga` with the top of the lists a short scroll up. On
+the smallest phone (375 by 548) the first and third groups open with `Athuga` a short scroll down.
+On a phone on its side a rule opens with `Athuga` at most one scroll down, and after `Athuga` the
+ions are partly above the verdict. The table page is a page to read: about two and a half screens
+on a phone, and `Áfram` is below the fold on a laptop too.
+
+### C46. Útfellingarhvörf: Hvað er í glösunum?, unmarked glasses named by pouring (2026-12-23)
+
+The last of the three additions the Year 1 review advised for this game: the precipitation table
+used as a tool. Three or four unmarked glasses each hold one of the solutions listed; the student
+pours labelled solutions into samples, sees only cloudy or clear, and names every glass. Three
+puzzles, `N af 3 rétt` on its own card on the menu. Every outcome is derived from the game's rule
+table, nothing is stored. Claude drafted every word. Design and the table of puzzles: the game's
+README, "Hvað er í glösunum?".
+
+**Wording to read**
+
+- [ ] **The card**: eyebrow `Æfing`, title `Hvað er í glösunum?`, subtitle `Ómerkt glös og merktar
+lausnir: finndu hvað er í hverju glasi.`
+- [ ] **The task**: `Í glösunum eru NaCl, Na₂CO₃ og NaNO₃, ein lausn í hverju.` and `Finndu hvað er
+í hverju glasi, í sem fæstum prófunum.`
+- [ ] **The table**: read out as `Glösin og prófanirnar`, with the caption `Glösin í röðum og
+merktu lausnirnar í dálkum. Aftast velur þú hvað er í glasinu.`; the column heading `Glas`
+      (read out, not printed on a phone); a cell reads `Glas A, AgNO₃: óprófað`, then `botnfall`
+      or `tær lausn`; the choice at a row's end reads `Lausnin í glasi A` and opens on `Veldu`; the
+      legend `tær lausn`, `botnfall`, `ekki prófað`, and the count `Prófanir: 3`.
+- [ ] **The pouring**: the button `Helltu saman`; the line under it `Veldu reit í töflunni, glas og
+merkta lausn, og helltu saman.`, then `Valið: AgNO₃ í sýni úr glasi A.`, then `AgNO₃ í sýni
+úr glasi A: botnfall myndast.` or `…: ekkert botnfall, lausnin er áfram tær.`
+- [ ] **A solution named twice**: `NaCl er valið fyrir tvö glös. Hver lausn er aðeins í einu glasi.`
+- [ ] **The verdicts.** Right: `Öll glösin eru rétt merkt.` First miss: `Ekkert glas er rétt
+merkt.` or `2 af 4 glösum eru rétt merkt.` (`1 af 3 glösum er rétt merkt.`), followed by
+      `Berðu prófanirnar saman við leysnireglurnar. Þú mátt prófa meira.` Second miss: the count,
+      then `Taflan sýnir nú hvað var í hverju glasi og hvar botnfall myndast.`
+- [ ] **Under a settled verdict**: `Botnfall með AgNO₃: AgCl og Ag₂CO₃.` for each labelled
+      solution; under a wrong name in the table `ekki NaCl`; and after a right answer `Þú notaðir 4
+prófanir. 3 vel valdar prófanir duga alltaf, hvernig sem lausnirnar lenda í glösunum.` (with
+      no test: `Þú merktir glösin án þess að prófa.`)
+- [ ] **The folded table of rules** under the bench is headed `Leysnireglurnar`, the same table
+      Skilja shows.
+
+**Rulings**
+
+- [ ] **It is a card of its own**, an `Æfing` after Beita, and not Beita's last items. Beita's
+      items are typed equations and this is a bench, and a student who has done Beita once can
+      open it alone. Say if it should be the end of Beita instead.
+- [ ] **A test never names the solid**, only cloudy or clear, until the answer is out. Naming it
+      (`AgCl`) would give the glass away in one pour.
+- [ ] **The glasses are named in the table, by a choice at the end of each row.** The standard puts
+      fields in the controls; here the name sits beside the evidence it is read from, which is what
+      keeps a four-glass puzzle on a 360 by 640 phone.
+- [ ] **Two tries, as everywhere.** The first miss says how many glasses are right and never
+      which; the bench is closed while that verdict stands and `Reyna aftur` opens it with every
+      test kept, so more can be poured before the second try. After the second miss the table shows
+      what each glass held and fills in every cell, the ones never poured marked `ekki prófað`.
+- [ ] **A solution chosen for two glasses is asked about and uses no try**, like text a field
+      cannot read.
+- [ ] **Tests are counted and never scored.** `Prófanir: n` is on screen throughout, and a right
+      answer says how few always suffice (3, 5 and 5 here, worked out by search over every
+      arrangement, against 6, 12 and 12 cells). A student who guesses right with no test is marked
+      right and told so. Say if a guess with too few tests to know should not count.
+- [ ] **The same three puzzles each time, dealt differently.** Which glass holds what changes with
+      the number of runs saved, so a second play is not the first by rote; the first deal is fixed
+      so the phone tests can replay it.
+- [ ] **The salts.** Puzzle 1: NaCl, Na₂CO₃, NaNO₃ with AgNO₃ and CaCl₂. Puzzle 2: Pb(NO₃)₂,
+      Ba(NO₃)₂, Mg(NO₃)₂, KNO₃ with KI, Na₂SO₄ and Na₂CO₃. Puzzle 3: Ba(NO₃)₂, MgCl₂, MgSO₄, Na₂SO₄
+      with BaCl₂, NaOH and Na₂CO₃. Silver is kept away from sulfate and hydroxide, where the book's
+      table and the bottle disagree (Ag₂SO₄ is slightly soluble, AgOH falls out as Ag₂O). Say if
+      the class would rather see salts from its own shelf.
+- [ ] **Words.** `ómerkt glös`, `merktar lausnir`, `sýni`, `prófun`, `óprófað`: everyday words, none
+      from `ordabok.md`, which has no entry for an unknown sample or a test of this kind. Say if
+      the lab has its own words for them.
+
+**Hand checks**
+
+- [ ] Play the three puzzles on a phone and on a school laptop. In the browser checks, at 360 by
+      640 and 390 by 664 every state is whole on screen: the table, `Helltu saman` and `Athuga`
+      before the commit; the verdict and `Næsta` after. At 1366 by 657 and 1440 by 789 nothing
+      scrolls.
+- [ ] With a screen reader: each pour is announced in the status line, the alert about a solution
+      chosen twice is read at once, and after `Athuga` focus is on the verdict.
+- [ ] With a keyboard: the cells are reached in row order, `Helltu saman` pours the picked cell,
+      and Enter held down does not pour twice.
+
+**Known limits of the fit**
+
+On the smallest phone (375 by 548) the first puzzle opens with `Athuga` 5 px under the screen, and
+after a verdict on the four-glass puzzles the top of the table is a short scroll up. On a phone on
+its side the bench needs a scroll to `Helltu saman` and `Athuga`, and after the right verdict on the
+third puzzle `Sjá niðurstöður` is one scroll down. The table of rules under the bench is folded and
+opens below everything else, so reading it means scrolling away from the tests.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

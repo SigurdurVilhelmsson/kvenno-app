@@ -15,6 +15,8 @@ export type ScreenStep =
   /** Every match, in order: a pick that must be wrong whatever a shuffle put first. */
   | { cssAll: string }
   | { fill: [string, string] }
+  /** Picks the option with this visible label in the `<select>` the CSS names. */
+  | { select: [string, string] }
   | { press: string }
   /** Loads the game again with this query string (`?sett=titrun`), for a screen opened by its address. */
   | { query: string }
@@ -381,6 +383,103 @@ const HRADA_TO_MEAN = [...HRADA_TO_CONSTANT, ...HRADA_TYPE];
  * lab action, not a commit: focus stays on Vigta for the next try, so the
  * balance is held as paths and the predictions as loops.
  */
+// Útfellingarhvörf's Kanna opens on five predictions (2026-12-23); the pouring
+// bench comes after them.
+const UTF_KANNA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const utfKannaPast = (steps: number): ScreenStep[] => [
+  { clickRole: ['button', 'Kanna'] },
+  ...Array.from({ length: steps }, () => UTF_KANNA_PREDICT).flat(),
+];
+// "Helltu saman" is a lab action: it takes no press within 400 ms of appearing
+// or of a new pair.
+const UTF_KANNA_BENCH: ScreenStep[] = [...utfKannaPast(5), WAIT_GUARD];
+const UTF_KANNA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
+// Skilja opens on Reglublaðið (2026-12-23): five rules written from the salts
+// of the glasses, the sheet beside the book's table, then the three equations.
+// A rule is a word (the radio's second line names it apart) and its exceptions.
+type UtfRuleWord = 'leysast upp í vatni' | 'mynda botnfall';
+const utfRuleParts = (word: UtfRuleWord, ...exceptions: string[]): ScreenStep[] => [
+  { clickRole: ['radio', word] },
+  ...exceptions.map((ion): ScreenStep => ({ clickRole: ['checkbox', ion] })),
+];
+/** The right rule of each of the five, in the book's order. */
+const UTF_RULES: ScreenStep[][] = [
+  utfRuleParts('leysast upp í vatni'),
+  utfRuleParts('leysast upp í vatni'),
+  utfRuleParts('leysast upp í vatni', 'Ag⁺', 'Pb²⁺'),
+  utfRuleParts('leysast upp í vatni', 'Ba²⁺', 'Sr²⁺'),
+  utfRuleParts('mynda botnfall', 'Na⁺', 'K⁺'),
+];
+const utfSkiljaPast = (rules: number): ScreenStep[] => [
+  { clickRole: ['button', 'Skilja'] },
+  ...UTF_RULES.slice(0, rules).flatMap((rule): ScreenStep[] => [
+    ...rule,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+  ]),
+];
+// The table page's Áfram and each rung's ignore a press within 400 ms of appearing.
+const UTF_SKILJA_TABLE: ScreenStep[] = [...utfSkiljaPast(5), WAIT_GUARD];
+const UTF_SKILJA_LADDER: ScreenStep[] = [
+  ...UTF_SKILJA_TABLE,
+  { clickRole: ['button', 'Áfram'] },
+  { wait: 500 },
+];
+// Hvað er í glösunum? (2026-12-23): three puzzles of glasses that have lost
+// their labels. A browser's first run deals the same glasses every time, so the
+// paths can say what each holds. Naming the glasses in the order the task lists
+// the solutions is wrong for every glass of every puzzle on that deal.
+const GLOSIN_OPEN: ScreenStep[] = [{ css: '[data-phase-card="glosin"]' }, SETTLE];
+const GLOSIN_LISTED = [
+  ['NaCl', 'Na₂CO₃', 'NaNO₃'],
+  ['Pb(NO₃)₂', 'Ba(NO₃)₂', 'Mg(NO₃)₂', 'KNO₃'],
+  ['Ba(NO₃)₂', 'MgCl₂', 'MgSO₄', 'Na₂SO₄'],
+];
+/** What glass A, B, C (and D) hold on the first deal. */
+const GLOSIN_HELD = [
+  ['NaNO₃', 'NaCl', 'Na₂CO₃'],
+  ['Ba(NO₃)₂', 'Pb(NO₃)₂', 'KNO₃', 'Mg(NO₃)₂'],
+  ['MgCl₂', 'Na₂SO₄', 'Ba(NO₃)₂', 'MgSO₄'],
+];
+const glosinName = (formulas: string[]): ScreenStep[] =>
+  formulas.map((formula, glass): ScreenStep => ({
+    select: [`select[aria-label="Lausnin í glasi ${'ABCD'[glass]}"]`, formula],
+  }));
+// A pour is a lab action: it takes no press within 400 ms of appearing.
+const glosinPour = (glass: string, reagent: string): ScreenStep[] => [
+  { clickRole: ['button', `Glas ${glass}, ${reagent}: óprófað`] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Helltu saman'] },
+];
+const GLOSIN_CHECK: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, WAIT_GUARD];
+/** `count` puzzles named right at once and left. */
+const glosinPast = (count: number): ScreenStep[] => [
+  ...GLOSIN_OPEN,
+  ...GLOSIN_HELD.slice(0, count).flatMap((held, i): ScreenStep[] => [
+    ...glosinName(held),
+    ...GLOSIN_CHECK,
+    { clickRole: ['button', i === 2 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+];
+const glosinLoop = (puzzle: number): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: glosinName(GLOSIN_LISTED[puzzle]),
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: puzzle === 2 ? 'Sjá niðurstöður' : 'Næsta' },
+});
 const MOL_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
 const MOL_KANNA_PREDICT: ScreenStep[] = [
   { css: '[role="radio"]' },
@@ -2718,15 +2817,42 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 600 },
       ],
     },
+    // Kanna (2026-12-23): five glasses predicted before they are poured. The
+    // second, whose outcome is the table of the four pairs, is the tallest on a
+    // phone; the first and second are held to the SE as well.
+    {
+      name: 'Kanna — fyrsta glasið, spá',
+      steps: [...utfKannaPast(0), SETTLE],
+      loop: { ...UTF_KANNA_PREDICTION, viewports: ['android', 'iphone', 'se'] },
+    },
+    {
+      name: 'Kanna — hvaða jónir, spá',
+      steps: [...utfKannaPast(1), SETTLE],
+      loop: { ...UTF_KANNA_PREDICTION, viewports: ['android', 'iphone', 'se'] },
+    },
+    {
+      name: 'Kanna — annar félagi, spá',
+      steps: [...utfKannaPast(2), SETTLE],
+      loop: UTF_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — ekkert gerist, það sem gerist',
+      steps: [
+        ...utfKannaPast(3),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna — blý og joðíð, spá',
+      steps: [...utfKannaPast(4), SETTLE],
+      loop: UTF_KANNA_PREDICTION,
+    },
     {
       name: 'Kanna — áður en hellt er',
-      steps: [
-        { clickRole: ['button', 'Kanna'] },
-        // "Helltu saman" is a lab action: it takes no press within 400 ms of
-        // appearing or of a new pair.
-        { wait: 450 },
-      ],
-      // The first look at the screen reads the list of pairs down to the pour
+      steps: UTF_KANNA_BENCH,
+      // The first look at the bench reads the list of pairs down to the pour
       // button; after a pour the list, the beakers and the result share the
       // screen, so the next pair is one tap away. On the SE only the beakers and
       // the result fit (design §5).
@@ -2742,42 +2868,92 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — botnfall myndast',
-      steps: [
-        { clickRole: ['button', 'Kanna'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Helltu saman'] },
-      ],
+      steps: [...UTF_KANNA_BENCH, { clickRole: ['button', 'Helltu saman'] }],
     },
     {
       name: 'Kanna — ekkert botnfall',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...UTF_KANNA_BENCH,
         { clickRole: ['button', 'NaCl + KNO₃'] },
-        { wait: 450 },
+        WAIT_GUARD,
         { clickRole: ['button', 'Helltu saman'] },
       ],
     },
     {
       name: 'Valmynd — Kanna lokið',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
-        { wait: 450 },
+        ...UTF_KANNA_BENCH,
         { clickRole: ['button', 'Helltu saman'] },
         { clickRole: ['button', 'NaCl + KNO₃'] },
-        { wait: 450 },
+        WAIT_GUARD,
         { clickRole: ['button', 'Helltu saman'] },
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Til baka'] },
       ],
     },
     {
-      name: 'Skilja — fyrsta skref',
+      // Reglublaðið: the first rule, written right. The word alone is the
+      // whole rule here, since the family has no exception.
+      name: 'Skilja — reglublaðið, fyrsta reglan',
+      steps: [{ clickRole: ['button', 'Skilja'] }, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: UTF_RULES[0],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    {
+      // The tallest rule, klóríð og joðíð, written wrong: Ba²⁺ is no exception
+      // and Ag⁺ and Pb²⁺ are left out, which is the longest verdict. The rule
+      // is not closed, so the row keeps Athuga and the next press is the same
+      // check again. On the SE this group opens with Athuga 30 px under the
+      // fold, so the SE is held on the last rule instead.
+      name: 'Skilja — regla sem stenst ekki',
+      steps: [...utfSkiljaPast(2), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: utfRuleParts('leysast upp í vatni', 'Ba²⁺'),
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Athuga' },
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    {
+      // A change to the rule takes the verdict away.
+      name: 'Skilja — reglunni breytt eftir ranga tilraun',
       steps: [
-        { clickRole: ['button', 'Skilja'] },
-        // Áfram ignores a press within 400 ms of appearing or of opening a
-        // rung, as every Næsta does; a student reads the rung first.
-        { wait: 500 },
+        ...utfSkiljaPast(2),
+        ...utfRuleParts('leysast upp í vatni', 'Ba²⁺'),
+        { clickRole: ['button', 'Athuga'] },
+        { clickRole: ['checkbox', 'Ba²⁺'] },
       ],
+    },
+    {
+      // The last rule, the only one that reads óleysanleg; its Næsta opens the
+      // table page.
+      name: 'Skilja — síðasta reglan',
+      steps: [...utfSkiljaPast(4), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: UTF_RULES[4],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      // A page to read: the student's five rules beside the book's seven.
+      name: 'Skilja — reglublaðið og tafla kennslubókarinnar',
+      steps: UTF_SKILJA_TABLE,
+    },
+    {
+      name: 'Skilja — þrjár jöfnur, fyrsta skref',
+      steps: UTF_SKILJA_LADDER,
       // The first look reads the ladder's first rung down to the button.
       loop: {
         prompt: { css: 'main h2' },
@@ -2790,19 +2966,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Skilja — síðasta skref',
-      steps: [
-        { clickRole: ['button', 'Skilja'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Áfram'] },
-        { wait: 500 },
-      ],
+      name: 'Skilja — þrjár jöfnur, síðasta skref',
+      steps: [...UTF_SKILJA_LADDER, { clickRole: ['button', 'Áfram'] }, { wait: 500 }],
     },
     {
       name: 'Skilja — þrjú skref og leysnireglurnar opnar',
       steps: [
-        { clickRole: ['button', 'Skilja'] },
-        { wait: 500 },
+        ...UTF_SKILJA_LADDER,
         { clickRole: ['button', 'Áfram'] },
         { wait: 500 },
         { clickRole: ['button', 'Áfram'] },
@@ -3065,6 +3235,107 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['radio', 'Já, botnfall myndast'] },
         { clickRole: ['button', 'Athuga'] },
       ],
+    },
+    // Hvað er í glösunum? (2026-12-23), the practice after Beita: three puzzles
+    // of glasses without labels, named from what the labelled solutions do to a
+    // sample. A name is picked in the `<select>` at the end of its row.
+    {
+      // Named in the listed order every glass is wrong: the verdict says how
+      // many are right and never which, with Reyna aftur beside Næsta.
+      name: 'Glösin — fyrsta verkefnið, rangt merkt',
+      steps: GLOSIN_OPEN,
+      loop: glosinLoop(0),
+    },
+    {
+      // Reyna aftur returns to the bench with the names and the tests kept.
+      // Named right, the table shows every test and the verdict lists the solids.
+      name: 'Glösin — reyna aftur',
+      steps: GLOSIN_OPEN,
+      loop: {
+        ...glosinLoop(0),
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [...glosinName(GLOSIN_HELD[0]), ...GLOSIN_CHECK],
+          next: { role: 'button', name: 'Næsta' },
+        },
+      },
+    },
+    {
+      name: 'Glösin — reitur valinn',
+      steps: [...GLOSIN_OPEN, { clickRole: ['button', 'Glas B, AgNO₃: óprófað'] }],
+    },
+    {
+      // Glass B holds NaCl on the first deal: silver nitrate clouds the sample.
+      name: 'Glösin — botnfall í sýninu',
+      steps: [...GLOSIN_OPEN, ...glosinPour('B', 'AgNO₃')],
+    },
+    {
+      // Glass A holds NaNO₃: nothing forms.
+      name: 'Glösin — sýnið áfram tært',
+      steps: [...GLOSIN_OPEN, ...glosinPour('B', 'AgNO₃'), ...glosinPour('A', 'AgNO₃')],
+    },
+    {
+      // One solution named for two glasses is asked about again and uses no try.
+      name: 'Glösin — sama lausn í tveimur glösum',
+      steps: [...GLOSIN_OPEN, ...glosinName(['NaCl', 'NaCl', 'NaNO₃']), ...GLOSIN_CHECK],
+    },
+    {
+      // Named right after three pours: the tests not poured open dashed.
+      name: 'Glösin — rétt merkt eftir þrjár prófanir',
+      steps: [
+        ...GLOSIN_OPEN,
+        ...glosinPour('A', 'AgNO₃'),
+        ...glosinPour('B', 'AgNO₃'),
+        ...glosinPour('B', 'CaCl₂'),
+        ...glosinName(GLOSIN_HELD[0]),
+        ...GLOSIN_CHECK,
+      ],
+    },
+    {
+      // Wrong twice: each row ends in what the glass held, the wrong name under it.
+      name: 'Glösin — svarið sýnt eftir tvær tilraunir',
+      steps: [
+        ...GLOSIN_OPEN,
+        ...glosinName(GLOSIN_LISTED[0]),
+        ...GLOSIN_CHECK,
+        { clickRole: ['button', 'Reyna aftur'] },
+        ...GLOSIN_CHECK,
+      ],
+    },
+    {
+      // Four glasses and three labelled solutions: the widest table.
+      name: 'Glösin — annað verkefnið, fjögur glös',
+      steps: [...glosinPast(1), SETTLE],
+      loop: glosinLoop(1),
+    },
+    {
+      name: 'Glösin — annað verkefnið, svarið sýnt',
+      steps: [
+        ...glosinPast(1),
+        ...glosinPour('B', 'KI'),
+        ...glosinName(GLOSIN_LISTED[1]),
+        ...GLOSIN_CHECK,
+        { clickRole: ['button', 'Reyna aftur'] },
+        ...GLOSIN_CHECK,
+      ],
+    },
+    {
+      // The last puzzle: its Næsta reads "Sjá niðurstöður".
+      name: 'Glösin — þriðja verkefnið',
+      steps: [...glosinPast(2), SETTLE],
+      loop: glosinLoop(2),
+    },
+    {
+      name: 'Glösin — þriðja verkefnið, rétt merkt',
+      steps: [...glosinPast(2), ...glosinName(GLOSIN_HELD[2]), ...GLOSIN_CHECK],
+    },
+    {
+      name: 'Glösin — niðurstöður',
+      steps: glosinPast(3),
+    },
+    {
+      name: 'Valmynd — glösin (N af M rétt)',
+      steps: [...glosinPast(3), { clickRole: ['button', 'Til baka í valmynd'] }],
     },
     {
       name: 'Hvers konar hvarf? — kynning',

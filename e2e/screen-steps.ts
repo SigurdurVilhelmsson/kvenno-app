@@ -28,6 +28,8 @@ export async function runStep(page: Page, step: ScreenStep): Promise<void> {
     for (const each of await page.locator(step.cssAll).all()) await each.click();
   } else if ('fill' in step) {
     await page.locator(step.fill[0]).first().fill(step.fill[1]);
+  } else if ('select' in step) {
+    await page.locator(step.select[0]).first().selectOption({ label: step.select[1] });
   } else if ('press' in step) {
     await page.keyboard.press(step.press);
   } else if ('query' in step) {

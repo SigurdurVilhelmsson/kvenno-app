@@ -240,6 +240,15 @@ A graded bench passes its verdict and its action row to `LabBench` as `feedback`
 a phone the verdict follows the fields. On a laptop it opens under the apparatus, so the action row
 does not move and `Næsta` is where `Athuga` was.
 
+A bench whose apparatus is itself the record (the table of tests in `Hvað er í glösunum?`, a row
+for each glass and a column for each labelled solution) keeps what an act gave in the cell where it
+was done and has no `Mæliblað` beside it. The answer to a row is chosen at the row's end, beside
+the evidence it is read from. While a verdict stands between the two tries the bench takes no act;
+`Reyna aftur` opens it again with everything kept. Once the answer is out the table shows it, every
+cell, with the ones never tried marked as such, and the act leaves the controls. On a laptop what
+the verdict would say at length then stands in the controls' column, so the verdict under the table
+stays on a 1366 by 768 screen.
+
 A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
 `ordabok.md` use different words, the glossary's word is used and the difference goes to
 `docs/REVIEW-QUEUE.md`.
@@ -327,7 +336,7 @@ to the count.
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                              |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
 | `1-ar/takmarkandi`          | Ál og kopar (the class lab) and its card aligned. Stig 1 to 3 are not.     |
-| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?      |
+| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna (five predictions, then the pouring), Skilja (the rule sheet, then the three equations), Æfa, Beita, Hvað er í glösunum? (a bench), Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
