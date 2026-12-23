@@ -467,6 +467,88 @@ describe('OptionList', () => {
     fireEvent.click(boxes[1]);
     expect(onSelect).toHaveBeenCalledWith('b');
   });
+
+  // Alignment and size are the option's own classes, chosen by a prop. A class handed in through
+  // `optionClassName` cannot change them: of two classes that set one property the later one in
+  // the built stylesheet wins, and that is the option's (`text-left` after `text-center`,
+  // `text-sm` after `text-lg`). Five Year 2 screens asked for centred 18 px answers that way and
+  // showed them at the left edge in 14 px (measured 2026-12-23).
+  const classesOf = (element: Element) => element.className.split(/\s+/);
+
+  it('starts the words at the left edge in the usual size unless asked', () => {
+    render(<OptionList options={options} selected={null} onSelect={() => {}} label="Spurning" />);
+    for (const radio of screen.getAllByRole('radio')) {
+      const classes = classesOf(radio);
+      expect(classes).toContain('text-left');
+      expect(classes).toContain('text-sm');
+      expect(classes).toContain('sm:text-base');
+      expect(classes).not.toContain('text-center');
+      expect(classes).not.toContain('text-lg');
+    }
+  });
+
+  it('centred, carries the centring class and never both alignments', () => {
+    render(
+      <OptionList centered options={options} selected={null} onSelect={() => {}} label="Spurning" />
+    );
+    for (const radio of screen.getAllByRole('radio')) {
+      const classes = classesOf(radio);
+      expect(classes).toContain('text-center');
+      expect(classes).not.toContain('text-left');
+      // The size is its own choice.
+      expect(classes).toContain('text-sm');
+    }
+  });
+
+  it('large, carries one size at every width and never both sizes', () => {
+    render(
+      <OptionList
+        large
+        options={options}
+        selected={null}
+        onSelect={() => {}}
+        label="Spurning"
+        optionClassName="font-mono"
+      />
+    );
+    for (const radio of screen.getAllByRole('radio')) {
+      const classes = classesOf(radio);
+      expect(classes).toContain('text-lg');
+      expect(classes).not.toContain('text-sm');
+      expect(classes).not.toContain('sm:text-base');
+      expect(classes).toContain('text-left');
+      expect(classes).toContain('font-mono');
+    }
+  });
+
+  it('centred with ticks, keeps the tick box and centres the label beside it', () => {
+    render(
+      <OptionList
+        multiple
+        centered
+        options={options}
+        selected={new Set(['a'])}
+        onSelect={() => {}}
+        label="Spurning"
+      />
+    );
+    const box = screen.getByRole('checkbox', { name: 'Hitastig' });
+    expect(classesOf(box)).toContain('text-center');
+    expect(box.querySelector('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('centred, centres a drawing given as the label, and leaves one alone otherwise', () => {
+    // A drawing is a block (Tailwind's base styles), so the option's `text-center` does not
+    // move it: the label has to give it the margins.
+    const drawn = [{ id: 'a', label: <svg role="img" aria-label="Teikning" /> }];
+    const { rerender } = render(
+      <OptionList centered options={drawn} selected={null} onSelect={() => {}} label="Spurning" />
+    );
+    const label = () => screen.getByRole('img', { name: 'Teikning' }).parentElement as HTMLElement;
+    expect(classesOf(label())).toContain('[&>svg]:mx-auto');
+    rerender(<OptionList options={drawn} selected={null} onSelect={() => {}} label="Spurning" />);
+    expect(classesOf(label())).not.toContain('[&>svg]:mx-auto');
+  });
 });
 
 describe('choiceReason', () => {

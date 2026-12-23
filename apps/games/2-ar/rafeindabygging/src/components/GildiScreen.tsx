@@ -462,7 +462,9 @@ export function GildiScreen({ onComplete, onBack }: Props) {
             disabled={answered}
             label={item.question}
             className={item.kind === 'lewis' ? 'grid-cols-2' : 'sm:grid-cols-2'}
-            optionClassName="justify-center text-center font-mono text-lg sm:text-lg"
+            centered
+            large
+            optionClassName="font-mono"
           />
 
           {/* Athuga and Næsta are separate elements, never one button relabelled: the row

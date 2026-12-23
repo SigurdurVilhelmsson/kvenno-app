@@ -371,7 +371,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               disabled={answered}
               groupRef={optionsRef}
               className={`mb-4 phone:mb-3 ${shortOptions ? 'grid-cols-3' : ''}`}
-              optionClassName={shortOptions ? 'justify-center text-center font-mono text-lg' : ''}
+              centered={shortOptions}
+              large={shortOptions}
+              optionClassName={shortOptions ? 'font-mono' : ''}
             />
 
             {showHint && !answered && (

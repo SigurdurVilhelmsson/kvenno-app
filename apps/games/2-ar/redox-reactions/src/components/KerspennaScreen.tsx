@@ -502,9 +502,8 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
               disabled={answered}
               label={item.question}
               className={twoOptions ? 'grid-cols-2' : ''}
-              optionClassName={
-                twoOptions ? 'justify-center text-center font-semibold' : 'font-mono'
-              }
+              centered={twoOptions}
+              optionClassName={twoOptions ? '' : 'font-mono'}
             />
           )}
 

@@ -271,7 +271,7 @@ export function ChoiceLevel({
               onSelect={setSelected}
               disabled={answered}
               className={short ? 'grid-cols-2' : ''}
-              optionClassName={short ? 'justify-center text-center' : ''}
+              centered={short}
             />
 
             {/* Athuga and Næsta are separate elements, never one button relabelled: the row

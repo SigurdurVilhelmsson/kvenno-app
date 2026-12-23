@@ -312,7 +312,8 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
               disabled={answered}
               label={question.label}
               className="grid-cols-2 mb-4 phone:mb-2"
-              optionClassName="justify-center text-center text-lg font-bold"
+              centered
+              large
             />
 
             {/* Athuga and Næsta are separate elements, never one button relabelled: the row

@@ -469,6 +469,8 @@ shared parts in `packages/shared/components/Practice/` build them:
   `Athuga`, `Næsta` or `Reyna aftur` button by hand.
 - `OptionList`: the options of a choice (`multiple` for every one that applies). The pick is
   orange, nothing is coloured right or wrong, and `choiceReason` words the reason under the verdict.
+  Short answers in columns take `centered` and `large`; a class for alignment, size or weight in
+  `optionClassName` loses to the option's own (Tailwind's rule order), and the guard fails on one.
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.

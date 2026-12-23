@@ -3089,6 +3089,23 @@ ein af bútani?`:** after a second wrong try the verdict is taller than the scre
       placed with Enter on its slot; after `Athuga` focus moves to the verdict, and after `Reyna
 aftur` to the name as built.
 
+**Short answers centred again (2026-12-23): rulings and a hand check**
+
+The moves above left short answers at the left edge of their option in five screens, and 14 px on
+a phone, where they had been centred and 18 px: the classes meant to centre and size them were
+handed to the shared option list and lost to its own (`OptionList` now has `centered` and `large`
+for this). Measured in a browser before and after at 360 by 640 and 1366 by 768.
+
+- [ ] **Look once** at an item of each: Gildisrafeindir og jónir (numbers, configurations and the
+      drawn Lewis symbols), Oxun og afoxun Stig 2 (the two species) and Kerspenna (`Já` and
+      `Nei`), Lewis-formúlur Stig 3 (the formal charges) and Lífræn nafnagift Stig 1 and Stig 3.
+      The answer should stand in the middle of its box.
+- [ ] **Weight and size, not as before the move:** the two species in Oxun og afoxun Stig 2 and
+      the options of Lífræn nafnagift Stig 1 were bold, and are now semibold like every other
+      option. Lífræn nafnagift Stig 1's were also 18 px and are 14 px on a phone and 16 px on a
+      laptop, as its Stig 3's are, since the two levels share one screen. Say if either should go
+      back.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched
