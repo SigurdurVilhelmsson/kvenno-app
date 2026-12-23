@@ -72,9 +72,9 @@ keeps its richer array — name, period, group, category beside the mass — and
 test still pins it. (That comment cited an `elements-agree.test.ts` which has never existed; the
 test is in `reynsluformulur/src/__tests__/problems.test.ts`. Corrected.)
 
-**The parser refuses rather than guesses.** An unknown symbol, a stray character, a zero subscript
-and **parentheses** all throw. No formula in the games that weigh things uses parentheses, and a
-silent wrong answer on `Ca(OH)₂` would be far worse than a refusal that names itself.
+**The parser refuses rather than guesses.** An unknown symbol, a stray character and a zero
+subscript all throw. Brackets threw too until 2026-12-23, when Lausnabekkurinn in `1-ar/lausnir`
+first weighed out `Fe(NO₃)₃`; they are read now, and a bracket that does not pair still throws.
 
 ## The Icelandic was ASCII-flattened, and now there is a guard
 
@@ -193,39 +193,44 @@ grams to moles, to the limiting reactant and back to the grams left in the glass
 level: never marked done, counted toward nothing, and the menu shows only its best run
 (`alOgKoparCorrect`, `alOgKoparTotal`).
 
-- **It opens on the worksheet's table of groups** (`GroupPicker`): six groups, each with its mass
-  of ál and of kopar(II)klóríð, and the student picks their own before `Byrja`. Kopar(II)klóríð is
-  the limiting reactant for groups 1, 2 and 5 and ál for groups 3, 4 and 6, so a class sees both
-  cases. Group 3 is the close one: its two quotients are 0,00464 and 0,00497.
+- **It opens on the worksheet's table of groups** (`GroupPicker`): six groups, each with its mass of
+  ál and of the salt, and the student picks their own before `Byrja`. The salt is the limiting
+  reactant for groups 1, 2, 3 and 5 and ál for groups 4 and 6, so a class sees both cases. Group 3
+  is the close one, and the one where fewer moles do not limit: 0,00927 mól of ál against 0,0117 mól
+  of the salt, and 0,00147 mól of ál is left.
 - **The Mæliblað is the worksheet's table**: a column for each of Al, CuCl₂, AlCl₃ and Cu and the
   rows `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
   `Mól í lokin (mól)` and `Massi í lok (g)`. The worksheet writes its units in square brackets;
   the bench writes them in parentheses, as every Mæliblað does. Once the equation is stilled, its
-  coefficients stand over the columns. A row fills as its item is answered.
+  coefficients stand over the columns. A row fills as its item is answered. A note under the
+  table (`data-record-note`) says the salt was weighed as CuCl₂·2H₂O, so the mass and the molar
+  mass in the CuCl₂ column are with the crystal water.
 - **Four lab actions, in the worksheet's order** (`LAB_STEPS`): weigh the salt, dissolve it, weigh
   the ál, put the ál in. They belong to the second item, which asks what settles on the ál, so the
   student has seen the glass before any number is asked for.
-- **Nine graded items and one prediction** (`itemsFor`, `predictionFor` in `data/alOgKopar.ts`):
-  the equation, built with a stepper under each formula; what settles on the ál; the molar masses
-  of CuCl₂ and AlCl₃; moles at the start; which reactant limits; moles used; moles formed; moles
-  of the reactant in excess left; the three masses in the glass at the end. The practice loop is
-  the shared one (`usePracticeRun`, `PracticeActions`): a second try, the worked answer after a
-  second miss, `N af 9 rétt`. The prediction stands once the limiting reactant is known: what the
-  glass looks like next lesson, which the worksheet asks the class to look at. It is never
-  counted.
+- **Nine graded items and one prediction** (`itemsFor`, `predictionFor` in `data/alOgKopar.ts`): the
+  equation, built with a stepper under each formula; what settles on the ál; the molar masses of
+  CuCl₂·2H₂O and AlCl₃; moles at the start; which reactant limits; moles used; moles formed; moles
+  of the reactant in excess left; the three masses in the glass at the end. The practice loop is the
+  shared one (`usePracticeRun`, `PracticeActions`): a second try, the worked answer after a second
+  miss, `N af 9 rétt`. The prediction stands once the limiting reactant is known: what the glass
+  looks like next lesson, which the worksheet asks the class to look at. It is never counted.
 - **Only the six groups' masses are stored**, as the balance shows them. The coefficients are found
   from the formulas (`balance`), the molar masses from `packages/shared/data/elements.ts`, and
   every later line from the values as the Mæliblað prints them, so each line on screen can be
   redone by hand from the one above it. `al-og-kopar.test.ts` writes out all six groups' tables
-  and holds the bench to them, checks that the masses at the end add up to the masses weighed,
-  and checks that every typed item rejects 0, double, half and a word.
+  and holds the bench to them, checks that the masses at the end and the crystal water of the
+  salt that reacted add up to the masses weighed, and checks that every typed item rejects 0,
+  double, half and a word.
 - **Tolerances** (`TOLERANCE`, `MOLAR_TOLERANCE`): a calculated answer may be 3 % off. Carrying
   every digit through, or rounding each line to two figures, moves an answer by up to 2,8 %, and
   the nearest wrong method, the yield worked from the reactant in excess, is 6,8 % off. A molar
-  mass is held to 0,25 %, since the two asked for are 0,8 % apart.
+  mass is held to 0,25 %: that takes a sum rounded to one decimal, or made from atomic masses with
+  fewer digits, and is far inside the nearest slip, a chlorine atom or a water molecule too few.
 - **A first wrong verdict never gives the answer.** The equation names the elements that do not
   agree, with the count on each side. A typed item gets the slip it shows: the two numbers
   swapped between the fields, the comma in the wrong place, a subscript left out of a molar mass,
+  the crystal water left out or counted once, moles worked from the molar mass without it,
   the reactants taken 1 : 1, the amounts worked from the reactant in excess; and it says first
   which of its numbers are already right. A choice gets what is wrong with that choice
   (`choiceReason`).
@@ -243,10 +248,13 @@ level: never marked done, counted toward nothing, and the menu shows only its be
   (`useIsWide`). Replayed for groups 1 and 3, right answers and wrong-twice, at 360 by 640,
   390 by 664, 375 by 548, 1366 by 657 and 1440 by 789, in the CI font and the session's: no
   item's `Athuga`, verdict or `Næsta` off screen, no sideways scroll.
-- The salt is taken as the worksheet writes it, CuCl₂ (134,45 g/mól). If the jar holds the
-  dihydrate (170,48 g/mól), group 3's limiting reactant becomes the salt and every group's moles
-  of salt change; the formula stands in one place (`WEIGHED_SALT`). Asked in
-  `docs/REVIEW-QUEUE.md` C40.
+- **The salt is weighed as the dihydrate** (Siggi, 2026-12-23): `WEIGHED_SALT` is CuCl₂·2H₂O,
+  kopar(II)klóríð díhýdrat, 170,48 g/mól. The equation and the mole lines keep CuCl₂, as the
+  worksheet writes it, and the status line and the note under the Mæliblað say what was on the
+  balance. The masses at the end fall short of the masses weighed by the crystal water of the salt
+  that reacted, and the last worked answer says so (`massTotals`). Whether group 3 gets 2,50 g of
+  salt, so that three groups again have each reactant limiting, is asked in `docs/REVIEW-QUEUE.md`
+  C40.
 - The worksheet's title says `takmarkandi þáttur`. The bench's own text says
   `takmarkandi hvarfefni`, the governed term and the game's name, and keeps the worksheet's title
   only where it names the worksheet.

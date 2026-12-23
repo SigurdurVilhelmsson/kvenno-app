@@ -28,16 +28,6 @@ import {
 } from '@shared/utils';
 
 import {
-  EquationLine,
-  Facts,
-  FieldGroup,
-  FlaskView,
-  SaltPicker,
-  SeriesStrip,
-  Tools,
-  TubeRack,
-} from './MalmabekkurViews';
-import {
   atomicMassRows,
   choiceReason,
   CONCENTRATION_TEXT,
@@ -68,6 +58,16 @@ import {
   type Verdict,
 } from '../data/malmabekkur';
 import { VOLUME_ML, type SaltId } from '../engine/malmabekkur';
+import {
+  EquationLine,
+  Facts,
+  FieldGroup,
+  FlaskView,
+  SaltPicker,
+  SeriesStrip,
+  Tools,
+  TubeRack,
+} from './MalmabekkurViews';
 
 /** Where each item stands in the run. */
 const AT = Object.fromEntries(itemsFor('bacl2').map((item, i) => [item.id, i])) as Record<
@@ -375,10 +375,10 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
   const recordRows: LabRecordRow[] = [
     line(
       'M',
-      `Mólmassi ${salt.formula} (g/mól)`,
+      `Mólmassi ${salt.weighed} (g/mól)`,
       resolved('molmassi') ? molarMassShown(benchSalt).text : null
     ),
-    line('m', `Massi ${salt.formula} (g)`, resolved('massi') ? gramsShown(benchSalt).text : null),
+    line('m', `Massi ${salt.weighed} (g)`, resolved('massi') ? gramsShown(benchSalt).text : null),
     line(
       'V',
       'Rúmmál lausnar (mL)',
@@ -428,7 +428,7 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
           <Facts
             caption="Af mæliblaðinu"
             rows={[
-              [`Mólmassi ${salt.formula}`, `${molarMassShown(benchSalt).text} g/mól`],
+              [`Mólmassi ${salt.weighed}`, `${molarMassShown(benchSalt).text} g/mól`],
               ['Mólstyrkur lausnar', `${CONCENTRATION_TEXT} M`],
               ['Rúmmál lausnar', `${VOLUME_ML} mL`],
             ]}

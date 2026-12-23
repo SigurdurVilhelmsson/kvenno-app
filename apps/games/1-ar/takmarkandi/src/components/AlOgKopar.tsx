@@ -25,26 +25,17 @@ import {
 } from '@shared/utils';
 
 import {
-  AtomTable,
-  BeakerView,
-  ChoiceList,
-  DataTable,
-  EntryAlert,
-  EquationBuilder,
-  GroupPicker,
-  Tools,
-} from './AlOgKoparViews';
-import {
   COEFFICIENTS,
-  ELEMENTS,
   GROUPS,
   GROUP_HEADINGS,
   ITEM_COUNT,
   LAB_ACTIONS,
   LAB_STEPS,
+  MASS_ELEMENTS,
   PRODUCTS,
   REACTANTS,
   SPECIES,
+  WEIGHED_SALT,
   answerText,
   atomCounts,
   atomicMass,
@@ -61,6 +52,7 @@ import {
   labStatus,
   molarMass,
   predictionFor,
+  weighedFormulaOf,
   type Chain,
   type Coefficients,
   type GroupId,
@@ -69,6 +61,16 @@ import {
   type Typed,
   type Verdict,
 } from '../data/alOgKopar';
+import {
+  AtomTable,
+  BeakerView,
+  ChoiceList,
+  DataTable,
+  EntryAlert,
+  EquationBuilder,
+  GroupPicker,
+  Tools,
+} from './AlOgKoparViews';
 
 export const AL_OG_KOPAR_TITLE = 'Ál og kopar';
 
@@ -444,19 +446,26 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
     cells: Object.fromEntries(SPECIES.map((species) => [species, cell(row.key, species)])),
   }));
   const record = (
-    <LabRecord
-      dense
-      rowHeading={`Hópur ${group.id}`}
-      columns={SPECIES.map((species) => ({
-        key: species,
-        // The coefficients stand over the columns once the equation is the student's.
-        label:
-          resolved(AT.equation) && COEFFICIENTS[species] !== 1
-            ? `${COEFFICIENTS[species]}${formulaOf(species)}`
-            : formulaOf(species),
-      }))}
-      rows={recordRows}
-    />
+    <div className="space-y-1">
+      <LabRecord
+        dense
+        rowHeading={`Hópur ${group.id}`}
+        columns={SPECIES.map((species) => ({
+          key: species,
+          // The coefficients stand over the columns once the equation is the student's.
+          label:
+            resolved(AT.equation) && COEFFICIENTS[species] !== 1
+              ? `${COEFFICIENTS[species]}${formulaOf(species)}`
+              : formulaOf(species),
+        }))}
+        rows={recordRows}
+      />
+      {/* The column is headed as the equation writes the salt; the balance met it with its water. */}
+      <p className="px-1 text-xs text-warm-600" data-record-note>
+        Saltið var vigtað sem {WEIGHED_SALT.formula}. Massi og mólmassi í dálki {formulaOf('salt')}{' '}
+        eru því með kristalvatninu.
+      </p>
+    </div>
   );
 
   // What stands beside the question: the tools while the lab is done, and
@@ -492,7 +501,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
             caption="Atómmassar"
             rowHeading="Frumefni"
             columns={['g/mól']}
-            rows={ELEMENTS.map((element) => ({
+            rows={MASS_ELEMENTS.map((element) => ({
               label: element,
               cells: [atomicMass(element).text],
             }))}
@@ -502,7 +511,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
         return fromRecord(
           ['Massi (g)', 'Mólmassi (g/mól)'],
           REACTANTS.map((species) => ({
-            label: formulaOf(species),
+            label: weighedFormulaOf(species),
             cells: [chain.mass[species].text, molarMass(species).text],
           }))
         );
@@ -537,7 +546,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
         return fromRecord(
           ['Í lokin (mól)', 'Mólmassi (g/mól)'],
           ([...PRODUCTS, chain.excess] as Species[]).map((species) => ({
-            label: formulaOf(species),
+            label: weighedFormulaOf(species),
             cells: [chain.end[species].text, molarMass(species).text],
           }))
         );

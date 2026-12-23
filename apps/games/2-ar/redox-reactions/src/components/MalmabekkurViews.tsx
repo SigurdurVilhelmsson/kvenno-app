@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react';
 
+import { FlaskView as SharedFlask, type FlaskStage } from '@shared/components';
+
 import {
   glassLabel,
   ROD,
@@ -16,6 +18,8 @@ const GLASS = '#64748b';
 const MARK = '#0f766e';
 const METAL = '#cbd5e1';
 const COPPER = '#9a3412';
+/** Copper as it settles on magnesium: finely divided, and so dark. */
+const DEPOSIT = '#431407';
 
 /** How a liquid looks in its glass. */
 type Liquid = 'litlaus' | 'bla' | 'ljosbla';
@@ -87,59 +91,29 @@ export function SeriesStrip({ marked = [] }: { marked?: readonly SeriesEntry[] }
 
 // ---------------------------------------------------------------- the flask
 
-/** Where the making-up of the solution stands: empty, dissolved in part of the water, at the mark. */
-export type FlaskStage = 'tom' | 'half' | 'full';
+export type { FlaskStage };
 
-const FLASK_OUTLINE =
-  'M33 8 v44 C33 62 12 72 12 92 C12 104 20 110 30 110 h20 C60 110 68 104 68 92 C68 72 47 62 47 52 v-44';
-const FLASK_LEVEL: Record<Exclude<FlaskStage, 'tom'>, number> = { half: 84, full: 30 };
-
-/** The 100 mL volumetric flask, with its mark on the neck. */
+/**
+ * The 100 mL volumetric flask of this lab, coloured by its salt. The drawing is
+ * the shared one (`Practice/LabTools.tsx`), which Lausnabekkurinn in
+ * `1-ar/lausnir` makes its solutions up in too.
+ */
 export function FlaskView({
   stage,
   salt,
   label,
-  size = 'w-25 phone:w-20',
 }: {
   stage: FlaskStage;
   salt: SaltId;
   label: string;
-  size?: string;
 }) {
-  const clip = useId();
   return (
-    <figure className="flex flex-col items-center" data-flask data-stage={stage}>
-      <svg viewBox="0 0 100 116" className={`h-auto ${size}`} role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${FLASK_OUTLINE} z`} />
-          </clipPath>
-        </defs>
-        {stage !== 'tom' && (
-          <rect
-            x={0}
-            y={FLASK_LEVEL[stage]}
-            width={100}
-            height={116}
-            fill={LIQUID_FILL[liquidOfSalt(salt)]}
-            clipPath={`url(#${clip})`}
-          />
-        )}
-        <path
-          d={FLASK_OUTLINE}
-          fill="none"
-          stroke={GLASS}
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <line x1={29} y1={30} x2={51} y2={30} stroke="#1c1917" strokeWidth={1.5} />
-        <text x={54} y={33} fontSize={8} fontWeight={700} fill="#44403c">
-          100 mL
-        </text>
-        {stage === 'full' && <rect x={30} y={1} width={20} height={9} rx={2} fill="#a8a29e" />}
-      </svg>
-    </figure>
+    <SharedFlask
+      stage={stage}
+      liquid={LIQUID_FILL[liquidOfSalt(salt)]}
+      capacity="100 mL"
+      label={label}
+    />
   );
 }
 
@@ -158,6 +132,12 @@ const BUBBLES = [
   { x: 22, y: 20, r: 2.2 },
 ];
 const FEW = [0, 3, 6];
+/** The few bubbles beside the coated piece, all below the surface of part 2's solution. */
+const BESIDE_COAT = [
+  { x: 22, y: 68, r: 1.8 },
+  { x: 16, y: 61, r: 1.5 },
+  { x: 27, y: 57, r: 1.7 },
+];
 
 function liquidIn(glass: Glass, after: boolean): Liquid | null {
   if (glass.part === 3) return after ? 'litlaus' : null;
@@ -168,7 +148,7 @@ function liquidIn(glass: Glass, after: boolean): Liquid | null {
 /**
  * One test tube of part 2 or 3. Before, part 2's tubes hold their solutions
  * and part 3's their pieces of metal; after, each shows what the group would
- * write down: nothing, a brown coat on the piece, or bubbles.
+ * write down: nothing, a dark coat on the piece with a few bubbles, or bubbles.
  */
 export function TubeView({
   glass,
@@ -184,7 +164,13 @@ export function TubeView({
   const piece = after || glass.part === 3;
   const sign = after ? glass.sign : 'engin';
   const bubbles =
-    sign === 'margar-bolur' ? BUBBLES : sign === 'faar-bolur' ? FEW.map((i) => BUBBLES[i]) : [];
+    sign === 'margar-bolur'
+      ? BUBBLES
+      : sign === 'faar-bolur'
+        ? FEW.map((i) => BUBBLES[i])
+        : sign === 'kopar'
+          ? BESIDE_COAT
+          : [];
   // The acid covers less of the tube than the 5 mL of salt solution.
   const level = glass.part === 2 ? 52 : 12;
   return (
@@ -224,7 +210,7 @@ export function TubeView({
             rx={2}
             transform="rotate(14 22 84)"
             fill={glass.metal === 'Cu' ? COPPER : METAL}
-            stroke={sign === 'kopar' ? COPPER : glass.metal === 'Cu' ? COPPER : '#94a3b8'}
+            stroke={sign === 'kopar' ? DEPOSIT : glass.metal === 'Cu' ? COPPER : '#94a3b8'}
             strokeWidth={sign === 'kopar' ? 3 : 1}
           />
         )}

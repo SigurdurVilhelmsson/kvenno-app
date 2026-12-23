@@ -475,9 +475,14 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
   `LabField` is a field row and `BalanceView` the one balance every bench weighs on
-  (`Practice/LabTools.tsx`); a tool a second bench needs moves there. `BalanceView` takes a `load`,
-  a drawing of the game's own for the pan (screws, a heap of carbon). `LabRecord` takes `dense`
-  for a table of four or more number columns: closer on a phone, a laptop unchanged.
+  (`Practice/LabTools.tsx`); a tool a second bench needs moves there, as `FlaskView`, the
+  mæliflaska, did. `BalanceView` takes a `load`, a drawing of the game's own for the pan (screws,
+  a heap of carbon). `LabRecord` takes `dense` for a table of four or more number columns: closer
+  on a phone, a laptop unchanged.
+- **The school's lab salts are hydrates** (Siggi, 2026-12-23): a bench weighs `CuCl₂·2H₂O`,
+  `BaCl₂·2H₂O` or `Fe(NO₃)₃·9H₂O` and says the jar's salt carries crystal water, while the
+  solution and the equation keep the worksheet's formula. A molar mass or a mass worked out
+  without the water gets a hint that names the slip.
 
 On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
 screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
@@ -494,12 +499,13 @@ preferred of three Lewis formulas; Kanna in `1-ar/molmassi`, four predictions on
 weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab action, so focus
 stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation energies, with
 the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule; Málmabekkurinn in
-`2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; and in
+`2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the
 student writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked
-glasses named by pouring. The standard's table _Which games follow it_ says what each game holds. A
-timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
-keeps.
+glasses named by pouring; and Lausnabekkurinn in `1-ar/lausnir`, the class's lab on making up and
+diluting a solution, worksheet A or B. The standard's table _Which games follow it_ says what each
+game holds. A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says
+what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
@@ -1685,9 +1691,11 @@ percent yield as one continuous calculation in grams. What matters platform-wide
   test. **That test is in `reynsluformulur/src/__tests__/problems.test.ts`** — the comment citing an
   `elements-agree.test.ts` named a file that has never existed, now corrected.
 - **`packages/shared/utils/formula.ts` parses a formula and weighs it, and refuses rather than
-  guesses.** An unknown symbol, a stray character, a zero subscript and **parentheses** all throw:
-  no formula in the games that weigh things uses parentheses, and a silent wrong answer on
-  `Ca(OH)₂` is far worse than a refusal that names itself.
+  guesses.** An unknown symbol, a stray character and a zero subscript all throw. **Brackets are
+  read since 2026-12-23** (`Fe(NO₃)₃`, for Lausnabekkurinn in `1-ar/lausnir`): the number after a
+  closing bracket multiplies what is inside. A bracket that does not pair still throws. **The dot
+  of a hydrate is read since the same day** (`CuCl₂·2H₂O`; `formulaParts` gives the salt and its
+  water apart): the number after the dot is written on the line and counts the whole part.
 - **The import guard caught my own bad data.** A problem whose actual yield exceeds its theoretical
   yield throws on import, and the thermite problem was first written at 103 %. A real over-100 %
   yield means a wet or impure product, which the book raises; a generated one means the data is

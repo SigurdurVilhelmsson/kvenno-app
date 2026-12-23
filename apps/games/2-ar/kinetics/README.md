@@ -254,8 +254,10 @@ nothing, and the menu shows only its best run (`hradabekkurCorrect`, `hradabekku
   its own readings give: `hraði = k[S₂O₃²⁻]`, k = 0,146 M⁻¹s⁻¹. `hradabekkur.test.ts` recomputes
   every answer, holds each tolerance between what rounding moves an answer and the nearest wrong
   method, and checks that every typed item rejects 0, double, half and `NaN`.
-- **k uses the concentration in the table**, the bottle's, as the worksheet's table has it, and
-  1/t stands for the rate, so its unit prints as M⁻¹s⁻¹ and the screen says why.
+- **k uses the concentration in the table**, the bottle's, as the worksheet's table has it, and 1/t
+  stands for the rate, so its unit prints as M⁻¹s⁻¹ and the screen says why. Siggi kept all three as
+  built on 2026-12-23 (H⁺ at order zero too), with one line added where k is worked out
+  (`HALVED_NOTE`): equal portions are mixed, so the glass holds half of each concentration.
 - **A first wrong verdict never gives the answer.** A typed item gets the slip it shows (the time
   itself, a minute's worth, the product, the wrong line, too few figures); a choice gets what is
   wrong with that choice (the shared `choiceReason`, on the shared `OptionList`).

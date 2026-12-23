@@ -11,14 +11,16 @@ import {
 import { useGameI18n, useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { Lausnabekkur } from './components/Lausnabekkur';
 import { Level0Electrolytes } from './components/Level0Electrolytes';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { NaermyndElectrolytes } from './components/NaermyndElectrolytes';
+import { LAUSNABEKKUR_TITLE } from './data/lausnabekkur';
 import { gameTranslations } from './i18n';
 
-type Screen = 'menu' | 'naermynd' | 'level0' | 'level1' | 'level2' | 'level3';
+type Screen = 'menu' | 'naermynd' | 'level0' | 'level1' | 'level2' | 'level3' | 'lausnabekkur';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -29,6 +31,9 @@ type Screen = 'menu' | 'naermynd' | 'level0' | 'level1' | 'level2' | 'level3';
  * it reports completion. Progress saved before counts were kept carries
  * `levelNScore` in points and no `levelNCorrect`; those levels show as done
  * with no count, rather than reading old points as a number of right answers.
+ *
+ * Lausnabekkurinn is not a level: it keeps the best count of its run and is
+ * never marked done, so the menu's way on does not wait for it.
  */
 interface Progress {
   level0Completed: boolean;
@@ -41,6 +46,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  lausnabekkurCorrect?: number;
+  lausnabekkurTotal?: number;
 }
 
 type Level = 0 | 1 | 2 | 3;
@@ -100,7 +107,15 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
-  const anyProgress = LEVELS.some((level) => progress[`level${level}Completed`]);
+  /** The bench's result is recorded as it opens; the best run is kept. */
+  const recordBench = (correct: number, total: number) => {
+    const best = progress.lausnabekkurTotal === total ? (progress.lausnabekkurCorrect ?? 0) : 0;
+    updateProgress({ lausnabekkurCorrect: Math.max(best, correct), lausnabekkurTotal: total });
+  };
+
+  const anyProgress =
+    LEVELS.some((level) => progress[`level${level}Completed`]) ||
+    progress.lausnabekkurTotal !== undefined;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
@@ -127,8 +142,8 @@ function App() {
         className={`container mx-auto px-4 py-4 phone:py-3 ${screen === 'menu' ? 'sm:py-8' : ''}`}
       >
         {/* The menu, in the order every game's menu has (docs/game-ux-standard.md):
-            one sentence, Nærmynd, the four levels, why it matters, where it
-            sits, the reset link. */}
+            one sentence, Nærmynd, the four levels, the lab's bench, why it
+            matters, where it sits, the reset link. */}
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-warm-600 phone:sr-only">{t('game.subtitle')}</p>
@@ -172,6 +187,24 @@ function App() {
                   result={levelResult(level)}
                 />
               ))}
+
+              {/* The bench for the class lab Blöndun lausna (April). Not a level:
+                  it is never marked done. Hardcoded Icelandic, as Stig 0 is. */}
+              <MenuCard
+                tone="tilraun"
+                eyebrow="Tilraun"
+                icon="⚗️"
+                data-level-card="lausnabekkur"
+                onClick={() => setScreen('lausnabekkur')}
+                title={LAUSNABEKKUR_TITLE}
+                subtitle="Verkleg æfing: Blöndun lausna"
+                description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku og þynntu hana svo með pípettu í 250 mL."
+                result={
+                  progress.lausnabekkurTotal !== undefined
+                    ? resultLabel(progress.lausnabekkurCorrect, progress.lausnabekkurTotal)
+                    : null
+                }
+              />
             </div>
 
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -235,6 +268,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'lausnabekkur' && <Lausnabekkur onComplete={recordBench} onBack={backToMenu} />}
       </main>
     </div>
   );

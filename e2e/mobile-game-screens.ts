@@ -285,11 +285,11 @@ const LEWIS_BESTA_OPEN: ScreenStep[] = [
 const lewisBestaPick = (formula: string): ScreenStep => ({ clickRole: ['radio', formula] });
 const SETTLE: ScreenStep = { wait: 300 };
 /**
- * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi
- * þáttur. Hópur 1 is recorded: 1,00 g of ál and 2,00 g of kopar(II)klóríð, where the salt
- * limits and ál is left. A lab action keeps focus on its button, so the four are held as
- * paths; the nine graded items and the prediction are loops. Each item is answered wrong
- * once and left with Næsta. A stepper's name is part of another's (Cu, CuCl₂), so the
+ * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi þáttur.
+ * Hópur 1 is recorded: 1,00 g of ál and 2,00 g of the salt, weighed as the dihydrate (Siggi,
+ * 2026-12-23), where the salt limits and ál is left. A lab action keeps focus on its button, so the
+ * four are held as paths; the nine graded items and the prediction are loops. Each item is answered
+ * wrong once and left with Næsta. A stepper's name is part of another's (Cu, CuCl₂), so the
  * steppers and the fields are named by the formula or the label they belong to.
  */
 const AL_OPEN: ScreenStep[] = [
@@ -317,7 +317,7 @@ const AL_PREDICT: ScreenStep[] = [
   WAIT_GUARD,
   { clickRole: ['button', 'Áfram'] },
 ];
-const AL_MOLAR = ['Mólmassi CuCl₂', 'Mólmassi AlCl₃'];
+const AL_MOLAR = ['Mólmassi CuCl₂·2H₂O', 'Mólmassi AlCl₃'];
 const AL_START = ['Al í byrjun', 'CuCl₂ í byrjun'];
 const AL_USED = ['Al sem eyðist', 'CuCl₂ sem eyðist'];
 const AL_FORMED = ['AlCl₃ sem myndast', 'Cu sem myndast'];
@@ -960,7 +960,8 @@ const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
   ]).flat();
 /**
  * Málmabekkurinn (`2-ar/redox-reactions`), the bench for the class lab Tilraun 3. The group
- * recorded makes up BaCl₂(aq): 208,23 g/mól and 2,08 g in 100 mL. The three acts at the
+ * recorded makes up BaCl₂(aq) from the dihydrate in the jar (Siggi, 2026-12-23): 244,26 g/mól
+ * and 2,44 g in 100 mL. The three acts at the
  * mæliflaska are lab actions, held as paths; the eleven graded items and the two predictions
  * are loops. An entry the bench cannot mark is asked for again and uses no try, so the paths
  * type entries it can mark. Each item is answered once and left with Næsta.
@@ -972,8 +973,8 @@ const MALMA_OPEN: ScreenStep[] = [
 ];
 const malmaField = (label: string): string =>
   `[data-lab-controls] [data-lab-field]:has(label:text-is("${label}")) input`;
-const MALMA_MOLAR = 'Mólmassi BaCl₂';
-const MALMA_GRAMS = 'Massi BaCl₂';
+const MALMA_MOLAR = 'Mólmassi BaCl₂·2H₂O';
+const MALMA_GRAMS = 'Massi BaCl₂·2H₂O';
 /** The four oxidation numbers, in the order of the fields; the right ones are 0, 2, 2 and 0. */
 const MALMA_NUMBERS = ['Mg í Mg(s)', 'Cu í CuCl₂(aq)', 'Mg í MgCl₂(aq)', 'Cu í Cu(s)'];
 const malmaNumbers = (values: string[]): ScreenStep[] =>
@@ -993,12 +994,12 @@ const MALMA_PREDICT: ScreenStep[] = [
 ];
 const MALMA_TO_GRAMS: ScreenStep[] = [
   ...MALMA_OPEN,
-  { fill: [malmaField(MALMA_MOLAR), '208,23'] },
+  { fill: [malmaField(MALMA_MOLAR), '244,26'] },
   ...MALMA_NEXT,
 ];
 const MALMA_TO_FLASK: ScreenStep[] = [
   ...MALMA_TO_GRAMS,
-  { fill: [malmaField(MALMA_GRAMS), '2,08'] },
+  { fill: [malmaField(MALMA_GRAMS), '2,44'] },
   ...MALMA_NEXT,
 ];
 const malmaActs = (count: number): ScreenStep[] => [
@@ -1041,6 +1042,97 @@ const malmaChoice = (option = 1, last = false): LoopCheck => ({
     ],
     next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
   },
+});
+/**
+ * Lausnabekkurinn (`1-ar/lausnir`, 2026-12-23): the bench for the class lab Blöndun lausna,
+ * here with verkseðill A (CuCl₂, weighed as the dihydrate in the jar: Siggi, 2026-12-23). The
+ * worksheet is picked on the opening page, a page to read. The three acts at each mæliflaska
+ * are lab actions, held as paths; the eight graded items and the prediction are loops. An
+ * entry the bench cannot mark is asked for again and uses no try, so the paths type entries
+ * it can mark. A wrong first try offers `Næsta` beside `Reyna aftur`, so a path goes on
+ * whichever option it took.
+ */
+const LAUSN_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="lausnabekkur"]' },
+  { css: '[data-sheet="a"]' },
+  { clickRole: ['button', 'Byrja'] },
+];
+const lausnField = (label: string): string =>
+  `[data-lab-controls] [data-lab-field]:has(label:text-is("${label}")) input`;
+const LAUSN_MOLAR = 'Mólmassi CuCl₂·2H₂O';
+const LAUSN_GRAMS = 'Massi CuCl₂·2H₂O';
+const LAUSN_VOLUME = 'Rúmmál úr lausn 1';
+const LAUSN_ION = 'Mólstyrkur Cl⁻ í lausn 2';
+const LAUSN_NEXT: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const lausnType = (label: string, value: string): ScreenStep[] => [
+  { fill: [lausnField(label), value] },
+  ...LAUSN_NEXT,
+];
+const LAUSN_PICK: ScreenStep[] = [{ css: '[data-lab-controls] [role="radio"]' }, ...LAUSN_NEXT];
+const LAUSN_ACT: ScreenStep[] = [WAIT_GUARD, { css: '[data-lab-action]' }];
+const lausnActs = (before: ScreenStep[], count: number): ScreenStep[] => [
+  ...before,
+  ...Array.from({ length: count }, () => LAUSN_ACT).flat(),
+];
+/** Lausn 1: the molar mass, the mass, three acts at the flask and two items about it. */
+const LAUSN_TO_GRAMS = [...LAUSN_OPEN, ...lausnType(LAUSN_MOLAR, '170,48')];
+const LAUSN_TO_FLASK = [...LAUSN_TO_GRAMS, ...lausnType(LAUSN_GRAMS, '1,70')];
+const LAUSN_TO_MARK = lausnActs(LAUSN_TO_FLASK, 3);
+const LAUSN_TO_WATER = [...LAUSN_TO_MARK, ...LAUSN_PICK];
+/** Lausn 2: the prediction, the volume, the tool, three acts, the ion and the last item. */
+const LAUSN_TO_PREDICTION = [...LAUSN_TO_WATER, ...LAUSN_PICK];
+const LAUSN_TO_VOLUME: ScreenStep[] = [
+  ...LAUSN_TO_PREDICTION,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const LAUSN_TO_TOOL = [...LAUSN_TO_VOLUME, ...lausnType(LAUSN_VOLUME, '25')];
+const LAUSN_TO_DILUTION = [...LAUSN_TO_TOOL, ...LAUSN_PICK];
+const LAUSN_TO_ION = lausnActs(LAUSN_TO_DILUTION, 3);
+const LAUSN_TO_PAST = [...LAUSN_TO_ION, ...lausnType(LAUSN_ION, '0,02')];
+/** The three portrait phones: every item of the bench fits each of them whole. */
+const LAUSN_PHONES: LoopViewport[] = ['android', 'iphone', 'se'];
+/** A typed item, answered with a number the bench marks wrong and names the slip of. */
+const lausnTyped = (label: string, wrong: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ fill: [lausnField(label), wrong] }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: 'Næsta' },
+  },
+  typed: true,
+  // The numbers the answer is worked out from sit above the field.
+  together: [[{ css: '[data-facts]' }, { css: lausnField(label) }]],
+  viewports: LAUSN_PHONES,
+});
+/** A choice of the bench; the first option is a wrong one in all four. */
+const lausnChoice = (last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: '[data-lab-controls] [role="radio"]:nth-of-type(1)' }],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [
+      WAIT_GUARD,
+      { css: '[data-lab-controls] [role="radio"]:nth-of-type(1)' },
+      { clickRole: ['button', 'Athuga'] },
+      { wait: 500 },
+    ],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+  viewports: LAUSN_PHONES,
 });
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
@@ -4489,6 +4581,137 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
+    // Lausnabekkurinn (2026-12-23): the bench for the class lab Blöndun lausna, verkseðill A.
+    // The worksheet is picked on the opening page, a page to read. The acts at the two
+    // mæliflöskur are paths; the eight graded items and the prediction are loops.
+    {
+      name: 'Lausnabekkurinn — verkseðill valinn',
+      steps: [{ css: '[data-level-card="lausnabekkur"]' }, SETTLE, { css: '[data-sheet="a"]' }],
+    },
+    {
+      name: 'Lausnabekkurinn — mólmassi',
+      steps: [...LAUSN_OPEN, SETTLE],
+      // The crystal water left out: wrong, and the hint names the slip.
+      loop: lausnTyped(LAUSN_MOLAR, '134,45'),
+    },
+    {
+      // Too few decimals to mark: asked for again under the field, and no try is used.
+      name: 'Lausnabekkurinn — mólmassi, of gróft námundað',
+      steps: [
+        ...LAUSN_OPEN,
+        { fill: [lausnField(LAUSN_MOLAR), '170'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Lausnabekkurinn — mólmassi, svarið eftir aðra tilraun',
+      steps: [
+        ...LAUSN_OPEN,
+        { fill: [lausnField(LAUSN_MOLAR), '134,45'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Lausnabekkurinn — massi saltsins',
+      steps: [...LAUSN_TO_GRAMS, SETTLE],
+      // The right digits with the comma one place off.
+      loop: lausnTyped(LAUSN_GRAMS, '17,0'),
+    },
+    {
+      name: 'Lausnabekkurinn — lausn 1, ekkert vigtað',
+      steps: [...LAUSN_TO_FLASK, SETTLE],
+    },
+    {
+      name: 'Lausnabekkurinn — lausn 1, saltið á voginni',
+      steps: [...lausnActs(LAUSN_TO_FLASK, 1), SETTLE],
+    },
+    {
+      name: 'Lausnabekkurinn — lausn 1, saltið leyst upp',
+      steps: [...lausnActs(LAUSN_TO_FLASK, 2), SETTLE],
+    },
+    {
+      name: 'Lausnabekkurinn — strikið',
+      steps: [...LAUSN_TO_MARK, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Lausnabekkurinn — hvers vegna fyllt er að strikinu',
+      steps: [...LAUSN_TO_WATER, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Lausnabekkurinn — spá um mólfjöldann',
+      steps: [...LAUSN_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Lausnabekkurinn — spáin sýnd',
+      steps: [
+        ...LAUSN_TO_PREDICTION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Lausnabekkurinn — rúmmálið úr lausn 1',
+      steps: [...LAUSN_TO_VOLUME, SETTLE],
+      // The two mólstyrkir set against the wrong volumes: more than all of lausn 2.
+      loop: lausnTyped(LAUSN_VOLUME, '2500'),
+    },
+    {
+      name: 'Lausnabekkurinn — tækið sem mælir rúmmálið',
+      steps: [...LAUSN_TO_TOOL, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Lausnabekkurinn — lausn 2, ekkert tekið',
+      steps: [...LAUSN_TO_DILUTION, SETTLE],
+    },
+    {
+      name: 'Lausnabekkurinn — lausn 2, pípettan full',
+      steps: [...lausnActs(LAUSN_TO_DILUTION, 1), SETTLE],
+    },
+    {
+      name: 'Lausnabekkurinn — lausn 2, komið í flöskuna',
+      steps: [...lausnActs(LAUSN_TO_DILUTION, 2), SETTLE],
+    },
+    {
+      name: 'Lausnabekkurinn — mólstyrkur jónarinnar',
+      steps: [...LAUSN_TO_ION, SETTLE],
+      // The salt's own mólstyrkur, with the two jónir of each formúlueining left out.
+      loop: lausnTyped(LAUSN_ION, '0,01'),
+    },
+    {
+      name: 'Lausnabekkurinn — farið yfir strikið',
+      steps: [...LAUSN_TO_PAST, SETTLE],
+      // The last item of the bench.
+      loop: lausnChoice(true),
+    },
+    {
+      name: 'Lausnabekkurinn — niðurstaða',
+      steps: [
+        ...LAUSN_TO_PAST,
+        { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
+    },
   ],
   '1-ar/einingakedjan': [
     {
@@ -7907,8 +8130,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        // The small number left out: wrong, and the hint names the slip.
-        answer: [{ fill: [malmaField(MALMA_MOLAR), '172,78'] }],
+        // The crystal water left out: wrong, and the hint names the slip.
+        answer: [{ fill: [malmaField(MALMA_MOLAR), '208,23'] }],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
@@ -7922,11 +8145,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      // Too few decimals to mark: asked for again under the field, and no try is used.
-      name: 'Málmabekkurinn — mólmassi, of fáir aukastafir',
+      // Too few decimals to mark: asked for again under the field, and no try is used. It is
+      // the mass, since every rounding of this salt's molar mass is near enough to be right.
+      name: 'Málmabekkurinn — massi saltsins, of gróft námundað',
       steps: [
-        ...MALMA_OPEN,
-        { fill: [malmaField(MALMA_MOLAR), '208'] },
+        ...MALMA_TO_GRAMS,
+        { fill: [malmaField(MALMA_GRAMS), '2,4'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
@@ -7935,7 +8159,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Málmabekkurinn — mólmassi, svarið eftir aðra tilraun',
       steps: [
         ...MALMA_OPEN,
-        { fill: [malmaField(MALMA_MOLAR), '172,78'] },
+        { fill: [malmaField(MALMA_MOLAR), '208,23'] },
         { clickRole: ['button', 'Athuga'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Reyna aftur'] },
@@ -7951,7 +8175,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         // The right digits with the comma one place off.
-        answer: [{ fill: [malmaField(MALMA_GRAMS), '20,8'] }],
+        answer: [{ fill: [malmaField(MALMA_GRAMS), '24,4'] }],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {

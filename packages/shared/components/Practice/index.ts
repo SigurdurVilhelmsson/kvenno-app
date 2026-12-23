@@ -15,8 +15,8 @@ export type {
   LabRecordColumn,
   LabRecordRow,
 } from './LabBench';
-export { BalanceView } from './LabTools';
-export type { BalanceViewProps, OnPan } from './LabTools';
+export { BalanceView, FlaskView } from './LabTools';
+export type { BalanceViewProps, FlaskStage, FlaskViewProps, OnPan } from './LabTools';
 export { OptionList, choiceReason } from './OptionList';
 export type { OptionListProps, ChoiceOption, ReasonedOption } from './OptionList';
 export { usePracticeRun } from './usePracticeRun';

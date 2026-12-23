@@ -171,7 +171,7 @@ function playTo(chain: Chain, kind: ItemType) {
 }
 
 const one = chainFor(groupById(1));
-const three = chainFor(groupById(3));
+const four = chainFor(groupById(4));
 
 describe('Ál og kopar on screen', () => {
   it('opens on the six groups of the worksheet, and starts with the one picked', () => {
@@ -184,7 +184,7 @@ describe('Ál og kopar on screen', () => {
     expect(lines.map((line) => Array.from(line.children).map((cell) => cell.textContent))).toEqual(
       GROUPS.map((group) => [`Hópur ${group.id}`, `${group.al} g`, `${group.salt} g`])
     );
-    expect(page()).toContain('HópurMassi álsMassi kopar(II)klóríðs');
+    expect(page()).toContain('HópurMassi álsMassi CuCl₂·2H₂O');
     // No sequence yet, and nothing to check.
     expect(screen.queryByText(`1/${STEPS}`)).toBeNull();
     expect(screen.queryByRole('table')).toBeNull();
@@ -213,6 +213,11 @@ describe('Ál og kopar on screen', () => {
       'Mól í lokin (mól)',
       'Massi í lok (g)',
     ]);
+    // The column is headed as the equation writes the salt, and a line under the
+    // table says that its mass and molar mass count the crystal water.
+    expect(document.querySelector('[data-record-note]')!.textContent).toBe(
+      'Saltið var vigtað sem CuCl₂·2H₂O. Massi og mólmassi í dálki CuCl₂ eru því með kristalvatninu.'
+    );
     // Nothing is weighed yet. The molar masses of the two elements are given,
     // and there is none of either product before the reaction.
     expect(cells('Massi í byrjun (g)')).toEqual(['·', '·', '0', '0']);
@@ -376,7 +381,7 @@ describe('Ál og kopar on screen', () => {
     playTo(one, 'molarMass');
 
     expect(check().disabled).toBe(true);
-    type('Mólmassi CuCl₂', 'abc');
+    type('Mólmassi CuCl₂·2H₂O', 'abc');
     type('Mólmassi AlCl₃', molarMass('alcl3').text);
     press('Athuga');
     expect(screen.getByRole('alert').textContent).toBe(UNREADABLE);
@@ -384,23 +389,51 @@ describe('Ál og kopar on screen', () => {
     expect(check()).toBeTruthy();
 
     // The line goes when the entry is changed, and one rounded too far is asked for too.
-    type('Mólmassi CuCl₂', '134');
+    type('Mólmassi CuCl₂·2H₂O', '170');
     expect(screen.queryByRole('alert')).toBeNull();
     press('Athuga');
     expect(screen.getByRole('alert').textContent).toMatch(/of gróft námundað/);
     expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
 
     // Both tries are still there: wrong, then right, counts.
-    type('Mólmassi CuCl₂', '99');
+    type('Mólmassi CuCl₂·2H₂O', '99');
     press('Athuga');
     expect(within(verdict()).getByText('Rangt')).toBeTruthy();
     expect(page()).not.toContain(molarMass('salt').text);
     press('Reyna aftur');
-    expect((screen.getByLabelText('Mólmassi CuCl₂') as HTMLInputElement).value).toBe('99');
-    type('Mólmassi CuCl₂', molarMass('salt').text);
+    expect((screen.getByLabelText('Mólmassi CuCl₂·2H₂O') as HTMLInputElement).value).toBe('99');
+    type('Mólmassi CuCl₂·2H₂O', molarMass('salt').text);
     press('Athuga');
     expect(within(verdict()).getByText('Rétt!')).toBeTruthy();
-    expect(cells('Mólmassi (g/mól)')).toEqual(['26,98', '134,45', '133,33', '63,55']);
+    expect(cells('Mólmassi (g/mól)')).toEqual(['26,98', '170,48', '133,33', '63,55']);
+  });
+
+  it('weighs the salt with its crystal water, and says so where its molar mass is asked', () => {
+    start(1);
+    playTo(one, 'observe');
+    // The balance names the salt as the jar holds it.
+    expect(screen.getByText(item(one, 'observe').note!)).toBeTruthy();
+    expect(item(one, 'observe').note).toContain('2,00 g af kopar(II)klóríð díhýdrati');
+    answer(one, 'observe');
+    forward();
+
+    // Hydrogen and oxygen are in the table of atomic masses, since the water is weighed.
+    const atoms = screen.getByRole('table', { name: 'Atómmassar' });
+    expect(
+      within(atoms)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent)
+    ).toEqual(['Al26,98', 'Cu63,55', 'Cl35,45', 'H1,008', 'O16,00']);
+    expect(page()).toContain('Saltið í krukkunni er með kristalvatni: CuCl₂·2H₂O.');
+
+    // The molar mass without the water is told what it left out, and not the number.
+    type('Mólmassi CuCl₂·2H₂O', '134,45');
+    type('Mólmassi AlCl₃', molarMass('alcl3').text);
+    press('Athuga');
+    expect(within(verdict()).getByText('Rangt')).toBeTruthy();
+    expect(verdict().textContent).toContain('án kristalvatnsins');
+    expect(page()).not.toContain(molarMass('salt').text);
   });
 
   it('gives a wrong mole count a hint, and prints the worked answer after a second', () => {
@@ -411,7 +444,9 @@ describe('Ál og kopar on screen', () => {
     // Nothing asked for is on the page yet.
     expect(page()).not.toContain(one.start.al.text);
     expect(page()).not.toContain(one.start.salt.text);
-    expect(screen.getByRole('table', { name: 'Af mæliblaðinu' }).textContent).toContain('134,45');
+    // The salt is listed as it was weighed, with the molar mass that counts its water.
+    const given = screen.getByRole('table', { name: 'Af mæliblaðinu' }).textContent;
+    expect(given).toContain('CuCl₂·2H₂O2,00170,48');
 
     type('Al í byrjun', '26,98');
     type('CuCl₂ í byrjun', one.start.salt.text);
@@ -432,11 +467,11 @@ describe('Ál og kopar on screen', () => {
 
   it('asks for a prediction once the limiting reactant is known, and counts it neither way', () => {
     const done = vi.fn();
-    start(3, done);
-    playTo(three, 'limiting');
-    answer(three, 'limiting');
+    start(4, done);
+    playTo(four, 'limiting');
+    answer(four, 'limiting');
     forward();
-    const prediction = predictionFor(three);
+    const prediction = predictionFor(four);
 
     expect(screen.getByText(`6/${STEPS}`)).toBeTruthy();
     expect(screen.getByText(prediction.setup)).toBeTruthy();
@@ -449,7 +484,7 @@ describe('Ál og kopar on screen', () => {
     fireEvent.click(screen.getByRole('radio', { name: other.label }));
     press('Sjá hvað gerist');
     expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
-    // Ál limits in hópur 3: it is gone, and the solution keeps some colour.
+    // Ál limits in hópur 4: it is gone, and the solution keeps some colour.
     const glass = document.querySelector('[data-beaker]')!;
     expect(glass.getAttribute('data-liquid')).toBe('ljos');
     expect(glass.getAttribute('data-solid')).toBe('kopar');
@@ -457,7 +492,7 @@ describe('Ál og kopar on screen', () => {
 
     press('Áfram');
     expect(screen.getByText(`7/${STEPS}`)).toBeTruthy();
-    expect(screen.getByText(item(three, 'used').prompt)).toBeTruthy();
+    expect(screen.getByText(item(four, 'used').prompt)).toBeTruthy();
   });
 
   it('shows the glass colourless with ál left where the salt limits', () => {
