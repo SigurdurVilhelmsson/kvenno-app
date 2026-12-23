@@ -124,7 +124,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'easy',
     elements: ['C', 'H'],
-    observable: 'Einfaldasta kolvetnið',
+    observable: 'Einfaldasta vetniskolefnið',
     excludeFromNameBuilder: true,
   },
   {

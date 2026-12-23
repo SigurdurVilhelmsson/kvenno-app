@@ -40,7 +40,7 @@ export const challenges: NamingChallenge[] = [
       nameParts: ['Kalíum (málmur)', 'bróm → brómíð'],
       finalName: 'Kalíum + brómíð = Kalíumbrómíð',
     },
-    hint: 'K er málmur í hópi 1, Br er málmleysingi',
+    hint: 'K er málmur í flokki 1, Br er málmleysingi',
   },
   {
     id: 2,
@@ -54,7 +54,7 @@ export const challenges: NamingChallenge[] = [
       nameParts: ['Kalsíum (málmur)', 'súrefni → oxíð'],
       finalName: 'Kalsíum + oxíð = Kalsíumoxíð',
     },
-    hint: 'Ca er málmur í hópi 2, O er súrefni',
+    hint: 'Ca er málmur í flokki 2, O er súrefni',
   },
   {
     id: 3,

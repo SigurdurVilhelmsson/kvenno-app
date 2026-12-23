@@ -27,13 +27,13 @@ describe('the card on metals and non-metals', () => {
     const [metals, nonmetals] = [...card().querySelectorAll('.grid > div')].map(
       (d) => d.textContent
     );
-    expect(metals).toBe('Málmar: vinstra megin og í miðju (hópar 1–12, nema vetni)');
-    expect(nonmetals).toBe('Málmleysingjar: efst til hægri (hópar 14–18, að hluta)');
+    expect(metals).toBe('Málmar: vinstra megin og í miðju (flokkar 1–12, nema vetni)');
+    expect(nonmetals).toBe('Málmleysingjar: efst til hægri (flokkar 14–18, að hluta)');
   });
 
   it('no longer gives the old group lists', () => {
     const text = card().textContent ?? '';
-    expect(text).not.toMatch(/hópar 1, 2/);
-    expect(text).not.toMatch(/hópar 15/);
+    expect(text).not.toMatch(/(flokkar|h[ó]par) 1, 2/);
+    expect(text).not.toMatch(/(flokkar|h[ó]par) 15/);
   });
 });

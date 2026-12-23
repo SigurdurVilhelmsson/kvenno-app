@@ -207,6 +207,23 @@ around the frame, and `e2e/mobile-game-screens.ts` carries a loop for each secti
 - Each section opens at the top of the page at every width (`useScreenTop` with `anyWidth`), and
   back on the menu focus goes to the first level not yet done.
 
+## Fixed 2026-12-23 — two word rulings
+
+Siggi ruled both on 2026-12-23, each the book's word, and `icelandic-text.test.ts` holds them.
+
+- **A group of the periodic table is `flokkur`.** The hints, the `Mundu:` card, a rule's description
+  and one wrong option with its reason said the other word, 17 times in all: `Í flokki 1
+(alkalímálmar)`, `(flokkar 1–12, nema vetni)`, `Járn er í flokki 2`. Both words are masculine, so
+  only the noun moved. The reason for that wrong option said the group's number in one word built on
+  the old noun; it now reads `flokksnúmer er ekki í nöfnum efna`, the book's word (four times in its
+  passages on ion charges; neuter, `flokksnúmerið`, `flokksnúmerinu`). The other word stays where it
+  is an ordinary one, a group of atoms that makes a polyatomic ion (Stig 2's type step, two of Stig
+  3's slip sentences), so the test bans it only before a group's number or joined to `númer`.
+- **A hydrocarbon is `vetniskolefni`.** Methane's line read as the simplest carbohydrate; it is now
+  `Einfaldasta vetniskolefnið`. The book keeps the shorter word for carbohydrates, and the game
+  names none, so the test bans that word here outright. Narrow it before a sugar joins the
+  compounds.
+
 ## Fixed 2026-11-15 — the year-1 audit's terms
 
 The audit (`/mnt/project-files/1-ar-throun/throunaraaetlun-2026-11-15.md`, Phase 0 item 1) found
@@ -251,9 +268,10 @@ Kalíumbrómíð`: a phone keyboard types every Icelandic letter, and silent acc
 hvaða tungumáli sem er` (decision 41; `App.test.tsx`).
 - **The warm-up's `Mundu:` card** said metals are groups 1, 2 and 3–12 and non-metals 15–18: hydrogen
   is in group 1, groups 13–14 were missing (Al, Sn and Pb, all used in Levels 2–3, among them), and
-  15–16 hold metals too. It now says where on the table each sits, `vinstra megin og í miðju (hópar
-1–12, nema vetni)` and `efst til hægri (hópar 14–18, að hluta)`, under the same labels (decision
-  40, option (b); `level1-groups-card.test.tsx`).
+  15–16 hold metals too. It now says where on the table each sits, `vinstra megin og í miðju
+(flokkar 1–12, nema vetni)` and `efst til hægri (flokkar 14–18, að hluta)`, under the same labels
+  (decision 40, option (b); `level1-groups-card.test.tsx`; the word for a group is the 2026-12-23
+  ruling's, above).
 
 ## Fixed 2026-09-23
 
@@ -295,9 +313,6 @@ hvaða tungumáli sem er` (decision 41; `App.test.tsx`).
   the menu, the level names and a few labels go through `t()`: the questions, the reasons and every
   shared part (the buttons, the verdict, the result screen) print Icelandic. The 147 strings no
   screen read any longer left `i18n.ts` on 2026-12-22. See CLAUDE.md's deferred-work list.
-- **`hópur` or `flokkur`?** The hints say `Í hópi 1 (alkalímálmar)` for a group of the periodic
-  table, as `2-ar/lewis-structures` does; Lotukerfið, Útfellingarhvörf and Millisameindakraftar say
-  `flokkur`, and `ordabok.md` lists both under _group_. Asked in `docs/REVIEW-QUEUE.md` C34.
 - **Two endings on one compound are not offered as a slip in Stig 2**: a name with the right metal
   and `-at` for `-íð` is told to look at the non-metal's ending, which is right, but a name that is
   wrong in two places is told only the first.
