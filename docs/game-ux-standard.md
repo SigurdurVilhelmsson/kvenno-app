@@ -338,7 +338,7 @@ to the count.
 | `2-ar/organic-nomenclature` | Lengsta keðjan and its menu card aligned. The three levels are not.        |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðabekkurinn (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
-| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, the Kerspenna practice.              |
+| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmabekkurinn (class lab). |
 | `2-ar/lewis-structures`     | Aligned: menu, three levels, the walkthrough and the drawing board.        |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels, Stig 2 as one run of 30 steps.                |
 | `2-ar/intermolecular-forces` | Aligned: menu, Nærmynd, Leysni, three levels, two practices.               |

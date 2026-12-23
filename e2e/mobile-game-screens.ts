@@ -754,6 +754,90 @@ const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
     { wait: 300 },
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
+/**
+ * Málmabekkurinn (`2-ar/redox-reactions`), the bench for the class lab Tilraun 3. The group
+ * recorded makes up BaCl₂(aq): 208,23 g/mól and 2,08 g in 100 mL. The three acts at the
+ * mæliflaska are lab actions, held as paths; the eleven graded items and the two predictions
+ * are loops. An entry the bench cannot mark is asked for again and uses no try, so the paths
+ * type entries it can mark. Each item is answered once and left with Næsta.
+ */
+const MALMA_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="malmabekkur"]' },
+  { css: '[data-salt="bacl2"]' },
+  { clickRole: ['button', 'Byrja'] },
+];
+const malmaField = (label: string): string =>
+  `[data-lab-controls] [data-lab-field]:has(label:text-is("${label}")) input`;
+const MALMA_MOLAR = 'Mólmassi BaCl₂';
+const MALMA_GRAMS = 'Massi BaCl₂';
+/** The four oxidation numbers, in the order of the fields; the right ones are 0, 2, 2 and 0. */
+const MALMA_NUMBERS = ['Mg í Mg(s)', 'Cu í CuCl₂(aq)', 'Mg í MgCl₂(aq)', 'Cu í Cu(s)'];
+const malmaNumbers = (values: string[]): ScreenStep[] =>
+  MALMA_NUMBERS.map((label, at): ScreenStep => ({ fill: [malmaField(label), values[at]] }));
+const MALMA_NEXT: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const MALMA_PICK: ScreenStep[] = [{ css: '[role="radio"]' }, ...MALMA_NEXT];
+const MALMA_ACT: ScreenStep[] = [WAIT_GUARD, { css: '[data-lab-action]' }];
+const MALMA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const MALMA_TO_GRAMS: ScreenStep[] = [
+  ...MALMA_OPEN,
+  { fill: [malmaField(MALMA_MOLAR), '208,23'] },
+  ...MALMA_NEXT,
+];
+const MALMA_TO_FLASK: ScreenStep[] = [
+  ...MALMA_TO_GRAMS,
+  { fill: [malmaField(MALMA_GRAMS), '2,08'] },
+  ...MALMA_NEXT,
+];
+const malmaActs = (count: number): ScreenStep[] => [
+  ...MALMA_TO_FLASK,
+  ...Array.from({ length: count }, () => MALMA_ACT).flat(),
+];
+/** Magnesium in the two salt solutions: the prediction, then four items about glas 2. */
+const MALMA_TO_SALTS = [...malmaActs(3), ...MALMA_PICK];
+const MALMA_TO_ROW = [...MALMA_TO_SALTS, ...MALMA_PREDICT];
+const MALMA_TO_EQUATION = [...MALMA_TO_ROW, ...MALMA_PICK];
+const MALMA_TO_OXIDISED = [...MALMA_TO_EQUATION, ...MALMA_PICK];
+const MALMA_TO_NUMBERS = [...MALMA_TO_OXIDISED, ...MALMA_PICK];
+/** Three metals in saltsýra: the prediction, three items, and one about two other pairs. */
+const MALMA_TO_ACID = [...MALMA_TO_NUMBERS, ...malmaNumbers(['0', '2', '2', '0']), ...MALMA_NEXT];
+const MALMA_TO_ACID_ROW = [...MALMA_TO_ACID, ...MALMA_PREDICT];
+const MALMA_TO_ACID_EQUATION = [...MALMA_TO_ACID_ROW, ...MALMA_PICK];
+const MALMA_TO_ACID_OXIDISED = [...MALMA_TO_ACID_EQUATION, ...MALMA_PICK];
+const MALMA_TO_TRANSFER = [...MALMA_TO_ACID_OXIDISED, ...MALMA_PICK];
+const MALMA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
+/** A choice of the bench; the option taken is a wrong one. */
+const malmaChoice = (option = 1, last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `[data-lab-controls] [role="radio"]:nth-of-type(${option})` }],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [
+      WAIT_GUARD,
+      { css: `[data-lab-controls] [role="radio"]:nth-of-type(${option})` },
+      { clickRole: ['button', 'Athuga'] },
+      { wait: 500 },
+    ],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+});
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -7603,6 +7687,178 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
+      ],
+    },
+    // Málmabekkurinn (2026-12-23): the bench for the class lab Tilraun 3, Oxunar-afoxunarhvörf
+    // og spennuröð málma. The salt is picked on the opening page, a page to read. The three
+    // acts at the mæliflaska are paths; the eleven graded items and the two predictions are
+    // loops.
+    {
+      name: 'Málmabekkurinn — saltið valið',
+      steps: [{ css: '[data-level-card="malmabekkur"]' }, SETTLE, { css: '[data-salt="bacl2"]' }],
+    },
+    {
+      name: 'Málmabekkurinn — mólmassi',
+      steps: [...MALMA_OPEN, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The small number left out: wrong, and the hint names the slip.
+        answer: [{ fill: [malmaField(MALMA_MOLAR), '172,78'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        // The atomic masses the sum is made of sit above the field.
+        together: [[{ css: '[data-facts]' }, { css: malmaField(MALMA_MOLAR) }]],
+      },
+    },
+    {
+      // Too few decimals to mark: asked for again under the field, and no try is used.
+      name: 'Málmabekkurinn — mólmassi, of fáir aukastafir',
+      steps: [
+        ...MALMA_OPEN,
+        { fill: [malmaField(MALMA_MOLAR), '208'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Málmabekkurinn — mólmassi, svarið eftir aðra tilraun',
+      steps: [
+        ...MALMA_OPEN,
+        { fill: [malmaField(MALMA_MOLAR), '172,78'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Málmabekkurinn — massi saltsins',
+      steps: [...MALMA_TO_GRAMS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The right digits with the comma one place off.
+        answer: [{ fill: [malmaField(MALMA_GRAMS), '20,8'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        together: [[{ css: '[data-facts]' }, { css: malmaField(MALMA_GRAMS) }]],
+      },
+    },
+    {
+      name: 'Málmabekkurinn — mæliflaskan, ekkert vigtað',
+      steps: [...MALMA_TO_FLASK, SETTLE],
+    },
+    {
+      name: 'Málmabekkurinn — saltið vigtað',
+      steps: [...malmaActs(1), SETTLE],
+    },
+    {
+      name: 'Málmabekkurinn — saltið leyst upp',
+      steps: [...malmaActs(2), SETTLE],
+    },
+    {
+      name: 'Málmabekkurinn — fyllt að markinu',
+      steps: [...malmaActs(3), SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — spá um magnesíum í saltlausnunum',
+      steps: [...MALMA_TO_SALTS, SETTLE],
+      loop: MALMA_PREDICTION,
+    },
+    {
+      name: 'Málmabekkurinn — spáin um saltlausnirnar sýnd',
+      steps: [
+        ...MALMA_TO_SALTS,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Málmabekkurinn — glösin tvö og virkniröðin',
+      steps: [...MALMA_TO_ROW, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — efnajafnan í glasi 2',
+      steps: [...MALMA_TO_EQUATION, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — hvað oxast í glasi 2',
+      steps: [...MALMA_TO_OXIDISED, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — oxunartölur',
+      steps: [...MALMA_TO_NUMBERS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // 1 in every field: wrong in all four.
+        answer: malmaNumbers(['1', '1', '1', '1']),
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        // The equation the numbers are read from, and the last of the four fields.
+        together: [[{ css: '[data-equation-line]' }, { css: malmaField(MALMA_NUMBERS[3]) }]],
+      },
+    },
+    {
+      name: 'Málmabekkurinn — spá um málmana í saltsýru',
+      steps: [...MALMA_TO_ACID, SETTLE],
+      loop: MALMA_PREDICTION,
+    },
+    {
+      name: 'Málmabekkurinn — glösin þrjú og virkniröðin',
+      steps: [...MALMA_TO_ACID_ROW, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — efnajafnan í saltsýrunni',
+      steps: [...MALMA_TO_ACID_EQUATION, SETTLE],
+      // The first option is the right one here.
+      loop: malmaChoice(2),
+    },
+    {
+      name: 'Málmabekkurinn — hvað oxast í saltsýrunni',
+      steps: [...MALMA_TO_ACID_OXIDISED, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — járn og kopar í saltlausnum',
+      steps: [...MALMA_TO_TRANSFER, SETTLE],
+      // The last item of the bench.
+      loop: malmaChoice(1, true),
+    },
+    {
+      name: 'Málmabekkurinn — niðurstaða',
+      steps: [
+        ...MALMA_TO_TRANSFER,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the electrons moving, the

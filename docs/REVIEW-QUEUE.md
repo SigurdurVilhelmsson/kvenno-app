@@ -3335,6 +3335,101 @@ the game's README, "Kanna and Svigrúmsmyndir".
   try on súrefni, whose note is the longest, leaves the top 16 px of the diagram above the
   screen. The phone checks hold everything else (`e2e/mobile-game-screens.ts`).
 
+### C43. Málmabekkurinn: the redox lab as a bench in Oxun og afoxun (2026-12-23)
+
+The last card on the game's menu, the class lab _Tilraun 3: Oxunar-afoxunarhvörf og spennuröð
+málma_ (EFNA2EH05). The group picks its salt, makes up 100 mL of 0,1 M solution in a mæliflaska,
+puts magnesium in both salt solutions and three metals in saltsýra, and explains what it sees by
+the row of metals. Eleven graded items and two predictions. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **Are the salts on the shelf BaCl₂ and CuCl₂, or their dihydrates?** The bench takes them
+      as the worksheet writes them: 2,08 g of BaCl₂ and 1,34 g of CuCl₂ for 100 mL of 0,1 M. With
+      BaCl₂·2H₂O it is 2,44 g and with CuCl₂·2H₂O 1,70 g. The same question as in C40 for the
+      copper salt. Each formula stands in one place in the code (`engine/malmabekkur.ts`).
+- [ ] **`Virkniröð málma` where the worksheet says `spennuröð málma`.** `ordabok.md` gives the
+      first. The bench prints `Virkniröð málma (á verkseðlinum: spennuröð málma)` over the row
+      and uses `virkniröðin` in its own sentences. Say if the worksheet's word should stand on
+      the bench too. The word is in one place (`ROD` in `data/malmabekkur.ts`).
+- [ ] **The arrow under the row, `Afoxunarhæfni eykst`, points towards Li.** The worksheet's
+      file did not show which way its arrow points, so the direction is from the chemistry: the
+      metals to the left give up electrons most readily.
+- [ ] **What glas 2 shows in 2. hluti.** The bench says a red-brown solid settles on the
+      magnesium and the blue fades. In the lab the copper is often dark and the magnesium also
+      gives bubbles in the solution. Say what the class should expect to see, and whether the
+      bubbles should be mentioned.
+- [ ] **What the three glasses show in 3. hluti:** many bubbles from magnesium, slow bubbles from
+      zinc, nothing at the copper.
+- [ ] **The last item goes beyond the worksheet:** an iron nail in CuCl₂(aq) and a piece of
+      copper in ZnCl₂(aq), to use the row on pairs the class has not tried.
+- [ ] **Which pairs react is worked out from the book's table of standard potentials**, not
+      stored. The table has no row for Hg or Pt, which stand in the worksheet's row; no item asks
+      about them.
+- [ ] **A molar mass may be 0,25 % off and the grams 0,5 %.** A molar mass with fewer than two
+      decimals, or grams with fewer than two, is asked for again and uses no try, as is an entry
+      that is no number. Ál og kopar does the same (C40); Varmabekkurinn and Tvær leiðir still
+      use a try.
+- [ ] **Oxidation numbers are typed as whole numbers, with or without a plus sign**, since a
+      phone's number keypad has no sign key. The answer is printed with the sign, `+2`.
+- [ ] **The two predictions are not counted**, and the result says so. The Mæliblað shows a
+      glass only once its prediction has been shown.
+- [ ] **The menu shows the best run**, and the bench is never marked done.
+
+**Wording to read**
+
+- [ ] **The name `Málmabekkurinn`**, the card's subtitle
+      `Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma` and its description, which begins
+      `Æfðu þig fyrir tilraunina:`.
+- [ ] **The opening page:** `Veldu saltið sem hópurinn þinn fékk.`, the note under it, which
+      says each group makes up one of the two solutions and that 2. hluti uses both, and the
+      heading `Af verkseðlinum` over the row and the worksheet's rule.
+- [ ] **The three acts:** `Vigta saltið`, `Leysa saltið upp` and `Fylla að markinu`, and the
+      lines the bench says after each, from `Mæliflaskan er tóm og merkt.` to the one that ends
+      „og flöskunni hvolft nokkrum sinnum“.
+- [ ] **The lines of the Mæliblað**, such as `Mólmassi BaCl₂ (g/mól)`, `Rúmmál lausnar (mL)`,
+      `2. hluti, glas 2: Mg í CuCl₂(aq)` and `3. hluti, efnajafna (glas 1)`, and what is written
+      on them: `Engin breyting`, `Rauðbrúnt efni sest á bútinn og blái liturinn dofnar`,
+      `Margar loftbólur og búturinn eyðist` and `Loftbólur myndast hægt`.
+- [ ] **The eleven task lines**, such as
+      `Hve mörg grömm af BaCl₂ þarf að vigta til að útbúa 100 mL af 0,1 M lausn?`,
+      `Hvað skýrir muninn á glösunum tveimur?` and
+      `Hvað skýrir að koparinn hvarfast ekki við sýruna?`
+- [ ] **The two predictions:** `Í hvoru glasinu verður efnahvarf?` and
+      `Hvaða málmar hvarfast við sýruna?`, their options and the sentence shown with each
+      result. The glasses are captioned `Fyrir` and `Eftir`.
+- [ ] **The hints after a first wrong try**, above all
+      `Oxun er að gefa frá sér rafeindir. Hvort efnið gefur rafeindir hér?`,
+      `Klóríðjónin er Cl⁻ bæði fyrir og eftir hvarfið. Hvaða efni tekur við rafeindunum?`,
+      `Skoðaðu ástandstáknin: hvaða efni er uppleyst eftir hvarfið og hvað ekki?`,
+      `Þetta er massi eins móls. Í flöskunni er minna en eitt mól: finndu mólfjöldann fyrst.`
+      and
+      `Tölurnar eru réttar en fyrir og eftir hafa víxlast. Skoðaðu hvar málmarnir standa einir sem frumefni.`
+- [ ] **The lines that ask again:**
+      `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.`,
+      `Þetta er of gróft námundað til að meta það. Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.`
+      and the one for an oxidation number, which begins `Skrifaðu oxunartöluna sem heila tölu`.
+- [ ] **The answers printed with a right answer or after a second wrong try**, such as the
+      one on the mark of the flask, which begins
+      `Mólstyrkur er mól af uppleystu efni í hverjum lítra af lausn, ekki af vatni.`
+- [ ] **The result screen:** `Spárnar tvær teljast ekki með.` and the sentence that begins
+      `Hópurinn bjó til 100 mL af 0,1 M`.
+
+**Hand checks**
+
+- [ ] On a phone: the salt can be picked and `Byrja` reached on the opening page, the three acts
+      at the mæliflaska each show their result without scrolling, and the four oxidation-number
+      fields can be filled with the keypad open.
+- [ ] With a screen reader: the row of metals is read with its arrow and what is marked, and
+      each glass with what is in it and what is seen.
+
+**Known limits of the fit** (measured 2026-12-23 at 360×640, 390×664, 375×548, 740×340, 1366×768
+and 1440×900, a right run and a run of two wrong tries on every item): every step shows its
+prompt, its control and its verdict without a scroll, with two exceptions. The opening page is a
+page to read, so `Byrja` is below the fold at 375×548 and on a phone on its side. On a phone on
+its side the two predictions open with their picture on screen, and the last options and
+`Sjá hvað gerist` are a short scroll down.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

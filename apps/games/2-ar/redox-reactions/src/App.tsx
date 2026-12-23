@@ -16,11 +16,14 @@ import { KERSPENNA_TITLE, KerspennaScreen } from './components/KerspennaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { Malmabekkur } from './components/Malmabekkur';
 import { NAERMYND_TITLE, NaermyndScreen } from './components/NaermyndScreen';
+import { MALMABEKKUR_TITLE } from './data/malmabekkur';
 import { gameTranslations } from './i18n';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'naermynd' | 'kerspenna' | 'level1' | 'level2' | 'level3';
+type ActiveLevel =
+  'menu' | 'naermynd' | 'kerspenna' | 'malmabekkur' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -32,7 +35,8 @@ type ActiveLevel = 'menu' | 'naermynd' | 'kerspenna' | 'level1' | 'level2' | 'le
  * reading old points as a number of right answers.
  *
  * The practice beside the levels (Kerspenna) keeps its best count too since
- * 2026-12-22. It is not a level, so it is not part of "N af 3 stigum lokið".
+ * 2026-12-22, and so does the bench for the class lab (Málmabekkurinn). Neither
+ * is a level, so neither is part of "N af 3 stigum lokið".
  */
 interface Progress {
   level1Completed: boolean;
@@ -46,6 +50,8 @@ interface Progress {
   level3Total?: number;
   kerspennaCorrect?: number;
   kerspennaTotal?: number;
+  malmabekkurCorrect?: number;
+  malmabekkurTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -133,6 +139,29 @@ function App() {
       />
     );
   }
+  // The bench for the class lab Tilraun 3, oxidation, reduction and the activity series of
+  // metals. It opens with its own SectionBar and brings no page frame of its own, so the frame
+  // is here.
+  if (activeLevel === 'malmabekkur') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <Malmabekkur
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              malmabekkurCorrect: best(
+                progress.malmabekkurCorrect,
+                progress.malmabekkurTotal,
+                correct,
+                total
+              ),
+              malmabekkurTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
   if (activeLevel === 'naermynd') {
     return <NaermyndScreen onBack={toMenu} />;
   }
@@ -152,12 +181,15 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
-  const anyProgress = levelsCompleted > 0 || progress.kerspennaTotal !== undefined;
+  const anyProgress =
+    levelsCompleted > 0 ||
+    progress.kerspennaTotal !== undefined ||
+    progress.malmabekkurTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Nærmynd, the levels, the practice beside them), the reference, why it matters and
-  // the course line, then the way to start over. What a redox reaction is, which used to stand
-  // above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
+  // cards (Nærmynd, the levels, the practice and the class lab beside them), the reference, why
+  // it matters and the course line, then the way to start over. What a redox reaction is, which
+  // used to stand above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header
@@ -212,6 +244,24 @@ function App() {
               result={
                 progress.kerspennaTotal !== undefined
                   ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
+                  : null
+              }
+            />
+
+            {/* The bench for the class lab Tilraun 3 (March). Not a level: it is never marked
+                done and counts toward nothing. */}
+            <MenuCard
+              tone="tilraun"
+              eyebrow="Tilraun"
+              icon="🧪"
+              data-level-card="malmabekkur"
+              onClick={() => setActiveLevel('malmabekkur')}
+              title={MALMABEKKUR_TITLE}
+              subtitle="Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma"
+              description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru, og skýrðu það sem gerist með virkniröð málma."
+              result={
+                progress.malmabekkurTotal !== undefined
+                  ? resultLabel(progress.malmabekkurCorrect, progress.malmabekkurTotal)
                   : null
               }
             />
