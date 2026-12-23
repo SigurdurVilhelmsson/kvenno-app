@@ -1,47 +1,51 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { VERDICT } from './play-helpers';
+import {
+  answerRight,
+  answerWrong,
+  clockPastGuards,
+  has,
+  next,
+  panel,
+  position,
+  press,
+  problemOnScreen,
+  resultCount,
+  stubBrowser,
+} from './play';
 import App from '../App';
 import { PROBLEMS } from '../data';
-import { formatRounded } from '../utils/format';
-import { calculateDeltaG, getSpontaneity } from '../utils/thermo-calculations';
 
 /**
  * Points and streaks belong to Keppnishamur only (mobile-pass decision 1 (b), ruled
  * platform-wide).
  *
- * **Why this exists.** Æfingarhamur said "Rétt! +100 stig" on every right answer and added
- * it to a stored `score` that was never reset, so Keppnishamur's "Stig" started from a
- * lifetime total that included practice, and the menu's "Hæsta stig" and "Besta röð" mixed
- * the two modes. Now an Æfingarhamur round plays every problem of its difficulty once and ends
- * with `N af M rétt`; Keppnishamur keeps its points and streak, from 0 every run. Progress
- * saved before the change is not read.
+ * **Why this exists.** A level said "+100 stig" on every right answer and added it to a
+ * stored `score` that was never reset, so Keppnishamur's points started from a lifetime total
+ * that included practice, and the menu's best score and best streak mixed the two modes. Now a
+ * level plays every problem of its difficulty once and ends in the shared result, `N af M
+ * rétt`; Keppnishamur keeps its points and streak, from 0 every run. Progress saved before
+ * the change is not read.
  */
 
-clockPastNextGuard();
+clockPastGuards();
 
 const KEY = 'thermodynamics-predictor-progress';
+const TOTAL = PROBLEMS.beginner.length;
 
 /** Anything that reads as a running score or streak. (🔥 alone is not: it marks útvermið.) */
-const SCORE_TEXT = /\d+ stig\b|\bStig\b|Runa|\d🔥|röð|Hæsta/;
+const SCORE_TEXT = /\d+ stig\b|\bStig\b|Runa|🏆|röð|Hæsta|Met:/;
 
-/**
- * What the problem screen says, without the menu. The menu names its levels "Stig 1" to
- * "Stig 3", and it is still fading out (FadePresence) while these tests play.
- */
-function gameText(container: HTMLElement) {
-  const menu = document.getElementById('game-content')?.textContent ?? '';
-  return (container.textContent ?? '').replace(menu, '');
+/** What a level's screen says under its bar, whose title is the level's own name, `Stig 1`. */
+function levelText(container: HTMLElement) {
+  const bar = within(container).getByRole('heading', { level: 1 }).textContent ?? '';
+  return (container.textContent ?? '').replace(bar, '');
 }
 
 beforeEach(() => {
   localStorage.clear();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  // jsdom has no canvas; the graph and the particle panels cope with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  stubBrowser();
   // A fixed draw, so a round's order repeats run to run.
   vi.spyOn(Math, 'random').mockReturnValue(0.37);
 });
@@ -51,75 +55,71 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** The problem on screen, by its heading. */
-function problemOnScreen() {
-  const name = document.querySelector('[data-item-start]')!.textContent;
-  return [...PROBLEMS.beginner, ...PROBLEMS.intermediate, ...PROBLEMS.advanced].find(
-    (p) => p.name === name
-  )!;
-}
+const points = (container: HTMLElement) =>
+  within(container).getByLabelText(/^\d+ stig$/).textContent;
+const streak = (container: HTMLElement) =>
+  within(container).getByLabelText(/^\d+ rétt í röð$/).textContent;
 
-/** Answer the problem on screen at its default temperature, rightly or not. */
-function answer(right: boolean) {
-  const problem = problemOnScreen();
-  const deltaG = calculateDeltaG(problem.deltaH, problem.deltaS, problem.defaultTemp);
-  fireEvent.change(screen.getByLabelText(/ΔG° við/), {
-    target: { value: right ? formatRounded(deltaG, 1) : '99999' },
-  });
-  fireEvent.click(
-    screen.getByRole('radio', {
-      name: right ? VERDICT[getSpontaneity(deltaG, problem.deltaH)] : /Jafnvægi/,
-    })
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Athuga svar' }));
-}
-
-const scoreInHeader = () => screen.getByText('Stig').nextElementSibling!.textContent;
-
-describe('Æfingarhamur', () => {
+describe('a level', () => {
   it('scores nothing, plays each problem once and ends with N af M rétt', () => {
     const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }));
+    press(container, /Stig 1: Auðvelt/);
 
-    const total = PROBLEMS.beginner.length;
     const seen = new Set<number>();
-    for (let i = 0; i < total; i++) {
-      expect(gameText(container), `problem ${i + 1}`).not.toMatch(SCORE_TEXT);
-      seen.add(problemOnScreen().id);
-      // Wrong on the second, fifth and eighth.
-      answer(i % 3 !== 1);
-      expect(gameText(container), `problem ${i + 1}, answered`).not.toMatch(SCORE_TEXT);
-      if (i < total - 1) {
-        expect(screen.queryByText(/Æfingu lokið/)).toBeNull();
-        fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-      }
+    for (let i = 0; i < TOTAL; i++) {
+      expect(position(container)).toBe(`${i + 1} af ${TOTAL}`);
+      expect(levelText(container), `problem ${i + 1}`).not.toMatch(SCORE_TEXT);
+      seen.add(problemOnScreen(container).id);
+      // Wrong on the second, fifth and eighth, and moved on from without a second try.
+      if (i % 3 === 1) answerWrong(container);
+      else answerRight(container);
+      expect(levelText(container), `problem ${i + 1}, answered`).not.toMatch(SCORE_TEXT);
+      expect(resultCount(container)).toBeNull();
+      next(container);
     }
-    expect(seen.size).toBe(total);
-    expect(screen.getByText(`Æfingu lokið: ${total - 3} af ${total} rétt`)).toBeTruthy();
+    expect(seen.size).toBe(TOTAL);
+    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe(
+      'Stig 1: Auðvelt'
+    );
+    expect(resultCount(container)).toBe(`${TOTAL - 3} af ${TOTAL} rétt`);
 
     // The menu shows the round, not points.
-    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
-    expect(screen.getByText(`✓ ${total - 3} af ${total} rétt`)).toBeTruthy();
-    expect(screen.queryByText(/Met:/)).toBeNull();
+    press(container, 'Til baka í valmynd');
+    expect(within(container).getByText(`✓ ${TOTAL - 3} af ${TOTAL} rétt`)).toBeTruthy();
+    expect(within(container).getByText('1 af 3 stigum lokið')).toBeTruthy();
+    expect(within(container).queryByText(/Met:/)).toBeNull();
     expect(JSON.parse(localStorage.getItem(KEY)!).practice).toEqual({
-      beginner: { correct: total - 3, total },
+      beginner: { correct: TOTAL - 3, total: TOTAL },
     });
   });
 
   it('starts the round again from its end, from a fresh count', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }));
-    for (let i = 0; i < PROBLEMS.beginner.length; i++) {
-      answer(false);
-      if (i < PROBLEMS.beginner.length - 1) {
-        fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-      }
+    const { container } = render(<App />);
+    press(container, /Stig 1: Auðvelt/);
+    for (let i = 0; i < TOTAL; i++) {
+      answerWrong(container);
+      next(container);
     }
-    fireEvent.click(screen.getByRole('button', { name: /Æfa aftur/ }));
-    expect(screen.getByRole('button', { name: 'Athuga svar' })).toBeTruthy();
-    expect(screen.getByText('Spurning').nextElementSibling!.textContent).toBe(
-      `1 af ${PROBLEMS.beginner.length}`
-    );
+    expect(resultCount(container)).toBe(`0 af ${TOTAL} rétt`);
+    press(container, 'Æfa aftur');
+    expect(has(container, 'Athuga')).toBe(true);
+    expect(position(container)).toBe(`1 af ${TOTAL}`);
+  });
+
+  it('keeps the best count on the menu, not the last', () => {
+    const { container } = render(<App />);
+    press(container, /Stig 1: Auðvelt/);
+    for (let i = 0; i < TOTAL; i++) {
+      answerRight(container);
+      next(container);
+    }
+    press(container, 'Æfa aftur');
+    for (let i = 0; i < TOTAL; i++) {
+      answerWrong(container);
+      next(container);
+    }
+    press(container, 'Til baka í valmynd');
+    expect(within(container).getByText(`✓ ${TOTAL} af ${TOTAL} rétt`)).toBeTruthy();
   });
 });
 
@@ -133,27 +133,45 @@ describe('Keppnishamur', () => {
     // Old progress mixed the modes: none of it is shown.
     expect(container.textContent).not.toMatch(/700|Hæsta stig|Besta röð/);
 
-    // A right practice answer must not reach the Keppnishamur score.
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }));
-    answer(true);
-    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
+    // A right answer in a level must not reach the Keppnishamur score.
+    press(container, /Stig 1: Auðvelt/);
+    answerRight(container);
+    press(container, '← Til baka');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
-    expect(scoreInHeader()).toBe('0');
-    answer(true);
-    expect(screen.getByRole('alert').textContent).toMatch(/^Rétt! \+100 stig/);
-    expect(scoreInHeader()).toBe('100');
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    answer(true);
-    expect(screen.getByRole('alert').textContent).toMatch(/^Rétt! \+110 stig/);
-    expect(scoreInHeader()).toBe('210');
+    press(container, 'Byrja keppni: Stig 1');
+    expect(points(container)).toBe('🏆 0');
+    answerRight(container);
+    expect(panel(container)).toContain('Rétt!');
+    expect(within(container).getByText('+100 stig')).toBeTruthy();
+    expect(points(container)).toBe('🏆 100');
+    expect(streak(container)).toBe('🔥 1');
+    next(container);
+    answerRight(container);
+    expect(within(container).getByText('+110 stig')).toBeTruthy();
+    expect(points(container)).toBe('🏆 210');
 
-    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
-    expect(screen.getByText('Met: 210 stig')).toBeTruthy();
-    expect(screen.getByText(/Besta röð: 2/)).toBeTruthy();
+    press(container, '← Til baka');
+    expect(within(container).getByText('Met: 210 stig')).toBeTruthy();
+    expect(within(container).getByText(/Besta röð: 2/)).toBeTruthy();
 
     // A new run starts from 0 again.
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
-    expect(scoreInHeader()).toBe('0');
+    press(container, 'Byrja keppni: Stig 1');
+    expect(points(container)).toBe('🏆 0');
+    expect(streak(container)).toBe('🔥 0');
+  });
+
+  it('has one try, no second, and no end', () => {
+    const { container } = render(<App />);
+    press(container, 'Byrja keppni: Stig 1');
+    answerWrong(container);
+    expect(panel(container)).toMatch(/Rangt.*Rétt svar: ΔG° = /);
+    expect(has(container, 'Reyna aftur')).toBe(false);
+    expect(streak(container)).toBe('🔥 0');
+    for (let i = 0; i < TOTAL + 2; i++) {
+      expect(has(container, 'Næsta')).toBe(true);
+      next(container);
+      answerWrong(container);
+    }
+    expect(resultCount(container)).toBeNull();
   });
 });

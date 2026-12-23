@@ -1,9 +1,9 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { InteractiveGraphProps } from '@shared/components';
 
-import { ALL_PROBLEMS, answer, openProblem, VERDICT } from './play-helpers';
+import { ALL_PROBLEMS, answerRight, clockPastGuards, openProblem, stubBrowser } from './play';
 import { calculateDeltaG, crossoverTemperature } from '../utils/thermo-calculations';
 
 /**
@@ -30,12 +30,12 @@ vi.mock('@shared/components', async (importOriginal) => {
   };
 });
 
+clockPastGuards();
+
 beforeEach(() => {
   drawn.length = 0;
   localStorage.clear();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  Element.prototype.scrollIntoView = () => {};
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  stubBrowser();
 });
 
 afterEach(() => {
@@ -56,8 +56,8 @@ describe('crossoverTemperature', () => {
   });
 });
 
-/** The live panel's heading, "Umbreytingarhitastig (T cross):". */
-const PANEL = /^Umbreytingarhitastig \(/;
+/** The note that names the umbreytingarhitastig, under the problem or the graph. */
+const NOTE = /^🎯 Umbreytingarhitastig \(/;
 
 describe('the crossover on screen', () => {
   it('every "ΔG = 0" point on the graph lies on the problem’s own line', () => {
@@ -82,20 +82,26 @@ describe('the crossover on screen', () => {
     // Ids 15 and 27 are the two whose |ΔH°/ΔS°| lands inside the slider's 200–1200 K.
     expect(oneSigned.map(({ problem }) => problem.id)).toEqual(expect.arrayContaining([15, 27]));
     for (const { problem } of oneSigned) {
-      openProblem(problem.id);
-      answer('99999', VERDICT.equilibrium);
-      // The live panel and its "Núverandi hitastig … T cross" line. The graph legend, which
-      // explains the purple point in general, stays.
-      expect(screen.queryByText(PANEL), `id ${problem.id}`).toBeNull();
-      expect(screen.queryByText(/Núverandi hitastig/), `id ${problem.id}`).toBeNull();
+      const { container } = openProblem(problem.id);
+      // Neither the note before the answer nor, once it is out, the line that places the
+      // temperature against it. The graph's key, which explains the purple point in general,
+      // stays.
+      expect(within(container).queryByText(NOTE), `id ${problem.id}`).toBeNull();
+      answerRight(container);
+      expect(within(container).queryByText(NOTE), `id ${problem.id}`).toBeNull();
+      expect(within(container).queryByText(/Núverandi hitastig/), `id ${problem.id}`).toBeNull();
       cleanup();
     }
   });
 
   it('is still named where there is one', () => {
     // Id 11, Haber at 500 K: T = −91,8 / −0,199 = 461 K, with the book's ΔH°.
-    openProblem(11);
-    expect(screen.getByText(PANEL)).toBeTruthy();
-    expect(document.body.textContent).toContain('461 K');
+    const { container } = openProblem(11);
+    expect(within(container).getByText(NOTE)).toBeTruthy();
+    expect(container.textContent).toContain('461 K');
+    answerRight(container);
+    expect(within(container).getByText(/Núverandi hitastig/).textContent).toBe(
+      '📍 Núverandi hitastig (500 K) er yfir Tcross'
+    );
   });
 });

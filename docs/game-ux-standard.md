@@ -348,6 +348,7 @@ to the count.
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
 | `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3.              |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |
+| `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

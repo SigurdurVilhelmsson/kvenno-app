@@ -21,8 +21,14 @@ interface TugOfWarProps {
   tMax?: number;
 }
 
-const FAVOUR = '#16a34a';
-const OPPOSE = '#dc2626';
+/**
+ * The game's own pair for a direction: teal for what favours a spontaneous reaction, amber
+ * for what opposes it. Not green and red, which say right and wrong and belong to a verdict
+ * (`docs/game-ux-standard.md`): a bar here is a term of the sum, not a mark on the answer.
+ * Tailwind's teal-700 and amber-700, both dark enough for the white value printed on them.
+ */
+export const FAVOUR = '#0f766e';
+export const OPPOSE = '#b45309';
 
 export function tugTerms(deltaH: number, deltaS: number, temperature: number) {
   const minusTS = -(temperature * deltaS) / 1000;

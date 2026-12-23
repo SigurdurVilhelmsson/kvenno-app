@@ -1729,6 +1729,95 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       `Reyna aftur` it is on the number field in Æfa and on the first salt in Beita; the two
       options are read as a radio group, and a salt in the order as pressed, with its place.
 
+**Varmafræði spámaður (2026-12-23)**
+
+- [ ] **Wording to read.** A level's first wrong verdict opens with which part is off:
+      `ΔG° er rétt en sjálfgengið ekki.`, `Sjálfgengið er rétt en ΔG° ekki.` or
+      `Hvorki ΔG° né sjálfgengið er rétt.` Then, for a wrong verdict, the rule:
+      `Formerki ΔG° ræður: ef ΔG° < 0 er hvarfið sjálfgengt, ef ΔG° > 0 er það ekki sjálfgengt, og ef ΔG° er um það bil núll er kerfið í jafnvægi.`
+      For a wrong ΔG°, the mistake the number is, where it is one of four:
+      `ΔS° var ekki breytt í kJ/(mól·K). ΔH° er í kJ/mól en ΔS° í J/(mól·K): deildu ΔS° með 1000 áður en þú margfaldar með T.`
+      `Hitastigið var sett inn í °C. T í jöfnunni er í kelvinum: K = °C + 273.`
+      `Formerkið á TΔS° snerist við. Í ΔG° = ΔH° − TΔS° er TΔS° dregið frá, og þegar ΔS° er neikvætt verður liðurinn jákvæður.`
+      `Stærðin er rétt en formerkið ekki. Farðu yfir formerki ΔH° og TΔS° þegar þú dregur frá.`
+      and otherwise the method:
+      `Breyttu ΔS° í kJ/(mól·K) og settu svo inn í ΔG° = ΔH° − TΔS°.`
+      The line that prints the answer: `Rétt svar: ΔG° = −233,6 kJ/mól, sjálfgengt.`
+      An entry that is not a number: `Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.`
+      Under the slider once it is fixed: `Hitastigið er fast eftir fyrstu tilraun.`
+      With the answer, in a level: `Dragðu sleðann til að sjá hvernig ΔG° breytist.`
+      Könnun's line until the slider has been past 500 K:
+      `Dragðu sleðann þar til hvarfið hættir að vera sjálfgengt.`
+      ΔG° og K's three ways into the sum, one per kind of problem:
+      `Breyttu ΔG° í J/mól, reiknaðu −ΔG°/RT og taktu svo e í það veldi.`
+      `Reiknaðu fyrst ΔG° = ΔH° − TΔS°. Breyttu því svo í J/mól, reiknaðu −ΔG°/RT og taktu e í það veldi.`
+      `Reiknaðu ln K og margfaldaðu með −RT. Þá fæst ΔG° í J/mól: deildu með 1000.`
+      its line for the right digits with the wrong power of ten:
+      `Tölustafirnir eru réttir en veldisvísirinn ekki. Athugaðu hvernig eˣ var breytt í tíu í veldi.`
+      and for an empty entry: `Fylltu í báða reitina, tölu og veldisvísi, t.d. 3,2 og −1.`
+- [ ] **A level has a second try, and a right part is kept.** One check used to be final and
+      printed the answer. Now a wrong first answer gets the lines above, never either answer, and
+      `Reyna aftur` on the same problem. The part that was right (ΔG° or the verdict) is locked
+      with its value; the other is asked again. A right second try counts; a second wrong one
+      prints the answer, the reasoning, the two bars and the steps. The check that no first
+      verdict holds the answer runs over all 30 problems.
+- [ ] **The temperature is fixed between the first check and the answer.** The slider is free
+      before `Athuga`, as it was, and the answer is graded at what it shows. From the first check
+      it stays there, so the second try is at the question the verdict was about. With the answer
+      out it moves again, and the bars and the graph follow it. Say if it should stay fixed.
+- [ ] **Keppnishamur shows the temperature without a slider.** It showed a disabled slider and
+      `Í keppni er hitastigið fast.`; now it is a plain row (`500 K (227°C)`). It keeps its clock,
+      points, streak, one try and the answer with the verdict; its bar reads
+      `Keppnishamur: Stig 1` and has no count, since a run has no end.
+- [ ] **The formula line is the field's label.** The scaffold of decision 109 (c),
+      `ΔG° = (ΔH) − (T)(ΔS/1000)` with the problem's numbers, stands directly above the field,
+      and the field finishes the line. The visible label `ΔG° (kJ/mól)` went; a screen reader
+      hears `ΔG° við 298 K í kJ/mól`.
+- [ ] **The temperature moved into the problem card**, under ΔH° and ΔS°, so that a phone shows
+      the problem through `Athuga` without scrolling. The umbreytingarhitastig note is under the
+      problem on a laptop and under the graph on a phone.
+- [ ] **Könnun ends in `Byrja`, which opens Stig 1**, once the slider has been past the
+      umbreytingarhitastig. It had `Byrja æfingarham →` and `← Valmynd` from the start. On a
+      phone the ΔG line and the two bars are above the slider, so the thumb is under what it
+      moves. Its heading lost the section's name, which the bar carries:
+      `Hvernig hitastig hefur áhrif á ΔG`.
+- [ ] **ΔG° og K has a second try and keeps its count.** It was one attempt with the working at
+      once. Now a first wrong answer gets the slip it always named, the line on the power of ten
+      or the method, and `Reyna aftur`; the working comes with the answer. The teaching page ends
+      in `Byrja` (was `Æfa: sjö dæmi →`), or `Áfram` when a round is under way; the grey link
+      `Skýring og sleði` goes back to it mid-round. The run ends in `N af 7 rétt` with
+      `Til baka í valmynd` and `Æfa aftur`, and the menu card shows the best count, which it did
+      not before.
+- [ ] **The name Æfingarhamur is off the screen.** A level's bar says `Stig 1: Auðvelt`, as its
+      menu card does. The menu's cards and their texts are unchanged.
+- [ ] **No green or red outside the verdict.** The bar that favours a spontaneous reaction is
+      teal and the one that opposes it amber (were green and red), the menu's `ΔH (vermi)` and
+      `ΔS (óreiða)` headings are amber and violet (were red and purple), and the three verdict
+      buttons carry no tick or cross: the picked one is ringed orange. The four scenario chips
+      were green, red, amber and blue; they are teal (always spontaneous), amber (never), and
+      indigo and violet for the two that depend on temperature.
+- [ ] **One shared part changed with it**, by one line: the frame every practice screen sits in
+      (`PracticeFrame`) spaces its left column with a gap where it had a margin. With reduced
+      motion the margin landed a frame late and this game's first verdict ended 8 px under a
+      laptop's window. The eight other games that use the frame pass their tests with it; the
+      desktop comparison on the pull request shows what it moved there.
+- [ ] **Left as it was:** the wording of every problem and of the reasoning with the answer, the
+      `Til umhugsunar (ekki metið):` prompts of Stig 3, the menu's teaching text and the `±` key.
+      On a phone on its side the answer with its bars and steps is taller than the screen, in a
+      level and in Keppnishamur, and `Næsta` is a flick down. On the smallest phone (375 by 548)
+      a level opens shown from the problem's name down, with `Athuga` on screen and the card's
+      two labels above it.
+- [ ] **Hand checks.** Play Könnun, three problems of Stig 1 (one wrong twice, one wrong then
+      right, one with the temperature moved first), two of ΔG° og K and a Keppnishamur run on a
+      phone, on a phone on its side and on a school laptop. In the browser checks at 360 by 640
+      and 390 by 664, in both the local font and the wider one CI uses, all 30 problems showed
+      the problem through `Athuga` on arrival and each first verdict shared the screen with its
+      buttons; at 1366 by 768 and 1440 by 900 every screen showed its verdict and `Næsta`
+      without scrolling. With a screen reader: after `Athuga` focus is on the verdict; after
+      `Reyna aftur` it is on the part asked again; the three verdicts are read as a radio group
+      named `Sjálfgengi`, a locked one as unavailable; Keppnishamur's clock is a timer that says
+      when little time is left.
+
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
 Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull request a game. The

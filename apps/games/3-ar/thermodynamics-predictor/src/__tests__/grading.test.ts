@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ALL_PROBLEMS } from './play-helpers';
+import { ALL_PROBLEMS } from './play';
 import {
   calculateDeltaG,
   DELTA_G_TOLERANCE_MAX,

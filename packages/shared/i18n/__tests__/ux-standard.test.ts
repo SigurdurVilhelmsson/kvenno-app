@@ -64,6 +64,7 @@ const ALIGNED = [
   '3-ar/buffer-recipe-creator',
   '3-ar/ph-titration',
   '3-ar/leysnijafnvaegi',
+  '3-ar/thermodynamics-predictor',
 ];
 
 /**

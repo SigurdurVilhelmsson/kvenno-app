@@ -1,17 +1,27 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
-import { ScientificInput } from '@shared/components';
+import {
+  EntryAlert,
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  ScientificInput,
+  SectionBar,
+  usePracticeRun,
+  VerdictDetail,
+} from '@shared/components';
 import {
   DECIMAL_INPUT_PROPS,
-  INVALID_ENTRY_MESSAGE,
+  focusTarget,
   formatDecimal,
   formatScientific,
   gradeScientific,
   parseStudentNumber,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
+  revealSpan,
+  useIsWide,
   useScreenTop,
+  type InvalidReason,
 } from '@shared/utils';
 
 import { GIBBS_K_PROBLEMS, problemDeltaG, type GibbsKProblem } from '../data/gibbs-k';
@@ -36,12 +46,19 @@ import { toggleSign } from '../utils/sign';
  * decides whether K is above or below 1, and the size of ΔG° decides by how many powers of ten
  * (every 5,7 kJ/mól at 298 K is one). The book teaches it in m68819, "Frjáls orka og jafnvægi".
  *
- * Kanna is ungraded; Æfa grades six problems, one attempt each, and ends `N af M rétt` with no
- * running score. A wrong answer shows the worked solution, so it is not asked again.
+ * It opens on a teaching page, the explanation and a slider to try, which ends in `Byrja`.
+ * The seven problems are then the shared practice loop (`docs/game-ux-standard.md`): a first
+ * wrong verdict names the mistake or the method and never the answer, `Reyna aftur` keeps
+ * what was typed, a second wrong try prints the answer with its working, and a right second
+ * try counts. The section ends in the shared result.
+ *
+ * The grey link `Skýring og sleði` goes back to the teaching page in the middle of a round.
+ * The round is kept while it is read: it changes nothing in the count.
  */
 
 interface Props {
-  rootRef: (el: HTMLDivElement | null) => void;
+  /** Called with the count as the result screen opens. */
+  onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
@@ -82,6 +99,25 @@ const SLIP_TEXT: Record<GibbsSlip, string> = {
     'ΔG° var ekki breytt í J/mól. R er 8,314 J/(mól·K), svo ΔG° í kJ/mól þarf að margfalda með 1000 fyrst.',
   log10: 'Þú notaðir log (tugalógaritma) í stað ln. Jafnan notar náttúrlega lógaritmann, ln og eˣ.',
 };
+
+/**
+ * The way into the sum, for a wrong answer that is none of the mistakes above. It names the
+ * steps and holds no number.
+ */
+const METHOD: Record<GibbsKProblem['kind'], string> = {
+  'K-fra-G': 'Breyttu ΔG° í J/mól, reiknaðu −ΔG°/RT og taktu svo e í það veldi.',
+  'K-fra-HS':
+    'Reiknaðu fyrst ΔG° = ΔH° − TΔS°. Breyttu því svo í J/mól, reiknaðu −ΔG°/RT og taktu e í það veldi.',
+  'G-fra-K': 'Reiknaðu ln K og margfaldaðu með −RT. Þá fæst ΔG° í J/mól: deildu með 1000.',
+};
+
+/** The digits are right and the power of ten is not. */
+const POWER_OFF =
+  'Tölustafirnir eru réttir en veldisvísirinn ekki. Athugaðu hvernig eˣ var breytt í tíu í veldi.';
+
+/** Asked again, with no try used, when an entry cannot be read as a number. */
+const EMPTY_K = 'Fylltu í báða reitina, tölu og veldisvísi, t.d. 3,2 og −1.';
+const UNREADABLE_G = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.';
 
 /** What a problem asks for, in one sentence. */
 function question(p: GibbsKProblem): string {
@@ -146,7 +182,80 @@ function Solution({ p }: { p: GibbsKProblem }) {
   );
 }
 
-export function GibbsKScreen({ rootRef, onBack }: Props) {
+export function GibbsKScreen({ onComplete, onBack }: Props) {
+  // The teaching page first, then the problems. A round under way is kept while the teaching
+  // page is read again: it stays mounted, out of sight.
+  const [page, setPage] = useState<'skilja' | 'aefa'>('skilja');
+  const [started, setStarted] = useState(false);
+  const [result, setResult] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
+  const total = GIBBS_K_PROBLEMS.length;
+
+  // Each of the three opens at its top with its heading focused.
+  useScreenTop(result !== null ? 'done' : `${page}-${round}`, { anyWidth: true });
+
+  if (result !== null) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <ResultScreen
+          title="ΔG° og K"
+          correct={result}
+          total={total}
+          onMenu={onBack}
+          onAgain={() => {
+            setResult(null);
+            setRound((n) => n + 1);
+          }}
+        >
+          <p className="text-warm-700">
+            Formerki ΔG° segir í hvora áttina hvarf gengur, og stærð þess segir hversu langt.
+          </p>
+        </ResultScreen>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {page === 'skilja' && (
+        <Teach
+          resuming={started}
+          onStart={() => {
+            setStarted(true);
+            setPage('aefa');
+          }}
+          onBack={onBack}
+        />
+      )}
+      {started && (
+        <div hidden={page !== 'aefa'}>
+          <Run
+            key={round}
+            onTeach={() => setPage('skilja')}
+            onBack={onBack}
+            onDone={(correct) => {
+              setResult(correct);
+              onComplete(correct, total);
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Skilja and Kanna: the explanation, and a slider that shows K for a ΔG°. Not graded. */
+function Teach({
+  resuming,
+  onStart,
+  onBack,
+}: {
+  /** A round is under way, so the button goes on with it. */
+  resuming: boolean;
+  onStart: () => void;
+  onBack: () => void;
+}) {
+  const wide = useIsWide();
   const [slider, setSlider] = useState<number>(SLIDER.start);
   const exploreK = kFromDeltaG(slider, EXPLORE_T);
   const decade = kJPerDecade(EXPLORE_T);
@@ -154,190 +263,98 @@ export function GibbsKScreen({ rootRef, onBack }: Props) {
   const barPos =
     (Math.max(-BAR_DECADES, Math.min(BAR_DECADES, logK)) + BAR_DECADES) / (2 * BAR_DECADES);
 
-  // Skilja and Kanna first, then Æfa as a screen of its own, so a problem opens at the top of
-  // the page with its name focused, as every other loop in the game does.
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const startRef = useRef<HTMLHeadingElement>(null);
-  useScreenTop(phase, { anyWidth: true, focus: phase === 'skilja' ? titleRef : startRef });
-
-  const [index, setIndex] = useState(0);
-  const [mantissa, setMantissa] = useState('');
-  const [exponent, setExponent] = useState('');
-  const [typedG, setTypedG] = useState('');
-  const [outcome, setOutcome] = useState<'rett' | 'rangt' | null>(null);
-  const [slip, setSlip] = useState<GibbsSlip | null>(null);
-  const [powerOff, setPowerOff] = useState(false);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [correct, setCorrect] = useState(0);
-  const done = index >= GIBBS_K_PROBLEMS.length;
-  const problem = done ? null : GIBBS_K_PROBLEMS[index];
-
-  const cardRef = useItemTop<HTMLDivElement>(index);
-  const questionRef = useRef<HTMLDivElement>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(outcome !== null, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, answerRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  const armed = useArmedAfter(400, `${index}:${outcome !== null}`);
-  const verdictId = useId();
-  const answerLabelId = useId();
-
-  const check = () => {
-    if (!problem || outcome !== null) return;
-    const answer = answerOf(problem);
-    if (problem.kind !== 'G-fra-K') {
-      const graded = gradeScientific({ mantissa, exponent }, answer, K_TOLERANCE);
-      if (graded.outcome === 'ogilt') {
-        setInvalid(
-          graded.reason === 'tomt' || !graded.reason
-            ? 'Fylltu í báða reitina, tölu og veldisvísi, t.d. 3,2 og −1.'
-            : INVALID_ENTRY_MESSAGE[graded.reason]
-        );
-        return;
-      }
-      setInvalid(null);
-      const right = graded.outcome === 'rett';
-      setOutcome(right ? 'rett' : 'rangt');
-      setPowerOff(graded.outcome === 'veldisvisir');
-      setSlip(right ? null : kSlip(graded.value, problemDeltaG(problem)!, problem.temp));
-      if (right) setCorrect((c) => c + 1);
-    } else {
-      const value = parseStudentNumber(typedG);
-      if (!Number.isFinite(value)) {
-        setInvalid('Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.');
-        return;
-      }
-      setInvalid(null);
-      const right = isGibbsDeltaGCorrect(typedG, answer);
-      setOutcome(right ? 'rett' : 'rangt');
-      setPowerOff(false);
-      setSlip(right ? null : deltaGSlip(value, problem.k, problem.temp));
-      if (right) setCorrect((c) => c + 1);
-    }
-  };
-
-  const clear = () => {
-    setMantissa('');
-    setExponent('');
-    setTypedG('');
-    setOutcome(null);
-    setSlip(null);
-    setPowerOff(false);
-    setInvalid(null);
-  };
-  const next = () => {
-    clear();
-    setIndex((i) => i + 1);
-  };
-  const restart = () => {
-    clear();
-    setCorrect(0);
-    setIndex(0);
-  };
+  const start = (
+    <button
+      type="button"
+      onClick={onStart}
+      className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+    >
+      {resuming ? 'Áfram' : 'Byrja'}
+    </button>
+  );
 
   return (
-    <div
-      ref={rootRef}
-      className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-100 p-4 md:p-8 phone:p-3"
-    >
-      <div className="mx-auto max-w-3xl space-y-5 rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:space-y-3 phone:p-3">
-        <button
-          onClick={onBack}
-          className="text-sm text-warm-600 hover:text-warm-800 pointer-coarse:-mt-3 pointer-coarse:mb-2 pointer-coarse:py-3"
-        >
-          ← Til baka í valmynd
-        </button>
-        <h2
-          ref={titleRef}
-          data-item-start={phase === 'skilja' ? '' : undefined}
-          // In Æfa the problem's own name heads the card; on a phone the title steps aside so the
-          // problem, its answer and Athuga share the first screen (an SE is 548 px tall).
-          className={`text-2xl font-bold text-indigo-700 phone:text-xl ${phase === 'aefa' ? 'phone:sr-only' : ''}`}
-        >
-          ΔG° og jafnvægisfastinn K
-        </h2>
+    <div className="mx-auto max-w-5xl">
+      <SectionBar title="ΔG° og K" onBack={onBack} />
 
-        {phase === 'skilja' ? (
-          <>
-            {/* Skilja */}
-            <section
-              aria-labelledby="gibbsk-skilja"
-              className="space-y-3 rounded-xl bg-blue-50 p-4 phone:p-3"
-            >
-              <h3 id="gibbsk-skilja" className="text-lg font-bold text-blue-800">
-                Frá formerki til stærðar
-              </h3>
-              <p className="text-sm text-blue-900">
-                Formerki ΔG° segir hvort hvarf er sjálfgengt við staðalaðstæður. Jafnvægisfastinn K
-                segir hversu langt það gengur. Við jafnvægi er ΔG = 0 og Q = K, og þá tengir þessi
-                jafna þetta tvennt:
-              </p>
-              <p className="text-center font-mono text-lg text-blue-900">
-                ΔG° = −RT ln K <span className="mx-2 text-blue-500">⇔</span> K = e<sup>−ΔG°/RT</sup>
-              </p>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-blue-900">
-                <li>
-                  R = 8,314 J/(mól·K), svo ΔG° þarf að vera í <strong>J/mól</strong>: margfaldaðu
-                  kJ/mól með 1000.
-                </li>
-                <li>T er í kelvinum.</li>
-                <li>
-                  Fyrir lofttegundir er K reiknað út frá þrýstingi (Kp), fyrir lausnir út frá styrk.
-                  Ksp og Ka eru líka jafnvægisfastar.
-                </li>
-                <li>
-                  Hér eru ΔH° og ΔS° talin óháð hitastigi, eins og alls staðar í leiknum. Það er
-                  nálgun, en góð.
-                </li>
-              </ul>
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Samband ΔG° og K</caption>
-                <thead>
-                  <tr className="text-blue-800">
-                    <th scope="col" className="py-1 pr-2">
-                      ΔG°
-                    </th>
-                    <th scope="col" className="py-1 pr-2">
-                      K
-                    </th>
-                    <th scope="col" className="py-1">
-                      Við jafnvægi
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="text-blue-900">
-                  <tr>
-                    <td className="py-1 pr-2">&lt; 0</td>
-                    <td className="py-1 pr-2">&gt; 1</td>
-                    <td className="py-1">Meira af myndefnum</td>
-                  </tr>
-                  <tr>
-                    <td className="py-1 pr-2">= 0</td>
-                    <td className="py-1 pr-2">= 1</td>
-                    <td className="py-1">Svipað magn af hvarfefnum og myndefnum</td>
-                  </tr>
-                  <tr>
-                    <td className="py-1 pr-2">&gt; 0</td>
-                    <td className="py-1 pr-2">&lt; 1</td>
-                    <td className="py-1">Meira af hvarfefnum</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
+      <div className="space-y-4 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
+        <div className={wide ? 'grid grid-cols-2 items-start gap-6' : 'space-y-4 phone:space-y-3'}>
+          {/* Skilja */}
+          <section
+            aria-labelledby="gibbsk-skilja"
+            className="space-y-3 rounded-xl bg-blue-50 p-4 phone:p-3"
+          >
+            <h2 id="gibbsk-skilja" className="text-lg font-bold text-blue-800">
+              Frá formerki til stærðar
+            </h2>
+            <p className="text-sm text-blue-900">
+              Formerki ΔG° segir hvort hvarf er sjálfgengt við staðalaðstæður. Jafnvægisfastinn K
+              segir hversu langt það gengur. Við jafnvægi er ΔG = 0 og Q = K, og þá tengir þessi
+              jafna þetta tvennt:
+            </p>
+            <p className="text-center font-mono text-lg text-blue-900">
+              ΔG° = −RT ln K <span className="mx-2 text-blue-500">⇔</span> K = e<sup>−ΔG°/RT</sup>
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-blue-900">
+              <li>
+                R = 8,314 J/(mól·K), svo ΔG° þarf að vera í <strong>J/mól</strong>: margfaldaðu
+                kJ/mól með 1000.
+              </li>
+              <li>T er í kelvinum.</li>
+              <li>
+                Fyrir lofttegundir er K reiknað út frá þrýstingi (Kp), fyrir lausnir út frá styrk.
+                Ksp og Ka eru líka jafnvægisfastar.
+              </li>
+              <li>
+                Hér eru ΔH° og ΔS° talin óháð hitastigi, eins og alls staðar í leiknum. Það er
+                nálgun, en góð.
+              </li>
+            </ul>
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Samband ΔG° og K</caption>
+              <thead>
+                <tr className="text-blue-800">
+                  <th scope="col" className="py-1 pr-2">
+                    ΔG°
+                  </th>
+                  <th scope="col" className="py-1 pr-2">
+                    K
+                  </th>
+                  <th scope="col" className="py-1">
+                    Við jafnvægi
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-blue-900">
+                <tr>
+                  <td className="py-1 pr-2">&lt; 0</td>
+                  <td className="py-1 pr-2">&gt; 1</td>
+                  <td className="py-1">Meira af myndefnum</td>
+                </tr>
+                <tr>
+                  <td className="py-1 pr-2">= 0</td>
+                  <td className="py-1 pr-2">= 1</td>
+                  <td className="py-1">Svipað magn af hvarfefnum og myndefnum</td>
+                </tr>
+                <tr>
+                  <td className="py-1 pr-2">&gt; 0</td>
+                  <td className="py-1 pr-2">&lt; 1</td>
+                  <td className="py-1">Meira af hvarfefnum</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
 
-            {/* Kanna */}
+          {/* Kanna. On a laptop the way on stands under it, where the shorter column has
+              room, so the button is on screen with the page at its top. */}
+          <div className="space-y-4">
             <section
               aria-labelledby="gibbsk-kanna"
-              className="space-y-3 rounded-xl border border-indigo-200 bg-gradient-to-br from-blue-50 to-purple-50 p-4 phone:p-3"
+              className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 phone:p-3"
             >
-              <h3 id="gibbsk-kanna" className="text-lg font-bold text-indigo-800">
+              <h2 id="gibbsk-kanna" className="text-lg font-bold text-indigo-800">
                 Kannaðu: ΔG° og K við {EXPLORE_T} K
-              </h3>
+              </h2>
               <label htmlFor="thermo-gibbsk-dg" className="block font-semibold">
                 ΔG° = {formatRounded(slider, 0)} kJ/mól
               </label>
@@ -352,7 +369,7 @@ export function GibbsKScreen({ rootRef, onBack }: Props) {
                 className="w-full"
                 aria-valuetext={`${formatRounded(slider, 0)} kílójúl á mól`}
               />
-              <div className="flex justify-between text-xs text-warm-500">
+              <div className="flex justify-between text-xs text-warm-600">
                 <span>{SLIDER.min} kJ/mól</span>
                 <span>+{SLIDER.max} kJ/mól</span>
               </div>
@@ -367,9 +384,11 @@ export function GibbsKScreen({ rootRef, onBack }: Props) {
                   {COMPOSITION_TEXT[composition(slider)]}
                 </div>
               </div>
-              {/* K on a log axis: the marker moves one tenth of the bar per power of ten. */}
+              {/* K on a log axis: the marker moves one tenth of the bar per power of ten. The two
+                  ends are the game's pair for a direction, amber towards the reactants and teal
+                  towards the products, not the red and green of a verdict. */}
               <div aria-hidden="true">
-                <div className="relative h-4 rounded-full bg-gradient-to-r from-red-200 via-yellow-100 to-green-200">
+                <div className="relative h-4 rounded-full bg-gradient-to-r from-amber-200 via-warm-100 to-teal-200">
                   <div className="absolute inset-y-0 left-1/2 w-px bg-warm-500" />
                   <div
                     className="absolute top-1/2 h-6 w-2 -translate-x-1/2 -translate-y-1/2 rounded bg-indigo-700"
@@ -388,203 +407,260 @@ export function GibbsKScreen({ rootRef, onBack }: Props) {
                 ΔG° lækkar (RT ln 10). Hvarf með ΔG° = −60 kJ/mól hefur K um 10¹⁰.
               </p>
             </section>
+            {wide && start}
+          </div>
+        </div>
 
-            <button
-              type="button"
-              onClick={() => setPhase('aefa')}
-              className="game-btn w-full rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700"
-            >
-              Æfa: sjö dæmi →
-            </button>
-          </>
-        ) : (
-          <section aria-labelledby="gibbsk-aefa" className="space-y-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h3 id="gibbsk-aefa" className="text-lg font-bold text-warm-800">
-                Æfðu þig
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPhase('skilja')}
-                className="text-sm text-indigo-700 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-              >
-                Skýring og sleði
-              </button>
-            </div>
-            <p className="font-mono text-sm text-warm-700">ΔG° = −RT ln K, R = 8,314 J/(mól·K)</p>
-            {problem ? (
-              <div
-                ref={cardRef}
-                className="space-y-3 rounded-xl border-2 border-warm-200 p-4 phone:p-3"
-              >
-                <div ref={questionRef} className="space-y-2">
-                  <p className="text-sm text-warm-500">
-                    Dæmi {index + 1} af {GIBBS_K_PROBLEMS.length}
-                  </p>
-                  <h4
-                    ref={startRef}
-                    id="thermo-gibbsk-problem"
-                    data-item-start
-                    className="text-lg font-bold text-warm-800"
-                  >
-                    {problem.name}
-                  </h4>
-                  <p className="font-mono text-lg text-warm-900">{problem.reaction}</p>
-                  <ul className="space-y-0.5 text-sm text-warm-800" data-gibbsk-given>
-                    {problem.kind === 'K-fra-G' && (
-                      <li>
-                        ΔG° = {formatRounded(problem.deltaG, 1)} kJ/mól ({problem.source})
-                      </li>
-                    )}
-                    {problem.kind === 'K-fra-HS' && (
-                      <>
-                        <li>ΔH° = {formatDecimal(problem.deltaH)} kJ/mól</li>
-                        <li>ΔS° = {formatDecimal(problem.deltaS)} J/(mól·K)</li>
-                      </>
-                    )}
-                    {problem.kind === 'G-fra-K' && (
-                      <li>
-                        {problem.symbol} = {formatK(problem.k)} við {problem.temp} K (
-                        {problem.source})
-                      </li>
-                    )}
-                    <li>T = {problem.temp} K</li>
-                  </ul>
-                  <p className="text-sm text-warm-600">{problem.note}</p>
-                  <p className="font-semibold text-warm-900">{question(problem)}</p>
-                </div>
+        {!wide && start}
+      </div>
+    </div>
+  );
+}
 
-                <div ref={answerRef} role="group" aria-labelledby={answerLabelId}>
-                  <p id={answerLabelId} className="mb-1 text-sm font-semibold text-warm-700">
-                    {asksForK(problem) ? `Svar: ${problem.symbol}` : 'Svar: ΔG° (kJ/mól)'}
-                  </p>
-                  {asksForK(problem) ? (
-                    <ScientificInput
-                      mantissa={mantissa}
-                      exponent={exponent}
-                      onMantissaChange={setMantissa}
-                      onExponentChange={setExponent}
-                      mantissaPlaceholder="3,2"
-                      exponentPlaceholder="-1"
-                      disabled={outcome !== null}
-                      onSubmit={check}
-                    />
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <input
-                        {...DECIMAL_INPUT_PROPS}
-                        autoComplete="off"
-                        id="thermo-gibbsk-answer"
-                        value={typedG}
-                        onChange={(e) => setTypedG(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key !== 'Enter') return;
-                          e.preventDefault();
-                          check();
-                        }}
-                        enterKeyHint="done"
-                        disabled={outcome !== null}
-                        placeholder="12,5"
-                        aria-label="ΔG° í kJ/mól"
-                        className="w-32 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg disabled:bg-warm-100"
-                      />
-                      <span className="font-mono text-warm-700">kJ/mól</span>
-                      <button
-                        type="button"
-                        onClick={() => setTypedG(toggleSign(typedG))}
-                        disabled={outcome !== null}
-                        aria-label="Skipta um formerki"
-                        className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-warm-300 bg-white font-mono text-lg text-warm-700 disabled:opacity-60 pointer-coarse:inline-flex"
-                      >
-                        ±
-                      </button>
-                    </div>
-                  )}
-                </div>
+/** One round of the seven problems. */
+function Run({
+  onTeach,
+  onBack,
+  onDone,
+}: {
+  onTeach: () => void;
+  onBack: () => void;
+  onDone: (correct: number) => void;
+}) {
+  const run = usePracticeRun(GIBBS_K_PROBLEMS.length);
+  const [mantissa, setMantissa] = useState('');
+  const [exponent, setExponent] = useState('');
+  const [typedG, setTypedG] = useState('');
+  const [slip, setSlip] = useState<GibbsSlip | null>(null);
+  const [powerOff, setPowerOff] = useState(false);
+  // An entry that cannot be read is not a try: the fields stay open and the answer hidden.
+  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
+  const [refusals, setRefusals] = useState(0);
+  const [retries, setRetries] = useState(0);
+  const answerLabelId = useId();
+  const answerRef = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
 
-                {outcome === null ? (
+  // The message about an entry that cannot be read opens between the fields and Athuga: a
+  // phone keeps both on screen, and focus goes back to the fields.
+  const shownRefusals = useRef(refusals);
+  useLayoutEffect(() => {
+    if (shownRefusals.current === refusals) return;
+    shownRefusals.current = refusals;
+    revealSpan(checkRef.current, [answerRef.current, alertRef.current]);
+    focusTarget(answerRef.current?.querySelector('input') ?? null);
+  }, [refusals]);
+
+  const problem = GIBBS_K_PROBLEMS[run.index];
+  const forK = asksForK(problem);
+  const answer = answerOf(problem);
+  /** The answer is out: right, or printed after a second wrong try. */
+  const final = run.answered && (run.isRight || run.showAnswer);
+
+  const refuse = (reason: InvalidReason) => {
+    setInvalid(reason);
+    setRefusals((n) => n + 1);
+  };
+
+  const check = () => {
+    if (run.answered) return;
+    if (problem.kind !== 'G-fra-K') {
+      const graded = gradeScientific({ mantissa, exponent }, answer, K_TOLERANCE);
+      if (graded.outcome === 'ogilt') {
+        refuse(graded.reason ?? 'tomt');
+        return;
+      }
+      setInvalid(null);
+      const right = graded.outcome === 'rett';
+      setPowerOff(graded.outcome === 'veldisvisir');
+      setSlip(right ? null : kSlip(graded.value, problemDeltaG(problem)!, problem.temp));
+      run.check(right);
+      return;
+    }
+    const value = parseStudentNumber(typedG);
+    if (!Number.isFinite(value)) {
+      refuse(typedG.trim() === '' ? 'tomt' : 'olaesilegt');
+      return;
+    }
+    setInvalid(null);
+    const right = isGibbsDeltaGCorrect(typedG, answer);
+    setPowerOff(false);
+    setSlip(right ? null : deltaGSlip(value, problem.k, problem.temp));
+    run.check(right);
+  };
+
+  // What was typed stays, so the student corrects it.
+  const retry = () => {
+    run.retry();
+    setRetries((n) => n + 1);
+  };
+
+  const next = () => {
+    if (run.isLast) {
+      onDone(run.correctCount);
+      return;
+    }
+    run.next();
+    setMantissa('');
+    setExponent('');
+    setTypedG('');
+    setSlip(null);
+    setPowerOff(false);
+    setInvalid(null);
+  };
+
+  // The panel prints `Rétt!` or `Rangt`; this is the reason under it. A first wrong try is
+  // told the mistake it made, where it is one of those the topic is known for, and otherwise
+  // the method.
+  const said = slip ? SLIP_TEXT[slip] : powerOff ? POWER_OFF : METHOD[problem.kind];
+  const answerText = forK
+    ? `${problem.symbol} = ${formatK(answer)}`
+    : `ΔG° = ${formatRounded(answer, 1)} kJ/mól`;
+  const reason = run.isRight ? '' : run.showAnswer ? `${said} Rétt svar: ${answerText}.` : said;
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <SectionBar
+        title="ΔG° og K"
+        onBack={onBack}
+        position={{ current: run.index + 1, total: run.total }}
+      />
+
+      <div className="rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 phone:mb-2">
+          <p className="font-mono text-sm text-warm-700">ΔG° = −RT ln K, R = 8,314 J/(mól·K)</p>
+          <button
+            type="button"
+            onClick={onTeach}
+            className="text-sm text-warm-600 underline hover:text-warm-800 pointer-coarse:-my-3 pointer-coarse:py-3"
+          >
+            Skýring og sleði
+          </button>
+        </div>
+
+        <PracticeFrame
+          itemKey={String(run.index)}
+          answered={run.answered}
+          retries={retries}
+          retryFocus={() => answerRef.current?.querySelector('input') ?? null}
+          prompt={
+            <div className="space-y-2 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 phone:space-y-1.5 phone:p-3">
+              <h2 id="thermo-gibbsk-problem" className="text-lg font-bold text-warm-800">
+                {problem.name}
+              </h2>
+              <p className="font-mono text-lg text-warm-900 phone:text-base">{problem.reaction}</p>
+              <ul className="space-y-0.5 text-sm text-warm-800" data-gibbsk-given>
+                {problem.kind === 'K-fra-G' && (
+                  <li>
+                    ΔG° = {formatRounded(problem.deltaG, 1)} kJ/mól ({problem.source})
+                  </li>
+                )}
+                {problem.kind === 'K-fra-HS' && (
                   <>
-                    {invalid && (
-                      <p role="alert" className="text-sm font-semibold text-amber-800">
-                        {invalid}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      onClick={check}
-                      className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
-                    >
-                      Athuga
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div
-                      ref={verdictRef}
-                      id="thermo-gibbsk-feedback"
-                      role="group"
-                      tabIndex={-1}
-                      aria-labelledby={verdictId}
-                      className={`space-y-2 rounded-lg border-2 p-3 ${
-                        outcome === 'rett'
-                          ? 'border-green-500 bg-green-50 text-green-900'
-                          : 'border-red-400 bg-red-50 text-red-900'
-                      }`}
-                    >
-                      <p id={verdictId} className="font-bold">
-                        {outcome === 'rett' ? 'Rétt!' : 'Ekki rétt.'}
-                      </p>
-                      {slip && <p className="text-sm">{SLIP_TEXT[slip]}</p>}
-                      {!slip && powerOff && (
-                        <p className="text-sm">
-                          Tölustafirnir eru réttir en veldisvísirinn ekki. Athugaðu hvernig e
-                          <sup>x</sup> var breytt í tíu í veldi.
-                        </p>
-                      )}
-                      <Solution p={problem} />
-                    </div>
-                    <button
-                      ref={nextRef}
-                      type="button"
-                      onClick={armed(next)}
-                      className="game-btn w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700"
-                    >
-                      {index + 1 < GIBBS_K_PROBLEMS.length ? 'Næsta dæmi →' : 'Sjá niðurstöðu →'}
-                    </button>
+                    <li>ΔH° = {formatDecimal(problem.deltaH)} kJ/mól</li>
+                    <li>ΔS° = {formatDecimal(problem.deltaS)} J/(mól·K)</li>
                   </>
                 )}
-              </div>
-            ) : (
-              <div
-                ref={cardRef}
-                className="space-y-3 rounded-xl border-2 border-green-300 bg-green-50 p-4"
-              >
-                <h4 ref={startRef} data-item-start className="text-lg font-bold text-green-900">
-                  {correct} af {GIBBS_K_PROBLEMS.length} rétt
-                </h4>
-                <p className="text-sm text-green-900">
-                  Formerki ΔG° segir í hvora áttina hvarf gengur, og stærð þess segir hversu langt.
+                {problem.kind === 'G-fra-K' && (
+                  <li>
+                    {problem.symbol} = {formatK(problem.k)} við {problem.temp} K ({problem.source})
+                  </li>
+                )}
+                <li>T = {problem.temp} K</li>
+              </ul>
+              <p className="text-sm text-warm-600">{problem.note}</p>
+              <p className="font-semibold text-warm-900">{question(problem)}</p>
+            </div>
+          }
+          control={
+            <>
+              <div ref={answerRef} role="group" aria-labelledby={answerLabelId}>
+                <p id={answerLabelId} className="mb-1 text-sm font-semibold text-warm-700">
+                  {forK ? `Svar: ${problem.symbol}` : 'Svar: ΔG° (kJ/mól)'}
                 </p>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={restart}
-                    className="flex-1 rounded-xl bg-indigo-600 py-3 font-bold text-white hover:bg-indigo-700"
-                  >
-                    Byrja aftur
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onBack}
-                    className="flex-1 rounded-xl bg-warm-200 py-3 font-bold text-warm-700 hover:bg-warm-300"
-                  >
-                    ← Valmynd
-                  </button>
-                </div>
+                {forK ? (
+                  <ScientificInput
+                    mantissa={mantissa}
+                    exponent={exponent}
+                    onMantissaChange={setMantissa}
+                    onExponentChange={setExponent}
+                    mantissaPlaceholder="3,2"
+                    exponentPlaceholder="-1"
+                    disabled={run.answered}
+                    onSubmit={() => checkRef.current?.click()}
+                  />
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input
+                      {...DECIMAL_INPUT_PROPS}
+                      autoComplete="off"
+                      id="thermo-gibbsk-answer"
+                      value={typedG}
+                      onChange={(e) => setTypedG(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        checkRef.current?.click();
+                      }}
+                      enterKeyHint="done"
+                      disabled={run.answered}
+                      placeholder="12,5"
+                      aria-label="ΔG° í kJ/mól"
+                      className="w-32 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg disabled:bg-warm-100"
+                    />
+                    <span className="font-mono text-warm-700">kJ/mól</span>
+                    <button
+                      type="button"
+                      onClick={() => setTypedG(toggleSign(typedG))}
+                      disabled={run.answered}
+                      aria-label="Skipta um formerki"
+                      className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-warm-300 bg-white font-mono text-lg text-warm-700 disabled:opacity-60 pointer-coarse:inline-flex"
+                    >
+                      ±
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </section>
-        )}
+              {!run.answered && invalid && (
+                <div className="mt-3 phone:mt-2">
+                  <EntryAlert
+                    alertRef={alertRef}
+                    reason={invalid}
+                    empty={forK ? EMPTY_K : UNREADABLE_G}
+                    unreadable={forK ? undefined : UNREADABLE_G}
+                  />
+                </div>
+              )}
+            </>
+          }
+          verdict={
+            run.answered ? (
+              <div id="thermo-gibbsk-feedback" className="space-y-2">
+                <FeedbackPanel
+                  key={`${run.index}-${run.attempts}`}
+                  feedback={{ isCorrect: run.isRight, explanation: reason }}
+                  config={{ showExplanation: true }}
+                />
+                {/* The working, once the answer is out. */}
+                {final && (
+                  <VerdictDetail>
+                    <Solution p={problem} />
+                  </VerdictDetail>
+                )}
+              </div>
+            ) : null
+          }
+          actions={
+            <PracticeActions
+              run={run}
+              onCheck={check}
+              onRetry={retry}
+              onNext={next}
+              checkRef={checkRef}
+            />
+          }
+        />
       </div>
     </div>
   );
