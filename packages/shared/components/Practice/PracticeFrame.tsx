@@ -117,14 +117,21 @@ export function PracticeFrame({
     focusTarget(latestFocus.current?.() ?? controlRef.current);
   }, [retries]);
 
-  // The group focus moves to after Athuga.
+  // The group focus moves to after Athuga. On a laptop it stands under the prompt, and the
+  // space between the two is its own top margin, not a margin the prompt gains when it
+  // arrives (`space-y`): under reduced motion a margin that changes on an element already
+  // on the page lands a frame late, after the page has been moved to show the verdict
+  // panel, while a new element has its margin from the start. A margin, not a flex gap,
+  // so it collapses with a margin the prompt's last line carries, as it always did.
   const verdictGroup = verdict ? (
     <div
       ref={verdictRef}
       role="group"
       tabIndex={-1}
       aria-label="Niðurstaða"
-      className="min-w-0 phone-land:col-span-2 phone-land:col-start-1 phone-land:row-start-2"
+      className={`min-w-0 phone-land:col-span-2 phone-land:col-start-1 phone-land:row-start-2 ${
+        wide ? 'mt-4' : ''
+      }`}
     >
       {verdict}
     </div>
@@ -144,11 +151,8 @@ export function PracticeFrame({
             }`
       }
     >
-      {/* A flex column with a gap, not `space-y`: that puts a margin on the prompt when the
-          verdict arrives under it on a laptop, and under reduced motion a changed margin lands
-          a frame late, after the page has been moved to show the verdict panel. */}
       <div
-        className={`flex min-w-0 flex-col gap-4 phone-land:col-start-1 phone-land:row-start-1 ${
+        className={`min-w-0 phone-land:col-start-1 phone-land:row-start-1 ${
           verdict ? '' : 'phone-land:row-span-2'
         }`}
       >

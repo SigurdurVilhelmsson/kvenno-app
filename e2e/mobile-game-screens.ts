@@ -7676,7 +7676,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 3 — uppflettitöflur',
-      steps: [...PH_STIG3, { clickRole: ['button', 'Uppflettitöflur'] }, { wait: 400 }],
+      // The button is there on a phone only (`PhoneDisclosure`): at a laptop's width the
+      // tables are open and this clicks nothing, where a click by role timed out in the
+      // desktop comparison.
+      steps: [
+        ...PH_STIG3,
+        { cssAll: 'button[aria-controls]:has-text("Uppflettitöflur")' },
+        { wait: 400 },
+      ],
     },
     {
       name: 'Stig 3 — svar',
