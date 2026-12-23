@@ -1,6 +1,8 @@
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import { COMPOUNDS } from '../data/compounds';
 
 /**
@@ -34,23 +36,33 @@ const { buildablePool } = await import('../utils/nameParts');
 
 const t = (_key: string, fallback?: string) => fallback ?? '';
 
+clockPastNextGuard();
+afterEach(cleanup);
+
+/** Build `parts`, check them twice: the near-miss panel comes with the answer. */
 function build(parts: string[]) {
   const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-  const tray = within(container).getByText('Tiltækir partar:').parentElement as HTMLElement;
+  const view = within(container);
+  const tray = view.getByRole('group', { name: 'Tiltækir partar:' });
   for (const text of parts) fireEvent.click(within(tray).getByRole('button', { name: text }));
-  fireEvent.click(within(container).getByRole('button', { name: 'Athuga' }));
-  const line = within(container).getByText('Þú skrifaðir:', { exact: false });
+  fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+  const early = view.queryByText('Þú varst nálægt:') !== null;
+  fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
+  fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+  const line = view.getByText('Þú skrifaðir:', { exact: false });
   const red = Array.from(line.querySelectorAll('span.text-red-700'))
     .map((s) => s.textContent)
     .join('');
   const shown = line.querySelector('span')?.textContent ?? '';
-  return { red, shown };
+  return { red, shown, early };
 }
 
 describe('Level 3 near-miss highlighting', () => {
   it('a missing character marks only the gap, not everything after it', () => {
     expect(IRON_NITRATE.name).toBe('Járn(III)nítrat');
-    const { red, shown } = build(['járn', '(II)', 'nítrat']);
+    const { red, shown, early } = build(['járn', '(II)', 'nítrat']);
+    // The panel prints the right name, so it waits for the second wrong try.
+    expect(early).toBe(false);
     expect(red).toBe('·');
     // Every letter the student built is still shown, plus the one marker.
     expect(shown.replace('·', '')).toBe('Járn(II)nítrat');

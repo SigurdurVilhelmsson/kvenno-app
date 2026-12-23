@@ -88,6 +88,10 @@ test.describe('Games at phone width', () => {
       // all of them: see the firefox project's grepInvert in playwright.config.ts.
       const tag = i % FIREFOX_EVERY === 0 ? [] : [CHROMIUM_ONLY];
       test(`${game}: ${screen.name}`, { tag }, async ({ page }) => {
+        // A path that plays a whole run to its result screen has a hundred steps or more, and
+        // every step settles for 200 ms before the next: such a path gets the time its steps
+        // take on top of the usual 30 s. A short path is unchanged but for a second or two.
+        test.setTimeout(30_000 + screen.steps.length * 400);
         await page.goto(url);
         await page.waitForLoadState('networkidle');
         for (const step of screen.steps) await runStep(page, step);

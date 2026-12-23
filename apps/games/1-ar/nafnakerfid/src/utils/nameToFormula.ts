@@ -32,7 +32,38 @@ export function judgeFormula(
   return 'right';
 }
 
-/** The sentence under the verdict, saying what the name or the charges tell. */
+/**
+ * What a wrong first try is told: which part of the name to read again, or
+ * what the charges do. It names neither the ion nor the formula that is right,
+ * so the second try is still the student's own.
+ */
+export function nudgeVerdict(
+  verdict: Exclude<Verdict, 'right'>,
+  item: NameToFormulaItem,
+  cationCount: number,
+  anionCount: number
+): string {
+  const { cation, anion } = item;
+  switch (verdict) {
+    case 'cation':
+      return cation.name.includes('(')
+        ? `Katjónin sem þú valdir passar ekki við nafnið. „${cation.name}“ segir hvaða málmur þetta er og rómverska talan hvaða hleðslu hann hefur.`
+        : `Katjónin sem þú valdir passar ekki við nafnið. Fyrri hluti þess, „${cation.name}“, segir hver hún er.`;
+    case 'anion':
+      return `Anjónin sem þú valdir passar ekki við nafnið. Seinni hluti þess, „${anion.name}“, segir hver hún er.`;
+    case 'charge': {
+      const total = cation.charge * cationCount + anion.charge * anionCount;
+      return `Hleðslurnar eru samtals ${signed(total)}, en jónaefni er óhlaðið. Breyttu fjöldanum svo þær núllist.`;
+    }
+    case 'lowest':
+      return 'Hleðslurnar núllast, en formúla jónaefnis notar lægstu heilu tölurnar sem gera það.';
+  }
+}
+
+/**
+ * The sentence under the verdict once the answer is out: after a right
+ * formula, or a second wrong one. It says what the name and the charges tell.
+ */
 export function explainVerdict(
   verdict: Verdict,
   item: NameToFormulaItem,
@@ -54,8 +85,7 @@ export function explainVerdict(
       return `„-${anion.name}“ er jónin ${label(anion)}.`;
     case 'charge': {
       const total = cation.charge * cationCount + anion.charge * anionCount;
-      // Says what is wrong, not the counts: the student can still find them.
-      return `Hleðslurnar eru samtals ${signed(total)}, en jónaefni er óhlaðið. Breyttu fjöldanum svo þær núllist.`;
+      return `Hleðslurnar voru samtals ${signed(total)}, en jónaefni er óhlaðið: ${sum}.`;
     }
     case 'lowest':
       return `Hleðslurnar núllast, en formúla jónaefnis notar lægstu heilu tölurnar: ${answer}.`;

@@ -167,24 +167,30 @@ describe('Level 3 excludes compounds by declaration, not by their name', () => {
  *
  * The duplication is deliberate (the examples carry per-level teaching text),
  * so this checks agreement rather than removing it. A formula that only the
- * component knows about is fine; a formula both know about must be spelled the
- * same way in both.
+ * level knows about is fine; a formula both know about must be spelled the
+ * same way in both. The levels' examples live in `data/rules.ts` (Stig 1) and
+ * `data/challenges.ts` (Stig 2) since 2026-12-22.
  */
 describe('the hardcoded worked examples agree with compounds.ts', () => {
   const canonical = new Map(COMPOUNDS.map((c) => [c.formula, c.name]));
 
   const hardcoded = (file: string): [string, string][] => {
-    const source = readFileSync(join(__dirname, '..', 'components', file), 'utf8');
-    const pattern = /formula: '([^']+)',\s*\n\s*(?:correctName|name): '([^']+)'/g;
+    const source = readFileSync(join(__dirname, '..', 'data', file), 'utf8');
+    const pattern = /formula: '([^']+)',\s*(?:correctName|name): '([^']+)'/g;
     const rows: [string, string][] = [];
     let match: RegExpExecArray | null;
     while ((match = pattern.exec(source)) !== null) rows.push([match[1], match[2]]);
     return rows;
   };
 
-  it.each(['Level1.tsx', 'Level2.tsx'])('%s', (file) => {
+  it.each([
+    ['rules.ts', 16],
+    ['challenges.ts', 12],
+  ] as const)('%s', (file, atLeast) => {
     const rows = hardcoded(file);
-    expect(rows.length, `found no hardcoded compounds in ${file}`).toBeGreaterThan(0);
+    expect(rows.length, `found too few hardcoded compounds in ${file}`).toBeGreaterThanOrEqual(
+      atLeast
+    );
 
     for (const [formula, name] of rows) {
       const canon = canonical.get(formula);

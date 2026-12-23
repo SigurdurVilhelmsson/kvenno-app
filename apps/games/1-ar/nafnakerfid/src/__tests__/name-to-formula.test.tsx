@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
 import { NAME_TO_FORMULA_ITEMS, NameToFormula } from '../components/NameToFormula';
@@ -13,10 +13,12 @@ import {
   ionLabel,
   lowestCounts,
   nameToFormulaPool,
+  type Ion,
 } from '../data/ions';
-import { explainVerdict, ionChoices, judgeFormula } from '../utils/nameToFormula';
+import { explainVerdict, ionChoices, judgeFormula, nudgeVerdict } from '../utils/nameToFormula';
 
 clockPastNextGuard();
+afterEach(cleanup);
 
 /**
  * "Frá nafni til formúlu", year-1 plan item 13's third part. The formulas are
@@ -70,12 +72,32 @@ describe('grading', () => {
     expect(judgeFormula(item, cation, anion, 4, 6)).toBe('lowest');
   });
 
-  it('reads the Roman numeral back as the charge, and never prints the counts for a charge slip', () => {
+  it('reads the Roman numeral back as the charge once the answer is out', () => {
     expect(explainVerdict('cation', item, 1, 1)).toMatch(/Rómverska talan.*Fe³⁺/);
-    const slip = explainVerdict('charge', item, 1, 1);
-    expect(slip).toMatch(/samtals \+1/);
-    expect(slip).not.toContain('Fe₂O₃');
-    expect(slip).not.toMatch(/2 ×/);
+    expect(explainVerdict('charge', item, 1, 1)).toMatch(
+      /samtals \+1.*2 × \(\+3\) \+ 3 × \(−2\) = 0/
+    );
+  });
+
+  // A wrong first try is told what is wrong, and has a second try coming: the
+  // sentence names neither the ion nor the counts nor the formula.
+  it('a first wrong try is never told the ion, the counts or the formula', () => {
+    for (const each of nameToFormulaPool) {
+      const { cation, anion } = each;
+      const answer = formulaOf(cation, anion);
+      for (const verdict of ['cation', 'anion', 'charge', 'lowest'] as const) {
+        const said = nudgeVerdict(verdict, each, 1, 1);
+        expect(said.length, `${each.compound.name}: ${verdict}`).toBeGreaterThan(20);
+        expect(said, `${each.compound.name}: ${verdict}`).not.toContain(ionLabel(cation));
+        expect(said, `${each.compound.name}: ${verdict}`).not.toContain(ionLabel(anion));
+        expect(said, `${each.compound.name}: ${verdict}`).not.toMatch(/\d ×/);
+        // NaCl and the like are their own name's letters; look for the formula
+        // only where it carries a subscript or a bracket.
+        if (/[₀-₉(]/.test(answer)) expect(said).not.toContain(answer);
+      }
+    }
+    expect(nudgeVerdict('charge', item, 1, 1)).toMatch(/samtals \+1/);
+    expect(nudgeVerdict('cation', item, 1, 1)).toContain('rómverska talan');
   });
 
   it('offers the same metal at its other charge beside the right one', () => {
@@ -89,79 +111,89 @@ describe('grading', () => {
 });
 
 describe('the screen', () => {
+  const group = (name: string) => screen.getByRole('radiogroup', { name });
+  const name = () =>
+    document.querySelector('[data-item-start] .font-bold + .font-bold')!.textContent!;
+  const pickIons = (cation: Ion, anion: Ion) => {
+    fireEvent.click(
+      within(group('Katjón (jákvæð jón):')).getByRole('radio', { name: ionLabel(cation) })
+    );
+    fireEvent.click(
+      within(group('Anjón (neikvæð jón):')).getByRole('radio', { name: ionLabel(anion) })
+    );
+  };
+  const plus = (ion: Ion, n: number) => {
+    for (let i = 0; i < n; i++)
+      fireEvent.click(screen.getByRole('button', { name: `Fleiri ${ionLabel(ion)}` }));
+  };
+  const press = (label: string | RegExp) =>
+    fireEvent.click(screen.getByRole('button', { name: label }));
+  const verdict = () => screen.getByRole('group', { name: 'Niðurstaða' }).textContent ?? '';
+  const result = () => document.querySelector('[data-result]')?.textContent;
+
   it('can be played to a perfect count', () => {
     const onComplete = vi.fn();
     render(<NameToFormula onComplete={onComplete} onBack={vi.fn()} />);
     for (let q = 0; q < NAME_TO_FORMULA_ITEMS; q++) {
-      const name = screen.getByText('Nafn:').nextElementSibling!.textContent!;
-      const { cation, anion } = byName(name);
+      const { cation, anion } = byName(name());
       const counts = lowestCounts(cation, anion);
-      fireEvent.click(
-        within(screen.getByRole('group', { name: 'Katjón' })).getByRole('button', {
-          name: ionLabel(cation),
-        })
-      );
-      fireEvent.click(
-        within(screen.getByRole('group', { name: 'Anjón' })).getByRole('button', {
-          name: ionLabel(anion),
-        })
-      );
-      for (let i = 1; i < counts.cation; i++)
-        fireEvent.click(screen.getByRole('button', { name: `Fleiri ${ionLabel(cation)}` }));
-      for (let i = 1; i < counts.anion; i++)
-        fireEvent.click(screen.getByRole('button', { name: `Fleiri ${ionLabel(anion)}` }));
+      pickIons(cation, anion);
+      plus(cation, counts.cation - 1);
+      plus(anion, counts.anion - 1);
       expect(screen.getByText(/Heildarhleðsla: 0/)).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-      expect(screen.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain(
-        formulaOf(cation, anion)
-      );
-      fireEvent.click(screen.getByRole('button', { name: /Næsta nafn|Sjá niðurstöður/ }));
+      press('Athuga');
+      expect(verdict()).toContain('Rétt!');
+      expect(verdict()).toContain(formulaOf(cation, anion));
+      press(/^(Næsta|Sjá niðurstöður)$/);
     }
+    expect(result()).toBe(`${NAME_TO_FORMULA_ITEMS} af ${NAME_TO_FORMULA_ITEMS} rétt`);
+    expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(NAME_TO_FORMULA_ITEMS, NAME_TO_FORMULA_ITEMS);
   });
 
-  it('counts a right answer after a charge slip, but not after the answer was printed', () => {
+  it('counts a right formula at the second try, and prints it only after a second wrong one', () => {
     const onComplete = vi.fn();
     render(<NameToFormula onComplete={onComplete} onBack={vi.fn()} />);
-    const play = (q: number) => {
-      const name = screen.getByText('Nafn:').nextElementSibling!.textContent!;
-      const { cation, anion } = byName(name);
+    for (let q = 0; q < NAME_TO_FORMULA_ITEMS; q++) {
+      const { cation, anion } = byName(name());
       const counts = lowestCounts(cation, anion);
-      fireEvent.click(screen.getByRole('button', { name: ionLabel(cation) }));
-      fireEvent.click(
-        within(screen.getByRole('group', { name: 'Anjón' })).getByRole('button', {
-          name: ionLabel(anion),
-        })
-      );
-      const plus = (ion: typeof cation, n: number) => {
-        for (let i = 0; i < n; i++)
-          fireEvent.click(screen.getByRole('button', { name: `Fleiri ${ionLabel(ion)}` }));
-      };
-      if (q === 0) {
-        // Doubled: the lowest-ratio verdict names the formula, so it is printed.
-        plus(cation, counts.cation * 2 - 1);
-        plus(anion, counts.anion * 2 - 1);
-        if (counts.cation * 2 <= 4 && counts.anion * 2 <= 4) {
-          fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-          fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
-        }
-        fireEvent.click(screen.getByRole('button', { name: 'Hreinsa' }));
-        fireEvent.click(screen.getByRole('button', { name: ionLabel(cation) }));
-        fireEvent.click(
-          within(screen.getByRole('group', { name: 'Anjón' })).getByRole('button', {
-            name: ionLabel(anion),
-          })
-        );
-      }
+      const answer = formulaOf(cation, anion);
+      pickIons(cation, anion);
+      // One anion too many: the charges cannot cancel.
       plus(cation, counts.cation - 1);
-      plus(anion, counts.anion - 1);
-      fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-      fireEvent.click(screen.getByRole('button', { name: /Næsta nafn|Sjá niðurstöður/ }));
-      return counts.cation * 2 <= 4 && counts.anion * 2 <= 4;
-    };
-    const printedFirst = play(0);
-    for (let q = 1; q < NAME_TO_FORMULA_ITEMS; q++) play(q);
-    const expected = printedFirst ? NAME_TO_FORMULA_ITEMS - 1 : NAME_TO_FORMULA_ITEMS;
-    expect(onComplete).toHaveBeenCalledWith(expected, NAME_TO_FORMULA_ITEMS);
+      plus(anion, counts.anion);
+      press('Athuga');
+      expect(verdict()).toContain('Rangt');
+      expect(verdict()).toContain('Hleðslurnar eru samtals');
+      expect(verdict()).not.toContain('Rétt formúla');
+      press('Reyna aftur');
+      // What was set is kept for the second try.
+      expect(
+        within(group('Katjón (jákvæð jón):'))
+          .getByRole('radio', { name: ionLabel(cation) })
+          .getAttribute('aria-checked')
+      ).toBe('true');
+      if (q === 0) {
+        // Wrong again: now the formula is printed, and the item is over.
+        press('Athuga');
+        expect(verdict()).toContain(`Rétt formúla: ${answer}`);
+        expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+      } else {
+        fireEvent.click(screen.getByRole('button', { name: `Færri ${ionLabel(anion)}` }));
+        press('Athuga');
+        expect(verdict()).toContain('Rétt!');
+      }
+      press(/^(Næsta|Sjá niðurstöður)$/);
+    }
+    expect(onComplete).toHaveBeenCalledWith(NAME_TO_FORMULA_ITEMS - 1, NAME_TO_FORMULA_ITEMS);
+  });
+
+  it('Hreinsa empties what was set', () => {
+    render(<NameToFormula onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { cation, anion } = byName(name());
+    pickIons(cation, anion);
+    press('Hreinsa');
+    expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
   });
 });

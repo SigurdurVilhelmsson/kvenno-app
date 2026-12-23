@@ -378,6 +378,68 @@ const lotuRun = (pick: ScreenStep[], count: number): ScreenStep[] =>
     { clickRole: ['button', i === count - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
   ]).flat();
 
+// Nafnakerfið: the menu cards, the way past the four rule pages, and whole runs.
+const NK_STIG_1: ScreenStep = { clickRole: ['button', 'Stig 1: Grunnreglur'] };
+const NK_STIG_2: ScreenStep = { clickRole: ['button', 'Stig 2: Æfing með leiðsögn'] };
+const NK_STIG_3: ScreenStep = { clickRole: ['button', 'Stig 3: Byggja nöfn'] };
+const NK_FORMULA: ScreenStep = { clickRole: ['button', 'Frá nafni til formúlu'] };
+const NK_ATHUGA: ScreenStep = { clickRole: ['button', 'Athuga'] };
+const NK_AFRAM: ScreenStep = { clickRole: ['button', 'Áfram'] };
+/** Stig 1: from its first rule page to the first element. */
+const NK_REGLUR: ScreenStep[] = [NK_AFRAM, NK_AFRAM, NK_AFRAM, { clickRole: ['button', 'Byrja'] }];
+/**
+ * One item answered once and left. Athuga takes no press within 400 ms of Næsta, and Næsta none
+ * within 400 ms of appearing; each step also settles for 200 ms, so these waits leave 550 ms and
+ * 650 ms. A run of eighteen is replayed three times over, which is why they are no longer.
+ */
+const nkItem = (pick: ScreenStep[], last = false): ScreenStep[] => [
+  ...pick,
+  { wait: 150 },
+  NK_ATHUGA,
+  { wait: 250 },
+  { clickRole: ['button', last ? 'Sjá niðurstöður' : 'Næsta'] },
+];
+const nkRun = (pick: ScreenStep[], count: number): ScreenStep[] =>
+  Array.from({ length: count }, (_, i) => nkItem(pick, i === count - 1)).flat();
+/** Stig 1: the eight elements, each called a metal, and the wait that arms the next Athuga. */
+const NK_FRUMEFNI: ScreenStep[] = [
+  ...Array.from({ length: 8 }, () => nkItem([{ clickRole: ['radio', 'Málmur'] }])).flat(),
+  { wait: 450 },
+];
+/** Stig 2: the type of each of the twelve compounds, in the order they come. */
+const NK_TEGUNDIR = [
+  'Einfalt jónaefni',
+  'Einfalt jónaefni',
+  'Jónaefni (breytileg hleðsla)',
+  'Jónaefni (breytileg hleðsla)',
+  'Jónaefni (fjölatóma jón)',
+  'Jónaefni (fjölatóma jón)',
+  'Sameindaefni',
+  'Sameindaefni',
+  'Sameindaefni',
+  'Jónaefni (fjölatóma jón)',
+  'Jónaefni (breytileg hleðsla)',
+  'Sameindaefni',
+];
+/** Stig 2: the type right at once and the worked step read, to the name field. */
+const nkToName = (i: number): ScreenStep[] => [
+  { clickRole: ['radio', NK_TEGUNDIR[i]] },
+  { wait: 150 },
+  NK_ATHUGA,
+  { wait: 250 },
+  NK_AFRAM,
+  { wait: 100 },
+];
+/** Stig 2: compounds `from` up to `to`, each given a name that is wrong, and left. */
+const nkCompounds = (from: number, to: number): ScreenStep[] =>
+  Array.from({ length: to - from }, (_, k): ScreenStep[] => [
+    ...nkToName(from + k),
+    ...nkItem([{ fill: ['#nk-l2-name', 'x'] }], from + k === NK_TEGUNDIR.length - 1),
+  ]).flat();
+const NK_TRAY = '[aria-labelledby="nk-l3-tray"] button';
+const NK_KATJON = '[aria-labelledby="nf-cation"] [role="radio"]';
+const NK_ANJON = '[aria-labelledby="nf-anion"] [role="radio"]';
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -1041,315 +1103,310 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
   ],
   '1-ar/nafnakerfid': [
-    {
-      name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
-    },
+    { name: 'Valmynd', steps: [{ wait: 300 }] },
+    { name: 'Stig 1 — regla 1', steps: [NK_STIG_1, { wait: 300 }] },
     {
       name: 'Stig 1 — regla 4 (dæmi)',
+      steps: [NK_STIG_1, { clickRole: ['button', '4. Sameindaefni'] }, { wait: 400 }],
+    },
+    { name: 'Stig 1 — frumefni', steps: [NK_STIG_1, ...NK_REGLUR, { wait: 300 }] },
+    {
+      // Natríum called a non-metal. Two options, so no second try.
+      name: 'Stig 1 — frumefni, rangt svar',
       steps: [
-        {
-          clickRole: ['button', 'Grunnreglur'],
-        },
-        {
-          clickRole: ['button', 'Regla 4'],
-        },
-        {
-          wait: 400,
-        },
+        NK_STIG_1,
+        ...NK_REGLUR,
+        { clickRole: ['radio', 'Málmleysingi'] },
+        NK_ATHUGA,
+        { wait: 400 },
+      ],
+    },
+    { name: 'Stig 1 — spurning', steps: [NK_STIG_1, ...NK_REGLUR, ...NK_FRUMEFNI, { wait: 300 }] },
+    {
+      name: 'Stig 1 — spurning, röng tilraun',
+      steps: [
+        NK_STIG_1,
+        ...NK_REGLUR,
+        ...NK_FRUMEFNI,
+        { clickRole: ['radio', '-at (klórat)'] },
+        NK_ATHUGA,
+        { wait: 400 },
       ],
     },
     {
-      name: 'Stig 1 — upphitun, rangt svar',
+      // The second wrong choice prints the answer and the common mistake.
+      name: 'Stig 1 — spurning, rangt tvisvar',
       steps: [
-        {
-          clickRole: ['button', 'Grunnreglur'],
-        },
-        {
-          clickRole: ['button', 'Regla 4'],
-        },
-        {
-          clickRole: ['button', 'Hefja próf'],
-        },
-        {
-          clickRole: ['button', 'Málmleysingi'],
-        },
-        {
-          wait: 400,
-        },
+        NK_STIG_1,
+        ...NK_REGLUR,
+        ...NK_FRUMEFNI,
+        { clickRole: ['radio', '-at (klórat)'] },
+        NK_ATHUGA,
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', '-ít (klórít)'] },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 400 },
       ],
     },
     {
-      name: 'Stig 2 — skref 1',
+      name: 'Stig 1 — niðurstöður',
+      steps: [NK_STIG_1, ...NK_REGLUR, ...nkRun([{ css: '[role="radio"]' }], 18), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir Stig 1',
       steps: [
-        {
-          clickRole: ['button', 'Æfing með leiðsögn'],
-        },
-        {
-          wait: 300,
-        },
+        NK_STIG_1,
+        ...NK_REGLUR,
+        ...nkRun([{ css: '[role="radio"]' }], 18),
+        { wait: 450 },
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
       ],
+    },
+    { name: 'Stig 2 — skref 1', steps: [NK_STIG_2, { wait: 300 }] },
+    {
+      // A wrong type: the step is asked again, with no way past it.
+      name: 'Stig 2 — skref 1, röng tegund',
+      steps: [NK_STIG_2, { clickRole: ['radio', 'Sameindaefni'] }, NK_ATHUGA, { wait: 400 }],
     },
     {
       name: 'Stig 2 — skref 2',
       steps: [
-        {
-          clickRole: ['button', 'Æfing með leiðsögn'],
-        },
-        {
-          clickRole: ['button', 'Sameindaefni'],
-        },
-        {
-          wait: 1900,
-        },
+        NK_STIG_2,
+        { clickRole: ['radio', 'Einfalt jónaefni'] },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 400 },
       ],
     },
     {
       name: 'Stig 2 — skref 3 með vísbendingu',
+      steps: [NK_STIG_2, ...nkToName(0), { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 2 — rangt nafn',
       steps: [
-        {
-          clickRole: ['button', 'Æfing með leiðsögn'],
-        },
-        {
-          clickRole: ['button', 'Sameindaefni'],
-        },
-        {
-          wait: 1900,
-        },
-        {
-          clickRole: ['button', 'Ég skil'],
-        },
-        {
-          clickRole: ['button', 'Vísbending'],
-        },
-        {
-          wait: 300,
-        },
+        NK_STIG_2,
+        ...nkToName(0),
+        { fill: ['#nk-l2-name', 'Kalíumklóríð'] },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 400 },
       ],
     },
     {
-      name: 'Stig 2 — rangt svar',
+      name: 'Stig 2 — rangt nafn tvisvar',
       steps: [
-        {
-          clickRole: ['button', 'Æfing með leiðsögn'],
-        },
-        {
-          clickRole: ['button', 'Sameindaefni'],
-        },
-        {
-          wait: 1900,
-        },
-        {
-          clickRole: ['button', 'Ég skil'],
-        },
-        {
-          fill: ['input[type=text]', 'Brennisteinsheksaflúoríð'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
+        NK_STIG_2,
+        ...nkToName(0),
+        { fill: ['#nk-l2-name', 'Kalíumklóríð'] },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { fill: ['#nk-l2-name', 'Kalíumbrómat'] },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 400 },
       ],
     },
+    {
+      // CO₂, the seventh compound: the worked step with the Greek prefixes under it.
+      name: 'Stig 2 — skref 2, sameindaefni',
+      steps: [
+        NK_STIG_2,
+        ...nkCompounds(0, 6),
+        { clickRole: ['radio', 'Sameindaefni'] },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 400 },
+      ],
+    },
+    { name: 'Stig 2 — niðurstöður', steps: [NK_STIG_2, ...nkCompounds(0, 12), { wait: 300 }] },
+    { name: 'Stig 3 — spurning', steps: [NK_STIG_3, { wait: 300 }] },
     {
       name: 'Stig 3 — nafnareglur opnar',
-      steps: [
-        {
-          clickRole: ['button', 'Byggja nöfn'],
-        },
-        {
-          clickRole: ['button', 'Nafnareglur'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [NK_STIG_3, { clickRole: ['button', 'Nafnareglur'] }, { wait: 300 }],
     },
     {
       name: 'Stig 3 — fjórir partar valdir',
       steps: [
-        {
-          clickRole: ['button', 'Byggja nöfn'],
-        },
-        {
-          css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button',
-        },
-        {
-          css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button',
-        },
-        {
-          css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button',
-        },
-        {
-          css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button',
-        },
-        {
-          wait: 300,
-        },
+        NK_STIG_3,
+        { css: NK_TRAY },
+        { css: NK_TRAY },
+        { css: NK_TRAY },
+        { css: NK_TRAY },
+        { wait: 300 },
       ],
     },
     {
+      // One part is never a whole name.
       name: 'Stig 3 — rangt svar',
-      steps: [
-        {
-          clickRole: ['button', 'Byggja nöfn'],
-        },
-        {
-          css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button',
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      steps: [NK_STIG_3, { css: NK_TRAY }, NK_ATHUGA, { wait: 400 }],
     },
     {
-      name: 'Stig 1 — upphitun, leikur',
+      name: 'Stig 3 — rangt tvisvar',
       steps: [
-        { clickRole: ['button', 'Grunnreglur'] },
-        { clickRole: ['button', 'Regla 4'] },
-        { clickRole: ['button', 'Hefja próf'] },
+        NK_STIG_3,
+        { css: NK_TRAY },
+        NK_ATHUGA,
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { css: NK_TRAY },
+        { wait: 450 },
+        NK_ATHUGA,
+        { wait: 400 },
       ],
+    },
+    { name: 'Stig 3 — niðurstöður', steps: [NK_STIG_3, ...nkRun([{ css: NK_TRAY }], 10)] },
+    { name: 'Frá nafni til formúlu — spurning', steps: [NK_FORMULA, { wait: 300 }] },
+    {
+      name: 'Frá nafni til formúlu — svar',
+      steps: [NK_FORMULA, { css: NK_KATJON }, { css: NK_ANJON }, NK_ATHUGA, { wait: 400 }],
+    },
+    {
+      name: 'Frá nafni til formúlu — niðurstöður',
+      steps: [NK_FORMULA, ...nkRun([{ css: NK_KATJON }, { css: NK_ANJON }], 8), { wait: 300 }],
+    },
+    // The play loops (design §6.1). Stig 1 and Stig 2 come in a fixed order.
+    // Math.random is seeded in mobile-vertical.spec.ts, so Stig 3 opens on NaCl
+    // with litíum, natríum, mangan and klóríð in the tray, and Frá nafni til
+    // formúlu on litíumoxíð.
+    {
+      // Natríum called a non-metal: with two options the verdict gives the
+      // answer, and the only way on is Næsta.
+      name: 'Stig 1 — frumefni, leikur',
+      steps: [NK_STIG_1, ...NK_REGLUR],
       loop: {
         prompt: { css: '[data-item-start]' },
-        // The choice is the commit. The first element is a metal: a wrong answer.
-        action: { role: 'button', name: 'Málmleysingi' },
-        answer: [],
-        verdict: { css: '#nk-wu-verdict' },
-        next: { role: 'button', name: 'Næsta frumefni' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Málmleysingi'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
-      name: 'Stig 1 — próf, leikur',
-      steps: [
-        { clickRole: ['button', 'Grunnreglur'] },
-        { clickRole: ['button', 'Regla 4'] },
-        { clickRole: ['button', 'Hefja próf'] },
-        // Eight warm-up elements, each answered and moved on from. "Næsta"
-        // ignores a press within 400 ms of appearing (P3's double-tap guard).
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta frumefni'] },
-        { clickRole: ['button', 'Málmur'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Hefja próf'] },
-      ],
+      // A wrong ending for klór: Reyna aftur clears the choice, and -íð is then right.
+      name: 'Stig 1 — spurning, leikur',
+      steps: [NK_STIG_1, ...NK_REGLUR, ...NK_FRUMEFNI],
       loop: {
         prompt: { css: '[data-item-start]' },
-        // The choice is the commit, as in the warm-up.
-        action: { role: 'button', name: 'B.' },
-        answer: [],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        // On its side the feedback fills the screen and Næsta is one short
-        // scroll below it (design §5); the landscape check still runs.
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', '-at (klórat)'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { clickRole: ['radio', '-íð (klóríð)'] },
+            { wait: 450 },
+            NK_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      // KBr called a molecular compound. The step is asked again; the right
+      // type then opens the worked step, which is the swap.
+      name: 'Stig 2 — skref 1, leikur',
+      steps: [NK_STIG_2],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Sameindaefni'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ clickRole: ['radio', 'Einfalt jónaefni'] }, { wait: 450 }],
+          next: { role: 'button', name: 'Athuga' },
+        },
         viewports: ['android', 'iphone', 'se'],
       },
     },
     {
       name: 'Stig 2 — skref 3, leikur',
-      steps: [
-        { clickRole: ['button', 'Æfing með leiðsögn'] },
-        { clickRole: ['button', 'Sameindaefni'] },
-        { wait: 1900 },
-        { clickRole: ['button', 'Ég skil'] },
-      ],
+      steps: [NK_STIG_2, ...nkToName(0)],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ fill: ['input[type=text]', 'Brennisteinsheksaflúoríð'] }],
-        verdict: { css: '#nk-l2-verdict' },
-        next: { role: 'button', name: 'Næsta efnasamband' },
-        together: [[{ css: '[data-item-start]' }, { css: 'input[type=text]' }]],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#nk-l2-name', 'Kalíumklóríð'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { fill: ['#nk-l2-name', 'Kalíumbrómíð'] },
+            { wait: 450 },
+            NK_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: '#nk-l2-name' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
     },
     {
+      // Litíum alone is not the name. The parts stay for Reyna aftur; taken
+      // back, natríum and klóríð then build it.
       name: 'Stig 3 — leikur',
-      steps: [{ clickRole: ['button', 'Byggja nöfn'] }],
+      steps: [NK_STIG_3],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [
-          { css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button' },
-          { css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button' },
-          { css: 'div.flex.flex-wrap.gap-2:not(.border-dashed) > button' },
-        ],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Næsta efni' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        // None at 360x640 and 390x664. With the acids and hydrates in the pool the
-        // seeded run opens on NaCl, whose tray wraps to two rows, and on the SE
-        // Athuga then sits 28 px below the fold.
-        scrollsToAction: 1,
-      },
-    },
-    {
-      name: 'Frá nafni til formúlu — rangt svar',
-      steps: [
-        { clickRole: ['button', 'Frá nafni til formúlu'] },
-        { css: '[role="group"][aria-label="Katjón"] button' },
-        { css: '[role="group"][aria-label="Anjón"] button' },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 400 },
-      ],
-    },
-    {
-      name: 'Frá nafni til formúlu — leikur',
-      steps: [{ clickRole: ['button', 'Frá nafni til formúlu'] }],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [
-          { css: '[role="group"][aria-label="Katjón"] button' },
-          { css: '[role="group"][aria-label="Anjón"] button' },
-        ],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Næsta nafn' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-      },
-    },
-    {
-      name: 'Frá nafni til formúlu — reyna aftur',
-      steps: [{ clickRole: ['button', 'Frá nafni til formúlu'] }],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [
-          { css: '[role="group"][aria-label="Katjón"] button' },
-          { css: '[role="group"][aria-label="Anjón"] button' },
-        ],
-        verdict: { css: '.feedback-panel p' },
+        answer: [{ css: NK_TRAY }],
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
-        viewports: ['android', 'iphone'],
+        advance: {
+          steps: [
+            { clickRole: ['button', 'Hreinsa'] },
+            { css: `${NK_TRAY}:text-is("natríum")` },
+            { css: `${NK_TRAY}:text-is("klóríð")` },
+            { wait: 450 },
+            NK_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [
+          [
+            { css: '[data-item-start]' },
+            { role: 'group', name: 'Tiltækir partar:' },
+            { role: 'button', name: 'Athuga' },
+          ],
+        ],
+        // On its side the name being built, the tray and Athuga are taller than the 340 px
+        // screen by about 30 px, so there the loop is held to "stays usable" only.
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      // Li⁺ with PO₄³⁻: the anion is not the one the name gives. What was set
+      // stays for Reyna aftur; O²⁻ and a second Li⁺ then make Li₂O.
+      name: 'Frá nafni til formúlu — leikur',
+      steps: [NK_FORMULA],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: NK_KATJON }, { css: NK_ANJON }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { css: `${NK_ANJON}:text-is("O²⁻")` },
+            { css: 'button[aria-label="Fleiri Li⁺"]' },
+            { wait: 450 },
+            NK_ATHUGA,
+            { wait: 450 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
   ],

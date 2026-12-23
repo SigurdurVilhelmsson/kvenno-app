@@ -345,28 +345,48 @@ describe('Stig 1', () => {
     expect(view.getByText('2/10')).toBeTruthy();
   });
 
+  /** Picks an option that is not the answer, or the cell for vetni, wrong for every element but one. */
+  function pickWrong(view: View) {
+    const radios = view.queryAllByRole('radio');
+    if (radios.length === 0) return pick(view);
+    const question = view.container.querySelector('#lotukerfid-question')!.textContent!;
+    const symbol = question.match(/táknið (\S+)\?/)![1];
+    const name = ELEMENTS.find((e) => e.symbol === symbol)!.name;
+    fireEvent.click(radios.find((radio) => radio.textContent !== name)!);
+  }
+
   it('Reyna aftur returns focus to what was answered on, and Athuga waits 400 ms', () => {
     const view = toPlay();
+    // A run has both kinds of question: seven answered on the table, three from options. The
+    // whole run is played, so neither kind is left to the order the questions happen to come in.
+    const seen = { table: 0, options: 0 };
     for (let i = 0; i < 10; i++) {
-      answer(view);
-      const retry = view.queryByRole('button', { name: 'Reyna aftur' });
-      if (!retry) {
-        next(view);
-        continue;
-      }
       const onTable = view.queryAllByRole('radio').length === 0;
       clock += 500;
-      press(retry);
-      expect(view.container.querySelector('.feedback-panel')).toBeNull();
-      if (onTable) expect(focused()?.hasAttribute('data-table-card')).toBe(true);
-      else expect(focused()?.querySelector('[role=radiogroup]')).not.toBeNull();
-      // A double tap on Reyna aftur would check the same answer and spend the second try.
-      pick(view);
-      fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-      expect(view.container.querySelector('.feedback-panel')).toBeNull();
-      return;
+      pickWrong(view);
+      press(view.getByRole('button', { name: 'Athuga' }));
+      const retry = view.queryByRole('button', { name: 'Reyna aftur' });
+      if (retry) {
+        seen[onTable ? 'table' : 'options'] += 1;
+        clock += 500;
+        press(retry);
+        expect(view.container.querySelector('.feedback-panel')).toBeNull();
+        // The table's card, or the group of options itself, which the question names.
+        if (onTable) expect(focused()?.hasAttribute('data-table-card')).toBe(true);
+        else expect(focused()?.getAttribute('role')).toBe('radiogroup');
+        // A double tap on Reyna aftur would check the same answer and spend the second try.
+        pickWrong(view);
+        fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+        expect(view.container.querySelector('.feedback-panel')).toBeNull();
+        clock += 400;
+        press(view.getByRole('button', { name: 'Athuga' }));
+        expect(view.container.querySelector('.feedback-panel')).not.toBeNull();
+      }
+      next(view);
     }
-    throw new Error('ten first tries and none wrong');
+    // Vetni is the one element its own cell is right for.
+    expect(seen.table).toBeGreaterThanOrEqual(6);
+    expect(seen.options).toBe(3);
   });
 
   it('opening the hint focuses the hint, not <body>', () => {
@@ -398,7 +418,7 @@ describe('Stig 1', () => {
       expect(prompt().textContent).toBe(before);
       // The hint did not open anew: focus is on what is answered on, not on the hint.
       if (onTable) expect(focused()?.hasAttribute('data-table-card')).toBe(true);
-      else expect(focused()?.querySelector('[role=radiogroup]')).not.toBeNull();
+      else expect(focused()?.getAttribute('role')).toBe('radiogroup');
       // Opened once, the button does not come back for this question.
       expect(view.queryByRole('button', { name: 'Vísbending' })).toBeNull();
       return;

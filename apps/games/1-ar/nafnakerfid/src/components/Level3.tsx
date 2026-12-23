@@ -1,48 +1,23 @@
-import {
-  useState,
-  useCallback,
-  useMemo,
-  useLayoutEffect,
-  useRef,
-  Fragment,
-  type ReactNode,
-} from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
 import {
-  focusTarget,
-  revealSpan,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-} from '@shared/utils';
+  FeedbackPanel,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  VerdictDetail,
+  usePracticeRun,
+} from '@shared/components';
+import { focusTarget, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
 import { type Compound } from '../data/compounds';
 import { type MorphemeKind } from '../data/naming';
+import { builderSlip } from '../utils/builderSlips';
 import { dropEarlyClicks } from '../utils/dropEarlyClicks';
+import { distanceTable, editDistance } from '../utils/editDistance';
 import { foldPrefixVowel } from '../utils/nameMatch';
 import { generateParts, selectCompounds, type NamePart } from '../utils/nameParts';
-
-/** Levenshtein table for `a` against `b`: cell [i][j] is the distance of their prefixes. */
-function distanceTable(a: string, b: string): number[][] {
-  const m = a.length;
-  const n = b.length;
-  const dp = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-    }
-  }
-  return dp;
-}
-
-/** Levenshtein edit distance — used to classify typo vs. conceptual error. */
-function editDistance(a: string, b: string): number {
-  return distanceTable(a, b)[a.length][b.length];
-}
 
 /**
  * The student's name aligned against the right one, one entry per character.
@@ -94,10 +69,9 @@ function renderDiff(userName: string, correctName: string): ReactNode {
 
 interface Level3Props {
   t: (key: string, fallback?: string) => string;
+  /** Called as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
-  onCorrectAnswer?: () => void;
-  onIncorrectAnswer?: () => void;
 }
 
 /**
@@ -138,162 +112,323 @@ export function ruleFor(c: Compound): string {
   return `Jónaefni: Málmur + málmleysingi-íð. Málmurinn heldur nafni sínu, málmleysinginn fær endinguna -íð (t.d. klór → klóríð). ${POLYATOMIC_CAVEAT}`;
 }
 
-export function Level3({ t, onComplete, onBack, onCorrectAnswer, onIncorrectAnswer }: Level3Props) {
-  const compounds = useMemo(selectCompounds, []);
-  const [idx, setIdx] = useState(0);
+/** The name the parts chosen spell, with its capital. */
+function nameOf(parts: NamePart[]): string {
+  const built = parts.map((p) => p.text).join('');
+  return built.charAt(0).toUpperCase() + built.slice(1);
+}
+
+/**
+ * Stig 3: ten formulas, each named by building the name from parts
+ * (`docs/game-ux-standard.md`, the practice loop).
+ *
+ * A wrong first `Athuga` is told the first thing wrong with the name built
+ * (`builderSlip`), never the name, and the parts stay where they are for
+ * `Reyna aftur`. The name, the rule behind it and how close the attempt came
+ * are printed once the answer is out: after a right name, or a second wrong one.
+ */
+export function Level3({ t, onComplete, onBack }: Level3Props) {
+  const title = `${t('levels.level3.name', 'Stig 3')}: ${t('levels.level3.title', 'Byggja nöfn')}`;
+  const [compounds, setCompounds] = useState(selectCompounds);
+  const run = usePracticeRun(compounds.length);
+  const { index, answered, done, total, correctCount } = run;
+  const compound = compounds[index];
+
+  // The parts dealt for this compound, in the order the tray shows them, and
+  // the ones moved into the name. A part taken back returns to its own place.
+  const [dealt, setDealt] = useState<NamePart[]>(() => generateParts(compounds[0]));
   const [selected, setSelected] = useState<NamePart[]>([]);
-  const [available, setAvailable] = useState<NamePart[]>(() => generateParts(compounds[0]));
-  // Compounds named right at the first "Athuga". A wrong check prints the
-  // right name ("Rétt nafn: …") before "Reyna aftur" is offered, so a name
-  // built after that has been shown is not counted (decision 1 (b)). It used
-  // to pay 10 points, less 2 a retry down to 5, and show the running total.
-  const [correctCount, setCorrectCount] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [attempts, setAttempts] = useState(0);
+  const available = dealt.filter((part) => !selected.some((s) => s.id === part.id));
+  const [retries, setRetries] = useState(0);
   const [rulesOpen, setRulesOpen] = useState(false);
 
-  const compound = compounds[idx];
-  const total = compounds.length;
-
-  const builtName = selected.map((p) => p.text).join('');
-  const displayName = builtName.charAt(0).toUpperCase() + builtName.slice(1);
-
-  // "Næsta efni" sits below the tray; on a phone the next formula would start
-  // above the viewport. The card is brought back and the formula focused. The
-  // old helper did this at any width whenever the card's top had gone above
-  // the viewport, and this screen has no sticky header, so `gap: 0` lands it
-  // exactly where that did on a desktop.
-  const formulaRef = useItemTop<HTMLDivElement>(idx, { anyWidth: true, gap: 0 });
-  const promptRef = useRef<HTMLDivElement>(null);
   const buildRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
-
-  // After Athuga (design P3): a phone shows as much as fits from the formula
-  // down to the buttons — the spent tray is hidden there, so the verdict sits
-  // right above them — and focus moves to the feedback, not to "Næsta efni".
-  useRevealAfterCommit(answered, () => ({
-    bottom: actionsRef.current,
-    tops: [promptRef.current, buildRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // "Næsta efni" and "Reyna aftur" ignore a press within 400 ms of appearing,
-  // so a second tap on "Athuga" cannot skip the feedback.
-  const armed = useArmedAfter(400, `${idx}:${answered}`);
-
-  // "Reyna aftur" brings the tray back: focus moves to the (now empty) name
-  // being built, and a phone shows it with the tray and the buttons.
-  const [retries, setRetries] = useState(0);
-  const shownRetries = useRef(retries);
+  const trayRef = useRef<HTMLDivElement>(null);
+  // A part moves between the tray and the name when it is pressed, so the
+  // button pressed is gone and focus would fall to the page. It goes to the
+  // part that took its place, or to the name when there is none.
+  const refocus = useRef<{ box: 'tray' | 'build'; at: number } | null>(null);
   useLayoutEffect(() => {
-    if (shownRetries.current === retries) return;
-    shownRetries.current = retries;
-    revealSpan(actionsRef.current, [buildRef.current]);
-    focusTarget(buildRef.current);
-  }, [retries]);
+    const want = refocus.current;
+    refocus.current = null;
+    if (!want) return;
+    const box = want.box === 'tray' ? trayRef.current : buildRef.current;
+    const buttons = box?.querySelectorAll<HTMLButtonElement>('button') ?? [];
+    focusTarget(buttons[Math.min(want.at, buttons.length - 1)] ?? buildRef.current);
+  }, [selected]);
+  const wide = useIsWide();
+  useScreenTop(done ? 'done' : 'play', { anyWidth: true });
 
-  const selectPart = useCallback(
-    (part: NamePart) => {
-      if (answered) return;
-      setSelected((prev) => [...prev, part]);
-      setAvailable((prev) => prev.filter((p) => p.id !== part.id));
-    },
-    [answered]
-  );
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
-  const removePart = useCallback(
-    (part: NamePart) => {
-      if (answered) return;
-      setSelected((prev) => prev.filter((p) => p.id !== part.id));
-      setAvailable((prev) => [...prev, part]);
-    },
-    [answered]
-  );
+  // A tap that lands on a fresh verdict is the second half of a double tap on
+  // `Athuga`, and must not fold "Af hverju?" shut unread.
+  const armed = useArmedAfter(400, run.armKey);
 
-  const handleCheck = useCallback(() => {
-    // The game prints `tetraoxíð`, but the textbook lets a student keep the
-    // prefix vowel or drop it, and Level 2 accepts both (decision 37).
-    const correct =
-      foldPrefixVowel(displayName.toLowerCase()) === foldPrefixVowel(compound.name.toLowerCase());
-    setIsCorrect(correct);
-    setAnswered(true);
-    setAttempts((prev) => prev + 1);
-    if (correct) {
-      if (attempts === 0) setCorrectCount((prev) => prev + 1);
-      onCorrectAnswer?.();
-    } else {
-      onIncorrectAnswer?.();
-    }
-  }, [displayName, compound.name, attempts, onCorrectAnswer, onIncorrectAnswer]);
-
-  const handleReset = useCallback(() => {
+  const deal = (c: Compound) => {
     setSelected([]);
-    setAvailable(generateParts(compound));
-    if (answered && !isCorrect) setAnswered(false);
-  }, [compound, answered, isCorrect]);
+    setDealt(generateParts(c));
+  };
 
-  const handleNext = useCallback(() => {
-    if (idx + 1 >= total) {
-      onComplete(correctCount, total);
-      return;
-    }
-    const next = idx + 1;
-    setIdx(next);
+  const selectPart = (part: NamePart) => {
+    if (answered) return;
+    refocus.current = { box: 'tray', at: available.indexOf(part) };
+    setSelected((prev) => [...prev, part]);
+  };
+
+  const removePart = (part: NamePart) => {
+    if (answered) return;
+    refocus.current = { box: 'build', at: selected.indexOf(part) };
+    setSelected((prev) => prev.filter((p) => p.id !== part.id));
+  };
+
+  // `Hreinsa` puts every part back in the tray as it was dealt.
+  const clear = () => {
+    refocus.current = { box: 'tray', at: 0 };
     setSelected([]);
-    setAvailable(generateParts(compounds[next]));
-    setAnswered(false);
-    setAttempts(0);
-  }, [idx, total, compounds, correctCount, onComplete]);
+  };
+
+  const displayName = nameOf(selected);
+  // The game prints `tetraoxíð`, but the textbook lets a student keep the
+  // prefix vowel or drop it, and Stig 2 accepts both (decision 37).
+  const isRight =
+    foldPrefixVowel(displayName.toLowerCase()) === foldPrefixVowel(compound.name.toLowerCase());
+
+  if (done) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
+        <ResultScreen
+          title={title}
+          correct={correctCount}
+          total={total}
+          onMenu={onBack}
+          onAgain={() => {
+            const next = selectCompounds();
+            setCompounds(next);
+            deal(next[0]);
+            run.restart();
+          }}
+        />
+      </div>
+    );
+  }
+
+  // The name and its rule are out once the name was right or tried twice.
+  const out = answered && (run.isRight || run.showAnswer);
+  const explanation = run.isRight
+    ? `${compound.name}. ${ruleFor(compound)}`
+    : run.showAnswer
+      ? `Rétt nafn: ${compound.name}. ${ruleFor(compound)}`
+      : builderSlip(compound, selected);
+  const near =
+    answered &&
+    run.showAnswer &&
+    !run.isRight &&
+    selected.length > 0 &&
+    editDistance(displayName.toLowerCase(), compound.name.toLowerCase()) <= 3;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-3 sm:p-4">
-      <div className="max-w-lg mx-auto">
-        {/* Header. On a phone the counter reads on one line ("1/10 Efni"). No
-            running score (decision 1 (b)); the count is on the menu after. */}
-        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-4 phone:py-2 phone:mb-3">
-          <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
-            <button
-              onClick={onBack}
-              className="whitespace-nowrap text-warm-500 hover:text-warm-700 font-semibold text-sm pointer-coarse:py-3 pointer-coarse:-my-3 pointer-coarse:px-2 pointer-coarse:-mx-2"
-            >
-              {t('common.back', 'Til baka')}
-            </button>
-            <h1 className="whitespace-nowrap text-base sm:text-lg font-bold text-warm-800">
-              {t('level3.ui.title', 'Byggja nöfn')}
-            </h1>
-            <div className="flex gap-3 text-center">
-              <div className="phone:flex phone:items-baseline phone:gap-1">
-                <div className="text-lg font-bold text-warm-700">
-                  {idx + 1}/{total}
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
+      <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
+        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total }} />
+
+        <div className="rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+          <PracticeFrame
+            itemKey={String(index)}
+            answered={answered}
+            retries={retries}
+            retryFocus={() => buildRef.current}
+            prompt={
+              <div className="text-center">
+                <p className="text-sm font-bold text-warm-700">Hvað heitir efnið?</p>
+                <p className="font-mono text-4xl font-bold text-warm-800 phone:text-3xl">
+                  {compound.formula}
+                </p>
+                {/* What can be said before the name is built; the charge or ion
+                    behind it comes with the answer (decision 38 (a)). */}
+                {compound.observable && (
+                  <p className="mt-1 text-xs text-warm-600">{compound.observable}</p>
+                )}
+              </div>
+            }
+            control={
+              <div className="space-y-3 phone:space-y-2">
+                <div>
+                  <div className="mb-1 flex items-end justify-between gap-2">
+                    <span id="nk-l3-build" className="text-xs text-warm-600">
+                      {t('level3.ui.yourName', 'Þitt nafn:')}
+                    </span>
+                    {/* The game's own control: it empties the name being built. */}
+                    <button
+                      type="button"
+                      onClick={clear}
+                      disabled={answered || selected.length === 0}
+                      className="rounded-lg bg-warm-200 px-3 py-1 text-xs font-bold text-warm-700 transition-colors hover:bg-warm-300 disabled:opacity-50 pointer-coarse:py-2"
+                    >
+                      {t('level3.ui.clear', 'Hreinsa')}
+                    </button>
+                  </div>
+                  <div
+                    ref={buildRef}
+                    role="group"
+                    aria-labelledby="nk-l3-build"
+                    className={`flex min-h-14 flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 phone:p-2 ${
+                      answered
+                        ? 'border-warm-300 bg-warm-50'
+                        : 'border-kvenno-orange/40 bg-orange-50'
+                    }`}
+                  >
+                    {selected.length === 0 ? (
+                      <span className="text-sm text-warm-500">
+                        {t('level3.ui.selectParts', 'Veldu parta hér að neðan...')}
+                      </span>
+                    ) : (
+                      selected.map((part) => (
+                        <button
+                          type="button"
+                          key={part.id}
+                          onClick={() => removePart(part)}
+                          disabled={answered}
+                          aria-label={`Fjarlægja ${part.text.trim()}`}
+                          className="min-h-[44px] rounded-lg bg-kvenno-orange px-4 py-2.5 text-sm font-medium text-white outline-none transition-colors hover:bg-kvenno-orange-600 focus-visible:ring-2 focus-visible:ring-kvenno-orange-600 focus-visible:ring-offset-1 disabled:opacity-70"
+                        >
+                          {part.text}
+                          {!answered && (
+                            <span aria-hidden="true" className="ml-1.5 text-orange-200">
+                              x
+                            </span>
+                          )}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                  {/* A line break, if the built name needs one, goes between two
+                      parts rather than at an arbitrary letter. */}
+                  <p
+                    className="mt-2 text-center text-lg font-bold text-warm-800 sm:text-xl phone:mt-1"
+                    aria-live="polite"
+                  >
+                    {selected.length === 0
+                      ? '???'
+                      : selected.map((part, i) => (
+                          <Fragment key={part.id}>
+                            {i > 0 && <wbr />}
+                            {i === 0
+                              ? part.text.charAt(0).toUpperCase() + part.text.slice(1)
+                              : part.text}
+                          </Fragment>
+                        ))}
+                  </p>
                 </div>
-                <div className="text-[10px] pointer-coarse:text-xs text-warm-500">
-                  {t('level3.ui.compounds', 'Efni')}
+
+                {/* The tray. Once checked its parts are closed, and on a phone it
+                    gives its place to the verdict and the buttons; "Reyna aftur"
+                    brings it back. */}
+                <div className={answered ? 'phone:hidden' : undefined}>
+                  <div id="nk-l3-tray" className="mb-1 text-xs text-warm-600">
+                    {t('level3.ui.availableParts', 'Tiltækir partar:')}
+                  </div>
+                  <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-warm-600 pointer-coarse:text-xs">
+                    <span className="flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-blue-200" /> forskeyti
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-warm-200" /> frumefni
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-purple-200" />{' '}
+                      fjölatóma jón
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-200" /> hleðsla
+                    </span>
+                  </div>
+                  <div
+                    ref={trayRef}
+                    role="group"
+                    aria-labelledby="nk-l3-tray"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {available.map((part) => (
+                      <button
+                        type="button"
+                        key={part.id}
+                        onClick={() => selectPart(part)}
+                        disabled={answered}
+                        className={`min-h-[44px] rounded-lg px-4 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${KIND_STYLES[part.kind]}`}
+                      >
+                        {part.text}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-          <div className="mt-3 h-2 bg-warm-200 rounded-full overflow-hidden phone:mt-2 phone:h-1.5">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-500"
-              style={{ width: `${((idx + (answered ? 1 : 0)) / total) * 100}%` }}
-            />
-          </div>
+            }
+            verdict={
+              answered ? (
+                <div className="space-y-2" onClickCapture={dropEarlyClicks(armed)}>
+                  <FeedbackPanel
+                    key={`${index}-${run.attempts}`}
+                    feedback={{ isCorrect: run.isRight, explanation }}
+                    config={{ showExplanation: true }}
+                  />
+                  {out && compound.why && <VerdictDetail>{compound.why}</VerdictDetail>}
+                  {near && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+                      <p className="mb-1 font-semibold text-amber-800">Þú varst nálægt:</p>
+                      <p className="font-mono text-base">
+                        Þú skrifaðir: <span>{renderDiff(displayName, compound.name)}</span>
+                      </p>
+                      <p className="font-mono text-base">
+                        Rétt: <span className="text-green-700">{compound.name}</span>
+                      </p>
+                      <p className="mt-2 text-xs text-amber-800">
+                        Rautt sýnir stafina sem eru ólíkir í nöfnunum tveimur.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : null
+            }
+            actions={
+              <PracticeActions
+                run={run}
+                onCheck={() => run.check(isRight)}
+                onRetry={() => {
+                  run.retry();
+                  setRetries((n) => n + 1);
+                }}
+                onNext={() => {
+                  if (!run.isLast) deal(compounds[index + 1]);
+                  run.next();
+                }}
+                canCheck={selected.length > 0}
+              />
+            }
+          />
         </div>
 
-        {/* Collapsible naming rules */}
-        <button
-          onClick={() => setRulesOpen((prev) => !prev)}
-          className="w-full bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-left text-sm phone:mb-3"
-        >
-          <div className="flex justify-between items-center">
+        {/* The rules, kept under the buttons so the formula comes first. */}
+        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 text-sm phone:mt-3">
+          <button
+            type="button"
+            onClick={() => setRulesOpen((prev) => !prev)}
+            aria-expanded={rulesOpen}
+            className="flex w-full items-center justify-between p-3 text-left"
+          >
             <span className="font-bold text-blue-800">
               {t('level3.ui.namingRules', 'Nafnareglur')}
             </span>
-            <span className="text-blue-500">{rulesOpen ? '−' : '+'}</span>
-          </div>
+            <span aria-hidden="true" className="text-blue-600">
+              {rulesOpen ? '−' : '+'}
+            </span>
+          </button>
           {rulesOpen && (
-            <ul className="mt-2 space-y-1 text-warm-700">
+            <ul className="space-y-1 px-3 pb-3 text-warm-700">
               <li>
                 <strong>Jónaefni:</strong> Málmur + málmleysingi-íð (NaCl = Natríumklóríð)
               </li>
@@ -304,7 +439,7 @@ export function Level3({ t, onComplete, onBack, onCorrectAnswer, onIncorrectAnsw
                 <strong>Breytileg hleðsla:</strong> Málmur(tala) + -íð (Fe₂O₃ = Járn(III)oxíð)
               </li>
               <li>
-                {/* Levels 1 and 2 teach súlfat, nítrat, karbónat and hýdroxíð; the
+                {/* Stig 1 and 2 teach súlfat, nítrat, karbónat and hýdroxíð; the
                     pool also holds these four, which the line under the formula
                     used to name before the answer (decision 38 (a)). */}
                 <strong>Fjölatóma jónir:</strong> halda föstu nafni (K₂SO₄ = Kalíumsúlfat). Einnig
@@ -321,206 +456,7 @@ export function Level3({ t, onComplete, onBack, onCorrectAnswer, onIncorrectAnsw
               </li>
             </ul>
           )}
-        </button>
-
-        {/* Formula display */}
-        <div
-          ref={formulaRef}
-          className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3"
-        >
-          <div ref={promptRef} data-item-start className="text-center mb-4 phone:mb-2">
-            <div className="text-xs text-warm-500 mb-1">
-              {t('level3.ui.formulaLabel', 'Efnaformúla:')}
-            </div>
-            <div className="text-4xl font-mono font-bold text-warm-800">{compound.formula}</div>
-            {/* What can be said before the name is built, and once it is checked,
-                the charge or ion behind it (decision 38 (a)). */}
-            {compound.observable && (
-              <div className="text-xs text-warm-500 mt-1">{compound.observable}</div>
-            )}
-            {answered && compound.why && (
-              <div className="text-xs text-warm-500 mt-1">{compound.why}</div>
-            )}
-          </div>
-
-          {/* Build area */}
-          <div className="mb-4 phone:mb-3">
-            <div className="text-xs text-warm-600 mb-1">
-              {t('level3.ui.yourName', 'Þitt nafn:')}
-            </div>
-            <div
-              ref={buildRef}
-              className={`min-h-14 p-3 rounded-xl border-2 border-dashed flex flex-wrap gap-2 items-center justify-center ${
-                answered
-                  ? isCorrect
-                    ? 'border-green-400 bg-green-50'
-                    : 'border-red-400 bg-red-50'
-                  : 'border-kvenno-orange/40 bg-orange-50'
-              }`}
-            >
-              {selected.length === 0 ? (
-                <span className="text-warm-400 text-sm">
-                  {t('level3.ui.selectParts', 'Veldu parta hér að neðan...')}
-                </span>
-              ) : (
-                selected.map((part) => (
-                  <button
-                    key={part.id}
-                    onClick={() => removePart(part)}
-                    disabled={answered}
-                    className="px-4 py-2.5 min-h-[44px] bg-kvenno-orange text-white rounded-lg text-sm font-medium hover:bg-kvenno-orange-600 transition-colors disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-kvenno-orange-600 focus-visible:ring-offset-1"
-                  >
-                    {part.text}
-                    {!answered && <span className="ml-1.5 text-orange-200">x</span>}
-                  </button>
-                ))
-              )}
-            </div>
-            {/* A line break, if the built name needs one, goes between two
-                parts rather than at an arbitrary letter. */}
-            <div className="text-center mt-2 text-lg sm:text-xl font-bold text-warm-800">
-              {selected.length === 0
-                ? '???'
-                : selected.map((part, i) => (
-                    <Fragment key={part.id}>
-                      {i > 0 && <wbr />}
-                      {i === 0 ? part.text.charAt(0).toUpperCase() + part.text.slice(1) : part.text}
-                    </Fragment>
-                  ))}
-            </div>
-          </div>
-
-          {/* Feedback: the region focus moves to after Athuga (P3). FeedbackPanel
-              is itself role=alert and announces the verdict. On a phone the
-              page moves to show it, so a tap in its first 400 ms is the second
-              half of a double tap on "Athuga", and is dropped. */}
-          {answered && (
-            <div
-              ref={feedbackRef}
-              role="group"
-              tabIndex={-1}
-              className="mb-4 space-y-2 phone:mb-3"
-              // A second tap on "Athuga" must not fold 'Af hverju?' shut unread.
-              onClickCapture={dropEarlyClicks(armed)}
-            >
-              <FeedbackPanel
-                feedback={{
-                  isCorrect,
-                  explanation: isCorrect
-                    ? `${compound.name} — ${ruleFor(compound)}`
-                    : `Rétt nafn: ${compound.name}. ${ruleFor(compound)}`,
-                }}
-                config={{ showExplanation: true }}
-              />
-              {!isCorrect &&
-                displayName.length > 0 &&
-                editDistance(displayName.toLowerCase(), compound.name.toLowerCase()) <= 3 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm">
-                    <p className="text-amber-800 font-semibold mb-1">Þú varst nálægt:</p>
-                    <p className="font-mono text-base">
-                      Þú skrifaðir: <span>{renderDiff(displayName, compound.name)}</span>
-                    </p>
-                    <p className="font-mono text-base">
-                      Rétt: <span className="text-green-700">{compound.name}</span>
-                    </p>
-                    <p className="text-amber-700 text-xs mt-2">
-                      Rautt sýnir stafina sem eru ólíkir í nöfnunum tveimur.
-                    </p>
-                  </div>
-                )}
-            </div>
-          )}
-
-          {/* Available parts. Once answered they are all disabled, and on a phone
-              the tray gives its place to the feedback and the buttons below;
-              "Reyna aftur" brings it back. */}
-          <div className={answered ? 'phone:hidden' : undefined}>
-            <div className="text-xs text-warm-600 mb-1">
-              {t('level3.ui.availableParts', 'Tiltækir partar:')}
-            </div>
-            <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] pointer-coarse:text-xs text-warm-500">
-              <span className="flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-blue-200" /> forskeyti
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-warm-200" /> frumefni
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-purple-200" /> fjölatóma jón
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-200" /> hleðsla
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {available.map((part) => (
-                <button
-                  key={part.id}
-                  onClick={() => selectPart(part)}
-                  disabled={answered}
-                  className={`px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${KIND_STYLES[part.kind]}`}
-                >
-                  {part.text}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
-
-        {/* Action buttons. Each is its own keyed element: "Athuga" never turns
-            into "Næsta efni" in place, which a double tap would then press. */}
-        <div ref={actionsRef} className="flex gap-3">
-          {!answered ? (
-            <>
-              <button
-                key="clear"
-                onClick={handleReset}
-                className="flex-1 bg-warm-200 hover:bg-warm-300 text-warm-700 font-bold py-3 rounded-xl transition-colors"
-              >
-                {t('level3.ui.clear', 'Hreinsa')}
-              </button>
-              <button
-                key="check"
-                onClick={handleCheck}
-                disabled={selected.length === 0}
-                className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {t('level3.ui.check', 'Athuga')}
-              </button>
-            </>
-          ) : (
-            <>
-              {!isCorrect && (
-                <button
-                  key="retry"
-                  onClick={armed(() => {
-                    handleReset();
-                    setRetries((n) => n + 1);
-                  })}
-                  className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded-xl transition-colors"
-                >
-                  {t('common.retry', 'Reyna aftur')}
-                </button>
-              )}
-              <button
-                key="next"
-                onClick={armed(handleNext)}
-                className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                {idx + 1 < total
-                  ? t('level3.ui.nextCompound', 'Næsta efni') + ' \u2192'
-                  : t('level3.ui.seeResults', 'Sjá niðurstöður')}
-              </button>
-            </>
-          )}
-        </div>
-
-        <button
-          onClick={onBack}
-          className="mt-4 w-full text-warm-500 hover:text-warm-700 font-semibold py-2 text-sm pointer-coarse:py-3"
-        >
-          {t('level3.ui.backToMenu', 'Til baka í valmynd')}
-        </button>
       </div>
     </div>
   );
