@@ -1196,8 +1196,8 @@ vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the 
 - [ ] **The sign of ΔH is asked for**, and the percentage is taken by size with either sign.
 - [ ] **The open-beaker prediction** gives away part of the report's discussion of error. Say if it
       should go.
-- [ ] **Left out:** the worksheet's first part (the hand warmer), and a third run, NaOH(s) into
-      acid, that would make Hess's law at the bench.
+- [ ] **Left out:** the worksheet's first part (the hand warmer). The runs with acid that make
+      Hess's law at the bench were built the same day as a card of their own (C38).
 
 **Hand checks**
 
@@ -2133,6 +2133,70 @@ lengstu keðjunni.`, `Frá hvorum enda er keðjan númeruð?`, `Hvað heitir sam
 - [x] **Every section of Lífræn nafnagift starts at the top of the page on a laptop too**, the
       standard's rule since C36. Stig 3 opened from the bottom of the menu began with its heading
       above the screen. The desktop comparison reports the scroll position; it is meant.
+
+### C38. Tvær leiðir: Hess's law at the bench, with NaOH and saltsýra (2026-12-22)
+
+The card after Varmabekkurinn on Lögmál Hess's menu. The same 4,10 g of NaOH reaches the same salt
+solution by two routes: dissolved in water (hvarf 1, taken from Varmabekkurinn) and then neutralised
+with 60 mL of 2,0 M saltsýra (hvarf 2), or straight into the water and acid (hvarf 3). The student
+measures hvarf 2, says from the law what hvarf 3 must give, measures hvarf 3 and compares. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **It goes beyond the worksheet.** Tilraun 1 dissolves NaOH and NH₄NO₃ and has no run with
+      acid. This is the usual school experiment for the law, added because the course teaches the
+      law in the same three weeks. Say if it should go, or if the class should do it too.
+- [ ] **The readings are invented.** Hvarf 2: 103,70 g of solution and 61,90 g of acid, 21,4 °C
+      rising to 28,4 °C. Hvarf 3: 161,50 g of diluted acid and 4,10 g of NaOH, 21,6 °C rising to
+      33,6 °C. They come from table values (−55,83 kJ/mól for H⁺ + OH⁻ → H₂O, from the book's
+      formation enthalpies, and the worksheet's −44,27) less the heat an open beaker passes to the
+      room: 8 % where the solid dissolves, 4 % where two solutions are mixed. So the measured values
+      are −40,7, −53,7 and −92,1 kJ/mól, the sum of the two steps is −94,4, and the direct route is
+      2,4 % short of it. Say if a class's two routes usually land closer or further apart.
+- [ ] **The acid:** 60 mL of 2,0 M, the strength Tilraun 3 of the same course uses, taken as
+      1,03 g/mL. It is in excess (0,12 mól against 0,1025 mól of NaOH).
+- [ ] **ΔH is per mole of NaOH on all three**, and hvarf 2 is written as the net ionic equation
+      `H⁺(aq) + OH⁻(aq) → H₂O(l)`, as Siggi's H⁺ ruling has it.
+- [ ] **`Munur` is the direct route against the sum of the two steps**, not against a table value,
+      and either may be the base (−2,4 or −2,5 %). The table value, −100,1 kJ/mól, is named only
+      on the result screen.
+- [ ] **The second prediction** (will hvarf 3 warm by the sum of the two steps' 14,9 °C?) has
+      `Minna en 14,9 °C` as its outcome, because hvarf 1 warmed 103,70 g and hvarf 3 warms
+      165,60 g. Say if this is a trap worth setting.
+
+**Wording to read**
+
+- [ ] **The name `Tvær leiðir`**, the card's subtitle `Lögmál Hess með NaOH og saltsýru` and its
+      description, and `Leið A` and `Leið B` for the two routes.
+- [ ] **The lab-action labels:** `Vigta bikarglasið með NaOH-lausninni`, `Vigta saltsýruna`,
+      `Mæla hitastig lausnarinnar`, `Setja vatnið og saltsýruna í bikarglasið og vigta`,
+      `Vigta NaOH`, `Mæla hitastig sýrunnar`.
+- [ ] **`þynnta sýran`** for the water and acid together before the NaOH goes in.
+- [ ] **The two predictions and their explanations**, the task lines, the hints and the worked
+      answers, and the closing line on the result screen about the table value.
+- [ ] **The row heading `Hvarf 1 + hvarf 2`** in `Úrvinnsla`, and the dash that marks a cell that
+      does not apply.
+
+**Also changed**
+
+- [ ] **Varmabekkurinn's beaker is drawn to its marks**: 100 mL now stands at the 100 mL line, where
+      it stood at the 200 mL line. The desktop comparison reports it; it is meant.
+- [x] **A field's unit broke inside the word** (`kJ/mó` over `l`) at 360 px in a font wider than
+      Inter, on every bench with a `kJ/mól` field. The shared `LabField` keeps the unit on one
+      line now; in Inter nothing moves.
+- [x] **Every section of Lögmál Hess starts at the top of the page on a laptop too**, the
+      standard's rule since C36. The menu is taller than a laptop screen, so a section opened from
+      its lower cards kept the menu's scroll and began with its title bar above the screen. The
+      desktop comparison reports the scroll position; it is meant. The way back to the menu is
+      unchanged.
+
+**Hand checks**
+
+- [ ] Play it on a phone and on a school laptop (1366 by 768), above all the `ΔH₃` item, which shows
+      the three equations and the picture of the two routes above one field.
+- [ ] With a screen reader: the picture of the two routes reads its three values, or says which is
+      not measured yet; the two bars read as a comparison without the number for hvarf 3.
 
 ## D. Work that needs no ruling
 

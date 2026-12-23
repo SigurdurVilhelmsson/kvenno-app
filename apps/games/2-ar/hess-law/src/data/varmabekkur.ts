@@ -120,7 +120,7 @@ export const SERIES_TIMES = [30, 60, 90, 120, 150, 180] as const;
  * How far along the change the solution is at each of those times: it climbs to
  * the extreme while the salt dissolves and then drifts back toward the room.
  */
-const SERIES_SHAPE = [0.52, 0.86, 1, 0.99, 0.96, 0.93] as const;
+export const SERIES_SHAPE = [0.52, 0.86, 1, 0.99, 0.96, 0.93] as const;
 
 export interface Reading {
   /** Seconds after the salt went in; 0 is the reading before it. */

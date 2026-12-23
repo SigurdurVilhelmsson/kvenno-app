@@ -8,9 +8,9 @@ how equations combine to reach a target, and how ΔH°rxn follows from formation
 
 ## Structure
 
-Three levels, none gated, each picked from the menu, and three cards beside them: Kanna, which
-opens the menu, Varmamælingar og tengjaorka and the bench Varmabekkurinn, each described further
-down.
+Three levels, none gated, each picked from the menu, and four cards beside them: Kanna, which
+opens the menu, Varmamælingar og tengjaorka and the two benches, Varmabekkurinn and Tvær leiðir,
+each described further down.
 
 | Stig | Menu name              | What it asks                                                                               |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------ |
@@ -211,7 +211,55 @@ salt, and three predictions that are never counted. It ends `N af M rétt` and c
 - **Words.** The worksheet says `mólarleysnivarmi` and `hvarfvarmi`; the game says
   `upplausnarvermi`, the book's word, and names the worksheet's once. `docs/REVIEW-QUEUE.md` C30.
 - **Left out:** the worksheet's first part (the hand warmer), which is a discovery task for the
-  class, and a third run that would make Hess's law at the bench (NaOH(s) into acid).
+  class. The runs with acid that make Hess's law at the bench are the next card, Tvær leiðir.
+- **The beaker is drawn to its marks.** `BeakerView` takes the `volume` in the beaker and draws the
+  surface at that mark, so 100 mL stands at the 100 mL line. Until Tvær leiðir it stood at the
+  200 mL line whatever was in it.
+
+## Tvær leiðir (2026-12-22)
+
+The card after Varmabekkurinn, `Tilraun`: Hess's law at the bench, with the same 4,10 g of NaOH.
+Leið A is two steps, hvarf 1 (NaOH dissolved in 100 mL of water, which is Varmabekkurinn's first
+run and stands on the `Mæliblað` from the start) and hvarf 2 (that solution neutralised with 60 mL
+of 2,0 M saltsýra). Leið B is hvarf 3: the solid straight into the same water and acid. Eight
+counted items and two predictions that are never counted. It ends `N af M rétt` and completes no
+level.
+
+- **It goes beyond the worksheet.** Tilraun 1 dissolves NaOH and NH₄NO₃ and stops; the two runs
+  with acid are this game's addition, the usual school experiment for the law. The constants, the
+  table's columns and the working-out are still the worksheet's, taken from `data/varmabekkur.ts`.
+- **The order is the point.** The student measures hvarf 2, then adds its ΔH to hvarf 1's to say
+  what hvarf 3 must give (`ΔH₃`, asked with the three equations and the picture of the two routes
+  on screen), and only then measures hvarf 3 and takes the difference in per cent. Nothing on
+  screen prints a number the student is about to be asked for: the second prediction's reveal is
+  two bars to scale, with the sum's number and none for hvarf 3.
+- **The readings are invented, from table values.** Hvarf 2 from the book's formation enthalpies
+  (H⁺ + OH⁻ → H₂O, −55,83 kJ/mól, `reactionEnthalpy` in `@shared/data/thermo`), hvarf 3 from that
+  plus the worksheet's −44,27, since vermi is a state function. What makes the routes differ a
+  little is the heat that passes to the room, in two assumed numbers: 8 % where a solid dissolves
+  (`HEAT_EXCHANGED`, as on Varmabekkurinn) and 4 % where two solutions are mixed and the highest
+  temperature is the first one read (`MIX_EXCHANGED`). With one share for all three runs the two
+  routes would agree to the digit, which no bench does. The measured values come out −40,7, −53,7
+  and −92,1 kJ/mól, so the sum is −94,4 and the direct route is 2,4 % short of it.
+- **Other assumptions:** the 60 mL of acid weigh 61,90 g (2,0 M saltsýra is about 1,03 g/mL), and
+  both solutions end at 165,60 g, so the routes end in the same beaker. The acid is in excess
+  (0,12 mól against 0,1025), and the enthalpy items give both amounts and hint at the wrong one.
+- **Grading** is the same 2 % on worked-out values. `ΔH₃` names the difference, the mean and one
+  step taken alone. `Munur` is right within 0,05 of a percentage point, on either value as the
+  base: a looser window would take half of a 2,4 % difference for the answer.
+- **Per mole of NaOH throughout.** Hvarf 2 is written as the net ionic equation, and its ΔH is per
+  mole of the NaOH that reacts, so the three values add.
+- **Each ΔH is printed once on the `ΔH₃` item**, by the picture of the two routes. The list above
+  it names the three reactions and no values: with both, `Athuga` was off a 360 by 640 phone and
+  the verdict half off a laptop. On the last item the picture stands first, so the two numbers
+  and the formula are next to the field.
+- `tvaer-leidir.test.ts` redoes every number from what the screen prints and holds each wrong
+  method to its hint; `tvaer-leidir-screen.test.tsx` plays the screen. Drafted wording and the
+  rulings: `docs/REVIEW-QUEUE.md` C38.
+
+**Every section starts at the top of the page at any width (2026-12-22).** The menu is taller
+than a laptop screen, and a section opened from its lower cards kept the menu's scroll, its title
+bar above the screen (`anyWidth` on the app's `useScreenTop`; `section-hosts.test.tsx`).
 
 ## Open
 
