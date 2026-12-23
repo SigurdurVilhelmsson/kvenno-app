@@ -15,6 +15,7 @@ import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
   shuffleArray,
+  useArmedSince,
   useIsWide,
   useScreenTop,
 } from '@shared/utils';
@@ -194,6 +195,11 @@ export function Level2({
   // The intro, the practice and the result each replace the screen: it opens
   // at its heading. A new problem is brought up by the frame below.
   useScreenTop(showIntro ? 'intro' : done ? 'done' : 'play', { anyWidth: true });
+
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
 
   // The run is recorded as its result screen opens; there is no button to finish.
   const report = useRef(onComplete);
@@ -692,7 +698,7 @@ export function Level2({
                     onKeyDown={(e) => {
                       if (e.key !== 'Enter') return;
                       e.preventDefault();
-                      handleCheck();
+                      afterRetry.guard(handleCheck)();
                     }}
                     enterKeyHint="done"
                     placeholder="Sláðu inn svar"
@@ -719,6 +725,7 @@ export function Level2({
               run={run}
               onCheck={handleCheck}
               onRetry={() => {
+                afterRetry.mark();
                 run.retry();
                 setRetries((n) => n + 1);
               }}

@@ -208,13 +208,16 @@ describe('Stig 2', () => {
     expect(focused()?.textContent).toMatch(/Samhengi/);
   });
 
-  it('returns focus to the value after Reyna aftur when the chain was right', () => {
+  it('returns focus to the value after Reyna aftur when the chain was right, and Enter there waits 400 ms', () => {
     render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     press(button('Byrja'));
     answerLevel2('999');
     later();
     press(button('Reyna aftur'));
     expect(focused()).toBe(screen.getByPlaceholderText('Sláðu inn svar'));
+    // The second Enter of a double press lands in the field, on the same wrong value.
+    fireEvent.keyDown(screen.getByPlaceholderText('Sláðu inn svar'), { key: 'Enter' });
+    expect(document.querySelector('.feedback-panel')).toBeNull();
     // And the second try is read: the right value now counts.
     const first = level2Problems[0];
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), {

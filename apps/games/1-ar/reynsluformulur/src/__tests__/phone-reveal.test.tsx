@@ -526,6 +526,22 @@ describe('Æfa', () => {
     expect(verdictGroup()).toBeTruthy();
   });
 
+  it('Enter in the wrong field within 400 ms of `Reyna aftur` checks nothing', () => {
+    render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    oneWrong();
+    later();
+    fireEvent.click(button('Reyna aftur'));
+    expect(focused()).toBe(field(second));
+
+    // The second Enter of a double press lands in the last field, on the same wrong number.
+    fireEvent.keyDown(field(second), { key: 'Enter' });
+    expect(verdictGroup()).toBeNull();
+
+    later();
+    fireEvent.keyDown(field(second), { key: 'Enter' });
+    expect(verdictGroup()?.textContent).toContain('Rangt');
+  });
+
   it('Enter does not check while a field is empty', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.change(field(first), { target: { value: '0' } });
@@ -620,6 +636,22 @@ describe('Beita', () => {
 
     later();
     fireEvent.click(button('Athuga'));
+    expect(verdictGroup()?.textContent).toContain('Sameindaformúlan er');
+  });
+
+  it('Enter in the field within 400 ms of `Reyna aftur` checks nothing', () => {
+    open();
+    answer('3');
+    later();
+    fireEvent.click(button('Reyna aftur'));
+    const input = screen.getByLabelText('n =');
+
+    // The second Enter of a double press lands in the field, on the same wrong answer.
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(verdictGroup()).toBeNull();
+
+    later();
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(verdictGroup()?.textContent).toContain('Sameindaformúlan er');
   });
 

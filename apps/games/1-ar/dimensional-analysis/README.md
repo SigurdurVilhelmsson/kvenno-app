@@ -47,6 +47,10 @@ right value did not change, with the one exception named under Stig 3. What did:
 - **Every practice loop is `usePracticeRun`, `PracticeActions` and the shared `PracticeFrame`:**
   `Athuga`, and after a wrong first try `Reyna aftur` beside `Næsta`. A right second try counts. A
   first wrong verdict gives a reason and never the answer; a second prints `Rétt svar: …`.
+- **Enter in a field waits 400 ms after `Reyna aftur`,** as `Athuga` does (Stig 0's written number,
+  Stig 2's answer, Hitastig). The field keeps the answer and gets focus back, so the second press
+  of a double Enter would otherwise check it again and spend the second try
+  (`enter-after-retry.test.tsx`, `phone-scroll.test.tsx`).
 - **Stig 0** is one counted run of 16 (6 counts, 5 roundings, 5 arithmetic items) after its
   teaching page. It was three parts with a `Svara` button and one try. A first wrong count is told
   which kind of digit to look at again; the rule it broke and the answer come with the second.

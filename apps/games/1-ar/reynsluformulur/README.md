@@ -239,7 +239,10 @@ at 360 × 640 and 390 × 664, with every change behind `phone:` or `phone-land:`
   `Reyna aftur` ignore a press within 400 ms of appearing, so a double tap cannot skip what the
   check just said. `Reyna aftur` puts focus back in the first field that was wrong.
 - **Enter answers**: in Beita's field, and in Æfa's last field (the fields before it move on to the
-  next). The phone keyboard's key reads "next" or "done" to match.
+  next). The phone keyboard's key reads "next" or "done" to match. Within 400 ms of `Reyna aftur`
+  Enter checks nothing, as `Athuga` does: the fields keep their answers and focus is back in one,
+  so the second press of a double Enter would otherwise spend the second try
+  (`enter-after-retry.test.tsx`, `phone-reveal.test.tsx`).
 - **Scrolling goes through `@shared/utils`.** The game's own `src/utils/reveal.ts` is gone. A
   desktop window keeps exactly what it did — the same trigger and the same landing, at any width —
   through `revealOnDesktop` in `@shared/utils`, which only decides and leaves the scrolling to the shared

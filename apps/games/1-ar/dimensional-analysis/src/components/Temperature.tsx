@@ -8,7 +8,13 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
-import { parseStudentNumber, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
+import {
+  parseStudentNumber,
+  shuffleArray,
+  useArmedSince,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
 import {
   SCALE_SYMBOL,
@@ -58,6 +64,11 @@ export function Temperature({ onComplete, onBack }: Props) {
   // The practice and its result each replace the screen: it opens at its heading.
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
 
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
+
   // The result is recorded as its screen opens; there is no button to finish.
   const report = useRef(onComplete);
   report.current = onComplete;
@@ -95,6 +106,7 @@ export function Temperature({ onComplete, onBack }: Props) {
     run.check(v.kind === 'right');
   };
   const retry = () => {
+    afterRetry.mark();
     setVerdict(null);
     run.retry();
     setRetries((n) => n + 1);
@@ -160,7 +172,7 @@ export function Temperature({ onComplete, onBack }: Props) {
               className="flex items-center justify-center gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                check();
+                afterRetry.guard(check)();
               }}
             >
               <input

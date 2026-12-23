@@ -13,6 +13,7 @@ import {
   formatDecimal,
   parseStudentNumber,
   useArmedAfter,
+  useArmedSince,
   useIsWide,
   useScreenTop,
 } from '@shared/utils';
@@ -82,6 +83,11 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
 
   const wide = useIsWide();
   useScreenTop(intro ? 'intro' : run.done ? 'done' : 'play', { anyWidth: true });
+
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
   // The second tap of a double tap on the menu card must not press `Byrja`,
   // and one on `Reyna aftur` must not check the same wrong answer a second
   // time: Athuga takes its place, and the answer is still in the field.
@@ -104,6 +110,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   };
 
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((count) => count + 1);
   };
@@ -212,7 +219,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           value={n}
           onChange={(e) => setN(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') check();
+            if (e.key === 'Enter') afterRetry.guard(check)();
           }}
           enterKeyHint="done"
           disabled={run.answered}
@@ -248,7 +255,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         locked={run.answered}
         onC={setC}
         onH={setH}
-        onEnter={check}
+        onEnter={afterRetry.guard(check)}
         firstRef={firstFieldRef}
       />
     );
