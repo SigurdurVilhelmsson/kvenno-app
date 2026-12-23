@@ -22,6 +22,12 @@ const SCREEN_FADE_MS = 200;
 type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3';
 
 /**
+ * Einingakeðjan's set of titration chains. It is third-year material inside a
+ * first-year game, opened by this address alone.
+ */
+const TITRATION_CHAINS_HREF = '/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun';
+
+/**
  * What the game remembers: which levels are done, and the best count of right
  * answers in each. There is no score — points were dropped from every level
  * (mobile-pass decision 1 (b)), and a hint never changes a count (decision 2 (b)).
@@ -216,6 +222,18 @@ function App() {
                   data-level-card="level3"
                   onClick={() => setActiveLevel('level3')}
                 />
+                {/* Stig 3's arithmetic as chains of ratios: the titration set of the first-year
+                    game Einingakeðjan, which no menu there offers and this line opens by its
+                    address. The link's text is that set's own title. */}
+                <p className="-mt-2 px-1 text-sm text-warm-600 phone:-mt-1" data-chain-practice>
+                  Æfðu útreikninginn skref fyrir skref:{' '}
+                  <a
+                    href={TITRATION_CHAINS_HREF}
+                    className="inline-block font-medium text-kvenno-orange-700 underline underline-offset-4 hover:text-kvenno-orange-800 pointer-coarse:-my-3 pointer-coarse:py-3"
+                  >
+                    Keðjur í títrun
+                  </a>
+                </p>
               </div>
 
               {/* Progress: which levels are done, and the way to start over. */}

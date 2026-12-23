@@ -83,6 +83,11 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
 
 - **Menu:** four `MenuCard`s (Nærmynd, then the three levels, each with its count or `Lokið`) and
   `MenuProgress`. Coming back from a level or its result puts focus on the next level not done.
+- **Under the Stig 3 card the menu links to `Keðjur í títrun`** (2026-12-23), the titration set of
+  the first-year game Einingakeðjan, where the same arithmetic is built as a chain of ratios. The
+  set has no card on any menu, so this link is the way in (`?sett=titrun`).
+  `chain-practice-link.test.tsx` reads that game's source and fails if the address it opens the
+  set at, or the set's title, stops matching the link. It opens in the same tab.
 - **Every section screen opens with `SectionBar`**: `Til baka`, the section's name, and in a level
   the position (`3/7`). Nærmynd ends each scene in one orange `Áfram`, with `Fyrra skref` and
   `Spila` in grey beside it.

@@ -1664,6 +1664,15 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       verdict is taller than the screen. On a 1366 by 768 laptop Stig 2 opens with the fourth
       litvísir and `Setja litvísinn í flöskuna` under the window; picking a litvísir brings the
       button on screen.
+- [ ] **A link to Einingakeðjan's titration chains, under the Stig 3 card (2026-12-23).** The menu
+      says `Æfðu útreikninginn skref fyrir skref:` and then the link `Keðjur í títrun`, which is
+      that set's own title (C41). It opens `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`
+      in the same tab, so the browser's back button returns to this menu; from the set itself
+      `Til baka` goes to the first-year game's menu and `Fleiri leikir` to the first-year list.
+      Drafted by Claude: the sentence, and where the line stands. To rule: whether the line
+      belongs under Stig 3 or beside the Lykilformúlur card, and whether a student who came from
+      here should get a way back to pH Títrun inside the set (that would be a change in
+      Einingakeðjan).
 - [ ] **Hand checks.** Play Stig 1, two titrations of Stig 2 (one with a litvísir that does not
       suit, one stopped past the endpoint) and four Stig 3 problems on a phone, on a phone on its
       side and on a school laptop. In the browser checks at 360 by 640 and 390 by 664, in both
