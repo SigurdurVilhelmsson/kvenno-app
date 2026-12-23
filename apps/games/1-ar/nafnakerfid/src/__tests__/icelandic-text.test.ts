@@ -70,6 +70,16 @@ const BANNED: { pattern: RegExp; why: string }[] = [
   { pattern: /\} -[-] /, why: 'a dash, not two hyphens' },
   // Icelandic puts no comma before the `eða` that closes a list.
   { pattern: /nítrat, eð[a]/, why: 'no comma before eða in a list' },
+  // Siggi, 2026-12-23: a group of the periodic table is `flokkur`, the book's
+  // word. The other word stays for a group of atoms in a formula, so the ban
+  // is on the periodic sense only: before a group's number, or joined to
+  // `númer`.
+  { pattern: /h[ó]p(ur|i|s|ar|um|a)? \d/i, why: 'a group of the periodic table is flokkur' },
+  { pattern: /h[ó]pn[ú]mer/i, why: 'a group of the periodic table is flokkur' },
+  // Siggi, 2026-12-23: a hydrocarbon is `vetniskolefni`. The book keeps the
+  // shorter word for carbohydrates, and this game names none; a sugar that
+  // joins the compounds needs this pattern narrowed first.
+  { pattern: /kolv[e]tn/i, why: 'a hydrocarbon is vetniskolefni' },
 ];
 
 describe('Nafnakerfið Icelandic text', () => {

@@ -34,7 +34,7 @@ export const namingRules: NamingRule[] = [
   {
     id: 'ionic-simple',
     title: 'Einföld jónaefni',
-    description: 'Málmur + málmleysingi (hópar 1, 2, 13)',
+    description: 'Málmur + málmleysingi (flokkar 1, 2, 13)',
     rules: [
       'Málmurinn kemur fyrst og heldur nafni sínu',
       'Málmleysinginn fær endinguna -íð',
@@ -148,25 +148,25 @@ export const warmupQuestions: WarmupQuestion[] = [
     symbol: 'Na',
     name: 'Natríum',
     isMetal: true,
-    hint: 'Í hópi 1 (alkalímálmar) - alltaf málmur!',
+    hint: 'Í flokki 1 (alkalímálmar) - alltaf málmur!',
   },
   {
     symbol: 'Cl',
     name: 'Klór',
     isMetal: false,
-    hint: 'Í hópi 17 (halógenar) - alltaf málmleysingi!',
+    hint: 'Í flokki 17 (halógenar) - alltaf málmleysingi!',
   },
   {
     symbol: 'Mg',
     name: 'Magnesíum',
     isMetal: true,
-    hint: 'Í hópi 2 (jarðalkalímálmar) - alltaf málmur!',
+    hint: 'Í flokki 2 (jarðalkalímálmar) - alltaf málmur!',
   },
-  { symbol: 'O', name: 'Súrefni', isMetal: false, hint: 'Í hópi 16 - málmleysingi!' },
+  { symbol: 'O', name: 'Súrefni', isMetal: false, hint: 'Í flokki 16 - málmleysingi!' },
   { symbol: 'Fe', name: 'Járn', isMetal: true, hint: 'Hliðarmálmur - einn þekktur málmanna!' },
-  { symbol: 'S', name: 'Brennisteinn', isMetal: false, hint: 'Í hópi 16 - málmleysingi!' },
-  { symbol: 'Ca', name: 'Kalsíum', isMetal: true, hint: 'Í hópi 2 - jarðalkalímálmur!' },
-  { symbol: 'N', name: 'Nitur', isMetal: false, hint: 'Í hópi 15 - málmleysingi!' },
+  { symbol: 'S', name: 'Brennisteinn', isMetal: false, hint: 'Í flokki 16 - málmleysingi!' },
+  { symbol: 'Ca', name: 'Kalsíum', isMetal: true, hint: 'Í flokki 2 - jarðalkalímálmur!' },
+  { symbol: 'N', name: 'Nitur', isMetal: false, hint: 'Í flokki 15 - málmleysingi!' },
 ];
 
 export const quizQuestions: QuizQuestion[] = [
@@ -205,7 +205,7 @@ export const quizQuestions: QuizQuestion[] = [
     },
     hints: {
       topic: 'Þetta er jónaefni - málmur og málmleysingi.',
-      strategy: 'Mg er í hópi 2 og hefur alltaf sömu hleðslu. Þarf ekki rómverskar tölur.',
+      strategy: 'Mg er í flokki 2 og hefur alltaf sömu hleðslu. Þarf ekki rómverskar tölur.',
       method: 'Nafn málmsins + nafn málmleysingsins með endingu -íð. Súrefni → oxíð.',
       solution: 'Magnesíum + oxíð = Magnesíumoxíð. Ekki þarf grísk forskeyti eða rómverskar tölur.',
     },
@@ -218,14 +218,15 @@ export const quizQuestions: QuizQuestion[] = [
     options: [
       'Járn getur haft mismunandi hleðslu',
       'Það eru tvö klóratóm',
-      'Járn er í hópi 2',
+      'Járn er í flokki 2',
       'Klór er tvígilt',
     ],
     correctIndex: 0,
     reasons: {
       'Það eru tvö klóratóm':
         'Fjöldi atóma kemur ekki fram í nafni jónaefnis: CaCl₂ heitir kalsíumklóríð þótt klóratómin séu tvö.',
-      'Járn er í hópi 2': 'Járn er hliðarmálmur í hópi 8, og hópnúmer er ekki í nöfnum efna.',
+      'Járn er í flokki 2':
+        'Járn er hliðarmálmur í flokki 8, og númer flokksins er ekki í nöfnum efna.',
       'Klór er tvígilt': 'Klóríðjónin hefur alltaf hleðsluna −1. Talan í sviganum á við járnið.',
     },
     hints: {

@@ -2226,9 +2226,15 @@ _Rulings_
       as `N af 10` stays on its card until the level is played again.
 - [ ] **The buttons and verdict words are Icelandic in every language** the game's switcher offers
       (`Athuga`, `Næsta`, `Rétt!`), as in the other aligned games that keep a switcher.
-- [ ] **`hópur` or `flokkur` for a group of the periodic table?** This game's hints say `Í hópi 1
-(alkalímálmar)`, as `2-ar/lewis-structures` does, where Lotukerfið, Útfellingarhvörf and
-      Millisameindakraftar say `flokkur`. `ordabok.md` lists both under _group_. Not changed here.
+- [x] **`hópur` or `flokkur` for a group of the periodic table?** `flokkur`, the book's word:
+      Siggi, 2026-12-23 (PR 274). The hints, the `Mundu:` card, one rule's description and one wrong
+      option with its reason now say it: `Í flokki 1 (alkalímálmar)`, `(flokkar 1–12, nema vetni)`,
+      `Járn er í flokki 2`. `hópur` stays for a group of atoms that makes a polyatomic ion. The same
+      card ruled a hydrocarbon `vetniskolefni`, so methane's line is `Einfaldasta vetniskolefnið`.
+      `icelandic-text.test.ts` in the game holds both.
+- [ ] **`númer flokksins` for a group's number**, in the reason under that wrong option: `Járn er
+hliðarmálmur í flokki 8, og númer flokksins er ekki í nöfnum efna.` It was one word built on
+      `hópur`. Say if the book has a compound that should stand there.
 
 _Hand checks_
 

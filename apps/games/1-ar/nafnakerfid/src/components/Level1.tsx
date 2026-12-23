@@ -407,13 +407,13 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
                   <span className="font-bold text-blue-700">
                     {t('level1.ui.metalsGroups', 'Málmar:')}
                   </span>{' '}
-                  vinstra megin og í miðju (hópar 1–12, nema vetni)
+                  vinstra megin og í miðju (flokkar 1–12, nema vetni)
                 </div>
                 <div className="rounded bg-orange-50 p-2">
                   <span className="font-bold text-orange-700">
                     {t('level1.ui.nonmetalsGroups', 'Málmleysingjar:')}
                   </span>{' '}
-                  efst til hægri (hópar 14–18, að hluta)
+                  efst til hægri (flokkar 14–18, að hluta)
                 </div>
               </div>
             </>
