@@ -210,7 +210,7 @@ with the round's points on a line under the count. The clock stops while a verdi
 nothing in a timed mode moves on by itself: a screen that changes without a press is an interface
 of its own. Running out of time is a wrong answer whose reason says so.
 
-**A question the student sets up** (Jafnvægisstjóri's Lærdómshamur). Where the student first
+**A question the student sets up** (Jafnvægisstjóri's Æfingahamur). Where the student first
 chooses what to do to the system, the choices are a grey list under the system. Choosing one
 replaces the list with the question, its answers and `Athuga`, and focus moves to the question. A
 game's button for the next question on the same material (`Prófa annað álag`) is grey, stands
@@ -362,7 +362,7 @@ to the count.
 | `2-ar/intermolecular-forces` | Aligned: menu, Nærmynd, Leysni, three levels, two practices.               |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
-| `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |
+| `3-ar/equilibrium-shifter`  | Aligned: menu, Æfingahamur and Keppnishamur, each a run of ten.            |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
 | `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3.              |

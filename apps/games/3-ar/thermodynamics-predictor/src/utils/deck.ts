@@ -1,5 +1,5 @@
 /**
- * An Æfingarhamur round: every problem of the chosen difficulty once, in a random order.
+ * An Æfingahamur round: every problem of the chosen difficulty once, in a random order.
  *
  * A round has an end, so it can report `N af M rétt` (mobile-pass decision 1 (b)); drawing at
  * random with replacement had none. The shuffle runs forward, so the first problem is the one

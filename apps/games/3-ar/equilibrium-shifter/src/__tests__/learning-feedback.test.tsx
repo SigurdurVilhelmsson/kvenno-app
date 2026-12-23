@@ -6,10 +6,10 @@ import { equilibria } from '../data/equilibria';
 import { calculateShift } from '../utils/le-chatelier';
 
 /**
- * What Lærdómshamur shows once a student has answered.
+ * What Æfingahamur shows once a student has answered.
  *
  * - **No points and no streak.** The platform rule is no scoring during
- *   learning, and the menu card itself promises Lærdómshamur none; points,
+ *   learning, and the menu card itself promises Æfingahamur none; points,
  *   streaks and a speed bonus are what Keppnishamur's card lists.
  * - **Icelandic reasoning.** The «Rökstuðningur» list and the
  *   «Sameindasjónarhorn» line were English strings inside the Icelandic
@@ -36,7 +36,7 @@ function openLearningOn(index: number) {
   expect(onScreen()).toBe(equilibria[index]);
 }
 
-describe('Lærdómshamur feedback', () => {
+describe('Æfingahamur feedback', () => {
   it('shows no points and no streak, before or after a correct answer', () => {
     openLearningOn(0);
     const text = () => document.querySelector('main')!.textContent ?? '';

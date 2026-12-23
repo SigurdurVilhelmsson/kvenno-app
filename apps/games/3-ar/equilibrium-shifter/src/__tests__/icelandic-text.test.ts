@@ -115,6 +115,9 @@ const BANNED: Array<{ pattern: RegExp; why: string }> = [
   { pattern: /Veltudæmi/i, why: 'Útskýrð svör' },
   // English inside the Icelandic UI.
   { pattern: /Dynamic equilibrium simulation/, why: 'the particle picture’s accessible name' },
+  // The practice mode's name, ruled 2026-12-23: Æfingahamur in every Year 3 game.
+  { pattern: /lærdómsham/i, why: 'Æfingahamur (Siggi, 2026-12-23)' },
+  { pattern: /hamri\b/i, why: 'hamur is ham in the dative (BÍN); the other is a hammer’s' },
 ];
 
 describe('fixed forms stay fixed', () => {

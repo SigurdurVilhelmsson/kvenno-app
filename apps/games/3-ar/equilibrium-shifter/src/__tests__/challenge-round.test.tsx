@@ -105,12 +105,12 @@ describe('Keppnishamur', () => {
     expect(document.querySelector('.feedback-panel')).toBeNull();
   });
 
-  it('leaving for the menu stops the clock, and nothing fires into Lærdómshamur', () => {
+  it('leaving for the menu stops the clock, and nothing fires into Æfingahamur', () => {
     openChallenge();
     press(/Til baka/);
     advance(300);
 
-    press(/Lærdómshamur/);
+    press(/Æfingahamur/);
     advance(300);
     expect(screen.getByText('Veldu álag sem þú vilt beita:')).toBeTruthy();
     advance(30000);

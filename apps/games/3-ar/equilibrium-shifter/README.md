@@ -18,12 +18,17 @@ intermediate, 8 advanced); the tag only sets the points a correct answer is wort
 one screen, `components/GameScreen.tsx`, and a run of ten questions (`RUN_LENGTH` in
 `utils/run.ts`). A question is one stress on one equilibrium.
 
-| Mode             | What it asks                                                                                                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lærdómshamur** | The student puts a stress on the equilibrium, picks left / none / right and checks it. Two tries, four hints, then the explanation, the Q vs K panel, the numbers and the reasoning    |
-| **Keppnishamur** | The game puts the stress on. 20 seconds a question (`CHALLENGE_SECONDS` in `GameScreen.tsx`), one try, points, a streak and a speed bonus. Opens after five right Lærdómshamur answers |
+| Mode             | What it asks                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Æfingahamur**  | The student puts a stress on the equilibrium, picks left / none / right and checks it. Two tries, four hints, then the explanation, the Q vs K panel, the numbers and the reasoning   |
+| **Keppnishamur** | The game puts the stress on. 20 seconds a question (`CHALLENGE_SECONDS` in `GameScreen.tsx`), one try, points, a streak and a speed bonus. Opens after five right Æfingahamur answers |
 
-The Q vs K and numbers panels show in Lærdómshamur once the answer is out, and after a wrong answer
+**The practice mode is `Æfingahamur` since 2026-12-23.** Siggi ruled one name for the practice mode
+of every Year 3 game (`docs/REVIEW-QUEUE.md` C27); this game said `Lærdómshamur` until then, and its
+lock text `í lærdómshamri`, a hammer's dative, now reads `í æfingaham`. Ids, progress keys and file
+names keep `learning`. `icelandic-text.test.ts` fails if the old name returns to the source.
+
+The Q vs K and numbers panels show in Æfingahamur once the answer is out, and after a wrong answer
 in Keppnishamur. Hints are free and never change the count, except the fourth, which states the
 answer (below). Points and streaks are Keppnishamur's only (mobile-pass decision 1 (b)).
 
@@ -35,7 +40,7 @@ changed, and what to keep:
 
 - **A mode opens with `SectionBar`** (`← Til baka`, the mode's name, `3/10`) and has no game
   `Header`, which is on the menu only.
-- **Lærdómshamur is a run of ten questions that ends in `N af 10 rétt`.** It used to have no end:
+- **Æfingahamur is a run of ten questions that ends in `N af 10 rétt`.** It used to have no end:
   the student left when they liked and the menu showed that sitting. The equilibria of a run are
   drawn without repeats (`drawRun`). `Næsta` is the next question on a new equilibrium.
   **`Prófa annað álag`**, the game's own grey button, is the next question on the same
@@ -71,7 +76,7 @@ changed, and what to keep:
   pink after the answer, and the Q vs K panel's conclusion is indigo for either direction. It used
   to be green for a shift to the right and red for one to the left, so a right answer could stand
   over a red conclusion.
-- **Where `Næsta` stands.** In Lærdómshamur in one column the explanation is read before `Næsta`,
+- **Where `Næsta` stands.** In Æfingahamur in one column the explanation is read before `Næsta`,
   which is 1 000 to 1 900 px below the verdict on a phone (the reading is the point, phone design
   §5). A first wrong try has nothing to read, so its buttons are right under the verdict. Beside
   the reaction (a laptop, a phone on its side), and in Keppnishamur at every width, `Næsta` stands
@@ -256,23 +261,23 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
   `Hvarf metans og vatnsgufu`, the textbook's phrase (`ch13/m68801`). Ids 23 and 27, each one
   reaction, are named for their equations: `Bruni kolefnis í kolmónoxíð` and
   `Fyrsta klofnunarþrep fosfórsýru`. The principle is `lögmál Le Chateliers` throughout the
-  Icelandic, as the book has it, and the Lærdómshamur card's last bullet reads `Útskýrð svör`.
+  Icelandic, as the book has it, and the Æfingahamur card's last bullet reads `Útskýrð svör`.
   Id 1's name (decision 15), `Snertiferlið` (17) and `Vatnsgashvarfið` (19) were already applied.
   `ruled-names.test.ts` holds the names, and `icelandic-text.test.ts` bans the old forms.
 
 ## Fixed 2026-10-23: the Keppnishamur gate opens
 
-The card promises Keppnishamur opens after five problems in Lærdómshamur, and the menu counts
+The card promises Keppnishamur opens after five problems in Æfingahamur, and the menu counts
 them as «Verkefni kláruð», but only the end of a Keppnishamur round wrote that count, so the gate
 in front of Keppnishamur could never open. On 2026-09-19 Siggi ruled that the gate stays; on
-2026-10-23 Siggi ruled what it counts (mobile-pass decision 101 (a)): each right Lærdómshamur answer
+2026-10-23 Siggi ruled what it counts (mobile-pass decision 101 (a)): each right Æfingahamur answer
 the sitting counts adds one. A repeat the game had already shown, and a wrong answer, add nothing.
 A Keppnishamur round still adds its right answers. `learning-count.test.tsx` plays five right
 answers and opens Keppnishamur.
 
 ## Fixed 2026-10-23: the fourth hint tier gives the answer
 
-Item 1 as applied, call 3/7, Siggi 2026-10-23. The fourth tier of Lærdómshamur's hints prints
+Item 1 as applied, call 3/7, Siggi 2026-10-23. The fourth tier of Æfingahamur's hints prints
 `Rétt svar: …` with the explanation, so an answer given with it open is one the game had already
 shown: it is not counted in the sitting's `N af M rétt` and adds nothing to `problemsCompleted`,
 right or wrong. A right one says so under the verdict:
@@ -290,13 +295,13 @@ Each has a test that fails against the version before it.
 - **Keppnishamur skipped questions.** The automatic advance (six seconds after an answer, three
   after a timeout) was a bare `setTimeout` that nothing cancelled, so «Næsta strax →» moved on and
   the timer moved on again, unanswered; «← Til baka» did not stop it either, so it later fired into
-  Lærdómshamur. It also ran a stale handler, so a round ended by the timer saved one correct answer
+  Æfingahamur. It also ran a stale handler, so a round ended by the timer saved one correct answer
   too few. It was made one cancellable timer then. **Since 2026-12-22 there is no automatic
   advance at all** (above): only `Næsta` moves on, and `challenge-round.test.tsx` holds that
   nothing fires by itself, that leaving stops the clock and that a round saves every right answer.
 - **«+N stig!» disagreed with the score** by the streak bonus of the answer itself; it now shows the
   points that were added.
-- **Lærdómshamur showed points and a streak**, against the no-scoring-during-learning rule. They now
+- **Æfingahamur showed points and a streak**, against the no-scoring-during-learning rule. They now
   appear in Keppnishamur only. `learning-feedback.test.tsx`.
 - **English inside the Icelandic feedback.** `calculateShift` now returns `reasoningIs` and
   `molecularViewIs` beside the English ones, and the Icelandic screen reads them.

@@ -1,7 +1,7 @@
 import { equilibria } from '../data';
 import type { Equilibrium, Stress } from '../types';
 
-/** Questions in a run, in Lærdómshamur and in Keppnishamur alike. */
+/** Questions in a run, in Æfingahamur and in Keppnishamur alike. */
 export const RUN_LENGTH = 10;
 
 /**

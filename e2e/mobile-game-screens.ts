@@ -10624,10 +10624,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lærdómshamur — veldu álag',
+      name: 'Æfingahamur — veldu álag',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10635,10 +10635,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lærdómshamur — álag valið, spá',
+      name: 'Æfingahamur — álag valið, spá',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10678,10 +10678,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Lærdómshamur — allar vísbendingar opnar',
+      name: 'Æfingahamur — allar vísbendingar opnar',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10712,10 +10712,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // Usually a wrong first try (the reason, "Reyna aftur", "Næsta"); where no shift is
       // the answer, the right one with its explanation.
-      name: 'Lærdómshamur — Engin hliðrun valin, niðurstaða',
+      name: 'Æfingahamur — Engin hliðrun valin, niðurstaða',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10740,10 +10740,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // The answer is out whichever way the first try went: right at once, or wrong and
       // then a second try, right or wrong.
-      name: 'Lærdómshamur — endurgjöf (Q/K og tölur)',
+      name: 'Æfingahamur — endurgjöf (Q/K og tölur)',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10784,10 +10784,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lærdómshamur — Prófa annað álag',
+      name: 'Æfingahamur — Prófa annað álag',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10816,10 +10816,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lærdómshamur — næsta spurning',
+      name: 'Æfingahamur — næsta spurning',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10866,7 +10866,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 200,
         },
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,
@@ -10892,7 +10892,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Til baka í valmynd',
       steps: [
         {
-          clickRole: ['button', 'Lærdómshamur'],
+          clickRole: ['button', 'Æfingahamur'],
         },
         {
           wait: 600,

@@ -74,7 +74,7 @@ describe('the game keeps its place and its focus', () => {
 
   async function openLearning() {
     render(<App />);
-    press(/Lærdómshamur/);
+    press(/Æfingahamur/);
     await screen.findByText('Veldu álag sem þú vilt beita:');
     // Let the menu finish fading, so the screen swap has run.
     await settle();
@@ -92,7 +92,7 @@ describe('the game keeps its place and its focus', () => {
     fireEvent.click(screen.getByRole('radio', { name: LABEL[choice] }));
   }
 
-  it('opening Lærdómshamur focuses the equation and leaves a page that fits alone', async () => {
+  it('opening Æfingahamur focuses the equation and leaves a page that fits alone', async () => {
     await openLearning();
     expect(scrollBy).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(equation());
@@ -225,7 +225,7 @@ describe('the game keeps its place and its focus', () => {
     render(<App />);
     // On a phone the mode cards are below the fold of the menu.
     top = -600;
-    press(/Lærdómshamur/);
+    press(/Æfingahamur/);
 
     // It waits for the menu to fade out before it measures.
     expect(scrollBy).not.toHaveBeenCalled();
@@ -237,7 +237,7 @@ describe('the game keeps its place and its focus', () => {
     await openLearning();
     press(/Til baka/);
     await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Lærdómshamur/ }))
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Æfingahamur/ }))
     );
     cleanup();
 

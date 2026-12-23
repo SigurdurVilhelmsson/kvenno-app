@@ -66,7 +66,7 @@ export const press = (name: string | RegExp) =>
 
 export function openLearning(): void {
   render(<App />);
-  press(/Lærdómshamur/);
+  press(/Æfingahamur/);
   advance(300);
 }
 
@@ -100,7 +100,7 @@ export function onScreen(): Equilibrium {
   return equilibria.find((eq) => eq.equation === equation)!;
 }
 
-/** Put stress `i` of the equilibrium on screen on it (Lærdómshamur). */
+/** Put stress `i` of the equilibrium on screen on it (Æfingahamur). */
 export function chooseStress(i = 0): Stress {
   const stress = onScreen().possibleStresses[i];
   press(getStressDescriptionIs(stress));

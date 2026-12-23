@@ -22,7 +22,7 @@ import { getStressDescriptionIs } from '../utils/le-chatelier';
 
 /**
  * Points and streaks belong to Keppnishamur only (mobile-pass decision 1 (b), ruled
- * platform-wide). Lærdómshamur counts instead, and since 2026-12-22 on the shared design:
+ * platform-wide). Æfingahamur counts instead, and since 2026-12-22 on the shared design:
  * a run is ten questions, shows where it is in the bar and ends in `N af 10 rétt`, which the
  * menu keeps (the best run). A run left before its result screen records nothing.
  *
@@ -42,7 +42,7 @@ const position = () => screen.getByLabelText(/^\d+ af 10$/).textContent;
 
 playSetup();
 
-describe('Lærdómshamur', () => {
+describe('Æfingahamur', () => {
   it('is a run of ten questions, counted by the rule, ending in N af 10 rétt', () => {
     openLearning();
     const text = () => document.querySelector('main')!.textContent ?? '';
@@ -118,7 +118,7 @@ describe('Lærdómshamur', () => {
     press('Sjá niðurstöður');
     advance(300);
 
-    expect(screen.getByRole('heading', { name: 'Lærdómshamur' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Æfingahamur' })).toBeTruthy();
     expect(screen.getByText('7 af 10 rétt')).toBeTruthy();
     expect(text()).not.toMatch(SCORE_TEXT);
 
@@ -224,5 +224,15 @@ describe('Keppnishamur', () => {
       true
     );
     expect(screen.getByText(/\(1 eftir\)/)).toBeTruthy();
+  });
+
+  // Siggi, 2026-12-23: the practice mode has one name in every Year 3 game, and the lock
+  // names it as the card above it does. `hamur` is `ham` in the dative (BÍN).
+  it('names the practice mode as its card does', () => {
+    render(<App />);
+    expect(screen.getByRole('button', { name: /^Æfingahamur/ })).toBeTruthy();
+    expect(
+      screen.getByText('Opnast þegar þú hefur klárað 5 verkefni í æfingaham (5 eftir).')
+    ).toBeTruthy();
   });
 });

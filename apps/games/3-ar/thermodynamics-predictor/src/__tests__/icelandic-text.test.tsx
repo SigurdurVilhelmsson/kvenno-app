@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ALL_PROBLEMS, clockPastGuards, failTwice, openProblem, press, stubBrowser } from './play';
 import App from '../App';
+import { GIBBS_K_PROBLEMS } from '../data/gibbs-k';
 
 /**
  * The Icelandic a student reads.
@@ -107,6 +108,18 @@ describe('Icelandic on screen', () => {
 describe('words that left with their screen', () => {
   it.each(GONE)('"%s" is nowhere', (old) => {
     expect(screens()).not.toContain(old);
+  });
+});
+
+describe('the name of the practice mode', () => {
+  // Siggi, 2026-12-23: one name in every Year 3 game. The menu no longer names the mode, but
+  // two ΔG° og K problems say where their numbers come from, and kept this game's old
+  // spelling until then. `hamur` is `hamnum` in the definite dative (BÍN).
+  const sources = GIBBS_K_PROBLEMS.map((p) => p.source).join('\n');
+
+  it('is spelt as ruled where ΔG° og K names it', () => {
+    expect(sources).toContain('eins og í Æfingahamnum');
+    expect(sources).not.toMatch(/æfingarham/i);
   });
 });
 
