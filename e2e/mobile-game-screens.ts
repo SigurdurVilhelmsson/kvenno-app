@@ -586,6 +586,90 @@ const molRetryLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => 
 });
 
 /**
+ * Stig 1 to 3 of Takmarkandi hvarfefni (`1-ar/takmarkandi`), on the one interface since
+ * 2026-12-23. Every level deals its items in a shuffled order, so no path counts on a right
+ * answer. Stig 1 and the first step of each Stig 3 problem are a choice of two with one try.
+ * Stig 2 and the other two steps of a Stig 3 problem take a typed number: no count is 9999 and
+ * no mass or percentage is 0,001, so each is wrong on every item. A wrong first try offers
+ * `Reyna aftur` beside `Næsta`; the answer comes with the second.
+ */
+type TakTyped = 2 | 3;
+const TAK_FIELD = { 2: '#takmarkandi-l2-answer', 3: '#takmarkandi-l3-answer' };
+const TAK_WRONG = { 2: '9999', 3: '0,001' };
+const TAK_OPEN: Record<1 | 2 | 3, ScreenStep[]> = {
+  // One teaching page, then the eight.
+  1: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }],
+  2: [{ css: '[data-level-card="2"]' }],
+  3: [{ css: '[data-level-card="3"]' }],
+};
+/** A choice of two: the first option, checked. One try, so the verdict offers Næsta alone. */
+const TAK_PICK: ScreenStep[] = [{ css: '[role="radio"]' }, { clickRole: ['button', 'Athuga'] }];
+/** On from a verdict. Athuga waits 400 ms after Næsta. */
+const TAK_ON: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Næsta'] }, WAIT_GUARD];
+const takWrong = (level: TakTyped): ScreenStep[] => [
+  { fill: [TAK_FIELD[level], TAK_WRONG[level]] },
+  { clickRole: ['button', 'Athuga'] },
+];
+/** Wrong twice: the answer is out, with the worked solution where the item has one. */
+const takWrongTwice = (level: TakTyped): ScreenStep[] => [
+  ...takWrong(level),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  // The field keeps what was typed, and Athuga waits 400 ms after Reyna aftur.
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+/** Past `items` items of Stig 1 or Stig 2, each answered once and left with Næsta. */
+const takPast = (level: 1 | 2, items: number): ScreenStep[] =>
+  Array.from({ length: items }, (): ScreenStep[] => [
+    ...(level === 1 ? TAK_PICK : takWrong(2)),
+    ...TAK_ON,
+  ]).flat();
+/** The whole of Stig 1 or Stig 2, to the result screen. */
+const takToResult = (level: 1 | 2): ScreenStep[] => [
+  ...TAK_OPEN[level],
+  ...takPast(level, 7),
+  ...(level === 1 ? TAK_PICK : takWrong(2)),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** A Stig 3 problem is three steps: the choice, the theoretical yield, the percent yield. */
+const TAK_L3_TO_YIELD = [...TAK_OPEN[3], ...TAK_PICK, ...TAK_ON];
+const TAK_L3_TO_PERCENT = [...TAK_L3_TO_YIELD, ...takWrong(3), ...TAK_ON];
+/** One problem, each step answered once, to its last verdict. */
+const TAK_L3_PROBLEM = [...TAK_PICK, ...TAK_ON, ...takWrong(3), ...TAK_ON, ...takWrong(3)];
+/** A choice of two, read off `data`: the equation in Stig 1, the masses in Stig 3. */
+const takChoiceLoop = (data: string, viewports: LoopViewport[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: data }, { role: 'button', name: 'Athuga' }]],
+  viewports,
+});
+/** A number typed from `data`, which stays against the field with the keyboard up. */
+const takTypedLoop = (level: TakTyped, data: string, viewports: LoopViewport[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ fill: [TAK_FIELD[level], TAK_WRONG[level]] }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: data }, { css: TAK_FIELD[level] }]],
+  viewports,
+  typed: true,
+});
+/** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
+const takRetryLoop = (level: TakTyped, data: string, viewports: LoopViewport[]): LoopCheck => ({
+  ...takTypedLoop(level, data, viewports),
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, WAIT_GUARD],
+    next: { role: 'button', name: 'Næsta' },
+  },
+});
+
+/**
  * Einingakeðjan (`1-ar/einingakedjan`), on the one interface since 2026-12-22.
  * A card of the pool is named by part of its accessible name, and `ekChain`
  * places cards in order: a name that starts with `~` is turned over once placed.
@@ -3757,272 +3841,120 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // Stig 1 to 3 (2026-12-23). The items come in a shuffled order, so a loop holds whatever
+    // the deal put first, and a later item is held too.
     {
       name: 'Stig 1 — kynning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1'],
-        },
-      ],
+      steps: [{ css: '[data-level-card="1"]' }, SETTLE],
     },
     {
       name: 'Stig 1 — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1'],
-        },
-        {
-          click: 'Byrja æfingar',
-        },
-      ],
-      loop: {
-        prompt: { css: '#takmarkandi-l1-equation' },
-        // Tapping a reactant is the answer: there is no separate Athuga.
-        action: { css: 'button:has-text("eindir")' },
-        answer: [],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        together: [[{ css: '#takmarkandi-l1-equation' }, { css: 'button:has-text("eindir")' }]],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-      },
+      steps: [...TAK_OPEN[1], SETTLE],
+      loop: takChoiceLoop('#takmarkandi-l1-equation', ['android', 'iphone', 'se', 'landscape']),
+    },
+    {
+      name: 'Stig 1 — fjórða spurning',
+      steps: [...TAK_OPEN[1], ...takPast(1, 3), SETTLE],
+      loop: takChoiceLoop('#takmarkandi-l1-equation', ['android', 'iphone', 'se']),
     },
     {
       name: 'Stig 1 — endurgjöf',
+      steps: [...TAK_OPEN[1], ...TAK_PICK, SETTLE],
+    },
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [...takToResult(1), SETTLE],
+    },
+    {
+      // "Hversu oft getur hvarfið átt sér stað?"
+      name: 'Stig 2 — fjöldi skipta',
+      steps: [...TAK_OPEN[2], SETTLE],
+      // On the SE the first item opens with Athuga about 20 px under the screen: the bar
+      // stands above it, and a later item is brought to its own top.
+      loop: takTypedLoop(2, '#takmarkandi-l2-counts', ['android', 'iphone']),
+    },
+    {
+      // "Hversu margar eindir af myndefninu myndast?"
+      name: 'Stig 2 — fjöldi myndefnis',
+      steps: [...TAK_OPEN[2], ...takPast(2, 1), SETTLE],
+      loop: takTypedLoop(2, '#takmarkandi-l2-counts', ['android', 'iphone', 'se']),
+    },
+    {
+      name: 'Stig 2 — reynt aftur',
+      steps: [...TAK_OPEN[2], SETTLE],
+      loop: takRetryLoop(2, '#takmarkandi-l2-counts', ['android', 'iphone']),
+    },
+    {
+      // Not a count: asked for again under the field, and no try is spent.
+      name: 'Stig 2 — núll slegið inn',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1'],
-        },
-        {
-          click: 'Byrja æfingar',
-        },
-        {
-          css: 'button:has-text("eindir")',
-        },
-        {
-          wait: 400,
-        },
+        ...TAK_OPEN[2],
+        { fill: [TAK_FIELD[2], '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 2 — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2'],
-        },
-      ],
-      loop: {
-        prompt: { css: '#takmarkandi-l2-equation' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['input', '9999'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        together: [[{ css: 'h2' }, { css: 'input' }]],
-        // On the SE, Athuga sits about 30 px below the screen, and on a phone
-        // on its side the student reads the worked solution down to Næsta:
-        // both are design §5 residuals. The "stays usable" check still runs.
-        viewports: ['android', 'iphone'],
-        typed: true,
-      },
+      name: 'Stig 2 — svarið og útreikningurinn',
+      steps: [...TAK_OPEN[2], ...takWrongTwice(2), SETTLE],
     },
     {
-      name: 'Stig 2 — endurgjöf',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2'],
-        },
-        {
-          fill: ['input', '9999'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      name: 'Stig 2 — niðurstaða',
+      steps: [...takToResult(2), SETTLE],
     },
     {
       name: 'Stig 3 — takmarkandi',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3'],
-        },
-      ],
-      loop: {
-        prompt: { css: '#takmarkandi-l3-question' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [{ css: 'button.font-mono' }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Áfram' },
-        together: [[{ css: '#takmarkandi-l3-equation' }, { role: 'button', name: 'Athuga' }]],
-        // On a phone on its side the verdict opens at the top of the task
-        // column and "Áfram" is one short scroll below it (a §5 landscape
-        // residual); the "stays usable" check still runs there.
-        viewports: ['android', 'iphone', 'se'],
-      },
+      steps: [...TAK_OPEN[3], SETTLE],
+      loop: takChoiceLoop('#takmarkandi-l3-masses', ['android', 'iphone', 'se']),
     },
     {
       name: 'Stig 3 — fræðilegar heimtur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3'],
-        },
-        {
-          css: 'button.font-mono',
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-      ],
-      loop: {
-        prompt: { css: '#takmarkandi-l3-question' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['input', '1'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Áfram' },
-        together: [[{ css: '#takmarkandi-l3-equation' }, { css: 'input' }]],
-        viewports: ['android', 'iphone', 'se'],
-        typed: true,
-      },
+      steps: [...TAK_L3_TO_YIELD, SETTLE],
+      loop: takTypedLoop(3, '#takmarkandi-l3-masses', ['android', 'iphone', 'se']),
     },
     {
-      name: 'Stig 3 — endurgjöf',
+      name: 'Stig 3 — prósentuheimtur',
+      steps: [...TAK_L3_TO_PERCENT, SETTLE],
+      loop: takTypedLoop(3, '#takmarkandi-l3-given', ['android', 'iphone', 'se']),
+    },
+    {
+      // The second wrong try on the last step brings the answer and the whole calculation.
+      name: 'Stig 3 — prósentuheimtur, reynt aftur',
+      steps: [...TAK_L3_TO_PERCENT, SETTLE],
+      loop: takRetryLoop(3, '#takmarkandi-l3-given', ['android', 'iphone']),
+    },
+    {
+      // Not a number: asked for again under the field, and no try is spent.
+      name: 'Stig 3 — bókstafir slegnir inn',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3'],
-        },
-        {
-          css: 'button.font-mono',
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
+        ...TAK_L3_TO_YIELD,
+        { fill: [TAK_FIELD[3], 'abc'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 3 — fræðilegar heimtur, röng',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3'],
-        },
-        {
-          css: 'button.font-mono',
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          fill: ['input', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      name: 'Stig 3 — fræðilegar heimtur, svarið',
+      steps: [...TAK_L3_TO_YIELD, ...takWrongTwice(3), SETTLE],
     },
     {
-      name: 'Stig 3 — prósentuheimtur, röng',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3'],
-        },
-        {
-          css: 'button.font-mono',
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          fill: ['input', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          fill: ['input', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      name: 'Stig 3 — útreikningurinn',
+      steps: [...TAK_L3_TO_PERCENT, ...takWrongTwice(3), SETTLE],
     },
     {
-      name: 'Stig 3 — yfirlit verkefnis',
+      name: 'Stig 3 — annað dæmi',
+      steps: [...TAK_OPEN[3], ...TAK_L3_PROBLEM, ...TAK_ON, SETTLE],
+      loop: takChoiceLoop('#takmarkandi-l3-masses', ['android', 'iphone']),
+    },
+    {
+      name: 'Stig 3 — niðurstaða',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3'],
-        },
-        {
-          css: 'button.font-mono',
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          fill: ['input', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          fill: ['input', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          wait: 300,
-        },
+        ...TAK_OPEN[3],
+        ...Array.from({ length: 4 }, (): ScreenStep[] => [...TAK_L3_PROBLEM, ...TAK_ON]).flat(),
+        ...TAK_L3_PROBLEM,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
     // Ál og kopar (2026-12-22): the bench for the class lab Verkleg æfing: Takmarkandi þáttur.

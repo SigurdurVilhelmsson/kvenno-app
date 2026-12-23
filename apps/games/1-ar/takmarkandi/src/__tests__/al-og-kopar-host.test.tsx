@@ -12,8 +12,8 @@ import { ITEM_COUNT } from '../data/alOgKopar';
  * A section screen opens with its own bar and carries no game header
  * (`docs/game-ux-standard.md`): the bar's `Til baka` is the one way back, to this
  * game's menu, and the header's link out to the year's games belongs to the menu.
- * The bench is beside the three levels: it is never one of the `Stigum lokið`,
- * so the menu shows only its best run.
+ * The bench is beside the three levels: finishing it marks none of them done,
+ * and the menu shows its best run on its own card.
  */
 
 const KEY = 'takmarkandi-levels-progress';
@@ -69,9 +69,13 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
         alOgKoparTotal: ITEM_COUNT,
       })
     );
-    render(<App />);
-    expect(screen.getByText('1/3')).toBeTruthy();
-    expect(screen.getByText('Stigum lokið')).toBeTruthy();
+    const { container } = render(<App />);
+    // A finished bench marks no level done: Stig 2 and 3 carry no result.
+    for (const level of [2, 3]) {
+      const levelCard = container.querySelector(`[data-level-card="${level}"]`)!;
+      expect(levelCard.textContent).not.toMatch(/rétt|Lokið/);
+    }
+    expect(card(container).textContent).toContain(`${ITEM_COUNT} af ${ITEM_COUNT} rétt`);
   });
 
   it('opens under its own bar, with no game header and no link out', () => {

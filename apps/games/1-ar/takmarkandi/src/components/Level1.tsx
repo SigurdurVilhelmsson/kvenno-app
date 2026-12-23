@@ -1,22 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
-import { useEscapeKey } from '@shared/hooks';
 import {
-  isPhone,
-  revealSpan,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
+  FeedbackPanel,
+  OptionList,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import { useEscapeKey } from '@shared/hooks';
+import { shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
 import { Molecule } from './Molecule';
 import { REACTIONS } from '../data/reactions';
 import type { Reaction } from '../types';
+import { calculateCorrectAnswer } from '../utils/calculations';
+import { pickSlip } from '../utils/slips';
 
 interface Level1Props {
+  /** The section's name, as its menu card has it. */
+  title: string;
+  /** Called when the result opens, with what the run came to. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -37,6 +42,9 @@ const TOTAL = 8;
  * `FEBRUARY-DECISIONS-RECOVERED.md:358`).
  */
 const MORE_NUMEROUS_LIMITING = 3;
+
+/** How many balls an option draws before it says `+N`. */
+const BALLS_SHOWN = 8;
 
 /** Pick 8 questions from easy reactions with clear limiting reactants */
 function buildQuestions(): Question[] {
@@ -85,159 +93,77 @@ function buildQuestions(): Question[] {
   return questions;
 }
 
-export function Level1({ onComplete, onBack }: Level1Props) {
+const QUESTION = 'Hvort hvarfefnið eyðist fyrst?';
+
+const BYRJA =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+
+/**
+ * Stig 1: one teaching page, then eight pictures of two reactants and the
+ * question which of them runs out first (`docs/game-ux-standard.md`, the
+ * practice loop).
+ *
+ * The student picks a reactant and commits with `Athuga`. There are two
+ * options, so a wrong pick has no second try: the verdict gives the answer and
+ * the two divisions behind it at once, and says that fewer is not the same as
+ * limiting only to a student who picked the reactant there is less of.
+ */
+export function Level1({ title, onBack, onComplete }: Level1Props) {
+  const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
+  useEscapeKey(onBack, phase === 'teach');
+
   const [questions, setQuestions] = useState(buildQuestions);
-  const [index, setIndex] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [showIntro, setShowIntro] = useState(true);
-  useEscapeKey(onBack, showIntro);
-
-  // The intro, the questions and the results are separate screens: each opens
-  // at the top of the page, as it always has at every width (`anyWidth`), with
-  // its heading focused, since the button that was pressed has unmounted.
-  useScreenTop(`${showIntro}:${done}`, { anyWidth: true });
-  // Each new question opens at the top of the page too (at every width, and at
-  // once, like the scrollIntoView this replaces), and focus moves to the new
-  // equation (`data-item-start`).
-  const itemRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: true });
-
-  // Once answered, focus moves to the feedback, not to Næsta, so a second
-  // Enter does nothing; a phone shows Næsta with as much as fits above it:
-  // the question, else the student's own choice, else the verdict.
-  const questionRef = useRef<HTMLHeadingElement>(null);
-  const optionsRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(answered, () => ({
-    bottom: nextRef.current,
-    tops: [
-      questionRef.current,
-      optionsRef.current?.querySelector('[data-chosen]') ?? null,
-      verdictRef.current,
-    ],
-    focus: verdictRef.current,
-  }));
-  // Wider than a phone, the verdict and Næsta come into view as they always
-  // have (the scrollIntoView 'nearest' this replaces).
-  useEffect(() => {
-    if (answered && !isPhone()) revealSpan(feedbackRef.current, [], { anyWidth: true, gap: 0 });
-  }, [answered]);
-
-  // A press within 400 ms of Næsta, or of the results buttons, appearing is
-  // dropped, so the second tap of a double tap cannot skip what was just shown.
-  const armed = useArmedAfter(400, `${index}:${answered}`);
-  const armedResults = useArmedAfter(400, done);
-
+  const run = usePracticeRun(TOTAL);
+  const { index, answered, done } = run;
   const q = questions[index];
-  const timesR1 = q.r1Count / q.reaction.reactant1.coeff;
-  const timesR2 = q.r2Count / q.reaction.reactant2.coeff;
-  const limiting = timesR1 <= timesR2 ? q.reaction.reactant1.formula : q.reaction.reactant2.formula;
+  const [selected, setSelected] = useState<string | null>(null);
 
-  const handleSelect = (formula: string) => {
-    if (answered) return;
-    setSelected(formula);
-    const correct = formula === limiting;
-    setIsCorrect(correct);
-    setAnswered(true);
-    if (correct) {
-      setCorrectCount((c) => c + 1);
-    }
-  };
+  const wide = useIsWide();
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const handleNext = () => {
-    if (index + 1 >= TOTAL) {
-      setDone(true);
-      return;
-    }
-    setIndex((i) => i + 1);
-    setAnswered(false);
-    setIsCorrect(false);
-    setSelected(null);
-  };
+  // The teaching page, the questions and the result each open at the top of
+  // the page with their heading focused, at every width: the button that
+  // brought them has gone.
+  useScreenTop(`${phase}:${done}`, {
+    anyWidth: true,
+    focus: phase === 'teach' ? headingRef : undefined,
+  });
 
-  // --- Summary screen ---
-  if (done) {
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(run.correctCount, TOTAL);
+  }, [done, run.correctCount]);
+
+  // ==================== TEACHING ====================
+  if (phase === 'teach') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-4 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-6 sm:p-8 text-center space-y-6 phone:p-4 phone:space-y-4">
-          <div className="text-5xl phone:text-4xl">
-            {correctCount >= 6 ? '🎉' : correctCount >= 4 ? '👍' : '📚'}
-          </div>
-          <h2 className="text-2xl font-bold text-warm-800">Niðurstöður</h2>
-          <p className="text-lg text-warm-700">
-            Þú svaraðir <span className="font-bold text-kvenno-orange">{correctCount}</span> af{' '}
-            <span className="font-bold">{TOTAL}</span> rétt
-          </p>
-          <div className="h-3 bg-warm-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-700"
-              style={{ width: `${(correctCount / TOTAL) * 100}%` }}
-            />
-          </div>
-          <div className="flex gap-3">
-            <button
-              onClick={armedResults(() => {
-                // A new set: every answer in the old one has just been shown,
-                // so replaying it would test memory, not the method.
-                setQuestions(buildQuestions());
-                setIndex(0);
-                setCorrectCount(0);
-                setAnswered(false);
-                setIsCorrect(false);
-                setSelected(null);
-                setDone(false);
-              })}
-              className="flex-1 bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold py-3 rounded-xl transition-colors"
-            >
-              Reyna aftur
-            </button>
-            <button
-              onClick={armedResults(() => onComplete(correctCount, TOTAL))}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Ljúka stigi
-            </button>
-          </div>
-          <button
-            onClick={armedResults(onBack)}
-            className="text-warm-500 hover:text-warm-700 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
-      </div>
-    );
-  }
+      <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
+        <div className="max-w-lg mx-auto">
+          <SectionBar title={title} onBack={onBack} />
 
-  // --- Teaching intro ---
-  if (showIntro) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 flex items-center justify-center">
-        <div className="max-w-lg w-full space-y-6 phone:space-y-4">
-          <div className="bg-white rounded-xl shadow-lg p-5 sm:p-8 phone:p-4">
-            <h1 className="text-2xl font-bold text-warm-800 mb-2">Takmarkandi hvarfefni</h1>
-            <p className="text-warm-600 mb-6 phone:mb-4">
-              Af hverju skiptir máli hvaða hvarfefni er takmarkandi?
-            </p>
+          <div className="bg-white rounded-xl shadow-lg p-6 space-y-4 animate-fade-in-up phone:p-4 phone:space-y-3">
+            <div>
+              <h2 ref={headingRef} className="text-xl font-bold text-warm-800">
+                Takmarkandi hvarfefni
+              </h2>
+              <p className="text-warm-600">
+                Af hverju skiptir máli hvaða hvarfefni er takmarkandi?
+              </p>
+            </div>
 
-            {/* Core principle */}
-            <div className="bg-red-50 border border-red-200 rounded-xl p-5 mb-5 phone:p-4 phone:mb-4">
-              <h2 className="font-bold text-red-800 mb-2">Meginreglan</h2>
-              <p className="text-red-700">
+            {/* The principle. Orange, the game's own colour: red is a verdict's. */}
+            <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 phone:p-3">
+              <h3 className="font-bold text-warm-800 mb-1">Meginreglan</h3>
+              <p className="text-warm-700">
                 Þegar eitt hvarfefni klárast, <strong>stöðvast hvarfið</strong> — sama hversu mikið
                 er eftir af hinu hvarfefninu. Hvarfefnið sem klárast fyrst kallast{' '}
                 <strong>takmarkandi hvarfefni</strong>.
               </p>
             </div>
 
-            {/* Cooking analogy */}
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-5 phone:p-4 phone:mb-4">
-              <h2 className="font-bold text-amber-800 mb-2">Samlokudæmið</h2>
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 phone:p-3">
+              <h3 className="font-bold text-amber-800 mb-1">Samlokudæmið</h3>
               <p className="text-amber-700">
                 Ef þú hefur 10 brauðsneiðar og 3 osta, geturðu bara gert 3 samlokur —{' '}
                 <strong>osturinn er takmarkandi</strong>. Þú átt 4 brauðsneiðar eftir sem þú getur
@@ -245,14 +171,13 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               </p>
             </div>
 
-            {/* Math principle */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-5 phone:p-4 phone:mb-4">
-              <h2 className="font-bold text-blue-800 mb-2">Aðferðin</h2>
-              <p className="text-blue-700 mb-3">
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 phone:p-3">
+              <h3 className="font-bold text-blue-800 mb-1">Aðferðin</h3>
+              <p className="text-blue-700 mb-3 phone:mb-2">
                 Deildu fjölda einda með stuðlinum — <strong>lægri talan</strong> segir þér hvað
                 rennur fyrst út.
               </p>
-              <div className="bg-white rounded-lg p-4 font-mono text-sm text-warm-700 space-y-1">
+              <div className="bg-white rounded-lg p-4 font-mono text-sm text-warm-700 space-y-1 phone:p-3">
                 <div>2 Mg + O₂ → 2 MgO</div>
                 <div className="mt-2">
                   Mg: 6 ÷ 2 = <strong>3</strong> skipti
@@ -260,160 +185,146 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 <div>
                   O₂: 2 ÷ 1 = <strong>2</strong> skipti
                 </div>
-                <div className="mt-2 text-kvenno-orange font-bold">
+                <div className="mt-2 font-bold text-kvenno-orange-700">
                   O₂ er takmarkandi <span className="whitespace-nowrap">(2 &lt; 3)</span>
                 </div>
               </div>
             </div>
-          </div>
 
-          <button
-            onClick={() => setShowIntro(false)}
-            className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-4 rounded-xl transition-colors text-lg"
-          >
-            Byrja æfingar →
-          </button>
-          <button
-            onClick={onBack}
-            className="w-full text-warm-500 hover:text-warm-700 text-sm py-2 pointer-coarse:py-3"
-          >
-            ← Til baka í valmynd
-          </button>
+            <button type="button" onClick={() => setPhase('practice')} className={BYRJA}>
+              Byrja
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
-  // --- Reactant button helper ---
-  const reactantBtn = (
-    reactant: { formula: string; coeff: number; color: string },
-    count: number
-  ) => {
-    const isSelected = selected === reactant.formula;
-    const isAnswer = limiting === reactant.formula;
-    let border = 'border-warm-200 hover:border-orange-300 hover:bg-orange-50';
-    if (answered && isSelected) {
-      border = isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50';
-    } else if (answered && isAnswer) {
-      border = 'border-green-500 bg-green-50';
-    }
-
+  // ==================== RESULT ====================
+  if (done) {
     return (
-      <button
-        key={reactant.formula}
-        onClick={() => handleSelect(reactant.formula)}
-        disabled={answered}
-        data-chosen={isSelected || undefined}
-        className={`p-3 sm:p-6 rounded-xl border-4 transition-all ${border}`}
-      >
-        <div className="text-center mb-3 phone:mb-2">
-          <div className="text-2xl font-bold">{reactant.formula}</div>
-          <div className="text-sm text-warm-600">{count} eindir</div>
-          <div className="text-xs text-warm-500">Stuðull: {reactant.coeff}</div>
-        </div>
-        <div className="flex flex-wrap justify-center gap-1">
-          {Array.from({ length: Math.min(count, 8) }).map((_, i) => (
-            <Molecule key={i} formula={reactant.formula} color={reactant.color} size={30} />
-          ))}
-          {count > 8 && <span className="text-warm-500 text-sm">+{count - 8}</span>}
-        </div>
-      </button>
+      <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
+        <ResultScreen
+          title={title}
+          correct={run.correctCount}
+          total={TOTAL}
+          onMenu={onBack}
+          onAgain={() => {
+            // A new set: every answer in the old one has just been shown, so
+            // replaying it would test memory, not the method.
+            setQuestions(buildQuestions());
+            setSelected(null);
+            run.restart();
+          }}
+        />
+      </div>
     );
+  }
+
+  // ==================== PRACTICE ====================
+  const { reactant1, reactant2 } = q.reaction;
+  const answer = calculateCorrectAnswer(q.reaction, q.r1Count, q.r2Count);
+  const limiting = answer.limitingReactant;
+
+  const check = () => {
+    if (answered || selected === null) return;
+    run.check(selected === limiting);
   };
 
-  // --- Main gameplay ---
-  return (
-    <div
-      ref={itemRef}
-      className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:py-3"
-    >
-      <div className="max-w-lg mx-auto phone-land:max-w-none">
-        {/* Header. On a phone it is one row: back link, title, counter. */}
-        <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3">
-          <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-x-2 gap-y-1 phone:flex-nowrap phone:gap-x-3">
-            <button
-              onClick={onBack}
-              className="text-warm-500 hover:text-warm-700 font-semibold text-sm whitespace-nowrap pointer-coarse:min-h-11 phone:shrink-0"
-            >
-              ← Til baka
-            </button>
-            <h1 className="order-last basis-full sm:order-none sm:basis-auto text-lg font-bold text-warm-800 phone:order-none phone:basis-auto phone:flex-1 phone:min-w-0 phone:text-base">
-              Sjónræn greining – <span className="whitespace-nowrap">Stig 1</span>
-            </h1>
-            <span className="text-sm font-semibold text-warm-600 phone:shrink-0">
-              {index + 1}/{TOTAL}
+  // Built only once there is a verdict to put it under.
+  const divisions = `${reactant1.formula}: ${q.r1Count} ÷ ${reactant1.coeff} = ${answer.timesFromR1} skipti. ${reactant2.formula}: ${q.r2Count} ÷ ${reactant2.coeff} = ${answer.timesFromR2} skipti.`;
+  const explanation = !answered
+    ? ''
+    : run.isRight
+      ? `${divisions} ${limiting} eyðist fyrst.`
+      : `Rétt svar: ${limiting}. ${divisions}`;
+  const misconception =
+    answered && !run.isRight && selected !== null
+      ? pickSlip(q.reaction, q.r1Count, q.r2Count, selected)
+      : undefined;
+
+  const option = (reactant: Reaction['reactant1'], count: number) => ({
+    id: reactant.formula,
+    label: (
+      <span className="block text-center">
+        <span className="block text-2xl font-bold text-warm-900">{reactant.formula}</span>
+        <span className="block text-sm font-normal text-warm-600">{count} eindir</span>
+        <span className="block text-xs font-normal text-warm-500">Stuðull: {reactant.coeff}</span>
+        {/* The count is said in words above, so the picture stays out of the option's name. */}
+        <span aria-hidden="true" className="mt-2 flex flex-wrap justify-center gap-1 phone:mt-1.5">
+          {Array.from({ length: Math.min(count, BALLS_SHOWN) }).map((_, i) => (
+            <Molecule key={i} formula={reactant.formula} color={reactant.color} size={30} />
+          ))}
+          {count > BALLS_SHOWN && (
+            <span className="self-center text-sm font-normal text-warm-500">
+              +{count - BALLS_SHOWN}
             </span>
-          </div>
-          <div className="mt-3 h-2 bg-warm-200 rounded-full overflow-hidden phone:mt-2 phone:h-1.5">
-            <div
-              className="h-full bg-kvenno-orange progress-fill"
-              style={{ width: `${((index + 1) / TOTAL) * 100}%` }}
-            />
-          </div>
-        </div>
+          )}
+        </span>
+      </span>
+    ),
+  });
 
-        {/* Equation. On a phone, one box rather than a box in a card. */}
-        <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:p-0 phone:mb-3">
-          <div
-            id="takmarkandi-l1-equation"
-            data-item-start
-            className="text-center text-xl font-mono bg-warm-50 p-3 rounded-lg phone:bg-white phone:p-2"
-          >
-            {q.reaction.equation}
-          </div>
-        </div>
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
+      <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg phone-land:max-w-none'}`}>
+        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total: TOTAL }} />
 
-        {/* Question. On a phone on its side the question sits beside the two
-            reactants, so the feedback below them is on screen after a tap. */}
-        <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3 phone-land:grid phone-land:grid-cols-2 phone-land:grid-rows-[auto_1fr] phone-land:gap-x-3">
-          <h2
-            ref={questionRef}
-            className="text-xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1"
-          >
-            Hvort hvarfefnið eyðist fyrst?
-          </h2>
-          <p className="text-warm-600 mb-6 phone:mb-3 phone:text-sm phone-land:col-start-1 phone-land:mb-0">
-            Skoðaðu stuðlana og fjölda einda. Hvort hvarfefnið mun klárast fyrst?
-          </p>
-
-          <div
-            ref={optionsRef}
-            className="grid grid-cols-2 gap-3 sm:gap-4 phone-land:col-start-2 phone-land:row-start-1 phone-land:row-span-2"
-          >
-            {reactantBtn(q.reaction.reactant1, q.r1Count)}
-            {reactantBtn(q.reaction.reactant2, q.r2Count)}
-          </div>
-        </div>
-
-        {/* Feedback. Focus moves to the verdict group (FeedbackPanel keeps
-            its own role="alert"); Næsta follows it, so the next Tab reaches it. */}
-        {answered && (
-          <div ref={feedbackRef} className="space-y-4 mb-4 phone:space-y-3 phone:mb-3">
-            <div ref={verdictRef} role="group" tabIndex={-1}>
-              <FeedbackPanel
-                feedback={{
-                  isCorrect,
-                  explanation: isCorrect
-                    ? `Rétt! ${q.reaction.reactant1.formula}: ${q.r1Count}÷${q.reaction.reactant1.coeff}=${timesR1} skipti. ${q.reaction.reactant2.formula}: ${q.r2Count}÷${q.reaction.reactant2.coeff}=${timesR2} skipti. ${limiting} eyðist fyrst.`
-                    : `Rétt svar: ${limiting}. ${q.reaction.reactant1.formula}: ${q.r1Count}÷${q.reaction.reactant1.coeff}=${timesR1}. ${q.reaction.reactant2.formula}: ${q.r2Count}÷${q.reaction.reactant2.coeff}=${timesR2}.`,
-                  misconception: isCorrect
-                    ? undefined
-                    : 'Það er ekki alltaf það sem er minna af — stuðlarnir skipta máli.',
-                }}
-                config={{ showExplanation: true, showMisconceptions: !isCorrect }}
+        <div className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+          <PracticeFrame
+            itemKey={String(index)}
+            answered={answered}
+            prompt={
+              <div className="space-y-3 phone:space-y-2">
+                <div
+                  id="takmarkandi-l1-equation"
+                  className="rounded-lg bg-warm-50 p-3 text-center font-mono text-xl phone:p-2"
+                >
+                  {q.reaction.equation}
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-warm-800 phone:text-lg">{QUESTION}</h2>
+                  <p className="text-warm-600 phone:text-sm">
+                    Skoðaðu stuðlana og fjölda einda. Hvort hvarfefnið mun klárast fyrst?
+                  </p>
+                </div>
+              </div>
+            }
+            control={
+              <OptionList
+                options={[option(reactant1, q.r1Count), option(reactant2, q.r2Count)]}
+                label={QUESTION}
+                selected={selected}
+                onSelect={setSelected}
+                disabled={answered}
+                className="grid-cols-2 gap-3"
+                optionClassName="p-3 sm:p-4"
               />
-            </div>
-
-            <button
-              key={`next-${index}`}
-              ref={nextRef}
-              onClick={armed(handleNext)}
-              className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              {index + 1 < TOTAL ? 'Næsta spurning →' : 'Sjá niðurstöður →'}
-            </button>
-          </div>
-        )}
+            }
+            verdict={
+              answered ? (
+                <FeedbackPanel
+                  key={index}
+                  feedback={{ isCorrect: run.isRight, explanation, misconception }}
+                  config={{ showExplanation: true, showMisconceptions: !run.isRight }}
+                />
+              ) : null
+            }
+            actions={
+              <PracticeActions
+                // Two options: the second try could only be the other one.
+                run={{ ...run, canRetry: false }}
+                onCheck={check}
+                onRetry={() => {}}
+                onNext={() => {
+                  setSelected(null);
+                  run.next();
+                }}
+                canCheck={selected !== null}
+              />
+            }
+          />
+        </div>
       </div>
     </div>
   );

@@ -50,6 +50,7 @@ const ALIGNED = [
   '1-ar/nafnakerfid',
   '1-ar/molmassi',
   '1-ar/einingakedjan',
+  '1-ar/takmarkandi',
   // Year 2
   '2-ar/kinetics',
   '2-ar/rafeindabygging',
@@ -79,10 +80,7 @@ const ALIGNED = [
 const NOTHING_COUNTED = ['1-ar/einingakedjan'];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
-const ALIGNED_FILES: string[] = [
-  '1-ar/takmarkandi/src/components/AlOgKopar.tsx',
-  '1-ar/takmarkandi/src/components/AlOgKoparViews.tsx',
-];
+const ALIGNED_FILES: string[] = [];
 
 /** Labels the standard replaced, with the word that replaced each. */
 const REPLACED: { pattern: RegExp; use: string }[] = [
