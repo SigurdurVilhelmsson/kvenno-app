@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -11,12 +11,19 @@ import {
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BestaScreen } from './components/BestaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
+import { KANNA_TITLE, TenginScreen } from './components/TenginScreen';
+import { BESTA_TITLE } from './data/besta';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3';
+type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'kanna' | 'besta';
+
+/** A section that is not one of the three levels keeps the levels' page around its own bar. */
+const SECTION_PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -37,6 +44,11 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** Kanna is predictions, never counted: it is done or not. */
+  kannaCompleted?: boolean;
+  /** Besta formúlan: the best run. */
+  bestaCorrect?: number;
+  bestaTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -144,6 +156,28 @@ function App() {
   if (activeLevel === 'level3') {
     return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
+  if (activeLevel === 'kanna') {
+    return (
+      <main className={SECTION_PAGE}>
+        <TenginScreen onBack={toMenu} onComplete={() => updateProgress({ kannaCompleted: true })} />
+      </main>
+    );
+  }
+  if (activeLevel === 'besta') {
+    return (
+      <main className={SECTION_PAGE}>
+        <BestaScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              bestaCorrect: best(progress.bestaCorrect, progress.bestaTotal, correct, total),
+              bestaTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
 
   // Main menu
   const levelsCompleted = [
@@ -151,6 +185,8 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
+  const anyProgress =
+    levelsCompleted > 0 || progress.kannaCompleted === true || progress.bestaTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards, the reference, why it matters and the course line, then the way to start
@@ -167,18 +203,48 @@ function App() {
 
           <div className="space-y-4 phone:space-y-3">
             {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
-              <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                subtitle={subtitle}
-                description={description}
-                result={levelResult(level)}
-              />
+              <Fragment key={level}>
+                {/* Kanna stands before Stig 3: what it finds (three bonds a single formula
+                    draws unlike are measured alike) is the question vokmyndir answer there. */}
+                {level === 3 && (
+                  <MenuCard
+                    tone="naermynd"
+                    icon="🔎"
+                    data-level-card="kanna"
+                    onClick={() => setActiveLevel('kanna')}
+                    title={KANNA_TITLE}
+                    subtitle="Hvað segja mælingar um tengin?"
+                    description="Þrjár spár um lengd og orku tengja og um tengin í karbónatjóninni, áður en vokmyndir koma til sögunnar."
+                    result={progress.kannaCompleted ? resultLabel() : null}
+                  />
+                )}
+                <MenuCard
+                  tone={level}
+                  icon={icon}
+                  data-level-card={level}
+                  onClick={() => setActiveLevel(mode)}
+                  title={title}
+                  subtitle={subtitle}
+                  description={description}
+                  result={levelResult(level)}
+                />
+              </Fragment>
             ))}
+            {/* The practice of Stig 3's formal charge: nothing else tells its formulas apart. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🧮"
+              data-level-card="besta"
+              onClick={() => setActiveLevel('besta')}
+              title={BESTA_TITLE}
+              description="Þrjár Lewis-formúlur fyrir sama efnið, allar með áttund. Veldu þá æskilegustu út frá formlegri hleðslu."
+              result={
+                progress.bestaTotal !== undefined
+                  ? resultLabel(progress.bestaCorrect, progress.bestaTotal)
+                  : null
+              }
+            />
           </div>
 
           {/* Valence electron reference */}
@@ -222,7 +288,7 @@ function App() {
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
-          {levelsCompleted > 0 && (
+          {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
               {levelsCompleted} af 3 stigum lokið
             </MenuProgress>

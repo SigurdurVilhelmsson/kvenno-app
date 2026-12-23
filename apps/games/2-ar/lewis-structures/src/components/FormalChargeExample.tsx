@@ -1,7 +1,11 @@
 import { ActionButton } from '@shared/components';
 
 import { LewisStructure } from './LewisStructure';
+import { chargeLines, signed, withCharges } from '../utils/formalCharge';
 import type { LewisDrawing } from '../utils/lewisLayout';
+
+// The counting moved to `utils/formalCharge`, which the practice Besta formúlan shares.
+export { chargeLines, type ChargeLine } from '../utils/formalCharge';
 
 /**
  * The worked step Stig 3 opens on, before its first question (docs/REVIEW-QUEUE.md
@@ -50,45 +54,6 @@ const SO2_FORMS: LewisDrawing[] = [
     ],
   },
 ];
-
-const VALENCE: Record<string, number> = { C: 4, O: 6, S: 6 };
-const BOND_ELECTRONS = { none: 0, single: 2, double: 4, triple: 6 } as const;
-
-export interface ChargeLine {
-  atom: string;
-  valence: number;
-  lone: number;
-  bonding: number;
-  charge: number;
-}
-
-/** One line of FC = V − (L + ½B) for each atom of a drawing, central first. */
-export function chargeLines(d: LewisDrawing): ChargeLine[] {
-  const line = (atom: string, lone: number, bonding: number): ChargeLine => {
-    const valence = VALENCE[atom];
-    return { atom, valence, lone, bonding, charge: valence - (lone + bonding / 2) };
-  };
-  return [
-    line(
-      d.central.symbol,
-      2 * d.central.lonePairs,
-      d.outer.reduce((s, o) => s + BOND_ELECTRONS[o.bond], 0)
-    ),
-    ...d.outer.map((o) => line(o.symbol, 2 * o.lonePairs, BOND_ELECTRONS[o.bond])),
-  ];
-}
-
-/** The same drawing with each atom's formal charge filled in, for the circled badges. */
-function withCharges(d: LewisDrawing): LewisDrawing {
-  const [central, ...outer] = chargeLines(d);
-  return {
-    ...d,
-    central: { ...d.central, formalCharge: central.charge },
-    outer: d.outer.map((o, i) => ({ ...o, formalCharge: outer[i].charge })),
-  };
-}
-
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 function Calculation({ drawing, names }: { drawing: LewisDrawing; names: string[] }) {
   return (

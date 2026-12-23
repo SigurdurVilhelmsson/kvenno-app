@@ -262,6 +262,27 @@ const SVIGRUM_CARBON_PAIRED: ScreenStep[] = [
   svigrumBox('2p', 1),
   svigrumBox('2p', 1),
 ];
+/**
+ * Lewis-formúlur (`2-ar/lewis-structures`): Kanna's three predictions on measured bonds,
+ * each answered with its first option and left with Áfram, and the practice Besta formúlan,
+ * three drawn formulas for one species. The formulas are shuffled, so a path picks one by
+ * the formula in its picture's name. N=C=S is the preferred one for the first species.
+ */
+const LEWIS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const lewisKannaPast = (steps: number): ScreenStep[] => [
+  ...LEWIS_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+const LEWIS_KANNA_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  viewports: ['android', 'iphone', 'se'],
+};
+const LEWIS_BESTA_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="besta"]' },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const lewisBestaPick = (formula: string): ScreenStep => ({ clickRole: ['radio', formula] });
 const SETTLE: ScreenStep = { wait: 300 };
 /**
  * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi
@@ -6328,6 +6349,132 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
         viewports: ['android', 'iphone', 'se'],
       },
+    },
+    // Kanna (2026-12-23): three predictions on the book's bond lengths and bond energies and
+    // on the bonds of the carbonate ion, before Stig 3 names resonance. Nothing is counted.
+    {
+      name: 'Kanna — tengilengd, spá',
+      steps: [...LEWIS_KANNA_OPEN, { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — tengjaorka, spá',
+      steps: [...lewisKannaPast(1), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — karbónatjónin, spá',
+      steps: [...lewisKannaPast(2), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — tengilengd, það sem gerist',
+      steps: [
+        ...LEWIS_KANNA_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kanna — karbónatjónin, það sem gerist',
+      steps: [
+        ...lewisKannaPast(2),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kanna — lokið',
+      steps: [...lewisKannaPast(3), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir Kanna (Lokið)',
+      steps: [
+        ...lewisKannaPast(3),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
+      ],
+    },
+    // Besta formúlan (2026-12-23): which of three Lewis formulas, every atom with its octet,
+    // is preferred. The formal charges are drawn only with the last verdict.
+    {
+      name: 'Besta formúlan — dæmi á undan (CO₂)',
+      steps: [{ css: '[data-level-card="besta"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Besta formúlan — þíósýanatjónin',
+      steps: [...LEWIS_BESTA_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [lewisBestaPick('C=S=N')],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Reyna aftur clears the choice, so the second wrong formula is picked anew.
+          steps: [
+            WAIT_GUARD,
+            lewisBestaPick('C=N=S'),
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[role="radiogroup"]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Besta formúlan — rangt svar, fyrsta tilraun',
+      steps: [
+        ...LEWIS_BESTA_OPEN,
+        lewisBestaPick('C=S=N'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Besta formúlan — hleðslurnar eftir aðra tilraun',
+      steps: [
+        ...LEWIS_BESTA_OPEN,
+        lewisBestaPick('C=S=N'),
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        lewisBestaPick('C=N=S'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Besta formúlan — rétt í fyrstu tilraun',
+      steps: [
+        ...LEWIS_BESTA_OPEN,
+        lewisBestaPick('N=C=S'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    // The shared result screen: four species, the first formula of each, passed with Næsta.
+    {
+      name: 'Besta formúlan — niðurstaða',
+      steps: [
+        ...LEWIS_BESTA_OPEN,
+        ...Array.from({ length: 4 }, (_, i): ScreenStep[] => [
+          { css: '[role="radio"]' },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', i === 3 ? 'Sjá niðurstöður' : 'Næsta'] },
+          WAIT_GUARD,
+        ]).flat(),
+        { wait: 300 },
+      ],
     },
   ],
   '2-ar/vsepr-geometry': [
