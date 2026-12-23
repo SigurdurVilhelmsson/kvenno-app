@@ -8,8 +8,8 @@ rate law. The menu credits Kafli 14 of Brown et al.
 
 ## Structure
 
-The menu is five cards: Nærmynd, three levels (none gated) and the practice Heildað hraðalögmál og
-Arrhenius. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
+The menu is six cards: Nærmynd, three levels (none gated), the practice Heildað hraðalögmál og
+Arrhenius and the class lab [Hraðabekkurinn](#hraðabekkurinn-2026-12-23). Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
 [One interface](#one-interface-2026-12-22) below.
 
 | Stig | Menu name             | What it asks                                                                           |
@@ -168,6 +168,9 @@ src/components/ConcentrationTimeGraph.tsx  Stig 2 [A] against t for orders 0, 1,
 src/components/Level3.tsx              Stig 3: teach screen, mechanisms, shuffled options
 src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips and working
 src/components/NaermyndScreen.tsx      Nærmynd: the two flasks, five steps
+src/components/Hradabekkur.tsx         Hraðabekkurinn: the class lab's screen
+src/components/HradabekkurViews.tsx    its glass over the cross, clock and small tables
+src/data/hradabekkur.ts                its five times, items, predictions, grading
 src/data/level1-questions.ts           6 questions
 src/data/level2-questions.ts           6 tables, rateConstantOf, rateConstantMatches
 src/data/level3-questions.ts           8 mechanisms
@@ -176,7 +179,8 @@ src/utils/keep-formulas-whole.tsx      no-wrap spans for bracketed rate laws
 src/__tests__/                         option-order, rate-constants, mechanisms, half-life,
                                        hint-cost, right-count, second-try, app-complete, screen-text,
                                        format, keep-formulas-whole, level1-feedback, demos,
-                                       phone-scroll, heildun-screen, naermynd-screen;
+                                       phone-scroll, heildun-screen, naermynd-screen,
+                                       hradabekkur, hradabekkur-screen, hradabekkur-host;
                                        playthrough.tsx and next-guard-clock.ts are helpers
 ```
 
@@ -226,6 +230,57 @@ at first order does the half-life stay put). Then ten items in the shared practi
   `hraðafasti`, `Arrheniusarjafnan`, which Stig 1 now writes too (it said `Arrhenius jafnan`).
 - **Molecularity** (the rate law of an elementary step) is the one ch. 12 gap the plan listed that
   this does not cover. It is queued as a small follow-up.
+
+## Hraðabekkurinn (2026-12-23)
+
+The last card on the menu, marked `Tilraun`, is the class lab Tilraun 2, _Hraði efnahvarfa_
+(EFNA2EH05), as a bench built on `docs/game-ux-standard.md`: thiosulfate and saltsýra are poured
+together over a cross, the time until the cross is gone is taken, and the five lines of the
+worksheet's table give the hraðalögmál and k. It is not a level: never marked done, counted toward
+nothing, and the menu shows only its best run (`hradabekkurCorrect`, `hradabekkurTotal`).
+
+- **The Mæliblað is the worksheet's table**: `[S₂O₃²⁻]`, `Lausn nr.`, `[H⁺]`, `Lausn nr.`,
+  `Tími (s)`, `1/t (s⁻¹)` and `k`, five lines and a `Meðaltal` row. Concentrations and solution
+  numbers are given, as on the paper. The student times lines 1, 3 and 5; lines 2 and 4 come from
+  the two predictions; the cells fill as the items are answered.
+- **Seven graded items and two predictions** (`BENCH_ITEMS`, `PREDICTIONS` in
+  `data/hradabekkur.ts`): 1/t for line 1; a prediction for doubled thiosulfate; the order in
+  S₂O₃²⁻ from lines 1, 2 and 3; which lines show the effect of H⁺; a prediction for doubled acid;
+  the order in H⁺ from lines 2, 4 and 5; the hraðalögmál; k for line 2; the mean of the five k.
+  The practice loop is the shared one (`usePracticeRun`, `PracticeActions`): a second try, the
+  worked answer after a second miss, `N af 7 rétt`. A prediction is never counted.
+- **Only the five times are stored** (138, 71, 34, 68 and 66 s, invented: REVIEW-QUEUE C39).
+  1/t, the ratios, the orders, k and the mean are derived, so the law the bench reports is the law
+  its own readings give: `hraði = k[S₂O₃²⁻]`, k = 0,146 M⁻¹s⁻¹. `hradabekkur.test.ts` recomputes
+  every answer, holds each tolerance between what rounding moves an answer and the nearest wrong
+  method, and checks that every typed item rejects 0, double, half and `NaN`.
+- **k uses the concentration in the table**, the bottle's, as the worksheet's table has it, and
+  1/t stands for the rate, so its unit prints as M⁻¹s⁻¹ and the screen says why.
+- **A first wrong verdict never gives the answer.** A typed item gets the slip it shows (the time
+  itself, a minute's worth, the product, the wrong line, too few figures); a choice gets what is
+  wrong with that choice (the shared `choiceReason`, on the shared `OptionList`).
+- **An entry that is no answer uses no try.** An empty field, text that is not a number (`1/138`)
+  or a value that is not above zero is asked for again in a line under the field (the shared
+  `EntryAlert`), as the standard says. The judges return `invalid` for these and the screen leaves
+  the run alone. A real slip, the time itself or too few figures, is a try.
+- **The clock runs 15 ms to the second**, so line 1 takes about two seconds, and the screen says
+  the clock is faster than the classroom's. The cross clouds by one CSS transition and carries
+  `data-live`. With reduced motion the reading comes at once. The timer is cleared on unmount.
+- **Once a line of an order question is timed, the table of its three lines replaces the glass
+  and the clock**, and the two order explanations say only what to read off that table. With the
+  glass kept, the question was 61 px too tall for a 375 by 548 phone and its verdict ended below
+  a 1366 by 768 laptop screen.
+- **It opens at the top of the page at every width**, like every screen of the game: its card
+  is last on a menu taller than a laptop screen.
+- The worksheet's first half, making the six solutions (grams of Na₂S₂O₃, the dilutions), is not
+  on the bench. Its words `hraðajafna` and `k-fasti` are the governed `hraðalögmál` and
+  `hraðafasti` here.
+
+Files: `components/Hradabekkur.tsx` (the screen), `components/HradabekkurViews.tsx` (the glass
+over the cross, the clock, the small tables), `data/hradabekkur.ts`, and the tests
+`hradabekkur.test.ts` (data and grading), `hradabekkur-screen.test.tsx` (the screen played through)
+and `hradabekkur-host.test.tsx` (the card and the section in `App.tsx`). Its phone paths and loops
+are the `Hraðabekkurinn` block in `e2e/mobile-game-screens.ts`.
 
 ## Open
 

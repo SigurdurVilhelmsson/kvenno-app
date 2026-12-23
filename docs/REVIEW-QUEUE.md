@@ -2681,6 +2681,69 @@ drafted every word.
 - [ ] With a screen reader: the picture of the two routes reads its three values, or says which is
       not measured yet; the two bars read as a comparison without the number for hvarf 3.
 
+### C39. Hraðabekkurinn: the rate lab Tilraun 2 as a bench in Hvarfhraði (2026-12-23)
+
+The last card on Hvarfhraði's menu. Thiosulfate and saltsýra are poured together over a cross, the
+time until the cross is gone is taken, and the five lines of the worksheet's table give the order
+in each reactant, the hraðalögmál and k. Seven graded items and two predictions. Claude drafted
+every word.
+
+**Rulings**
+
+- [ ] **The readings are invented:** 138, 71 and 34 s for lines 1 to 3, and 68 and 66 s for lines
+      4 and 5. They give 1/t of 0,00725, 0,0141, 0,0294, 0,0147 and 0,0152 s⁻¹, so doubling
+      S₂O₃²⁻ raises 1/t 1,94 and 2,09 times and doubling H⁺ only 1,04 and 1,03 times. Say what a
+      class's times usually are, above all for lines 4 and 5.
+- [ ] **The order in H⁺ comes out as zero**, so the law is `hraði = k[S₂O₃²⁻]`. Say if the class is
+      expected to find another order, or if the acid lines should rise more than 4 %.
+- [ ] **k is worked out with the concentration in the table**, the bottle's 0,1 M, as the
+      worksheet's table lists it, and not the 0,05 M in the glass after two 20 mL portions are
+      mixed. With the mixture's concentration every k doubles. Say which the report should use.
+- [ ] **The unit of k prints as M⁻¹s⁻¹**, because 1/t stands for the rate and has no M in it; the
+      worked answer says so. Say if k should carry `s⁻¹` and 1/t be called a rate outright.
+- [ ] **The five k are 0,145, 0,141, 0,147, 0,147 and 0,152, mean 0,146**, to three decimals.
+- [ ] **The worksheet's first half is not on the bench:** the grams of Na₂S₂O₃ for solutions 1 and
+      2 and the dilutions for 3, 5 and 6. It could be a second card. Say if it should be, and
+      whether the solid on the shelf is Na₂S₂O₃·5H₂O.
+- [ ] **The clock runs faster than the classroom's**, 15 ms to the second, and the screen says so.
+- [ ] **The two predictions** (what doubling each concentration does to the time) come before the
+      student times the third line of each series, and reveal lines 2 and 4.
+- [ ] **An entry that is no answer uses no try**, as the standard says: an empty field, text that
+      is not a number (`1/138`) or a value that is not above zero is asked for again in a line
+      under the field. A real slip (the time itself, too few figures) is a try.
+- [ ] **The menu shows the best run**, and the bench is never marked done.
+
+**Wording to read**
+
+- [ ] **The name `Hraðabekkurinn`**, the card's subtitle `Tilraun 2: Hraði efnahvarfa` and its
+      description.
+- [ ] **`hraðalögmál` and `hraðafasti`** where the worksheet says `hraðajafna` and `k-fasti`
+      (the governed words), and the column heads `[S₂O₃²⁻] (M)`, `Lausn nr.`, `Tími (s)`,
+      `1/t (s⁻¹)`, `k (M⁻¹s⁻¹)` and the row `Meðaltal`.
+- [ ] **The lab action `Hella saman og taka tímann`** and its three status lines:
+      `Krossinn sést í gegnum lausnina.`, `Klukkan gengur.` and `Krossinn hvarf eftir 138 s.`
+- [ ] **`Séð ofan í glasið`** under the drawing, and the note under the clock:
+      `Klukkan gengur hraðar hér en í stofunni og sýnir sekúndurnar sem liðu í tilrauninni.`
+- [ ] **What a screen reader hears for the glass** once the cross is gone:
+      `Lausnin er orðin gruggug. Krossinn sést ekki lengur.`
+- [ ] **The seven task lines, the hints, the reasons under each wrong choice and the worked
+      answers**, above all the two order explanations, which begin
+      `Í línum 1, 2 og 3 breytist aðeins [S₂O₃²⁻] og tvöfaldast frá einni línu til næstu.`, and
+      the sentence `Stig efnahvarfs finnst með tilraun, ekki út frá stuðlum efnajöfnunnar.`
+- [ ] **The three findings beside the law item**, such as
+      `Tvöfalt hærri styrkur S₂O₃²⁻ gaf um það bil tvöfalt hærra 1/t.`
+- [ ] **The two predictions and their explanations**, and the closing lines on the result screen.
+- [ ] **The line that asks again**:
+      `Ég gat ekki lesið töluna. Skrifaðu hana sem tugabrot með kommu, til dæmis 0,025.`, and the
+      shared `Svarið þarf að vera stærra en núll.` for a zero.
+
+**Hand checks**
+
+- [ ] Play it on a phone and on a school laptop (1366 by 768): the pour, the two order questions
+      with the table of three lines, and the last two typed items.
+- [ ] With a screen reader: the status line says when the cross is gone; the glass and the clock
+      read as a picture with the time; the tables read with their captions.
+
 ### C40. Ál og kopar: the limiting-reactant lab as a bench in Takmarkandi hvarfefni (2026-12-22)
 
 The fourth card on the game's menu, the class lab _Verkleg æfing: Takmarkandi þáttur_ (EFNA2MH03).
