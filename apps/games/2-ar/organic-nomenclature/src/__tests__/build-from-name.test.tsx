@@ -24,8 +24,8 @@ import {
  * Byggja sameindir: the student reads a name and builds the chain.
  *
  * - **A chain built from the other end is the same molecule.** C–C–C=C, with the double bond
- *   between C3 and C4, is 1-búten: the game's own rule is to number from the end that gives the
- *   double bond the lowest number, and Stig 1's chain names that very chain 1-búten.
+ *   between C3 and C4, is bút-1-en: the game's own rule is to number from the end that gives the
+ *   double bond the lowest number, and Stig 1's chain names that very chain bút-1-en.
  *   The grader compared bond positions as drawn and marked it wrong.
  * - **The position in the bar moves on with every name, right or wrong.** A progress bar used
  *   to count only correct answers and fell behind the counter above it.
@@ -61,34 +61,34 @@ function openBuild() {
 }
 
 describe('Byggja: a chain numbered from the other end is the same molecule', () => {
-  it('accepts 1-búten built between C3 and C4, and says where it was counted from', () => {
+  it('accepts bút-1-en built between C3 and C4, and says where it was counted from', () => {
     const { ui, skipTo, container } = openBuild();
     skipTo(5);
-    expect(questionText(container)).toContain('1-búten');
+    expect(questionText(container)).toContain('bút-1-en');
     fireEvent.click(bond(container, 3)); // double bond C3=C4 on the four carbons it opens with
     check(ui);
     const text = verdictText(container);
     expect(text).toMatch(/Rétt!/);
-    expect(text).toContain('1-búten hefur 4 kolefni og tvítengi á stað 1.');
+    expect(text).toContain('Bút-1-en hefur 4 kolefni og tvítengi á stað 1.');
     expect(text).toContain('Þú settir tengið milli C3 og C4');
   });
 
-  it('accepts 2-pentýn built between C3 and C4 of five', () => {
+  it('accepts pent-2-ýn built between C3 and C4 of five', () => {
     const { ui, skipTo, container } = openBuild();
     skipTo(9);
-    expect(questionText(container)).toContain('2-pentýn');
+    expect(questionText(container)).toContain('pent-2-ýn');
     press(ui, 'Bæta við kolefni');
     fireEvent.click(bond(container, 3));
     fireEvent.click(bond(container, 3)); // double → triple
     check(ui);
-    expect(verdictText(container)).toMatch(/Rétt!.*2-pentýn hefur 5 kolefni/);
+    expect(verdictText(container)).toMatch(/Rétt!.*Pent-2-ýn hefur 5 kolefni/);
   });
 
   it('still rejects a double bond in the wrong place, and says so before it says where', () => {
     const { ui, skipTo, container } = openBuild();
     skipTo(6);
-    expect(questionText(container)).toContain('2-búten');
-    fireEvent.click(bond(container, 1)); // C1=C2 is 1-búten from either end, not 2-búten
+    expect(questionText(container)).toContain('bút-2-en');
+    fireEvent.click(bond(container, 1)); // C1=C2 is bút-1-en from either end, not bút-2-en
     check(ui);
     let text = verdictText(container);
     expect(text).toMatch(/Rangt/);
@@ -151,7 +151,7 @@ describe('Byggja: how a name is read', () => {
     const reading = Object.fromEntries(BUILD_CHALLENGES.map((c) => [c.name, readingOf(c)]));
     expect(reading['própan']).toBe('próp- stendur fyrir 3 kolefni og -an þýðir eintengi.');
     expect(reading['eten']).toBe('et- stendur fyrir 2 kolefni og -en þýðir tvítengi.');
-    expect(reading['2-pentýn']).toBe(
+    expect(reading['pent-2-ýn']).toBe(
       'pent- stendur fyrir 5 kolefni og -ýn þýðir þrítengi. Talan 2 segir að þrítengið byrji á kolefni 2.'
     );
   });

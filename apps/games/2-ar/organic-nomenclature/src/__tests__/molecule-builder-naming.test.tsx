@@ -11,7 +11,7 @@ import { MoleculeBuilder } from '../components/MoleculeBuilder';
  * - the formula `C₋₄H₁₀`, with a subscript minus before every carbon count;
  * - `ethan` and `octan`, from the English roots, beside Stig 1's own `etan` and `oktan`;
  * - `3-buten` for a double bond between C3 and C4, against the rule Stig 2 states ("Númeraðu
- *   keðjuna svo tvítengi/þrítengi fái lægstu tölu") — it is 1-búten;
+ *   keðjuna svo tvítengi/þrítengi fái lægstu tölu") — it is bút-1-en;
  * - `4-metýlpentan` for a branch on C4 of five, which is 2-metýlpentan;
  * - `3-metýl1-buten`, with no hyphen between the branch prefix and the locant;
  * - and a carbon with five or six bonds, since a click cycled any bond to a triple.
@@ -75,14 +75,14 @@ describe('Sameindasmiður: numbering gives the lowest locants', () => {
   it('numbers a double bond from the nearer end, and says which end', () => {
     const b = renderBuilder();
     fireEvent.click(b.bond(3));
-    expect(b.name()).toBe('1-búten');
+    expect(b.name()).toBe('bút-1-en');
     expect(b.detail()).toBe('Tvítengi á stað 1 (talið frá C4)');
   });
 
   it('leaves a symmetric chain numbered from C1', () => {
     const b = renderBuilder();
     fireEvent.click(b.bond(2));
-    expect(b.name()).toBe('2-búten');
+    expect(b.name()).toBe('bút-2-en');
     expect(b.detail()).toBe('Tvítengi á stað 2');
   });
 
@@ -93,12 +93,12 @@ describe('Sameindasmiður: numbering gives the lowest locants', () => {
     expect(b.name()).toBe('2-metýlpentan');
   });
 
-  it('numbers for the multiple bond first and sets the locant off with a hyphen', () => {
+  it('numbers for the multiple bond first, and joins the side group to the chain with no hyphen', () => {
     const b = renderBuilder();
     // Double bond at C3=C4 and a branch on C2: counted from C4 the bond is 1 and the branch 3
     fireEvent.click(b.bond(3));
     b.addBranch(2);
-    expect(b.name()).toBe('3-metýl-1-búten');
+    expect(b.name()).toBe('3-metýlbút-1-en');
     expect(b.formula()).toBe('C₅H₁₀');
   });
 });
@@ -124,7 +124,7 @@ describe('Sameindasmiður: no carbon gets a fifth bond', () => {
     const b = renderBuilder();
     b.addBranch(2);
     fireEvent.click(b.bond(1));
-    expect(b.name()).toBe('2-metýl-1-búten');
+    expect(b.name()).toBe('2-metýlbút-1-en');
     expect(b.formula()).toBe('C₅H₁₀');
     // A triple bond would give C2 five bonds, so the next click returns it to single
     fireEvent.click(b.bond(1));
@@ -142,7 +142,7 @@ describe('Sameindasmiður: the carbon-count buttons say what they do', () => {
 
 /**
  * A second multiple bond was allowed and only one was named: CH₂=CH–CH=CH₂ showed as
- * `1-búten` (decisions item 91). The level teaches alkenes and alkynes, and the book has no
+ * the butene with one double bond (decisions item 91). The level teaches alkenes and alkynes, and the book has no
  * Icelandic for diynes or enynes, so the builder now holds a molecule to one multiple bond and
  * says why when a click is refused.
  */
@@ -150,12 +150,12 @@ describe('Sameindasmiður: one multiple bond', () => {
   it('refuses a second double or triple bond, and says why', () => {
     const b = renderBuilder();
     fireEvent.click(b.bond(1));
-    expect(b.name()).toBe('1-búten');
+    expect(b.name()).toBe('bút-1-en');
     expect(b.ui.getByRole('status').textContent).toBe('');
 
     fireEvent.click(b.bond(3));
     expect(b.bond(3).getAttribute('aria-label')).toMatch(/: einföld\./);
-    expect(b.name()).toBe('1-búten');
+    expect(b.name()).toBe('bút-1-en');
     expect(b.ui.getByRole('status').textContent).toMatch(/eitt tvítengi eða eitt þrítengi/);
   });
 
@@ -167,7 +167,7 @@ describe('Sameindasmiður: one multiple bond', () => {
     fireEvent.click(b.bond(1));
     fireEvent.click(b.bond(1));
     fireEvent.click(b.bond(3));
-    expect(b.name()).toBe('1-búten');
+    expect(b.name()).toBe('bút-1-en');
     expect(b.bond(3).getAttribute('aria-label')).toMatch(/: tvöföld\./);
     expect(b.ui.getByRole('status').textContent).toBe('');
   });

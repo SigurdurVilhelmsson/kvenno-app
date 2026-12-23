@@ -5,7 +5,41 @@ in (EFNA2EH05; the hub and the `Námsleiðin` line since 2026-12-22). The game t
 of hydrocarbons in the textbook's Icelandic stems (efnafræði 2e, ch. 20): the prefix counts the
 carbons of the longest chain (`met-` … `dek-`), the ending names the bond (`-an`, `-en`, `-ýn`),
 a number places a multiple bond or a methyl group, and then eight functional groups (`-ól`, `-al`,
-`-ón`, `-sýra`, the ether's `alkoxý-`, `-óat`, `-amín`, `-amíð`) and cis and trans.
+`-on`, `-sýra`, the ether's `alkoxý-`, `-at`, `-amín`, `-amíð`) and cis and trans.
+
+## How names are written
+
+**Siggi's ruling, 2026-12-23: "Use the IUPAC numbering and hyphen rules, and the Icelandic
+endings, per the booklet."** The booklet is the class's naming handout for the IUPAC week
+(_Lífræn efnafræði – Nafnakerfið (2. bekkur), styttri útgáfa_, EFNA2EH05). Read as three rules,
+applied in every section, and an exception to "the book's form wins":
+
+| Rule                                                                 | The game prints                                                            | Not                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------- |
+| A number stands directly before the part of the name it places       | `bút-1-en`, `pent-2-ýn`, `própan-1-ól`, `cis-bút-2-en`, `4-metýlpent-1-en` | the textbook's `1-búten`, `1-própanól`              |
+| A hyphen stands only between a number and a letter                   | `2-metýlpentan`, `2,2-dímetýlbútan`                                        | the booklet's `2-metýl-pentan`, which IUPAC has not |
+| The ketone's ending is `-on` and the ester's `-at`, as the booklet's | `própanon`, `metýletanat`, `etýlmetanat`                                   | the textbook's `própanón`, `metýletanóat`           |
+
+- **One function writes the numbered form**: `numbered(stem, locant, ending)` in
+  `src/utils/naming.ts`. The Sameindasmiður's names come from it (`nameChain`), and so does the
+  name Stig 2's builder shows as it is put together. The names in the data files are written
+  out, and `name-form.test.ts` holds every printed name and every teaching text to the three
+  rules.
+- **A typed name is right in either form.** `readName` takes the number before the ending or in
+  front, and a side group with or without a hyphen, so `bút-1-en`, `1-búten` and
+  `2-metýl-própan` are all read (`name-check.test.ts`). A student who learnt the textbook's form
+  is not marked wrong for it.
+- **Stig 2's parts stand in the order the name is written**: `Forskeyti`, `Staðsetning`,
+  `Viðskeyti`, and the number's chip is `-1-`, with the hyphen it carries on each side.
+- **A name on a teaching page is kept on one line.** A name written with hyphens breaks at one
+  where a line ends, and at 360 px Stig 2's second worked example closed on `pent-2-` with `en`
+  below it. The names that close Stig 2's three worked examples, and those in the running text
+  of Stig 3's cis and trans page and of Byggja sameindir's page, sit in a `whitespace-nowrap`
+  span. A name inside a verdict's explanation may still break at a hyphen (C53's hand check).
+- **Not ruled, so as before**: the family word `Ketón` on Stig 3's card and in its options (the
+  booklet writes both `keton` and `ketón`), the common names (`asetón`, `metýlasetat`), the
+  stems (`nónan`, where the booklet has `nonan`), and the ester as one word (the booklet
+  writes `Etýl-4-etýl-hexanat`, with a hyphen IUPAC does not have). `docs/REVIEW-QUEUE.md` C53.
 
 ## Structure
 
@@ -18,7 +52,7 @@ way to start over. Three levels, none gated, and two practices beside them.
 | `Stig 1: Grunnreglur`        | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                    |
 | `Stig 2: Nefna sameindir`    | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing   |
 | `Stig 3: Hagnýtar sameindir` | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans |
-| `Byggja sameindir` (Æfing)   | A name read part by part (`2-hexen`, not one of the ten)                                             | 10 names to build as a chain: the number of carbons and the bond at each place                                 |
+| `Byggja sameindir` (Æfing)   | A name read part by part (`hex-2-en`, not one of the ten)                                            | 10 names to build as a chain: the number of carbons and the bond at each place                                 |
 | `Lengsta keðjan` (Æfing)     | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                            |
 
 - **Every section opens with `SectionBar`** (`← Til baka`, the section's name, `3/10`) and no game
@@ -42,7 +76,7 @@ way to start over. Three levels, none gated, and two practices beside them.
   `choice-reasons.test.tsx` holds both. A wrong choice is cleared for the second try.
 - **Stig 2 judges a name by its parts** (`src/utils/nameCheck.ts`): the chain's carbons, the kind
   of bond, the bond's number, a side group and its number. A built name and a typed one are read
-  into the same parts, so `bút-1-en`, `1-buten` and `1-BÚTEN` are all 1-búten. The first verdict
+  into the same parts, so `bút-1-en`, `1-buten` and `1-BÚTEN` are all bút-1-en. The first verdict
   on a wrong name says which part to look at again and never the count, the ending or the number
   (`nameHint`); the second prints the name and how it is put together (`explainName`). The name
   stays for the second try, as built or as typed. **Typed text that is no name of this kind is
@@ -164,12 +198,13 @@ chips by them.
 **Byggja and the Sameindasmiður name what is built, by the game's own rule.**
 
 - **Numbering from the other end is the same molecule.** A double bond between C3 and C4 of four
-  carbons is 1-búten; Byggja marked it wrong and the builder printed `3-buten`. Both now go
+  carbons is bút-1-en; Byggja marked it wrong and the builder printed `3-buten`. Both now go
   through `src/utils/naming.ts`, which numbers so the multiple bond gets the lowest number, then
   the branches. `build-from-name.test.tsx` and `molecule-builder-naming.test.tsx`, whose expected
   names are written out from the textbook.
 - **The builder allows one multiple bond at most** (decision 91 (a), 2026-10-01). It once named
-  CH₂=CH–CH=CH₂ as 1-búten and let a carbon reach five or six bonds; a refused click now says why.
+  CH₂=CH–CH=CH₂ as the butene with one double bond and let a carbon reach five or six bonds; a
+  refused click now says why.
 - **Every bond button had the same accessible name**; each now says which carbons it joins and
   the bond it holds (`Tenging 2–3: tvítengi. Smelltu til að breyta.`), `build-from-name.test.tsx`.
 
@@ -241,13 +276,15 @@ config's DOM environment.
 
 **Ethers, esters, amines, amides and cis/trans (2026-11-15, year-2 plan Phase 4).** Stig 3 has
 four more cards (`Eter`, `Ester`, `Amín`, `Amíð`), a card on cis and trans with cis- and
-trans-2-búten drawn side by side, and eight more challenges (ids 11–18). Every name is one the
-book prints: `metoxýetan` and `etýlmetýleter`, `etoxýetan` and `díetýleter` (m68847),
-`metýletanóat` and `metýlasetat` (m68848), `metýlamín`, `dímetýlamín`, `etanamíð` and `asetamíð`
-(m68849), `cis-2-búten` and `cis-2-penten` (m68846). An ether has no ending, so its card says
+trans-bút-2-en drawn side by side, and eight more challenges (ids 11–18). The names were the
+book's: `metoxýetan` and `etýlmetýleter`, `etoxýetan` and `díetýleter` (m68847), `metýlasetat`
+(m68848), `metýlamín`, `dímetýlamín`, `etanamíð` and `asetamíð` (m68849). Three follow the
+ruling of 2026-12-23 instead (_How names are written_, above): the ester is `metýletanat`, where
+the book has the ending `-óat`, and the alkenes are `cis-bút-2-en` and `pent-2-en`, where the book
+puts the number in front (m68846). An ether has no ending, so its card says
 `Forskeyti` for `alkoxý-`. **Isomer is `hverfa`**, as `ordabok.md` says; the book writes
 `ísómera` in its prose and `hverfa` in its exercises, so rule 1 settles it. `karbonýl` became the book's `karbónýl` (34 to 0) on the Stig 3 cards. Two explanations
-say two compounds share a formula (`etoxýetan` and `1-bútanól`, `dímetýlamín` and `etýlamín`);
+say two compounds share a formula (`etoxýetan` and `bútan-1-ól`, `dímetýlamín` and `etýlamín`);
 `more-groups.test.tsx` counts the atoms. Organic reactions (addition, substitution,
 esterification) are deferred, as Siggi chose. The wording was drafted by Claude.
 
@@ -261,10 +298,11 @@ esterification) are deferred, as Siggi chose. The wording was drafted by Claude.
   integration").
 
 **Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 3 asked for the formula of `PRÓPANÓL`, a
-name that fits 2-própanól too. It asks for `1-PRÓPANÓL`, with CH₃CH(OH)CH₃ as a distractor, and
-the other options say `1-própanól`, as the book writes it (kafli 20). The hub card names Stig 3's
-functional groups (`virka hópa`). `propanol-locant.test.ts` holds both. The new wording was
-drafted by Claude.
+name that fits the alcohol with its OH on carbon 2 too. It asks for the one on carbon 1, with
+CH₃CH(OH)CH₃ as a distractor, and the other options carry the number as well: `PRÓPAN-1-ÓL` and
+`própan-1-ól` since 2026-12-23, where the book puts the number in front (kafli 20). The hub card
+names Stig 3's functional groups (`virka hópa`). `propanol-locant.test.ts` holds both. The new
+wording was drafted by Claude.
 
 **Closed.** The April review cycle's deferred items for this game are done: branched molecules in
 Stig 2 (above), touch for the drag builder (the shared component's, CLAUDE.md), and the move to

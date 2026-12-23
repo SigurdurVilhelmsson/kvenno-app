@@ -44,20 +44,40 @@ describe('reading a typed name', () => {
     for (const [typed, name] of [
       ['ETAN', 'etan'],
       ['butan', 'bútan'],
-      ['1–búten', '1-búten'],
-      ['  2-pentyn ', '2-pentýn'],
+      ['Bút–1–en', 'bút-1-en'],
+      ['  pent-2-yn ', 'pent-2-ýn'],
       ['2-metýl própan', '2-metýlprópan'],
+      // The class's booklet sets a side group off with a hyphen.
       ['2-metýl-bútan', '2-metýlbútan'],
     ]) {
       expect(wrongParts(byName(name), readName(typed)!), typed).toEqual([]);
     }
   });
 
-  it('takes the bond’s number in front, as the book writes it, or before the ending', () => {
-    expect(readName('bút-1-en')).toEqual(readName('1-búten'));
-    expect(readName('pent-2-ýn')).toEqual(readName('2-pentýn'));
+  it('takes the bond’s number before the ending, or in front, as the book writes it', () => {
+    expect(readName('1-búten')).toEqual(readName('bút-1-en'));
+    expect(readName('2-pentýn')).toEqual(readName('pent-2-ýn'));
     // Two numbers for one bond is not a name.
     expect(readName('1-bút-1-en')).toBeNull();
+  });
+
+  // Siggi, 2026-12-23: the game prints the number before the ending. A student who learnt
+  // the book's form, the number in front, is still right when they type it.
+  it('reads the book’s form of every numbered name in the level as right', () => {
+    const numbered = molecules.filter((m) => /-\d-/.test(m.correctName));
+    expect(numbered.map((m) => m.correctName)).toEqual([
+      'bút-1-en',
+      'bút-2-en',
+      'bút-1-ýn',
+      'pent-2-ýn',
+      'pent-1-en',
+    ]);
+    for (const molecule of numbered) {
+      const [stem, number, ending] = molecule.correctName.split('-');
+      for (const typed of [`${number}-${stem}${ending}`, `${number}–${stem}${ending}`]) {
+        expect(wrongParts(molecule, readName(typed)!), typed).toEqual([]);
+      }
+    }
   });
 
   it('reads a wrong name as a name, so that it can be told what is wrong with it', () => {
@@ -80,7 +100,7 @@ describe('reading a typed name', () => {
 
 describe('which parts of a name are wrong', () => {
   it('names each part by itself', () => {
-    const butene = byName('1-búten');
+    const butene = byName('bút-1-en');
     const right = { carbons: 4, type: 'alkene' as const, position: 1, branch: null };
     expect(wrongParts(butene, right)).toEqual([]);
     expect(wrongParts(butene, { ...right, carbons: 3 })).toEqual(['prefix']);
@@ -97,7 +117,8 @@ describe('which parts of a name are wrong', () => {
     expect(bondNumber(byName('própen'))).toBeNull();
     expect(bondNumber(byName('etýn'))).toBeNull();
     expect(bondNumber(byName('hexan'))).toBeNull();
-    expect(bondNumber(byName('2-pentýn'))).toBe(2);
+    expect(bondNumber(byName('pent-2-ýn'))).toBe(2);
+    expect(wrongParts(byName('própen'), readName('próp-1-en')!)).toEqual(['positionExtra']);
     expect(wrongParts(byName('própen'), readName('1-própen')!)).toEqual(['positionExtra']);
   });
 
@@ -122,12 +143,12 @@ describe('the first verdict on a wrong name', () => {
     'própan',
     'própen',
     'bútan',
-    '2-búten',
+    'bút-2-en',
     '1-búten',
-    '1-bútýn',
+    'bút-1-ýn',
     'pentan',
     '2-penten',
-    '1-pentýn',
+    'pent-1-ýn',
     'hexan',
     '2-metýlpentan',
     '3-metýlbútan',
@@ -173,8 +194,9 @@ describe('how a name is put together', () => {
   it('lists the parts in order, with the number only where the name has one', () => {
     expect(explainName(byName('etan'))).toBe('et (2 kolefni) + an (eintengi).');
     expect(explainName(byName('própýn'))).toBe('próp (3 kolefni) + ýn (þrítengi).');
-    expect(explainName(byName('2-búten'))).toBe(
-      'bút (4 kolefni) + en (tvítengi) + staðsetningartala 2.'
+    // In the order the name is written: bút-2-en.
+    expect(explainName(byName('bút-2-en'))).toBe(
+      'bút (4 kolefni) + staðsetningartala 2 + en (tvítengi).'
     );
     expect(explainName(byName('2-metýlbútan'))).toBe(
       'bút (4 kolefni) + an (eintengi) + metýlhópur á kolefni 2. Forskeytið telur kolefnin í lengstu keðjunni, 4, ekki öll 5 kolefnin í sameindinni.'

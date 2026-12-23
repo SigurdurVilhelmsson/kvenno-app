@@ -15,7 +15,7 @@ import { Level3 } from '../components/Level3';
  *   the textbook's own glossary headword (ch. 20, m68846). The game said `hóptengi`, which has
  *   no occurrence in the textbook, on every Stig 3 screen and as a Stig 1 answer option.
  * - **Names keep their accents**: própan, própen, própýn, búten, bútýn, pentýn, etýn, nónan and
- *   the ending `-ýn` (textbook ch. 20: "viðskeytið -ýn … 1-bútýn"). The game spelled the same
+ *   the ending `-ýn` (textbook ch. 20: "viðskeytið -ýn"). The game spelled the same
  *   names both ways, sometimes inside one question's four options.
  * - **`forskeyti` and `viðskeyti` are neuter**, plural `forskeyti`/`viðskeyti`; the game wrote
  *   `Forskeytir`/`Viðskeytir` in eight headings. `alkan` is masculine (`alkanar`, `alkönum`), so

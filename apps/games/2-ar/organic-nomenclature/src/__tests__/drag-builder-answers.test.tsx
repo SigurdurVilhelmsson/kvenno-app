@@ -73,18 +73,18 @@ const BUILDS: { name: string; parts: [label: string, zone: string][] }[] = [
     ],
   },
   {
-    name: '1-búten',
+    name: 'bút-1-en',
     parts: [
-      ['1-', 'zone-position'],
       ['bút-', 'zone-prefix'],
+      ['-1-', 'zone-position'],
       ['-en', 'zone-suffix'],
     ],
   },
   {
-    name: '2-búten',
+    name: 'bút-2-en',
     parts: [
-      ['2-', 'zone-position'],
       ['bút-', 'zone-prefix'],
+      ['-2-', 'zone-position'],
       ['-en', 'zone-suffix'],
     ],
   },
@@ -103,26 +103,26 @@ const BUILDS: { name: string; parts: [label: string, zone: string][] }[] = [
     ],
   },
   {
-    name: '1-bútýn',
+    name: 'bút-1-ýn',
     parts: [
-      ['1-', 'zone-position'],
       ['bút-', 'zone-prefix'],
+      ['-1-', 'zone-position'],
       ['-ýn', 'zone-suffix'],
     ],
   },
   {
-    name: '2-pentýn',
+    name: 'pent-2-ýn',
     parts: [
-      ['2-', 'zone-position'],
       ['pent-', 'zone-prefix'],
+      ['-2-', 'zone-position'],
       ['-ýn', 'zone-suffix'],
     ],
   },
   {
-    name: '1-penten',
+    name: 'pent-1-en',
     parts: [
-      ['1-', 'zone-position'],
       ['pent-', 'zone-prefix'],
+      ['-1-', 'zone-position'],
       ['-en', 'zone-suffix'],
     ],
   },

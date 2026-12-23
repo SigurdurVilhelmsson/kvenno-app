@@ -7761,7 +7761,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
-    // The sixth molecule (1-búten) is the first whose name has a number: three places and
+    // The sixth molecule (bút-1-en) is the first whose name has a number: three places and
     // twelve parts, the fullest the name builder gets.
     {
       name: 'Stig 2 — nafnasmiður með staðsetningartölu',

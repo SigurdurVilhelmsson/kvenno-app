@@ -24,7 +24,7 @@ import { StructureFromNameChallenge } from '../components/StructureFromNameChall
  * - **Stig 2's drag builder** chose its note by which zones were filled, never by what was in
  *   them. With a prefix and an ending placed it always said "prefix" for a short chain and
  *   "position number" for a long one — so et- + -en for etan was told about prefixes, and
- *   1- + próp- + -en for 1-búten was told about the position number.
+ *   próp- + -1- + -en for bút-1-en was told about the position number.
  * - **Byggja** counted the multiple bonds but never compared their type, so a double bond
  *   where the name asks for a triple (eten built for etýn) was sent to the position note.
  *
@@ -81,32 +81,32 @@ describe('Stig 2 drag builder: the first verdict names the wrong part', () => {
     expect(b.text()).not.toMatch(SUFFIX_NOTE);
   });
 
-  it('on 1-búten, a wrong prefix is not blamed on the position number', () => {
+  it('on bút-1-en, a wrong prefix is not blamed on the position number', () => {
     const b = openNaming();
     b.skipTo(6);
-    b.build(['1-', 'zone-position'], ['próp-', 'zone-prefix'], ['-en', 'zone-suffix']);
+    b.build(['próp-', 'zone-prefix'], ['-1-', 'zone-position'], ['-en', 'zone-suffix']);
     expect(b.text()).toMatch(PREFIX_NOTE);
     expect(b.text()).not.toMatch(POSITION_NOTE);
   });
 
-  it('on 1-búten, the wrong ending is about the ending', () => {
+  it('on bút-1-en, the wrong ending is about the ending', () => {
     const b = openNaming();
     b.skipTo(6);
-    b.build(['1-', 'zone-position'], ['bút-', 'zone-prefix'], ['-an', 'zone-suffix']);
+    b.build(['bút-', 'zone-prefix'], ['-1-', 'zone-position'], ['-an', 'zone-suffix']);
     expect(b.text()).toMatch(SUFFIX_NOTE);
     expect(b.text()).not.toMatch(POSITION_NOTE);
   });
 
-  it('on 1-búten, only the wrong number is about the position number', () => {
+  it('on bút-1-en, only the wrong number is about the position number', () => {
     const b = openNaming();
     b.skipTo(6);
-    b.build(['2-', 'zone-position'], ['bút-', 'zone-prefix'], ['-en', 'zone-suffix']);
+    b.build(['bút-', 'zone-prefix'], ['-2-', 'zone-position'], ['-en', 'zone-suffix']);
     expect(b.text()).toMatch(POSITION_NOTE);
     expect(b.text()).not.toMatch(PREFIX_NOTE);
     expect(b.text()).not.toMatch(SUFFIX_NOTE);
   });
 
-  it('on 1-búten, a name with no number is told that it needs one', () => {
+  it('on bút-1-en, a name with no number is told that it needs one', () => {
     const b = openNaming();
     b.skipTo(6);
     b.build(['bút-', 'zone-prefix'], ['-en', 'zone-suffix']);

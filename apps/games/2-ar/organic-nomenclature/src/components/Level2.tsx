@@ -34,7 +34,7 @@ import {
   type MoleculeType,
   type NameAttempt,
 } from '../utils/nameCheck';
-import { CHAIN_STEMS } from '../utils/naming';
+import { CHAIN_STEMS, numbered } from '../utils/naming';
 import {
   organicToMolecule,
   hasBranches,
@@ -125,7 +125,7 @@ export const molecules: Molecule[] = [
     carbons: 4,
     structure: 'C=C-C-C',
     formula: 'C₄H₈',
-    correctName: '1-búten',
+    correctName: 'bút-1-en',
     doublePosition: 1,
     hint: '4+ kolefni þarf staðsetningartölu',
   },
@@ -135,7 +135,7 @@ export const molecules: Molecule[] = [
     carbons: 4,
     structure: 'C-C=C-C',
     formula: 'C₄H₈',
-    correctName: '2-búten',
+    correctName: 'bút-2-en',
     doublePosition: 2,
     hint: 'Tvítengi byrjar á kolefni 2',
   },
@@ -167,7 +167,7 @@ export const molecules: Molecule[] = [
     carbons: 4,
     structure: 'C≡C-C-C',
     formula: 'C₄H₆',
-    correctName: '1-bútýn',
+    correctName: 'bút-1-ýn',
     triplePosition: 1,
     hint: '4+ kolefni þarf staðsetningartölu',
   },
@@ -177,7 +177,7 @@ export const molecules: Molecule[] = [
     carbons: 5,
     structure: 'C-C≡C-C-C',
     formula: 'C₅H₈',
-    correctName: '2-pentýn',
+    correctName: 'pent-2-ýn',
     triplePosition: 2,
     hint: 'Þrítengi byrjar á kolefni 2',
   },
@@ -187,7 +187,7 @@ export const molecules: Molecule[] = [
     carbons: 5,
     structure: 'C=C-C-C-C',
     formula: 'C₅H₁₀',
-    correctName: '1-penten',
+    correctName: 'pent-1-en',
     doublePosition: 1,
     hint: '5 kolefni, tvítengi á stað 1',
   },
@@ -225,26 +225,40 @@ export const molecules: Molecule[] = [
   },
 ];
 
-// The worked examples of the teaching page. None of them is asked in the level.
+/** The second rule, on the teaching page and in the list to look things up in. */
+const NUMBER_RULE =
+  'Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu á undan viðskeytinu';
+
+// The worked examples of the teaching page. None of them is asked in the level. Each ends on
+// its name, kept on one line: a name written with hyphens would break at one on a phone.
 const EXAMPLE = { id: 0, formula: '', correctName: '' };
-const EXAMPLES: Array<{ rule: string; molecule: OrganicMolecule; label: string; text: string }> = [
+const EXAMPLES: Array<{
+  rule: string;
+  molecule: OrganicMolecule;
+  label: string;
+  text: string;
+  name: string;
+}> = [
   {
     rule: 'Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)',
     molecule: { ...EXAMPLE, type: 'alkane', carbons: 3 },
     label: 'Þrjú kolefni í keðju, öll tengi eintengi',
-    text: 'Þrjú kolefni gefa próp-, og öll tengin eru eintengi: -an. Nafnið er própan.',
+    text: 'Þrjú kolefni gefa próp-, og öll tengin eru eintengi: -an.',
+    name: 'própan',
   },
   {
-    rule: 'Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu',
+    rule: NUMBER_RULE,
     molecule: { ...EXAMPLE, type: 'alkene', carbons: 5, doublePosition: 2 },
     label: 'Fimm kolefni í keðju, tvítengi milli annars og þriðja kolefnis',
-    text: 'Fimm kolefni gefa pent-, og tvítengið gefur -en. Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Nafnið er 2-penten.',
+    text: 'Fimm kolefni gefa pent-, og tvítengið gefur -en. Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Talan stendur á undan viðskeytinu, með bandstriki báðum megin.',
+    name: 'pent-2-en',
   },
   {
     rule: 'Hliðarhópur fær tölu kolefnisins sem hann er tengdur við',
     molecule: { ...EXAMPLE, type: 'alkane', carbons: 5, branches: [{ atPosition: 2, length: 1 }] },
     label: 'Fimm kolefni í keðju og metýlhópur á öðru kolefni',
-    text: 'Lengsta keðjan hefur fimm kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur lægri tölu. Nafnið er 2-metýlpentan.',
+    text: 'Lengsta keðjan hefur fimm kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur lægri tölu.',
+    name: '2-metýlpentan',
   },
 ];
 
@@ -363,7 +377,8 @@ export function Level2({ onComplete, onBack }: LevelProps) {
       { id: 'prefix-pent', carbons: 5 },
       { id: 'prefix-hex', carbons: 6 },
     ].map((p) => ({ ...p, label: `${CHAIN_STEMS[p.carbons]}-`, stem: CHAIN_STEMS[p.carbons] }));
-    const positions = [1, 2, 3].map((n) => ({ id: `pos-${n}`, label: `${n}-`, position: n }));
+    // A number stands between the prefix and the ending, with a hyphen on each side.
+    const positions = [1, 2, 3].map((n) => ({ id: `pos-${n}`, label: `-${n}-`, position: n }));
     const suffixes: Array<{ id: string; label: string; type: MoleculeType }> = [
       { id: 'suffix-an', label: '-an', type: 'alkane' },
       { id: 'suffix-en', label: '-en', type: 'alkene' },
@@ -408,23 +423,25 @@ export function Level2({ onComplete, onBack }: LevelProps) {
       ...suffixes.map((s) => part(s.id, 'suffix', 'bg-teal-100 border-teal-300 text-teal-800', s))
     );
 
-    const zones: DropZoneData[] = [];
+    // The places stand in the order the name is written: prefix, number, ending.
+    const zones: DropZoneData[] = [
+      {
+        id: 'zone-prefix',
+        label: 'Forskeyti',
+        maxItems: 1,
+        placeholder: '???-',
+        acceptedCategories: ['prefix'],
+      },
+    ];
     if (needsPosition) {
       zones.push({
         id: 'zone-position',
         label: 'Staðsetning',
         maxItems: 1,
-        placeholder: '?-',
+        placeholder: '-?-',
         acceptedCategories: ['position'],
       });
     }
-    zones.push({
-      id: 'zone-prefix',
-      label: 'Forskeyti',
-      maxItems: 1,
-      placeholder: '???-',
-      acceptedCategories: ['prefix'],
-    });
     zones.push({
       id: 'zone-suffix',
       label: 'Viðskeyti',
@@ -459,9 +476,11 @@ export function Level2({ onComplete, onBack }: LevelProps) {
   const placed = (zoneId: string): PartData | undefined =>
     nameItems.find((i) => i.id === zoneState[zoneId]?.[0])?.data as PartData | undefined;
   /** The name as built so far, the way it will be read. */
-  const builtName = `${placed('zone-position')?.label ?? ''}${placed('zone-prefix')?.stem ?? ''}${(
-    placed('zone-suffix')?.label ?? ''
-  ).replace('-', '')}`;
+  const builtName = numbered(
+    placed('zone-prefix')?.stem ?? '',
+    placed('zone-position')?.position ?? null,
+    (placed('zone-suffix')?.label ?? '').replace('-', '')
+  );
   const builtAttempt = (): NameAttempt => ({
     carbons: placed('zone-prefix')?.carbons ?? null,
     type: placed('zone-suffix')?.type ?? null,
@@ -557,7 +576,10 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                     fit
                   />
                 </div>
-                <p className="text-sm text-warm-700">{example.text}</p>
+                <p className="text-sm text-warm-700">
+                  {example.text} Nafnið er <span className="whitespace-nowrap">{example.name}</span>
+                  .
+                </p>
               </div>
             ))}
           </div>
@@ -749,7 +771,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                 <EntryAlert
                   reason="olaesilegt"
                   empty=""
-                  unreadable="Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu fremst ef hennar þarf, til dæmis 2-hexen."
+                  unreadable="Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu á undan viðskeytinu ef hennar þarf, til dæmis hex-2-en."
                 />
               )}
 
@@ -823,7 +845,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
           <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Nafnareglur</h3>
           <ul className="list-disc space-y-1 pl-5 text-xs text-warm-700">
             <li>Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)</li>
-            <li>Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu</li>
+            <li>{NUMBER_RULE}</li>
             <li>Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu</li>
           </ul>
         </PhoneDisclosure>

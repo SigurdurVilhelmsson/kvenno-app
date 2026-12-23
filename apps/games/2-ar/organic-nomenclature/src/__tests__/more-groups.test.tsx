@@ -44,10 +44,10 @@ describe('the new items', () => {
         'Eter (C–O–C)',
         'Amíð (-CONH₂)',
         'etoxýetan',
-        'metýletanóat',
+        'metýletanat',
         'dímetýlamín',
-        'cis-2-búten',
-        '2-penten',
+        'cis-bút-2-en',
+        'pent-2-en',
       ])
     );
     expect(LEVEL3_CHALLENGES.filter((c) => c.type === 'isomer')).toHaveLength(3);
@@ -61,13 +61,13 @@ describe('the new items', () => {
   });
 
   it('name compounds that have the formula asked about', () => {
-    // CH₃CH₂OCH₂CH₃ and 1-bútanól, CH₃CH₂CH₂CH₂OH, are both C₄H₁₀O, as challenge 13 says.
+    // CH₃CH₂OCH₂CH₃ and bútan-1-ól, CH₃CH₂CH₂CH₂OH, are both C₄H₁₀O, as challenge 13 says.
     expect(atoms(byId(13).formula!)).toEqual(atoms('CH₃CH₂CH₂CH₂OH'));
     expect(atoms(byId(13).formula!)).toEqual({ C: 4, H: 10, O: 1 });
     // Dímetýlamín and etýlamín, CH₃CH₂NH₂, are both C₂H₇N, as challenge 15 says.
     expect(atoms(byId(15).formula!)).toEqual(atoms('CH₃CH₂NH₂'));
     expect(atoms(byId(15).formula!)).toEqual({ C: 2, H: 7, N: 1 });
-    // Metýletanóat and its reversed distractor, etýlmetanóat (HCOOCH₂CH₃), are isomers too:
+    // Metýletanat and its reversed distractor, etýlmetanat (HCOOCH₂CH₃), are isomers too:
     // the name, not the formula, says which way round the ester is.
     expect(atoms(byId(14).formula!)).toEqual(atoms('HCOOCH₂CH₃'));
   });
@@ -93,7 +93,7 @@ describe('the teaching pages', () => {
         ),
       });
       if (page === 2) {
-        expect(ui.getByRole('img', { name: /cis-2-búten.*trans-2-búten/ })).toBeTruthy();
+        expect(ui.getByRole('img', { name: /cis-bút-2-en.*trans-bút-2-en/ })).toBeTruthy();
         expect(ui.getByRole('button', { name: 'Byrja' })).toBeTruthy();
       } else {
         fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
@@ -112,8 +112,8 @@ describe('the teaching pages', () => {
     // An ether is named with a prefix, where the other groups have a suffix.
     expect(second.text).toContain('Forskeyti');
     expect(third.cards).toEqual([]);
-    expect(third.text).toContain('cis-2-búten');
-    expect(third.text).toContain('trans-2-búten');
+    expect(third.text).toContain('cis-bút-2-en');
+    expect(third.text).toContain('trans-bút-2-en');
     expect(third.text).toMatch(/ekki um tvítengi/);
   });
 

@@ -165,12 +165,13 @@ describe('Stig 2', () => {
     expect(onComplete).toHaveBeenCalledWith(molecules.length, molecules.length);
   });
 
-  it('reads a typed name without its accents, in capitals, or with the number inside', () => {
+  it('reads a typed name without its accents, in capitals, or with the number in front', () => {
     const { ui, container } = startNaming();
     const typed: Record<string, string> = {
       etan: 'Etan',
       bútan: 'butan',
-      '1-búten': 'bút-1-en',
+      'bút-1-en': '1-búten',
+      'pent-2-ýn': '2-Pentyn',
       etýn: 'ETYN',
       '2-metýlprópan': '2-Metýl própan',
     };

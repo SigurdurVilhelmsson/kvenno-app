@@ -323,7 +323,8 @@ export function Level1(props: LevelProps) {
               <strong>Viðskeytið</strong> breytist þegar þú breytir tengingum (ein/tví/þrí)
             </li>
             <li>
-              Fyrir 4+ kolefni birtist <strong>staðsetningartala</strong> fyrir tvítengi/þrítengi
+              Fyrir 4+ kolefni birtist <strong>staðsetningartala</strong> tvítengis/þrítengis á
+              undan viðskeytinu
             </li>
           </ul>
         </div>

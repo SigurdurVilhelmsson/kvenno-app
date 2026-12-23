@@ -41,9 +41,9 @@ const functionalGroups: FunctionalGroup[] = [
   {
     nameIcelandic: 'Ketón',
     formula: 'C-CO-C',
-    suffix: '-ón',
+    suffix: '-on',
     example: 'CH₃COCH₃',
-    exampleName: 'própanón',
+    exampleName: 'própanon',
     description: 'Karbónýlhópur í miðri keðju',
   },
   {
@@ -55,7 +55,8 @@ const functionalGroups: FunctionalGroup[] = [
     description: 'Karboxýlhópur (sýruhópur)',
   },
   // The four groups below follow the book's kafli 20.2–20.4 (m68847–m68849): ethers, esters,
-  // amines and amides, each named as the book names its own examples.
+  // amines and amides. The ester's ending is the class booklet's `-at` (Siggi, 2026-12-23);
+  // the other three are named as the book names its own examples.
   {
     nameIcelandic: 'Eter',
     formula: 'C–O–C',
@@ -69,11 +70,11 @@ const functionalGroups: FunctionalGroup[] = [
   {
     nameIcelandic: 'Ester',
     formula: '-COO-C',
-    suffix: '-óat',
+    suffix: '-at',
     example: 'CH₃COOCH₃',
-    exampleName: 'metýletanóat',
+    exampleName: 'metýletanat',
     description:
-      'Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur fyrst, svo sýran með -óat í stað -sýra: etansýra og metanól gefa metýletanóat (metýlasetat).',
+      'Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur fyrst, svo sýran með -at í stað -sýra: etansýra og metanól gefa metýletanat (metýlasetat).',
   },
   {
     nameIcelandic: 'Amín',
@@ -143,7 +144,7 @@ const challenges: Challenge[] = [
     question: 'Hvað heitir CH₃CH₂OH?',
     formula: 'CH₃CH₂OH',
     correctAnswer: 'etanól',
-    options: ['metanól', 'etanól', '1-própanól', 'etanal'],
+    options: ['metanól', 'etanól', 'própan-1-ól', 'etanal'],
     explanation: '2 kolefni (et-) + alkóhól (-ól) = etanól',
   },
   {
@@ -152,7 +153,7 @@ const challenges: Challenge[] = [
     question: 'Hvað heitir CH₃CH₂COOH?',
     formula: 'CH₃CH₂COOH',
     correctAnswer: 'própansýra',
-    options: ['etansýra', 'própansýra', '1-própanól', 'própan'],
+    options: ['etansýra', 'própansýra', 'própan-1-ól', 'própan'],
     explanation: '3 kolefni (próp-) + karboxýlsýra (-sýra) = própansýra',
   },
   {
@@ -169,9 +170,9 @@ const challenges: Challenge[] = [
     type: 'name',
     question: 'Hvað heitir CH₃COCH₃?',
     formula: 'CH₃COCH₃',
-    correctAnswer: 'própanón',
-    options: ['etanón', 'própanón', '1-própanól', 'própan'],
-    explanation: '3 kolefni (próp-) + ketón (-ón) = própanón (einnig kallað asetón)',
+    correctAnswer: 'própanon',
+    options: ['etanon', 'própanon', 'própan-1-ól', 'própan'],
+    explanation: '3 kolefni (próp-) + ketón (-on) = própanon (einnig kallað asetón)',
   },
 
   // Structure challenges
@@ -195,15 +196,16 @@ const challenges: Challenge[] = [
     id: 10,
     type: 'structure',
     // The number says which carbon carries the OH, as Stig 2 numbers double bonds and
-    // branches. Without it the name fits CH₃CH(OH)CH₃ too, the book's 2-própanól (kafli 20).
-    question: 'Hvaða formúlu hefur 1-PRÓPANÓL?',
+    // branches. Without it the name fits CH₃CH(OH)CH₃ too, própan-2-ól (the book's kafli 20).
+    question: 'Hvaða formúlu hefur PRÓPAN-1-ÓL?',
     correctAnswer: 'CH₃CH₂CH₂OH',
     options: ['CH₃CH₂CH₂OH', 'CH₃CH₂CHO', 'CH₃CH₂COOH', 'CH₃CH(OH)CH₃'],
     explanation:
-      '1-própanól = 3 kolefni + alkóhól á kolefni 1 = CH₃CH₂CH₂OH. Á kolefni 2 væri það 2-própanól, CH₃CH(OH)CH₃.',
+      'Própan-1-ól = 3 kolefni + alkóhól á kolefni 1 = CH₃CH₂CH₂OH. Á kolefni 2 væri það própan-2-ól, CH₃CH(OH)CH₃.',
   },
 
-  // The four groups of kafli 20.2–20.4. Each name is one the book prints.
+  // The four groups of kafli 20.2–20.4, with the book's names but for the forms ruled on
+  // 2026-12-23: the alcohol's number before `-ól`, and the ester's `-at`.
   {
     id: 11,
     type: 'identify',
@@ -230,19 +232,19 @@ const challenges: Challenge[] = [
     question: 'Hvað heitir CH₃CH₂OCH₂CH₃ í IUPAC-kerfinu?',
     formula: 'CH₃CH₂OCH₂CH₃',
     correctAnswer: 'etoxýetan',
-    options: ['etoxýetan', 'metoxýprópan', '1-bútanól', 'etýlasetat'],
+    options: ['etoxýetan', 'metoxýprópan', 'bútan-1-ól', 'etýlasetat'],
     explanation:
-      'Etoxýhópur (CH₃CH₂O–) á etankeðju = etoxýetan. Almenna heitið er díetýleter. 1-bútanól hefur sömu sameindaformúlu, C₄H₁₀O, en er alkóhól: það er hverfa etoxýetans.',
+      'Etoxýhópur (CH₃CH₂O–) á etankeðju = etoxýetan. Almenna heitið er díetýleter. Bútan-1-ól hefur sömu sameindaformúlu, C₄H₁₀O, en er alkóhól: það er hverfa etoxýetans.',
   },
   {
     id: 14,
     type: 'name',
     question: 'Hvað heitir CH₃COOCH₃?',
     formula: 'CH₃COOCH₃',
-    correctAnswer: 'metýletanóat',
-    options: ['metýletanóat', 'etýlmetanóat', 'etansýra', 'metoxýetan'],
+    correctAnswer: 'metýletanat',
+    options: ['metýletanat', 'etýlmetanat', 'etansýra', 'metoxýetan'],
     explanation:
-      'Sýruhlutinn CH₃COO– kemur úr etansýru (etanóat) og metýlhópurinn úr metanóli = metýletanóat, líka kallað metýlasetat. Etýlmetanóat væri HCOOCH₂CH₃, úr metansýru og etanóli.',
+      'Sýruhlutinn CH₃COO– kemur úr etansýru (etanat) og metýlhópurinn úr metanóli = metýletanat, líka kallað metýlasetat. Etýlmetanat væri HCOOCH₂CH₃, úr metansýru og etanóli.',
   },
   {
     id: 15,
@@ -259,16 +261,16 @@ const challenges: Challenge[] = [
   {
     id: 16,
     type: 'isomer',
-    question: 'Hvað heitir 2-búten þegar metýlhóparnir tveir eru sömu megin við tvítengið?',
-    correctAnswer: 'cis-2-búten',
-    options: ['cis-2-búten', 'trans-2-búten', '1-búten', '2-bútýn'],
+    question: 'Hvað heitir bút-2-en þegar metýlhóparnir tveir eru sömu megin við tvítengið?',
+    correctAnswer: 'cis-bút-2-en',
+    options: ['cis-bút-2-en', 'trans-bút-2-en', 'bút-1-en', 'bút-2-ýn'],
     explanation:
       'Sömu megin er cis, hvor sínum megin er trans. Hverfurnar tvær hafa sömu formúlu, C₄H₈, en ólíka rúmfræði og ólíkt suðumark.',
   },
   {
     id: 17,
     type: 'isomer',
-    question: 'Hvers vegna eru til tvær hverfur af 2-búteni en aðeins ein af bútani?',
+    question: 'Hvers vegna eru til tvær hverfur af bút-2-eni en aðeins ein af bútani?',
     correctAnswer: 'Kolefnisatómin geta ekki snúist um tvítengið',
     options: [
       'Kolefnisatómin geta ekki snúist um tvítengið',
@@ -277,16 +279,16 @@ const challenges: Challenge[] = [
       'Metýlhóparnir hrinda hvor öðrum frá',
     ],
     explanation:
-      'Kolefnisatóm snúast frjálslega um eintengi, svo allar afstöður hópanna í bútani eru sama sameindin. Pí-tengið heldur tvítenginu stífu, svo afstaða hópanna í 2-búteni er föst.',
+      'Kolefnisatóm snúast frjálslega um eintengi, svo allar afstöður hópanna í bútani eru sama sameindin. Pí-tengið heldur tvítenginu stífu, svo afstaða hópanna í bút-2-eni er föst.',
   },
   {
     id: 18,
     type: 'isomer',
     question: 'Hvert þessara efna á sér cis- og trans-hverfu?',
-    correctAnswer: '2-penten',
-    options: ['2-penten', '1-penten', 'pentan', 'própen'],
+    correctAnswer: 'pent-2-en',
+    options: ['pent-2-en', 'pent-1-en', 'pentan', 'própen'],
     explanation:
-      'Hvort kolefni tvítengisins þarf að bera tvo ólíka hópa. Í 2-penteni ber annað metýlhóp og vetni, hitt etýlhóp og vetni. Í 1-penteni og própeni ber kolefni 1 tvö vetnisatóm, og pentan hefur ekkert tvítengi.',
+      'Hvort kolefni tvítengisins þarf að bera tvo ólíka hópa. Í pent-2-eni ber annað metýlhóp og vetni, hitt etýlhóp og vetni. Í pent-1-eni og própeni ber kolefni 1 tvö vetnisatóm, og pentan hefur ekkert tvítengi.',
   },
 ];
 
@@ -337,11 +339,11 @@ function ButeneIsomers() {
   return (
     <div
       role="img"
-      aria-label="cis-2-búten með báða metýlhópana sömu megin við tvítengið, og trans-2-búten með þá hvor sínum megin"
+      aria-label="cis-bút-2-en með báða metýlhópana sömu megin við tvítengið, og trans-bút-2-en með þá hvor sínum megin"
       className="grid grid-cols-2 gap-2 text-warm-800"
     >
-      {one(false, 'cis-2-búten')}
-      {one(true, 'trans-2-búten')}
+      {one(false, 'cis-bút-2-en')}
+      {one(true, 'trans-bút-2-en')}
     </div>
   );
 }
@@ -362,17 +364,17 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
   'Amín (-NH₂)': 'Í amíni er nitrið tengt kolefni sem ber ekkert C=O.',
   // A name, by the formula it stands for.
   metanól: 'Metanól er CH₃OH: eitt kolefni, alkóhól.',
-  '1-própanól': '1-própanól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.',
+  'própan-1-ól': 'Própan-1-ól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.',
   etanal: 'Etanal er CH₃CHO: tvö kolefni, aldehýð.',
   etansýra: 'Etansýra er CH₃COOH: tvö kolefni, karboxýlsýra.',
   metansýra: 'Metansýra er HCOOH: eitt kolefni, karboxýlsýra.',
   própan: 'Própan er CH₃CH₂CH₃: þrjú kolefni og enginn virknihópur.',
-  etanón:
-    'Etanón er ekki til: í ketóni er C=O milli tveggja kolefna, svo að kolefnin eru minnst þrjú.',
+  etanon:
+    'Etanon er ekki til: í ketóni er C=O milli tveggja kolefna, svo að kolefnin eru minnst þrjú.',
   metoxýprópan: 'Metoxýprópan er CH₃OCH₂CH₂CH₃: metoxýhópur á própankeðju.',
-  '1-bútanól': '1-bútanól er CH₃CH₂CH₂CH₂OH: alkóhól, með –OH.',
+  'bútan-1-ól': 'Bútan-1-ól er CH₃CH₂CH₂CH₂OH: alkóhól, með –OH.',
   etýlasetat: 'Etýlasetat er CH₃COOCH₂CH₃: ester, með C=O.',
-  etýlmetanóat: 'Etýlmetanóat er HCOOCH₂CH₃: úr metansýru og etanóli.',
+  etýlmetanat: 'Etýlmetanat er HCOOCH₂CH₃: úr metansýru og etanóli.',
   metoxýetan: 'Metoxýetan er CH₃OCH₂CH₃: eter, án C=O.',
   metýlamín: 'Metýlamín er CH₃NH₂: einn metýlhópur á nitrinu.',
   trímetýlamín: 'Trímetýlamín er (CH₃)₃N: þrír metýlhópar á nitrinu.',
@@ -385,17 +387,17 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
   'C₂H₆': 'C₂H₆ er etan: alkan, án virknihóps.',
   'CH₃CH₂CHO': 'CH₃CH₂CHO er própanal: aldehýð.',
   'CH₃CH₂COOH': 'CH₃CH₂COOH er própansýra: karboxýlsýra.',
-  'CH₃CH(OH)CH₃': 'CH₃CH(OH)CH₃ er 2-própanól: –OH er á kolefni 2.',
+  'CH₃CH(OH)CH₃': 'CH₃CH(OH)CH₃ er própan-2-ól: –OH er á kolefni 2.',
   // Cis and trans.
-  'trans-2-búten': 'Í trans-2-búteni eru metýlhóparnir hvor sínum megin við tvítengið.',
-  '1-búten': 'Í 1-búteni er tvítengið við enda keðjunnar, milli kolefna 1 og 2.',
-  '2-bútýn': '2-bútýn hefur þrítengi, ekki tvítengi.',
+  'trans-bút-2-en': 'Í trans-bút-2-eni eru metýlhóparnir hvor sínum megin við tvítengið.',
+  'bút-1-en': 'Í bút-1-eni er tvítengið við enda keðjunnar, milli kolefna 1 og 2.',
+  'bút-2-ýn': 'Bút-2-ýn hefur þrítengi, ekki tvítengi.',
   'Tvítengi er lengra en eintengi':
     'Tvítengi er styttra en eintengi, og lengd tengis ræður engu um fjölda hverfa.',
   'Búten hefur fleiri vetnisatóm en bútan': 'Búten, C₄H₈, hefur færri vetnisatóm en bútan, C₄H₁₀.',
   'Metýlhóparnir hrinda hvor öðrum frá':
     'Hóparnir hrinda hver öðrum frá í bútani líka, og samt er bútan aðeins ein sameind.',
-  '1-penten': 'Í 1-penteni ber kolefni 1 tvö vetnisatóm.',
+  'pent-1-en': 'Í pent-1-eni ber kolefni 1 tvö vetnisatóm.',
   pentan: 'Pentan hefur ekkert tvítengi.',
   própen: 'Í própeni ber kolefni 1 tvö vetnisatóm.',
 };
@@ -478,7 +480,8 @@ const IsomerPage = (
     <h2 className={H2}>Cis og trans</h2>
     <p className="text-warm-800">
       Kolefnisatóm geta snúist frjálslega um eintengi en ekki um tvítengi: tvítengið er stíft. Því
-      eru til tvær <strong>hverfur</strong> af 2-búteni, með sömu formúlu, C₄H₈, en ólíka rúmfræði.
+      eru til tvær <strong>hverfur</strong> af <span className="whitespace-nowrap">bút-2-eni</span>,
+      með sömu formúlu, C₄H₈, en ólíka rúmfræði.
     </p>
     <div className="rounded-xl border border-warm-200 bg-white p-3 sm:p-4">
       <ButeneIsomers />
@@ -493,8 +496,8 @@ const IsomerPage = (
     </ul>
     <p className="text-sm text-warm-700">
       Hverfurnar hafa ólíka eðliseiginleika, til dæmis suðumark. Kolefni tvítengisins þurfa hvort að
-      bera tvo ólíka hópa: 1-búten á sér enga cis- eða trans-hverfu, því kolefni 1 ber tvö
-      vetnisatóm (Efnafræði 2e, kafli 20, „Vetniskolefni“).
+      bera tvo ólíka hópa: <span className="whitespace-nowrap">bút-1-en</span> á sér enga cis- eða
+      trans-hverfu, því kolefni 1 ber tvö vetnisatóm (Efnafræði 2e, kafli 20, „Vetniskolefni“).
     </p>
   </>
 );
