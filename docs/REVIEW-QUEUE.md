@@ -3190,6 +3190,46 @@ as before: each set ends `Lokið`. Claude drafted every new word.
 - [ ] **At 320 px `Sjá niðurstöður` breaks mid-word** beside `Prófa aðra leið` on a set's last
       problem. The games are held to 360 px, where it is whole.
 
+### C42. Rafeindabygging: Kanna on ionisation energies, and Svigrúmsmyndir (2026-12-23)
+
+Two new sections in `2-ar/rafeindabygging`, built for the course's weeks on chapter 6. Both are
+on the one interface (`docs/game-ux-standard.md`). All the Icelandic is Claude's draft. Detail:
+the game's README, "Kanna and Svigrúmsmyndir".
+
+- [ ] **Read Kanna's six predictions** (`src/data/jonunarorka.ts`): the set-up, question,
+      options and explanation of each, and the closing sentence. The numbers are the book's
+      (kafli 6, m68735): three rows of the table „Síðari jónunarorka fyrir valin frumefni“
+      (kalíum, kalsíum, arsen) and elements 1 to 20 of the figure of first ionisation energies.
+- [ ] **Read the practice's opening page, its three first-try sentences and the six notes**
+      (`src/data/svigrum.ts`). A first wrong try is told which rule the diagram breaks (the
+      number of electrons, Aufbau-reglan, regla Hunds) and never which subshell.
+- [ ] **Read the two menu cards** (`src/App.tsx`). Kanna: „Jónunarorka: hvernig vitum við af
+      hvolfunum?“ and „Sex spár um jónunarorku kalíums, kalsíums og fleiri frumefna, áður en
+      skammtatölurnar koma til sögunnar.“ Svigrúmsmyndir: „Fylltu svigrúmsmynd sex atóma, eina
+      rafeind í einu, eftir Aufbau-reglunni og reglu Hunds.“
+- [ ] **Ruling: is this the right place for them?** The game used to open on quantum numbers.
+      Kanna now comes first, and Svigrúmsmyndir after Stig 2. The Year 2 questions ask whether
+      the course teaches quantum numbers at all; if it does not, Kanna and Svigrúmsmyndir could
+      be the game's first two cards.
+- [ ] **Ruling: the unknown element.** The third prediction shows arsen's six ionisation
+      energies as an unnamed X and asks for its group. The book's table gives no element with a
+      smaller jump to read, so the element is a fourth-period one the class may not have met.
+- [ ] **Ruling: `Einsetulögmál Paulis` or `einsetulögmál Pauli`.** The game writes the first
+      (its wording test holds it), `ordabok.md` the second. The new page follows the game.
+- [ ] **Word: `svigrúmsmynd`.** The book's word (17 hits in chapter 6); added to `ordabok.md` as
+      `orbital diagram;svigrúmsmynd`.
+- [ ] **Hand check on a phone:** fill járn's diagram by touch. A tap puts in one electron, a
+      second pairs it, a third empties the box.
+- [ ] **Hand check with a screen reader:** each box says its subshell, which orbital it is and
+      what it holds; the count of electrons placed is read after each tap.
+- **Known limits, all on stretch sizes.** On a phone on its side (740 by 340) the chart shows
+  after `Sjá hvað gerist` and the sentence `Spáin stóðst` is a short scroll below it. On a 375 by
+  548 phone the third prediction's `Sjá hvað gerist` is below the screen when it opens, since
+  its set-up holds a chart, and the last prediction's `Áfram` is 18 px below the screen, since
+  two subshell pictures stand under its chart. There too, the answer shown after a second wrong
+  try on súrefni, whose note is the longest, leaves the top 16 px of the diagram above the
+  screen. The phone checks hold everything else (`e2e/mobile-game-screens.ts`).
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

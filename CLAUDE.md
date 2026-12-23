@@ -479,9 +479,11 @@ og kopar in `1-ar/takmarkandi`, the class's limiting-reactant lab, group by grou
 a game already in `ALIGNED` needs no line there: Hraðabekkurinn, the class's rate lab, in
 `2-ar/kinetics`, and Kanna in `1-ar/molmassi`, four predictions on counting by weighing, then
 Mólvogin, a balance that counts moles (a weighing there is a lab action, so focus stays on
-`Vigta`). The standard's table _Which games follow it_ says which games are there; the others are
-moved over in the order the courses teach them. A timed Keppnishamur and a Nærmynd take the same
-bar and buttons, and the standard says what each keeps.
+`Vigta`), and Kanna in `2-ar/rafeindabygging`, six predictions on ionisation energies, with the
+practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule. The standard's table
+_Which games follow it_ says which games are there; the others are moved over in the order the
+courses teach them. A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the
+standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

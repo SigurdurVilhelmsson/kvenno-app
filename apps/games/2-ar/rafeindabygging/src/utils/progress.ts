@@ -9,7 +9,8 @@
  *
  * The practice beside the levels (Gildisrafeindir og jónir) keeps its best
  * count too since 2026-12-22. It is not a level, so it is not part of
- * "N af 3 stigum lokið".
+ * "N af 3 stigum lokið". Svigrúmsmyndir, the second practice, does the same.
+ * Kanna counts nothing, so it is only done or not.
  */
 export interface Progress {
   level1Completed: boolean;
@@ -23,4 +24,7 @@ export interface Progress {
   level3Total?: number;
   gildiCorrect?: number;
   gildiTotal?: number;
+  svigrumCorrect?: number;
+  svigrumTotal?: number;
+  kannaCompleted?: boolean;
 }

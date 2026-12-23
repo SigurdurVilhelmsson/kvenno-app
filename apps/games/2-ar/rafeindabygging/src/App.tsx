@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -12,13 +12,16 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { GILDI_TITLE, GildiScreen } from './components/GildiScreen';
+import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
+import { SvigrumScreen } from './components/SvigrumScreen';
+import { SVIGRUM_TITLE } from './data/svigrum';
 import type { Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'gildi';
+type ActiveLevel = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'svigrum' | 'gildi';
 
 const DEFAULT_PROGRESS: Progress = {
   level1Completed: false,
@@ -60,6 +63,10 @@ const LEVELS: {
   },
 ];
 
+/** Kanna and Svigrúmsmyndir bring no page of their own: the game gives them its background. */
+const SECTION_PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
+
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -70,13 +77,15 @@ function App() {
   // Each screen swap starts the new screen at the top of the page and focuses its heading (the
   // button that caused the swap has unmounted, and focus would otherwise fall to <body>). Back
   // on the menu, a phone reveals the first level not yet done, and focus goes to it at every
-  // width.
+  // width. Kanna comes first for a student who has not begun; one who finished Stig 1 before
+  // Kanna existed is not sent back to it.
   const nextLevel = ([1, 2, 3] as const).find((n) => !progress[`level${n}Completed`]);
+  const nextCard = !progress.kannaCompleted && !progress.level1Completed ? 'kanna' : nextLevel;
   useScreenTop(activeLevel, {
     anyWidth: true,
     target: () =>
-      activeLevel === 'menu' && nextLevel !== undefined
-        ? document.querySelector(`[data-level-card="${nextLevel}"]`)
+      activeLevel === 'menu' && nextCard !== undefined
+        ? document.querySelector(`[data-level-card="${nextCard}"]`)
         : null,
   });
 
@@ -104,6 +113,28 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'kanna') {
+    return (
+      <main className={SECTION_PAGE}>
+        <KannaScreen onBack={toMenu} onComplete={() => updateProgress({ kannaCompleted: true })} />
+      </main>
+    );
+  }
+  if (activeLevel === 'svigrum') {
+    return (
+      <main className={SECTION_PAGE}>
+        <SvigrumScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              svigrumCorrect: Math.max(progress.svigrumCorrect ?? 0, correct),
+              svigrumTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
   if (activeLevel === 'gildi') {
     return (
       <GildiScreen
@@ -133,11 +164,15 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
-  const anyProgress = levelsCompleted > 0 || progress.gildiTotal !== undefined;
+  const anyProgress =
+    levelsCompleted > 0 ||
+    progress.gildiTotal !== undefined ||
+    progress.svigrumTotal !== undefined ||
+    progress.kannaCompleted === true;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (the levels, the practice beside them), why it matters and the course line, then the
-  // way to start over. What an electron configuration is, which used to stand above the
+  // cards (Kanna, the levels with the orbital-diagram practice after Stig 2, the practice beside
+  // them), why it matters and the course line, then the way to start over. What an electron configuration is, which used to stand above the
   // cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
@@ -149,18 +184,50 @@ function App() {
           </p>
 
           <div className="space-y-4 phone:space-y-3">
+            {/* Kanna: what ionisation energies show of shells and subshells, before Stig 1 names
+                the quantum numbers. Nothing in it is counted. */}
+            <MenuCard
+              tone="naermynd"
+              icon="🔎"
+              data-level-card="kanna"
+              onClick={() => setActiveLevel('kanna')}
+              title={KANNA_TITLE}
+              subtitle="Jónunarorka: hvernig vitum við af hvolfunum?"
+              description="Sex spár um jónunarorku kalíums, kalsíums og fleiri frumefna, áður en skammtatölurnar koma til sögunnar."
+              result={progress.kannaCompleted ? resultLabel() : null}
+            />
+
             {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
-              <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                subtitle={subtitle}
-                description={description}
-                result={levelResult(level)}
-              />
+              <Fragment key={level}>
+                <MenuCard
+                  tone={level}
+                  icon={icon}
+                  data-level-card={level}
+                  onClick={() => setActiveLevel(mode)}
+                  title={title}
+                  subtitle={subtitle}
+                  description={description}
+                  result={levelResult(level)}
+                />
+                {/* Not a level: Hund's rule done by hand, once Stig 2 has taught the order of
+                    filling. Its best count shows on the card and counts toward nothing else. */}
+                {level === 2 && (
+                  <MenuCard
+                    tone="aefing"
+                    eyebrow="Æfing"
+                    icon="↑↓"
+                    data-level-card="svigrum"
+                    onClick={() => setActiveLevel('svigrum')}
+                    title={SVIGRUM_TITLE}
+                    description="Fylltu svigrúmsmynd sex atóma, eina rafeind í einu, eftir Aufbau-reglunni og reglu Hunds."
+                    result={
+                      progress.svigrumTotal !== undefined
+                        ? resultLabel(progress.svigrumCorrect, progress.svigrumTotal)
+                        : null
+                    }
+                  />
+                )}
+              </Fragment>
             ))}
 
             {/* Not a level: the bridge to Lewis-formúlur, with its own ten questions. Its best
