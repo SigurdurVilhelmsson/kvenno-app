@@ -1,10 +1,21 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useEscapeKey } from '@shared/hooks';
+import {
+  ActionButton,
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import {
   formatDecimal,
   parseStudentNumber,
-  useArmedAfter,
+  revealSpan,
+  useArmedSince,
+  useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -19,10 +30,17 @@ import {
   checkAnswer as checkAnswerTolerance,
 } from '../utils/hess-calculations';
 import { toggleSign } from '../utils/sign';
+import { formationMethod, formationSlip } from '../utils/slips';
+
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL3_TITLE = 'Stig 3: Útreikningar';
 
 interface Level3Props {
   t: (key: string, fallback?: string) => string;
-  /** How many of the challenges were answered right. Hints never change it. */
+  /**
+   * Called once, when the result opens: how many of the items were answered right, out of
+   * how many. A right second try counts. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -151,68 +169,151 @@ const challenges: Challenge[] = (
   correctAnswer: c.correctAnswer ?? oneDecimal(calculateDeltaHrxn(c.products, c.reactants)),
 }));
 
+/** The six items, for the tests that hold their slips to the data. */
+export const LEVEL3_CHALLENGES: readonly Challenge[] = challenges;
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
 export function Level3({ t, onComplete, onBack }: Level3Props) {
   const [showIntro, setShowIntro] = useState(true);
-  useEscapeKey(onBack, showIntro);
-  const [currentChallenge, setCurrentChallenge] = useState(0);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, correctCount, total } = run;
   const [userAnswer, setUserAnswer] = useState('');
+  // Said in place of a verdict where the text typed is not a number: no try is used.
+  const [invalid, setInvalid] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const [showExplanation, setShowExplanation] = useState(false);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  // Right answers, one try each, with no running score on screen (mobile-pass
-  // decision 1 (b)). A hint never changes it (decision 2 (b)).
-  const [correctCount, setCorrectCount] = useState(0);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [showTable, setShowTable] = useState(false);
+  const [round, setRound] = useState(0);
+  const phone = useIsPhone();
+  const wide = useIsWide();
 
-  const challenge = challenges[currentChallenge];
+  const challenge = challenges[index];
+  const value = parseStudentNumber(userAnswer.replace(/^−/, '-'));
+  // The verdict on screen is the last one for this item: what names the answer may show.
+  const settled = answered && (run.isRight || run.showAnswer);
 
-  // Intro → play starts at the top with the heading focused; each new
-  // challenge brings the card's top back and focuses its title.
-  useScreenTop(showIntro);
-  const cardRef = useItemTop<HTMLDivElement>(currentChallenge);
+  // A screen swap (the teaching page, the items, the result, a new run) starts at the top
+  // with the section's name focused. Each new item brings the card's top back and focuses
+  // its title.
+  useScreenTop(done ? 'done' : showIntro ? 'intro' : `play-${round}`, { anyWidth: true });
+  // On a phone the card's top comes back in one jump, so the reveal below measures the page
+  // where it has come to rest and not half-way through a smooth scroll.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const answerRowRef = useRef<HTMLDivElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After Athuga: the answer row through Næsta if it fits, else the verdict at
-  // the top; focus moves to the verdict, not to Næsta (design P3).
-  useRevealAfterCommit(isCorrect !== null, () => ({
-    bottom: nextRef.current,
-    tops: [answerRowRef.current, resultRef.current],
-    focus: resultRef.current,
-  }));
-  const armed = useArmedAfter(400, `${currentChallenge}:${isCorrect !== null}`);
-  // Opening the hint replaces its button with the hint, which dropped focus to
-  // <body> (P3.5): bring the answer row through the hint into view on a phone
-  // and move focus to the hint — the pattern kinetics uses.
+  const fieldRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: hintRef.current,
-    tops: [answerRowRef.current, hintRef.current],
-    focus: hintRef.current,
-  }));
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the answer row through Næsta if it fits, else the verdict at the top;
+  // focus moves to the verdict, never to Næsta (design P3).
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [answerRowRef.current, verdictRef.current],
+      focus: verdictRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: focus returns to the field, which still holds
+  // what was typed.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [answerRowRef.current],
+      focus: fieldRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens above the action row and pushes Athuga down: keep the answer row, the
+  // hint and the button on screen together, and focus the hint (its button has unmounted).
+  useRevealAfterCommit(
+    hintAsked,
+    () => ({
+      bottom: checkRef.current,
+      tops: [answerRowRef.current, hintRef.current],
+      focus: hintRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // Each item, on a phone: the page moves just far enough to show Athuga with the whole
+  // card above it when that fits. When it does not, the card stays at its top: the equation
+  // and the sums are read before anything is typed.
+  useEffect(() => {
+    if (!done && !showIntro) revealSpan(checkRef.current, [cardRef.current]);
+  }, [round, done, showIntro, index, cardRef]);
 
-  const checkAnswer = () => {
-    if (!userAnswer || isCorrect !== null) return;
-    const userNum = parseStudentNumber(userAnswer);
-    const correct = checkAnswerTolerance(userNum, challenge.correctAnswer);
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
-    setIsCorrect(correct);
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setShowExplanation(true);
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it, nor Enter in the field, where
+  // focus goes after "Reyna aftur". What was typed stays for the second try, so the screen
+  // drops a check within 400 ms of "Reyna aftur" itself: it would spend that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (answered || userAnswer.trim() === '') return;
+    // Text that is not a number is asked for again, not marked wrong.
+    if (!Number.isFinite(value)) {
+      setInvalid(`Skrifaðu svarið sem tölu í ${challenge.unit}, t.d. -123,4.`);
+      return;
+    }
+    setInvalid(null);
+    run.check(checkAnswerTolerance(value, challenge.correctAnswer));
+  });
+  const handleRetry = () => {
+    afterRetry.mark();
+    setRetrying(true);
+    setHintAsked(false);
+    run.retry();
+  };
+  const clearItem = () => {
+    setUserAnswer('');
+    setInvalid(null);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const handleShowHint = () => setShowHint(true);
-
-  const nextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setUserAnswer('');
-      setShowHint(false);
-      setShowExplanation(false);
-      setIsCorrect(null);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
+  const keyText = `${formatDecimal(challenge.correctAnswer)} ${challenge.unit}`;
+  /** The reason under the verdict. The first wrong one says what is wrong, not the answer. */
+  const reason = (): string => {
+    const worked = t(challenge.explanationKey);
+    if (run.isRight) return worked;
+    const slip = formationSlip(challenge, value);
+    if (!run.showAnswer) return slip ?? formationMethod(challenge);
+    const delta = value - challenge.correctAnswer;
+    const off = `Þú slóst inn ${userAnswer.trim()}. Munurinn er ${delta > 0 ? '+' : ''}${formatDecimal(
+      delta,
+      1
+    )} ${challenge.unit} (leyft svigrúm: ±${formatDecimal(
+      answerTolerance(challenge.correctAnswer),
+      1
+    )} ${challenge.unit}).`;
+    return [`${t('level3.correctAnswer')} ${keyText}`, slip, off, worked]
+      .filter(Boolean)
+      .join('\n');
   };
 
   // Calculate products sum for display
@@ -222,278 +323,244 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
   const reactantsSum = challenge.reactants.reduce((sum, r) => sum + r.coefficient * r.deltaHf, 0);
 
   // A "reverse" challenge asks for one compound's ΔH°f, so its value is the answer: the
-  // table and the worked sums show "?" in its place until the answer is checked. They used
+  // table and the worked sums show "?" in its place until the last verdict. They used
   // to print it outright — challenge 4's table read SO₂(g) −296,8 under "find ΔH°f(SO₂)".
   const isHidden = (formula: string) =>
-    isCorrect === null && challenge.type === 'reverse' && formula === challenge.unknownCompound;
-  // Both totals wait for the answer too, on every challenge (decisions item 75). With them on
-  // screen ΔH°rxn was one subtraction away; the terms stay, so the student still does the
-  // adding up that the level is named for.
-  const productsHidden = isCorrect === null || challenge.products.some((p) => isHidden(p.formula));
-  const reactantsHidden =
-    isCorrect === null || challenge.reactants.some((r) => isHidden(r.formula));
+    !settled && challenge.type === 'reverse' && formula === challenge.unknownCompound;
+  // Both totals wait for the last verdict too, on every challenge (decisions item 75). With
+  // them on screen ΔH°rxn was one subtraction away; the terms stay, so the student still
+  // does the adding up that the level is named for. A first wrong try leaves them hidden.
+  const productsHidden = !settled || challenge.products.some((p) => isHidden(p.formula));
+  const reactantsHidden = !settled || challenge.reactants.some((r) => isHidden(r.formula));
 
+  // --- Teaching page ---
   if (showIntro) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 space-y-5">
-          <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-y-1">
-            <button
-              onClick={onBack}
-              className="text-warm-500 hover:text-warm-700 pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-            >
-              ← {t('common.back', 'Til baka')}
-            </button>
-            <h1 className="order-last w-full sm:order-none sm:w-auto text-lg font-bold text-warm-800">
-              Myndunarvermi — Kennsla
-            </h1>
-            <span className="text-sm text-warm-500">Stig 3</span>
-          </div>
+      <div className={PAGE}>
+        <div className="max-w-3xl mx-auto">
+          <SectionBar title={LEVEL3_TITLE} onBack={onBack} />
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-5 mb-4 phone:space-y-3 phone:mb-3">
+            <h2 className="text-xl font-bold text-warm-800">Myndunarvermi</h2>
 
-          <div className="bg-teal-50 border-l-4 border-teal-500 rounded-lg p-4">
-            <h2 className="font-bold text-teal-900 mb-2">Hvað er ΔH°f?</h2>
-            <p className="text-warm-700 text-sm leading-relaxed">
-              <strong>Staðalmyndunarvermi</strong> (ΔH°f) er varminn sem losnar eða þarf til að
-              mynda <strong>1 mól</strong> af efnasambandi úr frumefnum í staðalástandi (25 °C, 1
-              atm). Ef frumefnið er í sínu stöðugasta formi (t.d. O₂, C(grafít)) er ΔH°f = 0.
-            </p>
-          </div>
-
-          <div className="bg-white border border-warm-200 rounded-lg p-4 space-y-3">
-            <h3 className="font-bold text-warm-800">Af hverju er formúlan til?</h3>
-            <p className="text-warm-700 text-sm">
-              Hess-lögmálið segir að ΔH sé ástandsfall — leiðin skiptir ekki máli. Ef við veljum{' '}
-              <strong>frumefni í staðalástandi sem viðmið</strong>, þá getum við reiknað heildar-ΔH
-              fyrir hvaða hvarf sem er með því einu að vita ΔH°f fyrir öll efnin:
-            </p>
-            <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 text-center">
-              <p className="font-mono text-teal-900 text-base">
-                ΔH°<sub>rxn</sub> = Σ&nbsp;n·ΔH°f(myndefni) − Σ&nbsp;n·ΔH°f(hvarfefni)
+            <div className="bg-teal-50 border-l-4 border-teal-500 rounded-lg p-4">
+              <h3 className="font-bold text-teal-900 mb-2">Hvað er ΔH°f?</h3>
+              <p className="text-warm-700 text-sm leading-relaxed">
+                <strong>Staðalmyndunarvermi</strong> (ΔH°f) er varminn sem losnar eða þarf til að
+                mynda <strong>1 mól</strong> af efnasambandi úr frumefnum í staðalástandi (25 °C, 1
+                atm). Ef frumefnið er í sínu stöðugasta formi (t.d. O₂, C(grafít)) er ΔH°f = 0.
               </p>
             </div>
-            <p className="text-xs text-warm-600">
-              Hér er <code>n</code> stuðullinn úr jöfnunni. Þetta er Hess-lögmálið — bara með
-              staðalástand frumefna sem núllpunkt.
-            </p>
-          </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm">
-            <h3 className="font-bold text-amber-800 mb-2">
-              Dæmi: CH₄ + 2&nbsp;O₂ → CO₂ + 2&nbsp;H₂O
-            </h3>
-            <p className="text-warm-700 mb-2">
-              Gefið: ΔH°f CH₄ = −75, CO₂ = −394, H₂O = −286 kJ/mól.
-            </p>
-            <p className="font-mono text-warm-800">
-              ΔH°rxn = <span className="whitespace-nowrap">[(1)(−394) + (2)(−286)]</span> −{' '}
-              <span className="whitespace-nowrap">[(1)(−75) + (2)(0)]</span>
-            </p>
-            <p className="font-mono text-warm-800">
-              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = (−966) − (−75) = <strong>−891 kJ</strong>
-            </p>
-            <p className="text-xs text-warm-700 mt-2">
-              O₂ er í staðalástandi → ΔH°f(O₂) = 0. Þetta er af hverju frumefni í staðalástandi
-              detta úr jöfnunni.
-            </p>
-          </div>
+            <div className="bg-white border border-warm-200 rounded-lg p-4 space-y-3">
+              <h3 className="font-bold text-warm-800">Af hverju er formúlan til?</h3>
+              <p className="text-warm-700 text-sm">
+                Hess-lögmálið segir að ΔH sé ástandsfall — leiðin skiptir ekki máli. Ef við veljum{' '}
+                <strong>frumefni í staðalástandi sem viðmið</strong>, þá getum við reiknað
+                heildar-ΔH fyrir hvaða hvarf sem er með því einu að vita ΔH°f fyrir öll efnin:
+              </p>
+              <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 text-center">
+                <p className="font-mono text-teal-900 text-base">
+                  ΔH°<sub>rxn</sub> = Σ&nbsp;n·ΔH°f(myndefni) − Σ&nbsp;n·ΔH°f(hvarfefni)
+                </p>
+              </div>
+              <p className="text-xs text-warm-600">
+                Hér er <code>n</code> stuðullinn úr jöfnunni. Þetta er Hess-lögmálið — bara með
+                staðalástand frumefna sem núllpunkt.
+              </p>
+            </div>
 
-          <button
-            onClick={() => setShowIntro(false)}
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl transition-colors"
-          >
-            Byrja æfingar →
-          </button>
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm">
+              <h3 className="font-bold text-amber-800 mb-2">
+                Dæmi: CH₄ + 2&nbsp;O₂ → CO₂ + 2&nbsp;H₂O
+              </h3>
+              <p className="text-warm-700 mb-2">
+                Gefið: ΔH°f CH₄ = −75, CO₂ = −394, H₂O = −286 kJ/mól.
+              </p>
+              <p className="font-mono text-warm-800">
+                ΔH°rxn = <span className="whitespace-nowrap">[(1)(−394) + (2)(−286)]</span> −{' '}
+                <span className="whitespace-nowrap">[(1)(−75) + (2)(0)]</span>
+              </p>
+              <p className="font-mono text-warm-800">
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = (−966) − (−75) ={' '}
+                <strong>−891 kJ</strong>
+              </p>
+              <p className="text-xs text-warm-700 mt-2">
+                O₂ er í staðalástandi → ΔH°f(O₂) = 0. Þetta er af hverju frumefni í staðalástandi
+                detta úr jöfnunni.
+              </p>
+            </div>
+          </div>
+          <div className="flex">
+            <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
+          </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-          >
-            <span>&larr;</span> {t('common.back')}
-          </button>
-          <div className="text-right">
-            <div className="text-sm text-warm-600">
-              {t('levels.level3.name')} / {currentChallenge + 1} / {challenges.length}
-            </div>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-purple-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL3_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
           />
         </div>
+      </div>
+    );
+  }
 
-        {/* Main content */}
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <h2
-            data-item-start
-            className="text-2xl font-bold text-purple-800 mb-2 phone:text-lg phone:mb-1"
-          >
-            {t(challenge.titleKey)}
-          </h2>
-          <p className="text-warm-600 mb-6 phone:mb-3">{t(challenge.descKey)}</p>
+  const termLine = (term: { formula: string; coefficient: number; deltaHf: number }, i: number) =>
+    isHidden(term.formula) ? (
+      <div key={i} className="flex items-center gap-2">
+        <span className="min-w-0">
+          {term.coefficient} × ΔH°f({toSubscripts(term.formula)}) ={' '}
+        </span>
+        <span className="shrink-0 whitespace-nowrap font-bold text-purple-600">? kJ</span>
+      </div>
+    ) : (
+      <div key={i} className="flex items-center gap-2">
+        <span className="min-w-0">
+          {term.coefficient} × ΔH°f({toSubscripts(term.formula)}) = {term.coefficient} × (
+          {formatDecimal(term.deltaHf)}) ={' '}
+        </span>
+        <span className="shrink-0 whitespace-nowrap font-bold">
+          {formatDecimal(term.coefficient * term.deltaHf, 1)} kJ
+        </span>
+      </div>
+    );
 
-          {/* Chemical equation display */}
-          <div className="bg-purple-50 p-4 rounded-xl mb-6 phone:p-2 phone:mb-3">
-            <div className="text-center font-mono text-lg sm:text-xl">{challenge.equation}</div>
-          </div>
+  // --- Practice ---
+  return (
+    <div className={PAGE}>
+      <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL3_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
-          {/* Toggle formation enthalpy table */}
-          <button
-            onClick={() => setShowTable(!showTable)}
-            className="mb-4 text-purple-600 hover:text-purple-800 underline text-sm pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
-          >
-            {showTable ? t('level3.hideTable') : t('level3.showTable')}
-          </button>
+        {/* A laptop: the equation, the table and the sums | the answer, the verdict and the
+            action row, so the row is on screen with what it is worked from. */}
+        <div
+          ref={cardRef}
+          className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 ${
+            wide ? 'grid grid-cols-2 gap-6 items-start' : ''
+          }`}
+        >
+          <div>
+            <h2
+              ref={titleRef}
+              data-item-start
+              className="text-xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1"
+            >
+              {t(challenge.titleKey)}
+            </h2>
+            <p className="text-warm-600 mb-4 phone:mb-3">{t(challenge.descKey)}</p>
 
-          {/* Formation enthalpy table */}
-          {showTable && (
-            <div className="bg-warm-50 p-4 rounded-xl mb-6 md:max-h-64 md:overflow-y-auto phone:p-3 phone:mb-3">
-              <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">{t('level3.tableTitle')}</h3>
-              {/* On a phone each compound is one line: formula, name, value.
-                  Below 340 px that line is too narrow for the longer names
-                  (Koldíoxíð (fljótandi)) and the name broke mid-word, so there
-                  the row wraps instead: the name never shrinks below its
-                  longest word and the value drops to its own line. The `!` is
-                  needed because `phone:min-w-0` comes later in the stylesheet. */}
-              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 gap-2 text-sm phone:grid-cols-1 phone:gap-1 phone-land:grid-cols-2">
-                {Object.entries(FORMATION_ENTHALPIES)
-                  .filter(
-                    ([formula]) =>
-                      challenge.reactants.some((r) => r.formula === formula) ||
-                      challenge.products.some((p) => p.formula === formula)
-                  )
-                  .map(([formula, { value, name }]) => (
-                    <div
-                      key={formula}
-                      className="bg-white p-2 rounded border phone:flex phone:items-baseline phone:gap-2 phone:px-2 phone:py-1 max-[339.98px]:flex-wrap max-[339.98px]:gap-y-0"
-                    >
-                      <div className="font-mono font-bold phone:shrink-0">
-                        {toSubscripts(formula)}
-                      </div>
-                      <div className="text-warm-600 text-xs phone:flex-1 phone:min-w-0 max-[339.98px]:min-w-min!">
-                        {name}
-                      </div>
-                      {isHidden(formula) ? (
-                        <div className="font-bold text-purple-600 phone:shrink-0 phone:whitespace-nowrap">
-                          ? kJ/mól
-                        </div>
-                      ) : (
-                        <div
-                          className={`font-bold phone:shrink-0 phone:whitespace-nowrap ${value < 0 ? 'text-blue-600' : value > 0 ? 'text-red-600' : 'text-warm-600'}`}
-                        >
-                          {formatDecimal(value)} kJ/mól
-                        </div>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {/* Calculation workspace */}
-          <div className="bg-warm-50 p-4 rounded-xl mb-6 phone:p-3 phone:mb-3">
-            <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">{t('level3.calculation')}</h3>
-
-            {/* Formula reminder */}
-            <div className="bg-white p-3 rounded-lg border border-purple-200 mb-4 phone:p-2 phone:mb-2">
-              <p className="font-mono text-sm text-center text-purple-800">
-                ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> {t('level3.products').replace(':', '')}) -
-                Σ(n × ΔH°<sub>f</sub> {t('level3.reactants').replace(':', '')})
-              </p>
+            {/* Chemical equation display */}
+            <div className="bg-purple-50 p-4 rounded-xl mb-4 phone:p-2 phone:mb-3">
+              <div className="text-center font-mono text-lg sm:text-xl">{challenge.equation}</div>
             </div>
 
-            {/* Products calculation */}
-            <div className="mb-4 phone:mb-2">
-              <div className="font-semibold text-green-700 mb-2 phone:mb-1">
-                {t('level3.products')}
-              </div>
-              <div className="space-y-1 text-sm font-mono">
-                {challenge.products.map((p, i) =>
-                  isHidden(p.formula) ? (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="min-w-0">
-                        {p.coefficient} × ΔH°f({toSubscripts(p.formula)}) ={' '}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap font-bold text-purple-600">
-                        ? kJ
-                      </span>
-                    </div>
-                  ) : (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="min-w-0">
-                        {p.coefficient} × ΔH°f({toSubscripts(p.formula)}) = {p.coefficient} × (
-                        {formatDecimal(p.deltaHf)}) ={' '}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap font-bold">
-                        {formatDecimal(p.coefficient * p.deltaHf, 1)} kJ
-                      </span>
-                    </div>
-                  )
-                )}
-                <div className="border-t pt-1 font-bold">
-                  {t('level3.totalProducts')} {productsHidden ? '?' : formatDecimal(productsSum, 1)}{' '}
-                  kJ
+            {/* Toggle formation enthalpy table */}
+            <button
+              type="button"
+              onClick={() => setShowTable(!showTable)}
+              className="mb-4 text-purple-600 hover:text-purple-800 underline text-sm pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
+            >
+              {showTable ? t('level3.hideTable') : t('level3.showTable')}
+            </button>
+
+            {/* Formation enthalpy table */}
+            {showTable && (
+              <div className="bg-warm-50 p-4 rounded-xl mb-4 md:max-h-64 md:overflow-y-auto phone:p-3 phone:mb-3">
+                <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">
+                  {t('level3.tableTitle')}
+                </h3>
+                {/* On a phone each compound is one line: formula, name, value.
+                    Below 340 px that line is too narrow for the longer names
+                    (Koldíoxíð (fljótandi)) and the name broke mid-word, so there
+                    the row wraps instead: the name never shrinks below its
+                    longest word and the value drops to its own line. The `!` is
+                    needed because `phone:min-w-0` comes later in the stylesheet. */}
+                <div
+                  className={`grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 text-sm phone:grid-cols-1 phone:gap-1 phone-land:grid-cols-2 ${
+                    wide ? '' : 'md:grid-cols-3'
+                  }`}
+                >
+                  {Object.entries(FORMATION_ENTHALPIES)
+                    .filter(
+                      ([formula]) =>
+                        challenge.reactants.some((r) => r.formula === formula) ||
+                        challenge.products.some((p) => p.formula === formula)
+                    )
+                    .map(([formula, { value: deltaHf, name }]) => (
+                      <div
+                        key={formula}
+                        className="bg-white p-2 rounded border phone:flex phone:items-baseline phone:gap-2 phone:px-2 phone:py-1 max-[339.98px]:flex-wrap max-[339.98px]:gap-y-0"
+                      >
+                        <div className="font-mono font-bold phone:shrink-0">
+                          {toSubscripts(formula)}
+                        </div>
+                        <div className="text-warm-600 text-xs phone:flex-1 phone:min-w-0 max-[339.98px]:min-w-min!">
+                          {name}
+                        </div>
+                        <div className="font-bold text-warm-800 phone:shrink-0 phone:whitespace-nowrap">
+                          {isHidden(formula) ? '?' : formatDecimal(deltaHf)} kJ/mól
+                        </div>
+                      </div>
+                    ))}
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* Reactants calculation */}
-            <div className="mb-4 phone:mb-0">
-              <div className="font-semibold text-blue-700 mb-2 phone:mb-1">
-                {t('level3.reactants')}
+            {/* Calculation workspace */}
+            <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
+              <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">{t('level3.calculation')}</h3>
+
+              {/* Formula reminder */}
+              <div className="bg-white p-3 rounded-lg border border-purple-200 mb-4 phone:p-2 phone:mb-2">
+                <p className="font-mono text-sm text-center text-purple-800">
+                  ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> {t('level3.products').replace(':', '')})
+                  - Σ(n × ΔH°<sub>f</sub> {t('level3.reactants').replace(':', '')})
+                </p>
               </div>
-              <div className="space-y-1 text-sm font-mono">
-                {challenge.reactants.map((r, i) =>
-                  isHidden(r.formula) ? (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="min-w-0">
-                        {r.coefficient} × ΔH°f({toSubscripts(r.formula)}) ={' '}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap font-bold text-purple-600">
-                        ? kJ
-                      </span>
-                    </div>
-                  ) : (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="min-w-0">
-                        {r.coefficient} × ΔH°f({toSubscripts(r.formula)}) = {r.coefficient} × (
-                        {formatDecimal(r.deltaHf)}) ={' '}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap font-bold">
-                        {formatDecimal(r.coefficient * r.deltaHf, 1)} kJ
-                      </span>
-                    </div>
-                  )
-                )}
-                <div className="border-t pt-1 font-bold">
-                  {t('level3.totalReactants')}{' '}
-                  {reactantsHidden ? '?' : formatDecimal(reactantsSum, 1)} kJ
+
+              {/* Products calculation */}
+              <div className="mb-4 phone:mb-2">
+                <div className="font-semibold text-warm-800 mb-2 phone:mb-1">
+                  {t('level3.products')}
+                </div>
+                <div className="space-y-1 text-sm font-mono">
+                  {challenge.products.map(termLine)}
+                  <div className="border-t pt-1 font-bold">
+                    {t('level3.totalProducts')}{' '}
+                    {productsHidden ? '?' : formatDecimal(productsSum, 1)} kJ
+                  </div>
+                </div>
+              </div>
+
+              {/* Reactants calculation */}
+              <div>
+                <div className="font-semibold text-warm-800 mb-2 phone:mb-1">
+                  {t('level3.reactants')}
+                </div>
+                <div className="space-y-1 text-sm font-mono">
+                  {challenge.reactants.map(termLine)}
+                  <div className="border-t pt-1 font-bold">
+                    {t('level3.totalReactants')}{' '}
+                    {reactantsHidden ? '?' : formatDecimal(reactantsSum, 1)} kJ
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Answer input */}
-          {/* On a phone the input, ±, unit and Athuga share one row; Enter checks.
-              The field keeps room for a full answer (-1 234,5): below ~340 px Athuga
-              wraps to its own line rather than squeezing the field to a few digits. */}
-          <div
-            ref={answerRowRef}
-            className="flex flex-col md:flex-row gap-4 items-center mb-6 phone:flex-row phone:flex-wrap phone:items-end phone:gap-2 phone:mb-3"
-          >
-            <div className="flex-1 w-full phone:min-w-[11.5rem]">
+          <div>
+            {/* The answer. What was typed stays in the field for the second try. */}
+            <div ref={answerRowRef} className="mb-4 phone:mb-3">
               <label
                 htmlFor="hess-l3-answer"
                 className="block text-sm font-medium text-warm-700 mb-2 phone:mb-1"
@@ -504,6 +571,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
               </label>
               <div className="flex gap-2 phone:gap-1.5">
                 <input
+                  ref={fieldRef}
                   id="hess-l3-answer"
                   type="text"
                   inputMode="decimal"
@@ -511,22 +579,21 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                   value={userAnswer}
                   onChange={(e) => setUserAnswer(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      checkAnswer();
-                    }
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    handleCheck();
                   }}
                   enterKeyHint="done"
-                  className="flex-1 phone:min-w-0 p-3 phone:px-2 border-2 border-warm-300 rounded-xl focus:border-purple-500 focus:outline-none text-lg font-mono"
+                  className="flex-1 min-w-0 p-3 phone:px-2 border-2 border-warm-300 rounded-xl focus:border-kvenno-orange focus:outline-none text-lg font-mono disabled:bg-warm-100"
                   placeholder={t('level3.placeholder')}
-                  disabled={isCorrect !== null}
+                  disabled={answered}
                 />
                 {/* The decimal keypad has no minus key on an iPhone, and five of the six answers
                     here are negative. Touch screens only; a desktop keyboard has one. */}
                 <button
                   type="button"
                   onClick={() => setUserAnswer(toggleSign(userAnswer))}
-                  disabled={isCorrect !== null}
+                  disabled={answered}
                   aria-label="Skipta um formerki"
                   className="hidden h-11 w-11 shrink-0 self-center items-center justify-center rounded-lg border-2 border-warm-300 bg-white font-mono text-lg text-warm-700 disabled:opacity-50 pointer-coarse:inline-flex"
                 >
@@ -536,108 +603,83 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
               </div>
             </div>
 
-            {isCorrect === null && (
-              <button
-                onClick={checkAnswer}
-                disabled={!userAnswer}
-                className="w-full md:w-auto phone:w-auto phone:shrink-0 phone:px-4 bg-purple-500 hover:bg-purple-600 disabled:bg-warm-300 text-white font-bold py-3 px-8 rounded-xl transition-colors"
+            {!answered && invalid && (
+              <p role="alert" className="mb-4 text-sm font-semibold text-amber-800 phone:mb-3">
+                {invalid}
+              </p>
+            )}
+
+            {showHint && !answered && (
+              <div
+                ref={hintRef}
+                tabIndex={-1}
+                className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
               >
-                {t('level3.check')}
-              </button>
+                <span className="font-bold text-yellow-800">{t('level3.hintLabel')} </span>
+                <span className="text-yellow-900">{t(challenge.hintKey)}</span>
+              </div>
+            )}
+
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={userAnswer.trim() !== ''}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            )}
+
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself. A first wrong try is told the step that was missed;
+                the answer and its working come with the last verdict. */}
+            {answered && (
+              <div
+                ref={verdictRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="mb-4 focus:outline-none phone:mb-3"
+              >
+                <FeedbackPanel
+                  feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: false,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
+              </div>
+            )}
+
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
             )}
           </div>
-
-          {/* Hint button */}
-          {isCorrect === null && !showHint && (
-            <button
-              onClick={handleShowHint}
-              className="text-purple-600 hover:text-purple-800 text-sm underline mb-4 pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
-            >
-              {t('level3.showHint')}
-            </button>
-          )}
-
-          {showHint && !showExplanation && (
-            <div
-              ref={hintRef}
-              className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4"
-            >
-              <span className="font-bold text-yellow-800">{t('level3.hintLabel')} </span>
-              <span className="text-yellow-900">{t(challenge.hintKey)}</span>
-            </div>
-          )}
-
-          {/* Result feedback */}
-          {/* The feedback region focus moves to after Athuga (P3). */}
-          {isCorrect !== null && (
-            <div
-              ref={resultRef}
-              tabIndex={-1}
-              role="group"
-              aria-labelledby="hess-l3-verdict"
-              className={`p-4 rounded-xl mb-4 phone:p-3 phone:mb-3 focus:outline-none ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
-            >
-              <div
-                className={`flex items-center gap-2 font-bold text-lg mb-2 ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-              >
-                <span aria-label={isCorrect ? 'Rétt svar' : 'Rangt svar'}>
-                  {isCorrect ? '✓' : '✗'}
-                </span>
-                <span id="hess-l3-verdict">
-                  {isCorrect ? t('common.correct') : t('common.incorrect')}
-                </span>
-              </div>
-              <div className={`font-mono ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
-                {t('level3.correctAnswer')} {formatDecimal(challenge.correctAnswer)}{' '}
-                {challenge.unit}
-              </div>
-              {!isCorrect &&
-                (() => {
-                  const userNum = parseStudentNumber(userAnswer);
-                  if (isNaN(userNum)) return null;
-                  const delta = userNum - challenge.correctAnswer;
-                  return (
-                    <div className="text-sm text-warm-700 mt-2">
-                      Þú slóst inn <span className="font-mono">{userAnswer}</span> — munurinn er{' '}
-                      <span className="font-mono font-bold">
-                        {delta > 0 ? '+' : ''}
-                        {formatDecimal(delta, 1)}
-                      </span>{' '}
-                      {challenge.unit} (leyft svigrúm: ±
-                      {formatDecimal(answerTolerance(challenge.correctAnswer), 1)} {challenge.unit}
-                      ).
-                    </div>
-                  );
-                })()}
-            </div>
-          )}
-
-          {/* Explanation */}
-          {showExplanation && (
-            <div className="bg-purple-50 p-4 rounded-xl mb-6 phone:p-3 phone:mb-3">
-              <div className="font-bold text-purple-800 mb-2 phone:mb-1">
-                {t('level3.explanationLabel')}
-              </div>
-              <div className="text-purple-900 font-mono text-sm">{t(challenge.explanationKey)}</div>
-            </div>
-          )}
-
-          {/* Next button */}
-          {isCorrect !== null && (
-            <button
-              ref={nextRef}
-              onClick={armed(nextChallenge)}
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-            >
-              {currentChallenge < challenges.length - 1
-                ? t('level3.nextChallenge')
-                : t('level3.completeLevel')}
-            </button>
-          )}
         </div>
 
         {/* Key concepts reminder */}
-        <div className="mt-6 bg-white rounded-xl p-4 shadow-sm">
+        <div className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3">
           <h3 className="font-bold text-warm-700 mb-2">{t('level3.keyPoints')}</h3>
           <ul className="text-sm text-warm-600 space-y-1">
             <li>• {t('level3.keyPoint1')}</li>

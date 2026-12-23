@@ -2,6 +2,15 @@
 import { render, fireEvent, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
+import {
+  advance,
+  answerLevel1,
+  begin,
+  clockPastNextGuard,
+  level1Options,
+  passLevel1,
+  retry,
+} from './level-play';
 import { Level1 } from '../components/Level1';
 import { CHALLENGES } from '../data/challenges';
 import { toSubscripts } from '../utils/formula-display';
@@ -16,23 +25,25 @@ import { toSubscripts } from '../utils/formula-display';
  * Queries are scoped to each render's container because the repo runs vitest with
  * `retry: 2`. The state-path panel under the level is a separate worked example and is
  * left out of the scope on purpose.
+ *
+ * "Until the answer is out" means the last verdict (`docs/game-ux-standard.md`): a first
+ * wrong try with a second to come leaves the `?` in place.
  */
 
+clockPastNextGuard();
 afterEach(cleanup);
 
+/** Challenge `n`, reached as a student reaches it: by answering the ones before it. */
 function openChallenge(n: number) {
   const view = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
   const page = within(view.container);
-  fireEvent.click(page.getByText('Byrja →'));
-  fireEvent.click(page.getByRole('button', { name: String(n) }));
-  const card = page.getByText('Lykilhugtak:').closest('.shadow-2xl') as HTMLElement;
-  return { page, card };
+  begin(page);
+  passLevel1(page, n - 1);
+  const card = view.container.querySelector('[data-item-start]')!.closest('.shadow-lg');
+  return { page, card: card as HTMLElement };
 }
 
-function answer(page: ReturnType<typeof within>, option: string) {
-  fireEvent.click(page.getByRole('button', { name: option }));
-  fireEvent.click(page.getByRole('button', { name: 'Athuga svar' }));
-}
+const answer = answerLevel1;
 
 describe('hess-law level 1: the ΔH a question asks for', () => {
   it.each([
@@ -45,6 +56,21 @@ describe('hess-law level 1: the ΔH a question asks for', () => {
 
     answer(page, correct);
     expect(card.textContent).toContain(`ΔH = ${correct}`);
+  });
+
+  it.each([5, 6])('challenge %i keeps ? under a first wrong verdict', (n) => {
+    const { page, card } = openChallenge(n);
+    const { right, wrong } = level1Options(n - 1);
+    answer(page, wrong);
+    expect(page.getByText('Rangt')).toBeTruthy();
+    expect(card.textContent).toContain('ΔH = ? kJ');
+    expect(card.textContent).not.toContain(`ΔH = ${right}`);
+
+    // The second wrong try prints the answer, and the drawing with it.
+    retry(page);
+    answer(page, wrong);
+    expect(card.textContent).toContain(`ΔH = ${right}`);
+    advance(page);
   });
 
   it('still shows the given equation’s ΔH on the challenges that ask about another one', () => {
@@ -82,6 +108,10 @@ describe('hess-law level 1: the state-path panel under challenge 5', () => {
     expect(panel(page).textContent).not.toMatch(/-111\b|-110,5/);
     expect(page.getByRole('button', { name: 'Myndun H₂O' })).toBeTruthy();
 
+    // A first wrong try leaves it out still.
+    answer(page, '+111 kJ');
+    expect(page.queryByRole('button', { name: CO2_EXAMPLE })).toBeNull();
+    retry(page);
     answer(page, '-111 kJ');
     expect(page.getByRole('button', { name: CO2_EXAMPLE })).toBeTruthy();
   });

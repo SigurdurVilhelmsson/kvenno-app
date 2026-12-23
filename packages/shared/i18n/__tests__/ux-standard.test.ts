@@ -57,6 +57,7 @@ const ALIGNED = [
   '2-ar/lewis-structures',
   '2-ar/vsepr-geometry',
   '2-ar/intermolecular-forces',
+  '2-ar/hess-law',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
@@ -78,11 +79,6 @@ const NOTHING_COUNTED = ['1-ar/einingakedjan'];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
 const ALIGNED_FILES: string[] = [
-  '2-ar/hess-law/src/components/Varmabekkur.tsx',
-  '2-ar/hess-law/src/components/TvaerLeidir.tsx',
-  '2-ar/hess-law/src/components/TvaerLeidirViews.tsx',
-  '2-ar/hess-law/src/components/KannaScreen.tsx',
-  '2-ar/hess-law/src/components/KannaViews.tsx',
   '1-ar/takmarkandi/src/components/AlOgKopar.tsx',
   '1-ar/takmarkandi/src/components/AlOgKoparViews.tsx',
   '2-ar/organic-nomenclature/src/components/ChainScreen.tsx',

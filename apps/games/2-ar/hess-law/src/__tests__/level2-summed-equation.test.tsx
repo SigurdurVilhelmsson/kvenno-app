@@ -2,14 +2,14 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard, nextLevel2, solvePuzzle } from './level-play';
+import { advance, clockPastNextGuard, solvePuzzle, verdictText } from './level-play';
 import { Level2 } from '../components/Level2';
 import { PUZZLES } from '../data/puzzles';
 
 /**
  * Stig 2 writes out what the chosen cards add up to once the answer is checked: the
- * summed equation, what was struck from both sides, and under a wrong verdict the first
- * thing in the sum that is not as the target has it.
+ * summed equation, what was struck from both sides, and in a `Rangt` verdict the first
+ * thing in the sum that is not as the target has it. The verdict is the shared panel.
  *
  * It is not shown while the student works. A sum that follows the cards would say the
  * target is reached before the answer is checked, which is why the target line on the
@@ -28,8 +28,9 @@ function open() {
   const sum = () => container.querySelector<HTMLElement>('[data-summed-equation]');
   const flagged = () =>
     Array.from(container.querySelectorAll('[data-flagged]')).map((el) => el.textContent);
-  const check = () => fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-  return { container, page, cards, sum, flagged, check };
+  const check = () => fireEvent.click(page.getByRole('button', { name: 'Athuga' }));
+  const verdict = () => verdictText(container);
+  return { container, page, cards, sum, flagged, check, verdict };
 }
 
 /** The text of a node with runs of whitespace as one space, as it is read. */
@@ -45,33 +46,33 @@ describe('hess-law level 2 summed equation', () => {
   });
 
   it('names a species the target does not have, and marks it in the sum', () => {
-    const { page, cards, sum, flagged, check } = open();
+    const { cards, sum, flagged, check, verdict } = open();
     fireEvent.click(cards()[0]);
     check();
 
-    expect(read(page.getByText(/Ekki rétt\./))).toBe(
-      '✗ Ekki rétt. CO₂(g) stendur enn í samanlögðu jöfnunni en er ekki í markmiðsjöfnunni.'
+    expect(verdict()).toMatch(
+      /^✗\s*Rangt.*\?\s*CO₂\(g\) stendur enn í samanlögðu jöfnunni en er ekki í markmiðsjöfnunni\.$/
     );
     expect(read(sum())).toBe('Samanlögð jafna:C(s) + O₂(g)→CO₂(g)Ekkert styttist út.');
     expect(flagged()).toEqual(['CO₂(g)']);
   });
 
   it('names a species on the wrong side once two cards are added', () => {
-    const { page, cards, sum, flagged, check } = open();
+    const { cards, sum, flagged, check, verdict } = open();
     const [combustion, monoxide] = cards();
     fireEvent.click(combustion);
     fireEvent.click(monoxide);
     check();
 
-    expect(read(page.getByText(/Ekki rétt\./))).toBe(
-      '✗ Ekki rétt. CO(g) stendur vinstra megin við örina í samanlögðu jöfnunni en á að standa hægra megin.'
+    expect(verdict()).toContain(
+      'CO(g) stendur vinstra megin við örina í samanlögðu jöfnunni en á að standa hægra megin.'
     );
     expect(read(sum())).toContain('C(s) + 3/2O₂(g) + CO(g)→2CO₂(g)');
     expect(flagged()).toEqual(['CO(g)']);
   });
 
   it('names a coefficient when every species is in place', () => {
-    const { page, cards, check } = open();
+    const { cards, check, verdict } = open();
     const [combustion, monoxide] = cards();
     fireEvent.click(within(combustion).getByRole('button', { name: 'Margfalda með 2' }));
     fireEvent.click(within(monoxide).getByRole('button', { name: 'Margfalda með 2' }));
@@ -80,35 +81,44 @@ describe('hess-law level 2 summed equation', () => {
     fireEvent.click(monoxide);
     check();
 
-    expect(read(page.getByText(/Ekki rétt\./))).toBe(
-      '✗ Ekki rétt. Stuðullinn við C(s) er 2 í samanlögðu jöfnunni en á að vera 1.'
-    );
+    expect(verdict()).toContain('Stuðullinn við C(s) er 2 í samanlögðu jöfnunni en á að vera 1.');
   });
 
   it('goes again when the cards change, with the verdict it belongs to', () => {
-    const { cards, sum, check } = open();
+    const { cards, sum, check, verdict } = open();
     fireEvent.click(cards()[0]);
     check();
     expect(sum()).not.toBeNull();
+    expect(verdict()).toMatch(/^✗\s*Rangt/);
 
     fireEvent.click(within(cards()[0]).getByRole('button', { name: 'Snúa við jöfnu' }));
     expect(sum()).toBeNull();
+    expect(verdict()).toBe('');
+  });
+
+  it("marks the term in amber, never in a verdict's red", () => {
+    const { container, cards, check } = open();
+    fireEvent.click(cards()[0]);
+    check();
+    const mark = container.querySelector('[data-flagged]')!;
+    expect(mark.className).toContain('decoration-amber-600');
+    expect(mark.className).not.toMatch(/red-/);
   });
 
   it('never says which card to turn or scale', () => {
-    const { page, cards, check } = open();
+    const { cards, check, verdict } = open();
     fireEvent.click(cards()[0]);
     fireEvent.click(cards()[1]);
     check();
-    const verdict = read(page.getByText(/Ekki rétt\./));
-    expect(verdict).not.toMatch(/snú|margfald|jöfnu \d/i);
+    expect(verdict()).toMatch(/^✗\s*Rangt/);
+    expect(verdict()).not.toMatch(/snú|margfald|jöfnu \d/i);
   });
 
   it('prints the target equation and what cancelled for every solved puzzle', () => {
     const { container, page, sum, flagged } = open();
     for (const puzzle of PUZZLES) {
       solvePuzzle(page, container, puzzle);
-      expect(page.getByText(/✓ Rétt!/)).toBeTruthy();
+      expect(page.getByText('Rétt!')).toBeTruthy();
 
       const { reactants, products } = puzzle.targetEquation;
       expect(read(sum()), puzzle.title).toContain(`${reactants}→${products}`);
@@ -117,7 +127,7 @@ describe('hess-law level 2 summed equation', () => {
         /^Stytt(i|a)st út: /
       );
       expect(flagged()).toEqual([]);
-      nextLevel2(page);
+      advance(page);
     }
   });
 
@@ -130,7 +140,7 @@ describe('hess-law level 2 summed equation', () => {
       const count = line.split(/, | og /).length;
       expect(line.startsWith(count === 1 ? 'Styttist út: ' : 'Styttast út: '), line).toBe(true);
       seen.add(count === 1 ? 'one' : 'many');
-      nextLevel2(page);
+      advance(page);
     }
     // Both forms are in use, so both are held.
     expect([...seen].sort()).toEqual(['many', 'one']);

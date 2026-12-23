@@ -13,11 +13,14 @@ import { gameTranslations } from '../i18n';
  */
 
 // Næsta ignores a press within 400 ms of appearing (the P3 double-tap guard,
-// `useArmedAfter`), so the clock is driven by hand: `advanceTo` waits it out.
+// `useArmedAfter`), and so does the Athuga that comes back after Reyna aftur, so the
+// clock is driven by hand: `advanceTo` and `again` wait it out.
 let clock = 1000;
 beforeEach(() => {
   clock = 1000;
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
 });
 afterEach(() => {
   cleanup();
@@ -44,7 +47,7 @@ const ANSWERS = ['-890,6', '-91,8', '191,6', '-110,5', '-1366,9', '-851,8'];
 function start() {
   const view = render(<Level3 t={t} onComplete={() => {}} onBack={() => {}} />);
   const page = within(view.container);
-  fireEvent.click(page.getByText(/Byrja æfingar/));
+  fireEvent.click(page.getByRole('button', { name: 'Byrja' }));
   return { view, page };
 }
 
@@ -57,19 +60,36 @@ function advanceTo(page: ReturnType<typeof within>, index: number) {
   for (let i = 0; i < index; i++) {
     answer(page, ANSWERS[i]);
     clock += 500;
-    fireEvent.click(page.getByRole('button', { name: 'Næsta þraut' }));
+    fireEvent.click(page.getByRole('button', { name: 'Næsta' }));
   }
 }
 
+/** `Reyna aftur`, then `Athuga` on what is still in the field. */
+function again(page: ReturnType<typeof within>) {
+  clock += 500;
+  fireEvent.click(page.getByRole('button', { name: 'Reyna aftur' }));
+  clock += 500;
+  fireEvent.click(page.getByRole('button', { name: 'Athuga' }));
+}
+
+const verdict = (view: { container: HTMLElement }) =>
+  view.container.querySelector('.feedback-panel')?.textContent ?? '';
+
 describe('hess-law level 3 wrong-answer line', () => {
-  it('says "slóst" and quotes the tolerance the grader applies', () => {
-    const { page } = start();
+  it('says "slóst" and quotes the tolerance the grader applies, with the last verdict', () => {
+    const { page, view } = start();
     answer(page, '-800');
-    const line = page.getByText(/munurinn er/).textContent ?? '';
-    expect(line).toMatch(/^Þú slóst inn -800/);
+    // The first wrong verdict says how the sum is built, and prints no answer.
+    expect(verdict(view)).toContain('Rangt');
+    expect(verdict(view)).not.toMatch(/Rétt svar|890|slóst/);
+
+    again(page);
+    const text = verdict(view);
+    expect(text).toContain('Þú slóst inn -800. Munurinn er +90,6 kJ/mól');
     // 2 % of 890,6 kJ/mol is 17,8 kJ/mol — the old line said ±2.
-    expect(line).toMatch(/leyft svigrúm: ±17,8 kJ\/mól\)\./);
-    expect(page.getByText(/Rétt svar:/).textContent).toBe('Rétt svar: -890,6 kJ/mól');
+    expect(text).toMatch(/leyft svigrúm: ±17,8 kJ\/mól\)\./);
+    expect(text).toContain('Rétt svar: -890,6 kJ/mól');
+    expect(page.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   it('is right about the tolerance: an answer 17 kJ/mol out is accepted', () => {
@@ -93,8 +113,26 @@ describe('hess-law level 3 reverse challenge', () => {
     expect(total).toMatch(/\?/);
     expect(total).not.toMatch(/110|221/);
 
-    answer(page, ANSWERS[3]);
+    // A first wrong try leaves both in place: the table would answer the second.
+    answer(page, '-300');
+    expect(card.textContent).toContain('? kJ/mól');
+    expect(page.getByText(/Samtals hvarfefni:/).textContent).toMatch(/\?/);
+
+    again(page);
     expect(card.textContent).toContain('-110,52 kJ/mól');
+  });
+
+  it('shows no total before the last verdict on any challenge', () => {
+    const { page } = start();
+    for (let i = 0; i < ANSWERS.length; i++) {
+      for (const label of [/Samtals myndefni:/, /Samtals hvarfefni:/]) {
+        expect(page.getByText(label).textContent, `challenge ${i + 1}`).toMatch(/\? kJ$/);
+      }
+      answer(page, ANSWERS[i]);
+      expect(page.getByText(/Samtals myndefni:/).textContent).not.toMatch(/\?/);
+      clock += 500;
+      fireEvent.click(page.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
+    }
   });
 
   /**

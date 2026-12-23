@@ -18,6 +18,12 @@ export interface Challenge {
   concept: string;
   equation: Equation;
   question: string;
+  /**
+   * `explanation` is the reason under the verdict on that option. The verdict panel prints
+   * `Rétt!` or `Rangt` itself, so a reason does not repeat it, and a wrong option's reason
+   * says what is wrong with it without naming the right one: it is shown after a first wrong
+   * try, with a second try still to come (`docs/game-ux-standard.md`).
+   */
   options: { text: string; correct: boolean; explanation: string }[];
   hints: TieredHints;
   /**
@@ -55,12 +61,12 @@ export const CHALLENGES: Challenge[] = [
       {
         text: 'Útvermið (gefur frá sér varma)',
         correct: true,
-        explanation: 'Rétt! Neikvætt ΔH þýðir að kerfið gefur frá sér orku til umhverfisins.',
+        explanation: 'Neikvætt ΔH þýðir að kerfið gefur frá sér orku til umhverfisins.',
       },
       {
         text: 'Innvermið (tekur til sín varma)',
         correct: false,
-        explanation: 'Rangt. Neikvætt ΔH þýðir að orka fer ÚT úr kerfinu, ekki inn.',
+        explanation: 'Neikvætt ΔH þýðir að orka fer ÚT úr kerfinu, ekki inn.',
       },
     ],
     hints: {
@@ -89,22 +95,22 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '+286 kJ',
         correct: true,
-        explanation: 'Rétt! Þegar þú snýrð við hvörfum, snýrðu einnig formerkinu. -286 → +286',
+        explanation: 'Þegar þú snýrð við hvörfum, snýrðu einnig formerkinu. -286 → +286',
       },
       {
         text: '-286 kJ',
         correct: false,
-        explanation: 'Rangt. Þú þarft að snúa formerkinu þegar þú snýrð við hvörfum.',
+        explanation: 'Þetta er ΔH fyrir myndun vatns. Sundrun er öfugt hvarf.',
       },
       {
         text: '-572 kJ',
         correct: false,
-        explanation: 'Rangt. Þú ert að margfalda, ekki snúa við.',
+        explanation: 'Hér er margfaldað með 2, en hvarfinu er aðeins snúið við.',
       },
       {
         text: '+572 kJ',
         correct: false,
-        explanation: 'Rangt. Þú ert bæði að margfalda og snúa við, en við erum bara að snúa.',
+        explanation: 'Þú ert bæði að margfalda og snúa við, en við erum bara að snúa.',
       },
     ],
     hints: {
@@ -133,18 +139,22 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '-1182 kJ',
         correct: true,
-        explanation: 'Rétt! 3 × (-394) = -1182 kJ. Þrefalt efnismagn gefur þrefalda orku.',
+        explanation: '3 × (-394) = -1182 kJ. Þrefalt efnismagn gefur þrefalda orku.',
       },
       {
         text: '-394 kJ',
         correct: false,
-        explanation: 'Rangt. Þetta er ΔH fyrir 1 mól. Þú þarft að margfalda með 3.',
+        explanation: 'Þetta er ΔH fyrir 1 mól af kolefni, en hér brenna 3 mól.',
       },
-      { text: '-131 kJ', correct: false, explanation: 'Rangt. Þú ert að deila, ekki margfalda.' },
+      {
+        text: '-131 kJ',
+        correct: false,
+        explanation: 'Hér er deilt með 3. Meira efni gefur meiri orku, ekki minni.',
+      },
       {
         text: '+1182 kJ',
         correct: false,
-        explanation: 'Rangt. Formerkið breytist ekki við margföldun.',
+        explanation: 'Formerkið breytist ekki við margföldun.',
       },
     ],
     hints: {
@@ -174,23 +184,22 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '+184 kJ',
         correct: true,
-        explanation: 'Rétt! Snúa við: +92 kJ. Margfalda með 2 (4 mól NH₃ = 2× jafnan): +184 kJ',
+        explanation: 'Snúa við: +92 kJ. Margfalda með 2 (4 mól NH₃ = 2× jafnan): +184 kJ',
       },
       {
         text: '-184 kJ',
         correct: false,
-        explanation:
-          'Rangt. Þú margfaldaðir rétt, en gleymdir að snúa formerkinu (sundrun vs myndun).',
+        explanation: 'Þú margfaldaðir rétt, en gleymdir að snúa formerkinu (sundrun vs myndun).',
       },
       {
         text: '+92 kJ',
         correct: false,
-        explanation: 'Rangt. Þú snerir við, en gleymdir að margfalda með 2.',
+        explanation: 'Þú snerir við, en gleymdir að margfalda með 2.',
       },
       {
         text: '-92 kJ',
         correct: false,
-        explanation: 'Rangt. Þetta er ΔH fyrir myndun, ekki sundrun.',
+        explanation: 'Þetta er ΔH fyrir myndun 2 móla af NH₃, ekki sundrun 4 móla.',
       },
     ],
     hints: {
@@ -223,23 +232,23 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '-111 kJ',
         correct: true,
-        explanation: 'Rétt! Nota jöfnu (1) og snúa við jöfnu (2): -394 + 283 = -111 kJ',
+        explanation: 'Nota jöfnu (1) og snúa við jöfnu (2): -394 + 283 = -111 kJ',
       },
       {
         text: '-677 kJ',
         correct: false,
         explanation:
-          'Rangt. Þú lagðir saman, en þú þarft að snúa við jöfnu (2) til að CO sé myndefni.',
+          'Þú lagðir ΔH jafnanna saman óbreytt. Í jöfnu (2) er CO hvarfefni, en í hvarfinu sem spurt er um er það myndefni.',
       },
       {
         text: '+111 kJ',
         correct: false,
-        explanation: 'Rangt. Rétt tölugildi, en rangt formerki.',
+        explanation: 'Rétt tölugildi, en rangt formerki.',
       },
       {
         text: '-394 kJ',
         correct: false,
-        explanation: 'Rangt. Þetta er aðeins ΔH fyrir jöfnu (1), en þú þarft að sameina báðar.',
+        explanation: 'Þetta er aðeins ΔH fyrir jöfnu (1), en þú þarft að sameina báðar.',
       },
     ],
     hints: {
@@ -270,19 +279,19 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '-50 kJ',
         correct: true,
-        explanation: 'Rétt! -30 + 10 + (-30) = -50 kJ. Leggðu saman öll ΔH.',
+        explanation: '-30 + 10 + (-30) = -50 kJ. Leggðu saman öll ΔH.',
       },
       {
         text: '-70 kJ',
         correct: false,
-        explanation: 'Rangt. Gættu að formerkjum: B → C er +10, ekki -10.',
+        explanation: 'Gættu að formerkjum: B → C er +10, ekki -10.',
       },
       {
         text: '-30 kJ',
         correct: false,
-        explanation: 'Rangt. Þú þarft að leggja saman öll þrjú ΔH.',
+        explanation: 'Þú þarft að leggja saman öll þrjú ΔH.',
       },
-      { text: '+50 kJ', correct: false, explanation: 'Rangt. Formerkið er rangt.' },
+      { text: '+50 kJ', correct: false, explanation: 'Formerkið er rangt.' },
     ],
     hints: {
       topic: 'Þetta snýst um orkubraut og summu ΔH.',
