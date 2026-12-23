@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
+import { FAR_OFF, TITLES, begin, check, next, options, setup, write } from './play';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 
-clockPastNextGuard();
+setup();
 
 /**
  * Stig 1 and 2 count the particles of a reaction, and they are not all
@@ -24,11 +24,6 @@ clockPastNextGuard();
  * reads and what a screen reader says: the text and every aria-label.
  */
 
-afterEach(() => {
-  cleanup();
-  localStorage.clear();
-});
-
 /** Everything on screen, plus every accessible name set by aria-label. */
 function readable(root: HTMLElement): string {
   const labels = Array.from(root.querySelectorAll('[aria-label]')).map((e) =>
@@ -42,55 +37,73 @@ function expectNoMolecules(root: HTMLElement, where: string) {
 }
 
 describe('Stig 1', () => {
-  it('calls what it counts eindir, on the intro, every question and its feedback', () => {
-    const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-    expectNoMolecules(container, 'the intro');
+  it('calls what it counts eindir, on the teaching page, every question and its verdict', () => {
+    const { container } = render(
+      <Level1 title={TITLES[1]} onComplete={() => {}} onBack={() => {}} />
+    );
+    expectNoMolecules(container, 'the teaching page');
     expect(container.textContent).toMatch(/Deildu fjölda einda með stuðlinum/);
 
-    fireEvent.click(within(container).getByText(/Byrja æfingar/));
+    begin();
     for (let q = 0; q < 8; q++) {
       expectNoMolecules(container, `question ${q + 1}`);
-      const cards = within(container)
-        .getAllByRole('button')
-        .filter((b) => /\d+ eindir/.test(b.textContent ?? ''));
-      expect(cards, `question ${q + 1}: two reactant cards counting eindir`).toHaveLength(2);
-      // Each ball is named "<formula> eind" to a screen reader.
+      const counted = options().filter((o) => /\d+ eindir/.test(o.textContent ?? ''));
+      expect(counted, `question ${q + 1}: two reactants counted in eindir`).toHaveLength(2);
+      // Each ball of the picture is named "<formula> eind".
       const balls = Array.from(container.querySelectorAll('[role="img"]'));
       expect(balls.length).toBeGreaterThan(0);
       for (const ball of balls) expect(ball.getAttribute('aria-label')).toMatch(/^\S+ eind$/);
 
-      fireEvent.click(cards[0]);
-      expectNoMolecules(container, `question ${q + 1}, feedback`);
-      fireEvent.click(within(container).getByText(/Næsta spurning|Sjá niðurstöður/));
+      // The reactant there is less of: wrong where the lesson is, so its reason shows.
+      const fewer = [...options()].sort(
+        (a, b) =>
+          Number(a.textContent!.match(/(\d+) eindir/)![1]) -
+          Number(b.textContent!.match(/(\d+) eindir/)![1])
+      )[0];
+      fireEvent.click(fewer);
+      check();
+      expectNoMolecules(container, `question ${q + 1}, verdict`);
+      next();
     }
-    expectNoMolecules(container, 'the results');
+    expectNoMolecules(container, 'the result');
   });
 });
 
 describe('Stig 2', () => {
-  it('calls what it counts eindir, on every question and its feedback', () => {
-    const { container } = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+  it('calls what it counts eindir, on every question and both its verdicts', () => {
+    const { container } = render(
+      <Level2 title={TITLES[2]} onComplete={() => {}} onBack={() => {}} />
+    );
     for (let q = 0; q < 8; q++) {
       expectNoMolecules(container, `question ${q + 1}`);
-      expect(within(container).getAllByText(/^\d+ eindir \(stuðull: \d+\)$/)).toHaveLength(2);
+      expect(
+        Array.from(container.querySelectorAll('*')).filter((e) =>
+          /^\d+ eindir \(stuðull: \d+\)$/.test(e.textContent ?? '')
+        ).length
+      ).toBeGreaterThanOrEqual(2);
 
-      // A wrong answer, so the misconception line shows too.
-      fireEvent.change(container.querySelector('input')!, { target: { value: '9999' } });
-      fireEvent.click(within(container).getByText('Athuga'));
-      expectNoMolecules(container, `question ${q + 1}, feedback`);
+      // A wrong answer, so the reason shows.
+      write(FAR_OFF);
+      check();
+      expectNoMolecules(container, `question ${q + 1}, first verdict`);
       // The 1st, 3rd, 5th and 7th ask how often the reaction runs, and their
-      // wrong-answer line is the one that named the particles.
+      // reason is the line that named the particles.
       if (q % 2 === 0) expect(container.textContent).toMatch(/Deildu fjölda einda hvarfefnis/);
-      fireEvent.click(within(container).getByText(/Næsta spurning|Sjá niðurstöður/));
+      next();
     }
-    expectNoMolecules(container, 'the results');
+    expectNoMolecules(container, 'the result');
   });
 });
 
 describe('the source of Stig 1 and 2', () => {
   // A string only some draws reach would slip past the plays above.
-  it.each(['Level1.tsx', 'Level2.tsx', 'Molecule.tsx'])('%s says sameind nowhere', (file) => {
-    const source = readFileSync(join(__dirname, '..', 'components', file), 'utf8');
+  it.each([
+    'components/Level1.tsx',
+    'components/Level2.tsx',
+    'components/Molecule.tsx',
+    'utils/slips.ts',
+  ])('%s says sameind nowhere', (file) => {
+    const source = readFileSync(join(__dirname, '..', file), 'utf8');
     const hits = source
       .split('\n')
       .map((line, i) => `${i + 1}: ${line.trim()}`)

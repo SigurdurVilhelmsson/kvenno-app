@@ -335,7 +335,7 @@ to the count.
 | --------------------------- | -------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                              |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
-| `1-ar/takmarkandi`          | Ál og kopar (the class lab) and its card aligned. Stig 1 to 3 are not.     |
+| `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna (five predictions, then the pouring), Skilja (the rule sheet, then the three equations), Æfa, Beita, Hvað er í glösunum? (a bench), Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |

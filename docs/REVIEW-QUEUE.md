@@ -3791,6 +3791,85 @@ its side the bench needs a scroll to `Helltu saman` and `Athuga`, and after the 
 third puzzle `Sjá niðurstöður` is one scroll down. The table of rules under the bench is folded and
 opens below everything else, so reading it means scrolling away from the tests.
 
+### C47. Takmarkandi hvarfefni's Stig 1 to 3 on the one interface (2026-12-23)
+
+The three levels and the menu follow `docs/game-ux-standard.md`, so every Year 1 game is now in
+`ALIGNED`. The reactions, the numbers and the order of the levels are unchanged. What a wrong
+answer is told is new, and Claude drafted it: `utils/slips.ts` holds every sentence.
+
+**Wording to read**
+
+- [ ] **Stig 2, a wrong first count** (`utils/slips.ts`). The slip the number makes:
+      `Þú tókst hærri töluna. Hvarfið stöðvast þegar annað hvarfefnið klárast, svo lægri talan ræður.`,
+      `Þetta er fjöldi einda, ekki fjöldi skipta. Deildu fjölda einda með stuðli hvarfefnisins.`,
+      `Þetta er fjöldi skipta. Margfaldaðu hann með stuðli myndefnisins.` and
+      `Margfaldaðu fjölda skipta með stuðli myndefnisins, ekki hvarfefnisins.` Any other number gets
+      the method:
+      `Deildu fjölda einda hvarfefnis með stuðli þess. Lægri talan segir hversu oft hvörfin geta gerst.`
+      or `Margfaldaðu fjölda skipta með stuðli myndefnisins.`
+- [ ] **Stig 3, a wrong first theoretical yield.**
+      `Þú reiknaðir út frá umframhvarfefninu. Fræðilegar heimtur koma eingöngu frá takmarkandi hvarfefninu.`,
+      `Hlutfall stuðlanna vantar. Notaðu stuðlana í jöfnunni til að fara úr mólum hvarfefnis í mól myndefnis.`,
+      `Þetta er fjöldi móla af myndefninu. Margfaldaðu með mólmassa þess til að fá grömm.` and
+      `Þú lagðir saman massa hvarfefnanna. Hluti umframhvarfefnisins verður eftir, svo minna myndast.`
+      The method:
+      `Breyttu massa takmarkandi hvarfefnisins í mól, notaðu stuðlana í jöfnunni til að finna mól myndefnis og margfaldaðu með mólmassa þess.`
+- [ ] **Stig 3, a wrong first percent yield.**
+      `Raunheimtur deilt með fræðilegum heimtum, ekki öfugt. Talan verður aldrei yfir 100 % hér.`,
+      `Þetta er hlutfallið sem tugabrot. Margfaldaðu með 100 til að fá prósentur.` and
+      `Prósentuheimtur verða ekki yfir 100 % hér. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.`
+      The method: `Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.`
+- [ ] **The lines that ask again**, which use no try: `Svarið er heil tala, stærri en núll.`
+      (Stig 2), `Ógilt gildi. Skrifaðu tölu, t.d. 12,5` and
+      `Svarið er stærra en núll. Skrifaðu tölu, t.d. 12,5` (Stig 3).
+- [ ] **Stig 3's card**: the chip `Dæmi 2 af 5 · Skref 3 af 3`; what earlier steps found, carried
+      on the card as `Takmarkandi hvarfefni: …`, `Fræðilegar heimtur: …` and
+      `Úr tilrauninni komu … g af …`; the questions `Hvort hvarfefnið er takmarkandi?`,
+      `Hverjar eru fræðilegar heimtur af …?` and `Hverjar eru prósentuheimturnar?`; and the
+      heading `Útreikningurinn` over the worked calculation.
+- [ ] **The shown answers**: `Rétt svar: 4. Lægri talan er 4, svo hvörfin geta gerst 4 sinnum.`
+      (Stig 2), `Rétt svar: … g. Takmarkandi hvarfefnið gefur … skipti af jöfnunni.` and
+      `Rétt svar: … %. … ÷ … × 100` (Stig 3).
+- [ ] **Unchanged words now on shared parts**: the level names (`Stig 1: Grunnhugtök`,
+      `Stig 2: Leiðbeind æfing`, `Stig 3: Meistarapróf`) and their card texts, Stig 1's teaching
+      page (`Aðferðin`) and its question `Hvort hvarfefnið eyðist fyrst?`.
+
+**Rulings**
+
+- [ ] **Stig 3 is one run of fifteen steps**, five problems of three, and its result is
+      `N af 15 rétt`. It counted problems before. Each step is graded by itself, so a student who
+      misses the limiting reactant can still get the two calculations right.
+- [ ] **Stig 3's review page between problems is gone.** The whole calculation comes under the
+      last step's final verdict, and what each step found stays on the card for the next step.
+- [ ] **A choice of two has one try** (Stig 1 and Stig 3's first step), by the standard. A wrong
+      pick is told the answer and why at once.
+- [ ] **A typed number has two tries.** The first wrong one is told the slip or the method and
+      never the answer; the second prints the answer and the worked sum.
+- [ ] **An entry that is no number uses no try** and is asked for again under the field. In
+      Stig 2 that is anything but a whole number above zero.
+- [ ] **What left the menu**: the `Framvinda` box and the list `Hvað lærir þú?`. Each card shows
+      its level's best `N af M rétt`.
+- [ ] **A level is recorded as its result opens**, so leaving from the result page keeps it.
+- [ ] **Stig 2's `Aðferð:` box** stands above the counts on a phone, so the counts are directly
+      over the field, and over the field on a laptop.
+- [ ] **On a laptop the worked solution stands under the buttons**, beside the verdict, so
+      `Næsta` does not move when it opens.
+- [ ] **Every Year 1 game is in the guard's `ALIGNED` list**, and the bench's two lines left
+      `ALIGNED_FILES`, since the whole game is held now.
+
+**Hand checks**
+
+- [ ] Play each level on a phone and on a school laptop. In the browser checks, with a wrong
+      answer on every item: at 360 by 640 and 390 by 664 the question, the field or options and
+      `Athuga` are on screen together, and so are the verdict and the button after it; the data a
+      number is typed from is at most 334 px above its field. At 1366 by 768 nothing scrolls in
+      Stig 1 and 2, and Stig 3 scrolls only to read `Útreikningurinn` (it runs about 110 px
+      under the screen; the verdict and `Næsta` stay on it). No sideways scroll at 360 px.
+- [ ] **On the smallest phone (375 by 548)** Stig 2's first item opens with `Athuga` about 20 px
+      under the screen, and Stig 3's last verdict leaves `Næsta` up to 22 px under. Say if
+      either should be tightened further.
+- [ ] **On a phone on its side** a shown answer is a short scroll in Stig 2 and Stig 3.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

@@ -37,7 +37,7 @@ Three steps per problem, the book's own order:
 answerable only by someone who had memorised a periodic table, which is not what it assesses.
 `1-ar/lotukerfid` shipped the mirror of this mistake — removing an answer leak there removed the
 student's only route to the answer, and the route had to be put back on purpose — so
-`level3-playable.test.tsx` reads the molar masses off the screen rather than importing them.
+`level3.test.tsx` reads the molar masses off the screen rather than importing them.
 
 ## Nothing is stored
 
@@ -132,6 +132,58 @@ platform-wide — the same treatment `brunaefnahvarf` and `niðurbrot` got.
 question, same shape, as `nettójónajafna` against `nettó jónajafna`. The glossary's own form was
 taken.
 
+## On the one interface (2026-12-23)
+
+Stig 1 to 3 and the menu follow `docs/game-ux-standard.md`, so the game is in `ALIGNED`
+(`packages/shared/i18n/__tests__/ux-standard.test.ts`) whole, the bench below included. What a
+student meets:
+
+- **The menu** is four `MenuCard`s: `Stig 1: Grunnhugtök`, `Stig 2: Leiðbeind æfing`,
+  `Stig 3: Meistarapróf` and Ál og kopar. Each level's card shows its best `N af M rétt`. The
+  old `Framvinda` box and the list `Hvað lærir þú?` are gone: the cards say both. A level is
+  recorded as its result opens, so leaving from the result loses nothing.
+- **Stig 1** opens on one teaching page that ends `Byrja`, then eight choices of two. A choice of
+  two has no second try (the standard: a second try would only be the other option), so a wrong
+  pick is told at once which reactant runs out and why, with both divisions.
+- **Stig 2** is eight typed counts, by turns how often the reaction can run and how many particles
+  of product form. A wrong first answer is told the slip its number makes (the higher quotient
+  taken, the count not divided by the coefficient, the times not multiplied by the product's
+  coefficient), else the method, and gets `Reyna aftur` beside `Næsta`. The second wrong answer
+  prints the answer and the worked sum (`Útreikningur`). An entry that is not a whole number above
+  zero is asked for again under the field and uses no try.
+- **Stig 3** is one run of fifteen steps: five problems, each the limiting reactant (a choice, one
+  try), the theoretical yield and the percent yield (typed, two tries each). The chip over the
+  card says `Dæmi 2 af 5 · Skref 3 af 3`. What a step found stays on the card for the next step,
+  which works from it, so a student who missed step 1 still works step 2 from the right reactant.
+  The whole calculation (`Útreikningurinn`) comes under the last step's final verdict; the
+  separate review page between problems is gone. The result counts steps, `N af 15 rétt`.
+- **The reasons live in `utils/slips.ts`**, one function per step (`pickSlip`, `countSlip`,
+  `limitingPickSlip`, `theoreticalSlip`, `percentSlip`). Each computes the wrong numbers the known
+  slips make from the problem itself and answers the one the student typed. `slips.test.ts` holds
+  that no reason states an answer, that each reason is given for the mistake it names and for no
+  other number, and that every graded step rejects zero, double, half and a word. A slip that
+  lands on the right answer is dropped (`vatn`: the mass worked without the mole ratio is the
+  right mass, since the ratio is 1 : 1).
+- **`AnswerField`** (`components/AnswerField.tsx`) is Stig 3's field: the label on the field's
+  row, the decimal comma read by `parseStudentNumber`, Enter as `Athuga`, and the line that asks
+  again.
+- **Fit.** On a phone the method box of Stig 2 stands above the counts, so the counts are
+  directly over the field, and the reactant cards are close-set so five balls stand in a row at
+  360 px. The data a number is typed from and its field are at most 334 px apart, inside the
+  352 px a keyboard leaves. On a laptop the method box stands over the field and the worked
+  solution under the action row, beside the verdict, so nothing in Stig 1 or 2 scrolls at 1366 by
+  768 and Stig 3 scrolls only to read the worked calculation. Played with wrong answers on every
+  item at 360 by 640, 390 by 664, 375 by 548, 740 by 340, 1366 by 657 and 1440 by 789. Known
+  limits, all in `docs/REVIEW-QUEUE.md` C47: at 375 by 548 Stig 2's first item opens with `Athuga`
+  about 20 px under the screen and Stig 3's last verdict leaves `Næsta` up to 22 px under; on a
+  phone on its side a shown answer is a short scroll.
+
+Tests: `level1.test.tsx`, `level2.test.tsx` and `level3.test.tsx` play each level through the real
+buttons (`play.ts` holds the helpers), `level-recorded.test.tsx` holds the menu and what is saved,
+`slips.test.ts` the reasons and the grading. The phone paths and loops are the level screens of
+the `1-ar/takmarkandi` block in `e2e/mobile-game-screens.ts` (`TAK_*`, `takChoiceLoop`,
+`takTypedLoop`, `takRetryLoop`).
+
 ## Ál og kopar (2026-12-22)
 
 The fourth card on the menu, marked `Tilraun`, is the class lab _Verkleg æfing: Takmarkandi þáttur_
@@ -215,10 +267,13 @@ src/utils/calculations.ts           the molecule-count maths for Stig 1-2
 src/utils/yield.ts                  the mass maths for Stig 3
 src/data/reactions.ts               20 reactions
 src/data/yieldProblems.ts           5 mass problems; only the givens are written down
+src/utils/slips.ts                  what each wrong answer is told, per step
 src/data/alOgKopar.ts               the class lab: six groups' masses, items, grading
-src/components/                     Level1, Level2, Level3, Molecule, AlOgKopar, AlOgKoparViews
-src/__tests__/                      data-integrity, yield, level3-playable, phone-scroll,
-                                    icelandic-text, play-integrity, al-og-kopar (three files)
+src/components/                     Level1, Level2, Level3, AnswerField, Molecule, AlOgKopar,
+                                    AlOgKoparViews
+src/__tests__/                      data-integrity, yield, slips, level1, level2, level3,
+                                    level-recorded, phone-scroll, icelandic-text, particle-word,
+                                    reactions-balanced, al-og-kopar (three files)
 ```
 
 ## Fixed 2026-11-15
@@ -231,13 +286,15 @@ before (year-1 audit, Phase 0 item 7).
 
 ## Open
 
-**Fixed 2026-09-23**, each guarded by `play-integrity.test.tsx`: Stig 1's answer alternated left,
-right, left, … on every run (`CURRICULUM_REVIEW.md:198`), so it could be scored in full without
-reading — which side is limiting is now half each way in a shuffled order. "Reyna aftur" on the Stig 1
-and 2 results replayed the identical set whose answers had just been shown; it now draws a new one,
-the `lotukerfid`/`molmassi`/`lausnir` idiom. Stig 3's "Athuga" graded an empty step as wrong and
-printed the answer; it now waits for a choice or a number, and Enter submits a typed answer. Finishing
-Stig 3 at 0 points no longer leaves the "Stig lokið" counter at 2/3.
+**Fixed 2026-09-23**, each guarded since 2026-12-23 by `level1.test.tsx`, `level2.test.tsx`,
+`level3.test.tsx` or `level-recorded.test.tsx`, which replaced the three test files of the old
+screens. Stig 1's answer alternated left, right, left, … on every run
+(`CURRICULUM_REVIEW.md:198`), so it could be scored in full without reading; which side is
+limiting is now half each way in a shuffled order. Playing Stig 1 or 2 again from its result
+replayed the identical set whose answers had just been shown; it now draws a new one, the
+`lotukerfid`/`molmassi`/`lausnir` idiom. Stig 3's `Athuga` graded an empty step as wrong and
+printed the answer; it now waits for a choice or a number, and Enter submits a typed answer. A
+Stig 3 finished with nothing right is recorded as played all the same.
 
 **Also fixed the same day, guarded by `yield.test.ts`:** the `vatn` review text printed 2 mol of
 hydrogen against 1,5 mol of oxygen and then said the mole count decides which runs out — where the
@@ -250,16 +307,16 @@ decides, with the two quotients. Only that clause changed.
   run put the limiting reactant on the side with more molecules — 6 H₂ against 4 O₂, 3 times
   against 4 — drawn from the 2:1 reactions, whose larger coefficient is always on the left, so the
   half-each-way split still holds (February's fix, `FEBRUARY-DECISIONS-RECOVERED.md:358`).
-  `play-integrity.test.tsx` holds 2–3 such items in every run.
+  `level1.test.tsx` holds 2–3 such items in every run.
 - **Decision 56 (a): `natriumklorid` was re-weighed, 46 g of Na against 60 g of Cl₂, so the
   heavier mass is the limiting one.** "Pick the smaller number" now passes step 1 on two problems
   of five (`vatn`, `magnesiumoxid`), not three. Its context, which said the chlorine was in excess
   `þótt klórgasið sé miklu þyngra`, now gives the moles and the quotients that make the chlorine
   limiting. `vatn` keeps its masses: it is the problem where comparing moles alone picks wrong, and
   `yield.test.ts` guards that lesson. A wrong step-1 pick is now answered by which reactant was
-  picked (`wrongPickMisconception` in `Level3.tsx`): the lighter mass is told a lighter reactant
+  picked (`limitingPickSlip` in `utils/slips.ts`): the lighter mass is told a lighter reactant
   can be in excess, a heavier one with fewer moles to divide by the coefficient, and a heavier one
-  with more moles keeps the old sentence. `yield.test.ts` and `level3-playable.test.tsx` hold it.
+  with more moles keeps the old sentence. `slips.test.ts` and `level3.test.tsx` hold it.
 - **Decision 57 (a), B7: Stig 1 and 2 count `eindir`, not `sameindir`.** They counted Mg, Na, K,
   Ca, Zn and Cu, atoms that react to ionic formula units, as molecules. The neutral `eindir`
   (`particle;eind`) now covers every particle the two levels count, H₂ and O₂ included, so the
@@ -275,6 +332,5 @@ decides, with the two quotients. Only that clause changed.
   percent composition in ch. 3 with Mólmassi and Reynsluformúlur, and combustion analysis in
   ch04/m68716 (_Megindleg efnagreining_) — so neither belongs here, and both have a chapter that
   places them without a ruling.
-- **Stig 1 and 2 still use `t()` with a full `i18n.ts`**, while Stig 3 as rewritten is hardcoded
-  Icelandic. That is the same split `1-ar/lausnir` carries after its Stig 0, and it sits inside the
-  undecided i18n question rather than answering it.
+- **The game ships hardcoded Icelandic.** Its language switcher and `i18n.ts` were removed on
+  2026-10-02 (decisions item 4), so it is outside the undecided i18n question.

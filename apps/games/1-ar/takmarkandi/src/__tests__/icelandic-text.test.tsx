@@ -79,19 +79,17 @@ describe('the menu', () => {
   };
 
   it('names the game in the header exactly as its hub card does', () => {
-    // game-titles-agree.test.ts reads only a literal gameTitle="…", and this
-    // game passes it through t(), so the platform test never saw it.
     const { container } = render(<App />);
     expect(container.querySelector('header h1')?.textContent).toBe(hubTitle());
   });
 
-  it('describes what Stig 3 now asks for', () => {
-    const { getByText } = render(<App />);
-    const card = getByText('Meistarapróf').closest('button')!;
+  it('describes what Stig 3 asks for', () => {
+    const { container } = render(<App />);
+    const card = container.querySelector('[data-level-card="3"]')!;
     expect(card.textContent).toMatch(/í grömmum/);
     expect(card.textContent).toMatch(/fræðilegar heimtur/);
     expect(card.textContent).toMatch(/prósentuheimtur/);
-    // Stig 3 never asks for the excess reactant; its review only shows it.
+    // Stig 3 never asks for the reactant in excess; its worked calculation only shows it.
     expect(card.textContent).not.toMatch(/afgang/);
   });
 });
