@@ -728,7 +728,12 @@ export function describeVerticalLoops(screens: Record<string, GameScreen[]>): vo
       const viewports = loop.viewports ?? ['android', 'iphone'];
 
       test.describe(`${game}: ${screen.name}`, () => {
-        test.describe.configure({ mode: 'parallel' });
+        // A loop late in a long run is reached by many steps, each with its settle: the time
+        // limit grows with the path, as it does in mobile-games.spec.ts.
+        test.describe.configure({
+          mode: 'parallel',
+          timeout: 30_000 + screen.steps.length * 400,
+        });
 
         for (const name of viewports) {
           const vp = VIEWPORTS[name];
