@@ -64,30 +64,34 @@ function readScreen(container: HTMLElement, where: string) {
 }
 
 describe('decimal comma on screen', () => {
-  it('on every problem: as asked, after a wrong try, and with the answer and solution out', () => {
+  // One test a problem: all thirty in one came close to the time limit on the slower test
+  // machine.
+  const EVERY = ALL_PROBLEMS.map(({ problem }) => [problem.id] as const);
+
+  it('covers all thirty problems', () => {
     expect(ALL_PROBLEMS.length).toBe(30);
-    for (const { problem } of ALL_PROBLEMS) {
-      const { container } = openProblem(problem.id);
-      readScreen(container, `id ${problem.id}, question`);
+  });
+
+  it.each(EVERY)(
+    'on problem %i: as asked, after a wrong try, and with the answer and solution out',
+    (id) => {
+      const { container } = openProblem(id);
+      readScreen(container, `id ${id}, question`);
       answerWrong(container);
-      readScreen(container, `id ${problem.id}, first verdict`);
+      readScreen(container, `id ${id}, first verdict`);
       press(container, 'Reyna aftur');
       // The second wrong try brings the answer, the reasoning with its TΔS figure, the two
       // bars and the worked solution.
       answerWrong(container);
-      readScreen(container, `id ${problem.id}, solution`);
-      cleanup();
+      readScreen(container, `id ${id}, solution`);
     }
-  });
+  );
 
-  it('on every problem in Keppnishamur, with its points', () => {
-    for (const { problem } of ALL_PROBLEMS) {
-      const { container } = openProblem(problem.id, 'challenge');
-      readScreen(container, `id ${problem.id}, Keppnishamur question`);
-      answerRight(container);
-      readScreen(container, `id ${problem.id}, Keppnishamur verdict`);
-      cleanup();
-    }
+  it.each(EVERY)('on problem %i in Keppnishamur, with its points', (id) => {
+    const { container } = openProblem(id, 'challenge');
+    readScreen(container, `id ${id}, Keppnishamur question`);
+    answerRight(container);
+    readScreen(container, `id ${id}, Keppnishamur verdict`);
   });
 
   it('prints the stored ΔH° and ΔS° with a comma', () => {

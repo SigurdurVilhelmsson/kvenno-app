@@ -107,8 +107,10 @@ describe('a first wrong try', () => {
     }
   });
 
-  it('on no problem says the answer, whatever the mistake', () => {
-    for (const { problem } of ALL_PROBLEMS) {
+  // One test a problem: all thirty in one ran past the time limit on the slower test machine.
+  it.each(ALL_PROBLEMS.map(({ problem }) => [problem.id, problem] as const))(
+    'on problem %i does not say the answer, whatever the mistake',
+    (_id, problem) => {
       const answerG = calculateDeltaG(problem.deltaH, problem.deltaS, problem.defaultTemp);
       const values = slipValues(problem.deltaH, problem.deltaS, problem.defaultTemp);
       const wrong = [99999, ...Object.values(values)].filter(
@@ -129,6 +131,10 @@ describe('a first wrong try', () => {
         cleanup();
       }
     }
+  );
+
+  it('covers all thirty problems', () => {
+    expect(ALL_PROBLEMS.length).toBe(30);
   });
 });
 
