@@ -48,16 +48,16 @@ function GroupRule() {
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
       <li className="bg-warm-50 p-3 rounded-lg border">
-        <div className="font-bold text-warm-800">Hópar 1 og 2</div>
-        <div className="text-warm-600">gildisrafeindir = hópnúmer</div>
+        <div className="font-bold text-warm-800">Flokkar 1 og 2</div>
+        <div className="text-warm-600">gildisrafeindir = flokksnúmer</div>
       </li>
       <li className="bg-warm-50 p-3 rounded-lg border">
-        <div className="font-bold text-warm-800">Hópar 13–18</div>
-        <div className="text-warm-600">gildisrafeindir = hópnúmer − 10</div>
+        <div className="font-bold text-warm-800">Flokkar 13–18</div>
+        <div className="text-warm-600">gildisrafeindir = flokksnúmer − 10</div>
       </li>
       <li className="bg-warm-50 p-3 rounded-lg border">
         <div className="font-bold text-warm-800">Undantekning</div>
-        <div className="text-warm-600">He hefur 2, þótt það sé í hópi 18</div>
+        <div className="text-warm-600">He hefur 2, þótt það sé í flokki 18</div>
       </li>
     </ul>
   );
@@ -244,9 +244,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 Alls rafeindir = Σ gildisrafeindir − hleðsla
               </p>
             </div>
-            <h3 className="font-bold text-warm-800">Gildisrafeindir og hópnúmer</h3>
+            <h3 className="font-bold text-warm-800">Gildisrafeindir og flokksnúmer</h3>
             <p className="text-warm-700">
-              Gildisrafeindir eru rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af hópnum
+              Gildisrafeindir eru rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af flokknum
               sem frumefnið er í.
             </p>
             <GroupRule />
@@ -449,12 +449,12 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         {/* The rule, to look up while answering: closed on a phone until opened (P9), always
             open elsewhere. It names no element's count, since questions 1 and 2 ask for one. */}
         <PhoneDisclosure
-          summary="Gildisrafeindir og hópnúmer"
+          summary="Gildisrafeindir og flokksnúmer"
           className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3 phone:p-2"
           buttonClassName="text-warm-700 border-transparent"
         >
           <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">
-            Gildisrafeindir og hópnúmer
+            Gildisrafeindir og flokksnúmer
           </h3>
           <GroupRule />
         </PhoneDisclosure>

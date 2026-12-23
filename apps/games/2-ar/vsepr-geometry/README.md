@@ -15,7 +15,7 @@ under the localStorage key `vsepr-geometry-progress`.
 
 | Stig | Menu name                          | What it asks                                                                     |
 | ---- | ---------------------------------- | -------------------------------------------------------------------------------- |
-| 1    | Stig 1: VSEPR Kenning              | Explore 8 shapes with four widgets, then 8 multiple-choice questions             |
+| 1    | Stig 1: VSEPR-kenning              | Explore 8 shapes with four widgets, then 8 multiple-choice questions             |
 | 2    | Stig 2: Spá fyrir um lögun         | 10 molecules, 3 counted steps each (count, shape, angle), then a written reason  |
 | 3    | Stig 3: Svigrúmablöndun og skautun | 16 multiple-choice questions: hybridization, polarity, two centres, σ/π, dipoles |
 

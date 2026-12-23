@@ -102,7 +102,7 @@ export const PREDICTIONS: readonly Prediction[] = [
     question: 'Leysist etanól (C₂H₅OH) í hexani?',
     dissolves: true,
     explanation:
-      'Etanól hefur tvo ólíka enda: skautaður O-H hópurinn leysist í vatni en kolvetniskeðjan í hexani. Það blandast báðum.',
+      'Etanól hefur tvo ólíka enda: skautaður O-H hópurinn leysist í vatni en kolefniskeðjan í hexani. Það blandast báðum.',
   },
 ];
 

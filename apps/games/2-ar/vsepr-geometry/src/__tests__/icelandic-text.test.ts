@@ -105,6 +105,9 @@ describe('vsepr-geometry text', () => {
     ['Þríhyrnd tvípýramída as a name (book: þríhyrndur tvípýramídi)', /Þríhyrnd tvípýramída/],
     ['tengsl, tengisl or tenging for a bond (tengi)', /tengsl|tengisl|tenging/i],
     ['d-hvolf (decision 7: the central atom is large enough, as in Lewis)', /d-hvolf/i],
+    // Siggi's ruling, 2026-12-23: one word with a hyphen and a small k, as the textbook
+    // always writes it (24 to 0). The title and the menu's sentence had a space.
+    ['VSEPR and kenning as two words (VSEPR-kenning)', /VSEPR\s+kenning/i],
   ])('does not ship %s', (_label, pattern) => {
     expect(offences(pattern)).toEqual([]);
   });

@@ -162,7 +162,7 @@ function App() {
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
-            Lærðu um lögun sameinda og VSEPR kenninguna
+            Lærðu um lögun sameinda og VSEPR-kenninguna
           </p>
 
           <div className="space-y-4 phone:space-y-3">

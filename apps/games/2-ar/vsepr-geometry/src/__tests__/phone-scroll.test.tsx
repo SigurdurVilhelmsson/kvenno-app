@@ -114,7 +114,7 @@ describe('the menu', () => {
     expect(scrollTo).not.toHaveBeenCalled();
 
     for (const title of [
-      'Stig 1: VSEPR Kenning',
+      'Stig 1: VSEPR-kenning',
       'Stig 2: Spá fyrir um lögun',
       'Stig 3: Svigrúmablöndun og skautun',
     ]) {
@@ -237,7 +237,7 @@ describe('Stig 1, questions', () => {
     toQuiz();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: VSEPR Kenning');
+    expect(focused()?.textContent).toBe('Stig 1: VSEPR-kenning');
   });
 
   it('after Athuga focuses the verdict, and drops a Næsta press within 400 ms', () => {
