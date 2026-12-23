@@ -8,10 +8,11 @@ polarity. The menu cites `Kaflar 7–8 — Efnafræði 2e`.
 
 ## Structure
 
-Three levels, none gated, picked from the menu's `MenuCard`s. Each level opens with a
-`SectionBar` and ends on the shared `ResultScreen` (`N af M rétt`); the menu card shows the
-level's best count, and progress saved before counts were kept shows `Lokið`. Progress lives
-under the localStorage key `vsepr-geometry-progress`.
+Five cards on the menu, none gated: Kanna, the three levels, and the practice Skautuð eða
+óskautuð? (the first and the last since 2026-12-23, described under their own heading below).
+Each level opens with a `SectionBar` and ends on the shared `ResultScreen` (`N af M rétt`); the
+menu card shows the level's best count, and progress saved before counts were kept shows
+`Lokið`. Progress lives under the localStorage key `vsepr-geometry-progress`.
 
 | Stig | Menu name                          | What it asks                                                                     |
 | ---- | ---------------------------------- | -------------------------------------------------------------------------------- |
@@ -57,6 +58,88 @@ rotate. Each wrong option names its slip: a double bond counted as two σ bonds,
 three π, the C–C σ bond forgotten. `sigma-pi.test.ts` works each count out from the Lewis
 structure the card shows. Terms are the book's prose forms, `σ-tengi` and `π-tengi`; `ordabok.md`
 now gives its glossary forms `sigma-tengi` and `pí-tengi`, where it had them unhyphenated.
+
+## Kanna and Skautuð eða óskautuð? (2026-12-23)
+
+Two sections around the levels, built for the course's weeks on Lögun sameinda. Both follow the
+book's kafli 7, „Sameindabygging og skautun“ (m68742). All their Icelandic is Claude's draft
+(`docs/REVIEW-QUEUE.md` C50).
+
+**Kanna** (`components/KannaScreen.tsx`, `data/kanna.ts`) is the first card: three predictions
+through the shared `PredictionStep`, never counted, so the card comes back `Lokið`
+(`kannaCompleted`) and Kanna is not one of the three levels the menu counts.
+
+1. **Metan.** The Lewis formula on paper has 90° between its bonds; what is the angle in the
+   molecule? The outcome draws the ferflötungur with a wedge and a dashed bond and the 109,5°.
+2. **Vatn.** Four regions as in methane, two of them lone pairs; what is the H–O–H angle? No
+   picture stands before this prediction, since any drawing of water is its answer.
+3. **Rafsvið.** Koldíoxíð and vatn both have two polar bonds; which turns in a field? The
+   outcome draws both molecules with their tengisvægi and the arrows laid end to end.
+
+Every number is worked out: the tetrahedral angle from the shape's corners, the paper's 90° from
+the flat cross, the third outcome by adding the arrows. Only water's 104,5° is the book's
+measured value, a constant in the file.
+
+**Skautuð eða óskautuð?** (`components/SkautunScreen.tsx`, `data/skautun.ts`) is the last card,
+after Stig 3: eight molecules through the practice loop (`usePracticeRun`, `PracticeActions`,
+`OptionList`), `N af 8 rétt`, the best run kept (`skautunCorrect`, `skautunTotal`). It opens on
+a page to read: the book's rule, how an arrow is drawn (C–H beside B–F, a short arrow beside a
+long one), and the worked pair CO₂ and H₂O, which no question asks. Then each molecule is drawn
+in its shape with the book's electronegativities under it, and the same three answers are
+offered in the same order: negative at one kind of atom, at the other, or óskautuð.
+
+- **The eight are the molecules the book itself rules on**: HF, H₂S, BF₃, NH₃, CH₄, CH₃Cl,
+  PF₅ and SF₆. `skautun-data.test.ts` holds the engine's verdict on each to the book's
+  sentence. Do not add a molecule the book does not rule on: the model below was checked on
+  these and on nothing else.
+- **Nothing about an answer is stored.** A molecule is atoms on the corners of a shape
+  (`utils/dipoles.ts`, `SHAPE_SITES`). A bond's tengisvægi is a vector along the bond toward
+  the more electronegative atom, as long as the difference; the molecule is polar when the
+  vectors' sum is not zero, and the negative end is where the sum points. The options, the
+  right answer, the reason and both drawings come from that.
+- **The model is the book's rule and no more.** An arrow's length is the electronegativity
+  difference, not a measured moment, and a lone pair adds nothing of its own. That settles
+  whether the arrows cancel and where they point for these eight. It cannot rank two polar
+  molecules (NH₃ beside NF₃), and nothing here asks it to.
+- **Electronegativities are shared**: `packages/shared/data/electronegativity.ts`, the book's
+  one-decimal Pauling values from its figure in m68738, which Lewis-formúlur's formal-charge
+  reasoning now reads too. A value that is not in the book's figure does not go in.
+- **The arrows are the answer, so they come with the last verdict only.** A first wrong try is
+  told what the chosen answer claims and how to test it (`firstMiss`), with no number and no
+  word on whether the arrows were turned or added wrongly, since with three options either
+  would name the answer. The settled verdict draws each bond's arrow on the molecule and, for
+  two bonds or more, the arrows laid end to end (`MomentSum`): a closed figure for óskautuð,
+  an orange sum arrow otherwise.
+- **Drawings** (`components/DipoleViews.tsx`) are SVG, not the 3D viewer: bonds in the page as
+  lines, toward the reader as wedges, away as dashes; CO₂'s double bonds; lone pairs as dots.
+  A molecule's own scale gives its largest tengisvægi the longest arrow a bond holds, which is
+  all a sum needs; two drawings meant to be compared share one scale (`scaleOf` of both), so on
+  the opening page B–F's arrow is five times C–H's. Each drawing carries a sentence for a
+  screen reader (`drawingLabel`, `sumLabel`), with the arrows only once drawn.
+- **On a phone** the settled verdict keeps only the chosen option and hides the question
+  (`phone:sr-only`), so the drawing, its sum, the verdict and `Næsta` share the screen. **On a
+  laptop** the molecule is on the left and the question, options and verdict on the right.
+
+**Fit, measured 2026-12-23 in CI's font.** At 360 by 640 and 390 by 664 every molecule opens
+with its drawing, the options and `Athuga` on screen, and shows its verdict with `Næsta` after a
+check; klórmetan's settled drawing has 6 px of its top above a 360 by 640 screen. At 375 by 548
+`Athuga` is on screen on arrival and the settled drawing is partly above the screen on the
+taller shapes. On a phone on its side (740 by 340) a molecule needs a scroll to reach `Athuga`.
+At 1366 by 657 and 1440 by 789 everything fits.
+
+Kanna fits 360 by 640, 390 by 664, 375 by 548, 1366 by 657 and 1440 by 789 whole: each prediction
+opens with its options and `Sjá hvað gerist` on screen, and each outcome ends with `Áfram` on
+screen. Two choices make it so. Methane's paper formula stands beside its text at every width, which
+a 375 by 548 phone needs. And on a phone on its side the field step's two summed drawings stand side
+by side (`phone-land:grid-cols-2`), so the sentence under them is on screen after the prediction;
+`Sjá hvað gerist` and `Áfram` are a short scroll away there, as on every screen of that size.
+
+**Tests.** `dipoles.test.ts` (the engine), `skautun-data.test.ts` (the eight against the book,
+the options, the first-try sentences, Kanna's data), `dipole-views.test.tsx` (the drawings),
+`skautun-screen.test.tsx` (the practice through its buttons, on a phone and a laptop),
+`kanna-screen.test.tsx` and `menu-sections.test.tsx` (the two cards and what they store). The
+phone paths are the constants `VSEPR_KANNA_*` and `SKAUTUN_*` in `e2e/mobile-game-screens.ts`:
+they pick an answer by its words, so a reworded option means updating them.
 
 ## What matters before touching it
 
@@ -191,10 +274,16 @@ src/components/Level1.tsx                Stig 1: GEOMETRIES (8), teaching page a
 src/components/Level2.tsx                Stig 2: the run of 30 steps, hints, the written reason
 src/components/Level3.tsx                Stig 3: 16 questions inline, HybridizationDiagram
 src/components/AngleDiagram.tsx          Stig 2: the angle drawn once the angle step is settled
+src/components/KannaScreen.tsx           Kanna: three predictions, never counted
+src/components/SkautunScreen.tsx         Skautuð eða óskautuð?: the opening page and the eight molecules
+src/components/DipoleViews.tsx           the molecule drawings, the arrows, MomentSum, the legend
 src/components/ElectronRepulsionAnimation.tsx  repulsion widget (data-live)
 src/components/ShapeTransitionAnimation.tsx    shape-change widget (data-live)
 src/components/BondAngleMeasurement.tsx  bond-angle diagram and its scale
 src/data/molecules.ts                    Stig 2's ten molecules, GEOMETRIES_BY_DOMAINS, wholeCount
+src/data/kanna.ts                        Kanna's three steps, the angles worked out
+src/data/skautun.ts                      the eight molecules, the options, firstMiss, the reasons
+src/utils/dipoles.ts                     SHAPE_SITES, bondMoments, polarity: the tengisvægi added up
 src/utils/slips.ts                       Stig 2's first-wrong sentences: countSlip, shapeSlip, angleSlip
 src/utils/bondAngles.ts                  parseAngles, SHAPE_ANGLES, gradeBondAngle
 src/utils/vseprConverter.ts              shape data → shared Molecule, for 2D and 3D
@@ -203,7 +292,8 @@ src/__tests__/                           level-results, second-try, slips, level
                                          level2-feedback, level2-grading, bond-angle-grading,
                                          bond-angles, bond-angle-ticks, level3-options, sigma-pi,
                                          widgets-follow-selection, phone-scroll, icelandic-text,
-                                         vseprConverter
+                                         vseprConverter, dipoles, skautun-data, dipole-views,
+                                         skautun-screen, kanna-screen, menu-sections
 src/__tests__/play.ts, next-guard-clock.ts   test helpers (play.ts: correct, wrong, second, twice)
 ```
 
@@ -223,6 +313,17 @@ Found 2026-11-02, a ruling for Siggi (`docs/REVIEW-QUEUE.md` C21):
 
 Also open, tracked elsewhere: the hand checks in `docs/REVIEW-QUEUE.md` B, and the no-WebGL panel's
 wording (D2), shared by the three 3D games.
+
+Open since Kanna and Skautuð eða óskautuð? (2026-12-23, `docs/REVIEW-QUEUE.md` C50):
+
+- **Stig 3's four polarity questions are still words alone.** They could show the arrow view
+  with their settled verdict, as the practice does; nothing was changed in Stig 3.
+- **The last wrong verdict prints `Rétt svar:` and the answer with no full stop** before the
+  reason on the next line.
+- **A phone on its side and a 375 by 548 phone** need a short scroll in the practice (the fit
+  paragraph above); both are stretch sizes.
+- **The menu's reference tiles got `phone:px-1`**, since `Þríhyrningslaga flatt` broke mid-word
+  at 360 px in CI's font. That was on main before these sections.
 
 Waiting on Siggi since the move to the one interface (`docs/REVIEW-QUEUE.md` C35, the
 VSEPR-rúmfræði block): the reworded reasons and the slip sentences, which Claude drafted; the

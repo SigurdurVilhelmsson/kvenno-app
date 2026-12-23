@@ -283,6 +283,41 @@ const LEWIS_BESTA_OPEN: ScreenStep[] = [
   { wait: 300 },
 ];
 const lewisBestaPick = (formula: string): ScreenStep => ({ clickRole: ['radio', formula] });
+/**
+ * VSEPR-rúmfræði (`2-ar/vsepr-geometry`): Kanna's three predictions, on two bond angles and
+ * on which molecule turns in a field, each answered with its first option and left with Áfram,
+ * and the practice Skautuð eða óskautuð?, eight molecules with the same three answers in a
+ * fixed order. An answer is picked by its words. A path passes a molecule on its first option
+ * and Næsta, which a first wrong try offers beside Reyna aftur.
+ */
+const VSEPR_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const vseprKannaPast = (steps: number): ScreenStep[] => [
+  ...VSEPR_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+const SKAUTUN_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="skautun"]' },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const skautunPick = (answer: string): ScreenStep => ({ clickRole: ['radio', answer] });
+const SKAUTUN_AT_H = 'Skautuð: neikvæði endinn er við H-atómið';
+const SKAUTUN_AT_F = 'Skautuð: neikvæði endinn er við F-atómið';
+/** Where a molecule has several atoms of the kind, the answer names them in the plural. */
+const SKAUTUN_AT_SIX_F = 'Skautuð: neikvæði endinn er við F-atómin';
+const SKAUTUN_AT_CL = 'Skautuð: neikvæði endinn er við Cl-atómið';
+const SKAUTUN_ONE_BOND = 'Óskautuð: tengið er óskautað';
+const SKAUTUN_CANCEL = 'Óskautuð: tengisvægin jafnast út';
+const skautunPast = (molecules: number): ScreenStep[] => [
+  ...SKAUTUN_OPEN,
+  ...Array.from({ length: molecules }, (_, i): ScreenStep[] => [
+    { css: '[role="radio"]' },
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 500 },
+    { clickRole: ['button', i === 7 ? 'Sjá niðurstöður' : 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat(),
+];
 const SETTLE: ScreenStep = { wait: 300 };
 /**
  * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi þáttur.
@@ -7138,6 +7173,179 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
+    },
+    // Kanna (2026-12-23): three predictions before Stig 1, on the angle in methane, the
+    // angle in water and which of koldíoxíð and vatn turns in a field. Nothing is counted.
+    {
+      name: 'Kanna — metan, spá',
+      steps: [...VSEPR_KANNA_OPEN, { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — vatn, spá',
+      steps: [...vseprKannaPast(1), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — rafsvið, spá',
+      steps: [...vseprKannaPast(2), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — metan, það sem gerist',
+      steps: [
+        ...VSEPR_KANNA_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kanna — vatn, það sem gerist',
+      steps: [
+        ...vseprKannaPast(1),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kanna — rafsvið, það sem gerist',
+      steps: [
+        ...vseprKannaPast(2),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kanna — lokið',
+      steps: [...vseprKannaPast(3), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir Kanna (Lokið)',
+      steps: [
+        ...vseprKannaPast(3),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
+      ],
+    },
+    // Skautuð eða óskautuð? (2026-12-23): eight molecules, where the tengisvægi are added in
+    // the shape. The arrows and their sum are drawn only with the last verdict.
+    {
+      name: 'Skautuð eða óskautuð? — dæmi á undan (CO₂ og H₂O)',
+      steps: [{ css: '[data-level-card="skautun"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Skautuð eða óskautuð? — vetnisflúoríð',
+      steps: [...SKAUTUN_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [skautunPick(SKAUTUN_AT_H)],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Reyna aftur clears the choice, so the second wrong answer is picked anew.
+          steps: [
+            WAIT_GUARD,
+            skautunPick(SKAUTUN_ONE_BOND),
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-skautun-view]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Skautuð eða óskautuð? — rangt svar, fyrsta tilraun',
+      steps: [
+        ...SKAUTUN_OPEN,
+        skautunPick(SKAUTUN_AT_H),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Skautuð eða óskautuð? — örin eftir aðra tilraun',
+      steps: [
+        ...SKAUTUN_OPEN,
+        skautunPick(SKAUTUN_AT_H),
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        skautunPick(SKAUTUN_ONE_BOND),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Skautuð eða óskautuð? — rétt í fyrstu tilraun',
+      steps: [
+        ...SKAUTUN_OPEN,
+        skautunPick(SKAUTUN_AT_F),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    // Klórmetan, the sixth: a ferflötungur with two kinds of bond, the tallest drawing with
+    // its arrows and their sum. A right answer is the last verdict, so the arrows come with it.
+    {
+      name: 'Skautuð eða óskautuð? — klórmetan, örvar og summa',
+      steps: [...skautunPast(5)],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [skautunPick(SKAUTUN_AT_CL)],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-skautun-view]' }, { role: 'button', name: 'Athuga' }]],
+      },
+    },
+    // The last and largest shape, wrong twice: the answer in words, the six arrows and Sjá
+    // niðurstöður in place of Næsta.
+    {
+      name: 'Skautuð eða óskautuð? — brennisteinshexaflúoríð',
+      steps: [...skautunPast(7)],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [skautunPick(SKAUTUN_AT_SIX_F)],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            WAIT_GUARD,
+            { css: '[role="radio"]' },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Sjá niðurstöður' },
+        },
+      },
+    },
+    {
+      name: 'Skautuð eða óskautuð? — óskautuð sameind, örvarnar enda þar sem þær byrja',
+      steps: [
+        ...skautunPast(2),
+        skautunPick(SKAUTUN_CANCEL),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Skautuð eða óskautuð? — niðurstaða',
+      steps: [...skautunPast(8), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir æfinguna (N af 8 rétt)',
+      steps: [...skautunPast(8), { clickRole: ['button', 'Til baka í valmynd'] }, { wait: 300 }],
     },
   ],
   '2-ar/intermolecular-forces': [

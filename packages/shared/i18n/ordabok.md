@@ -71,6 +71,7 @@ body-centered cubic;miðjusetinn teningur
 body-centered cubic;miðlæg teningslaga
 boiling point;suðumark
 boiling point elevation;suðumarkshækkun
+bond dipole moment;tengisvægi
 bond energy;tengjaorka
 bond order;tengigráða
 brightness;ljósstyrkur
@@ -167,6 +168,7 @@ dilute;þynna
 dilute solution;þunn lausn
 dilution;þynning
 dipole;tvískaut
+dipole moment;tvískautsvægi
 dissociation;klofnun
 distillation;eiming
 distillation bridge;eimbrú

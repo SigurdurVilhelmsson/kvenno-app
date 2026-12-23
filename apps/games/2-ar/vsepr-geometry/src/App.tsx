@@ -11,12 +11,20 @@ import {
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { KannaScreen } from './components/KannaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
+import { SkautunScreen } from './components/SkautunScreen';
+import { KANNA_TITLE } from './data/kanna';
+import { SKAUTUN_TITLE } from './data/skautun';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3';
+type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'kanna' | 'skautun';
+
+/** The page a section without a level's own frame stands on. */
+const SECTION_PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -37,6 +45,11 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** Kanna is predictions, never counted: it is done or not. */
+  kannaCompleted?: boolean;
+  /** Skautuð eða óskautuð?: the best run. */
+  skautunCorrect?: number;
+  skautunTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -144,6 +157,28 @@ function App() {
   if (activeLevel === 'level3') {
     return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
+  if (activeLevel === 'kanna') {
+    return (
+      <main className={SECTION_PAGE}>
+        <KannaScreen onBack={toMenu} onComplete={() => updateProgress({ kannaCompleted: true })} />
+      </main>
+    );
+  }
+  if (activeLevel === 'skautun') {
+    return (
+      <main className={SECTION_PAGE}>
+        <SkautunScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              skautunCorrect: best(progress.skautunCorrect, progress.skautunTotal, correct, total),
+              skautunTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
 
   // Main menu
   const levelsCompleted = [
@@ -151,6 +186,8 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
+  const anyProgress =
+    levelsCompleted > 0 || progress.kannaCompleted === true || progress.skautunTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards, the reference, why it matters and the course line, then the way to start
@@ -166,6 +203,17 @@ function App() {
           </p>
 
           <div className="space-y-4 phone:space-y-3">
+            {/* Kanna stands first: its three predictions are the questions the levels answer. */}
+            <MenuCard
+              tone="naermynd"
+              icon="🔎"
+              data-level-card="kanna"
+              onClick={() => setActiveLevel('kanna')}
+              title={KANNA_TITLE}
+              subtitle="Er sameind eins og formúlan á blaðinu?"
+              description="Þrjár spár um horn milli tengja og um hvaða sameind snýr sér í rafsviði, áður en reglurnar koma til sögunnar."
+              result={progress.kannaCompleted ? resultLabel() : null}
+            />
             {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
               <MenuCard
                 key={level}
@@ -179,6 +227,21 @@ function App() {
                 result={levelResult(level)}
               />
             ))}
+            {/* The practice of Stig 3's polarity: the arrows are added in the shape. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🧲"
+              data-level-card="skautun"
+              onClick={() => setActiveLevel('skautun')}
+              title={SKAUTUN_TITLE}
+              description="Átta sameindir. Leggðu tengisvægin saman í lögun sameindarinnar og segðu hvar neikvæði endinn er."
+              result={
+                progress.skautunTotal !== undefined
+                  ? resultLabel(progress.skautunCorrect, progress.skautunTotal)
+                  : null
+              }
+            />
           </div>
 
           {/* Geometry reference */}
@@ -191,7 +254,8 @@ function App() {
                 ['◇', 'Ferflötungur', '109,5°'],
                 ['∠', 'Beygð', '<109,5°'],
               ].map(([mark, name, angle]) => (
-                <div key={name} className="bg-white p-2 rounded border text-center">
+                // Less side padding on a phone: „Þríhyrningslaga“ needs the tile's whole width.
+                <div key={name} className="bg-white p-2 rounded border text-center phone:px-1">
                   <div className="text-lg mb-1" aria-hidden="true">
                     {mark}
                   </div>
@@ -218,7 +282,7 @@ function App() {
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
-          {levelsCompleted > 0 && (
+          {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
               {levelsCompleted} af 3 stigum lokið
             </MenuProgress>

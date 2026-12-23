@@ -4107,6 +4107,74 @@ on without a scroll. The bar's title is set a little closer on a phone, where `L
 was 2 px too wide for one line at 360 px. On a phone on its side `Byrja`, `Sjá hvað gerist` and
 `Áfram` are a short scroll down, and an item's prompt is above the screen once `Athuga` is on it.
 
+### C50. VSEPR-rúmfræði: Kanna on angles and a field, and Skautuð eða óskautuð? (2026-12-23)
+
+Two new sections in `2-ar/vsepr-geometry`, built for the course's weeks on Lögun sameinda. Both
+are on the one interface (`docs/game-ux-standard.md`). All the Icelandic is Claude's draft.
+Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
+
+- [ ] **Read Kanna's three predictions** (`src/data/kanna.ts`): the set-up, question, options
+      and explanation of each, and the closing sentence. The outcomes are the book's (kafli 7,
+      m68742): metan is a ferflötungur with 109,5° between its bonds; vatn is bent at 104,5°,
+      because lone pairs take more room than bonds; and a polar molecule turns in a field.
+- [ ] **Read the practice's opening page** (`src/components/SkautunScreen.tsx`,
+      `src/data/skautun.ts`): the rule („Sameind er skautuð ef hún hefur að minnsta kosti eitt
+      skautað tengi og lögun þar sem tengisvægin jafnast ekki út.“), how an arrow is drawn
+      („Tengisvægi er teiknað sem ör eftir tenginu, að rafneikvæðara atóminu. Örin er því lengri
+      sem munurinn á rafneikvæðni er meiri.“), and the worked pair koldíoxíð and vatn.
+- [ ] **Read its question, answers and verdict sentences** (`src/data/skautun.ts`): „Er
+      sameindin skautuð, og hvar er þá neikvæði endinn?“; the three answers („Skautuð: neikvæði
+      endinn er við F-atómið“, with „F-atómin“ where there are several, „Óskautuð: tengið er
+      óskautað“ and „Óskautuð: tengisvægin jafnast út“); the four first-try sentences
+      (`firstMiss`), which give no number; and the reasons, such as „C–Cl: munurinn á
+      rafneikvæðni er 0,5 og tengisvægið vísar að Cl.“ and „Tengisvægin þrjú eru jafn stór og
+      dreifast jafnt um B-atómið, svo þau jafnast út. Summan er núll og sameindin er óskautuð.“
+- [ ] **Read the two menu cards** (`src/App.tsx`). Kanna: „Er sameind eins og formúlan á
+      blaðinu?“ and „Þrjár spár um horn milli tengja og um hvaða sameind snýr sér í rafsviði,
+      áður en reglurnar koma til sögunnar.“ The practice: „Átta sameindir. Leggðu tengisvægin
+      saman í lögun sameindarinnar og segðu hvar neikvæði endinn er.“
+- [ ] **Word: `tengisvægi`.** The book's running text says `tengisvægi` for one bond's moment
+      (25 times) and `tvískautsvægi` for the molecule's; its glossary headword for the first is
+      `tvískautsvægi tengis` (4 times). The running text was taken, and `ordabok.md` now carries
+      `bond dipole moment;tengisvægi` and `dipole moment;tvískautsvægi`, where it had only
+      `dipole;tvískaut`. Stig 3 still says `tvískautsvægi` of single bonds in several
+      questions (`O-H tvískautsvægin`), which a rewording could bring in line.
+- [ ] **Word: `jafnast út`.** The book says both that the moments `jafnast út` (10 times) and
+      that they `núllast út` (6 times). The first was taken, as Stig 3 has it.
+- [ ] **Ruling: the electronegativities are the book's one-decimal figure** (m68738: H 2,1,
+      C 2,5, N 3,0, O 3,5, F 4,0, …), now in `packages/shared/data/electronegativity.ts` and read
+      by Lewis-formúlur too. Most tables today print two decimals (H 2,20, C 2,55). With the
+      book's values C–H and S–H each differ by 0,4.
+- [ ] **Ruling: the eight molecules.** HF, H₂S, BF₃, NH₃, CH₄, CH₃Cl, PF₅ and SF₆, each one the
+      book itself rules on in m68742, in order from one bond to six. CO₂ and H₂O are the worked
+      pair on the opening page and in Kanna, and are asked in no question.
+- [ ] **Ruling: the arrows are held back until the last verdict.** A first wrong try is told
+      what its answer claims and how to test it, and nothing is drawn, since the arrows are the
+      answer. The other way is to draw each bond's arrow from the start and ask only for the
+      sum, which makes the question easier and skips the step of reading the electronegativities.
+- [ ] **Ruling: the model.** An arrow's length is the electronegativity difference alone, as
+      the book's rule has it, and a lone pair adds no arrow of its own. That decides all eight
+      correctly. It could not rank NH₃ against NF₃, which Stig 3 explains in words.
+- [ ] **Ruling: the arrow has no plus sign at its positive end.** The book draws a small one
+      there (m68742). Here the arrow is a plain arrow toward the more electronegative atom, and
+      the rule beside the questions says so.
+- [ ] **Ruling: Stig 3's four polarity questions are unchanged.** They are still words alone
+      and could show the same arrow view with their settled verdict.
+- [ ] **Hand check on a phone:** play the practice by touch. The drawing, the three answers and
+      `Athuga` should be on screen together, and the arrows should appear only with the last
+      verdict, beside the molecule.
+- [ ] **Hand check with a screen reader:** each drawing is read as its formula, shape and atoms
+      („NH₃, þríhyrningslaga pýramídi: N tengt H, H, H.“), and after the last verdict each
+      bond's arrow and the sum are read with it.
+- **Known limits, all on a stretch size.** On a 375 by 548 phone the practice's settled drawing
+  of the taller shapes is partly above the screen, and on a phone on its side (740 by 340) a
+  molecule needs a scroll to reach `Athuga`, as Kanna does to reach `Sjá hvað gerist` and
+  `Áfram`. On a 360 by 640 phone klórmetan's settled drawing has 6 px of its top above the
+  screen. The phone checks hold everything else (`e2e/mobile-game-screens.ts`), Kanna's three
+  predictions at 375 by 548 included.
+- **Fixed with it:** the menu's reference tiles broke `Þríhyrningslaga flatt` mid-word at
+  360 px in CI's font; they have less side padding on a phone now.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
