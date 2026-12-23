@@ -72,8 +72,8 @@ export const challenges: RateLawChallenge[] = [
   },
   {
     id: 2,
-    title: 'Núllta stigs hvörf',
-    description: 'Þegar ensím eru mettuð virka hvörf oft á 0. stigi.',
+    title: 'Mettað ensím',
+    description: 'Ensímhvarf þar sem ensímið er mettað. Finndu stig efnahvarfsins.',
     equation: 'S → P (ensímhvörf)',
     data: [
       { experiment: 1, concentrationA: 0.5, concentrationB: 0, initialRate: 0.02 },
@@ -85,11 +85,11 @@ export const challenges: RateLawChallenge[] = [
     rateConstantUnit: 'M·s⁻¹',
     hint: 'Ef hraðinn breytist ekki þegar styrkur breytist, hvert er stigið?',
     explanation:
-      'Styrkur tvöfaldast en hraðinn helst sá sami → 0. stigs hvörf, svo hraði = k = 0,020 M·s⁻¹ (eining: styrkur/tími fyrir 0. stigs hvörf).',
+      'Styrkur tvöfaldast en hraðinn helst sá sami → 0. stigs hvörf, svo hraði = k = 0,020 M·s⁻¹ (eining: styrkur/tími fyrir 0. stigs hvörf). Þegar ensím eru mettuð virka hvörf oft á 0. stigi.',
   },
   {
     id: 3,
-    title: 'Annars stigs hvörf',
+    title: 'Niðurbrot NO₂',
     description: 'Finndu hraðalögmálið fyrir þetta hvarf.',
     equation: '2NO₂ → 2NO + O₂',
     data: [

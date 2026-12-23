@@ -129,7 +129,8 @@ export const challenges: MechanismChallenge[] = [
         id: 'c',
         text: 'hraði = k[NOBr₂][NO]',
         correct: false,
-        explanation: 'Rétt frá skrefi 2, en NOBr₂ er milliefni - ekki má vera í hraðalögmáli.',
+        explanation:
+          'Þetta fæst beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.',
       },
       {
         id: 'd',

@@ -2,7 +2,15 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { allStrings, playLevel1, playLevel2, playLevel3, readable } from './playthrough';
+import {
+  advance,
+  allStrings,
+  clickOption,
+  playLevel1,
+  playLevel2,
+  playLevel3,
+  readable,
+} from './playthrough';
 import App from '../App';
 import { clockPastNextGuard } from './next-guard-clock';
 import { CatalystEffectDemo } from '../components/CatalystEffectDemo';
@@ -15,7 +23,8 @@ import { challenges as level3 } from '../data/level3-questions';
 
 /**
  * Everything a student reads in this game, gathered by playing it: all three levels to the end
- * (right answers and wrong ones, hints open), the menu, the completion screen, and the three
+ * (right answers, wrong ones and both kinds of second try, hints open), the menu, a result
+ * screen, and the three
  * demos at several settings — plus every string in the question data, including hint tiers no
  * screen shows yet, since a string parked there ships the moment someone wires it up.
  *
@@ -78,23 +87,42 @@ describe('what a student reads in Hvarfhraði', () => {
   beforeEach(() => localStorage.removeItem('kinetics-progress'));
 
   it('Stig 1, every screen', () => {
-    const text = [playLevel1('correct', { useHints: true }), playLevel1('wrong')]
+    const text = [
+      playLevel1('correct', { useHints: true }),
+      playLevel1('wrong'),
+      playLevel1('second'),
+      playLevel1('twice'),
+    ]
       .map((p) => p.text)
       .join('\n');
     expect(violations(text)).toEqual([]);
   });
 
   it('Stig 2, every screen', () => {
-    const text = [playLevel2('correct'), playLevel2('wrong')].map((p) => p.text).join('\n');
+    const text = [
+      playLevel2('correct'),
+      playLevel2('wrong'),
+      playLevel2('second'),
+      playLevel2('twice'),
+    ]
+      .map((p) => p.text)
+      .join('\n');
     expect(violations(text)).toEqual([]);
   });
 
   it('Stig 3, every screen', () => {
-    const text = [playLevel3('correct'), playLevel3('wrong')].map((p) => p.text).join('\n');
+    const text = [
+      playLevel3('correct'),
+      playLevel3('wrong'),
+      playLevel3('second'),
+      playLevel3('twice'),
+    ]
+      .map((p) => p.text)
+      .join('\n');
     expect(violations(text)).toEqual([]);
   });
 
-  it('the menu and the completion screen', () => {
+  it('the menu and a result screen', () => {
     localStorage.setItem(
       'kinetics-progress',
       JSON.stringify({
@@ -107,25 +135,25 @@ describe('what a student reads in Hvarfhraði', () => {
         level3Completed: true,
         level3Correct: 6,
         level3Total: 6,
+        heildunCorrect: 7,
+        heildunTotal: 10,
       })
     );
     const { container, unmount } = render(<App />);
     const seen = [readable(container)];
-    // Finishing Stig 3 with the other two done lands on the completion screen.
     const ui = within(container);
     fireEvent.click(ui.getByText(/^Stig 3:/));
-    fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     for (const challenge of level3) {
-      const button = Array.from(container.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes(challenge.options[0].text)
-      )!;
-      fireEvent.click(button);
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-      const next = ui.queryByRole('button', { name: 'Næsta þraut' });
-      fireEvent.click(next ?? ui.getByRole('button', { name: 'Ljúka stigi 3' }));
+      clickOption(container, challenge.options[0].text);
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      advance(ui);
     }
     seen.push(readable(container));
-    expect(container.textContent).toContain('Til hamingju');
+    expect(container.querySelector('[data-result]')).not.toBeNull();
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    seen.push(readable(container));
+    expect(container.textContent).toContain('✓ 7 af 10 rétt');
     expect(violations(seen.join('\n'))).toEqual([]);
     unmount();
   });

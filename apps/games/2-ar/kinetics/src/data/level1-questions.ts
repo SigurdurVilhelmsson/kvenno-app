@@ -48,7 +48,7 @@ export const challenges: KineticsChallenge[] = [
         id: 'd',
         text: '0,1 M/s',
         correct: false,
-        explanation: 'Athugaðu útreikninginn aftur: 0,5/10 = 0,05',
+        explanation: 'Athugaðu útreikninginn aftur: styrkbreytingin er 0,5 M og tíminn 10 s.',
       },
     ],
     hints: {
@@ -110,7 +110,7 @@ export const challenges: KineticsChallenge[] = [
         id: 'a',
         text: 'Fleiri sameindir hafa nógu mikla orku til að komast yfir virkjunarorku',
         correct: true,
-        explanation: 'Rétt! Hærra hitastig = fleiri sameindir með E ≥ Ea.',
+        explanation: 'Hærra hitastig = fleiri sameindir með E ≥ Ea.',
       },
       {
         id: 'b',

@@ -8,23 +8,26 @@ rate law. The menu credits Kafli 14 of Brown et al.
 
 ## Structure
 
-Three levels, none gated, each picked from the menu.
+The menu is five cards: Nærmynd, three levels (none gated) and the practice Heildað hraðalögmál og
+Arrhenius. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
+[One interface](#one-interface-2026-12-22) below.
 
 | Stig | Menu name             | What it asks                                                                           |
 | ---- | --------------------- | -------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Hraðahugtök` | 6 multiple-choice questions, with the `Gagnvirk hermun` demos on the same screen       |
+| 1    | `Stig 1: Hraðahugtök` | Teach screen, then 6 multiple-choice questions with the `Gagnvirk hermun` demos below  |
 | 2    | `Stig 2: Hraðalögmál` | Teach screen, then 6 initial-rate tables: pick the order in [A] (and [B]) from 0, 1, 2 |
 | 3    | `Stig 3: Hvarfgangur` | Teach screen, then 8 mechanisms with a multiple-choice question each                   |
 
-- **Stig 1** (`components/Level1.tsx`, data in `data/level1-questions.ts`) has no separate teach
-  screen; under each question sit temperature and Ea sliders driving `MaxwellBoltzmann` and
-  `CollisionDemo`, and a `CatalystEffectDemo` with its own sliders. Wrong answers get a
+- **Stig 1** (`components/Level1.tsx`, data in `data/level1-questions.ts`) opens on a teach
+  screen (what a reaction rate is and the four factors, which stood on the menu until
+  2026-12-22); under each question sit temperature and Ea sliders driving `MaxwellBoltzmann` and
+  `CollisionDemo`, and a `CatalystEffectDemo` with its own sliders. A second wrong answer gets a
   misconception line in the shared `FeedbackPanel`.
 - **Stig 2** (`components/Level2.tsx`, data in `data/level2-questions.ts`) grades the orders, and on
   `Reikna k` (the one challenge marked `asksForRateConstant`) also a typed k: `type="text"` +
   `inputMode="decimal"`, read through `parseStudentNumber` and graded at 2 % relative
-  (`RATE_CONSTANT_TOLERANCE`). After each answer it prints `Hraðafasti: k = …`, derived from the
-  table. A `ConcentrationTimeGraph` sits under the level.
+  (`RATE_CONSTANT_TOLERANCE`). Once an item is settled it prints `Hraðafasti: k = …`, derived
+  from the table. A `ConcentrationTimeGraph` sits under the level.
 - **Stig 3** (`components/Level3.tsx`, data in `data/level3-questions.ts`) shows each mechanism's
   steps marked slow, fast or fast equilibrium, and asks for the intermediate, the rate-determining
   step, the rate law or the catalyst. **Molecularity since 2026-11-15** (year-2 plan, Phase 4):
@@ -33,18 +36,19 @@ Three levels, none gated, each picked from the menu.
   cyclobutane could be one unimolecular step, both the book's examples (kafli 12, Hvarfgangar,
   m68794). `molecularity.test.ts` derives each correct rate law from its step's reactants.
 
-No level offers a retry, so a right answer is a right first answer. Each level reports
-`N af M rétt` to the menu, or `Lokið` for a level saved in points before counts were kept.
-Progress is in localStorage under `kinetics-progress`. There is no timed mode.
+A wrong first try gets `Reyna aftur` beside `Næsta`, and a right second try counts (below). Each
+level ends on the shared result screen and reports `N af M rétt` to the menu, which keeps the best
+run, or shows `Lokið` for a level saved in points before counts were kept. Progress is in
+localStorage under `kinetics-progress`. There is no timed mode.
 
 ## What matters before touching it
 
 **Stig 3's options are shuffled, and grading must look in the shuffled list (fixed 2026-08-26).**
-The correct option was first in the data on all six challenges, so "pick the top one" scored full
+The correct option was first in the data on all six challenges of the time, so "pick the top one" scored full
 marks. The options now shuffle in a `useMemo` keyed on the challenge index, as Stig 1's always did.
 The trap: the option `id`s double as the visible letters, so the shuffle reassigns them a/b/c/d by
 position, and the id a student clicks no longer names the same entry in `challenge.options`.
-`checkAnswer` therefore reads `shuffledOptions`. `__tests__/option-order.test.tsx` plays every
+The check therefore reads `shuffledOptions`. `__tests__/option-order.test.tsx` plays every
 challenge twice and fails against no shuffle and against a shuffle graded on the original array.
 Stig 1's data also has the correct option in a fixed place and shuffles at render the same way —
 not a defect (`docs/README.md`).
@@ -75,10 +79,10 @@ every level with mobile-pass decision 1 (b) on 2026-10-03. `__tests__/hint-cost.
 Stig 1 with and without every hint; `__tests__/right-count.test.tsx` plays all three with some
 answers wrong and checks the count and the absence of any running score.
 
-**The closing screen follows the last level finished, not Stig 3.** It used to open after Stig 3
-whatever else was done, so a student who started there was told all three were finished.
-`applyLevelResult` in `App.tsx` now opens it only once all three are complete;
-`__tests__/app-complete.test.tsx`.
+**There is no closing screen (2026-12-22).** `Til hamingju! Þú hefur lokið öllum stigum!` used
+to open after Stig 3 whatever else was done, and from 2026-11-02 only once all three were
+complete. A game now has a menu, section screens and a result, nothing else: each level ends on
+its own result screen, and `__tests__/app-complete.test.tsx` fails if the old screen returns.
 
 **Terminology, from mobile-pass decision 81** and enforced platform-wide by
 `governed-terms.test.ts`: `hraðalögmál` for the rate law and `hraðatakmarkandi` for the
@@ -89,7 +93,8 @@ stigið`), and question text uses the book's `stig með tilliti til A`. The rate
 `Stig í [A]:` (REVIEW-QUEUE C3, wording confirmed).
 
 **Everything a student reads is checked by playing it.** `__tests__/screen-text.test.tsx` plays
-all three levels right and wrong with hints open, the menu, the closing screen and the demos at
+all three levels right, wrong and through both kinds of second try with hints open, the menu, a
+result screen and the demos at
 several settings, and also scans every string in the question data. It fails on a decimal point,
 JavaScript exponent notation, English in the Icelandic UI (`Rate`, `Catalyst`, `Order`, `RDS`,
 `vs` and others), literal markdown, a bare English gloss outside the book's `(e. …)` form
@@ -110,29 +115,68 @@ is left; `switcher-earns-its-place.test.ts` lists it among the stripped games an
 switcher returns. All text is hardcoded Icelandic.
 
 **Phones.** `__tests__/phone-scroll.test.tsx` holds the shared reveal and focus rules: a screen
-swap opens at the top with its heading focused, focus goes to the feedback after `Athuga svar`,
-`Næsta þraut` ignores a press within 400 ms, and opening a hint focuses the hint.
+swap opens at the top with the section's name focused, focus goes to the verdict after `Athuga`,
+the row after a check ignores a press within 400 ms, opening a hint focuses the hint, and
+`Reyna aftur` focuses the control again.
+
+## One interface (2026-12-22)
+
+The game was moved onto `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`.
+
+- **Menu** (`App.tsx`): shared `MenuCard`s (Nærmynd amber, the levels in the position colours,
+  Heildun as an `Æfing` card that shows its best count), then `Lykilformúlur`, `Af hverju
+hvarfhraði?`, the course line and the reset, through shared `MenuProgress`. The teaching box
+  that stood on the menu is Stig 1's teach screen.
+- **Section screens** open with `SectionBar` and carry no game header. A teach screen ends in
+  `Byrja`.
+- **The practice loop** is `usePracticeRun` + `PracticeActions` + `FeedbackPanel` in all three
+  levels and in Heildun. A wrong first try says what is wrong and keeps the answer back: the
+  chosen option's own reason (Stig 1 and 3, `choiceReason` in `components/OptionList.tsx`), which
+  part to look at again and the hint (Stig 2, with marks but no values), the slip or the formula
+  (Heildun). A second wrong try prints `Rétt svar: …`, the concept or the rate law, and offers no
+  third. `__tests__/second-try.test.tsx` and `__tests__/heildun-screen.test.tsx` hold it.
+- **Options** are `OptionList`: a radio group, the chosen one orange, no colour marks on the
+  options. `Reyna aftur` clears the choice; in Stig 2 and for a typed answer it keeps what was
+  entered, to be corrected.
+- **Heildun** picks a choice and then checks it with `Athuga`, like a typed answer; it used to
+  commit on the click.
+- **Nærmynd** follows the pattern Gaslögmál's set the same day: the bar says `Nærmynd` with the
+  step as its position, the topic (`Helmingunartími`) is the heading under it, the step chips are
+  neutral grey, and the row is a grey `Fyrra skref` and the orange `Áfram`, with `Til baka í
+valmynd` on the last step. `__tests__/naermynd-screen.test.tsx`.
+- **Laptop.** Stig 2 and 3 set the data or mechanism beside the controls from `lg`, and Nærmynd
+  sets the flasks beside the step's text and `Áfram` (`useIsWide`). Measured in Chromium at
+  1366 by 657 and 1440 by 789: every verdict and action row is on screen, and only Stig 1's
+  second wrong verdict, the longest, scrolls the question's title off.
+- **Two titles gave the answer away** and were renamed: Stig 2's `Núllta stigs hvörf` is
+  `Mettað ensím` and `Annars stigs hvörf` is `Niðurbrot NO₂`. The sentence about saturated
+  enzymes moved from the description to the explanation.
 
 ## Layout
 
 ```
-src/App.tsx                            menu, closing screen, progress (localStorage key kinetics-progress)
+src/App.tsx                            menu, progress (localStorage key kinetics-progress)
 src/main.tsx, src/styles.css
-src/components/Level1.tsx              Stig 1: questions, MISCONCEPTIONS, the demos and their sliders
+src/components/OptionList.tsx          the radio-group options of Stig 1, Stig 3 and Heildun; choiceReason
+src/components/Level1.tsx              Stig 1: teach screen, questions, MISCONCEPTIONS, the demos
 src/components/MaxwellBoltzmann.tsx    Stig 1 energy distribution and fraction above Ea
 src/components/CollisionDemo.tsx       Stig 1 particle simulation (shared ParticleSimulation)
 src/components/CatalystEffectDemo.tsx  Stig 1 energy diagram with and without a catalyst
 src/components/Level2.tsx              Stig 2: teach screen, order buttons, k field
 src/components/ConcentrationTimeGraph.tsx  Stig 2 [A] against t for orders 0, 1, 2
 src/components/Level3.tsx              Stig 3: teach screen, mechanisms, shuffled options
+src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips and working
+src/components/NaermyndScreen.tsx      Nærmynd: the two flasks, five steps
 src/data/level1-questions.ts           6 questions
 src/data/level2-questions.ts           6 tables, rateConstantOf, rateConstantMatches
-src/data/level3-questions.ts           6 mechanisms
+src/data/level3-questions.ts           8 mechanisms
 src/utils/format.ts                    formatSignificant, formatPercent, formatFactor
 src/utils/keep-formulas-whole.tsx      no-wrap spans for bracketed rate laws
 src/__tests__/                         option-order, rate-constants, mechanisms, half-life,
-                                       hint-cost, right-count, app-complete, screen-text, format,
-                                       keep-formulas-whole, level1-feedback, demos, phone-scroll;
+                                       hint-cost, right-count, second-try, app-complete, screen-text,
+                                       format, keep-formulas-whole, level1-feedback, demos,
+                                       phone-scroll, heildun-screen, naermynd-screen;
                                        playthrough.tsx and next-guard-clock.ts are helpers
 ```
 
@@ -163,9 +207,10 @@ The amber card above the levels opens a particle view of half-life, built on the
 
 The second amber card opens the integrated rate laws, half-lives and the two-point Arrhenius
 equation (year-2 audit, Phase 3; book ch. 12.4, m68791, and 12.5, m68793). It is not a level:
-never marked done, counted toward nothing. Skilja: the three integrated laws, which plot is
-straight and the half-lives, and `Arrheniusarjafnan`. Kanna: move [A]₀ at each order; only at first
-order does the half-life stay put. Æfa: ten items, one attempt each, ending `N af M rétt`.
+it does not count toward the three. Its teach screen has the three integrated laws, which plot
+is straight and the half-lives, `Arrheniusarjafnan`, and a panel to move [A]₀ at each order (only
+at first order does the half-life stay put). Then ten items in the shared practice loop, ending
+`N af M rétt`; since 2026-12-22 the menu card shows the best run.
 
 - **The numbers are the book's**: cyclobutane, butadiene, H₂O₂, cyclopropane, N₂O₅, HI and
   acetaldehyde, each item citing its example or exercise. The data says which formula answers
@@ -204,6 +249,13 @@ open.
 ## Leftovers
 
 Not recorded anywhere else; found while writing this file.
+
+- **Three of Stig 1's hints state the answer** (found 2026-12-22): the `method` tier for the
+  catalyst, surface-area and collision-theory questions is the right option in other words. The
+  level shows only that tier (below). Left as it is: which tier to show, or new hints, is a
+  teacher's call (REVIEW-QUEUE C35).
+- **Stig 2's `Reikna k` opens `Þú veist nú stig efnahvarfsins`**, though the student still picks
+  the orders from the table.
 
 - **Stig 1 shows one hint tier of four.** Each question carries `TieredHints` (`topic`,
   `strategy`, `method`, `solution`), and the level renders `hints.method` only.

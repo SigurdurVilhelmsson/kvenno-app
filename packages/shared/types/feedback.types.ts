@@ -2,6 +2,8 @@
  * Types for the enhanced feedback system
  */
 
+import type { ReactNode } from 'react';
+
 /**
  * Detailed feedback for game answers
  * Provides rich context beyond simple correct/incorrect
@@ -9,8 +11,11 @@
 export interface DetailedFeedback {
   /** Whether the answer was correct */
   isCorrect: boolean;
-  /** Explanation of why the answer is correct or incorrect */
-  explanation: string;
+  /**
+   * Explanation of why the answer is correct or incorrect. Usually a string; a
+   * node where the text needs markup, such as a formula held on one line.
+   */
+  explanation: ReactNode;
   /** Common misconception if the answer was wrong (optional) */
   misconception?: string;
   /** Related chemistry concepts for further learning */

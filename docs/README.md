@@ -96,7 +96,7 @@ document, and a document-wide query then reports something confusing instead of 
 
 **Still true, and still the thing to check before "fixing" a fifth file:** four other games look
 constant in the data but shuffle at render, so they are **not** defects — `1-ar/nafnakerfid` L1
-(`:360`), `1-ar/lotukerfid` L2 (`:156`), `2-ar/hess-law` L1 (`:219`), `2-ar/kinetics` L1 (`:52`). A
+(`:360`), `1-ar/lotukerfid` L2 (`:156`), `2-ar/hess-law` L1 (`:219`), `2-ar/kinetics` L1 (`:61`). A
 scan of the data alone overstates this defect by four files. And this is the position of the correct
 option _within_ a question, which is not the deliberate exam-stability choice about problem _order_
 in Kinetics and Redox.

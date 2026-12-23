@@ -48,6 +48,7 @@ const ALIGNED = [
   '1-ar/dimensional-analysis',
   '1-ar/lotukerfid',
   // Year 2
+  '2-ar/kinetics',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',

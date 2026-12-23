@@ -4324,8 +4324,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
-    // Heildað hraðalögmál og Arrhenius (2026-11-15): its Skilja, the first question, and the
-    // feedback for 80 % taken as what is left.
+    // Heildað hraðalögmál og Arrhenius (2026-11-15): its teaching page, the first question,
+    // the first verdict for 80 % taken as what is left, and the answer after a second wrong try.
     {
       name: 'Heildun — skilja',
       steps: [{ clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] }, { wait: 300 }],
@@ -4335,18 +4335,52 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] },
         { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
       ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['input[inputmode="decimal"]', '24,3'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        // The answer stays for the second try. Athuga is not pressed at once: a press within
+        // 400 ms of Reyna aftur is the second tap of a double tap.
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
     },
     {
       name: 'Heildun — endurgjöf',
       steps: [
         { clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] },
         { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
         { fill: ['input[inputmode="decimal"]', '24,3'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Heildun — svarið eftir aðra tilraun',
+      steps: [
+        { clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+        { fill: ['input[inputmode="decimal"]', '24,3'] },
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -4375,6 +4409,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 600 },
       ],
     },
+    // Every level opens on a teaching page that ends in Byrja (2026-12-22).
+    {
+      name: 'Stig 1 — kynning',
+      steps: [
+        {
+          clickRole: ['button', 'Stig 1: Hraðahugtök'],
+        },
+        {
+          wait: 300,
+        },
+      ],
+    },
     {
       name: 'Stig 1 — spurning',
       steps: [
@@ -4382,7 +4428,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1: Hraðahugtök'],
         },
         {
-          clickRole: ['button', 'Sýna vísbendingu'],
+          clickRole: ['button', 'Byrja'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
         },
         {
           wait: 300,
@@ -4396,10 +4445,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1: Hraðahugtök'],
         },
         {
-          css: 'button.text-left.border-2',
+          clickRole: ['button', 'Byrja'],
         },
         {
-          clickRole: ['button', 'Athuga svar'],
+          css: '[role="radio"]',
+        },
+        {
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
@@ -4411,6 +4463,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         {
           clickRole: ['button', 'Stig 1: Hraðahugtök'],
+        },
+        {
+          clickRole: ['button', 'Byrja'],
         },
         {
           clickRole: ['button', 'Sýna hreyfingu'],
@@ -4438,10 +4493,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Hraðalögmál'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
-          clickRole: ['button', 'Sýna vísbendingu'],
+          clickRole: ['button', 'Vísbending'],
         },
         {
           wait: 300,
@@ -4455,7 +4510,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Hraðalögmál'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
           css: 'button.w-12.h-12',
@@ -4464,7 +4519,45 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           css: 'div.space-y-4 > div:nth-child(2) button.w-12',
         },
         {
-          clickRole: ['button', 'Athuga svar'],
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 400,
+        },
+      ],
+    },
+    // The orders stay as chosen for the second try, so checking again is a second wrong try:
+    // the marks then carry the right values and the rate law is printed.
+    {
+      name: 'Stig 2 — svarið eftir aðra tilraun',
+      steps: [
+        {
+          clickRole: ['button', 'Stig 2: Hraðalögmál'],
+        },
+        {
+          clickRole: ['button', 'Byrja'],
+        },
+        {
+          css: 'button.w-12.h-12',
+        },
+        {
+          css: 'div.space-y-4 > div:nth-child(2) button.w-12',
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          // The row after a check ignores a press within 400 ms of appearing.
+          wait: 500,
+        },
+        {
+          clickRole: ['button', 'Reyna aftur'],
+        },
+        {
+          wait: 450,
+        },
+        {
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
@@ -4489,10 +4582,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 3: Hvarfgangur'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
-          clickRole: ['button', 'Sýna vísbendingu'],
+          clickRole: ['button', 'Vísbending'],
         },
         {
           wait: 300,
@@ -4506,17 +4599,38 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 3: Hvarfgangur'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
-          css: 'button.text-left.border-2',
+          css: '[role="radio"]',
         },
         {
-          clickRole: ['button', 'Athuga svar'],
+          clickRole: ['button', 'Athuga'],
         },
         {
           wait: 400,
         },
+      ],
+    },
+    // The shared result screen, reached by playing Stig 1's six items through.
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Hraðahugtök'] },
+        { clickRole: ['button', 'Byrja'] },
+        ...Array.from({ length: 5 }, (): ScreenStep[] => [
+          { css: '[role="radio"]' },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', 'Næsta'] },
+          // Athuga ignores a press within 400 ms of Næsta, which stood where it stands.
+          { wait: 450 },
+        ]).flat(),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
       ],
     },
     {
@@ -4525,16 +4639,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           clickRole: ['button', 'Stig 1: Hraðahugtök'],
         },
+        {
+          clickRole: ['button', 'Byrja'],
+        },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ css: 'button.text-left.border-2:nth-child(2)' }],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]:nth-child(2)' }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta þraut' },
-        // In landscape the feedback (FeedbackPanel and Hugtak, across both columns) is taller
-        // than the screen, so Næsta is one scroll below the verdict: an accepted residual
-        // (design §5). The §6.2.10 landscape check still runs.
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se'],
       },
     },
@@ -4545,18 +4659,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Hraðalögmál'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [
           { css: 'button.w-12.h-12' },
           { css: 'div.space-y-4 > div:nth-child(2) button.w-12' },
         ],
-        verdict: { css: '#kinetics-l2-verdict' },
-        next: { role: 'button', name: 'Næsta þraut' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The data and the order buttons worked from it, on one screen.
         together: [[{ css: 'table' }, { text: 'Stig í [B]:' }]],
         // On the SE Athuga is about 90 px below the screen: the SE is the stretch target (§5).
@@ -4570,18 +4684,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 3: Hvarfgangur'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ css: 'button.text-left.border-2:nth-child(2)' }],
-        verdict: { css: '[aria-labelledby="kinetics-l3-verdict"]' },
-        next: { role: 'button', name: 'Næsta þraut' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]:nth-child(2)' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         // The mechanism, the question, the options and Athuga, after one reading scroll past
         // the title and overall reaction (§3, multiple choice with a stimulus).
-        together: [[{ text: 'Hvarfgangur:' }, { role: 'button', name: 'Athuga svar' }]],
+        together: [[{ text: 'Hvarfgangur:' }, { role: 'button', name: 'Athuga' }]],
         scrollsToAction: 1,
         // On the SE a second scroll is needed: the stretch target (§5).
         viewports: ['android', 'iphone', 'landscape'],

@@ -7,9 +7,10 @@
  * the same picture, and the particles that have reacted are left as faint outlines.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { focusTarget, formatDecimal, revealTop } from '@shared/utils';
+import { ActionButton, SectionBar } from '@shared/components';
+import { focusTarget, formatDecimal, revealTop, useArmedAfter, useIsWide } from '@shared/utils';
 
 import { STEPS } from '../data/naermynd-steps';
 import {
@@ -92,6 +93,9 @@ function Flask({
   );
 }
 
+/** The section's name, on its menu card and its bar; the topic is the heading under the bar. */
+export const NAERMYND_TITLE = 'Nærmynd';
+
 interface NaermyndScreenProps {
   onBack: () => void;
 }
@@ -99,13 +103,12 @@ interface NaermyndScreenProps {
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [freeT, setFreeT] = useState(9);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
-
-  useLayoutEffect(() => {
-    focusTarget(headingRef.current);
-  }, []);
+  // The way on stays in one place from step to step, so the second tap of a double tap must
+  // not take a second step, or leave the screen from the last one.
+  const armed = useArmedAfter(400, stepIndex);
+  const wide = useIsWide();
 
   useEffect(() => {
     if (firstStep.current) {
@@ -126,26 +129,105 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     { key: 'zero', name: 'Núllta stig (hugsað)', fill: '#d97706', state: zero },
   ];
 
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-base">
+        {stepIndex + 1}. {step.title}
+      </h3>
+      <p className="mb-3 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center font-semibold text-teal-900">
+        t = {h(t)}
+        <span className="font-normal text-teal-800">
+          {' '}
+          ({formatDecimal(t / T_HALF, 2)} × fyrsti helmingunartími)
+        </span>
+      </p>
+    </div>
+  );
+
+  const slider = step.t === null && (
+    <div className="mb-3 rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
+      <label htmlFor="naermynd-t" className="mb-1 block text-sm font-semibold text-teal-900">
+        Tími: {h(t)}
+      </label>
+      <input
+        id="naermynd-t"
+        type="range"
+        min={0}
+        max={T_MAX}
+        step={0.5}
+        value={freeT}
+        onChange={(e) => setFreeT(Number(e.target.value))}
+        aria-valuetext={h(t)}
+        className="w-full"
+      />
+    </div>
+  );
+
+  const flaskRow = (
+    <div className="mx-auto mb-3 grid max-w-xl grid-cols-2 gap-3 phone:gap-2">
+      {flasks.map((f) => (
+        <figure key={f.key} className="rounded-xl border border-warm-200 p-2">
+          <Flask
+            state={f.state}
+            fill={f.fill}
+            name={f.name}
+            label={`${f.name}: ${f.state.count} af ${PARTICLES} ögnum eftir.`}
+          />
+          <figcaption aria-live="polite" className="mt-1 text-sm text-warm-800">
+            <div>
+              [A] = <span className="font-mono">{M(f.state.concentration)}</span>
+            </div>
+            <div className="text-warm-600">
+              {f.state.count > 0 ? `Helmingast á ${h(f.state.halfLifeNow)}` : 'Ekkert eftir'}
+            </div>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+
+  const scaleNote = (
+    <p className="mb-3 text-xs text-warm-500">
+      Hver ögn stendur fyrir 1/32 af upphafsstyrknum; agnir sem hafa hvarfast eru strikaðar. Núllta
+      stigs hvarfið er hugsað til samanburðar, með sama upphafsstyrk og sama fyrsta helmingunartíma.
+    </p>
+  );
+
+  const body = <div className="mb-4 space-y-3 leading-relaxed text-warm-800">{step.body}</div>;
+
+  // The step row: grey goes back a step, orange goes on. The last step's way on is the menu.
+  // No label carries an arrow (docs/game-ux-standard.md).
+  const stepRow = (
+    <div className="flex gap-3 phone:gap-2">
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton onClick={armed(() => setStepIndex((i) => i + 1))}>Áfram</ActionButton>
+      ) : (
+        <ActionButton onClick={armed(onBack)}>Til baka í valmynd</ActionButton>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
+      <div className="mx-auto max-w-4xl">
+        <SectionBar
+          title={NAERMYND_TITLE}
+          onBack={onBack}
+          position={{ current: stepIndex + 1, total: STEPS.length }}
+        />
+      </div>
       <div className="mx-auto max-w-4xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="min-w-0 text-2xl font-bold text-warm-800 phone:text-base"
-          >
-            Nærmynd: helmingunartími
-          </h2>
-          <button
-            type="button"
-            onClick={onBack}
-            className="shrink-0 text-sm text-warm-600 hover:text-warm-800 pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            ← Til baka
-          </button>
-        </div>
-
+        <h2 className="mb-3 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-lg">
+          Helmingunartími
+        </h2>
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
           <ol className="flex flex-wrap gap-1.5">
             {STEPS.map((s, i) => (
@@ -157,8 +239,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   title={s.title}
                   className={`h-9 min-w-9 rounded-lg border-2 px-2 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-teal-200 bg-white text-teal-800 hover:bg-teal-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
@@ -171,93 +253,32 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        <div ref={stepTopRef} className="scroll-mt-4">
-          <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
-            {stepIndex + 1}. {step.title}
-          </h3>
-          <p className="mb-3 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center font-semibold text-teal-900">
-            t = {h(t)}
-            <span className="font-normal text-teal-800">
-              {' '}
-              ({formatDecimal(t / T_HALF, 2)} × fyrsti helmingunartími)
-            </span>
-          </p>
-        </div>
-
-        {step.t === null && (
-          <div className="mb-3 rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
-            <label htmlFor="naermynd-t" className="mb-1 block text-sm font-semibold text-teal-900">
-              Tími: {h(t)}
-            </label>
-            <input
-              id="naermynd-t"
-              type="range"
-              min={0}
-              max={T_MAX}
-              step={0.5}
-              value={freeT}
-              onChange={(e) => setFreeT(Number(e.target.value))}
-              aria-valuetext={h(t)}
-              className="w-full"
-            />
+        {/* On a laptop the flasks sit beside the step's text and its way on, so the drawing,
+            the reading and Áfram are on one screen at 1366 by 768. A phone keeps the order it
+            had: heading, slider, flasks, text, step row. */}
+        {wide ? (
+          <div className="grid grid-cols-2 items-start gap-6">
+            <div>
+              {flaskRow}
+              {scaleNote}
+            </div>
+            <div>
+              {heading}
+              {slider}
+              {body}
+              {stepRow}
+            </div>
           </div>
+        ) : (
+          <>
+            {heading}
+            {slider}
+            {flaskRow}
+            {scaleNote}
+            {body}
+            {stepRow}
+          </>
         )}
-
-        <div className="mx-auto mb-3 grid max-w-xl grid-cols-2 gap-3 phone:gap-2">
-          {flasks.map((f) => (
-            <figure key={f.key} className="rounded-xl border border-warm-200 p-2">
-              <Flask
-                state={f.state}
-                fill={f.fill}
-                name={f.name}
-                label={`${f.name}: ${f.state.count} af ${PARTICLES} ögnum eftir.`}
-              />
-              <figcaption aria-live="polite" className="mt-1 text-sm text-warm-800">
-                <div>
-                  [A] = <span className="font-mono">{M(f.state.concentration)}</span>
-                </div>
-                <div className="text-warm-600">
-                  {f.state.count > 0 ? `Helmingast á ${h(f.state.halfLifeNow)}` : 'Ekkert eftir'}
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className="mb-3 text-xs text-warm-500">
-          Hver ögn stendur fyrir 1/32 af upphafsstyrknum; agnir sem hafa hvarfast eru strikaðar.
-          Núllta stigs hvarfið er hugsað til samanburðar, með sama upphafsstyrk og sama fyrsta
-          helmingunartíma.
-        </p>
-
-        <div className="mb-4 space-y-3 leading-relaxed text-warm-800">{step.body}</div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            disabled={stepIndex === 0}
-            className="min-w-24 flex-1 rounded-xl border-2 border-teal-300 px-4 py-3 font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40"
-          >
-            ← Fyrra skref
-          </button>
-          {stepIndex < STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => setStepIndex((i) => i + 1)}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Næsta skref →
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Til baka í valmynd
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

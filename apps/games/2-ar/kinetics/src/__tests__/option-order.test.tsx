@@ -3,6 +3,7 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { advance, optionButtons, optionTextOf } from './playthrough';
 import { Level3 } from '../components/Level3';
 import { challenges } from '../data/level3-questions';
 
@@ -31,32 +32,15 @@ function startLevel() {
   const onComplete = vi.fn();
   const rendered = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
   const ui = within(rendered.container);
-  fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+  fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
   return { onComplete, ui, ...rendered };
 }
 
-/** The option buttons, in the order the student sees them. */
-function optionButtons(container: HTMLElement): HTMLElement[] {
-  return Array.from(container.querySelectorAll('button')).filter((b) =>
-    /^[a-d]\./.test(b.textContent?.trim() ?? '')
-  );
-}
-
 /**
- * The option's own text, with the leading letter and any result mark stripped.
- *
- * Matched exactly rather than by substring, because several options are
- * substrings of their siblings — challenge 1 offers both `NO₂` and `NO₂F`, so a
- * `includes()` match would find two buttons for one option and could click the
- * wrong one.
+ * `optionTextOf` matches exactly rather than by substring, because several options are
+ * substrings of their siblings — challenge 1 offers both `NO₂` and `NO₂F`, so a `includes()`
+ * match would find two buttons for one option and could click the wrong one.
  */
-function optionTextOf(button: HTMLElement): string {
-  return button
-    .textContent!.trim()
-    .replace(/^[a-d]\.\s*/, '')
-    .replace(/[✓✗]/g, '')
-    .trim();
-}
 
 /** The button offering exactly this option text, if it is on screen. */
 function buttonFor(container: HTMLElement, text: string): HTMLElement | undefined {
@@ -138,10 +122,9 @@ describe('grading follows the shuffle', () => {
       const button = buttonFor(container, target.text);
       expect(button, `${target.text} not on screen for challenge ${question + 1}`).toBeDefined();
       fireEvent.click(button!);
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-
-      const next = ui.queryByRole('button', { name: 'Næsta þraut' });
-      fireEvent.click(next ?? ui.getByRole('button', { name: 'Ljúka stigi 3' }));
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      // `Næsta` at once, without the second try: this counts first answers.
+      advance(ui);
     }
 
     expect(onComplete).toHaveBeenCalledTimes(1);
