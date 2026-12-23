@@ -1,17 +1,32 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
   formatDecimal,
+  revealSpan,
   shuffleArray,
-  useArmedAfter,
+  useArmedSince,
+  useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
-import { SolubilityPrediction } from './SolubilityPrediction';
+import { orderSlip } from '../utils/slips';
 
 interface Level2Props {
-  /** How many were answered right, out of how many. A hint never changes it. */
+  /**
+   * Called once, when the result opens: how many of the problems were answered right, out
+   * of how many. A right second try counts. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -391,389 +406,438 @@ export const problems: RankingProblem[] = [
   },
 ];
 
-export function Level2({ onComplete, onBack }: Level2Props) {
-  const [currentProblem, setCurrentProblem] = useState(0);
-  const [userOrder, setUserOrder] = useState<string[]>([]);
-  const [showResult, setShowResult] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  // Right answers, counted (mobile-pass decisions 1 (b) and 2 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+/** The section's name: on its menu card and in its bar. */
+export const LEVEL2_TITLE = 'Stig 2: Raða eftir eiginleikum';
 
-  const problem = problems[currentProblem];
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+/** The force chips in the table: one hue per force, none of them the verdict's red or green. */
+const FORCE_CHIP: Record<string, string> = {
+  London: 'bg-purple-100 text-purple-700',
+  Tvískaut: 'bg-blue-100 text-blue-700',
+};
+const forceChip = (imf: string) => FORCE_CHIP[imf] ?? 'bg-teal-100 text-teal-800';
+
+export function Level2({ onComplete, onBack }: Level2Props) {
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(problems.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [order, setOrder] = useState<string[]>([]);
+  const [showHint, setShowHint] = useState(false);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
+  const phone = useIsPhone();
+  const wide = useIsWide();
+
+  const problem = problems[index];
   // The pool and the table list the compounds in a fresh order for each problem. In data
   // order the answer was the pool read top to bottom on five of the ten problems.
-  const compoundsShown = useMemo(() => shuffleArray(problem.compounds), [problem]);
-  const unplacedCompounds = compoundsShown.filter((c) => !userOrder.includes(c.id));
+  const compoundsShown = useMemo(
+    () => shuffleArray(problem.compounds),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+    [problem, round]
+  );
+  const byId = (id: string) => problem.compounds.find((c) => c.id === id);
+  const unplaced = compoundsShown.filter((c) => !order.includes(c.id));
+  const complete = order.length === problem.compounds.length;
+  // Two compounds have two orders, so a second try would only be the other one: that
+  // problem is checked once.
+  const oneTry = problem.compounds.length <= 2;
+  const actionsRun = { ...run, canRetry: run.canRetry && !oneTry };
+  // The verdict on screen is the last one for this problem: the order and the measured
+  // boiling points may now show.
+  const settled = answered && (run.isRight || run.showAnswer || oneTry);
 
-  // Each new problem brings the card's top back on a phone and focuses its question.
-  const cardRef = useItemTop<HTMLDivElement>(currentProblem);
+  // A screen swap (the problems, the result, a new run) starts at the top with the section's
+  // name focused. Each new problem brings the card's top back and focuses its question.
+  useScreenTop(done ? 'done' : `play-${round}`, { anyWidth: true });
+  // On a phone the card's top comes back in one jump, so the reveal below measures the page
+  // where it has come to rest and not half-way through a smooth scroll.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const poolRef = useRef<HTMLDivElement>(null);
   const slotsRef = useRef<HTMLDivElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After Athuga: the student's ranking through Næsta if it fits, else the verdict at the
-  // top; focus moves to the verdict, not to Næsta (design P3).
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [slotsRef.current, resultRef.current],
-    focus: resultRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta, which renders in its place.
-  const armed = useArmedAfter(400, `${currentProblem}:${showResult}`);
-  // Opening the hint replaces its link with the hint, which pushed Athuga below a phone's
-  // screen and dropped focus to <body> with the link: bring the hint through Athuga into
-  // view on a phone, and move focus to the hint (design §3, hints).
   const hintRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: checkRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the student's order through Næsta if it fits, else the verdict at the top,
+  // and focus on the verdict, never on Næsta, so a second Enter lands on nothing (design P3).
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [slotsRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: the order stays to be corrected, and focus returns
+  // to it.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [cardRef.current, questionRef.current, poolRef.current, slotsRef.current],
+      focus: slotsRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens above the action row and pushes Athuga down: keep the hint and the button
+  // on screen together, and focus the hint (the hint button has unmounted).
+  useRevealAfterCommit(
+    hintAsked,
+    () => ({
+      bottom: checkRef.current,
+      tops: [slotsRef.current, hintRef.current],
+      focus: hintRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  const addToOrder = (id: string) => {
-    if (showResult) return;
-    setUserOrder([...userOrder, id]);
+  // Each problem, on a phone: the page moves just far enough to show Athuga with the whole
+  // card above it when that fits, or with the question at the top when the card is too tall
+  // (four compounds). When neither fits, the card stays at its top, where the question and
+  // the compounds are read first.
+  useEffect(() => {
+    if (!done) revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
+  }, [round, done, index, cardRef]);
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const place = (id: string) => {
+    if (!answered) setOrder([...order, id]);
+  };
+  const take = (id: string) => {
+    if (!answered) setOrder(order.filter((placed) => placed !== id));
+  };
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it. The order stays for the second
+  // try, so the screen drops a check within 400 ms of "Reyna aftur" itself: it would spend
+  // that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (answered || !complete) return;
+    run.check(order.every((id, i) => problem.correctOrder[i] === id));
+  });
+  // The order stays for the second try, to be corrected.
+  const handleRetry = () => {
+    afterRetry.mark();
+    setRetrying(true);
+    setHintAsked(false);
+    run.retry();
+  };
+  const clearItem = () => {
+    setOrder([]);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const removeFromOrder = (id: string) => {
-    if (showResult) return;
-    setUserOrder(userOrder.filter((i) => i !== id));
+  /**
+   * The reason under the verdict. A first wrong try is told how many compounds stand where
+   * they belong, and the idea to rank by; the order itself is kept back for the second try.
+   */
+  const reason = (): string => {
+    if (run.isRight) return problem.explanation;
+    if (!settled) return `${orderSlip(order, problem.correctOrder)}\n${problem.hint}`;
+    const answer = problem.correctOrder.map((id) => byId(id)?.formula).join(' → ');
+    return `Rétt svar: ${answer}\n${problem.explanation}`;
   };
 
-  const checkAnswer = () => {
-    const isCorrect = JSON.stringify(userOrder) === JSON.stringify(problem.correctOrder);
-    if (isCorrect) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
-  };
-
-  const nextProblem = () => {
-    if (currentProblem < problems.length - 1) {
-      setCurrentProblem((prev) => prev + 1);
-      setUserOrder([]);
-      setShowResult(false);
-      setShowHint(false);
-    } else {
-      onComplete(correctCount, problems.length);
-    }
-  };
-
-  const handleShowHint = () => {
-    setShowHint(true);
-  };
-
-  const isCorrect =
-    showResult && JSON.stringify(userOrder) === JSON.stringify(problem.correctOrder);
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* On a phone the row is one line tall (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5 phone:shrink-0"
-          >
-            ← Til baka
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Verkefni {currentProblem + 1} af {problems.length}
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-indigo-500 h-2 phone:h-1.5 rounded-full transition-all"
-            style={{ width: `${((currentProblem + 1) / problems.length) * 100}%` }}
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL2_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
           />
         </div>
+      </div>
+    );
+  }
 
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <div className="mb-4 phone:mb-2">
-            <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-              {problem.propertyName}
-            </span>
-          </div>
-
-          <h2
-            data-item-start
-            className="text-xl font-bold text-warm-800 mb-6 phone:text-lg phone:mb-3"
-          >
-            {problem.question}
-          </h2>
-
-          {/* Available compounds */}
-          <div className="mb-6 phone:mb-3">
-            <div className="text-sm font-medium text-warm-600 mb-2 phone:mb-1">Tiltæk efni:</div>
-            <div className="flex flex-wrap gap-2">
-              {unplacedCompounds.map((compound) => (
-                <button
-                  key={compound.id}
-                  onClick={() => addToOrder(compound.id)}
-                  disabled={showResult}
-                  className="bg-white border-2 border-warm-300 hover:border-indigo-400 px-4 py-3 phone:px-3 phone:py-2 rounded-xl transition-all"
-                >
-                  <div className="font-bold text-warm-800">{compound.formula}</div>
-                  <div className="text-xs text-warm-500">{compound.name}</div>
-                  <div className="text-xs text-warm-400">
-                    M = {formatDecimal(compound.molarMass)}
-                  </div>
-                </button>
-              ))}
-              {unplacedCompounds.length === 0 && !showResult && (
-                <div className="text-warm-400 italic">Öllum efnum hefur verið raðað</div>
-              )}
-            </div>
-          </div>
-
-          {/* Ranking slots */}
-          <div ref={slotsRef} className="mb-6 phone:mb-3">
-            <div className="text-sm font-medium text-warm-600 mb-2 phone:mb-1">
-              Röðunin þín (
-              {problem.orderDirection === 'lowestFirst' ? 'lægst → hæst' : 'hæst → lægst'}):
-            </div>
-            {/* Phones: the slots run top to bottom. Side by side, three or four slots are wider
-                than the screen. Each ↓ sits in the gap between two slots, on their borders,
-                rather than on a line of its own. */}
-            <div className="flex flex-col gap-1 sm:flex-row sm:gap-2 sm:items-center max-sm:gap-2">
-              {problem.compounds.map((_, idx) => {
-                const placedId = userOrder[idx];
-                const placedCompound = placedId
-                  ? problem.compounds.find((c) => c.id === placedId)
-                  : null;
-                const correctId = problem.correctOrder[idx];
-
-                const slotClasses = `w-full sm:w-auto min-w-24 p-3 phone:p-2 rounded-xl border-2 text-center flex items-baseline justify-center gap-2 sm:block ${
-                  showResult
-                    ? placedId === correctId
-                      ? 'border-green-500 bg-green-50'
-                      : 'border-red-500 bg-red-50'
-                    : placedCompound
-                      ? 'border-indigo-500 bg-indigo-50 cursor-pointer'
-                      : 'border-dashed border-warm-300'
-                }`;
-                return (
-                  <div
-                    key={idx}
-                    className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2 max-sm:relative"
-                  >
-                    {idx > 0 && (
-                      <span className="text-warm-400 max-sm:leading-none max-sm:absolute max-sm:-top-1 max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:-translate-y-1/2 max-sm:z-10 max-sm:rounded max-sm:bg-white max-sm:px-1 max-sm:text-xs">
-                        <span className="sm:hidden">↓</span>
-                        <span className="hidden sm:inline">→</span>
-                      </span>
-                    )}
-                    {placedCompound && !showResult ? (
-                      <button
-                        type="button"
-                        className={slotClasses}
-                        onClick={() => removeFromOrder(placedId!)}
-                        aria-label={`Fjarlægja ${placedCompound.formula} úr sæti ${idx + 1}`}
-                      >
-                        <div className="font-bold">{placedCompound.formula}</div>
-                        <div className="text-xs text-warm-500">{placedCompound.name}</div>
-                      </button>
-                    ) : (
-                      <div className={slotClasses}>
-                        {placedCompound ? (
-                          <>
-                            <div className="font-bold">{placedCompound.formula}</div>
-                            <div className="text-xs text-warm-500">{placedCompound.name}</div>
-                          </>
-                        ) : (
-                          <div className="text-warm-400 text-sm">{idx + 1}</div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {!showResult && userOrder.length > 0 && (
-              <div className="text-xs text-warm-500 mt-2 phone:mt-1">
-                Smelltu á efni til að fjarlægja úr röð
-              </div>
-            )}
-          </div>
-
-          {/* Compound info table. Below sm the molar mass moves under the formula: three
-              columns did not fit 320 px when the formula is CH₃CH₂CH₂CH₃, and the table
-              scrolled with its last badge cut off. */}
-          <div className="mb-6 phone:mb-3 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-warm-100">
-                  <th className="p-2 phone:py-1 text-left">Efni</th>
-                  <th className="hidden sm:table-cell p-2 phone:py-1 text-left">Mólmassi</th>
-                  <th className="p-2 phone:py-1 text-left">IMF</th>
-                </tr>
-              </thead>
-              <tbody>
-                {compoundsShown.map((compound) => (
-                  <tr key={compound.id} className="border-t">
-                    <td className="p-2 phone:py-1 font-bold">
-                      {compound.formula}
-                      <div className="sm:hidden text-xs font-normal text-warm-600 whitespace-nowrap">
-                        M = {formatDecimal(compound.molarMass)} g/mól
-                      </div>
-                    </td>
-                    <td className="hidden sm:table-cell p-2 phone:py-1 whitespace-nowrap">
-                      {formatDecimal(compound.molarMass)} g/mól
-                    </td>
-                    <td className="p-2 phone:py-1">
-                      <div className="flex flex-wrap gap-1">
-                        {compound.imfs.map((imf) => (
-                          <span
-                            key={imf}
-                            className={`px-1 py-0.5 rounded text-xs ${
-                              imf === 'London'
-                                ? 'bg-purple-100 text-purple-700'
-                                : imf === 'Tvískaut'
-                                  ? 'bg-blue-100 text-blue-700'
-                                  : 'bg-red-100 text-red-700'
-                            }`}
-                          >
-                            {imf}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Hint */}
-          {!showResult && !showHint && (
-            <button
-              onClick={handleShowHint}
-              className="text-indigo-600 hover:text-indigo-800 text-sm underline mb-4 pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
-            >
-              Sýna vísbendingu
-            </button>
-          )}
-
-          {showHint && !showResult && (
-            <div
-              ref={hintRef}
-              className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
-            >
-              <span className="font-bold text-yellow-800">Vísbending: </span>
-              <span className="text-yellow-900">{problem.hint}</span>
-            </div>
-          )}
-
-          {/* Athuga and Næsta are separate elements (keyed), never one button relabelled, and
-              Næsta ignores a press within 400 ms of appearing. */}
-          {!showResult ? (
-            <button
-              key="check"
-              ref={checkRef}
-              onClick={checkAnswer}
-              disabled={userOrder.length !== problem.compounds.length}
-              className="w-full bg-indigo-500 hover:bg-indigo-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 rounded-xl"
-            >
-              Athuga röðun
-            </button>
-          ) : (
-            <>
-              {/* The feedback region focus moves to after Athuga (P3). */}
-              <div
-                ref={resultRef}
-                tabIndex={-1}
-                role="group"
-                aria-labelledby="imf-l2-verdict"
-                className={`p-4 rounded-xl mb-4 phone:p-3 phone:mb-3 focus:outline-none ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
-              >
-                <div
-                  id="imf-l2-verdict"
-                  className={`font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-                >
-                  {isCorrect ? 'Rétt röðun!' : 'Ekki rétt röðun'}
+  // What each compound is: its molar mass and the forces between its molecules. Below sm the
+  // molar mass moves into the formula's cell: three columns did not fit 320 px when the
+  // formula is CH₃CH₂CH₂CH₃, and the table scrolled with its last chip cut off. It sits
+  // beside the formula and wraps under a long one, so four compounds, the order and Athuga
+  // fit a 640 px phone together.
+  const table = (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-warm-100">
+            <th className="p-2 phone:py-1 text-left">Efni</th>
+            <th className="hidden sm:table-cell p-2 phone:py-1 text-left">Mólmassi</th>
+            <th className="p-2 phone:py-1 text-left">IMF</th>
+          </tr>
+        </thead>
+        <tbody>
+          {compoundsShown.map((compound) => (
+            <tr key={compound.id} className="border-t">
+              <td className="p-2 phone:py-1 font-bold">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span>{compound.formula}</span>
+                  <span className="sm:hidden text-xs font-normal text-warm-600 whitespace-nowrap">
+                    M = {formatDecimal(compound.molarMass)} g/mól
+                  </span>
                 </div>
-                {!isCorrect && (
-                  <div className="text-sm text-warm-600 mt-2">
-                    Rétt:{' '}
-                    {problem.correctOrder
-                      .map((id) => problem.compounds.find((c) => c.id === id)?.formula)
-                      .join(' → ')}
+              </td>
+              <td className="hidden sm:table-cell p-2 phone:py-1 whitespace-nowrap">
+                {formatDecimal(compound.molarMass)} g/mól
+              </td>
+              <td className="p-2 phone:py-1">
+                <div className="flex flex-wrap gap-1">
+                  {compound.imfs.map((imf) => (
+                    <span key={imf} className={`px-1 py-0.5 rounded text-xs ${forceChip(imf)}`}>
+                      {imf}
+                    </span>
+                  ))}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  // The measured boiling points, drawn once the order is settled: they are the answer to a
+  // boiling-point problem. A grid, so every bar starts at the same x even when one formula
+  // is long. Below lg the temperature sits in its own column: inside a short bar it was
+  // clipped, and '-161°C' read as 'C' on a phone.
+  const bars = settled && problem.property === 'boilingPoint' && (
+    <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 phone:p-3">
+      <div className="font-bold text-blue-900 mb-3 phone:mb-2">Raunveruleg suðumörk</div>
+      <div className="grid grid-cols-[auto_1fr_auto] lg:grid-cols-[minmax(4rem,auto)_1fr] items-center gap-x-3 gap-y-2">
+        {problem.correctOrder.map((id) => {
+          const compound = byId(id)!;
+          // The track runs from −200 °C to 300 °C.
+          const normalized = ((compound.boilingPoint + 200) / 500) * 100;
+          const barWidth = Math.max(5, Math.min(100, normalized));
+          return (
+            <Fragment key={id}>
+              <div className="text-sm font-bold text-warm-700 whitespace-nowrap">
+                {compound.formula}
+              </div>
+              <div className="bg-warm-200 rounded-full h-6 relative overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-blue-500 flex items-center justify-end pr-2"
+                  style={{ width: `${barWidth}%` }}
+                >
+                  <span className="hidden lg:inline text-xs font-bold text-white drop-shadow">
+                    {compound.boilingPoint}°C
+                  </span>
+                </div>
+              </div>
+              <div className="lg:hidden text-xs font-bold text-warm-700 text-right whitespace-nowrap">
+                {compound.boilingPoint}°C
+              </div>
+            </Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  // --- Practice ---
+  return (
+    <div className={PAGE}>
+      <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        {/* A laptop: the compounds and the order | what each compound is, so the action row
+            is on screen with both. */}
+        <div
+          ref={cardRef}
+          className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 ${
+            wide ? 'grid grid-cols-2 gap-6 items-start' : ''
+          }`}
+        >
+          <div>
+            <div className="mb-3 phone:mb-2">
+              <span className="px-3 py-1 rounded-full text-sm font-medium bg-warm-100 text-warm-700 phone:px-2 phone:py-0.5 phone:text-xs">
+                {problem.propertyName}
+              </span>
+            </div>
+
+            <h2
+              ref={questionRef}
+              data-item-start
+              className="text-xl font-bold text-warm-800 mb-4 phone:text-base phone:mb-2"
+            >
+              {problem.question}
+            </h2>
+
+            {/* The compounds still to be placed: a tap moves one to the next free place. */}
+            <div ref={poolRef} className="mb-4 phone:mb-2">
+              <div className="text-sm font-medium text-warm-600 mb-2 phone:mb-1">Tiltæk efni:</div>
+              <div className="flex flex-wrap gap-2 min-h-11">
+                {unplaced.map((compound) => (
+                  <button
+                    key={compound.id}
+                    type="button"
+                    onClick={() => place(compound.id)}
+                    disabled={answered}
+                    className="bg-white border-2 border-warm-300 hover:border-warm-500 px-4 py-2 phone:px-3 phone:py-1.5 rounded-xl transition-colors text-left"
+                  >
+                    <div className="font-bold text-warm-800">{compound.formula}</div>
+                    <div className="text-xs text-warm-600">{compound.name}</div>
+                  </button>
+                ))}
+                {unplaced.length === 0 && (
+                  <div className="text-warm-500 italic text-sm self-center">
+                    Öllum efnum hefur verið raðað
                   </div>
                 )}
-                <p className="text-sm text-warm-700 mt-2">{problem.explanation}</p>
               </div>
+            </div>
 
-              {/* Real boiling point data visualization */}
-              {problem.property === 'boilingPoint' && (
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl mb-4 border border-blue-200 phone:p-3 phone:mb-3">
-                  <div className="font-bold text-indigo-800 mb-3 flex items-center gap-2 phone:mb-2">
-                    <span className="text-lg">📊</span> Raunveruleg suðumörk
-                  </div>
-                  {/* A grid, so every bar starts at the same x even when one formula is long
-                      (CH₃CH₂CH₂CH₃ no longer fits a fixed 4rem label). Below lg the
-                      temperature sits in its own column: inside a short bar it was clipped,
-                      and '-161°C' read as 'C' and '-85°C' as '85°C' on a phone, and '-188°C'
-                      as '8°C' in landscape (740 px), where the track is still only ~550 px. */}
-                  <div className="grid grid-cols-[auto_1fr_auto] lg:grid-cols-[minmax(4rem,auto)_1fr] items-center gap-x-3 gap-y-2">
-                    {problem.correctOrder.map((id, idx) => {
-                      const compound = problem.compounds.find((c) => c.id === id)!;
-                      // Calculate bar width (scale from -200 to 300 for visualization)
-                      const minTemp = -200;
-                      const maxTemp = 300;
-                      const normalized =
-                        ((compound.boilingPoint - minTemp) / (maxTemp - minTemp)) * 100;
-                      const barWidth = Math.max(5, Math.min(100, normalized));
-
-                      return (
-                        <Fragment key={id}>
-                          <div className="text-sm font-bold text-warm-700 whitespace-nowrap">
-                            {compound.formula}
-                          </div>
-                          <div className="bg-warm-200 rounded-full h-6 relative overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 flex items-center justify-end pr-2 ${
-                                idx === 0
-                                  ? 'bg-blue-400'
-                                  : idx === problem.correctOrder.length - 1
-                                    ? 'bg-red-400'
-                                    : 'bg-purple-400'
-                              }`}
-                              style={{ width: `${barWidth}%` }}
-                            >
-                              <span className="hidden lg:inline text-xs font-bold text-white drop-shadow">
-                                {compound.boilingPoint}°C
-                              </span>
-                            </div>
-                          </div>
-                          <div className="lg:hidden text-xs font-bold text-warm-700 text-right whitespace-nowrap">
-                            {compound.boilingPoint}°C
-                          </div>
-                        </Fragment>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-3 text-xs text-warm-500 text-center phone:mt-2">
-                    Blár = lægst | Fjólublár = miðja | Rauður = hæst
-                  </div>
+            {/* The order being built. A placed compound is the student's pick, so it is
+                orange; nothing here is coloured right or wrong. Phones: the places run top to
+                bottom, since three or four side by side are wider than the screen. */}
+            <div
+              ref={slotsRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Röðunin þín"
+              className="mb-4 focus:outline-none phone:mb-3"
+            >
+              <div className="text-sm font-medium text-warm-600 mb-2 phone:mb-1">
+                Röðunin þín (
+                {problem.orderDirection === 'lowestFirst' ? 'lægst → hæst' : 'hæst → lægst'}):
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                {problem.compounds.map((_, idx) => {
+                  const placed = order[idx] ? byId(order[idx]) : undefined;
+                  const slot =
+                    'w-full sm:flex-1 min-h-11 px-3 py-2 phone:py-1.5 rounded-xl border-2 text-center flex items-baseline justify-center gap-2 sm:block';
+                  return placed ? (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={answered}
+                      onClick={() => take(placed.id)}
+                      aria-label={`Fjarlægja ${placed.formula} úr sæti ${idx + 1}`}
+                      className={`${slot} border-kvenno-orange bg-orange-50 text-warm-900 disabled:cursor-default`}
+                    >
+                      <span className="text-xs text-warm-600 sm:block">{idx + 1}.</span>
+                      <span className="font-bold sm:block">{placed.formula}</span>
+                      <span className="text-xs text-warm-600 sm:block">{placed.name}</span>
+                    </button>
+                  ) : (
+                    <div key={idx} className={`${slot} border-dashed border-warm-300`}>
+                      <span className="text-warm-500 text-sm">{idx + 1}.</span>
+                    </div>
+                  );
+                })}
+              </div>
+              {!answered && order.length > 0 && (
+                <div className="text-xs text-warm-600 mt-2 phone:mt-1">
+                  Smelltu á efni til að fjarlægja úr röð
                 </div>
               )}
+            </div>
 
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(nextProblem)}
-                className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-4 px-6 rounded-xl"
+            {!wide && <div className="mb-4 phone:mb-3">{table}</div>}
+
+            {showHint && !answered && (
+              <div
+                ref={hintRef}
+                tabIndex={-1}
+                className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
               >
-                {currentProblem < problems.length - 1 ? 'Næsta verkefni' : 'Ljúka stigi 2'}
-              </button>
-            </>
-          )}
-        </div>
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{problem.hint}</span>
+              </div>
+            )}
 
-        {/* Solubility Prediction Tool */}
-        <div className="mt-8">
-          <SolubilityPrediction />
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={actionsRun}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={complete}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            )}
+
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself. */}
+            {answered && (
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="mb-4 focus:outline-none phone:mb-3"
+              >
+                <FeedbackPanel
+                  feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: false,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
+              </div>
+            )}
+
+            {answered && (
+              <PracticeActions
+                run={actionsRun}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
+            )}
+
+            {!wide && bars && <div className="mt-4 phone:mt-3">{bars}</div>}
+          </div>
+
+          {wide && (
+            <div className="space-y-4">
+              {table}
+              {bars}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { Level1 } from '../components/Level1';
+import { advance, button, setTicks } from './playthrough';
+import { Level1, molecules } from '../components/Level1';
 
 /**
  * Stig 1 draws each molecule with its partial charges and, for a polar one, a dipole arrow.
@@ -78,8 +79,7 @@ clockPastNextGuard();
 describe('Stig 1 molecule drawings', () => {
   it('draws every molecule with the right atom in the middle and the dipole toward δ−', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Hefja æfingar/ }));
+    fireEvent.click(button(container, 'Byrja'));
 
     const seen: string[] = [];
     for (let i = 0; i < 10; i++) {
@@ -117,8 +117,9 @@ describe('Stig 1 molecule drawings', () => {
         expect((atoms[0].x + atoms[1].x) / 2, `${formula}: centred`).toBeCloseTo(mid.x);
       }
 
-      fireEvent.click(view.getByRole('button', { name: /London-dreifikraftar/ }));
-      fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
+      // A right answer settles the molecule, and only then is its polarity drawn.
+      setTicks(container, molecules[i].correctIMFs);
+      fireEvent.click(button(container, 'Athuga'));
       svg = drawing();
       atoms = drawnAtoms(svg);
 
@@ -150,7 +151,7 @@ describe('Stig 1 molecule drawings', () => {
         expect(dipole, `${formula}: no dipole on a nonpolar molecule`).toBeNull();
       }
 
-      if (i < 9) fireEvent.click(view.getByRole('button', { name: 'Næsta sameind' }));
+      if (i < 9) advance(container);
     }
 
     expect(seen).toHaveLength(10);

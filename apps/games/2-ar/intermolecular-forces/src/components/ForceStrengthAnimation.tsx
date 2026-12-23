@@ -57,7 +57,7 @@ const FORCES: ForceData[] = [
     shortName: 'Vetnistengi',
     strength: 8,
     energyRange: [10, 40],
-    color: '#ef4444', // red
+    color: '#14b8a6', // teal: red and green belong to a verdict
     description: 'Sérstakt tvískaut: H bundið við F, O, eða N',
     example: 'H₂O, NH₃, HF',
     icon: '🔗',
@@ -555,7 +555,7 @@ export function ForceStrengthAnimation({
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-red-400">●</span>
+              <span className="text-teal-400">●</span>
               <span>
                 <strong>Vetnistengi</strong> krefst þess að H sé bundið við F, O, eða N
               </span>

@@ -1,9 +1,30 @@
-import { useState, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { shuffleArray, useArmedAfter, useItemTop, useRevealAfterCommit } from '@shared/utils';
+import {
+  choiceReason,
+  FeedbackPanel,
+  HintButton,
+  OptionList,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
+  revealSpan,
+  shuffleArray,
+  useIsPhone,
+  useIsWide,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+} from '@shared/utils';
 
 interface Level3Props {
-  /** How many were answered right, out of how many. A hint never changes it. */
+  /**
+   * Called once, when the result opens: how many of the questions were answered right, out
+   * of how many. A right second try counts. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -15,6 +36,11 @@ interface Challenge {
   scenario: string;
   question: string;
   compounds?: { formula: string; name: string; info: string }[];
+  /**
+   * Each option carries its own reason. A wrong option's reason says what is wrong with it
+   * and no more: it is the whole of a first wrong verdict, and the answer is kept back for
+   * the second try. A right option's reason says why it holds, without the verdict's word.
+   */
   options: { id: string; text: string; correct: boolean; explanation: string }[];
   hint: string;
   conceptNote: string;
@@ -39,13 +65,13 @@ export const challenges: Challenge[] = [
         text: 'Etanól hefur O-H hóp sem myndar vetnistengi',
         correct: true,
         explanation:
-          'Rétt! O-H í etanóli getur gefið OG tekið við vetnistengjum. Dímetýleter (C-O-C) getur aðeins tekið við H-tengi, ekki gefið.',
+          'O-H í etanóli getur gefið OG tekið við vetnistengjum. Dímetýleter (C-O-C) getur aðeins tekið við H-tengi, ekki gefið.',
       },
       {
         id: 'c',
         text: 'Dímetýleter er ólínuleg sameind',
         correct: false,
-        explanation: 'Lögun skiptir minna máli heldur en geta til H-tengja.',
+        explanation: 'Etanól er líka ólínuleg sameind, svo þetta greinir efnin ekki að.',
       },
       {
         id: 'd',
@@ -71,15 +97,14 @@ export const challenges: Challenge[] = [
         id: 'a',
         text: 'Vatn er skautaðra en H₂S',
         correct: false,
-        explanation:
-          'Vatn er skautaðra, en það eitt skýrir ekki 160 °C mun. Munurinn er að vatn myndar vetnistengi og H₂S ekki.',
+        explanation: 'Vatn er skautaðra, en það eitt skýrir ekki 160 °C mun.',
       },
       {
         id: 'b',
         text: 'Vatn myndar vetnistengi en H₂S ekki',
         correct: true,
         explanation:
-          'Rétt! Vetnistengi myndast aðeins þegar H er bundið við F, O eða N. S er ekki nógu rafneikvætt, svo milli H₂S-sameinda eru aðeins tvískauts-tvískauts kraftar og London-kraftar, sem eru mun veikari en vetnistengin í vatni.',
+          'Vetnistengi myndast aðeins þegar H er bundið við F, O eða N. S er ekki nógu rafneikvætt, svo milli H₂S-sameinda eru aðeins tvískauts-tvískauts kraftar og London-kraftar, sem eru mun veikari en vetnistengin í vatni.',
       },
       {
         id: 'c',
@@ -116,8 +141,7 @@ export const challenges: Challenge[] = [
         id: 'b',
         text: 'Vatn hefur 3D net af vetnistengjum',
         correct: true,
-        explanation:
-          'Rétt! Hver vatnssameind getur myndað allt að 4 H-tengi og þetta net veldur seigju.',
+        explanation: 'Hver vatnssameind getur myndað allt að 4 H-tengi og þetta net veldur seigju.',
       },
       {
         id: 'c',
@@ -153,7 +177,7 @@ export const challenges: Challenge[] = [
         text: 'n-Oktan (löng keðja) — meira yfirborðsflatarmál',
         correct: true,
         explanation:
-          'Rétt! Lengri keðjur hafa meira yfirborðsflatarmál → sterkari London-kraftar → hærra suðumark.',
+          'Lengri keðjur hafa meira yfirborðsflatarmál → sterkari London-kraftar → hærra suðumark.',
       },
       {
         id: 'b',
@@ -189,15 +213,14 @@ export const challenges: Challenge[] = [
         id: 'a',
         text: 'Vetnistengi við glerið',
         correct: false,
-        explanation:
-          'Gekkóar loða líka við fleti sem geta ekki myndað vetnistengi. Það eru London-kraftarnir sem duga.',
+        explanation: 'Gekkóar loða líka við fleti sem geta ekki myndað vetnistengi.',
       },
       {
         id: 'b',
         text: 'London-dreifikraftar — milljónir smárra hára',
         correct: true,
         explanation:
-          'Rétt! Fætur þeirra hafa milljónir smárra hára (setae) sem auka yfirborðsflatarmál. Samanlagðir London-kraftar eru nógu sterkir.',
+          'Fætur þeirra hafa milljónir smárra hára (setae) sem auka yfirborðsflatarmál. Samanlagðir London-kraftar eru nógu sterkir.',
       },
       {
         id: 'c',
@@ -230,13 +253,14 @@ export const challenges: Challenge[] = [
         text: 'Ediksýra hefur O-H hóp sem myndar vetnistengi',
         correct: true,
         explanation:
-          'Rétt! Karboxýlsýrur (-COOH) mynda sterk vetnistengi. Aldehýð (-CHO) hefur ekkert H á O.',
+          'Karboxýlsýrur (-COOH) mynda sterk vetnistengi. Aldehýð (-CHO) hefur ekkert H á O.',
       },
       {
         id: 'b',
         text: 'Ediksýra er stærri sameind',
         correct: false,
-        explanation: 'Það er ekki aðalástæðan — H-tengi eru lykilatriði.',
+        explanation:
+          'Stærðarmunurinn er lítill (60 á móti 44 g/mól) og skýrir ekki nærri 100 °C mun á suðumarki.',
       },
       { id: 'c', text: 'Aldehýð brotnar niður', correct: false, explanation: 'Þetta á ekki við.' },
       {
@@ -268,7 +292,7 @@ export const challenges: Challenge[] = [
         text: 'Vetnistengjanetið í ís er opnara og minna þétt',
         correct: true,
         explanation:
-          'Rétt! Í ís myndar hver sameind 4 H-tengi í föstu sexhyrningamynstri. Þetta skapar „eyður" og minnkar eðlismassa.',
+          'Í ís myndar hver sameind 4 H-tengi í föstu sexhyrningamynstri. Þetta skapar „eyður" og minnkar eðlismassa.',
       },
       {
         id: 'c',
@@ -299,14 +323,15 @@ export const challenges: Challenge[] = [
         id: 'a',
         text: 'Vatn — vetnistengi',
         correct: false,
-        explanation: 'Vatn er seigt, en jurtaolía er seigari.',
+        explanation:
+          'Vetnistengin gera vatn seigara en marga vökva, en sameindir þess eru mjög litlar.',
       },
       {
         id: 'b',
         text: 'Jurtaolía — mjög langar keðjur með miklu yfirborði',
         correct: true,
         explanation:
-          'Rétt! Jurtaolíur hafa risastórar sameindir (600-900 g/mól) með langar feitukeðjur → gríðarlega sterkir London-kraftar.',
+          'Jurtaolíur hafa risastórar sameindir (600-900 g/mól) með langar feitukeðjur → gríðarlega sterkir London-kraftar.',
       },
       {
         id: 'c',
@@ -337,7 +362,7 @@ export const challenges: Challenge[] = [
         text: 'Vatnssameindir á yfirborðinu eru dregnar inn á við af H-tengjum',
         correct: true,
         explanation:
-          'Rétt! Sameindir á yfirborðinu hafa færri nágranna til að mynda H-tengi við → þær eru dregnar inn á við. Þetta skapar „húð" sem vill lágmarka flatarmál = kúla.',
+          'Sameindir á yfirborðinu hafa færri nágranna til að mynda H-tengi við → þær eru dregnar inn á við. Þetta skapar „húð" sem vill lágmarka flatarmál = kúla.',
       },
       {
         id: 'b',
@@ -356,7 +381,7 @@ export const challenges: Challenge[] = [
         text: 'Sápan límir vatnssameindirnar saman',
         correct: false,
         explanation:
-          'Sápa myndar ekki tengi milli vatnssameinda; hún minnkar raunar yfirborðsspennu vatns. Krafturinn sem togar yfirborðið saman er aðdráttur vetnistengja, sem er rafstöðukraftur.',
+          'Sápa myndar ekki tengi milli vatnssameinda; hún minnkar raunar yfirborðsspennu vatns.',
       },
     ],
     hint: 'Sameindir á yfirborðinu hafa færri nágranna til að mynda H-tengi við...',
@@ -375,7 +400,7 @@ export const challenges: Challenge[] = [
         text: 'HF getur aðeins myndað 2 H-tengi, vatn getur myndað 4',
         correct: true,
         explanation:
-          'Rétt! HF hefur aðeins eitt H og eitt F → hámark 2 H-tengi. H₂O hefur 2 H og 2 stök pör → allt að 4 H-tengi.',
+          'HF hefur aðeins eitt H og eitt F → hámark 2 H-tengi. H₂O hefur 2 H og 2 stök pör → allt að 4 H-tengi.',
       },
       {
         id: 'b',
@@ -402,288 +427,313 @@ export const challenges: Challenge[] = [
   },
 ];
 
+/** The section's name: on its menu card and in its bar. */
+export const LEVEL3_TITLE = 'Stig 3: Flókin greining';
+
+/** The kind of question, said in a grey chip: green and red belong to the verdict. */
+const TYPE_LABEL: Record<Challenge['type'], string> = {
+  comparison: 'Samanburður',
+  real_world: 'Raunheimur',
+  anomaly: 'Óvenjulegur eiginleiki',
+  multi_factor: 'Margir þættir',
+};
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const [showConcept, setShowConcept] = useState(false);
-  // Right answers, counted (mobile-pass decisions 1 (b) and 2 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
+  const phone = useIsPhone();
+  const wide = useIsWide();
 
-  const challenge = challenges[currentChallenge];
+  const challenge = challenges[index];
 
-  // Shuffle options for current challenge - memoize to keep stable during challenge
-  const shuffledOptions = useMemo(() => {
-    const shuffled = shuffleArray(challenge.options);
-    // Assign new sequential IDs (a, b, c, d) after shuffling
-    return shuffled.map((opt, idx) => ({
-      ...opt,
-      id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when challenge index changes
-  }, [currentChallenge, challenge.options]);
+  // The data lists the answer first or second in every question, so the options are shuffled
+  // once per question and hold still while the student answers. Each option's own `correct`
+  // flag travels with it.
+  const options = useMemo(
+    () => shuffleArray(challenges[index].options),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+    [index, round]
+  );
+  const picked = options.find((option) => option.id === selected);
+  // The verdict on screen is the last one for this question: what names the answer may show.
+  const settled = answered && (run.isRight || run.showAnswer);
 
-  // Each new question brings the card's top back on a phone and focuses its title.
-  const cardRef = useItemTop<HTMLDivElement>(currentChallenge);
+  // A screen swap (the questions, the result, a new run) starts at the top with the section's
+  // name focused. Each new question brings the card's top back and focuses its title.
+  useScreenTop(done ? 'done' : `play-${round}`, { anyWidth: true });
+  // On a phone the card's top comes back in one jump, so the reveal below measures the page
+  // where it has come to rest and not half-way through a smooth scroll.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const scenarioRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  const selectedIndex = shuffledOptions.findIndex((o) => o.id === selectedOption);
-  // After Athuga: the question through Næsta if it fits (else the chosen option with the
-  // explanation it then shows, else the verdict at the top), and focus on the verdict, not on
-  // Næsta, so a second Enter lands on nothing (design P3).
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [
-      questionRef.current,
-      selectedIndex < 0 ? null : (optionsRef.current?.children[selectedIndex] ?? null),
-      resultRef.current,
-    ],
-    focus: resultRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta, which renders in its place.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showResult}`);
-  // Opening the hint replaces its link with the hint, which pushed Athuga below a phone's
-  // screen and dropped focus to <body> with the link: bring the hint through Athuga into
-  // view on a phone, and move focus to the hint (design §3, hints).
   const hintRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: checkRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the question through Næsta if it fits, else the verdict at the top, and
+  // focus on the verdict, never on Næsta, so a second Enter lands on nothing (design P3).
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [questionRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away and clears the wrong choice: focus returns to the
+  // options, and the scenario shows again above them when the card fits with Athuga.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [cardRef.current, titleRef.current, questionRef.current],
+      focus: optionsRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens above the action row and pushes Athuga down: keep the hint and the button
+  // on screen together, and focus the hint (the hint button has unmounted).
+  useRevealAfterCommit(
+    hintAsked,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current, hintRef.current],
+      focus: hintRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  const checkAnswer = () => {
-    const selected = shuffledOptions.find((opt) => opt.id === selectedOption);
-    const correct = selected?.correct ?? false;
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
+  // Each question, on a phone: the page moves just far enough to show Athuga with the whole
+  // card above it when that fits, and else with the card from its title down. When neither
+  // fits, the card stays where it is: the scenario is read before the question, so it is
+  // never scrolled away to show the button.
+  useEffect(() => {
+    if (!done) revealSpan(checkRef.current, [cardRef.current, titleRef.current]);
+  }, [round, done, index, cardRef]);
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const handleCheck = () => {
+    if (answered || !picked) return;
+    run.check(picked.correct);
+  };
+  const handleRetry = () => {
+    setSelected(null);
+    setRetrying(true);
+    setHintAsked(false);
+    run.retry();
+  };
+  const clearItem = () => {
+    setSelected(null);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const nextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setSelectedOption(null);
-      setShowResult(false);
-      setShowHint(false);
-      setShowConcept(false);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
-  };
-
-  const handleShowHint = () => {
-    setShowHint(true);
-  };
-
-  const isCorrect = showResult && shuffledOptions.find((o) => o.id === selectedOption)?.correct;
-
-  const getTypeBadge = (type: string) => {
-    switch (type) {
-      case 'comparison':
-        return { bg: 'bg-blue-100', text: 'text-blue-800', label: 'Samanburður' };
-      case 'real_world':
-        return { bg: 'bg-green-100', text: 'text-green-800', label: 'Raunheimur' };
-      case 'anomaly':
-        return { bg: 'bg-purple-100', text: 'text-purple-800', label: 'Óvenjulegur eiginleiki' };
-      case 'multi_factor':
-        return { bg: 'bg-orange-100', text: 'text-orange-800', label: 'Margir þættir' };
-      default:
-        return { bg: 'bg-warm-100', text: 'text-warm-800', label: type };
-    }
-  };
-
-  const badge = getTypeBadge(challenge.type);
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        {/* On a phone the row is one line tall (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5 phone:shrink-0"
-          >
-            ← Til baka
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Spurning {currentChallenge + 1} af {challenges.length}
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-indigo-500 h-2 phone:h-1.5 rounded-full transition-all"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL3_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
           />
         </div>
+      </div>
+    );
+  }
 
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          {/* Type badge and title. On a phone the badge runs inline before the title, which
-              wraps after it. The wrapper is a plain block, so desktop margins are unchanged. */}
-          <div className="phone:mb-3">
-            <div className="mb-4 phone:inline phone:mr-2">
-              <span
-                className={`inline-block px-3 py-1 rounded-full text-sm font-medium phone:px-2 phone:py-0.5 ${badge.bg} ${badge.text}`}
-              >
-                {badge.label}
+  // The idea the question rests on. It names the answer, so it waits for the last verdict.
+  // On a laptop it sits under the scenario, beside the verdict; in one column it follows the
+  // action row, so Næsta stays with the verdict.
+  const afterword = settled && (
+    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 phone:p-3">
+      <div className="font-bold text-blue-900 text-sm mb-1">Dýpri skilningur</div>
+      <p className="text-blue-900 text-sm">{challenge.conceptNote}</p>
+    </div>
+  );
+
+  // --- Practice ---
+  return (
+    <div className={PAGE}>
+      <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL3_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        {/* A laptop, and a phone on its side: the scenario | the question, the options, the
+            verdict and the action row, so the row is on screen with what it is about. */}
+        <div
+          ref={cardRef}
+          className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 ${
+            wide
+              ? 'grid grid-cols-2 gap-6 items-start'
+              : 'phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:items-start'
+          }`}
+        >
+          <div>
+            {/* The kind of question and its title. On a phone the chip runs inline before the
+                title, which wraps after it. */}
+            <div className="mb-4 phone:mb-2">
+              <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-warm-100 text-warm-700 mr-2 phone:px-2 phone:py-0.5 phone:text-xs">
+                {TYPE_LABEL[challenge.type]}
               </span>
-            </div>
-
-            <h2
-              data-item-start
-              className="text-xl font-bold text-warm-800 mb-4 phone:inline phone:text-lg"
-            >
-              {challenge.title}
-            </h2>
-          </div>
-
-          {/* Scenario */}
-          <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
-            <p className="text-warm-700">{challenge.scenario}</p>
-          </div>
-
-          {/* Compounds comparison if available */}
-          {challenge.compounds && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 phone:mb-3">
-              {challenge.compounds.map((compound) => (
-                <div
-                  key={compound.formula}
-                  className="bg-warm-900 px-2 py-3 sm:p-4 phone:py-2 rounded-xl text-center min-w-0"
-                >
-                  {/* Sized to fit a phone column whole: CH₃CH₂OH must not break mid-formula. */}
-                  <div className="text-lg sm:text-xl font-bold text-white">{compound.formula}</div>
-                  <div className="text-warm-400 text-sm">{compound.name}</div>
-                  <div className="text-indigo-400 text-sm mt-1">{compound.info}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Question */}
-          <p
-            ref={questionRef}
-            className="text-warm-800 text-lg font-medium mb-6 phone:text-base phone:mb-3"
-          >
-            {challenge.question}
-          </p>
-
-          {/* Options */}
-          <div ref={optionsRef} className="space-y-3 mb-6 phone:space-y-2 phone:mb-3">
-            {shuffledOptions.map((option) => (
-              <button
-                key={option.id}
-                onClick={() => !showResult && setSelectedOption(option.id)}
-                disabled={showResult}
-                className={`w-full p-4 phone:p-3 rounded-xl border-2 text-left transition-all ${
-                  showResult
-                    ? option.correct
-                      ? 'border-green-500 bg-green-50'
-                      : selectedOption === option.id
-                        ? 'border-red-500 bg-red-50'
-                        : 'border-warm-200 opacity-50'
-                    : selectedOption === option.id
-                      ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
-                      : 'border-warm-300 hover:border-indigo-300'
-                }`}
+              <h2
+                ref={titleRef}
+                data-item-start
+                className="text-xl font-bold text-warm-800 mt-3 phone:inline phone:text-lg phone:mt-0"
               >
-                <div className="flex items-start gap-3">
-                  <span className="font-bold text-warm-500">{option.id}.</span>
-                  <span className="flex-1">{option.text}</span>
-                </div>
-                {showResult && selectedOption === option.id && (
+                {challenge.title}
+              </h2>
+            </div>
+
+            <div
+              ref={scenarioRef}
+              className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-2.5 phone:mb-2"
+            >
+              <p className="text-warm-700 phone:text-sm">{challenge.scenario}</p>
+            </div>
+
+            {challenge.compounds && (
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 phone:mb-2">
+                {challenge.compounds.map((compound) => (
                   <div
-                    className={`mt-2 text-sm ${option.correct ? 'text-green-700' : 'text-red-700'}`}
+                    key={compound.formula}
+                    className="bg-warm-900 px-2 py-3 sm:p-4 phone:py-1.5 rounded-xl text-center min-w-0"
                   >
-                    {option.explanation}
+                    {/* Sized to fit a phone column whole: CH₃CH₂OH must not break mid-formula. */}
+                    <div className="text-lg sm:text-xl font-bold text-white">
+                      {compound.formula}
+                    </div>
+                    <div className="text-warm-400 text-sm">{compound.name}</div>
+                    <div className="text-teal-300 text-sm mt-1 phone:mt-0">{compound.info}</div>
                   </div>
-                )}
-              </button>
-            ))}
+                ))}
+              </div>
+            )}
+
+            {wide && afterword}
           </div>
 
-          {/* Hint */}
-          {!showResult && !showHint && (
-            <button
-              onClick={handleShowHint}
-              className="text-indigo-600 hover:text-indigo-800 text-sm underline mb-4 pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
+          <div>
+            <p
+              ref={questionRef}
+              className="text-warm-800 text-lg font-medium mb-4 phone:text-base phone:mb-2"
             >
-              Sýna vísbendingu
-            </button>
-          )}
+              {challenge.question}
+            </p>
 
-          {showHint && !showResult && (
-            <div
-              ref={hintRef}
-              className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
-            >
-              <span className="font-bold text-yellow-800">Vísbending: </span>
-              <span className="text-yellow-900">{challenge.hint}</span>
-            </div>
-          )}
+            <OptionList
+              options={options.map((option) => ({ id: option.id, label: option.text }))}
+              label={challenge.question}
+              selected={selected}
+              onSelect={setSelected}
+              disabled={answered}
+              groupRef={optionsRef}
+              className="mb-4 phone:mb-2"
+            />
 
-          {/* Check / Next buttons. Athuga and Næsta are separate elements (keyed), never one
-              button relabelled, and Næsta ignores a press within 400 ms of appearing. */}
-          {!showResult ? (
-            <button
-              key="check"
-              ref={checkRef}
-              onClick={checkAnswer}
-              disabled={!selectedOption}
-              className="w-full bg-indigo-500 hover:bg-indigo-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 rounded-xl"
-            >
-              Athuga svar
-            </button>
-          ) : (
-            <>
-              {/* The feedback region focus moves to after Athuga (P3). */}
+            {showHint && !answered && (
               <div
-                ref={resultRef}
+                ref={hintRef}
+                tabIndex={-1}
+                className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
+              >
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{challenge.hint}</span>
+              </div>
+            )}
+
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={selected !== null}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            )}
+
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself; under it is the chosen option's own reason, and the
+                answer only after a second wrong try. */}
+            {answered && (
+              <div
+                ref={feedbackRef}
                 tabIndex={-1}
                 role="group"
-                aria-labelledby="imf-l3-verdict"
-                className={`p-4 rounded-xl mb-4 phone:p-3 phone:mb-3 focus:outline-none ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
+                aria-label="Niðurstaða"
+                className="mb-4 focus:outline-none phone:mb-3"
               >
-                <div
-                  id="imf-l3-verdict"
-                  className={`font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-                >
-                  {isCorrect ? 'Rétt!' : 'Rangt'}
-                </div>
+                <FeedbackPanel
+                  feedback={{
+                    isCorrect: run.isRight,
+                    explanation: picked ? choiceReason(picked, options, run.showAnswer) : '',
+                  }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: false,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
               </div>
+            )}
 
-              {/* Concept toggle */}
-              <button
-                onClick={() => setShowConcept(!showConcept)}
-                className="w-full text-left p-4 phone:p-3 bg-purple-50 rounded-xl mb-4 phone:mb-3 hover:bg-purple-100"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-purple-800">💡 Dýpri skilningur</span>
-                  <span className="text-purple-600">{showConcept ? '▲' : '▼'}</span>
-                </div>
-              </button>
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
+            )}
 
-              {showConcept && (
-                <div className="bg-purple-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3 border border-purple-200">
-                  <p className="text-purple-900 text-sm">{challenge.conceptNote}</p>
-                </div>
-              )}
-
-              <button
-                key="next"
-                ref={nextRef}
-                onClick={armed(nextChallenge)}
-                className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-4 px-6 rounded-xl"
-              >
-                {currentChallenge < challenges.length - 1 ? 'Næsta spurning' : 'Ljúka stigi 3'}
-              </button>
-            </>
-          )}
+            {!wide && afterword && <div className="mt-4 phone:mt-3">{afterword}</div>}
+          </div>
         </div>
       </div>
     </div>

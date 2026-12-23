@@ -1,58 +1,101 @@
 # Millisameindakraftar
 
-Chain position 4 of 8 in Year 2, between VSEPR and Lögmál Hess. The game teaches the three
-intermolecular forces the textbook names — London-kraftar, tvískauts-tvískauts kraftar and
-vetnistengi — how to tell which act in a molecule, and how their strength orders boiling point,
-vapour pressure, viscosity and surface tension (Brown et al., ch. 11, as the menu says).
+Last of the eight Year 2 games in the order the course teaches (`Námsleiðin`), after
+VSEPR-rúmfræði. The game teaches the three intermolecular forces the textbook names —
+London-kraftar, tvískauts-tvískauts kraftar and vetnistengi — how to tell which act in a
+molecule, and how their strength orders boiling point, vapour pressure, viscosity and surface
+tension. The menu cites `Kafli 10 — Efnafræði 2e`.
 
 It is one of the three Three.js games, with `2-ar/lewis-structures` and `2-ar/vsepr-geometry`:
 Stig 1 can show each molecule in 3D. See [Three.js](#threejs) below before touching the build.
 
 ## Structure
 
-Three levels, none gated. The menu opens with a teaching card and a reference table of the three
-forces; the closing screen ("Þú hefur lokið öllum stigum!") opens only once all three levels are
-done.
+Seven `MenuCard`s, none gated. Every section opens with a `SectionBar`; the five that count end
+on the shared `ResultScreen` (`N af M rétt`) and show their best count on the card. Progress
+lives under the localStorage key `imf-progress`; a level saved in points before counts were kept
+shows `Lokið`.
 
-| Stig | Menu name                        | What it asks                                                                                                                                     |
-| ---- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1    | `Stig 1: Greina IMF tegundir`    | A teaching page (the three forces, then the interactive `ForceStrengthAnimation`), then 10 molecules: tick every force present, exact set        |
-| 2    | `Stig 2: Raða eftir eiginleikum` | 10 rankings, low to high: 7 by boiling point, one each by vapour pressure, viscosity and surface tension; 2 to 4 compounds each, exact order     |
-| 3    | `Stig 3: Flókin greining`        | 10 four-option scenarios (3 comparisons, 3 real-world, 2 anomalies, 2 multi-factor), each with a `Dýpri skilningur` note to open after answering |
+| Card                             | Kind                  | What it holds                                                                             |
+| -------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
+| `Nærmynd`                        | explore, never marked | The vapour above five liquids, molecule by molecule (below)                               |
+| `Leysni`                         | predictions           | Six fixed predictions: does this dissolve in water, or in hexane? Marked `Lokið` when run |
+| `Stig 1: Greina IMF tegundir`    | level, 10 molecules   | A teaching page, then: tick every force that acts in the molecule                         |
+| `Stig 2: Raða eftir eiginleikum` | level, 10 rankings    | 7 by boiling point, one each by vapour pressure, viscosity and surface tension            |
+| `Stig 3: Flókin greining`        | level, 10 scenarios   | 3 comparisons, 3 real-world, 2 anomalies, 2 multi-factor, four options each               |
+| `Fasabreytingar og fasarit`      | `Æfing`, 10 items     | Heating curves, heats of fusion and vaporisation, the phase diagram (below)               |
+| `Samþynningareiginleikar`        | `Æfing`, 10 items     | Raoult's law, boiling and freezing points, osmosis (below)                                |
 
-The closing screen titles the levels differently (`Stig 1: Tegundir`, `Stig 2: Röðun`,
-`Stig 3: Greining`).
-
-Below the Stig 2 rankings sits a "Leysni: „Líkt leysist í líku"" tool: six solutes against water
-and hexane, a yes/no prediction, and a verdict 1,5 s later. It keeps its own `n/m rétt` and is
-labelled as not counting towards the level.
-
-- **No numeric input anywhere.** Stig 1 toggles force buttons, Stig 2 builds the order by tapping
-  compounds out of a pool (`Tiltæk efni:`), Stig 3 picks one option; each is checked with Athuga.
-- **The menu shows `N af M rétt`** per level, the best run kept (`applyLevelResult` in
-  `src/App.tsx`); a level saved in points before mobile-pass decision 1 (b) shows `Lokið`. There is
-  no retry, so a right answer is a right first answer. Progress lives under the localStorage key
-  `imf-progress`.
-- **Level 3 is one of the platform's gold-standard levels** (real-world scenarios, CLAUDE.md):
-  geckos on glass, ice floating, soap bubbles, ethanol against dimethyl ether, HF against H₂O.
+- **Stig 1** (`components/Level1.tsx`) opens on its teaching page: what the three forces are
+  (the card that used to stand on the menu), then the interactive `ForceStrengthAnimation`.
+  `Byrja` starts the molecules. Each is a card with the molecule drawn in 2D or 3D and its molar
+  mass, three tick boxes (the shared `OptionList` with `multiple`), one `Vísbending` and `Athuga`.
+- **Stig 2** (`components/Level2.tsx`) builds an order by tapping compounds out of a pool
+  (`Tiltæk efni:`) into numbered places; a table under the places gives each compound's formula
+  and molar mass. Pool and table are shuffled per problem and grading compares ids.
+- **Stig 3** (`components/Level3.tsx`) is one choice of four per scenario, shuffled, through the
+  shared `OptionList`. It is one of the platform's gold-standard levels (real-world scenarios,
+  CLAUDE.md): geckos on glass, ice floating, soap bubbles, ethanol against dimethyl ether, HF
+  against H₂O.
+- **Leysni** (`components/LeysniScreen.tsx`) is the standard's prediction: `Spá`, `Sjá hvað
+gerist`, the beaker, `Spáin stóðst` or `Spáin stóðst ekki`, `Áfram`. Nothing is counted and
+  nothing is red.
+- **The two practices** share `components/PracticeSection.tsx`: a teaching page with a
+  `Kannaðu` widget, `Byrja`, then ten items, a number to type or a choice.
 
 ## What matters before touching it
+
+**One interface with every other game (`docs/game-ux-standard.md`, 2026-12-22).**
+
+- **The words and parts are the shared ones.** `Athuga`, `Næsta`, `Reyna aftur`, `Vísbending`,
+  `Byrja`, `Áfram` and `Sjá niðurstöður` come from `PracticeActions`, `ActionButton` and
+  `HintButton`; `packages/shared/i18n/__tests__/ux-standard.test.ts` lists the game in `ALIGNED`
+  and fails on a hand-written one. The game's own controls keep their words, in grey: the 2D/3D
+  toggle, the pool, the force picker on the teaching page, Nærmynd's `Fyrra skref`.
+- **A first wrong try says what is wrong and keeps the answer back; a right second try counts; a
+  second wrong try prints the answer.** What the first verdict says, per section
+  (`utils/slips.ts`, with `slips.test.ts` holding each sentence true and free of the key):
+  - Stig 1 names the rule a wrong tick breaks (hydrogen bonds without an H on F, O or N; a
+    dipole force in a non-polar molecule; London forces left out) and, if a force is missing,
+    says only that something is missing. **It gives no count**, against the standard's wording
+    for tick boxes: with three forces, "one is missing" is the answer. The ticks stay.
+  - Stig 2 says how many compounds stand in the right place, then the problem's hint. The order
+    stays; `Reyna aftur` lets the student move compounds. The one problem with two compounds has
+    one try, as a two-option item has.
+  - Stig 3 gives the chosen option's own reason, which never names the right option; the pick
+    is cleared on `Reyna aftur`.
+  - A typed number in the practices gets its named slip (a plateau left out, J for kJ, the
+    change given as the point, a forgotten van 't Hoff factor, …) or else the method, never the
+    number. Text that is no number is asked for again in a `role="alert"` line and uses no try.
+- **What draws the answer waits for the settled verdict:** Stig 1's polarity and H-bond badges,
+  δ labels, dipole arrow and misconception note (decision 72 kept, moved from "after the check"
+  to "after the last check"); Stig 2's boiling-point bars; Stig 3's `Dýpri skilningur`; the
+  worked calculation in the practices.
+- **Green and red only in the verdict panel.** The hydrogen bond, red until this pass, is teal
+  on the teaching page, in the animation and on the menu's reference table. The strength chips
+  (`veikur`, `sterkastur`) left the answer controls: they ranked the forces beside the question.
+- **`Leysni` is a section of its own.** It was a free pick of twelve solute and solvent pairs
+  under Stig 2's rankings, with its own `n/m rétt`. It is now six fixed predictions
+  (`PREDICTIONS` in `LeysniScreen.tsx`: salt, oil and ammonia in water; iodine, sugar and
+  ethanol in hexane), never counted, and the card shows `Lokið`.
+- **No "all done" screen.** `Þú hefur lokið öllum stigum!` went with the standard; the menu
+  shows `N af 3 stigum lokið` and each card its own count.
+- **Enter in a typed field presses `Athuga` itself** (`PracticeSection.tsx`), so the button's
+  guard against a double press after `Reyna aftur` and `Næsta` covers the keyboard: a double
+  Enter cannot spend the second try. `phone-scroll.test.tsx` holds it.
 
 **Nothing shown before the answer decides it.**
 
 - **Stig 1's badges and drawing (decision 72, 2026-10-01).** Polarity plus an H bonded to F, O or N
-  fully decides which forces act, and the card used to print both beside the question: a
-  `Skautuð`/`Óskautuð` badge, an `H-F/O/N tengi` badge, δ labels and the dipole arrow only on polar
-  molecules, and a hint that mentioned H–F/O/N only where it applied. All of them now wait for the
-  check, and the hint is one text for every molecule. The shape, in 2D and 3D, and the molar mass
-  stay as the route to the answer. `answer-cues.test.tsx` holds it.
+  fully decides which forces act, and the card used to print both beside the question. All of
+  them wait for the settled verdict, and the hint is one text for every molecule. The shape, in
+  2D and 3D, and the molar mass stay as the route to the answer. `answer-cues.test.tsx` holds it.
 - **Stig 2's pool order.** On problems 4, 5, 8, 9 and 10 the data order is the answer, so tapping
-  the pool top to bottom was right on half the level. The pool and the table under the slots are
-  now shuffled per problem (`shuffleArray`, memoised on the problem), and grading compares the
+  the pool top to bottom was right on half the level. The pool and the table under the places
+  are shuffled per problem (`shuffleArray`, memoised on the problem), and grading compares the
   compounds' ids, not positions. `pool-order.test.tsx` fails against no shuffle and against a
   shuffle that graded positions.
-- **Stig 3's options are shuffled** and relettered a–d by position; grading reads the shuffled
-  array, so the letter clicked still finds its option (`checkAnswer` in `Level3.tsx`).
+- **Stig 3's options are shuffled** per scenario; grading reads the option picked, not its place.
 
 **The drawing has to teach the right chemistry.** The dipole arrow pointed at the δ+ end on every
 polar molecule, and the layout put the first-listed atom in the middle (CO₂ as C=O=O, HCl with the
@@ -69,18 +112,16 @@ shows (`explanations-match-data.test.ts`; problem 2 once contradicted its own ta
 
 **No score, and hints cost nothing.** A right answer was worth 15 points unaided and 8 after the
 hint in Stig 1 and 2, 12 against 6 in Stig 3. The charge went on 2026-10-01 (PR #79) and the points
-with decision 1 (b) on 2026-10-03 (PR #85). `hint-cost.test.tsx` answers right after the hint; `right-count.test.tsx`
-plays each level with and without hints and requires the same count, and no `N stig` on screen.
-
-**The closing screen waits for all three levels.** Finishing Stig 3 first used to open
-"Þú hefur lokið öllum stigum!" over two levels never started; `completion-screen.test.tsx`.
+with decision 1 (b) on 2026-10-03 (PR #85). `hint-cost.test.tsx` plays each level with the hint
+open and requires the same count; `level-results.test.tsx` holds the shared result screen, the
+counts on the menu cards, the best run kept and old points shown as `Lokið`.
 
 **Text: Icelandic, governed terms, a decimal comma.** `icelandic-text.test.tsx` scans the source and
-renders each level. What it holds:
+plays every section through, right answers and two wrong tries. What it holds:
 
 - **Molar masses and energy ranges print with a comma** (HCl's `36,5`, London's `0,05 - 40 kJ/mól`),
-  through `formatDecimal`; the rendered text of Stig 1, Stig 2 and the force panel may not contain
-  a digit, a full stop and a digit.
+  through `formatDecimal`; no section's rendered text may contain a digit, a full stop and a
+  digit.
 - **No English**: the forces carried English subtitles, and an undefined English acronym for the
   dispersion force appeared once.
 - **HCl and HF are `Vetnisklóríð` and `Vetnisflúoríð`** (decision 14, 2026-10-02): the game had
@@ -90,7 +131,7 @@ renders each level. What it holds:
   `tvískaut` for dipole, `tengi` for a chemical bond, `skautunarhæfni`, `eðlismassi`, `jónaefni`,
   and the masculine `leysir` for a solvent, among its 32 banned patterns.
 - **Platform rows that swept this game** (`governed-terms.test.ts`): `London-kraftar` and
-  `London-dreifikraftar` hyphenated (decision 74, about 15 sites; the bare chip label `London`
+  `London-dreifikraftar` hyphenated (decision 74, about 15 sites; the bare label `London`
   stays), `ferflötungur` (decision 124), `stök pör` for lone pairs, and `leysni`, which replaced a
   `Leysanleiki` label in the solubility tool.
 
@@ -101,11 +142,31 @@ challenge 3's "water is heavier" distractor now talks about the mass of a molecu
 water is denser than the acetone and petrol the scenario names
 (`water-lighter-per-molecule.test.ts`).
 
-**Phone layout.** The force drawing lays itself out at the container's width below 380 units rather
-than scaling its labels down (`force-strength-layout.test.tsx`); Stig 2's boiling-point bars print
-each temperature outside the clipping bar, which had cut CH₄'s minus sign off
-(`boiling-point-labels.test.tsx`); screen swaps, Næsta and the solubility verdict go through the
-shared reveal helpers (`phone-scroll.test.tsx`, `solubility-result-scroll.test.tsx`).
+**Phone and laptop layout.** The force drawing lays itself out at the container's width below
+380 units rather than scaling its labels down (`force-strength-layout.test.tsx`); Stig 2's
+boiling-point bars print each temperature outside the clipping bar, which had cut CH₄'s minus
+sign off (`boiling-point-labels.test.tsx`). Every section opens at the top of the page with its
+`SectionBar` title focused, at every width; a new item arrives with its start and `Athuga` on
+screen, and a verdict with `Næsta` (`phone-scroll.test.tsx`, and the loops recorded in
+`e2e/mobile-game-screens.ts`). Measured item by item on 2026-12-22:
+
+- **360 by 640 and 390 by 664:** every item of every section fits with its button. Stig 2's
+  table prints the molar mass beside the formula on a phone for that.
+- **375 by 548 (the small iPhone):** the practices and Leysni fit. In the three levels the
+  tallest items do not: three molecules of Stig 1 (CH₄, CCl₄, CHCl₃) open with the top of the
+  drawing up to 91 px above the screen, and four rankings of Stig 2 and two scenarios of Stig 3
+  leave `Athuga` up to 70 px under it. Their loops are recorded for the two ordinary phones
+  and landscape, with the reason beside each.
+- **In the build server's font**, which is wider, Stig 3's first scenario was 98 px taller and
+  lost `Athuga` at 360 by 640: the card is tighter on a phone for that, and its reveal falls
+  back to the card from its title down. Measure in both fonts
+  (`FONTCONFIG_FILE=/tmp/fc-ci/fonts.conf`, memory note `local-e2e-in-cloud`).
+- **`Reyna aftur` in Stig 1 returns the page to where the molecule arrived** (the card's top,
+  then down by the least that shows `Athuga`); left alone the page rested at its foot with the
+  drawing above the screen.
+- **On a laptop** (1366 by 657 and 1440 by 789, every item measured) the molecule, the places
+  and the scenario sit beside their controls (`useIsWide`), and each item has its button and
+  its verdict on screen.
 
 **`ForceStrengthAnimation`'s SVG carries `data-live`**, since it moves on every frame;
 `scripts/desktop-compare.mjs` masks it. Keep the mark if the drawing is replaced.
@@ -141,20 +202,29 @@ wording for both devices, in all three 3D games).
 ## Layout
 
 ```
-src/App.tsx                              menu, closing screen, progress (localStorage key imf-progress)
+src/App.tsx                              menu (MenuCards), progress (localStorage key imf-progress)
 src/main.tsx, src/styles.css
-src/components/Level1.tsx                Stig 1: IMF_TYPES, the 10 molecules, 2D/3D view
-src/components/Level2.tsx                Stig 2: the 10 ranking problems, SolubilityPrediction below
-src/components/Level3.tsx                Stig 3: the 10 challenges
+src/components/Level1.tsx                Stig 1: teaching page, the 10 molecules, 2D/3D view
+src/components/Level2.tsx                Stig 2: the 10 ranking problems
+src/components/Level3.tsx                Stig 3: the 10 scenarios
+src/components/LeysniScreen.tsx          Leysni: six predictions, PREDICTIONS
+src/components/NaermyndScreen.tsx        Nærmynd, with data/naermynd-steps.tsx, engine/naermynd.ts
+src/components/PracticeSection.tsx       the practice loop the two Æfing cards share
+src/components/FasarScreen.tsx           Fasabreytingar og fasarit: data/fasar.ts, engine/fasar.ts
+src/components/LausnirScreen.tsx         Samþynningareiginleikar: data/lausnir.ts, engine/lausnir.ts
 src/components/ForceStrengthAnimation.tsx  Stig 1's animated force comparison (data-live)
-src/components/SolubilityPrediction.tsx  the "Líkt leysist í líku" tool under Stig 2
+src/data/vapour-pressure.ts              the book's vapour pressures for Nærmynd
 src/utils/imfConverter.ts                Stig 1 molecule data → AnimatedMolecule, dipole derived
-src/__tests__/                           answer-cues, pool-order, molecule-drawing, imfConverter,
-                                         misconception, explanations-match-data, challenge-names,
-                                         water-lighter-per-molecule, hint-cost, right-count,
-                                         completion-screen, icelandic-text, force-strength-layout,
-                                         boiling-point-labels, phone-scroll,
-                                         solubility-result-scroll; next-guard-clock.ts is a helper
+src/utils/slips.ts                       what a first wrong verdict says in Stig 1 and Stig 2
+src/__tests__/playthrough.tsx            plays any section: right, wrong, second try, twice wrong
+src/__tests__/                           second-try, slips, level-results, leysni, hint-cost,
+                                         answer-cues, misconception, pool-order, molecule-drawing,
+                                         imfConverter, explanations-match-data, challenge-names,
+                                         water-lighter-per-molecule, book-electrostatic,
+                                         icelandic-text, force-strength-layout,
+                                         boiling-point-labels, phone-scroll, naermynd, fasar,
+                                         fasar-screen, lausnir, lausnir-screen;
+                                         next-guard-clock.ts is a helper
 ```
 
 There are no side files. Run the tests from the repo root
@@ -181,9 +251,9 @@ built on the template in `docs/particle-view-template.md`. Nothing in it is grad
 
 ## Fasabreytingar og fasarit (2026-11-15)
 
-A menu card after Stig 3 opens a screen of its own, not a level and never marked done: Skilja (the
-six phase changes, the heating curve, the phase diagram), an ungraded Kanna and Æfa, ten items with
-one attempt each, ending `N af M rétt`. Year-2 plan, Phase 4: the book's ch. 10.3 (m68768,
+An `Æfing` card after Stig 3 opens a section of its own, not a level: a teaching page (the six
+phase changes, the heating curve, the phase diagram) with an ungraded Kanna, then ten items on the
+shared practice loop, second tries included, ending `N af M rétt`; the card keeps the best count. Year-2 plan, Phase 4: the book's ch. 10.3 (m68768,
 Fasabreytingar) and 10.4 (m68769, Fasarit), which no game covered.
 
 - **Kanna is a heating curve** of 100 g of ice from −20 °C to 120 °C, with a slider for the heat
@@ -209,8 +279,8 @@ Fasabreytingar) and 10.4 (m68769, Fasarit), which no game covered.
 ## Samþynningareiginleikar (2026-11-15)
 
 A second menu card opens colligative properties, the book's ch. 11.4 (m68783), on the same
-pattern: Skilja (particles count, Raoult's law, ΔTb and ΔTf, osmosis), an ungraded Kanna (sucrose,
-NaCl or CaCl₂ in water at a chosen molality) and Æfa, ten items. It sits here, after vapour
+pattern: a teaching page (particles count, Raoult's law, ΔTb and ΔTf, osmosis) with an ungraded
+Kanna (sucrose, NaCl or CaCl₂ in water at a chosen molality), then ten items. It sits here, after vapour
 pressure, rather than in Year 1's Lausnir, because it follows from the vapour view and needs
 molality (Siggi's go-ahead on the year-2 Phase 4 recommendations, 2026-11-15).
 
@@ -266,8 +336,5 @@ Not recorded anywhere else; found while writing this file.
   declares (`.imf-london`, `.molecule-card`, `.ranking-slot`, `.property-bar`, `.strength-weak`,
   the `animate-*` helpers and the rest) has no user under `src/` (grep, 2026-11-02). Only the
   imports are live.
-- **The solubility tool's label says `telst ekki í stigagjöf`** ("does not count towards the
-  scoring", `SolubilityPrediction.tsx:183`), written when the levels had points. It is still true
-  that it does not count, but there is no `stigagjöf` left to count towards.
 - **`package.json`'s description is English** ("Intermolecular Force Detective …"). No student
   sees it.

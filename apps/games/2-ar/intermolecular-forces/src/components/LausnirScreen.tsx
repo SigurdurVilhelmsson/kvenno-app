@@ -1,27 +1,17 @@
 /**
  * Samþynningareiginleikar: vapour-pressure lowering, boiling-point elevation, freezing-point
- * depression and osmotic pressure (book ch. 11.4, m68783). Skilja and an ungraded Kanna come
- * first, then Æfa: ten items from the book, one attempt each, ending `N af M rétt` with no
- * running score. Every number key is worked out by `engine/lausnir.ts`; a wrong answer shows the
- * working and, where it can be told, the slip behind it.
+ * depression and osmotic pressure (book ch. 11.4, m68783). A teaching page with an ungraded
+ * Kanna comes first, then ten items from the book on the shared practice loop
+ * (`PracticeSection`), ending `N af M rétt`. Every number key is worked out by
+ * `engine/lausnir.ts`. A first wrong answer gets the slip behind it, where it can be told, or
+ * the method; the key and the working come with the last verdict.
  */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { Header } from '@shared/components';
-import {
-  DECIMAL_INPUT_PROPS,
-  focusTarget,
-  formatDecimal,
-  molarMassOf,
-  parseStudentNumber,
-  shuffleArray,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
+import { formatDecimal, molarMassOf } from '@shared/utils';
 
+import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 import { LAUSNIR_ITEMS, type LausnirItem, type NumericItem, type PointItem } from '../data/lausnir';
 import {
   R_ATM,
@@ -33,9 +23,7 @@ import {
   raoult,
 } from '../engine/lausnir';
 
-interface Props {
-  onBack: () => void;
-}
+export const LAUSNIR_TITLE = 'Samþynningareiginleikar';
 
 /** Three significant figures, with a decimal comma. */
 export const sig3 = (x: number) => formatDecimal(Number(x.toPrecision(3)));
@@ -92,7 +80,7 @@ export function isRight(item: NumericItem, value: number): boolean {
   return Math.abs(value - key) <= Math.abs(key) * (item.kind === 'raoult' ? 0.005 : 0.01);
 }
 
-/** The slip behind a wrong number, where it can be told. */
+/** The slip behind a wrong number, where it can be told. It never states the key. */
 export function numberSlip(item: NumericItem, value: number): string | null {
   const key = numericAnswer(item);
   const near = (x: number) =>
@@ -172,6 +160,43 @@ export function working(item: LausnirItem): string[] {
   }
 }
 
+/** The method of a numeric item: said after a first wrong try whose slip cannot be told. */
+export function methodOf(item: NumericItem): string {
+  switch (item.kind) {
+    case 'raoult':
+      return 'Lögmál Raoults: P = X(leysis) · P°. Finndu fyrst mólbrot leysisins úr mólfjöldunum.';
+    case 'sudumark':
+      return 'ΔTb = i · Kb · m. Bættu hækkuninni við suðumark hreins leysis.';
+    case 'frostmark':
+      return 'ΔTf = i · Kf · m. Dragðu lækkunina frá frostmarki hreins leysis.';
+    case 'osmosa':
+      return 'Π = M · R · T, með T í kelvin.';
+  }
+}
+
+/** An item as the shared practice loop asks it. */
+export function asked(item: LausnirItem): Asked {
+  const base = {
+    id: item.id,
+    setting: item.setting,
+    question: item.question,
+    source: item.source,
+    working: working(item),
+  };
+  if (!isNumeric(item)) return { ...base, kind: 'val', options: item.options };
+  return {
+    ...base,
+    kind: 'tala',
+    unit: item.unit,
+    answer: sig3(numericAnswer(item)),
+    isRight: (value) => isRight(item, value),
+    slip: (value) => numberSlip(item, value),
+    method: methodOf(item),
+  };
+}
+
+const ITEMS = LAUSNIR_ITEMS.map(asked);
+
 const KANNA_SOLUTES = [
   { id: 'sukrosi', name: 'Súkrósi', i: 1 },
   { id: 'nacl', name: 'NaCl', i: 2 },
@@ -190,9 +215,9 @@ function Kanna() {
       aria-labelledby="lausnir-kanna"
       className="space-y-3 rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 phone:p-3"
     >
-      <h3 id="lausnir-kanna" className="text-lg font-bold text-teal-800">
+      <h2 id="lausnir-kanna" className="text-lg font-bold text-teal-800">
         Kannaðu: efni leyst í vatni
-      </h3>
+      </h2>
       <fieldset>
         <legend className="mb-1 text-sm font-semibold text-teal-900">Uppleyst efni</legend>
         <div className="flex flex-wrap gap-2">
@@ -243,354 +268,87 @@ function Kanna() {
   );
 }
 
-export function LausnirScreen({ onBack }: Props) {
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const startRef = useRef<HTMLHeadingElement>(null);
-  useScreenTop(phase, { anyWidth: true, focus: phase === 'skilja' ? titleRef : startRef });
-  useLayoutEffect(() => {
-    focusTarget(titleRef.current);
-  }, []);
-
-  const [index, setIndex] = useState(0);
-  const [typed, setTyped] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<'rett' | 'rangt' | null>(null);
-  const [slip, setSlip] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [correct, setCorrect] = useState(0);
-  const item = index < LAUSNIR_ITEMS.length ? LAUSNIR_ITEMS[index] : null;
-  const options = useMemo(
-    () => (item && item.kind === 'val' ? shuffleArray([...item.options]) : []),
-    [item]
-  );
-
-  const cardRef = useItemTop<HTMLDivElement>(index);
-  const questionRef = useRef<HTMLDivElement>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(outcome !== null, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, answerRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  const armed = useArmedAfter(400, `${index}:${outcome !== null}`);
-  const verdictId = useId();
-
-  const commit = (right: boolean, why: string | null) => {
-    setOutcome(right ? 'rett' : 'rangt');
-    setSlip(right ? null : why);
-    if (right) setCorrect((n) => n + 1);
-  };
-  const check = () => {
-    if (!item || outcome !== null || !isNumeric(item)) return;
-    const value = parseStudentNumber(typed);
-    if (!Number.isFinite(value)) {
-      setInvalid(`Skrifaðu svarið sem tölu í ${item.unit}, t.d. 12,5.`);
-      return;
-    }
-    setInvalid(null);
-    commit(isRight(item, value), numberSlip(item, value));
-  };
-  const choose = (text: string) => {
-    if (!item || item.kind !== 'val' || outcome !== null) return;
-    setChosen(text);
-    commit(text === answerOf(item), item.options.find((o) => o.text === text)?.slip ?? null);
-  };
-  const clear = () => {
-    setTyped('');
-    setChosen(null);
-    setOutcome(null);
-    setSlip(null);
-    setInvalid(null);
-  };
-  const next = () => {
-    clear();
-    setIndex((i) => i + 1);
-  };
-  const restart = () => {
-    clear();
-    setCorrect(0);
-    setIndex(0);
-  };
-
+/**
+ * The section's own pages and items, on the practice screen every `Æfing` of this game
+ * shares: that screen holds the section bar, the loop and the result.
+ */
+export function LausnirScreen(screen: PracticeScreenProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header
-        variant="game"
-        gameTitle="Millisameindakraftar"
-        backLabel="Til baka í valmynd"
-        onBack={onBack}
-      />
-      <main className="mx-auto max-w-3xl px-4 py-6 phone:py-3">
-        <div className="space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:space-y-3 phone:p-3">
-          <h2
-            ref={titleRef}
-            tabIndex={-1}
-            data-item-start={phase === 'skilja' ? '' : undefined}
-            className={`text-2xl font-bold text-teal-700 phone:text-xl ${phase === 'aefa' ? 'phone:sr-only' : ''}`}
-          >
-            Samþynningareiginleikar
-          </h2>
+    <PracticeSection
+      {...screen}
+      title={LAUSNIR_TITLE}
+      items={ITEMS}
+      summary="Gufunarþrýstingur, suðumark, frostmark og osmósuþrýstingur lausnar fara öll eftir fjölda uppleystra agna, ekki gerð þeirra."
+    >
+      <section
+        aria-labelledby="lausnir-agnir"
+        className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
+      >
+        <h2 id="lausnir-agnir" className="text-lg font-bold text-blue-800">
+          Fjöldi agna ræður
+        </h2>
+        <p className="text-sm text-blue-900">
+          <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda uppleystra agna í
+          tilteknu magni leysis, ekki af gerð þeirra. Þeir eru lækkun gufunarþrýstings, hækkun
+          suðumarks, lækkun frostmarks og osmósuþrýstingur.
+        </p>
+        <p className="text-sm text-blue-900">
+          Styrkurinn er oftast <strong>mólalstyrkur</strong>, m: mól uppleysts efnis í hverju
+          kílógrammi leysis. Rafkleyfi gefur fleiri agnir en formúlueiningarnar:{' '}
+          <strong>van &apos;t Hoff-stuðullinn</strong>, i, er 1 fyrir súkrósa, 2 fyrir NaCl og 3
+          fyrir CaCl₂ við fullkomna sundrun.
+        </p>
+      </section>
 
-          {phase === 'skilja' ? (
-            <>
-              <section
-                aria-labelledby="lausnir-agnir"
-                className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-              >
-                <h3 id="lausnir-agnir" className="text-lg font-bold text-blue-800">
-                  Fjöldi agna ræður
-                </h3>
-                <p className="text-sm text-blue-900">
-                  <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda
-                  uppleystra agna í tilteknu magni leysis, ekki af gerð þeirra. Þeir eru lækkun
-                  gufunarþrýstings, hækkun suðumarks, lækkun frostmarks og osmósuþrýstingur.
-                </p>
-                <p className="text-sm text-blue-900">
-                  Styrkurinn er oftast <strong>mólalstyrkur</strong>, m: mól uppleysts efnis í
-                  hverju kílógrammi leysis. Rafkleyfi gefur fleiri agnir en formúlueiningarnar:{' '}
-                  <strong>van &apos;t Hoff-stuðullinn</strong>, i, er 1 fyrir súkrósa, 2 fyrir NaCl
-                  og 3 fyrir CaCl₂ við fullkomna sundrun.
-                </p>
-              </section>
+      <section
+        aria-labelledby="lausnir-raoult"
+        className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
+      >
+        <h2 id="lausnir-raoult" className="text-lg font-bold text-cyan-800">
+          Gufunarþrýstingur og lögmál Raoults
+        </h2>
+        <p className="text-sm text-cyan-900">
+          Órokgjarnar agnir við yfirborðið hindra leysisameindirnar í að gufa upp, svo
+          gufunarþrýstingurinn lækkar. Lögmál Raoults segir, með X mólbrot leysisins og P°
+          gufunarþrýsting hreins leysis,
+        </p>
+        <p className="text-center font-mono text-cyan-900">P = X(leysis) · P°</p>
+        <p className="text-sm text-cyan-900">
+          Lægri gufunarþrýstingur þýðir að lausnin þarf hærra hitastig til að sjóða, og hún frýs við
+          lægra hitastig:
+        </p>
+        <p className="text-center font-mono text-cyan-900">ΔTb = i · Kb · m</p>
+        <p className="text-center font-mono text-cyan-900">ΔTf = i · Kf · m</p>
+        <p className="text-sm text-cyan-900">
+          Kb og Kf eru fastar leysisins. Fyrir vatn eru þeir {formatDecimal(SOLVENTS.vatn.Kb)} og{' '}
+          {formatDecimal(SOLVENTS.vatn.Kf)} °C/m.
+        </p>
+      </section>
 
-              <section
-                aria-labelledby="lausnir-raoult"
-                className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-              >
-                <h3 id="lausnir-raoult" className="text-lg font-bold text-cyan-800">
-                  Gufunarþrýstingur og lögmál Raoults
-                </h3>
-                <p className="text-sm text-cyan-900">
-                  Órokgjarnar agnir við yfirborðið hindra leysisameindirnar í að gufa upp, svo
-                  gufunarþrýstingurinn lækkar. Lögmál Raoults segir, með X mólbrot leysisins og P°
-                  gufunarþrýsting hreins leysis,
-                </p>
-                <p className="text-center font-mono text-cyan-900">P = X(leysis) · P°</p>
-                <p className="text-sm text-cyan-900">
-                  Lægri gufunarþrýstingur þýðir að lausnin þarf hærra hitastig til að sjóða, og hún
-                  frýs við lægra hitastig:
-                </p>
-                <p className="text-center font-mono text-cyan-900">ΔTb = i · Kb · m</p>
-                <p className="text-center font-mono text-cyan-900">ΔTf = i · Kf · m</p>
-                <p className="text-sm text-cyan-900">
-                  Kb og Kf eru fastar leysisins. Fyrir vatn eru þeir{' '}
-                  {formatDecimal(SOLVENTS.vatn.Kb)} og {formatDecimal(SOLVENTS.vatn.Kf)} °C/m.
-                </p>
-              </section>
+      <Kanna />
 
-              <Kanna />
+      <section
+        aria-labelledby="lausnir-osmosa"
+        className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
+      >
+        <h2 id="lausnir-osmosa" className="text-lg font-bold text-amber-800">
+          Osmósa
+        </h2>
+        <p className="text-sm text-amber-900">
+          Í <strong>osmósu</strong> flæðir leysir gegnum hálfgegndræpa himnu úr þynnri lausn yfir í
+          þéttari. <strong>Osmósuþrýstingur</strong> er þrýstingurinn sem þarf til að stöðva flæðið:
+        </p>
+        <p className="text-center font-mono text-amber-900">Π = i · M · R · T</p>
+        <p className="text-sm text-amber-900">
+          með M mólstyrk, R = {formatDecimal(R_ATM)} L·atm/(mól·K) og T í kelvin. Blóðkorn í þéttari
+          lausn en sinni eigin missa vatn og skreppa saman; í þynnri lausn bólgna þau.
+        </p>
+      </section>
 
-              <section
-                aria-labelledby="lausnir-osmosa"
-                className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-              >
-                <h3 id="lausnir-osmosa" className="text-lg font-bold text-amber-800">
-                  Osmósa
-                </h3>
-                <p className="text-sm text-amber-900">
-                  Í <strong>osmósu</strong> flæðir leysir gegnum hálfgegndræpa himnu úr þynnri lausn
-                  yfir í þéttari. <strong>Osmósuþrýstingur</strong> er þrýstingurinn sem þarf til að
-                  stöðva flæðið:
-                </p>
-                <p className="text-center font-mono text-amber-900">Π = i · M · R · T</p>
-                <p className="text-sm text-amber-900">
-                  með M mólstyrk, R = {formatDecimal(R_ATM)} L·atm/(mól·K) og T í kelvin. Blóðkorn í
-                  þéttari lausn en sinni eigin missa vatn og skreppa saman; í þynnri lausn bólgna
-                  þau.
-                </p>
-              </section>
-
-              <p className="text-xs text-warm-600">
-                Heimild: Efnafræði 2e, kafli 11, „Samþynningareiginleikar“. Tölurnar í æfingunum eru
-                úr sýnidæmum og æfingum bókarinnar.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setPhase('aefa')}
-                className="game-btn w-full rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700"
-              >
-                Æfa: tíu spurningar →
-              </button>
-            </>
-          ) : (
-            <section aria-labelledby="lausnir-aefa" className="space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h3 id="lausnir-aefa" className="text-lg font-bold text-warm-800">
-                  Æfðu þig
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setPhase('skilja')}
-                  className="text-sm text-teal-700 underline pointer-coarse:-my-3 pointer-coarse:py-3"
-                >
-                  Skýring
-                </button>
-              </div>
-              {item ? (
-                <div
-                  ref={cardRef}
-                  className="space-y-3 rounded-xl border-2 border-warm-200 p-4 phone:p-3"
-                >
-                  <div ref={questionRef} className="space-y-2">
-                    <p className="text-sm text-warm-500">
-                      Spurning {index + 1} af {LAUSNIR_ITEMS.length}
-                    </p>
-                    <p className="text-sm text-warm-700">{item.setting}</p>
-                    <h4
-                      ref={startRef}
-                      data-item-start
-                      tabIndex={-1}
-                      className="text-lg font-bold text-warm-800"
-                    >
-                      {item.question}
-                    </h4>
-                  </div>
-
-                  {isNumeric(item) ? (
-                    <div ref={answerRef} className="flex flex-wrap items-center gap-2">
-                      <input
-                        {...DECIMAL_INPUT_PROPS}
-                        autoComplete="off"
-                        value={typed}
-                        onChange={(e) => setTyped(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key !== 'Enter') return;
-                          e.preventDefault();
-                          check();
-                        }}
-                        enterKeyHint="done"
-                        disabled={outcome !== null}
-                        aria-label={`Svar í ${item.unit}`}
-                        className="w-36 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg disabled:bg-warm-100"
-                      />
-                      <span className="font-mono text-warm-700">{item.unit}</span>
-                    </div>
-                  ) : (
-                    <div ref={answerRef} className="grid gap-2">
-                      {options.map(({ text }) => {
-                        const isKey = outcome !== null && text === answerOf(item);
-                        const isPicked = chosen === text;
-                        return (
-                          <button
-                            key={text}
-                            type="button"
-                            onClick={() => choose(text)}
-                            aria-disabled={outcome !== null}
-                            aria-pressed={isPicked}
-                            className={`rounded-lg border-2 px-3 py-2 text-left pointer-coarse:min-h-11 ${
-                              isKey
-                                ? 'border-green-600 bg-green-50 text-green-900'
-                                : isPicked
-                                  ? 'border-red-500 bg-red-50 text-red-900'
-                                  : 'border-warm-300 bg-white text-warm-900 hover:bg-warm-50'
-                            }`}
-                          >
-                            {text}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {outcome === null ? (
-                    isNumeric(item) && (
-                      <>
-                        {invalid && (
-                          <p role="alert" className="text-sm font-semibold text-amber-800">
-                            {invalid}
-                          </p>
-                        )}
-                        <button
-                          type="button"
-                          onClick={check}
-                          className="game-btn w-full rounded-lg bg-kvenno-orange px-4 py-3 font-semibold text-white hover:bg-kvenno-orange-600"
-                        >
-                          Athuga
-                        </button>
-                      </>
-                    )
-                  ) : (
-                    <>
-                      <div
-                        ref={verdictRef}
-                        role="group"
-                        tabIndex={-1}
-                        aria-labelledby={verdictId}
-                        className={`space-y-2 rounded-lg border-2 p-3 ${
-                          outcome === 'rett'
-                            ? 'border-green-500 bg-green-50 text-green-900'
-                            : 'border-red-400 bg-red-50 text-red-900'
-                        }`}
-                      >
-                        <p id={verdictId} className="font-bold">
-                          {outcome === 'rett'
-                            ? 'Rétt!'
-                            : isNumeric(item)
-                              ? `Ekki rétt. Svarið er ${sig3(numericAnswer(item))} ${item.unit}.`
-                              : `Ekki rétt. Svarið er: ${answerOf(item)}.`}
-                        </p>
-                        {slip && <p className="text-sm">{slip}</p>}
-                        <ul className="space-y-1 text-sm">
-                          {working(item).map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                        </ul>
-                        <p className="text-xs opacity-80">Heimild: {item.source}.</p>
-                      </div>
-                      <button
-                        ref={nextRef}
-                        type="button"
-                        onClick={armed(next)}
-                        className="game-btn w-full rounded-lg bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-                      >
-                        {index + 1 < LAUSNIR_ITEMS.length ? 'Næsta spurning →' : 'Sjá niðurstöðu →'}
-                      </button>
-                    </>
-                  )}
-                </div>
-              ) : (
-                <div
-                  ref={cardRef}
-                  className="space-y-3 rounded-xl border-2 border-green-300 bg-green-50 p-4"
-                >
-                  <h4
-                    ref={startRef}
-                    data-item-start
-                    tabIndex={-1}
-                    className="text-lg font-bold text-green-900"
-                  >
-                    {correct} af {LAUSNIR_ITEMS.length} rétt
-                  </h4>
-                  <p className="text-sm text-green-900">
-                    Gufunarþrýstingur, suðumark, frostmark og osmósuþrýstingur lausnar fara öll
-                    eftir fjölda uppleystra agna, ekki gerð þeirra.
-                  </p>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <button
-                      type="button"
-                      onClick={restart}
-                      className="flex-1 rounded-xl bg-teal-700 py-3 font-bold text-white hover:bg-teal-800"
-                    >
-                      Byrja aftur
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onBack}
-                      className="flex-1 rounded-xl bg-warm-200 py-3 font-bold text-warm-700 hover:bg-warm-300"
-                    >
-                      ← Valmynd
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-        </div>
-      </main>
-    </div>
+      <p className="text-xs text-warm-600">
+        Heimild: Efnafræði 2e, kafli 11, „Samþynningareiginleikar“. Tölurnar í æfingunum eru úr
+        sýnidæmum og æfingum bókarinnar.
+      </p>
+    </PracticeSection>
   );
 }
