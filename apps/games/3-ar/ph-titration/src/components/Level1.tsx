@@ -5,6 +5,7 @@ import {
   FeedbackPanel,
   HintButton,
   InteractiveGraph,
+  OptionList,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -351,52 +352,41 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
             </>
           }
           control={
-            <div
-              ref={optionsRef}
-              role="radiogroup"
-              tabIndex={-1}
-              aria-label={challenge.questionIs}
-              className={`outline-none ${curves ? 'grid grid-cols-3 gap-2 sm:gap-3' : 'grid gap-2'}`}
-            >
-              {options.map((option) => {
-                const chosen = picked === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={chosen}
-                    disabled={run.answered}
-                    onClick={() => setPicked(option.id)}
-                    className={`min-h-11 rounded-lg border-2 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed phone:px-2 ${
-                      chosen
-                        ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-                        : 'border-warm-200 bg-white text-warm-800 hover:border-warm-400'
-                    } ${
-                      // Once the verdict shows, a phone keeps only the answer that was picked.
-                      run.answered && !chosen && !curves ? 'phone:hidden' : ''
-                    }`}
-                  >
-                    {option.curve ? (
-                      // A curve to read, unlabelled. Its description is for a
-                      // screen reader until the answer is out, then for everyone.
-                      <span className="flex flex-col items-center gap-1">
-                        <span className="self-start font-bold text-warm-700">{option.id}.</span>
-                        <MiniCurve curveType={option.curve} />
-                        <span className={final ? 'text-xs text-warm-800' : 'sr-only'}>
-                          {option.labelIs}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="flex items-start gap-3 phone:gap-2">
-                        <span className="font-bold text-warm-700">{option.id}.</span>
-                        <span>{option.labelIs}</span>
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <OptionList
+              groupRef={optionsRef}
+              label={challenge.questionIs}
+              options={options.map((option) => ({
+                id: option.id,
+                label: option.curve ? (
+                  // A curve to read, unlabelled. Its description is for a
+                  // screen reader until the answer is out, then for everyone.
+                  <span className="flex flex-col items-center gap-1">
+                    <span className="self-start font-bold text-warm-700">{option.id}.</span>
+                    <MiniCurve curveType={option.curve} />
+                    <span className={final ? 'text-xs font-normal text-warm-800' : 'sr-only'}>
+                      {option.labelIs}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="flex items-start gap-3 phone:gap-2">
+                    <span className="font-bold text-warm-700">{option.id}.</span>
+                    <span>{option.labelIs}</span>
+                  </span>
+                ),
+              }))}
+              selected={picked}
+              onSelect={setPicked}
+              disabled={run.answered}
+              className={
+                curves
+                  ? 'grid-cols-3 sm:gap-3'
+                  : // Once the verdict shows, a phone keeps only the answer that was picked.
+                    run.answered
+                    ? 'phone:[&>[aria-checked=false]]:hidden'
+                    : ''
+              }
+              optionClassName="phone:px-2"
+            />
           }
           verdict={
             run.answered ? (

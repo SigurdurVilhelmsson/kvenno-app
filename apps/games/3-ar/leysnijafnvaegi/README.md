@@ -194,7 +194,8 @@ November ruling); the buttons, the bar and the result are the shared ones.
   second try counts; a second wrong one prints `Rétt svar: …`. The note on the ratio comes only
   with the answer. An empty or unreadable entry is asked again and uses no try.
 - **Beita** is one run of eight (`N af 8 rétt`). A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
-  radios; a salt in an order is a pressed chip showing its place) and `Athuga` checks. An item with
+  radios, the shared `OptionList` since 2026-12-23 and 44 px tall where they were 52; a salt in an
+  order is a pressed chip showing its place) and `Athuga` checks. An item with
   two possible answers (yes or no, and the Mohr pair) has one try, and the working comes with the
   verdict. The order of three has a second try: the first verdict gives the method, never an order
   or a threshold. The reminder to dilute stands beside the options, outside the problem's box: the

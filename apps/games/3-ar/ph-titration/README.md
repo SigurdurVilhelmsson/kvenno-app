@@ -23,6 +23,9 @@ shared design_ below): each level ends in the shared result screen and there is 
 
 - **Stig 1** (`data/level1-challenges.ts`) shuffles each question's options and re-letters them a,
   b, c… by position. A tap picks an option (a radio) and `Athuga` checks it, with a second try.
+  The options are the shared `OptionList` (2026-12-23), so they look as in every aligned game:
+  semibold, 14 px on a phone and 16 px from 640 px wide. A phone's lists are a little shorter for
+  it and a laptop's up to 72 px taller (question 7), with `Athuga` still on screen at 1366 by 657.
   `Vísbending` opens three hints one at a time; the data's fourth, which states the answer, is not
   offered. Question 1 (2026-11-14) offers three small unlabelled curves drawn from the game's own
   titrations (`MiniCurve`), so the student reads the shape; each option's description is for a

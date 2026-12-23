@@ -264,6 +264,9 @@ names are its own (Siggi's November ruling). What that changed:
   - `Vísbending` opens the step's hints one at a time. They cost nothing and never give the step's
     answer (`step-hints.test.ts`); the old fourth tier, the worked solution, is printed by the level
     once the answer is out.
+  - A step that asks which of three (higher, equal, lower) is the shared `OptionList`
+    (2026-12-23), the option look of every aligned game. On a phone the row is 4 px shorter; a
+    laptop's has not moved.
 - **A first wrong verdict never gives the answer.** It names the mistake where the numbers typed
   are ones a known mistake makes (`engine/slips.ts`: the ratio upside down, the difference instead
   of the power, e for 10, moles for grams, the two fields swapped, an even split, litres for
