@@ -8,8 +8,10 @@ the noble-gas shorthand, including the Cr and Cu exceptions.
 
 ## Structure
 
-The menu is four cards: three levels, none gated (Siggi's ruling, 2026-08-29), and the practice
-Gildisrafeindir og jónir. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
+The menu is six cards: Kanna, three levels, none gated (Siggi's ruling, 2026-08-29), the practice
+Svigrúmsmyndir after Stig 2, and the practice Gildisrafeindir og jónir. Kanna and Svigrúmsmyndir
+came on 2026-12-23; see [Kanna and Svigrúmsmyndir](#kanna-and-svigrúmsmyndir-2026-12-23) below.
+Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
 [One interface](#one-interface-2026-12-22) below. Each level opens with teaching pages before its
 eight graded items.
 
@@ -151,15 +153,22 @@ box's height (`styles.css`); REVIEW-QUEUE C1 item 6 settled that desktop keeps i
 
 ```
 src/App.tsx                     menu, level routing, progress
+src/components/KannaScreen.tsx  Kanna: six predictions on ionisation energies
+src/components/KannaViews.tsx   its bars, its chart of first ionisation energies, subshell boxes
 src/components/Level1.tsx       Stig 1: three teaching pages, then the tick boxes
 src/components/Level2.tsx       Stig 2: intro, typed configuration, orbital diagram with the answer
 src/components/Level3.tsx       Stig 3: intro, multiple choice, valence feedback
+src/components/SvigrumScreen.tsx  Svigrúmsmyndir: the rules, then six diagrams to fill
+src/components/SvigrumViews.tsx   the fifteen boxes, as buttons
 src/components/GildiScreen.tsx  Gildisrafeindir og jónir: teaching page with Kanna, ten questions
 src/data/quantum-numbers.ts     Stig 1's 8 puzzles
 src/data/electron-configs.ts    Stig 2's 8 elements and normalizeConfig
 src/data/periodic-configs.ts    Stig 3's 8 elements, shorthand and options
 src/data/gildi.ts               the practice's ten items and their options
+src/data/jonunarorka.ts         the book's ionisation energies and Kanna's six steps
+src/data/svigrum.ts             Svigrúmsmyndir's six atoms, its rules page and first-try sentences
 src/engine/gildi.ts             configurations, valence electrons, Lewis symbols and ions from Z
+src/engine/svigrum.ts           the boxes, a tap, the expected filling from Z, which rule is broken
 src/utils/electrons.ts          countElectrons, firstOutOfOrder, hundFilling, rafeindir,
                                 formatQuantum, valenceOf, readSubshells
 src/utils/slips.ts              what is wrong with an answer, worded from the answer itself
@@ -168,7 +177,8 @@ src/styles.css                  orbital boxes and the configuration field, phone
 src/__tests__/                  data-integrity, electrons, gildi, slips, second-try, right-count,
                                 completion, level1-options, level2-feedback, level3-feedback,
                                 gildi-screen, phone-scroll, example-not-an-answer,
-                                icelandic-text, chain-string; playthrough.tsx and
+                                icelandic-text, chain-string, jonunarorka, kanna-screen,
+                                svigrum, svigrum-screen, opening-host; playthrough.tsx and
                                 next-guard-clock.ts are helpers
 ```
 
@@ -200,11 +210,65 @@ usual ion; the practice asks ten questions on the shared loop, ending `N af M r�
 síðast, en hliðarmálmur missir 4s-rafeindirnar fyrst`). Options shuffle per question.
 - Terms are the book's: `gildisrafeind`, `kjarnarafeind`, `Lewis-tákn`, `katjón`, `anjón`.
 
+## Kanna and Svigrúmsmyndir (2026-12-23)
+
+Two sections added for the course's weeks on chapter 6, both on the one interface. The game used
+to open on the rules for filling shells; these give the evidence first and then let the student
+apply Hund's rule by hand. The drafted Icelandic and the open rulings are in
+`docs/REVIEW-QUEUE.md` C42.
+
+**Kanna** is the first card, before Stig 1. Six predictions with the shared `PredictionStep`,
+nothing counted, and the card shows `Lokið` once the last is seen:
+
+1. kalíum: how its second ionisation energy compares with its first;
+2. kalsíum: at which electron its large jump comes;
+3. an unnamed element X, shown as six bars: which group it is in;
+4. litíum after helíum, 5. bór after beryllíum, 6. súrefni after nitur: whether the first
+   ionisation energy is higher or lower than the element before.
+
+- **The numbers are the book's and nothing is computed from a model** (`data/jonunarorka.ts`):
+  three rows of the table „Síðari jónunarorka fyrir valin frumefni“ (kalíum, kalsíum, arsen; ch. 6,
+  m68735) and elements 1 to 20 of its figure of first ionisation energies, rounded to tens.
+  Scandium, gallium and germanium are left out of the table on purpose: in gallium and germanium
+  the largest ratio between neighbours is not after the valence electrons, so "the big jump" would
+  teach the wrong reading. X is arsen, the one remaining row with a jump to read.
+- **Where the jump comes is derived**, not stored: `jumpAfter` finds the largest ratio, and the
+  group options for X are built around it. `jonunarorka.test.ts` holds the falls in the chart to
+  the two kinds the steps explain (a new shell after a noble gas; a new subshell or the first
+  pairing).
+- **Each picture shows only what has been predicted.** The chart of elements 1 to 20 grows step
+  by step and is whole only at the last one, so no answer is on screen before its question.
+
+**Svigrúmsmyndir** is an `Æfing` card after Stig 2, which teaches the order of filling. It is not
+a level: the menu shows its best `N af 6 rétt` and it does not count toward `N af 3 stigum lokið`.
+
+- **Fifteen boxes, 1s to 3d, in filling order** (`engine/svigrum.ts`). A tap puts one electron in
+  a box, a second pairs it, a third empties it. Each box is a button whose accessible name says
+  its subshell, its place and what it holds (`2p, svigrúm 2 af 3: ein rafeind`).
+- **Six atoms**: kolefni, nitur, súrefni, brennisteinn, kalíum, járn. The expected filling comes
+  from Z by the Aufbau order and Hund's rule; nothing is stored per atom. The engine refuses
+  króm and kopar, whose exceptions are Stig 3's, and any atom that needs 4p, which has no box.
+- **Which orbital of a subshell holds an electron does not matter**: a filling is compared per
+  subshell as counts of empty, single and paired boxes, so two single electrons in any two 2p
+  boxes are right.
+- **A first wrong try is told which rule the diagram breaks and never where**: the number of
+  electrons, `Aufbau-reglan` or `regla Hunds` (`slipOf`). The diagram is kept for the second try.
+  A second wrong try shows the atom's diagram in the same boxes, with the subshells that differed
+  marked in amber and named for a screen reader.
+- **`svigrúmsmynd` is the book's word** (17 hits in chapter 6) and is in `ordabok.md` since this
+  change, as `orbital diagram;svigrúmsmynd`.
+
+Both screens bring no page of their own; `App.tsx` hosts them in its section frame. Progress
+gained `kannaCompleted`, `svigrumCorrect` and `svigrumTotal`. On the menu a student who has not
+begun lands on Kanna; one who finished Stig 1 before Kanna existed lands on the next level
+(`opening-host.test.tsx`).
+
 ## Open
 
-- **Energy ordering has no practice.** Why 4s fills before 3d is a teaching panel in Stig 2 and
-  nothing asks it. February's five-level table is in `docs/FEBRUARY-DECISIONS-RECOVERED.md`; its
-  bridge to Lewis is now the screen below.
+- **Energy ordering has little practice.** Why 4s fills before 3d is a teaching panel in Stig 2;
+  since 2026-12-23 Svigrúmsmyndir asks it by hand for kalíum and járn, and nothing asks why.
+  February's five-level table is in `docs/FEBRUARY-DECISIONS-RECOVERED.md`; its bridge to Lewis is
+  the practice Gildisrafeindir og jónir.
 
 **Fixed 2026-11-02**, found writing this file: Stig 2's input label, placeholder and format note,
 and the menu card, gave oxygen's configuration as the example while oxygen is one of the answers.

@@ -203,6 +203,63 @@ const HESS_KANNA_PREDICTION: LoopCheck = {
   verdict: { text: 'Spáin stóð' },
   next: { role: 'button', name: 'Áfram' },
 };
+/**
+ * Rafeindabygging (`2-ar/rafeindabygging`): Kanna's six predictions on ionisation
+ * energies, each answered and left with Áfram, and the Svigrúmsmyndir practice,
+ * where a tap on a box puts in one electron and a second tap pairs it. The boxes
+ * are named by subshell and place, since a box's accessible name changes with
+ * what it holds.
+ */
+const RAF_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const rafKannaPast = (steps: number): ScreenStep[] => [
+  ...RAF_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+/**
+ * What happens is a chart here, and the chart is what the check names. On an
+ * upright phone the sentence `Spáin stóðst` stands between the chart and Áfram,
+ * so holding those two on screen holds the sentence too. On a phone on its side
+ * the chart fills the screen and the sentence is a short scroll below it
+ * (REVIEW-QUEUE C42).
+ */
+const RAF_KANNA_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  verdict: { css: '[data-prediction] [role="group"] figure' },
+};
+/**
+ * Four of the six also fit a 375 by 548 phone. The third does not, with a chart
+ * in its set-up, nor the last, with two subshell pictures under its chart.
+ */
+const RAF_KANNA_PREDICTION_SE: LoopCheck = {
+  ...RAF_KANNA_PREDICTION,
+  viewports: ['android', 'iphone', 'se'],
+};
+const svigrumBox = (subshell: string, box = 1): ScreenStep => ({
+  css: `[data-orbital-diagram] [data-subshell="${subshell}"] button:nth-child(${box})`,
+});
+const SVIGRUM_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="svigrum"]' },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const SVIGRUM_FULL_INNER: ScreenStep[] = [
+  svigrumBox('1s'),
+  svigrumBox('1s'),
+  svigrumBox('2s'),
+  svigrumBox('2s'),
+];
+/** Kolefni drawn right: one electron in each of two 2p orbitals. */
+const SVIGRUM_CARBON: ScreenStep[] = [
+  ...SVIGRUM_FULL_INNER,
+  svigrumBox('2p', 1),
+  svigrumBox('2p', 2),
+];
+/** Kolefni with its two 2p electrons paired in one orbital: the count is right, Hund's rule not. */
+const SVIGRUM_CARBON_PAIRED: ScreenStep[] = [
+  ...SVIGRUM_FULL_INNER,
+  svigrumBox('2p', 1),
+  svigrumBox('2p', 1),
+];
 const SETTLE: ScreenStep = { wait: 300 };
 /**
  * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi
@@ -8079,6 +8136,143 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { wait: 450 },
         ]).flat(),
         { wait: 300 },
+      ],
+    },
+    // Kanna (2026-12-23): six predictions on the book's ionisation energies, before Stig 1
+    // names the quantum numbers. Each is answered with its first option; nothing is counted.
+    {
+      name: 'Kanna — kalíum, spá',
+      steps: [...RAF_KANNA_OPEN, SETTLE],
+      loop: RAF_KANNA_PREDICTION_SE,
+    },
+    {
+      name: 'Kanna — kalsíum, spá',
+      steps: [...rafKannaPast(1), SETTLE],
+      loop: RAF_KANNA_PREDICTION_SE,
+    },
+    {
+      name: 'Kanna — óþekkt frumefni, spá',
+      steps: [...rafKannaPast(2), SETTLE],
+      loop: RAF_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — litíum, spá',
+      steps: [...rafKannaPast(3), SETTLE],
+      loop: RAF_KANNA_PREDICTION_SE,
+    },
+    {
+      name: 'Kanna — bór, spá',
+      steps: [...rafKannaPast(4), SETTLE],
+      loop: RAF_KANNA_PREDICTION_SE,
+    },
+    {
+      name: 'Kanna — súrefni, spá',
+      steps: [...rafKannaPast(5), SETTLE],
+      loop: RAF_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — kalíum, það sem gerist',
+      steps: [
+        ...RAF_KANNA_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna — súrefni, það sem gerist',
+      steps: [
+        ...rafKannaPast(5),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna — lokið',
+      steps: [...rafKannaPast(6), SETTLE],
+    },
+    {
+      name: 'Valmynd eftir Kanna (Lokið)',
+      steps: [
+        ...rafKannaPast(6),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        SETTLE,
+      ],
+    },
+    // Svigrúmsmyndir (2026-12-23): Hund's rule done by hand, after Stig 2. A first wrong try
+    // is told which rule the diagram breaks and keeps the diagram; the second shows the
+    // atom's diagram in the same boxes.
+    {
+      name: 'Svigrúmsmyndir — reglurnar',
+      steps: [{ css: '[data-level-card="svigrum"]' }, SETTLE],
+    },
+    {
+      name: 'Svigrúmsmyndir — kolefni',
+      steps: [...SVIGRUM_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: SVIGRUM_CARBON_PAIRED,
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The diagram is kept, so checking it again is the second wrong try.
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [
+          [
+            { css: '[data-item-start]' },
+            { css: '[data-orbital-diagram]' },
+            { role: 'button', name: 'Athuga' },
+          ],
+        ],
+      },
+    },
+    {
+      name: 'Svigrúmsmyndir — regla brotin, fyrsta tilraun',
+      steps: [
+        ...SVIGRUM_OPEN,
+        ...SVIGRUM_CARBON_PAIRED,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Svigrúmsmyndir — rétta myndin eftir aðra tilraun',
+      steps: [
+        ...SVIGRUM_OPEN,
+        ...SVIGRUM_CARBON_PAIRED,
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        // Athuga drops a press within 400 ms of Reyna aftur.
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Svigrúmsmyndir — rétt í fyrstu tilraun',
+      steps: [...SVIGRUM_OPEN, ...SVIGRUM_CARBON, { clickRole: ['button', 'Athuga'] }, SETTLE],
+    },
+    // The shared result screen: six atoms, each given one electron and passed with Næsta.
+    {
+      name: 'Svigrúmsmyndir — niðurstaða',
+      steps: [
+        ...SVIGRUM_OPEN,
+        ...Array.from({ length: 6 }, (_, i): ScreenStep[] => [
+          svigrumBox('1s'),
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', i === 5 ? 'Sjá niðurstöður' : 'Næsta'] },
+          WAIT_GUARD,
+        ]).flat(),
+        SETTLE,
       ],
     },
   ],

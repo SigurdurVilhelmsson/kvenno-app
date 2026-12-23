@@ -432,6 +432,7 @@ octahedral;áttflötungur
 octahedral;áttflötungslaga
 octet;áttund
 orbital;svigrúm
+orbital diagram;svigrúmsmynd
 orbital hybridization;svigrúmablöndun
 order of reaction;stig efnahvarfs
 organic;lífrænn
