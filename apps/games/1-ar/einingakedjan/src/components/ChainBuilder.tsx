@@ -9,7 +9,17 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { PinnedActions, TaskStrip } from '@shared/components';
+import {
+  ActionButton,
+  HintButton,
+  PinnedActions,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  TaskStrip,
+  Verdict,
+  VerdictDetail,
+} from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import {
   PIN_QUERY,
@@ -19,6 +29,7 @@ import {
   revealSpan,
   shuffleArray,
   useArmedAfter,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
@@ -71,21 +82,50 @@ function usePinLayout(): boolean {
 
 type Mode = 'building' | 'predicting' | 'tracing' | 'correcting' | 'solved';
 
+/** A second way on, beside the orange action (docs/game-ux-standard.md). */
+const GREY =
+  'min-w-0 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300';
+
+/** An option of the prediction or of the repair: picked in orange, never right or wrong. */
+const optionClasses = (chosen: boolean, hideOnPhone = false) =>
+  `min-h-11 rounded-lg border-2 px-3 py-2 text-left text-sm font-semibold transition-colors disabled:cursor-not-allowed sm:text-base ${
+    chosen
+      ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+      : `border-warm-200 bg-white text-warm-700 hover:border-warm-400 disabled:opacity-60 ${
+          hideOnPhone ? 'phone:hidden' : ''
+        }`
+  }`;
+
+/**
+ * The verdict panel prints `Rétt!` or `Rangt` itself, so the repair's own
+ * opening word is left out of the reason under it. The engine keeps the word:
+ * its tests read it to tell which repair it holds to be right.
+ */
+const withoutVerdictWord = (explanation: string) => explanation.replace(/^(Rétt|Nei)\. /, '');
+
+const nothing = () => {};
+
 interface ChainBuilderProps {
+  /** The set's name, as its menu card and its `SectionBar` show it. */
+  title: string;
   problems: Problem[];
   /**
    * Ask the student which unit will survive before running the chain.
    *
-   * On in the practice phase, off in the apply phase. One tap, no typing — it is
-   * what stops the level being beatable by shuffling cards until the game turns
-   * green, without turning into another thing to type.
+   * On in the practice set, off in the sets after it. It is what stops the set
+   * being beatable by shuffling cards until the chain works, without turning
+   * into another thing to type. It is a prediction as every game asks one: an
+   * option is picked, `Sjá hvað gerist` runs the chain, and whether it held is
+   * said under the outcome. It is never counted.
    */
   predictBeforeSolving: boolean;
+  /** Called once, as the result opens: the set is done. */
   onComplete: () => void;
   onBack: () => void;
 }
 
 export function ChainBuilder({
+  title,
   problems,
   predictBeforeSolving,
   onComplete,
@@ -96,12 +136,18 @@ export function ChainBuilder({
   const [mode, setMode] = useState<Mode>('building');
   const [revealed, setRevealed] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  /** The option picked, which can still be changed. */
   const [prediction, setPrediction] = useState<string | null>(null);
+  /** The prediction as committed with `Sjá hvað gerist`, and whether it held. */
+  const [predicted, setPredicted] = useState<{ label: string; held: boolean } | null>(null);
   const [chosenFix, setChosenFix] = useState<FixAction | null>(null);
+  const [fixChecked, setFixChecked] = useState(false);
+  const [done, setDone] = useState(false);
 
   const problem = problems[index];
 
   const pinLayout = usePinLayout();
+  const wide = useIsWide();
   const ids = useId();
   const domId = (part: string) => `${ids}-${part}`;
 
@@ -111,14 +157,14 @@ export function ChainBuilder({
   const chainRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const predictionOptionsRef = useRef<HTMLDivElement>(null);
-  const predictionButtonsRef = useRef<Record<string, HTMLButtonElement | null>>({});
+  const predictActionsRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
-  const fixButtonsRef = useRef<Record<string, HTMLButtonElement | null>>({});
-  const predictionFeedbackRef = useRef<HTMLDivElement>(null);
-  const fixFeedbackRef = useRef<HTMLDivElement>(null);
-  const fixOptionsRef = useRef<HTMLDivElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const nextRowRef = useRef<HTMLDivElement>(null);
+  const fixQuestionRef = useRef<HTMLParagraphElement>(null);
+  const fixVerdictRef = useRef<HTMLDivElement>(null);
+  const fixActionsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
 
   // Shuffled once per problem: position in the pool must not hint at the answer.
@@ -150,27 +196,31 @@ export function ChainBuilder({
     return built && { ...built, options: shuffleArray(built.options) };
   }, [mode, result, problem.target, pool]);
 
+  /** Back to an empty board on the same problem. An open hint stays open. */
   const resetProblem = useCallback(() => {
     setSlots([]);
     setMode('building');
     setRevealed(0);
-    setShowHint(false);
     setPrediction(null);
+    setPredicted(null);
     setChosenFix(null);
+    setFixChecked(false);
   }, []);
 
   // Escape backs out one layer at a time: out of the worked solution first, and
-  // only out of the game itself once the student is back at the board.
+  // only out of the set itself once the student is back at the board.
   const handleEscape = useCallback(() => {
-    if (mode === 'building') {
+    if (done || mode === 'building') {
       onBack();
       return;
     }
     setMode('building');
     setRevealed(0);
     setPrediction(null);
+    setPredicted(null);
     setChosenFix(null);
-  }, [mode, onBack]);
+    setFixChecked(false);
+  }, [done, mode, onBack]);
 
   useEscapeKey(handleEscape);
 
@@ -197,9 +247,13 @@ export function ChainBuilder({
   // taps unmount the button pressed (design P2, P3). A desktop window keeps the
   // game's old reveals exactly (`revealOnDesktop`), and focus moves there too.
 
+  /** What the screen shows: a problem by its place in the set, or the result. */
+  const problemKey = done ? 'done' : index;
+
   // A new problem replaces the statement at the top of the page: start there,
-  // at any width, as the game always did, with focus on the new problem.
-  useScreenTop(index, { anyWidth: true, focus: scenarioRef });
+  // at any width, as the game always did, with focus on the new problem. The
+  // result replaces the whole screen, and focus goes to its heading.
+  useScreenTop(problemKey, { anyWidth: true, focus: scenarioRef });
 
   // The failed step of the worked solution, for the correction's reveal.
   const failedStepEl = () =>
@@ -226,14 +280,14 @@ export function ChainBuilder({
   }, [slots.length, mode]);
 
   // The board is swapped for the prediction, the worked solution or its outcome,
-  // and back again. "Næsta dæmi" also returns to the board, but there the new
-  // statement at the top of the page is what to show, and useScreenTop above
-  // has done it.
+  // and back again. "Næsta" also returns to the board, and so does "Æfa aftur"
+  // on the result, but there the new statement at the top of the page is what
+  // to show, and useScreenTop above has done it.
   const shownMode = useRef(mode);
-  const modeIndex = useRef(index);
+  const modeProblem = useRef(problemKey);
   useEffect(() => {
-    const sameProblem = modeIndex.current === index;
-    modeIndex.current = index;
+    const sameProblem = modeProblem.current === problemKey;
+    modeProblem.current = problemKey;
     if (shownMode.current === mode) return;
     const from = shownMode.current;
     shownMode.current = mode;
@@ -246,7 +300,9 @@ export function ChainBuilder({
       else revealOnDesktop(chainBoxRef.current);
       focusTarget(chainHeadingRef.current);
     } else if (mode === 'predicting') {
-      if (phone) revealSpan(predictionOptionsRef.current, [panelRef.current]);
+      // The question down to "Sjá hvað gerist", so the pick and the button
+      // that follows it are on screen together.
+      if (phone) revealSpan(predictActionsRef.current, [panelRef.current]);
       else revealOnDesktop(panelRef.current);
       focusTarget(panelRef.current);
     } else if (mode === 'tracing') {
@@ -256,17 +312,18 @@ export function ChainBuilder({
     } else if (from === 'tracing' || from === 'predicting') {
       // The worked solution settled into its outcome: the verdict and what to
       // do next, with the step that broke the chain above them where it fits.
+      // Focus goes to the verdict, never to the button under it.
       if (phone) {
         const lastStep = panelRef.current?.querySelector('ol > li:last-child') ?? null;
-        // The correction: the step that broke the chain and the fixes on offer
-        // together where they fit (design §4).
-        if (mode === 'solved') revealSpan(outcomeRef.current, [lastStep, outcomeRef.current]);
-        else revealSpan(fixOptionsRef.current, [failedStepEl(), outcomeRef.current]);
+        // The correction: the step that broke the chain and the repairs on
+        // offer together where they fit (design §4).
+        if (mode === 'solved') revealSpan(nextRowRef.current, [lastStep, outcomeRef.current]);
+        else revealSpan(fixActionsRef.current, [failedStepEl(), outcomeRef.current]);
       } else revealOnDesktop(outcomeRef.current);
-      focusTarget(outcomeRef.current);
+      focusTarget(verdictRef.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, index]);
+  }, [mode, problemKey]);
 
   // The worked solution grows downwards one step at a time.
   useEffect(() => {
@@ -277,65 +334,53 @@ export function ChainBuilder({
     else revealOnDesktop(last);
   }, [mode, revealed]);
 
-  // The prediction is answered: its feedback and "Sýna útreikninginn", with the
-  // chosen option above them where it fits; focus on the feedback, not on the
-  // button (design P3).
+  // The repair is checked: its verdict and the button that follows, with the
+  // step that broke the chain above them where it fits. "Reyna aftur" takes the
+  // verdict away again and returns focus to the question.
+  const shownFixChecked = useRef(fixChecked);
   useEffect(() => {
-    if (prediction === null) return;
-    const feedback = predictionFeedbackRef.current;
-    if (isPhone()) {
-      revealSpan(feedback, [
-        panelRef.current,
-        predictionButtonsRef.current[prediction] ?? null,
-        feedback,
-      ]);
-    } else revealOnDesktop(feedback);
-    focusTarget(feedback);
-  }, [prediction]);
-
-  // A fix is chosen: its explanation and the button that follows, with the
-  // step that broke the chain above them where it fits. "Velja aftur" returns
-  // focus to the question.
-  const shownFix = useRef(chosenFix);
-  useEffect(() => {
-    const before = shownFix.current;
-    shownFix.current = chosenFix;
-    if (chosenFix === null) {
-      if (before !== null && mode === 'correcting') focusTarget(outcomeRef.current);
+    const before = shownFixChecked.current;
+    shownFixChecked.current = fixChecked;
+    if (before === fixChecked || mode !== 'correcting') return;
+    if (fixChecked) {
+      const verdict = fixVerdictRef.current;
+      if (isPhone()) {
+        revealSpan(fixActionsRef.current, [failedStepEl(), fixQuestionRef.current, verdict]);
+      } else revealOnDesktop(verdict, fixActionsRef.current);
+      focusTarget(verdict);
       return;
     }
-    const feedback = fixFeedbackRef.current;
-    if (isPhone()) {
-      revealSpan(feedback, [failedStepEl(), fixButtonsRef.current[chosenFix] ?? null, feedback]);
-    } else revealOnDesktop(feedback);
-    focusTarget(feedback);
+    if (isPhone()) revealSpan(fixActionsRef.current, [fixQuestionRef.current]);
+    focusTarget(fixQuestionRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosenFix]);
+  }, [fixChecked]);
 
   // The hint opens away from the button: on a desktop and a phone on its side
   // below the buttons, which are usually at the bottom edge of the screen when
   // tapped; on a portrait phone just above the pinned buttons, under the pool.
+  // Its button goes once it is open, so focus moves to the hint itself.
   useEffect(() => {
     if (!showHint) return;
     if (isPhone()) revealSpan(hintRef.current);
     else revealOnDesktop(hintRef.current);
+    focusTarget(hintRef.current);
   }, [showHint]);
 
   // The button that follows each commit ignores a press within 400 ms of
   // appearing, so the second tap of a double tap cannot skip what the first one
-  // brought up (design P3). The prediction's options and the fixes are guarded
-  // too, and so is "Sýna öll skrefin strax": each appears where "Leysa" or the
-  // last button was.
+  // brought up (design P3). The prediction's options and the repairs are
+  // guarded too, and so is "Sýna öll skrefin strax": each appears where
+  // "Athuga" or the last button was. The repair's own row changes with its
+  // check: "Áfram" or "Reyna aftur" comes where its "Athuga" stood.
   const armedMode = useArmedAfter(400, `${index}:${mode}`);
-  const armedPrediction = useArmedAfter(400, prediction);
-  const armedFix = useArmedAfter(400, chosenFix);
+  const armedFix = useArmedAfter(400, fixChecked);
 
   // The board's own controls are guarded the same way once the student has
-  // left it and come back — "Laga og reyna aftur", "Prófa aðra leið" or "Næsta
-  // dæmi". On a portrait phone the pinned bar is at the foot of the screen,
+  // left it and come back, by "Áfram" under a repair, "Prófa aðra leið" or
+  // "Næsta". On a portrait phone the pinned bar is at the foot of the screen,
   // where those buttons were, so without this the second tap of a double tap
-  // landed on "Byrja upp á nýtt" and emptied the chain just fixed. Not before
-  // the first change: the board the phase opens on has nothing to skip.
+  // landed on "Athuga" and ran the chain just repaired before it was read. Not
+  // before the first change: the board the set opens on has nothing to skip.
   const boardReturned = useRef(false);
   const boardKey = useRef(`${index}:${mode}`);
   useLayoutEffect(() => {
@@ -348,7 +393,7 @@ export function ChainBuilder({
     (...args: A) =>
       boardReturned.current ? armedMode(fn)(...args) : fn(...args);
 
-  // "Byrja upp á nýtt" and a card's ✕ unmount the button just pressed: keep
+  // "Hreinsa keðjuna" and a card's ✕ unmount the button just pressed: keep
   // focus in the chain, on its heading, rather than let it fall to <body>.
   const refocusChain = useRef(false);
   const keepFocusInChain = () => {
@@ -379,9 +424,18 @@ export function ChainBuilder({
 
   const startSolving = () => {
     setChosenFix(null);
+    setFixChecked(false);
     setRevealed(0);
     setPrediction(null);
+    setPredicted(null);
     setMode(predictBeforeSolving ? 'predicting' : 'tracing');
+  };
+
+  const commitPrediction = () => {
+    if (prediction === null) return;
+    const held = predictions.find((o) => o.label === prediction)?.correct ?? false;
+    setPredicted({ label: prediction, held });
+    setMode('tracing');
   };
 
   const applyFix = (action: FixAction) => {
@@ -395,20 +449,25 @@ export function ChainBuilder({
     setMode('building');
     setRevealed(0);
     setChosenFix(null);
+    setFixChecked(false);
   };
 
   const nextProblem = () => {
+    setShowHint(false);
     if (index + 1 >= problems.length) {
+      // The set is recorded as its result opens; there is no button to finish it.
       onComplete();
+      setDone(true);
       return;
     }
     setIndex(index + 1);
-    setSlots([]);
-    setMode('building');
-    setRevealed(0);
-    setShowHint(false);
-    setPrediction(null);
-    setChosenFix(null);
+    resetProblem();
+  };
+
+  const again = () => {
+    setDone(false);
+    setIndex(0);
+    resetProblem();
   };
 
   const orientedSlots = slots.map((slot) => ({
@@ -418,67 +477,48 @@ export function ChainBuilder({
 
   const chosenOption = prompt?.options.find((o) => o.id === chosenFix) ?? null;
 
-  // Each half of the prediction feedback is said only where it is true of this
-  // chain. Predicting a broken chain's outcome is worth crediting, but that chain
-  // will not "ganga upp"; and a chain that works does not "sveigja af leið".
-  const predictedRight = predictions.find((o) => o.label === prediction)?.correct ?? false;
-  const predictionFeedback = predictedRight
-    ? `Rétt lesið úr keðjunni.${
-        result.status === 'solved' ? ' Sjáum hana ganga upp skref fyrir skref.' : ''
-      }`
-    : `Ekki alveg — keðjan þín endar á annarri einingu en þú bjóst við.${
-        result.failedSlot !== undefined ? ' Fylgstu með hvar hún sveigir af leið.' : ''
-      }`;
+  const fixReason = chosenOption ? withoutVerdictWord(chosenOption.explanation) : '';
+
+  // Whether the prediction held, said under the outcome in the neutral blue of
+  // every prediction: the chain is what was predicted, so a prediction can hold
+  // for a chain that fails.
+  const ended = formatSignature(result.final);
+  const predictionLine = predicted && (
+    <VerdictDetail>
+      <p className="font-bold">{predicted.held ? 'Spáin stóðst' : 'Spáin stóðst ekki'}</p>
+      <p className="mt-1">
+        <UnitText
+          text={
+            predicted.held
+              ? `Keðjan endar í ${ended}, eins og þú spáðir.`
+              : `Þú spáðir ${predicted.label}, en keðjan endar í ${ended}.`
+          }
+        />
+      </p>
+    </VerdictDetail>
+  );
 
   const orientedRatios = orientedSlots.map(({ ratio }, position) => ({
     key: `${ratio.equivalence.id}-${position}`,
     ratio,
   }));
 
-  const leysaClasses = `game-btn rounded-lg bg-kvenno-orange py-2.5 font-semibold text-white hover:bg-kvenno-orange-600 disabled:opacity-40 ${
-    pinLayout ? 'px-4' : 'px-5'
-  }`;
-  // In the pinned bar on a portrait phone the two secondary buttons may wrap
-  // their words onto two lines rather than push the bar onto a second row;
-  // "Leysa" keeps its width.
-  const secondaryClasses = pinLayout
-    ? 'game-btn rounded-lg border border-warm-300 px-2.5 py-1.5 text-sm leading-tight text-warm-700 hover:bg-warm-50 pointer-coarse:min-h-11'
-    : 'game-btn rounded-lg border border-warm-300 px-4 py-2.5 text-warm-700 hover:bg-warm-50';
-
-  const leysa = (
-    <button
-      key="leysa"
-      type="button"
-      onClick={armedBoard(startSolving)}
-      disabled={slots.length === 0}
-      className={leysaClasses}
-    >
-      Leysa
-    </button>
-  );
-  const hintToggle = (
-    <button
-      key="hint"
-      type="button"
-      onClick={armedBoard(() => setShowHint((s) => !s))}
-      className={secondaryClasses}
-      aria-expanded={showHint}
-    >
-      {showHint ? 'Fela vísbendingu' : 'Vísbending'}
-    </button>
-  );
-  const startOver = slots.length > 0 && (
-    <button
-      key="reset"
-      type="button"
-      onClick={armedBoard(() => {
-        resetProblem();
-        keepFocusInChain();
-      })}
-      className={secondaryClasses}
-    >
-      Byrja upp á nýtt
-    </button>
+  // The board's row: `Athuga` runs the chain, and `Vísbending` stands beside it
+  // until the hint is open, as in every practice. The chain is the answer and
+  // stays live, so the row never holds `Reyna aftur` or `Næsta`.
+  const boardActions = (
+    <PracticeActions
+      run={{ answered: false, canRetry: false, isLast: false, armKey: `${index}:board` }}
+      onCheck={armedBoard(startSolving)}
+      onRetry={nothing}
+      onNext={nothing}
+      canCheck={slots.length > 0}
+      secondary={
+        !showHint && problem.hint ? (
+          <HintButton onClick={armedBoard(() => setShowHint(true))} />
+        ) : undefined
+      }
+    />
   );
   const hint = showHint && (
     <p
@@ -512,20 +552,19 @@ export function ChainBuilder({
     </>
   );
 
+  if (done) {
+    return <ResultScreen title={title} onMenu={onBack} onAgain={again} />;
+  }
+
+  const isLast = index + 1 >= problems.length;
+
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-4 flex items-center justify-between phone:mb-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="game-btn rounded-lg border border-warm-300 px-3 py-1.5 text-sm text-warm-700 hover:bg-warm-50 pointer-coarse:min-h-11"
-        >
-          ← Aftur í valmynd
-        </button>
-        <span className="text-sm text-warm-600">
-          Dæmi {index + 1} af {problems.length}
-        </span>
-      </div>
+      <SectionBar
+        title={title}
+        onBack={onBack}
+        position={{ current: index + 1, total: problems.length }}
+      />
 
       {/* Scenario */}
       <div
@@ -573,7 +612,7 @@ export function ChainBuilder({
         // card and what it did are on screen together. Plain blocks elsewhere.
         <div className="phone-land:grid phone-land:grid-cols-2 phone-land:items-start phone-land:gap-3">
           {/* The chain under construction. On a portrait phone this card holds
-              the pool as well, so the chain can stay pinned under the header
+              the pool as well, so the chain can stay pinned under the bar
               while the student picks from the pool below it, and the actions
               stay pinned at the foot of the screen (design §4, P7, P8): both
               stick only inside the card that holds them. */}
@@ -583,13 +622,25 @@ export function ChainBuilder({
             aria-labelledby={domId('chain')}
             className="mb-4 rounded-xl bg-white p-5 shadow-sm phone:mb-3 phone:p-3 phone-land:mb-0"
           >
-            <h3
-              ref={chainHeadingRef}
-              id={domId('chain')}
-              className="mb-3 font-semibold text-warm-800 phone:mb-2"
-            >
-              Keðjan þín
-            </h3>
+            {/* "Hreinsa keðjuna" is a second way, not an answer: grey, and out
+                of the action row, which has room for two buttons on a phone. */}
+            <div className="mb-3 flex items-center justify-between gap-3 phone:mb-2">
+              <h3 ref={chainHeadingRef} id={domId('chain')} className="font-semibold text-warm-800">
+                Keðjan þín
+              </h3>
+              {slots.length > 0 && (
+                <button
+                  type="button"
+                  onClick={armedBoard(() => {
+                    setSlots([]);
+                    keepFocusInChain();
+                  })}
+                  className="-my-1 rounded-lg bg-warm-200 px-3 py-1 text-sm font-semibold text-warm-800 transition-colors hover:bg-warm-300 pointer-coarse:-my-3 pointer-coarse:py-3"
+                >
+                  Hreinsa keðjuna
+                </button>
+              )}
+            </div>
             <TaskStrip pinnedClassName="pin:-mx-3 pin:px-3 pin:py-2">
               <ChainRow
                 rowRef={chainRef}
@@ -616,19 +667,15 @@ export function ChainBuilder({
                 <div className="mt-4 border-t border-warm-200 pt-3">{poolContent}</div>
                 {hint}
                 <PinnedActions pinnedClassName="pin:-mx-3 pin:px-3">
-                  <div ref={actionsRef} className="mt-3 flex gap-1.5 [[data-pinned-bottom]>&]:mt-0">
-                    {hintToggle}
-                    {startOver}
-                    <span className="ml-auto flex shrink-0">{leysa}</span>
+                  <div ref={actionsRef} className="mt-3 [[data-pinned-bottom]>&]:mt-0">
+                    {boardActions}
                   </div>
                 </PinnedActions>
               </>
             ) : (
               <>
-                <div ref={actionsRef} className="mt-4 flex flex-wrap gap-3 phone:mt-3 phone:gap-2">
-                  {leysa}
-                  {hintToggle}
-                  {startOver}
+                <div ref={actionsRef} className="mt-4 phone:mt-3">
+                  {boardActions}
                 </div>
                 {hint}
               </>
@@ -649,74 +696,64 @@ export function ChainBuilder({
           aria-labelledby={domId('predict')}
           className="fade-in rounded-xl bg-white p-5 shadow-sm phone:p-3"
         >
-          <h3 id={domId('predict')} className="mb-1 font-semibold text-warm-800">
-            Áður en við reiknum
-          </h3>
-          <p className="mb-4 text-sm text-warm-600 phone:mb-2">
-            Horfðu á keðjuna sem þú byggðir. Hvaða eining stendur eftir þegar allt hefur styst út?
-          </p>
-          {/* The chain that sentence is about. Read-only: once the options are on
+          <div className="text-xs font-semibold uppercase tracking-wide text-kvenno-orange-700">
+            Spá
+          </div>
+          {/* The chain the question is about. Read-only: once the options are on
               screen it is too late to change it. */}
           <ChainRow
             groupLabel="Keðjan þín"
             start={problem.start}
             startLabel={problem.startLabel}
             ratios={orientedRatios}
-            className="mb-4 flex-wrap rounded-lg bg-warm-50 p-3 phone:mb-3 phone:p-2"
+            className="mt-2 flex-wrap rounded-lg bg-warm-50 p-3 phone:p-2"
           />
-          <div ref={predictionOptionsRef} className="grid gap-2 sm:grid-cols-2">
+          <p id={domId('predict')} className="mt-3 font-semibold text-warm-800 phone:mt-2">
+            Horfðu á keðjuna sem þú byggðir. Hvaða eining stendur eftir þegar allt hefur styst út?
+          </p>
+          <div
+            role="radiogroup"
+            aria-labelledby={domId('predict')}
+            className="mt-3 grid gap-2 sm:grid-cols-2 phone:mt-2"
+          >
             {predictions.map((option) => {
               const chosen = prediction === option.label;
               return (
                 <button
                   key={option.label}
-                  ref={(el) => {
-                    predictionButtonsRef.current[option.label] = el;
-                  }}
                   type="button"
+                  role="radio"
+                  aria-checked={chosen}
                   onClick={armedMode(() => setPrediction(option.label))}
-                  disabled={prediction !== null}
-                  className={`game-btn rounded-lg border-2 px-4 py-3 text-left transition disabled:cursor-default phone:py-2.5 ${
-                    prediction === null
-                      ? 'border-warm-200 hover:border-kvenno-orange hover:bg-orange-50'
-                      : option.correct
-                        ? 'border-green-500 bg-green-50 text-green-900'
-                        : chosen
-                          ? 'border-red-400 bg-red-50 text-red-900'
-                          : 'border-warm-200 opacity-50'
-                  }`}
+                  className={optionClasses(chosen)}
                 >
                   <UnitText text={option.label} />
                 </button>
               );
             })}
           </div>
-
-          {prediction !== null && (
-            <div
-              ref={predictionFeedbackRef}
-              role="group"
-              aria-labelledby={domId('predict-feedback')}
-              className="fade-in mt-4 phone:mt-3"
+          <div ref={predictActionsRef} className="mt-4 flex phone:mt-3">
+            <ActionButton
+              key="see"
+              disabled={prediction === null}
+              onClick={armedMode(commitPrediction)}
             >
-              <p id={domId('predict-feedback')} className="text-sm text-warm-700">
-                {predictionFeedback}
-              </p>
-              <button
-                key="show-trace"
-                type="button"
-                onClick={armedPrediction(() => setMode('tracing'))}
-                className="game-btn mt-3 rounded-lg bg-kvenno-orange px-5 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600 phone:mt-2"
-              >
-                Sýna útreikninginn
-              </button>
-            </div>
-          )}
+              Sjá hvað gerist
+            </ActionButton>
+          </div>
         </div>
       )}
 
       {(mode === 'tracing' || mode === 'correcting' || mode === 'solved') && (
-        <div ref={panelRef} className="rounded-xl bg-warm-50 p-5 shadow-sm phone:p-3">
+        // On a laptop the worked solution is on the left and its outcome on the
+        // right, as a bench shows its view beside its controls, so the verdict
+        // and the button under it need no scrolling past the steps.
+        <div
+          ref={panelRef}
+          className={`rounded-xl bg-warm-50 p-5 shadow-sm phone:p-3 ${
+            wide ? 'grid grid-cols-[3fr_2fr] items-start gap-5' : ''
+          }`}
+        >
           <SolveTrace
             start={problem.start}
             startLabel={problem.startLabel}
@@ -725,140 +762,162 @@ export function ChainBuilder({
             failedStep={result.failedSlot}
           />
 
-          {mode === 'tracing' && revealed < result.steps.length && (
-            <button
-              key="skip"
-              ref={skipRef}
-              type="button"
-              onClick={armedMode(() => {
-                setRevealed(result.steps.length);
-                // The button goes; keep focus in the worked solution.
-                focusTarget(panelRef.current?.querySelector<HTMLElement>('ol'));
-              })}
-              className="game-btn mt-4 rounded-lg border border-warm-300 bg-white px-4 py-2 text-sm text-warm-700 hover:bg-warm-100 pointer-coarse:min-h-11 phone:mt-3"
-            >
-              Sýna öll skrefin strax
-            </button>
-          )}
-
-          {mode === 'solved' && (
-            <div
-              ref={outcomeRef}
-              role="group"
-              aria-labelledby={domId('solved')}
-              className="fade-in mt-4 rounded-lg border-2 border-green-400 bg-green-50 p-4 phone:mt-3 phone:p-3"
-            >
-              <p id={domId('solved')} className="font-semibold text-green-900">
-                Keðjan gengur upp. Allar einingar styttust út nema markið.
-              </p>
-              <p className="mt-2 text-lg text-green-900">
-                Svar: <UnitsDisplay quantity={result.final} className="font-bold" />
-              </p>
-              <p className="mt-3 rounded-lg bg-white/70 p-3 text-sm text-green-900 phone:mt-2 phone:p-2.5">
-                <strong>Af hverju skiptir þetta máli?</strong> {problem.why}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3 phone:mt-3 phone:gap-2">
-                <button
-                  key="next"
-                  type="button"
-                  onClick={armedMode(nextProblem)}
-                  className="game-btn rounded-lg bg-kvenno-orange px-5 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600"
-                >
-                  {index + 1 >= problems.length ? 'Ljúka' : 'Næsta dæmi'}
-                </button>
-                <button
-                  key="again"
-                  type="button"
-                  onClick={armedMode(resetProblem)}
-                  className="game-btn rounded-lg border border-warm-300 bg-white px-4 py-2.5 text-warm-700 hover:bg-warm-50"
-                >
-                  Prófa aðra leið
-                </button>
-              </div>
-            </div>
-          )}
-
-          {mode === 'correcting' && prompt && (
-            <div
-              ref={outcomeRef}
-              role="group"
-              aria-labelledby={domId('fix-question')}
-              className="fade-in mt-4 rounded-lg border-2 border-amber-400 bg-amber-50 p-4 phone:mt-3 phone:p-3"
-            >
-              <p className="text-amber-900">
-                <UnitText text={prompt.problem} />
-              </p>
-              <p
-                id={domId('fix-question')}
-                className="mt-3 font-semibold text-amber-900 phone:mt-2"
-              >
-                {prompt.question}
-              </p>
-              <div ref={fixOptionsRef} className="mt-3 grid gap-2 phone:mt-2">
-                {prompt.options.map((option) => {
-                  const chosen = chosenFix === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      ref={(el) => {
-                        fixButtonsRef.current[option.id] = el;
-                      }}
-                      type="button"
-                      onClick={armedMode(() => setChosenFix(option.id))}
-                      className={`game-btn rounded-lg border-2 px-4 py-2.5 text-left transition ${
-                        chosen
-                          ? option.correct
-                            ? 'border-green-500 bg-green-50 text-green-900'
-                            : 'border-red-400 bg-red-50 text-red-900'
-                          : 'border-warm-200 bg-white hover:border-amber-500'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
+          <div className={wide ? '' : 'mt-4 phone:mt-3'}>
+            {mode === 'tracing' && revealed < result.steps.length && (
+              <button
+                key="skip"
+                ref={skipRef}
+                type="button"
+                onClick={armedMode(() => {
+                  setRevealed(result.steps.length);
+                  // The button goes; keep focus in the worked solution.
+                  focusTarget(panelRef.current?.querySelector<HTMLElement>('ol'));
                 })}
-              </div>
+                className={`${GREY} text-sm`}
+              >
+                Sýna öll skrefin strax
+              </button>
+            )}
 
-              {chosenOption && (
-                <div
-                  ref={fixFeedbackRef}
-                  role="group"
-                  aria-labelledby={domId('fix-feedback')}
-                  className="fade-in mt-3"
+            {mode === 'solved' && (
+              <div ref={outcomeRef} data-outcome className="fade-in space-y-3 phone:space-y-2">
+                <Verdict
+                  groupRef={verdictRef}
+                  right
+                  reason="Keðjan gengur upp. Allar einingar styttust út nema markið."
                 >
-                  <p
-                    id={domId('fix-feedback')}
-                    className={`rounded-lg p-3 text-sm phone:p-2.5 ${
-                      chosenOption.correct
-                        ? 'bg-green-100 text-green-900'
-                        : 'bg-red-100 text-red-900'
-                    }`}
+                  <VerdictDetail>
+                    <p className="text-base">
+                      Svar: <UnitsDisplay quantity={result.final} className="font-bold" />
+                    </p>
+                    <p className="mt-2">
+                      <strong>Af hverju skiptir þetta máli?</strong> {problem.why}
+                    </p>
+                  </VerdictDetail>
+                  {predictionLine}
+                </Verdict>
+                {/* "Prófa aðra leið" empties the board for the same problem.
+                    Nothing is counted here, so it costs nothing. */}
+                <div ref={nextRowRef} className="flex gap-3 phone:gap-2">
+                  <button
+                    key="again"
+                    type="button"
+                    onClick={armedMode(resetProblem)}
+                    className={`${GREY} shrink-0`}
                   >
-                    <UnitText text={chosenOption.explanation} />
+                    Prófa aðra leið
+                  </button>
+                  <PracticeActions
+                    className="min-w-0 flex-1"
+                    run={{
+                      answered: true,
+                      canRetry: false,
+                      isLast,
+                      armKey: `${index}:solved`,
+                    }}
+                    onCheck={nothing}
+                    onRetry={nothing}
+                    onNext={nextProblem}
+                  />
+                </div>
+              </div>
+            )}
+
+            {mode === 'correcting' && prompt && (
+              // A chain that fails is not closed: the student says how to
+              // repair it, and that step must be right before the board comes
+              // back, so its row has "Reyna aftur" and no "Næsta".
+              <div ref={outcomeRef} data-outcome className="fade-in space-y-3 phone:space-y-2">
+                {/* One verdict panel at a time: once the repair has been
+                    checked, what went wrong stays as a plain blue line. */}
+                {fixChecked ? (
+                  <VerdictDetail>
+                    <UnitText text={prompt.problem} />
+                  </VerdictDetail>
+                ) : (
+                  <Verdict
+                    groupRef={verdictRef}
+                    right={false}
+                    reason={prompt.problem}
+                    reasonView={<UnitText text={prompt.problem} />}
+                  />
+                )}
+                {predictionLine}
+
+                <div className="rounded-xl bg-white p-4 shadow-sm phone:p-3">
+                  <p
+                    ref={fixQuestionRef}
+                    id={domId('fix-question')}
+                    className="font-semibold text-warm-800"
+                  >
+                    {prompt.question}
                   </p>
-                  {chosenOption.correct ? (
-                    <button
-                      key="apply-fix"
-                      type="button"
-                      onClick={armedFix(() => applyFix(chosenOption.id))}
-                      className="game-btn mt-3 rounded-lg bg-kvenno-orange px-5 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600"
+                  <div
+                    role="radiogroup"
+                    aria-labelledby={domId('fix-question')}
+                    className="mt-3 grid gap-2 phone:mt-2"
+                  >
+                    {prompt.options.map((option) => {
+                      const chosen = chosenFix === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={chosen}
+                          disabled={fixChecked}
+                          onClick={armedMode(() => setChosenFix(option.id))}
+                          // Once it is checked a phone keeps only the repair
+                          // picked, so its verdict and the button fit under it.
+                          className={optionClasses(chosen, fixChecked)}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {fixChecked && chosenOption && (
+                  <Verdict
+                    groupRef={fixVerdictRef}
+                    right={chosenOption.correct}
+                    reason={fixReason}
+                    reasonView={<UnitText text={fixReason} />}
+                  />
+                )}
+
+                <div ref={fixActionsRef} className="flex gap-3 phone:gap-2">
+                  {!fixChecked ? (
+                    <ActionButton
+                      key="check"
+                      disabled={chosenFix === null}
+                      onClick={armedFix(() => setFixChecked(true))}
                     >
-                      {chosenOption.id === 'addStep' ? 'Lengja keðjuna' : 'Laga og reyna aftur'}
-                    </button>
+                      Athuga
+                    </ActionButton>
+                  ) : chosenOption?.correct ? (
+                    // The repair is made for the student and the board comes
+                    // back; a chain that is too short comes back as it was.
+                    <ActionButton key="apply" onClick={armedFix(() => applyFix(chosenOption.id))}>
+                      Áfram
+                    </ActionButton>
                   ) : (
-                    <button
-                      key="choose-again"
-                      type="button"
-                      onClick={armedFix(() => setChosenFix(null))}
-                      className="game-btn mt-3 rounded-lg border border-warm-300 bg-white px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 pointer-coarse:min-h-11"
+                    <ActionButton
+                      key="retry"
+                      kind="help"
+                      onClick={armedFix(() => {
+                        setFixChecked(false);
+                        setChosenFix(null);
+                      })}
                     >
-                      Velja aftur
-                    </button>
+                      Reyna aftur
+                    </ActionButton>
                   )}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

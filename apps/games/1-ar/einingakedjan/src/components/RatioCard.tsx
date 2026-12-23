@@ -107,8 +107,6 @@ interface ChainCardProps {
    */
   onFlip?: () => void;
   onRemove?: () => void;
-  /** Highlight the card the solver stopped on. */
-  failed?: boolean;
 }
 
 /**
@@ -118,7 +116,7 @@ interface ChainCardProps {
  * the card is one button tall: the chain is a single row there (`ChainRow`),
  * and its height is what a pinned strip costs.
  */
-export function ChainCard({ ratio, position, onFlip, onRemove, failed }: ChainCardProps) {
+export function ChainCard({ ratio, position, onFlip, onRemove }: ChainCardProps) {
   const { equivalence } = ratio;
   // On a phone the turn button shows its arrow only, so the card stays one
   // row narrow; its name, from aria-label, is the same everywhere.
@@ -126,9 +124,7 @@ export function ChainCard({ ratio, position, onFlip, onRemove, failed }: ChainCa
 
   return (
     <div
-      className={`rounded-lg border-2 p-2 text-sm phone:flex phone:items-center phone:gap-1 phone:p-1 ${
-        failed ? 'border-red-500 bg-red-50 text-red-900' : KIND_STYLES[equivalence.kind]
-      }`}
+      className={`rounded-lg border-2 p-2 text-sm phone:flex phone:items-center phone:gap-1 phone:p-1 ${KIND_STYLES[equivalence.kind]}`}
     >
       <div className="flex items-center justify-center px-1 py-1 phone:py-0">
         <RatioFraction ratio={ratio} />

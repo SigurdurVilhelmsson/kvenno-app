@@ -4,12 +4,50 @@ Year 1, chain position 10 — the capstone after Lausnir.
 
 A student is given a measurement they can picture (a strip of magnesium ribbon, a teaspoon of
 salt, an antacid tablet), a target unit, and a pool of ratios. They build a chain of ratios from
-the measurement to the target, press **Leysa**, and watch the units cancel one step at a time.
+the measurement to the target, press **Athuga**, and watch the units cancel one step at a time.
 
 This is not a replacement for `1-ar/dimensional-analysis`. That game teaches the _mechanic_ on
 metric prefixes with no chemistry load, at chain position 1. This one _applies_ it to molar mass,
 Avogadro's number, molarity, density and mole ratios from a balanced equation — which is why it
 sits at the end of the year, after every one of those has been taught.
+
+## Sets, on the one interface (2026-12-22)
+
+The game follows `docs/game-ux-standard.md`: a menu of `MenuCard`s, a `SectionBar` on every
+section, the fixed words on every button, and a `ResultScreen` that reads `Lokið`, since nothing
+here is counted. The problems are in sets (`SETS` in `data/problems.ts`), because the course
+reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
+
+| Set                   | Opens from                   | Problems           | When the course reaches it       |
+| --------------------- | ---------------------------- | ------------------ | -------------------------------- |
+| `Æfa`                 | menu card 3                  | A1, A3, A4, A5     | stoichiometry (3.6), two steps   |
+| `Beita`               | menu card 4                  | B1, B2, B4, B5     | stoichiometry, with an equation  |
+| `Keðjur með mólstyrk` | the `Æfing` card             | A2, L1, B3, L2, B8 | after solutions, a chapter later |
+| `Keðjur í títrun`     | `?sett=titrun`, no menu card | B6, B7             | year 3 (Siggi, 2026-12-22)       |
+
+- **`Keðjur með mólstyrk` opens on a teaching page**, molarity as a ratio with two directions,
+  ending `Byrja`. That lesson was one of Skilja's three while the game was one block; Skilja now
+  teaches molar mass and density, which is all Æfa and Beita use. L1 and L2 are new problems, and
+  B8 (gravimetric, no molarity) is last in the set because the course teaches it with solutions.
+- **`Keðjur í títrun` has no card on this menu.** Titration is third-year material, so the two
+  titration problems open only at `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`, the
+  address a third-year game links to. `← Til baka` there goes to this game's menu.
+- **Kanna's `Áfram` waits for three things to be tried** (a ratio turned over, the wrong molar
+  mass placed first, two ratios in a row), listed on the page and ticked as each is done. Until
+  2026-12-22 the button was live from the start, so the phase could be passed unread.
+- **The board's row is `Athuga`, with `Vísbending` beside it until the hint is open.** An open
+  hint stays open while the chain is changed. `Hreinsa keðjuna`, grey, is in the chain's own group.
+- **Æfa predicts, then sees**: `Athuga` asks which unit the chain will end in, the student picks
+  one and presses `Sjá hvað gerist`, and the outcome says `Spáin stóðst` or `Spáin stóðst ekki`.
+  Until 2026-12-22 a tap on an option committed it; now a pick can be changed before it counts.
+- **A repair is picked, then checked with `Athuga`.** A wrong one is told why and asked again with
+  `Reyna aftur`; its explanation does not name the right repair. A right one has `Áfram`, which
+  brings the board back with the repair made.
+- **A chain that works** has `Næsta` (`Sjá niðurstöður` on the last problem) and a grey
+  `Prófa aðra leið`, which empties the board for the same problem.
+- **What left the menu:** the heading `Fjórir áfangar`, the paragraph on what the student will be
+  doing and the `Þú lærir` list. The sentence under the header, `Af hverju einingakeðjur?`, the
+  Námsleiðin line and the chapter line stay.
 
 ## What it fills
 
@@ -56,7 +94,7 @@ Three things fall out of this for free:
   (`CURRICULUM_REVIEW.md:54`).
 - **Hints are free and never counted.** Guarded by a test that fails if a cost string appears.
 - **No scoring, timers or streaks.**
-- **A prediction gates Solve in the practice phase.** One tap: which unit survives? It is what
+- **A prediction comes before the chain runs in Æfa.** Which unit survives? It is what
   stops the phase being beatable by shuffling cards until the game turns green. The correct answer
   is what the student's _own chain_ produces, not the target — predicting your own broken chain is
   worth crediting. The chain is shown, read-only, beside the question; until 2026-09-23 it was
@@ -85,8 +123,8 @@ Three things fall out of this for free:
   hlutfalli aftast_ (no shipped pool has one). An upside-down card is worth flipping only if,
   flipped, it is on a shortest route; otherwise removing it is right, including a card placed after
   the chain had reached the target. Every explanation is chosen by the same comparison, so
-  `Þá færirðu þig lengra frá markinu`, `keðjan sé of stutt` and `Hlutfallið sjálft er rétt valið`
-  appear only where they are true. Choosing the removal on a clean chain takes its last card off
+  `Þá færirðu þig lengra frá markinu` and `Hlutfallið sjálft er rétt valið` appear only where they
+  are true. Choosing the removal on a clean chain takes its last card off
   (`ChainBuilder`'s `applyFix`). `shortest-repair.test.ts` plays every Beita distractor, and every
   broken chain of up to three cards on every problem, against an independent count of the cards
   left to place; `correction-and-prediction.test.tsx` plays the B1 case on the board.
@@ -98,11 +136,12 @@ src/
 ├── engine/units.ts    # UnitToken, Quantity, Equivalence, applyRatio, cancellation, formatting
 ├── engine/chain.ts    # solveChain, correctionPrompt, predictionOptions
 ├── data/ratios.ts     # the equivalence pool, grouped by kind
-├── data/problems.ts   # 5 practice (2-step) + 5 apply (3-4 step)
-└── components/        # MenuScreen lives in App.tsx; ExploreScreen, UnderstandScreen and
-                       # ChainBuilder are the screens; UnitText holds a unit and its substance
-                       # on one line inside prose; ChainRow is the chain as built, one
-                       # sideways-scrolling row on a phone
+├── data/problems.ts   # 15 problems and SETS, which says which set poses each
+└── components/        # The menu lives in App.tsx; ExploreScreen, UnderstandScreen,
+                       # SolutionsSet (the molarity page, then its set) and ChainBuilder are
+                       # the screens; Lesson is one ratio taught both ways up; UnitText holds
+                       # a unit and its substance on one line inside prose; ChainRow is the
+                       # chain as built, one sideways-scrolling row on a phone
 ```
 
 ## On a phone
@@ -113,11 +152,12 @@ renders as before.
 
 - **The chain is one row** (`ChainRow`) that scrolls sideways, with faded edges where it has more,
   and scrolls to each new card. Its height no longer grows with the chain.
-- **Æfa and Beita, on a portrait phone:** the chain is pinned under the header (`TaskStrip`) and the
-  actions — Vísbending, Byrja upp á nýtt, Leysa — follow the pool and pin to the foot of the screen
-  (`PinnedActions`). They move in the DOM, not by CSS `order`, so the tab order is what is seen.
-  A new card no longer jumps the page up to the chain. On a phone on its side nothing pins; the chain
-  and the pool sit side by side.
+- **Every set's board, on a portrait phone:** the chain is pinned at the top of the screen
+  (`TaskStrip`) and the actions, `Athuga` and `Vísbending`, follow the pool and pin to the foot of
+  the screen (`PinnedActions`). They move in the DOM, not by CSS `order`, so the tab order is what
+  is seen. A new card no longer jumps the page up to the chain. On a phone on its side nothing
+  pins; the chain and the pool sit side by side. Measured 2026-12-22: 136 px together, 20 to 25 %
+  of the screen (`PIN_USES` in `e2e/mobile-vertical.spec.ts`).
 - **Kanna** has no pinned strip: with the result under it, the strip would pass the 28 % budget and
   never pin. The chain, its result and _Hreinsa keðjuna_ are brought in after each card, and on a
   phone the three suggestions follow the intro.
@@ -126,9 +166,12 @@ renders as before.
   button that follows. That button ignores a press within 400 ms of appearing (`useArmedAfter`), so a
   double tap cannot skip what the first tap brought up. The correction shows the step that broke the
   chain together with the fixes.
-- **The board is guarded too, once the student comes back to it** (after _Laga og reyna aftur_,
-  _Prófa aðra leið_ or _Næsta dæmi_): the pinned bar sits where those buttons were, and without it
-  the second tap of a double tap pressed _Byrja upp á nýtt_ and emptied the chain just fixed.
+- **The board is guarded too, once the student comes back to it** (after `Áfram` under a repair,
+  `Prófa aðra leið` or `Næsta`): the pinned bar sits where those buttons were, and without the
+  guard the second tap of a double tap ran the chain just repaired, unread.
+- **The repair on the smallest phone (375×548):** the verdict that says why the chain failed stays
+  on screen with the repairs, and under both `Athuga` ends 20 px below the screen. It fits 360×640
+  and 390×664 whole. The recorded loop leaves the SE out, with this reason.
 
 ## Tests
 
@@ -170,6 +213,9 @@ ratio card, so each `why` gives it with the book's result (0,176 M; 69,9 %). Eac
 distractor a wrong turn can take (`mm-CaOH2`, `jafna-BaSO4-BaNO32`), which
 `shortest-repair.test.ts` requires. Combustion analysis went to Reynsluformúlur.
 
+Since 2026-12-22 the three are not in Beita: the two titrations are the set `Keðjur í títrun`,
+opened by its address for year 3, and the gravimetric problem is last in `Keðjur með mólstyrk`.
+
 ## Open
 
 Siggi's call; not built.
@@ -178,3 +224,5 @@ Siggi's call; not built.
   source line `0,100 M NaOH`, and water's density prints `1 g = 1 mL`, because a JS number carries
   no trailing zeros — the reason `startLabel` exists. An optional `label` on `EquivalenceSide`,
   held equal to `value` by a test, would fix it. Cosmetic, since significant figures are not graded.
+- **At 320 px the last problem's `Sjá niðurstöður` breaks mid-word** beside `Prófa aðra leið`
+  (measured 2026-12-22). It is whole at 360 px, the narrowest width the games are held to.

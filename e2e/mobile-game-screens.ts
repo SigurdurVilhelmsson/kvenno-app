@@ -16,6 +16,8 @@ export type ScreenStep =
   | { cssAll: string }
   | { fill: [string, string] }
   | { press: string }
+  /** Loads the game again with this query string (`?sett=titrun`), for a screen opened by its address. */
+  | { query: string }
   | { wait: number };
 
 /**
@@ -105,6 +107,14 @@ export interface LoopCheck {
    * `together`.
    */
   typedTogether?: LocatorSpec[][];
+  /**
+   * The screen's steps leave it part-way through an item: a question asked under
+   * what the item has already shown (einingakedjan's repair, under the worked
+   * solution). The reveal has brought the question and its row by then and the
+   * item's start is above the screen, so arrival is held to the prompt being on
+   * screen, with focus off <body>, in place of the item's start.
+   */
+  midItem?: boolean;
 }
 
 export interface GameScreen {
@@ -418,6 +428,84 @@ const molRetryLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => 
     next: { role: 'button', name: 'Næsta' },
   },
 });
+
+/**
+ * Einingakeðjan (`1-ar/einingakedjan`), on the one interface since 2026-12-22.
+ * A card of the pool is named by part of its accessible name, and `ekChain`
+ * places cards in order: a name that starts with `~` is turned over once placed.
+ * `EK_RUN` carries a chain to its outcome, and `ekSolved` adds `Næsta`. A set
+ * that asks for a prediction first (Æfa) takes the `EK_PREDICT` steps between.
+ */
+const ekCard = (name: string) => `button[aria-label^="Bæta við hlutfalli"][aria-label*="${name}"]`;
+const ekChain = (...cards: string[]): ScreenStep[] =>
+  cards.flatMap((card, i): ScreenStep[] =>
+    card.startsWith('~')
+      ? [
+          { css: ekCard(card.slice(1)) },
+          { css: `button[aria-label="Snúa við hlutfalli númer ${i + 1}"]` },
+        ]
+      : [{ css: ekCard(card) }]
+  );
+const ekOpen = (set: string): ScreenStep[] => [{ css: `[data-phase-card="${set}"]` }];
+const EK_MG = ': 24,31 g Mg';
+const EK_ATOMS = 'atóm Mg jafngildir';
+const EK_MGO = ': 40,30 g MgO';
+const EK_EQUATION = '2 mól Mg jafngildir 2 mól MgO';
+const EK_A1 = ekChain(`~${EK_MG}`, EK_ATOMS);
+const EK_B1 = ekChain(`~${EK_MG}`, `~${EK_EQUATION}`, EK_MGO);
+// A pick is ignored for 400 ms after the question comes up.
+const EK_PREDICT: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { css: '[role="radiogroup"] [role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+// The steps come one at a time, 1,2 s apart; the outcome follows the last by 0,6 s.
+const EK_SHOW_ALL: ScreenStep[] = [
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sýna öll skrefin strax'] },
+  { wait: 1200 },
+];
+const EK_RUN: ScreenStep[] = [{ clickRole: ['button', 'Athuga'] }, ...EK_SHOW_ALL];
+const EK_NEXT: ScreenStep[] = [{ clickRole: ['button', 'Næsta'] }, WAIT_GUARD];
+const ekPredicted = (...cards: string[]): ScreenStep[] => [
+  ...ekChain(...cards),
+  ...EK_PREDICT,
+  ...EK_SHOW_ALL,
+  ...EK_NEXT,
+];
+const ekSolved = (...cards: string[]): ScreenStep[] => [
+  ...ekChain(...cards),
+  ...EK_RUN,
+  ...EK_NEXT,
+];
+// Æfa's first problem with the molar mass the wrong way up: the chain fails at
+// its one step, which shows after 1,2 s, and the repair is asked for 0,6 s later.
+const EK_BROKEN: ScreenStep[] = [
+  ...ekOpen('aefa'),
+  ...ekChain(EK_MG),
+  ...EK_PREDICT,
+  { wait: 3000 },
+];
+const ekRepair = (label: string): ScreenStep[] => [
+  { clickRole: ['radio', label] },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+];
+// The five problems of "Keðjur með mólstyrk", in order, and the two with titration.
+const EK_ML_TO_L = '~: 1000 mL';
+const EK_SOLUTIONS: ScreenStep[][] = [
+  ekSolved(EK_ML_TO_L, '0,100 mól NaOH'),
+  ekSolved(EK_ML_TO_L, '0,100 mól NaCl', ': 58,44 g NaCl'),
+  ekSolved(
+    '~: 1000 mg',
+    '~: 100,09 g CaCO₃',
+    '~1 mól CaCO₃ jafngildir 2 mól HCl',
+    '~0,100 mól HCl'
+  ),
+  ekSolved(EK_ML_TO_L, '0,100 mól KI', '~2 mól KI jafngildir 1 mól PbI₂', ': 461,01 g PbI₂'),
+];
+const EK_TITRATION: ScreenStep[] = [{ query: '?sett=titrun' }];
 
 /**
  * Sýrufastinn (`3-ar/syrufastinn`): the steps that carry a path through Kanna's
@@ -3888,41 +3976,36 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — fimm spjöld og snúið spjald',
       steps: [
+        ...ekOpen('kanna'),
+        ...ekChain(`~${EK_MG}`, EK_ATOMS, EK_MGO, EK_EQUATION, ': 1000 g jafngildir'),
         {
-          clickRole: ['button', 'Kanna'],
+          wait: 400,
         },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="atóm Mg jafngildir"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 40,30 g MgO"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="2 mól Mg jafngildir 2 mól MgO"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 1000 g jafngildir"]',
-        },
-        {
-          css: 'button[aria-label="Snúa við hlutfalli númer 1"]',
-        },
+      ],
+    },
+    // The three things the page asks for: a card turned over, two cards in a
+    // row, and the molar mass of MgO set straight on grams of Mg. `Áfram` stands
+    // where the line "Prófaðu þetta þrennt" stood once all three are done.
+    {
+      name: 'Kanna — þrennt prófað',
+      steps: [
+        ...ekOpen('kanna'),
+        ...ekChain(`~${EK_MG}`, EK_ATOMS),
+        { clickRole: ['button', 'Hreinsa keðjuna'] },
+        ...ekChain(EK_MGO),
         {
           wait: 400,
         },
       ],
     },
     {
-      name: 'Kanna lokið — valmynd',
+      name: 'Kanna lokið — Skilja tekur við',
       steps: [
-        {
-          clickRole: ['button', 'Kanna'],
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
+        ...ekOpen('kanna'),
+        ...ekChain(`~${EK_MG}`, EK_ATOMS),
+        { clickRole: ['button', 'Hreinsa keðjuna'] },
+        ...ekChain(EK_MGO),
+        WAIT_GUARD,
         {
           clickRole: ['button', 'Áfram'],
         },
@@ -3934,9 +4017,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Skilja — hlutfall snúið við',
       steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
+        ...ekOpen('skilja'),
         {
           clickRole: ['button', 'Snúa hlutfallinu við'],
         },
@@ -3946,14 +4027,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      name: 'Skilja lokið — Æfa tekur við',
+      steps: [
+        ...ekOpen('skilja'),
+        {
+          clickRole: ['button', 'Byrja'],
+        },
+        {
+          wait: 300,
+        },
+      ],
+    },
+    {
       name: 'Æfa — keðja í smíðum með vísbendingu',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
+        ...ekOpen('aefa'),
+        ...ekChain(EK_MG),
         {
           clickRole: ['button', 'Vísbending'],
         },
@@ -3965,22 +4054,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Æfa — spá valin',
       steps: [
+        ...ekOpen('aefa'),
+        ...ekChain(EK_MG),
         {
-          clickRole: ['button', 'Æfa'],
+          clickRole: ['button', 'Athuga'],
         },
+        WAIT_GUARD,
         {
-          css: 'button[aria-label^="Bæta við hlutfalli"]',
-        },
-        {
-          clickRole: ['button', 'Leysa'],
-        },
-        // The prediction's options ignore a press within 400 ms of appearing,
-        // so the second tap of a double tap on "Leysa" cannot answer unread.
-        {
-          wait: 300,
-        },
-        {
-          css: 'main .grid button',
+          css: '[role="radiogroup"] [role="radio"]',
         },
         {
           wait: 400,
@@ -3988,36 +4069,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Æfa — leiðrétting eftir ranga keðju',
+      name: 'Æfa — keðjan gengur ekki upp',
+      steps: EK_BROKEN,
+    },
+    {
+      name: 'Æfa — röng viðgerð',
+      steps: [...EK_BROKEN, ...ekRepair('Fjarlægja hlutfallið')],
+    },
+    {
+      name: 'Æfa — rétt viðgerð og aftur að keðjunni',
       steps: [
+        ...EK_BROKEN,
+        ...ekRepair('Snúa hlutfallinu við'),
         {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
-        {
-          clickRole: ['button', 'Leysa'],
-        },
-        // The prediction's options ignore a press within 400 ms of appearing,
-        // so the second tap of a double tap on "Leysa" cannot answer unread.
-        {
-          wait: 300,
-        },
-        {
-          css: 'main .grid button',
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna útreikninginn'],
-        },
-        {
-          wait: 2500,
-        },
-        {
-          css: '.border-amber-400 .grid button',
+          clickRole: ['button', 'Áfram'],
         },
         {
           wait: 400,
@@ -4026,141 +4091,109 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Æfa — keðjan gengur upp',
-      steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
-        {
-          css: 'button[aria-label="Snúa við hlutfalli númer 1"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="atóm Mg jafngildir"]',
-        },
-        {
-          clickRole: ['button', 'Leysa'],
-        },
-        // The prediction's options ignore a press within 400 ms of appearing,
-        // so the second tap of a double tap on "Leysa" cannot answer unread.
-        {
-          wait: 300,
-        },
-        {
-          css: 'main .grid button',
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna útreikninginn'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna öll skrefin strax'],
-        },
-        {
-          wait: 1000,
-        },
-      ],
+      steps: [...ekOpen('aefa'), ...EK_A1, ...EK_PREDICT, ...EK_SHOW_ALL],
     },
     {
-      name: 'Beita — þriggja skrefa lausn með efnajöfnu',
-      steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
-        {
-          css: 'button[aria-label="Snúa við hlutfalli númer 1"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="2 mól Mg jafngildir 2 mól MgO"]',
-        },
-        {
-          css: 'button[aria-label="Snúa við hlutfalli númer 2"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 40,30 g MgO"]',
-        },
-        {
-          clickRole: ['button', 'Leysa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna öll skrefin strax'],
-        },
-        {
-          wait: 1000,
-        },
-      ],
+      name: 'Æfa — næsta dæmi',
+      steps: [...ekOpen('aefa'), ...EK_A1, ...EK_PREDICT, ...EK_SHOW_ALL, ...EK_NEXT],
     },
+    // The whole set: nothing is counted, so it ends "Lokið".
     {
-      name: 'Beita — næsta dæmi',
+      name: 'Æfa — niðurstöður',
       steps: [
+        ...ekOpen('aefa'),
+        ...ekPredicted(`~${EK_MG}`, EK_ATOMS),
+        ...ekPredicted(': 0,789 g C₂H₅OH', '~: 46,07 g C₂H₅OH'),
+        ...ekPredicted('~: 58,44 g NaCl', 'formúlueiningar NaCl'),
+        ...ekChain(': 1,00 g H₂O', '~: 18,02 g H₂O'),
+        ...EK_PREDICT,
+        ...EK_SHOW_ALL,
         {
-          clickRole: ['button', 'Beita'],
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
-        {
-          css: 'button[aria-label="Snúa við hlutfalli númer 1"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="2 mól Mg jafngildir 2 mól MgO"]',
-        },
-        {
-          css: 'button[aria-label="Snúa við hlutfalli númer 2"]',
-        },
-        {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 40,30 g MgO"]',
-        },
-        {
-          clickRole: ['button', 'Leysa'],
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Sýna öll skrefin strax'],
-        },
-        {
-          wait: 1000,
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta dæmi'],
+          clickRole: ['button', 'Sjá niðurstöður'],
         },
         {
           wait: 400,
         },
       ],
     },
-    // Play loops (design §6.1): one per phase.
     {
-      name: 'Kanna — spjald sett í keðjuna',
+      name: 'Beita — þriggja skrefa lausn með efnajöfnu',
+      steps: [...ekOpen('beita'), ...EK_B1, ...EK_RUN],
+    },
+    {
+      name: 'Beita — næsta dæmi',
+      steps: [...ekOpen('beita'), ...EK_B1, ...EK_RUN, ...EK_NEXT],
+    },
+    {
+      name: 'Keðjur með mólstyrk — mólstyrkur er líka hlutfall',
       steps: [
+        ...ekOpen('lausnir'),
         {
-          clickRole: ['button', 'Kanna'],
+          clickRole: ['button', 'Snúa hlutfallinu við'],
+        },
+        {
+          wait: 300,
         },
       ],
+    },
+    {
+      name: 'Keðjur með mólstyrk — fyrsta dæmið',
+      steps: [
+        ...ekOpen('lausnir'),
+        {
+          clickRole: ['button', 'Byrja'],
+        },
+        {
+          wait: 300,
+        },
+      ],
+    },
+    // The two problems written for the set (2026-12-22): salt weighed out of a
+    // solution, and the lead iodide that falls when two solutions meet.
+    {
+      name: 'Keðjur með mólstyrk — salt í lausn',
+      steps: [...ekOpen('lausnir'), { clickRole: ['button', 'Byrja'] }, ...EK_SOLUTIONS[0]],
+    },
+    {
+      name: 'Keðjur með mólstyrk — botnfall úr tveimur lausnum',
+      steps: [
+        ...ekOpen('lausnir'),
+        { clickRole: ['button', 'Byrja'] },
+        ...EK_SOLUTIONS[0],
+        ...EK_SOLUTIONS[1],
+        ...EK_SOLUTIONS[2],
+      ],
+    },
+    {
+      name: 'Keðjur með mólstyrk — síðasta dæmið',
+      steps: [...ekOpen('lausnir'), { clickRole: ['button', 'Byrja'] }, ...EK_SOLUTIONS.flat()],
+    },
+    // No card on the menu leads here: year 3 opens the set by its address.
+    {
+      name: 'Keðjur í títrun — opnað með slóð',
+      steps: [
+        ...EK_TITRATION,
+        {
+          wait: 300,
+        },
+      ],
+    },
+    {
+      name: 'Keðjur í títrun — seinna dæmið',
+      steps: [
+        ...EK_TITRATION,
+        ...ekSolved(EK_ML_TO_L, '0,250 mól NaOH', '~1 mól NaOH jafngildir 1 mól HCl'),
+      ],
+    },
+    // Play loops (design §6.1): one per section.
+    {
+      name: 'Kanna — spjald sett í keðjuna',
+      steps: ekOpen('kanna'),
       // The pool sits under the intro, the three suggestions and the chain:
       // read first, one or two scrolls down (design §5, explore).
       loop: {
         prompt: { css: 'main h2' },
-        action: {
-          css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-        },
+        action: { css: ekCard(EK_MG) },
         answer: [],
         verdict: { text: 'Þú ert núna með' },
         next: { role: 'button', name: 'Hreinsa keðjuna' },
@@ -4170,11 +4203,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Skilja — mólmassa snúið',
-      steps: [
-        {
-          clickRole: ['button', 'Skilja'],
-        },
-      ],
+      steps: ekOpen('skilja'),
       // A teaching page (design §5): the first lesson's ratio is one short
       // scroll down, and the next lesson one more below its sentence.
       loop: {
@@ -4189,81 +4218,62 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Æfa — Leysa og spáin',
+      name: 'Æfa — Athuga og spáin',
       steps: [
-        {
-          clickRole: ['button', 'Æfa'],
-        },
+        ...ekOpen('aefa'),
         {
           wait: 300,
         },
       ],
+      // `Athuga` brings the prediction: its question is the verdict of this
+      // loop and a pick is what follows it. The run to `Næsta` is the advance.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Leysa' },
-        answer: [
-          {
-            css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-          },
-          {
-            css: 'button[aria-label="Snúa við hlutfalli númer 1"]',
-          },
-          {
-            css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="atóm Mg jafngildir"]',
-          },
-        ],
-        verdict: { text: 'Áður en við reiknum' },
-        next: { css: 'main .grid button' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: EK_A1,
+        verdict: { text: 'Hvaða eining stendur eftir' },
+        next: { css: '[role="radiogroup"] [role="radio"]' },
         advance: {
-          steps: [
-            // Past the 400 ms guard on what `next` brought up.
-            { wait: 450 },
-            { clickRole: ['button', 'Sýna útreikninginn'] },
-            { clickRole: ['button', 'Sýna öll skrefin strax'] },
-          ],
-          next: { role: 'button', name: 'Næsta dæmi' },
+          steps: [{ clickRole: ['button', 'Sjá hvað gerist'] }, ...EK_SHOW_ALL],
+          next: { role: 'button', name: 'Næsta' },
         },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
-      name: 'Beita — Leysa og útreikningurinn',
+      name: 'Æfa — viðgerðin',
+      steps: EK_BROKEN,
+      // The repair is a step that must be right before the board comes back:
+      // a wrong one is told why and asked again, so `next` is `Reyna aftur`.
+      loop: {
+        prompt: { text: 'Hvað þarf að laga?' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Fjarlægja hlutfallið'] }],
+        verdict: { css: '[data-outcome] .feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        midItem: true,
+        // Not the SE: the verdict that says why the chain failed stays on
+        // screen with the repairs, and under both the row ends 20 px below a
+        // 548 px screen (measured 2026-12-22, 375×548, CI's font).
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    {
+      name: 'Beita — Athuga og útreikningurinn',
       steps: [
-        {
-          clickRole: ['button', 'Beita'],
-        },
+        ...ekOpen('beita'),
         {
           wait: 300,
         },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Leysa' },
-        answer: [
-          {
-            css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 24,31 g Mg"]',
-          },
-          {
-            css: 'button[aria-label="Snúa við hlutfalli númer 1"]',
-          },
-          {
-            css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*="2 mól Mg jafngildir 2 mól MgO"]',
-          },
-          {
-            css: 'button[aria-label="Snúa við hlutfalli númer 2"]',
-          },
-          {
-            css: 'button[aria-label^="Bæta við hlutfalli"][aria-label*=": 40,30 g MgO"]',
-          },
-        ],
+        action: { role: 'button', name: 'Athuga' },
+        answer: EK_B1,
         verdict: { css: 'main ol' },
         next: { role: 'button', name: 'Sýna öll skrefin strax' },
-        advance: { steps: [], next: { role: 'button', name: 'Næsta dæmi' } },
-        // On the SE the Beita statement, with its equation, runs 450 px, so the
-        // pinned chain starts in the flow below the first screen and pins once
-        // the student scrolls to the pool; the §6.2.2 "pinned region on screen
-        // at scrollY 0" check does not hold there (design §5, SE residual).
-        viewports: ['android', 'iphone', 'landscape'],
+        advance: { steps: [{ wait: 1200 }], next: { role: 'button', name: 'Næsta' } },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
   ],

@@ -1,0 +1,220 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { clockPastNextGuard } from './next-guard-clock';
+import App from '../App';
+import { ExploreScreen } from '../components/ExploreScreen';
+import { SETS } from '../data/problems';
+
+/**
+ * The menu and what each of its cards opens (`docs/game-ux-standard.md`).
+ *
+ * The game's problems come in sets that follow the spring course: Æfa and Beita
+ * for the weeks on stoichiometry, a set with solutions for after molarity, and
+ * a titration set that no first-year card opens. These tests hold the menu to
+ * the sets, Kanna to its three things to try, and the set with solutions to
+ * the page that teaches molarity before it asks for it.
+ */
+
+clockPastNextGuard();
+
+beforeEach(() => {
+  localStorage.clear();
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+});
+
+afterEach(() => {
+  cleanup();
+  window.history.replaceState({}, '', '/');
+});
+
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const tapCard = (labelPart: string) =>
+  fireEvent.click(
+    screen.getAllByRole('button').find((b) => b.getAttribute('aria-label')?.includes(labelPart))!
+  );
+const card = (id: string) => document.querySelector<HTMLElement>(`[data-phase-card="${id}"]`)!;
+const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+describe('the menu', () => {
+  it('offers the four phases and then the set with solutions, and no titration', () => {
+    render(<App />);
+    const cards = Array.from(document.querySelectorAll('[data-phase-card]'));
+    expect(cards.map((c) => c.getAttribute('data-phase-card'))).toEqual([
+      'kanna',
+      'skilja',
+      'aefa',
+      'beita',
+      'lausnir',
+    ]);
+    expect(card('lausnir').textContent).toContain('Æfing');
+    expect(card('lausnir').textContent).toContain('Keðjur með mólstyrk');
+    // Titration is taught in the third year: nothing on this menu names it.
+    expect(document.body.textContent).not.toMatch(/títr/i);
+  });
+
+  it('says how many problems a set holds, from the set', () => {
+    render(<App />);
+    expect(SETS.aefa).toHaveLength(4);
+    expect(SETS.beita).toHaveLength(4);
+    expect(SETS.lausnir).toHaveLength(5);
+    expect(card('aefa').textContent).toContain('Fjögur dæmi');
+    expect(card('beita').textContent).toContain('Fjögur dæmi');
+    expect(card('lausnir').textContent).toContain('Fimm dæmi');
+  });
+
+  it('marks what is done with Lokið, and nothing else', () => {
+    localStorage.setItem(
+      'einingakedjan-progress',
+      JSON.stringify({ completed: ['kanna', 'aefa'] })
+    );
+    render(<App />);
+    expect(card('kanna').textContent).toContain('✓ Lokið');
+    expect(card('aefa').textContent).toContain('✓ Lokið');
+    for (const id of ['skilja', 'beita', 'lausnir']) {
+      expect(card(id).textContent, id).not.toContain('Lokið');
+    }
+    // No section of this game can end wrong, so none shows a count.
+    expect(document.body.textContent).not.toMatch(/\d af \d rétt/);
+  });
+
+  it('keeps the site header on the menu and off every section', () => {
+    render(<App />);
+    expect(document.querySelector('header')).not.toBeNull();
+    for (const id of ['kanna', 'skilja', 'aefa', 'beita', 'lausnir']) {
+      fireEvent.click(card(id));
+      expect(document.querySelector('header'), id).toBeNull();
+      // One bar, and so one way back.
+      expect(screen.getAllByRole('button', { name: '← Til baka' }), id).toHaveLength(1);
+      press('← Til baka');
+    }
+    expect(document.querySelector('header')).not.toBeNull();
+  });
+});
+
+describe('the titration set', () => {
+  it('opens at its address, and leads back to the first-year menu', () => {
+    window.history.replaceState({}, '', '/?sett=titrun');
+    render(<App />);
+
+    expect(heading()).toBe('Keðjur í títrun');
+    expect(screen.getByText(`1/${SETS.titrun.length}`)).toBeTruthy();
+    expect(document.querySelector('[data-item-start]')?.textContent).toContain('Títrun');
+
+    press('← Til baka');
+    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(5);
+  });
+
+  it('does not open at any other address', () => {
+    window.history.replaceState({}, '', '/?sett=annad');
+    render(<App />);
+    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(5);
+  });
+});
+
+describe('Kanna', () => {
+  const tried = () =>
+    Array.from(document.querySelectorAll('[data-tried]')).map(
+      (li) => li.getAttribute('data-tried') === 'true'
+    );
+
+  it('shows what is left to try where the button will stand, and Áfram once all three are tried', () => {
+    const onComplete = vi.fn();
+    render(<ExploreScreen onComplete={onComplete} onBack={() => {}} />);
+    expect(screen.getByRole('status').textContent).toBe('Prófaðu þetta þrennt (0/3)');
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+
+    // 1: the molar mass of magnesium, then turned over.
+    tapCard(': 24,31 g Mg');
+    expect(tried()).toEqual([false, false, false]);
+    press('Snúa við hlutfalli númer 1');
+    expect(tried()).toEqual([true, false, false]);
+    expect(screen.getByRole('status').textContent).toBe('Prófaðu þetta þrennt (1/3)');
+
+    // 2: the molar mass of MgO straight onto grams of magnesium.
+    press('Hreinsa keðjuna');
+    tapCard(': 40,30 g MgO');
+    expect(tried()).toEqual([true, true, false]);
+
+    // 3: two ratios in a row.
+    tapCard(': 24,31 g Mg');
+    expect(tried()).toEqual([true, true, true]);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    press('Áfram');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a tick once it is earned, and says it to a screen reader', () => {
+    render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
+    tapCard(': 24,31 g Mg');
+    tapCard(': 40,30 g MgO');
+    press('Hreinsa keðjuna');
+
+    expect(tried()).toEqual([false, false, true]);
+    const done = document.querySelectorAll('[data-tried="true"]')[0];
+    expect(done.textContent).toContain('Búið: ');
+  });
+
+  it('counts a turn only of the card the suggestion names', () => {
+    render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
+    tapCard(': 40,30 g MgO');
+    press('Snúa við hlutfalli númer 1');
+    // Turning MgO's molar mass is the second suggestion's card, not the first's.
+    expect(tried()).toEqual([false, true, false]);
+  });
+
+  it('grades nothing', () => {
+    render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
+    tapCard(': 40,30 g MgO');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Rétt!|Rangt/);
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+  });
+});
+
+describe('Skilja', () => {
+  it('teaches the two ratios Æfa and Beita use, and ends on Byrja', () => {
+    render(<App />);
+    fireEvent.click(card('skilja'));
+
+    expect(heading()).toBe('Skilja');
+    expect(screen.getByRole('group', { name: 'Mólmassi' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Eðlismassi' })).toBeTruthy();
+    // Molarity is taught where it is first needed, on the page of its own set.
+    expect(screen.queryByRole('group', { name: 'Mólstyrkur' })).toBeNull();
+
+    press('Byrja');
+    expect(heading()).toBe('Æfa');
+    expect(screen.getByText(`1/${SETS.aefa.length}`)).toBeTruthy();
+  });
+});
+
+describe('the set with solutions', () => {
+  it('opens on the page that teaches molarity, and Byrja brings its first problem', () => {
+    render(<App />);
+    fireEvent.click(card('lausnir'));
+
+    expect(heading()).toBe('Keðjur með mólstyrk');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
+      'Mólstyrkur er líka hlutfall'
+    );
+    const lesson = screen.getByRole('group', { name: 'Mólstyrkur' });
+    expect(within(lesson).getByRole('button').textContent).toContain('Snúa hlutfallinu við');
+    // Teach before test: no problem yet, and nothing to check.
+    expect(document.querySelector('[data-item-start]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+
+    press('Byrja');
+    expect(heading()).toBe('Keðjur með mólstyrk');
+    expect(screen.getByText(`1/${SETS.lausnir.length}`)).toBeTruthy();
+    expect(document.querySelector('[data-item-start]')?.textContent).toContain(
+      '250 mL af 0,100 M NaOH-lausn'
+    );
+    // Its chains are run at once: the prediction belongs to Æfa.
+    tapCard('1000 mL');
+    press('Athuga');
+    expect(screen.queryByText(/Hvaða eining stendur eftir/)).toBeNull();
+  });
+});

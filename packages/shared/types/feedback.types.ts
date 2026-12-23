@@ -71,6 +71,12 @@ export interface RelatedConcept {
 export interface FeedbackPanelProps {
   /** The feedback to display */
   feedback: DetailedFeedback;
+  /**
+   * The explanation laid out by the caller, shown in place of the plain string:
+   * the same words with a unit kept on one line, a formula set in subscripts.
+   * `feedback.explanation` stays the text of record and must say the same.
+   */
+  explanationView?: ReactNode;
   /** Visual severity (auto-detected from isCorrect if not provided) */
   severity?: FeedbackSeverity;
   /** Configuration options */

@@ -18,7 +18,8 @@ interface SolveTraceProps {
  *
  * A failing step is rendered like any other — the nonsense unit it produces is
  * shown rather than hidden behind an error. Seeing `g Mg·g Mg / mol Mg` on screen
- * is what makes an inverted ratio obvious; being told "wrong" does not.
+ * is what makes an inverted ratio obvious; being told "wrong" does not. The
+ * step that broke the chain is marked in amber: red is the verdict's alone.
  */
 export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: SolveTraceProps) {
   return (
@@ -36,7 +37,7 @@ export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: S
           <li
             key={`${step.ratio.equivalence.id}-${index}`}
             className={`fade-in rounded-lg p-3 shadow-sm phone:p-2.5 ${
-              broke ? 'border-2 border-red-400 bg-red-50' : 'bg-white'
+              broke ? 'border-2 border-amber-400 bg-amber-50' : 'bg-white'
             }`}
           >
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-warm-500 phone:mb-1">
@@ -59,7 +60,7 @@ export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: S
               </span>
               <UnitsDisplay
                 quantity={step.after}
-                className={broke ? 'text-red-700' : 'text-warm-900'}
+                className={broke ? 'text-amber-800' : 'text-warm-900'}
               />
             </div>
             <p className="mt-2 text-sm text-warm-600 phone:mt-1">

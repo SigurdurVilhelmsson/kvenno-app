@@ -141,6 +141,30 @@ export const molarMassRatios: Equivalence[] = [
     right: { value: 1, unit: 'mól', species: 'HCl' },
     kind: 'molmassi',
   },
+  {
+    id: 'mm-KI',
+    left: { value: 166.0, unit: 'g', species: 'KI', label: '166,00' },
+    right: { value: 1, unit: 'mól', species: 'KI' },
+    kind: 'molmassi',
+  },
+  {
+    id: 'mm-PbI2',
+    left: { value: 461.01, unit: 'g', species: 'PbI₂' },
+    right: { value: 1, unit: 'mól', species: 'PbI₂' },
+    kind: 'molmassi',
+  },
+  {
+    id: 'mm-PbNO32',
+    left: { value: 331.21, unit: 'g', species: 'Pb(NO₃)₂' },
+    right: { value: 1, unit: 'mól', species: 'Pb(NO₃)₂' },
+    kind: 'molmassi',
+  },
+  {
+    id: 'mm-KNO3',
+    left: { value: 101.1, unit: 'g', species: 'KNO₃', label: '101,10' },
+    right: { value: 1, unit: 'mól', species: 'KNO₃' },
+    kind: 'molmassi',
+  },
 ];
 
 /** Avogadro's number, tagged per substance so it cannot bridge two species. */
@@ -203,6 +227,20 @@ export const molarityRatios: Equivalence[] = [
     right: { value: 1, unit: 'L', species: 'HBr(aq)' },
     kind: 'molstyrkur',
     source: '0,0105 M HBr',
+  },
+  {
+    id: 'molstyrkur-NaCl-0100',
+    left: { value: 0.1, unit: 'mól', species: 'NaCl', label: '0,100' },
+    right: { value: 1, unit: 'L', species: 'NaCl(aq)' },
+    kind: 'molstyrkur',
+    source: '0,100 M NaCl',
+  },
+  {
+    id: 'molstyrkur-KI-0100',
+    left: { value: 0.1, unit: 'mól', species: 'KI', label: '0,100' },
+    right: { value: 1, unit: 'L', species: 'KI(aq)' },
+    kind: 'molstyrkur',
+    source: '0,100 M KI',
   },
 ];
 
@@ -329,6 +367,20 @@ export const equationRatios: Equivalence[] = [
     right: { value: 3, unit: 'mól', species: 'O₂' },
     kind: 'jafna',
     source: '4 Fe + 3 O₂ → 2 Fe₂O₃',
+  },
+  {
+    id: 'jafna-KI-PbI2',
+    left: { value: 2, unit: 'mól', species: 'KI' },
+    right: { value: 1, unit: 'mól', species: 'PbI₂' },
+    kind: 'jafna',
+    source: 'Pb(NO₃)₂ + 2 KI → PbI₂ + 2 KNO₃',
+  },
+  {
+    id: 'jafna-KI-PbNO32',
+    left: { value: 2, unit: 'mól', species: 'KI' },
+    right: { value: 1, unit: 'mól', species: 'Pb(NO₃)₂' },
+    kind: 'jafna',
+    source: 'Pb(NO₃)₂ + 2 KI → PbI₂ + 2 KNO₃',
   },
 ];
 

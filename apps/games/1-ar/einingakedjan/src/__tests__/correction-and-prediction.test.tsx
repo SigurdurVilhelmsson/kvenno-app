@@ -3,14 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
 import { ChainBuilder } from '../components/ChainBuilder';
-import { problems, problemsForPhase, type Problem } from '../data/problems';
+import { problems, problemsForSet, type Problem } from '../data/problems';
 import { ratioById } from '../data/ratios';
 import { correctionPrompt, solveChain, type ChainSlot } from '../engine/chain';
 
 /**
- * The two questions ChainBuilder asks after "Leysa": which unit survives (Æfa),
- * and how to fix a chain that broke (both phases). These tests hold what each
- * question shows and what its feedback claims.
+ * The two questions ChainBuilder asks around a run of the chain: which unit
+ * survives (Æfa, before the run), and how to repair a chain that broke (every
+ * set, after it). These tests hold what each question shows, that each is
+ * picked first and committed second, and what its outcome claims.
  *
  * Queries are scoped to the rendered container, and every test cleans up after
  * itself: the repo runs vitest with retries.
@@ -26,21 +27,33 @@ const tapCard = (view: View, labelPart: string) =>
   );
 
 const press = (view: View, name: string) => fireEvent.click(view.getByRole('button', { name }));
+const pick = (view: View, name: string) => fireEvent.click(view.getByRole('radio', { name }));
 
-function renderPhase(phase: 'aefa' | 'beita'): View {
+function renderSet(set: 'aefa' | 'beita'): View {
   return render(
     <ChainBuilder
-      problems={problemsForPhase(phase)}
-      predictBeforeSolving={phase === 'aefa'}
+      title={set === 'aefa' ? 'Æfa' : 'Beita'}
+      problems={problemsForSet(set)}
+      predictBeforeSolving={set === 'aefa'}
       onComplete={() => {}}
       onBack={() => {}}
     />
   );
 }
 
-/** Run the chain on the board to the end of the worked solution (Beita, no prediction). */
-function solveOnBeita(view: View) {
-  press(view, 'Leysa');
+/**
+ * Every button and option that follows a commit ignores a press within 400 ms
+ * of appearing (the double-tap guard). Under fake timers `performance.now` is
+ * fake too, so move it past the guard before the next press, as a student would.
+ */
+function pastGuard() {
+  act(() => {
+    vi.advanceTimersByTime(400);
+  });
+}
+
+/** Skip to the end of the worked solution and let it settle into its outcome. */
+function toOutcome(view: View) {
   pastGuard();
   press(view, 'Sýna öll skrefin strax');
   act(() => {
@@ -49,29 +62,47 @@ function solveOnBeita(view: View) {
   pastGuard();
 }
 
-/**
- * The fixes, and the button each one brings up, ignore a press within 400 ms of
- * appearing (the double-tap guard). Under fake timers `performance.now` is fake
- * too, so move it past the guard before the next press, as a student would.
- */
-function pastGuard() {
-  act(() => {
-    vi.advanceTimersByTime(400);
-  });
+/** Run the chain on the board to the end of the worked solution (Beita, no prediction). */
+function solveOnBeita(view: View) {
+  press(view, 'Athuga');
+  toOutcome(view);
 }
 
-/** The labels of the fix options, in the order they are on screen. */
-function fixOptions(view: View): string[] {
-  const panel = view.container.querySelector('.border-amber-400');
-  expect(panel, 'the correction prompt did not appear').not.toBeNull();
-  return within(panel as HTMLElement)
-    .getAllByRole('button')
+/** Pick an outcome for the chain, commit it, and run to the end (Æfa). */
+function predictOnAefa(view: View, unit: string) {
+  press(view, 'Athuga');
+  pastGuard();
+  pick(view, unit);
+  press(view, 'Sjá hvað gerist');
+  toOutcome(view);
+}
+
+/** Everything the chain's run ended in: the verdict, the prediction, the repair. */
+const outcome = (view: View): HTMLElement => {
+  const found = view.container.querySelector<HTMLElement>('[data-outcome]');
+  expect(found, 'the outcome did not appear').not.toBeNull();
+  return found!;
+};
+
+/** The labels of the repairs on offer, in the order they are on screen. */
+const fixOptions = (view: View): string[] =>
+  within(outcome(view))
+    .getAllByRole('radio')
     .map((b) => b.textContent ?? '');
+
+/** Pick a repair and commit it, and return the verdict on it. */
+function checkFix(view: View, label: string): HTMLElement {
+  pick(view, label);
+  press(view, 'Athuga');
+  const verdicts = within(outcome(view)).getAllByRole('group', { name: 'Niðurstaða' });
+  // One verdict panel at a time: what went wrong has become a plain line.
+  expect(verdicts).toHaveLength(1);
+  return verdicts[0];
 }
 
 /**
  * B1 starts from 5,00 g Mg and asks for g MgO. Each chain below breaks in a
- * different way, and each of the three prompts has its own correct fix.
+ * different way, and each of the three prompts has its own correct repair.
  */
 const BRANCHES: { name: string; build: (view: View) => void; correct: string }[] = [
   {
@@ -94,7 +125,7 @@ const BRANCHES: { name: string; build: (view: View) => void; correct: string }[]
   },
 ];
 
-describe('the correction prompt does not give its answer away by position', () => {
+describe('the repair question does not give its answer away', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
@@ -107,15 +138,15 @@ describe('the correction prompt does not give its answer away by position', () =
   });
 
   it.each(BRANCHES)(
-    'after $name, the correct fix is not always in one place',
+    'after $name, the right repair is not always in one place',
     ({ build, correct }) => {
       // Math.random steers every shuffle in the component. Under a shuffle the
-      // three draws below put the correct option in different places; with the
+      // three draws below put the right option in different places; with the
       // options in their authored order it is first every time.
       const positions = new Set<number>();
       for (const draw of [0, 0.5, 0.99]) {
         vi.spyOn(Math, 'random').mockReturnValue(draw);
-        const view = renderPhase('beita');
+        const view = renderSet('beita');
         build(view);
         solveOnBeita(view);
 
@@ -134,28 +165,89 @@ describe('the correction prompt does not give its answer away by position', () =
     }
   );
 
-  it('keeps the order while the student chooses again', () => {
-    const view = renderPhase('beita');
+  it.each(BRANCHES)('after $name, a pick is not marked until Athuga', ({ build, correct }) => {
+    const view = renderSet('beita');
+    build(view);
+    solveOnBeita(view);
+
+    // The chain's own verdict is the only one so far, and it is Rangt.
+    const before = within(outcome(view)).getAllByRole('group', { name: 'Niðurstaða' });
+    expect(before).toHaveLength(1);
+    expect(before[0].textContent).toContain('Rangt');
+
+    const check = view.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
+    expect(check.disabled).toBe(true);
+    pick(view, correct);
+    expect(check.disabled).toBe(false);
+    // Picked, not marked: no option carries a verdict's colour, before or after.
+    for (const option of within(outcome(view)).getAllByRole('radio')) {
+      expect(option.className).not.toMatch(/green|red/);
+    }
+    expect(within(outcome(view)).getAllByRole('group', { name: 'Niðurstaða' })).toEqual(before);
+
+    const verdict = checkFix(view, correct);
+    expect(verdict.textContent).toContain('Rétt!');
+    for (const option of within(outcome(view)).getAllByRole('radio')) {
+      expect(option.className).not.toMatch(/green|red/);
+      expect((option as HTMLButtonElement).disabled).toBe(true);
+    }
+    // The verdict panel says Rétt! itself; the reason under it does not say it again.
+    expect(verdict.textContent).not.toMatch(/Rétt\. /);
+  });
+
+  it('a wrong repair is told why, and asked again in the same order', () => {
+    const view = renderSet('beita');
     BRANCHES[0].build(view);
     solveOnBeita(view);
 
     const before = fixOptions(view);
     const wrong = before.find((o) => o !== BRANCHES[0].correct)!;
-    press(view, wrong);
+    const verdict = checkFix(view, wrong);
+    expect(verdict.textContent).toContain('Rangt');
+    // It is a step that must be right before the board comes back: no way past it.
+    expect(view.queryByRole('button', { name: 'Áfram' })).toBeNull();
+    expect(view.queryByRole('button', { name: 'Næsta' })).toBeNull();
+
     pastGuard();
-    press(view, 'Velja aftur');
+    press(view, 'Reyna aftur');
 
     expect(fixOptions(view)).toEqual(before);
+    // Nothing is picked, and what went wrong is a verdict again.
+    for (const option of view.getAllByRole('radio')) {
+      expect(option.getAttribute('aria-checked')).toBe('false');
+    }
+    expect((view.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(outcome(view)).getAllByRole('group', { name: 'Niðurstaða' })).toHaveLength(1);
+  });
+
+  it('a double tap on Athuga does not carry the repair out unread', () => {
+    const view = renderSet('beita');
+    BRANCHES[0].build(view);
+    solveOnBeita(view);
+
+    pick(view, BRANCHES[0].correct);
+    press(view, 'Athuga');
+    // The second tap of the double tap lands on Áfram, which stands where Athuga did.
+    press(view, 'Áfram');
+    expect(view.getByRole('button', { name: 'Áfram' })).toBeTruthy();
+
+    pastGuard();
+    press(view, 'Áfram');
+    // The board is back, with the card turned the right way up.
+    expect(view.getByRole('button', { name: 'Snúa við hlutfalli númer 1' })).toBeTruthy();
+    expect(view.container.querySelector('[data-outcome]')).toBeNull();
   });
 });
 
-describe('the prediction question', () => {
+describe('the prediction', () => {
   beforeEach(() => {
+    vi.useFakeTimers();
     localStorage.clear();
   });
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
   });
 
   /** A1: 5,00 g Mg to atoms of Mg, built correctly. */
@@ -166,14 +258,15 @@ describe('the prediction question', () => {
   };
 
   const predictionPanel = (view: View): HTMLElement =>
-    view.getByRole('heading', { name: 'Áður en við reiknum' }).parentElement as HTMLElement;
+    view.getByRole('group', { name: /Hvaða eining stendur eftir/ });
 
   it('shows the chain it tells the student to look at', () => {
-    const view = renderPhase('aefa');
+    const view = renderSet('aefa');
     buildA1(view);
-    press(view, 'Leysa');
+    press(view, 'Athuga');
 
     const panel = predictionPanel(view);
+    expect(panel.textContent).toContain('Spá');
     expect(panel.textContent).toContain('Horfðu á keðjuna sem þú byggðir');
     // The starting measurement and both placed ratios, as the student built them.
     expect(panel.textContent).toContain('5,00');
@@ -182,56 +275,81 @@ describe('the prediction question', () => {
   });
 
   it('shows the chain read-only, so it cannot be changed after the options are seen', () => {
-    const view = renderPhase('aefa');
+    const view = renderSet('aefa');
     buildA1(view);
-    press(view, 'Leysa');
+    press(view, 'Athuga');
 
-    const panel = predictionPanel(view);
-    const names = within(panel)
+    const names = within(predictionPanel(view))
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label') ?? b.textContent);
-    expect(names.some((n) => n?.startsWith('Snúa við') || n?.startsWith('Fjarlægja'))).toBe(false);
+    expect(names).toEqual(['Sjá hvað gerist']);
   });
 
-  it('does not promise a broken chain will work out when its outcome was predicted right', () => {
-    const view = renderPhase('aefa');
+  it('can be changed until Sjá hvað gerist, which waits for a pick', () => {
+    const view = renderSet('aefa');
+    buildA1(view);
+    press(view, 'Athuga');
+    pastGuard();
+
+    const see = view.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement;
+    expect(see.disabled).toBe(true);
+    pick(view, 'g Mg');
+    expect(see.disabled).toBe(false);
+    pick(view, 'atóm Mg');
+    const checked = view
+      .getAllByRole('radio')
+      .filter((o) => o.getAttribute('aria-checked') === 'true');
+    expect(checked.map((o) => o.textContent)).toEqual(['atóm Mg']);
+    // A pick is orange, never a verdict's green or red, and nothing has been said yet.
+    for (const option of view.getAllByRole('radio')) {
+      expect(option.className).not.toMatch(/green|red/);
+    }
+    expect(view.queryByText(/Spáin stóðst/)).toBeNull();
+  });
+
+  it('that held for a chain that works says so under a right verdict', () => {
+    const view = renderSet('aefa');
+    buildA1(view);
+    predictOnAefa(view, 'atóm Mg');
+
+    const text = outcome(view).textContent ?? '';
+    expect(text).toContain('Rétt!');
+    expect(text).toContain('Spáin stóðst');
+    expect(text).not.toContain('Spáin stóðst ekki');
+    expect(text).toContain('Keðjan endar í atóm Mg, eins og þú spáðir.');
+  });
+
+  it('that did not hold says what was predicted and where the chain ends', () => {
+    const view = renderSet('aefa');
+    buildA1(view);
+    // The starting unit is always offered, and here it is wrong.
+    predictOnAefa(view, 'g Mg');
+
+    const text = outcome(view).textContent ?? '';
+    // The chain is right all the same: a prediction is never the verdict.
+    expect(text).toContain('Rétt!');
+    expect(text).toContain('Spáin stóðst ekki');
+    expect(text).toContain('Þú spáðir g Mg, en keðjan endar í atóm Mg.');
+  });
+
+  it('that held for a chain that breaks is still a prediction that held', () => {
+    const view = renderSet('aefa');
     // Molar mass as written, so g Mg lands on top and nothing cancels.
     tapCard(view, ': 24,31 g Mg');
-    press(view, 'Leysa');
-    press(view, 'g Mg·g Mg / mól Mg');
+    predictOnAefa(view, 'g Mg·g Mg / mól Mg');
 
-    const panel = predictionPanel(view);
-    expect(panel.textContent).toContain('Rétt lesið úr keðjunni');
-    expect(panel.textContent).not.toContain('ganga upp');
+    const text = outcome(view).textContent ?? '';
+    expect(text).toContain('Rangt');
+    expect(text).toContain('Spáin stóðst');
+    expect(text).not.toContain('Spáin stóðst ekki');
+    expect(text).toContain('Keðjan endar í g Mg·g Mg / mól Mg, eins og þú spáðir.');
   });
 
-  it('does not tell the student a working chain veers off course', () => {
-    const view = renderPhase('aefa');
-    buildA1(view);
-    press(view, 'Leysa');
-    // The starting unit is always offered, and here it is wrong.
-    press(view, 'g Mg');
-
-    const panel = predictionPanel(view);
-    expect(panel.textContent).toContain('Ekki alveg');
-    expect(panel.textContent).not.toContain('sveigir af leið');
-  });
-
-  it('keeps each sentence where it is true', () => {
-    const solved = renderPhase('aefa');
-    buildA1(solved);
-    press(solved, 'Leysa');
-    press(solved, 'atóm Mg');
-    expect(predictionPanel(solved).textContent).toContain(
-      'Sjáum hana ganga upp skref fyrir skref.'
-    );
-    cleanup();
-
-    const broken = renderPhase('aefa');
-    tapCard(broken, ': 24,31 g Mg');
-    press(broken, 'Leysa');
-    press(broken, 'g Mg');
-    expect(predictionPanel(broken).textContent).toContain('Fylgstu með hvar hún sveigir af leið.');
+  it('is not asked in a set without it', () => {
+    const view = renderSet('beita');
+    tapCard(view, ': 24,31 g Mg');
+    solveOnBeita(view);
+    expect(outcome(view).textContent).not.toContain('Spáin');
   });
 });
 
@@ -294,14 +412,14 @@ describe('a chain that stops short is told how many cards it still needs', () =>
 
   it('on screen: B1 after its first card needs two more, not one', () => {
     vi.useFakeTimers();
-    const view = renderPhase('beita');
+    const view = renderSet('beita');
     tapCard(view, ': 24,31 g Mg');
     press(view, 'Snúa við hlutfalli númer 1');
     solveOnBeita(view);
-    press(view, 'Bæta við hlutfalli aftast');
 
-    const panel = view.container.querySelector('.border-amber-400') as HTMLElement;
-    expect(panel.textContent).toContain('þarft tvö hlutföll í viðbót til að komast í g MgO');
+    const verdict = checkFix(view, 'Bæta við hlutfalli aftast');
+    expect(verdict.textContent).toContain('Rétt!');
+    expect(verdict.textContent).toContain('þarft tvö hlutföll í viðbót til að komast í g MgO');
   });
 });
 
@@ -311,27 +429,32 @@ describe('after a wrong turn, the shortest repair is the right one (decision 61 
     vi.useRealTimers();
   });
 
-  it('on screen: B1 down the O₂ distractor is told to remove it, and removing takes it off', () => {
-    // g Mg → mól Mg → mól O₂: the old prompt said add three more cards, which
-    // only works by doubling back through mól Mg, and its "remove" said removal
-    // moved the chain further from the target. Without the last card it is two
-    // from g MgO. The chain is checked by every route in shortest-repair.test.ts;
-    // this is the board doing what the prompt says.
-    vi.useFakeTimers();
-    const view = renderPhase('beita');
+  /** g Mg → mól Mg → mól O₂ on B1: a clean chain that took a wrong turn. */
+  const downTheDistractor = (view: View) => {
     tapCard(view, ': 24,31 g Mg');
     press(view, 'Snúa við hlutfalli númer 1');
     tapCard(view, '2 mól Mg jafngildir 1 mól O₂');
     press(view, 'Snúa við hlutfalli númer 2');
     solveOnBeita(view);
+  };
 
-    press(view, 'Fjarlægja síðasta hlutfallið');
-    const panel = view.container.querySelector('.border-amber-400') as HTMLElement;
-    expect(panel.textContent).toContain(
-      'Rétt. Síðasta hlutfallið leiddi þig frá markinu. Án þess ertu aftur í mól Mg og þarft aðeins tvö hlutföll í viðbót til að komast í g MgO.'
+  it('on screen: B1 down the O₂ distractor is told to remove it, and removing takes it off', () => {
+    // The old prompt said add three more cards, which only works by doubling
+    // back through mól Mg, and its "remove" said removal moved the chain
+    // further from the target. Without the last card it is two from g MgO. The
+    // chain is checked by every route in shortest-repair.test.ts; this is the
+    // board doing what the prompt says.
+    vi.useFakeTimers();
+    const view = renderSet('beita');
+    downTheDistractor(view);
+
+    const verdict = checkFix(view, 'Fjarlægja síðasta hlutfallið');
+    expect(verdict.textContent).toContain('Rétt!');
+    expect(verdict.textContent).toContain(
+      'Síðasta hlutfallið leiddi þig frá markinu. Án þess ertu aftur í mól Mg og þarft aðeins tvö hlutföll í viðbót til að komast í g MgO.'
     );
     pastGuard();
-    press(view, 'Laga og reyna aftur');
+    press(view, 'Áfram');
 
     // The wrong turn is gone and the first card stays.
     expect(view.queryByRole('button', { name: 'Fjarlægja hlutfall númer 2' })).toBeNull();
@@ -340,16 +463,15 @@ describe('after a wrong turn, the shortest repair is the right one (decision 61 
 
   it('on screen: adding a card there is the long way round, and is not marked right', () => {
     vi.useFakeTimers();
-    const view = renderPhase('beita');
-    tapCard(view, ': 24,31 g Mg');
-    press(view, 'Snúa við hlutfalli númer 1');
-    tapCard(view, '2 mól Mg jafngildir 1 mól O₂');
-    press(view, 'Snúa við hlutfalli númer 2');
-    solveOnBeita(view);
+    const view = renderSet('beita');
+    downTheDistractor(view);
 
-    press(view, 'Bæta við hlutfalli aftast');
-    const panel = view.container.querySelector('.border-amber-400') as HTMLElement;
-    expect(panel.textContent).toContain('Það gengi upp, en það er lengri leiðin.');
-    expect(within(panel).getByRole('button', { name: 'Velja aftur' })).toBeTruthy();
+    const verdict = checkFix(view, 'Bæta við hlutfalli aftast');
+    expect(verdict.textContent).toContain('Rangt');
+    expect(verdict.textContent).toContain('Það gengi upp, en það er lengri leiðin.');
+    // It says why and stops there: which repair is shorter is the student's to find.
+    expect(verdict.textContent).not.toContain('síðasta hlutfallsins');
+    pastGuard();
+    expect(view.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
   });
 });

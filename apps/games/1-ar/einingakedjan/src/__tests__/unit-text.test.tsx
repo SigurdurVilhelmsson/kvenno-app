@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ChainBuilder } from '../components/ChainBuilder';
 import { UnitText, unitRuns } from '../components/UnitText';
-import { problems, problemsForPhase } from '../data/problems';
+import { problems, problemsForSet } from '../data/problems';
 import { allRatios, ratioById } from '../data/ratios';
 import { correctionPrompt, predictionOptions, solveChain, type ChainSlot } from '../engine/chain';
 import type { Orientation } from '../engine/units';
@@ -115,51 +115,76 @@ describe('the screen holds units whole where it builds sentences around them', (
       view.getAllByRole('button').find((b) => b.getAttribute('aria-label')?.includes(labelPart))!
     );
 
-  it('in the correction prompt', () => {
-    vi.useFakeTimers();
-    const view = render(
+  const renderSet = (set: 'aefa' | 'beita') =>
+    render(
       <ChainBuilder
-        problems={problemsForPhase('beita')}
-        predictBeforeSolving={false}
+        title={set === 'aefa' ? 'Æfa' : 'Beita'}
+        problems={problemsForSet(set)}
+        predictBeforeSolving={set === 'aefa'}
         onComplete={() => {}}
         onBack={() => {}}
       />
     );
-    tapCard(view, ': 24,31 g Mg');
-    fireEvent.click(view.getByRole('button', { name: 'Leysa' }));
-    // "Sýna öll skrefin strax" ignores a press within 400 ms of appearing (the
-    // double-tap guard); fake timers move performance.now with them.
+
+  /**
+   * "Sýna öll skrefin strax" and the prediction's options ignore a press within
+   * 400 ms of appearing (the double-tap guard); fake timers move
+   * performance.now with them.
+   */
+  const pastGuard = () =>
     act(() => {
       vi.advanceTimersByTime(400);
     });
+
+  const toOutcome = (view: ReturnType<typeof render>) => {
+    pastGuard();
     fireEvent.click(view.getByRole('button', { name: 'Sýna öll skrefin strax' }));
     act(() => {
       vi.advanceTimersByTime(700);
     });
+  };
 
-    const prompt = view.getByText(/Útkoman verður/);
-    expect(prompt.textContent).toContain('Útkoman verður g Mg·g Mg / mól Mg');
-    expect(heldIn(prompt)).toEqual(['g Mg', 'mól Mg', 'g Mg', 'g Mg', 'mól Mg']);
+  it('in the verdict on a chain that broke', () => {
+    vi.useFakeTimers();
+    const view = renderSet('beita');
+    tapCard(view, ': 24,31 g Mg');
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    toOutcome(view);
+
+    const reason = view.getByText(/Útkoman verður/);
+    expect(reason.textContent).toContain('Útkoman verður g Mg·g Mg / mól Mg');
+    expect(heldIn(reason)).toEqual(['g Mg', 'mól Mg', 'g Mg', 'g Mg', 'mól Mg']);
+    // It is the reason of a verdict, and is on screen once.
+    expect(reason.closest('[role="group"]')?.getAttribute('aria-label')).toBe('Niðurstaða');
+    expect(view.getAllByText(/Útkoman verður/)).toHaveLength(1);
   });
 
   it('in the prediction options and the target chip', () => {
-    const view = render(
-      <ChainBuilder
-        problems={problemsForPhase('aefa')}
-        predictBeforeSolving
-        onComplete={() => {}}
-        onBack={() => {}}
-      />
-    );
+    const view = renderSet('aefa');
     tapCard(view, ': 24,31 g Mg');
-    fireEvent.click(view.getByRole('button', { name: 'Leysa' }));
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
 
-    const option = view.getByRole('button', { name: 'g Mg·g Mg / mól Mg' });
+    const option = view.getByRole('radio', { name: 'g Mg·g Mg / mól Mg' });
     expect(heldIn(option)).toEqual(['g Mg', 'g Mg', 'mól Mg']);
     // A break is still allowed between two units, after the dot.
     expect(option.querySelector('wbr')).not.toBeNull();
 
     const chip = view.getByText(/^Markið:/);
     expect(heldIn(chip)).toEqual(['atóm Mg']);
+  });
+
+  it('in the line that says whether the prediction held', () => {
+    vi.useFakeTimers();
+    const view = renderSet('aefa');
+    tapCard(view, ': 24,31 g Mg');
+    fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
+    pastGuard();
+    fireEvent.click(view.getByRole('radio', { name: 'g Mg' }));
+    fireEvent.click(view.getByRole('button', { name: 'Sjá hvað gerist' }));
+    toOutcome(view);
+
+    const line = view.getByText(/Þú spáðir/);
+    expect(line.textContent).toBe('Þú spáðir g Mg, en keðjan endar í g Mg·g Mg / mól Mg.');
+    expect(heldIn(line)).toEqual(['g Mg', 'g Mg', 'g Mg', 'mól Mg']);
   });
 });

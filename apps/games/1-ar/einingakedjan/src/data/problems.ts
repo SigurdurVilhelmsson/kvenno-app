@@ -1,5 +1,5 @@
 /**
- * Problems for the practice (Æfa) and apply (Beita) phases.
+ * Problems for the chain builder, in the sets the menu offers.
  *
  * Every problem starts from something a student can picture and hold: a strip of
  * magnesium ribbon, a teaspoon of salt, a glass of water, an antacid tablet.
@@ -10,15 +10,23 @@
  * assert the engine computes what the chemistry says; the game itself never reads
  * it, and a student who finds a different valid route through the pool solves the
  * problem just the same.
+ *
+ * The sets follow the spring course, EFNA2MH03 (2026-12-22). Æfa and Beita need
+ * the mole, molar mass and density only, so they can be played in the weeks on
+ * stoichiometry, before the course reaches molarity. Lausnir holds every problem
+ * with a molarity in it and comes after that section; the weighed precipitate
+ * (B8) closes it, since it needs solutions and precipitation too. The two titration problems
+ * are a set of their own that the menu shows only when it is asked for by
+ * address: titration is taught in the third year.
  */
 
 import { quantity, signature, type Quantity, type UnitSignature } from '../engine/units';
 
-export type Phase = 'aefa' | 'beita';
+/** A menu card's worth of problems. */
+export type SetId = 'aefa' | 'beita' | 'lausnir' | 'titrun';
 
 export interface Problem {
   id: string;
-  phase: Phase;
   /** Emoji anchor for the scenario card. Decorative only — always paired with text. */
   icon: string;
   /** The thing being measured, in a sentence a student can visualise. */
@@ -51,7 +59,6 @@ export const problems: Problem[] = [
   /* ------------------------------------------------------------------- Æfa */
   {
     id: 'A1',
-    phase: 'aefa',
     icon: '🎗️',
     context:
       'Þú heldur á 5,00 g búti af magnesíumborða — svona silfurgljáandi ræmu sem kviknar skært í á brennara.',
@@ -67,22 +74,20 @@ export const problems: Problem[] = [
   },
   {
     id: 'A2',
-    phase: 'aefa',
     icon: '🧪',
-    context: 'Í bikarglasi eru 250 mL af 0,100 M NaOH-lausn, tilbúin fyrir títrun.',
+    context: 'Í bikarglasi eru 250 mL af 0,100 M NaOH-lausn.',
     goal: 'mólfjölda NaOH í glasinu',
     start: quantity(250, 'mL', 'NaOH(aq)'),
     startLabel: '250',
     target: signature('mól', 'NaOH'),
     poolIds: ['metric-mL-L', 'molstyrkur-NaOH-0100', 'molstyrkur-HCl-0100', 'mm-NaOH'],
     hint: 'Mólstyrkur er gefinn á lítra, ekki millilítra. Skoðaðu nefnarann á mólstyrkshlutfallinu og athugaðu hvað þú ert með.',
-    why: 'Enginn mælir efni í mólum á rannsóknarstofu — það er mælt í millilítrum af lausn. Þessi umbreyting er fyrsta skrefið í hverri einustu títrun.',
+    why: 'Enginn mælir efni í mólum á rannsóknarstofu — það er mælt í millilítrum af lausn. Þessi umbreyting er fyrsta skrefið í flestum útreikningum þar sem lausnir koma við sögu.',
     expectedValue: 0.025,
     expectedSteps: 2,
   },
   {
     id: 'A3',
-    phase: 'aefa',
     icon: '⚗️',
     context: 'Þú mælir 25,0 mL af etanóli í mæliglas.',
     goal: 'mólfjölda etanóls',
@@ -97,7 +102,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'A4',
-    phase: 'aefa',
     icon: '🧂',
     context: 'Ein slétt teskeið af matarsalti er um 5,80 g af NaCl.',
     goal: 'fjölda formúlueininga af NaCl',
@@ -112,7 +116,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'A5',
-    phase: 'aefa',
     icon: '🥛',
     context: 'Í vatnsglasi eru 200,0 mL af vatni.',
     goal: 'mólfjölda vatnssameinda í glasinu',
@@ -129,7 +132,6 @@ export const problems: Problem[] = [
   /* ----------------------------------------------------------------- Beita */
   {
     id: 'B1',
-    phase: 'beita',
     icon: '✨',
     context:
       'Þú brennir 5,00 g af magnesíumborða í lofti. Eftir stendur hvítt duft — magnesíumoxíð.',
@@ -146,7 +148,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'B2',
-    phase: 'beita',
     icon: '🧁',
     context:
       'Þú setur eina teskeið af matarsóda, 4,60 g af NaHCO₃, í heitan ofn. Hann klofnar og gefur frá sér koldíoxíð — það er gasið sem lyftir kökunni.',
@@ -163,7 +164,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'B3',
-    phase: 'beita',
     icon: '💊',
     context:
       'Sýrubindandi tafla inniheldur 500 mg af kalsíumkarbónati. Í maganum hvarfast það við saltsýru.',
@@ -187,7 +187,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'B4',
-    phase: 'beita',
     icon: '🔥',
     context:
       'Í lítilli flösku af handspritti eru um 25,0 mL af etanóli. Þegar það brennur myndast koldíoxíð og vatn.',
@@ -211,7 +210,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'B5',
-    phase: 'beita',
     icon: '🔩',
     context: 'Járnnagli sem vegur 2,50 g ryðgar alveg í rakri geymslu. Ryðið er járn(III)oxíð.',
     goal: 'massa ryðsins sem myndast, í grömmum',
@@ -229,7 +227,6 @@ export const problems: Problem[] = [
      2026-11-15 puts titration and gravimetric analysis here, as chains. */
   {
     id: 'B6',
-    phase: 'beita',
     icon: '🧪',
     context:
       'Títrun: 50,00 mL af saltsýru af óþekktum styrk þurfa 35,23 mL af 0,250 M NaOH úr búrettunni til að ná endapunkti.',
@@ -252,7 +249,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'B7',
-    phase: 'beita',
     icon: '⚗️',
     context:
       'Títrun: í flösku eru 125 mL af 0,0100 M Ca(OH)₂-lausn, og í búrettunni er 0,0105 M HBr-lausn.',
@@ -275,7 +271,6 @@ export const problems: Problem[] = [
   },
   {
     id: 'B8',
-    phase: 'beita',
     icon: '⚖️',
     context:
       'Þyngdarmælingagreining: 0,4550 g blanda með MgSO₄ er leyst upp og meðhöndluð með umframmagni af Ba(NO₃)₂. Botnfallið, BaSO₄, er síað frá og vegur 0,6168 g.',
@@ -290,7 +285,61 @@ export const problems: Problem[] = [
     expectedValue: 0.318104,
     expectedSteps: 3,
   },
+  /* --------------------------------------------------------------- Lausnir */
+  {
+    id: 'L1',
+    icon: '🧪',
+    context:
+      'Þú átt að búa til 250 mL af 0,100 M NaCl-lausn í mæliflösku og þarft að vita hve mikið salt á að vigta.',
+    goal: 'massa NaCl sem þarf, í grömmum',
+    start: quantity(250, 'mL', 'NaCl(aq)'),
+    startLabel: '250',
+    target: signature('g', 'NaCl'),
+    poolIds: ['metric-mL-L', 'molstyrkur-NaCl-0100', 'mm-NaCl', 'avo-NaCl', 'molstyrkur-NaOH-0100'],
+    hint: 'Þrjú skref. Rúmmálið sem á að búa til er það sem þú ert með: millilítrar → lítrar → mól → grömm.',
+    why: 'Svona er lausn búin til á rannsóknarstofu: fyrst er reiknað hve mikið á að vigta, svo er efnið leyst upp og fyllt að merkinu á mæliflöskunni.',
+    expectedValue: 1.461,
+    expectedSteps: 3,
+  },
+  {
+    id: 'L2',
+    icon: '🟡',
+    context:
+      'Kennarinn hellir 25,0 mL af 0,100 M KI-lausn út í umframmagn af Pb(NO₃)₂-lausn. Gult botnfall, PbI₂, fellur út.',
+    goal: 'massa PbI₂ sem fellur út, í grömmum',
+    start: quantity(25.0, 'mL', 'KI(aq)'),
+    startLabel: '25,0',
+    target: signature('g', 'PbI₂'),
+    equation: 'Pb(NO₃)₂ + 2 KI → PbI₂ + 2 KNO₃',
+    poolIds: [
+      'metric-mL-L',
+      'molstyrkur-KI-0100',
+      'jafna-KI-PbI2',
+      'mm-PbI2',
+      'mm-KI',
+      'jafna-KI-PbNO32',
+    ],
+    hint: 'Fjögur skref. KI er efnið sem þú þekkir magnið af: rúmmál → mól KI → mól PbI₂ → grömm PbI₂.',
+    why: 'Umframmagn af Pb(NO₃)₂ þýðir að KI er takmarkandi hvarfefnið, svo það eitt ræður því hve mikið botnfall myndast.',
+    expectedValue: 0.57626,
+    expectedSteps: 4,
+  },
 ];
 
-export const problemsForPhase = (phase: Phase): Problem[] =>
-  problems.filter((p) => p.phase === phase);
+/**
+ * Which problems each set holds, in the order they are met. A problem is in one
+ * set, and `problems.test.ts` holds that.
+ */
+export const SETS: Record<SetId, string[]> = {
+  aefa: ['A1', 'A3', 'A4', 'A5'],
+  beita: ['B1', 'B2', 'B4', 'B5'],
+  lausnir: ['A2', 'L1', 'B3', 'L2', 'B8'],
+  titrun: ['B6', 'B7'],
+};
+
+export const problemsForSet = (set: SetId): Problem[] =>
+  SETS[set].map((id) => {
+    const found = problems.find((p) => p.id === id);
+    if (!found) throw new Error(`Ekkert dæmi heitir ${id}`);
+    return found;
+  });

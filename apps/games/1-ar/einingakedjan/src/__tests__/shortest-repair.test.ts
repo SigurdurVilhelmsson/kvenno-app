@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { problems, problemsForPhase, type Problem } from '../data/problems';
+import { problems, SETS, type Problem } from '../data/problems';
 import { ratioById } from '../data/ratios';
 import { correctionPrompt, solveChain, type ChainSlot, type FixAction } from '../engine/chain';
 import { flip, formatSignature, type Orientation } from '../engine/units';
@@ -69,6 +69,20 @@ function fewest(problem: Problem, chain: ChainSlot[]): number {
 }
 
 /**
+ * What the explanations of the other repairs said until 2026-12-22, each of
+ * which told the student which repair to pick instead.
+ */
+const GIVES_THE_REPAIR_AWAY = [
+  /snýr bara öfugt/,
+  /þarf að lengjast/,
+  /of stutt/,
+  /of löng/,
+  /leiði frá markinu/,
+  /án síðasta hlutfallsins/,
+  /stystu leiðinni/,
+];
+
+/**
  * Check one broken chain: the repair marked right is a shortest one, and every
  * explanation says what is true for this chain.
  */
@@ -87,6 +101,13 @@ function checkRepair(problem: Problem, chain: ChainSlot[]): void {
   for (const o of prompt!.options) {
     expect(o.explanation.startsWith('Rétt.'), `${name}, ${o.id}`).toBe(o.correct);
   }
+  // A repair that is not the right one says why it fails and stops there. The
+  // student is asked again, so it never names the repair that works.
+  for (const o of prompt!.options.filter((other) => !other.correct)) {
+    for (const givesAway of GIVES_THE_REPAIR_AWAY) {
+      expect(o.explanation, `${name}, ${o.id}`).not.toMatch(givesAway);
+    }
+  }
 
   if (result.status === 'wrong-unit') {
     const left = { addStep: fewest(problem, chain), remove: fewest(problem, chain.slice(0, -1)) };
@@ -98,11 +119,12 @@ function checkRepair(problem: Problem, chain: ChainSlot[]): void {
     expect(option('addStep').explanation, name).toContain(`þarft ${WORDS[left.addStep]} í viðbót`);
     const remove = option('remove').explanation;
     const flipText = option('flip').explanation;
+    // Turning the last card is never the repair of a clean chain, and why not
+    // is the same whichever repair is.
+    expect(flipText, name).toContain('Vandinn er ekki að hlutfall snúi öfugt.');
     if (best === 'addStep') {
-      expect(flipText, name).toContain('keðjan sé of stutt');
       expect(remove.includes('lengra frá markinu'), name).toBe(left.remove > left.addStep);
     } else {
-      expect(flipText, name).not.toContain('of stutt');
       expect(remove, name).not.toContain('lengra frá markinu');
       expect(remove, name).toContain(
         left.remove === 0 ? `endar hún í ${goal}` : `þarft aðeins ${WORDS[left.remove]} í viðbót`
@@ -152,8 +174,12 @@ function shortestSolutions(problem: Problem): ChainSlot[][] {
   return found;
 }
 
-describe('every Beita distractor, played: the repair marked right is a shortest one', () => {
-  it.each(problemsForPhase('beita').map((p) => [p.id, p] as const))('%s', (_id, problem) => {
+describe('every distractor after Æfa, played: the repair marked right is a shortest one', () => {
+  // Æfa's chains are two cards long, and the test under this one plays every
+  // broken chain of up to three cards on every problem, Æfa's included.
+  const afterPractice = problems.filter((p) => !SETS.aefa.includes(p.id));
+
+  it.each(afterPractice.map((p) => [p.id, p] as const))('%s', (_id, problem) => {
     const pool = problem.poolIds.map(ratioById);
     const solutions = shortestSolutions(problem);
     expect(solutions.length).toBeGreaterThan(0);

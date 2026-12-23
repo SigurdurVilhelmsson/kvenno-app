@@ -7,28 +7,30 @@ import App from '../App';
 import { ChainBuilder } from '../components/ChainBuilder';
 import { ExploreScreen } from '../components/ExploreScreen';
 import { UnderstandScreen } from '../components/UnderstandScreen';
-import { problemsForPhase } from '../data/problems';
+import { problemsForSet } from '../data/problems';
 
 /**
  * Where the page lands, and where focus goes, after the student acts.
  *
  * On a phone every tap in this game changes something away from the finger: a
  * pool card lands in the chain above the pool, the worked solution grows below
- * the fold, "Næsta dæmi" swaps the statement in at the top.
+ * the fold, `Næsta` swaps the statement in at the top.
  *
- * The game used to carry its own reveal helper (`src/utils/reveal.ts`). It now
- * scrolls through the shared helpers in `@shared/utils`, and these tests hold:
+ * The game scrolls through the shared helpers in `@shared/utils`, and these
+ * tests hold:
  *
- * - on a desktop window, exactly what the old helper did, at any width
+ * - on a desktop window, exactly what the game's old helper did, at any width
  *   (`revealOnDesktop`): the same trigger and the same landing, and nothing
  *   moves when the change is already on screen;
  * - on a phone, the loops the vertical-scroll pass fitted to one screen: the
- *   chain pinned under the header while the student picks from the pool, so a
- *   new card no longer jumps the page up to it, and the step that broke the
- *   chain shown together with the fixes;
- * - focus, at every width: never on `<body>` after a tap, on the feedback after
+ *   chain pinned under the bar while the student picks from the pool, so a
+ *   new card no longer jumps the page up to it, the prediction's question
+ *   with `Sjá hvað gerist`, and the step that broke the chain shown together
+ *   with the repairs and their `Athuga`;
+ * - focus, at every width: never on `<body>` after a tap, on the verdict after
  *   a commit and never on the button that follows it, on the new problem after
- *   "Næsta dæmi", on the next phase not yet done back on the menu;
+ *   `Næsta`, on the section's name when a section opens, on the next card not
+ *   yet done back on the menu;
  * - a button that appears where the last one was ignores a press within
  *   400 ms, so a double tap cannot skip the feedback or answer unread.
  */
@@ -119,10 +121,11 @@ function stickyHeader(position = 'sticky') {
   rules.push([(el) => el === header, box(0, HEADER)]);
 }
 
-function renderPhase(phase: 'aefa' | 'beita', predict = phase === 'aefa') {
+function renderSet(set: 'aefa' | 'beita', predict = set === 'aefa') {
   return render(
     <ChainBuilder
-      problems={problemsForPhase(phase)}
+      title={set === 'aefa' ? 'Æfa' : 'Beita'}
+      problems={problemsForSet(set)}
       predictBeforeSolving={predict}
       onComplete={() => {}}
       onBack={() => {}}
@@ -130,17 +133,20 @@ function renderPhase(phase: 'aefa' | 'beita', predict = phase === 'aefa') {
   );
 }
 
+const pick = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
+const checked = (name: string) =>
+  screen.getByRole('radio', { name }).getAttribute('aria-checked') === 'true';
+/** The verdict panels on screen: the chain's, or the repair's once it is checked. */
+const verdicts = () => screen.getAllByRole('group', { name: 'Niðurstaða' });
+
 /** The first card of A1 and B1, turned so grams cancel: 5,00 g Mg → mól Mg. */
 function gramsToMoles() {
   tapCard(': 24,31 g Mg');
   press('Snúa við hlutfalli númer 1');
 }
 
-/** A1 solved and settled, its verdict on screen. */
-function solveA1() {
-  gramsToMoles();
-  tapCard('atóm Mg');
-  press('Leysa');
+/** Skip to the end of the worked solution and let it settle into its outcome. */
+function toOutcome() {
   later();
   press('Sýna öll skrefin strax');
   act(() => {
@@ -148,15 +154,28 @@ function solveA1() {
   });
 }
 
-/** B1 with its first card upside down, run through to the correction. */
+/** A1 solved and settled, its verdict on screen. */
+function solveA1() {
+  gramsToMoles();
+  tapCard('atóm Mg');
+  press('Athuga');
+  toOutcome();
+}
+
+/** B1 with its first card upside down, run through to the repair question. */
 function correctionOnB1() {
   tapCard(': 24,31 g Mg');
-  press('Leysa');
-  later();
-  press('Sýna öll skrefin strax');
-  act(() => {
-    vi.advanceTimersByTime(700);
-  });
+  press('Athuga');
+  toOutcome();
+}
+
+/** Kanna's three suggestions, each done once. */
+function tryAllThree() {
+  tapCard(': 24,31 g Mg');
+  press('Snúa við hlutfalli númer 1');
+  press('Hreinsa keðjuna');
+  tapCard(': 40,30 g MgO');
+  tapCard(': 24,31 g Mg');
 }
 
 describe('revealOnDesktop: what the old helper did, on a desktop window', () => {
@@ -211,7 +230,7 @@ describe('revealOnDesktop: what the old helper did, on a desktop window', () => 
 describe('a desktop window keeps what the game did before', () => {
   it('scrolls a new chain card into view when it lands above the screen', () => {
     rules.push([(el) => el.hasAttribute('data-slot'), box(-400, -300)]);
-    renderPhase('aefa');
+    renderSet('aefa');
     tapCard(': 24,31 g Mg');
 
     expect(scrollBy).toHaveBeenCalledTimes(1);
@@ -219,7 +238,7 @@ describe('a desktop window keeps what the game did before', () => {
   });
 
   it('does not scroll when the new card is on screen, or when a card is flipped or removed', () => {
-    renderPhase('aefa');
+    renderSet('aefa');
     tapCard(': 24,31 g Mg');
     press('Snúa við hlutfalli númer 1');
     press('Fjarlægja hlutfall númer 1');
@@ -227,16 +246,13 @@ describe('a desktop window keeps what the game did before', () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('follows the worked solution down as each step appears, then the correction', () => {
+  it('follows the worked solution down as each step appears, then its outcome', () => {
     fakeTimers();
-    renderPhase('beita');
+    renderSet('beita');
     tapCard(': 24,31 g Mg');
-    rules.push([
-      (el) => el.tagName === 'LI' || el.classList.contains('border-amber-400'),
-      box(1200, 1300),
-    ]);
+    rules.push([(el) => el.tagName === 'LI' || el.hasAttribute('data-outcome'), box(1200, 1300)]);
 
-    press('Leysa');
+    press('Athuga');
     scrollBy.mockClear();
     act(() => {
       vi.advanceTimersByTime(1200);
@@ -248,21 +264,27 @@ describe('a desktop window keeps what the game did before', () => {
     act(() => {
       vi.advanceTimersByTime(700);
     });
-    // One step, which cancels nothing: the correction prompt appears and is revealed.
+    // One step, which cancels nothing: the verdict and the repair question
+    // appear and are revealed.
     expect(screen.getByText('Hvað þarf að laga?')).toBeTruthy();
     expect(scrollBy).toHaveBeenCalledTimes(2);
   });
 
-  it('scrolls the hint into view when it opens below the screen, and not when it closes', () => {
+  it('scrolls the hint into view when it opens below the screen, and leaves it open', () => {
     rules.push([(el) => el.classList.contains('bg-sky-50'), box(760, 840)]);
-    renderPhase('aefa');
+    renderSet('aefa');
     press('Vísbending');
 
     expect(scrollBy).toHaveBeenCalledTimes(1);
     expect(scrollBy.mock.calls[0][0].top).toBe(840 - VIEW + 12);
+    // An open hint has no button: it stays for the rest of the problem, and
+    // focus is on it, since the button pressed has gone.
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(focused()?.classList.contains('bg-sky-50')).toBe(true);
 
-    press('Fela vísbendingu');
-    expect(scrollBy).toHaveBeenCalledTimes(1);
+    tapCard(': 24,31 g Mg');
+    press('Hreinsa keðjuna');
+    expect(document.querySelector('.bg-sky-50')).not.toBeNull();
   });
 
   it('reveals the new card and the unit it produced together in Kanna', () => {
@@ -277,89 +299,138 @@ describe('a desktop window keeps what the game did before', () => {
 describe('a new problem and a new screen', () => {
   it('starts the next problem at the top of the page, with focus on the problem', () => {
     fakeTimers();
-    renderPhase('aefa', false);
+    renderSet('aefa', false);
     solveA1();
     later();
 
     Object.defineProperty(window, 'scrollY', { value: 900, configurable: true });
     scrollBy.mockClear();
-    press('Næsta dæmi');
+    press('Næsta');
 
-    expect(screen.getByText('Dæmi 2 af 5')).toBeTruthy();
+    expect(screen.getByText('2/4')).toBeTruthy();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     // …and the return to the board does not then scroll away from the statement.
     expect(scrollBy).not.toHaveBeenCalled();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toContain('250 mL');
+    expect(focused()?.textContent).toContain('25,0 mL af etanóli');
   });
 
-  it('opens each phase at the top of the page, with focus on its heading', () => {
+  it('opens each section at the top of the page, with focus on its name', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Prófaðu þig áfram');
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Kanna');
   });
 
-  it('opens Æfa with focus on its first problem, which has no heading of its own', () => {
+  it('opens Æfa with focus on its name, the first problem under it', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Æfa/ }));
 
-    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toContain('magnesíumborða');
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Æfa');
+    expect(document.querySelector('[data-item-start]')?.textContent).toContain('magnesíumborða');
   });
 
-  it('back on the menu, focuses the next phase not yet done', () => {
+  it('goes from Kanna to Skilja on Áfram, and from Skilja to Æfa on Byrja', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    tryAllThree();
+    later();
+    scrollTo.mockClear();
     press('Áfram');
 
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(focused()?.textContent).toBe('Skilja');
+
+    press('Byrja');
+    expect(focused()?.textContent).toBe('Æfa');
+  });
+
+  it('back on the menu, focuses the next card not yet done', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    press('← Til baka');
+    // Kanna was left unfinished, so it is still the next one.
+    expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
+
+    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    tryAllThree();
+    later();
+    press('Áfram');
+    press('← Til baka');
     expect(focused()?.getAttribute('data-phase-card')).toBe('skilja');
+  });
+
+  it('opens the result alone, with focus on its heading, and runs the set again from its top', () => {
+    fakeTimers();
+    const onComplete = vi.fn();
+    render(
+      <ChainBuilder
+        title="Æfa"
+        problems={problemsForSet('aefa').slice(0, 1)}
+        predictBeforeSolving={false}
+        onComplete={onComplete}
+        onBack={() => {}}
+      />
+    );
+    solveA1();
+    later();
+    press('Sjá niðurstöður');
+
+    // The set is recorded as the result opens; there is no button to finish it.
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-result]')?.textContent).toBe('Lokið');
+    expect(screen.queryByRole('button', { name: '← Til baka' })).toBeNull();
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Æfa');
+
+    // A double tap on "Sjá niðurstöður" must not leave the result.
+    press('Æfa aftur');
+    expect(document.querySelector('[data-result]')).not.toBeNull();
+    later();
+    press('Æfa aftur');
+    expect(screen.getByText('1/1')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fjarlægja hlutfall númer 1' })).toBeNull();
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('focus after each tap, at every width', () => {
-  it('moves to the prediction after "Leysa", then to its feedback, never to the button', () => {
-    renderPhase('aefa');
+  it('moves to the prediction after "Athuga", then to the worked solution, never to a button', () => {
+    renderSet('aefa');
     gramsToMoles();
-    press('Leysa');
+    press('Athuga');
     expect(focused()?.getAttribute('role')).toBe('group');
-    expect(focused()?.textContent).toContain('Áður en við reiknum');
+    expect(focused()?.textContent).toContain('Hvaða eining stendur eftir');
 
     later();
-    press('mól Mg');
-    expect(focused()?.textContent).toMatch(/^Rétt lesið úr keðjunni/);
-    expect(focused()?.tagName).not.toBe('BUTTON');
+    pick('mól Mg');
+    // A pick is not a commit: nothing moves until "Sjá hvað gerist".
+    expect(focused()?.getAttribute('role')).toBe('group');
+    press('Sjá hvað gerist');
+    expect(focused()?.tagName).toBe('OL');
   });
 
-  it('ignores a prediction tapped within 400 ms of "Leysa", the second tap of a double tap', () => {
-    renderPhase('aefa');
+  it('ignores a prediction tapped within 400 ms of "Athuga", the second tap of a double tap', () => {
+    renderSet('aefa');
     gramsToMoles();
-    press('Leysa');
-    press('mól Mg');
-
-    expect(screen.queryByText(/^Rétt lesið/)).toBeNull();
-  });
-
-  it('ignores "Sýna útreikninginn" within 400 ms of appearing', () => {
-    renderPhase('aefa');
-    gramsToMoles();
-    press('Leysa');
-    later();
-    press('mól Mg');
-    press('Sýna útreikninginn');
-    expect(screen.queryByText('Byrjun')).toBeNull();
+    press('Athuga');
+    pick('mól Mg');
+    expect(checked('mól Mg')).toBe(false);
 
     later();
-    press('Sýna útreikninginn');
-    expect(screen.getByText('Byrjun')).toBeTruthy();
+    pick('mól Mg');
+    expect(checked('mól Mg')).toBe(true);
   });
 
-  it('moves to the worked solution, the correction, the fix, then back to the chain', () => {
+  it('moves to the worked solution, the verdict, the repair’s verdict, then back to the chain', () => {
     fakeTimers();
-    renderPhase('beita');
+    renderSet('beita');
     tapCard(': 24,31 g Mg');
-    press('Leysa');
+    press('Athuga');
     expect(focused()?.tagName).toBe('OL');
     later();
     press('Sýna öll skrefin strax');
@@ -367,82 +438,95 @@ describe('focus after each tap, at every width', () => {
     act(() => {
       vi.advanceTimersByTime(700);
     });
-    expect(focused()?.textContent).toContain('Hvað þarf að laga?');
+    expect(focused()).toBe(verdicts()[0]);
+    expect(focused()?.textContent).toContain('Rangt');
 
     later();
-    press('Snúa hlutfallinu við');
-    expect(focused()?.getAttribute('role')).toBe('group');
-    expect(focused()?.textContent).toMatch(/^Rétt/);
+    pick('Snúa hlutfallinu við');
+    press('Athuga');
+    expect(verdicts()).toHaveLength(1);
+    expect(focused()).toBe(verdicts()[0]);
+    expect(focused()?.textContent).toContain('Rétt!');
 
-    // "Laga og reyna aftur" ignores the second tap of a double tap.
-    press('Laga og reyna aftur');
-    expect(screen.queryByRole('button', { name: 'Leysa' })).toBeNull();
+    // "Áfram" stands where "Athuga" did and ignores the second tap of a double tap.
+    press('Áfram');
+    expect(screen.queryByText('Keðjan þín')).toBeNull();
     later();
-    press('Laga og reyna aftur');
+    press('Áfram');
     expect(focused()?.textContent).toBe('Keðjan þín');
   });
 
-  it('ignores the board for 400 ms after "Laga og reyna aftur", so a double tap cannot empty the fixed chain', () => {
-    // On a portrait phone "Byrja upp á nýtt" is pinned at the foot of the
-    // screen, under where "Laga og reyna aftur" was.
+  it('ignores the board for 400 ms after "Áfram", so a double tap cannot run the repaired chain unread', () => {
+    // On a portrait phone "Athuga" is pinned at the foot of the screen, under
+    // where the repair's "Áfram" was.
     phone = true;
     portrait = true;
     fakeTimers();
-    renderPhase('beita');
+    renderSet('beita');
     correctionOnB1();
     later();
-    press('Snúa hlutfallinu við');
+    pick('Snúa hlutfallinu við');
+    press('Athuga');
     later();
-    press('Laga og reyna aftur');
+    press('Áfram');
 
-    press('Byrja upp á nýtt');
-    press('Leysa');
+    press('Athuga');
+    press('Hreinsa keðjuna');
     expect(screen.getByText('Keðjan þín')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Fjarlægja hlutfall númer 1' })).toBeTruthy();
 
     later();
-    press('Byrja upp á nýtt');
+    press('Hreinsa keðjuna');
     expect(screen.queryByRole('button', { name: 'Fjarlægja hlutfall númer 1' })).toBeNull();
   });
 
-  it('does not guard the board a phase opens on', () => {
-    renderPhase('beita');
+  it('does not guard the board a set opens on', () => {
+    renderSet('beita');
     tapCard(': 24,31 g Mg');
     expect(screen.getByRole('button', { name: 'Fjarlægja hlutfall númer 1' })).toBeTruthy();
   });
 
-  it('returns to the question after "Velja aftur"', () => {
+  it('returns to the question after "Reyna aftur", and guards it against a double tap', () => {
     fakeTimers();
-    renderPhase('beita');
+    renderSet('beita');
     correctionOnB1();
     later();
-    press('Fjarlægja hlutfallið');
-    later();
-    press('Velja aftur');
+    pick('Fjarlægja hlutfallið');
+    press('Athuga');
+    expect(focused()?.textContent).toContain('Rangt');
 
-    expect(focused()?.textContent).toContain('Hvað þarf að laga?');
+    // "Reyna aftur" stands where "Athuga" did.
+    press('Reyna aftur');
+    expect(checked('Fjarlægja hlutfallið')).toBe(true);
+    later();
+    press('Reyna aftur');
+
+    expect(checked('Fjarlægja hlutfallið')).toBe(false);
+    expect(focused()?.textContent).toBe('Hvað þarf að laga?');
   });
 
-  it('moves to the verdict when the chain works, and guards "Næsta dæmi"', () => {
+  it('moves to the verdict when the chain works, and guards "Næsta"', () => {
     fakeTimers();
-    renderPhase('aefa', false);
+    renderSet('aefa', false);
     solveA1();
-    expect(focused()?.textContent).toMatch(/^Keðjan gengur upp/);
+    expect(focused()).toBe(verdicts()[0]);
+    expect(focused()?.textContent).toContain('Rétt!');
+    expect(focused()?.textContent).toContain('Keðjan gengur upp');
 
-    press('Næsta dæmi');
-    expect(screen.getByText('Dæmi 1 af 5')).toBeTruthy();
+    press('Næsta');
+    expect(screen.getByText('1/4')).toBeTruthy();
   });
 
   it('keeps focus in the chain when the pressed button goes', () => {
-    renderPhase('aefa');
+    renderSet('aefa');
     tapCard(': 24,31 g Mg');
     screen.getByRole('button', { name: 'Fjarlægja hlutfall númer 1' }).focus();
     press('Fjarlægja hlutfall númer 1');
     expect(focused()?.textContent).toBe('Keðjan þín');
 
     tapCard(': 24,31 g Mg');
-    screen.getByRole('button', { name: 'Byrja upp á nýtt' }).focus();
-    press('Byrja upp á nýtt');
+    screen.getByRole('button', { name: 'Hreinsa keðjuna' }).focus();
+    press('Hreinsa keðjuna');
     expect(focused()?.textContent).toBe('Keðjan þín');
   });
 
@@ -452,6 +536,18 @@ describe('focus after each tap, at every width', () => {
     screen.getByRole('button', { name: 'Fjarlægja hlutfall númer 1' }).focus();
     press('Fjarlægja hlutfall númer 1');
     expect(focused()?.textContent).toBe('Keðjan');
+  });
+
+  it('ignores Kanna’s "Áfram" within 400 ms of appearing, under the card that earned it', () => {
+    const onComplete = vi.fn();
+    render(<ExploreScreen onComplete={onComplete} onBack={() => {}} />);
+    tryAllThree();
+    press('Áfram');
+    expect(onComplete).not.toHaveBeenCalled();
+
+    later();
+    press('Áfram');
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it('makes each Skilja lesson a group, so turning its ratio keeps focus inside it', () => {
@@ -467,9 +563,17 @@ describe('on a phone', () => {
     stickyHeader();
   });
 
+  /** The row of buttons under the repair question, by the one button it holds. */
+  const repairRow = (label: string) => (el: Element) =>
+    el.parentElement?.hasAttribute('data-outcome') === true &&
+    el.tagName === 'DIV' &&
+    el.textContent === label;
+  const failedStep = (el: Element) =>
+    el.tagName === 'LI' && (el.textContent ?? '').startsWith('Skref 1');
+
   it('does not jump the page to a new card while the chain is pinned under the header', () => {
     portrait = true;
-    renderPhase('beita');
+    renderSet('beita');
     expect(document.querySelector('[data-pinned-top]'), 'the chain did not pin').not.toBeNull();
     rules.unshift([(el) => el.hasAttribute('data-slot'), box(-400, -300)]);
     tapCard(': 24,31 g Mg');
@@ -479,23 +583,23 @@ describe('on a phone', () => {
 
   it('puts the actions after the pool on a portrait phone, where they pin', () => {
     portrait = true;
-    renderPhase('beita');
+    renderSet('beita');
     const pool = screen.getByText('Hlutföll í boði');
-    const leysa = screen.getByRole('button', { name: 'Leysa' });
-    expect(pool.compareDocumentPosition(leysa) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(leysa.closest('[data-pinned-bottom]')).not.toBeNull();
+    const check = screen.getByRole('button', { name: 'Athuga' });
+    expect(pool.compareDocumentPosition(check) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(check.closest('[data-pinned-bottom]')).not.toBeNull();
   });
 
   it('keeps the actions with the chain on a phone on its side, where nothing pins', () => {
-    renderPhase('beita');
+    renderSet('beita');
     const pool = screen.getByText('Hlutföll í boði');
-    const leysa = screen.getByRole('button', { name: 'Leysa' });
-    expect(pool.compareDocumentPosition(leysa) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    const check = screen.getByRole('button', { name: 'Athuga' });
+    expect(pool.compareDocumentPosition(check) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     expect(document.querySelector('[data-pinned-top],[data-pinned-bottom]')).toBeNull();
   });
 
   it('brings the chain in with the least move where it is not pinned', () => {
-    renderPhase('beita');
+    renderSet('beita');
     rules.unshift([(el) => el.className.includes('phone:overflow-x-auto'), box(-400, -300)]);
     tapCard(': 24,31 g Mg');
 
@@ -503,16 +607,30 @@ describe('on a phone', () => {
     expect(scrollBy.mock.calls[0][0].top).toBe(-400 - HEADER - 8);
   });
 
-  it('shows the step that broke the chain together with the fixes', () => {
-    fakeTimers();
-    renderPhase('beita');
-    tapCard(': 24,31 g Mg');
-    // The failed step (after "Byrjun") and the fixes under it, below the screen.
+  it('shows the prediction’s question together with "Sjá hvað gerist"', () => {
+    renderSet('aefa');
+    gramsToMoles();
+    // The panel and the button at its foot, below the screen.
     rules.unshift(
-      [(el) => el.tagName === 'LI' && (el.textContent ?? '').startsWith('Skref 1'), box(900, 1000)],
-      [(el) => el.parentElement?.classList.contains('border-amber-400') === true, box(1010, 1200)]
+      [
+        (el) => el.getAttribute('role') === 'group' && el.textContent?.startsWith('Spá') === true,
+        box(800, 1100),
+      ],
+      [(el) => el.tagName === 'DIV' && el.textContent === 'Sjá hvað gerist', box(1040, 1090)]
     );
-    press('Leysa');
+    scrollBy.mockClear();
+    press('Athuga');
+
+    expect(scrollBy).toHaveBeenCalledWith({ top: 1090 - (VIEW - 8), behavior: 'smooth' });
+  });
+
+  it('shows the step that broke the chain together with the repairs and their "Athuga"', () => {
+    fakeTimers();
+    renderSet('beita');
+    tapCard(': 24,31 g Mg');
+    // The failed step (after "Byrjun") and the row under the repairs, below the screen.
+    rules.unshift([failedStep, box(900, 1000)], [repairRow('Athuga'), box(1150, 1200)]);
+    press('Athuga');
     later();
     press('Sýna öll skrefin strax');
     scrollBy.mockClear();
@@ -520,8 +638,22 @@ describe('on a phone', () => {
       vi.advanceTimersByTime(700);
     });
 
-    // The whole span, failed step through the options, lands on screen, the
-    // options' foot 8 px above the bottom edge.
+    // The whole span, failed step through the row, lands on screen, the row's
+    // foot 8 px above the bottom edge.
     expect(scrollBy).toHaveBeenCalledWith({ top: 1200 - (VIEW - 8), behavior: 'smooth' });
+  });
+
+  it('shows the repair’s verdict together with the button that follows it', () => {
+    fakeTimers();
+    renderSet('beita');
+    correctionOnB1();
+    later();
+    pick('Snúa hlutfallinu við');
+    // Once checked: the failed step, and the row with "Áfram" below the screen.
+    rules.unshift([failedStep, box(700, 800)], [repairRow('Áfram'), box(1250, 1300)]);
+    scrollBy.mockClear();
+    press('Athuga');
+
+    expect(scrollBy).toHaveBeenCalledWith({ top: 1300 - (VIEW - 8), behavior: 'smooth' });
   });
 });
