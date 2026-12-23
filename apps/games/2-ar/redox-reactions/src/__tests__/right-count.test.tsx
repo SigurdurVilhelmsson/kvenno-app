@@ -1,14 +1,25 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { elementSymbol, playLevel3 } from './play-level3';
 import App from '../App';
-import { Level1, problems as level1 } from '../components/Level1';
-import { Level2, reactions } from '../components/Level2';
-import { Level3 } from '../components/Level3';
-import { problems as level3 } from '../data/half-reactions';
+import { clockPastNextGuard } from './next-guard-clock';
+import {
+  LEVEL2_TOTAL,
+  LEVEL3_TOTAL,
+  STEPS,
+  openHint,
+  playKerspenna,
+  playLevel1,
+  playLevel2,
+  playLevel3,
+  type Pick,
+  type Playthrough,
+} from './playthrough';
+import { problems as balancing } from '../data/half-reactions';
+import { KER_ITEMS } from '../data/kerspenna';
+import { problems as numbers } from '../data/oxidation-numbers';
+import { HINT_GAVE_ANSWER } from '../utils/answers';
 
 /**
  * No running score inside a level, and `N af M rétt` at its end (mobile-pass decision 1 (b),
@@ -17,15 +28,13 @@ import { problems as level3 } from '../data/half-reactions';
  * 20 for its four steps; the menu and the closing screen showed points and a `Heildarstig`.
  *
  * The counting rule: a right answer counts and a wrong one does not, and opening a hint never
- * changes that (decision 2 (b)). Stig 1's Reyna aftur comes after feedback that prints the right
- * answer, so a right answer on a retry is one the student has been shown, and is not counted.
+ * changes that (decision 2 (b)), with one exception: a right answer given while a hint that
+ * states it is open is a revealed answer, said so and not counted (REVIEW-QUEUE C3). Since
+ * 2026-12-22 a wrong first try gets a second one and a right second try counts
+ * (docs/game-ux-standard.md); `second-try.test.tsx` holds that. The picks here do not use it.
  *
- * Each level is played through the real components with some answers wrong and every hint open.
- * Queries are scoped to the rendered container and every render is unmounted (vitest `retry: 2`,
- * no RTL auto-cleanup).
+ * Each section is played through the real buttons (`playthrough.tsx`).
  */
-
-const t = (key: string, fallback?: string) => fallback ?? key;
 
 clockPastNextGuard();
 beforeEach(() => localStorage.clear());
@@ -34,203 +43,95 @@ afterEach(() => {
   localStorage.clear();
 });
 
-type View = ReturnType<typeof within>;
-
-/** A running score: `Stig: 30`, `30 stig`. */
+/** A running score: `Stig: 30`, `30 stig`. Not the level's name, `Stig 1: Oxunartölur`. */
 const RUNNING_SCORE = [/\bStig:\s*\d/, /\d+\s*stig\b/];
 
-function expectNoScore(container: HTMLElement) {
-  for (const pattern of RUNNING_SCORE) expect(container.textContent).not.toMatch(pattern);
-}
+const everyScreen = (run: Playthrough) => [...run.prompts, ...run.verdicts.flat(), run.result];
 
 /** Wrong on every third item (0, 3, 6, …), right on the rest. */
-const wrongAt = (i: number) => i % 3 === 0;
+const mixed = (i: number): Pick => (i % 3 === 0 ? 'wrong' : 'correct');
 const rightOf = (n: number) =>
-  Array.from({ length: n }, (_, i) => i).filter((i) => !wrongAt(i)).length;
+  Array.from({ length: n }, (_, i) => i).filter((i) => mixed(i) === 'correct').length;
 
-describe('Stig 1', () => {
-  /**
-   * Every wrong answer here is followed by Reyna aftur and the right answer — the second try
-   * Stig 1 used to pay 5 points for. On every sixth problem the student moves on instead.
-   */
-  function play(openHints: boolean) {
-    const onComplete = vi.fn();
-    const { container } = render(<Level1 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-    const view = within(container);
-    for (let i = 0; i < 5; i++) fireEvent.click(view.getByRole('button', { name: /Næsta/ }));
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-
-    level1.forEach((problem, i) => {
-      expectNoScore(container);
-      if (openHints) fireEvent.click(view.getByRole('button', { name: 'Vísbending' }));
-      const answer = (value: number) => {
-        fireEvent.change(view.getByRole('spinbutton', { name: 'Oxunartala' }), {
-          target: { value: String(value) },
-        });
-        fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
-        expectNoScore(container);
-      };
-      if (wrongAt(i)) {
-        answer(problem.correctAnswer + 1);
-        if (i % 6 === 0) {
-          fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
-          answer(problem.correctAnswer);
-          fireEvent.click(view.getByRole('button', { name: /Næsta spurning|Ljúka stigi/ }));
-        } else {
-          fireEvent.click(view.getByRole('button', { name: /Halda áfram/ }));
-        }
-      } else {
-        answer(problem.correctAnswer);
-        fireEvent.click(view.getByRole('button', { name: /Næsta spurning|Ljúka stigi/ }));
+describe('each section reports its right answers and shows no score on the way', () => {
+  const sections = [
+    ['Stig 1', () => playLevel1(mixed), numbers.length],
+    ['Stig 2', () => playLevel2(mixed), LEVEL2_TOTAL],
+    ['Stig 3', () => playLevel3(mixed), LEVEL3_TOTAL],
+    ['Kerspenna', () => playKerspenna(mixed), KER_ITEMS.length],
+  ] as const;
+  for (const [name, play, total] of sections) {
+    it(name, () => {
+      const run = play();
+      expect(run).toMatchObject({ correct: rightOf(total), total, reports: 1 });
+      // The section ends on its own result screen, with the count it reported.
+      expect(run.result).toContain(`${rightOf(total)} af ${total} rétt`);
+      for (const text of everyScreen(run)) {
+        for (const pattern of RUNNING_SCORE) expect(text).not.toMatch(pattern);
       }
     });
-    return onComplete;
   }
-
-  it('counts first answers only, shows no score, and pays a retry nothing', () => {
-    expect(play(false)).toHaveBeenCalledWith(rightOf(level1.length), level1.length);
-  });
-
-  // REVIEW-QUEUE C3, extended 2026-11-15: three hints end by naming the answer, and a right
-  // answer given with one of them open is a revealed answer. The other hints change nothing.
-  it('does not count a right answer the open hint had stated', () => {
-    const stated = level1.filter((p, i) => !wrongAt(i) && p.hintStatesAnswer).length;
-    expect(level1.filter((p) => p.hintStatesAnswer)).toHaveLength(3);
-    expect(stated).toBeGreaterThan(0);
-    expect(play(true)).toHaveBeenCalledWith(rightOf(level1.length) - stated, level1.length);
-  });
 });
 
-describe('Stig 2', () => {
-  const FIELDS = ['oxidized', 'reduced', 'oxidizingAgent', 'reducingAgent'] as const;
-  const total = reactions.length * FIELDS.length;
-
-  function play() {
-    const onComplete = vi.fn();
-    const { container } = render(<Level2 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-
-    let item = 0;
-    for (const reaction of reactions) {
-      for (const field of FIELDS) {
-        expectNoScore(container);
-        fireEvent.click(view.getByRole('button', { name: /💡 Sýna vísbendingu/ }));
-        const right = reaction[field];
-        // The answer buttons sit in the grid right after the question box.
-        const options = Array.from(
-          container
-            .querySelector('div.border-green-200')!
-            .nextElementSibling!.querySelectorAll('.grid button')
-        ) as HTMLButtonElement[];
-        const pick = options.find((b) => (b.textContent === right) !== wrongAt(item))!;
-        fireEvent.click(pick);
-        expectNoScore(container);
-        fireEvent.click(
-          view.getByRole('button', { name: /Næsta spurning|Næsta hvarf|Ljúka stigi/ })
-        );
-        item++;
-      }
+describe('a hint', () => {
+  // REVIEW-QUEUE C3, extended 2026-11-15: three of Stig 1's hints end by naming the answer, and
+  // a right answer given with one of them open is a revealed answer. The other hints change
+  // nothing.
+  it('Stig 1: costs nothing, unless it states the answer', () => {
+    const stated = numbers.filter((problem) => problem.hintStatesAnswer);
+    expect(stated).toHaveLength(3);
+    const run = playLevel1('correct', { before: openHint });
+    expect(run).toMatchObject({ correct: numbers.length - stated.length, total: numbers.length });
+    for (const [i, [only]] of run.verdicts.entries()) {
+      expect(only).toContain('Rétt!');
+      expect(only.includes(HINT_GAVE_ANSWER), numbers[i].compound).toBe(
+        numbers[i].hintStatesAnswer === true
+      );
     }
-    return onComplete;
-  }
-
-  it('counts every right answer out of every question, and shows no score', () => {
-    expect(play()).toHaveBeenCalledWith(rightOf(total), total);
   });
 
-  it('does not label the answer to "Hvað afoxast?" above it', () => {
-    const { container } = render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-    fireEvent.click(view.getByRole('button', { name: reactions[0].oxidized }));
-    fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
-    expect(view.getByText('Hvað afoxast?')).toBeTruthy();
-    expect(container.textContent).not.toMatch(/afoxast:|AFOXAST/);
+  it('Stig 1: a right second try under such a hint is not counted either', () => {
+    const run = playLevel1('second', { before: openHint });
+    const stated = numbers.filter((problem) => problem.hintStatesAnswer).length;
+    expect(run.correct).toBe(numbers.length - stated);
   });
-});
 
-describe('Stig 3', () => {
-  const STEPS = 4;
-  const total = level3.length * STEPS;
+  it('Stig 2: never changes the count', () => {
+    const run = playLevel2('correct', { before: openHint });
+    expect(run).toMatchObject({ correct: LEVEL2_TOTAL, total: LEVEL2_TOTAL });
+    for (const text of everyScreen(run)) expect(text).not.toContain(HINT_GAVE_ANSWER);
+  });
 
-  /** Plays every problem, wrong on every third step, opening the hint before each one. */
-  function play(openHints: boolean) {
-    const onComplete = vi.fn();
-    const { container } = render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-    const view: View = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-    const stepOn = () =>
-      fireEvent.click(view.getByRole('button', { name: /^(Halda áfram|Næsta) →$/ }));
-    const hint = () => {
-      if (openHints) fireEvent.click(view.getByRole('button', { name: 'Sýna vísbendingu' }));
-    };
-
-    let step = 0;
-    const wrong = () => wrongAt(step++);
-    for (const problem of level3) {
-      expectNoScore(container);
-      hint();
-      fireEvent.change(view.getByLabelText('Hvað oxast?'), {
-        target: { value: wrong() ? 'X' : elementSymbol(problem.oxidationHalf.species) },
-      });
-      fireEvent.change(view.getByLabelText('Hvað afoxast?'), {
-        target: { value: elementSymbol(problem.reductionHalf.species) },
-      });
-      fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
-      stepOn();
-
-      for (const electrons of [problem.oxidationHalf.electrons, problem.reductionHalf.electrons]) {
-        hint();
-        fireEvent.change(view.getByRole('spinbutton'), {
-          target: { value: String(wrong() ? electrons + 1 : electrons) },
-        });
-        fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-        expectNoScore(container);
-        stepOn();
-      }
-
-      hint();
-      const [ox, red] = view.getAllByRole('spinbutton');
-      fireEvent.change(ox, {
-        target: { value: String(wrong() ? problem.multiplierOx + 1 : problem.multiplierOx) },
-      });
-      fireEvent.change(red, { target: { value: String(problem.multiplierRed) } });
-      fireEvent.click(view.getByRole('button', { name: /Athuga margfaldara/ }));
-      expectNoScore(container);
-      stepOn();
-      fireEvent.click(view.getByRole('button', { name: /^(Næsta dæmi|Ljúka stigi) →$/ }));
+  // Steps run identify, write-ox, write-red, balance in each problem; `hintReveals` lists the
+  // steps whose answer the problem's hint states.
+  it('Stig 3: a step whose answer the open hint states is not counted', () => {
+    const revealed = (i: number) =>
+      balancing[Math.floor(i / STEPS.length)].hintReveals.includes(STEPS[i % STEPS.length]);
+    const counted = Array.from({ length: LEVEL3_TOTAL }, (_, i) => i).filter(
+      (i) => !revealed(i)
+    ).length;
+    expect(counted).toBeLessThan(LEVEL3_TOTAL);
+    const run = playLevel3('correct', { before: openHint });
+    expect(run).toMatchObject({ correct: counted, total: LEVEL3_TOTAL });
+    for (const [i, [only]] of run.verdicts.entries()) {
+      expect(only.includes(HINT_GAVE_ANSWER), `step ${i}`).toBe(revealed(i));
     }
-    return onComplete;
-  }
-
-  it('counts every right step out of four per problem, and shows no score', () => {
-    expect(play(false)).toHaveBeenCalledWith(rightOf(total), total);
   });
 
-  // REVIEW-QUEUE C3, extended 2026-11-15: a step whose answer the open hint states is a
-  // revealed answer. Steps run identify, write-ox, write-red, balance in each problem.
-  it('does not count a right step the open hint had stated', () => {
-    const ORDER = ['identify', 'write-ox', 'write-red', 'balance'] as const;
-    let counted = 0;
-    level3.forEach((problem, p) =>
-      ORDER.forEach((name, k) => {
-        if (!wrongAt(p * 4 + k) && !problem.hintReveals.includes(name)) counted++;
-      })
-    );
-    expect(counted).toBeLessThan(rightOf(total));
-    expect(play(true)).toHaveBeenCalledWith(counted, total);
+  it('Stig 3: without the hint every right step counts', () => {
+    expect(playLevel3('correct').correct).toBe(LEVEL3_TOTAL);
   });
 });
 
-describe('the menu and the closing screen', () => {
+describe('the menu', () => {
   const KEY = 'redox-reactions-progress';
-  const noScore = (container: HTMLElement) => {
-    expectNoScore(container);
-    expect(container.textContent).not.toMatch(/Heildarstig|Leikir spilaðir/);
+  const noScore = (text: string) => {
+    for (const pattern of [...RUNNING_SCORE, /Heildarstig\b/, /Leikir spilaðir/]) {
+      expect(text).not.toMatch(pattern);
+    }
   };
 
-  it('show each level as "N af M rétt", with no points and no total', () => {
+  it('shows each level as "N af M rétt", with no points and no total', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
@@ -246,11 +147,11 @@ describe('the menu and the closing screen', () => {
     const { container } = render(<App />);
     expect(container.textContent).toContain('✓ 7 af 10 rétt');
     expect(container.textContent).toContain('✓ 30 af 32 rétt');
-    expect(container.textContent).toContain('Stigum lokið: 2 af 3');
-    noScore(container);
+    expect(container.textContent).toContain('2 af 3 stigum lokið');
+    noScore(container.textContent!);
   });
 
-  it('show a level finished under the old points format as "Lokið", never as a count', () => {
+  it('shows a level finished under the old points format as "Lokið", never as a count', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
@@ -266,30 +167,11 @@ describe('the menu and the closing screen', () => {
     const { container } = render(<App />);
     expect(container.textContent).toContain('✓ Lokið');
     expect(container.textContent).not.toMatch(/90/);
-    noScore(container);
+    noScore(container.textContent!);
   });
 
-  it('the closing screen lists each level by its count', () => {
-    localStorage.setItem(
-      KEY,
-      JSON.stringify({
-        level1Completed: true,
-        level1Correct: 7,
-        level1Total: 10,
-        level2Completed: true,
-        level2Score: 320,
-        level3Completed: false,
-      })
-    );
+  it('shows no result, and no way to start over, before anything is played', () => {
     const { container } = render(<App />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3/ }));
-    playLevel3(view);
-    expect(container.textContent).toContain('Þú hefur lokið öllum stigum!');
-    expect(container.textContent).toContain('7 af 10 rétt');
-    expect(container.textContent).toContain('Lokið');
-    const total = level3.length * 4;
-    expect(container.textContent).toContain(`${total} af ${total} rétt`);
-    noScore(container);
+    expect(container.textContent).not.toMatch(/✓|stigum lokið|Endurstilla/);
   });
 });

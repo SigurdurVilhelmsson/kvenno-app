@@ -100,23 +100,17 @@ describe('the redox game’s Icelandic', () => {
     expect(offences).toEqual([]);
   });
 
-  it('prints each "what you learned" line once, not after its own label again', () => {
-    // App.tsx renders `<strong>{concept}:</strong> {learnX}`, so a learnX that opened with its
-    // own label read "Oxun: Oxun: Tapa rafeindum …" in all three languages.
+  it('does not open the line on what an oxidation number is with its own label again', () => {
+    // Stig 1 renders `<strong>{concepts.oxidationNumber}:</strong> {intro.oxidationNumber}`, so
+    // a sentence that opened with its own label read "Oxunartala: Oxunartala: …".
     for (const [lang, tr] of Object.entries(gameTranslations)) {
-      const { complete, concepts } = tr as {
-        complete: Record<string, string>;
+      const { intro, concepts } = tr as {
+        intro: Record<string, string>;
         concepts: Record<string, string>;
       };
-      for (const [key, label] of [
-        ['learnOxNum', concepts.oxidationNumber],
-        ['learnOx', concepts.oxidation],
-        ['learnRed', concepts.reduction],
-        ['learnBalance', concepts.balancing],
-      ]) {
-        expect(complete[key], `${lang} ${key}`).not.toMatch(/^[^:]{2,30}: /);
-        expect(complete[key].startsWith(label), `${lang} ${key}`).toBe(false);
-      }
+      expect(intro.oxidationNumber, lang).toBeTruthy();
+      expect(intro.oxidationNumber, lang).not.toMatch(/^[^:]{2,30}: /);
+      expect(intro.oxidationNumber.startsWith(concepts.oxidationNumber), lang).toBe(false);
     }
   });
 
@@ -139,33 +133,48 @@ describe('the redox game’s Icelandic', () => {
     expect(menu.title).toBe(tab?.[1]);
   });
 
-  it('gives Stig 2 and Stig 3 one name each, on the menu, the level and the closing screen', () => {
+  it('gives Stig 2 and Stig 3 one name each, on the menu card, the bar and the result', () => {
     // Decision 84 (2026-10-23): Stig 3 was `Stilla hvörf` on the menu and its own heading,
     // `Stilla efnajöfnur` on the closing screen and `Stilla redox-jöfnur` in an unused title;
-    // Stig 2 was `Greina hvörf` and `Greina redox`. What is balanced is an equation.
+    // Stig 2 was `Greina hvörf` and `Greina redox`. What is balanced is an equation. The menu
+    // card, the section bar and the result screen all read `levels.levelN.name`.
     const is = gameTranslations.is as unknown as {
       menu: Record<string, string>;
-      complete: Record<string, string>;
       levels: Record<string, { name: string; description: string }>;
     };
     const names = { 2: 'Stig 2: Greina redox-hvörf', 3: 'Stig 3: Stilla redox-jöfnur' };
     for (const level of [2, 3] as const) {
       expect(is.levels[`level${level}`].name).toBe(names[level]);
-      expect(is.complete[`level${level}Name`]).toBe(names[level]);
       expect(`Stig ${level}: ${is.menu[`level${level}Title`]}`).toBe(names[level]);
-      // The level's own heading falls back to the same name when a key is missing.
+      // The level's own bar falls back to the same name when a key is missing.
       const component = readFileSync(join(SRC, `components/Level${level}.tsx`), 'utf8');
       expect(component).toContain(`t('levels.level${level}.name', '${names[level]}')`);
     }
+    expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).toContain(
+      'title={t(`levels.level${level}.name`)}'
+    );
     for (const file of files) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/Stilla (redox-)?hvörf|Greina hvörf/);
     }
   });
 
-  it('writes a Stig 2 back button with the arrow the other levels have', () => {
-    const level2 = readFileSync(join(SRC, 'components/Level2.tsx'), 'utf8');
-    // The arrow was inside the fallback, and `common.back` exists, so it never showed.
-    expect(level2).not.toMatch(/t\('common\.back', '←/);
-    expect(level2.match(/← \{t\('common\.back', 'Til baka'\)\}/g)).toHaveLength(2);
+  it('has no closing screen left, in any language', () => {
+    // A game has a menu, section screens and a result (docs/game-ux-standard.md).
+    for (const [lang, tr] of Object.entries(gameTranslations)) {
+      expect(Object.keys(tr as object), lang).not.toContain('complete');
+    }
+    expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).not.toMatch(/Til hamingju|'complete'/);
+  });
+
+  it('writes a minus sign, not a hyphen, before a number a student reads', () => {
+    for (const file of ['data/oxidation-numbers.ts', 'data/redox-reactions.ts']) {
+      const text = readFileSync(join(SRC, file), 'utf8');
+      // In text a student reads (a quoted string), not in the numbers the game computes with.
+      const quoted = text.match(/'[^'\n]*'/g) ?? [];
+      for (const line of quoted) expect(line, file).not.toMatch(/[ (=→]-\d/);
+    }
+    const is = gameTranslations.is as unknown as Record<string, Record<string, string>>;
+    expect(is.menu.ruleO).toBe('O = −2 (yfirleitt)');
+    expect(is.rules.rule3).toBe('Súrefni er venjulega −2');
   });
 });

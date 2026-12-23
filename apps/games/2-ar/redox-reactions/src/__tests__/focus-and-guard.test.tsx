@@ -3,22 +3,28 @@ import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import {
+  check,
+  pickLevel2,
+  startKerspenna,
+  startLevel1,
+  startLevel2,
+  startLevel3,
+  typeNumber,
+  verdictText,
+} from './playthrough';
+import { NaermyndScreen } from '../components/NaermyndScreen';
 
 /**
  * Focus and the double-tap guard (vertical-scroll design, P3). After an answer, focus moves to
- * the feedback, not to a button, so a second Enter lands on nothing; every button that appears
- * with the feedback ignores a press within 400 ms of appearing, so a second tap cannot skip the
- * feedback unread; and a Næsta or Reyna aftur moves focus to the new question, since the
- * button that was pressed has gone and focus would otherwise fall to <body>.
+ * the verdict, not to a button, so a second Enter lands on nothing; every button that appears
+ * with the verdict ignores a press within 400 ms of appearing, so a second tap cannot skip the
+ * verdict unread; `Næsta` moves focus to the new question, and `Reyna aftur` back to the field,
+ * since the button that was pressed has gone and focus would otherwise fall to <body>.
  *
  * The guard reads `performance.now()`, driven by hand here; fake timers run the frame the
  * focus waits for. Queries are scoped to the rendered container (vitest `retry: 2`).
  */
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 let clock = 1000;
 beforeEach(() => {
   vi.useFakeTimers();
@@ -39,118 +45,268 @@ const frame = () =>
     vi.advanceTimersByTime(50);
   });
 
-function startLevel1() {
-  const { container } = render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-  const view = within(container);
-  for (let i = 0; i < 5; i++) fireEvent.click(view.getByRole('button', { name: /Næsta/ }));
-  fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-  return view;
+const focused = () => document.activeElement as HTMLElement | null;
+
+/** The verdict group focus lands in after a check. */
+function expectVerdictFocused(text: 'Rétt!' | 'Rangt') {
+  expect(focused()?.getAttribute('role')).toBe('group');
+  expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
+  expect(focused()?.textContent).toContain(text);
 }
 
 describe('Stig 1', () => {
   it('checks the answer on Enter in the field', () => {
-    const view = startLevel1();
-    const field = view.getByRole('spinbutton', { name: 'Oxunartala' });
+    const { container, ui } = startLevel1();
+    const field = ui.getByRole('spinbutton', { name: 'Oxunartala' });
     fireEvent.change(field, { target: { value: '-1' } });
     fireEvent.keyDown(field, { key: 'Enter' });
-    expect(view.getByText(/Oxunartala Cl í NaCl er -1/)).toBeTruthy();
+    expect(verdictText(container)).toContain('Oxunartala Cl í NaCl er −1');
   });
 
-  it('focuses the feedback, drops an early Reyna aftur, then focuses the question again', () => {
-    const view = startLevel1();
-    fireEvent.change(view.getByRole('spinbutton', { name: 'Oxunartala' }), {
-      target: { value: '99' },
-    });
-    fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
+  it('focuses the verdict, drops an early Reyna aftur, then focuses the field again', () => {
+    const { container, ui } = startLevel1();
+    typeNumber(ui, 99);
+    const athuga = ui.getByRole('button', { name: 'Athuga' });
+    fireEvent.click(athuga);
     frame();
-    const feedback = document.activeElement as HTMLElement;
-    expect(feedback.getAttribute('role')).toBe('group');
-    expect(feedback.textContent).toMatch(/Þú svaraðir 99/);
+    expectVerdictFocused('Rangt');
+    // Athuga is gone, not relabelled: the row after a check is made of other elements.
+    expect(athuga.isConnected).toBe(false);
 
-    // A second tap 150 ms after the first lands on nothing.
+    // A second tap 150 ms after the first lands on nothing, on either button.
     clock += 150;
-    fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
-    expect(view.getByText(/Þú svaraðir 99/)).toBeTruthy();
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(verdictText(container)).toContain('Rangt');
+    expect(ui.getByLabelText('1 af 10')).toBeTruthy();
 
     clock += 400;
-    fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
-    expect(view.queryByText(/Þú svaraðir 99/)).toBeNull();
-    expect(document.activeElement?.textContent).toMatch(/Hvað er oxunartala\s*NaCl/);
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    frame();
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    const field = ui.getByRole('spinbutton', { name: 'Oxunartala' }) as HTMLInputElement;
+    expect(focused()).toBe(field);
+    expect(field.value).toBe('99');
+  });
+
+  it('Enter within 400 ms of "Reyna aftur" spends no try on the answer just marked wrong', () => {
+    const { container, ui } = startLevel1();
+    typeNumber(ui, 99);
+    check(ui);
+    frame();
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    frame();
+    const field = ui.getByRole('spinbutton', { name: 'Oxunartala' });
+
+    // The second Enter of a double press lands in the field, which keeps what was typed.
+    clock += 150;
+    fireEvent.keyDown(field, { key: 'Enter' });
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+
+    clock += 400;
+    fireEvent.keyDown(field, { key: 'Enter' });
+    frame();
+    expectVerdictFocused('Rangt');
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
+  it('moves focus to the next question on Næsta', () => {
+    const { ui } = startLevel1();
+    typeNumber(ui, -1);
+    check(ui);
+    frame();
+    expectVerdictFocused('Rétt!');
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(ui.getByLabelText('2 af 10')).toBeTruthy();
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect(focused()?.textContent).toMatch(/Hvað er oxunartala\s*H₂O/);
   });
 
   it('focuses the hint when it is opened, not <body>', () => {
-    const view = startLevel1();
-    fireEvent.click(view.getByRole('button', { name: 'Vísbending' }));
+    const { ui } = startLevel1();
+    fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
     frame();
-    expect(document.activeElement?.textContent).toMatch(/Natríum er \+1, summan er 0/);
+    expect(focused()?.textContent).toMatch(/Natríum er \+1, summan er 0/);
   });
 });
 
 describe('Stig 2', () => {
-  function start() {
-    const { container } = render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-    return view;
-  }
-
   it('focuses the verdict, drops an early Næsta, then focuses the next question', () => {
-    const view = start();
-    fireEvent.click(view.getByRole('button', { name: 'Na' }));
+    const { container, ui } = startLevel2();
+    pickLevel2(container, 0, true);
+    check(ui);
     frame();
-    expect(document.activeElement).toBe(view.getByRole('group', { name: 'Rétt!' }));
+    expectVerdictFocused('Rétt!');
 
     clock += 150;
-    fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
-    expect(view.getByText('Hvað oxast?')).toBeTruthy();
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(ui.getByRole('heading', { name: 'Hvað oxast?' })).toBeTruthy();
 
     clock += 400;
-    fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
-    expect(view.getByText('Hvað afoxast?')).toBeTruthy();
-    expect(document.activeElement?.textContent).toMatch(/Hvað afoxast\?/);
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(ui.getByRole('heading', { name: 'Hvað afoxast?' })).toBeTruthy();
+    expect(focused()?.textContent).toBe('Hvað afoxast?');
   });
 
   it('moves focus to the new reaction, not only its question, when one opens', () => {
-    const view = start();
-    for (let q = 0; q < 4; q++) {
-      fireEvent.click(
-        view
-          .getAllByRole('button')
-          .find((b) => /^(Na|Cl|Cl₂)$/.test(b.textContent ?? '')) as HTMLElement
-      );
+    const { container, ui } = startLevel2();
+    for (let question = 0; question < 4; question++) {
+      pickLevel2(container, question, true);
+      check(ui);
       clock += 500;
-      fireEvent.click(view.getByRole('button', { name: /Næsta spurning|Næsta hvarf/ }));
+      fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     }
-    expect(document.activeElement?.textContent).toMatch(/Fe \+ CuSO₄ → FeSO₄ \+ Cu/);
+    expect(focused()?.textContent).toMatch(/Fe \+ CuSO₄ → FeSO₄ \+ Cu/);
+  });
+
+  it('focuses the hint when it is opened', () => {
+    const { ui } = startLevel2();
+    fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+    frame();
+    expect(focused()?.tagName).toBe('P');
+    expect(focused()?.textContent).toContain('💡');
   });
 });
 
 describe('Stig 3', () => {
   it('focuses the verdict, drops an early Næsta, then focuses the next step', () => {
-    const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-    // The heading carries the level's one name (decision 84), the same as the menu card's.
-    expect(document.activeElement?.textContent).toBe('Stig 3: Stilla redox-jöfnur');
+    const { ui } = startLevel3();
+    // The bar carries the level's one name (decision 84), the same as the menu card's.
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Stig 3: Stilla redox-jöfnur');
 
-    fireEvent.change(view.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });
-    fireEvent.change(view.getByLabelText('Hvað afoxast?'), { target: { value: 'Yy' } });
-    fireEvent.click(view.getByRole('button', { name: 'Athuga svar' }));
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Cu' } });
+    check(ui);
     frame();
-    expect(document.activeElement).toBe(view.getByRole('group', { name: /oxast/ }));
+    expectVerdictFocused('Rétt!');
 
     clock += 150;
-    fireEvent.click(view.getByRole('button', { name: /Halda áfram/ }));
-    expect(view.queryByText('Skref 2: Oxunarhálfhvarf')).toBeNull();
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(ui.queryByText('Skref 2: Oxunarhálfhvarf')).toBeNull();
 
     clock += 400;
-    fireEvent.click(view.getByRole('button', { name: /Halda áfram/ }));
-    expect(document.activeElement?.textContent).toBe('Skref 2: Oxunarhálfhvarf');
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(focused()?.textContent).toBe('Skref 2: Oxunarhálfhvarf');
+  });
+
+  it('"Reyna aftur" focuses the step\'s first field, with what was typed', () => {
+    const { ui } = startLevel3();
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Yy' } });
+    check(ui);
+    frame();
+    expectVerdictFocused('Rangt');
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    frame();
+    const field = ui.getByLabelText('Hvað oxast?') as HTMLInputElement;
+    expect(focused()).toBe(field);
+    expect(field.value).toBe('Xx');
+  });
+
+  it('Enter within 400 ms of "Reyna aftur" spends no try on the step just marked wrong', () => {
+    const { container, ui } = startLevel3();
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Yy' } });
+    check(ui);
+    frame();
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    frame();
+
+    clock += 150;
+    fireEvent.keyDown(ui.getByLabelText('Hvað oxast?'), { key: 'Enter' });
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+
+    clock += 400;
+    fireEvent.keyDown(ui.getByLabelText('Hvað oxast?'), { key: 'Enter' });
+    frame();
+    expectVerdictFocused('Rangt');
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+});
+
+describe('Kerspenna', () => {
+  it('focuses the verdict, then the field again on Reyna aftur and the question on Næsta', () => {
+    const { ui } = startKerspenna();
+    const field = () => ui.getByLabelText(/^Svar í/) as HTMLInputElement;
+    fireEvent.change(field(), { target: { value: '-1,10' } });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    frame();
+    expectVerdictFocused('Rangt');
+
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    frame();
+    expect(focused()).toBe(field());
+    expect(field().value).toBe('-1,10');
+
+    fireEvent.change(field(), { target: { value: '1,10' } });
+    clock += 500;
+    check(ui);
+    frame();
+    expectVerdictFocused('Rétt!');
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    expect(ui.getByLabelText('2 af 10')).toBeTruthy();
+    expect(focused()?.tagName).toBe('H2');
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+  });
+
+  it('Enter within 400 ms of "Reyna aftur" spends no try on the number just marked wrong', () => {
+    const { container, ui } = startKerspenna();
+    const field = () => ui.getByLabelText(/^Svar í/) as HTMLInputElement;
+    fireEvent.change(field(), { target: { value: '-1,10' } });
+    check(ui);
+    frame();
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    frame();
+
+    clock += 150;
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+
+    clock += 400;
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    frame();
+    expectVerdictFocused('Rangt');
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+});
+
+describe('Nærmynd', () => {
+  it('drops the second tap of a double tap on Áfram, and focuses each new step', () => {
+    const onBack = vi.fn();
+    const { container } = render(<NaermyndScreen onBack={onBack} />);
+    const ui = within(container);
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    expect(ui.getByLabelText('2 af 5')).toBeTruthy();
+    expect(focused()?.tagName).toBe('H3');
+    clock += 150;
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    expect(ui.getByLabelText('2 af 5')).toBeTruthy();
+
+    // The last step's way on is the menu, guarded the same way.
+    fireEvent.click(ui.getByRole('button', { name: /^5\. / }));
+    clock += 150;
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).not.toHaveBeenCalled();
+    clock += 400;
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('screen swaps', () => {
-  it('focus the new screen heading, and back on the menu the first level not yet done', () => {
+  it('focus the section name in its bar, and back on the menu the first level not yet done', () => {
     localStorage.setItem(
       'redox-reactions-progress',
       JSON.stringify({
@@ -164,13 +320,20 @@ describe('screen swaps', () => {
       })
     );
     const { container } = render(<App />);
-    const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3: Stilla redox-jöfnur/ }));
-    expect(document.activeElement?.textContent).toBe('Hálfhvarfsaðferðin — Kennsla');
+    const ui = within(container);
+    for (const [card, name] of [
+      [/Nærmynd/, 'Nærmynd'],
+      [/Stig 3: Stilla redox-jöfnur/, 'Stig 3: Stilla redox-jöfnur'],
+      [/Kerspenna/, 'Kerspenna'],
+    ] as const) {
+      fireEvent.click(ui.getByRole('button', { name: card }));
+      expect(focused()?.tagName).toBe('H1');
+      expect(focused()?.textContent).toBe(name);
 
-    fireEvent.click(view.getByRole('button', { name: /Til baka/ }));
-    const card = view.getByRole('button', { name: /Stig 2: Greina redox-hvörf/ });
-    expect(card.getAttribute('data-level-card')).toBe('2');
-    expect(document.activeElement).toBe(card);
+      fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
+      const next = ui.getByRole('button', { name: /Stig 2: Greina redox-hvörf/ });
+      expect(next.getAttribute('data-level-card')).toBe('2');
+      expect(focused()).toBe(next);
+    }
   });
 });

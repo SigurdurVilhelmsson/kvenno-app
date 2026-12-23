@@ -8,10 +8,10 @@
  * the SO₄²⁻ ions, the meðjónir, never change.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { PhoneDisclosure } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop } from '@shared/utils';
+import { ActionButton, PhoneDisclosure, SectionBar } from '@shared/components';
+import { focusTarget, formatDecimal, revealTop, useArmedAfter, useIsWide } from '@shared/utils';
 
 import { STEPS } from '../data/naermynd-steps';
 import { CU_START, PER_MMOL, ZINC_ATOMS, amountsAt, blueness, countsAt } from '../engine/naermynd';
@@ -178,6 +178,9 @@ function Flask({ xi, electrons, label }: { xi: number; electrons: boolean; label
 
 const mmol = (v: number) => `${formatDecimal(v, 2)} mmól`;
 
+/** The section's name, on its menu card and its bar; the topic is the heading under the bar. */
+export const NAERMYND_TITLE = 'Nærmynd';
+
 interface NaermyndScreenProps {
   onBack: () => void;
 }
@@ -185,13 +188,12 @@ interface NaermyndScreenProps {
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [freeXi, setFreeXi] = useState(CU_START / 2);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
-
-  useLayoutEffect(() => {
-    focusTarget(headingRef.current);
-  }, []);
+  // The way on stays in one place from step to step, so the second tap of a double tap must
+  // not take a second step, or leave the screen from the last one.
+  const armed = useArmedAfter(400, stepIndex);
+  const wide = useIsWide();
 
   useEffect(() => {
     if (firstStep.current) {
@@ -219,26 +221,123 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     ['Rafeindir fluttar', a.electrons],
   ];
 
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-base">
+        {stepIndex + 1}. {step.title}
+      </h3>
+      <div className="mb-3 space-y-1 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
+        {step.equations.map((e, i) => (
+          <p key={e} className="font-mono text-sm text-teal-900 sm:text-base">
+            {stepIndex === 2 && i === 0 ? (
+              <>
+                Zn(s) + Cu<s className="text-warm-500">SO₄</s>(aq) → Zn
+                <s className="text-warm-500">SO₄</s>(aq) + Cu(s)
+              </>
+            ) : (
+              e
+            )}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+
+  const flask = (
+    <div className="mx-auto mb-3 w-full max-w-sm rounded-xl border border-warm-200 p-2">
+      <Flask xi={xi} electrons={!!step.electrons} label={label} />
+      <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
+        {(['Cu2', 'Zn2', 'SO4', 'Zn', 'Cu'] as const).map((k) => (
+          <li key={k} className="flex items-center gap-1">
+            <svg width="12" height="12" aria-hidden="true">
+              <circle cx="6" cy="6" r="5" fill={ION[k].fill} stroke="#78716c" strokeWidth={0.5} />
+            </svg>
+            {k === 'Zn' ? 'Zn(s)' : k === 'Cu' ? 'Cu(s)' : ION[k].label}
+            {k === 'SO4' && ' (meðjón)'}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-xs text-warm-500">
+        Hver jón í lausninni stendur fyrir {mmol(1 / PER_MMOL)}. Aðeins yfirborð plötunnar er
+        teiknað.
+      </p>
+    </div>
+  );
+
+  const slider = step.xi === null && (
+    <div className="mb-3 rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
+      <label htmlFor="naermynd-xi" className="mb-1 block text-sm font-semibold text-teal-900">
+        Kopar sem hefur sest á plötuna: {mmol(a.Cu)}
+      </label>
+      <input
+        id="naermynd-xi"
+        type="range"
+        min={0}
+        max={CU_START}
+        step={1 / PER_MMOL}
+        value={freeXi}
+        onChange={(e) => setFreeXi(Number(e.target.value))}
+        aria-valuetext={`${mmol(a.Cu)} af kopar á plötunni`}
+        className="w-full"
+      />
+    </div>
+  );
+
+  const body = <div className="mb-3 space-y-3 leading-relaxed text-warm-800">{step.body}</div>;
+
+  const amounts = (
+    <div className="mb-3">
+      <PhoneDisclosure summary="Efnamagn í bikarnum">
+        <table className="w-full text-sm" aria-live="polite">
+          <caption className="sr-only">Efnamagn í bikarnum</caption>
+          <tbody>
+            {rows.map(([name, v]) => (
+              <tr key={name} className="border-b border-warm-100 last:border-0">
+                <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
+                  {name}
+                </th>
+                <td className="py-1 text-right font-mono text-warm-900">{mmol(v)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </PhoneDisclosure>
+    </div>
+  );
+
+  // The step row: grey goes back a step, orange goes on. The last step's way on is the menu.
+  // No label carries an arrow (docs/game-ux-standard.md).
+  const stepRow = (
+    <div className="flex gap-3 phone:gap-2">
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton onClick={armed(() => setStepIndex((i) => i + 1))}>Áfram</ActionButton>
+      ) : (
+        <ActionButton onClick={armed(onBack)}>Til baka í valmynd</ActionButton>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
+      <div className="mx-auto max-w-4xl">
+        <SectionBar
+          title={NAERMYND_TITLE}
+          onBack={onBack}
+          position={{ current: stepIndex + 1, total: STEPS.length }}
+        />
+      </div>
       <div className="mx-auto max-w-4xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="min-w-0 text-2xl font-bold text-warm-800 phone:text-base"
-          >
-            Nærmynd: sink í koparsúlfatlausn
-          </h2>
-          <button
-            type="button"
-            onClick={onBack}
-            className="shrink-0 text-sm text-warm-600 hover:text-warm-800 pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            ← Til baka
-          </button>
-        </div>
-
+        <h2 className="mb-3 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-lg">
+          Sink í koparsúlfatlausn
+        </h2>
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
           <ol className="flex flex-wrap gap-1.5">
             {STEPS.map((s, i) => (
@@ -250,8 +349,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                   title={s.title}
                   className={`h-9 min-w-9 rounded-lg border-2 px-2 text-sm font-semibold transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'border-teal-700 bg-teal-700 text-white'
-                      : 'border-teal-200 bg-white text-teal-800 hover:bg-teal-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
@@ -264,121 +363,32 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        <div ref={stepTopRef} className="scroll-mt-4">
-          <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
-            {stepIndex + 1}. {step.title}
-          </h3>
-          <div className="mb-3 space-y-1 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
-            {step.equations.map((e, i) => (
-              <p key={e} className="font-mono text-sm text-teal-900 sm:text-base">
-                {stepIndex === 2 && i === 0 ? (
-                  <>
-                    Zn(s) + Cu<s className="text-warm-500">SO₄</s>(aq) → Zn
-                    <s className="text-warm-500">SO₄</s>(aq) + Cu(s)
-                  </>
-                ) : (
-                  e
-                )}
-              </p>
-            ))}
+        {/* On a laptop the beaker sits beside the step's text and its way on, so the drawing,
+            the reading and Áfram are on one screen at 1366 by 768. A phone keeps the order it
+            had: heading, beaker, slider, text, amounts, step row. */}
+        {wide ? (
+          <div className="grid grid-cols-2 items-start gap-6">
+            <div>
+              {flask}
+              {amounts}
+            </div>
+            <div>
+              {heading}
+              {slider}
+              {body}
+              {stepRow}
+            </div>
           </div>
-        </div>
-
-        <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="mx-auto w-full max-w-sm rounded-xl border border-warm-200 p-2">
-            <Flask xi={xi} electrons={!!step.electrons} label={label} />
-            <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
-              {(['Cu2', 'Zn2', 'SO4', 'Zn', 'Cu'] as const).map((k) => (
-                <li key={k} className="flex items-center gap-1">
-                  <svg width="12" height="12" aria-hidden="true">
-                    <circle
-                      cx="6"
-                      cy="6"
-                      r="5"
-                      fill={ION[k].fill}
-                      stroke="#78716c"
-                      strokeWidth={0.5}
-                    />
-                  </svg>
-                  {k === 'Zn' ? 'Zn(s)' : k === 'Cu' ? 'Cu(s)' : ION[k].label}
-                  {k === 'SO4' && ' (meðjón)'}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-1 text-xs text-warm-500">
-              Hver jón í lausninni stendur fyrir {mmol(1 / PER_MMOL)}. Aðeins yfirborð plötunnar er
-              teiknað.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {step.xi === null && (
-              <div className="rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
-                <label
-                  htmlFor="naermynd-xi"
-                  className="mb-1 block text-sm font-semibold text-teal-900"
-                >
-                  Kopar sem hefur sest á plötuna: {mmol(a.Cu)}
-                </label>
-                <input
-                  id="naermynd-xi"
-                  type="range"
-                  min={0}
-                  max={CU_START}
-                  step={1 / PER_MMOL}
-                  value={freeXi}
-                  onChange={(e) => setFreeXi(Number(e.target.value))}
-                  aria-valuetext={`${mmol(a.Cu)} af kopar á plötunni`}
-                  className="w-full"
-                />
-              </div>
-            )}
-            <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
-            <PhoneDisclosure summary="Efnamagn í bikarnum">
-              <table className="w-full text-sm" aria-live="polite">
-                <caption className="sr-only">Efnamagn í bikarnum</caption>
-                <tbody>
-                  {rows.map(([name, v]) => (
-                    <tr key={name} className="border-b border-warm-100 last:border-0">
-                      <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
-                        {name}
-                      </th>
-                      <td className="py-1 text-right font-mono text-warm-900">{mmol(v)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </PhoneDisclosure>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            disabled={stepIndex === 0}
-            className="min-w-24 flex-1 rounded-xl border-2 border-teal-300 px-4 py-3 font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40"
-          >
-            ← Fyrra skref
-          </button>
-          {stepIndex < STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => setStepIndex((i) => i + 1)}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Næsta skref →
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-w-24 flex-1 rounded-xl bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
-            >
-              Til baka í valmynd
-            </button>
-          )}
-        </div>
+        ) : (
+          <>
+            {heading}
+            {flask}
+            {slider}
+            {body}
+            {amounts}
+            {stepRow}
+          </>
+        )}
       </div>
     </div>
   );

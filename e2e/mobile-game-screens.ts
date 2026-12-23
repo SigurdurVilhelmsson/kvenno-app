@@ -6814,8 +6814,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
-    // Kerspenna (2026-11-15): its Skilja, the first question, and a reversed subtraction's
-    // feedback.
+    // Every section opens under its own bar and ends on the shared result (2026-12-22). A typed
+    // answer stays in its field for the second try; a two-option question has no second try.
+    // Kerspenna (2026-11-15): its teaching page, the first question, a reversed subtraction's
+    // first verdict, and the answer after the second.
     {
       name: 'Kerspenna — skilja',
       steps: [{ clickRole: ['button', 'Kerspenna'] }, { wait: 300 }],
@@ -6825,18 +6827,52 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Kerspenna'] },
         { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
       ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['input[inputmode="decimal"]', '-1,10'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        // The two half-cells with their E° are what the answer is worked out from.
+        together: [[{ css: '[data-item-start] + ul' }, { css: 'input[inputmode="decimal"]' }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
     },
     {
       name: 'Kerspenna — endurgjöf',
       steps: [
         { clickRole: ['button', 'Kerspenna'] },
         { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu spurningar'] },
+        { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
         { fill: ['input[inputmode="decimal"]', '-1,10'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Kerspenna — svarið eftir aðra tilraun',
+      steps: [
+        { clickRole: ['button', 'Kerspenna'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+        { fill: ['input[inputmode="decimal"]', '-1,10'] },
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -6851,8 +6887,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Nærmynd — rafeindir flytjast',
       steps: [
         { clickRole: ['button', 'Nærmynd'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Næsta skref'] },
+        // Áfram ignores a press within 400 ms of a step opening.
+        { wait: 500 },
+        { clickRole: ['button', 'Áfram'] },
         { wait: 600 },
       ],
     },
@@ -6875,10 +6912,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — regla',
+      name: 'Stig 1 — kennsla',
       steps: [
         {
           clickRole: ['button', 'Stig 1: Oxunartölur'],
+        },
+      ],
+    },
+    {
+      name: 'Stig 1 — reglurnar',
+      steps: [
+        {
+          clickRole: ['button', 'Stig 1: Oxunartölur'],
+        },
+        {
+          clickRole: ['button', 'Áfram'],
         },
       ],
     },
@@ -6889,37 +6937,43 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1: Oxunartölur'],
         },
         {
-          clickRole: ['button', 'Næsta'],
+          clickRole: ['button', 'Áfram'],
         },
         {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['input[type="number"]', '99'] }],
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Halda áfram' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
         together: [[{ css: '[data-item-start]' }, { css: 'input[type="number"]' }]],
-        // In landscape the feedback is taller than the half-screen column, so Halda áfram
-        // is one scroll below the verdict (accepted residual, design §5); the §6.2.10
-        // landscape check still runs.
         viewports: ['android', 'iphone', 'se'],
         typed: true,
       },
+    },
+    {
+      name: 'Stig 1 — vísbending',
+      steps: [
+        {
+          clickRole: ['button', 'Stig 1: Oxunartölur'],
+        },
+        {
+          clickRole: ['button', 'Áfram'],
+        },
+        {
+          clickRole: ['button', 'Byrja'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+      ],
     },
     {
       name: 'Stig 1 — endurgjöf (rangt svar)',
@@ -6928,29 +6982,71 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 1: Oxunartölur'],
         },
         {
-          clickRole: ['button', 'Næsta'],
+          clickRole: ['button', 'Áfram'],
         },
         {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
           fill: ['input[type="number"]', '99'],
         },
         {
-          clickRole: ['button', 'Athuga svar'],
+          clickRole: ['button', 'Athuga'],
         },
+        {
+          wait: 300,
+        },
+      ],
+    },
+    {
+      name: 'Stig 1 — svarið eftir aðra tilraun',
+      steps: [
+        {
+          clickRole: ['button', 'Stig 1: Oxunartölur'],
+        },
+        {
+          clickRole: ['button', 'Áfram'],
+        },
+        {
+          clickRole: ['button', 'Byrja'],
+        },
+        {
+          fill: ['input[type="number"]', '99'],
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 500,
+        },
+        {
+          clickRole: ['button', 'Reyna aftur'],
+        },
+        {
+          wait: 450,
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 300,
+        },
+      ],
+    },
+    // The shared result screen, reached by answering Stig 1's ten questions wrong once each.
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Oxunartölur'] },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Byrja'] },
+        ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
+          { fill: ['input[type="number"]', '99'] },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', i === 9 ? 'Sjá niðurstöður' : 'Næsta'] },
+          { wait: 450 },
+        ]).flat(),
       ],
     },
     {
@@ -6968,16 +7064,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        // An answer is its own commit: tapping an option grades it.
-        action: { css: 'button.border-green-300' },
-        answer: [],
-        verdict: { css: '#redox-l2-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        action: { role: 'button', name: 'Athuga' },
+        // Two options and no second try, so either pick leads to Næsta.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
@@ -6988,10 +7084,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
-          css: 'button.border-green-300',
+          css: '[role="radio"]',
+        },
+        {
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 300,
         },
       ],
     },
@@ -7002,25 +7104,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
           clickRole: ['button', 'MnO₄⁻ → Mn²⁺'],
         },
         {
-          clickRole: ['button', 'Næsta skref'],
+          clickRole: ['button', 'Áfram'],
         },
         {
-          clickRole: ['button', 'Næsta skref'],
+          clickRole: ['button', 'Áfram'],
         },
         {
-          clickRole: ['button', 'Næsta skref'],
+          clickRole: ['button', 'Áfram'],
         },
         {
-          clickRole: ['button', 'Næsta skref'],
+          clickRole: ['button', 'Áfram'],
         },
         {
-          clickRole: ['button', 'Næsta skref'],
+          clickRole: ['button', 'Áfram'],
         },
       ],
     },
@@ -7031,7 +7133,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
           clickRole: ['button', 'Mg-Cu'],
@@ -7059,20 +7161,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Staðfesta' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#oxidized-input', 'Xx'] }, { fill: ['#reduced-input', 'Yy'] }],
-        verdict: { css: '#redox-l3-verdict' },
-        next: { role: 'button', name: 'Næsta' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
         // The line typed from is the reaction itself, the equation in the problem box.
         together: [[{ css: '[data-item-start] .font-mono' }, { css: '#reduced-input' }]],
-        // Stig 3 keeps its layout (design §4); only its chrome is tighter on a phone. In
-        // landscape Staðfesta is two short scrolls below the opening heading (the §6.2.10
-        // check still runs).
         viewports: ['android', 'iphone', 'se'],
         typed: true,
       },
@@ -7084,7 +7187,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'],
         },
         {
-          clickRole: ['button', 'Byrja æfingar'],
+          clickRole: ['button', 'Byrja'],
         },
         {
           fill: ['#oxidized-input', 'Xx'],
@@ -7093,64 +7196,69 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           fill: ['#reduced-input', 'Yy'],
         },
         {
-          clickRole: ['button', 'Staðfesta'],
+          clickRole: ['button', 'Athuga'],
+        },
+        {
+          wait: 300,
         },
       ],
     },
     {
-      name: 'Stig 3 — skref 4 (margfaldarar)',
+      name: 'Stig 3 — skref 2 (rafeindir)',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'],
+        { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['#oxidized-input', 'Zn'] },
+        { fill: ['#reduced-input', 'Cu'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#ox-electrons-input', '9'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
         },
-        {
-          clickRole: ['button', 'Byrja æfingar'],
-        },
-        {
-          fill: ['#oxidized-input', 'Xx'],
-        },
-        {
-          fill: ['#reduced-input', 'Yy'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap guard); a
-        // student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          fill: ['input[type="number"]', '9'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap guard); a
-        // student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
-        {
-          fill: ['input[type="number"]', '9'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta'],
-        },
-        // Næsta ignores a press within 400 ms of appearing (P3's double-tap guard); a
-        // student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Næsta'],
-        },
+        // The half-reaction whose electrons are counted, and the field.
+        together: [[{ css: '[data-item-start] + .font-mono' }, { css: '#ox-electrons-input' }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    // The first problem answered right through its four steps: the balanced equation comes
+    // under the last verdict.
+    {
+      name: 'Stig 3 — stillt jafna',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+        { clickRole: ['button', 'Byrja'] },
+        { fill: ['#oxidized-input', 'Zn'] },
+        { fill: ['#reduced-input', 'Cu'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { fill: ['#ox-electrons-input', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { fill: ['#red-electrons-input', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { fill: ['#ox-multiplier-input', '1'] },
+        { fill: ['#red-multiplier-input', '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
       ],
     },
   ],

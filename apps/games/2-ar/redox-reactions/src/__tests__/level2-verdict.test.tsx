@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { Level2 } from '../components/Level2';
+import { check, pickLevel2, radios, startLevel2, verdictText, type Section } from './playthrough';
 import { OxidationStateDisplay } from '../components/OxidationStateDisplay';
 
 /**
@@ -12,11 +12,10 @@ import { OxidationStateDisplay } from '../components/OxidationStateDisplay';
  * the student had answered. Once that was fixed the labels came in with the first answer, so
  * they printed "Cl afoxast" above the second question, "Hvað afoxast?" — an answer shown before
  * it is given, which a count of right answers cannot count (mobile-pass decision 1 (b)). They now
- * come in with the second answer. Queries are scoped to the rendered container and every render
- * is unmounted (vitest `retry: 2`, no RTL auto-cleanup).
+ * come in with the second answer. Since 2026-12-22 an answer is picked and then checked with
+ * `Athuga` (docs/game-ux-standard.md), so "answer" below means both. Queries are scoped to the
+ * rendered container and every render is unmounted (vitest `retry: 2`, no RTL auto-cleanup).
  */
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 beforeEach(() => {
   vi.useFakeTimers();
 });
@@ -28,112 +27,111 @@ afterEach(() => {
 
 clockPastNextGuard();
 
-function start() {
-  const onComplete = vi.fn();
-  const utils = render(<Level2 t={t} onComplete={onComplete} onBack={vi.fn()} />);
-  const view = within(utils.container);
-  fireEvent.click(view.getByRole('button', { name: /Byrja æfingar/ }));
-  return { ...utils, view, onComplete };
-}
+type Ui = ReturnType<typeof within>;
 
 /** The oxidation-number diagram: the dark panel whose legend explains the badge colours. */
-function diagram(view: ReturnType<typeof within>): HTMLElement {
-  const legend = view.getByText('Neikvæð oxunartala');
+function diagram(ui: Ui): HTMLElement {
+  const legend = ui.getByText('Neikvæð oxunartala');
   return legend.closest('.shadow-lg') as HTMLElement;
-}
-
-/** The two answer buttons, in the order they are drawn. */
-function answerButtons(view: ReturnType<typeof within>): HTMLButtonElement[] {
-  const question = view.getByText('Hvað oxast?', { selector: 'span' }).closest('div.bg-green-50');
-  const grid = question?.nextElementSibling?.querySelector('.grid');
-  return Array.from(grid?.querySelectorAll('button') ?? []);
 }
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 const LABELS = /OXAST|AFOXAST|oxast:|afoxast:|Tapar|Öðlast/;
 
-/** Answer whichever option is offered first; the labels follow the answer, right or wrong. */
-function answerAny(view: ReturnType<typeof within>) {
-  fireEvent.click(
-    view
-      .getAllByRole('button')
-      .find((b: HTMLElement) => /^(Na|Cl|Cl₂)$/.test(b.textContent ?? '')) as HTMLElement
-  );
+/** Pick an option of item `index`, right or wrong, and check it. */
+function answer(section: Section, index: number, right = true) {
+  pickLevel2(section.container, index, right);
+  check(section.ui);
 }
 
+const next = (ui: Ui) => fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+
 /** Answer the first two questions of the first reaction, which is when the labels arrive. */
-function pastSecondAnswer(view: ReturnType<typeof within>) {
-  fireEvent.click(view.getByRole('button', { name: 'Na' }));
-  fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
-  answerAny(view);
+function pastSecondAnswer(section: Section) {
+  answer(section, 0);
+  next(section.ui);
+  answer(section, 1);
 }
 
 describe('Stig 2 does not print the answer above its question', () => {
   it('shows the oxidation numbers but not which species is oxidised or reduced, until the second answer', () => {
-    const { view } = start();
+    const section = startLevel2();
+    const { ui } = section;
     wait(3000);
-    const panel = diagram(view);
+    const panel = diagram(ui);
     // The route to the answer stays: both oxidation numbers, before and after.
     expect(panel.querySelector('[aria-label="Oxunartala Na: +1"]')).not.toBeNull();
-    expect(panel.querySelector('[aria-label="Oxunartala Cl: -1"]')).not.toBeNull();
+    expect(panel.querySelector('[aria-label="Oxunartala Cl: −1"]')).not.toBeNull();
     // The answer does not.
     expect(panel.textContent).not.toMatch(LABELS);
 
     // Not after the first answer either, nor while "Hvað afoxast?" is asked.
-    fireEvent.click(view.getByRole('button', { name: 'Na' }));
+    answer(section, 0);
     wait(3000);
-    expect(diagram(view).textContent).not.toMatch(LABELS);
-    fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
+    expect(diagram(ui).textContent).not.toMatch(LABELS);
+    next(ui);
     wait(3000);
-    expect(view.getByText('Hvað afoxast?')).toBeTruthy();
-    expect(diagram(view).textContent).not.toMatch(LABELS);
+    expect(ui.getByRole('heading', { name: 'Hvað afoxast?' })).toBeTruthy();
+    expect(diagram(ui).textContent).not.toMatch(LABELS);
 
-    answerAny(view);
+    // A wrong second answer brings them in as well: the verdict has then said both.
+    answer(section, 1, false);
     wait(3000);
-    expect(diagram(view).textContent).toMatch(/↑ OXAST/);
-    expect(diagram(view).textContent).toMatch(/Na oxast: 0 → \+1/);
+    expect(diagram(ui).textContent).toMatch(/↑ OXAST/);
+    expect(diagram(ui).textContent).toMatch(/Na oxast: 0 → \+1/);
+    expect(diagram(ui).textContent).toMatch(/Cl afoxast: 0 → −1/);
+  });
+
+  it('does not say what is reduced in the verdict on what is oxidised', () => {
+    const section = startLevel2();
+    answer(section, 0, false);
+    // The first question's verdict, right or wrong, keeps the second question's answer back.
+    expect(verdictText(section.container)).toContain('Rétt svar: Na');
+    expect(verdictText(section.container)).not.toMatch(/afoxast/);
   });
 
   it('keeps the labels for the questions that reason from them, and hides them for the next reaction', () => {
-    const { view } = start();
-    pastSecondAnswer(view);
-    for (let question = 3; question <= 4; question++) {
-      fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
+    const section = startLevel2();
+    const { ui } = section;
+    pastSecondAnswer(section);
+    for (let question = 2; question <= 3; question++) {
+      next(ui);
       wait(3000);
-      expect(diagram(view).textContent, `question ${question}`).toMatch(/↑ OXAST/);
-      answerAny(view);
+      expect(diagram(ui).textContent, `question ${question + 1}`).toMatch(/↑ OXAST/);
+      answer(section, question);
     }
-    fireEvent.click(view.getByRole('button', { name: /Næsta hvarf/ }));
+    next(ui);
     wait(3000);
-    expect(view.getByText('Fe + CuSO₄ → FeSO₄ + Cu')).toBeTruthy();
-    expect(diagram(view).textContent).not.toMatch(/OXAST|AFOXAST|oxast:|afoxast:/);
+    expect(ui.getByText('Fe + CuSO₄ → FeSO₄ + Cu')).toBeTruthy();
+    expect(diagram(ui).textContent).not.toMatch(/OXAST|AFOXAST|oxast:|afoxast:/);
   });
 
   it('does not replay the animation, and hide the explanation, when a hint is opened', () => {
-    const { view } = start();
-    pastSecondAnswer(view);
-    fireEvent.click(view.getByRole('button', { name: /Næsta spurning/ }));
+    const section = startLevel2();
+    const { ui } = section;
+    pastSecondAnswer(section);
+    next(ui);
     wait(3000);
-    expect(diagram(view).textContent).toMatch(/Na oxast:/);
+    expect(diagram(ui).textContent).toMatch(/Na oxast:/);
 
     // The level's own hint button (the half-reaction tool below has one of its own).
-    fireEvent.click(view.getByRole('button', { name: /💡 Sýna vísbendingu/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
     wait(600); // past the 500 ms at which a restarted animation hides the explanation
-    expect(diagram(view).textContent).toMatch(/Na oxast:/);
+    expect(diagram(ui).textContent).toMatch(/Na oxast:/);
   });
 });
 
 describe('Stig 2 answer order', () => {
   it('does not always put the species that is oxidised on the left', () => {
     // Six of the eight reactions list the oxidised species first, so "Hvað oxast?" was
-    // answered by the left button three times in four.
+    // answered by the left option three times in four.
     const orders = new Set<string>();
     for (let i = 0; i < 30 && orders.size < 2; i++) {
-      const { view, unmount } = start();
+      const { container, unmount } = startLevel2();
       orders.add(
-        answerButtons(view)
-          .map((b) => b.textContent)
+        radios(container)
+          .map((option) => option.textContent)
           .join(',')
       );
       unmount();
@@ -143,11 +141,24 @@ describe('Stig 2 answer order', () => {
 
   it('grades by the text of the option, wherever the shuffle put it', () => {
     for (let i = 0; i < 6; i++) {
-      const { view, unmount } = start();
-      fireEvent.click(view.getByRole('button', { name: 'Na' }));
-      expect(view.getByText('Rétt!')).toBeTruthy();
+      const { container, ui, unmount } = startLevel2();
+      fireEvent.click(ui.getByRole('radio', { name: 'Na' }));
+      check(ui);
+      expect(verdictText(container)).toContain('Rétt!');
       unmount();
     }
+  });
+
+  it('marks the pick in orange and nothing right or wrong on the options', () => {
+    const { container, ui, unmount } = startLevel2();
+    fireEvent.click(ui.getByRole('radio', { name: 'Cl' }));
+    check(ui);
+    for (const option of radios(container)) {
+      expect(option.className).not.toMatch(/green|red/);
+      expect((option as HTMLButtonElement).disabled).toBe(true);
+    }
+    expect(ui.getByRole('radio', { name: 'Cl' }).getAttribute('aria-checked')).toBe('true');
+    unmount();
   });
 });
 

@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 
+import { signed } from '../utils/slips';
+
 interface OxidationChange {
   element: string;
   before: number;
@@ -137,7 +139,7 @@ export function OxidationStateDisplay({
 
   return (
     <div className="bg-gradient-to-br from-warm-800 to-warm-900 rounded-xl p-3 sm:p-6 phone:p-3 shadow-lg">
-      <h3 className="text-white font-bold text-sm mb-4 flex items-center gap-2">
+      <h3 className="text-white font-bold text-sm mb-4 phone:mb-2 flex items-center gap-2">
         <span className="text-lg">⚡</span>
         Rafeindaflutningur
       </h3>
@@ -155,9 +157,9 @@ export function OxidationStateDisplay({
                 className={`${classes.badge} ${getOxidationColor(change.before)} ${getTextColor(change.before)}
                   rounded-full flex flex-col items-center justify-center font-bold shadow-lg
                   ${revealVerdict && animationPhase === 'electrons' && change.isOxidized ? 'animate-pulse' : ''}`}
-                aria-label={`Oxunartala ${change.element}: ${change.before > 0 ? '+' : ''}${change.before}`}
+                aria-label={`Oxunartala ${change.element}: ${signed(change.before)}`}
               >
-                <span>{change.before > 0 ? `+${change.before}` : change.before}</span>
+                <span>{signed(change.before)}</span>
               </div>
 
               {/* Arrow with direction label */}
@@ -175,9 +177,9 @@ export function OxidationStateDisplay({
                 className={`${classes.badge} ${getOxidationColor(change.after)} ${getTextColor(change.after)}
                   rounded-full flex flex-col items-center justify-center font-bold shadow-lg
                   ${revealVerdict && animationPhase === 'complete' ? 'ring-2 ring-white/50' : ''}`}
-                aria-label={`Oxunartala ${change.element}: ${change.after > 0 ? '+' : ''}${change.after}`}
+                aria-label={`Oxunartala ${change.element}: ${signed(change.after)}`}
               >
-                <span>{change.after > 0 ? `+${change.after}` : change.after}</span>
+                <span>{signed(change.after)}</span>
               </div>
             </div>
 
@@ -240,13 +242,7 @@ export function OxidationStateDisplay({
                   <span className="text-orange-300 font-semibold">{oxidizedSpecies.element}</span>
                   <span className="text-warm-400"> oxast: </span>
                   <span className="text-warm-300">
-                    {oxidizedSpecies.before > 0
-                      ? `+${oxidizedSpecies.before}`
-                      : oxidizedSpecies.before}{' '}
-                    →{' '}
-                    {oxidizedSpecies.after > 0
-                      ? `+${oxidizedSpecies.after}`
-                      : oxidizedSpecies.after}
+                    {signed(oxidizedSpecies.before)} → {signed(oxidizedSpecies.after)}
                   </span>
                 </div>
               </div>
@@ -258,10 +254,7 @@ export function OxidationStateDisplay({
                   <span className="text-blue-300 font-semibold">{reducedSpecies.element}</span>
                   <span className="text-warm-400"> afoxast: </span>
                   <span className="text-warm-300">
-                    {reducedSpecies.before > 0
-                      ? `+${reducedSpecies.before}`
-                      : reducedSpecies.before}{' '}
-                    → {reducedSpecies.after > 0 ? `+${reducedSpecies.after}` : reducedSpecies.after}
+                    {signed(reducedSpecies.before)} → {signed(reducedSpecies.after)}
                   </span>
                 </div>
               </div>
@@ -271,7 +264,7 @@ export function OxidationStateDisplay({
       )}
 
       {/* Legend */}
-      <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-6 text-xs">
+      <div className="mt-4 phone:mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 phone:gap-y-1 sm:gap-6 text-xs">
         <div className="flex items-center gap-1">
           <div className="w-4 h-4 shrink-0 rounded-full bg-gradient-to-r from-blue-600 to-blue-400" />
           <span className="text-warm-400">Neikvæð oxunartala</span>

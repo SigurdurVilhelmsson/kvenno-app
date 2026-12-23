@@ -2412,6 +2412,80 @@ undirhvolf fyrir undirhvolf.`
       top, the verdict and `Næsta` stay on screen. In the browser checks every verdict and action
       row was on screen at 360 by 640, 1366 by 657 and 1440 by 789.
 
+**Oxun og afoxun: wording to read**
+
+Every sentence a wrong first try gets is worked out from the answer given (`utils/slips.ts` in the
+game), so none is stored beside a problem.
+
+- [ ] **Stig 1, a wrong first try** shows the sum the answer makes: `Með Cl = +99 er summan (+1) +
+(+99) = +100, en hún á að vera 0.`, and for the one ion `… en hún á að vera −2, eins og hleðsla
+jónarinnar.` A right answer reads `Oxunartala Cl í NaCl er −1: (+1) + (−1) = 0.`, and a second
+      wrong try `Rétt svar: −1` and `Summan: (+1) + (−1) = 0.`
+- [ ] **Stig 1, a field that holds no number** (a browser that lets text through) is asked for
+      again and uses no try: `Skrifaðu oxunartöluna sem tölu, t.d. -2 eða 3.`
+- [ ] **Stig 2, the reason under each verdict.** `Hvað oxast?` and `Hvað afoxast?` get the half of
+      the reaction's explanation that is theirs (`Na tapar rafeindum (0→+1) og oxast.`), so the
+      first verdict does not answer the second question. The two about agents add `Efnið sem
+afoxast tekur rafeindir frá hinu efninu og er því oxarinn: Cl₂.` and `Efnið sem oxast gefur
+hinu efninu rafeindir og er því afoxarinn: Na.`
+- [ ] **Stig 3, a wrong first try**, one of: `Hvorugt svarið stenst. Efnið sem oxast tapar
+rafeindum og efnið sem afoxast öðlast þær.`, `Svarið við „Hvað oxast?“ stenst ekki. Efnið sem
+oxast tapar rafeindum.` (and the same for `Hvað afoxast?`, `… öðlast rafeindir.`), with `Spurt
+er um efnin vinstra megin við örina, ekki myndefnin.` when a product was typed; `Með 3 e⁻ er
+hleðslan 0 vinstra megin við örina en −1 hægra megin. Hún á að vera sú sama báðum megin.`;
+      `Með þessum margföldurum gefur oxunin 4 e⁻ en afoxunin þarfnast 2 e⁻. Fjöldinn á að vera sá
+sami.`; `Rafeindirnar stemma, 4 e⁻ í hvoru hálfhvarfi, en notaðu minnstu heilu tölurnar sem
+ganga upp.`; `Fjöldi rafeinda getur ekki verið neikvæður.`; `Margfaldari er heil tala, 1 eða
+hærri.`
+- [ ] **Stig 3, the other verdict lines:** `Þú greindir hvað oxast og hvað afoxast.`, `Þú stilltir
+rafeindirnar rétt.`, `Rétt svar: Zn oxast (gefur e⁻) og Cu²⁺ afoxast (tekur e⁻).`, `Rétt svar:
+2 e⁻`, `Rétt svar: 1 fyrir oxun og 1 fyrir afoxun.` with `Þá flytjast 2 e⁻ í hvoru
+hálfhvarfi.`, the heading `Stillt efnajafna` over the balanced equation, the card line `Dæmi 1
+af 6: Sink í kopar(II) lausn`, and `Skrifaðu heila tölu, t.d. 2.` for a count that is not a
+      whole number.
+- [ ] **Kerspenna, a wrong first number with no slip to name:** `E°ker = E°katóða − E°anóða, og
+katóðan er hálfkerið með hærra E°.` or `ΔG° = −n · F · E°ker. Gáðu að n, formerkinu og að
+svarið sé í kJ.` Text that is not a number: `Skrifaðu svarið sem tölu í V, t.d. 1,23 eða
+−45,6.`
+- [ ] **Stig 2's half-reaction tool:** its hint button reads `Vísbending um skrefið` (and `Fela
+vísbendingu`), so it does not share a name with the level's own `Vísbending`, and its step
+      buttons are `Fyrra skref` and `Áfram`.
+- [ ] **Stig 1's first page** carries what the menu's intro said, `Oxunartala: Ímynduð hleðsla ef
+öll tengi væru jónatengi`, and oxidation numbers are printed with a true minus (`−2`)
+      everywhere, the menu's rules included.
+
+**Oxun og afoxun: rulings**
+
+- [ ] **Stig 1's first verdict lets the answer be worked out.** It prints the sum the wrong
+      answer makes and what the sum has to be, which is the rule applied and one subtraction from
+      the answer. Stig 3's charge line does the same for electrons. Say if a first verdict should
+      say less (the rule alone).
+- [ ] **A decimal oxidation number is a wrong answer and uses a try; an electron count that is
+      not a whole number is asked for again and uses none.** Stig 1 has always marked `-1,5`
+      wrong, and its field takes numbers only. Say if both should be asked for again.
+- [ ] **Stig 2 has no second try**, since each question has two options: a wrong pick shows the
+      answer and its reason at once. An option is now picked and then checked with `Athuga`, where
+      a tap used to grade it.
+- [ ] **Stig 3 is one run of 24 steps**, each with a second try, and its result is `N af 24
+rétt`. The balanced equation comes under the last verdict of step 4, right or wrong, where it
+      was a fifth screen.
+- [ ] **Kerspenna has a second try** where it had one attempt, `Já`/`Nei` excepted, and its
+      `Æfing` card shows its best count. It still does not count toward the three levels.
+- [ ] **A hint that states the answer** (C3): the answer is not counted on either try, and the
+      verdict says so. The hint closes at each new step of Stig 3.
+- [ ] **The screen `Til hamingju!` and the menu's intro card are gone.** The menu shows `3 af 3
+stigum lokið` and the reset, asked twice.
+- [ ] **The language switcher stays on the menu, but the shared parts print Icelandic only**
+      (`Athuga`, `Næsta`, the verdicts, the result screen and every sentence above), so in English
+      or Polish a section now mixes two languages. This is the open question of the nine games
+      with a switcher, and it is sharper here than before.
+
+**Oxun og afoxun: hand checks**
+
+- [ ] Play Stig 3's first problem and one Kerspenna number on a phone and on a school laptop. In
+      the browser checks every verdict and action row was on screen at 360 by 640, 375 by 548,
+      1366 by 657 and 1440 by 789. Nærmynd's `Áfram` is below the fold on a phone, as before.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched
