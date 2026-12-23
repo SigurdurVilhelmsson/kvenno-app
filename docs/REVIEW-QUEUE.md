@@ -2637,7 +2637,7 @@ alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir same
 
 **Lewis-formúlur: rulings**
 
-- [x] **A group of the periodic table is `flokkur`** (Siggi, 2026-12-23, PR #274; the book
+- [x] **A group of the periodic table is `flokkur`** (Siggi, 2026-12-23, PR #275; the book
       writes it 586 times to 2). The game said the other word at 27 places: Stig 1's rule
       card (`Flokkar 1 og 2`, `Flokkar 13–18`, `í flokki 18`), its hints and verdicts, one
       Stig 2 hint and the walkthrough's first hint. The number is `flokksnúmer`, the book's
@@ -2748,7 +2748,7 @@ vísbendingu`.
 rafeindaþéttleika fyrst, síðan athugaðu stök pör.` The menu keeps `Algeng sameindarlögun` and
       `Af hverju VSEPR?`.
 - [x] **The title is `Stig 1: VSEPR-kenning`** and the menu's sentence says
-      `VSEPR-kenninguna` (Siggi, 2026-12-23, PR #274; the book, 24 to 0). The games-hub card's
+      `VSEPR-kenninguna` (Siggi, 2026-12-23, PR #275; the book, 24 to 0). The games-hub card's
       `VSEPR kenningunni` is the Reimagine thread's to change.
 
 **VSEPR-rúmfræði: hand checks**
@@ -2817,7 +2817,7 @@ svarið sem tölu í kJ, t.d. 12,5.` (as before).
 
 **Millisameindakraftar: rulings**
 
-- [x] **A hydrocarbon is `vetniskolefni`** (Siggi, 2026-12-23, PR #274), since the other
+- [x] **A hydrocarbon is `vetniskolefni`** (Siggi, 2026-12-23, PR #275), since the other
       word also means a carbohydrate. The one place was Leysni's reason for ethanol, which
       now says `kolefniskeðjan`: the book's commonest word for the chain (36 times, against
       27 for `vetniskolefniskeðja`) and the one Lífræn nafnagift uses. Say if the longer
