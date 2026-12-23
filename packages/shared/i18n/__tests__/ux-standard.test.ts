@@ -234,11 +234,22 @@ describe('an aligned game is built from the shared parts', () => {
  * held too, since the option has an `sm:` size.
  *
  * Padding is the same trap: the option's is `px-3 py-2`. A bare `p-3` comes before both in the
- * stylesheet and changes nothing, and a bare `px-2` or `py-1` loses to the larger one. So padding
- * is handed over under a variant (`phone:py-1`, `sm:p-4`), which does win.
+ * stylesheet and changes nothing, and a bare `px-2` or `py-1` loses to the larger one that comes
+ * after it. A larger one (`py-3`) does win, and so does any padding under a variant
+ * (`phone:py-1`, `sm:p-4`).
  */
 const OPTION_OWN_CLASS =
-  /^((sm:)?(text-(left|center|right|justify|start|end|xs|sm|base|lg|xl|\dxl)|font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|justify-[a-z-]+)|p[xy]?-[\d.]+)$/;
+  /^(sm:)?(text-(left|center|right|justify|start|end|xs|sm|base|lg|xl|\dxl)|font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|justify-[a-z-]+)$/;
+
+/** Bare padding that changes nothing beside the option's `px-3 py-2`. */
+function losingPadding(word: string): boolean {
+  const match = /^(p|px|py)-([\d.]+)$/.exec(word);
+  if (!match) return false;
+  const size = Number(match[2]);
+  return match[1] === 'p' || size <= (match[1] === 'px' ? 3 : 2);
+}
+
+const optionLoses = (word: string) => OPTION_OWN_CLASS.test(word) || losingPadding(word);
 
 /**
  * Screens that still hand such classes over, each in a pull request open beside this one; a line
@@ -306,12 +317,12 @@ describe('an option list is aligned and sized by its props', () => {
     expect(OPTION_OWN_CLASS.test('phone:aria-[checked=false]:hidden')).toBe(false);
     expect(OPTION_OWN_CLASS.test('sm:text-lg')).toBe(true);
     expect(OPTION_OWN_CLASS.test('font-mono')).toBe(false);
-    // Bare padding loses to the option's `px-3 py-2` or changes nothing; a variant's wins.
-    for (const bare of ['p-3', 'px-2', 'py-1', 'py-2.5']) {
-      expect(OPTION_OWN_CLASS.test(bare), bare).toBe(true);
+    // Bare padding no larger than the option's `px-3 py-2` changes nothing, and `p-*` never does.
+    for (const lost of ['p-3', 'p-4', 'px-2', 'px-3', 'py-1', 'py-2']) {
+      expect(optionLoses(lost), lost).toBe(true);
     }
-    for (const own of ['phone:py-1', 'phone:px-2', 'sm:p-4', 'pt-1']) {
-      expect(OPTION_OWN_CLASS.test(own), own).toBe(false);
+    for (const kept of ['py-3', 'py-2.5', 'px-4', 'phone:py-1', 'phone:px-2', 'sm:p-4', 'pt-1']) {
+      expect(optionLoses(kept), kept).toBe(false);
     }
   });
 
@@ -323,7 +334,7 @@ describe('an option list is aligned and sized by its props', () => {
         ({ value, line }) =>
           value
             .split(/[\s'"`{}()]+/)
-            .filter((word) => OPTION_OWN_CLASS.test(word) && !pending.includes(word))
+            .filter((word) => optionLoses(word) && !pending.includes(word))
             .map((word) => `${relative(repoRoot, file)}:${line}  ${word}`)
       );
     });

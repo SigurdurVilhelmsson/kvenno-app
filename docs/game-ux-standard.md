@@ -121,9 +121,9 @@ Options start at the left edge of their box. Short answers set in columns (a num
 word, a drawing) are centred with `centered` and set at 18 px with `large`. Alignment, size and
 weight are never handed to the option as classes through `optionClassName`: the option sets them
 itself, and of two classes for one property the later one in the stylesheet wins, so `text-center`
-there leaves the words at the left edge. A bare padding class loses the same way to the option's
-own `px-3 py-2`; padding under a variant (`phone:py-1`, `sm:p-4`) wins. `ux-standard.test.ts`
-fails on a class that would lose, in any game.
+there leaves the words at the left edge. Bare padding loses the same way to the option's own
+`px-3 py-2`: `p-3` changes nothing, nor does `py-1`. A larger one (`py-3`) or one under a variant
+(`phone:py-1`, `sm:p-4`) wins. `ux-standard.test.ts` fails on a class that would lose, in any game.
 
 A question with two options has no second try, since the second try could only be the other
 option: a wrong pick prints `Rétt svar: …` and the reason at once, and the row is `Næsta` alone

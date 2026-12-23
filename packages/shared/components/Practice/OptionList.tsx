@@ -30,8 +30,9 @@ interface OptionListBase {
    * here: `text-center` loses to the option's `text-left`, `text-lg` to its `text-sm` and
    * `font-bold` to its `font-semibold`. `justify-center` does nothing either, since the label
    * fills the option. Use `centered` and `large`. Padding likewise: a bare `p-3` changes
-   * nothing beside the option's `px-3 py-2`, so give it under a variant (`phone:py-1`,
-   * `sm:p-4`). `ux-standard.test.ts` fails on the classes that lose.
+   * nothing beside the option's `px-3 py-2`, and `px-2` or `py-1` loses to them. A larger one
+   * (`py-3`) or one under a variant (`phone:py-1`, `sm:p-4`) wins. `ux-standard.test.ts`
+   * fails on the classes that lose.
    */
   optionClassName?: string;
 }
