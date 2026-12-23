@@ -1,315 +1,115 @@
-import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { TriangleAlert } from 'lucide-react';
 
-import { Header, PhoneDisclosure } from '@shared/components';
+import {
+  FeedbackPanel,
+  HintButton,
+  PhoneDisclosure,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
 import {
   focusTarget,
-  isPhone,
-  revealTop,
-  useArmedAfter,
-  useIsPhone,
+  revealSpan,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
 import { LewisDrawingCanvas } from './LewisDrawingCanvas';
 import { LewisGuidedMode } from './LewisGuidedMode';
 import { LewisStructure } from './LewisStructure';
+import { challenges } from '../data/level2';
 import { lewisToMolecule } from '../utils/lewisConverter';
 import type { LewisDrawing } from '../utils/lewisLayout';
+import { usePhoneLand } from '../utils/usePhoneLand';
+
+export { challenges } from '../data/level2';
 
 interface Level2Props {
-  /** How many of the molecules were drawn right without opening the solution. */
+  /**
+   * Called once, when the result opens: how many of the molecules were drawn right without
+   * opening the solution, out of how many.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-interface LewisStructure {
-  centralAtom: string;
-  surroundingAtoms: {
-    symbol: string;
-    bondType: 'single' | 'double' | 'triple';
-    lonePairs: number;
-    formalCharge?: number;
-  }[];
-  centralLonePairs: number;
-  centralFormalCharge?: number;
-  centralUnpairedElectron?: boolean;
-  octetException?: 'none' | 'electron-deficient' | 'expanded-octet' | 'odd-electron';
-  centralElectrons?: number;
-}
+export const LEVEL2_TITLE = 'Stig 2: Teikna Lewis-formúlur';
 
-interface Challenge {
-  id: number;
-  title: string;
-  molecule: string;
-  totalElectrons: number;
-  correctStructure: LewisStructure;
-  hints: string[];
-  finalExplanation: string;
-}
+/** Said under `Rétt!` when the drawing was finished with the solution open. */
+export const SOLUTION_WAS_OPEN = 'Lausnin var opnuð, svo sameindin telst ekki með.';
 
-const challenges: Challenge[] = [
-  {
-    id: 1,
-    title: 'Vatn (H₂O)',
-    molecule: 'H₂O',
-    totalElectrons: 8,
-    correctStructure: {
-      centralAtom: 'O',
-      surroundingAtoms: [
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-      ],
-      centralLonePairs: 2,
-    },
-    hints: [
-      'H getur aðeins myndað 1 tengi, þannig að O verður að vera miðatómið.',
-      'Súrefni myndar 2 eintengi við vetni.',
-      'O hefur 2 stök rafeindapör (8 - 4 í tengjum = 4 óbundnar = 2 pör).',
-    ],
-    finalExplanation:
-      'H₂O: O í miðju með 2 H tengd og 2 stök rafeindapör. Þetta gefur 4 rafeindapör í kringum O.',
-  },
-  {
-    id: 2,
-    title: 'Ammóníak (NH₃)',
-    molecule: 'NH₃',
-    totalElectrons: 8,
-    correctStructure: {
-      centralAtom: 'N',
-      surroundingAtoms: [
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-      ],
-      centralLonePairs: 1,
-    },
-    hints: [
-      'N hefur 5 gildisrafeindir og getur myndað 3 tengi.',
-      'Þrjú N-H eintengi nota 6 rafeindir.',
-      'N hefur 1 stakt par (8 - 6 = 2 óbundnar = 1 par).',
-    ],
-    finalExplanation:
-      'NH₃: N í miðju með 3 H tengd og 1 stakt rafeindapar. Þetta gerir N ferflötungslaga en sameindina pýramídalaga.',
-  },
-  {
-    id: 3,
-    title: 'Koldíoxíð (CO₂)',
-    molecule: 'CO₂',
-    totalElectrons: 16,
-    correctStructure: {
-      centralAtom: 'C',
-      surroundingAtoms: [
-        { symbol: 'O', bondType: 'double', lonePairs: 2 },
-        { symbol: 'O', bondType: 'double', lonePairs: 2 },
-      ],
-      centralLonePairs: 0,
-    },
-    hints: [
-      'C þarf 4 tengi og hvert O þarf 2 tengi til að fá áttund.',
-      'Prófaðu tvítengi milli C og hvors O.',
-      'Hvert O hefur 2 stök rafeindapör. C hefur engin.',
-    ],
-    finalExplanation:
-      'CO₂: O=C=O með tveimur tvítengjum. Hvert O hefur 2 stök pör. Þetta er línuleg sameind.',
-  },
-  {
-    id: 4,
-    title: 'Metan (CH₄)',
-    molecule: 'CH₄',
-    totalElectrons: 8,
-    correctStructure: {
-      centralAtom: 'C',
-      surroundingAtoms: [
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-        { symbol: 'H', bondType: 'single', lonePairs: 0 },
-      ],
-      centralLonePairs: 0,
-    },
-    hints: [
-      'C myndar 4 tengi og H myndar 1.',
-      'Fjögur C-H eintengi nota allar 8 rafeindirnar.',
-      'Engin stök pör á neinu atómi.',
-    ],
-    finalExplanation:
-      'CH₄: C í miðju með 4 H tengd. Engin stök rafeindapör. Þetta er ferflötungslaga sameind.',
-  },
-  {
-    id: 5,
-    title: 'Nituroxíð (NO)',
-    molecule: 'NO',
-    totalElectrons: 11,
-    correctStructure: {
-      centralAtom: 'N',
-      surroundingAtoms: [{ symbol: 'O', bondType: 'double', lonePairs: 2 }],
-      centralLonePairs: 1,
-      centralUnpairedElectron: true,
-    },
-    hints: [
-      'Sameindir með oddatölu rafeinda eru stakeindir.',
-      'N=O tvítengi. O hefur 2 stök pör.',
-      'N hefur 1 stakt par + 1 óparaða rafeind (alls 11 rafeindir).',
-    ],
-    finalExplanation:
-      'NO: Tvítengi N=O með óparaðri rafeind á N. Þetta er stakeind og hún er mjög hvarfgjörn.',
-  },
-  {
-    id: 6,
-    title: 'Vetnisklóríð (HCl)',
-    molecule: 'HCl',
-    totalElectrons: 8,
-    correctStructure: {
-      centralAtom: 'Cl',
-      surroundingAtoms: [{ symbol: 'H', bondType: 'single', lonePairs: 0 }],
-      centralLonePairs: 3,
-    },
-    hints: [
-      'Cl þarf aðeins 1 rafeind til að ná áttureglunni.',
-      'Eitt H-Cl eintengi.',
-      'Cl hefur 3 stök pör (7 gildisrafeindir - 1 í tengi = 6 = 3 pör).',
-    ],
-    finalExplanation:
-      'HCl: Eintengi milli H og Cl. Cl hefur 3 stök rafeindapör. Bæði H og Cl hafa fullt ysta hvolf.',
-  },
-  // === OCTET RULE EXCEPTIONS ===
-  {
-    id: 7,
-    title: 'Bórþríflúoríð (BF₃)',
-    molecule: 'BF₃',
-    totalElectrons: 24,
-    correctStructure: {
-      centralAtom: 'B',
-      surroundingAtoms: [
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-      ],
-      centralLonePairs: 0,
-      octetException: 'electron-deficient',
-      centralElectrons: 6,
-    },
-    hints: [
-      'B er í hópi 13 og myndar venjulega 3 tengi.',
-      'Þrjú B-F eintengi. Hvert F hefur 3 stök pör.',
-      'B hefur aðeins 6 rafeindir — undantekning frá áttureglunni!',
-    ],
-    finalExplanation:
-      'BF₃ er dæmi um rafeindaskort: bór hefur aðeins 6 rafeindir í kringum sig, ekki 8. Þess vegna er BF₃ mjög hvarfgjarnt og tekur auðveldlega við stöku rafeindapari, til dæmis frá NH₃.',
-  },
-  {
-    id: 8,
-    title: 'Fosfórpentaklóríð (PCl₅)',
-    molecule: 'PCl₅',
-    totalElectrons: 40,
-    correctStructure: {
-      centralAtom: 'P',
-      surroundingAtoms: [
-        { symbol: 'Cl', bondType: 'single', lonePairs: 3 },
-        { symbol: 'Cl', bondType: 'single', lonePairs: 3 },
-        { symbol: 'Cl', bondType: 'single', lonePairs: 3 },
-        { symbol: 'Cl', bondType: 'single', lonePairs: 3 },
-        { symbol: 'Cl', bondType: 'single', lonePairs: 3 },
-      ],
-      centralLonePairs: 0,
-      octetException: 'expanded-octet',
-      centralElectrons: 10,
-    },
-    hints: [
-      'P er á 3. lotu og getur haft fleiri en 8 rafeindir.',
-      'Fimm P-Cl eintengi. Hvert Cl hefur 3 stök pör.',
-      'P hefur 10 rafeindir — fleiri en átta.',
-    ],
-    finalExplanation:
-      'PCl₅ er ofgild sameind: fosfór hefur 10 rafeindir í kringum sig. P er á 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör.',
-  },
-  {
-    id: 9,
-    title: 'Brennisteinshexaflúoríð (SF₆)',
-    molecule: 'SF₆',
-    totalElectrons: 48,
-    correctStructure: {
-      centralAtom: 'S',
-      surroundingAtoms: [
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-        { symbol: 'F', bondType: 'single', lonePairs: 3 },
-      ],
-      centralLonePairs: 0,
-      octetException: 'expanded-octet',
-      centralElectrons: 12,
-    },
-    hints: [
-      'S er á 3. lotu og getur haft meira en 8 rafeindir.',
-      'Sex S-F eintengi. Hvert F hefur 3 stök pör.',
-      'S hefur 12 rafeindir, fjórum fleiri en áttureglan segir til um.',
-    ],
-    finalExplanation:
-      'SF₆ er ofgild sameind: S hefur 12 rafeindir í kringum sig (6 tengi). S er á 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör.',
-  },
-];
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+/** The two views of a finished molecule: the game's own switch, so grey. */
+const VIEW_CHIP =
+  'px-4 py-1.5 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-colors';
 
 export function Level2({ onComplete, onBack }: Level2Props) {
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  // Molecules drawn right without the solution. There is no running score: the
-  // count is reported at the end of the level (mobile-pass decision 1 (b)).
-  const [solvedUnaided, setSolvedUnaided] = useState(0);
+  // Teach before test (docs/REVIEW-QUEUE.md C6): the level opens on a worked walkthrough of
+  // a molecule it never asks for, PCl₃, and the student's own drawing starts after it.
+  const [page, setPage] = useState<'example' | 'practice'>('example');
+  // One molecule at a time. The board is the game's own instrument: a drawing is changed and
+  // checked until it is right, so the run only ever hears of a right one, and the shared
+  // second try does not come into it. What it gives is the place in the section, the action
+  // row after the verdict and the count.
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, total } = run;
+  // Molecules finished with the solution open: right, and not counted.
+  const [uncounted, setUncounted] = useState(0);
   const [solutionShown, setSolutionShown] = useState(false);
-  const [drawingCorrect, setDrawingCorrect] = useState(false);
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
-  // Teach before test (docs/REVIEW-QUEUE.md C6): the level opens on a worked
-  // walkthrough of a molecule it never asks for, PCl₃, and the student's own
-  // drawing starts after it. It used to be opt-in, offered on molecule 1 only,
-  // and walked through H₂O — the very molecule the student then drew.
-  const [showTutorial, setShowTutorial] = useState(true);
   const [hintsRevealed, setHintsRevealed] = useState(0);
-  // Force remount of canvas when challenge changes
-  const [canvasKey, setCanvasKey] = useState(0);
+  const [round, setRound] = useState(0);
 
-  const challenge = challenges[currentChallenge];
-  const isLastChallenge = currentChallenge === challenges.length - 1;
-  // "Næsta sameind" swaps the molecule in place, so the page kept its offset:
-  // the next board opened above the screen. Each new molecule — and the board
-  // coming back when the tutorial closes, whose last button sits far below it —
-  // brings the card's top back when it has scrolled off, at any width as the
-  // game's own helper did, and focus moves to the molecule's title.
-  const cardRef = useItemTop<HTMLDivElement>(`${currentChallenge}-${showTutorial}`, {
-    anyWidth: true,
-    gap: 0,
-  });
-  // Opening the tutorial replaces the board with it: on a phone its top comes
-  // into view, and focus moves to its first step (it was on <body>, with the
-  // button that opened it gone).
-  const tutorialRef = useItemTop<HTMLDivElement>(showTutorial);
-  // A correct drawing swaps the tall board for a shorter result. On a phone the
-  // title through Næsta comes into view if it fits, else the verdict at the
-  // top; focus moves to the verdict, never to Næsta (design P3).
-  const titleRef = useRef<HTMLDivElement>(null);
-  const successRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(drawingCorrect, () => ({
-    bottom: nextRef.current,
-    tops: [titleRef.current, successRef.current],
-    focus: successRef.current,
-  }));
-  // Wider screens keep what the game's own helper did: on a short window the
-  // "Rétt!" could land above the top of the page, and is brought back.
-  useEffect(() => {
-    const el = successRef.current;
-    if (drawingCorrect && el && !isPhone() && el.getBoundingClientRect().top < 0) {
-      revealTop(el, { anyWidth: true, gap: 0 });
+  const challenge = challenges[index];
+  const correct = run.correctCount - uncounted;
+  const wide = useIsWide();
+  // The finished molecule stands beside its verdict where the screen is wide and short.
+  const sideBySide = usePhoneLand() || wide;
+
+  // A screen swap (the walkthrough, the board, the result, a new run) starts at the top with
+  // the section's name focused. Each new molecule brings the card's top back, at any width,
+  // and focuses its title.
+  useScreenTop(page === 'practice' ? (done ? 'done' : `play-${round}`) : page, { anyWidth: true });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0 });
+  // On a laptop a finished molecule's verdict can leave the page a little way down. The next
+  // molecule starts with the bar that names the level and counts the molecules in view.
+  const frameRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (wide && page === 'practice' && !done) {
+      revealSpan(cardRef.current, [frameRef.current], { anyWidth: true });
     }
-  }, [drawingCorrect]);
-  // A double tap on Athuga must not land on Næsta, which opens where the board was.
-  const armed = useArmedAfter(400, `${currentChallenge}:${drawingCorrect}`);
-  const phone = useIsPhone();
+  }, [index, wide, page, done, cardRef]);
+  // A right drawing swaps the tall board for the verdict. The title through Næsta comes into
+  // view if it fits, else the verdict at the top; focus moves to the verdict, never to
+  // Næsta, so a second Enter lands on nothing (design P3).
+  const titleRef = useRef<HTMLDivElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [titleRef.current, verdictRef.current],
+      focus: verdictRef.current,
+    }),
+    { anyWidth: true }
+  );
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correct, total);
+  }, [done, correct, total]);
 
   // The structure the student just drew, in the same hand as the board they drew it on.
   const drawing = useMemo((): LewisDrawing => {
@@ -334,30 +134,34 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     return lewisToMolecule(challenge.correctStructure, challenge.molecule, challenge.title);
   }, [challenge]);
 
-  const handleDrawingComplete = (correct: boolean) => {
-    if (correct) {
-      if (!solutionShown) setSolvedUnaided((prev) => prev + 1);
-      setDrawingCorrect(true);
-    }
+  const handleDrawingComplete = (right: boolean) => {
+    if (!right) return;
+    if (solutionShown) setUncounted((n) => n + 1);
+    run.check(true);
   };
 
-  const nextChallenge = () => {
-    if (!isLastChallenge) {
-      setCurrentChallenge((prev) => prev + 1);
-      setDrawingCorrect(false);
-      setViewMode('2d');
-      setHintsRevealed(0);
-      setSolutionShown(false);
-      setCanvasKey((prev) => prev + 1);
-    } else {
-      onComplete(solvedUnaided, challenges.length);
-    }
+  const clearItem = () => {
+    setSolutionShown(false);
+    setViewMode('2d');
+    setHintsRevealed(0);
   };
 
-  // Each hint the student opens takes focus, at every width (the shared
-  // HintSystem does the same). Opening the last one unmounted the button just
-  // pressed and dropped focus to <body> (P3.5). A new molecule resets the count
-  // without moving focus here — useItemTop focuses its title.
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+
+  const handleAgain = () => {
+    clearItem();
+    setUncounted(0);
+    setRound((n) => n + 1);
+    run.restart();
+  };
+
+  // Each hint the student opens takes focus, at every width (the shared HintSystem does the
+  // same): opening the last one unmounts the button just pressed, and focus would fall to
+  // <body> (P3.5). A new molecule resets the count without moving focus here: useItemTop
+  // focuses its title.
   const hintsRef = useRef<HTMLDivElement>(null);
   const focusNewHint = useRef(false);
   useLayoutEffect(() => {
@@ -371,36 +175,101 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const revealHint = () => {
     if (hintsRevealed < challenge.hints.length) {
       focusNewHint.current = true;
-      setHintsRevealed((prev) => prev + 1);
+      setHintsRevealed((n) => n + 1);
     }
   };
 
-  // The completion view, in parts. A phone on its side sets the drawing beside the verdict,
-  // the explanation and Næsta, which takes two wrappers; they exist only on a phone. Even a
-  // box-less wrapper made React rebuild the view instead of reusing the elements the drawing
-  // view shared with it, and that moved where the browser's scroll anchoring left a desktop
-  // page as the tall board gave way to the shorter result (27 px at 1280x800).
-  //
-  // Lewis structure visualization
-  const completionDrawing = (
-    <div className="bg-warm-50 rounded-xl p-4 mb-6 phone:p-2 phone:mb-3">
+  // --- The worked walkthrough ---
+  if (page === 'example') {
+    return (
+      <div className={PAGE}>
+        <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+          <SectionBar title={LEVEL2_TITLE} onBack={onBack} />
+          <LewisGuidedMode
+            heading="Dæmi á undan: PCl₃"
+            intro="Fyrst er farið skref fyrir skref í gegnum fosfórtríklóríð, PCl₃. Sú sameind er ekki meðal þeirra sem þú teiknar á eftir, en skrefin eru þau sömu."
+            molecule="PCl₃"
+            atoms={[
+              { symbol: 'P', valenceElectrons: 5, position: 'central' },
+              { symbol: 'Cl', valenceElectrons: 7, position: 'surrounding' },
+              { symbol: 'Cl', valenceElectrons: 7, position: 'surrounding' },
+              { symbol: 'Cl', valenceElectrons: 7, position: 'surrounding' },
+            ]}
+            totalElectrons={26}
+            onComplete={() => setPage('practice')}
+          />
+          {/* The walkthrough can be left unread: the game's own way past it, so grey. */}
+          <button
+            type="button"
+            onClick={() => setPage('practice')}
+            className="mt-4 phone:mt-3 w-full bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold py-2 px-4 rounded-xl transition-colors pointer-coarse:min-h-11"
+          >
+            Sleppa dæminu
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL2_TITLE}
+            correct={correct}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const hintButton =
+    hintsRevealed < challenge.hints.length ? <HintButton onClick={revealHint} /> : null;
+  const hintList =
+    hintsRevealed > 0 ? (
+      <div ref={hintsRef} className="space-y-2">
+        {challenge.hints.slice(0, hintsRevealed).map((hint, i) => (
+          <div
+            key={i}
+            tabIndex={-1}
+            className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg text-sm text-yellow-900 focus:outline-none"
+          >
+            <span className="font-bold text-yellow-800">Vísbending {i + 1}: </span>
+            {hint}
+          </div>
+        ))}
+      </div>
+    ) : null;
+
+  // The finished molecule, as a drawing or turned in 3D.
+  const finished = (
+    <div className="bg-warm-50 rounded-xl p-4 phone:p-2">
       <div className="flex justify-center gap-2 mb-3 phone:mb-1">
         <button
+          type="button"
+          aria-pressed={viewMode === '2d'}
           onClick={() => setViewMode('2d')}
-          className={`px-4 py-1.5 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-colors ${
+          className={`${VIEW_CHIP} ${
             viewMode === '2d'
-              ? 'bg-kvenno-orange text-white'
-              : 'bg-warm-200 text-warm-600 hover:bg-warm-300'
+              ? 'bg-warm-700 text-white'
+              : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
           }`}
         >
           Lewis-formúla
         </button>
         <button
+          type="button"
+          aria-pressed={viewMode === '3d'}
           onClick={() => setViewMode('3d')}
-          className={`px-4 py-1.5 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-colors ${
+          className={`${VIEW_CHIP} ${
             viewMode === '3d'
-              ? 'bg-kvenno-orange text-white'
-              : 'bg-warm-200 text-warm-600 hover:bg-warm-300'
+              ? 'bg-warm-700 text-white'
+              : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
           }`}
         >
           3D lögun
@@ -429,8 +298,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         )}
       </div>
 
-      {/* Legend */}
-      {/* On a phone the legend is one row, its label leading. */}
+      {/* Legend. On a phone it is one row, its label leading. */}
       <div className="mt-4 pt-4 border-t border-warm-200 phone:mt-1 phone:pt-2 phone:flex phone:flex-wrap phone:items-center phone:gap-x-3 phone:gap-y-1">
         <div className="text-xs text-warm-500 mb-2 font-medium phone:mb-0">Skýringar:</div>
         <div className="flex flex-wrap gap-4 text-xs phone:gap-x-3 phone:gap-y-1">
@@ -449,13 +317,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           </div>
         </div>
 
-        {/* Octet exception warning */}
+        {/* Octet exception */}
         {challenge.correctStructure.octetException &&
-          challenge.correctStructure.octetException !== 'none' && (
-            <div className="mt-3 pt-3 border-t border-orange-200 phone:mt-1 phone:pt-2 phone:basis-full">
-              <div
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${'bg-warm-100 text-warm-800 border border-warm-300'}`}
-              >
+          challenge.correctStructure.octetException !== 'none' &&
+          challenge.correctStructure.octetException !== 'odd-electron' && (
+            <div className="mt-3 pt-3 border-t border-warm-200 phone:mt-1 phone:pt-2 phone:basis-full">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-warm-100 text-warm-800 border border-warm-300">
                 <TriangleAlert size={16} className="shrink-0" aria-hidden="true" />
                 {challenge.correctStructure.octetException === 'electron-deficient' && (
                   <span>
@@ -475,188 +342,112 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       </div>
     </div>
   );
-  // Success + explanation. The verdict is the group focused after the check (P3); on a phone it
-  // is one line.
-  const completionVerdict = (
-    <div
-      ref={successRef}
-      role="group"
-      tabIndex={-1}
-      aria-labelledby="lewis-l2-verdict"
-      className="bg-green-50 border border-green-200 rounded-xl p-4 mb-4 focus:outline-none phone:px-3 phone:py-2 phone:mb-3 phone:flex phone:items-baseline phone:gap-2"
-    >
-      <div id="lewis-l2-verdict" className="font-bold text-green-800">
-        Rétt!
+
+  // The verdict of a right drawing and the row that leaves it. The panel prints `Rétt!`
+  // itself; under it, what the structure shows, and that it does not count where the
+  // solution was open.
+  const verdict = (
+    <div className="space-y-4 phone:space-y-3">
+      <div
+        ref={verdictRef}
+        role="group"
+        tabIndex={-1}
+        aria-label="Niðurstaða"
+        className="focus:outline-none"
+      >
+        <FeedbackPanel
+          feedback={{
+            isCorrect: true,
+            explanation: solutionShown
+              ? `${SOLUTION_WAS_OPEN}\n${challenge.finalExplanation}`
+              : challenge.finalExplanation,
+          }}
+          config={{
+            showExplanation: true,
+            showMisconceptions: false,
+            showRelatedConcepts: false,
+            showNextSteps: false,
+          }}
+        />
       </div>
-    </div>
-  );
-  const completionExplanation = (
-    <div className="bg-warm-50 p-4 rounded-xl mb-6 phone:p-3 phone:mb-3">
-      <div className="font-bold text-warm-800 mb-2 phone:mb-1">Lewis-formúla:</div>
-      <p className="text-warm-800 text-sm">{challenge.finalExplanation}</p>
-    </div>
-  );
-  const completionNext = (
-    <button
-      ref={nextRef}
-      onClick={armed(nextChallenge)}
-      className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-4 px-6 phone:py-3 rounded-xl transition-colors"
-    >
-      {isLastChallenge ? 'Ljúka stigi 2' : 'Næsta sameind →'}
-    </button>
-  );
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      {/* The shared header on every screen, as on the menu; its back control returns to the
-          menu. The level is named on the page, since the title test holds gameTitle to the
-          hub card's name. */}
-      <Header
-        variant="game"
-        gameTitle="Lewis-formúlur"
-        backLabel="Til baka í valmynd"
-        onBack={onBack}
+      <PracticeActions
+        run={run}
+        onCheck={() => {}}
+        onRetry={run.retry}
+        onNext={handleNext}
+        nextRef={nextRef}
       />
-      <div className="max-w-3xl mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
-        {/* Over the worked example a phone leaves this row to screen readers: the example's
-            own heading says where the student is, and every line here pushes its first
-            Athuga further below the fold. */}
-        <div
-          className={`flex items-baseline justify-between gap-3 mb-6 phone:mb-2 ${showTutorial ? 'phone:sr-only' : ''}`}
-        >
-          <div className="font-semibold text-warm-800 min-w-0">Stig 2: Teikna Lewis-formúlur</div>
-          <div className="text-sm text-warm-600 whitespace-nowrap">
-            Sameind {currentChallenge + 1} af {challenges.length}
-          </div>
-        </div>
+    </div>
+  );
 
-        {/* Progress bar: through the molecules, so not shown over the worked example. */}
-        <div
-          className={`w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3 ${showTutorial ? 'hidden' : ''}`}
-        >
+  // --- Practice ---
+  return (
+    <div className={PAGE}>
+      <div ref={frameRef} className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3">
+          {/* On a phone the formula and its electron count run on after the title, on one
+              line where they fit. */}
           <div
-            className="bg-kvenno-orange h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{
-              width: `${((currentChallenge + (drawingCorrect ? 1 : 0)) / challenges.length) * 100}%`,
-            }}
-          />
-        </div>
-
-        {/* The worked walkthrough the level opens on. */}
-        {showTutorial && (
-          <div ref={tutorialRef} className="mb-6 phone:mb-3">
-            <LewisGuidedMode
-              heading="Dæmi á undan: PCl₃"
-              intro="Fyrst er farið skref fyrir skref í gegnum fosfórtríklóríð, PCl₃. Sú sameind er ekki meðal þeirra sem þú teiknar á eftir, en skrefin eru þau sömu."
-              molecule="PCl₃"
-              atoms={[
-                { symbol: 'P', valenceElectrons: 5, position: 'central' },
-                { symbol: 'Cl', valenceElectrons: 7, position: 'surrounding' },
-                { symbol: 'Cl', valenceElectrons: 7, position: 'surrounding' },
-                { symbol: 'Cl', valenceElectrons: 7, position: 'surrounding' },
-              ]}
-              totalElectrons={26}
-              completeLabel="Byrja að teikna"
-              onComplete={() => setShowTutorial(false)}
-            />
-            <button
-              onClick={() => setShowTutorial(false)}
-              className="mt-4 phone:mt-3 w-full bg-warm-200 hover:bg-warm-300 text-warm-700 font-medium py-2 px-4 rounded-lg transition-all pointer-coarse:min-h-11"
-            >
-              Sleppa dæminu og byrja að teikna
-            </button>
-          </div>
-        )}
-
-        {/* Main content */}
-        {!showTutorial && (
-          <div
-            ref={cardRef}
-            className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3"
+            ref={titleRef}
+            className="phone:flex phone:flex-wrap phone:items-baseline phone:gap-x-3 phone:mb-2"
           >
-            {/* On a phone the formula and its electron count run on after the
-                title, on one line where they fit. */}
-            <div
-              ref={titleRef}
-              className="phone:flex phone:flex-wrap phone:items-baseline phone:gap-x-3 phone:mb-2"
+            <h2
+              data-item-start
+              className="text-lg min-[360px]:text-xl sm:text-2xl font-bold text-warm-800 mb-2 phone:mb-0"
             >
-              <h2
-                data-item-start
-                className="text-lg min-[360px]:text-xl sm:text-2xl font-bold text-warm-800 mb-2 phone:mb-0"
-              >
-                {challenge.title}
-              </h2>
-              <div className="flex flex-wrap items-center gap-x-4 mb-6 phone:mb-0 phone:gap-x-2 phone:items-baseline">
-                <span className="font-mono text-3xl font-bold text-warm-800 phone:text-xl">
-                  {challenge.molecule}
-                </span>
-                <span className="text-sm text-warm-600">
-                  ({challenge.totalElectrons} gildisrafeindir)
-                </span>
-              </div>
+              {challenge.title}
+            </h2>
+            <div className="flex flex-wrap items-center gap-x-4 mb-4 phone:mb-0 phone:gap-x-2 phone:items-baseline">
+              <span className="font-mono text-3xl font-bold text-warm-800 phone:text-xl">
+                {challenge.molecule}
+              </span>
+              <span className="text-sm text-warm-600">
+                ({challenge.totalElectrons} gildisrafeindir)
+              </span>
             </div>
-
-            {drawingCorrect ? (
-              /* === Completion view === A phone on its side: the drawing | the verdict, the
-                 explanation and Næsta; on a phone standing up the wrappers are display:
-                 contents. Desktop gets no wrappers (see the parts above). */
-              phone ? (
-                <div className="contents phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:items-start">
-                  {completionDrawing}
-                  <div className="contents phone-land:block">
-                    {completionVerdict}
-                    {completionExplanation}
-                    {completionNext}
-                  </div>
-                </div>
-              ) : (
-                <>
-                  {completionDrawing}
-                  {completionVerdict}
-                  {completionExplanation}
-                  {completionNext}
-                </>
-              )
-            ) : (
-              /* === Drawing view === */
-              <>
-                <LewisDrawingCanvas
-                  key={canvasKey}
-                  molecule={challenge.molecule}
-                  totalElectrons={challenge.totalElectrons}
-                  correctStructure={challenge.correctStructure}
-                  onComplete={handleDrawingComplete}
-                  onSolutionShown={() => setSolutionShown(true)}
-                />
-
-                {/* Hints, under the board and its actions */}
-                <div className="mt-4 phone:mt-3">
-                  {hintsRevealed > 0 && (
-                    <div ref={hintsRef} className="space-y-2 mb-3 phone:mb-1">
-                      {challenge.hints.slice(0, hintsRevealed).map((hint, i) => (
-                        <div
-                          key={i}
-                          className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg text-sm text-yellow-900"
-                        >
-                          <span className="font-bold text-yellow-800">Vísbending {i + 1}: </span>
-                          {hint}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {hintsRevealed < challenge.hints.length && (
-                    <button
-                      onClick={revealHint}
-                      className="text-kvenno-orange-700 hover:text-kvenno-orange-800 text-sm underline pointer-coarse:min-h-11"
-                    >
-                      {hintsRevealed === 0 ? 'Sýna vísbendingu' : 'Sýna fleiri vísbendingar'}
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
           </div>
-        )}
+
+          {answered ? (
+            /* A laptop, and a phone on its side: the finished molecule | the verdict and
+               Næsta. A phone standing up: the verdict and Næsta, with the molecule below. The
+               order is the page's own in both, so the focus order follows the screen. */
+            sideBySide ? (
+              <div className={`grid grid-cols-2 items-start ${wide ? 'gap-6' : 'gap-4'}`}>
+                {finished}
+                {verdict}
+              </div>
+            ) : (
+              <div className="space-y-4 phone:space-y-3">
+                {verdict}
+                {finished}
+              </div>
+            )
+          ) : (
+            <>
+              <LewisDrawingCanvas
+                key={`${round}-${index}`}
+                molecule={challenge.molecule}
+                totalElectrons={challenge.totalElectrons}
+                correctStructure={challenge.correctStructure}
+                onComplete={handleDrawingComplete}
+                onSolutionShown={() => setSolutionShown(true)}
+                secondary={wide ? hintButton : undefined}
+                below={wide ? hintList : undefined}
+              />
+              {/* Narrower than a laptop the bar under the board is the electrons left,
+                  Hreinsa and Athuga, with no room for a third button: the hint has a row of
+                  its own under it. */}
+              {!wide && (hintList || hintButton) && (
+                <div className="mt-4 phone:mt-3 space-y-3 phone:space-y-2">
+                  {hintList}
+                  {hintButton && <div className="flex">{hintButton}</div>}
+                </div>
+              )}
+            </>
+          )}
+        </div>
 
         {/* Quick reference */}
         <div className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3">
@@ -681,7 +472,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">
             Undantekningar frá áttureglunni
           </h3>
-          <div className="grid gap-3 text-sm">
+          <div className="grid gap-3 text-sm sm:grid-cols-3">
             <div className="p-3 rounded-lg bg-warm-50">
               <div className="font-bold text-warm-800">Rafeindaskortur</div>
               <div className="text-warm-600">

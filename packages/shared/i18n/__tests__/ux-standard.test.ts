@@ -53,6 +53,7 @@ const ALIGNED = [
   '2-ar/kinetics',
   '2-ar/rafeindabygging',
   '2-ar/redox-reactions',
+  '2-ar/lewis-structures',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',

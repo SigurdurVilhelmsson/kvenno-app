@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { pastExample } from './past-example';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import { advance, answerLevel3, check, open } from './playthrough';
 import { LEWIS_SIZES } from '../utils/lewisLayout';
 
 /**
@@ -45,9 +43,7 @@ const symbolsOf = (svg: Element) => [...svg.querySelectorAll('text')].map((t) =>
 
 describe('Stig 2: the board and the structure shown after it agree', () => {
   it('draws H₂O the same way before and after Athuga', () => {
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    const ui = within(container);
+    const { container, ui } = open(2);
     for (const name of [/^Tengi 1 af 2/, /^Tengi 2 af 2/]) {
       fireEvent.click(ui.getByRole('button', { name }));
     }
@@ -85,37 +81,33 @@ describe('Stig 2: the board and the structure shown after it agree', () => {
   });
 });
 
-/** Stig 3's right answers, in question order (as option-order.test.tsx has them). */
-const CORRECT = [
-  'FC = Gildisraf. - (óbundnar + ½ bundnar)',
-  '0',
-  '+1',
-  ':C≡O: með þrítengi',
-  '2 formúlur',
-  '3 formúlur',
-];
-
 function renderLevel3() {
-  const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-  pastExample(container);
-  const ui = within(container);
-  const answer = (text: string) => {
-    const option = [...container.querySelectorAll('button')].find(
-      (b) => b.querySelector('span')?.textContent === text
-    );
-    fireEvent.click(option!);
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
+  const { container, ui } = open(3);
+  let index = 0;
+  /** Answers the question on screen right, or wrong. */
+  const answer = (right = true) => {
+    answerLevel3(container, index, right);
+    check(ui);
   };
-  const next = () => fireEvent.click(ui.getByRole('button', { name: /Næsta þraut/ }));
+  const next = () => {
+    advance(ui);
+    index++;
+  };
+  /** Right answers to the first `count` questions, each left with Næsta. */
+  const skip = (count: number) => {
+    for (let q = 0; q < count; q++) {
+      answer();
+      next();
+    }
+  };
   const structures = () => [...container.querySelectorAll('svg[data-lewis-structure]')];
-  return { container, ui, answer, next, structures };
+  return { container, ui, answer, next, skip, structures };
 }
 
 describe('Stig 3 draws whole molecules', () => {
   it('draws water with both hydrogens and two single bonds, not one double bar', () => {
     const l = renderLevel3();
-    l.answer(CORRECT[0]);
-    l.next();
+    l.skip(1);
     const [water] = l.structures();
     expectBookPen(water);
     expect(symbolsOf(water).sort()).toEqual(['H', 'H', 'O']);
@@ -123,25 +115,23 @@ describe('Stig 3 draws whole molecules', () => {
     expect(dotsOf(water)).toHaveLength(4);
   });
 
-  it('holds back the formal charge it asks for until the answer is in', () => {
+  it('holds back the formal charge it asks for until the last verdict', () => {
     const l = renderLevel3();
-    l.answer(CORRECT[0]);
-    l.next();
-    l.answer(CORRECT[1]);
-    l.next();
+    l.skip(2);
     const ammonium = () => l.structures()[0];
     expect(symbolsOf(ammonium()).filter((s) => s === 'H')).toHaveLength(4);
     expect(ammonium().querySelector('[data-formal-charge]')).toBeNull();
-    l.answer(CORRECT[2]);
+    // A first wrong try leaves a second one: the charge is still the question.
+    l.answer(false);
+    expect(ammonium().querySelector('[data-formal-charge]')).toBeNull();
+    fireEvent.click(l.ui.getByRole('button', { name: 'Reyna aftur' }));
+    l.answer();
     expect(ammonium().querySelector('[data-formal-charge="1"]')).not.toBeNull();
   });
 
   it('draws both CO structures with their lone pairs, so the octet can be counted', () => {
     const l = renderLevel3();
-    for (let q = 0; q < 3; q++) {
-      l.answer(CORRECT[q]);
-      l.next();
-    }
+    l.skip(3);
     const [triple, double] = l.structures();
     for (const s of [triple, double]) expectBookPen(s);
     expect(triple.querySelectorAll('line')).toHaveLength(3);
@@ -149,16 +139,23 @@ describe('Stig 3 draws whole molecules', () => {
     // C and O share 10 valence electrons: 6 or 4 in the bond, the rest in pairs.
     expect(dotsOf(triple)).toHaveLength(4);
     expect(dotsOf(double)).toHaveLength(6);
+    // The charges are what the question asks the student to weigh, so they are drawn. The
+    // mark on the better structure is the answer, and waits for the verdict.
+    expect(triple.querySelectorAll('[data-formal-charge]')).toHaveLength(2);
+    expect(l.container.textContent).not.toContain('Æskilegast');
+    l.answer();
+    expect(l.container.textContent).toContain('Æskilegast');
   });
 
-  it('draws the resonance forms, and only once the count is answered', () => {
+  it('draws the resonance forms, and only once the count is settled', () => {
     const l = renderLevel3();
-    for (let q = 0; q < 4; q++) {
-      l.answer(CORRECT[q]);
-      l.next();
-    }
+    l.skip(4);
     expect(l.structures()).toHaveLength(0);
-    l.answer(CORRECT[4]);
+    // Drawing them would count them for the student: a first wrong try shows none.
+    l.answer(false);
+    expect(l.structures()).toHaveLength(0);
+    fireEvent.click(l.ui.getByRole('button', { name: 'Reyna aftur' }));
+    l.answer();
     const forms = l.structures();
     expect(forms).toHaveLength(2);
     for (const f of forms) {
@@ -166,7 +163,7 @@ describe('Stig 3 draws whole molecules', () => {
       expect(f.querySelector('[data-ion-bracket]')).not.toBeNull();
     }
     l.next();
-    l.answer(CORRECT[5]);
+    l.answer();
     expect(l.structures()).toHaveLength(3);
   });
 });

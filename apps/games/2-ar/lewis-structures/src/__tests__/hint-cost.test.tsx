@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { pastExample } from './past-example';
-import { playLevel1 } from './play-level1';
-import { Level3 } from '../components/Level3';
+import { openTiers, playLevel1, playLevel3, type Section } from './playthrough';
 
 /**
  * Hints are free. Stig 1 used to pay 15 × the HintSystem tier multiplier (0.8
@@ -20,49 +18,32 @@ import { Level3 } from '../components/Level3';
 afterEach(cleanup);
 clockPastNextGuard();
 
-/** Stig 3's correct options, in question order (as option-order.test.tsx has them). */
-const LEVEL3 = [
-  'FC = Gildisraf. - (óbundnar + ½ bundnar)',
-  '0',
-  '+1',
-  ':C≡O: með þrítengi',
-  '2 formúlur',
-  '3 formúlur',
-  'Sameindin er vokblendingur allra formúlanna',
-  'Lágmarka formlegar hleðslur (helst 0)',
-];
-
-function playLevel3(openHint: boolean) {
-  const onComplete = vi.fn();
-  const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
-  pastExample(container);
-  const ui = within(container);
-  for (const text of LEVEL3) {
-    if (openHint) fireEvent.click(ui.getByRole('button', { name: 'Sýna vísbendingu' }));
-    expect(container.textContent).not.toMatch(/\d+ stig\b/);
-    const option = [...container.querySelectorAll('button')].find(
-      (b) => b.querySelector('span')?.textContent === text
-    );
-    fireEvent.click(option!);
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-    expect(ui.getByText('Rétt!')).toBeTruthy();
-    fireEvent.click(ui.getByRole('button', { name: /Næsta þraut|Ljúka stigi 3/ }));
+/** No cost shown for a hint, and no running score. */
+const noPoints = (screens: string[]) => {
+  for (const screen of screens) {
+    expect(screen).not.toMatch(/Stig: \d/);
+    expect(screen).not.toMatch(/\d+ stig\b/);
   }
-  return onComplete;
-}
+};
 
 describe('a hint never changes the result', () => {
   // Tiers 1 and 2 never state the answer. The tier that does is a revealed answer
   // (REVIEW-QUEUE C3, extended 2026-11-15): hint-reveals-answer.test.tsx.
   it('Stig 1 reports 8 of 8 with or without its first two hint tiers open', () => {
-    expect(playLevel1(0)).toHaveBeenCalledWith(8, 8);
-    cleanup();
-    expect(playLevel1(2)).toHaveBeenCalledWith(8, 8);
+    const plain = playLevel1();
+    expect([plain.correct, plain.total]).toEqual([8, 8]);
+    const hinted = playLevel1('correct', { before: (section) => openTiers(section, 2) });
+    expect([hinted.correct, hinted.total]).toEqual([8, 8]);
+    noPoints([...plain.screens.flat(), ...hinted.screens.flat(), hinted.result]);
   });
 
   it('Stig 3 reports 8 of 8 with or without its hint open', () => {
-    expect(playLevel3(false)).toHaveBeenCalledWith(8, 8);
-    cleanup();
-    expect(playLevel3(true)).toHaveBeenCalledWith(8, 8);
+    const plain = playLevel3();
+    expect([plain.correct, plain.total]).toEqual([8, 8]);
+    const openHint = ({ ui }: Section) =>
+      fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+    const hinted = playLevel3('correct', { before: openHint });
+    expect([hinted.correct, hinted.total]).toEqual([8, 8]);
+    noPoints([...plain.screens.flat(), ...hinted.screens.flat(), hinted.result]);
   });
 });

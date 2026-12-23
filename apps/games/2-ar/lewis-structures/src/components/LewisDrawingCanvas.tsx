@@ -1,7 +1,7 @@
-import { useState, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { PinnedActions } from '@shared/components';
-import { useRevealAfterCommit } from '@shared/utils';
+import { ActionButton, FeedbackPanel, PinnedActions } from '@shared/components';
+import { focusTarget, revealSpan, useIsWide, useRevealAfterCommit } from '@shared/utils';
 
 import { AtomSymbol, BondLines, ElectronDot } from './LewisStructure';
 import { BOND_E, diagnoseDrawing, type BondType } from '../utils/lewisDiagnosis';
@@ -38,6 +38,10 @@ interface LewisDrawingCanvasProps {
   /** The student opened the solution: the molecule is not counted as solved unaided. */
   onSolutionShown?: () => void;
   disabled?: boolean;
+  /** Beside Athuga where the row has room for it: the level's `Vísbending` button. */
+  secondary?: ReactNode;
+  /** Under the action row, in the controls' column: the hints opened so far. */
+  below?: ReactNode;
 }
 
 /** Wrong checks before "Sýna lausn" is offered. */
@@ -85,6 +89,8 @@ export function LewisDrawingCanvas({
   onComplete,
   onSolutionShown,
   disabled = false,
+  secondary,
+  below,
 }: LewisDrawingCanvasProps) {
   const { centralAtom, surroundingAtoms } = correctStructure;
   const n = surroundingAtoms.length;
@@ -112,14 +118,25 @@ export function LewisDrawingCanvas({
 
   // A wrong drawing: on a phone the list of what to fix comes into view (above
   // the pinned action bar), and focus moves to it (design P3). Editing the
-  // drawing clears it, and the next Athuga brings it back.
+  // drawing clears it, and the next Athuga brings it back. Every wrong check does this,
+  // one of an unchanged drawing too: focus left on the pinned Athuga makes the browser
+  // scroll the bar to its own place in the page, with the verdict half above the screen.
   const wrongRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const wrongShown = submitted && !!feedback && !feedback.correct;
-  useRevealAfterCommit(wrongShown, () => ({
-    bottom: wrongRef.current,
-    tops: [wrongRef.current],
-    focus: wrongRef.current,
-  }));
+  const wide = useIsWide();
+  useEffect(() => {
+    if (misses === 0) return;
+    const id = requestAnimationFrame(() => {
+      // At any width: beside the board on a laptop the list can end under the window, and
+      // there Athuga stands under it, so the list comes into view down to the button.
+      revealSpan(wide ? actionsRef.current : wrongRef.current, [wrongRef.current], {
+        anyWidth: true,
+      });
+      focusTarget(wrongRef.current);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [misses, wide]);
 
   // --- Layout ---
   const W = 350,
@@ -303,11 +320,17 @@ export function LewisDrawingCanvas({
     onSolutionShown?.();
   };
   const solution = solutionShown ? validate() : null;
-  useRevealAfterCommit(solutionShown, () => ({
-    bottom: solutionRef.current,
-    tops: [solutionRef.current],
-    focus: solutionRef.current,
-  }));
+  useRevealAfterCommit(
+    solutionShown,
+    () => ({
+      bottom: wide ? actionsRef.current : solutionRef.current,
+      tops: [solutionRef.current],
+      focus: solutionRef.current,
+    }),
+    // At any width: on a laptop the list opens under the button that asked for it, which
+    // can be the last thing in the window, and Athuga stands under the list.
+    { anyWidth: true }
+  );
 
   const reset = () => {
     setBonds(Array(n).fill('none'));
@@ -364,107 +387,105 @@ export function LewisDrawingCanvas({
     );
   };
 
+  // Teal once every electron is placed, amber while too many are: green and red belong
+  // to the verdict.
   const remainingColor =
     remaining === 0
-      ? 'text-green-600'
-      : remaining === 1 && correctStructure.centralUnpairedElectron
-        ? 'text-yellow-600'
-        : remaining < 0
-          ? 'text-red-600'
-          : 'text-orange-600';
+      ? 'text-teal-700'
+      : remaining < 0 || (remaining === 1 && correctStructure.centralUnpairedElectron)
+        ? 'text-amber-700'
+        : 'text-warm-800';
   const counterNotes = (
     <>
       {remaining === 1 && correctStructure.centralUnpairedElectron && (
-        <div className="text-xs text-yellow-700 bg-yellow-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
+        <div className="text-xs text-amber-800 bg-amber-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
           1 rafeind eftir — ópöruð rafeind: {molecule} er stakeind
         </div>
       )}
       {remaining < 0 && (
-        <div className="text-xs text-red-700 bg-red-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
+        <div className="text-xs text-amber-800 bg-amber-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
           Of margar rafeindir notaðar! Fjarlægðu tengi eða stök pör.
         </div>
       )}
     </>
   );
 
-  const hasNonH = surroundingAtoms.some((a) => a.symbol !== 'H');
+  const outerSteppers = surroundingAtoms.filter((a) => a.symbol !== 'H').length;
+  const hasNonH = outerSteppers > 0;
 
-  return (
-    // A phone on its side: the board | the counter, the lone pairs, the feedback and the
-    // actions, so the board can be large enough to tap and the controls sit beside it.
-    <div className="space-y-4 phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:gap-y-3 phone-land:items-start phone-land:space-y-0">
-      {/* SVG Canvas */}
-      <div className="bg-warm-50 rounded-xl p-2 flex flex-col items-center phone-land:row-span-4">
-        {/* The compact board is capped at 42 % of the screen height, so the
+  const board = (
+    <div
+      className={`bg-warm-50 rounded-xl p-2 flex flex-col items-center ${wide ? '' : 'phone-land:row-span-4'}`}
+    >
+      {/* The compact board is capped at 42 % of the screen height, so the
             lone-pair controls start on the same screen (design §4). */}
-        <svg
-          viewBox={viewBox}
-          className={
-            compact
-              ? 'w-full max-w-[420px] max-h-[42dvh] phone-land:max-h-[76dvh]'
-              : 'w-full max-w-[420px]'
-          }
-          role="img"
-          aria-label={`Teikniborð fyrir Lewis-formúlu ${molecule}`}
-        >
-          {/* Bonds */}
-          {geometry.bonds.map((_, i) => renderBond(i))}
+      <svg
+        viewBox={viewBox}
+        className={
+          compact
+            ? 'w-full max-w-[420px] max-h-[42dvh] phone-land:max-h-[76dvh]'
+            : 'w-full max-w-[420px]'
+        }
+        role="img"
+        aria-label={`Teikniborð fyrir Lewis-formúlu ${molecule}`}
+      >
+        {/* Bonds */}
+        {geometry.bonds.map((_, i) => renderBond(i))}
 
-          {/* Lone pairs, plus the odd electron of a radical such as NO: once the
+        {/* Lone pairs, plus the odd electron of a radical such as NO: once the
               count leaves exactly that one electron, it is drawn on the central
               atom beside the pairs rather than left out of the picture. Once the
-              solution is open, an atom whose pairs differ from it is drawn red. */}
-          {geometry.dots.map((d, i) => {
-            const hasErr =
-              d.atom === -1
-                ? !!solution?.centralLPError
-                : !!solution?.surroundingLPErrors.some((e) => e.index === d.atom);
-            return d.odd ? (
-              <g key={`dot-${i}`} data-unpaired-electron="">
-                <ElectronDot at={d} />
-              </g>
-            ) : (
-              <ElectronDot
-                key={`dot-${i}`}
-                at={d}
-                color={hasErr ? LEWIS_COLORS.error : undefined}
-              />
-            );
-          })}
+              solution is open, an atom whose pairs differ from it is drawn amber. */}
+        {geometry.dots.map((d, i) => {
+          const hasErr =
+            d.atom === -1
+              ? !!solution?.centralLPError
+              : !!solution?.surroundingLPErrors.some((e) => e.index === d.atom);
+          return d.odd ? (
+            <g key={`dot-${i}`} data-unpaired-electron="">
+              <ElectronDot at={d} />
+            </g>
+          ) : (
+            <ElectronDot key={`dot-${i}`} at={d} color={hasErr ? LEWIS_COLORS.error : undefined} />
+          );
+        })}
 
-          {/* Atoms, as the book writes them: the element symbol and nothing round it */}
-          <AtomSymbol at={geometry.central} symbol={centralAtom} />
-          {geometry.outer.map((p, i) => (
-            <AtomSymbol key={`atom-${i}`} at={p} symbol={surroundingAtoms[i].symbol} />
-          ))}
+        {/* Atoms, as the book writes them: the element symbol and nothing round it */}
+        <AtomSymbol at={geometry.central} symbol={centralAtom} />
+        {geometry.outer.map((p, i) => (
+          <AtomSymbol key={`atom-${i}`} at={p} symbol={surroundingAtoms[i].symbol} />
+        ))}
 
-          {/* Instruction (drawn as HTML below the compact board, where 11 units would be too small to read) */}
-          {canInteract && !compact && (
-            <text
-              x={W / 2}
-              y={H - 8}
-              textAnchor="middle"
-              fill="#9ca3af"
-              fontSize={11}
-              className="pointer-events-none select-none"
-            >
-              Smelltu eða notaðu Tab + Enter til að breyta tengjum
-            </text>
-          )}
-        </svg>
-        {canInteract && compact && (
-          <p className="text-xs text-warm-500 text-center pb-1">
-            {/* No Tab key on a phone: say what a finger does. */}
-            <span className="pointer-coarse:hidden">
-              Smelltu eða notaðu Tab + Enter til að breyta tengjum
-            </span>
-            <span className="hidden pointer-coarse:inline">
-              Smelltu á strikin til að breyta tengjum
-            </span>
-          </p>
+        {/* Instruction (drawn as HTML below the compact board, where 11 units would be too small to read) */}
+        {canInteract && !compact && (
+          <text
+            x={W / 2}
+            y={H - 8}
+            textAnchor="middle"
+            fill="#9ca3af"
+            fontSize={11}
+            className="pointer-events-none select-none"
+          >
+            Smelltu eða notaðu Tab + Enter til að breyta tengjum
+          </text>
         )}
-      </div>
+      </svg>
+      {canInteract && compact && (
+        <p className="text-xs text-warm-500 text-center pb-1">
+          {/* No Tab key on a phone: say what a finger does. */}
+          <span className="pointer-coarse:hidden">
+            Smelltu eða notaðu Tab + Enter til að breyta tengjum
+          </span>
+          <span className="hidden pointer-coarse:inline">
+            Smelltu á strikin til að breyta tengjum
+          </span>
+        </p>
+      )}
+    </div>
+  );
 
+  const controls = (
+    <>
       {/* Electron counter: its own card where there is room; on a phone it
           shares a line with the lone-pair heading below (design §4). */}
       {!compact && (
@@ -516,7 +537,7 @@ export function LewisDrawingCanvas({
             old board's ball, and the board now draws symbols. */}
         <div
           className={`flex items-center justify-between gap-2 p-2 phone:py-0.5 rounded-lg ${
-            solution?.centralLPError ? 'bg-red-50 border border-red-200' : 'bg-warm-50'
+            solution?.centralLPError ? 'bg-amber-50 border border-amber-300' : 'bg-warm-50'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -543,42 +564,54 @@ export function LewisDrawingCanvas({
           </div>
         </div>
 
-        {/* Surrounding atoms (skip H) */}
-        {surroundingAtoms.map((atom, i) => {
-          if (atom.symbol === 'H') return null;
-          const hasErr = solution?.surroundingLPErrors.some((e) => e.index === i);
-          return (
-            <div
-              key={i}
-              className={`flex items-center justify-between gap-2 p-2 phone:py-0.5 rounded-lg ${
-                hasErr ? 'bg-red-50 border border-red-200' : 'bg-warm-50'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-sm font-medium text-warm-700">{atomLabel(i)} (ytri)</span>
-              </div>
-              <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-                <button
-                  onClick={() => adjustLP(i, -1)}
-                  disabled={surroundingLP[i] === 0 || !canInteract}
-                  aria-label={`Taka stakt par af ${atomLabel(i)} (ytri)`}
-                  className={`${STEP_BTN} bg-warm-200 hover:bg-warm-300 text-warm-700`}
+        {/* Surrounding atoms (skip H). On a laptop, five or six of them stand two to a row:
+            one under another, SF₆'s seven steppers put Athuga 70 px under a 1366 by 768
+            window. */}
+        {hasNonH && (
+          <div
+            className={
+              wide && outerSteppers > 4
+                ? 'grid grid-cols-2 gap-x-3 gap-y-3'
+                : 'space-y-3 phone:space-y-1.5'
+            }
+          >
+            {surroundingAtoms.map((atom, i) => {
+              if (atom.symbol === 'H') return null;
+              const hasErr = solution?.surroundingLPErrors.some((e) => e.index === i);
+              return (
+                <div
+                  key={i}
+                  className={`flex items-center justify-between gap-2 p-2 phone:py-0.5 rounded-lg ${
+                    hasErr ? 'bg-amber-50 border border-amber-300' : 'bg-warm-50'
+                  }`}
                 >
-                  −
-                </button>
-                <span className="w-6 text-center font-mono font-bold">{surroundingLP[i]}</span>
-                <button
-                  onClick={() => adjustLP(i, 1)}
-                  disabled={remaining < 2 || !canInteract}
-                  aria-label={`Bæta stöku pari við ${atomLabel(i)} (ytri)`}
-                  className={`${STEP_BTN} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          );
-        })}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-sm font-medium text-warm-700">{atomLabel(i)} (ytri)</span>
+                  </div>
+                  <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <button
+                      onClick={() => adjustLP(i, -1)}
+                      disabled={surroundingLP[i] === 0 || !canInteract}
+                      aria-label={`Taka stakt par af ${atomLabel(i)} (ytri)`}
+                      className={`${STEP_BTN} bg-warm-200 hover:bg-warm-300 text-warm-700`}
+                    >
+                      −
+                    </button>
+                    <span className="w-6 text-center font-mono font-bold">{surroundingLP[i]}</span>
+                    <button
+                      onClick={() => adjustLP(i, 1)}
+                      disabled={remaining < 2 || !canInteract}
+                      aria-label={`Bæta stöku pari við ${atomLabel(i)} (ytri)`}
+                      className={`${STEP_BTN} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {!hasNonH && (
           <div className="text-xs text-warm-500 italic">
@@ -587,29 +620,32 @@ export function LewisDrawingCanvas({
         )}
       </div>
 
-      {/* Feedback, under the board and its controls: nothing the finger is using
-          moves when it opens or clears. A status region, and the group focused
-          after the check (P3). */}
+      {/* The verdict, under the board and its controls: nothing the finger is using moves
+          when it opens or clears. The group focused after the check (P3); the panel prints
+          `Rangt` itself, and the reason is what the drawing breaks, by the rules. It never
+          gives the structure: the key is opened on request, after two misses. */}
       {wrongShown && (
         <div
           ref={wrongRef}
-          role="status"
+          role="group"
           tabIndex={-1}
-          aria-labelledby="lewis-l2-wrong"
-          className="bg-red-50 border border-red-200 rounded-xl p-4 phone:p-3 focus:outline-none"
+          aria-label="Niðurstaða"
+          className="focus:outline-none"
         >
-          <div id="lewis-l2-wrong" className="font-bold text-red-800 mb-2 phone:mb-1">
-            Ekki alveg rétt — prófaðu aftur!
-          </div>
-          <ul className="text-sm text-red-800 space-y-1 list-disc pl-5">
-            {feedback.messages.map((m, i) => (
-              <li key={i}>{m}</li>
-            ))}
-          </ul>
+          <FeedbackPanel
+            feedback={{ isCorrect: false, explanation: feedback.messages.join('\n') }}
+            config={{
+              showExplanation: true,
+              showMisconceptions: false,
+              showRelatedConcepts: false,
+              showNextSteps: false,
+            }}
+          />
           {misses >= MISSES_BEFORE_SOLUTION && !solutionShown && (
             <button
+              type="button"
               onClick={showSolution}
-              className="mt-3 phone:mt-2 text-sm font-medium text-red-800 underline pointer-coarse:min-h-11"
+              className="mt-3 phone:mt-2 w-full rounded-xl bg-warm-200 hover:bg-warm-300 px-3 py-2 font-bold text-warm-800 transition-colors pointer-coarse:min-h-11"
             >
               Sýna lausn
             </button>
@@ -665,23 +701,45 @@ export function LewisDrawingCanvas({
           status={<span className="whitespace-nowrap">Eftir: {remaining}</span>}
           pinnedClassName="pin:flex pin:items-center pin:gap-3"
         >
-          <div className="flex gap-3 flex-1 min-w-0">
+          <div ref={actionsRef} className="flex gap-3 flex-1 min-w-0">
             <button
+              type="button"
               onClick={reset}
-              className="px-4 py-3 phone:py-2 pointer-coarse:min-h-11 rounded-xl bg-warm-200 hover:bg-warm-300 text-warm-700 font-medium transition-colors"
+              className="px-4 py-3 pointer-coarse:min-h-11 rounded-xl bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold transition-colors"
             >
               Hreinsa
             </button>
-            <button
-              onClick={handleSubmit}
-              disabled={bonds.every((b) => b === 'none')}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:bg-warm-300 text-white font-bold py-3 phone:py-2 pointer-coarse:min-h-11 rounded-xl transition-colors"
-            >
+            <ActionButton onClick={handleSubmit} disabled={bonds.every((b) => b === 'none')}>
               Athuga
-            </button>
+            </ActionButton>
+            {secondary}
           </div>
         </PinnedActions>
       )}
+      {below}
+    </>
+  );
+
+  // A laptop: the board | its controls, the verdict and the action row, so Athuga is on
+  // screen with the board (docs/game-ux-standard.md). The controls are one column of their
+  // own there: with the verdict and the opened solution both showing they are five blocks,
+  // and a board spanning a fixed number of rows let the last one drop under the board.
+  if (wide) {
+    return (
+      <div className="grid grid-cols-2 gap-x-6 items-start">
+        {/* The board stays on screen while a long list of what to fix, or the solution,
+            scrolls beside it: the list is read against the drawing. */}
+        <div className="sticky top-4">{board}</div>
+        <div className="flex flex-col gap-3">{controls}</div>
+      </div>
+    );
+  }
+  return (
+    // A phone on its side: the board | the lone pairs, the verdict and the actions, so the
+    // board can be large enough to tap and the controls sit beside it.
+    <div className="space-y-4 phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:gap-y-3 phone-land:items-start phone-land:space-y-0">
+      {board}
+      {controls}
     </div>
   );
 }

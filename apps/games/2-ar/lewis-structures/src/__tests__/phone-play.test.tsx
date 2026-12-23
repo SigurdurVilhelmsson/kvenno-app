@@ -5,10 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE_QUERY } from '@shared/utils';
 
 import App from '../App';
-import { pastExample } from './past-example';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import { LEVEL3_ANSWERS, field, open, radios } from './playthrough';
 import { COMPACT_BOARD_QUERY, LewisDrawingCanvas } from '../components/LewisDrawingCanvas';
 
 /**
@@ -28,10 +25,10 @@ import { COMPACT_BOARD_QUERY, LewisDrawingCanvas } from '../components/LewisDraw
  *   focused.
  * - "Næsta …" brings the new item's top back when it has scrolled off — at any
  *   width, as the old helper did — and focuses its title.
- * - After a check, focus moves to the feedback, never to Næsta, and Næsta
- *   ignores a press within 400 ms of appearing, so neither a second Enter nor a
- *   second tap skips the feedback. On desktop the page moves only where the old
- *   helper moved it: a verdict that opened above the window.
+ * - After a check, focus moves to the verdict (the group named `Niðurstaða`),
+ *   never to Næsta, and Næsta ignores a press within 400 ms of appearing, so
+ *   neither a second Enter nor a second tap skips the feedback. The page moves,
+ *   at any width, only when the verdict or Næsta opened off the screen.
  *
  * jsdom has no layout, so every box is stubbed. Queries are scoped to each
  * rendered container, since the suite runs with retries.
@@ -221,8 +218,9 @@ describe('drawing board on a phone', () => {
     const { ui } = renderBoard();
     fireEvent.click(ui.getAllByRole('button', { name: /^Tengi 1 af 2/ })[0]);
     press(ui.getByRole('button', { name: 'Athuga' }));
-    expect(focused()?.getAttribute('role')).toBe('status');
-    expect(focused()?.textContent).toContain('Ekki alveg rétt');
+    expect(focused()?.getAttribute('role')).toBe('group');
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
+    expect(focused()?.textContent).toContain('Rangt');
     expect(ui.getByRole('button', { name: 'Athuga' })).toBeTruthy();
   });
 });
@@ -241,14 +239,14 @@ function drawWater(ui: ReturnType<typeof within>) {
 describe('Stig 2: a right drawing, then the next molecule', () => {
   it('focuses the verdict, drops a Næsta press within 400 ms, then focuses the next title', () => {
     phone();
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    const ui = within(container);
+    const { ui } = open(2);
     drawWater(ui);
     expect(focused()?.getAttribute('role')).toBe('group');
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
     expect(focused()?.textContent).toContain('Rétt!');
 
-    const next = ui.getByRole('button', { name: /Næsta sameind/ });
+    const next = ui.getByRole('button', { name: 'Næsta' });
+    expect(next).not.toBe(focused());
     clock += 150;
     fireEvent.click(next);
     expect(ui.getByText('Vatn (H₂O)')).toBeTruthy();
@@ -256,34 +254,30 @@ describe('Stig 2: a right drawing, then the next molecule', () => {
     clock += 400;
     top = -372;
     scrollBy.mockClear();
-    fireEvent.click(ui.getByRole('button', { name: /Næsta sameind/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     expect(ui.getByText('Ammóníak (NH₃)')).toBeTruthy();
     // The card's top was above the screen: it comes back to the top of it.
     expect(scrollBy).toHaveBeenCalledWith({ top: -372, behavior: 'smooth' });
     expect(focused()?.textContent).toBe('Ammóníak (NH₃)');
   });
 
-  it('on desktop brings back only what opened above the window, as before', () => {
+  it('on a laptop brings the verdict back when it opened above the window', () => {
+    const { ui } = open(2);
     top = -372;
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    // Closing the worked example brought the board's top back; this test is about Athuga.
-    scrollBy.mockClear();
-    const ui = within(container);
     drawWater(ui);
-    // the shorter result replaced the board, and its verdict opened above the window
+    // The shorter result replaced the board, and its verdict opened above the window: the
+    // title through Næsta comes back, 8 px under the top edge.
     expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenCalledWith({ top: -372, behavior: 'smooth' });
+    expect(scrollBy).toHaveBeenCalledWith({ top: -380, behavior: 'smooth' });
     expect(focused()?.textContent).toContain('Rétt!');
   });
 
-  it('on desktop leaves the page alone when everything is on screen', () => {
-    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    const ui = within(container);
+  it('on a laptop leaves the page alone when everything is on screen', () => {
+    const { ui } = open(2);
+    scrollBy.mockClear();
     drawWater(ui);
     clock += 500;
-    fireEvent.click(ui.getByRole('button', { name: /Næsta sameind/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     expect(scrollBy).not.toHaveBeenCalled();
     expect(focused()?.textContent).toBe('Ammóníak (NH₃)');
   });
@@ -291,93 +285,135 @@ describe('Stig 2: a right drawing, then the next molecule', () => {
 
 describe('Stig 1 feedback', () => {
   function answerFirst() {
-    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
-    fireEvent.change(ui.getByPlaceholderText('?'), { target: { value: '4' } });
-    const check = ui.getByRole('button', { name: 'Athuga svar' });
+    const { ui, container } = open(1);
+    scrollBy.mockClear();
+    fireEvent.change(field(container)!, { target: { value: '4' } });
+    const check = ui.getByRole('button', { name: 'Athuga' });
     press(check);
     return { ui, check };
   }
 
-  it('focuses the feedback, not Næsta, which is a different element', () => {
+  it('focuses the verdict, not Næsta, which is a different element', () => {
     const { ui, check } = answerFirst();
     expect(focused()?.getAttribute('role')).toBe('group');
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
     expect(focused()?.textContent).toMatch(/Rétt!/);
     expect(check.isConnected).toBe(false);
-    expect(ui.getByRole('button', { name: 'Næsta þraut' })).not.toBe(focused());
+    expect(ui.getByRole('button', { name: 'Næsta' })).not.toBe(focused());
   });
 
-  it('on desktop brings the verdict back when it opened above the window', () => {
+  it('on a laptop brings the verdict back when it opened above the window', () => {
     top = -253;
     answerFirst();
-    expect(scrollBy).toHaveBeenCalledWith({ top: -253, behavior: 'smooth' });
+    // The question through Næsta comes back, 8 px under the top edge.
+    expect(scrollBy).toHaveBeenCalledWith({ top: -261, behavior: 'smooth' });
   });
 
-  it('on desktop leaves the page alone when the verdict is on screen', () => {
+  it('on a laptop leaves the page alone when the verdict is on screen', () => {
     top = 300;
     answerFirst();
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('Enter in the count field checks the answer', () => {
-    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
-    const input = ui.getByPlaceholderText('?');
-    fireEvent.change(input, { target: { value: '4' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-    expect(ui.getByRole('button', { name: 'Næsta þraut' })).toBeTruthy();
+  it('"Reyna aftur" returns focus to the field, which keeps what was typed', () => {
+    const { ui, container } = open(1);
+    fireEvent.change(field(container)!, { target: { value: '5' } });
+    press(ui.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(ui.getByRole('button', { name: 'Reyna aftur' }));
+    expect(focused()).toBe(field(container));
+    expect(field(container)!.value).toBe('5');
+  });
+
+  it('Enter within 400 ms of "Reyna aftur" spends no try on the count just marked wrong', () => {
+    const { ui, container } = open(1);
+    fireEvent.change(field(container)!, { target: { value: '5' } });
+    press(ui.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(ui.getByRole('button', { name: 'Reyna aftur' }));
+
+    // The second Enter of a double press lands in the field, which keeps what was typed.
+    clock += 150;
+    fireEvent.keyDown(field(container)!, { key: 'Enter' });
+    press(ui.getByRole('button', { name: 'Athuga' }));
+    expect(ui.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+
+    clock += 400;
+    fireEvent.keyDown(field(container)!, { key: 'Enter' });
+    expect(ui.getByRole('group', { name: 'Niðurstaða' }).textContent).toMatch(/Rangt/);
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 });
 
 describe('Stig 3', () => {
+  const option = (container: HTMLElement, text: string) =>
+    radios(container).find((radio) => radio.textContent === text)!;
+
   /** Answer the first challenge and move on to the formal charge of O in H₂O. */
   function toChargeQuestion() {
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: 'FC = Gildisraf. - (óbundnar + ½ bundnar)' }));
-    press(ui.getByRole('button', { name: 'Athuga svar' }));
+    const level = open(3);
+    fireEvent.click(option(level.container, LEVEL3_ANSWERS[0]));
+    press(level.ui.getByRole('button', { name: 'Athuga' }));
     clock += 500;
-    fireEvent.click(ui.getByRole('button', { name: 'Næsta þraut' }));
-    return { container, ui };
+    fireEvent.click(level.ui.getByRole('button', { name: 'Næsta' }));
+    return level;
   }
 
-  it('sets short charge options side by side on a phone, and one per row after the check', () => {
+  it('sets the three signed charges side by side, before and after the check', () => {
     phone();
-    const { ui } = toChargeQuestion();
-    const options = () => ui.getByRole('button', { name: '+1' }).parentElement as HTMLElement;
-    expect(options().className).toContain('grid-cols-3');
-    fireEvent.click(ui.getByRole('button', { name: '0' }));
-    press(ui.getByRole('button', { name: 'Athuga svar' }));
-    expect(options().className).not.toContain('grid-cols-3');
+    const { ui, container } = toChargeQuestion();
+    const group = () => option(container, '+1').parentElement as HTMLElement;
+    expect(group().getAttribute('role')).toBe('radiogroup');
+    expect(group().className).toContain('grid-cols-3');
+    expect(
+      radios(container)
+        .map((radio) => radio.textContent)
+        .sort()
+    ).toEqual(['+1', '0', '−1']);
+    fireEvent.click(option(container, '0'));
+    press(ui.getByRole('button', { name: 'Athuga' }));
+    // The reason is in the verdict panel now, not inside the options, so they hold still.
+    expect(group().className).toContain('grid-cols-3');
     expect(focused()?.getAttribute('role')).toBe('group');
-    expect(focused()?.textContent).toMatch(/^Rétt!/);
+    expect(focused()?.textContent).toContain('Rétt!');
   });
 
-  it('keeps one option per row where there is room', () => {
-    const { ui } = toChargeQuestion();
-    const options = ui.getByRole('button', { name: '+1' }).parentElement as HTMLElement;
-    expect(options.className).not.toContain('grid-cols-3');
+  it('keeps one option per row where the options are sentences', () => {
+    const { container } = open(3);
+    expect(radios(container)[0].parentElement!.className).not.toContain('grid-cols-3');
+  });
+
+  it('a wrong choice is cleared by "Reyna aftur", and focus returns to the options', () => {
+    const { ui, container } = open(3);
+    const wrong = radios(container).find((radio) => radio.textContent !== LEVEL3_ANSWERS[0])!;
+    fireEvent.click(wrong);
+    press(ui.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(ui.getByRole('button', { name: 'Reyna aftur' }));
+    expect(radios(container).every((radio) => radio.getAttribute('aria-checked') === 'false')).toBe(
+      true
+    );
+    expect(focused()?.getAttribute('role')).toBe('radiogroup');
   });
 
   it('opening the hint focuses the hint, not <body>', () => {
     phone();
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    pastExample(container);
-    press(within(container).getByRole('button', { name: 'Sýna vísbendingu' }));
+    const { ui } = open(3);
+    press(ui.getByRole('button', { name: 'Vísbending' }));
     expect(focused()).not.toBe(document.body);
     expect(focused()?.textContent?.startsWith('Vísbending:')).toBe(true);
   });
 });
 
 describe('opening a level and coming back', () => {
-  it('starts the level at the top of the page, with its title focused', () => {
+  it('starts the level at the top of the page, with its name focused', () => {
     const { container } = render(<App />);
     expect(scrollTo).not.toHaveBeenCalled();
     fireEvent.click(within(container).getByRole('button', { name: /Stig 3/ }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    // The level opens on its worked example (teach before test), so its heading.
-    expect(focused()?.textContent).toBe('Dæmi á undan: koldíoxíð');
+    // Every section screen opens with the bar that names it (docs/game-ux-standard.md).
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Stig 3: Formleg hleðsla og vokmyndir');
   });
 
   it('back on the menu, focuses the first level not yet done', () => {

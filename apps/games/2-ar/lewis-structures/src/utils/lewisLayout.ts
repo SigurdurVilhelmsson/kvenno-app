@@ -78,13 +78,17 @@ export const LEWIS_SIZES = {
   symbolSize: 26,
 } as const;
 
-/** The book's pen colours: ink for symbols and bonds, one colour for every lone pair. */
+/**
+ * The book's pen colours: ink for symbols and bonds, one colour for every lone pair.
+ * `error` marks what differs from the opened solution, in the amber of the solution's own
+ * box: red and green belong to the verdict panel alone (docs/game-ux-standard.md).
+ */
 export const LEWIS_COLORS = {
   ink: '#1f2937',
   bond: '#374151',
   pair: '#0f766e',
   placeholder: '#d1d5db',
-  error: '#dc2626',
+  error: '#b45309',
 } as const;
 
 const DEG = Math.PI / 180;

@@ -124,13 +124,14 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/lewis-structures/src/components/LewisDrawingCanvas.tsx',
     component: 'PinnedActions',
     measured:
-      'Stig 2 drawing board, re-measured 2026-09-30 after the one-renderer change: the compact ' +
-      'board now crops to the room the molecule can take, so a flat molecule gets a shorter ' +
-      'board (127-269 px tall at 360x640, where every molecule had 269). Touch, all nine ' +
-      'molecules: the title to the last lone-pair row is 325-847 px at 360x640, 338-829 at ' +
-      '390x664 and 331-808 at 375x548, so for PCl5 and SF6 the board and Athuga are never on ' +
-      'screen together without the pin, at any of the three. No text input. The bar holds ' +
-      'Hreinsa | Athuga with the electrons left as status, and leaves with the board once the ' +
+      'Stig 2 drawing board, re-measured 2026-12-22 after the move onto the one interface, in ' +
+      'the wider font CI draws system-ui with. The compact board crops to the room the ' +
+      'molecule can take (130-269 px tall at 360x640). Touch, all nine molecules: the title ' +
+      'to the last lone-pair row is 328-847 px at 360x640, 341-829 at 390x664 and 335-808 at ' +
+      '375x548, so for PCl5 and SF6 the board and Athuga are never on screen together ' +
+      'without the pin, at any of the three. No text input. The bar holds Hreinsa | Athuga ' +
+      'with the electrons left as status (Vísbending has a row of its own under the lone ' +
+      'pairs), and leaves with the board once the ' +
       "drawing is right, so it never sits over the result; a wrong drawing's list opens above it.",
   },
 ];

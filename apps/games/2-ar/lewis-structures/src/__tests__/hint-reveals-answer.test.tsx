@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { playLevel1 } from './play-level1';
-import { HINT_GAVE_ANSWER, Level1 } from '../components/Level1';
+import { openTiers, playLevel1 } from './playthrough';
+import { HINT_GAVE_ANSWER } from '../components/Level1';
 
 /**
  * REVIEW-QUEUE C3 (2026-10-23): a hint that states the answer counts as a revealed answer.
@@ -16,21 +16,25 @@ clockPastNextGuard();
 
 describe('Lewis Stig 1, a hint that gives the answer', () => {
   it('counts no answer given after the worked solution', () => {
-    expect(playLevel1(4)).toHaveBeenCalledWith(0, 8);
+    const run = playLevel1('correct', { before: (section) => openTiers(section, 4) });
+    expect([run.correct, run.total]).toEqual([0, 8]);
+    // Said under every `Rétt!`, in the verdict panel, naming the tier that gave it.
+    run.verdicts.forEach(([verdict], index) => {
+      expect(verdict).toContain('Rétt!');
+      expect(verdict).toContain(HINT_GAVE_ANSWER[index === 1 || index === 6 ? 3 : 4]);
+    });
   });
 
   it('counts the two answers the third tier states as revealed too', () => {
-    expect(playLevel1(3)).toHaveBeenCalledWith(6, 8);
+    const run = playLevel1('correct', { before: (section) => openTiers(section, 3) });
+    expect([run.correct, run.total]).toEqual([6, 8]);
+    const told = run.verdicts.map(([verdict]) => verdict.includes(HINT_GAVE_ANSWER[3]));
+    expect(told).toEqual([false, true, false, false, false, false, true, false]);
   });
 
-  it('says so beside the right answer', () => {
-    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
-    for (let tier = 1; tier <= 4; tier++) {
-      fireEvent.click(ui.getByRole('button', { name: new RegExp(`Vísbending ${tier}/4`) }));
-    }
-    fireEvent.change(ui.getByPlaceholderText('?'), { target: { value: '4' } });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-    expect(container.textContent).toContain(HINT_GAVE_ANSWER[4]);
+  it('counts a wrong first answer put right with the worked solution open as revealed too', () => {
+    // The second try is free, but not an answer read off the hint.
+    const run = playLevel1('second', { before: (section) => openTiers(section, 4) });
+    expect([run.correct, run.total]).toEqual([0, 8]);
   });
 });
