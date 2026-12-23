@@ -23,7 +23,7 @@ export const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
   intro,
 }) => {
   return (
-    <div className="bg-white rounded-lg p-3 sm:p-4 shadow-md border-2 border-warm-200 phone:p-2">
+    <div>
       <h3 className="text-lg font-bold text-warm-800 mb-3 phone:text-base phone:mb-2">
         Veldu litvísi
       </h3>
@@ -33,12 +33,13 @@ export const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
         {indicators.map((indicator) => (
           <button
             key={indicator.id}
+            type="button"
             onClick={() => onSelect(indicator.id)}
             disabled={disabled}
             aria-pressed={selectedIndicator === indicator.id}
-            className={`p-3 phone:p-2 rounded-lg border-2 text-left transition-all ${
+            className={`p-3 lg:py-2 phone:p-2 rounded-lg border-2 text-left transition-all ${
               selectedIndicator === indicator.id
-                ? 'border-orange-500 bg-orange-50 shadow-md'
+                ? 'border-kvenno-orange bg-orange-50'
                 : 'border-warm-300 bg-white hover:border-warm-400 hover:bg-warm-50'
             } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >

@@ -60,7 +60,7 @@ describe('Nærmynd', () => {
       expect(label).toContain(`${d.Na} Na⁺`);
       expect(Boolean(screen.queryByText('Ýkt:'))).toBe(Boolean(step.note));
       expectNoDecimalPoint(step.title);
-      fireEvent.click(screen.getByRole('button', { name: 'Næsta skref →' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     });
   });
 
@@ -84,7 +84,7 @@ describe('Nærmynd', () => {
   it('focuses each new scene title', async () => {
     render(<Naermynd onBack={() => {}} />);
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: 'Næsta skref →' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     await settle();
     expect(document.activeElement?.textContent).toBe(`2. ${STEPS[1].title}`);
   });

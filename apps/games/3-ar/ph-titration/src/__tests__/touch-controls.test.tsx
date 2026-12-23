@@ -1,51 +1,48 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
-import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { stockMolarity } from './level2-driver';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import {
+  answerField,
+  button,
+  chooseIndicator,
+  indicatorCard,
+  openLevel2,
+  openLevel3,
+  press,
+  recordEndpoint,
+  stubBrowser,
+  type3,
+  verdict,
+} from './play';
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 // The mobile pass changed how Level 2 is driven by touch: the hold-to-pour
 // button moved from mouse + touch handlers (with no touchcancel, so a hold the
 // browser cancelled poured on to 60 mL) to pointer events. These drive the
 // real component.
 
-// InteractiveGraph draws to a canvas and both graphs watch their size; jsdom
-// implements neither.
-beforeAll(() => {
-  // Wider than a phone the level scrolls too (the bench, the result), and jsdom has no
-  // scrollBy.
-  window.scrollBy = (() => {}) as never;
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as never;
-});
+beforeAll(stubBrowser);
+
+beforeEach(() => vi.useFakeTimers());
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
 
-/** Renders Stig 2 with the litvísir chosen, so the pour controls are out. */
-function renderLevel2() {
-  const view = render(
-    <Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />
-  );
-  fireEvent.click(screen.getByRole('button', { name: /^Fenólftalín/ }));
-  fireEvent.click(screen.getByRole('button', { name: /Staðfesta val/ }));
-  const volume = () =>
-    Number(view.container.querySelector('[data-burette-ml]')!.getAttribute('data-burette-ml'));
-  return { volume };
+const volume = () =>
+  Number(document.querySelector('[data-burette-ml]')!.getAttribute('data-burette-ml'));
+
+/** Stig 2 with a litvísir in the flask, so the pour controls are out. */
+function openAtBurette() {
+  openLevel2();
+  chooseIndicator('phenolphthalein');
 }
 
 describe('ph-titration level 2 hold-to-pour', () => {
   it('pours while the pointer is down and stops when it is released', () => {
-    vi.useFakeTimers();
-    const { volume } = renderLevel2();
+    openAtBurette();
     const hold = screen.getByRole('button', { name: /Halda inni/ });
 
     fireEvent.pointerDown(hold);
@@ -59,13 +56,11 @@ describe('ph-titration level 2 hold-to-pour', () => {
   });
 
   it('stops pouring when the browser cancels the touch', () => {
-    vi.useFakeTimers();
-    const { volume } = renderLevel2();
+    openAtBurette();
     const hold = screen.getByRole('button', { name: /Halda inni/ });
 
     fireEvent.pointerDown(hold);
     act(() => vi.advanceTimersByTime(500));
-    // A scroll or a long-press menu cancels a touch without ever ending it.
     fireEvent.pointerCancel(hold);
     const poured = volume();
     act(() => vi.advanceTimersByTime(2000));
@@ -73,19 +68,64 @@ describe('ph-titration level 2 hold-to-pour', () => {
     expect(poured).toBeLessThan(60);
   });
 
+  it('stops pouring when the endpoint is recorded with the button still held', () => {
+    openAtBurette();
+    const hold = screen.getByRole('button', { name: /Halda inni/ });
+    fireEvent.pointerDown(hold);
+    act(() => vi.advanceTimersByTime(500));
+    recordEndpoint();
+    const poured = volume();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(volume()).toBe(poured);
+  });
+
   it('pours nothing before the litvísir is in', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
+    openLevel2();
     expect(screen.queryByRole('button', { name: /Halda inni/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Bæta við/ })).toBeNull();
-    expect(
-      (screen.getByRole('button', { name: /Staðfesta val/ }) as HTMLButtonElement).disabled
-    ).toBe(true);
+    expect((button('Setja litvísinn í flöskuna') as HTMLButtonElement).disabled).toBe(true);
+    // And nothing is checked there: the bench has no Athuga until the calculation.
+    expect(button('Athuga')).toBeNull();
+  });
+
+  it('records no endpoint before anything is poured', () => {
+    openAtBurette();
+    expect((button('Skrá endapunkt') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Bæta við 0,05 mL títrants' }));
+    expect((button('Skrá endapunkt') as HTMLButtonElement).disabled).toBe(false);
+  });
+});
+
+describe('ph-titration level 2 pour buttons', () => {
+  it('are named for what they add, and the bench buttons are marked as bench actions', () => {
+    openAtBurette();
+    for (const name of [
+      'Bæta við 0,05 mL títrants',
+      'Bæta við 1 mL títrants',
+      'Bæta við 5 mL títrants',
+      'Halda inni til að hella títranti samfellt',
+    ]) {
+      expect(button(name), name).toBeTruthy();
+    }
+    expect(button('Skrá endapunkt')!.hasAttribute('data-lab-action')).toBe(true);
+  });
+
+  it('ignore a second tap that lands on "Skrá endapunkt" as it comes in', () => {
+    openLevel2();
+    fireEvent.click(indicatorCard('phenolphthalein'));
+    // The tap that puts the litvísir in, and its double, which lands where the
+    // pour controls open.
+    fireEvent.click(button('Setja litvísinn í flöskuna')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Bæta við 5 mL títrants' }));
+    fireEvent.click(button('Skrá endapunkt')!);
+    expect(button('Skrá endapunkt')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Styrkur/)).toBeNull();
   });
 });
 
 describe('ph-titration level 2 indicator step on a phone', () => {
   // At 320 px and in landscape the list of litvísar is taller than the
-  // screen, so "Staðfesta val" under it is brought up once one is picked. The
+  // screen, so the button under it is brought up once one is picked. The
   // scroll goes through the shared helper (`@shared/utils`), which moves the
   // page with window.scrollBy.
   const realRect = HTMLElement.prototype.getBoundingClientRect;
@@ -110,14 +150,12 @@ describe('ph-titration level 2 indicator step on a phone', () => {
     window.scrollBy = realScrollBy;
   });
 
-  it('brings the confirm button up when it is below the screen', () => {
-    vi.useFakeTimers();
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
-    act(() => vi.advanceTimersByTime(400));
+  it('brings the button under the list up when it is below the screen', () => {
+    openLevel2();
     scrolled.mockClear();
 
     HTMLElement.prototype.getBoundingClientRect = () => ({ top: 1950, bottom: 2000 }) as DOMRect;
-    fireEvent.click(screen.getByRole('button', { name: /^Fenólftalín/ }));
+    fireEvent.click(indicatorCard('phenolphthalein'));
     act(() => vi.advanceTimersByTime(100));
 
     expect(scrolled).toHaveBeenCalled();
@@ -126,14 +164,21 @@ describe('ph-titration level 2 indicator step on a phone', () => {
 
 describe('ph-titration level 3 answer field', () => {
   it('opens the decimal keypad and reads the Icelandic decimal comma', () => {
-    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
-    const field = screen.getByLabelText(/Svar/) as HTMLInputElement;
+    openLevel3();
+    const field = answerField();
     expect(field.type).toBe('text');
     expect(field.inputMode).toBe('decimal');
 
-    // Challenge 1's answer is 0.13 M.
-    fireEvent.change(field, { target: { value: '0,13' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
-    expect(screen.getByText(/✓ Rétt!/)).toBeTruthy();
+    // Problem 1's answer is 0,13 M.
+    expect(LEVEL3_CHALLENGES[0].correctAnswer).toBe(0.13);
+    type3('0,13');
+    press('Athuga');
+    expect(verdict()).toBe(true);
+  });
+
+  it('labels the field with the unit asked for', () => {
+    openLevel3();
+    const [first] = LEVEL3_CHALLENGES;
+    expect(screen.getByLabelText(`Svar (${first.unit}):`)).toBe(answerField());
   });
 });
