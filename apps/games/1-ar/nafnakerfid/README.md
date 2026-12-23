@@ -215,10 +215,10 @@ Siggi ruled both on 2026-12-23, each the book's word, and `icelandic-text.test.t
   and one wrong option with its reason said the other word, 17 times in all: `Í flokki 1
 (alkalímálmar)`, `(flokkar 1–12, nema vetni)`, `Járn er í flokki 2`. Both words are masculine, so
   only the noun moved. The reason for that wrong option said the group's number in one word built on
-  the old noun; it now reads `númer flokksins er ekki í nöfnum efna`, which coins nothing. The other
-  word stays where it is an ordinary one, a group of atoms that makes a polyatomic ion (Stig 2's
-  type step, two of Stig 3's slip sentences), so the test bans it only before a group's number or
-  joined to `númer`.
+  the old noun; it now reads `flokksnúmer er ekki í nöfnum efna`, the book's word (four times in its
+  passages on ion charges; neuter, `flokksnúmerið`, `flokksnúmerinu`). The other word stays where it
+  is an ordinary one, a group of atoms that makes a polyatomic ion (Stig 2's type step, two of Stig
+  3's slip sentences), so the test bans it only before a group's number or joined to `númer`.
 - **A hydrocarbon is `vetniskolefni`.** Methane's line read as the simplest carbohydrate; it is now
   `Einfaldasta vetniskolefnið`. The book keeps the shorter word for carbohydrates, and the game
   names none, so the test bans that word here outright. Narrow it before a sugar joins the

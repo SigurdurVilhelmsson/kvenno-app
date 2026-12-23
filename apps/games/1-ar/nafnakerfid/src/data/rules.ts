@@ -226,7 +226,7 @@ export const quizQuestions: QuizQuestion[] = [
       'Það eru tvö klóratóm':
         'Fjöldi atóma kemur ekki fram í nafni jónaefnis: CaCl₂ heitir kalsíumklóríð þótt klóratómin séu tvö.',
       'Járn er í flokki 2':
-        'Járn er hliðarmálmur í flokki 8, og númer flokksins er ekki í nöfnum efna.',
+        'Járn er hliðarmálmur í flokki 8, og flokksnúmer er ekki í nöfnum efna.',
       'Klór er tvígilt': 'Klóríðjónin hefur alltaf hleðsluna −1. Talan í sviganum á við járnið.',
     },
     hints: {
