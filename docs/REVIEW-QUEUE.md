@@ -2496,9 +2496,9 @@ undirhvolf fyrir undirhvolf.`
       it. Say if it should point at the option instead.
 - [ ] **The ticks stay for the second try, and so does a typed configuration**; a single choice
       (Stig 3, the practice) is cleared.
-- [ ] **Ruling out the first wrong choice on the second try** was considered and not built. With
-      four options a second try is then one in three by guessing, and it changes what a second try
-      measures. Say if it is wanted, for every game at once.
+- [x] **Ruling out the first wrong choice on the second try** is not wanted, in any game (Siggi,
+      2026-12-23, decision card: the four rules on tries stay as the games have them). Every
+      option stays for the second try. It was considered here and not built.
 - [ ] **Stig 3 still marks Cr and Cu `⚠️ Undantekning` above the question.** With a second try
       that mark and the first verdict (`… ein af undantekningunum`) say the same thing. Say whether
       the mark should wait for the verdict.
@@ -2564,9 +2564,9 @@ vísbendingu`), so it does not share a name with the level's own `Vísbending`, 
 - [ ] **A decimal oxidation number is a wrong answer and uses a try; an electron count that is
       not a whole number is asked for again and uses none.** Stig 1 has always marked `-1,5`
       wrong, and its field takes numbers only. Say if both should be asked for again.
-- [ ] **Stig 2 has no second try**, since each question has two options: a wrong pick shows the
-      answer and its reason at once. An option is now picked and then checked with `Athuga`, where
-      a tap used to grade it.
+- [x] **Stig 2 has no second try**, since each question has two options: a wrong pick shows the
+      answer and its reason at once (two options, one try: Siggi, 2026-12-23, decision card). An
+      option is picked and then checked with `Athuga`, where a tap used to grade it.
 - [ ] **Stig 3 is one run of 24 steps**, each with a second try, and its result is `N af 24
 rétt`. The balanced equation comes under the last verdict of step 4, right or wrong, where it
       was a fifth screen.
@@ -2653,8 +2653,8 @@ alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir same
 4 bundnar)` leaves one sum to do). The hint changes nothing in the count, as before. Stig 1
       does not count a right answer given after the hint tier that states it (C3); say whether
       Stig 3 should get the same rule or new hints.
-- [ ] **Stig 3's question with two options has no second try**: a wrong pick prints the answer
-      and its reason at once.
+- [x] **Stig 3's question with two options has no second try**: a wrong pick prints the answer
+      and its reason at once (two options, one try: Siggi, 2026-12-23, decision card).
 - [ ] **A typed count that is not a whole number is asked for again and uses no try** (`8,5`).
       Before, it was marked wrong.
 - [ ] **The screen `Öllum stigum lokið`, with its five lines under `Hvað lærðir þú?`, is gone**,
@@ -2723,9 +2723,10 @@ tvískautsvægin út í beygðri lögun?`, `C=O tengin eru skautuð, en lögunin
 - [ ] **Stig 2 is one run of 30 steps, each with `Athuga`, its own verdict and a second try.**
       Before, a step had one try. The count is still out of 30.
 - [ ] **A shape step with two options has one try** (BF₃, SF₆, XeF₄): a wrong pick prints the
-      answer at once. **CO₂'s shape step offers one option**, `Línuleg`, since two regions allow
-      no other shape, so it cannot be answered wrong and always counts. Say whether it should be
-      left out of the count, or get a second option.
+      answer at once. That part is ruled (two options, one try: Siggi, 2026-12-23, decision
+      card). Still open: **CO₂'s shape step offers one option**, `Línuleg`, since two regions
+      allow no other shape, so it cannot be answered wrong and always counts. Say whether it
+      should be left out of the count, or get a second option.
 - [ ] **The drawn molecule appears after a wrong shape too**, with the answer; before, a wrong
       shape moved on without it and the angle was asked of a molecule never shown.
 - [ ] **The written reason is still asked for, and still nothing reads it.** It comes after the
@@ -2922,8 +2923,9 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       drawn equation and its ΔH until the answer is out. The item asks what the rule does, so the
       tool can show the answer's number on items 2 and 3. It did before too; say if it should
       wait until the answer is out, which would leave it for after the verdict only.
-- [ ] **Stig 1's first item has two options,** so it has no second try and a wrong pick prints the
-      answer at once, as the standard says. A third option would give it one.
+- [x] **Stig 1's first item has two options,** so it has no second try and a wrong pick prints the
+      answer at once, as the standard says (two options, one try: Siggi, 2026-12-23, decision
+      card).
 - [ ] **What left the menu:** the box `Hvað er lögmál Hess?` (its three sentences are on Stig 1's
       teaching page) and the closing screen after the third level. Each level ends on its own
       result, and the menu says `N af 3 stigum lokið`.
