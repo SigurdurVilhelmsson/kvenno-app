@@ -20,12 +20,15 @@ export function Verdict({
   groupRef,
   right,
   reason,
+  reasonView,
   children,
   className = '',
 }: {
   groupRef?: Ref<HTMLDivElement>;
   right: boolean;
   reason: string;
+  /** `reason` laid out by the game (a unit kept on one line), in the same words. */
+  reasonView?: ReactNode;
   children?: ReactNode;
   className?: string;
 }) {
@@ -40,6 +43,7 @@ export function Verdict({
     >
       <FeedbackPanel
         feedback={{ isCorrect: right, explanation: reason }}
+        explanationView={reasonView}
         config={{ showExplanation: true }}
       />
       {children}

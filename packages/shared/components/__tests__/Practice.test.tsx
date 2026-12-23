@@ -12,6 +12,7 @@ import {
   SectionBar,
   choiceReason,
   usePracticeRun,
+  Verdict,
 } from '../Practice';
 
 /** Næsta and its neighbours drop a press within 400 ms of appearing; step past it. */
@@ -187,6 +188,34 @@ describe('PracticeActions', () => {
     expect((screen.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement).disabled).toBe(
       true
     );
+  });
+});
+
+describe('Verdict', () => {
+  it('prints the verdict and the reason in one group that can take focus', () => {
+    render(<Verdict right={false} reason="Keðjan endar í g Mg, ekki mol Mg." />);
+    const group = screen.getByRole('group', { name: 'Niðurstaða' });
+    expect(group.getAttribute('tabindex')).toBe('-1');
+    expect(group.textContent).toContain('Rangt');
+    expect(group.textContent).toContain('Keðjan endar í g Mg, ekki mol Mg.');
+  });
+
+  it("shows the game's layout of the reason in place of the plain string, once", () => {
+    render(
+      <Verdict
+        right
+        reason="Keðjan endar í mol Mg."
+        reasonView={
+          <>
+            Keðjan endar í <span data-unit>mol Mg</span>.
+          </>
+        }
+      />
+    );
+    const group = screen.getByRole('group', { name: 'Niðurstaða' });
+    expect(group.querySelector('[data-unit]')?.textContent).toBe('mol Mg');
+    // The words are the same, and they are printed once, not twice.
+    expect(group.textContent?.match(/Keðjan endar í mol Mg\./g)).toHaveLength(1);
   });
 });
 

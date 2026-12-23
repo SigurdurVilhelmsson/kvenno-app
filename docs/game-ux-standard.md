@@ -147,17 +147,28 @@ when it is right. A miss is a `Rangt` verdict that says which way it is off and 
 moves; the row keeps `Athuga` and has no `Reyna aftur`, since nothing was closed. Such a section
 cannot end wrong, so it ends `Lokið`.
 
+A board the student builds on (the chain of ratios in Einingakeðjan) stays live in the same way.
+`Athuga` runs what is on the board. A chain that reaches the target gets `Rétt!` and `Næsta`, with
+a grey `Prófa aðra leið` beside it that empties the board for the same problem. One that does not
+gets `Rangt` with the reason, and under it a question on what to repair: its options are checked
+with `Athuga`, a wrong one is told why and asked again with `Reyna aftur`, and a right one has
+`Áfram`, which brings the board back with the repair made. A set of such problems ends `Lokið`.
+
 An item with two steps (pick the substances, then balance them) commits each step with `Athuga` and
 gives each one second try. A step that must be right before the next opens has `Reyna aftur` and no
 `Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it. A typed
 step is the exception, since a number cannot be found by trying: its second wrong try prints the
 values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
 column; x in Sýrufastinn's Æfa, which the pH is then worked from; the first two of the three
-steps in Stuðpúðasmíði's Stig 2 and 3). A right step opens the next at
-once, with a line saying so (`Massasúlan er rétt.`). A step with two options cannot be won at the
-second try, since only one option is left: answered wrong, it is told why, `Reyna aftur` opens the
-way on, and the item is not counted. Where such a step is the whole item, it has one try and the
-answer comes with the verdict (Útfellingarhvörf's Beita).
+steps in Stuðpúðasmíði's Stig 2 and 3). A right step opens the next at once, with a line saying so
+(`Massasúlan er rétt.`).
+
+A step with two options has one try, since the other option is the answer and a second try would
+hand it over. It is checked once with `Athuga`, the verdict gives the reason, and answered wrong
+the item is not counted. What follows depends on the next step. Where it is worked from the choice,
+the student sets the choice right with `Reyna aftur` before it opens; otherwise it opens under the
+verdict (the direction and the five per cent question in Jafnvægisfastinn's Beita). Where such a
+step is the whole item, the answer comes with the verdict (Útfellingarhvörf's Beita).
 
 A typed number's first wrong verdict names the mistake where the number is one a known mistake
 makes (the square root left out, the minus forgotten, pOH given for pH), and the method otherwise.
@@ -167,13 +178,10 @@ a line under the field and uses no try (`EntryAlert`). `Verdict`, `VerdictDetail
 `useRetryFocus` in `Practice/StepParts.tsx` are the parts a stepped item is built from, and
 `useColumns` says when the problem stands beside the step being worked.
 
-A step with two options has no second try: the other option is the answer, so `Reyna aftur` would
-hand it over. It is checked once with `Athuga`, the verdict gives the reason, and the next step
-opens under it (the direction and the five per cent question in Jafnvægisfastinn's Beita). An item
-of several steps counts only when every step was right. It shows one verdict panel at a time: once
-a later step has been checked, the earlier step's reason stays as a plain blue line. On a phone a
-verdict that explains a table stands over the table, so the table is right above the field the
-next answer is typed in, and both are on screen with a keyboard up.
+An item of several steps counts only when every step was right. It shows one verdict panel at a
+time: once a later step has been checked, the earlier step's reason stays as a plain blue line. On
+a phone a verdict that explains a table stands over the table, so the table is right above the
+field the next answer is typed in, and both are on screen with a keyboard up.
 
 A section with several tasks (Jafnvægisfastinn's Æfa has four) is one run. The bar counts over all
 of its items, the task chips are grey and can be opened in any order, and there is one result
@@ -322,6 +330,7 @@ to the count.
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita, Hvers konar hvarf?      |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
+| `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
 | `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |

@@ -2927,6 +2927,77 @@ items and one prediction. Claude drafted every word.
       counts; the line that asks again is announced; the Mæliblað reads with its row and column
       heads.
 
+### C41. Einingakeðjan in sets, on the one interface (2026-12-22)
+
+The game's fifteen problems are now four sets, because the course reaches them at three times:
+`Æfa` and `Beita` for stoichiometry (3.6), `Keðjur með mólstyrk` for after solutions, and
+`Keðjur í títrun` for year 3. Every screen follows `docs/game-ux-standard.md`. Nothing is counted,
+as before: each set ends `Lokið`. Claude drafted every new word.
+
+**Wording to read**
+
+- [ ] **Two new problems** (`data/problems.ts`, L1 and L2): the salt to weigh for 250 mL of 0,100 M
+      NaCl in a `mæliflaska` (1,461 g), and the `PbI₂` that falls out when 25,0 mL of 0,100 M KI
+      meets `umframmagn` of Pb(NO₃)₂ (0,5763 g). Each has a scenario, a goal, a hint and a line on
+      why it matters. A2 now starts `Í bikarglasi eru 250 mL af 0,100 M NaOH-lausn.`
+- [ ] **The set with solutions**: its name `Keðjur með mólstyrk`, its opening page
+      `Mólstyrkur er líka hlutfall` (two paragraphs above the molarity lesson that was in Skilja),
+      and its card, which reads
+      `Fimm dæmi um efni í lausn. Taktu þau þegar þú hefur lært um mólstyrk.`
+- [ ] **The year-3 set's name**, `Keðjur í títrun`.
+- [ ] **The prediction in Æfa**: `Horfðu á keðjuna sem þú byggðir.`, then
+      `Hvaða eining stendur eftir þegar allt hefur styst út?`, and under the outcome
+      `Keðjan endar í …, eins og þú spáðir.` or `Þú spáðir …, en keðjan endar í ….`
+- [ ] **The outcome**: `Keðjan gengur upp. Allar einingar styttust út nema markið.`, the questions
+      `Hvað þarf að laga?` and `Hvað þarf að gera?`, and the grey buttons `Hreinsa keðjuna`,
+      `Sýna öll skrefin strax` and `Prófa aðra leið`.
+- [ ] **Kanna**: `Prófaðu þetta þrennt (2/3)` over the three things to try, and `Búið:` read out
+      before one that is done.
+- [ ] **Seven repair explanations lost their last clause** (`engine/chain.ts`), since each named
+      the repair that works and the student is now asked again. Gone are
+      `Keðjan þarf að lengjast.`, `Það snýr bara öfugt.`,
+      `Þetta hlutfall er ekki á stystu leiðinni að markinu.` and the like.
+
+**Rulings**
+
+- [ ] **Which problem is in which set.** `Æfa`: A1, A3, A4, A5. `Beita`: B1, B2, B4, B5.
+      `Keðjur með mólstyrk`: A2, L1, B3, L2, B8. `Keðjur í títrun`: B6, B7. B8 (BaSO₄ to MgSO₄)
+      has no molarity in it; it is last in the solutions set because the course teaches
+      gravimetric analysis there.
+- [ ] **Titration is not on the first-year menu** (your answer of 2026-12-22: a third-year
+      concept). The two problems open only at `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`,
+      which pH Títrun will link to when it is reworked. Until then nothing links to them.
+- [ ] **Molarity left Skilja.** Skilja teaches molar mass and density, which is all `Æfa` and
+      `Beita` use; molarity is taught on the opening page of its own set.
+- [ ] **Kanna's `Áfram` waits** until the three things on the page have been tried. It was live
+      from the start.
+- [ ] **A prediction and a repair are picked, then committed** (`Sjá hvað gerist`, `Athuga`). A tap
+      used to commit at once. A wrong repair is told why and asked again with `Reyna aftur`; a right
+      one has `Áfram`, which brings the board back with the repair made. Only `Æfa` asks for a
+      prediction, as before.
+- [ ] **An open hint stays open** while the chain is changed, and `Vísbending` leaves the row.
+- [ ] **What left the menu**: the heading `Fjórir áfangar`, the paragraph on what the student will
+      do and the `Þú lærir` list. Skilja and the opening page of the solutions set say it.
+- [ ] **The standard now has one rule for a step with two options** where it had two: one try, the
+      reason given, not counted when wrong; `Reyna aftur` only where the next step is worked from
+      the choice. No game changes by it. It also describes a board that stays live, as this one.
+- [ ] **The phone checks gained two things** (`e2e/`): a recorded path may load the game again
+      with a query string, and a loop may start part-way through an item (`midItem`). The interface
+      guard lists this game under `NOTHING_COUNTED`, since no screen of it reports a count.
+
+**Hand checks**
+
+- [ ] Play each set on a phone and on a school laptop. In the browser checks, at 360 by 640 and
+      390 by 664 the prediction and `Sjá hvað gerist`, the failed step with the repairs and
+      `Athuga`, and every verdict with the button after it are on screen without scrolling; at 1366
+      by 768 the worked solution stands beside its outcome and nothing scrolls after `Athuga`. All
+      fifteen problems play through to `Lokið` at 360 px with no sideways scroll.
+- [ ] **On the smallest phone (375 by 548) the repair's `Athuga` ends 20 px under the screen**,
+      since the verdict that says why the chain failed stays above the repairs. Say if the verdict
+      should scroll off instead.
+- [ ] **At 320 px `Sjá niðurstöður` breaks mid-word** beside `Prófa aðra leið` on a set's last
+      problem. The games are held to 360 px, where it is whole.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

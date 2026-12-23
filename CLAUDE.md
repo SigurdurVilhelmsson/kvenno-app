@@ -483,6 +483,12 @@ Mólvogin, a balance that counts moles (a weighing there is a lab action, so foc
 moved over in the order the courses teach them. A timed Keppnishamur and a Nærmynd take the same
 bar and buttons, and the standard says what each keeps.
 
+**`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
+three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
+solutions, and the two titration chains only at `?sett=titrun`, the address a third-year game
+links to (titration is third-year material; Siggi, 2026-12-22). No set is counted, so each ends
+`Lokið` and the guard lists the game under `NOTHING_COUNTED`. Its README has the table.
+
 ### Adding a new game
 
 1. Create `apps/games/[year]/[game-name]/` following existing game pattern
@@ -559,6 +565,9 @@ games were migrated; the design's Outcome section has the before→after per gam
   no pins on typed screens, landscape usable. **A `LoopCheck` names its elements by visible label
   and accessible name, so renaming a label a loop uses means updating the loop in the same
   change**, exactly as for the paths above. The checks live in `e2e/mobile-vertical-checks.ts`.
+  A path step `{ query: '?sett=titrun' }` loads the game again with that query string, for a
+  screen opened by its address, and a loop whose steps leave the screen part-way through an item
+  says `midItem`, which holds arrival to the prompt being on screen (2026-12-22).
 - **Desktop must not move.** `scripts/desktop-compare.mjs --base <base dist> --head dist` serves
   both builds and replays every recorded state and loop at 1280×800: geometry and full-page PNGs
   must be identical (a pixel off by at most 16/255 in every channel is anti-aliasing, noted and

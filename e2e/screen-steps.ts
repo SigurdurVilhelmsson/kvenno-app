@@ -30,6 +30,11 @@ export async function runStep(page: Page, step: ScreenStep): Promise<void> {
     await page.locator(step.fill[0]).first().fill(step.fill[1]);
   } else if ('press' in step) {
     await page.keyboard.press(step.press);
+  } else if ('query' in step) {
+    const url = new URL(page.url());
+    url.search = step.query;
+    await page.goto(url.toString());
+    await page.waitForLoadState('networkidle');
   } else {
     await page.waitForTimeout(step.wait);
   }

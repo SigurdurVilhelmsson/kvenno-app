@@ -96,6 +96,7 @@ function getSeverityIcon(severity: FeedbackSeverity): string {
  */
 export function FeedbackPanel({
   feedback,
+  explanationView,
   severity: severityProp,
   config: configProp,
   onDismiss,
@@ -214,7 +215,7 @@ export function FeedbackPanel({
                     animate-fadeIn
                   `}
                 >
-                  {feedback.explanation}
+                  {explanationView ?? feedback.explanation}
                 </div>
               )}
             </div>

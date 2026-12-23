@@ -1,9 +1,16 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { ActionButton, SectionBar } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
-import { focusTarget, isPhone, revealOnDesktop, revealSpan, useIsPhone } from '@shared/utils';
+import {
+  focusTarget,
+  isPhone,
+  revealOnDesktop,
+  revealSpan,
+  useArmedAfter,
+  useIsPhone,
+} from '@shared/utils';
 
-import { useBackButton } from './BackButton';
 import { ChainRow } from './ChainRow';
 import { PoolCard } from './RatioCard';
 import { UnitsDisplay } from './UnitsDisplay';
@@ -23,32 +30,66 @@ const START_LABEL = '5,00';
 
 const POOL_IDS = ['mm-Mg', 'avo-Mg', 'mm-MgO', 'jafna-Mg-MgO', 'metric-g-kg'];
 
-const THINGS_TO_TRY = [
-  'Settu mólmassa magnesíums í keðjuna og snúðu honum svo við. Hvor áttin lætur grömmin hverfa?',
-  'Prófaðu að setja mólmassa MgO beint á 5,00 g Mg. Hvers vegna styttist ekkert út, þótt báðar einingarnar heiti „g“?',
-  'Settu tvö hlutföll í röð og skoðaðu hvað stendur eftir á milli þeirra.',
+type Slot = { id: string; orientation: Orientation };
+
+/**
+ * The three things the page asks the student to try, each with the test that
+ * says the chain has done it. `flipped` is the card just turned over, if the
+ * change was a turn.
+ */
+const THINGS_TO_TRY: { text: string; done: (chain: Slot[], flipped?: string) => boolean }[] = [
+  {
+    text: 'Settu mólmassa magnesíums í keðjuna og snúðu honum svo við. Hvor áttin lætur grömmin hverfa?',
+    done: (_chain, flipped) => flipped === 'mm-Mg',
+  },
+  {
+    text: 'Prófaðu að setja mólmassa MgO beint á 5,00 g Mg. Hvers vegna styttist ekkert út, þótt báðar einingarnar heiti „g“?',
+    done: (chain) => chain[0]?.id === 'mm-MgO',
+  },
+  {
+    text: 'Settu tvö hlutföll í röð og skoðaðu hvað stendur eftir á milli þeirra.',
+    done: (chain) => chain.length >= 2,
+  },
 ];
 
 interface ExploreScreenProps {
+  /** `Áfram` was pressed: Skilja follows. */
   onComplete: () => void;
   onBack: () => void;
 }
 
 /**
- * A sandbox with no target and no right answer.
+ * Kanna: a sandbox with no target and no right answer.
  *
  * Nothing here is graded and nothing is blocked: a card that cancels nothing is
  * applied anyway and the resulting nonsense unit is displayed. Discovering that
  * `g Mg · g MgO` is not a unit anyone can use is the point of the screen.
+ *
+ * It is a page whose point is to try things (`docs/game-ux-standard.md`): each
+ * of its three suggestions is ticked once the chain has done it, a line where
+ * the button will stand says how many are left, and `Áfram` comes when all
+ * three have been tried. Its own controls are grey.
  */
 export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
   useEscapeKey(onBack);
-  const back = useBackButton(onBack);
   const phone = useIsPhone();
   const chainHeadingId = useId();
   const resultLabelId = useId();
 
-  const [slots, setSlots] = useState<{ id: string; orientation: Orientation }[]>([]);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [tried, setTried] = useState<boolean[]>(() => THINGS_TO_TRY.map(() => false));
+  const triedCount = tried.filter(Boolean).length;
+  const allTried = triedCount === THINGS_TO_TRY.length;
+
+  /** Every change to the chain goes through here, so what has been tried is noted once. */
+  const changeChain = (next: Slot[], flipped?: string) => {
+    setSlots(next);
+    setTried((before) => before.map((was, i) => was || THINGS_TO_TRY[i].done(next, flipped)));
+  };
+
+  // `Áfram` comes where the line stood. Nothing is under the finger there, but
+  // the card that earned it may be: a second tap must not carry on unread.
+  const armed = useArmedAfter(400, allTried);
 
   // Unlike the graded phases this keeps going through a step that cancels nothing.
   const steps = useMemo(() => {
@@ -105,14 +146,20 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
   const current = steps.length ? steps[steps.length - 1].after : START;
   const lastStep = steps.length ? steps[steps.length - 1] : null;
 
+  // A tick is teal, the colour of a teaching page: green is a verdict's.
   const thingsToTry = (
     <div className="rounded-xl border-2 border-sky-200 bg-sky-50 p-5 phone:mb-3 phone:p-3">
       <h3 className="font-semibold text-sky-900">Þrennt til að prófa</h3>
       <ul className="mt-2 space-y-2 text-sm text-sky-900 phone:space-y-1.5">
-        {THINGS_TO_TRY.map((item) => (
-          <li key={item} className="flex gap-2">
-            <span aria-hidden="true">•</span>
-            <span>{item}</span>
+        {THINGS_TO_TRY.map((item, i) => (
+          <li key={item.text} className="flex gap-2" data-tried={tried[i]}>
+            <span aria-hidden="true" className={tried[i] ? 'font-bold text-teal-700' : ''}>
+              {tried[i] ? '✓' : '•'}
+            </span>
+            <span>
+              {tried[i] && <span className="sr-only">Búið: </span>}
+              {item.text}
+            </span>
           </li>
         ))}
       </ul>
@@ -121,16 +168,10 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
 
   return (
     <div className="mx-auto max-w-4xl">
-      {back.above}
+      <SectionBar title="Kanna" onBack={onBack} />
 
       <div className="mb-5 rounded-xl bg-white p-5 shadow-sm phone:mb-3 phone:p-3">
-        {/* On a phone the back button shares this row (design P4). */}
-        <div className="phone:flex phone:items-center phone:gap-3">
-          {back.inRow}
-          <h2 className="text-xl font-bold text-warm-800 phone:min-w-0 phone:text-base">
-            Prófaðu þig áfram
-          </h2>
-        </div>
+        <h2 className="text-xl font-bold text-warm-800 phone:text-base">Prófaðu þig áfram</h2>
         <p className="mt-2 text-warm-700">
           Hér er ekkert rétt eða rangt svar og ekkert mark að stefna á. Þú ert með 5,00 g af
           magnesíum. Bættu hlutföllum við og fylgstu með hvað verður um einingarnar — líka þegar
@@ -170,14 +211,15 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
               ratio: orient(ratioById(slot.id), slot.orientation),
             }))}
             onFlip={(position) =>
-              setSlots((s) =>
-                s.map((entry, i) =>
+              changeChain(
+                slots.map((entry, i) =>
                   i === position ? { ...entry, orientation: flip(entry.orientation) } : entry
-                )
+                ),
+                slots[position]?.id
               )
             }
             onRemove={(position) => {
-              setSlots((s) => s.filter((_, i) => i !== position));
+              changeChain(slots.filter((_, i) => i !== position));
               focusChain();
             }}
           />
@@ -213,10 +255,10 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
               ref={clearRef}
               type="button"
               onClick={() => {
-                setSlots([]);
+                changeChain([]);
                 focusChain();
               }}
-              className="game-btn mt-3 rounded-lg border border-warm-300 px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 pointer-coarse:min-h-11 phone:mt-2"
+              className="mt-3 rounded-lg bg-warm-200 px-4 py-2 text-sm font-semibold text-warm-800 transition-colors hover:bg-warm-300 pointer-coarse:min-h-11 phone:mt-2"
             >
               Hreinsa keðjuna
             </button>
@@ -234,7 +276,7 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
                 key={id}
                 equivalence={ratioById(id)}
                 className="phone:flex-[1_1_9rem]"
-                onAdd={() => setSlots((s) => [...s, { id, orientation: 'forward' }])}
+                onAdd={() => changeChain([...slots, { id, orientation: 'forward' }])}
               />
             ))}
           </div>
@@ -243,13 +285,15 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
 
       {!phone && thingsToTry}
 
-      <button
-        type="button"
-        onClick={onComplete}
-        className="game-btn mt-6 w-full rounded-lg bg-kvenno-orange px-5 py-3 font-semibold text-white hover:bg-kvenno-orange-600 phone:mt-4"
-      >
-        Áfram
-      </button>
+      <div className="mt-6 flex phone:mt-4">
+        {allTried ? (
+          <ActionButton onClick={armed(onComplete)}>Áfram</ActionButton>
+        ) : (
+          <p role="status" className="w-full text-center text-sm text-warm-600">
+            Prófaðu þetta þrennt ({triedCount}/{THINGS_TO_TRY.length})
+          </p>
+        )}
+      </div>
     </div>
   );
 }

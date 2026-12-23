@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, it, expect } from 'vitest';
 
-import { problems, type Problem } from '../data/problems';
+import { problems, problemsForSet, SETS, type Problem, type SetId } from '../data/problems';
 import { allRatios, ratioById } from '../data/ratios';
 import { solveChain, type ChainSlot } from '../engine/chain';
 import {
@@ -138,6 +138,17 @@ describe('mass is conserved across every equation used', () => {
       ],
       [[2, 'Fe₂O₃']],
     ],
+    [
+      'Pb(NO₃)₂ + 2 KI → PbI₂ + 2 KNO₃',
+      [
+        [1, 'Pb(NO₃)₂'],
+        [2, 'KI'],
+      ],
+      [
+        [1, 'PbI₂'],
+        [2, 'KNO₃'],
+      ],
+    ],
   ];
 
   const total = (side: [number, string][]): number =>
@@ -262,13 +273,62 @@ describe('problem metadata', () => {
   });
 
   it('keeps practice problems shorter than apply problems', () => {
-    const aefa = problems.filter((p) => p.phase === 'aefa');
-    const beita = problems.filter((p) => p.phase === 'beita');
+    const aefa = problemsForSet('aefa');
+    const beita = problemsForSet('beita');
     expect(aefa.length).toBeGreaterThan(0);
     expect(beita.length).toBeGreaterThan(0);
     expect(Math.max(...aefa.map((p) => p.expectedSteps))).toBeLessThan(
       Math.min(...beita.map((p) => p.expectedSteps))
     );
+  });
+});
+
+describe('the sets the menu offers', () => {
+  const SET_IDS = Object.keys(SETS) as SetId[];
+  const usesMolarity = (problem: Problem) =>
+    problem.poolIds.some((id) => ratioById(id).kind === 'molstyrkur');
+
+  it('puts every problem in exactly one set', () => {
+    const placed = SET_IDS.flatMap((set) => SETS[set]);
+    expect([...placed].sort()).toEqual(problems.map((p) => p.id).sort());
+    expect(new Set(placed).size).toBe(placed.length);
+  });
+
+  it('keeps molarity out of Æfa and Beita, which come before the course reaches solutions', () => {
+    for (const set of ['aefa', 'beita'] as const) {
+      for (const problem of problemsForSet(set)) {
+        expect(usesMolarity(problem), `${problem.id} in ${set} has a molarity card`).toBe(false);
+        expect(problem.context, problem.id).not.toMatch(/\d M /);
+      }
+    }
+  });
+
+  it('gives the set with solutions the problems with a molarity, and the weighed precipitate last', () => {
+    const set = problemsForSet('lausnir');
+    // B8 weighs a precipitate and has no molarity card. It needs solutions and
+    // precipitation all the same, which the course reaches with molarity, so
+    // it closes this set rather than Beita.
+    expect(set.filter((p) => !usesMolarity(p)).map((p) => p.id)).toEqual(['B8']);
+    expect(set[set.length - 1].id).toBe('B8');
+  });
+
+  it('keeps titration, a third-year topic, in the set no first-year card opens', () => {
+    const titration = (problem: Problem) => /[Tt]ítr|búrett|endapunkt/.test(problem.context);
+    for (const problem of problemsForSet('titrun')) {
+      expect(titration(problem), problem.id).toBe(true);
+    }
+    for (const set of ['aefa', 'beita', 'lausnir'] as const) {
+      for (const problem of problemsForSet(set)) {
+        expect(titration(problem), `${problem.id} in ${set}`).toBe(false);
+      }
+    }
+  });
+
+  it('opens each set on its shortest chains', () => {
+    for (const set of SET_IDS) {
+      const steps = problemsForSet(set).map((p) => p.expectedSteps);
+      expect(steps[0], set).toBe(Math.min(...steps));
+    }
   });
 });
 

@@ -203,19 +203,12 @@ export function correctionPrompt(
     const removeIsShorter = withoutLast !== null && toGo !== null && withoutLast < toGo;
     const overshot = removeIsShorter && withoutLast === 0;
 
-    const whatIsWrong = !removeIsShorter
-      ? 'keðjan sé of stutt'
-      : overshot
-        ? 'keðjan sé einu hlutfalli of löng'
-        : 'síðasta hlutfallið leiði frá markinu';
-
+    // A repair that is not the right one says why it does not work and stops
+    // there: the student is asked again, so it must not name the one that does.
     let addStepExplanation = `Rétt. Þú ert kominn í ${here} og þarft ${missing} í viðbót til að komast í ${goal}.`;
-    let removeExplanation =
-      'Nei. Þá færirðu þig lengra frá markinu, ekki nær því. Keðjan þarf að lengjast.';
+    let removeExplanation = 'Nei. Þá færirðu þig lengra frá markinu, ekki nær því.';
     if (removeIsShorter) {
-      addStepExplanation = `Það gengi upp, en það er lengri leiðin. Þú ert kominn í ${here} og þarft ${missing} í viðbót til að komast í ${goal}, en án síðasta hlutfallsins ${
-        overshot ? `endar keðjan í ${goal}` : `þarftu aðeins ${ratioCount(withoutLast)}`
-      }.`;
+      addStepExplanation = `Það gengi upp, en það er lengri leiðin. Þú ert kominn í ${here} og þarft ${missing} í viðbót til að komast í ${goal}.`;
       removeExplanation = overshot
         ? `Rétt. Keðjan fór einu hlutfalli of langt. Án síðasta hlutfallsins endar hún í ${goal}.`
         : `Rétt. Síðasta hlutfallið leiddi þig frá markinu. Án þess ertu aftur í ${formatSignature(
@@ -223,7 +216,7 @@ export function correctionPrompt(
           )} og þarft aðeins ${ratioCount(withoutLast)} í viðbót til að komast í ${goal}.`;
     } else if (withoutLast === toGo) {
       removeExplanation =
-        'Nei. Þá vantar þig jafnmörg hlutföll og nú, svo það færir þig ekki nær markinu. Keðjan þarf að lengjast.';
+        'Nei. Þá vantar þig jafnmörg hlutföll og nú, svo það færir þig ekki nær markinu.';
     }
 
     return {
@@ -240,7 +233,8 @@ export function correctionPrompt(
           id: 'flip',
           label: 'Snúa síðasta hlutfallinu við',
           correct: false,
-          explanation: `Nei. Ef þú snýrð því við hættir það að styttast út — þá stendur eining eftir sem á ekki að vera þar. Vandinn er ekki að hlutfall snúi öfugt heldur að ${whatIsWrong}.`,
+          explanation:
+            'Nei. Ef þú snýrð því við hættir það að styttast út — þá stendur eining eftir sem á ekki að vera þar. Vandinn er ekki að hlutfall snúi öfugt.',
         },
         {
           id: 'remove',
@@ -271,14 +265,14 @@ export function correctionPrompt(
 
     let flipExplanation = `Rétt. Til að ${currentUnit} styttist út þarf sú eining að standa í nefnaranum. Eftir að hlutfallinu er snúið við gerir hún það.`;
     let removeExplanation =
-      'Hlutfallið sjálft er rétt valið — það tengir einmitt þær tvær einingar sem þú þarft. Það snýr bara öfugt.';
+      'Hlutfallið sjálft er rétt valið — það tengir einmitt þær tvær einingar sem þú þarft.';
     let addStepExplanation =
-      'Þú þarft ekkert millistig hér. Hlutfallið sem þú valdir nær beint á milli — það snýr bara öfugt.';
+      'Þú þarft ekkert millistig hér. Hlutfallið sem þú valdir nær beint á milli.';
     if (alreadyThere) {
       flipExplanation = `Þá styttist ${currentUnit} út, en keðjan var þegar komin í mark, og þú lendir aftur í ${landsIn}.`;
       removeExplanation = `Rétt. Keðjan var þegar komin í ${goal}, svo þetta hlutfall á ekki heima í henni.`;
     } else if (!flipIsOnRoute) {
-      flipExplanation = `Þá styttist ${currentUnit} út, en þú lendir í ${landsIn}, sem er ekki nær ${goal} en ${currentUnit}. Þetta hlutfall er ekki á stystu leiðinni að markinu.`;
+      flipExplanation = `Þá styttist ${currentUnit} út, en þú lendir í ${landsIn}, sem er ekki nær ${goal} en ${currentUnit}.`;
       removeExplanation = `Rétt. Jafnvel rétt snúið færir þetta hlutfall þig ekki nær markinu. Veldu annað: frá ${currentUnit} þarftu ${ratioCount(toGo)} til að komast í ${goal}.`;
     }
     if (!flipIsOnRoute) {

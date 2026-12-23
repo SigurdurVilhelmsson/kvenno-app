@@ -330,6 +330,19 @@ async function checkArrival(page: Page, where: string, settle = 0): Promise<void
   expect(a.onBody, `On arrival focus is on <body> — ${where}`).toBe(false);
 }
 
+/**
+ * §6.2.1 for a loop whose steps leave the screen part-way through an item
+ * (`midItem`): the item's start is above the screen by then, so what must be on
+ * screen is the question the steps brought up, with focus somewhere.
+ */
+async function checkMidItemArrival(page: Page, loop: LoopCheck, where: string): Promise<void> {
+  expect(
+    await pollVisible(locate(page, loop.prompt), 2000),
+    `On arrival the question ${describeSpec(loop.prompt)} is not on screen — ${where}`
+  ).toBe(true);
+  await expectFocusOffBody(page, 'On arrival', where);
+}
+
 /** §6.2.2: the action within `max` manual scrolls; a pinned bar is sticky and on screen at the top. */
 async function checkActionReachable(
   page: Page,
@@ -487,7 +500,7 @@ async function expectFocusOffBody(page: Page, after: string, where: string, ms =
 /**
  * Taps `spec` as a student would, once its 400 ms double-tap guard has passed:
  * 450 ms after it is on the page, since it may appear late (einingakedjan's
- * Næsta dæmi follows the worked solution's 600 ms settle).
+ * Næsta follows the worked solution's 600 ms settle).
  */
 async function tapWhenArmed(page: Page, spec: LocatorSpec, touch: boolean): Promise<void> {
   await locate(page, spec).waitFor({ state: 'attached', timeout: SHORT });
@@ -729,7 +742,8 @@ export function describeVerticalLoops(screens: Record<string, GameScreen[]>): vo
               const pin = isPinViewport(vp) && !loop.typed;
               await open(page, url);
               await replay(page, screen.steps, where);
-              await checkArrival(page, where);
+              if (loop.midItem) await checkMidItemArrival(page, loop, where);
+              else await checkArrival(page, where);
               const max =
                 name === 'landscape'
                   ? (loop.landscapeScrollsToAction ?? 3)
