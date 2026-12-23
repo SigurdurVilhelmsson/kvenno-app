@@ -1661,7 +1661,9 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
 - [ ] **Left as it was:** on the smallest phone (375 by 548) questions 5 and 7 of Stig 1 open
       with `Athuga` just under the screen, and a long last verdict in Stig 1 or Stig 3 leaves
       `Næsta` under it; one short scroll reaches both. On a phone on its side Stig 1's last
-      verdict is taller than the screen.
+      verdict is taller than the screen. On a 1366 by 768 laptop Stig 2 opens with the fourth
+      litvísir and `Setja litvísinn í flöskuna` under the window; picking a litvísir brings the
+      button on screen.
 - [ ] **Hand checks.** Play Stig 1, two titrations of Stig 2 (one with a litvísir that does not
       suit, one stopped past the endpoint) and four Stig 3 problems on a phone, on a phone on its
       side and on a school laptop. In the browser checks at 360 by 640 and 390 by 664, in both
