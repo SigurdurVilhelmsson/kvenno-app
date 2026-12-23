@@ -8,6 +8,8 @@ import type {
   ContainerConfig,
 } from '@shared/components';
 
+import { FAVOUR, OPPOSE } from './TugOfWar';
+
 interface EntropyVisualizationProps {
   deltaS: number;
 }
@@ -148,7 +150,7 @@ export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
   const afterContainer: ContainerConfig = useMemo(
     () => ({
       ...baseContainer,
-      borderColor: isIncreasing ? '#22c55e' : '#f59e0b',
+      borderColor: isIncreasing ? FAVOUR : OPPOSE,
     }),
     [baseContainer, isIncreasing]
   );
@@ -235,7 +237,7 @@ export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
       {/* Label */}
       <div
         className={`text-center text-xs font-semibold mt-2 ${
-          isIncreasing ? 'text-green-600' : 'text-amber-600'
+          isIncreasing ? 'text-teal-700' : 'text-amber-700'
         }`}
       >
         {isIncreasing ? '↑ Fleiri örástönd (ΔS > 0)' : '↓ Færri örástönd (ΔS < 0)'}

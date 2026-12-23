@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALL_PROBLEMS, answer, openProblem, VERDICT } from './play-helpers';
+import { ALL_PROBLEMS, clockPastGuards, failTwice, openProblem, press, stubBrowser } from './play';
 import App from '../App';
 
 /**
@@ -17,11 +17,11 @@ import App from '../App';
  * explains a change is not mistaken for the thing it explains.
  */
 
+clockPastGuards();
+
 beforeEach(() => {
   localStorage.clear();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  Element.prototype.scrollIntoView = () => {};
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  stubBrowser();
 });
 
 afterEach(() => {
@@ -53,7 +53,6 @@ const REPLACED: [string, string][] = [
   // Grammar.
   ['tvær drifkraftir', 'tvo drifkrafta'],
   ['ræður orkuáhrifin', 'ráða orkuáhrifin'],
-  ['Byrja æfingarhamur', 'Byrja æfingarham'],
   ['Fjögur Atburðarás', 'Fjórar atburðarásir'],
   ['Lofttegundir hvarf', 'Lofttegundir hverfa'],
   // A promise the game does not keep: Æfingarhamur has no hints.
@@ -63,19 +62,29 @@ const REPLACED: [string, string][] = [
   ['þveragahitastig', 'umbreytingarhitastig'],
 ];
 
-/** Everything a student can read: the menu, Könnun, and one problem of each ΔS° sign. */
+/**
+ * Words that left with the screen they stood on. The menu's two mode buttons became a card
+ * per level (`docs/game-ux-standard.md`), so their label, once a grammar slip, is gone.
+ */
+const GONE = ['Byrja æfingarhamur', 'Byrja æfingarham', 'Æfingarhamur'];
+
+/** Everything a student can read: the menu, Könnun, and one problem of each pattern of signs. */
 function everyScreen(): string {
   const seen: string[] = [];
-  render(<App />);
-  seen.push(document.body.textContent ?? '');
-  fireEvent.click(screen.getByRole('button', { name: /Könnun/ }));
-  seen.push(document.body.textContent ?? '');
+  const { container } = render(<App />);
+  seen.push(container.textContent ?? '');
+  press(container, /Könnun/);
+  seen.push(container.textContent ?? '');
+  fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: '900' } });
+  seen.push(container.textContent ?? '');
   cleanup();
-  // Id 9 has ΔS° > 0 and id 10 ΔS° < 0; both scenarios' reasoning follows a wrong verdict.
+  // Id 9 has ΔS° > 0 and id 10 ΔS° < 0. The reasoning for each pattern of signs comes with
+  // the answer, after a second wrong try.
   for (const id of [9, 10, 3, 4]) {
-    openProblem(id);
-    answer('99999', VERDICT.equilibrium);
-    seen.push(document.body.textContent ?? '');
+    const view = openProblem(id);
+    seen.push(view.container.textContent ?? '');
+    failTwice(view.container);
+    seen.push(view.container.textContent ?? '');
     cleanup();
   }
   return seen.join('\n');
@@ -92,6 +101,12 @@ describe('Icelandic on screen', () => {
 
   it.each(REPLACED)('says "%s" as "%s"', (_, now) => {
     expect(screens()).toContain(now);
+  });
+});
+
+describe('words that left with their screen', () => {
+  it.each(GONE)('"%s" is nowhere', (old) => {
+    expect(screens()).not.toContain(old);
   });
 });
 
@@ -146,8 +161,8 @@ describe('the Erfitt prompts', () => {
   });
 
   it('labels the box as reflection that is not graded', () => {
-    openProblem(23);
-    const text = document.body.textContent ?? '';
+    const { container } = openProblem(23);
+    const text = container.textContent ?? '';
     expect(text).toContain('Til umhugsunar (ekki metið):');
     expect(text).not.toContain('Áskorun');
   });

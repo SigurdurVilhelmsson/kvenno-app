@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { problemById } from './play-helpers';
+import { problemById } from './play';
 import { calculateDeltaG } from '../utils/thermo-calculations';
 
 /**

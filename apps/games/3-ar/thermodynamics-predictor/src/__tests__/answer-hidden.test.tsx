@@ -1,10 +1,20 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { InteractiveGraphProps } from '@shared/components';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { answer, openProblem, VERDICT } from './play-helpers';
+import {
+  answer,
+  answerWrong,
+  clockPastGuards,
+  failTwice,
+  field,
+  openProblem,
+  press,
+  setTemperature,
+  slider,
+  stubBrowser,
+} from './play';
 
 /**
  * The question's answer is not on screen while the question is open (mobile-pass decision
@@ -13,11 +23,12 @@ import { answer, openProblem, VERDICT } from './play-helpers';
  * **Why this exists.** Each problem asks for ΔG° at the slider's temperature and whether the
  * reaction is spontaneous there. Beside the answer card, the slider panel printed that ΔG°
  * and its verdict live, the graph's point carried the value as its label and the verdict as
- * its colour, and the T_cross box said in green or red which side of T_cross the slider stood.
- * A student could copy the answer in both modes, and in Keppnishamur slide to T_cross and
- * answer 0 / Jafnvægi. Now all four wait for "Athuga svar", and Keppnishamur's slider is fixed
- * at the problem's temperature. The substituted formula and the line stay: the first is the
- * scaffold, and reading a sign off the second is part of what is taught.
+ * its colour, and a box said in green or red which side of T_cross the slider stood. A
+ * student could copy the answer in both modes, and in Keppnishamur slide to T_cross and
+ * answer 0 and jafnvægi. Now all of it waits for the answer to be out: right, or printed
+ * after a level's second wrong try. A first wrong try shows none of it. The substituted
+ * formula and the line stay: the first is the scaffold, and reading a sign off the second is
+ * part of what is taught.
  */
 
 const drawn: InteractiveGraphProps[] = [];
@@ -33,14 +44,12 @@ vi.mock('@shared/components', async (importOriginal) => {
   };
 });
 
-clockPastNextGuard();
+clockPastGuards();
 
 beforeEach(() => {
   drawn.length = 0;
   localStorage.clear();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  Element.prototype.scrollIntoView = () => {};
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  stubBrowser();
 });
 
 afterEach(() => {
@@ -52,47 +61,100 @@ afterEach(() => {
 // with a T_cross of 461 K inside the slider's range.
 const HABER = 11;
 const HABER_DELTA_G = '7,7 kJ/mól';
-const slider = () => screen.getByRole('slider', { name: 'Hitastig í Kelvinum' });
-/** The graph's point at the slider's temperature, the one labelled with its ΔG°. */
+/** The graph's point at the temperature in use, the one labelled with its ΔG°. */
 const temperaturePoint = () => drawn.at(-1)!.markers?.find((m) => m.x === 500);
+/** The two bars of ΔH° against TΔS°, which sum to ΔG°. */
+const tugOfWar = (container: HTMLElement) => within(container).queryByText(/^Reipitog:/);
 
-describe.each([
-  ['Æfingarhamur', /Æfingarhamur/],
-  ['Keppnishamur', /Keppnishamur/],
-] as const)('%s', (_name, mode) => {
-  it('shows no ΔG°, verdict or point before "Athuga svar"', () => {
-    openProblem(HABER, mode);
-    const text = document.body.textContent ?? '';
-    expect(text).not.toContain(HABER_DELTA_G);
-    expect(text).not.toContain('Núverandi hitastig');
-    // "✗ Ekki sjálfgengt" is also a radio's name; only the radio may carry it.
-    expect(screen.getAllByText('✗ Ekki sjálfgengt')).toHaveLength(1);
-    expect(temperaturePoint()).toBeUndefined();
-    // The substituted formula and T_cross stay.
-    expect(text).toContain('ΔG° = (-91,8) − (500)(-0,199)');
-    expect(text).toContain('461 K');
+function expectHidden(container: HTMLElement) {
+  const text = container.textContent ?? '';
+  expect(text).not.toContain(HABER_DELTA_G);
+  expect(text).not.toContain('Núverandi hitastig');
+  expect(text).not.toContain('Lausn:');
+  expect(tugOfWar(container)).toBeNull();
+  expect(temperaturePoint()).toBeUndefined();
+  // The substituted formula and T_cross stay.
+  expect(container.querySelector('[data-thermo-setup]')!.textContent).toBe(
+    'ΔG° = (-91,8) − (500)(-0,199)'
+  );
+  expect(text).toContain('461 K');
+}
+
+function expectShown(container: HTMLElement) {
+  const text = container.textContent ?? '';
+  expect(text).toContain(HABER_DELTA_G);
+  expect(text).toContain('Núverandi hitastig');
+  expect(text).toContain('Lausn:');
+  expect(tugOfWar(container)).not.toBeNull();
+  expect(temperaturePoint()?.label).toBe('8 kJ/mól');
+}
+
+describe.each(['learning', 'challenge'] as const)('%s', (mode) => {
+  it('shows no ΔG°, verdict, bars or point before Athuga', () => {
+    const { container } = openProblem(HABER, mode);
+    expectHidden(container);
   });
 
-  it('shows them once the answer is checked', () => {
-    openProblem(HABER, mode);
-    answer('7,7', VERDICT['non-spontaneous']);
-    const text = document.body.textContent ?? '';
-    expect(text).toContain(HABER_DELTA_G);
-    expect(text).toContain('Núverandi hitastig');
-    expect(temperaturePoint()?.label).toBe('8 kJ/mól');
+  it('shows them once a right answer is checked', () => {
+    const { container } = openProblem(HABER, mode);
+    answer(container, '7,7', 'non-spontaneous');
+    expectShown(container);
+  });
+});
+
+describe('a level', () => {
+  it('still shows none of it after a first wrong try', () => {
+    const { container } = openProblem(HABER);
+    answerWrong(container);
+    expectHidden(container);
+    press(container, 'Reyna aftur');
+    expectHidden(container);
+  });
+
+  it('shows it all once the second try is wrong too', () => {
+    const { container } = openProblem(HABER);
+    failTwice(container);
+    expectShown(container);
+  });
+});
+
+describe('Keppnishamur', () => {
+  it('shows it all with its one wrong answer', () => {
+    const { container } = openProblem(HABER, 'challenge');
+    answerWrong(container);
+    expectShown(container);
   });
 });
 
 describe('the temperature slider', () => {
-  it('moves in Æfingarhamur', () => {
-    openProblem(HABER);
-    expect((slider() as HTMLInputElement).disabled).toBe(false);
+  it('is the student’s until the first check, fixed until the answer is out, then free', () => {
+    const { container } = openProblem(HABER);
+    expect(slider(container)!.disabled).toBe(false);
+    setTemperature(container, 600);
+    expect(field(container).getAttribute('aria-label')).toBe('ΔG° við 600 K í kJ/mól');
+
+    answerWrong(container);
+    expect(slider(container)!.disabled).toBe(true);
+    press(container, 'Reyna aftur');
+    // The second try is at the question the verdict was about.
+    expect(slider(container)!.disabled).toBe(true);
+    expect(field(container).getAttribute('aria-label')).toBe('ΔG° við 600 K í kJ/mól');
+
+    answerWrong(container);
+    expect(slider(container)!.disabled).toBe(false);
   });
 
-  it('is fixed at the problem’s temperature in Keppnishamur', () => {
-    openProblem(HABER, /Keppnishamur/);
-    expect((slider() as HTMLInputElement).disabled).toBe(true);
-    expect((slider() as HTMLInputElement).value).toBe('500');
-    expect(slider().getAttribute('aria-describedby')).toBe('thermo-temp-fixed');
+  it('says from the start why it will stop moving', () => {
+    const { container } = openProblem(HABER);
+    const note = container.querySelector(`#${slider(container)!.getAttribute('aria-describedby')}`);
+    expect(note!.textContent).toBe('Hitastigið er fast eftir fyrstu tilraun.');
+  });
+
+  it('is not offered in Keppnishamur, which asks at the problem’s own temperature', () => {
+    // With the slider free a player could slide to T_cross and answer 0 and jafnvægi.
+    const { container } = openProblem(HABER, 'challenge');
+    expect(slider(container)).toBeNull();
+    expect(within(container).getByText('500 K (227°C)')).toBeTruthy();
+    expect(field(container).getAttribute('aria-label')).toBe('ΔG° við 500 K í kJ/mól');
   });
 });

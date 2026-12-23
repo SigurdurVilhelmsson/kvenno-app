@@ -1,6 +1,26 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  answer,
+  answerRight,
+  answerWrong,
+  button,
+  clockPastGuards,
+  field,
+  has,
+  isRight,
+  next,
+  openProblem,
+  panel,
+  pick,
+  position,
+  press,
+  resultCount,
+  stubBrowser,
+  type,
+  verdictGroup,
+} from './play';
 import App from '../App';
 import { PROBLEMS } from '../data';
 import { toggleSign } from '../utils/sign';
@@ -13,54 +33,31 @@ import { calculateDeltaG } from '../utils/thermo-calculations';
  * has no minus key, while most ΔG° answers here are negative. The `±` button beside the field
  * (touch screens only) flips the sign, so a negative answer can be typed by touch.
  *
- * **Where the screen lands.** The menu and the solution are long on a phone. A new mode and a
- * new problem open at the top, and once an answer is checked the verdict is brought into view
- * when it sits below the fold, and takes focus. jsdom lays nothing out and has no
- * `matchMedia`, so it takes the wide-screen path, and the geometry is faked.
+ * **Where the screen lands.** The menu and the solution are long. Every section opens at the
+ * top of its page with its heading focused, at every width; after `Athuga` focus is on the
+ * verdict, after `Næsta` on the new problem, and back on the menu on the card that was
+ * opened. Bringing the verdict and its buttons on screen is the shared frame's work and is
+ * tested with it (`packages/shared/components/Practice`); a browser checks the fit
+ * (`e2e/mobile-vertical.spec.ts`).
  */
 
 const SIGN = 'Skipta um formerki';
 
-const innerHeight = window.innerHeight;
-let scrollBy: MockInstance;
-let now: MockInstance<() => number>;
+const clock = clockPastGuards();
 
 beforeEach(() => {
   localStorage.clear();
-  scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  // "Næsta spurning" drops a press within 400 ms of appearing (the double-tap guard); every
-  // read of the clock is half a second after the last unless a test sets it.
-  let t = 0;
-  now = vi.spyOn(performance, 'now').mockImplementation(() => (t += 500));
-  // jsdom has no canvas; the graph and the particle panels cope with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  stubBrowser();
 });
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
 });
-
-/** Make `startNewProblem` draw beginner problem `index`. */
-function drawBeginner(index: number) {
-  vi.spyOn(Math, 'random').mockReturnValue((index + 0.5) / PROBLEMS.beginner.length);
-}
 
 /** ΔG° of a problem at its default temperature. */
 const deltaGOf = (p: (typeof PROBLEMS.beginner)[number]) =>
   calculateDeltaG(p.deltaH, p.deltaS, p.defaultTemp);
-
-function startPractice() {
-  render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }));
-}
-
-function answer(value: string, verdict: RegExp) {
-  fireEvent.change(screen.getByLabelText(/ΔG° við/), { target: { value } });
-  fireEvent.click(screen.getByRole('radio', { name: verdict }));
-  fireEvent.click(screen.getByRole('button', { name: 'Athuga svar' }));
-}
 
 describe('toggleSign', () => {
   it('flips the sign of a typed number both ways', () => {
@@ -80,169 +77,181 @@ describe('toggleSign', () => {
 });
 
 describe('a negative ΔG° can be entered without a minus key', () => {
-  const index = PROBLEMS.beginner.findIndex((p) => deltaGOf(p) < -1);
-  const problem = PROBLEMS.beginner[index];
+  const problem = PROBLEMS.beginner.find((p) => deltaGOf(p) < -1)!;
   const digits = Math.abs(deltaGOf(problem)).toFixed(1).replace('.', ',');
 
   it('has a beginner problem with a negative ΔG°, or this proves nothing', () => {
-    expect(index).toBeGreaterThanOrEqual(0);
+    expect(problem).toBeDefined();
   });
 
   it('digits, then the sign button, is marked right', () => {
-    drawBeginner(index);
-    startPractice();
-    expect(screen.getByRole('heading', { name: problem.name })).toBeTruthy();
+    const { container } = openProblem(problem.id);
+    expect(within(container).getByRole('heading', { name: problem.name })).toBeTruthy();
 
-    const field = screen.getByLabelText(/ΔG° við/) as HTMLInputElement;
     // Only what the decimal keypad allows: digits and a comma.
-    fireEvent.change(field, { target: { value: digits } });
-    fireEvent.click(screen.getByRole('button', { name: SIGN }));
-    expect(field.value).toBe(`-${digits}`);
+    type(container, digits);
+    press(container, SIGN);
+    expect(field(container).value).toBe(`-${digits}`);
 
-    fireEvent.click(screen.getByRole('radio', { name: /^✓ Sjálfgengt/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Athuga svar' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/^Rétt!/);
+    pick(container, 'spontaneous');
+    press(container, 'Athuga');
+    expect(isRight(container)).toBe(true);
   });
 
   it('the same digits without the sign are marked wrong', () => {
-    drawBeginner(index);
-    startPractice();
-    answer(digits, /^✓ Sjálfgengt/);
-    expect(screen.getByRole('alert').textContent).not.toMatch(/^Rétt!/);
+    const { container } = openProblem(problem.id);
+    answer(container, digits, 'spontaneous');
+    expect(isRight(container)).toBe(false);
   });
 
   it('shows the sign button on touch screens only', () => {
-    startPractice();
-    const button = screen.getByRole('button', { name: SIGN });
-    expect(button.className).toMatch(/(^|\s)hidden(\s|$)/);
-    expect(button.className).toContain('pointer-coarse:inline-flex');
+    const { container } = openProblem(problem.id);
+    const sign = button(container, SIGN);
+    expect(sign.className).toMatch(/(^|\s)hidden(\s|$)/);
+    expect(sign.className).toContain('pointer-coarse:inline-flex');
+  });
+
+  it('the field asks for the decimal keypad and is not a number field', () => {
+    // A number field eats the decimal comma before the game can read it.
+    const { container } = openProblem(problem.id);
+    expect(field(container).type).toBe('text');
+    expect(field(container).inputMode).toBe('decimal');
   });
 });
 
-describe('Enter in the ΔG° field', () => {
-  it('checks the answer once a verdict is picked, and not before', () => {
-    drawBeginner(0);
-    startPractice();
-    const field = screen.getByLabelText(/ΔG° við/);
-    fireEvent.change(field, { target: { value: '99999' } });
-    fireEvent.keyDown(field, { key: 'Enter' });
-    expect(screen.queryByRole('alert')).toBeNull();
+describe('Athuga needs both answers', () => {
+  it('is not offered a press until a ΔG° is typed and a verdict picked', () => {
+    const { container } = openProblem(1);
+    expect((button(container, 'Athuga') as HTMLButtonElement).disabled).toBe(true);
+    type(container, '99999');
+    expect((button(container, 'Athuga') as HTMLButtonElement).disabled).toBe(true);
+    pick(container, 'equilibrium');
+    expect((button(container, 'Athuga') as HTMLButtonElement).disabled).toBe(false);
+  });
 
-    fireEvent.click(screen.getByRole('radio', { name: /Jafnvægi/ }));
-    fireEvent.keyDown(field, { key: 'Enter' });
-    expect(screen.getByRole('alert').textContent).toMatch(/^Rangt\./);
+  it('Enter in the field checks once a verdict is picked, and not before', () => {
+    const { container } = openProblem(1);
+    type(container, '99999');
+    fireEvent.keyDown(field(container), { key: 'Enter' });
+    expect(panel(container)).toBeNull();
+
+    pick(container, 'equilibrium');
+    fireEvent.keyDown(field(container), { key: 'Enter' });
+    expect(isRight(container)).toBe(false);
   });
 });
 
 describe('each screen opens at its top', () => {
-  /** The page's top edge sits `scrollY` above the viewport. */
-  function scrolledTo(y: number) {
-    vi.spyOn(document.documentElement, 'getBoundingClientRect').mockImplementation(
-      () => ({ top: -y, bottom: 0, left: 0, right: 0, width: 0, height: 0 }) as DOMRect
-    );
-  }
+  const scrollTo = () => vi.mocked(window.scrollTo);
 
-  it('leaves the page alone on load, and jumps up on a new mode and a new problem', () => {
-    drawBeginner(0);
-    render(<App />);
-    expect(scrollBy).not.toHaveBeenCalled();
+  it('leaves the page alone on load, and goes to the top for a section and for the menu', () => {
+    const { container } = render(<App />);
+    expect(scrollTo()).not.toHaveBeenCalled();
 
-    scrolledTo(900);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }));
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -900, behavior: 'auto' });
+    press(container, /Stig 1: Auðvelt/);
+    expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
-    answer('99999', /Jafnvægi/);
-    scrollBy.mockClear();
-    scrolledTo(1400);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -1400, behavior: 'auto' });
+    scrollTo().mockClear();
+    press(container, '← Til baka');
+    expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
-    scrollBy.mockClear();
-    scrolledTo(300);
-    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -300, behavior: 'auto' });
+    for (const card of [/Könnun/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
+      scrollTo().mockClear();
+      press(container, card);
+      expect(scrollTo(), String(card)).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
+      press(container, '← Til baka');
+    }
   });
 
-  it('moves focus to the problem, the verdict, the next problem and back to the mode', async () => {
-    drawBeginner(0);
-    render(<App />);
-    expect(document.activeElement).toBe(document.body);
+  it('shows the game’s header on the menu only', () => {
+    const { container } = render(<App />);
+    // The header's link and the visible one under the menu's chapter line.
+    expect(within(container).getAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(2);
+    expect(container.querySelector('header')).not.toBeNull();
+    for (const card of [/Stig 1: Auðvelt/, /Könnun/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
+      press(container, card);
+      expect(container.querySelector('header'), String(card)).toBeNull();
+      expect(has(container, '← Til baka'), String(card)).toBe(true);
+      press(container, '← Til baka');
+      expect(container.querySelector('header'), String(card)).not.toBeNull();
+    }
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }));
+  it('moves focus to the section, the verdict, the next problem and back to the card', async () => {
+    const { container } = openProblem(1);
+    expect(document.activeElement).toBe(within(container).getByRole('heading', { level: 1 }));
+
+    answerWrong(container);
+    await waitFor(() => expect(document.activeElement).toBe(verdictGroup(container)));
+
+    next(container);
+    expect(position(container)).toBe('2 af 10');
     await waitFor(() =>
-      expect(document.activeElement).toBe(document.querySelector('[data-item-start]'))
+      expect(document.activeElement).toBe(container.querySelector('[data-item-start]'))
     );
-    expect(document.activeElement!.textContent).toBe(PROBLEMS.beginner[0].name);
 
-    answer('99999', /Jafnvægi/);
-    const verdict = screen.getByRole('group', { name: /^Rangt\./ });
-    await waitFor(() => expect(document.activeElement).toBe(verdict));
+    press(container, '← Til baka');
+    await waitFor(() => expect(document.activeElement).toBe(button(container, /Stig 1: Auðvelt/)));
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    expect(document.activeElement).toBe(document.querySelector('[data-item-start]'));
+  it('after Reyna aftur focus is on the part to correct', async () => {
+    // Id 3 is spontaneous at every temperature, with ΔG° = −233,5 at its own.
+    const { container } = openProblem(3);
+    answer(container, '12345', 'spontaneous');
+    press(container, 'Reyna aftur');
+    await waitFor(() => expect(document.activeElement).toBe(field(container)));
 
-    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
+    cleanup();
+    const second = openProblem(3).container;
+    answer(second, '-233,5', 'equilibrium');
+    press(second, 'Reyna aftur');
     await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Stig 1: Auðvelt/ }))
+      expect(document.activeElement).toBe(within(second).getAllByRole('radio')[0])
     );
   });
 
-  it('drops a press on "Næsta spurning" that comes with the tap on "Athuga svar"', () => {
-    now.mockImplementation(() => 1000);
-    drawBeginner(0);
-    startPractice();
-    answer('99999', /Jafnvægi/);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    expect(screen.getByRole('button', { name: /Næsta spurning/ })).toBeTruthy();
-
-    now.mockImplementation(() => 1500);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    expect(screen.getByRole('button', { name: 'Athuga svar' })).toBeTruthy();
+  it('opens the result at its top with its heading focused', async () => {
+    const { container } = openProblem(1);
+    for (let i = 0; i < PROBLEMS.beginner.length; i++) {
+      answerRight(container);
+      vi.mocked(window.scrollTo).mockClear();
+      next(container);
+    }
+    expect(resultCount(container)).toBe('10 af 10 rétt');
+    expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(container).getByRole('heading', { level: 1 }))
+    );
   });
 });
 
-describe('the verdict is brought into view after "Athuga svar", on a wide screen', () => {
-  /** Place the feedback box `top` px down a 740 px screen. */
-  function feedbackAt(top: number) {
-    Object.defineProperty(window, 'innerHeight', { value: 740, configurable: true });
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: HTMLElement
-    ) {
-      const y = this.getAttribute('role') === 'group' ? top : 0;
-      return { top: y, bottom: y + 200, left: 0, right: 0, width: 0, height: 200, x: 0, y };
-    } as () => DOMRect);
-  }
+describe('a double tap', () => {
+  it('on Athuga does not skip the verdict: the press that lands on Næsta is dropped', () => {
+    clock.now().mockImplementation(() => 1000);
+    const { container } = openProblem(1);
+    answerWrong(container);
+    next(container);
+    expect(position(container)).toBe('1 af 10');
+    expect(panel(container)).not.toBeNull();
 
-  it('scrolls the least that shows it when it sits below the fold', async () => {
-    feedbackAt(900);
-    drawBeginner(0);
-    startPractice();
-    answer('99999', /Jafnvægi/);
-
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(1));
-    // Its bottom (1100) onto the bottom of the screen (740), as `block: 'nearest'` did.
-    expect(scrollBy).toHaveBeenCalledWith({ top: 360, behavior: 'smooth' });
+    clock.now().mockImplementation(() => 1500);
+    next(container);
+    expect(position(container)).toBe('2 af 10');
   });
 
-  it('scrolls back up to it when the student is further down the page', async () => {
-    feedbackAt(-160);
-    drawBeginner(0);
-    startPractice();
-    answer('99999', /Jafnvægi/);
+  it('on Reyna aftur does not spend the second try', () => {
+    clock.now().mockImplementation(() => 1000);
+    const { container } = openProblem(1);
+    answerWrong(container);
+    clock.now().mockImplementation(() => 1500);
+    press(container, 'Reyna aftur');
+    // The second tap lands on the Athuga that came back in the same place.
+    press(container, 'Athuga');
+    expect(panel(container)).toBeNull();
 
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(1));
-    expect(scrollBy).toHaveBeenCalledWith({ top: -160, behavior: 'smooth' });
-  });
-
-  it('does not scroll when the verdict is already on screen', async () => {
-    feedbackAt(200);
-    drawBeginner(0);
-    startPractice();
-    answer('99999', /Jafnvægi/);
-
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    expect(scrollBy).not.toHaveBeenCalled();
-    // Focus moves all the same (design P3).
-    expect(document.activeElement).toBe(screen.getByRole('group', { name: /^Rangt\./ }));
+    clock.now().mockImplementation(() => 2000);
+    pick(container, 'equilibrium');
+    press(container, 'Athuga');
+    expect(panel(container)).not.toBeNull();
   });
 });

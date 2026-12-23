@@ -617,6 +617,53 @@ const LEYSNI_THREE_WRONG: ScreenStep[] = [
   { clickRole: ['button', 'Athuga'] },
 ];
 
+// Varmafræði spámaður. A level shuffles its problems, so nothing here depends on the draw:
+// no problem has a ΔG° near 99999, so the check is wrong whichever came first.
+const VARMA_WRONG: ScreenStep[] = [
+  { fill: ['#thermo-delta-g', '99999'] },
+  { clickRole: ['radio', 'Jafnvægi'] },
+  { clickRole: ['button', 'Athuga'] },
+];
+// The second try. A wrong verdict was cleared and is picked again; a right one (jafnvægi is
+// right for the one problem that sits at its own umbreytingarhitastig) is locked with its
+// pick kept, and then there is no radio to tap.
+const VARMA_SECOND_WRONG: ScreenStep[] = [
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  { cssAll: '[role="radio"]:not([disabled])' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+const varmaPast = (count: number, last = 'Næsta'): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    ...VARMA_WRONG,
+    WAIT_GUARD,
+    { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
+  ]).flat();
+// ΔG° og K: the first five problems ask for K in two fields, the last two for ΔG° in one.
+const GIBBSK_OPEN: ScreenStep[] = [
+  { clickRole: ['button', 'ΔG° og K'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+// No K in the set is near 9 × 10⁷, so the check is wrong on each of the five.
+const GIBBSK_WRONG: ScreenStep[] = [
+  { fill: ['input[aria-label="Tala"]', '9'] },
+  { fill: ['input[aria-label="Veldisvísir"]', '7'] },
+  { clickRole: ['button', 'Athuga'] },
+];
+const gibbskPast = (count: number, last = 'Næsta'): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    ...(i < 5
+      ? GIBBSK_WRONG
+      : [
+          { fill: ['#thermo-gibbsk-answer', '999'] } as ScreenStep,
+          { clickRole: ['button', 'Athuga'] } as ScreenStep,
+        ]),
+    WAIT_GUARD,
+    { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
+  ]).flat();
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -9397,511 +9444,249 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '3-ar/thermodynamics-predictor': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     {
       name: 'Könnun',
+      steps: [{ clickRole: ['button', 'Könnun'] }, { wait: 300 }],
+    },
+    {
+      // Past the umbreytingarhitastig the reaction is no longer spontaneous, and the
+      // line that says what is left to try gives way to Byrja.
+      name: 'Könnun — hátt hitastig, Byrja komið',
       steps: [
-        {
-          clickRole: ['button', 'Könnun'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Könnun'] },
+        { fill: ['#thermo-discover-temp', '900'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Könnun — hátt hitastig (ekki sjálfgengt)',
+      name: 'Könnun — Byrja opnar Stig 1',
       steps: [
-        {
-          clickRole: ['button', 'Könnun'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          css: '#thermo-discover-temp',
-        },
-        {
-          press: 'End',
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Könnun'] },
+        { fill: ['#thermo-discover-temp', '900'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'ΔG° og K — skýring og sleði',
       steps: [
         { clickRole: ['button', 'ΔG° og K'] },
-        { wait: 400 },
         { fill: ['#thermo-gibbsk-dg', '-40'] },
         { wait: 300 },
       ],
     },
     {
       name: 'ΔG° og K — dæmi',
-      steps: [
-        { clickRole: ['button', 'ΔG° og K'] },
-        { wait: 400 },
-        { clickRole: ['button', 'Æfa: sjö dæmi'] },
-        { wait: 300 },
-      ],
+      steps: [...GIBBSK_OPEN, { wait: 300 }],
       loop: {
-        prompt: { css: '#thermo-gibbsk-problem' },
+        prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { fill: ['input[aria-label="Tala"]', '3,2'] },
-          { fill: ['input[aria-label="Veldisvísir"]', '-1'] },
+          { fill: ['input[aria-label="Tala"]', '9'] },
+          { fill: ['input[aria-label="Veldisvísir"]', '7'] },
         ],
-        verdict: { css: '#thermo-gibbsk-feedback' },
-        next: { role: 'button', name: 'Næsta dæmi' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
         typedTogether: [[{ css: '[data-gibbsk-given]' }, { css: 'input[aria-label="Tala"]' }]],
       },
     },
     {
-      name: 'ΔG° og K — lausn',
+      name: 'ΔG° og K — tómt svar',
+      steps: [...GIBBSK_OPEN, WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 300 }],
+    },
+    {
+      name: 'ΔG° og K — fyrra rangt svar',
+      steps: [...GIBBSK_OPEN, ...GIBBSK_WRONG, { wait: 300 }],
+    },
+    {
+      name: 'ΔG° og K — seinna rangt svar, svarið og lausnin',
       steps: [
-        { clickRole: ['button', 'ΔG° og K'] },
-        { wait: 400 },
-        { clickRole: ['button', 'Æfa: sjö dæmi'] },
-        { wait: 300 },
-        { fill: ['input[aria-label="Tala"]', '3,1'] },
-        { fill: ['input[aria-label="Veldisvísir"]', '0'] },
+        ...GIBBSK_OPEN,
+        ...GIBBSK_WRONG,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
         { clickRole: ['button', 'Athuga'] },
-        { wait: 600 },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Æfingarhamur — spurning',
+      name: 'ΔG° og K — skýringin lesin aftur í miðri umferð',
       steps: [
-        { clickRole: ['button', 'Stig 1: Auðvelt'] },
-        {
-          wait: 400,
-        },
+        ...GIBBSK_OPEN,
+        ...gibbskPast(1),
+        { clickRole: ['button', 'Skýring og sleði'] },
+        { wait: 300 },
       ],
+    },
+    {
+      // The sixth problem asks for ΔG° in one field.
+      name: 'ΔG° og K — dæmi um ΔG°',
+      steps: [...GIBBSK_OPEN, ...gibbskPast(5), { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ fill: ['#thermo-delta-g', '99999'] }, { clickRole: ['radio', 'Jafnvægi'] }],
-        verdict: { css: '#thermo-feedback' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#thermo-gibbsk-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
         typed: true,
-        typedDataApart:
-          'Design §4 (thermodynamics-predictor) orders the problem, the temperature slider, the graph ' +
-          'and then the answer card, and the Outcome accepts Athuga two flicks down. At 360x640 ' +
-          'ΔH° and ΔS° sit at page y 220-278 and the ΔG° field at about 1 120-1 165, some 945 px ' +
-          "apart; the field's label restates the temperature only.",
-        // In play order the slider's graph sits between the problem and the answer, so
-        // "Athuga svar" is below the first screen: two flicks at 360x640, 390x664 and the SE.
-        scrollsToAction: 2,
+        typedTogether: [[{ css: '[data-gibbsk-given]' }, { css: '#thermo-gibbsk-answer' }]],
       },
     },
     {
-      name: 'Æfingarhamur — svar slegið inn',
-      steps: [
-        { clickRole: ['button', 'Stig 1: Auðvelt'] },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      name: 'ΔG° og K — niðurstaða',
+      steps: [...GIBBSK_OPEN, ...gibbskPast(7, 'Sjá niðurstöður'), { wait: 300 }],
     },
     {
-      name: 'Æfingarhamur — lausn og endurgjöf',
-      steps: [
-        { clickRole: ['button', 'Stig 1: Auðvelt'] },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 800,
-        },
-      ],
-    },
-    {
-      name: 'Æfingarhamur — næsta spurning',
-      steps: [
-        { clickRole: ['button', 'Stig 1: Auðvelt'] },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 800,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          wait: 400,
-        },
-      ],
-    },
-    {
-      name: 'Æfingarhamur — Erfitt með áskorun',
-      steps: [
-        { clickRole: ['button', 'Stig 3: Erfitt'] },
-        {
-          wait: 400,
-        },
-      ],
-      // The hardest difficulty adds the 'Til umhugsunar' box, the tallest prompt the game has. At
-      // the SE that costs a third flick to "Athuga svar", the SE residual §5 accepts, so the SE is
-      // left to the default-difficulty loops above.
+      name: 'Stig 1 — dæmi',
+      steps: [{ clickRole: ['button', 'Stig 1: Auðvelt'] }, { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
         answer: [{ fill: ['#thermo-delta-g', '99999'] }, { clickRole: ['radio', 'Jafnvægi'] }],
-        verdict: { css: '#thermo-feedback' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The line above the field holds ΔH°, T and ΔS° in the units the sum takes.
+        typedTogether: [[{ css: '[data-thermo-setup]' }, { css: '#thermo-delta-g' }]],
         viewports: ['android', 'iphone', 'landscape'],
         typed: true,
-        typedDataApart:
-          'Design §4 (thermodynamics-predictor) orders the problem, the temperature slider, the graph ' +
-          'and then the answer card, and the Outcome accepts Athuga two flicks down. At 360x640 ' +
-          'ΔH° and ΔS° sit at page y 220-278 and the ΔG° field at about 1 120-1 165, some 945 px ' +
-          "apart; the field's label restates the temperature only.",
-        scrollsToAction: 2,
       },
     },
     {
-      name: 'Keppnishamur — spurning',
+      name: 'Stig 1 — svar slegið inn',
       steps: [
-        { clickRole: ['button', 'Byrja keppni: Stig 1'] },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        { fill: ['#thermo-delta-g', '99999'] },
+        { clickRole: ['radio', 'Jafnvægi'] },
+        { wait: 300 },
       ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ fill: ['#thermo-delta-g', '99999'] }, { clickRole: ['radio', 'Jafnvægi'] }],
-        verdict: { css: '#thermo-feedback' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        typed: true,
-        typedDataApart:
-          'Design §4 (thermodynamics-predictor) orders the problem, the temperature slider, the graph ' +
-          'and then the answer card, and the Outcome accepts Athuga two flicks down. At 360x640 ' +
-          'ΔH° and ΔS° sit at page y 220-278 and the ΔG° field at about 1 120-1 165, some 945 px ' +
-          "apart; the field's label restates the temperature only.",
-        // In play order the slider's graph sits between the problem and the answer, so
-        // "Athuga svar" is below the first screen: two flicks at 360x640, 390x664 and the SE.
-        scrollsToAction: 2,
-      },
     },
-    // An Æfingarhamur round ends with `N af M rétt` (mobile-pass decision 1 (b)); Erfitt is
-    // the shortest, at eight problems.
     {
-      name: 'Æfingarhamur — æfingu lokið',
+      name: 'Stig 1 — hitastigi breytt fyrir svar',
       steps: [
-        { clickRole: ['button', 'Stig 3: Erfitt'] },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        { fill: ['input[aria-label="Hitastig í Kelvinum"]', '650'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — ólæsilegt svar',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        { fill: ['#thermo-delta-g', 'abc'] },
+        { clickRole: ['radio', 'Jafnvægi'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — fyrra rangt svar',
+      steps: [{ clickRole: ['button', 'Stig 1: Auðvelt'] }, ...VARMA_WRONG, { wait: 300 }],
+    },
+    {
+      name: 'Stig 1 — Reyna aftur',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        ...VARMA_WRONG,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — seinna rangt svar, svarið og lausnin',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        ...VARMA_WRONG,
+        ...VARMA_SECOND_WRONG,
+        { wait: 300 },
+      ],
+    },
+    {
+      // With the answer out the slider moves again, and the bars and the graph follow it.
+      name: 'Stig 1 — sleðinn hreyfður eftir svar',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        ...VARMA_WRONG,
+        ...VARMA_SECOND_WRONG,
+        { fill: ['input[aria-label="Hitastig í Kelvinum"]', '900'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — næsta dæmi',
+      steps: [{ clickRole: ['button', 'Stig 1: Auðvelt'] }, ...varmaPast(1), { wait: 300 }],
+    },
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        ...varmaPast(10, 'Sjá niðurstöður'),
+        { wait: 300 },
       ],
     },
     {
       name: 'Valmynd með árangri',
       steps: [
-        { clickRole: ['button', 'Stig 3: Erfitt'] },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Næsta spurning'],
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Til baka'],
-        },
-        {
-          wait: 400,
-        },
+        { clickRole: ['button', 'Stig 1: Auðvelt'] },
+        ...varmaPast(10, 'Sjá niðurstöður'),
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Keppnishamur — lausn og endurgjöf',
+      name: 'Stig 2 — dæmi',
+      steps: [{ clickRole: ['button', 'Stig 2: Miðlungs'] }, { wait: 300 }],
+    },
+    {
+      // Stig 3 adds a thought under each problem, below the answer: it is read by scrolling
+      // and takes nothing from the screen the question and Athuga share.
+      name: 'Stig 3 — dæmi með umhugsunarefni',
+      steps: [{ clickRole: ['button', 'Stig 3: Erfitt'] }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#thermo-delta-g', '99999'] }, { clickRole: ['radio', 'Jafnvægi'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typedTogether: [[{ css: '[data-thermo-setup]' }, { css: '#thermo-delta-g' }]],
+        viewports: ['android', 'iphone', 'landscape'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Keppnishamur — dæmi',
+      steps: [{ css: '[data-mode-start="challenge-beginner"]' }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#thermo-delta-g', '99999'] }, { clickRole: ['radio', 'Jafnvægi'] }],
+        // One try: the answer, the reason and the two bars come with the verdict. On a
+        // phone on its side that is taller than the screen, so it gets the weaker
+        // landscape check and Næsta is a flick down.
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typedTogether: [[{ css: '[data-thermo-setup]' }, { css: '#thermo-delta-g' }]],
+        viewports: ['android', 'iphone'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Keppnishamur — rangt svar, svarið og lausnin',
+      steps: [{ css: '[data-mode-start="challenge-beginner"]' }, ...VARMA_WRONG, { wait: 300 }],
+    },
+    {
+      name: 'Keppnishamur — næsta dæmi',
       steps: [
-        { clickRole: ['button', 'Byrja keppni: Stig 1'] },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#thermo-delta-g', '99999'],
-        },
-        {
-          clickRole: ['radio', 'Jafnvægi'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 800,
-        },
+        { css: '[data-mode-start="challenge-intermediate"]' },
+        ...varmaPast(1),
+        { wait: 300 },
       ],
     },
   ],

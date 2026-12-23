@@ -4,15 +4,6 @@
 @import '../../../../../packages/shared/styles/game-base.css';
 
 /* Thermodynamics Game Specific Styles */
-:root {
-  --exothermic: #ff6b6b;
-  --endothermic: #4dabf7;
-  --entropy-increase: #22c55e;
-  --entropy-decrease: #a855f7;
-  --spontaneous: #22c55e;
-  --non-spontaneous: #ef4444;
-}
-
 /* Slider Styles */
 input[type='range'] {
   width: 100%;
@@ -90,16 +81,21 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* Scenario Badge Colors */
+/*
+ * Scenario badge colours. Not green and red, which say right and wrong and belong to a
+ * verdict: the pair the pictures use (teal favours a spontaneous reaction, amber opposes it)
+ * for the two that never turn, and two neutral colours for the two that depend on
+ * temperature. Each is dark enough for white text.
+ */
 .scenario-1 {
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
 }
 .scenario-2 {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
 }
 .scenario-3 {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
 }
 .scenario-4 {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
 }

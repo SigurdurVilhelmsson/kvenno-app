@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { InteractiveGraphProps } from '@shared/components';
 
-import { ALL_PROBLEMS, openProblem } from './play-helpers';
+import { ALL_PROBLEMS, openProblem } from './play';
 
 /**
  * The ΔG°-against-T graph shows the problem's line.

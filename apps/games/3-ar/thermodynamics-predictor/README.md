@@ -1,10 +1,11 @@
 # Varmafræði spámaður
 
-Year 3, chain position 8 of 8, after Leysnijafnvægi (`src/App.tsx`): Gaslögmál →
+Year 3, chain position 8 of 8, after Leysnijafnvægi (`src/components/MenuScreen.tsx`): Gaslögmál →
 Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi →
 **Varmafræði**. It was fifth until 2026-12-22, when the line took the order the course teaches
 in. The chain string is enforced across all Y3 games by
-`3-ar/syrufastinn/src/__tests__/chain-string.test.ts`.
+`3-ar/syrufastinn/src/__tests__/chain-string.test.ts`. On the one interface for games since
+2026-12-23: see _On the shared design_ below, which is the place to start.
 
 It teaches Gibbs free energy, ΔG° = ΔH° − TΔS°: given ΔH° and ΔS° for a reaction and a
 temperature, compute ΔG° and say whether the reaction is `sjálfgengt`, `ekki sjálfgengt` or at
@@ -17,29 +18,31 @@ change the verdict.
 
 ## Structure
 
-One screen per mode, all in `src/App.tsx`; there are no level components.
+`src/App.tsx` is a small switch: the menu, or one section. Each section is a component of its own
+and opens with the shared `SectionBar`.
 
-| Mode                       | What it does                                                                                                                                                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Menu                       | A static derivation of ΔG = ΔH − TΔS, then a difficulty choice (Auðvelt / Miðlungs / Erfitt, 10 / 12 / 8 problems)                                                                                                                                            |
-| Könnun (`discover`)        | Ungraded. A fixed demo reaction (ΔH = −100 kJ/mol, ΔS = −200 J/(mol·K), crossover 500 K) and a 200–1200 K slider; ΔG and its sign update live                                                                                                                 |
-| Æfingarhamur (`learning`)  | A round: every problem of the chosen difficulty once, in a random order. Enter ΔG° (kJ/mol) and pick one of three verdicts; the solution then shows the steps and, for scenarios 3–4, the crossover temperature. No points; the round ends with `N af M rétt` |
-| ΔG° og K (`gibbsK`)        | ΔG° = −RT ln K in its own screen (`src/components/GibbsKScreen.tsx`): the relation and the book's table, an ungraded ΔG° slider at 298 K with K on a log axis, then seven graded problems one at a time, ending `N af M rétt` (see below)                     |
-| Keppnishamur (`challenge`) | Problems drawn at random from the chosen difficulty, with a 90-second timer, a score and a streak, both starting from 0 every run                                                                                                                             |
+| Section                                  | What it does                                                                                                                                                                                                                                                |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu (`MenuScreen`)                      | A static derivation of ΔG = ΔH − TΔS, a `MenuCard` for Könnun, the three levels (Auðvelt / Miðlungs / Erfitt, 10 / 12 / 8 problems) and ΔG° og K, each counted one with its best `N af M rétt`, and Keppnishamur's three buttons with their records         |
+| Könnun (`KonnunScreen`)                  | Ungraded. A fixed demo reaction (ΔH = −100 kJ/mól, ΔS = −200 J/(mól·K), crossover 500 K) and a 200–1200 K slider; ΔG and its sign update live. `Byrja`, which opens Stig 1, comes once the slider has been past the crossover                               |
+| A level (`GameScreen`, `learning`)       | One run on `usePracticeRun`: every problem of the level once, in a random order. Type ΔG° (kJ/mól), pick one of three verdicts, `Athuga`. Two tries; the answer, the steps, the two bars and the graph's point come with the answer. Ends in `ResultScreen` |
+| ΔG° og K (`GibbsKScreen`)                | ΔG° = −RT ln K: a teaching page (the relation, the book's table, an ungraded ΔG° slider at 298 K with K on a log axis) ending in `Byrja`, then one run of seven with two tries, ending in `ResultScreen` (see below)                                        |
+| Keppnishamur (`GameScreen`, `challenge`) | Problems drawn at random from the chosen level, 90 seconds each, one try, a score and a streak that start from 0 every run. No end and no result screen; the menu keeps the best run                                                                        |
 
-Grading (`checkAnswer`, `src/App.tsx:184`): ΔG° goes through `isDeltaGCorrect`
+Grading (`check` in `src/components/GameScreen.tsx`): ΔG° goes through `isDeltaGCorrect`
 (`src/utils/thermo-calculations.ts`), parsed with `parseStudentNumber`, so the decimal comma works
-(`type="text"` + `inputMode="decimal"`, `src/App.tsx:927-928`). It is right within **±3 kJ/mol,
+(`type="text"` + `inputMode="decimal"`). It is right within **±3 kJ/mól,
 but never more than a quarter of |ΔG°|, and never less than 0,1** (`deltaGTolerance`). The quarter
 was added on 2026-09-23: a flat ±3 marked `0`, half and double right wherever |ΔG°| < 6, e.g.
-Demant → Grafít (−2,9 kJ/mol at 298 K). It bites only below |ΔG°| = 12; a whole-number answer
-still passes wherever |ΔG°| ≥ 2. The verdict comes from `getSpontaneity`, which calls
-|ΔG| < 1 kJ/mol `jafnvægi`, and the worked solution and Könnun now use the same function, so none
-of the three can disagree about a borderline value. Both must be right. Wrong answers get
-`buildSpontaneityReasoning()`, a scenario-specific explanation of which term wins.
+Demant → Grafít (−2,9 kJ/mól at 298 K). It bites only below |ΔG°| = 12; a whole-number answer
+still passes wherever |ΔG°| ≥ 2. The verdict comes from `getSpontaneity`, and the worked solution
+and Könnun use the same function, so none of the three can disagree about a borderline value. Both
+parts must be right. An entry that is not a number is asked again and uses no try.
 
-The temperature slider is live during a problem, so the student can change T and is graded at
-whatever T it is set to.
+**The temperature.** A level asks at the temperature the slider shows, which starts at the
+problem's own. From the first `Athuga` until the answer is out the slider is fixed, so the second
+try is at the question the verdict was about; after that it moves again and the bars and the graph
+follow it. Keppnishamur asks at the problem's own temperature and shows no slider.
 
 ## Before touching it
 
@@ -51,13 +54,15 @@ whatever T it is set to.
   (see **Fixed**), two are **Open**.
 - **What the tests check.** `data-integrity.test.ts` checks required fields, unique ids, and that
   each problem's `scenario` (1–4) matches the signs of its ΔH and ΔS. `thermo-calculations.test.ts`
-  checks the formula and the ±1 kJ/mol equilibrium band. `grading.test.ts` asserts the ΔG°
+  checks the formula and the equilibrium band. `grading.test.ts` asserts the ΔG°
   grader rejects `0`, half, double and `NaN` for every problem at every slider temperature.
   `decimal-comma.test.tsx` plays all 30 problems to their solution and reads the whole screen for a
-  decimal point, a `-0` or a double minus. **Nothing checks a value against a source**, so a wrong
-  number with the right sign passes.
+  decimal point, a `-0` or a double minus. `formation-enthalpy.test.ts`, `standard-entropy.test.ts`,
+  `co-enthalpy.test.ts` and `atp-values.test.ts` hold the values the book or a paper reaches; the
+  ones out of their reach are under **Open**, and for those a wrong number with the right sign
+  passes. The tests that play the screens are listed under _On the shared design_.
 - **The i18n switcher was stripped on 2026-09-19** (`docs/i18n-coverage.md`); there is no
-  `i18n.ts` and no `useGameI18n`. The Icelandic is hardcoded in `App.tsx`.
+  `i18n.ts` and no `useGameI18n`. The Icelandic is hardcoded in the components.
 - **Terminology** is governed by `packages/shared/i18n/ordabok.md` and the table in `CLAUDE.md`
   (`vermi`, `sjálfgengur`, `sjálfgengi`). Since 2026-09-23 the game follows it for enthalpy
   (`vermi`, `vermibreyting`), entropy (`óreiða`, and the textbook's `óreiðubreyting`), and
@@ -72,24 +77,29 @@ whatever T it is set to.
 
 ```
 index.html                           <title>Varmafræði spámaður - Kvennaskólinn</title>
-src/App.tsx                          all four modes, grading, graph data, feedback
+src/App.tsx                          the switch between the menu and a section, and saved progress
+src/levels.ts                        the three levels' names, ThermoProgress, isBetter
+src/components/MenuScreen.tsx        the menu: the cards, Keppnishamur's buttons, the reading under them
+src/components/KonnunScreen.tsx      Könnun
+src/components/GameScreen.tsx        a level and Keppnishamur: the run, the tries, the clock, the verdict
+src/components/ProblemParts.tsx      what a problem's screen is built from: the problem card with its
+                                     temperature, the graph, the worked solution, the reference card
+src/components/GibbsKScreen.tsx      ΔG° og K: the teaching page, the run of seven, its result
 src/components/EntropyVisualization.tsx   before/after particle picture of ΔS, via ParticleSimulation
 src/components/TugOfWar.tsx               ΔH° against −TΔS° as bars, ΔG° their sum
 src/data/problems.ts                 30 problems: reaction, ΔH, ΔS, default T, scenario, difficulty
+src/data/gibbs-k.ts                  ΔG° og K's seven problems and where each number comes from
 src/data/index.ts                    re-export
 src/types.ts                         Problem, GameMode, Spontaneity
 src/utils/thermo-calculations.ts     calculateDeltaG, getSpontaneity, crossoverTemperature,
                                      isDeltaGCorrect, deltaGAxisHalfRange
+src/utils/slips.ts                   the mistakes a wrong ΔG° can be read as, and their sentences
+src/utils/gibbs-k.ts                 kFromDeltaG, deltaGFromK, kJPerDecade, the graders and slips
 src/utils/sign.ts                    toggleSign, behind the ± button (see Phones)
 src/utils/format.ts                  formatRounded: formatDecimal that never prints -0
-src/utils/deck.ts                    practiceDeck: the order of an Æfingarhamur round
-src/components/GibbsKScreen.tsx      ΔG° og K: Skilja and Kanna, then Æfa as a screen of its own
-src/data/gibbs-k.ts                  its six problems and where each number comes from
-src/utils/gibbs-k.ts                 kFromDeltaG, deltaGFromK, kJPerDecade, the graders and slips
-src/__tests__/                       data-integrity, thermo-calculations, co-enthalpy, phone-play,
-                                     grading, answer-checking, decimal-comma, graph-range,
-                                     crossover, icelandic-text, points-in-keppnishamur-only
-                                     (play-helpers.tsx drives the game for them)
+src/utils/deck.ts                    practiceDeck: the order of a level's run
+src/__tests__/                       294 tests in 20 files; play.tsx is the driver the screen tests
+                                     share (it plays by label and role, as a student does)
 ```
 
 ## Phones
@@ -101,10 +111,15 @@ sign of whatever is in the field. It shows only on touch screens (`pointer-coars
 keyboard has a minus key and the desktop row is unchanged. `phone-play.test.tsx` plays a negative
 answer through it.
 
-Where the screen lands, since the menu and the solution are long on a phone: a new mode and
-"Næsta spurning" open at the top, and once an answer is checked — or the challenge timer runs out —
-the verdict box is scrolled into view when its first line is off screen, after the answer card has
-left. It does nothing when the verdict is already visible.
+Where the screen lands: every section opens at its top with its name focused, at any width. A
+level and ΔG° og K are laid out by the shared `PracticeFrame`: the next problem comes in at its
+card, and after `Athuga` focus goes to the verdict (a group labelled `Niðurstaða`) and as much as
+fits of problem, answer, verdict and `Næsta` is brought in. `Næsta` and `Reyna aftur` ignore a
+press within 400 ms of appearing, and `Athuga` one within 400 ms of `Reyna aftur`, so a double tap
+can neither skip the verdict nor spend the second try. A level's first problem is moved by the
+least that shows it whole, down to `Athuga`. On a 375 by 548 phone the card and `Athuga` are taller
+than the screen, so there it is shown from the problem's name down, and only the card's two labels
+are above the screen.
 
 On touch screens the temperature sliders are 44 px tall, all of it draggable (the 8 px track is the
 track pseudo-element, drawn in the middle; padding would not do, since a drag that starts in an
@@ -112,8 +127,83 @@ input's padding does not move the thumb), with a 28 px thumb, and `<sub>` has a 
 `src/styles.css` under `(pointer: coarse)`. The rest is
 layout, each piece restoring the desktop look at `sm`: cards lose padding; the ΔH and ΔS cards stack
 in Könnun and in the problem card; the progress stats become rows; the graph legend is one column;
-the entropy before/after panels stack at full size instead of shrinking side by side; the challenge
-stats take a row of their own; and Könnun's two buttons stack.
+the entropy before/after panels stack at full size instead of shrinking side by side; and
+Keppnishamur's clock, points and streak are three chips in a row above the problem.
+
+## On the shared design (2026-12-23)
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The section names are its own (Siggi's
+November ruling); the buttons, the bar and the result are the shared ones. The notes under
+**Fixed** below describe the screens as they were when each fix was made; where they name a button
+or a mode this section replaced, this section is the current one.
+
+- **The site header is on the menu only.** Every section opens with `SectionBar`: `← Til baka`,
+  the section's name and, in a level and in ΔG° og K's run, where the student is (`3/10`).
+  `App.tsx` was 1 600 lines holding every mode; it is a switch now, and each section is a file.
+- **A level is the shared practice loop**, and the mode's old name, Æfingarhamur, is gone from the
+  screen: the bar says `Stig 1: Auðvelt`. The answer has two parts, ΔG° typed and one of three
+  radios (`Sjálfgengt`, `Jafnvægi`, `Ekki sjálfgengt`) on the shared `OptionList`. A wrong first `Athuga` says which part is
+  off and never either answer: for a wrong verdict the rule for reading the sign of ΔG°
+  (`SIGN_RULE`); for a wrong ΔG° the mistake the number is, where it is one of four
+  (`src/utils/slips.ts`: ΔS° left in J, T in °C, TΔS° added, the sign), and otherwise the method.
+  `Reyna aftur` keeps the problem, the temperature and the part that was right, which is locked.
+  A right second try counts; a second wrong one prints `Rétt svar: ΔG° = … kJ/mól, ….` with the
+  reasoning. The level ends in `ResultScreen` (`N af M rétt`) and the menu keeps the best count.
+- **The scaffold stays** (mobile-pass decision 109 (c)): the formula with the problem's numbers in
+  place, `ΔG° = (ΔH) − (T)(ΔS/1000)`, stands above the field, and the field finishes the line. So
+  the field has no visible label of its own; its accessible name is `ΔG° við N K í kJ/mól`.
+  Nothing that shows the answer stands before it: the bars, the graph's point, the worked steps
+  and which side of the crossover the temperature is on all come with the answer.
+- **The temperature is part of the problem card**, with its slider. It is free before the first
+  `Athuga`, fixed until the answer is out (`Hitastigið er fast eftir fyrstu tilraun.`), and free
+  again after, when the bars and the graph follow it. Keppnishamur shows the temperature as a
+  plain row with no slider, where it used to show a disabled one.
+- **Keppnishamur keeps what a timed mode keeps**: the clock, points, the streak, one try, and the
+  answer with the verdict. Its bar says `Keppnishamur: Stig 1` and has no position, since a run has
+  no end. A right answer shows `+N stig`.
+- **Könnun** says what is left to try in a status line (`Dragðu sleðann þar til hvarfið hættir að
+vera sjálfgengt.`) until the slider has been past 500 K, and then shows `Byrja`, which opens
+  Stig 1. On a phone the ΔG line and the two bars stand above the slider, so the thumb is under
+  everything it moves.
+- **ΔG° og K** is a teaching page ending in `Byrja` (`Áfram` when a round is under way), a run of
+  seven with two tries, and `ResultScreen`. Its first wrong verdict is the slip it always named
+  (the sign, kilojoules, log for ln), a power of ten that is off while the digits are right, or the
+  method; the working comes with the answer. The grey link `Skýring og sleði` goes back to the
+  teaching page in the middle of a round. The menu keeps its best count, which it did not before.
+- **Green and red are the verdict's.** The bars that favour or oppose a spontaneous reaction are
+  teal and amber (`FAVOUR`, `OPPOSE` in `TugOfWar.tsx`), the menu's ΔH and ΔS headings amber and
+  violet, and the three radios carry no tick or cross: a picked one is ringed orange. The four
+  scenario chips are teal (always spontaneous), amber (never), and indigo and violet for the two
+  that depend on temperature (`src/styles.css`); they were green, red, amber and blue.
+
+**Where the guards live now.** `second-try.test.tsx` holds what each first verdict says, that no
+first verdict on any of the 30 problems contains the answer, what is locked on the second try, the
+counts, and that an unreadable entry uses no try. `slips.test.ts` holds the four mistakes and that
+a number the grader marks right is never read as one (methane's combustion at 310 K, where the
+Celsius mistake lands inside the tolerance). `answer-hidden.test.tsx` holds decision 109: what
+waits for the answer, the scaffold, and Keppnishamur's fixed temperature. `answer-checking.test.tsx`
+holds the grading and the clock; `points-in-keppnishamur-only.test.tsx` that a level scores
+nothing; `gibbs-k-screen.test.tsx` ΔG° og K's page, run and result; `phone-play.test.tsx` the `±`
+key, focus and reveals; `decimal-comma.test.tsx` and `icelandic-text.test.tsx` every printed number
+and the wording, over every component. The two-column laptop layout is not rendered in these tests
+(`useIsWide` is false in jsdom); its fit was measured in a browser. The recorded phone paths are in
+`e2e/mobile-game-screens.ts`: 28 of them, five with a play loop.
+
+**One shared change came with it.** `PracticeFrame`'s left column is a flex column with a gap
+where it had a margin between its children. With reduced motion the margin landed a frame after
+the reveal, and this game's first verdict ended 8 px under a 1366 by 768 laptop's window.
+
+**Measured, in the local font and CI's wider one:** at 360 × 640 and 390 × 664 all 30 problems show
+the problem through `Athuga` on arrival (590 px at most) and every first verdict with its buttons;
+the formula line is 26 px above the field, so a keyboard leaves both in view. At 375 × 548 a level
+opens with `Athuga` on screen (it was 70 to 90 px under it until the first problem was shown from
+its name down); the next problems come in at the card's top, with `Athuga` on screen or, where the
+problem's name takes two lines, under 20 px below it. On a phone on its side the
+question and `Athuga` fit; the answer with its bars and steps is taller than the screen, in a level
+and in Keppnishamur, and `Næsta` is a flick down. At 1366 × 768 and 1440 × 900 a level, Keppnishamur,
+Könnun and ΔG° og K show the problem, the answer card, the verdict and `Næsta` without scrolling;
+the worked steps under the verdict are read by scrolling.
 
 ## Fixed
 
@@ -196,8 +286,9 @@ hvarf`, `Bræðsla ís`, `Próteín (felltur)`, `við háum hita`), spelling (`�
 
 ## ΔH° against −TΔS° (2026-11-15)
 
-`TugOfWar` draws the two terms of ΔG° as bars on one axis, green left of zero (favours a
-spontaneous reaction) and red right of it, with ΔG° their sum below. As the temperature slider
+`TugOfWar` draws the two terms of ΔG° as bars on one axis, teal left of zero (favours a
+spontaneous reaction) and amber right of it (green and red until 2026-12-23), with ΔG° their sum
+below. As the temperature slider
 moves, ΔH° stays put and −TΔS° grows, and the crossover temperature is where the two bars are equal
 and opposite. The scale is fixed per reaction over 200–1200 K, so a bar changes length only when its
 value does. It sits under the slider in Könnun, and in a problem once the answer is checked, since
@@ -227,8 +318,9 @@ RT ln 10 = 5,7 kJ/mól at 298 K.
 K is typed as a number and a power of ten in the shared `ScientificInput`, graded within 5 %;
 ΔG° within 1 %, at least 0,1 kJ/mól. Both reject `0`, half, double and `NaN`
 (`gibbs-k.test.ts`). A wrong answer is named where it is one of three slips: the sign (1/K, or
-−ΔG°), kilojoules left unconverted, or log₁₀ for ln. One attempt each, since a wrong answer
-shows the working. **`ScientificInput` moved to `packages/shared/components` with this**, as the
+−ΔG°), kilojoules left unconverted, or log₁₀ for ln. It was one attempt each, with the working
+shown at once; since 2026-12-23 there are two, and the working comes with the answer.
+**`ScientificInput` moved to `packages/shared/components` with this**, as the
 third game to need it; `jafnvaegisfasti` and `leysnijafnvaegi` re-export it from their old paths.
 
 ## Fixed 2026-11-14: PCl₅'s entropy and the equilibrium band

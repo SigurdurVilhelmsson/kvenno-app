@@ -144,8 +144,11 @@ export function PracticeFrame({
             }`
       }
     >
+      {/* A flex column with a gap, not `space-y`: that puts a margin on the prompt when the
+          verdict arrives under it on a laptop, and under reduced motion a changed margin lands
+          a frame late, after the page has been moved to show the verdict panel. */}
       <div
-        className={`min-w-0 space-y-4 phone-land:col-start-1 phone-land:row-start-1 ${
+        className={`flex min-w-0 flex-col gap-4 phone-land:col-start-1 phone-land:row-start-1 ${
           verdict ? '' : 'phone-land:row-span-2'
         }`}
       >
