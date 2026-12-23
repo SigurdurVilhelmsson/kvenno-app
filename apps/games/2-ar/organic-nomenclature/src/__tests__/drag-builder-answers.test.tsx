@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { cleanup, render, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { Level2 } from '../components/Level2';
-
-// The buttons that follow an answer ignore a press within 400 ms of appearing.
-clockPastNextGuard();
+import {
+  advance,
+  begin,
+  builtName,
+  check,
+  clockPastGuards,
+  nameField,
+  place,
+  position,
+  verdictText,
+} from './play';
+import { Level2, molecules } from '../components/Level2';
 
 /**
  * Every molecule Stig 2 offers in the drag builder must be buildable from the parts it offers.
@@ -17,13 +24,17 @@ clockPastNextGuard();
  * right on three of the first eight molecules was told "Rangt". The built name now takes the
  * stem the answer is spelled with, which is how the textbook and this level's own answer key
  * write it, and since decision 89 (2026-10-23) the chips show that stem too: `et-`, `próp-`,
- * `bút-`.
+ * `bút-`. Since 2026-12-23 the parts themselves are graded (the carbons, the bond, the
+ * number), by the rule that reads a typed name.
  *
  * The parts for each molecule are written out here rather than derived, so the test does not
- * grade itself. Molecules 13–15 are branched and open in typing mode only, so the walk stops
+ * grade itself. Molecules 13–15 are branched and their names are typed, so the walk stops
  * at 12. Queries are scoped to the rendered container: the repo runs vitest with retries and
  * no RTL auto-cleanup.
  */
+
+clockPastGuards();
+afterEach(cleanup);
 
 const BUILDS: { name: string; parts: [label: string, zone: string][] }[] = [
   {
@@ -119,27 +130,36 @@ const BUILDS: { name: string; parts: [label: string, zone: string][] }[] = [
 
 describe('Stig 2 drag builder: every unbranched molecule can be built correctly', () => {
   it('accepts the right parts for all twelve, and shows the name they spell', () => {
-    const rendered = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(rendered.container);
-    fireEvent.click(ui.getByRole('button', { name: /Nefna sameindir/ }));
-
-    const zone = (id: string) =>
-      rendered.container.querySelector(`[data-zone-id="${id}"]`) as HTMLElement;
-    const pool = () => rendered.container.querySelector('[data-drop-pool]') as HTMLElement;
-    const builtName = () =>
-      ui.getByText('Nafnið sem þú byggir:').nextElementSibling!.textContent!.trim();
-
+    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const ui = within(container);
+    begin(ui);
     for (const [index, build] of BUILDS.entries()) {
-      expect(ui.getByText(new RegExp(`Sameind ${index + 1} af`))).toBeTruthy();
-      for (const [label, zoneId] of build.parts) {
-        fireEvent.click(within(pool()).getByRole('button', { name: label }));
-        fireEvent.click(zone(zoneId));
-      }
-      expect(builtName(), `molecule ${index + 1}`).toBe(build.name);
+      expect(position(container)).toBe(`${index + 1}/${molecules.length}`);
+      for (const [label, zoneId] of build.parts) place(container, label, zoneId);
+      expect(builtName(container), `molecule ${index + 1}`).toBe(build.name);
+      check(ui);
+      expect(verdictText(container), build.name).toMatch(/Rétt!/);
+      // The name stays under the verdict as it was built.
+      expect(builtName(container), `molecule ${index + 1}`).toBe(build.name);
+      advance(ui);
+    }
+    // The thirteenth is branched: no parts, a field to type in.
+    expect(container.querySelector('[data-drop-pool]')).toBeNull();
+    expect(nameField(container)).not.toBeNull();
+  });
 
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-      // "Næsta sameind" is offered only after a correct answer
-      fireEvent.click(ui.getByRole('button', { name: /Næsta sameind/ }));
+  it('offers a number only where the name has one', () => {
+    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const ui = within(container);
+    begin(ui);
+    for (const build of BUILDS) {
+      const numbered = build.parts.some(([, zone]) => zone === 'zone-position');
+      expect(!!container.querySelector('[data-zone-id="zone-position"]'), build.name).toBe(
+        numbered
+      );
+      for (const [label, zoneId] of build.parts) place(container, label, zoneId);
+      check(ui);
+      advance(ui);
     }
   });
 });

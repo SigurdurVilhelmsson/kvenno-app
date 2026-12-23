@@ -1,45 +1,59 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import {
+  ActionButton,
   AnimatedMolecule,
   DragDropBuilder,
+  EntryAlert,
   FeedbackPanel,
-  PinnedActions,
+  HintButton,
+  PhoneDisclosure,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
 } from '@shared/components';
 import type { DraggableItemData, DropZoneData, DropResult, ZoneState } from '@shared/components';
 import {
   focusTarget,
-  isPhone,
   revealSpan,
-  revealTop,
-  usableArea,
-  useArmedAfter,
+  useArmedSince,
+  useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
 } from '@shared/utils';
 
-import { StructureFromNameChallenge } from './StructureFromNameChallenge';
+import type { LevelProps } from './ChoiceLevel';
+import {
+  explainName,
+  nameHint,
+  readName,
+  wrongParts,
+  type MoleculeType,
+  type NameAttempt,
+} from '../utils/nameCheck';
 import { CHAIN_STEMS } from '../utils/naming';
-import { organicToMolecule, hasBranches, type OrganicBranch } from '../utils/organicConverter';
+import {
+  organicToMolecule,
+  hasBranches,
+  type OrganicBranch,
+  type OrganicMolecule,
+} from '../utils/organicConverter';
 
-// Misconceptions for organic nomenclature
-const NOMENCLATURE_MISCONCEPTIONS: Record<string, string> = {
-  prefix: 'Forskeytið ákvarðast af fjölda kolefna: met=1, et=2, próp=3, bút=4, pent=5, hex=6.',
-  suffix: 'Viðskeytið ákvarðast af tengjategund: -an (eintengi), -en (tvítengi), -ýn (þrítengi).',
-  position: 'Staðsetningartala þarf fyrir 4+ kolefni til að sýna hvar tvítengi/þrítengi er.',
-};
+/**
+ * Stig 2: naming a drawn molecule. A teaching page with the three rules, then fifteen
+ * molecules on the shared practice loop (docs/game-ux-standard.md), then the shared result.
+ *
+ * A name is built from parts, or typed; a branched molecule's name is typed, since the
+ * parts hold no side group. Either way the name is taken apart and each part is compared
+ * with the molecule (`utils/nameCheck`), so a first wrong try is told which part to look at
+ * again and keeps what was built or typed for the second try. A right second try counts.
+ * The hint never changes the count.
+ */
 
-const NOMENCLATURE_RELATED = ['IUPAC nafnakerfi', 'Kolefniskeðjur', 'Vetniskolefni', 'Virknihópar'];
-
-interface Level2Props {
-  /**
-   * How many were answered right: in Nefna sameindir, the molecules named right at the
-   * first try; in Byggja sameindir, the names built right. Hints never change it.
-   */
-  onComplete: (correct: number, total: number) => void;
-  onBack: () => void;
-}
+export const LEVEL2_TITLE = 'Stig 2: Nefna sameindir';
 
 export interface Molecule {
   id: number;
@@ -211,110 +225,136 @@ export const molecules: Molecule[] = [
   },
 ];
 
-/** The prefix of an alkyl group of this many carbons, as the names in this pool write it. */
-function branchName(length: number): string {
-  const names: Record<number, string> = { 1: 'metýl', 2: 'etýl' };
-  const name = names[length];
-  if (!name) throw new Error(`No branch name for a ${length}-carbon branch`);
-  return name;
+// The worked examples of the teaching page. None of them is asked in the level.
+const EXAMPLE = { id: 0, formula: '', correctName: '' };
+const EXAMPLES: Array<{ rule: string; molecule: OrganicMolecule; label: string; text: string }> = [
+  {
+    rule: 'Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)',
+    molecule: { ...EXAMPLE, type: 'alkane', carbons: 3 },
+    label: 'Þrjú kolefni í keðju, öll tengi eintengi',
+    text: 'Þrjú kolefni gefa próp-, og öll tengin eru eintengi: -an. Nafnið er própan.',
+  },
+  {
+    rule: 'Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu',
+    molecule: { ...EXAMPLE, type: 'alkene', carbons: 5, doublePosition: 2 },
+    label: 'Fimm kolefni í keðju, tvítengi milli annars og þriðja kolefnis',
+    text: 'Fimm kolefni gefa pent-, og tvítengið gefur -en. Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Nafnið er 2-penten.',
+  },
+  {
+    rule: 'Hliðarhópur fær tölu kolefnisins sem hann er tengdur við',
+    molecule: { ...EXAMPLE, type: 'alkane', carbons: 5, branches: [{ atPosition: 2, length: 1 }] },
+    label: 'Fimm kolefni í keðju og metýlhópur á öðru kolefni',
+    text: 'Lengsta keðjan hefur fimm kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur lægri tölu. Nafnið er 2-metýlpentan.',
+  },
+];
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+/** What a part placed in the name builder stands for. */
+interface PartData {
+  label: string;
+  stem?: string;
+  carbons?: number;
+  type?: MoleculeType;
+  position?: number;
 }
 
-/** Every carbon in the molecule: the longest chain and its branches. */
-function totalCarbons(molecule: Molecule): number {
-  return molecule.carbons + (molecule.branches ?? []).reduce((sum, b) => sum + b.length, 0);
-}
-
-export function Level2({ onComplete, onBack }: Level2Props) {
-  const [mode, setMode] = useState<'select' | 'name' | 'build'>('select');
-  const [currentMolecule, setCurrentMolecule] = useState(0);
-  const [userAnswer, setUserAnswer] = useState('');
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  // Molecules named right at the first try, with no running score on screen (mobile-pass
-  // decision 1 (b)). A wrong answer's feedback prints the right name before Reyna aftur, so
-  // a later try is not counted; it used to earn 5 or 2 points. A hint never changes the
-  // count (decision 2 (b)).
-  const [correctCount, setCorrectCount] = useState(0);
-  const [showHint, setShowHint] = useState(false);
-  const [attempts, setAttempts] = useState(0);
-  const [useDragDrop, setUseDragDrop] = useState(true);
+export function Level2({ onComplete, onBack }: LevelProps) {
+  // Taught before it is asked: the three rules, then the molecules.
+  const [page, setPage] = useState<'kennsla' | 'aefing'>('kennsla');
+  // One molecule at a time, one second try, then the name.
+  const run = usePracticeRun(molecules.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [typed, setTyped] = useState('');
   const [zoneState, setZoneState] = useState<ZoneState>({});
+  const [useDragDrop, setUseDragDrop] = useState(true);
+  // The name as it was taken apart at the last check.
+  const [attempt, setAttempt] = useState<NameAttempt | null>(null);
+  const [unreadable, setUnreadable] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
+  const phone = useIsPhone();
+  const wide = useIsWide();
+  const fieldId = useId();
 
-  const molecule = molecules[currentMolecule];
+  const molecule = molecules[index];
   const isBranched = hasBranches(molecule);
+  // The parts hold no side group (`2-metýl-`), so a branched molecule's name is typed.
+  const dragging = useDragDrop && !isBranched;
 
-  // Branched molecules require text entry: the drag-drop builder has no
-  // substituent prefix items (e.g., "2-metýl-"), so force text mode when one loads.
-  useEffect(() => {
-    if (isBranched && useDragDrop) setUseDragDrop(false);
-  }, [isBranched, useDragDrop]);
-
-  // Choosing a mode, and Til baka from one, starts the new screen at its top
-  // with its heading focused.
-  useScreenTop(mode);
-
-  // "Næsta sameind", "Halda áfram" and "Reyna aftur": on a phone the molecule's
-  // top comes back under the screen's top edge, and focus moves to it at every
-  // width, because the button pressed has unmounted.
-  const moleculeRef = useItemTop<HTMLDivElement>(`${currentMolecule}:${attempts}`);
-  const feedbackBoxRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRowRef = useRef<HTMLDivElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
+  // A screen swap (the teaching page, the molecules, the result, a new run) starts at the top
+  // with the section's name focused. Each new molecule brings the card's top back and focuses
+  // the molecule; on a phone in one jump, so the reveal below measures the page at rest.
+  useScreenTop(page === 'kennsla' ? 'kennsla' : done ? 'done' : `play-${round}`, {
+    anyWidth: true,
+  });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
+  const moleculeRef = useRef<HTMLDivElement>(null);
+  const builtRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
-  // After Athuga, a phone shows the molecule through the next buttons when it
-  // fits, or else the verdict at the top, and focus moves to the verdict, not to
-  // a button, so a second Enter lands on nothing (design P3).
-  useRevealAfterCommit(showFeedback, () => ({
-    bottom: nextRowRef.current,
-    tops: [moleculeRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // A double tap on Athuga must not land on Reyna aftur, Halda áfram or Næsta.
-  const armed = useArmedAfter(400, `${currentMolecule}:${showFeedback}`);
-
-  // A desktop window keeps what the game's own helper did there, at any width:
-  // the feedback is brought to the top when it opened above the screen or near
-  // its foot, and moving on brings back a molecule more than half above the
-  // screen. A phone does both through the shared hooks above.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const partsRef = useRef<HTMLParagraphElement>(null);
+  // After Athuga: the molecule through Næsta if it fits, else the verdict at the top, and
+  // focus on the verdict, never on Næsta, so a second Enter lands on nothing.
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [moleculeRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: the name comes back as it was left, with the
+  // molecule over it, and takes focus: the field, or the name as built (a box of its own at
+  // every width, where the column around it is display:contents on a portrait phone).
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: actionsRef.current,
+      tops: [cardRef.current, moleculeRef.current, partsRef.current],
+      focus: fieldRef.current ?? builtRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens under the molecule and the button that opened it is gone, so focus moves
+  // to the hint. On a phone it is brought into view with everything down to Athuga.
   useEffect(() => {
-    const el = feedbackBoxRef.current;
-    if (!showFeedback || !el || isPhone()) return;
-    const { top } = el.getBoundingClientRect();
-    if (top < 0 || top > usableArea().bottom - 120) revealTop(el, { anyWidth: true, always: true });
-  }, [showFeedback]);
-  useEffect(() => {
-    const el = moleculeRef.current;
-    if (showFeedback || !el || isPhone()) return;
-    const { top, height } = el.getBoundingClientRect();
-    if (top < -height * 0.5) revealTop(el, { anyWidth: true, always: true });
-  }, [moleculeRef, currentMolecule, showFeedback]);
-
-  // The hint opens above the name builder, and the Vísbending button that
-  // opened it is gone, so focus moves to the hint. On a phone the hint is
-  // brought into view with Athuga, or alone while Athuga is pinned to the
-  // bottom of the screen anyway. ("Reyna aftur" also opens the hint, but moves
-  // focus to the molecule instead: only a hint asked for moves it here.)
-  const hintAsked = useRef(false);
-  const openHint = () => {
-    hintAsked.current = true;
-    setShowHint(true);
-  };
-  useEffect(() => {
-    if (!showHint || !hintAsked.current) return;
-    hintAsked.current = false;
-    const pinned = !!actionsRef.current?.closest('[data-pinned-bottom]');
-    revealSpan(pinned ? hintRef.current : actionsRef.current, [hintRef.current]);
+    if (!hintAsked) return;
+    revealSpan(actionsRef.current, [hintRef.current]);
     focusTarget(hintRef.current);
-  }, [showHint]);
+  }, [hintAsked]);
+  // Each molecule, each change of the way its name is given and each part put in or taken
+  // out, on a phone: the page moves just far enough to show the molecule down to Athuga. A
+  // slot grows by 20 px when it is filled, which alone can push Athuga under the screen. On a
+  // phone too short for the whole span it shows the parts down to Athuga, with as much of the
+  // molecule as is left.
+  useEffect(() => {
+    if (page === 'aefing' && !done) {
+      revealSpan(actionsRef.current, [cardRef.current, moleculeRef.current, partsRef.current]);
+    }
+  }, [page, round, done, index, cardRef, useDragDrop, zoneState]);
 
-  // Generate draggable items for building names
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  // The parts a name is built from, and the places they go.
   const { nameItems, nameZones } = useMemo(() => {
-    // Prefixes for carbon counts. The chip shows the stem the textbook spells the names with
-    // and Stig 1 teaches (decision 89), so `et-` + `-an` builds `etan`, the answer key's own
-    // spelling. The chips used to show the English roots, and concatenating those built names
-    // the grader marked wrong. The ids keep their old spelling: they are not shown, and the
-    // e2e paths select chips by them.
+    // The chip shows the stem the textbook spells the names with and Stig 1 teaches
+    // (decision 89), so `et-` + `-an` builds `etan`. The ids keep their old spelling: they
+    // are not shown, and the e2e paths select chips by them.
     const prefixes = [
       { id: 'prefix-meth', carbons: 1 },
       { id: 'prefix-eth', carbons: 2 },
@@ -323,84 +363,52 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       { id: 'prefix-pent', carbons: 5 },
       { id: 'prefix-hex', carbons: 6 },
     ].map((p) => ({ ...p, label: `${CHAIN_STEMS[p.carbons]}-`, stem: CHAIN_STEMS[p.carbons] }));
-
-    // Position numbers (for molecules with 4+ carbons)
-    const positions = [
-      { id: 'pos-1', label: '1-' },
-      { id: 'pos-2', label: '2-' },
-      { id: 'pos-3', label: '3-' },
-    ];
-
-    // Suffixes for bond types
-    const suffixes = [
+    const positions = [1, 2, 3].map((n) => ({ id: `pos-${n}`, label: `${n}-`, position: n }));
+    const suffixes: Array<{ id: string; label: string; type: MoleculeType }> = [
       { id: 'suffix-an', label: '-an', type: 'alkane' },
       { id: 'suffix-en', label: '-en', type: 'alkene' },
       { id: 'suffix-yn', label: '-ýn', type: 'alkyne' },
     ];
 
-    // The builder wraps each part in its own padded card, so on a phone the chips inside drop
-    // most of their padding: the pool holds more parts per row and the whole builder fits a
-    // phone screen with less scrolling between a part and its zone. sm and up are unchanged.
-    // On a phone (`phone:`, with the builder's `compact`) the chip goes further and becomes the
-    // card: it drops its own border and fills the card's padding (the negative margins), so a
-    // part is one 44 px chip rather than a chip inside a card.
-    const chip =
-      'px-2 py-0.5 sm:px-3 sm:py-2 rounded-lg border-2 font-bold ' +
-      'phone:-mx-2 phone:-my-1 phone:px-2 phone:py-2 phone:border-0 phone:rounded-md';
-    const items: DraggableItemData[] = [];
-
-    // Add prefix items
-    prefixes.forEach((p) => {
-      items.push({
-        id: p.id,
-        content: (
-          <div className={`${chip} bg-blue-100 border-blue-300 text-blue-700`}>{p.label}</div>
-        ),
-        category: 'prefix',
-        data: { label: p.label, stem: p.stem, carbons: p.carbons },
-      });
+    // The builder wraps each part in its own padded card, so on a phone the chip drops its
+    // border and fills the card's padding (the negative margins): a part is one 44 px chip
+    // rather than a chip inside a card. Beside the molecule on a laptop it does the same, so
+    // the nine to twelve parts stand in two rows and Athuga is on a 1366 by 768 screen with
+    // the molecule. The three kinds of part differ in colour only so that they are told
+    // apart: none of the colours is a verdict's.
+    const chip = wide
+      ? '-mx-2 -my-1 rounded-md px-2 py-1 font-bold'
+      : 'px-2 py-0.5 sm:px-3 sm:py-2 rounded-lg border-2 font-bold ' +
+        'phone:-mx-2 phone:-my-1 phone:px-2 phone:py-2 phone:border-0 phone:rounded-md';
+    const part = (
+      id: string,
+      category: string,
+      colours: string,
+      data: PartData
+    ): DraggableItemData => ({
+      id,
+      content: <div className={`${chip} ${colours}`}>{data.label}</div>,
+      category,
+      data: { ...data },
     });
 
-    // Add position items (only if molecule needs position)
+    const items: DraggableItemData[] = prefixes.map((p) =>
+      part(p.id, 'prefix', 'bg-sky-100 border-sky-300 text-sky-800', p)
+    );
+    // The number is offered only where the name has one.
     const needsPosition = molecule.carbons >= 4 && molecule.type !== 'alkane';
     if (needsPosition) {
-      positions.forEach((p) => {
-        items.push({
-          id: p.id,
-          content: (
-            <div className={`${chip} bg-red-100 border-red-300 text-red-700`}>{p.label}</div>
-          ),
-          category: 'position',
-          data: { label: p.label },
-        });
-      });
+      items.push(
+        ...positions.map((p) =>
+          part(p.id, 'position', 'bg-warm-100 border-warm-300 text-warm-800', p)
+        )
+      );
     }
+    items.push(
+      ...suffixes.map((s) => part(s.id, 'suffix', 'bg-teal-100 border-teal-300 text-teal-800', s))
+    );
 
-    // Add suffix items
-    suffixes.forEach((s) => {
-      items.push({
-        id: s.id,
-        content: (
-          <div
-            className={`${chip} ${
-              s.type === 'alkane'
-                ? 'bg-warm-100 border-warm-300 text-warm-700'
-                : s.type === 'alkene'
-                  ? 'bg-green-100 border-green-300 text-green-700'
-                  : 'bg-purple-100 border-purple-300 text-purple-700'
-            }`}
-          >
-            {s.label}
-          </div>
-        ),
-        category: 'suffix',
-        data: { label: s.label, type: s.type },
-      });
-    });
-
-    // Create drop zones
     const zones: DropZoneData[] = [];
-
     if (needsPosition) {
       zones.push({
         id: 'zone-position',
@@ -410,7 +418,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         acceptedCategories: ['position'],
       });
     }
-
     zones.push({
       id: 'zone-prefix',
       label: 'Forskeyti',
@@ -418,7 +425,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       placeholder: '???-',
       acceptedCategories: ['prefix'],
     });
-
     zones.push({
       id: 'zone-suffix',
       label: 'Viðskeyti',
@@ -428,32 +434,21 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     });
 
     return { nameItems: items, nameZones: zones };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: regenerate items when molecule index changes
-  }, [currentMolecule, molecule]);
+  }, [molecule, wide]);
 
-  // Handle drag-drop events
   const handleDrop = (result: DropResult) => {
     const { itemId, zoneId } = result;
-
     setZoneState((prev) => {
-      const newState = { ...prev };
-      // Remove item from other zones
-      for (const key of Object.keys(newState)) {
-        newState[key] = newState[key].filter((id) => id !== itemId);
-      }
-      // Add to target zone
-      if (!newState[zoneId]) {
-        newState[zoneId] = [];
-      }
-      // Replace existing item in zone (max 1)
-      newState[zoneId] = [itemId];
-      return newState;
+      const next: ZoneState = {};
+      // A part sits in one place, and a place holds one part.
+      for (const key of Object.keys(prev)) next[key] = prev[key].filter((id) => id !== itemId);
+      next[zoneId] = [itemId];
+      return next;
     });
   };
-
-  // An item taken back out of a zone — dragged or tapped back to the pool, or displaced by a
-  // swap into a full zone. Without this the mirrored zoneState keeps it, and the built name
-  // (and the graded answer) still shows a part the student has already removed.
+  // A part taken back out of a zone: dragged or tapped back to the pool, or displaced by a
+  // swap into a full zone. Without this the mirrored state keeps it, and the built name (and
+  // the checked answer) still shows a part the student has already removed.
   const handleRemove = (itemId: string, fromZoneId: string) => {
     setZoneState((prev) => ({
       ...prev,
@@ -461,272 +456,190 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     }));
   };
 
-  // Build name from zone state
-  const getBuiltName = (): string => {
-    let name = '';
+  const placed = (zoneId: string): PartData | undefined =>
+    nameItems.find((i) => i.id === zoneState[zoneId]?.[0])?.data as PartData | undefined;
+  /** The name as built so far, the way it will be read. */
+  const builtName = `${placed('zone-position')?.label ?? ''}${placed('zone-prefix')?.stem ?? ''}${(
+    placed('zone-suffix')?.label ?? ''
+  ).replace('-', '')}`;
+  const builtAttempt = (): NameAttempt => ({
+    carbons: placed('zone-prefix')?.carbons ?? null,
+    type: placed('zone-suffix')?.type ?? null,
+    position: placed('zone-position')?.position ?? null,
+    branch: null,
+  });
+  // A name has a prefix and an ending at least. A number left out where one is needed is a
+  // mistake to be told about, not a name that cannot be checked.
+  const canCheck = dragging
+    ? !!placed('zone-prefix') && !!placed('zone-suffix')
+    : typed.trim() !== '';
 
-    // Get position if present
-    const positionItem = zoneState['zone-position']?.[0];
-    if (positionItem) {
-      const item = nameItems.find((i) => i.id === positionItem);
-      if (item?.data?.label) {
-        name += item.data.label;
-      }
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it. The name stays for the second
+  // try, so the screen drops a check within 400 ms of "Reyna aftur" itself: it would spend
+  // that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (answered || !canCheck) return;
+    const read = dragging ? builtAttempt() : readName(typed);
+    // Text that is not a name of this kind is asked for again and uses no try.
+    if (!read) {
+      setUnreadable(true);
+      return;
     }
-
-    // Get prefix
-    const prefixItem = zoneState['zone-prefix']?.[0];
-    if (prefixItem) {
-      const item = nameItems.find((i) => i.id === prefixItem);
-      if (item?.data?.stem) {
-        name += item.data.stem as string;
-      }
-    }
-
-    // Get suffix
-    const suffixItem = zoneState['zone-suffix']?.[0];
-    if (suffixItem) {
-      const item = nameItems.find((i) => i.id === suffixItem);
-      if (item?.data?.label) {
-        const label = item.data.label as string;
-        name += label.replace('-', '');
-      }
-    }
-
-    return name;
-  };
-
-  // Check drag-drop answer
-  const handleDragDropSubmit = () => {
-    const builtName = getBuiltName();
-    const normalizedBuilt = normalizeAnswer(builtName);
-    const normalizedCorrect = normalizeAnswer(molecule.correctName);
-    const correct = normalizedBuilt === normalizedCorrect;
-
-    setIsCorrect(correct);
-    setShowFeedback(true);
-    if (correct && attempts === 0) setCorrectCount((prev) => prev + 1);
-  };
-
-  // Get detailed feedback
-  const getDragDropFeedback = () => {
-    const builtName = getBuiltName();
-
-    if (isCorrect) {
-      return {
-        isCorrect: true,
-        explanation: `Rétt! ${molecule.correctName} er rétt nafn fyrir ${molecule.formula}.`,
-        relatedConcepts: NOMENCLATURE_RELATED,
-        nextSteps: 'Frábært! Þú ert að ná góðum tökum á IUPAC nafnakerfinu.',
-      };
-    }
-
-    // Name the part that is actually wrong. This used to go by which zones were filled, so
-    // et- + -en for etan was told about prefixes, and any wrong build of 1-búten or 2-pentýn
-    // was told about the position number even when the prefix or the ending was the mistake.
-    const placed = (zoneId: string) =>
-      nameItems.find((i) => i.id === zoneState[zoneId]?.[0])?.data as
-        { carbons?: number; type?: string } | undefined;
-    const prefixPart = placed('zone-prefix');
-    const suffixPart = placed('zone-suffix');
-
-    let misconception: string;
-    if (prefixPart?.carbons !== molecule.carbons) {
-      misconception = NOMENCLATURE_MISCONCEPTIONS.prefix;
-    } else if (suffixPart?.type !== molecule.type) {
-      misconception = NOMENCLATURE_MISCONCEPTIONS.suffix;
-    } else {
-      misconception = NOMENCLATURE_MISCONCEPTIONS.position;
-    }
-
-    return {
-      isCorrect: false,
-      explanation: `Þú skrifaðir "${builtName || '(ekkert)'}" en rétt svar er "${molecule.correctName}".`,
-      misconception,
-      relatedConcepts: NOMENCLATURE_RELATED,
-      nextSteps: 'Athugaðu kolefnisfjölda og tengjategund sameindarinnar.',
-    };
-  };
-
-  const normalizeAnswer = (answer: string): string => {
-    return answer
-      .toLowerCase()
-      .trim()
-      .replace(/í/g, 'i')
-      .replace(/ú/g, 'u')
-      .replace(/ý/g, 'y')
-      .replace(/ó/g, 'o')
-      .replace(/á/g, 'a')
-      .replace(/é/g, 'e');
-  };
-
-  const handleSubmit = () => {
-    const normalizedUser = normalizeAnswer(userAnswer);
-    const normalizedCorrect = normalizeAnswer(molecule.correctName);
-    const correct = normalizedUser === normalizedCorrect;
-
-    setIsCorrect(correct);
-    setShowFeedback(true);
-    if (correct && attempts === 0) setCorrectCount((prev) => prev + 1);
-  };
-
-  const handleNext = () => {
-    if (currentMolecule < molecules.length - 1) {
-      setCurrentMolecule((prev) => prev + 1);
-      setUserAnswer('');
-      setShowFeedback(false);
-      setShowHint(false);
-      setAttempts(0);
-      setZoneState({});
-    } else {
-      onComplete(correctCount, molecules.length);
-    }
-  };
-
-  const handleTryAgain = () => {
-    setShowFeedback(false);
-    setUserAnswer('');
+    setUnreadable(false);
+    setAttempt(read);
+    run.check(wrongParts(molecule, read).length === 0);
+  });
+  const clearItem = () => {
+    setTyped('');
     setZoneState({});
-    setAttempts((prev) => prev + 1);
-    setShowHint(true);
+    setAttempt(null);
+    setUnreadable(false);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  // What was built or typed stays for the second try, to be corrected.
+  const handleRetry = () => {
+    afterRetry.mark();
+    setHintAsked(false);
+    setRetrying(true);
+    run.retry();
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const getTypeColor = () => {
-    switch (molecule.type) {
-      case 'alkane':
-        return 'from-warm-50 to-warm-100 border-warm-300';
-      case 'alkene':
-        return 'from-green-50 to-emerald-100 border-green-300';
-      case 'alkyne':
-        return 'from-purple-50 to-violet-100 border-purple-300';
-    }
+  /** The reason under the verdict. The first wrong one says which part, not the name. */
+  const reason = (): string => {
+    if (run.isRight) return explainName(molecule);
+    if (!run.showAnswer) return attempt ? nameHint(molecule, attempt) : '';
+    return `Rétt svar: ${molecule.correctName}.\n${explainName(molecule)}`;
   };
 
-  const getTypeName = () => {
-    switch (molecule.type) {
-      case 'alkane':
-        return 'Alkan (eintengi)';
-      case 'alkene':
-        return 'Alken (tvítengi)';
-      case 'alkyne':
-        return 'Alkýn (þrítengi)';
-    }
-  };
-
-  // Mode selection screen
-  if (mode === 'select') {
+  // --- Teaching page ---
+  if (page === 'kennsla') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-          <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-6 phone:mb-3">
-            <button
-              onClick={onBack}
-              className="text-warm-500 hover:text-warm-700 whitespace-nowrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-            >
-              ← Til baka
-            </button>
-          </div>
-
-          <h1 className="text-2xl md:text-3xl font-bold text-center mb-2 text-green-600 phone:text-xl">
-            🏷️ Stig 2: Nafna og byggja
-          </h1>
-          <p className="text-center text-warm-600 mb-8 phone:mb-4">Veldu hvernig þú vilt æfa þig</p>
-
-          <div className="space-y-4 phone:space-y-3">
-            <button
-              onClick={() => setMode('name')}
-              className="w-full p-4 sm:p-6 rounded-xl border-4 border-green-400 bg-green-50 hover:bg-green-100 transition-all text-left phone:p-3"
-            >
-              <div className="flex items-center gap-4 phone:gap-3">
-                <div className="text-4xl phone:text-3xl">🏷️</div>
-                <div className="flex-1">
-                  <div className="text-xl font-bold text-green-800">Nefna sameindir</div>
-                  <div className="text-sm text-green-600 mt-1">Sjáðu sameind → Skrifaðu nafnið</div>
+      <div className={PAGE}>
+        <div className="mx-auto max-w-3xl">
+          <SectionBar title={LEVEL2_TITLE} onBack={onBack} />
+          <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
+            <div>
+              <h2 className="text-xl font-bold text-warm-800 phone:text-lg">Nafnareglur</h2>
+              <p className="mt-2 text-warm-700">
+                Nafn sameindar er lesið af byggingu hennar, einn hluta í einu.
+              </p>
+            </div>
+            {EXAMPLES.map((example, i) => (
+              <div
+                key={example.rule}
+                data-rule={i + 1}
+                className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 phone:p-3"
+              >
+                <h3 className="font-bold text-warm-800">
+                  {i + 1}. {example.rule}
+                </h3>
+                <div className="my-2 flex justify-center">
+                  <AnimatedMolecule
+                    molecule={organicToMolecule(example.molecule)}
+                    mode="organic"
+                    size="md"
+                    animation="none"
+                    showAtomLabels={true}
+                    ariaLabel={example.label}
+                    fit
+                  />
                 </div>
+                <p className="text-sm text-warm-700">{example.text}</p>
               </div>
-            </button>
-
-            <button
-              onClick={() => setMode('build')}
-              className="w-full p-4 sm:p-6 rounded-xl border-4 border-emerald-400 bg-emerald-50 hover:bg-emerald-100 transition-all text-left phone:p-3"
-            >
-              <div className="flex items-center gap-4 phone:gap-3">
-                <div className="text-4xl phone:text-3xl">🔬</div>
-                <div className="flex-1">
-                  <div className="text-xl font-bold text-emerald-800">Byggja sameindir</div>
-                  <div className="text-sm text-emerald-600 mt-1">
-                    Lestu nafnið → Byggðu sameindina
-                  </div>
-                </div>
-              </div>
-            </button>
+            ))}
           </div>
-
-          <div className="mt-8 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h3 className="font-semibold text-warm-700 mb-2">💡 Mismunandi æfingar</h3>
-            <p className="text-sm text-warm-600">
-              <strong>Nefna sameindir</strong> æfir þig í að þekkja byggingu og skrifa nafn.
-              <br />
-              <strong>Byggja sameindir</strong> æfir öfuga leið: lesa nafn og búa til rétta
-              byggingu.
-            </p>
+          <div className="flex">
+            <ActionButton onClick={() => setPage('aefing')}>Byrja</ActionButton>
           </div>
         </div>
       </div>
     );
   }
 
-  // Build mode - use StructureFromNameChallenge
-  if (mode === 'build') {
-    return <StructureFromNameChallenge onComplete={onComplete} onBack={() => setMode('select')} />;
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL2_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    );
   }
 
-  // Name mode - existing functionality
+  const actions = (
+    <div ref={actionsRef}>
+      <PracticeActions
+        run={run}
+        onCheck={handleCheck}
+        onRetry={handleRetry}
+        onNext={handleNext}
+        canCheck={canCheck}
+        checkRef={checkRef}
+        secondary={
+          showHint ? undefined : (
+            <HintButton
+              onClick={() => {
+                setShowHint(true);
+                setHintAsked(true);
+              }}
+            />
+          )
+        }
+      />
+    </div>
+  );
+
+  // --- The molecules ---
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-        <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-6 phone:mb-3 phone:gap-x-3">
-          <button
-            onClick={() => setMode('select')}
-            className="text-warm-500 hover:text-warm-700 whitespace-nowrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-          >
-            ← Til baka
-          </button>
-          <div className="ml-auto flex items-center gap-3 sm:gap-4 phone:gap-2">
-            <div className="text-sm text-warm-500 whitespace-nowrap">
-              Sameind {currentMolecule + 1} af {molecules.length}
-            </div>
-          </div>
-        </div>
+    <div className={PAGE}>
+      <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
-        <h1 className="text-2xl md:text-3xl font-bold text-center mb-2 text-green-600 phone:text-xl phone:mb-1">
-          🏷️ Nefndu sameindina
-        </h1>
-        <p className="text-center text-warm-600 mb-6 phone:mb-3 phone:text-sm">
-          Notaðu IUPAC reglurnar til að nefna þessa sameind
-        </p>
-
-        {/* A phone on its side: the molecule | naming it (design §3). The two
-            groups are plain blocks elsewhere, so desktop margins are unchanged.
-            On a portrait phone the task column is display:contents, so the
-            pinned action bar sticks within this whole block, molecule included. */}
-        <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start">
+        {/* A laptop, and a phone on its side: the molecule | naming it. */}
+        <div
+          ref={cardRef}
+          className={`rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3 ${
+            wide
+              ? 'grid grid-cols-2 items-start gap-6'
+              : 'phone-land:grid phone-land:grid-cols-2 phone-land:items-start phone-land:gap-4'
+          }`}
+        >
           <div>
+            {/* Nothing here names the family, the ending or the bond's place: the drawing is
+                what the name is read from. */}
             <div
               ref={moleculeRef}
               data-item-start
-              className={`bg-gradient-to-br ${getTypeColor()} p-4 sm:p-6 rounded-xl border-2 mb-6 scroll-mt-4 phone:p-3 phone:mb-3`}
+              className="mb-4 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 text-center focus:outline-none sm:p-6 phone:mb-3 phone:p-3"
             >
-              <div className="text-center mb-4 phone:mb-1">
-                <span className="inline-block px-3 py-1 rounded-full text-sm font-bold bg-white">
-                  {getTypeName()}
-                </span>
-              </div>
-
-              {/* On a phone the drawing is cropped to the atoms (fit): the square
-              around a chain is mostly empty. */}
-              <div className="flex justify-center items-center mb-4 py-2 phone:mb-1 phone:py-0">
+              <h2 className="mb-2 text-lg font-bold text-warm-800 phone:mb-1 phone:text-base">
+                Hvert er nafn þessarar sameindar?
+              </h2>
+              {/* On a phone the drawing is cropped to the atoms (fit): the square around a
+                  chain is mostly empty. */}
+              <div className="flex items-center justify-center py-2 phone:py-0">
                 <AnimatedMolecule
+                  key={molecule.id}
                   molecule={organicToMolecule(molecule)}
                   mode="organic"
                   size="lg"
@@ -736,323 +649,184 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   fit
                 />
               </div>
-
-              <div className="text-center">
-                <span className="text-2xl font-mono font-bold text-warm-800">
-                  {molecule.formula}
-                </span>
-              </div>
-
-              {/* Functional group legend */}
-              {molecule.type !== 'alkane' && (
-                <div
-                  className={`mt-4 p-3 rounded-lg border-2 phone:mt-2 phone:p-2 ${
-                    molecule.type === 'alkene'
-                      ? 'bg-green-50 border-green-300'
-                      : 'bg-purple-50 border-purple-300'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-center gap-x-2">
-                    <span
-                      className={`text-lg font-bold ${
-                        molecule.type === 'alkene' ? 'text-green-600' : 'text-purple-600'
-                      }`}
-                    >
-                      {molecule.type === 'alkene' ? '🟢 Tvítengi (C=C)' : '🟣 Þrítengi (C≡C)'}
-                    </span>
-                    <span className="text-sm text-warm-600">
-                      á stað {molecule.doublePosition || molecule.triplePosition}
-                    </span>
-                  </div>
-                  <p className="text-xs text-center mt-1 text-warm-500">
-                    {molecule.type === 'alkene'
-                      ? 'Viðskeytið -en gefur til kynna tvítengi (ómettað)'
-                      : 'Viðskeytið -ýn gefur til kynna þrítengi (ómettað)'}
-                  </p>
-                </div>
-              )}
+              <div className="font-mono text-2xl font-bold text-warm-800">{molecule.formula}</div>
             </div>
 
-            {showHint && (
+            {showHint && !answered && (
               <div
                 ref={hintRef}
-                className="bg-yellow-50 p-4 rounded-xl mb-4 border border-yellow-200 phone:p-3 phone:mb-3"
+                tabIndex={-1}
+                className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4 focus:outline-none phone:mb-3 phone:p-3"
               >
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">💡</span>
-                  <span className="text-yellow-800">{molecule.hint}</span>
-                </div>
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{molecule.hint}</span>
               </div>
             )}
           </div>
-          <div className="pin:contents">
-            {!showFeedback ? (
-              // `pin:contents` hands the pinned action bar the whole block above to
-              // stick within, not just this one (its children keep their spacing).
-              // The two branches are keyed so the feedback never reuses an answering
-              // element: Athuga is never Næsta, and nothing of the builder's styling
-              // carries over into the feedback while it lays out.
-              <div key="answering" className="space-y-4 phone:space-y-3 pin:contents">
-                {/* Mode toggle — drag-drop builder has no substituent prefixes, so branched molecules require text entry. */}
+
+          <div>
+            <div className="space-y-4 phone:space-y-3">
+              {dragging ? (
+                <div>
+                  {!answered && (
+                    <>
+                      <p
+                        ref={partsRef}
+                        className="mb-2 text-sm font-medium text-warm-700 phone:mb-1"
+                      >
+                        Dragðu hluta til að byggja nafnið:
+                      </p>
+                      {/* On a phone: denser parts and zones (compact), and the zones side by
+                          side, one row under the pool. */}
+                      <DragDropBuilder
+                        items={nameItems}
+                        zones={nameZones}
+                        initialState={zoneState}
+                        onDrop={handleDrop}
+                        onRemove={handleRemove}
+                        orientation="horizontal"
+                        compact
+                        className="phone:gap-3"
+                        itemsPoolClassName="phone:p-3"
+                        zonesClassName="sm:flex-row phone:flex-row phone:gap-2"
+                      />
+                    </>
+                  )}
+                  {/* The name as built: one line on a phone, and beside the molecule on a
+                      laptop. It stays under the verdict. */}
+                  <div
+                    ref={builtRef}
+                    tabIndex={-1}
+                    data-built-name
+                    className={`focus:outline-none rounded-xl border-2 border-warm-200 bg-warm-50 text-center ${
+                      wide
+                        ? 'flex flex-wrap items-baseline justify-center gap-x-2 px-4 py-2'
+                        : 'p-4 phone:flex phone:flex-wrap phone:items-baseline phone:justify-center phone:gap-x-2 phone:px-3 phone:py-1.5'
+                    } ${answered ? '' : 'mt-4 phone:mt-3'}`}
+                  >
+                    <div className={`text-sm text-warm-600 ${wide ? '' : 'mb-1 phone:mb-0'}`}>
+                      Nafnið sem þú byggir:
+                    </div>
+                    <div className="text-2xl font-bold text-warm-800 phone:text-xl">
+                      {builtName || '—'}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label
+                    htmlFor={fieldId}
+                    className="mb-2 block text-sm font-medium text-warm-700 phone:mb-1"
+                  >
+                    Skrifaðu nafnið:
+                  </label>
+                  <input
+                    id={fieldId}
+                    ref={fieldRef}
+                    type="text"
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                    readOnly={answered}
+                    placeholder="Sláðu inn nafnið..."
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    className="w-full rounded-xl border-2 border-warm-300 p-4 text-center text-xl font-bold focus:border-kvenno-orange focus:outline-none read-only:bg-warm-50 phone:p-3"
+                    // Enter presses Athuga itself: an empty field checks nothing, as the
+                    // disabled button does, and the check is guarded after "Reyna aftur".
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return;
+                      e.preventDefault();
+                      checkRef.current?.click();
+                    }}
+                  />
+                </div>
+              )}
+
+              {!answered && unreadable && (
+                <EntryAlert
+                  reason="olaesilegt"
+                  empty=""
+                  unreadable="Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu fremst ef hennar þarf, til dæmis 2-hexen."
+                />
+              )}
+
+              {/* Athuga and Næsta are separate elements, never one button relabelled. The row
+                  is not pinned: from the molecule down to Athuga is at most 615 px on a
+                  360 px phone, so the two are on screen together. */}
+              {!answered && actions}
+
+              {/* The way the name is given, under the action row: between the molecule and
+                  the parts it took the room that keeps Athuga on a phone's screen with the
+                  molecule. A branched molecule's name is typed. */}
+              {!answered && (
                 <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                  {/* The disabled toggle's title tooltip never shows on a touchscreen */}
                   {isBranched && (
-                    <span className="hidden pointer-coarse:inline text-xs text-warm-500">
+                    <span className="text-xs text-warm-600">
                       Greinótt sameind — aðeins skrifa-hamur
                     </span>
                   )}
                   <button
+                    type="button"
                     onClick={() => setUseDragDrop(!useDragDrop)}
                     disabled={isBranched}
-                    className="text-xs px-3 py-1 rounded-full bg-warm-100 hover:bg-warm-200 text-warm-600 disabled:opacity-50 disabled:cursor-not-allowed pointer-coarse:min-h-11 pointer-coarse:px-4 pointer-coarse:text-sm"
-                    title={isBranched ? 'Greinótt sameind — aðeins skrifa-hamur' : undefined}
+                    className="rounded-full bg-warm-100 px-3 py-1 text-xs text-warm-700 hover:bg-warm-200 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-4"
                   >
-                    {useDragDrop ? '⌨️ Skipta í skrifa-ham' : '✋ Skipta í draga-ham'}
+                    {dragging ? 'Skipta í skrifa-ham' : 'Skipta í draga-ham'}
                   </button>
                 </div>
+              )}
 
-                {useDragDrop ? (
-                  /* Drag-and-drop name builder */
-                  <div>
-                    <label className="block text-sm font-medium text-warm-700 mb-2 phone:mb-1">
-                      Dragðu hluta til að byggja nafnið:
-                    </label>
-
-                    {/* On a phone: denser parts and zones (compact), and the zones
-                    side by side, one row under the pool. */}
-                    <DragDropBuilder
-                      items={nameItems}
-                      zones={nameZones}
-                      initialState={zoneState}
-                      onDrop={handleDrop}
-                      onRemove={handleRemove}
-                      orientation="horizontal"
-                      compact
-                      className="phone:gap-3"
-                      itemsPoolClassName="phone:p-3"
-                      zonesClassName="sm:flex-row phone:flex-row phone:gap-2"
-                    />
-
-                    {/* Preview of built name: one line on a phone */}
-                    <div className="mt-4 p-4 bg-emerald-50 rounded-xl border-2 border-emerald-200 text-center phone:mt-3 phone:px-3 phone:py-1.5 phone:flex phone:flex-wrap phone:items-baseline phone:justify-center phone:gap-x-2">
-                      <div className="text-sm text-warm-500 mb-1 phone:mb-0">
-                        Nafnið sem þú byggir:
-                      </div>
-                      <div className="text-2xl font-bold text-emerald-700 phone:text-xl">
-                        {getBuiltName() || '—'}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Text input mode */
-                  <div>
-                    <label className="block text-sm font-medium text-warm-700 mb-2 phone:mb-1">
-                      Hvert er nafn þessarar sameindar?
-                    </label>
-                    <input
-                      type="text"
-                      value={userAnswer}
-                      onChange={(e) => setUserAnswer(e.target.value)}
-                      placeholder="Sláðu inn nafnið..."
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      autoComplete="off"
-                      spellCheck={false}
-                      enterKeyHint="done"
-                      className="w-full text-center text-xl font-bold p-4 border-2 border-green-300 rounded-xl focus:border-green-500 focus:outline-none phone:p-3"
-                      onKeyPress={(e) => e.key === 'Enter' && userAnswer && handleSubmit()}
-                    />
-                  </div>
-                )}
-
-                {(() => {
-                  // Vísbending | Athuga on one row, each word on one line. Where the
-                  // two do not fit side by side (about 320 px) they stack instead
-                  // of squeezing.
-                  const actions = (
-                    <div ref={actionsRef} className="flex gap-4 phone:flex-wrap phone:gap-3">
-                      {!showHint && (
-                        <button
-                          onClick={openHint}
-                          className="flex-1 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 font-bold py-3 px-4 sm:px-6 rounded-xl phone:flex-[1_1_8.5rem] phone:px-2 phone:whitespace-nowrap"
-                        >
-                          💡 Vísbending
-                        </button>
-                      )}
-                      <button
-                        key="check"
-                        onClick={useDragDrop ? handleDragDropSubmit : handleSubmit}
-                        disabled={useDragDrop ? !getBuiltName() : !userAnswer.trim()}
-                        className={`flex-1 font-bold py-3 px-4 sm:px-6 rounded-xl phone:flex-[1_1_8.5rem] phone:px-2 phone:whitespace-nowrap ${
-                          (useDragDrop ? !getBuiltName() : !userAnswer.trim())
-                            ? 'bg-warm-200 text-warm-400 cursor-not-allowed'
-                            : 'bg-green-500 hover:bg-green-600 text-white'
-                        }`}
-                      >
-                        Athuga svar
-                      </button>
-                    </div>
-                  );
-                  // Building a name by tapping parts: the parts and zones push
-                  // Athuga below the screen, so on a portrait phone the row stays
-                  // pinned to the bottom edge (P8). Never on the typed screen,
-                  // where the keyboard would cover it.
-                  return useDragDrop ? <PinnedActions>{actions}</PinnedActions> : actions;
-                })()}
-              </div>
-            ) : (
-              <div
-                key="feedback"
-                ref={feedbackBoxRef}
-                className="space-y-4 scroll-mt-4 phone:space-y-3"
-              >
-                {/* The feedback region focus moves to after Athuga (P3): FeedbackPanel,
-                itself role=alert, or the typed verdict, named by its heading. */}
-                {useDragDrop ? (
-                  <div ref={feedbackRef} tabIndex={-1} role="group" className="focus:outline-none">
-                    <FeedbackPanel
-                      feedback={getDragDropFeedback()}
-                      config={{
-                        showExplanation: true,
-                        showMisconceptions: !isCorrect,
-                        showRelatedConcepts: true,
-                        showNextSteps: true,
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    ref={feedbackRef}
-                    tabIndex={-1}
-                    role="group"
-                    aria-labelledby="organic-l2-verdict"
-                    className={`p-6 rounded-xl text-center focus:outline-none phone:p-4 ${
-                      isCorrect
-                        ? 'bg-green-100 border-2 border-green-400'
-                        : 'bg-red-100 border-2 border-red-400'
-                    }`}
-                  >
-                    {/* On a phone the ✓/✗ sits inline with the verdict. */}
-                    <div className="phone:flex phone:items-center phone:justify-center phone:gap-2">
-                      <div className="text-4xl mb-2 phone:text-2xl phone:mb-0">
-                        {isCorrect ? '✓' : '✗'}
-                      </div>
-                      <div
-                        id="organic-l2-verdict"
-                        className={`text-xl font-bold ${isCorrect ? 'text-green-800' : 'text-red-800'}`}
-                      >
-                        {isCorrect ? 'Rétt!' : 'Rangt'}
-                      </div>
-                    </div>
-                    {isCorrect ? (
-                      <div className="mt-2 text-green-700 phone:mt-1">
-                        <span className="text-2xl font-bold">{molecule.correctName}</span> er rétt!
-                      </div>
-                    ) : (
-                      <div className="mt-2 text-red-700 phone:mt-1">
-                        Rétt svar er: <span className="font-bold">{molecule.correctName}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="bg-warm-50 p-4 rounded-xl phone:p-3">
-                  <div className="font-bold text-warm-700 mb-2 phone:mb-1">Útskýring:</div>
-                  <div className="text-sm text-warm-600">
-                    <span className="text-blue-600 font-bold">{CHAIN_STEMS[molecule.carbons]}</span>
-                    <span className="text-warm-500"> ({molecule.carbons} kolefni) + </span>
-                    <span className="text-green-600 font-bold">
-                      {molecule.type === 'alkane' ? 'an' : molecule.type === 'alkene' ? 'en' : 'ýn'}
-                    </span>
-                    <span className="text-warm-500">
-                      {' '}
-                      (
-                      {molecule.type === 'alkane'
-                        ? 'eintengi'
-                        : molecule.type === 'alkene'
-                          ? 'tvítengi'
-                          : 'þrítengi'}
-                      )
-                    </span>
-                    {(molecule.doublePosition || molecule.triplePosition) &&
-                      molecule.carbons >= 4 && (
-                        <span className="text-warm-500">
-                          {' '}
-                          + staðsetningartala{' '}
-                          <span className="text-red-600 font-bold">
-                            {molecule.doublePosition || molecule.triplePosition}
-                          </span>
-                        </span>
-                      )}
-                    {/* A branched molecule's explanation used to stop at the chain and the
-                        bond, so 2-metýlprópan read as plain própan (decisions item 92). */}
-                    {molecule.branches?.map((branch, i) => (
-                      <span key={i} className="text-warm-500">
-                        {' '}
-                        + <span className="font-bold">{branchName(branch.length)}hópur</span> á
-                        kolefni <span className="text-red-600 font-bold">{branch.atPosition}</span>
-                      </span>
-                    ))}
-                  </div>
-                  {molecule.branches && molecule.branches.length > 0 && (
-                    <p className="text-sm text-warm-600 mt-2 phone:mt-1">
-                      Forskeytið telur kolefnin í lengstu keðjunni, {molecule.carbons}, ekki öll{' '}
-                      {totalCarbons(molecule)} kolefnin í sameindinni.
-                    </p>
-                  )}
+              {/* The verdict: the region focus moves to after Athuga. The panel prints
+                  `Rétt!` or `Rangt` itself. */}
+              {answered && (
+                <div
+                  ref={feedbackRef}
+                  tabIndex={-1}
+                  role="group"
+                  aria-label="Niðurstaða"
+                  className="focus:outline-none"
+                >
+                  <FeedbackPanel
+                    feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                    config={{
+                      showExplanation: true,
+                      showMisconceptions: false,
+                      showRelatedConcepts: false,
+                      showNextSteps: false,
+                    }}
+                  />
                 </div>
+              )}
 
-                {/* Separate elements from Athuga, and each ignores a press within
-                400 ms of appearing. Where Reyna aftur and Halda áfram do not
-                fit side by side on one line each (about 320 px), they stack. */}
-                {isCorrect ? (
-                  <div ref={nextRowRef}>
-                    <button
-                      key="next"
-                      onClick={armed(handleNext)}
-                      className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 sm:px-6 rounded-xl"
-                    >
-                      {currentMolecule < molecules.length - 1 ? 'Næsta sameind →' : 'Ljúka stigi →'}
-                    </button>
-                  </div>
-                ) : (
-                  <div ref={nextRowRef} className="flex gap-4 phone:flex-wrap phone:gap-3">
-                    <button
-                      key="retry"
-                      onClick={armed(handleTryAgain)}
-                      className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 sm:px-6 rounded-xl phone:flex-[1_1_8.5rem] phone:px-2 phone:whitespace-nowrap"
-                    >
-                      Reyna aftur
-                    </button>
-                    <button
-                      key="next"
-                      onClick={armed(handleNext)}
-                      className="flex-1 bg-warm-500 hover:bg-warm-600 text-white font-bold py-3 px-4 sm:px-6 rounded-xl phone:flex-[1_1_8.5rem] phone:px-2 phone:whitespace-nowrap"
-                    >
-                      Halda áfram →
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+              {answered && (
+                <PracticeActions
+                  run={run}
+                  onCheck={handleCheck}
+                  onRetry={handleRetry}
+                  onNext={handleNext}
+                  nextRef={nextRef}
+                />
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-          <h3 className="font-semibold text-warm-700 mb-2">📋 Nafnareglur:</h3>
-          <div className="text-xs space-y-1 text-warm-600">
-            <div>• Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)</div>
-            <div>• Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu</div>
-            <div>• Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu</div>
-          </div>
-        </div>
-
-        <div className="mt-4 w-full bg-warm-200 rounded-full h-2">
-          <div
-            className="bg-green-500 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${((currentMolecule + 1) / molecules.length) * 100}%` }}
-          />
-        </div>
+        {/* The rules, to look things up in: closed on a phone until opened. */}
+        <PhoneDisclosure
+          summary="Nafnareglur"
+          className="mt-6 rounded-xl bg-white p-4 shadow-sm phone:mt-3 phone:p-2"
+          buttonClassName="text-warm-700 border-transparent"
+        >
+          <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Nafnareglur</h3>
+          <ul className="list-disc space-y-1 pl-5 text-xs text-warm-700">
+            <li>Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)</li>
+            <li>Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu</li>
+            <li>Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu</li>
+          </ul>
+        </PhoneDisclosure>
       </div>
     </div>
   );

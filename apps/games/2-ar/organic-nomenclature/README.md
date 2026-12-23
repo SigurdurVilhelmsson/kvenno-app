@@ -9,28 +9,69 @@ a number places a multiple bond or a methyl group, and then eight functional gro
 
 ## Structure
 
-Three levels, none gated. Stig 2 has two modes chosen on its own screen, and both report into the
-one Stig 2 result.
+On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu holds one
+sentence, five cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
+way to start over. Three levels, none gated, and two practices beside them.
 
-| Stig | Menu name                    | What it asks                                                                                                                                                                                                                      |
-| ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Grunnreglur`        | Teaching cards (10 prefixes, 3 endings), then the free `Sameindasmiður`, then a 10-question multiple-choice quiz, options shuffled                                                                                                |
-| 2    | `Stig 2: Nefna sameindir`    | `Nefna sameindir`: 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by dragging parts or typing. `Byggja sameindir`: 10 names to build as a chain (carbon count and the bond at each place) |
-| 3    | `Stig 3: Hagnýtar sameindir` | Eight functional-group cards and one on cis and trans, then 18 multiple-choice challenges, options shuffled: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans                                    |
+| Card                         | Teaching pages                                                                                       | What it asks                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `Stig 1: Grunnreglur`        | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                    |
+| `Stig 2: Nefna sameindir`    | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing   |
+| `Stig 3: Hagnýtar sameindir` | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans |
+| `Byggja sameindir` (Æfing)   | A name read part by part (`2-hexen`, not one of the ten)                                             | 10 names to build as a chain: the number of carbons and the bond at each place                                 |
+| `Lengsta keðjan` (Æfing)     | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                            |
 
-- **Grading.** Stig 1 and Stig 3 grade on the tap, by string equality with the correct answer.
-  Stig 2's typed name is `type="text"` and compared after lowercasing and stripping accents
-  (`normalizeAnswer` in `Level2.tsx`), so `2-metylpropan` is accepted; the drag builder compares
-  the same way. Byggja compares the chain, and accepts one built from the other end
-  (`isSameUnbranchedChain` in `src/utils/naming.ts`).
-- **What counts.** A right answer counts, but not one given after the game printed it: Stig 2's
-  wrong-answer feedback shows the right name before `Reyna aftur`, so only a molecule named right
-  at the first try counts (`Halda áfram` moves on without a retry). Hints never change a count.
-- **The menu shows `N af M rétt`.** Stig 2's two modes have different lengths (15 and 10), so the
-  best run is kept as a right/total pair compared by ratio, never as a bare count read against the
-  other mode's total (`applyLevelResult` in `src/App.tsx`). A level saved in points before
-  mobile-pass decision 1 (b) shows `Lokið`. Progress lives under the localStorage key
-  `organic-nomenclature-progress`; `Endurstilla` asks for confirmation.
+- **Every section opens with `SectionBar`** (`← Til baka`, the section's name, `3/10`) and no game
+  `Header`, starts at the top of the page at every width, and ends on the shared `ResultScreen`
+  (`N af M rétt`, `Til baka í valmynd`, `Æfa aftur`). The result is recorded when that screen
+  opens. There is no screen for having finished all three levels (`no-closing-screen.test.tsx`).
+- **Teaching pages end in one orange button**: `Áfram` when another page follows, `Byrja` when the
+  questions do. It ignores a press within 400 ms of its page opening, so a double tap turns one
+  page. Stig 1's chain page shows `Prófaðu að breyta fjölda kolefna og tengi (n/2)` where the
+  button will stand until both of its controls have been used (`teaching-pages.test.tsx`).
+- **The loop is the shared one** (`usePracticeRun`, `PracticeActions`): `Athuga`; a wrong first
+  try gets `Reyna aftur` and `Næsta`; a right second try counts; a second wrong try prints
+  `Rétt svar: …`. Focus goes to the verdict after `Athuga`, to the control after `Reyna aftur` and
+  to the item after `Næsta` (`focus.test.tsx`); a second press of a double press does nothing
+  (`double-press.test.tsx`).
+- **Stig 1 and Stig 3 are one screen**, `ChoiceLevel.tsx`: an `OptionList`, the options in a new
+  order each run, and under the verdict the reason for the option picked (`choiceReason`). Every
+  option of every question has a reason of its own, a full sentence that does not name the
+  answer: Stig 1's are worked out from the tables (`quizReason`), Stig 3's wrong ones are written
+  per option text (`WRONG_OPTION_REASONS`, and the data throws on a wrong option without one).
+  `choice-reasons.test.tsx` holds both. A wrong choice is cleared for the second try.
+- **Stig 2 judges a name by its parts** (`src/utils/nameCheck.ts`): the chain's carbons, the kind
+  of bond, the bond's number, a side group and its number. A built name and a typed one are read
+  into the same parts, so `bút-1-en`, `1-buten` and `1-BÚTEN` are all 1-búten. The first verdict
+  on a wrong name says which part to look at again and never the count, the ending or the number
+  (`nameHint`); the second prints the name and how it is put together (`explainName`). The name
+  stays for the second try, as built or as typed. **Typed text that is no name of this kind is
+  asked for again and uses no try** (`EntryAlert`). `name-check.test.ts`.
+- **Byggja sameindir compares the chain** and accepts one built from the other end
+  (`isSameUnbranchedChain` in `src/utils/naming.ts`). The first verdict on a wrong chain says which
+  of three things does not fit the name (carbons, bonds, the bond's place: `buildSlips`); the
+  second says the structure in words and reads the name part by part. The chain stays for the
+  second try and stands under the verdict, where it cannot be changed. Its card shows the name
+  only: the formula it used to print gave the number of carbons away.
+- **Grey controls change no count.** The mode toggle of Stig 2 (`Skipta í skrifa-ham`), the
+  chain's `−`, `+` and `Endurstilla`, and `Vísbending` (yellow, as help is) can be used any number
+  of times. Green and red appear only in a verdict: the chain's bonds are grey, sky and purple, and
+  Stig 2's parts differ in colour only to be told apart.
+- **The menu shows `N af M rétt` per card**, the best run kept as a right/total pair compared by
+  ratio (`better` in `src/App.tsx`). A level saved in points before mobile-pass decision 1 (b)
+  shows `Lokið`. Progress lives under the localStorage key `organic-nomenclature-progress`;
+  `Endurstilla` asks for confirmation.
+- **Byggja sameindir had no card of its own until 2026-12-23**: it was the second of two modes
+  behind Stig 2 and its result was saved as Stig 2's. `src/utils/progress.ts` moves such a result
+  once (`LAYOUT = 2`): a saved Stig 2 result out of 10 was a Byggja run, so it goes to the new
+  card and Stig 2 stays done, shown as `Lokið`; a result out of 15 stays where it is.
+  `progress.test.ts`.
+- **A laptop** (`useIsWide`) puts the question, molecule or name on the left and the control, the
+  verdict and the action row on the right, so all of it is on screen at 1366 by 768. In Stig 2's
+  drag mode that takes the phone's form of the parts and of the name as built: with a chip inside
+  a card for each part the pool stood in three rows, and the lower edge of `Athuga` was 2 to 90 px
+  under a 1366 by 657 window as every molecule opened. The parts now stand in two rows and the
+  name is one line.
 
 ## Lengsta keðjan (2026-12-22)
 
@@ -74,11 +115,12 @@ The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C37).
 ## What matters before touching it
 
 **Stig 3's options are shuffled (fixed 2026-08-26).** The correct answer sat first in the data on 6
-of the 10 challenges, and the options rendered in data order. They now shuffle in a `useMemo` keyed
-on the challenge index, so the grid holds still while the student reads. Grading is by string
-equality, so reordering is safe here, unlike `2-ar/kinetics`, whose option ids double as the visible
-letters. `option-order.test.tsx` plays every challenge and fails against no shuffle and against a
-re-shuffle on every render; see `docs/README.md` for the pair of fixes.
+of the 10 challenges, and the options rendered in data order. They now shuffle in a `useMemo` in
+`ChoiceLevel.tsx` keyed on the question and the run, so the list holds still while the student
+reads. An option carries its `correct` flag and its reason with it, so reordering is safe here,
+unlike `2-ar/kinetics`, whose option ids double as the visible letters. `option-order.test.tsx`
+plays every question and fails against no shuffle and against a re-shuffle on every render; see
+`docs/README.md` for the pair of fixes.
 
 **Branched molecules (April 2026 deferred-work pass).** Stig 2's last three molecules are
 2-metýlprópan, 2-metýlbútan and 3-metýlpentan, which exercise the longest-chain rule.
@@ -87,8 +129,9 @@ chain. **The drag builder has no branch parts, so a branched molecule opens in t
 the mode toggle is disabled (with a visible note on touch screens, where a disabled button's
 tooltip never shows). `molecule-drawing.test.tsx` measures every Stig 2 drawing for overlapping
 atoms, branched ones included (the overlap recorded in `docs/REVIEW-QUEUE.md` D1 no longer
-reproduces). The branched `Útskýring` adds each `metýlhópur` and its position and says the prefix
-counts the longest chain, not every carbon (decision 92); `branched-explanation.test.tsx`.
+reproduces). The reason under a branched molecule's verdict adds each `metýlhópur` and its position
+and says the prefix counts the longest chain, not every carbon (decision 92);
+`branched-explanation.test.tsx`.
 
 **The drag builder is the shared `DragDropBuilder`, with touch.** Parts can be dragged, dropped by
 touch, or placed by tapping, and on a phone it runs `compact`. Two defects were the game's own:
@@ -101,13 +144,19 @@ touch, or placed by tapping, and on a phone it runs `compact`. Two defects were 
   updated only on a drop. Tap-to-place makes this the common case on a phone.
   `name-builder-remove.test.tsx`.
 
-Stig 2's drag mode is one of the listed pins: its `Vísbending | Athuga` row is a `PinnedActions`
-with its measurement in `PIN_USES` (`e2e/mobile-vertical.spec.ts`). The typed mode renders the same
-row unpinned, since a pin may not sit over a text field.
+Stig 2's drag mode no longer pins its action row (2026-12-23). It was a `PinnedActions` while the
+molecule and `Athuga` were 625 to 747 px apart on a 360×640 phone. With the mode switch moved under
+the action row they are 561 to 615 px apart there and 509 to 599 px at 390×664, measured for all
+twelve unbranched molecules in the wide font the checks draw with, so they are on screen together
+and the pin's entry in `PIN_USES` is gone. On a 375×548 phone they are not: there each molecule
+opens on the parts down to `Athuga`, with the top 37 to 67 px of the molecule's card, the
+question's heading, above the screen. The drawing, the parts, the slots and `Athuga` are on
+screen together, which the pinned row did not give: it lay over the slots. The phone checks hold
+the loop at 360×640 and 390×664, and no longer at 375×548.
 
 **The textbook's stems everywhere (decision 89 (a), 2026-10-23).** Stig 1 taught the English roots
 and then spelled every name with the Icelandic stems, so its own sums did not add up; Stig 2's
-chips, hints and `Útskýring` and the menu's prefix table did the same. `book-stems.test.tsx` holds
+chips, hints and explanations and the menu's prefix table did the same. `book-stems.test.tsx` holds
 the rendered text and the game's `icelandic-text.test.tsx` bans the English roots in source. The
 chip ids keep their old spelling (`prefix-eth`): they are not shown, and the e2e paths select
 chips by them.
@@ -121,22 +170,24 @@ chips by them.
   names are written out from the textbook.
 - **The builder allows one multiple bond at most** (decision 91 (a), 2026-10-01). It once named
   CH₂=CH–CH=CH₂ as 1-búten and let a carbon reach five or six bonds; a refused click now says why.
-- **Byggja's progress bar** counted only right answers and fell behind its `Áskorun n af 10`
-  counter, and **every bond button had the same accessible name**; both fixed in
-  `build-from-name.test.tsx`.
+- **Every bond button had the same accessible name**; each now says which carbons it joins and
+  the bond it holds (`Tenging 2–3: tvítengi. Smelltu til að breyta.`), `build-from-name.test.tsx`.
 
 **Feedback names the part that is wrong.** The drag builder chose its misconception note by which
 zones were filled, and Byggja sent a double bond built for a triple to the position note. Both
-compare the parts now; `misconception-diagnosis.test.tsx`.
+compare the parts now (`wrongParts` in `src/utils/nameCheck.ts`, `buildSlips` in
+`StructureFromNameChallenge.tsx`); `misconception-diagnosis.test.tsx`.
 
-**The menu explains a name as Stig 1 does** (decision 90 (a), 2026-10-01): two cards, `Forskeyti`
-(fjöldi kolefna) and `Viðskeyti` (tegund tengja). A third card had called the bond type the stem
-and the ending a functional group. `menu-explainer.test.tsx`.
+**A name is explained once, where Stig 1 opens** (decision 90 (a), 2026-10-01): two cards,
+`Forskeyti` (fjöldi kolefna) and `Viðskeyti` (tegund tengja). A third card had called the bond type
+the stem and the ending a functional group. The cards stood on the menu, with a table of prefixes
+under the level cards, until 2026-12-23: a menu holds no teaching, so they are Stig 1's first page
+now. `menu-explainer.test.tsx`.
 
 **No score.** Every level and Byggja showed a `Stig: N` pill, Stig 2 paid 10, 5 or 2 by attempt,
-and the menu summed a total. Decision 1 (b), PR #85: `level-results.test.tsx` plays each level (Stig 2's
-two modes with and without the hint) and checks the counts, no score on the way, the pair kept
-across Stig 2's modes, and old points shown as `Lokið`.
+and the menu summed a total. Decision 1 (b), PR #85: `level-results.test.tsx` plays each section
+(Stig 2 by parts and by typing, with and without the hint) and checks the counts, a right second
+try counted, no score on the way, the best run kept as a pair, and old points shown as `Lokið`.
 
 **Text: the book's words.** `icelandic-text.test.tsx` holds `virknihópur` for functional group
 (decision 125, replacing a word the textbook does not use), names with their accents (`própan`,
@@ -149,34 +200,39 @@ was deleted. `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts` l
 fails if either returns.
 
 **One name, three places.** The hub card, the `<title>` (`Lífræn nafnagift - Kvennaskólinn`) and
-the `Header`'s `gameTitle` agree, held by `game-titles-agree.test.ts`. The `Námsleiðin` chain in
+the `Header`'s `gameTitle` on the menu agree, held by `game-titles-agree.test.ts`. The `Námsleiðin` chain in
 `src/App.tsx` is held by `2-ar/rafeindabygging/src/__tests__/chain-string.test.ts`.
 
 ## Layout
 
 ```
-src/App.tsx                                menu, closing screen, progress (organic-nomenclature-progress)
+src/App.tsx                                menu, which section is open, saved results
 src/main.tsx, src/styles.css
-src/components/Level1.tsx                  Stig 1: prefix and ending cards, the quiz
+src/components/ChoiceLevel.tsx             the screen of Stig 1 and Stig 3: teaching pages, choices
+src/components/Level1.tsx                  Stig 1: its pages, its ten questions and their reasons
 src/components/MoleculeBuilder.tsx         Stig 1's Sameindasmiður (up to 8 carbons, methyl branches)
-src/components/Level2.tsx                  Stig 2: mode screen and Nefna sameindir (the 15 molecules)
-src/components/StructureFromNameChallenge.tsx  Stig 2's Byggja sameindir (the 10 names)
-src/components/Level3.tsx                  Stig 3: functional-group cards and the 10 challenges
+src/components/Level2.tsx                  Stig 2: the rules page and the 15 molecules
+src/components/StructureFromNameChallenge.tsx  Byggja sameindir (the 10 names)
+src/components/Level3.tsx                  Stig 3: its pages, its 18 questions and their reasons
 src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, five items of three steps
 src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
 src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
+src/utils/nameCheck.ts                     a name read into parts, which parts are wrong, the reasons
+src/utils/progress.ts                      the saved results and the one-time move of Byggja's
 src/utils/skeleton.ts                      longest chain, side groups, numbering and name of a drawing
-src/utils/nameTray.ts                      the chip rows and every sentence of the section's feedback
+src/utils/nameTray.ts                      the chip rows and every sentence of Lengsta keðjan's feedback
 src/utils/naming.ts                        CHAIN_STEMS, chain naming and numbering, bond rules
 src/utils/organicConverter.ts              Stig 2 molecule → AnimatedMolecule, explicit positions
-src/__tests__/                             option-order, drag-builder-answers, name-builder-remove,
+src/__tests__/                             teaching-pages, choice-reasons, name-check, focus,
+                                           double-press, menu-and-sections, no-closing-screen,
+                                           progress, level-results, option-order,
+                                           drag-builder-answers, name-builder-remove,
                                            build-from-name, molecule-builder-naming,
                                            branched-explanation, molecule-drawing, organicConverter,
                                            misconception-diagnosis, menu-explainer, book-stems,
-                                           level-results, icelandic-text, phone-scroll,
-                                           more-groups, skeletons, name-tray, chain-screen,
-                                           chain-menu;
-                                           next-guard-clock.ts and chain-play.ts are helpers
+                                           icelandic-text, more-groups, propanol-locant, skeletons,
+                                           name-tray, chain-screen, chain-menu;
+                                           play.ts and chain-play.ts are helpers
 ```
 
 There are no side files. Run the tests from the repo root
@@ -212,9 +268,9 @@ drafted by Claude.
 
 **Closed.** The April review cycle's deferred items for this game are done: branched molecules in
 Stig 2 (above), touch for the drag builder (the shared component's, CLAUDE.md), and the move to
-`useGameProgress` (`apps/games/2-ar/REVIEW_TRACKER.md`). The closing screen opened after Stig 3 whatever else was played (found and fixed
-2026-11-02): it now opens only when the level just finished completes the set, as in
-Millisameindakraftar, held by `completion-screen.test.tsx`.
+`useGameProgress` (`apps/games/2-ar/REVIEW_TRACKER.md`). The closing screen, which once opened
+after Stig 3 whatever else was played, is gone since 2026-12-23: a finished section leads back to
+the menu from its own result (`no-closing-screen.test.tsx`).
 
 ## Leftovers
 
@@ -224,11 +280,10 @@ Not recorded anywhere else; found while writing this file.
   declares (`.carbon-atom`, `.carbon-chain`, `.double-bond`, `.alcohol`, `.ketone`,
   `.chemical-name`, `.animate-pulse-subtle` and the rest) has no user under `src/` (grep,
   2026-11-02).
-- **The carbon stems are written in four places**: `CHAIN_STEMS` in `src/utils/naming.ts` (which the
-  drag chips and the builder read), Stig 1's own `prefixes` table in `Level1.tsx`, the menu's
-  hard-coded `met-` … `pent-` table in `App.tsx`, and the misconception strings in
-  `StructureFromNameChallenge.tsx`. `book-stems.test.tsx` and `icelandic-text.test.tsx` catch an
-  English root in any of them, not a disagreement between them. The April tracker deferred this
-  extraction (`REVIEW_TRACKER.md`, "data duplicated 3×").
-- **Stig 2's own heading reads `🏷️ Stig 2: Nafna og byggja`** (`Level2.tsx:631`), where the menu
-  card says `Stig 2: Nefna sameindir` and the mode button `Nefna sameindir`.
+- **Stig 1's quiz had a `Minnisblað`** open under every question: the first six prefixes and the
+  three endings with their bonds, which is the answer to six of its ten questions outright. It is
+  gone since 2026-12-23: the two tables are the level's first two pages
+  (`docs/REVIEW-QUEUE.md` C35).
+- **`Level1.tsx` keeps its own `prefixes` table** (carbons, prefix, example, formula) beside
+  `CHAIN_STEMS` in `src/utils/naming.ts`, which everything else reads. `book-stems.test.tsx` and
+  `icelandic-text.test.tsx` catch an English root in either, not a disagreement between them.
