@@ -157,6 +157,29 @@ const VARMABEKKUR_TO_HEAT = [...VARMABEKKUR_TO_READINGS, ...varmabekkurAnswer(2)
 const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)];
 const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
 const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
+/**
+ * Tvær leiðir in the same game: Varmabekkurinn's steps, with three measurements
+ * to a run. Hvarf 2, the value the law gives for hvarf 3, then hvarf 3.
+ */
+const TVAER_LEIDIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="tvaerleidir"]' }];
+const TVAER_LEIDIR_MEASURE: ScreenStep[] = VARMABEKKUR_MEASURE.slice(0, 6);
+const TVAER_LEIDIR_TO_MIXING = [
+  ...TVAER_LEIDIR_OPEN,
+  ...TVAER_LEIDIR_MEASURE,
+  ...varmabekkurAnswer(1),
+];
+const TVAER_LEIDIR_TO_READINGS = [...TVAER_LEIDIR_TO_MIXING, ...VARMABEKKUR_PREDICT];
+const TVAER_LEIDIR_TO_HEAT = [...TVAER_LEIDIR_TO_READINGS, ...varmabekkurAnswer(2)];
+const TVAER_LEIDIR_TO_SUM = [...TVAER_LEIDIR_TO_HEAT, ...varmabekkurAnswer(2)];
+const TVAER_LEIDIR_TO_DIRECT = [...TVAER_LEIDIR_TO_SUM, ...varmabekkurAnswer(1)];
+const TVAER_LEIDIR_TO_WARMING = [
+  ...TVAER_LEIDIR_TO_DIRECT,
+  ...TVAER_LEIDIR_MEASURE,
+  ...varmabekkurAnswer(1),
+];
+const TVAER_LEIDIR_TO_DIRECT_READINGS = [...TVAER_LEIDIR_TO_WARMING, ...VARMABEKKUR_PREDICT];
+const TVAER_LEIDIR_TO_DIRECT_HEAT = [...TVAER_LEIDIR_TO_DIRECT_READINGS, ...varmabekkurAnswer(2)];
+const TVAER_LEIDIR_TO_COMPARE = [...TVAER_LEIDIR_TO_DIRECT_HEAT, ...varmabekkurAnswer(2)];
 /** Kanna in the same game: five predictions, each answered and left with Áfram. */
 const HESS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
 const hessKannaPast = (steps: number): ScreenStep[] => [
@@ -452,6 +475,47 @@ const lotuRun = (pick: ScreenStep[], count: number): ScreenStep[] =>
     { wait: 450 },
     { clickRole: ['button', i === count - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
   ]).flat();
+// pH Títrun. Stig 1 past its teaching page. Its first question shows three curves in a
+// shuffled order, so a path picks one by the description a screen reader hears.
+const PH_STIG1: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 1: Skilningur'] },
+  { wait: 400 },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 400 },
+];
+const PH_CURVE_RIGHT: ScreenStep = { clickRole: ['radio', 'pH byrjar lágt (~1)'] };
+const PH_CURVE_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar lágt (~3)'] };
+const PH_CURVE_OTHER_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar hátt (~11)'] };
+// `count` of Stig 1's questions left behind: the first option, whatever it is, then on.
+const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    { css: '[role="radio"]' },
+    { wait: 300 },
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 300 },
+    { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
+  ]).flat();
+// Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
+// now and then its endpoint: a path cannot titrate to it, and what the first verdict says
+// about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
+// sample and Brómþýmólblátt right, whatever the draw.
+const PH_STIG2: ScreenStep[] = [{ clickRole: ['button', 'Stig 2: Framkvæmd'] }, WAIT_GUARD];
+const phIndicator = (name: string): ScreenStep[] => [
+  { clickRole: ['button', name] },
+  { clickRole: ['button', 'Setja litvísinn í flöskuna'] },
+  WAIT_GUARD,
+];
+const phPour = (times: number): ScreenStep[] =>
+  Array.from({ length: times }, (): ScreenStep => ({
+    clickRole: ['button', 'Bæta við 5 mL títrants'],
+  }));
+const PH_ENDPOINT: ScreenStep[] = [
+  ...phPour(5),
+  { clickRole: ['button', 'Skrá endapunkt'] },
+  WAIT_GUARD,
+];
+const PH_CONCENTRATION = '[data-lab-field] input';
+const PH_STIG3: ScreenStep[] = [{ clickRole: ['button', 'Stig 3: Útreikningar'] }, { wait: 400 }];
 
 // Nafnakerfið: the menu cards, the way past the four rule pages, and whole runs.
 const NK_STIG_1: ScreenStep = { clickRole: ['button', 'Stig 1: Grunnreglur'] };
@@ -4352,6 +4416,146 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Tvær leiðir — hvarf 1 á Mæliblaðinu, ekkert mælt',
+      steps: [...TVAER_LEIDIR_OPEN, SETTLE],
+    },
+    {
+      name: 'Tvær leiðir — hvarf 2 vigtað',
+      steps: [...TVAER_LEIDIR_OPEN, ...TVAER_LEIDIR_MEASURE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The NaOH solution without the acid: wrong, and the longest hint.
+        answer: [{ fill: [varmabekkurField(1), '103,70'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — spá um blöndun',
+      steps: [...TVAER_LEIDIR_TO_MIXING, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Tvær leiðir — lokahiti og ΔT í hvarfi 2',
+      steps: [...TVAER_LEIDIR_TO_READINGS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The last reading, not the highest.
+        answer: [{ fill: [varmabekkurField(1), '27,9'] }, { fill: [varmabekkurField(2), '6,5'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-readings]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — varmi og ΔH í hvarfi 2',
+      steps: [...TVAER_LEIDIR_TO_HEAT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The solution alone, and the size of ΔH without its sign.
+        answer: [{ fill: [varmabekkurField(1), '4845'] }, { fill: [varmabekkurField(2), '53,7'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — ΔH₃ samkvæmt lögmáli Hess',
+      steps: [...TVAER_LEIDIR_TO_SUM, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The two values subtracted.
+        answer: [{ fill: [varmabekkurField(1), '13,0'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        // The picture of the two routes prints the two values the answer is made of.
+        together: [[{ css: '[data-route-diagram]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — hvarf 3 vigtað',
+      steps: [...TVAER_LEIDIR_TO_DIRECT, ...TVAER_LEIDIR_MEASURE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The diluted acid without the NaOH.
+        answer: [{ fill: [varmabekkurField(1), '161,50'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-balance] svg' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — spá um hitabreytinguna',
+      steps: [...TVAER_LEIDIR_TO_WARMING, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Tvær leiðir — lokahiti og ΔT í hvarfi 3',
+      steps: [...TVAER_LEIDIR_TO_DIRECT_READINGS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The last reading, not the highest.
+        answer: [{ fill: [varmabekkurField(1), '32,8'] }, { fill: [varmabekkurField(2), '11,2'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-readings]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — varmi og ΔH í hvarfi 3',
+      steps: [...TVAER_LEIDIR_TO_DIRECT_HEAT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Divided by the moles of acid, which is in excess.
+        answer: [{ fill: [varmabekkurField(1), '9439'] }, { fill: [varmabekkurField(2), '-78,7'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
+    {
+      name: 'Tvær leiðir — munur á leiðunum í prósentum',
+      steps: [...TVAER_LEIDIR_TO_COMPARE, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The ratio, not the percentage.
+        answer: [{ fill: [varmabekkurField(1), '-0,024'] }],
+        verdict: { css: '.feedback-panel' },
+        // The last item of the bench.
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        typed: true,
+        together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
+      },
+    },
   ],
   '2-ar/kinetics': [
     {
@@ -7020,11 +7224,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '3-ar/ph-titration': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     // Nærmynd, the particle view (2026-11-14): its first scene, the scene with the NaOH
     // dissolving above the flask, the equivalence point and the slider.
@@ -7037,7 +7237,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Nærmynd'] },
         { wait: 600 },
-        { clickRole: ['button', 'Næsta skref'] },
+        { clickRole: ['button', 'Áfram'] },
         { wait: 600 },
       ],
     },
@@ -7061,310 +7261,221 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 1 — kynning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 1: Skilningur'] }, { wait: 400 }],
     },
     {
       name: 'Stig 1 — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Byrja æfingu'],
-        },
-        {
-          wait: 400,
-        },
-      ],
-      // The play loops (design §6.1), one per level. Stig 1: the curve is kept at its
-      // 240 px floor (design §4), so Staðfesta is one flick below the options on a phone.
-      // Not held in landscape, where the feedback is taller than the screen: design §5
+      steps: PH_STIG1,
+      // The play loops (design §6.1), one per level. Stig 1 is answered right, which is
+      // its tallest verdict: the curve comes back with its description and the reason.
+      // Not held in landscape, where that verdict is taller than the screen: design §5
       // accepts that residual, and the §6.2.10 landscape check still runs.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Staðfesta' },
-        answer: [{ css: '[data-options] > button' }],
-        verdict: { css: '.feedback-panel p' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [PH_CURVE_RIGHT],
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se'],
-        scrollsToAction: 1,
       },
     },
     {
-      name: 'Stig 1 — spurning og vísbending',
+      name: 'Stig 1 — allar vísbendingar',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Byrja æfingu'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Vísbending 1/4'],
-        },
-        {
-          wait: 400,
-        },
+        ...PH_STIG1,
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 400 },
       ],
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      name: 'Stig 1 — fyrsta niðurstaða',
+      steps: [...PH_STIG1, PH_CURVE_WRONG, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    },
+    {
+      name: 'Stig 1 — önnur tilraun',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Byrja æfingu'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          css: '[data-options] > button',
-        },
-        {
-          clickRole: ['button', 'Staðfesta'],
-        },
-        {
-          wait: 500,
-        },
+        ...PH_STIG1,
+        PH_CURVE_WRONG,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        PH_CURVE_OTHER_WRONG,
       ],
+    },
+    {
+      name: 'Stig 1 — rétt svar birt',
+      steps: [
+        ...PH_STIG1,
+        PH_CURVE_WRONG,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        PH_CURVE_OTHER_WRONG,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Stig 1 — rétt í annarri tilraun',
+      steps: [
+        ...PH_STIG1,
+        PH_CURVE_WRONG,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        PH_CURVE_RIGHT,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      // The fifth question reads a feature off a curve drawn in the question itself.
+      name: 'Stig 1 — ferill í spurningunni',
+      steps: [...PH_STIG1, ...phStig1Past(4), { wait: 500 }],
+    },
+    {
+      name: 'Stig 1 — niðurstöður',
+      steps: [...PH_STIG1, ...phStig1Past(7, 'Sjá niðurstöður'), { wait: 500 }],
     },
     {
       name: 'Stig 2 — velja litvísi',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Framkvæmd'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Brómþýmólblátt'],
-        },
-        {
-          clickRole: ['button', 'Sýna vísbendingu'],
-        },
-        {
-          wait: 400,
-        },
+        ...PH_STIG2,
+        { clickRole: ['button', 'Brómþýmólblátt'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 400 },
       ],
     },
     {
       name: 'Stig 2 — títrun',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Framkvæmd'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Brómþýmólblátt'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta val'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      steps: [...PH_STIG2, ...phIndicator('Brómþýmólblátt'), ...phPour(2), { wait: 400 }],
     },
     {
       name: 'Stig 2 — reikna styrk',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Framkvæmd'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Brómþýmólblátt'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta val'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'skrá endapunkt'],
-        },
-        {
-          wait: 400,
-        },
-      ],
+      steps: [...PH_STIG2, ...phIndicator('Brómþýmólblátt'), ...PH_ENDPOINT],
       // Stig 2's commit is the concentration worked out from the endpoint: the steps
       // choose the litvísir, pour and record the endpoint, and the calculation's heading
       // (its [data-item-start]) is what the screen opens at. The endpoint reading the
       // answer is worked from sits within a keyboard's height of the field.
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Staðfesta svar' },
-        answer: [{ fill: ['#ph-l2-concentration', '999'] }],
-        verdict: { css: '#ph-l2-verdict' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: [PH_CONCENTRATION, '999'] }],
+        verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
-        together: [[{ text: 'Endapunktur:' }, { css: '#ph-l2-concentration' }]],
-        typed: true,
-      },
-    },
-    {
-      name: 'Stig 2 — niðurstaða',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Framkvæmd'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Brómþýmólblátt'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta val'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'Bæta við 5 mL títrant'],
-        },
-        {
-          clickRole: ['button', 'skrá endapunkt'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#ph-l2-concentration', '0,1'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
-        {
-          wait: 500,
-        },
-      ],
-    },
-    {
-      name: 'Stig 3 — spurning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Sýna vísbendingu'],
-        },
-        {
-          wait: 400,
-        },
-      ],
-    },
-    {
-      name: 'Stig 3 — svar',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-      ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Staðfesta svar' },
-        answer: [{ fill: ['#ph-titration-l3-answer', '999'] }],
-        verdict: { css: '#ph-l3-verdict' },
-        next: { role: 'button', name: 'Næsta' },
-        // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefið:' }, { css: '#ph-titration-l3-answer' }]],
+        together: [[{ text: 'Endapunktur:' }, { css: PH_CONCENTRATION }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
     },
     {
-      name: 'Stig 3 — endurgjöf og útreikningur',
+      name: 'Stig 2 — fyrsta niðurstaða',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          fill: ['#ph-titration-l3-answer', '999'],
-        },
-        {
-          clickRole: ['button', 'Staðfesta svar'],
-        },
-        {
-          wait: 400,
-        },
-        {
-          clickRole: ['button', 'Sýna útreikningsgang'],
-        },
-        {
-          wait: 400,
-        },
+        ...PH_STIG2,
+        ...phIndicator('Brómþýmólblátt'),
+        ...PH_ENDPOINT,
+        { fill: [PH_CONCENTRATION, '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      // A litvísir that changes colour far from the equivalence point: `Reyna aftur`
+      // goes back to the list with a new portion of the same sample.
+      name: 'Stig 2 — aftur að litvísinum',
+      steps: [
+        ...PH_STIG2,
+        ...phIndicator('Metýlappelsínugult'),
+        ...PH_ENDPOINT,
+        { fill: [PH_CONCENTRATION, '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+      ],
+    },
+    {
+      name: 'Stig 2 — rétt svar birt',
+      steps: [
+        ...PH_STIG2,
+        ...phIndicator('Metýlappelsínugult'),
+        ...PH_ENDPOINT,
+        { fill: [PH_CONCENTRATION, '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        ...phIndicator('Metýlappelsínugult'),
+        ...PH_ENDPOINT,
+        { fill: [PH_CONCENTRATION, '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Stig 3 — spurning og vísbending',
+      steps: [...PH_STIG3, { clickRole: ['button', 'Vísbending'] }, { wait: 400 }],
+    },
+    {
+      name: 'Stig 3 — uppflettitöflur',
+      steps: [...PH_STIG3, { clickRole: ['button', 'Uppflettitöflur'] }, { wait: 400 }],
+    },
+    {
+      name: 'Stig 3 — svar',
+      steps: PH_STIG3,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#ph-titration-l3-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The data the answer is worked from sits within a keyboard's height of the field.
+        together: [[{ css: '[data-given]' }, { css: '#ph-titration-l3-answer' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    {
+      // 0,0769 M is the two volumes the wrong way round: the verdict names that slip.
+      name: 'Stig 3 — fyrsta niðurstaða',
+      steps: [
+        ...PH_STIG3,
+        { fill: ['#ph-titration-l3-answer', '0,0769'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Stig 3 — rétt svar birt og útreikningur',
+      steps: [
+        ...PH_STIG3,
+        { fill: ['#ph-titration-l3-answer', '0,0769'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { fill: ['#ph-titration-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Stig 3 — rétt í annarri tilraun',
+      steps: [
+        ...PH_STIG3,
+        { fill: ['#ph-titration-l3-answer', '0,0769'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { fill: ['#ph-titration-l3-answer', '0,130'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
       ],
     },
   ],

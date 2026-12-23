@@ -57,11 +57,14 @@ const ALIGNED = [
   '3-ar/equilibrium-shifter',
   '3-ar/syrufastinn',
   '3-ar/buffer-recipe-creator',
+  '3-ar/ph-titration',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
 const ALIGNED_FILES: string[] = [
   '2-ar/hess-law/src/components/Varmabekkur.tsx',
+  '2-ar/hess-law/src/components/TvaerLeidir.tsx',
+  '2-ar/hess-law/src/components/TvaerLeidirViews.tsx',
   '2-ar/hess-law/src/components/KannaScreen.tsx',
   '2-ar/hess-law/src/components/KannaViews.tsx',
   '2-ar/organic-nomenclature/src/components/ChainScreen.tsx',

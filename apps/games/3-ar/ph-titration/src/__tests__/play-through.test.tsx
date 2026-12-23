@@ -1,25 +1,39 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
-import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  WRONG,
+  answer,
+  answer1,
+  answer3,
+  chooseIndicator,
+  concentrationFrom,
+  indicatorName,
+  onward,
+  openHints,
+  openLevel1,
+  openLevel2,
+  openLevel3,
+  playPuzzle,
+  position,
+  pour,
+  press,
+  reading,
+  recordEndpoint,
+  settle,
+  stubBrowser,
+  titrate,
+  titrationOf,
+  type3,
+  verdict,
+  wrongIndicator,
+} from './play';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
 import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
-import { getTitrationById } from '../data/titrations';
-import type { MonoproticTitration } from '../types';
-import {
-  answer,
-  chooseIndicator,
-  concentrationFrom,
-  next,
-  playPuzzle,
-  pour,
-  recordEndpoint,
-  stockMolarity,
-} from './level2-driver';
 
 /**
  * Plays every question of every level through the real components and checks
@@ -28,24 +42,13 @@ import {
  * - **No decimal point**, in the text or in an accessible name. Until
  *   2026-09-23 the game printed `0.100 M`, `+0.05 mL`, `Rétt svar: 0.13`, the
  *   pKa table and every burette and flask readout with a full stop.
- * - **The question counter never passes the total.** It counted questions
- *   *finished* plus one, so the last "Ljúka" click showed `7 / 6` (and
- *   `9 / 8` on Level 3) while the level faded out.
+ * - **The bar never counts past the total.** The old counter counted questions
+ *   *finished* plus one, so the last click showed `7 / 6` (and `9 / 8` on
+ *   Level 3) while the level faded out. The shared bar's `n/total` is held to
+ *   the same.
  */
 
-beforeAll(() => {
-  // Wider than a phone the level scrolls too (the bench, the result), and jsdom has no
-  // scrollBy.
-  window.scrollBy = (() => {}) as never;
-  // InteractiveGraph draws to a canvas and the curve watches its size; jsdom
-  // implements neither.
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as never;
-});
+beforeAll(stubBrowser);
 
 beforeEach(() => vi.useFakeTimers());
 
@@ -54,8 +57,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const settle = () => act(() => vi.advanceTimersByTime(400));
-
 function expectNoDecimalPoint(where: string) {
   expect(document.body.textContent, `${where}: text`).not.toMatch(/\d\.\d/);
   for (const el of document.querySelectorAll('[aria-label]')) {
@@ -63,11 +64,11 @@ function expectNoDecimalPoint(where: string) {
   }
 }
 
-function expectCounterWithin(total: number, where: string) {
-  const counter = screen.getByText(new RegExp(`^\\d+ / ${total}$`)).textContent!;
-  const shown = Number(counter.split(' / ')[0]);
-  expect(shown, `${where}: "${counter}"`).toBeGreaterThanOrEqual(1);
-  expect(shown, `${where}: "${counter}"`).toBeLessThanOrEqual(total);
+function expectPositionWithin(total: number, where: string) {
+  const [shown, of] = position().split('/').map(Number);
+  expect(of, `${where}: "${position()}"`).toBe(total);
+  expect(shown, `${where}: "${position()}"`).toBeGreaterThanOrEqual(1);
+  expect(shown, `${where}: "${position()}"`).toBeLessThanOrEqual(total);
 }
 
 describe('Level 1 played through', () => {
@@ -91,75 +92,116 @@ describe('Level 1 played through', () => {
   });
 
   it('shows no decimal point and never counts past the last question', () => {
-    const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
+    render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     expectNoDecimalPoint('intro');
-    fireEvent.click(screen.getByText(/Byrja æfingu/));
-    settle();
+    // The teaching page is no question, so the bar counts nothing there.
+    expect(position()).toBe('');
+    press('Byrja');
 
-    for (let n = 1; n <= LEVEL1_CHALLENGES.length; n++) {
-      for (let tier = 0; tier < 4; tier++) {
-        const hint = screen.queryByText(/^Vísbending \d\/4:/);
-        if (hint) fireEvent.click(hint);
-      }
-      expectNoDecimalPoint(`question ${n}`);
-      expectCounterWithin(LEVEL1_CHALLENGES.length, `question ${n}`);
+    const n = LEVEL1_CHALLENGES.length;
+    LEVEL1_CHALLENGES.forEach((challenge, i) => {
+      openHints();
+      expectNoDecimalPoint(`question ${i + 1}`);
+      expectPositionWithin(n, `question ${i + 1}`);
 
-      fireEvent.click(container.querySelector('[data-options] > button')!);
-      fireEvent.click(screen.getByRole('button', { name: 'Staðfesta' }));
-      settle();
-      expectNoDecimalPoint(`question ${n} feedback`);
+      // Wrong twice, so both verdicts and the printed answer are read.
+      answer1(challenge, 'twice');
+      expectNoDecimalPoint(`question ${i + 1}, answer printed`);
+      expect(position()).toBe(`${i + 1}/${n}`);
 
-      fireEvent.click(screen.getByRole('button', { name: /Næsta →|Ljúka stigi →/ }));
-      settle();
-      expectCounterWithin(LEVEL1_CHALLENGES.length, `after question ${n}`);
+      onward();
+      if (i < n - 1) expectPositionWithin(n, `after question ${i + 1}`);
+    });
+    expectNoDecimalPoint('result');
+    expect(document.body.textContent).toContain(`0 af ${n} rétt`);
+  });
+
+  it('shows no decimal point under a right answer either', () => {
+    openLevel1();
+    for (const challenge of LEVEL1_CHALLENGES) {
+      answer1(challenge);
+      expect(verdict()).toBe(true);
+      expectNoDecimalPoint(`question ${challenge.id}, right`);
+      onward();
     }
   });
 });
 
 describe('Level 2 played through', () => {
   it('shows no decimal point and never counts past the last puzzle', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
+    openLevel2();
+    const n = LEVEL2_PUZZLES.length;
 
-    for (let n = 1; n <= LEVEL2_PUZZLES.length; n++) {
-      const puzzle = LEVEL2_PUZZLES[n - 1];
-      expectNoDecimalPoint(`puzzle ${n} choosing`);
-      expectCounterWithin(LEVEL2_PUZZLES.length, `puzzle ${n}`);
+    LEVEL2_PUZZLES.forEach((puzzle, i) => {
+      const where = `puzzle ${i + 1}`;
+      const t = titrationOf(puzzle);
+      expectNoDecimalPoint(`${where} choosing`);
+      expectPositionWithin(n, where);
+      press('Vísbending');
+      expectNoDecimalPoint(`${where} hint`);
       chooseIndicator(puzzle.acceptableIndicators[0]);
-      const t = getTitrationById(puzzle.titrationId) as MonoproticTitration;
-      pour(Math.round(t.equivalenceVolume * 20) / 20);
+      pour(reading(t.equivalenceVolume));
       settle();
-      expectNoDecimalPoint(`puzzle ${n} titrating`);
+      expectNoDecimalPoint(`${where} titrating`);
       recordEndpoint();
-      expectNoDecimalPoint(`puzzle ${n} calculating`);
-      answer(concentrationFrom(t, Math.round(t.equivalenceVolume * 20) / 20));
-      expectNoDecimalPoint(`puzzle ${n} result`);
-      expect(screen.getByText('✓ Rétt!')).toBeTruthy();
+      expectNoDecimalPoint(`${where} calculating`);
+      answer(concentrationFrom(t, reading(t.equivalenceVolume)));
+      expect(verdict(), where).toBe(true);
+      expectNoDecimalPoint(`${where} result`);
+      expect(position()).toBe(`${i + 1}/${n}`);
 
-      next();
-      expectCounterWithin(LEVEL2_PUZZLES.length, `after puzzle ${n}`);
+      onward();
+      if (i < n - 1) expectPositionWithin(n, `after ${where}`);
+    });
+    expectNoDecimalPoint('result');
+    expect(document.body.textContent).toContain(`${n} af ${n} rétt`);
+  });
+
+  it('shows no decimal point in a wrong verdict or under a printed answer', () => {
+    openLevel2();
+    for (const puzzle of LEVEL2_PUZZLES) {
+      const where = `puzzle ${puzzle.id}`;
+      // First everything wrong at once: the litvísir, the endpoint and the number.
+      chooseIndicator(wrongIndicator(puzzle));
+      pour(5);
+      recordEndpoint();
+      answer('9,99');
+      expect(verdict(), where).toBe(false);
+      expectNoDecimalPoint(`${where} first verdict`);
+      press('Reyna aftur');
+      // Then a wrong litvísir on a good titration, so every line of the result is printed.
+      chooseIndicator(wrongIndicator(puzzle));
+      titrate(puzzle, 3);
+      expect(document.body.textContent, where).toContain('Góðir litvísar hér:');
+      expect(document.body.textContent, where).toContain(indicatorName(wrongIndicator(puzzle)));
+      expectNoDecimalPoint(`${where} answer printed`);
+      onward();
     }
   });
 });
 
 describe("Level 2 grades the concentration on the student's own endpoint", () => {
+  const puzzle = LEVEL2_PUZZLES[0];
+
   // A student who stops 0,15 mL past equivalence (inside the tolerance) and
   // works the concentration out correctly from that reading is right: the
   // calculation is graded on what they read, not on the hidden answer.
   it('accepts the concentration from an endpoint inside the tolerance', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
-    playPuzzle(1, 'phenolphthalein', 0.15);
-    expect(screen.getByText('✓ Rétt!')).toBeTruthy();
+    openLevel2();
+    playPuzzle(puzzle, 0.15);
+    expect(verdict()).toBe(true);
   });
 
   it("rejects the true concentration when the student's endpoint gives another", () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
-    const t = getTitrationById(1) as MonoproticTitration;
-    chooseIndicator('phenolphthalein');
-    pour(t.equivalenceVolume + 0.15);
+    openLevel2();
+    const t = titrationOf(puzzle);
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    pour(reading(t.equivalenceVolume + 0.15));
     recordEndpoint();
     // 25,15 mL gives 0,1006 M; 0,0980 M is more than 2 % from it.
     answer('0,0980');
-    expect(screen.getByText('✗ Ekki rétt')).toBeTruthy();
+    expect(verdict()).toBe(false);
+    expect(document.body.textContent).toContain('Styrkurinn fylgir ekki af endapunktinum');
   });
 
   it('draws the sample once and does not print its concentration', () => {
@@ -183,30 +225,50 @@ describe("Level 2 grades the concentration on the student's own endpoint", () =>
 
 describe('Level 3 played through', () => {
   it('shows no decimal point and never counts past the last problem', () => {
-    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    openLevel3();
+    const n = LEVEL3_CHALLENGES.length;
 
-    for (let n = 1; n <= LEVEL3_CHALLENGES.length; n++) {
-      fireEvent.click(screen.getByRole('button', { name: /Sýna vísbendingu/ }));
-      expectNoDecimalPoint(`problem ${n}`);
-      expectCounterWithin(LEVEL3_CHALLENGES.length, `problem ${n}`);
+    LEVEL3_CHALLENGES.forEach((_, i) => {
+      const where = `problem ${i + 1}`;
+      press('Vísbending');
+      expectNoDecimalPoint(where);
+      expectPositionWithin(n, where);
 
-      fireEvent.change(screen.getByLabelText(/Svar/), { target: { value: '999' } });
-      fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
-      settle();
-      fireEvent.click(screen.getByRole('button', { name: /Sýna útreikningsgang/ }));
-      expectNoDecimalPoint(`problem ${n} solution`);
+      type3('abc');
+      press('Athuga');
+      expectNoDecimalPoint(`${where}, entry asked again`);
+      type3(WRONG);
+      press('Athuga');
+      expectNoDecimalPoint(`${where}, first verdict`);
+      press('Reyna aftur');
+      press('Athuga');
+      // The answer is printed, and the worked steps are open under it.
+      expect(document.querySelector('details')!.open, where).toBe(true);
+      expectNoDecimalPoint(`${where}, answer printed`);
+      expect(position()).toBe(`${i + 1}/${n}`);
 
-      fireEvent.click(screen.getByRole('button', { name: /Næsta →|Ljúka stigi →/ }));
-      settle();
-      expectCounterWithin(LEVEL3_CHALLENGES.length, `after problem ${n}`);
+      onward();
+      if (i < n - 1) expectPositionWithin(n, `after ${where}`);
+    });
+    expectNoDecimalPoint('result');
+  });
+
+  it('shows no decimal point under a right answer either', () => {
+    openLevel3();
+    for (const challenge of LEVEL3_CHALLENGES) {
+      answer3(challenge);
+      expect(verdict(), `problem ${challenge.id}`).toBe(true);
+      document.querySelector('details')!.open = true;
+      expectNoDecimalPoint(`problem ${challenge.id}, right`);
+      onward();
     }
   });
 });
 
 describe('Level 2 states its tolerance before the student titrates', () => {
   it('shows the endpoint tolerance with the pour controls', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
-    chooseIndicator('phenolphthalein');
+    openLevel2();
+    chooseIndicator(LEVEL2_PUZZLES[0].acceptableIndicators[0]);
     expect(document.body.textContent).toContain('Leyfilegt svigrúm: ±0,2 mL');
   });
 });

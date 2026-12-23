@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { PhoneDisclosure } from '@shared/components';
+import { ActionButton, PhoneDisclosure, SectionBar } from '@shared/components';
 import { PARTICLE_LABEL, ParticleBeaker, ParticleGlyph } from '@shared/components/ParticleBeaker';
 import {
   focusTarget,
@@ -52,6 +52,10 @@ interface NaermyndProps {
 
 type SpeciesKey = 'HA' | 'A' | 'H3O' | 'OH' | 'Na';
 const ROWS: SpeciesKey[] = ['HA', 'A', 'H3O', 'OH', 'Na'];
+
+/** A second way that is not help: the step back and the game's own replay. */
+const GREY_BUTTON =
+  'min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40';
 
 export function Naermynd({ onBack }: NaermyndProps) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -137,7 +141,7 @@ export function Naermynd({ onBack }: NaermyndProps) {
     // On a phone: a scene that adds a panel above (the NaOH dissolving) must not leave its
     // title above the screen. A title already on screen stays put. Wider, the scene from
     // its title down to the step buttons is brought on screen whole where it fits, so a
-    // laptop shows the flask, the curve and "Næsta skref" without scrolling by hand.
+    // laptop shows the flask, the curve and the step buttons without scrolling by hand.
     if (isPhone()) revealTop(stepTopRef.current);
     else revealSpan(navRef.current, [stepTopRef.current], { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
@@ -157,24 +161,20 @@ export function Naermynd({ onBack }: NaermyndProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3 [overflow-anchor:none]">
+      <div className="max-w-6xl mx-auto">
+        <SectionBar
+          title="Nærmynd"
+          onBack={onBack}
+          position={{ current: stepIndex + 1, total: TOTAL }}
+        />
+      </div>
       <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 text-sm pointer-coarse:min-h-11"
-          >
-            ← Til baka
-          </button>
-          <div className="text-sm text-warm-600 whitespace-nowrap">
-            Skref {stepIndex + 1} af {TOTAL}
-          </div>
-        </div>
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="text-2xl font-bold text-purple-700 phone:text-xl"
+          className="text-2xl font-bold text-warm-800 outline-none phone:text-xl"
         >
-          Nærmynd: ediksýra títruð með NaOH
+          Ediksýra títruð með NaOH
         </h2>
         <p className="text-sm text-warm-600 mb-3">
           Sjáðu agnirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman.
@@ -186,13 +186,14 @@ export function Naermynd({ onBack }: NaermyndProps) {
             {[...STEPS.map((s) => s.title), 'Kannaðu sjálf/ur'].map((title, i) => (
               <li key={title}>
                 <button
+                  type="button"
                   onClick={() => goTo(i)}
                   aria-current={i === stepIndex ? 'step' : undefined}
                   title={title}
                   className={`min-w-9 h-9 px-2 rounded-lg text-sm font-semibold border-2 transition-colors pointer-coarse:min-h-11 ${
                     i === stepIndex
-                      ? 'bg-purple-600 border-purple-600 text-white'
-                      : 'bg-white border-purple-200 text-purple-700 hover:bg-purple-50'
+                      ? 'border-warm-700 bg-warm-700 text-white'
+                      : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
                   }`}
                 >
                   <span aria-hidden="true">{i + 1}</span>
@@ -211,9 +212,9 @@ export function Naermynd({ onBack }: NaermyndProps) {
             {stepIndex + 1}. {step ? step.title : 'Kannaðu sjálf/ur'}
           </h3>
           {step && (
-            <div className="bg-purple-50 border border-purple-200 rounded-xl p-3 space-y-1.5 mb-3 text-center">
+            <div className="bg-warm-50 border border-warm-200 rounded-xl p-3 space-y-1.5 mb-3 text-center">
               {step.equations.map((e, i) => (
-                <p key={i} className="font-mono text-sm sm:text-base lg:text-lg text-purple-900">
+                <p key={i} className="font-mono text-sm sm:text-base lg:text-lg text-warm-900">
                   {e}
                 </p>
               ))}
@@ -271,7 +272,7 @@ export function Naermynd({ onBack }: NaermyndProps) {
                 />
               </div>
               <div
-                className="mt-auto pt-1 text-center text-3xl font-bold text-purple-700 phone:text-2xl"
+                className="mt-auto pt-1 text-center text-3xl font-bold text-warm-800 phone:text-2xl"
                 aria-live="polite"
                 aria-atomic="true"
               >
@@ -306,37 +307,31 @@ export function Naermynd({ onBack }: NaermyndProps) {
           {stepIndex === EXPLORE && <ExploreControls volume={volume} onChange={setVolume} />}
         </div>
 
-        {/* Back, replay, onward. */}
-        <div ref={navRef} className="flex flex-wrap gap-2 mb-4">
+        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to
+            the next scene, and from the last one back to the menu. The replay is the game's
+            own control, in grey. */}
+        <div ref={navRef} className="flex gap-3 mb-4 phone:gap-2">
           <button
+            type="button"
             onClick={() => goTo(stepIndex - 1)}
             disabled={stepIndex === 0}
-            className="flex-1 min-w-24 py-3 px-4 rounded-xl border-2 border-purple-300 text-purple-700 font-semibold hover:bg-purple-50 disabled:opacity-40"
+            className={GREY_BUTTON}
           >
-            ← Fyrra skref
+            Fyrra skref
           </button>
           {step?.drip && (
-            <button
-              onClick={replayStep}
-              className="flex-1 min-w-24 py-3 px-4 rounded-xl border-2 border-purple-300 text-purple-700 font-semibold hover:bg-purple-50"
-            >
-              Spila aftur
+            <button type="button" onClick={replayStep} className={GREY_BUTTON}>
+              Spila
             </button>
           )}
           {stepIndex < TOTAL - 1 ? (
-            <button
-              onClick={() => goTo(stepIndex + 1)}
-              className="flex-1 min-w-24 py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold"
-            >
-              Næsta skref →
-            </button>
+            <ActionButton key="on" onClick={() => goTo(stepIndex + 1)}>
+              Áfram
+            </ActionButton>
           ) : (
-            <button
-              onClick={onBack}
-              className="flex-1 min-w-24 py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold"
-            >
+            <ActionButton key="menu" onClick={onBack}>
               Til baka í valmynd
-            </button>
+            </ActionButton>
           )}
         </div>
 
@@ -387,8 +382,8 @@ export function Naermynd({ onBack }: NaermyndProps) {
 
 function ExploreControls({ volume, onChange }: { volume: number; onChange: (v: number) => void }) {
   return (
-    <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3">
-      <label htmlFor="naermynd-volume" className="block text-sm font-semibold text-purple-900 mb-2">
+    <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
+      <label htmlFor="naermynd-volume" className="block text-sm font-semibold text-warm-900 mb-2">
         Rúmmál NaOH: {formatDecimal(volume, 2)} mL
       </label>
       <input
@@ -400,7 +395,7 @@ function ExploreControls({ volume, onChange }: { volume: number; onChange: (v: n
         value={volume}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-valuetext={`${formatDecimal(volume, 2)} mL, pH ${formatDecimal(pHAt(volume), 2)}`}
-        className="w-full accent-purple-600 pointer-coarse:h-11"
+        className="w-full accent-warm-700 pointer-coarse:h-11"
       />
       <div className="flex flex-wrap gap-2 mt-2">
         {[
@@ -410,8 +405,9 @@ function ExploreControls({ volume, onChange }: { volume: number; onChange: (v: n
         ].map(({ v, label }) => (
           <button
             key={label}
+            type="button"
             onClick={() => onChange(v)}
-            className="text-sm px-3 py-1.5 rounded-lg border border-purple-300 bg-white text-purple-800 hover:bg-purple-100 pointer-coarse:min-h-11"
+            className="text-sm px-3 py-1.5 rounded-lg border border-warm-300 bg-white text-warm-800 hover:bg-warm-100 pointer-coarse:min-h-11"
           >
             {label}
           </button>

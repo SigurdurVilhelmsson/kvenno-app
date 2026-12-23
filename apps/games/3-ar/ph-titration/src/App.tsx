@@ -6,7 +6,6 @@ import {
   FadePresence,
   MenuCard,
   MenuProgress,
-  Presence,
   MoreGamesLink,
 } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
@@ -19,10 +18,8 @@ import { Naermynd } from './components/Naermynd';
 
 /** Exit duration of each screen's FadePresence. */
 const SCREEN_FADE_MS = 200;
-/** The share of answers right, across the levels, that the end screen celebrates. */
-const CELEBRATE_SHARE = 0.8;
 
-type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | 'complete';
+type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -32,6 +29,10 @@ type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | 'compl
  * Progress saved before that change carries `levelNScore` in points and no
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
+ *
+ * A level ends on its own result screen (`docs/game-ux-standard.md`), and its
+ * result is recorded as that screen opens. The game has no closing screen of
+ * its own since 2026-12-22: the menu's cards carry each level's best count.
  */
 interface Progress {
   level1Completed: boolean;
@@ -98,57 +99,26 @@ function App() {
     focusTarget(card);
   }, []);
 
-  // The completion screen focuses its heading as it mounts.
-  const completeRoot = useCallback((el: HTMLHeadingElement | null) => {
-    if (el) focusTarget(el);
-  }, []);
-
-  const applyLevelResult = (level: 1 | 2 | 3, correct: number, total: number) => {
+  // A level's result is recorded as its result screen opens, and the level
+  // stays on that screen. The menu keeps the best count of each level.
+  const recordResult = (level: 1 | 2 | 3, correct: number, total: number) => {
     const key = `level${level}` as const;
+    const best = progress[`${key}Correct`];
     updateProgress({
       [`${key}Completed`]: true,
-      [`${key}Correct`]: Math.max(progress[`${key}Correct`] ?? 0, correct),
+      [`${key}Correct`]: progress[`${key}Total`] === total ? Math.max(best ?? 0, correct) : correct,
       [`${key}Total`]: total,
     } as Partial<Progress>);
-    // The closing screen says every level is done, so it opens only when the level just
-    // finished completes the set. Levels are not gated, and finishing Stig 3 first used to
-    // open it over levels never played (found 2026-11-02, as in Millisameindakraftar).
-    const allDone = ([1, 2, 3] as const).every(
-      (n) => n === level || progress[`level${n}Completed`]
-    );
-    setActiveLevel(allDone ? 'complete' : 'menu');
   };
 
-  const handleLevel1Complete = (correct: number, total: number) =>
-    applyLevelResult(1, correct, total);
-  const handleLevel2Complete = (correct: number, total: number) =>
-    applyLevelResult(2, correct, total);
-  const handleLevel3Complete = (correct: number, total: number) =>
-    applyLevelResult(3, correct, total);
-
-  /**
-   * "6 af 8 rétt", or "Lokið" for a level finished before counts were kept.
-   * Levels are not gated, so the end screen can list one never played.
-   */
+  /** "6 af 8 rétt", or "Lokið" for a level finished before counts were kept. */
   const resultLabel = (level: 1 | 2 | 3): string => {
-    if (!progress[`level${level}Completed`]) return 'Ekki lokið';
     const correct = progress[`level${level}Correct`];
     const total = progress[`level${level}Total`];
     return correct === undefined || total === undefined ? 'Lokið' : `${correct} af ${total} rétt`;
   };
 
-  // The end screen celebrates only a result worth it: four in five right
-  // across the levels. It said "Til hamingju!" under a trophy to a student
-  // with 0 af 6 on every level.
-  const counts = ([1, 2, 3] as const).map((level) => [
-    progress[`level${level}Correct`],
-    progress[`level${level}Total`],
-  ]);
-  const allCounted = counts.every(([c, t]) => c !== undefined && t);
-  const rightShare = allCounted
-    ? counts.reduce((sum, [c]) => sum + c!, 0) / counts.reduce((sum, [, t]) => sum + t!, 0)
-    : 0;
-  const celebrate = rightShare >= CELEBRATE_SHARE;
+  const toMenu = () => setActiveLevel('menu');
 
   const levelsCompleted = [
     progress.level1Completed,
@@ -158,104 +128,21 @@ function App() {
 
   return (
     <div ref={pageTopRef}>
+      {/* The game's header is the menu's. A section opens with its own bar. */}
       <FadePresence show={activeLevel === 'naermynd'} exitDuration={SCREEN_FADE_MS}>
-        <Naermynd onBack={() => setActiveLevel('menu')} />
+        <Naermynd onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'level1'} exitDuration={SCREEN_FADE_MS}>
-        <Level1 onComplete={handleLevel1Complete} onBack={() => setActiveLevel('menu')} />
+        <Level1 onComplete={(correct, total) => recordResult(1, correct, total)} onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'level2'} exitDuration={SCREEN_FADE_MS}>
-        <Level2 onComplete={handleLevel2Complete} onBack={() => setActiveLevel('menu')} />
+        <Level2 onComplete={(correct, total) => recordResult(2, correct, total)} onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'level3'} exitDuration={SCREEN_FADE_MS}>
-        <Level3 onComplete={handleLevel3Complete} onBack={() => setActiveLevel('menu')} />
-      </FadePresence>
-
-      <FadePresence show={activeLevel === 'complete'} exitDuration={SCREEN_FADE_MS}>
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8">
-          <Presence show={activeLevel === 'complete'} exitDuration={300}>
-            <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-8">
-              <h1
-                ref={completeRoot}
-                className="text-3xl md:text-4xl font-bold text-center mb-6 text-purple-600"
-              >
-                {celebrate ? 'Til hamingju!' : 'Samantekt'}
-              </h1>
-
-              <div className="text-center mb-8">
-                {celebrate && (
-                  <div className="text-6xl mb-4" aria-hidden="true">
-                    🏆
-                  </div>
-                )}
-                <div className="text-2xl font-bold text-warm-800 mb-2">
-                  Þú hefur lokið öllum stigum!
-                </div>
-                {!celebrate && (
-                  <p className="text-warm-700">
-                    Farðu aftur í stigin þar sem fátt var rétt. Þau eru alltaf opin.
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-4 mb-8">
-                <div className="bg-blue-50 p-4 rounded-xl flex justify-between items-center gap-3">
-                  <div>
-                    <div className="font-bold text-blue-800">Stig 1: Skilningur</div>
-                    <div className="text-sm text-blue-600">Títrunarferlar og litvísar</div>
-                  </div>
-                  <div className="font-bold text-blue-700 whitespace-nowrap">{resultLabel(1)}</div>
-                </div>
-
-                <div className="bg-green-50 p-4 rounded-xl flex justify-between items-center gap-3">
-                  <div>
-                    <div className="font-bold text-green-800">Stig 2: Framkvæmd</div>
-                    <div className="text-sm text-green-600">Gagnvirk títrun</div>
-                  </div>
-                  <div className="font-bold text-green-700 whitespace-nowrap">{resultLabel(2)}</div>
-                </div>
-
-                <div className="bg-purple-50 p-4 rounded-xl flex justify-between items-center gap-3">
-                  <div>
-                    <div className="font-bold text-purple-800">Stig 3: Útreikningar</div>
-                    <div className="text-sm text-purple-600">Styrk- og pH-reikningar</div>
-                  </div>
-                  <div className="font-bold text-purple-700 whitespace-nowrap">
-                    {resultLabel(3)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-purple-50 p-6 rounded-xl mb-6">
-                <h2 className="font-bold text-purple-800 mb-3">Hvað lærðir þú?</h2>
-                <ul className="space-y-2 text-purple-900 text-sm">
-                  <li>
-                    ✓ <strong>Títrunarferlar:</strong> Munur á sterkum og veikum sýru-basa ferlum
-                  </li>
-                  <li>
-                    ✓ <strong>Jafngildispunktur:</strong> Hvar öll sýra/basi hefur hvarfast
-                  </li>
-                  <li>
-                    ✓ <strong>Litvísar:</strong> Hvernig velja réttan litvísi fyrir hverja títrun
-                  </li>
-                  <li>
-                    ✓ <strong>Henderson-Hasselbalch:</strong> pH = pKₐ + log([A⁻]/[HA])
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() => setActiveLevel('menu')}
-                className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-              >
-                Til baka í valmynd
-              </button>
-            </div>
-          </Presence>
-        </div>
+        <Level3 onComplete={(correct, total) => recordResult(3, correct, total)} onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'menu'} exitDuration={SCREEN_FADE_MS}>

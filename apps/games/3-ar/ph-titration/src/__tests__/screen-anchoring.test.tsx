@@ -1,30 +1,58 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
-import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  WRONG,
+  answer,
+  answer1,
+  answer3,
+  answerField,
+  button,
+  chooseIndicator,
+  concentrationField,
+  concentrationFrom,
+  onward,
+  openLevel1,
+  openLevel2,
+  openLevel3,
+  pick1,
+  playLevel3,
+  position,
+  pour,
+  press,
+  reading,
+  recordEndpoint,
+  settle,
+  stubBrowser,
+  titrate,
+  titrationOf,
+  type3,
+  wrongIndicator,
+} from './play';
 import App from '../App';
-import { stockMolarity } from './level2-driver';
 import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
-// Focus after each commit and each screen swap (vertical-scroll pass, design
-// P3): the button that was pressed unmounts or changes meaning, so focus must
-// go somewhere on purpose — the feedback after a check, the heading after a
-// swap — never to "Næsta", and never to <body>. "Næsta" also drops a press
-// within 400 ms of appearing, so a double tap cannot skip the feedback.
+/**
+ * Where focus goes as the screens change (design P3): never to `<body>`, and
+ * never onto the button that follows a verdict.
+ *
+ * - A screen (a level, its teaching page, its result, the menu again) opens
+ *   with its heading focused; back at the menu, the next level not yet done.
+ * - After "Athuga" focus is on the verdict, a group named "Niðurstaða", and
+ *   "Næsta" is another element than "Athuga" that ignores a press in its first
+ *   400 ms, so the second tap of a double tap cannot skip the verdict.
+ * - "Næsta" focuses the new item's start, and "Reyna aftur" whatever is to be
+ *   done again: the options, the field, or at the bench the step reopened.
+ *
+ * jsdom has no matchMedia, so this is the desktop path: focus moves, the page
+ * does not.
+ */
 
-beforeAll(() => {
-  // Wider than a phone the level scrolls too (the bench, the result), and jsdom has no
-  // scrollBy.
-  window.scrollBy = (() => {}) as never;
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as never;
-});
+beforeAll(stubBrowser);
 
 beforeEach(() => vi.useFakeTimers());
 
@@ -34,99 +62,206 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const focused = () => document.activeElement as HTMLElement;
+
+function expectVerdictFocused() {
+  expect(focused().getAttribute('role')).toBe('group');
+  expect(focused().getAttribute('aria-label')).toBe('Niðurstaða');
+  expect(focused().querySelector('.feedback-panel')).toBeTruthy();
+}
 
 describe('Level 1', () => {
-  function answerFirst(container: HTMLElement) {
-    fireEvent.click(screen.getByText(/Byrja æfingu/));
-    wait(50);
-    fireEvent.click(container.querySelector('[data-options] > button')!);
-    const check = screen.getByRole('button', { name: 'Staðfesta' });
-    fireEvent.click(check);
-    return check;
-  }
-
-  it('focuses its intro heading on arrival, then the question heading on Byrja', () => {
+  it('focuses its intro heading on arrival, then the level name over the first question', () => {
     render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-    expect(document.activeElement?.textContent).toBe('Títrun — um hvað snýst þetta?');
-    fireEvent.click(screen.getByText(/Byrja æfingu/));
-    expect(document.activeElement?.hasAttribute('data-item-start')).toBe(true);
+    expect(focused().textContent).toBe('Títrun — um hvað snýst þetta?');
+    press('Byrja');
+    expect(focused().tagName).toBe('H1');
+    expect(focused().textContent).toBe('Stig 1: Skilningur');
   });
 
-  it('moves focus to the feedback, and Næsta is a different element', () => {
-    const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-    const check = answerFirst(container);
-    wait(300);
-    const next = screen.getByRole('button', { name: /Næsta →/ });
-    expect(next).not.toBe(check);
-    const focused = document.activeElement as HTMLElement;
-    expect(focused.getAttribute('role')).toBe('group');
-    expect(focused.querySelector('.feedback-panel')).toBeTruthy();
+  it('moves focus to the verdict, and Næsta is a different element from Athuga', () => {
+    openLevel1();
+    pick1(LEVEL1_CHALLENGES[0], true);
+    const check = button('Athuga')!;
+    fireEvent.click(check);
+    settle();
+    expect(button('Næsta')).not.toBe(check);
+    expect(check.isConnected).toBe(false);
+    expectVerdictFocused();
   });
 
   it('drops a Næsta press within 400 ms of the check', () => {
-    const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-    answerFirst(container);
-    wait(300);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta →/ }));
-    expect(screen.getByText(/^1 \/ \d+$/)).toBeTruthy();
-    wait(200);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta →/ }));
-    expect(screen.getByText(/^2 \/ \d+$/)).toBeTruthy();
-    expect(document.activeElement?.hasAttribute('data-item-start')).toBe(true);
+    openLevel1();
+    const n = LEVEL1_CHALLENGES.length;
+    pick1(LEVEL1_CHALLENGES[0], true);
+    fireEvent.click(button('Athuga')!);
+    vi.advanceTimersByTime(300);
+    fireEvent.click(button('Næsta')!);
+    expect(position()).toBe(`1/${n}`);
+    settle();
+    fireEvent.click(button('Næsta')!);
+    expect(position()).toBe(`2/${n}`);
+    expect(focused().hasAttribute('data-item-start')).toBe(true);
+  });
+
+  it('drops an Athuga press within 400 ms of Reyna aftur, which would spend the second try', () => {
+    openLevel1();
+    const challenge = LEVEL1_CHALLENGES[0];
+    pick1(challenge, false);
+    press('Athuga');
+    fireEvent.click(button('Reyna aftur')!);
+    // The second tap of a double tap, on the Athuga that takes the button's place.
+    pick1(challenge, false);
+    fireEvent.click(button('Athuga')!);
+    expect(document.querySelector('.feedback-panel')).toBeNull();
+    settle();
+    fireEvent.click(button('Athuga')!);
+    expect(document.querySelector('.feedback-panel')).toBeTruthy();
+  });
+
+  it('focuses the options after Reyna aftur', () => {
+    openLevel1();
+    pick1(LEVEL1_CHALLENGES[0], false);
+    press('Athuga');
+    press('Reyna aftur');
+    expect(focused().getAttribute('role')).toBe('radiogroup');
+  });
+
+  it('focuses the name of the level on its result, and the first question again on Æfa aftur', () => {
+    openLevel1();
+    for (const challenge of LEVEL1_CHALLENGES) {
+      answer1(challenge);
+      onward();
+    }
+    expect(focused().tagName).toBe('H1');
+    expect(focused().textContent).toBe('Stig 1: Skilningur');
+    expect(document.querySelector('[data-result]')).toBeTruthy();
+    press('Æfa aftur');
+    expect(focused().tagName).toBe('H1');
+    expect(position()).toBe(`1/${LEVEL1_CHALLENGES.length}`);
   });
 });
 
 describe('Level 2', () => {
-  it('moves focus through the bench, the calculation and the result', () => {
-    render(<Level2 onComplete={() => {}} onBack={() => {}} drawMolarity={stockMolarity} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Brómþýmólblátt/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Staðfesta val/ }));
-    wait(300);
-    // The list has gone: focus is on the first pour control, not on <body>.
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bæta við 0,05 mL títrants');
-    const add5 = screen.getByRole('button', { name: 'Bæta við 5 mL títrants' });
-    for (let i = 0; i < 5; i++) fireEvent.click(add5);
-    fireEvent.click(screen.getByRole('button', { name: /skrá endapunkt/ }));
-    wait(300);
-    expect(document.activeElement?.textContent).toBe('Reiknaðu styrk sýrunnar');
-    fireEvent.change(screen.getByLabelText(/^Styrkur/), { target: { value: '0,100' } });
-    wait(400);
-    fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
-    wait(400);
-    const focused = document.activeElement as HTMLElement;
-    expect(focused.getAttribute('role')).toBe('group');
-    const label = document.getElementById(focused.getAttribute('aria-labelledby')!);
-    expect(label?.textContent).toBe('✓ Rétt!');
+  const puzzle = LEVEL2_PUZZLES[0];
+  const t = titrationOf(puzzle);
+
+  it('moves focus through the bench, the calculation and the verdict', () => {
+    openLevel2();
+    expect(focused().tagName).toBe('H1');
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    expect(focused().getAttribute('aria-label')).toBe('Bæta við 0,05 mL títrants');
+    pour(reading(t.equivalenceVolume));
+    recordEndpoint();
+    expect(focused().textContent).toBe('Reiknaðu styrk sýrunnar');
+    answer(concentrationFrom(t, reading(t.equivalenceVolume)));
+    expectVerdictFocused();
+    expect(focused().textContent).toContain('Rétt!');
+  });
+
+  it('focuses the next sample from its start on Næsta', () => {
+    openLevel2();
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    titrate(puzzle);
+    onward();
+    expect(focused().hasAttribute('data-item-start')).toBe(true);
+    expect(focused().textContent).toContain(titrationOf(LEVEL2_PUZZLES[1]).name);
+  });
+
+  it('focuses the field again where only the concentration was wrong', () => {
+    openLevel2();
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    pour(reading(t.equivalenceVolume));
+    recordEndpoint();
+    answer('0,5');
+    expectVerdictFocused();
+    press('Reyna aftur');
+    expect(focused()).toBe(concentrationField());
+  });
+
+  it('focuses the pour buttons again where the endpoint was wrong', () => {
+    openLevel2();
+    chooseIndicator(puzzle.acceptableIndicators[0]);
+    pour(5);
+    recordEndpoint();
+    answer(concentrationFrom(t, 5));
+    press('Reyna aftur');
+    expect(focused().getAttribute('aria-label')).toBe('Bæta við 0,05 mL títrants');
+  });
+
+  it('focuses the heading of the list again where the litvísir was wrong', () => {
+    openLevel2();
+    chooseIndicator(wrongIndicator(puzzle));
+    titrate(puzzle);
+    press('Reyna aftur');
+    expect(focused().tagName).toBe('H3');
+    expect(focused().closest('[data-lab-controls]')).toBeTruthy();
+    expect(button('Setja litvísinn í flöskuna')).toBeTruthy();
   });
 });
 
 describe('Level 3', () => {
-  it('focuses the result after the check and the next title after Næsta', () => {
-    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
-    expect(document.activeElement?.tagName).toBe('H1');
-    fireEvent.change(screen.getByLabelText(/Svar/), { target: { value: '999' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Staðfesta svar' }));
-    wait(300);
-    const focused = document.activeElement as HTMLElement;
-    expect(focused.getAttribute('role')).toBe('group');
-    expect(document.getElementById(focused.getAttribute('aria-labelledby')!)?.textContent).toMatch(
-      /Rangt/
-    );
-    wait(200);
-    fireEvent.click(screen.getByRole('button', { name: /Næsta →/ }));
-    expect(document.activeElement?.hasAttribute('data-item-start')).toBe(true);
-    expect(document.activeElement?.tagName).toBe('H2');
+  it('focuses the verdict after the check and the next problem after Næsta', () => {
+    openLevel3();
+    expect(focused().tagName).toBe('H1');
+    type3(WRONG);
+    press('Athuga');
+    expectVerdictFocused();
+    expect(focused().textContent).toContain('Rangt');
+    onward();
+    expect(focused().hasAttribute('data-item-start')).toBe(true);
+    expect(focused().textContent).toContain(LEVEL3_CHALLENGES[1].titleIs);
+  });
+
+  it('focuses the field after Reyna aftur, and the name of the level on the result', () => {
+    openLevel3();
+    type3(WRONG);
+    press('Athuga');
+    press('Reyna aftur');
+    expect(focused()).toBe(answerField());
+    answer3(LEVEL3_CHALLENGES[0]);
+    onward();
+    for (const challenge of LEVEL3_CHALLENGES.slice(1)) {
+      answer3(challenge);
+      onward();
+    }
+    expect(focused().tagName).toBe('H1');
+    expect(document.querySelector('[data-result]')).toBeTruthy();
   });
 });
 
 describe('Returning to the menu', () => {
-  it('focuses the next level not yet done', () => {
+  const openCard = (title: RegExp) => {
+    fireEvent.click(screen.getByRole('button', { name: title }));
+    settle();
+  };
+
+  it('focuses the next level not yet done, from "Til baka" in a level', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 2: Framkvæmd/ }));
-    wait(300);
-    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
-    wait(300);
-    expect(document.activeElement?.getAttribute('data-level-card')).toBe('level1');
+    openCard(/Stig 2: Framkvæmd/);
+    press('← Til baka');
+    expect(focused().getAttribute('data-level-card')).toBe('level1');
+  });
+
+  it('focuses the next level not yet done, from a result', () => {
+    localStorage.setItem(
+      'ph-titration-progress',
+      JSON.stringify({ level1Completed: true, level2Completed: false, level3Completed: false })
+    );
+    render(<App />);
+    openCard(/Stig 3: Útreikningar/);
+    playLevel3(() => 'right');
+    press('Til baka í valmynd');
+    expect(focused().getAttribute('data-level-card')).toBe('level2');
+  });
+
+  it('opens Nærmynd and comes back from it', () => {
+    render(<App />);
+    openCard(/Nærmynd/);
+    // Its own heading under the bar, which says what the scenes show.
+    expect(focused().tagName).toBe('H2');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nærmynd');
+    press('← Til baka');
+    expect(focused().getAttribute('data-level-card')).toBe('level1');
   });
 });

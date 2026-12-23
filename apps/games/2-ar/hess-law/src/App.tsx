@@ -16,12 +16,21 @@ import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { TVAER_LEIDIR_TITLE, TvaerLeidir } from './components/TvaerLeidir';
 import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
 import { VarmiScreen } from './components/VarmiScreen';
 import { gameTranslations } from './i18n';
 
 type ActiveLevel =
-  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'varmi' | 'varmabekkur' | 'complete';
+  | 'menu'
+  | 'kanna'
+  | 'level1'
+  | 'level2'
+  | 'level3'
+  | 'varmi'
+  | 'varmabekkur'
+  | 'tvaerleidir'
+  | 'complete';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -47,6 +56,9 @@ interface Progress {
   /** Varmabekkurinn, the bench for the class lab. Beside the levels: it completes nothing. */
   varmabekkurCorrect?: number;
   varmabekkurTotal?: number;
+  /** Tvær leiðir, the law at the bench. Beside the levels too. */
+  tvaerLeidirCorrect?: number;
+  tvaerLeidirTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -66,7 +78,10 @@ function App() {
   // Each screen swap starts the new screen at its top with its heading focused
   // (on a phone the page would otherwise stay at the old offset, and focus
   // would fall to <body> with the button that caused the swap). Back on the
-  // menu, the next unfinished level card is revealed and focused instead.
+  // menu, the next unfinished level card is revealed and focused instead. A
+  // section starts at its top on a laptop too: the menu is taller than a laptop
+  // screen, and a section opened from its last cards kept the menu's scroll,
+  // with its title bar above the screen.
   const nextLevel = !progress.level1Completed
     ? 'level1'
     : !progress.level2Completed
@@ -75,6 +90,7 @@ function App() {
         ? 'level3'
         : null;
   useScreenTop(activeLevel, {
+    anyWidth: activeLevel !== 'menu',
     target: () =>
       activeLevel === 'menu' && nextLevel
         ? document.querySelector(`[data-level-card="${nextLevel}"]`)
@@ -137,6 +153,21 @@ function App() {
         <Varmabekkur
           onComplete={(correct, total) =>
             updateProgress({ varmabekkurCorrect: correct, varmabekkurTotal: total })
+          }
+          onBack={() => setActiveLevel('menu')}
+        />
+      </main>
+    );
+  }
+
+  // The law at the bench: the NaOH of Varmabekkurinn taken to the same solution by two
+  // routes. A section screen too, under its own SectionBar.
+  if (activeLevel === 'tvaerleidir') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <TvaerLeidir
+          onComplete={(correct, total) =>
+            updateProgress({ tvaerLeidirCorrect: correct, tvaerLeidirTotal: total })
           }
           onBack={() => setActiveLevel('menu')}
         />
@@ -397,6 +428,24 @@ function App() {
               result={
                 progress.varmabekkurTotal !== undefined
                   ? countLabel(progress.varmabekkurCorrect ?? 0, progress.varmabekkurTotal)
+                  : null
+              }
+            />
+
+            {/* The law itself at the bench, with the NaOH of Varmabekkurinn. Not on the
+                class worksheet: it goes one step past Tilraun 1. */}
+            <MenuCard
+              tone="tilraun"
+              eyebrow="Tilraun"
+              icon="🔀"
+              data-level-card="tvaerleidir"
+              onClick={() => setActiveLevel('tvaerleidir')}
+              title={TVAER_LEIDIR_TITLE}
+              subtitle="Lögmál Hess með NaOH og saltsýru"
+              description="Leystu NaOH upp og hlutleystu lausnina, eða settu það beint út í sýruna. Mældu ΔH á báðum leiðum og berðu saman."
+              result={
+                progress.tvaerLeidirTotal !== undefined
+                  ? countLabel(progress.tvaerLeidirCorrect ?? 0, progress.tvaerLeidirTotal)
                   : null
               }
             />

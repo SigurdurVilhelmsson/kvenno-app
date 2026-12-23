@@ -302,7 +302,7 @@ to the count.
 | `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
-| `2-ar/hess-law`             | Kanna, Varmabekkurinn and their cards aligned. Levels, Varmamælingar not.  |
+| `2-ar/hess-law`             | Kanna, Varmabekkurinn, Tvær leiðir aligned. Levels and Varmamælingar not.  |
 | `2-ar/organic-nomenclature` | Lengsta keðjan and its menu card aligned. The three levels are not.        |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, the Heildun practice.                |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
@@ -310,6 +310,7 @@ to the count.
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
+| `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3.              |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

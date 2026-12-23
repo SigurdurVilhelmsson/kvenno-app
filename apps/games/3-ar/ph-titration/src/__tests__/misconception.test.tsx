@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Level1 } from '../components/Level1';
+import { answer1, onward, openLevel1, pick1, press, stubBrowser, type Play } from './play';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 
 /**
@@ -15,18 +15,13 @@ import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
  * about pH 7 at equivalence. Mobile-pass decision 112 maps the note by question:
  * strong–strong for 1, weak–strong for 2, the buffer region for 5, choosing an
  * indicator for 6, and none for 3 and 4, which read a colour off a range.
+ *
+ * Each note states the fact its question asks for. So since 2026-12-22, when a
+ * wrong first try became one that may be tried again, the note comes with the
+ * printed answer after a second wrong try, and not with the first verdict.
  */
 
-beforeAll(() => {
-  // Stig 1 brings its feedback on screen at every width, and jsdom has no scrollBy.
-  window.scrollBy = (() => {}) as never;
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as never;
-});
+beforeAll(stubBrowser);
 
 beforeEach(() => vi.useFakeTimers());
 
@@ -34,8 +29,6 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
-
-const settle = () => act(() => vi.advanceTimersByTime(400));
 
 /** The note each question's wrong answer must show, or null for none. */
 const EXPECTED: Record<number, string | null> = {
@@ -56,20 +49,14 @@ function shownNote(): string | null {
   return label?.parentElement?.textContent ?? null;
 }
 
-/** Plays Stig 1 through, answering every question right or every question wrong. */
-function playLevel1(right: boolean): Map<number, string | null> {
-  render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-  fireEvent.click(screen.getByText(/Byrja æfingu/));
-  settle();
+/** Plays Stig 1 through and collects the note under each question's last verdict. */
+function playLevel1(how: Play): Map<number, string | null> {
+  openLevel1();
   const notes = new Map<number, string | null>();
   for (const challenge of LEVEL1_CHALLENGES) {
-    const option = challenge.options!.find((o) => o.isCorrect === right)!;
-    fireEvent.click(screen.getByText(option.labelIs));
-    fireEvent.click(screen.getByRole('button', { name: 'Staðfesta' }));
-    settle();
+    answer1(challenge, how);
     notes.set(challenge.id, shownNote());
-    fireEvent.click(screen.getByRole('button', { name: /Næsta →|Ljúka stigi →/ }));
-    settle();
+    onward();
   }
   return notes;
 }
@@ -80,7 +67,7 @@ describe('Stig 1 misconception note', () => {
   });
 
   it('names the mistake each question can diagnose, and nothing on 3 and 4', () => {
-    const notes = playLevel1(false);
+    const notes = playLevel1('twice');
     for (const [id, expected] of Object.entries(EXPECTED)) {
       const note = notes.get(Number(id));
       if (expected === null) expect(note, `question ${id}`).toBeNull();
@@ -89,12 +76,24 @@ describe('Stig 1 misconception note', () => {
   });
 
   it('never shows the old pH 7 note', () => {
-    for (const note of playLevel1(false).values()) {
+    for (const note of playLevel1('twice').values()) {
       expect(note ?? '').not.toContain('pH fer ekki alltaf í 7');
     }
   });
 
-  it('shows no note on a right answer', () => {
-    for (const [id, note] of playLevel1(true)) expect(note, `question ${id}`).toBeNull();
+  it('shows no note on a right answer, at once or on the second try', () => {
+    for (const [id, note] of playLevel1('right')) expect(note, `question ${id}`).toBeNull();
+    cleanup();
+    for (const [id, note] of playLevel1('second')) expect(note, `question ${id}`).toBeNull();
+  });
+
+  it('shows no note with a first wrong verdict, which would give the answer away', () => {
+    openLevel1();
+    for (const challenge of LEVEL1_CHALLENGES) {
+      pick1(challenge, false);
+      press('Athuga');
+      expect(shownNote(), `question ${challenge.id}`).toBeNull();
+      onward();
+    }
   });
 });

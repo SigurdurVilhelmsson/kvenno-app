@@ -173,7 +173,10 @@ export function LabField({
         }}
         className="w-28 shrink-0 rounded-lg border-2 border-warm-300 bg-white px-3 py-2 text-base text-warm-900 focus:border-kvenno-orange focus:outline-none disabled:bg-warm-100 disabled:text-warm-700"
       />
-      <span id={`${id}-unit`} className="w-12 shrink-0 text-sm font-semibold text-warm-600">
+      <span
+        id={`${id}-unit`}
+        className="min-w-12 shrink-0 whitespace-nowrap text-sm font-semibold text-warm-600"
+      >
         {unit}
       </span>
     </div>
