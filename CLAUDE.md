@@ -406,6 +406,14 @@ mounted, and `e2e/threejs-labels.spec.ts` waits for that, serving the CSP lifted
 `nginx-site.conf` and refusing every off-site request. It fails against no fix and against each
 half of the fix alone. **Wait on `aria-busy`, not on the canvas,** in any new 3D test.
 
+**The viewer's troika-three-text must be the copy drei loads** (found 2026-12-23, Dependabot PR
+#213). `configureTextBuilder` sets the copy of the module it is called on, and drei's `<Text>`
+draws with drei's own dependency. A grouped update moved `packages/shared` to 0.54.0 while drei
+10.7.9 asks for `^0.52.4`; pnpm installed both, the worker came back and the 3D view stopped
+loading under the CSP. So `troika-three-text` in `packages/shared/package.json` follows drei's
+version by hand, `.github/dependabot.yml` ignores it, and
+`packages/shared/components/__tests__/one-troika.test.ts` fails when the lockfile holds two.
+
 Remaining deferred (all need a decision, not code):
 
 - **`useGameI18n` `t()` — 7 of 20 games are switcher-only.** Those 20 all import the hook and render `LanguageSwitcher`; `1-ar/einingakedjan` (Aug 2026) is the one game that does neither, deliberately — it ships hardcoded Icelandic so it does not add a 21st case to this undecided question. The rest of this entry is unchanged and counts only the original 20: seven have zero `t()` calls of any form and serve hardcoded Icelandic — three Y3 (`gas-law-challenge`, `buffer-recipe-creator`, `thermodynamics-predictor`) and four Y2 (`kinetics`, `lewis-structures`, `organic-nomenclature`, `intermolecular-forces`). Two more are zero in all but name: `ph-titration` and `rafeindabygging` have exactly one call each (`ph-titration`'s is a template literal with a hardcoded Icelandic fallback, `src/components/Level3.tsx:104`, which a `t('` grep misses). `equilibrium-shifter` is partial at 7, so this is not "all of Y3". Per-game counts: `docs/i18n-coverage.md` — the authority; every old-repo game carries the same dead wiring. Conflicts with this file's "Icelandic UI only." **The counts above are history: those seven and `ph-titration` had their switcher and `i18n.ts` removed on 2026-09-19** (`STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`), so none of them renders one now. **Ruled 2026-10-02 (decisions item 4): the three title-only games (`takmarkandi`, `vsepr-geometry`, `rafeindabygging`) were stripped too, leaving nine games with a switcher, and their Polish keeps its diacritics (`no-flattened-polish.test.ts`).** Whether to finish wiring the nine is still open.
@@ -479,8 +487,9 @@ og kopar in `1-ar/takmarkandi`, the class's limiting-reactant lab, group by grou
 a game already in `ALIGNED` needs no line there: Hraðabekkurinn, the class's rate lab, in
 `2-ar/kinetics`, and Kanna in `1-ar/molmassi`, four predictions on counting by weighing, then
 Mólvogin, a balance that counts moles (a weighing there is a lab action, so focus stays on
-`Vigta`), and Kanna in `2-ar/rafeindabygging`, six predictions on ionisation energies, with the
-practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule. The standard's table
+`Vigta`), Kanna in `2-ar/rafeindabygging`, six predictions on ionisation energies, with the
+practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule, and Málmabekkurinn in
+`2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt. The standard's table
 _Which games follow it_ says which games are there; the others are moved over in the order the
 courses teach them. A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the
 standard says what each keeps.

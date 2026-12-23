@@ -33,6 +33,13 @@ updates:
         update-types: [minor, patch]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The 3D viewer switches off troika's Web Worker on its own copy of troika-three-text, and
+      # that has to be the very copy drei draws the atom labels with. An update of its own gives
+      # the lockfile two copies, and the 3D view never finishes loading under the site's CSP
+      # (pull request 213, 2026-12-21). So its version follows drei's, by hand, and
+      # packages/shared/components/__tests__/one-troika.test.ts fails when the two part.
+      - dependency-name: troika-three-text
     commit-message:
       prefix: 'chore(deps)'
 

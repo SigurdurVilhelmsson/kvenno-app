@@ -1,45 +1,50 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import App from '../App';
+import { begin, clockPastGuards } from './play';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
+import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
 import { CHAIN_STEMS } from '../utils/naming';
 
 /**
  * Stig 1 taught the English roots (`meth-`, `eth-`, `prop-`, `but-`, `oct-`, `non-`, `dec-`)
  * and then spelled every name with the textbook's Icelandic stems, so `eth + an = etan` did not
- * add up; Stig 2's chips, hints and `Útskýring` and the menu's prefix table did the same.
+ * add up; Stig 2's chips, hints and explanation and the menu's prefix table did the same.
  * Decision 89, option (a), 2026-10-23: the book's stems everywhere (efnafræði 2e, ch. 20,
  * m68846: etan, própan, bútan, … dekan, and `et-` for two carbons), which are the stems
  * `utils/naming.ts` already built the names from. The game's icelandic-text test bans the
  * English roots in source. Queries are scoped to the rendered container (vitest `retry: 2`).
+ *
+ * Since the move to the shared design (2026-12-23) Stig 1 teaches the ten prefixes in one
+ * table, and the menu's own table of five is gone; Byggja sameindir keeps its `Minnisblað`.
  */
 
+clockPastGuards();
 afterEach(cleanup);
 
 const BOOK = ['met-', 'et-', 'próp-', 'bút-', 'pent-', 'hex-', 'hept-', 'okt-', 'nón-', 'dek-'];
 
 describe('the prefixes are the textbook stems', () => {
-  it('Stig 1 teaches them, and each card’s prefix plus -an is its example', () => {
+  it('Stig 1 teaches them, and each row’s prefix plus -an is its example', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
-    const shown: string[] = [];
-    for (let card = 0; card < BOOK.length; card++) {
-      const prefix = container.querySelector('.text-4xl.text-blue-600')!.textContent!;
-      const example = container.querySelector('.text-2xl.font-bold.text-warm-800')!.textContent!;
-      expect(`${prefix.replace(/-$/, '')}an`, `card ${card + 1}`).toBe(example);
-      shown.push(prefix);
-      fireEvent.click(ui.getByRole('button', { name: /Næsta →|Viðskeyti →/ }));
+    const rows = [...container.querySelectorAll('table tbody tr')].map((row) =>
+      [...row.children].map((cell) => cell.textContent!.trim())
+    );
+    expect(rows).toHaveLength(BOOK.length);
+    for (const [index, [carbons, prefix, example]] of rows.entries()) {
+      expect(carbons).toBe(String(index + 1));
+      expect(`${prefix.replace(/-$/, '')}an`, `row ${index + 1}`).toBe(example);
     }
+    const shown = rows.map((row) => row[1]);
     expect(shown).toEqual(BOOK);
     expect(shown).toEqual(BOOK.map((_, i) => `${CHAIN_STEMS[i + 1]}-`));
   });
 
   it('Stig 2’s name builder offers them as its chips', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(within(container).getByRole('button', { name: /Nefna sameindir/ }));
+    begin(within(container));
     const pool = container.querySelector('[data-drop-pool]') as HTMLElement;
     const chips = within(pool)
       .getAllByRole('button')
@@ -48,13 +53,17 @@ describe('the prefixes are the textbook stems', () => {
     expect(chips).toEqual(BOOK.slice(0, 6));
   });
 
-  it('the menu’s prefix table shows them', () => {
-    const { container } = render(<App />);
-    const table = [...container.querySelectorAll('h3')].find((h) =>
-      h.textContent!.includes('Forskeyti (kolefnisfjöldi)')
-    )!.nextElementSibling as HTMLElement;
+  it('Byggja sameindir’s Minnisblað shows them', () => {
+    const { container } = render(
+      <StructureFromNameChallenge onComplete={vi.fn()} onBack={vi.fn()} />
+    );
+    begin(within(container));
+    const heading = [...container.querySelectorAll('div')].find(
+      (d) => d.textContent === 'Forskeyti:'
+    )!;
+    const table = heading.nextElementSibling as HTMLElement;
     expect([...table.children].map((c) => c.textContent!.replace(/\s+/g, ' ').trim())).toEqual(
-      BOOK.slice(0, 5).map((p, i) => `${i + 1} ${p}`)
+      BOOK.slice(0, 6).map((p, i) => `${i + 1}: ${p.replace(/-$/, '')}`)
     );
   });
 });

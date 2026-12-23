@@ -58,6 +58,7 @@ const ALIGNED = [
   '2-ar/vsepr-geometry',
   '2-ar/intermolecular-forces',
   '2-ar/hess-law',
+  '2-ar/organic-nomenclature',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
@@ -81,8 +82,6 @@ const NOTHING_COUNTED = ['1-ar/einingakedjan'];
 const ALIGNED_FILES: string[] = [
   '1-ar/takmarkandi/src/components/AlOgKopar.tsx',
   '1-ar/takmarkandi/src/components/AlOgKoparViews.tsx',
-  '2-ar/organic-nomenclature/src/components/ChainScreen.tsx',
-  '2-ar/organic-nomenclature/src/components/SkeletonView.tsx',
 ];
 
 /** Labels the standard replaced, with the word that replaced each. */

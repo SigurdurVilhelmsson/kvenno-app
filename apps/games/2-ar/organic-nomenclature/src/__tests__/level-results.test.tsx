@@ -1,39 +1,53 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
-import { clockPastNextGuard } from './next-guard-clock';
-import { Level1 } from '../components/Level1';
+import {
+  advance,
+  begin,
+  bond,
+  check,
+  clockPastGuards,
+  openHint,
+  options,
+  press,
+  retry,
+  throughLevel1Teaching,
+  throughLevel3Teaching,
+  typeName,
+  verdictText,
+  type Ui,
+} from './play';
+import { Level1, LEVEL1_ITEMS } from '../components/Level1';
 import { Level2, molecules } from '../components/Level2';
 import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
+import {
+  BUILD_CHALLENGES,
+  StructureFromNameChallenge,
+} from '../components/StructureFromNameChallenge';
 
 /**
- * No running score (mobile-pass decision 1, ruled (b)). Every level and the
- * Byggja mode showed a `Stig: N` pill beside the question counter, Stig 2 paid
- * 10, 5 or 2 by attempt, and the menu and the end screen added the levels up
- * into `Heildarstig`. Now each level counts its right answers and reports
- * `N af M rétt` to the menu and the end screen; a hint never changes the count
+ * No running score (mobile-pass decision 1, ruled (b)). Every level and Byggja showed a
+ * `Stig: N` pill beside the question counter, Stig 2 paid 10, 5 or 2 by attempt, and the menu
+ * and the end screen added the levels up into `Heildarstig`. Now each section counts its right
+ * answers and reports `N af M rétt` to its card on the menu; a hint never changes the count
  * (decision 2 (b)).
  *
- * The counting rule: a right answer counts, but not one given after the level
- * has shown it. Stig 2's wrong-answer feedback prints the right name and then
- * offers Reyna aftur, so only a molecule named right at the first try counts.
+ * The counting rule since the move to the shared design (2026-12-23) is the standard's: a
+ * right answer counts, at the first try or the second, and one given after the game printed
+ * it does not, because the answer is printed only when no try is left. A name that cannot be
+ * read is asked for again and uses no try.
  *
- * Queries are scoped to each rendered container (the repo runs vitest with
- * `retry: 2` and no RTL auto-cleanup).
+ * Queries are scoped to each rendered container (the repo runs vitest with `retry: 2` and no
+ * RTL auto-cleanup).
  */
 
 const RUNNING_SCORE = [/\bStig:\s*\d/, /\d+\s*stig\b/];
 const STORAGE_KEY = 'organic-nomenclature-progress';
 
-clockPastNextGuard();
-beforeEach(() => {
-  localStorage.clear();
-  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
-  Element.prototype.scrollIntoView = vi.fn();
-});
+clockPastGuards();
+beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
   localStorage.clear();
@@ -42,104 +56,195 @@ afterEach(() => {
 function expectNoScore(container: HTMLElement) {
   for (const pattern of RUNNING_SCORE) expect(container.textContent).not.toMatch(pattern);
 }
+const isRight = (container: HTMLElement) => /Rétt!/.test(verdictText(container));
+const result = (container: HTMLElement) =>
+  container.querySelector('[data-result]')?.textContent ?? '';
 
-const optionsBy = (container: HTMLElement, border: string) =>
-  Array.from(container.querySelectorAll('button')).filter((b) => b.className.includes(border));
+/** Answers every question with one pick each, and says how many of the picks were right. */
+function pickThrough(ui: Ui, container: HTMLElement, count: number): number {
+  let right = 0;
+  for (let q = 0; q < count; q++) {
+    expectNoScore(container);
+    const shown = options(container);
+    fireEvent.click(shown[q % shown.length]);
+    check(ui);
+    if (isRight(container)) right++;
+    expectNoScore(container);
+    advance(ui);
+  }
+  return right;
+}
 
 describe('Stig 1', () => {
   it('shows no score on the way and reports right answers of 10', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    for (let i = 0; i < 12; i++) {
-      fireEvent.click(ui.getAllByRole('button', { name: /Næsta →|Viðskeyti →/ })[0]);
-    }
-    fireEvent.click(ui.getByRole('button', { name: /Sameindasmiður →/ }));
-    fireEvent.click(ui.getByRole('button', { name: /Byrja próf/ }));
-    let right = 0;
-    for (let q = 0; q < 10; q++) {
-      expectNoScore(container);
-      const options = optionsBy(container, 'border-emerald-300');
-      fireEvent.click(options[q % options.length]);
-      if (!container.textContent!.includes('Rétt svar:')) right++;
-      expectNoScore(container);
-      fireEvent.click(ui.getByRole('button', { name: /Næsta spurning|Ljúka stigi/ }));
-    }
+    throughLevel1Teaching(ui);
+    const right = pickThrough(ui, container, LEVEL1_ITEMS.length);
+    expect(LEVEL1_ITEMS).toHaveLength(10);
     expect(onComplete).toHaveBeenCalledWith(right, 10);
+    expect(result(container)).toBe(`${right} af 10 rétt`);
   });
 });
 
-describe('Stig 2, Nefna sameindir', () => {
+describe('Stig 2', () => {
   function startNaming() {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /Nefna sameindir/ }));
-    fireEvent.click(ui.getByRole('button', { name: /Skipta í skrifa-ham/ }));
+    begin(ui);
+    press(ui, 'Skipta í skrifa-ham');
     return { ui, container, onComplete };
   }
+  const name = (ui: Ui, container: HTMLElement, answer: string) => {
+    typeName(container, answer);
+    check(ui);
+  };
 
-  function name(ui: ReturnType<typeof within>, answer: string) {
-    fireEvent.change(ui.getByPlaceholderText('Sláðu inn nafnið...'), {
-      target: { value: answer },
-    });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-  }
-
-  const next = (ui: ReturnType<typeof within>) =>
-    fireEvent.click(ui.getByRole('button', { name: /Næsta sameind|Ljúka stigi/ }));
-
-  for (const openHint of [false, true]) {
-    it(`reports every molecule named right, ${openHint ? 'with' : 'without'} the hint`, () => {
+  for (const withHint of [false, true]) {
+    it(`reports every molecule named right, ${withHint ? 'with' : 'without'} the hint`, () => {
       const { ui, container, onComplete } = startNaming();
       for (const m of molecules) {
         expectNoScore(container);
-        if (openHint) fireEvent.click(ui.getByRole('button', { name: /Vísbending/ }));
-        name(ui, m.correctName);
+        if (withHint) openHint(ui);
+        name(ui, container, m.correctName);
+        expect(isRight(container), m.correctName).toBe(true);
         expectNoScore(container);
-        next(ui);
+        advance(ui);
       }
       expect(onComplete).toHaveBeenCalledWith(molecules.length, molecules.length);
+      expect(result(container)).toBe('15 af 15 rétt');
     });
   }
 
-  it('does not count a name given after the feedback printed it', () => {
+  it('counts a name given right at the second try, and not one the game had printed', () => {
     const { ui, container, onComplete } = startNaming();
-    const [first, ...rest] = molecules;
-    name(ui, 'xyz');
-    expect(container.textContent).toContain(`Rétt svar er: ${first.correctName}`);
-    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-    name(ui, first.correctName);
-    expect(ui.getByText('Rétt!')).toBeTruthy();
-    next(ui);
+    const [first, second, ...rest] = molecules;
+    // The first: wrong, then right. The verdict in between does not hold the name.
+    name(ui, container, 'própen');
+    expect(verdictText(container)).toMatch(/Rangt/);
+    expect(verdictText(container)).not.toContain('Rétt svar');
+    expect(verdictText(container)).not.toContain(first.correctName);
+    retry(ui);
+    name(ui, container, first.correctName);
+    expect(isRight(container)).toBe(true);
+    advance(ui);
+    // The second: wrong twice. The name is printed and no try is left.
+    name(ui, container, 'própen');
+    retry(ui);
+    name(ui, container, 'penten');
+    expect(verdictText(container)).toContain(`Rétt svar: ${second.correctName}.`);
+    expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    advance(ui);
     for (const m of rest) {
-      name(ui, m.correctName);
-      next(ui);
+      name(ui, container, m.correctName);
+      advance(ui);
     }
     expect(onComplete).toHaveBeenCalledWith(molecules.length - 1, molecules.length);
   });
+
+  it('asks again for a name it cannot read, without using a try', () => {
+    const { ui, container, onComplete } = startNaming();
+    name(ui, container, 'xyz');
+    expect(verdictText(container)).toBe('');
+    expect(within(container).getByRole('alert').textContent).toContain(
+      'Þetta er ekki nafn sem leikurinn getur lesið.'
+    );
+    // Both tries are still there: wrong, then right, counts.
+    name(ui, container, 'própen');
+    expect(ui.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+    retry(ui);
+    name(ui, container, molecules[0].correctName);
+    expect(isRight(container)).toBe(true);
+    advance(ui);
+    for (const m of molecules.slice(1)) {
+      name(ui, container, m.correctName);
+      advance(ui);
+    }
+    expect(onComplete).toHaveBeenCalledWith(molecules.length, molecules.length);
+  });
+
+  it('reads a typed name without its accents, in capitals, or with the number inside', () => {
+    const { ui, container } = startNaming();
+    const typed: Record<string, string> = {
+      etan: 'Etan',
+      bútan: 'butan',
+      '1-búten': 'bút-1-en',
+      etýn: 'ETYN',
+      '2-metýlprópan': '2-Metýl própan',
+    };
+    for (const m of molecules) {
+      name(ui, container, typed[m.correctName] ?? m.correctName);
+      expect(isRight(container), typed[m.correctName] ?? m.correctName).toBe(true);
+      advance(ui);
+    }
+  });
 });
 
-describe('Stig 2, Byggja sameindir', () => {
-  for (const openHint of [false, true]) {
-    it(`reports the names built right, ${openHint ? 'with' : 'without'} the hint`, () => {
+describe('Byggja sameindir', () => {
+  /** Builds the chain a name asks for, from the four carbons the screen opens with. */
+  function build(ui: Ui, container: HTMLElement, index: number) {
+    const { target } = BUILD_CHALLENGES[index];
+    for (let n = 4; n < target.carbons; n++) press(ui, 'Bæta við kolefni');
+    for (let n = 4; n > target.carbons; n--) press(ui, 'Fjarlægja kolefni');
+    for (const { position, type } of target.bonds) {
+      fireEvent.click(bond(container, position));
+      if (type === 'triple') fireEvent.click(bond(container, position));
+    }
+  }
+
+  for (const withHint of [false, true]) {
+    it(`reports the names built right, ${withHint ? 'with' : 'without'} the hint`, () => {
       const onComplete = vi.fn();
-      const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
+      const { container } = render(
+        <StructureFromNameChallenge onComplete={onComplete} onBack={vi.fn()} />
+      );
       const ui = within(container);
-      fireEvent.click(ui.getByRole('button', { name: /Byggja sameindir/ }));
-      // Check the default four-carbon chain every time: right exactly where the name is bútan.
+      begin(ui);
+      // Every other name is built right; the others are checked as the chain opens, which
+      // is none of the names asked.
       let right = 0;
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < BUILD_CHALLENGES.length; i++) {
         expectNoScore(container);
-        if (openHint) fireEvent.click(ui.getByRole('button', { name: /Sýna vísbendingu/ }));
-        fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-        if (/Rétt!/.test(container.textContent!)) right++;
+        if (withHint) openHint(ui);
+        if (i % 2 === 0) build(ui, container, i);
+        check(ui);
+        expect(isRight(container), BUILD_CHALLENGES[i].name).toBe(i % 2 === 0);
+        if (isRight(container)) right++;
         expectNoScore(container);
-        fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun|Ljúka/ }));
+        advance(ui);
       }
-      expect(onComplete).toHaveBeenCalledWith(right, 10);
+      expect(right).toBe(5);
+      expect(onComplete).toHaveBeenCalledWith(5, 10);
+      expect(result(container)).toBe('5 af 10 rétt');
     });
   }
+
+  it('counts a chain corrected at the second try, which stays as it was built', () => {
+    const onComplete = vi.fn();
+    const { container } = render(
+      <StructureFromNameChallenge onComplete={onComplete} onBack={vi.fn()} />
+    );
+    const ui = within(container);
+    begin(ui);
+    // própan: the four carbons it opens with are one too many.
+    check(ui);
+    expect(verdictText(container)).toContain('Fjöldi kolefna passar ekki við forskeyti nafnsins.');
+    expect(verdictText(container)).not.toContain('Rétt svar');
+    retry(ui);
+    expect(container.querySelectorAll('[data-chain] button')).toHaveLength(3);
+    press(ui, 'Fjarlægja kolefni');
+    check(ui);
+    expect(isRight(container)).toBe(true);
+    advance(ui);
+    for (let i = 1; i < BUILD_CHALLENGES.length; i++) {
+      build(ui, container, i);
+      check(ui);
+      advance(ui);
+    }
+    expect(onComplete).toHaveBeenCalledWith(10, 10);
+  });
 });
 
 describe('Stig 3', () => {
@@ -147,40 +252,29 @@ describe('Stig 3', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    for (let guard = 0; guard < 20; guard++) {
-      const start = ui.queryByRole('button', { name: /Byrja áskoranir/ });
-      if (start) {
-        fireEvent.click(start);
-        break;
-      }
-      fireEvent.click(ui.getByRole('button', { name: /^Næsta/ }));
-    }
-    let right = 0;
-    for (let q = 0; q < LEVEL3_CHALLENGES.length; q++) {
-      expectNoScore(container);
-      const options = optionsBy(container, 'border-purple-300');
-      fireEvent.click(options[q % options.length]);
-      if (ui.queryByText('Rétt!')) right++;
-      expectNoScore(container);
-      fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun|Ljúka stigi/ }));
-    }
+    throughLevel3Teaching(ui);
+    const right = pickThrough(ui, container, LEVEL3_CHALLENGES.length);
     expect(onComplete).toHaveBeenCalledWith(right, LEVEL3_CHALLENGES.length);
+    expect(result(container)).toBe(`${right} af ${LEVEL3_CHALLENGES.length} rétt`);
   });
 });
 
-describe('the menu and the end screen', () => {
-  it('show "N af M rétt" per level and no total', () => {
+describe('the menu', () => {
+  const card = (container: HTMLElement, id: string) =>
+    container.querySelector(`[data-level-card="${id}"]`)?.textContent ?? '';
+
+  it('shows "N af M rétt" per level and no total', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ level2Completed: true, level2Correct: 12, level2Total: 15 })
     );
     const { container } = render(<App />);
-    expect(container.textContent).toContain('✓ 12 af 15 rétt');
+    expect(card(container, 'level2')).toContain('✓ 12 af 15 rétt');
     expect(container.textContent).not.toMatch(/Heildar ?stig|Leikir spilaðir/);
     expect(container.textContent).not.toMatch(/\d+\s*stig\b/);
   });
 
-  it('show a level saved in points as done, with no count', () => {
+  it('shows a level saved in points as done, with no count', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -194,60 +288,38 @@ describe('the menu and the end screen', () => {
       })
     );
     const { container } = render(<App />);
-    expect(container.textContent).toContain('✓ Lokið');
+    expect(card(container, 'level1')).toContain('✓ Lokið');
     expect(container.textContent).not.toContain('80');
   });
 
-  it('keep a level’s best run as one pair, across Stig 2’s two lengths', () => {
-    // 12 of 15 in Nefna is kept over 6 of 10 in Byggja, and not shown as "12 af 10".
+  it('moves a Stig 2 result out of ten, saved when Byggja was behind Stig 2, to its card', async () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ level2Completed: true, level2Correct: 12, level2Total: 15 })
+      JSON.stringify({ level2Completed: true, level2Correct: 6, level2Total: 10 })
     );
     const { container } = render(<App />);
-    const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /Stig 2: Nefna sameindir/ }));
-    fireEvent.click(ui.getByRole('button', { name: /Byggja sameindir/ }));
-    for (let i = 0; i < 10; i++) {
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-      fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun|Ljúka/ }));
-    }
-    expect(container.textContent).toContain('✓ 12 af 15 rétt');
-  });
-
-  it('end with each level as a count after Stig 3', () => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        level1Completed: true,
-        level1Correct: 9,
-        level1Total: 10,
+    // Read as moved from the first render: never "6 af 10 rétt" on a level of fifteen.
+    expect(card(container, 'build')).toContain('✓ 6 af 10 rétt');
+    expect(card(container, 'level2')).toContain('✓ Lokið');
+    expect(card(container, 'level2')).not.toContain('af 10');
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({
         level2Completed: true,
-        level2Score: 120,
+        buildCorrect: 6,
+        buildTotal: 10,
+        layout: 2,
       })
     );
+  });
+
+  it('has a card for each of the five sections, the two practices marked Æfing', () => {
     const { container } = render(<App />);
-    const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /Stig 3: Hagnýtar sameindir/ }));
-    for (let guard = 0; guard < 20; guard++) {
-      const start = ui.queryByRole('button', { name: /Byrja áskoranir/ });
-      if (start) {
-        fireEvent.click(start);
-        break;
-      }
-      fireEvent.click(ui.getByRole('button', { name: /^Næsta/ }));
-    }
-    let right = 0;
-    for (let q = 0; q < LEVEL3_CHALLENGES.length; q++) {
-      fireEvent.click(optionsBy(container, 'border-purple-300')[0]);
-      if (ui.queryByText('Rétt!')) right++;
-      fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun|Ljúka stigi/ }));
-    }
-    expect(container.textContent).toContain('Þú hefur lokið öllum stigum!');
-    expect(container.textContent).toContain('9 af 10 rétt');
-    expect(container.textContent).toContain('Lokið');
-    expect(container.textContent).toContain(`${right} af ${LEVEL3_CHALLENGES.length} rétt`);
-    expect(container.textContent).not.toMatch(/Heildar ?stig/);
-    expect(container.textContent).not.toContain('120');
+    const cards = [...container.querySelectorAll('[data-level-card]')].map((c) =>
+      c.getAttribute('data-level-card')
+    );
+    expect(cards).toEqual(['level1', 'level2', 'level3', 'build', 'chain']);
+    expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
+    expect(card(container, 'chain')).toContain('Æfing');
+    expect(card(container, 'level2')).not.toContain('Æfing');
   });
 });

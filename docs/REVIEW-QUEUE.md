@@ -2950,6 +2950,145 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       equation is read with it. On a laptop the action row follows the verdict in the tab order
       though it is drawn under the cards.
 
+**Lífræn nafnagift: wording to read**
+
+- [ ] **Stig 1, the reason under each option**, worked out from the level's two tables
+      (`quizReason` in the game): `Forskeytið fyrir 2 kolefni er et-.`, `pent- stendur fyrir 5
+kolefni.`, `Tvítengi milli kolefna fær viðskeytið -en.`, `et- stendur fyrir 2 kolefni og -an
+þýðir eintengi.` for the right name, and for a wrong one only the part that differs: `-en þýðir
+tvítengi.` or `próp- stendur fyrir 3 kolefni.` Three more: `Virknihópar fá önnur viðskeyti,
+sem koma á Stigi 3. Viðskeytin hér segja til um tengin milli kolefna.`, `Ekkert viðskeytanna
+þriggja segir að keðjan sé hringur. Þau segja til um tengin milli kolefna.`, `Endingin -al er
+viðskeyti aldehýðs, virknihóps sem kemur á Stigi 3.`
+- [ ] **Stig 1's chain page, the line where `Byrja` will stand:** `Prófaðu að breyta fjölda
+kolefna og tengi (1/2)`.
+- [ ] **Stig 2's teaching page, `Nafnareglur`:** `Nafn sameindar er lesið af byggingu hennar, einn
+hluta í einu.`, then the three rules the level already had, each with a worked example: `Þrjú
+kolefni gefa próp-, og öll tengin eru eintengi: -an. Nafnið er própan.`, `Fimm kolefni gefa
+pent-, og tvítengið gefur -en. Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu: frá
+vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Nafnið er 2-penten.`, `Lengsta
+keðjan hefur fimm kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur
+lægri tölu. Nafnið er 2-metýlpentan.` The third rule's heading is new: `Hliðarhópur fær tölu
+kolefnisins sem hann er tengdur við`.
+- [ ] **Stig 2, a wrong first try** says which part of the name to look at again, one sentence a
+      part (`nameHint` in the game): `Forskeytið ræðst af fjölda kolefna í keðjunni. Teldu kolefnin
+á myndinni.` (for a branched molecule `Forskeytið telur kolefnin í lengstu keðjunni, ekki öll
+kolefnin í sameindinni.`), `Viðskeytið ræðst af því hvort tengin milli kolefnanna eru öll
+eintengi, eða eitt þeirra tvítengi eða þrítengi.`, `Talan segir á hvaða kolefni tví- eða
+þrítengið byrjar, talið frá þeim enda sem gefur lægri tölu.`, `Í keðju með fjórum kolefnum eða
+fleiri þarf tölu sem segir hvar tví- eða þrítengið byrjar.`, and four more for a number that
+      is not needed and for a side group left out, added, misnamed or misplaced.
+- [ ] **Stig 2, the reason under a right name and after a second wrong try:** `bút (4 kolefni) +
+en (tvítengi) + staðsetningartala 2.`, and for a branched molecule `bút (4 kolefni) + an
+(eintengi) + metýlhópur á kolefni 2. Forskeytið telur kolefnin í lengstu keðjunni, 4, ekki öll
+5 kolefnin í sameindinni.` The second wrong try prints `Rétt svar: 2-búten.` first.
+- [ ] **Stig 2, typed text that is no name of this kind** is asked for again and uses no try:
+      `Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu
+fremst ef hennar þarf, til dæmis 2-hexen.`
+- [ ] **Stig 3, a reason for each of the 41 wrong options**, by the option's own text
+      (`WRONG_OPTION_REASONS` in the game). A group by the mark that tells it apart: `Aldehýð hefur
+C=O í enda keðju, með vetni á sama kolefni.`, `Ketón hefur C=O á kolefni inni í keðju, milli
+tveggja kolefna.`, `Í amíni er nitrið tengt kolefni sem ber ekkert C=O.` A name by its formula
+      and a formula by its name: `Etanal er CH₃CHO: tvö kolefni, aldehýð.`, `CH₃CH(OH)CH₃ er
+2-própanól: –OH er á kolefni 2.`, `Etanón er ekki til: í ketóni er C=O milli tveggja kolefna,
+svo að kolefnin eru minnst þrjú.` Cis and trans: `Í trans-2-búteni eru metýlhóparnir hvor
+sínum megin við tvítengið.`, `Tvítengi er styttra en eintengi, og lengd tengis ræður engu um
+fjölda hverfa.`, `Hóparnir hrinda hver öðrum frá í bútani líka, og samt er bútan aðeins ein
+sameind.`
+- [ ] **Byggja sameindir, its teaching page `Úr nafni í byggingu`:** `Nafnið segir allt sem þarf
+til að byggja keðjuna. Lestu það í þremur hlutum.`, then 2-hexen read as `hex- er forskeytið:
+sex kolefni í keðjunni.`, `-en er viðskeytið: eitt tvítengi, hin tengin eru eintengi.`, `2- er
+staðsetningartalan: tvítengið byrjar á kolefni 2, svo að það er milli C2 og C3.`, and under
+      `Svona byggir þú keðjuna` three lines, the last `Það skiptir ekki máli frá hvorum enda þú
+telur: í 2-hexeni má tvítengið standa milli C2 og C3 eða milli C4 og C5, sameindin er sú
+sama.`
+- [ ] **Byggja sameindir, a wrong first try**, one sentence for each thing that does not fit:
+      `Fjöldi kolefna passar ekki við forskeyti nafnsins.`, `Tengin í keðjunni passa ekki við
+viðskeyti nafnsins.`, `Tengið er ekki þar sem talan í nafninu segir. Talan segir á hvaða
+kolefni tengið byrjar, talið frá þeim enda sem gefur lægri tölu.`
+- [ ] **Byggja sameindir, the other verdicts:** right, `2-búten hefur 4 kolefni og tvítengi á
+stað 2.`, with `Þú settir tengið milli C3 og C4: talið frá hinum enda keðjunnar er það á stað
+1.` when the chain was built from the other end; a second wrong try, `Rétt svar: 3 kolefni og
+eingöngu eintengi.` and the name read out, `próp- stendur fyrir 3 kolefni og -an þýðir
+eintengi.` (with `Talan 2 segir að þrítengið byrji á kolefni 2.` where the name has a number).
+- [ ] **The menu:** the cards' lines, `Forskeytið segir fjölda kolefna og viðskeytið tegund
+tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum.`, `Nefndu fimmtán teiknaðar
+sameindir: settu nafnið saman úr hlutum eða skrifaðu það.`, `Átta virknihópar, nöfn þeirra og
+formúlur, og cis og trans um tvítengi.`, and for Byggja sameindir `Úr nafni í byggingu` over
+      `Lestu nafnið og byggðu keðjuna: réttan fjölda kolefna og tví- eða þrítengi á réttum stað.`
+
+**Lífræn nafnagift: rulings**
+
+- [ ] **Byggja sameindir has a card of its own** (`Æfing`), where it was the second of two modes
+      behind Stig 2, and Stig 2 is the fifteen molecules alone. A saved Stig 2 result out of 10
+      was a Byggja run, so it moves to the new card once and Stig 2 then shows `Lokið` without a
+      count. Byggja does not count toward the three levels.
+- [ ] **Stig 2 and Byggja sameindir open on a teaching page.** Both went straight to their first
+      item. Stig 1's fourteen cards, one prefix at a time, are three pages (the ten prefixes as a
+      table), and Stig 3's nine cards are three pages, four groups to a page.
+- [ ] **The `Minnisblað` under Stig 1's questions is gone.** It listed the first six prefixes and
+      the three endings, which is the answer to six of the ten questions outright. The tables are
+      the level's first two pages. Stig 2 keeps `Nafnareglur`, Stig 3 `Virknihópar og
+nafnhlutar` (each group's formula and the part of a name it gives) and Byggja its
+      `Minnisblað` of prefixes, under the item and closed on a phone until opened: there the
+      table is a tool and the question is reading a drawing, a formula or a name. Say if any of
+      them should go as well.
+- [ ] **Stig 2 no longer says what family a molecule is.** The badge `Alkan`/`Alken`/`Alkýn`, the
+      card's colour by family and the legend under it gave the ending away before the question.
+      The drawing and the formula are left.
+- [ ] **Byggja's card shows the name only.** The formula under it gave the number of carbons, and
+      the chips `Auðvelt`/`Miðlungs`/`Erfitt` are gone.
+- [ ] **Second tries everywhere, and the answer stays where it was built.** Stig 1 and Stig 3 had
+      one try, graded on the tap; an option is now picked and checked with `Athuga`, and a wrong
+      choice is cleared. In Stig 2 and Byggja the name or chain stays for the second try. Stig 2
+      used to print the right name before `Reyna aftur`, so only a first try counted there; a
+      right second try now counts, as in every game on the standard.
+- [ ] **Stig 2's first verdict names the parts that are wrong** (prefix, ending, number, side
+      group), never the count or the ending itself. With two parts wrong it gives both sentences.
+      Say if it should say less (that the name is wrong, and nothing more).
+- [ ] **Stig 2's hints state part of the answer** (each molecule's own, as before: the number of
+      carbons and the bond). A hint changes nothing in the count, as before (C3).
+- [ ] **A typed name is read by its parts, so more spellings are right than before:** `bút-1-en`
+      beside `1-búten`, a space or a hyphen after `metýl`. Accents and capitals were already
+      ignored.
+- [ ] **What left the menu:** the box `Hvað er IUPAC nafnakerfið?` with its two cards (now Stig 1's
+      first page), the table of prefixes under the cards, and the screen `Þú hefur lokið öllum
+stigum!`. The menu shows `3 af 3 stigum lokið` and the reset.
+- [ ] **A teaching page's `Áfram` ignores a second press within 400 ms**, so a double tap turns
+      one page. No other game's teaching pages do this yet; say if they should.
+- [ ] **Colours.** The chain's double bond is sky and its triple bond purple (they were green and
+      purple), Stig 2's parts are sky, grey and teal, and the functional-group cards have no
+      colour of their own. Green and red are the verdict's alone.
+- [ ] **Stig 2's switch between the two ways to give a name (`Skipta í skrifa-ham`) stands under
+      `Athuga`**, where it stood between the molecule and the parts. That is what lets the
+      molecule, the parts and `Athuga` share one phone screen, so the row with `Athuga` is no
+      longer pinned to the bottom of the screen, where it lay over the name's slots as a
+      molecule opened. Say if the switch should be easier to find.
+
+**Lífræn nafnagift: hand checks**
+
+- [ ] Play two items of Stig 1, Stig 2 (once by parts and once typed), Stig 3 and Byggja sameindir
+      on a phone and on a school laptop, once wrong twice and once right. In the browser checks
+      every item of all four had its start and `Athuga` on screen as it opened, and its verdict
+      with `Næsta` after each check, at 360 by 640 in both fonts and at 1366 by 657 and 1440 by
+      789, but for the one case below.
+- [ ] **Stig 3 on a phone, the question `Hvers vegna eru til tvær hverfur af 2-búteni en aðeins
+ein af bútani?`:** after a second wrong try the verdict is taller than the screen, so the
+      question is above it and the verdict stands from the top down to `Næsta`.
+- [ ] **Stig 2 by parts on a laptop:** the parts are the small chips a phone has, in two rows, and
+      the name as built is one line. That is what puts `Athuga` on a 1366 by 768 screen beside
+      the molecule; before, its lower edge was under the screen as every molecule opened. Look at
+      it once.
+- [ ] **A short phone (375 by 548):** Stig 1 and Byggja sameindir fit whole. Stig 2 by parts opens
+      on the parts down to `Athuga`, with the top 40 to 70 px of the molecule's card (its
+      heading) above the screen and the drawing, the parts, the slots and `Athuga` on it. The
+      browser checks held Stig 2 at this size while its row was pinned and no longer do. A first
+      verdict in typed Stig 2 and six verdicts of Stig 3 have the top 2 to 75 px of the question
+      above the screen, the verdict and `Næsta` on it.
+- [ ] **Stig 2 by parts with the keyboard and a screen reader:** a part is picked with Enter and
+      placed with Enter on its slot; after `Athuga` focus moves to the verdict, and after `Reyna
+aftur` to the name as built.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched
@@ -3335,6 +3474,101 @@ the game's README, "Kanna and Svigrúmsmyndir".
   try on súrefni, whose note is the longest, leaves the top 16 px of the diagram above the
   screen. The phone checks hold everything else (`e2e/mobile-game-screens.ts`).
 
+### C43. Málmabekkurinn: the redox lab as a bench in Oxun og afoxun (2026-12-23)
+
+The last card on the game's menu, the class lab _Tilraun 3: Oxunar-afoxunarhvörf og spennuröð
+málma_ (EFNA2EH05). The group picks its salt, makes up 100 mL of 0,1 M solution in a mæliflaska,
+puts magnesium in both salt solutions and three metals in saltsýra, and explains what it sees by
+the row of metals. Eleven graded items and two predictions. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **Are the salts on the shelf BaCl₂ and CuCl₂, or their dihydrates?** The bench takes them
+      as the worksheet writes them: 2,08 g of BaCl₂ and 1,34 g of CuCl₂ for 100 mL of 0,1 M. With
+      BaCl₂·2H₂O it is 2,44 g and with CuCl₂·2H₂O 1,70 g. The same question as in C40 for the
+      copper salt. Each formula stands in one place in the code (`engine/malmabekkur.ts`).
+- [ ] **`Virkniröð málma` where the worksheet says `spennuröð málma`.** `ordabok.md` gives the
+      first. The bench prints `Virkniröð málma (á verkseðlinum: spennuröð málma)` over the row
+      and uses `virkniröðin` in its own sentences. Say if the worksheet's word should stand on
+      the bench too. The word is in one place (`ROD` in `data/malmabekkur.ts`).
+- [ ] **The arrow under the row, `Afoxunarhæfni eykst`, points towards Li.** The worksheet's
+      file did not show which way its arrow points, so the direction is from the chemistry: the
+      metals to the left give up electrons most readily.
+- [ ] **What glas 2 shows in 2. hluti.** The bench says a red-brown solid settles on the
+      magnesium and the blue fades. In the lab the copper is often dark and the magnesium also
+      gives bubbles in the solution. Say what the class should expect to see, and whether the
+      bubbles should be mentioned.
+- [ ] **What the three glasses show in 3. hluti:** many bubbles from magnesium, slow bubbles from
+      zinc, nothing at the copper.
+- [ ] **The last item goes beyond the worksheet:** an iron nail in CuCl₂(aq) and a piece of
+      copper in ZnCl₂(aq), to use the row on pairs the class has not tried.
+- [ ] **Which pairs react is worked out from the book's table of standard potentials**, not
+      stored. The table has no row for Hg or Pt, which stand in the worksheet's row; no item asks
+      about them.
+- [ ] **A molar mass may be 0,25 % off and the grams 0,5 %.** A molar mass with fewer than two
+      decimals, or grams with fewer than two, is asked for again and uses no try, as is an entry
+      that is no number. Ál og kopar does the same (C40); Varmabekkurinn and Tvær leiðir still
+      use a try.
+- [ ] **Oxidation numbers are typed as whole numbers, with or without a plus sign**, since a
+      phone's number keypad has no sign key. The answer is printed with the sign, `+2`.
+- [ ] **The two predictions are not counted**, and the result says so. The Mæliblað shows a
+      glass only once its prediction has been shown.
+- [ ] **The menu shows the best run**, and the bench is never marked done.
+
+**Wording to read**
+
+- [ ] **The name `Málmabekkurinn`**, the card's subtitle
+      `Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma` and its description, which begins
+      `Æfðu þig fyrir tilraunina:`.
+- [ ] **The opening page:** `Veldu saltið sem hópurinn þinn fékk.`, the note under it, which
+      says each group makes up one of the two solutions and that 2. hluti uses both, and the
+      heading `Af verkseðlinum` over the row and the worksheet's rule.
+- [ ] **The three acts:** `Vigta saltið`, `Leysa saltið upp` and `Fylla að markinu`, and the
+      lines the bench says after each, from `Mæliflaskan er tóm og merkt.` to the one that ends
+      „og flöskunni hvolft nokkrum sinnum“.
+- [ ] **The lines of the Mæliblað**, such as `Mólmassi BaCl₂ (g/mól)`, `Rúmmál lausnar (mL)`,
+      `2. hluti, glas 2: Mg í CuCl₂(aq)` and `3. hluti, efnajafna (glas 1)`, and what is written
+      on them: `Engin breyting`, `Rauðbrúnt efni sest á bútinn og blái liturinn dofnar`,
+      `Margar loftbólur og búturinn eyðist` and `Loftbólur myndast hægt`.
+- [ ] **The eleven task lines**, such as
+      `Hve mörg grömm af BaCl₂ þarf að vigta til að útbúa 100 mL af 0,1 M lausn?`,
+      `Hvað skýrir muninn á glösunum tveimur?` and
+      `Hvað skýrir að koparinn hvarfast ekki við sýruna?`
+- [ ] **The two predictions:** `Í hvoru glasinu verður efnahvarf?` and
+      `Hvaða málmar hvarfast við sýruna?`, their options and the sentence shown with each
+      result. The glasses are captioned `Fyrir` and `Eftir`.
+- [ ] **The hints after a first wrong try**, above all
+      `Oxun er að gefa frá sér rafeindir. Hvort efnið gefur rafeindir hér?`,
+      `Klóríðjónin er Cl⁻ bæði fyrir og eftir hvarfið. Hvaða efni tekur við rafeindunum?`,
+      `Skoðaðu ástandstáknin: hvaða efni er uppleyst eftir hvarfið og hvað ekki?`,
+      `Þetta er massi eins móls. Í flöskunni er minna en eitt mól: finndu mólfjöldann fyrst.`
+      and
+      `Tölurnar eru réttar en fyrir og eftir hafa víxlast. Skoðaðu hvar málmarnir standa einir sem frumefni.`
+- [ ] **The lines that ask again:**
+      `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.`,
+      `Þetta er of gróft námundað til að meta það. Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.`
+      and the one for an oxidation number, which begins `Skrifaðu oxunartöluna sem heila tölu`.
+- [ ] **The answers printed with a right answer or after a second wrong try**, such as the
+      one on the mark of the flask, which begins
+      `Mólstyrkur er mól af uppleystu efni í hverjum lítra af lausn, ekki af vatni.`
+- [ ] **The result screen:** `Spárnar tvær teljast ekki með.` and the sentence that begins
+      `Hópurinn bjó til 100 mL af 0,1 M`.
+
+**Hand checks**
+
+- [ ] On a phone: the salt can be picked and `Byrja` reached on the opening page, the three acts
+      at the mæliflaska each show their result without scrolling, and the four oxidation-number
+      fields can be filled with the keypad open.
+- [ ] With a screen reader: the row of metals is read with its arrow and what is marked, and
+      each glass with what is in it and what is seen.
+
+**Known limits of the fit** (measured 2026-12-23 at 360×640, 390×664, 375×548, 740×340, 1366×768
+and 1440×900, a right run and a run of two wrong tries on every item): every step shows its
+prompt, its control and its verdict without a scroll, with two exceptions. The opening page is a
+page to read, so `Byrja` is below the fold at 375×548 and on a phone on its side. On a phone on
+its side the two predictions open with their picture on screen, and the last options and
+`Sjá hvað gerist` are a short scroll down.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
@@ -3497,6 +3731,32 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. �
         carry both statements (`_heimild`, `_leyfi`), and `content/islenskubraut/bin/README.md`
         marks that file as CC BY-SA in an otherwise MIT repo. Nothing a student sees uses BÍN
         data yet, so no page or PDF needs the attribution yet. C7 covers the cards.
+- [x] **troika-three-text follows drei's version by hand** (found 2026-12-23, Dependabot PR
+      #213). The week's grouped update moved `packages/shared` to troika-three-text 0.54.0 while
+      drei 10.7.9 asks for `^0.52.4`, so the lockfile held both. `MoleculeViewer3D.tsx` switched
+      the Web Worker off on one copy and drei drew the labels with the other, so the 3D view
+      never finished loading under the site's CSP: `e2e/threejs-labels.spec.ts` failed on the PR,
+      and again here. With troika back on 0.52.5 and the rest of that update kept, three 0.187.0
+      included, it passes. The PR carrying this entry: `.github/dependabot.yml` ignores
+      troika-three-text, and `one-troika.test.ts` fails in the Unit Tests job when the lockfile
+      holds two versions, naming the cause. When drei moves to a newer troika, that test says to
+      move ours with it.
+- [ ] **jsdom 31 needs the unit tests moved over** (2026-12-23, Dependabot PR #142, not merged).
+      Two things stand in the way.
+  - The PR's own lockfile cannot run. It pairs parse5-parser-stream 8.1.0 with parse5 8.0.1, and
+    every test file that needs jsdom fails to start, 447 of them, on
+    `tokenizer.flushCharacters is not a function`. parse5-parser-stream 8.1.1 asks for the right
+    parse5, and jsdom 31.1.0 and later ask for that.
+  - jsdom 31.3.0 on a fresh lockfile starts, and then 16 of 9 843 tests fail in 12 files (`main`,
+    2026-12-23). jsdom 31 answers `window.matchMedia`, for a window of 1024 by 768, so
+    `WIDE_QUERY` is true and every test now sees the laptop layout where it was written for one
+    column (`useIsWide` was "false in jsdom"). It also prints an inline percentage to four
+    decimals (`33.3333%`), which two tests of a progress bar compare more closely than that.
+    Checked: with `matchMedia` taken away again in a setup file, 14 of the 16 pass, and the two
+    left are the width comparisons in `1-ar/dimensional-analysis`.
+  - To do: decide what the unit tests see (one column as before, through a `matchMedia` set up
+    for every test, or the laptop layout), loosen the two width comparisons, then take jsdom
+    31.3.0 or later. jsdom is a development dependency only; nothing a student loads changes.
 
 ### D3. Íslenskubraut review (2026-10-09)
 

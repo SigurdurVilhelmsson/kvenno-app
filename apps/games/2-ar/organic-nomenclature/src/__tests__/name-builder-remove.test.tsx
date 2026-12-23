@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { begin, builtName, check, clockPastGuards, place, verdictText } from './play';
 import { Level2 } from '../components/Level2';
 
 /**
@@ -17,64 +18,59 @@ import { Level2 } from '../components/Level2';
  * vitest with retries and no RTL auto-cleanup.
  */
 
+clockPastGuards();
+afterEach(cleanup);
+
 function openNameBuilder() {
-  const rendered = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-  const ui = within(rendered.container);
-  fireEvent.click(ui.getByRole('button', { name: /Nefna sameindir/ }));
-
-  const zone = (id: string) =>
-    rendered.container.querySelector(`[data-zone-id="${id}"]`) as HTMLElement;
-  const pool = rendered.container.querySelector('[data-drop-pool]') as HTMLElement;
-  const place = (label: string, zoneId: string) => {
-    fireEvent.click(within(pool).getByRole('button', { name: label }));
-    fireEvent.click(zone(zoneId));
-  };
-  const builtName = () =>
-    ui.getByText('Nafnið sem þú byggir:').nextElementSibling!.textContent!.trim();
-
-  return { ui, zone, pool, place, builtName };
+  const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+  const ui = within(container);
+  begin(ui);
+  const zone = (id: string) => container.querySelector(`[data-zone-id="${id}"]`) as HTMLElement;
+  const pool = container.querySelector('[data-drop-pool]') as HTMLElement;
+  return { ui, zone, pool, container };
 }
 
 describe('Stig 2 name builder: a part taken back out leaves the built name', () => {
   it('drops a suffix returned to the pool from the preview', () => {
-    const { zone, pool, place, builtName } = openNameBuilder();
-
-    place('próp-', 'zone-prefix');
-    place('-en', 'zone-suffix');
-    expect(builtName()).toBe('própen');
-
+    const { zone, pool, container } = openNameBuilder();
+    place(container, 'próp-', 'zone-prefix');
+    place(container, '-en', 'zone-suffix');
+    expect(builtName(container)).toBe('própen');
     // Tap the placed part, then the pool: the tap-to-place way to take it back.
     fireEvent.click(within(zone('zone-suffix')).getByRole('button', { name: '-en' }));
     fireEvent.click(pool);
-
     expect(within(pool).getByRole('button', { name: '-en' })).toBeTruthy();
-    expect(builtName()).toBe('próp');
+    expect(builtName(container)).toBe('próp');
   });
 
-  it('grades what is on screen, not a part that was removed', () => {
-    const { ui, zone, pool, place } = openNameBuilder();
-
-    // Build a name, then take the prefix back out before checking.
-    place('próp-', 'zone-prefix');
-    place('-an', 'zone-suffix');
-    fireEvent.click(within(zone('zone-prefix')).getByRole('button', { name: 'próp-' }));
+  it('checks nothing while a part is missing, so a removed part is never graded', () => {
+    const { ui, zone, pool, container } = openNameBuilder();
+    const athuga = () => ui.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
+    expect(athuga().disabled).toBe(true);
+    place(container, 'et-', 'zone-prefix');
+    expect(athuga().disabled).toBe(true);
+    place(container, '-an', 'zone-suffix');
+    expect(athuga().disabled).toBe(false);
+    // Take the prefix back out before checking: the name on screen is `an`, not a name.
+    fireEvent.click(within(zone('zone-prefix')).getByRole('button', { name: 'et-' }));
     fireEvent.click(pool);
-
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-
-    expect(ui.getByText(/Þú skrifaðir "an"/)).toBeTruthy();
+    expect(builtName(container)).toBe('an');
+    expect(athuga().disabled).toBe(true);
+    check(ui);
+    expect(verdictText(container)).toBe('');
   });
 
   it('keeps the swapped-in part when a full zone is replaced', () => {
-    const { zone, place, builtName } = openNameBuilder();
-
-    place('próp-', 'zone-prefix');
-    place('-en', 'zone-suffix');
+    const { ui, zone, container } = openNameBuilder();
+    place(container, 'et-', 'zone-prefix');
+    place(container, '-en', 'zone-suffix');
     // Placing into a full single-part zone swaps: the old part returns to the pool
     // (onRemove) and the new one lands (onDrop) — the mirror must end on the new one.
-    place('-an', 'zone-suffix');
-
+    place(container, '-an', 'zone-suffix');
     expect(within(zone('zone-suffix')).getByRole('button', { name: '-an' })).toBeTruthy();
-    expect(builtName()).toBe('própan');
+    expect(builtName(container)).toBe('etan');
+    // And that is what is graded: the first molecule is etan.
+    check(ui);
+    expect(verdictText(container)).toMatch(/Rétt!/);
   });
 });

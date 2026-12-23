@@ -10,8 +10,8 @@ half-reactions are scaffolded one step at a time.
 
 The game follows `docs/game-ux-standard.md` since 2026-12-22: a menu of cards, section screens that
 open with a `SectionBar`, and the shared result screen. Three levels, none gated (Siggi's ruling,
-2026-08-29), a Nærmynd card above them and the practice Kerspenna below. The menu names the levels
-from `i18n.ts`.
+2026-08-29), a Nærmynd card above them, the practice Kerspenna below and the class lab
+Málmabekkurinn last. The menu names the levels from `i18n.ts`.
 
 | Card                          | What it asks                                                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -20,6 +20,7 @@ from `i18n.ts`.
 | `Stig 2: Greina redox-hvörf`  | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
 | `Stig 3: Stilla redox-jöfnur` | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
 | `Kerspenna` (`Æfing`)         | A teaching page with its Kanna, then ten items on cell potentials, ΔG° and half-reactions in acid     |
+| `Málmabekkurinn` (`Tilraun`)  | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
 
 Every practice runs on `usePracticeRun` and `PracticeActions`, ends on `ResultScreen`, and records
 its best count as the result opens. What a verdict says under `Rangt` is worked out from the answer
@@ -210,6 +211,49 @@ that is not a number is asked for again and uses no try. `Skýring` leads back t
 - **`isBalanced`** counts atoms and charge in an equation as written. It passes every row of the
   shared table, and each half-reaction distractor fails it for the reason its feedback gives.
 - F is 96 485 C/mól, the book's `Faraday-fastinn` (m68824).
+
+## Málmabekkurinn (2026-12-23)
+
+The `Tilraun` card, last on the menu, is the class lab _Tilraun 3: Oxunar-afoxunarhvörf og
+spennuröð málma_ (EFNA2EH05, March) as a bench (`components/Malmabekkur.tsx`, on the shared
+`LabBench`). It is for practising before the lab, with the worksheet's salts, tools and lines. It
+is not a level: it is never marked done, and its card keeps the best run
+(`malmabekkurCorrect`, `malmabekkurTotal`).
+
+The group picks its salt on the opening page, BaCl₂ or CuCl₂, as the worksheet gives each group
+one of the two. That page also shows the worksheet's row of metals and its rule. Then 13 steps:
+eleven graded items (`N af 11 rétt`) and two predictions that are not counted.
+
+- **1. hluti**, 100 mL of 0,1 M solution: the molar mass, the grams, three acts at the bench
+  (`Vigta saltið`, `Leysa saltið upp`, `Fylla að markinu`) and why the flask is filled to the
+  mark and not with 100 mL of water.
+- **2. hluti**, magnesium in both solutions: a prediction, then the explanation by the row, the
+  equation, what is oxidised and reduced, and the four oxidation numbers.
+- **3. hluti**, Mg, Zn and Cu in 2,0 M saltsýra: a prediction, the explanation, the equation and
+  what is oxidised, then one item about two pairs the class does not try (iron in CuCl₂(aq),
+  copper in ZnCl₂(aq)).
+
+The Mæliblað is one `LabRecord` with the worksheet's lines and one column, `Skráð`. A line is
+written only once it is the group's: a typed line when its item is settled, a glass when its
+prediction has been shown.
+
+- **Which pairs react is derived**, from the book's table of standard potentials
+  (`@shared/data/electrode-potentials`) in `engine/malmabekkur.ts`: a metal gives electrons to an
+  ion whose E° is higher. The table has no Hg or Pt row, and the engine throws for a pair it
+  cannot settle. The molar masses come from `ATOMIC_MASSES`, and the grams from them.
+- **The row is the worksheet's**, printed as `Virkniröð málma (á verkseðlinum: spennuröð málma)`:
+  the glossary's word first, the worksheet's beside it once. The arrow `Afoxunarhæfni eykst`
+  points towards Li.
+- **Grading.** A molar mass is right within 0,25 % and the grams within 0,5 %, each tested from
+  both sides. An entry that is no number, or has too few decimals to mark, is asked for again
+  under the field and uses no try. The oxidation numbers are read by `parseWholeNumber`, signed or
+  not, since a phone's decimal keypad has no sign key. A typed answer stays for the second try,
+  and an Enter within 400 ms of `Reyna aftur` is dropped (`useArmedSince`).
+- **A first wrong try says what to look at**, never the answer: each wrong option carries its own
+  line (`look`), and a typed slip is named where it can be told (the small number left out of the
+  sum, the comma a place off, before and after swapped).
+- **The salts are taken as the worksheet writes them**, BaCl₂ and CuCl₂. If the jars hold the
+  dihydrates the grams change (`docs/REVIEW-QUEUE.md` C43).
 
 ## Open
 

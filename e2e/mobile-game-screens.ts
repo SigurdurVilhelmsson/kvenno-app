@@ -754,6 +754,90 @@ const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
     { wait: 300 },
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
+/**
+ * Málmabekkurinn (`2-ar/redox-reactions`), the bench for the class lab Tilraun 3. The group
+ * recorded makes up BaCl₂(aq): 208,23 g/mól and 2,08 g in 100 mL. The three acts at the
+ * mæliflaska are lab actions, held as paths; the eleven graded items and the two predictions
+ * are loops. An entry the bench cannot mark is asked for again and uses no try, so the paths
+ * type entries it can mark. Each item is answered once and left with Næsta.
+ */
+const MALMA_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="malmabekkur"]' },
+  { css: '[data-salt="bacl2"]' },
+  { clickRole: ['button', 'Byrja'] },
+];
+const malmaField = (label: string): string =>
+  `[data-lab-controls] [data-lab-field]:has(label:text-is("${label}")) input`;
+const MALMA_MOLAR = 'Mólmassi BaCl₂';
+const MALMA_GRAMS = 'Massi BaCl₂';
+/** The four oxidation numbers, in the order of the fields; the right ones are 0, 2, 2 and 0. */
+const MALMA_NUMBERS = ['Mg í Mg(s)', 'Cu í CuCl₂(aq)', 'Mg í MgCl₂(aq)', 'Cu í Cu(s)'];
+const malmaNumbers = (values: string[]): ScreenStep[] =>
+  MALMA_NUMBERS.map((label, at): ScreenStep => ({ fill: [malmaField(label), values[at]] }));
+const MALMA_NEXT: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const MALMA_PICK: ScreenStep[] = [{ css: '[role="radio"]' }, ...MALMA_NEXT];
+const MALMA_ACT: ScreenStep[] = [WAIT_GUARD, { css: '[data-lab-action]' }];
+const MALMA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const MALMA_TO_GRAMS: ScreenStep[] = [
+  ...MALMA_OPEN,
+  { fill: [malmaField(MALMA_MOLAR), '208,23'] },
+  ...MALMA_NEXT,
+];
+const MALMA_TO_FLASK: ScreenStep[] = [
+  ...MALMA_TO_GRAMS,
+  { fill: [malmaField(MALMA_GRAMS), '2,08'] },
+  ...MALMA_NEXT,
+];
+const malmaActs = (count: number): ScreenStep[] => [
+  ...MALMA_TO_FLASK,
+  ...Array.from({ length: count }, () => MALMA_ACT).flat(),
+];
+/** Magnesium in the two salt solutions: the prediction, then four items about glas 2. */
+const MALMA_TO_SALTS = [...malmaActs(3), ...MALMA_PICK];
+const MALMA_TO_ROW = [...MALMA_TO_SALTS, ...MALMA_PREDICT];
+const MALMA_TO_EQUATION = [...MALMA_TO_ROW, ...MALMA_PICK];
+const MALMA_TO_OXIDISED = [...MALMA_TO_EQUATION, ...MALMA_PICK];
+const MALMA_TO_NUMBERS = [...MALMA_TO_OXIDISED, ...MALMA_PICK];
+/** Three metals in saltsýra: the prediction, three items, and one about two other pairs. */
+const MALMA_TO_ACID = [...MALMA_TO_NUMBERS, ...malmaNumbers(['0', '2', '2', '0']), ...MALMA_NEXT];
+const MALMA_TO_ACID_ROW = [...MALMA_TO_ACID, ...MALMA_PREDICT];
+const MALMA_TO_ACID_EQUATION = [...MALMA_TO_ACID_ROW, ...MALMA_PICK];
+const MALMA_TO_ACID_OXIDISED = [...MALMA_TO_ACID_EQUATION, ...MALMA_PICK];
+const MALMA_TO_TRANSFER = [...MALMA_TO_ACID_OXIDISED, ...MALMA_PICK];
+const MALMA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
+/** A choice of the bench; the option taken is a wrong one. */
+const malmaChoice = (option = 1, last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `[data-lab-controls] [role="radio"]:nth-of-type(${option})` }],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [
+      WAIT_GUARD,
+      { css: `[data-lab-controls] [role="radio"]:nth-of-type(${option})` },
+      { clickRole: ['button', 'Athuga'] },
+      { wait: 500 },
+    ],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+});
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -978,6 +1062,64 @@ const gibbskPast = (count: number, last = 'Næsta'): ScreenStep[] =>
     WAIT_GUARD,
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
+
+/**
+ * Lífræn nafnagift, the game's own sections (2026-12-23). Each opens on teaching pages; a
+ * page's button ignores a press within 400 ms of the page opening. The options of Stig 1 and
+ * Stig 3 come in a new order each run, so a path that must be wrong names the option it
+ * presses. Stig 2 keeps the way a name is given from one molecule to the next, so a path
+ * passes molecules by typing.
+ */
+const ORG_NAME_FIELD = 'input[placeholder="Sláðu inn nafnið..."]';
+const orgCard = (id: string): ScreenStep => ({ css: `[data-level-card="${id}"]` });
+const ORG_PAGE: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
+const ORG_BEGIN: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Byrja'] }, SETTLE];
+/** Stig 1's third page: a chain to try both controls on, and only then `Byrja`. */
+const ORG_L1_CHAIN: ScreenStep[] = [orgCard('level1'), ...ORG_PAGE, ...ORG_PAGE];
+const ORG_L1_OPEN: ScreenStep[] = [
+  ...ORG_L1_CHAIN,
+  { clickRole: ['button', 'Bæta við kolefni'] },
+  { clickRole: ['button', 'Tenging 1–2'] },
+  ...ORG_BEGIN,
+];
+const ORG_L2_OPEN: ScreenStep[] = [orgCard('level2'), ...ORG_BEGIN];
+const ORG_L3_OPEN: ScreenStep[] = [orgCard('level3'), ...ORG_PAGE, ...ORG_PAGE, ...ORG_BEGIN];
+const ORG_BUILD_OPEN: ScreenStep[] = [orgCard('build'), ...ORG_BEGIN];
+/** One question answered with its first option, and on to the next. */
+const ORG_CHOICE_ITEM: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  // Næsta ignores a press within 400 ms of appearing.
+  { wait: 500 },
+  { clickRole: ['button', 'Næsta'] },
+  WAIT_GUARD,
+];
+/** All ten Stig 1 questions answered, through to the result. */
+const ORG_L1_PLAYED: ScreenStep[] = [
+  ...Array.from({ length: 9 }, () => ORG_CHOICE_ITEM).flat(),
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** A name built from two parts: próp- and -en, wrong for the first molecule (etan). */
+const ORG_L2_WRONG_PARTS: ScreenStep[] = [
+  { css: '[data-drop-pool] [data-item-id="prefix-prop"]' },
+  { css: '[data-zone-id="zone-prefix"]' },
+  { css: '[data-drop-pool] [data-item-id="suffix-en"]' },
+  { css: '[data-zone-id="zone-suffix"]' },
+];
+/** `count` Stig 2 molecules passed by typing a name: `metan` is none of the fifteen. */
+const orgL2Past = (count: number): ScreenStep[] => [
+  { clickRole: ['button', 'Skipta í skrifa-ham'] },
+  ...Array.from({ length: count }, (): ScreenStep[] => [
+    { fill: [ORG_NAME_FIELD, 'metan'] },
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 500 },
+    { clickRole: ['button', 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat(),
+];
 
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
@@ -6913,523 +7055,319 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // The game's own sections on the one interface (2026-12-23): each opens on its teaching
+    // pages under the section's bar and ends on the shared result. A choice is cleared for
+    // the second try; a name, built or typed, and a chain stay as they were left.
     {
-      name: 'Stig 1 — forskeyti, 10 kolefni',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Grunnreglur'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-      ],
+      name: 'Stig 1 — forskeyti',
+      steps: [orgCard('level1'), SETTLE],
     },
     {
       name: 'Stig 1 — viðskeyti',
+      steps: [orgCard('level1'), ...ORG_PAGE, SETTLE],
+    },
+    // The chain to try things on: the line where the button will stand, then the button.
+    {
+      name: 'Stig 1 — keðja til að prófa',
+      steps: [...ORG_L1_CHAIN, SETTLE],
+    },
+    // The widest the chain gets: eight carbons, a double bond and a side group.
+    {
+      name: 'Stig 1 — keðja, átta kolefni',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Grunnreglur'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Viðskeyti →'],
-        },
+        ...ORG_L1_CHAIN,
+        ...Array.from({ length: 4 }, (): ScreenStep => ({
+          clickRole: ['button', 'Bæta við kolefni'],
+        })),
+        { clickRole: ['button', 'Tenging 1–2'] },
+        { clickRole: ['button', 'Bæta við metýlhópi á C3'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 2 — val á ham',
+      name: 'Stig 1 — spurning',
+      steps: [...ORG_L1_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-item-start]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Stig 1 — endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
+        ...ORG_L1_OPEN,
+        { clickRole: ['radio', '2 kolefni'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
+    },
+    {
+      name: 'Stig 1 — svarið eftir aðra tilraun',
+      steps: [
+        ...ORG_L1_OPEN,
+        { clickRole: ['radio', '2 kolefni'] },
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', '3 kolefni'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [...ORG_L1_OPEN, ...ORG_L1_PLAYED, SETTLE],
+    },
+    {
+      name: 'Valmynd — framvinda',
+      steps: [
+        ...ORG_L1_OPEN,
+        ...ORG_L1_PLAYED,
+        // The result's buttons ignore a press within 400 ms of opening.
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Stig 2 — nafnareglur',
+      steps: [orgCard('level2'), SETTLE],
     },
     {
       name: 'Stig 2 — nafnasmiður',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
+      steps: [...ORG_L2_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // A wrong name, próp- + -en for etan: the verdict says which parts to look at again.
+        answer: ORG_L2_WRONG_PARTS,
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        // The name stays as built. Athuga ignores a press within 400 ms of Reyna aftur.
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
         },
-        {
-          clickRole: ['button', 'Nefna sameindir'],
-        },
-      ],
+        // The molecule down to Athuga, which is not pinned, on screen together on arrival.
+        together: [[{ css: '[data-item-start]' }, { role: 'button', name: 'Athuga' }]],
+      },
     },
+    // Not held at 375x548: that phone is too short for the molecule down to Athuga (509 to
+    // 615 px), so a molecule opens there on the parts down to Athuga with the top of its card,
+    // the question's heading, above the screen (37 to 67 px in the font the checks draw with).
     {
       name: 'Stig 2 — nafnasmiður með hlutum í reitum',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Nefna sameindir'],
-        },
-        {
-          css: '[data-drop-pool] [data-item-id="prefix-prop"]',
-        },
-        {
-          css: '[data-zone-id="zone-prefix"]',
-        },
-        {
-          css: '[data-drop-pool] [data-item-id="suffix-en"]',
-        },
-        {
-          css: '[data-zone-id="zone-suffix"]',
-        },
-      ],
+      steps: [...ORG_L2_OPEN, ...ORG_L2_WRONG_PARTS, SETTLE],
+    },
+    {
+      name: 'Stig 2 — vísbending',
+      steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Vísbending'] }, SETTLE],
     },
     {
       name: 'Stig 2 — endurgjöf í draga-ham',
+      steps: [...ORG_L2_OPEN, ...ORG_L2_WRONG_PARTS, { clickRole: ['button', 'Athuga'] }, SETTLE],
+    },
+    // The name as built stays under both verdicts; the second one prints the name.
+    {
+      name: 'Stig 2 — svarið eftir aðra tilraun',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
+        ...ORG_L2_OPEN,
+        ...ORG_L2_WRONG_PARTS,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    // The sixth molecule (1-búten) is the first whose name has a number: three places and
+    // twelve parts, the fullest the name builder gets.
+    {
+      name: 'Stig 2 — nafnasmiður með staðsetningartölu',
+      steps: [
+        ...ORG_L2_OPEN,
+        ...orgL2Past(5),
+        { clickRole: ['button', 'Skipta í draga-ham'] },
+        { css: '[data-drop-pool] [data-item-id="pos-2"]' },
+        { css: '[data-zone-id="zone-position"]' },
+        { css: '[data-drop-pool] [data-item-id="prefix-but"]' },
+        { css: '[data-zone-id="zone-prefix"]' },
+        { css: '[data-drop-pool] [data-item-id="suffix-en"]' },
+        { css: '[data-zone-id="zone-suffix"]' },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Stig 2 — skrifa-hamur',
+      steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Skipta í skrifa-ham'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // A name of the right kind for the wrong molecule: the first verdict names the parts.
+        answer: [{ fill: [ORG_NAME_FIELD, 'própen'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
         },
-        {
-          clickRole: ['button', 'Nefna sameindir'],
-        },
-        {
-          css: '[data-drop-pool] [data-item-id="prefix-prop"]',
-        },
-        {
-          css: '[data-zone-id="zone-prefix"]',
-        },
-        {
-          css: '[data-drop-pool] [data-item-id="suffix-en"]',
-        },
-        {
-          css: '[data-zone-id="zone-suffix"]',
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 600,
-        },
+        // The formula being named sits close above the field.
+        together: [[{ text: 'C₂H₆' }, { css: ORG_NAME_FIELD }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    // Text that is no name of this kind is asked for again and uses no try.
+    {
+      name: 'Stig 2 — skrifa-hamur, ólæsilegt nafn',
+      steps: [
+        ...ORG_L2_OPEN,
+        { clickRole: ['button', 'Skipta í skrifa-ham'] },
+        { fill: [ORG_NAME_FIELD, 'x'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
       name: 'Stig 2 — skrifa-hamur, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Skipta í skrifa-ham'],
-        },
-        {
-          fill: ['input[type=text]', 'x'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 600,
-        },
+        ...ORG_L2_OPEN,
+        { clickRole: ['button', 'Skipta í skrifa-ham'] },
+        { fill: [ORG_NAME_FIELD, 'própen'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    // The thirteenth molecule (2-metýlprópan) is the first with a side group: its name is
+    // typed, and the answer after two wrong tries is the level's longest verdict.
+    {
+      name: 'Stig 2 — greinótt sameind',
+      steps: [...ORG_L2_OPEN, ...orgL2Past(12), SETTLE],
+    },
+    {
+      name: 'Stig 2 — greinótt sameind, svarið eftir aðra tilraun',
+      steps: [
+        ...ORG_L2_OPEN,
+        ...orgL2Past(12),
+        { fill: [ORG_NAME_FIELD, 'bútan'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 2 — byggja sameind, 8 kolefni',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Byggja sameindir'],
-        },
-        {
-          clickRole: ['button', 'Bæta við kolefni'],
-        },
-        {
-          clickRole: ['button', 'Bæta við kolefni'],
-        },
-        {
-          clickRole: ['button', 'Bæta við kolefni'],
-        },
-        {
-          clickRole: ['button', 'Bæta við kolefni'],
-        },
-      ],
+      name: 'Stig 3 — virknihópar',
+      steps: [orgCard('level3'), SETTLE],
     },
     {
-      name: 'Stig 2 — byggja sameind, endurgjöf',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Byggja sameindir'],
-        },
-        {
-          clickRole: ['button', 'Sýna vísbendingu'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 600,
-        },
-      ],
-    },
-    {
-      name: 'Stig 3 — hóptengi, karboxýlsýra',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hagnýtar sameindir'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-      ],
+      name: 'Stig 3 — eter, ester, amín og amíð',
+      steps: [orgCard('level3'), ...ORG_PAGE, SETTLE],
     },
     {
       name: 'Stig 3 — cis og trans',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hagnýtar sameindir'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-      ],
+      steps: [orgCard('level3'), ...ORG_PAGE, ...ORG_PAGE, SETTLE],
     },
     {
-      name: 'Stig 3 — áskorun',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hagnýtar sameindir'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Byrja áskoranir'],
-        },
-      ],
+      name: 'Stig 3 — spurning',
+      steps: [...ORG_L3_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-item-start]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
     },
     {
       name: 'Stig 3 — endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hagnýtar sameindir'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Byrja áskoranir'],
-        },
-        {
-          css: 'button.border-purple-300',
-        },
-        {
-          wait: 600,
-        },
+        ...ORG_L3_OPEN,
+        { clickRole: ['radio', 'Ketón (C=O)'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 1 — próf, leikur',
+      name: 'Stig 3 — svarið eftir aðra tilraun',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Grunnreglur'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Viðskeyti →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Sameindasmiður →'],
-        },
-        {
-          clickRole: ['button', 'Byrja próf'],
-        },
+        ...ORG_L3_OPEN,
+        { clickRole: ['radio', 'Ketón (C=O)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { clickRole: ['radio', 'Aldehýð (-CHO)'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        // An option is the commit: tapping one answers.
-        action: { css: 'button.border-emerald-300' },
-        answer: [],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        // In landscape the verdict comes to the top and Næsta is one short
-        // scroll below the feedback (§5 residual); §6.2.10 still runs.
-        viewports: ['android', 'iphone', 'se'],
-      },
+    },
+    // Byggja sameindir, a card of its own since 2026-12-23: a name is given, the chain built.
+    {
+      name: 'Byggja sameindir — úr nafni í byggingu',
+      steps: [orgCard('build'), SETTLE],
     },
     {
-      name: 'Stig 2 — nafnasmiður, leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Nefna sameindir'],
-        },
-      ],
+      name: 'Byggja sameindir — keðjan',
+      steps: [...ORG_BUILD_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
-        // Pinned to the bottom of a portrait phone (PIN_USES in mobile-vertical.spec.ts).
-        action: { role: 'button', name: 'Athuga svar' },
-        // A wrong name, próp- + -en for etan: the longest feedback.
-        answer: [
-          { css: '[data-drop-pool] [data-item-id="prefix-prop"]' },
-          { css: '[data-zone-id="zone-prefix"]' },
-          { css: '[data-drop-pool] [data-item-id="suffix-en"]' },
-          { css: '[data-zone-id="zone-suffix"]' },
-        ],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Halda áfram' },
-        // The molecule and the pinned Athuga on screen together on arrival.
-        together: [[{ css: '[data-item-start]' }, { role: 'button', name: 'Athuga svar' }]],
-        viewports: ['android', 'iphone', 'se'],
-      },
-    },
-    {
-      name: 'Stig 2 — skrifa-hamur, leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Skipta í skrifa-ham'],
-        },
-      ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ fill: ['input[type=text]', 'x'] }],
-        verdict: { css: '#organic-l2-verdict' },
-        next: { role: 'button', name: 'Halda áfram' },
-        // The formula being named sits close above the field.
-        together: [[{ text: 'C₂H₆' }, { css: 'input[type=text]' }]],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        typed: true,
-      },
-    },
-    {
-      name: 'Stig 2 — byggja sameind, leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 2: Nefna sameindir'],
-        },
-        {
-          clickRole: ['button', 'Byggja sameindir'],
-        },
-      ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
+        action: { role: 'button', name: 'Athuga' },
         // Four carbons, as the chain starts, for própan: wrong.
         answer: [],
-        // The verdict line itself. In landscape the whole panel is taller than
-        // the half-screen revealSpan leaves a verdict in, so the panel's foot
-        // can sit under the bottom edge while its verdict is being read.
-        verdict: { css: '.feedback-panel p' },
-        next: { role: 'button', name: 'Næsta áskorun' },
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        // The chain stays as built. Athuga ignores a press within 400 ms of Reyna aftur.
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: '[data-chain]' }]],
         viewports: ['android', 'iphone', 'se'],
-        // None at 360x640 and 390x664; the SE needs one.
-        scrollsToAction: 1,
       },
     },
+    // The widest the chain gets: eight carbons, a double and a triple bond.
     {
-      name: 'Stig 3 — áskorun, leikur',
+      name: 'Byggja sameindir — átta kolefni',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Hagnýtar sameindir'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Næsta →'],
-        },
-        {
-          clickRole: ['button', 'Byrja áskoranir'],
-        },
+        ...ORG_BUILD_OPEN,
+        ...Array.from({ length: 4 }, (): ScreenStep => ({
+          clickRole: ['button', 'Bæta við kolefni'],
+        })),
+        { clickRole: ['button', 'Tenging 1–2'] },
+        { clickRole: ['button', 'Tenging 7–8'] },
+        { clickRole: ['button', 'Tenging 7–8'] },
+        { clickRole: ['button', 'Vísbending'] },
+        SETTLE,
       ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        // An option is the commit: tapping one answers.
-        action: { css: 'button.border-purple-300' },
-        answer: [],
-        verdict: { css: '#organic-l3-verdict' },
-        next: { role: 'button', name: 'Næsta áskorun' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-      },
+    },
+    {
+      name: 'Byggja sameindir — endurgjöf',
+      steps: [...ORG_BUILD_OPEN, { clickRole: ['button', 'Athuga'] }, SETTLE],
+    },
+    {
+      name: 'Byggja sameindir — svarið eftir aðra tilraun',
+      steps: [
+        ...ORG_BUILD_OPEN,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
     },
     {
       name: 'Lengsta keðjan — spá um lengd keðjunnar',
@@ -7603,6 +7541,178 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
+      ],
+    },
+    // Málmabekkurinn (2026-12-23): the bench for the class lab Tilraun 3, Oxunar-afoxunarhvörf
+    // og spennuröð málma. The salt is picked on the opening page, a page to read. The three
+    // acts at the mæliflaska are paths; the eleven graded items and the two predictions are
+    // loops.
+    {
+      name: 'Málmabekkurinn — saltið valið',
+      steps: [{ css: '[data-level-card="malmabekkur"]' }, SETTLE, { css: '[data-salt="bacl2"]' }],
+    },
+    {
+      name: 'Málmabekkurinn — mólmassi',
+      steps: [...MALMA_OPEN, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The small number left out: wrong, and the hint names the slip.
+        answer: [{ fill: [malmaField(MALMA_MOLAR), '172,78'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        // The atomic masses the sum is made of sit above the field.
+        together: [[{ css: '[data-facts]' }, { css: malmaField(MALMA_MOLAR) }]],
+      },
+    },
+    {
+      // Too few decimals to mark: asked for again under the field, and no try is used.
+      name: 'Málmabekkurinn — mólmassi, of fáir aukastafir',
+      steps: [
+        ...MALMA_OPEN,
+        { fill: [malmaField(MALMA_MOLAR), '208'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Málmabekkurinn — mólmassi, svarið eftir aðra tilraun',
+      steps: [
+        ...MALMA_OPEN,
+        { fill: [malmaField(MALMA_MOLAR), '172,78'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Málmabekkurinn — massi saltsins',
+      steps: [...MALMA_TO_GRAMS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The right digits with the comma one place off.
+        answer: [{ fill: [malmaField(MALMA_GRAMS), '20,8'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        together: [[{ css: '[data-facts]' }, { css: malmaField(MALMA_GRAMS) }]],
+      },
+    },
+    {
+      name: 'Málmabekkurinn — mæliflaskan, ekkert vigtað',
+      steps: [...MALMA_TO_FLASK, SETTLE],
+    },
+    {
+      name: 'Málmabekkurinn — saltið vigtað',
+      steps: [...malmaActs(1), SETTLE],
+    },
+    {
+      name: 'Málmabekkurinn — saltið leyst upp',
+      steps: [...malmaActs(2), SETTLE],
+    },
+    {
+      name: 'Málmabekkurinn — fyllt að markinu',
+      steps: [...malmaActs(3), SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — spá um magnesíum í saltlausnunum',
+      steps: [...MALMA_TO_SALTS, SETTLE],
+      loop: MALMA_PREDICTION,
+    },
+    {
+      name: 'Málmabekkurinn — spáin um saltlausnirnar sýnd',
+      steps: [
+        ...MALMA_TO_SALTS,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Málmabekkurinn — glösin tvö og virkniröðin',
+      steps: [...MALMA_TO_ROW, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — efnajafnan í glasi 2',
+      steps: [...MALMA_TO_EQUATION, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — hvað oxast í glasi 2',
+      steps: [...MALMA_TO_OXIDISED, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — oxunartölur',
+      steps: [...MALMA_TO_NUMBERS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // 1 in every field: wrong in all four.
+        answer: malmaNumbers(['1', '1', '1', '1']),
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        // The equation the numbers are read from, and the last of the four fields.
+        together: [[{ css: '[data-equation-line]' }, { css: malmaField(MALMA_NUMBERS[3]) }]],
+      },
+    },
+    {
+      name: 'Málmabekkurinn — spá um málmana í saltsýru',
+      steps: [...MALMA_TO_ACID, SETTLE],
+      loop: MALMA_PREDICTION,
+    },
+    {
+      name: 'Málmabekkurinn — glösin þrjú og virkniröðin',
+      steps: [...MALMA_TO_ACID_ROW, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — efnajafnan í saltsýrunni',
+      steps: [...MALMA_TO_ACID_EQUATION, SETTLE],
+      // The first option is the right one here.
+      loop: malmaChoice(2),
+    },
+    {
+      name: 'Málmabekkurinn — hvað oxast í saltsýrunni',
+      steps: [...MALMA_TO_ACID_OXIDISED, SETTLE],
+      loop: malmaChoice(),
+    },
+    {
+      name: 'Málmabekkurinn — járn og kopar í saltlausnum',
+      steps: [...MALMA_TO_TRANSFER, SETTLE],
+      // The last item of the bench.
+      loop: malmaChoice(1, true),
+    },
+    {
+      name: 'Málmabekkurinn — niðurstaða',
+      steps: [
+        ...MALMA_TO_TRANSFER,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the electrons moving, the
