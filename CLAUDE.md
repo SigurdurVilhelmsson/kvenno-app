@@ -495,17 +495,19 @@ the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, th
 limiting-reactant lab, group by group; the practice Lengsta keðjan in `2-ar/organic-nomenclature`,
 where the student marks and numbers the longest chain; in `2-ar/lewis-structures` Kanna, three
 predictions on measured bonds, and the practice Besta formúlan, where the student picks the
-preferred of three Lewis formulas; Kanna in `1-ar/molmassi`, four predictions on counting by
-weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab action, so focus
-stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation energies, with
-the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule; Málmabekkurinn in
-`2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
-`1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the
-student writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked
-glasses named by pouring; and Lausnabekkurinn in `1-ar/lausnir`, the class's lab on making up and
-diluting a solution, worksheet A or B. The standard's table _Which games follow it_ says what each
-game holds. A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says
-what each keeps.
+preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond
+angles and on which molecule turns in a field, and the practice Skautuð eða óskautuð?, where the
+student adds a molecule's tengisvægi in its shape; Kanna in `1-ar/molmassi`, four predictions on
+counting by weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab
+action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
+energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule;
+Málmabekkurinn in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
+`1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
+writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
+by pouring; and Lausnabekkurinn in `1-ar/lausnir`, the class's lab on making up and diluting a
+solution, worksheet A or B. The standard's table _Which games follow it_ says what each game holds.
+A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
+keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

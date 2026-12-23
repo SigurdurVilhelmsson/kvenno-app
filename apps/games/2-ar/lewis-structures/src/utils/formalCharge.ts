@@ -6,6 +6,8 @@
  * Source: Efnafræði 2e, kafli 7, „Formlegar hleðslur og vokmyndir“ (m68740).
  */
 
+import { ELECTRONEGATIVITY as BOOK_ELECTRONEGATIVITY } from '@shared/data/electronegativity';
+
 import type { LewisDrawing } from './lewisLayout';
 
 /** Valence electrons of the neutral atom: its group in the periodic table. */
@@ -66,12 +68,16 @@ export function everyOctet(d: LewisDrawing): boolean {
 }
 
 /**
- * Pauling's electronegativities, for the atoms a comparison here can turn on. They are the
- * values of the book's table (kafli 7, „Samgild tengi“, m68738), which its own worked differences
- * confirm: C–N 0,5, C–O 1,0 and N–H 0,9 beside C–H 0,4. An atom with no row makes `compare`
- * refuse, so a guideline is never applied on a guessed value.
+ * Pauling's electronegativities, for the atoms a comparison here can turn on: three rows of the
+ * book's table, which `@shared/data/electronegativity` holds for every game. An atom left out
+ * here makes `compare` refuse, so a guideline is never applied to an atom these formulas were not
+ * checked for.
  */
-export const ELECTRONEGATIVITY: Record<string, number> = { C: 2.5, N: 3.0, O: 3.5 };
+export const ELECTRONEGATIVITY: Record<string, number> = {
+  C: BOOK_ELECTRONEGATIVITY.C,
+  N: BOOK_ELECTRONEGATIVITY.N,
+  O: BOOK_ELECTRONEGATIVITY.O,
+};
 
 /**
  * The book's guidelines, by its own numbers:
