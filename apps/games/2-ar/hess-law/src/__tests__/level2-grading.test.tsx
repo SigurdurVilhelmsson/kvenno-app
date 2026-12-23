@@ -2,6 +2,15 @@
 import { render, fireEvent, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
+import {
+  advance,
+  check,
+  clockPastNextGuard,
+  missPuzzle,
+  skipPuzzle,
+  solvePuzzle,
+  verdictText,
+} from './level-play';
 import { Level2 } from '../components/Level2';
 import { PUZZLES } from '../data/puzzles';
 
@@ -11,14 +20,20 @@ import { PUZZLES } from '../data/puzzles';
  * 3 × (S + O₂ → SO₂) with 2 × (S + 3/2O₂ → SO₃) reversed also sums to −99,0 kJ, and the
  * level used to mark it correct because it compared only the sum. Queries are scoped to
  * each render's container because the repo runs vitest with `retry: 2`.
+ *
+ * The level is one run, forward only: puzzle 5 is reached by solving the four before it.
  */
 
+clockPastNextGuard();
 afterEach(cleanup);
 
 function openPuzzle5(onComplete: (correct: number, total: number) => void = () => {}) {
   const view = render(<Level2 onComplete={onComplete} onBack={() => {}} />);
   const page = within(view.container);
-  fireEvent.click(page.getByRole('button', { name: '5' }));
+  for (const puzzle of PUZZLES.slice(0, 4)) {
+    solvePuzzle(page, view.container, puzzle);
+    advance(page);
+  }
   // The two equation cards; each holds a select button and its Snúa and ×n buttons.
   const [so2, so3] = Array.from(
     view.container.querySelectorAll<HTMLElement>('[data-equation-card]')
@@ -28,7 +43,7 @@ function openPuzzle5(onComplete: (correct: number, total: number) => void = () =
 
 describe('hess-law level 2 grading', () => {
   it('rejects a combination that only matches the target ΔH', () => {
-    const { page, so2, so3 } = openPuzzle5();
+    const { page, so2, so3, view } = openPuzzle5();
     fireEvent.click(within(so2).getByRole('button', { name: 'Margfalda með 3' }));
     fireEvent.click(within(so3).getByRole('button', { name: 'Snúa við jöfnu' }));
     fireEvent.click(within(so3).getByRole('button', { name: 'Margfalda með 2' }));
@@ -39,23 +54,29 @@ describe('hess-law level 2 grading', () => {
     // Printed with the decimal comma.
     expect(page.getByText(/ΔH = -99,0 kJ/)).toBeTruthy();
 
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    const result = page.getByText(/Ekki rétt\./).textContent ?? '';
-    expect(result).toMatch(/^✗ Ekki rétt\./);
-    expect(page.queryByText(/✓ Rétt!/)).toBeNull();
-    // The line used to read "✗ Ekki rétt. Ekki rétt. Athugaðu …".
-    expect(result).not.toMatch(/Ekki rétt\.\s*Ekki rétt/);
+    check(page);
+    expect(verdictText(view.container)).toMatch(/^✗\s*Rangt/);
+    expect(page.queryByText('Rétt!')).toBeNull();
+    // Nothing was closed: the row keeps Athuga, and has no Reyna aftur and no Næsta.
+    expect(page.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    expect(page.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+    expect(page.queryByRole('button', { name: 'Næsta' })).toBeNull();
   });
 
   it('accepts the combination that builds the target equation', () => {
-    const { page, so2, so3 } = openPuzzle5();
+    const { page, so2, so3, view } = openPuzzle5();
     fireEvent.click(within(so2).getByRole('button', { name: 'Snúa við jöfnu' }));
     fireEvent.click(so2);
     fireEvent.click(so3);
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    expect(page.getByText(/✓ Rétt!/)).toBeTruthy();
+    check(page);
+    expect(page.getByText('Rétt!')).toBeTruthy();
     // The worked explanation prints its numbers with the decimal comma.
-    expect(page.getByText(/\+296,8 \+ \(-395,7\) = -98,9 kJ/)).toBeTruthy();
+    expect(verdictText(view.container)).toMatch(/\+296,8 \+ \(-395,7\) = -98,9 kJ/);
+    // Solved, the cards are closed and the row is Næsta alone.
+    expect(page.queryByRole('button', { name: 'Athuga' })).toBeNull();
+    expect(page.queryByRole('button', { name: 'Hreinsa' })).toBeNull();
+    const turn = within(so2).getByRole('button', { name: 'Snúa við jöfnu' });
+    expect((turn as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('withdraws a checked verdict when the combination is changed afterwards', () => {
@@ -66,47 +87,54 @@ describe('hess-law level 2 grading', () => {
     const { page, so2, so3, view } = openPuzzle5(onComplete);
     fireEvent.click(so2);
     fireEvent.click(so3);
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    expect(page.getByText(/✗ Ekki rétt\./)).toBeTruthy();
+    check(page);
+    expect(verdictText(view.container)).toMatch(/^✗\s*Rangt/);
 
     fireEvent.click(within(so2).getByRole('button', { name: 'Snúa við jöfnu' }));
-    expect(page.queryByText(/✓ Rétt!/)).toBeNull();
-    expect(page.queryByText(/Ekki rétt/)).toBeNull();
+    expect(verdictText(view.container)).toBe('');
 
     // Checking again grades the combination now on the cards, and counts it.
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    expect(page.getByText(/✓ Rétt!/).textContent).toMatch(/Snúa við jöfnu 1/);
-    // Every later puzzle left wrong, and the level ends: one puzzle solved, the fixed one.
-    for (let n = 6; n <= PUZZLES.length; n++) {
-      fireEvent.click(page.getByRole('button', { name: String(n) }));
-      fireEvent.click(view.container.querySelector<HTMLElement>('button[data-equation-select]')!);
-      fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    }
-    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 1000);
-    fireEvent.click(page.getByRole('button', { name: /Ljúka stigi/ }));
-    vi.restoreAllMocks();
-    expect(onComplete).toHaveBeenCalledWith(1, PUZZLES.length);
+    check(page);
+    expect(verdictText(view.container)).toMatch(/Rétt!.*Snúa við jöfnu 1/);
+    advance(page);
+    // Every later puzzle passed with Sleppa, and the level ends: four solved on the way
+    // here, and the fixed one.
+    for (let n = 6; n <= PUZZLES.length; n++) skipPuzzle(page, view.container);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(5, PUZZLES.length);
   });
 
-  it('keeps the verdict when a multiplier already chosen is tapped again', () => {
-    const { page, so2, so3 } = openPuzzle5();
-    fireEvent.click(within(so2).getByRole('button', { name: 'Snúa við jöfnu' }));
+  it('keeps a wrong verdict when a multiplier already chosen is tapped again', () => {
+    const { page, so2, so3, view } = openPuzzle5();
     fireEvent.click(so2);
     fireEvent.click(so3);
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
+    check(page);
     fireEvent.click(within(so3).getByRole('button', { name: 'Margfalda með 1' }));
-    expect(page.getByText(/✓ Rétt!/)).toBeTruthy();
+    expect(verdictText(view.container)).toMatch(/^✗\s*Rangt/);
   });
 
-  it('says "Ekki rétt" once on a wrong answer', () => {
+  it('says what is wrong once, under one `Rangt`', () => {
     // Puzzle 1 with only its first equation: plainly wrong, whatever the grader.
     const view = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const page = within(view.container);
-    fireEvent.click(view.container.querySelector<HTMLElement>('button[data-equation-select]')!);
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    const result = page.getByText(/Ekki rétt\./).textContent ?? '';
+    missPuzzle(page, view.container);
     // The line used to read "✗ Ekki rétt. Ekki rétt. Athugaðu …".
-    expect(result.match(/Ekki rétt/g)).toHaveLength(1);
+    expect(verdictText(view.container).match(/Rangt|Ekki rétt/g)).toHaveLength(1);
+  });
+
+  it('drops the second tap of a double tap on Athuga, which would land on Sleppa', () => {
+    vi.restoreAllMocks();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const view = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    const page = within(view.container);
+    missPuzzle(page, view.container);
+    now += 150;
+    fireEvent.click(page.getByRole('button', { name: 'Sleppa' }));
+    expect(view.container.textContent).toContain(PUZZLES[0].title);
+    now += 400;
+    fireEvent.click(page.getByRole('button', { name: 'Sleppa' }));
+    expect(view.container.textContent).toContain(PUZZLES[1].title);
   });
 
   it('labels each equation card with its ΔH in Icelandic notation', () => {

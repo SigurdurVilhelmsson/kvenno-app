@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { advance, check, clockPastNextGuard, solvePuzzle } from './level-play';
 import { Level2 } from '../components/Level2';
 import { CSF_CYCLE, CSF_LATTICE, PUZZLES } from '../data/puzzles';
 
@@ -12,6 +13,7 @@ import { CSF_CYCLE, CSF_LATTICE, PUZZLES } from '../data/puzzles';
  * play the first one through the real cards.
  */
 
+clockPastNextGuard();
 afterEach(cleanup);
 
 const bornHaber = PUZZLES.filter((p) => p.source);
@@ -49,13 +51,16 @@ describe('the lattice-energy puzzle, played', () => {
     const index = PUZZLES.indexOf(puzzle);
     const view = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const page = within(view.container);
-    fireEvent.click(page.getByRole('button', { name: String(index + 1) }));
+    for (const earlier of PUZZLES.slice(0, index)) {
+      solvePuzzle(page, view.container, earlier);
+      advance(page);
+    }
     expect(view.container.textContent).toContain('Jónunarorka sesíns');
     const cards = Array.from(view.container.querySelectorAll<HTMLElement>('[data-equation-card]'));
     expect(cards).toHaveLength(5);
     fireEvent.click(within(cards[4]).getByRole('button', { name: 'Snúa við jöfnu' }));
     for (const card of cards) fireEvent.click(card);
-    fireEvent.click(page.getByRole('button', { name: 'Athuga lausn' }));
-    expect(page.getByText(/✓ Rétt!/)).toBeTruthy();
+    check(page);
+    expect(page.getByText('Rétt!')).toBeTruthy();
   });
 });

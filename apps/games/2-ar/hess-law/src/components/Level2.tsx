@@ -1,7 +1,25 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { PinnedActions, TaskStrip } from '@shared/components';
-import { formatDecimal, useArmedAfter, useItemTop, useRevealAfterCommit } from '@shared/utils';
+import {
+  FeedbackPanel,
+  HintButton,
+  PinnedActions,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  TaskStrip,
+  usePracticeRun,
+} from '@shared/components';
+import {
+  formatDecimal,
+  usableArea,
+  useArmedSince,
+  useIsPhone,
+  useIsWide,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+} from '@shared/utils';
 
 import { EnergyPathwayDiagram } from './EnergyPathwayDiagram';
 import type { Equation } from '../data/challenges';
@@ -16,6 +34,9 @@ import {
 import { calculateSum } from '../utils/hess-calculations';
 import { cancelledText, mismatchText } from '../utils/sum-text';
 
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL2_TITLE = 'Stig 2: Þrautir';
+
 /** One side of the summed equation, with the species the verdict points at marked. */
 function SumSide({ terms, flagged, tone }: { terms: Term[]; flagged?: string; tone: string }) {
   return (
@@ -27,7 +48,7 @@ function SumSide({ terms, flagged, tone }: { terms: Term[]; flagged?: string; to
             data-flagged={term.formula === flagged ? '' : undefined}
             className={
               term.formula === flagged
-                ? 'font-bold underline decoration-red-600 decoration-2 underline-offset-4'
+                ? 'font-bold underline decoration-amber-600 decoration-2 underline-offset-4'
                 : undefined
             }
           >
@@ -47,12 +68,21 @@ function EquationBlock({
   onMultiply,
   isSelected,
   onSelect,
+  disabled = false,
+  dense = false,
 }: {
   equation: Equation;
   onReverse: () => void;
   onMultiply: (n: number) => void;
   isSelected: boolean;
   onSelect: () => void;
+  /** Closed once the puzzle is solved: the cards stay as they were checked. */
+  disabled?: boolean;
+  /**
+   * In the laptop's column of cards: the equation and its ΔH on the left, Snúa and ×n on
+   * the right, so three cards and the action row fit on a 1366 by 768 screen.
+   */
+  dense?: boolean;
 }) {
   const effectiveDeltaH = equation.deltaH * equation.multiplier * (equation.isReversed ? -1 : 1);
   const displayMultiplier = equation.multiplier !== 1 ? `${equation.multiplier} × ` : '';
@@ -68,15 +98,14 @@ function EquationBlock({
       data-equation-card
       role="group"
       aria-label={label}
-      onClick={onSelect}
-      className={`p-4 phone:p-3 rounded-xl border-3 cursor-pointer transition-all ${
+      onClick={disabled ? undefined : onSelect}
+      className={`${dense ? 'flex items-center gap-3 p-3' : 'p-4 phone:p-3'} rounded-xl border-3 transition-all ${disabled ? '' : 'cursor-pointer'} ${
         isSelected ? 'ring-4 ring-orange-400/50' : ''
       } ${
-        equation.isReversed
-          ? 'bg-red-50 border-red-300'
-          : equation.multiplier !== 1
-            ? 'bg-blue-50 border-blue-300'
-            : 'bg-white border-warm-300 hover:border-orange-300'
+        // A changed card is marked in blue. Red and green are a verdict's colours.
+        equation.isReversed || equation.multiplier !== 1
+          ? 'bg-blue-50 border-blue-300'
+          : 'bg-white border-warm-300 hover:border-orange-300'
       }`}
     >
       <button
@@ -84,6 +113,7 @@ function EquationBlock({
         data-equation-select
         aria-pressed={isSelected}
         aria-label={label}
+        disabled={disabled}
         onClick={(e) => {
           e.stopPropagation();
           onSelect();
@@ -94,7 +124,7 @@ function EquationBlock({
             onReverse();
           }
         }}
-        className="block w-full rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50"
+        className={`block rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/50 ${dense ? 'min-w-0 flex-1' : 'w-full'}`}
       >
         {equation.step && (
           <span className="block text-center text-xs font-semibold text-warm-600 mb-1">
@@ -102,7 +132,7 @@ function EquationBlock({
           </span>
         )}
         {/* Equation display */}
-        <span className="block text-center mb-3 phone:mb-1 font-mono">
+        <span className={`block text-center font-mono ${dense ? 'mb-1' : 'mb-3 phone:mb-1'}`}>
           {displayMultiplier && (
             <span className="text-orange-600 font-bold">{displayMultiplier}</span>
           )}
@@ -118,7 +148,7 @@ function EquationBlock({
         </span>
 
         {/* ΔH */}
-        <span className="block text-center mb-3 phone:mb-2">
+        <span className={`block text-center ${dense ? '' : 'mb-3 phone:mb-2'}`}>
           <span className={`font-bold ${effectiveDeltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}>
             ΔH = {effectiveDeltaH > 0 ? '+' : ''}
             {formatDecimal(effectiveDeltaH, 1)} kJ
@@ -127,8 +157,14 @@ function EquationBlock({
       </button>
 
       {/* Controls */}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div
+        className={
+          dense ? 'flex shrink-0 items-center gap-2' : 'flex flex-wrap justify-center gap-3'
+        }
+      >
         <button
+          type="button"
+          disabled={disabled}
           onClick={(e) => {
             e.stopPropagation();
             onReverse();
@@ -136,16 +172,18 @@ function EquationBlock({
           aria-label="Snúa við jöfnu"
           aria-pressed={equation.isReversed}
           className={`px-3 py-1 pointer-coarse:min-h-11 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors ${
-            equation.isReversed ? 'bg-red-500 text-white' : 'bg-warm-200 hover:bg-red-100'
+            equation.isReversed ? 'bg-blue-500 text-white' : 'bg-warm-200 hover:bg-blue-100'
           }`}
         >
-          🔄 Snúa
+          Snúa
         </button>
 
         <div className="flex gap-1" role="group" aria-label="Margfaldari">
           {[1, 2, 3].map((n) => (
             <button
               key={n}
+              type="button"
+              disabled={disabled}
               onClick={(e) => {
                 e.stopPropagation();
                 onMultiply(n);
@@ -168,457 +206,524 @@ function EquationBlock({
 }
 
 interface Level2Props {
-  /** How many of the puzzles were solved. Hints never change it. */
+  /**
+   * Called once, when the result opens: how many of the puzzles were solved, out of how
+   * many. A puzzle may be checked any number of times; one passed with `Sleppa` is not
+   * counted. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+/** A grey button of the game's own in the action row: a second way that is not help. */
+const GREY =
+  'shrink-0 px-4 phone:px-3 py-3 pointer-coarse:min-h-11 whitespace-nowrap rounded-xl bg-warm-200 hover:bg-warm-300 text-warm-800 font-semibold transition-colors';
+
+const freshCards = (puzzleIndex: number): Equation[] =>
+  PUZZLES[puzzleIndex].availableEquations.map((eq) => ({ ...eq }));
+
+/**
+ * Stig 2: combine the cards into the target equation. The cards are a control that stays
+ * live (`docs/game-ux-standard.md`): only a right combination is committed. A miss is a
+ * `Rangt` verdict that names the first thing in the sum that differs from the target and
+ * goes when a card changes; the row keeps `Athuga` and has no `Reyna aftur`, since nothing
+ * was closed. Once a puzzle has had a miss, the grey `Sleppa` passes it uncounted, so the
+ * level still ends `N af M rétt`.
+ */
 export function Level2({ onComplete, onBack }: Level2Props) {
-  const [currentPuzzle, setCurrentPuzzle] = useState(0);
-  const [equations, setEquations] = useState<Equation[]>(
-    PUZZLES[0].availableEquations.map((eq) => ({ ...eq }))
-  );
+  const run = usePracticeRun(PUZZLES.length);
+  const { index, done, correctCount, total } = run;
+  const solved = run.answered;
+  const [equations, setEquations] = useState<Equation[]>(() => freshCards(0));
   const [selectedEquations, setSelectedEquations] = useState<string[]>([]);
-  const [showResult, setShowResult] = useState(false);
+  // A wrong check of the cards as they stand. Changing a card withdraws it.
+  const [missed, setMissed] = useState(false);
+  // Wrong checks of this puzzle so far: after the first, `Sleppa` is offered.
+  const [misses, setMisses] = useState(0);
   const [showHint, setShowHint] = useState(false);
-  // The puzzles solved, each once, with no running score on screen (mobile-pass
-  // decision 1 (b)). A solve after a wrong check counts — the level never shows the
-  // answer — and a hint never changes it (decision 2 (b)).
-  const [completed, setCompleted] = useState<number[]>([]);
-  const [explanation, setExplanation] = useState('');
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [round, setRound] = useState(0);
+  const phone = useIsPhone();
+  const wide = useIsWide();
 
-  const puzzle = PUZZLES[currentPuzzle];
+  const puzzle = PUZZLES[index];
+  const chosen = useMemo(
+    () => equations.filter((eq) => selectedEquations.includes(eq.id)),
+    [equations, selectedEquations]
+  );
 
-  // Each new puzzle brings the card's top back and focuses the puzzle pill.
-  const cardRef = useItemTop<HTMLDivElement>(currentPuzzle);
-  const resultRef = useRef<HTMLDivElement>(null);
+  // A screen swap (the puzzles, the result, a new run) starts at the top with the section's
+  // name focused. Each new puzzle brings the card's top back and focuses its title.
+  useScreenTop(done ? 'done' : `play-${round}`, { anyWidth: true });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
+  const verdictRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  // On a laptop: the column that holds the target, the drawing and the verdict.
+  const viewRef = useRef<HTMLDivElement>(null);
 
-  // Calculate current sum of selected equations
-  const calculateSelectedSum = useCallback(() => {
-    return calculateSum(equations.filter((eq) => selectedEquations.includes(eq.id)));
-  }, [equations, selectedEquations]);
-
-  // Reset puzzle
-  const resetPuzzle = useCallback((puzzleIndex: number) => {
-    setEquations(PUZZLES[puzzleIndex].availableEquations.map((eq) => ({ ...eq })));
+  const startPuzzle = (puzzleIndex: number) => {
+    setEquations(freshCards(puzzleIndex));
     setSelectedEquations([]);
-    setShowResult(false);
+    setMissed(false);
+    setMisses(0);
     setShowHint(false);
-    setExplanation('');
-  }, []);
-
-  // A checked verdict belongs to the combination that was checked. Changing the
-  // combination afterwards withdraws it, so the student checks again: the verdict line
-  // used to follow the cards live, and read "✓ Rétt!" beside the wrong-answer explanation,
-  // with no point awarded, once a wrong answer had been fixed after checking.
-  const clearResult = () => {
-    setShowResult(false);
-    setExplanation('');
+    setHintAsked(false);
   };
 
-  // Handle equation modifications
+  // A verdict belongs to the combination that was checked. Changing the combination
+  // afterwards withdraws it, so the student checks again.
+  const clearMiss = () => setMissed(false);
+
   const handleReverse = (id: string) => {
-    clearResult();
+    clearMiss();
     setEquations((prev) =>
       prev.map((eq) => (eq.id === id ? { ...eq, isReversed: !eq.isReversed } : eq))
     );
   };
-
   const handleMultiply = (id: string, factor: number) => {
-    if (equations.find((eq) => eq.id === id)?.multiplier !== factor) clearResult();
+    if (equations.find((eq) => eq.id === id)?.multiplier !== factor) clearMiss();
     setEquations((prev) => prev.map((eq) => (eq.id === id ? { ...eq, multiplier: factor } : eq)));
   };
-
   const toggleSelect = (id: string) => {
-    clearResult();
+    clearMiss();
     setSelectedEquations((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
+  // `Hreinsa`: the cards as the puzzle hands them out. The misses so far stay counted.
+  const handleClear = () => {
+    setEquations(freshCards(index));
+    setSelectedEquations([]);
+    setMissed(false);
+  };
 
   // Solved when the chosen equations, as reversed and scaled, add up to the target
   // equation itself. Comparing only the summed ΔH accepted a wrong combination on puzzle 5.
-  const reachesPuzzleTarget = () =>
-    reachesTarget(
-      equations.filter((eq) => selectedEquations.includes(eq.id)),
-      puzzle.targetEquation
-    );
+  const isCorrect = reachesTarget(chosen, puzzle.targetEquation);
 
-  // What the chosen cards add up to, written out once the answer is checked. It is not
-  // shown while the student works: a sum that follows the cards live would tell them the
-  // target is reached before they have checked, as the target line on the energy
-  // drawing once did (decisions item 76).
+  // What the chosen cards add up to, written out under a verdict. It is not shown while the
+  // student works: a sum that follows the cards live would tell them the target is reached
+  // before they have checked, as the target line on the energy drawing once did (decisions
+  // item 76).
   const summed = useMemo(
-    () =>
-      sumEquations(
-        equations.filter((eq) => selectedEquations.includes(eq.id)),
-        puzzle.targetEquation
-      ),
-    [equations, selectedEquations, puzzle.targetEquation]
+    () => sumEquations(chosen, puzzle.targetEquation),
+    [chosen, puzzle.targetEquation]
   );
   const mismatch = useMemo(
     () => firstMismatch(summed, puzzle.targetEquation),
     [summed, puzzle.targetEquation]
   );
 
-  // Check solution
-  const checkSolution = () => {
-    const correct = reachesPuzzleTarget();
-
-    setShowResult(true);
-    // The result line already opens with "✓ Rétt!" or "✗ Ekki rétt.", so the
-    // explanation must not repeat it. A wrong one names the first thing in the summed
-    // equation that differs from the target; it does not say which card to change.
-    setExplanation(correct ? puzzle.explanation : mismatch ? mismatchText(mismatch) : '');
-
-    if (correct && !completed.includes(puzzle.id)) {
-      setCompleted((prev) => [...prev, puzzle.id]);
+  // `Sleppa` comes into the row beside `Athuga` with the first miss. It ignores a press
+  // within 400 ms of a wrong check, so the second tap of a double tap on `Athuga` cannot
+  // pass the puzzle unread.
+  const afterMiss = useArmedSince();
+  const handleCheck = () => {
+    if (solved || chosen.length === 0) return;
+    if (isCorrect) {
+      setMissed(false);
+      run.check(true);
+      return;
     }
+    afterMiss.mark();
+    setMissed(true);
+    setMisses((n) => n + 1);
+  };
+  const handleNext = () => {
+    startPuzzle(Math.min(index + 1, PUZZLES.length - 1));
+    run.next();
+  };
+  const handleAgain = () => {
+    startPuzzle(0);
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  // Handle hint usage
-  const handleShowHint = () => setShowHint(true);
+  const currentSum = calculateSum(chosen);
+  const verdictShown = solved || missed;
 
-  // Next puzzle
-  const nextPuzzle = () => {
-    if (currentPuzzle < PUZZLES.length - 1) {
-      const next = currentPuzzle + 1;
-      setCurrentPuzzle(next);
-      resetPuzzle(next);
-    } else {
-      onComplete(completed.length, PUZZLES.length);
-    }
-  };
+  // After Athuga: the verdict with the action row under it, and focus on the verdict, never
+  // on Næsta (design P3). While the action row is pinned to the bottom of a portrait phone
+  // it is already on screen, so only the verdict has to be. On a laptop the verdict is in the
+  // column beside the cards, which follows the page: that column down to the verdict's foot.
+  useRevealAfterCommit(
+    verdictShown,
+    () => {
+      if (viewRef.current) {
+        return {
+          bottom: verdictRef.current,
+          tops: [viewRef.current, verdictRef.current],
+          focus: verdictRef.current,
+        };
+      }
+      const pinned = !!actionsRef.current?.closest('[data-pinned-bottom]');
+      return {
+        bottom: pinned ? verdictRef.current : (nextRef.current ?? actionsRef.current),
+        tops: [verdictRef.current],
+        focus: verdictRef.current,
+      };
+    },
+    { anyWidth: true }
+  );
+  // The hint opens above the action row: bring it into view down to the row (the hint
+  // alone while that row is pinned) and focus it, since its button has unmounted.
+  useRevealAfterCommit(
+    hintAsked,
+    () => {
+      const pinned = !!actionsRef.current?.closest('[data-pinned-bottom]');
+      return {
+        bottom: pinned ? hintRef.current : actionsRef.current,
+        tops: [hintRef.current],
+        focus: hintRef.current,
+      };
+    },
+    { anyWidth: true }
+  );
 
-  const currentSum = calculateSelectedSum();
-  const isCorrect = reachesPuzzleTarget();
-
-  // After Athuga lausn: bring the result box into view with Næsta and move
-  // focus to it, not to Næsta (design P3). While the action row is pinned to
-  // the bottom of a portrait phone Næsta is already on screen, so only the
-  // result box has to be.
-  useRevealAfterCommit(showResult, () => {
-    const pinned = !!actionsRef.current?.closest('[data-pinned-bottom]');
-    return {
-      bottom: pinned ? resultRef.current : nextRef.current,
-      tops: [resultRef.current],
-      focus: resultRef.current,
-    };
-  });
-  // Opening the hint replaces its button with the hint, which dropped focus to
-  // <body> (P3.5): bring the hint through the action row into view on a phone
-  // (the hint alone while that row is pinned) and move focus to the hint — the
-  // pattern kinetics uses.
-  useRevealAfterCommit(showHint, () => {
-    const pinned = !!actionsRef.current?.closest('[data-pinned-bottom]');
-    return {
-      bottom: pinned ? hintRef.current : actionsRef.current,
-      tops: [hintRef.current],
-      focus: hintRef.current,
-    };
-  });
-  // A double tap on Athuga lausn must not land on Næsta, which renders in its place.
-  const armed = useArmedAfter(400, `${currentPuzzle}:${showResult}`);
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   // Calculate energy pathway steps for the diagram
-  const energySteps = useMemo(() => {
-    return equations
-      .filter((eq) => selectedEquations.includes(eq.id))
-      .map((eq) => ({
+  const energySteps = useMemo(
+    () =>
+      chosen.map((eq) => ({
         label: eq.isReversed
           ? `${eq.products} → ${eq.reactants}`
           : `${eq.reactants} → ${eq.products}`,
         deltaH: eq.deltaH * eq.multiplier * (eq.isReversed ? -1 : 1),
-      }));
-  }, [equations, selectedEquations]);
+      })),
+    [chosen]
+  );
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto lg:max-w-6xl">
-        {/* Header */}
-        {/* On a phone the header folds to one row (P4). Til baka keeps its DOM
-            place after the title, so focus order matches what is seen. */}
-        <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 phone:px-3 phone:py-2 phone:mb-3">
-          <div className="flex justify-between items-center flex-wrap gap-4 phone:flex-nowrap phone:gap-3">
-            <div className="phone:flex-1 phone:min-w-0">
-              <h1 className="text-2xl md:text-3xl font-bold text-green-600 phone:text-base">
-                Lögmál Hess - Stig&nbsp;2
-              </h1>
-              <p className="text-sm text-warm-600 phone:sr-only">Þrautir - sameinaðu jöfnur</p>
-            </div>
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL2_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    );
+  }
 
-            <div className="flex gap-4 items-center phone:contents">
-              <button
-                onClick={onBack}
-                className="text-warm-600 hover:text-warm-800 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-              >
-                ← Til baka
-              </button>
-              <div className="text-center">
-                <div className="text-xl font-bold text-blue-600 phone:text-base">
-                  {currentPuzzle + 1}/{PUZZLES.length}
-                </div>
-                <div className="text-xs text-warm-600">Þraut</div>
-              </div>
-            </div>
-          </div>
+  const hintButton =
+    !solved && !showHint ? (
+      <HintButton
+        onClick={() => {
+          setShowHint(true);
+          setHintAsked(true);
+        }}
+      />
+    ) : null;
 
-          {/* Progress bar */}
-          <div className="mt-4 bg-warm-200 rounded-full h-2 phone:mt-2 phone:h-1.5">
-            <div
-              className="bg-green-500 h-2 phone:h-1.5 rounded-full transition-all duration-500"
-              style={{ width: `${((currentPuzzle + 1) / PUZZLES.length) * 100}%` }}
+  // --- Practice ---
+  const runningDeltaH = (
+    <>
+      {currentSum > 0 ? '+' : ''}
+      {formatDecimal(currentSum, 1)} kJ
+    </>
+  );
+
+  const title = (
+    <div className={wide ? 'mb-3' : 'mb-4 phone:mb-3'}>
+      <h2 data-item-start className="text-xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1">
+        {puzzle.title}
+      </h2>
+      <p className="text-warm-700">{puzzle.description}</p>
+    </div>
+  );
+
+  const targetEquation = (
+    <>
+      <span className="text-blue-700">{puzzle.targetEquation.reactants}</span>
+      <span className="mx-2">→</span>
+      <span className="text-green-700">{puzzle.targetEquation.products}</span>
+    </>
+  );
+
+  const cards = (
+    <div className={wide ? 'mb-4' : 'mb-6 phone:mb-3'}>
+      <h3 className="text-sm font-semibold text-warm-700 mb-3 phone:mb-2">
+        📦 Tiltækar jöfnur (smelltu til að velja):
+      </h3>
+      <div
+        className={
+          wide
+            ? 'grid grid-cols-1 gap-3'
+            : 'grid md:grid-cols-2 lg:grid-cols-1 gap-4 phone:gap-2 phone-land:grid-cols-2'
+        }
+      >
+        {equations.map((eq) => (
+          <EquationBlock
+            key={eq.id}
+            equation={eq}
+            isSelected={selectedEquations.includes(eq.id)}
+            onSelect={() => toggleSelect(eq.id)}
+            onReverse={() => handleReverse(eq.id)}
+            onMultiply={(n) => handleMultiply(eq.id, n)}
+            disabled={solved}
+            dense={wide}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
+  // The verdict: the region focus moves to after Athuga (P3). The panel prints `Rétt!` or
+  // `Rangt` itself. Under it the cards are added as on paper: what stands on both sides is
+  // struck out and what is left is the equation they make together.
+  const verdict = verdictShown && (
+    <div
+      ref={verdictRef}
+      tabIndex={-1}
+      role="group"
+      aria-label="Niðurstaða"
+      className={
+        wide
+          ? 'space-y-3 focus:outline-none'
+          : 'mb-4 space-y-3 focus:outline-none phone:mb-3 phone:space-y-2'
+      }
+    >
+      <FeedbackPanel
+        key={solved ? 'solved' : `miss-${misses}`}
+        feedback={{
+          isCorrect: solved,
+          explanation: solved ? puzzle.explanation : mismatch ? mismatchText(mismatch) : '',
+        }}
+        config={{
+          showExplanation: true,
+          showMisconceptions: false,
+          showRelatedConcepts: false,
+          showNextSteps: false,
+        }}
+      />
+      <div
+        data-summed-equation
+        className="rounded-lg bg-warm-50 border border-warm-200 px-3 py-2 text-warm-800"
+      >
+        <div className="text-xs font-semibold text-warm-700">Samanlögð jafna:</div>
+        {summed.reactants.length === 0 && summed.products.length === 0 ? (
+          <div className="text-sm">Allt styttist út, svo að ekkert er eftir.</div>
+        ) : (
+          <div className="font-mono text-sm phone:text-xs">
+            <SumSide
+              terms={summed.reactants}
+              flagged={solved ? undefined : mismatch?.formula}
+              tone="text-blue-700"
+            />
+            <span className="mx-2">→</span>
+            <SumSide
+              terms={summed.products}
+              flagged={solved ? undefined : mismatch?.formula}
+              tone="text-green-700"
             />
           </div>
+        )}
+        <div className="mt-0.5 text-xs text-warm-700" data-cancelled>
+          {cancelledText(summed.cancelled)}
         </div>
+      </div>
+    </div>
+  );
 
-        {/* Main content */}
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          {/* Puzzle header */}
-          <div className="mb-6 phone:mb-3">
-            <div
-              data-item-start
-              className="inline-block bg-green-100 px-4 py-2 rounded-full text-sm font-semibold text-green-800 mb-2 phone:py-1 phone:mb-1"
-            >
-              Þraut {currentPuzzle + 1}: {puzzle.title}
-            </div>
-            <p className="text-warm-700">{puzzle.description}</p>
+  const hintBox = showHint && !solved && (
+    <div
+      ref={hintRef}
+      tabIndex={-1}
+      className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
+    >
+      <span className="font-bold text-yellow-800">Vísbending: </span>
+      <span className="text-yellow-900">{puzzle.hint}</span>
+    </div>
+  );
+
+  // The action row, pinned to the bottom of a portrait phone with the running ΔH beside the
+  // target (P8). Athuga and Næsta are separate elements, and Næsta ignores a press within
+  // 400 ms of appearing.
+  const actions = (
+    <PinnedActions
+      status={selectedEquations.length > 0 ? <>Heildar-ΔH: {runningDeltaH}</> : undefined}
+    >
+      <div ref={actionsRef} className="flex gap-3 phone:gap-2">
+        {!solved && (
+          <button type="button" onClick={handleClear} className={GREY}>
+            Hreinsa
+          </button>
+        )}
+        <PracticeActions
+          run={run}
+          onCheck={handleCheck}
+          onRetry={() => {}}
+          onNext={handleNext}
+          canCheck={selectedEquations.length > 0}
+          nextRef={nextRef}
+          className="flex-1 min-w-0"
+          secondary={
+            <>
+              {wide && hintButton}
+              {/* The game's own way past a puzzle that will not come out. Offered after a
+                  wrong check, and the puzzle is then not counted. */}
+              {misses > 0 && (
+                <button type="button" onClick={afterMiss.guard(handleNext)} className={GREY}>
+                  Sleppa
+                </button>
+              )}
+            </>
+          }
+        />
+      </div>
+    </PinnedActions>
+  );
+
+  // On a laptop: the cards with the action row under them | the target, the energy path
+  // with the running ΔH in its title row, and the verdict. The right-hand column stays in
+  // view while a long list of cards scrolls, and it is kept shorter than a 1366 by 768
+  // screen, so the target, what the cards add up to and the verdict are all on screen when
+  // a card is turned and when Athuga is pressed. Nothing in the left-hand column moves when
+  // the drawing or the verdict comes or goes. In the document the action row follows the
+  // verdict, as focus does.
+  const room = wide ? usableArea() : null;
+  const drawingHeight = room ? Math.max(170, Math.min(260, room.bottom - room.top - 480)) : 0;
+  const board = wide ? (
+    <div className="grid grid-cols-2 grid-rows-[auto_1fr] items-start gap-x-6">
+      <div className="col-start-1 row-start-1">
+        {title}
+        {cards}
+      </div>
+      <div ref={viewRef} className="col-start-2 row-start-1 row-span-2 sticky top-4 space-y-3">
+        <div className="rounded-xl border-2 border-orange-300 bg-orange-50 px-4 py-2.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-sm font-semibold text-orange-800">🎯 Markmiðsjafna:</h3>
+            <span className="text-sm font-bold text-orange-700">ΔH = ? kJ (finndu þetta!)</span>
           </div>
+          <div className="mt-1 text-center font-mono text-lg">{targetEquation}</div>
+        </div>
+        {/* The target's own ΔH is drawn only once the puzzle is solved: under a miss it
+            would hand over the number being looked for. */}
+        {selectedEquations.length > 0 && (
+          <EnergyPathwayDiagram
+            steps={energySteps}
+            targetDeltaH={solved ? puzzle.targetDeltaH : null}
+            isCorrect={solved}
+            dense
+            height={drawingHeight}
+            aside={
+              // The running sum of the chosen cards: a value, never a verdict.
+              <span className="text-sm font-semibold text-warm-100">
+                Heildar-ΔH:{' '}
+                <span className={currentSum < 0 ? 'text-red-300' : 'text-blue-300'}>
+                  {runningDeltaH}
+                </span>
+              </span>
+            }
+          />
+        )}
+        {verdict}
+      </div>
+      <div className="col-start-1 row-start-2">
+        {hintBox}
+        {actions}
+      </div>
+    </div>
+  ) : (
+    <>
+      {title}
 
-          {/* Target equation: on a portrait phone it stays pinned under the
-              top edge while the student builds toward it (P7). */}
-          <TaskStrip>
-            <div className="mb-6 p-4 bg-orange-50 rounded-xl border-2 border-orange-300 phone:mb-3 phone:px-3 phone:py-2">
-              <h3 className="text-sm font-semibold text-orange-800 mb-2 phone:mb-0 phone:text-xs">
-                🎯 Markmiðsjafna:
-              </h3>
-              <div className="text-center font-mono text-lg phone:text-base">
-                <span className="text-blue-700">{puzzle.targetEquation.reactants}</span>
-                <span className="mx-2">→</span>
-                <span className="text-green-700">{puzzle.targetEquation.products}</span>
-              </div>
-              <div className="text-center mt-2 phone:mt-0 phone:text-sm">
-                <span className="font-bold text-orange-600">ΔH = ? kJ (finndu þetta!)</span>
-              </div>
-            </div>
-          </TaskStrip>
-
-          {/* From a laptop up: the equations | the energy path, the running ΔH and the
-              actions, so pressing Snúa or ×2 moves the staircase beside it rather than a
-              screen below; the right-hand column stays in view while a long list of equations
-              scrolls. display:contents below that, so tablets and phones are as they were. */}
-          <div className="contents lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
-            {/* Available equations */}
-            <div className="mb-6 phone:mb-3">
-              <h3 className="text-sm font-semibold text-warm-700 mb-3 phone:mb-2">
-                📦 Tiltækar jöfnur (smelltu til að velja):
-              </h3>
-              <div className="grid md:grid-cols-2 lg:grid-cols-1 gap-4 phone:gap-2 phone-land:grid-cols-2">
-                {equations.map((eq) => (
-                  <EquationBlock
-                    key={eq.id}
-                    equation={eq}
-                    isSelected={selectedEquations.includes(eq.id)}
-                    onSelect={() => toggleSelect(eq.id)}
-                    onReverse={() => handleReverse(eq.id)}
-                    onMultiply={(n) => handleMultiply(eq.id, n)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* A phone on its side: the energy path | the running ΔH and the
-              actions. The wrappers are display:contents everywhere else, so
-              desktop is unchanged and on a portrait phone the pinned action bar
-              is still bounded by the whole card, not by a column. */}
-            <div
-              className={
-                selectedEquations.length > 0
-                  ? 'contents lg:sticky lg:top-4 lg:block phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start'
-                  : 'contents lg:sticky lg:top-4 lg:block'
-              }
-            >
-              <div className="contents phone-land:block">
-                {/* Energy Pathway Diagram */}
-                {selectedEquations.length > 0 && (
-                  <div className="mb-6 phone:mb-3">
-                    <EnergyPathwayDiagram
-                      steps={energySteps}
-                      targetDeltaH={showResult ? puzzle.targetDeltaH : null}
-                      isCorrect={isCorrect && showResult}
-                    />
-                  </div>
-                )}
-              </div>
-              <div className="contents phone-land:block">
-                {/* Current sum */}
-                {/* After Athuga lausn this box holds the verdict, and focus moves to it (P3). */}
-                {selectedEquations.length > 0 && (
-                  <div
-                    ref={resultRef}
-                    tabIndex={showResult ? -1 : undefined}
-                    role={showResult ? 'group' : undefined}
-                    aria-labelledby={showResult ? 'hess-l2-result' : undefined}
-                    className={`mb-6 p-4 phone:mb-3 phone:p-3 rounded-xl border-2 focus:outline-none ${
-                      showResult
-                        ? isCorrect
-                          ? 'bg-green-100 border-green-400'
-                          : 'bg-red-100 border-red-400'
-                        : 'bg-warm-100 border-warm-300'
-                    }`}
-                  >
-                    <h3 className="text-sm font-semibold text-warm-700 mb-2 phone:mb-1">
-                      📊 Heildar-ΔH:
-                    </h3>
-                    <div className="text-center">
-                      <span
-                        className={`text-2xl font-bold ${currentSum < 0 ? 'text-red-600' : 'text-blue-600'}`}
-                      >
-                        ΔH = {currentSum > 0 ? '+' : ''}
-                        {formatDecimal(currentSum, 1)} kJ
-                      </span>
-                    </div>
-                    {showResult && (
-                      <div
-                        id="hess-l2-result"
-                        className={`mt-3 phone:mt-2 text-sm ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-                      >
-                        {isCorrect ? '✓ Rétt!' : '✗ Ekki rétt.'} {explanation}
-                      </div>
-                    )}
-                    {/* The cards added as on paper: what stands on both sides is struck
-                        out and what is left is the equation they make together. */}
-                    {showResult && (
-                      <div
-                        data-summed-equation
-                        className="mt-3 phone:mt-2 rounded-lg bg-white/70 px-3 py-2 text-warm-800"
-                      >
-                        <div className="text-xs font-semibold text-warm-700">Samanlögð jafna:</div>
-                        {summed.reactants.length === 0 && summed.products.length === 0 ? (
-                          <div className="text-sm">Allt styttist út, svo að ekkert er eftir.</div>
-                        ) : (
-                          <div className="font-mono text-sm phone:text-xs">
-                            <SumSide
-                              terms={summed.reactants}
-                              flagged={isCorrect ? undefined : mismatch?.formula}
-                              tone="text-blue-700"
-                            />
-                            <span className="mx-2">→</span>
-                            <SumSide
-                              terms={summed.products}
-                              flagged={isCorrect ? undefined : mismatch?.formula}
-                              tone="text-green-700"
-                            />
-                          </div>
-                        )}
-                        <div className="mt-0.5 text-xs text-warm-700" data-cancelled>
-                          {cancelledText(summed.cancelled)}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Hint */}
-                {!showResult && (
-                  <div className="mb-6 phone:mb-3">
-                    {showHint ? (
-                      <div
-                        ref={hintRef}
-                        className="bg-yellow-50 border-2 border-yellow-300 p-4 rounded-xl"
-                      >
-                        <h4 className="font-semibold text-yellow-800 mb-2">💡 Vísbending:</h4>
-                        <p className="text-yellow-900">{puzzle.hint}</p>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={handleShowHint}
-                        className="text-yellow-600 hover:text-yellow-700 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-                      >
-                        💡 Sýna vísbendingu
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {/* Action buttons: one row on a phone, pinned to the bottom of a
-              portrait phone with the running ΔH beside the target (P8). Athuga
-              lausn and Næsta are separate (keyed) elements, and Næsta ignores a
-              press within 400 ms of appearing. */}
-                <PinnedActions
-                  status={
-                    selectedEquations.length > 0 ? (
-                      <>
-                        Heildar-ΔH: {currentSum > 0 ? '+' : ''}
-                        {formatDecimal(currentSum, 1)} kJ
-                      </>
-                    ) : undefined
-                  }
-                >
-                  <div
-                    ref={actionsRef}
-                    className="flex flex-col sm:flex-row gap-3 sm:gap-4 phone:flex-row phone:gap-2"
-                  >
-                    <button
-                      onClick={() => resetPuzzle(currentPuzzle)}
-                      className="px-6 phone:px-3 py-3 phone:py-2 pointer-coarse:min-h-11 phone:whitespace-nowrap bg-warm-200 hover:bg-warm-300 rounded-xl font-semibold transition-colors"
-                    >
-                      🔄 Byrja aftur
-                    </button>
-
-                    {!showResult ? (
-                      <button
-                        key="check"
-                        onClick={checkSolution}
-                        disabled={selectedEquations.length === 0}
-                        className={`flex-1 py-3 px-6 phone:py-2 phone:px-3 pointer-coarse:min-h-11 phone:min-w-0 rounded-xl font-bold transition-colors ${
-                          selectedEquations.length > 0
-                            ? 'bg-green-500 hover:bg-green-600 text-white'
-                            : 'bg-warm-300 text-warm-500 cursor-not-allowed'
-                        }`}
-                      >
-                        Athuga lausn
-                      </button>
-                    ) : (
-                      <button
-                        key="next"
-                        ref={nextRef}
-                        onClick={armed(nextPuzzle)}
-                        className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 phone:py-2 phone:px-3 pointer-coarse:min-h-11 phone:min-w-0 rounded-xl transition-colors"
-                      >
-                        {currentPuzzle < PUZZLES.length - 1 ? 'Næsta þraut →' : 'Ljúka stigi →'}
-                      </button>
-                    )}
-                  </div>
-                </PinnedActions>
-              </div>
-            </div>
+      {/* Target equation: on a portrait phone it stays pinned under the top edge while the
+          student builds toward it (P7). */}
+      <TaskStrip>
+        <div className="mb-6 p-4 bg-orange-50 rounded-xl border-2 border-orange-300 phone:mb-3 phone:px-3 phone:py-2">
+          <h3 className="text-sm font-semibold text-orange-800 mb-2 phone:mb-0 phone:text-xs">
+            🎯 Markmiðsjafna:
+          </h3>
+          <div className="text-center font-mono text-lg phone:text-base">{targetEquation}</div>
+          <div className="text-center mt-2 phone:mt-0 phone:text-sm">
+            <span className="font-bold text-orange-700">ΔH = ? kJ (finndu þetta!)</span>
           </div>
         </div>
+      </TaskStrip>
 
-        {/* Puzzle navigation */}
-        <div className="mt-6 flex flex-wrap justify-center gap-1 min-[360px]:gap-2">
-          {PUZZLES.map((p, i) => (
-            <button
-              key={p.id}
-              onClick={() => {
-                setCurrentPuzzle(i);
-                resetPuzzle(i);
-              }}
-              className={`w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full font-bold transition-colors ${
-                completed.includes(p.id)
-                  ? 'bg-green-500 text-white'
-                  : i === currentPuzzle
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-warm-200 text-warm-600 hover:bg-warm-300'
-              }`}
-            >
-              {completed.includes(p.id) ? '✓' : i + 1}
-            </button>
-          ))}
+      {/* Narrower than a laptop everything is one column. The lg: classes are for a wide
+          screen at most 500 px tall, which is not `wide`: the equations | the rest. */}
+      <div className="contents lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
+        {cards}
+
+        {/* A phone on its side: the energy path | the running ΔH and the actions. The
+            wrappers are display:contents everywhere else, so on a portrait phone the pinned
+            action bar is still bounded by the whole card, not by a column. */}
+        <div
+          className={
+            selectedEquations.length > 0
+              ? 'contents lg:sticky lg:top-4 lg:block phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start'
+              : 'contents lg:sticky lg:top-4 lg:block'
+          }
+        >
+          <div className="contents phone-land:block">
+            {/* Energy Pathway Diagram. The target's own ΔH is drawn only once the puzzle
+                is solved: under a miss it would hand over the number being looked for. */}
+            {selectedEquations.length > 0 && (
+              <div className="mb-6 phone:mb-3">
+                <EnergyPathwayDiagram
+                  steps={energySteps}
+                  targetDeltaH={solved ? puzzle.targetDeltaH : null}
+                  isCorrect={solved}
+                />
+              </div>
+            )}
+          </div>
+          <div className="contents phone-land:block">
+            {/* The running sum of the chosen cards: a value, never a verdict. */}
+            {selectedEquations.length > 0 && (
+              <div className="mb-4 p-4 phone:mb-3 phone:p-3 rounded-xl border-2 bg-warm-100 border-warm-300">
+                <h3 className="text-sm font-semibold text-warm-700 mb-2 phone:mb-1">
+                  📊 Heildar-ΔH:
+                </h3>
+                <div className="text-center">
+                  <span
+                    className={`text-2xl font-bold ${currentSum < 0 ? 'text-red-600' : 'text-blue-600'}`}
+                  >
+                    ΔH = {runningDeltaH}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {verdict}
+            {hintBox}
+
+            {/* Narrower than a laptop the bar is Hreinsa, Athuga and Sleppa, with no room
+                for a fourth button: the hint has a row of its own above it. */}
+            {hintButton && <div className="flex mb-3 phone:mb-2">{hintButton}</div>}
+
+            {actions}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div className={PAGE}>
+      <div className="max-w-4xl mx-auto lg:max-w-6xl">
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3">
+          {board}
         </div>
       </div>
     </div>

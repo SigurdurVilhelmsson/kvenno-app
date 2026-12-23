@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
 import {
+  advance,
   answerLevel1,
   answerLevel3,
+  begin,
   clockPastNextGuard,
   level1Options,
-  nextLevel1,
-  nextLevel2,
-  nextLevel3,
+  readLevel3Answer,
   solvePuzzle,
-  t,
+  tIs,
 } from './level-play';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
@@ -38,10 +38,10 @@ function playLevel1(openHints: boolean) {
   const onComplete = vi.fn();
   const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
   const ui = within(container);
-  fireEvent.click(ui.getByText('Byrja →'));
+  begin(ui);
   CHALLENGES.forEach((_, i) => {
     answerLevel1(ui, level1Options(i).right, openHints);
-    nextLevel1(ui);
+    advance(ui);
   });
   return onComplete;
 }
@@ -52,20 +52,20 @@ function playLevel2(openHints: boolean) {
   const ui = within(container);
   for (const puzzle of PUZZLES) {
     solvePuzzle(ui, container, puzzle, openHints);
-    nextLevel2(ui);
+    advance(ui);
   }
   return onComplete;
 }
 
-/** Stig 3's six answers, read off its own feedback after a first run answering 0. */
+/** Stig 3's six answers, read off its own last verdict after answering 0 twice. */
 function level3Answers() {
-  const { container, unmount } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  const { container, unmount } = render(<Level3 t={tIs} onComplete={vi.fn()} onBack={vi.fn()} />);
   const ui = within(container);
-  fireEvent.click(ui.getByText(/Byrja æfingar/));
+  begin(ui);
   const answers: string[] = [];
   for (let i = 0; i < 6; i++) {
-    answers.push(answerLevel3(ui, container, '0'));
-    nextLevel3(ui);
+    answers.push(readLevel3Answer(ui, container));
+    advance(ui);
   }
   unmount();
   return answers;
@@ -73,13 +73,13 @@ function level3Answers() {
 
 function playLevel3(answers: string[], openHints: boolean) {
   const onComplete = vi.fn();
-  const { container } = render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+  const { container } = render(<Level3 t={tIs} onComplete={onComplete} onBack={vi.fn()} />);
   const ui = within(container);
-  fireEvent.click(ui.getByText(/Byrja æfingar/));
+  begin(ui);
   for (const answer of answers) {
-    answerLevel3(ui, container, answer, openHints);
-    expect(ui.getByText('common.correct')).toBeTruthy();
-    nextLevel3(ui);
+    answerLevel3(ui, answer, openHints);
+    expect(ui.getByText('Rétt!')).toBeTruthy();
+    advance(ui);
   }
   return onComplete;
 }
@@ -105,26 +105,32 @@ describe('hess-law: a hint never changes the result', () => {
   });
 });
 
-describe('hess-law level 3 hint label', () => {
-  it('offers the hint without advertising a price', () => {
-    render(<Level3 t={t} onComplete={() => {}} onBack={() => {}} />);
-    fireEvent.click(screen.getByText(/Byrja æfingar/));
-    const button = screen.getByText('level3.showHint');
-
-    // `t` here returns the key, so this asserts the call site appends nothing.
-    // The locale strings themselves are covered by the i18n check below.
-    expect(button.textContent).toBe('level3.showHint');
+describe('hess-law hint label', () => {
+  it('is the shared `Vísbending` on every level, with no price beside it', () => {
+    // One level in the document at a time: Stig 2 pins its bars, which a page with a
+    // text field (Stig 3) refuses.
+    const levels = [
+      () => render(<Level1 onComplete={() => {}} onBack={() => {}} />),
+      () => render(<Level2 onComplete={() => {}} onBack={() => {}} />),
+      () => render(<Level3 t={tIs} onComplete={() => {}} onBack={() => {}} />),
+    ];
+    for (const open of levels) {
+      const ui = within(open().container);
+      const start = ui.queryByRole('button', { name: 'Byrja' });
+      if (start) begin(ui);
+      const button = ui.getByRole('button', { name: /Vísbending/ });
+      expect(button.textContent?.trim()).toMatch(/^(💡\s*)?Vísbending$/);
+      cleanup();
+    }
   });
 
-  it.each(['is', 'en', 'pl'])('the %s hint label quotes no price', (locale) => {
-    const label = (gameTranslations as unknown as Record<string, { level3: { showHint: string } }>)[
-      locale
-    ].level3.showHint;
-
+  it.each(['is', 'en', 'pl'])('the %s strings quote no price for a hint', (locale) => {
+    const level3 = (gameTranslations as unknown as Record<string, { level3: object }>)[locale]
+      .level3;
     // Covers the three wordings this game shipped: "(-10 stig)", "(-10 points)",
-    // "(-10 punktów)". A digit next to a points/grade word is the shape to catch,
-    // in any of the three languages.
-    expect(label).not.toMatch(/\d/);
-    expect(label).not.toMatch(/stig|punkt|point|einkunn/i);
+    // "(-10 punktów)". A digit beside a points or grade word is the shape to catch.
+    expect(JSON.stringify(level3)).not.toMatch(/-\s?\d+\s*(stig|punkt|point)/i);
+    // The hint's own label left the game's strings: the shared button words it.
+    expect(level3).not.toHaveProperty('showHint');
   });
 });

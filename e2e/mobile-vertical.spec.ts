@@ -89,16 +89,23 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/hess-law/src/components/Level2.tsx',
     component: 'TaskStrip',
     measured:
-      'Stig 2, after compaction and anchoring, 360x640 touch, one equation chosen: the ' +
-      'Markmiðsjafna box at y 234 and Athuga lausn at y 1230, about 1 000 px apart. The ' +
-      'target and the running ΔH were never on screen together (design §1.2, §4 Phase 1).',
+      'Stig 2, re-measured 2026-12-23 after the move onto the one interface, 360x640 touch, ' +
+      'one equation chosen, all eight puzzles, in both the default font and the wider one CI ' +
+      'draws system-ui with: unpinned, the Markmiðsjafna box is at page y 204-304 and Athuga ' +
+      '990-1 156 px below it (1 524 px on the two Born-Haber puzzles), so the target and the ' +
+      'running ΔH are never on screen together (design §1.2, §4 Phase 1). The strip is 80 px ' +
+      'with a one-line target; on puzzles 3 and 6 the target takes two lines and both pins ' +
+      'let go, by the 28 % budget.',
   },
   {
     file: 'apps/games/2-ar/hess-law/src/components/Level2.tsx',
     component: 'PinnedActions',
     measured:
-      'Stig 2, same measurement: Athuga lausn about 1 000 px below the target, more than a ' +
-      'screen. No text input, and the verdict is one short line. Carries Heildar-ΔH as status.',
+      'Stig 2, same measurement (2026-12-23): Athuga 990-1 524 px below the target, more than ' +
+      'a screen. No text input. The bar is 88 px: Heildar-ΔH as status over Hreinsa, Athuga ' +
+      'and, after a wrong check, Sleppa. It stays while the verdict of a wrong check shows ' +
+      '(222-242 px, read above it), since the cards are still live; once the puzzle is solved ' +
+      'it holds Næsta alone.',
   },
   {
     file: 'apps/games/1-ar/stilla-efnajofnur/src/components/Level.tsx',

@@ -8,49 +8,70 @@ how equations combine to reach a target, and how ΔH°rxn follows from formation
 
 ## Structure
 
-Three levels, none gated, each picked from the menu, and four cards beside them: Kanna, which
-opens the menu, Varmamælingar og tengjaorka and the two benches, Varmabekkurinn and Tvær leiðir,
-each described further down.
+On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu is seven
+`MenuCard`s: Kanna, which opens it, the three levels, Varmamælingar og tengjaorka and the two
+benches, Varmabekkurinn and Tvær leiðir, each described further down. None is gated. Every section
+opens under a `SectionBar`, with no game header, and the counted ones end on the shared
+`ResultScreen`.
 
 | Stig | Menu name              | What it asks                                                                               |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------ |
-| 1    | `Stig 1: Skilningur`   | Teach screen, then 6 multiple-choice challenges on ΔH signs, reversing and multiplying     |
+| 1    | `Stig 1: Skilningur`   | Teaching page, then 6 choices on ΔH signs, reversing and multiplying                       |
 | 2    | `Stig 2: Þrautir`      | 8 puzzles: choose, reverse (`Snúa við jöfnu`) and scale (×1–3) given equations to a target |
-| 3    | `Stig 3: Útreikningar` | Teach screen (`Myndunarvermi — Kennsla`), then 6 ΔH°f calculations, one of them reversed   |
+| 3    | `Stig 3: Útreikningar` | Teaching page, then 6 ΔH°f calculations, one of them worked backwards                      |
 
-- **Stig 1** (`components/Level1.tsx`, data in `data/challenges.ts`) draws one equation per
-  challenge in an energy diagram; on challenges 2–4 the student can reverse and scale it before
-  answering. The options are shuffled at render (`shuffleArray`, memoised on the challenge index),
-  so the data's fixed order is not a defect. A state-path panel (`StatePathComparison`) sits under
-  every challenge as a worked example. Challenge buttons let a student go back; an answer the
-  level had already shown does not count when answered again.
-- **Stig 2** (`components/Level2.tsx`, data in `data/puzzles.ts`) draws the chosen steps as a
-  staircase (`EnergyPathwayDiagram`). It grades on the equation the chosen cards build
-  (`reachesTarget` in `utils/equation-math.ts`), not on the summed ΔH. A solve after a wrong check
-  counts, since the level never shows the answer; a skipped puzzle counts as not solved. On a
-  portrait phone the target strip and the action row are `TaskStrip` / `PinnedActions`.
-  **After `Athuga lausn` the result box prints the equation the chosen cards add up to**
-  (2026-12-22): `sumEquations` adds them as set, strikes what stands on both sides and lists each
-  side in the target's order, so a solved sum reads exactly as the target. A wrong check names the
-  first thing that differs (`firstMismatch`: a species on the wrong side, one left over, one
-  missing, a wrong coefficient) and underlines it; it never says which card to turn or scale. The
-  sum is not shown before the check, for the reason decision 76 hid the target line in the drawing:
-  a live sum would say the target is reached. `level2-summed-equation.test.tsx` holds all of it.
+- **Stig 1** (`components/Level1.tsx`, data in `data/challenges.ts`) draws one equation per item in
+  an energy diagram and asks a choice on the shared `OptionList`. Item 1 has two options, so it
+  has no second try and a wrong pick prints `Rétt svar: …` at once; items 2 to 6 have four. A
+  wrong first try gets the reason its own option carries (`choiceReason`), which never names the
+  right option, and `Reyna aftur` clears the pick. The answer, its reason and the common mistake
+  (`MISCONCEPTIONS`) come with the second wrong try. On items 2 to 4 the student can turn the
+  equation round and scale it (`Snúa við`, `Margfalda með n`) until the answer is out, and its ΔH
+  follows: that is the two rules as a tool, not the answer, since each item asks what the rule
+  does. The options are shuffled at render (`shuffleArray`, memoised on the item), so the data's
+  fixed order is not a defect. A state-path panel (`StatePathComparison`) sits under every item as
+  a worked example. There is no way back to an earlier item.
+- **Stig 2** (`components/Level2.tsx`, data in `data/puzzles.ts`) is a control that stays live,
+  in the standard's sense: only a combination that builds the target is committed. It grades on
+  the equation the chosen cards build (`reachesTarget` in `utils/equation-math.ts`), not on the
+  summed ΔH. **A wrong check is a `Rangt` verdict, not a spent try**: it prints the equation the
+  cards add up to (`sumEquations` adds them as set, strikes what stands on both sides and lists
+  each side in the target's order), names the first thing that differs (`firstMismatch`: a species
+  on the wrong side, one left over, one missing, a wrong coefficient) and underlines it; it never
+  says which card to turn or scale. The verdict goes when a card changes, and the row keeps
+  `Athuga`. The sum is not shown before a check, for the reason decision 76 hid the target line in
+  the drawing: a live sum would say the target is reached. A solved puzzle closes its cards, draws
+  the target line in the staircase (`EnergyPathwayDiagram`) and counts, however many checks it
+  took. **Two grey controls are this game's own.** `Hreinsa` puts every card back as it came and
+  changes no count. `Sleppa` appears after the first wrong check of a puzzle and goes on to the
+  next one: the passed puzzle is not counted right, so the level ends `N af 8 rétt` with N the
+  puzzles solved. It ignores a press within 400 ms of the wrong check, so a double tap on `Athuga`
+  cannot land on it. The level is forward only. On a portrait phone the target strip and the
+  action row are `TaskStrip` / `PinnedActions`. `level2-summed-equation.test.tsx`,
+  `level2-grading.test.tsx` and `level2-target-line.test.tsx` hold all of it.
   **Puzzles 7 and 8 are the book's Born-Haber cycle for CsF** (kafli 7, m68741; 2026-11-15):
   sublimation, half the F₂ bond energy, ionisation energy, electron affinity and the formation
   enthalpy, each card naming its step (`Equation.step`). Puzzle 7 finds the lattice energy, the
   book's 756,9 kJ/mól; puzzle 8 runs the cycle the other way to find the electron affinity.
   Their numbers come from kafli 7, not the formation table, so each carries `source` and
   `formation.test.ts` leaves them to `born-haber.test.tsx`.
-- **Stig 3** (`components/Level3.tsx`) asks for ΔH°rxn on five challenges and for ΔH°f(SO₂) on the
+- **Stig 3** (`components/Level3.tsx`) asks for ΔH°rxn on five items and for ΔH°f(CO) on the
   fourth. The input is `type="text"` + `inputMode="decimal"` read through `parseStudentNumber`,
-  graded at 2 % relative (`ANSWER_TOLERANCE`, `utils/hess-calculations.ts`); the wrong-answer line
-  prints the same tolerance in kJ/mól. A `±` key beside the field (touch screens only) flips the
-  sign, since an iPhone's decimal keypad has no minus and five of the six answers are negative.
+  graded at 2 % relative (`ANSWER_TOLERANCE`, `utils/hess-calculations.ts`). What was typed stays
+  in the field for the second try. A first wrong number is told the slip it matches
+  (`formationSlip` in `utils/slips.ts`: the sign, the two sums added, the coefficients left out,
+  the products' sum alone, n × ΔH°f on the item worked backwards) or, matching none, the way back
+  into the calculation (`formationMethod`); neither prints the answer. A second wrong number
+  prints `Rétt svar`, the slip, what was typed with the allowed margin in the item's unit, and the
+  working. An entry that is not a number is asked again and uses no try. A `±` key beside the field
+  (touch screens only) flips the sign, since an iPhone's decimal keypad has no minus and five of
+  the six answers are negative.
 
-Each level reports `N af M rétt` to the menu and to the closing screen, or `Lokið` for a level
-saved in points before counts were kept. Progress is in localStorage under `hess-law-progress`.
-There is no timed mode.
+Each level reports `N af M rétt` on its result screen and on its menu card, or `Lokið` for a level
+saved in points before counts were kept; the menu keeps the best run. A right second try counts.
+Under the cards the menu says `N af 3 stigum lokið`. There is no closing screen: the last level
+ends on its own result like the others (`no-closing-screen.test.tsx`). Progress is in localStorage
+under `hess-law-progress`. There is no timed mode.
 
 ## What matters before touching it
 
@@ -74,7 +95,8 @@ There is no timed mode.
 hint was open, and its button said `(-10 stig)` — a real penalty, not a phantom one. It became a
 flat 20 on 2026-08-26 (Siggi's call), and points went from every level with mobile-pass decision
 1 (b) on 2026-10-03. `__tests__/hint-cost.test.tsx` plays each level twice, once opening every
-hint, and requires the same count; it also checks the hint button advertises no price.
+hint, and requires the same count; it also checks the hint button, the shared `Vísbending`,
+advertises no price.
 `__tests__/level-results.test.tsx` holds the counting rules above and the absence of any running
 score.
 
@@ -87,28 +109,41 @@ through the real level.
 **Answer leaks closed.**
 
 - Stig 1 challenges 5 and 6 printed the asked-for ΔH on the drawn equation; challenge 5 also showed
-  −110 against its own −111. The value now reads `?` until checked, and challenge 5's state-path
-  example (which labels the same step) is withheld until then (decision 77).
+  −110 against its own −111. The value now reads `?` until the answer is out, and challenge 5's
+  state-path example (which labels the same step) is withheld until then (decision 77).
   `__tests__/level1-shown-deltah.test.tsx`.
 - Stig 2 drew the target as a `Markmið` line as soon as a card was chosen, so a student could steer
-  onto it. It appears only after `Athuga lausn` (decision 76). `__tests__/level2-target-line.test.tsx`.
-- Stig 3's reverse challenge printed ΔH°f(SO₂) in its own table, and both workspace totals left
-  ΔH°rxn one subtraction away. The unknown and both totals read `?` until checked; the n × ΔH°f
-  terms stay (decision 75). `__tests__/level3-display.test.tsx`.
+  onto it. It appears only once the puzzle is solved (decision 76; until 2026-12-23 after any
+  check). `__tests__/level2-target-line.test.tsx`.
+- Stig 3's reverse challenge printed the asked-for ΔH°f in its own table, and both workspace
+  totals left ΔH°rxn one subtraction away. The unknown and both totals read `?` until the answer
+  is out, so through a first wrong try too; the n × ΔH°f terms stay (decision 75).
+  `__tests__/level3-display.test.tsx`.
 
 **Wording.** `__tests__/icelandic-text.test.ts` bans the forms this game shipped until 2026-09-23 —
 English and loan words for exo- and endothermic and for enthalpy (the glossary's `útvermið`,
 `innvermið`, `vermi`, `myndunarvermi`), a list of grammar slips, and Stig 1's old claim that the
 order of reversing and multiplying matters (it does not: both only scale ΔH). It also requires the
 decimal comma in every Icelandic string. `__tests__/state-path-text.test.tsx` does the same for the
-state-path panel, and `__tests__/level1-related-concepts.test.ts` holds Stig 1's concept chips to
-the glossary (decision 78: `Ástandsfall`, two coined chips dropped). Platform-wide rulings that
+state-path panel. Stig 1's concept chips (decision 78) left with the move onto the one
+interface; `icelandic-text.test.ts` still bans the two coined ones. Platform-wide rulings that
 landed here, enforced by `governed-terms.test.ts`: `myndefni` for a product (18 occurrences in this
 game's source now), `brennisteinssýra` with the double s (this game was the one that wrote it with a single s; it now
 appears in Stig 2 puzzle 5),
 `Snertiferlið` for the contact process with the English gloss dropped (decision 17), `Kolmónoxíð`
 for CO (decision 16), and `styttast út` for terms that cancel (decision 12). Stig 2's card no
 longer promises an `Útskýrðu rökstuðning` step it does not have (decision 79).
+
+**Laptops.** Stig 2 has a layout of its own from a laptop up (`useIsWide`, 2026-12-23): the
+cards with the action row under them on the left; on the right, in a column that follows the
+page, the target, the staircase with the running ΔH in its title row, and the verdict with the
+summed equation. That column is kept shorter than a 1366 by 768 screen (the drawing takes
+`dense` and a height worked out from the room there is, the cards take `dense` too), so on six
+of the eight puzzles everything is on screen at once and nothing in the left column moves when
+the drawing or the verdict comes and goes. The two Born-Haber puzzles have five cards, which
+scroll under the column. Until then the target sat above both columns and the staircase was 500
+px tall, so choosing a card pushed `Athuga` a screen down and the target off the top. In the
+document the action row still follows the verdict, as focus does.
 
 **Phones.** Both energy drawings lay themselves out at their box's width below the desktop size
 (`__tests__/diagram-layout.test.tsx`); opening a hint focuses the hint rather than `<body>`
@@ -118,25 +153,30 @@ toggle button, not a `role="button"` holding buttons (REVIEW-QUEUE D1, PR #79).
 ## Layout
 
 ```
-src/App.tsx                          menu, closing screen, progress (localStorage key hess-law-progress)
+src/App.tsx                          menu of MenuCards, progress (localStorage key hess-law-progress)
 src/i18n.ts                          is/en/pl strings; only Stig 3 reads them (see Leftovers)
 src/main.tsx, src/styles.css
-src/components/Level1.tsx            Stig 1: teach screen, 6 challenges, MISCONCEPTIONS, RELATED_CONCEPTS
+src/components/Level1.tsx            Stig 1: teaching page, 6 choices, the turn-and-scale tool
 src/components/StatePathComparison.tsx  Stig 1 state-function panel (three worked examples)
-src/components/Level2.tsx            Stig 2: equation cards, grading by target equation
+src/components/Level2.tsx            Stig 2: equation cards, the live check, Hreinsa and Sleppa
 src/components/EnergyPathwayDiagram.tsx Stig 2 staircase drawing
-src/components/Level3.tsx            Stig 3: teach screen, 6 challenges defined inline, ΔH°f table
-src/data/challenges.ts               Stig 1 challenges
+src/components/Level3.tsx            Stig 3: teaching page, 6 items defined inline, ΔH°f table
+src/components/VarmiScreen.tsx       Varmamælingar og tengjaorka: teaching page, ten problems
+src/components/KannaScreen.tsx, KannaViews.tsx           Kanna
+src/components/Varmabekkur.tsx, VarmabekkurApparatus.tsx Varmabekkurinn
+src/components/TvaerLeidir.tsx, TvaerLeidirViews.tsx     Tvær leiðir
+src/data/challenges.ts               Stig 1 items, each option with its own reason
 src/data/puzzles.ts                  Stig 2 puzzles, equations and stored solutions
+src/data/varmi.ts, src/engine/varmi.ts  Varmamælingar: problems built from the book's constants
+src/data/kanna.ts, varmabekkur.ts, tvaer-leidir.ts       the three newer screens' numbers
 src/utils/hess-calculations.ts       formationEnthalpy, reference table, 2 % check, sums
-src/utils/equation-math.ts           parseSide, netChange, reachesTarget, coefficient scaling
-src/utils/formula-display.ts         CO2(g) → CO₂(g)
+src/utils/equation-math.ts           parseSide, netChange, reachesTarget, sumEquations, firstMismatch
+src/utils/slips.ts                   what a first wrong number is told in Stig 3 and Varmamælingar
+src/utils/sum-text.ts, kj-label.ts, formula-display.ts   printing: the sum, kJ labels, CO2(g) → CO₂(g)
 src/utils/sign.ts                    toggleSign for the ± key
-src/__tests__/                       formation, hint-cost, level-results, puzzles, level2-grading,
-                                     level2-target-line, level1-shown-deltah, level3-display,
-                                     icelandic-text, state-path-text, level1-related-concepts,
-                                     diagram-layout, hint-focus, sign-key, hess-calculations,
-                                     equation-math; level-play.ts is the shared play helper
+src/__tests__/                       level-play.ts is the shared play helper; second-try, focus,
+                                     slips, level-results, hint-cost and no-closing-screen hold the
+                                     one interface; the rest are named for what they hold
 ```
 
 There are no side files. Run the tests from the repo root
@@ -145,9 +185,13 @@ environment.
 
 ## Varmamælingar og tengjaorka (2026-11-15)
 
-A menu card after Stig 3 opens a screen of its own, not a level: Skilja (q = m·c·ΔT, the
-calorimeter, bond energies), an ungraded Kanna (a hot metal dropped into water) and Æfa, ten
-problems with one attempt each, ending `N af M rétt`.
+A menu card after Stig 3, marked `Æfing`, opens a screen of its own, not a level. Its teaching
+page has four parts (q = m·c·ΔT, the calorimeter, bond energies, and an ungraded Kanna: a hot
+metal dropped into water) and ends in `Byrja`. Then ten problems on the practice loop the levels
+use: the typed number stays for a second try, a first wrong number is told its slip or, matching
+none, the relation its topic rests on (`varmiMethod`), and the second prints the answer and the
+worked steps. It ends `N af 10 rétt`, which the menu shows on the card (the best run); it
+completes no level.
 
 - Every problem is from the book and names its place: ch05/m68724 (q = m·c·ΔT), ch05/m68726
   (coffee-cup and bomb calorimeters) and ch07/m68741 (bond energies). `engine/varmi.ts` holds
@@ -155,8 +199,8 @@ problems with one attempt each, ending `N af M rétt`.
   worked step and slip from the stated quantities, and a test holds each answer to the one the
   book prints.
 - Calorimetry answers carry a sign: q(hvarf) = −q(lausn). The commonest slip, the sign flipped,
-  is named in the feedback, as are a forgotten bomb, the 50 g of one solution and a C=O read
-  for carbon monoxide's C≡O.
+  is named in the first verdict, as are a forgotten bomb, the 50 g of one solution and a C=O read
+  for carbon monoxide's C≡O. A slip's text never holds the answer (`slips.test.ts`).
 - **Term:** bond energy is `tengjaorka`, as `ordabok.md` says (Siggi, 2026-11-15), although the
   book writes `tengisorka`. `governed-terms.test.ts` bans the book's form.
 
@@ -284,18 +328,22 @@ was not used: challenge 1 is methane's combustion and prints ΔH°f(CH₄). The 
 drafted by Claude.
 
 **Closed.** The hint penalty (2026-08-26), the formation-enthalpy source (decision 9), the running
-score (decision 1 (b)), and decisions 75–79, all above. The closing screen opened after Stig 3 whatever else was played (found and fixed 2026-11-02): it now opens only when the level just finished completes the set, as in Millisameindakraftar, held by `completion-screen.test.tsx`. Stig 2 puzzle 4's hint called NO a `millistig`; it says `milliefni` since 2026-11-02, and `icelandic-text.test.ts` bans the other word.
+score (decision 1 (b)), and decisions 75–79, all above. The closing screen opened after Stig 3 whatever else was played (found and fixed 2026-11-02); the screen itself left on 2026-12-23, since the standard has no "all done" screen. Stig 2 puzzle 4's hint called NO a `millistig`; it says `milliefni` since 2026-11-02, and `icelandic-text.test.ts` bans the other word.
 
 ## Leftovers
 
 Not recorded anywhere else; found while writing this file.
 
 - **Most of `i18n.ts` is dead.** `App.tsx` hardcodes its Icelandic, so `game.*`, `intro.*`,
-  `levels.level1.*`, `levels.level2.*`, `levels.level3.description` / `details`, `complete.*`,
-  `progress.*`, `formulas.*` and `credits` are read by nothing, in all three languages. Only
-  `levels.level3.name` and `level3.*` are used.
+  `levels.level1.*`, `levels.level2.*`, `levels.level3.description` / `details`, `progress.*`,
+  `formulas.*` and `credits` are read by nothing, in all three languages. Only
+  `levels.level3.name` and `level3.*` are used. The keys for buttons the shared parts now draw
+  (`check`, `showHint`, `nextChallenge`, `completeLevel`) and the `complete` block left on
+  2026-12-23.
+- **The shared parts print Icelandic only.** `Athuga`, `Næsta`, `Reyna aftur`, `Vísbending`, the
+  verdict and the result screen do not follow the language switcher, so Stig 3 in English or Polish
+  has translated titles, hints and explanations around Icelandic buttons. The same holds in every
+  aligned game that keeps a switcher (`docs/REVIEW-QUEUE.md` C35).
 - **Stig 1 shows one hint tier of four.** Each challenge carries `TieredHints` (`topic`,
   `strategy`, `method`, `solution`), and the level renders `hints.method` only.
 - **`'compare'`** in Stig 3's `Challenge['type']` union is used by no challenge.
-- **A stale test comment:** `__tests__/sign-key.test.tsx` says challenge 1's answer is −890,3; the
-  derived answer is −890,6 (the 2 % tolerance accepts both, so the test passes).

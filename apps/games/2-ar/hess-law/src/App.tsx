@@ -1,36 +1,30 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import {
   ErrorBoundary,
   Header,
   LanguageSwitcher,
   MenuCard,
+  MenuProgress,
   MoreGamesLink,
-  resultLabel as countLabel,
+  resultLabel,
 } from '@shared/components';
 import { useGameI18n } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
-import { Level1 } from './components/Level1';
-import { Level2 } from './components/Level2';
-import { Level3 } from './components/Level3';
+import { LEVEL1_TITLE, Level1 } from './components/Level1';
+import { LEVEL2_TITLE, Level2 } from './components/Level2';
+import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { TVAER_LEIDIR_TITLE, TvaerLeidir } from './components/TvaerLeidir';
 import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
-import { VarmiScreen } from './components/VarmiScreen';
+import { VARMI_TITLE, VarmiScreen } from './components/VarmiScreen';
 import { gameTranslations } from './i18n';
 
+type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
-  | 'menu'
-  | 'kanna'
-  | 'level1'
-  | 'level2'
-  | 'level3'
-  | 'varmi'
-  | 'varmabekkur'
-  | 'tvaerleidir'
-  | 'complete';
+  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'varmi' | 'varmabekkur' | 'tvaerleidir';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -53,6 +47,12 @@ interface Progress {
   level3Total?: number;
   /** Kanna, the predictions in front of Stig 1. It cannot end wrong and completes nothing. */
   kannaCompleted?: boolean;
+  /**
+   * Varmamælingar og tengjaorka, the practice beside the levels. Its best count shows on
+   * its card since 2026-12-23. It is not a level, so it is not part of "N af 3 stigum lokið".
+   */
+  varmiCorrect?: number;
+  varmiTotal?: number;
   /** Varmabekkurinn, the bench for the class lab. Beside the levels: it completes nothing. */
   varmabekkurCorrect?: number;
   varmabekkurTotal?: number;
@@ -66,6 +66,49 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
+
+const LEVELS: {
+  level: LevelNumber;
+  mode: ActiveLevel;
+  icon: string;
+  title: string;
+  subtitle: string;
+  description: ReactNode;
+}[] = [
+  {
+    level: 1,
+    mode: 'level1',
+    icon: '🔬',
+    title: LEVEL1_TITLE,
+    subtitle: 'Orkubrautir og ΔH merki',
+    description:
+      'Sjáðu hvernig ΔH breytist þegar þú snýrð við eða margfaldar jöfnur. Byggðu innsæi fyrir lögmál Hess.',
+  },
+  {
+    level: 2,
+    mode: 'level2',
+    icon: '🧩',
+    title: LEVEL2_TITLE,
+    subtitle: 'Sameina jöfnur til að ná markmiðsjöfnu',
+    description:
+      'Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær síðustu þrautirnar eru Born-Haber-hringferli.',
+  },
+  {
+    level: 3,
+    mode: 'level3',
+    icon: '📐',
+    title: LEVEL3_TITLE,
+    subtitle: 'Myndunarvermi og flókin hvörf',
+    description: (
+      <>
+        Notaðu ΔH°<sub>f</sub> töflur til að reikna ΔH°<sub>rxn</sub>. Leystu öfug verkefni.
+      </>
+    ),
+  },
+];
+
+const SECTION_PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
@@ -82,181 +125,100 @@ function App() {
   // section starts at its top on a laptop too: the menu is taller than a laptop
   // screen, and a section opened from its last cards kept the menu's scroll,
   // with its title bar above the screen.
-  const nextLevel = !progress.level1Completed
-    ? 'level1'
-    : !progress.level2Completed
-      ? 'level2'
-      : !progress.level3Completed
-        ? 'level3'
-        : null;
+  const nextLevel = ([1, 2, 3] as const).find((n) => !progress[`level${n}Completed`]);
   useScreenTop(activeLevel, {
     anyWidth: activeLevel !== 'menu',
     target: () =>
-      activeLevel === 'menu' && nextLevel
-        ? document.querySelector(`[data-level-card="${nextLevel}"]`)
+      activeLevel === 'menu' && nextLevel !== undefined
+        ? document.querySelector(`[data-level-card="level${nextLevel}"]`)
         : null,
   });
 
-  const applyLevelResult = (level: 1 | 2 | 3, correct: number, total: number) => {
+  const toMenu = () => setActiveLevel('menu');
+
+  /**
+   * A level's result is recorded when its result screen opens; the best run is kept. Levels
+   * are not gated (ruling 2026-08-29), so they can be finished in any order, and a finished
+   * level leads back to the menu from its own result screen. There is no screen for having
+   * finished all three: a game has a menu, section screens and a result, nothing else
+   * (docs/game-ux-standard.md).
+   */
+  const recordLevel = (level: LevelNumber, correct: number, total: number) => {
     const key = `level${level}` as const;
     updateProgress({
       [`${key}Completed`]: true,
       [`${key}Correct`]: Math.max(progress[`${key}Correct`] ?? 0, correct),
       [`${key}Total`]: total,
     } as Partial<Progress>);
-    // The closing screen says every level is done, so it opens only when the level just
-    // finished completes the set. Levels are not gated, and finishing Stig 3 first used to
-    // open it over levels never played (found 2026-11-02, as in Millisameindakraftar).
-    const allDone = ([1, 2, 3] as const).every(
-      (n) => n === level || progress[`level${n}Completed`]
-    );
-    setActiveLevel(allDone ? 'complete' : 'menu');
   };
-
-  const handleLevel1Complete = (correct: number, total: number) =>
-    applyLevelResult(1, correct, total);
-  const handleLevel2Complete = (correct: number, total: number) =>
-    applyLevelResult(2, correct, total);
-  const handleLevel3Complete = (correct: number, total: number) =>
-    applyLevelResult(3, correct, total);
 
   /** "6 af 8 rétt", or "Lokið" for a level finished before counts were kept. */
-  const resultLabel = (level: 1 | 2 | 3): string => {
-    const correct = progress[`level${level}Correct`];
-    const total = progress[`level${level}Total`];
-    return correct === undefined || total === undefined ? 'Lokið' : `${correct} af ${total} rétt`;
+  const levelResult = (level: LevelNumber): string | null => {
+    if (!progress[`level${level}Completed`]) return null;
+    return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
-  // Render active level
+  // Every section screen opens with its own SectionBar and carries no game header.
   if (activeLevel === 'varmi') {
-    return <VarmiScreen onBack={() => setActiveLevel('menu')} />;
+    return (
+      <VarmiScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            varmiCorrect: Math.max(progress.varmiCorrect ?? 0, correct),
+            varmiTotal: total,
+          })
+        }
+      />
+    );
   }
 
-  // Kanna: the start of the book's chapter 5, as predictions. A section screen opens
-  // with its own SectionBar and carries no game header, like the levels below.
+  // Kanna: the start of the book's chapter 5, as predictions.
   if (activeLevel === 'kanna') {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
-        <KannaScreen
-          onComplete={() => updateProgress({ kannaCompleted: true })}
-          onBack={() => setActiveLevel('menu')}
-        />
+      <main className={SECTION_PAGE}>
+        <KannaScreen onComplete={() => updateProgress({ kannaCompleted: true })} onBack={toMenu} />
       </main>
     );
   }
 
-  // The bench for the class lab Tilraun 1 — Orka í efnahvörfum. A section screen opens
-  // with its own SectionBar and carries no game header, like the levels below.
+  // The bench for the class lab Tilraun 1 — Orka í efnahvörfum.
   if (activeLevel === 'varmabekkur') {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+      <main className={SECTION_PAGE}>
         <Varmabekkur
           onComplete={(correct, total) =>
             updateProgress({ varmabekkurCorrect: correct, varmabekkurTotal: total })
           }
-          onBack={() => setActiveLevel('menu')}
+          onBack={toMenu}
         />
       </main>
     );
   }
 
   // The law at the bench: the NaOH of Varmabekkurinn taken to the same solution by two
-  // routes. A section screen too, under its own SectionBar.
+  // routes.
   if (activeLevel === 'tvaerleidir') {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+      <main className={SECTION_PAGE}>
         <TvaerLeidir
           onComplete={(correct, total) =>
             updateProgress({ tvaerLeidirCorrect: correct, tvaerLeidirTotal: total })
           }
-          onBack={() => setActiveLevel('menu')}
+          onBack={toMenu}
         />
       </main>
     );
   }
 
   if (activeLevel === 'level1') {
-    return <Level1 onComplete={handleLevel1Complete} onBack={() => setActiveLevel('menu')} />;
+    return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
-
   if (activeLevel === 'level2') {
-    return <Level2 onComplete={handleLevel2Complete} onBack={() => setActiveLevel('menu')} />;
+    return <Level2 onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
   }
-
   if (activeLevel === 'level3') {
-    return <Level3 t={t} onComplete={handleLevel3Complete} onBack={() => setActiveLevel('menu')} />;
-  }
-
-  // Complete screen
-  if (activeLevel === 'complete') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-center mb-6 text-teal-600">
-            Til hamingju!
-          </h1>
-
-          <div className="text-center mb-8">
-            <div className="text-6xl mb-4">🏆</div>
-            <div className="text-2xl font-bold text-warm-800 mb-2">
-              Þú hefur lokið öllum stigum!
-            </div>
-          </div>
-
-          <div className="space-y-4 mb-8">
-            <div className="bg-blue-50 p-4 rounded-xl flex justify-between items-center gap-3">
-              <div>
-                <div className="font-bold text-blue-800">Stig 1: Skilningur</div>
-                <div className="text-sm text-blue-600">Orkubrautir og ΔH</div>
-              </div>
-              <div className="font-bold text-blue-700 whitespace-nowrap">{resultLabel(1)}</div>
-            </div>
-
-            <div className="bg-green-50 p-4 rounded-xl flex justify-between items-center gap-3">
-              <div>
-                <div className="font-bold text-green-800">Stig 2: Þrautir</div>
-                <div className="text-sm text-green-600">Sameina jöfnur</div>
-              </div>
-              <div className="font-bold text-green-700 whitespace-nowrap">{resultLabel(2)}</div>
-            </div>
-
-            <div className="bg-purple-50 p-4 rounded-xl flex justify-between items-center gap-3">
-              <div>
-                <div className="font-bold text-purple-800">Stig 3: Útreikningar</div>
-                <div className="text-sm text-purple-600">Myndunarvermi</div>
-              </div>
-              <div className="font-bold text-purple-700 whitespace-nowrap">{resultLabel(3)}</div>
-            </div>
-          </div>
-
-          <div className="bg-teal-50 p-6 rounded-xl mb-6">
-            <h2 className="font-bold text-teal-800 mb-3">Hvað lærðir þú?</h2>
-            <ul className="space-y-2 text-teal-900 text-sm">
-              <li>
-                ✓ <strong>Lögmál Hess:</strong> ΔH er það sama óháð leiðinni
-              </li>
-              <li>
-                ✓ <strong>Snúa við:</strong> Ef þú snýrð við hvörfum, snýrðu einnig formerki ΔH
-              </li>
-              <li>
-                ✓ <strong>Margfalda:</strong> Ef þú margfaldar jöfnu, margfaldar þú einnig ΔH
-              </li>
-              <li>
-                ✓ <strong>Myndunarvermi:</strong> ΔH°<sub>rxn</sub> = Σ&nbsp;ΔH°<sub>f</sub>
-                (myndefni) - Σ&nbsp;ΔH°<sub>f</sub>(hvarfefni)
-              </li>
-            </ul>
-          </div>
-
-          <button
-            onClick={() => setActiveLevel('menu')}
-            className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
-      </div>
-    );
+    return <Level3 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
   // Main menu
@@ -265,8 +227,17 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
+  const anyProgress =
+    levelsCompleted > 0 ||
+    !!progress.kannaCompleted ||
+    progress.varmiTotal !== undefined ||
+    progress.varmabekkurTotal !== undefined ||
+    progress.tvaerLeidirTotal !== undefined;
 
-  // Year 2: Teal/Cyan theme
+  // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
+  // the cards (Kanna, the levels, the practice beside them, the two benches), why it matters
+  // and the course line, then the way to start over. What the law says, which used to stand
+  // above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header
@@ -278,29 +249,12 @@ function App() {
         }
       />
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
-        <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-          <p className="text-warm-600 mb-4">
+        <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
+          <p className="text-center text-warm-600 mb-8 phone:mb-3">
             Lærðu um orkubreytingar í efnahvörfum og hvernig á að reikna ΔH
           </p>
 
-          {/* Pedagogical explanation */}
-          <div className="bg-teal-50 p-4 sm:p-6 rounded-xl mb-8">
-            <h2 className="font-bold text-teal-800 mb-3">Hvað er lögmál Hess?</h2>
-            <p className="text-teal-900 text-sm mb-4">
-              <strong>Vermi (ΔH)</strong> er ástandsfall — það skiptir ekki máli hvaða leið
-              efnahvörfin taka, aðeins upphafs- og lokaaðstæður skipta máli. Þetta þýðir að við
-              getum <em>sameinað</em> jöfnur til að finna ΔH fyrir hvörf sem erfitt er að mæla
-              beint.
-            </p>
-            <div className="bg-white p-3 rounded-lg border border-teal-200">
-              <p className="text-sm text-teal-800 font-mono text-center">
-                ΔH<sub>heild</sub> = ΔH<sub>1</sub> + ΔH<sub>2</sub> + ΔH<sub>3</sub> + ...
-              </p>
-            </div>
-          </div>
-
-          {/* Level selection */}
-          <div className="space-y-4">
+          <div className="space-y-4 phone:space-y-3">
             {/* Kanna: system, surroundings and the sign of heat, before Stig 1 starts at ΔH. */}
             <MenuCard
               tone="naermynd"
@@ -310,110 +264,39 @@ function App() {
               title={KANNA_TITLE}
               subtitle="Kerfi og umhverfi: hvert fer varminn?"
               description="Fimm spár um handhitara, kaldan bakstur, heitt vatn og málmvír, áður en ΔH kemur til sögunnar."
-              result={progress.kannaCompleted ? countLabel() : null}
+              result={progress.kannaCompleted ? resultLabel() : null}
             />
 
-            {/* Level 1 */}
-            <button
-              data-level-card="level1"
-              onClick={() => setActiveLevel('level1')}
-              className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-blue-400 bg-blue-50 hover:bg-blue-100 transition-all text-left"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl">🔬</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-xl font-bold text-blue-800">Stig 1: Skilningur</span>
-                    {progress.level1Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(1)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-blue-600 mt-1">Orkubrautir og ΔH merki</div>
-                  <div className="text-xs text-warm-600 mt-2">
-                    Sjáðu hvernig ΔH breytist þegar þú snýrð við eða margfaldar jöfnur. Byggðu
-                    innsæi fyrir lögmál Hess.
-                  </div>
-                </div>
-              </div>
-            </button>
+            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
+              <MenuCard
+                key={level}
+                tone={level}
+                icon={icon}
+                data-level-card={mode}
+                onClick={() => setActiveLevel(mode)}
+                title={title}
+                subtitle={subtitle}
+                description={description}
+                result={levelResult(level)}
+              />
+            ))}
 
-            {/* Level 2 */}
-            <button
-              data-level-card="level2"
-              onClick={() => setActiveLevel('level2')}
-              className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-green-400 bg-green-50 hover:bg-green-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl">🧩</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-xl font-bold text-green-800">Stig 2: Þrautir</span>
-                    {progress.level2Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(2)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-green-600 mt-1">
-                    Sameina jöfnur til að ná markmiðsjöfnu
-                  </div>
-                  <div className="text-xs text-warm-600 mt-2">
-                    Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær síðustu þrautirnar eru
-                    Born-Haber-hringferli.
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            {/* Level 3 */}
-            <button
-              data-level-card="level3"
-              onClick={() => setActiveLevel('level3')}
-              className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-purple-400 bg-purple-50 hover:bg-purple-100 transition-all text-left cursor-pointer"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl">📐</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-xl font-bold text-purple-800">Stig 3: Útreikningar</span>
-                    {progress.level3Completed && (
-                      <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                        ✓ {resultLabel(3)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-purple-600 mt-1">Myndunarvermi og flókin hvörf</div>
-                  <div className="text-xs text-warm-600 mt-2">
-                    Notaðu ΔH°<sub>f</sub> töflur til að reikna ΔH°<sub>rxn</sub>. Leystu öfug
-                    verkefni.
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            {/* Not a level: calorimetry and bond energies, with its own ten problems. It is
-                never marked done and counts toward nothing. */}
-            <button
-              type="button"
+            {/* Not a level: calorimetry and bond energies, with its own ten problems. Its best
+                count shows on the card and counts toward nothing else. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🌡️"
+              data-level-card="varmi"
               onClick={() => setActiveLevel('varmi')}
-              className="game-card w-full p-4 sm:p-6 rounded-xl border-4 border-amber-400 bg-amber-50 hover:bg-amber-100 transition-all text-left"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="text-3xl sm:text-4xl" aria-hidden="true">
-                  🌡️
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-xl font-bold text-amber-900">
-                    Varmamælingar og tengjaorka
-                  </span>
-                  <div className="text-sm text-amber-800 mt-1">
-                    q = m·c·ΔT, varmamælar og ΔH metið út frá tengjum
-                  </div>
-                </div>
-              </div>
-            </button>
+              title={VARMI_TITLE}
+              description="q = m·c·ΔT, varmamælar og ΔH metið út frá tengjum"
+              result={
+                progress.varmiTotal !== undefined
+                  ? resultLabel(progress.varmiCorrect ?? 0, progress.varmiTotal)
+                  : null
+              }
+            />
 
             {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
             <MenuCard
@@ -427,7 +310,7 @@ function App() {
               description="Æfðu þig fyrir tilraunina: leystu NaOH og NH₄NO₃ í vatni, mældu hitabreytinguna og reiknaðu upplausnarvermið á hvert mól."
               result={
                 progress.varmabekkurTotal !== undefined
-                  ? countLabel(progress.varmabekkurCorrect ?? 0, progress.varmabekkurTotal)
+                  ? resultLabel(progress.varmabekkurCorrect ?? 0, progress.varmabekkurTotal)
                   : null
               }
             />
@@ -445,31 +328,15 @@ function App() {
               description="Leystu NaOH upp og hlutleystu lausnina, eða settu það beint út í sýruna. Mældu ΔH á báðum leiðum og berðu saman."
               result={
                 progress.tvaerLeidirTotal !== undefined
-                  ? countLabel(progress.tvaerLeidirCorrect ?? 0, progress.tvaerLeidirTotal)
+                  ? resultLabel(progress.tvaerLeidirCorrect ?? 0, progress.tvaerLeidirTotal)
                   : null
               }
             />
           </div>
 
-          {/* Progress: which levels are done, and the way to start over. */}
-          {levelsCompleted > 0 && (
-            <div className="mt-8 bg-warm-50 p-4 rounded-xl flex justify-between items-center gap-3">
-              <div className="text-warm-700">
-                <span className="font-semibold">Framvinda:</span> {levelsCompleted} af 3 stigum
-                lokið
-              </div>
-              <button
-                onClick={resetProgress}
-                className="text-sm text-warm-500 hover:text-red-500 transition-colors pointer-coarse:py-3 pointer-coarse:-my-3"
-              >
-                Endurstilla
-              </button>
-            </div>
-          )}
-
           {/* Formula reference */}
-          <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-            <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
+          <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
+            <h2 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h2>
             <div className="font-mono text-sm space-y-2 text-warm-600">
               <p>
                 <strong>Lögmál Hess:</strong> ΔH<sub>heild</sub> = Σ&nbsp;ΔH<sub>skref</sub>
@@ -489,7 +356,7 @@ function App() {
 
           {/* Why this matters + curriculum */}
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-            <h3 className="font-semibold text-amber-800 mb-2">Af hverju lögmál Hess?</h3>
+            <h2 className="font-semibold text-amber-800 mb-2">Af hverju lögmál Hess?</h2>
             <p className="text-sm text-amber-700">
               Sum hvörf er ómögulegt að mæla beint í tilraunastofu. Lögmál Hess leyfir okkur að
               reikna ΔH með því að sameina jöfnur sem VIÐ GETUM mælt — undirstaða varmafræðinnar.
@@ -501,6 +368,13 @@ function App() {
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 5 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+
+          {/* Progress: which levels are done, and the way to start over, asked for twice. */}
+          {anyProgress && (
+            <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
+              {levelsCompleted} af 3 stigum lokið
+            </MenuProgress>
+          )}
         </div>
       </div>
     </div>

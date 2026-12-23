@@ -875,6 +875,62 @@ const LEYSNI_THREE_WRONG: ScreenStep[] = [
   WAIT_GUARD,
   { clickRole: ['button', 'Athuga'] },
 ];
+/**
+ * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
+ * each run, so its first item, which has two options, takes whichever is first; later items
+ * name the option they press.
+ */
+const HESS_VARMI_FIELD = 'input[inputmode="decimal"]';
+const HESS_VARMI_OPEN: ScreenStep[] = [
+  { clickRole: ['button', 'Varmamælingar og tengjaorka'] },
+  SETTLE,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const HESS_LEVEL1_OPEN: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 1: Skilningur'] },
+  { clickRole: ['button', 'Byrja'] },
+];
+const HESS_LEVEL3_OPEN: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 3: Útreikningar'] },
+  { clickRole: ['button', 'Byrja'] },
+];
+/** One Stig 1 item answered with its first option, and on to the next. */
+const HESS_LEVEL1_ITEM: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  // Næsta ignores a press within 400 ms of appearing.
+  { wait: 500 },
+  { clickRole: ['button', 'Næsta'] },
+  WAIT_GUARD,
+];
+/** Stig 1's second item, the first with four options and the turn-and-multiply tool. */
+const HESS_LEVEL1_SECOND: ScreenStep[] = [...HESS_LEVEL1_OPEN, ...HESS_LEVEL1_ITEM];
+/** All six Stig 1 items answered, through to the result. */
+const HESS_LEVEL1_PLAYED: ScreenStep[] = [
+  ...Array.from({ length: 5 }, () => HESS_LEVEL1_ITEM).flat(),
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** `count` Stig 2 puzzles passed: one card alone is wrong, and Sleppa follows a wrong check. */
+const hessSkipPuzzles = (count: number): ScreenStep[] =>
+  Array.from({ length: count }, (): ScreenStep[] => [
+    { css: 'button[data-equation-select]' },
+    { clickRole: ['button', 'Athuga'] },
+    // Sleppa ignores a press within 400 ms of the wrong check.
+    WAIT_GUARD,
+    { clickRole: ['button', 'Sleppa'] },
+    SETTLE,
+  ]).flat();
+/** Stig 2's first puzzle solved: the first card as it is, the second turned round. */
+const HESS_PUZZLE1_SOLVED: ScreenStep[] = [
+  { css: 'button[data-equation-select]' },
+  { css: '[data-equation-card]:nth-child(2) button[aria-label="Snúa við jöfnu"]' },
+  { css: '[data-equation-card]:nth-child(2) button[data-equation-select]' },
+  { clickRole: ['button', 'Athuga'] },
+];
 
 // Varmafræði spámaður. A level shuffles its problems, so nothing here depends on the draw:
 // no problem has a ΔG° near 99999, so the check is wrong whichever came first.
@@ -4425,118 +4481,130 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd — Kanna lokið',
       steps: [...hessKannaPast(5), { clickRole: ['button', 'Til baka í valmynd'] }, SETTLE],
     },
-    // Varmamælingar og tengjaorka (2026-11-15): its Skilja and its first problem.
+    // The game's own sections on the one interface (2026-12-23): each opens under its bar and
+    // ends on the shared result. A typed answer stays in its field for the second try, a
+    // choice is cleared, and an item with two options has no second try.
+    // Varmamælingar og tengjaorka (2026-11-15): its teaching page, the first problem, the
+    // answer left in joules (a slip the first verdict names), and the answer after the second.
     {
       name: 'Varmamælingar — skilja',
-      steps: [{ clickRole: ['button', 'Varmamælingar og tengjaorka'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', 'Varmamælingar og tengjaorka'] }, SETTLE],
     },
     {
       name: 'Varmamælingar — æfa',
+      steps: [...HESS_VARMI_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: [HESS_VARMI_FIELD, '50715'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        // The given quantities are what the answer is worked out from.
+        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_VARMI_FIELD }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Varmamælingar — endurgjöf',
       steps: [
-        { clickRole: ['button', 'Varmamælingar og tengjaorka'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Æfa: tíu dæmi'] },
-        { wait: 300 },
+        ...HESS_VARMI_OPEN,
+        { fill: [HESS_VARMI_FIELD, '50715'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Varmamælingar — svarið eftir aðra tilraun',
+      steps: [
+        ...HESS_VARMI_OPEN,
+        { fill: [HESS_VARMI_FIELD, '50715'] },
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
       name: 'Stig 1 — kynning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 1: Skilningur'] }],
     },
     {
       name: 'Stig 1 — endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          css: 'div.space-y-3 > button',
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
+        ...HESS_LEVEL1_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
+    // Items 2 to 4 hand the student the two rules as a tool: the equation turned round and
+    // doubled, with its ΔH following.
     {
       name: 'Stig 1 — snúa við og margfalda',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          css: 'button.rounded-full:nth-child(2)',
-        },
-        {
-          clickRole: ['button', 'Snúa við'],
-        },
-        {
-          css: 'button.w-10.rounded-lg:nth-of-type(3)',
-        },
+        ...HESS_LEVEL1_SECOND,
+        { clickRole: ['button', 'Snúa við'] },
+        { clickRole: ['button', 'Margfalda með 2'] },
+        SETTLE,
+      ],
+    },
+    // The longest verdict of the level: the answer, its reason and the common mistake.
+    {
+      name: 'Stig 1 — svarið eftir aðra tilraun',
+      steps: [
+        ...HESS_LEVEL1_SECOND,
+        { clickRole: ['radio', '-286 kJ'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['radio', '-572 kJ'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
       name: 'Stig 1 — ástandsfall',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          clickRole: ['button', 'Myndun NH₃'],
-        },
-        {
-          clickRole: ['switch', 'Sýna saman'],
-        },
+        ...HESS_LEVEL1_OPEN,
+        { clickRole: ['button', 'Myndun NH₃'] },
+        { clickRole: ['switch', 'Sýna saman'] },
       ],
+    },
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [...HESS_LEVEL1_OPEN, ...HESS_LEVEL1_PLAYED, SETTLE],
     },
     {
       name: 'Valmynd — framvinda',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          css: 'button.rounded-full:nth-child(6)',
-        },
-        {
-          css: 'div.space-y-3 > button',
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        // Næsta / Ljúka stigi ignores a press within 400 ms of appearing (P3's
-        // double-tap guard); a student never reaches it that fast.
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['button', 'Ljúka stigi'],
-        },
+        ...HESS_LEVEL1_OPEN,
+        ...HESS_LEVEL1_PLAYED,
+        // The result's buttons ignore a press within 400 ms of opening.
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        SETTLE,
       ],
     },
+    // Stig 2 is forward only: a later puzzle is reached by a wrong check and the grey Sleppa.
     // Born-Haber (2026-11-15): puzzle 7 has five cards, each naming its step.
     {
       name: 'Stig 2 — Born-Haber',
       steps: [
         { clickRole: ['button', 'Stig 2: Þrautir'] },
-        { clickRole: ['button', '7'] },
+        ...hessSkipPuzzles(6),
         { css: 'button[data-equation-select]' },
-        { wait: 300 },
+        SETTLE,
       ],
     },
     // The longest summed equation the level prints (2026-12-22): all five Born-Haber
@@ -4545,101 +4613,105 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 2 — Born-Haber, samanlögð jafna',
       steps: [
         { clickRole: ['button', 'Stig 2: Þrautir'] },
-        { clickRole: ['button', '7'] },
+        ...hessSkipPuzzles(6),
         { cssAll: 'button[data-equation-select]' },
-        { clickRole: ['button', 'Athuga lausn'] },
-        { wait: 300 },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
       name: 'Stig 2 — orkuferill',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Þrautir'],
-        },
-        {
-          css: 'button[data-equation-select]',
-        },
-        {
-          clickRole: ['button', 'Snúa við jöfnu'],
-        },
-        {
-          clickRole: ['button', 'Sýna vísbendingu'],
-        },
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { css: 'button[data-equation-select]' },
+        { clickRole: ['button', 'Snúa við jöfnu'] },
+        { clickRole: ['button', 'Vísbending'] },
       ],
     },
+    // A wrong check: the verdict names the first difference, and Sleppa joins the row.
     {
       name: 'Stig 2 — endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Þrautir'],
-        },
-        {
-          css: 'button[data-equation-select]',
-        },
-        {
-          clickRole: ['button', 'Athuga lausn'],
-        },
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { css: 'button[data-equation-select]' },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
+    },
+    // Solved: the cards close, the target line is drawn and the row is Næsta alone.
+    {
+      name: 'Stig 2 — leyst',
+      steps: [{ clickRole: ['button', 'Stig 2: Þrautir'] }, ...HESS_PUZZLE1_SOLVED, SETTLE],
     },
     {
       name: 'Stig 3 — kynning',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 3: Útreikningar'] }],
     },
     {
       name: 'Stig 3 — tafla og vísbending',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar'],
-        },
-        {
-          clickRole: ['button', 'Sýna ΔH°f töflu'],
-        },
-        {
-          clickRole: ['button', 'Sýna vísbendingu'],
-        },
+        ...HESS_LEVEL3_OPEN,
+        { clickRole: ['button', 'Sýna ΔH°f töflu'] },
+        { clickRole: ['button', 'Vísbending'] },
       ],
     },
     {
       name: 'Stig 3 — endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar'],
-        },
-        {
-          fill: ['#hess-l3-answer', '5'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
+        ...HESS_LEVEL3_OPEN,
+        { fill: ['#hess-l3-answer', '5'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    // The wrong sign twice: the answer, the slip, what was typed and the working.
+    {
+      name: 'Stig 3 — svarið eftir aðra tilraun',
+      steps: [
+        ...HESS_LEVEL3_OPEN,
+        { fill: ['#hess-l3-answer', '890,6'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
       name: 'Stig 1 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Skilningur'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-      ],
+      steps: [...HESS_LEVEL1_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ css: 'div.space-y-3 > button' }],
+        action: { role: 'button', name: 'Athuga' },
+        // The first item has two options, so no second try: the way on is Næsta.
+        answer: [{ css: '[role="radio"]' }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta verkefni' },
+        next: { role: 'button', name: 'Næsta' },
+        viewports: ['android', 'iphone', 'se'],
+        // The drawing and the equation stand above the question; a pick brings Athuga up.
+        scrollsToAction: 1,
+      },
+    },
+    {
+      name: 'Stig 1 — önnur tilraun',
+      steps: [...HESS_LEVEL1_SECOND],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', '-286 kJ'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            WAIT_GUARD,
+            { clickRole: ['radio', '-572 kJ'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
         viewports: ['android', 'iphone', 'se'],
         scrollsToAction: 1,
       },
@@ -4647,46 +4719,42 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 2 — leikur',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Þrautir'],
-        },
-        {
-          css: 'button[data-equation-select]',
-        },
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { css: 'button[data-equation-select]' },
       ],
       loop: {
         prompt: { text: 'Markmiðsjafna' },
-        action: { role: 'button', name: 'Athuga lausn' },
+        action: { role: 'button', name: 'Athuga' },
+        // One card alone is never the target: a wrong check, which closes nothing.
         answer: [],
-        verdict: { css: '#hess-l2-result' },
-        next: { role: 'button', name: 'Næsta þraut' },
+        verdict: { css: '.feedback-panel' },
+        // The game's own way past a puzzle, offered after a wrong check.
+        next: { role: 'button', name: 'Sleppa' },
         // The target and the running ΔH on screen together: the target pinned
         // at the top, the running ΔH in the pinned action bar (portrait only).
         together: [
           [
             { text: 'Markmiðsjafna' },
             { css: '[data-pinned-bottom] > [aria-hidden="true"]' },
-            { role: 'button', name: 'Athuga lausn' },
+            { role: 'button', name: 'Athuga' },
           ],
         ],
       },
     },
     {
       name: 'Stig 3 — leikur',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 3: Útreikningar'],
-        },
-        {
-          clickRole: ['button', 'Byrja æfingar'],
-        },
-      ],
+      steps: [...HESS_LEVEL3_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['#hess-l3-answer', '5'] }],
-        verdict: { css: '#hess-l3-verdict' },
-        next: { role: 'button', name: 'Næsta þraut' },
+        // The wrong sign: the first verdict names it.
+        answer: [{ fill: ['#hess-l3-answer', '890,6'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
         together: [[{ text: 'Samtals hvarfefni' }, { css: '#hess-l3-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         scrollsToAction: 1,

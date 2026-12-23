@@ -2845,6 +2845,102 @@ svarið sem tölu í kJ, t.d. 12,5.` (as before).
 - [ ] Open a molecule in 3D in Stig 1 on a phone and check the tick boxes and `Athuga` are still
       within reach under the viewer.
 
+**Lögmál Hess: wording to read**
+
+- [ ] **Stig 1, the reasons under a wrong first try.** Each wrong option carries its own, and
+      none names the right option. Reworded so they do not: `Hér er margfaldað með 2, en hvarfinu
+er aðeins snúið við.`, `Þú ert bæði að margfalda og snúa við, en við erum bara að snúa.`,
+      `Hér er deilt með 3. Meira efni gefur meiri orku, ekki minni.`, `Þú lagðir ΔH jafnanna saman
+óbreytt. Í jöfnu (2) er CO hvarfefni, en í hvarfinu sem spurt er um er það myndefni.`,
+      `Rétt tölugildi, en rangt formerki.` and `Gættu að formerkjum: B → C er +10, ekki -10.`
+      The last one gives a step's value, which the drawing also prints.
+- [ ] **Stig 2, a wrong check.** One of four sentences under `Rangt`, with the summed equation
+      printed below it: `X stendur vinstra megin við örina í samanlögðu jöfnunni en á að standa
+hægra megin.` (and the mirror of it), `X stendur enn í samanlögðu jöfnunni en er ekki í
+markmiðsjöfnunni.`, `X er í markmiðsjöfnunni en vantar í samanlögðu jöfnuna.` and
+      `Stuðullinn við X er 2 í samanlögðu jöfnunni en á að vera 1.` These were written on
+      2026-12-22 and are now the whole wrong verdict.
+- [ ] **Stig 2, the two grey buttons:** `Hreinsa` (was `Byrja aftur`) and `Sleppa`.
+- [ ] **Stig 3, a first wrong number.** One of: `Formerkið er öfugt. Summa hvarfefnanna er dregin
+frá summu myndefnanna, ekki öfugt.`, `Þú lagðir summurnar tvær saman. Summa hvarfefnanna er
+dregin frá summu myndefnanna.`, `Stuðlana vantar: hvert ΔH°f er margfaldað með stuðli
+efnisins í jöfnunni.`, `Þetta er summa myndefnanna. Summu hvarfefnanna á eftir að draga
+frá.`, and on the item worked backwards `Þetta er 2 × ΔH°f(CO). Deildu með stuðli efnisins
+í jöfnunni.` and `Formerkið er öfugt. Leystu jöfnuna skref fyrir skref og gættu að mínusnum
+framan við summu hvarfefnanna.` A number that matches none gets `Reiknaðu summu
+myndefnanna og summu hvarfefnanna hvora fyrir sig, hvert ΔH°f sinnum stuðul sinn, og
+dragðu þá seinni frá þeirri fyrri.` or, worked backwards, `Settu þekktu gildin inn í
+ΔH°rxn = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og leystu jöfnuna fyrir óþekkta gildið.`
+- [ ] **Stig 3 and Varmamælingar, an entry that is not a number:** `Skrifaðu svarið sem tölu í
+kJ/mól, t.d. -123,4.` (the unit is the item's).
+- [ ] **Varmamælingar, a first wrong number that matches no slip of its problem:** one sentence
+      per topic (`varmiMethod` in `src/utils/slips.ts`), each restating the relation the teaching
+      page gives. The problems' own slips are from 2026-11-15 and unchanged.
+- [ ] **Varmamælingar, the line on its result screen** and the card's eyebrow `Æfing`.
+
+**Lögmál Hess: rulings**
+
+- [ ] **Stig 2 is a control that stays live, and it has a way past.** Only a combination that
+      builds the target is committed, so a puzzle may be checked any number of times and a wrong
+      check costs nothing. `Sleppa`, grey, appears after the first wrong check and goes to the
+      next puzzle; the one passed is not counted right, so the level still ends `N af 8 rétt`
+      rather than `Lokið`. Without it a student stuck on puzzle 3 could not reach the Born-Haber
+      puzzles, since the numbered row of puzzles is gone. Say if a stuck student should instead
+      be shown the solution, or if the level should end `Lokið`.
+- [ ] **The numbered rows are gone from Stig 1 and Stig 2.** Both levels are forward only, as the
+      standard's practice loop is. A teacher who wants one puzzle for the class now reaches
+      puzzle 7 by a wrong check and `Sleppa` six times.
+- [ ] **Stig 2's target line and the green on a card come only once the puzzle is solved.** After
+      a wrong check the staircase used to draw the `Markmið` line; now a wrong check shows the
+      summed equation and the sentence, and nothing of the target's ΔH that the strip does not
+      already print.
+- [ ] **Stig 1 keeps its tool on items 2 to 4:** `Snúa við` and `Margfalda með 1, 2, 3` change the
+      drawn equation and its ΔH until the answer is out. The item asks what the rule does, so the
+      tool can show the answer's number on items 2 and 3. It did before too; say if it should
+      wait until the answer is out, which would leave it for after the verdict only.
+- [ ] **Stig 1's first item has two options,** so it has no second try and a wrong pick prints the
+      answer at once, as the standard says. A third option would give it one.
+- [ ] **What left the menu:** the box `Hvað er lögmál Hess?` (its three sentences are on Stig 1's
+      teaching page) and the closing screen after the third level. Each level ends on its own
+      result, and the menu says `N af 3 stigum lokið`.
+- [ ] **Varmamælingar' count is on its card,** as the best run, and does not count toward the
+      three levels.
+- [ ] **Heat keeps its colours in the drawings** (red for heat given off, blue for heat taken up,
+      as the book draws them). Red and green left the options, the cards and the totals, where
+      they read as wrong and right.
+- [ ] **Stig 2 has a new layout on a laptop.** The cards with `Athuga` under them on the left; the
+      target, the staircase and the verdict on the right, in a column that follows the page. The
+      staircase is lower there (177 px on a 1366 by 768 screen, up to 260 on a taller one), the
+      running `Heildar-ΔH` is in its title row in place of a box of its own, and each step's ΔH
+      is written beside its riser. Until now the target sat above both columns, and choosing a
+      card pushed `Athuga` a screen down and the target off the top.
+- [ ] **The shared buttons are Icelandic in every language.** This game keeps its language
+      switcher, which changes Stig 3's titles, hints and explanations; `Athuga`, `Næsta`,
+      `Reyna aftur`, `Vísbending` and the verdict stay Icelandic, as in Oxun og afoxun above.
+
+**Lögmál Hess: hand checks**
+
+- [ ] Play two puzzles of Stig 2 and one item each of Stig 1, Stig 3 and Varmamælingar on a phone
+      and on a school laptop, once wrong and once right. In the browser checks at 1366 by 657
+      every item of Stig 1, Stig 3 and Varmamælingar and six of Stig 2's eight puzzles had its
+      start and `Athuga` on screen as it opened and its verdict with `Næsta` after a check;
+      Stig 2 was walked at 1440 by 789 and 1024 by 700 as well, with the same result.
+- [ ] **Stig 2's two Born-Haber puzzles on a laptop:** five cards are taller than the screen, so
+      `Athuga` is 100 to 220 px under it as the puzzle opens and the cards scroll. The target,
+      the staircase and the verdict stay in view beside them. Read the staircase there: five
+      steps, each ΔH beside its riser.
+- [ ] **On a phone Stig 1 and Stig 3 open one scroll above their action,** as they did before the
+      move: Stig 1 opens on the drawing with the options under the screen (a pick brings
+      `Athuga` up), Stig 3 on the equation and the table with the field under them.
+      Varmamælingar fits whole at 360 by 640, and Stig 2 keeps its target and `Athuga` pinned.
+- [ ] **Stig 2 on a phone, puzzles 3 and 6:** the target takes two lines there, the two pinned
+      bars together pass the 28 % of the screen they may take, and both let go. The target and
+      `Athuga` are then about 1 000 px apart, as before the move; after a check the verdict and
+      the row are still brought on screen.
+- [ ] With a screen reader, a wrong check in Stig 2: focus moves to the verdict and the summed
+      equation is read with it. On a laptop the action row follows the verdict in the tab order
+      though it is drawn under the cards.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched
