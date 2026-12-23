@@ -1,69 +1,43 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  FeedbackPanel,
+  HintButton,
+  PracticeActions,
+  PracticeFrame,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import {
   formatDecimal,
   parseStudentNumber,
   shuffleArray,
-  useArmedAfter,
-  useItemTop,
+  useArmedSince,
+  useIsWide,
   useRevealAfterCommit,
   useScreenTop,
 } from '@shared/utils';
 
+import { AnswerField, ToolButton } from './AnswerField';
 import { CalculationBreakdown } from './CalculationBreakdown';
 import { PeriodicTable } from './PeriodicTable';
-import { atomWord } from '../data/atomWords';
 import { COMPOUNDS, type Compound } from '../data/compounds';
-import { ELEMENTS } from '../data/elements';
+import { molarMassSlip } from '../utils/slips';
 
-/**
- * Given the student's guess, infer the most likely element-count mistake by
- * trying off-by-one perturbations on each element and reporting the closest
- * match. Returns null if no perturbation is clearly closer than the guess.
- */
-export function diagnoseMistake(userValue: number, compound: Compound): string | null {
-  const correct = compound.molarMass;
-  const guessError = Math.abs(userValue - correct);
-  let best: { atom: string; direction: 'extra' | 'missing'; residual: number } | null = null;
-
-  for (const el of compound.elements) {
-    const element = ELEMENTS.find((e) => e.symbol === el.symbol);
-    if (!element) continue;
-    // Student may have counted one extra of this element
-    const extra = correct + element.atomicMass;
-    // Student may have missed one of this element
-    const missing = correct - element.atomicMass;
-    const atom = atomWord(el.symbol);
-    const candidates = [
-      { value: extra, direction: 'extra' as const },
-      { value: missing, direction: 'missing' as const },
-    ];
-    for (const c of candidates) {
-      const residual = Math.abs(userValue - c.value);
-      if (residual < guessError * 0.4 && (best === null || residual < best.residual)) {
-        best = { atom, direction: c.direction, residual };
-      }
-    }
-  }
-
-  if (!best) return null;
-  if (best.direction === 'extra') {
-    return `Þú virðist hafa talið einu ${best.atom}i of mikið.`;
-  }
-  return `Þú virðist hafa gleymt einu ${best.atom}i.`;
-}
+export { diagnoseMistake } from '../utils/slips';
 
 function pickRandom<T>(arr: T[], n: number): T[] {
   return shuffleArray(arr).slice(0, n);
 }
 
 interface Level1Props {
+  /** The section's name, as its menu card shows it. */
+  title: string;
   onBack: () => void;
+  /** Called as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
-  onCorrectAnswer?: () => void;
-  onIncorrectAnswer?: () => void;
 }
 
 /** Pick 4 easy + 4 medium + 2 hard, shuffled */
@@ -83,7 +57,8 @@ function selectProblems(): Compound[] {
   return shuffleArray([...easy, ...medium, ...hard]);
 }
 
-function getTolerance(difficulty: Compound['difficulty']): number {
+/** How far from the molar mass an answer may be, in g/mól. Printed with each compound. */
+export function getTolerance(difficulty: Compound['difficulty']): number {
   if (difficulty === 'easy') return 0.5;
   if (difficulty === 'medium') return 1.0;
   return 2.0;
@@ -91,8 +66,19 @@ function getTolerance(difficulty: Compound['difficulty']): number {
 
 const TOTAL = 10;
 
+const DIFFICULTY_WORD: Record<Compound['difficulty'], string> = {
+  easy: 'Auðvelt',
+  medium: 'Miðlungs',
+  hard: 'Erfitt',
+};
+
 /** Shown when an answer cannot be read as a number; the example is the placeholder's. */
 export const UNREADABLE_ANSWER = 'Ógilt gildi. Skrifaðu tölu, t.d. 18,02';
+/** A molar mass of nothing or less is no answer to check: it is asked for again. */
+export const NOT_POSITIVE = 'Mólmassi er alltaf stærri en núll. Skrifaðu tölu, t.d. 18,02';
+
+/** The hint: masses to reckon with, for a student without the table open. */
+export const HINT = 'Algengir atómmassar: H≈1, C≈12, N≈14, O≈16, Na≈23, S≈32, Cl≈35,5, K≈39, Ca≈40';
 
 /**
  * Font size for the formula headline. At text-5xl the hydrates are wider than a
@@ -106,128 +92,102 @@ export function formulaSizeClass(formula: string): string {
   return 'text-5xl';
 }
 
-export function Level1({ onBack, onComplete }: Level1Props) {
-  // Teaching phase state
+const TEACH_BUTTON =
+  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+
+/**
+ * Stig 1: three teaching pages, then ten molar masses
+ * (`docs/game-ux-standard.md`, the practice loop).
+ *
+ * A wrong first try is told the mistake its number makes (`molarMassSlip`):
+ * the crystal water left out, a bracket's number skipped, one atom too many.
+ * It never gives the molar mass, and the worked sum waits until the answer is
+ * out: after a right answer, or a second wrong one. An entry that is no number
+ * is asked for again and is not a try.
+ */
+export function Level1({ title, onBack, onComplete }: Level1Props) {
   const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
   useEscapeKey(onBack, phase === 'teach');
   const [teachStep, setTeachStep] = useState(0);
 
-  // Practice phase state
   const [problems, setProblems] = useState<Compound[]>(selectProblems);
-  const [index, setIndex] = useState(0);
+  const run = usePracticeRun(TOTAL);
+  const { index, answered, done } = run;
+  const compound = problems[index];
+  const tolerance = getTolerance(compound.difficulty);
+  const longFormula = [...compound.formula].length >= 10;
+
   const [input, setInput] = useState('');
-  const [correctCount, setCorrectCount] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [diagnostic, setDiagnostic] = useState<string | null>(null);
+  // The number the verdict on screen is about.
+  const [given, setGiven] = useState<number | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showPeriodicTable, setShowPeriodicTable] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
+  const [retries, setRetries] = useState(0);
 
-  const compound = problems[index];
-
-  // Each screen swap — a teaching step, the practice, the results — starts at
-  // the top on a phone with its heading focused (the button that caused it has
-  // unmounted). The practice's start is the answer field, which it has always
-  // autofocused; a teaching step's is its own heading, not the level's.
+  const wide = useIsWide();
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  useScreenTop(`${phase}:${teachStep}:${done}`, {
-    focus: phase === 'teach' ? stepHeadingRef : inputRef,
-  });
-  // Each new compound brings the practice back under the top edge on a phone,
-  // and focus goes to the answer field (`data-item-start`), as its autofocus
-  // did.
-  const itemRef = useItemTop<HTMLDivElement>(index);
   const cardRef = useRef<HTMLDivElement>(null);
-  const answerRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After Athuga: the compound through Næsta if it fits, else the verdict at
-  // the top and the student reads down the breakdown to Næsta. Focus moves to
-  // the feedback, not to Næsta (design P3).
-  useRevealAfterCommit(answered, () => ({
-    bottom: nextRef.current,
-    tops: [cardRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // The hint opens below the toolbar: keep it on screen with the answer field,
-  // and focus it — the Vísbending button that opened it is gone.
-  useRevealAfterCommit(showHint && !answered, () => ({
-    bottom: hintRef.current,
-    tops: [answerRef.current, hintRef.current],
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  const tableButtonRef = useRef<HTMLDivElement>(null);
+
+  // Each page of the section (a teaching step, the practice, the result) opens
+  // at the top with its heading focused, at every width: the button that
+  // brought it has gone. A teaching step's heading is its own, not the bar's.
+  useScreenTop(`${phase}:${teachStep}:${done}`, {
+    anyWidth: true,
+    focus: phase === 'teach' ? stepHeadingRef : undefined,
+  });
+
+  // The hint button goes when it is pressed: focus moves to the hint, and a
+  // phone shows it with `Athuga` under it. Keyed on the hint alone, so it does
+  // not run again when `Reyna aftur` takes the verdict away.
+  useRevealAfterCommit(showHint, () => ({
+    bottom: cardRef.current?.querySelector('[data-practice-actions]') ?? null,
+    tops: [inputRef.current, hintRef.current],
     focus: hintRef.current,
   }));
-  // A press on Næsta within 400 ms of it appearing is dropped, so a double tap
-  // on Athuga cannot skip the feedback; the results buttons likewise.
-  const armed = useArmedAfter(400, `${index}:${answered}`);
-  const armedResults = useArmedAfter(400, done);
 
-  const handleSubmit = () => {
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(run.correctCount, TOTAL);
+  }, [done, run.correctCount]);
+
+  // `Reyna aftur` hands focus back to the field with the answer still in it:
+  // Enter there within 400 ms would check the same answer again.
+  const afterRetry = useArmedSince(400);
+
+  const check = () => {
+    if (answered || !input.trim()) return;
     const value = parseStudentNumber(input);
-    if (isNaN(value)) {
-      // Say so, as Stig 2 and 3 do. Returning silently left a student who
-      // typed `≈ 18` tapping Athuga with nothing happening at all.
-      setError(UNREADABLE_ANSWER);
+    if (Number.isNaN(value)) {
+      setAlert(UNREADABLE_ANSWER);
       return;
     }
-    setError('');
-    const tolerance = getTolerance(compound.difficulty);
-    const correct = Math.abs(value - compound.molarMass) <= tolerance;
-    setIsCorrect(correct);
-    setDiagnostic(correct ? null : diagnoseMistake(value, compound));
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setAnswered(true);
+    if (value <= 0) {
+      setAlert(NOT_POSITIVE);
+      return;
+    }
+    setAlert(null);
+    setGiven(value);
+    run.check(Math.abs(value - compound.molarMass) <= tolerance);
   };
 
-  const handleNext = () => {
-    if (index + 1 >= TOTAL) {
-      setDone(true);
-      return;
-    }
-    setIndex((prev) => prev + 1);
+  const clearItem = () => {
     setInput('');
-    setError('');
-    setAnswered(false);
-    setIsCorrect(false);
-    setDiagnostic(null);
+    setGiven(null);
+    setAlert(null);
     setShowHint(false);
   };
 
-  const handleRetry = () => {
-    setProblems(selectProblems());
-    setIndex(0);
-    setInput('');
-    setError('');
-    setCorrectCount(0);
-    setAnswered(false);
-    setIsCorrect(false);
-    setShowHint(false);
-    setDone(false);
-  };
-
-  // ==================== TEACHING PHASE ====================
+  // ==================== TEACHING ====================
   if (phase === 'teach') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4">
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
         <div className="max-w-lg mx-auto">
-          {/* On a phone the padding is tighter; the layout is unchanged. */}
-          <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3">
-            <div className="flex flex-wrap sm:flex-nowrap justify-between items-center">
-              <button
-                onClick={onBack}
-                className="text-warm-500 hover:text-warm-700 font-semibold text-sm whitespace-nowrap pointer-coarse:py-3 pointer-coarse:-my-3"
-              >
-                ← Til baka
-              </button>
-              <h1 className="order-last basis-full mt-1 sm:order-none sm:basis-auto sm:mt-0 text-lg font-bold text-warm-800">
-                Mólmassi — Hvernig reikna?
-              </h1>
-              <span className="text-sm text-warm-500">Kennsla</span>
-            </div>
-          </div>
+          <SectionBar title={title} onBack={onBack} />
 
           {/* Step 0: What is molar mass? */}
           {teachStep === 0 && (
@@ -251,11 +211,8 @@ export function Level1({ onBack, onComplete }: Level1Props) {
                 Til dæmis: Vatn (H₂O) hefur 2 vetnisatóm og 1 súrefnisatóm. Mólmassi vatns er massi
                 þessara atóma samanlagður.
               </p>
-              <button
-                onClick={() => setTeachStep(1)}
-                className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                Sjáum dæmi →
+              <button type="button" onClick={() => setTeachStep(1)} className={TEACH_BUTTON}>
+                Áfram
               </button>
             </div>
           )}
@@ -297,21 +254,18 @@ export function Level1({ onBack, onComplete }: Level1Props) {
                 </div>
               </div>
 
-              <div className="bg-green-50 border-2 border-green-300 p-4 rounded-lg text-center">
-                <p className="text-sm text-green-700 font-semibold">Heildarmólmassi:</p>
+              <div className="bg-teal-50 border-2 border-teal-300 p-4 rounded-lg text-center">
+                <p className="text-sm text-teal-700 font-semibold">Heildarmólmassi:</p>
                 {/* The sum of the two terms shown, to the fewest decimals among
                     them, as the CO₂ example below does. It said 18,015 — the
                     total with O at 15,999, not the 16,00 this screen uses. */}
-                <p className="text-2xl font-bold text-green-800">
+                <p className="text-2xl font-bold text-teal-800">
                   2,016 + 16,00 = <span className="text-3xl">18,02 g/mól</span>
                 </p>
               </div>
 
-              <button
-                onClick={() => setTeachStep(2)}
-                className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                Eitt dæmi til →
+              <button type="button" onClick={() => setTeachStep(2)} className={TEACH_BUTTON}>
+                Áfram
               </button>
             </div>
           )}
@@ -353,9 +307,9 @@ export function Level1({ onBack, onComplete }: Level1Props) {
                 </div>
               </div>
 
-              <div className="bg-green-50 border-2 border-green-300 p-4 rounded-lg text-center">
-                <p className="text-sm text-green-700 font-semibold">Heildarmólmassi:</p>
-                <p className="text-2xl font-bold text-green-800">
+              <div className="bg-teal-50 border-2 border-teal-300 p-4 rounded-lg text-center">
+                <p className="text-sm text-teal-700 font-semibold">Heildarmólmassi:</p>
+                <p className="text-2xl font-bold text-teal-800">
                   12,01 + 32,00 = <span className="text-3xl">44,01 g/mól</span>
                 </p>
               </div>
@@ -365,11 +319,8 @@ export function Level1({ onBack, onComplete }: Level1Props) {
                 saman.
               </div>
 
-              <button
-                onClick={() => setPhase('practice')}
-                className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold px-4 py-3 rounded-xl transition-colors"
-              >
-                Ég er tilbúin/n — byrja æfingar →
+              <button type="button" onClick={() => setPhase('practice')} className={TEACH_BUTTON}>
+                Byrja
               </button>
             </div>
           )}
@@ -378,247 +329,151 @@ export function Level1({ onBack, onComplete }: Level1Props) {
     );
   }
 
-  // ==================== SUMMARY SCREEN ====================
+  // ==================== RESULT ====================
   if (done) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 text-center space-y-6">
-          <h2 className="text-2xl font-bold text-warm-800">Niðurstöður</h2>
-          <p className="text-lg text-warm-700">
-            Þú svaraðir <span className="font-bold text-kvenno-orange">{correctCount}</span> af{' '}
-            <span className="font-bold">{TOTAL}</span> rétt
-          </p>
-          <div className="h-3 bg-warm-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-700"
-              style={{ width: `${(correctCount / TOTAL) * 100}%` }}
-            />
-          </div>
-          <div className="flex flex-col min-[360px]:flex-row gap-3">
-            <button
-              onClick={armedResults(handleRetry)}
-              className="flex-1 bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold py-3 rounded-xl transition-colors"
-            >
-              Reyna aftur
-            </button>
-            <button
-              onClick={armedResults(() => onComplete(correctCount, TOTAL))}
-              className="flex-1 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Ljúka stigi
-            </button>
-          </div>
-          <button
-            onClick={armedResults(onBack)}
-            className="text-warm-500 hover:text-warm-700 text-sm pointer-coarse:py-3 pointer-coarse:-my-3"
-          >
-            Til baka í valmynd
-          </button>
-        </div>
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
+        <ResultScreen
+          title={title}
+          correct={run.correctCount}
+          total={TOTAL}
+          onMenu={onBack}
+          onAgain={() => {
+            setProblems(selectProblems());
+            clearItem();
+            run.restart();
+          }}
+        />
       </div>
     );
   }
 
-  // ==================== PRACTICE PHASE ====================
+  // ==================== PRACTICE ====================
+  // The answer is out: after a right answer, or a second wrong one.
+  const known = run.isRight || run.showAnswer;
+  const explanation = !answered
+    ? ''
+    : known
+      ? `Mólmassi ${compound.nameGenitive} er ${formatDecimal(compound.molarMass, 3)} g/mól.`
+      : molarMassSlip(compound, given ?? 0, tolerance);
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4">
-      <div className="max-w-lg mx-auto phone-land:max-w-none">
-        {/* Header. On a phone: one row — Til baka, the title, n/10 — and a
-            thinner progress bar. */}
-        <div className="bg-white rounded-xl shadow-md p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3">
-          <div className="flex flex-wrap sm:flex-nowrap justify-between items-center phone:flex-nowrap phone:gap-3">
-            <button
-              onClick={onBack}
-              className="text-warm-500 hover:text-warm-700 font-semibold text-sm whitespace-nowrap pointer-coarse:py-3 pointer-coarse:-my-3 phone:shrink-0"
-            >
-              ← Til baka
-            </button>
-            <h1 className="order-last basis-full mt-1 sm:order-none sm:basis-auto sm:mt-0 text-lg font-bold text-warm-800 phone:order-none phone:basis-auto phone:mt-0 phone:flex-1 phone:min-w-0 phone:text-base">
-              Mólmassi – Stig 1
-            </h1>
-            <span className="text-sm font-semibold text-warm-600 phone:shrink-0">
-              {index + 1}/{TOTAL}
-            </span>
-          </div>
-          <div className="mt-3 h-2 bg-warm-200 rounded-full overflow-hidden phone:mt-2 phone:h-1.5">
-            <div
-              className="h-full bg-kvenno-orange transition-all duration-500"
-              style={{ width: `${((index + 1) / TOTAL) * 100}%` }}
-            />
-          </div>
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
+      <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg phone-land:max-w-none'}`}>
+        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total: TOTAL }} />
 
-        {/* On a phone on its side: the method and the compound on the left, the
-            answer and its feedback on the right. The two groups are plain
-            blocks, so nothing moves anywhere else. */}
-        <div
-          ref={itemRef}
-          className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-3 phone-land:items-start"
-        >
-          <div>
-            {/* Method reminder */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-sm text-blue-800 phone:py-2 phone:mb-3">
-              <strong>Aðferð:</strong> Telja atóm → fletta upp atómmassa → margfalda → leggja saman
-            </div>
-
-            {/* Compound card */}
-            <div
-              ref={cardRef}
-              id="molmassi-compound"
-              className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 text-center phone:p-3 phone:mb-3"
-              key={index}
-            >
-              <p className="text-sm text-warm-500 mb-1">Reiknaðu mólmassa:</p>
-              {/* On a phone on its side the card has half the width, where the
-                  longest formulas at text-5xl split mid-formula, as they did on
-                  a narrow phone. */}
-              <div
-                className={`${formulaSizeClass(compound.formula)} ${[...compound.formula].length >= 10 ? 'phone-land:text-4xl' : ''} font-bold text-warm-800 mb-2 phone:mb-1`}
-              >
-                {compound.formula}
-              </div>
-              <p className="text-warm-600">{compound.name}</p>
-              <span
-                className={`inline-block mt-2 phone:mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                  compound.difficulty === 'easy'
-                    ? 'bg-green-100 text-green-700'
-                    : compound.difficulty === 'medium'
-                      ? 'bg-yellow-100 text-yellow-700'
-                      : 'bg-red-100 text-red-700'
-                }`}
-              >
-                {compound.difficulty === 'easy'
-                  ? 'Auðvelt'
-                  : compound.difficulty === 'medium'
-                    ? 'Miðlungs'
-                    : 'Erfitt'}{' '}
-                (±{formatDecimal(getTolerance(compound.difficulty))} g/mól)
-              </span>
-            </div>
-          </div>
-
-          <div>
-            {/* Input area */}
-            {!answered && (
-              <div
-                ref={answerRef}
-                className="bg-white rounded-xl shadow-md p-4 mb-4 phone:p-3 phone:mb-3"
-              >
-                <label className="block text-sm font-medium text-warm-700 mb-2 phone:mb-1">
-                  Svar (g/mól):
-                </label>
-                <div className="flex gap-3">
-                  <input
-                    ref={inputRef}
-                    data-item-start
-                    type="text"
-                    inputMode="decimal"
-                    enterKeyHint="done"
-                    value={input}
-                    onChange={(e) => {
-                      setInput(e.target.value);
-                      setError('');
-                    }}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-                    placeholder="t.d. 18,02"
-                    autoComplete="off"
-                    aria-invalid={error ? true : undefined}
-                    className={`flex-1 px-4 py-3 border-2 ${error ? 'border-red-400' : 'border-warm-300 focus:border-kvenno-orange'} rounded-xl focus:outline-none text-lg font-mono phone:min-w-0 phone:px-3`}
-                    autoFocus
-                  />
-                  <button
-                    key="check"
-                    onClick={handleSubmit}
-                    disabled={!input.trim()}
-                    className="bg-kvenno-orange hover:bg-kvenno-orange-600 disabled:opacity-40 text-white font-bold px-6 py-3 rounded-xl transition-colors phone:shrink-0 phone:px-4"
-                  >
-                    Athuga
-                  </button>
-                </div>
-                {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
-              </div>
-            )}
-
-            {/* Toolbar: periodic table + hint */}
-            {!answered && (
-              <div className="flex gap-3 mb-4 phone:mb-3">
-                <button
-                  onClick={() => setShowPeriodicTable(true)}
-                  className="flex-1 px-4 py-2.5 pointer-coarse:min-h-11 rounded-xl text-sm font-semibold bg-purple-100 text-purple-700 hover:bg-purple-200 transition-colors"
-                >
-                  Lotukerfið
-                </button>
-                {!showHint && (
-                  <button
-                    onClick={() => setShowHint(true)}
-                    className="flex-1 px-4 py-2.5 pointer-coarse:min-h-11 rounded-xl text-sm font-semibold bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition-colors"
-                  >
-                    Vísbending
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Hint */}
-            {showHint && !answered && (
-              <div
-                ref={hintRef}
-                className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mb-4 text-sm text-yellow-800 phone:p-3 phone:mb-3"
-              >
-                <span className="font-bold">Vísbending:</span> Algengir atómmassar – H≈1, C≈12,
-                N≈14, O≈16, Na≈23, S≈32, Cl≈35,5, K≈39, Ca≈40
-              </div>
-            )}
-
-            {/* Feedback + breakdown */}
-            {answered && (
-              <div className="space-y-4 mb-4 phone:space-y-2 phone:mb-3">
-                {/* The verdict and the breakdown: the region focus moves to after
-                    Athuga. FeedbackPanel keeps its own role="alert". */}
+        <div ref={cardRef} className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
+          <PracticeFrame
+            itemKey={String(index)}
+            answered={answered}
+            retries={retries}
+            retryFocus={() => inputRef.current}
+            prompt={
+              <div className="space-y-3 phone:space-y-2">
+                <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 phone:py-2">
+                  <strong>Aðferð:</strong> Telja atóm → fletta upp atómmassa → margfalda → leggja
+                  saman
+                </p>
                 <div
-                  ref={feedbackRef}
-                  tabIndex={-1}
-                  role="group"
-                  className="space-y-4 phone:space-y-2"
+                  id="molmassi-compound"
+                  className="rounded-xl bg-warm-100 p-4 text-center sm:p-6 phone:p-3"
                 >
+                  <p className="mb-1 text-sm text-warm-600">Reiknaðu mólmassa:</p>
+                  {/* On a phone on its side, and beside the answer on a laptop,
+                      the card has half the width, where the longest formulas at
+                      text-5xl split mid-formula. */}
+                  <div
+                    className={`${
+                      !longFormula
+                        ? formulaSizeClass(compound.formula)
+                        : wide
+                          ? 'text-4xl'
+                          : `${formulaSizeClass(compound.formula)} phone-land:text-4xl`
+                    } mb-2 font-bold text-warm-800 phone:mb-1`}
+                  >
+                    {compound.formula}
+                  </div>
+                  <p className="text-warm-700">{compound.name}</p>
+                  {/* How close the answer must be. Grey: green and red are a verdict's. */}
+                  <span className="mt-2 inline-block rounded-full border border-warm-300 bg-white px-2 py-0.5 text-xs font-medium text-warm-700 phone:mt-1">
+                    {DIFFICULTY_WORD[compound.difficulty]} (±{formatDecimal(tolerance)} g/mól)
+                  </span>
+                </div>
+              </div>
+            }
+            control={
+              <AnswerField
+                id="molmassi-l1-answer"
+                unit="g/mól"
+                value={input}
+                onChange={(value) => {
+                  setInput(value);
+                  setAlert(null);
+                }}
+                onEnter={afterRetry.guard(check)}
+                inputRef={inputRef}
+                inputMode="decimal"
+                placeholder="t.d. 18,02"
+                readOnly={answered}
+                alert={alert}
+              >
+                {showHint && (
+                  <p
+                    ref={hintRef}
+                    role="note"
+                    tabIndex={-1}
+                    className="rounded-xl border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
+                  >
+                    {HINT}
+                  </p>
+                )}
+                <div ref={tableButtonRef}>
+                  <ToolButton onClick={() => setShowPeriodicTable(true)}>Lotukerfið</ToolButton>
+                </div>
+              </AnswerField>
+            }
+            verdict={
+              answered ? (
+                <div className="space-y-3 phone:space-y-2">
                   <FeedbackPanel
-                    feedback={{
-                      isCorrect,
-                      explanation: isCorrect
-                        ? `Rétt! Mólmassi ${compound.nameGenitive} er ${formatDecimal(compound.molarMass, 3)} g/mól.`
-                        : `Rangt. Rétt svar er ${formatDecimal(compound.molarMass, 3)} g/mól. Sjáðu útreikninginn hér að neðan.`,
-                    }}
+                    key={`${index}-${run.attempts}`}
+                    feedback={{ isCorrect: run.isRight, explanation }}
                     config={{ showExplanation: true }}
                   />
-
-                  {diagnostic && !isCorrect && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
-                      <span className="font-bold">Líklegast voru mistökin: </span>
-                      {diagnostic}
-                    </div>
-                  )}
-
-                  <CalculationBreakdown compound={compound} />
+                  {/* The worked sum states the molar mass, so it comes with it. */}
+                  {known && <CalculationBreakdown compound={compound} />}
                 </div>
-
-                <button
-                  key="next"
-                  ref={nextRef}
-                  onClick={armed(handleNext)}
-                  className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors"
-                >
-                  {index + 1 < TOTAL ? 'Næsta dæmi →' : 'Sjá niðurstöður →'}
-                </button>
-              </div>
-            )}
-          </div>
+              ) : null
+            }
+            actions={
+              <PracticeActions
+                run={run}
+                onCheck={check}
+                onRetry={() => {
+                  afterRetry.mark();
+                  run.retry();
+                  setRetries((n) => n + 1);
+                }}
+                onNext={() => {
+                  clearItem();
+                  run.next();
+                }}
+                canCheck={input.trim() !== ''}
+                secondary={showHint ? undefined : <HintButton onClick={() => setShowHint(true)} />}
+              />
+            }
+          />
         </div>
       </div>
 
-      {/* Periodic table modal */}
+      {/* The table is the game's own tool: it opens over the page and closes
+          back to the button that opened it. */}
       {showPeriodicTable && (
         <PeriodicTable
-          onClose={() => setShowPeriodicTable(false)}
+          onClose={() => {
+            setShowPeriodicTable(false);
+            tableButtonRef.current?.querySelector('button')?.focus();
+          }}
           showApproximate={true}
           highlightElements={compound.elements.map((e) => e.symbol)}
         />

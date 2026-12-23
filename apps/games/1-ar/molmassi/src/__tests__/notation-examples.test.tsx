@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
+import { TITLES, check, entryAlert, field, next, setup, write } from './play';
 import {
   Level2,
+  NOTATION_HELP as HELP_2,
   answerInputMode,
   generateAllProblems,
   unreadableAnswerMessage,
 } from '../components/Level2';
-import { Level3, buildProblem, DESCRIPTORS } from '../components/Level3';
+import {
+  Level3,
+  NOTATION_HELP as HELP_3,
+  PLACEHOLDER,
+  UNREADABLE_ANSWER,
+  buildProblem,
+  DESCRIPTORS,
+} from '../components/Level3';
 import { parseScientificAnswer } from '../utils/parseAnswer';
 
 /**
@@ -23,11 +31,11 @@ import { parseScientificAnswer } from '../utils/parseAnswer';
  * student who typed the example was graded correct. Both levels grade at 5 %,
  * so an example within 5 % of a key is that key.
  *
- * Queries are scoped to the rendered container (the repo runs `retry: 2`).
+ * What is on screen is what is checked: the field's placeholder, the help line
+ * under it and the line that asks again for an entry that cannot be read.
  */
 
-afterEach(cleanup);
-clockPastNextGuard();
+setup();
 
 /** Every number written in a line of help text, as the grader reads it. */
 function examplesIn(text: string): number[] {
@@ -45,16 +53,15 @@ function withinFivePercent(value: number, key: number): boolean {
 
 describe('Stig 3', () => {
   it('shows no example that is the answer to one of its problems', () => {
-    const { container } = render(<Level3 onBack={vi.fn()} onComplete={vi.fn()} />);
-    const ui = within(container);
+    render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={vi.fn()} />);
 
-    const field = ui.getByRole('textbox');
-    const help = ui.getByText(/Hægt að nota vísisrithátt/).textContent ?? '';
-    fireEvent.change(field, { target: { value: 'abc' } });
-    fireEvent.click(ui.getByRole('button', { name: 'Svara' }));
-    const error = ui.getByText(/Ógilt gildi/).textContent ?? '';
+    expect(field().getAttribute('placeholder')).toBe(PLACEHOLDER);
+    expect(screen.getByText(HELP_3)).toBeTruthy();
+    write('abc');
+    check();
+    expect(entryAlert()).toBe(UNREADABLE_ANSWER);
 
-    const examples = [field.getAttribute('placeholder') ?? '', help, error].flatMap(examplesIn);
+    const examples = [PLACEHOLDER, HELP_3, UNREADABLE_ANSWER].flatMap(examplesIn);
     expect(examples.length).toBeGreaterThan(0);
 
     for (const d of DESCRIPTORS) {
@@ -68,18 +75,24 @@ describe('Stig 3', () => {
 
 describe('Stig 2', () => {
   it('shows no notation example that a molecule or atom count could equal', () => {
-    // The help line and the full-keyboard error are only shown on the
-    // Avogadro-scale questions; the third problem of a run is always one.
-    const { container } = render(<Level2 onBack={vi.fn()} onComplete={vi.fn()} initialProgress />);
-    const ui = within(container);
+    // The help line, the placeholder and the full-keyboard message are only
+    // shown on the Avogadro-scale questions; the third problem of a run is
+    // always one.
+    render(<Level2 title={TITLES[2]} onBack={vi.fn()} onComplete={vi.fn()} initialProgress />);
     for (let i = 0; i < 2; i++) {
-      fireEvent.change(ui.getByRole('textbox'), { target: { value: '1' } });
-      fireEvent.click(ui.getByRole('button', { name: 'Svara' }));
-      fireEvent.click(ui.getByRole('button', { name: /Næsta/ }));
+      expect(screen.queryByText(HELP_2)).toBeNull();
+      write('0,000001');
+      check();
+      next();
     }
-    const help = ui.getByText(/Hægt að nota vísisrithátt/).textContent ?? '';
+    expect(screen.getByText(HELP_2)).toBeTruthy();
+    const placeholder = field().getAttribute('placeholder') ?? '';
+    expect(placeholder).not.toBe('');
+    write('abc');
+    check();
+    expect(entryAlert()).toBe(unreadableAnswerMessage('text'));
 
-    const examples = [help, unreadableAnswerMessage('text')].flatMap(examplesIn);
+    const examples = [placeholder, HELP_2, unreadableAnswerMessage('text')].flatMap(examplesIn);
     expect(examples.length).toBeGreaterThan(0);
 
     for (let run = 0; run < 300; run++) {

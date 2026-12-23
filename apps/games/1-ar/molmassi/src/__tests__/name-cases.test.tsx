@@ -1,8 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { render } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
+import {
+  TITLES,
+  check,
+  compound1,
+  next,
+  setup,
+  startLevel1,
+  verdictText,
+  write,
+  written,
+} from './play';
 import { Level1 } from '../components/Level1';
 import { generateProblem, type ConvType } from '../components/Level2';
 import { buildProblem, DESCRIPTORS } from '../components/Level3';
@@ -26,8 +36,7 @@ import { ELEMENTS } from '../data/elements';
  * `3-ar/syrufastinn` set for its acid names.
  */
 
-afterEach(cleanup);
-clockPastNextGuard();
+setup();
 
 const ALL_TYPES: ConvType[] = [
   'mass_to_moles',
@@ -128,49 +137,25 @@ describe('the atom words', () => {
   });
 });
 
-/** Walk Stig 1's three teaching screens and land on the first problem. */
-function startPractice() {
-  const rendered = render(<Level1 onBack={vi.fn()} onComplete={vi.fn()} />);
-  const ui = within(rendered.container);
-  fireEvent.click(ui.getByRole('button', { name: /Sjáum dæmi/ }));
-  fireEvent.click(ui.getByRole('button', { name: /Eitt dæmi til/ }));
-  fireEvent.click(ui.getByRole('button', { name: /byrja æfingar/ }));
-  return { ui, ...rendered };
-}
-
-/** The compound whose formula is in the headline right now. */
-function shownCompound(container: HTMLElement) {
-  const formulas = new Set(COMPOUNDS.map((c) => c.formula));
-  const headline = Array.from(container.querySelectorAll('div')).find((el) =>
-    formulas.has(el.textContent?.trim() ?? '')
-  );
-  return byFormula(headline!.textContent!.trim());
-}
-
-function answer(ui: ReturnType<typeof within>, value: number) {
-  fireEvent.change(ui.getByRole('textbox'), { target: { value: String(value) } });
-  fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-}
-
 describe('Stig 1 feedback', () => {
   it('names one atom too many with the compound word, and a right answer in the genitive', () => {
-    const { ui, container } = startPractice();
+    render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={vi.fn()} />);
+    startLevel1();
 
     // One atom of the heaviest element too many — heavy enough to be outside
-    // every tolerance — and the diagnosis must name it.
-    const first = shownCompound(container);
+    // every tolerance — and the first verdict must name it.
+    const first = compound1();
     const massOf = (symbol: string) => ELEMENTS.find((e) => e.symbol === symbol)!.atomicMass;
     const symbol = first.elements.map((e) => e.symbol).sort((a, b) => massOf(b) - massOf(a))[0];
-    answer(ui, first.molarMass + massOf(symbol));
-    expect(container.textContent).toContain(
-      `Þú virðist hafa talið einu ${atomWord(symbol)}i of mikið.`
-    );
-    expect(container.textContent).toContain('Líklegast voru mistökin:');
+    write(written(first.molarMass + massOf(symbol)));
+    check();
+    expect(verdictText()).toContain(`Þú virðist hafa talið einu ${atomWord(symbol)}i of mikið.`);
 
-    fireEvent.click(ui.getByRole('button', { name: /Næsta dæmi/ }));
+    next();
 
-    const second = shownCompound(container);
-    answer(ui, second.molarMass);
-    expect(container.textContent).toContain(`Mólmassi ${second.nameGenitive} er`);
+    const second = compound1();
+    write(written(second.molarMass));
+    check();
+    expect(verdictText()).toContain(`Mólmassi ${second.nameGenitive} er`);
   });
 });

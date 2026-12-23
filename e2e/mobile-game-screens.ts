@@ -229,6 +229,81 @@ const MOLVOG_TWO_MOLES: ScreenStep[] = [
   { clickRole: ['radio', 'Súkrósi'] },
   ...molvogWeigh('342,3'),
 ];
+/**
+ * Stig 1 to 3 of the same game: a number typed into the level's one field. No
+ * molar mass reaches 5000 g/mól, and no amount here is 99999 of its unit, so
+ * both are wrong on every item. A wrong first try offers `Reyna aftur` beside
+ * `Næsta`; the answer comes with the second.
+ */
+const MOL_FIELD = { 1: '#molmassi-l1-answer', 2: '#molmassi-l2-answer', 3: '#molmassi-l3-answer' };
+const MOL_WRONG = { 1: '5000', 2: '99999', 3: '99999' };
+/**
+ * What the answer is typed from. In Stig 2 that is the question: the card of
+ * conversion factors stands above it, so the question is against the field.
+ */
+const MOL_DATA = { 1: '[data-item-start]', 2: '#molmassi-l2-question', 3: '[data-item-start]' };
+type MolLevel = 1 | 2 | 3;
+const MOL_OPEN: Record<MolLevel, ScreenStep[]> = {
+  // Three teaching pages, then the ten.
+  1: [
+    { css: '[data-level-card="1"]' },
+    { clickRole: ['button', 'Áfram'] },
+    { clickRole: ['button', 'Áfram'] },
+    { clickRole: ['button', 'Byrja'] },
+  ],
+  // One teaching page the first time in.
+  2: [{ css: '[data-level-card="2"]' }, { clickRole: ['button', 'Byrja'] }],
+  3: [{ css: '[data-level-card="3"]' }],
+};
+const molWrong = (level: MolLevel): ScreenStep[] => [
+  { fill: [MOL_FIELD[level], MOL_WRONG[level]] },
+  { clickRole: ['button', 'Athuga'] },
+];
+/** Wrong twice: the answer and the worked solution are out. */
+const molWrongTwice = (level: MolLevel): ScreenStep[] => [
+  ...molWrong(level),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  // The field keeps what was typed, and Athuga waits 400 ms after Reyna aftur.
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+];
+/** Past `items` items, each answered wrong once and left with Næsta. */
+const molPast = (level: MolLevel, items: number): ScreenStep[] =>
+  Array.from({ length: items }, (): ScreenStep[] => [
+    ...molWrong(level),
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+    // Athuga waits 400 ms after Næsta.
+    WAIT_GUARD,
+  ]).flat();
+/** The whole run, to the result screen. */
+const molToResult = (level: MolLevel, items: number): ScreenStep[] => [
+  ...MOL_OPEN[level],
+  ...molPast(level, items - 1),
+  ...molWrong(level),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+const molLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ fill: [MOL_FIELD[level], MOL_WRONG[level]] }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: MOL_DATA[level] }, { css: MOL_FIELD[level] }]],
+  viewports,
+  typed: true,
+});
+/** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
+const molRetryLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => ({
+  ...molLoop(level, viewports),
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, WAIT_GUARD],
+    next: { role: 'button', name: 'Næsta' },
+  },
+});
 
 /**
  * Sýrufastinn (`3-ar/syrufastinn`): the steps that carry a path through Kanna's
@@ -1529,241 +1604,147 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — kennsla',
       steps: [
-        {
-          click: 'Stig 1: Mólmassi',
-        },
-        {
-          click: 'Sjáum dæmi',
-        },
-        {
-          click: 'Eitt dæmi til',
-        },
+        { css: '[data-level-card="1"]' },
+        { clickRole: ['button', 'Áfram'] },
+        { clickRole: ['button', 'Áfram'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 1 — leikur',
-      steps: [
-        {
-          click: 'Stig 1: Mólmassi',
-        },
-        {
-          click: 'Sjáum dæmi',
-        },
-        {
-          click: 'Eitt dæmi til',
-        },
-        {
-          click: 'byrja æfingar',
-        },
-      ],
-      loop: {
-        prompt: { css: '#molmassi-compound' },
-        action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['input[placeholder="t.d. 18,02"]', '1'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta dæmi' },
-        together: [[{ css: '#molmassi-compound' }, { css: 'input[placeholder="t.d. 18,02"]' }]],
-        // On its side the phone shows the verdict at the top of the answer
-        // column and the student reads down the breakdown to Næsta (a §5
-        // landscape residual); the "stays usable" check still runs there.
-        viewports: ['android', 'iphone', 'se'],
-        typed: true,
-      },
+      name: 'Stig 1 — dæmi',
+      steps: [...MOL_OPEN[1], SETTLE],
+      loop: molLoop(1, ['android', 'iphone', 'se', 'landscape']),
+    },
+    {
+      // A wrong first try is told the mistake its number makes and keeps the
+      // molar mass back; the second prints it with the worked sum, read in full.
+      name: 'Stig 1 — reyna aftur',
+      steps: [...MOL_OPEN[1], SETTLE],
+      loop: molRetryLoop(1, ['android', 'iphone']),
     },
     {
       name: 'Stig 1 — dæmi með vísbendingu',
+      steps: [...MOL_OPEN[1], { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Stig 1 — ógilt svar',
       steps: [
-        {
-          click: 'Stig 1: Mólmassi',
-        },
-        {
-          click: 'Sjáum dæmi',
-        },
-        {
-          click: 'Eitt dæmi til',
-        },
-        {
-          click: 'byrja æfingar',
-        },
-        {
-          click: 'Vísbending',
-        },
+        ...MOL_OPEN[1],
+        { fill: [MOL_FIELD[1], 'abc'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 1 — endurgjöf og útreikningur',
-      steps: [
-        {
-          click: 'Stig 1: Mólmassi',
-        },
-        {
-          click: 'Sjáum dæmi',
-        },
-        {
-          click: 'Eitt dæmi til',
-        },
-        {
-          click: 'byrja æfingar',
-        },
-        {
-          fill: ['input[placeholder="t.d. 18,02"]', '1'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-      ],
+      name: 'Stig 1 — endurgjöf',
+      steps: [...MOL_OPEN[1], ...molWrong(1), SETTLE],
+    },
+    {
+      name: 'Stig 1 — svarið sýnt og útreikningur',
+      steps: [...MOL_OPEN[1], ...molWrongTwice(1), SETTLE],
     },
     {
       name: 'Stig 1 — lotukerfið, frumefni valið',
       steps: [
-        {
-          click: 'Stig 1: Mólmassi',
-        },
-        {
-          click: 'Sjáum dæmi',
-        },
-        {
-          click: 'Eitt dæmi til',
-        },
-        {
-          click: 'byrja æfingar',
-        },
-        {
-          clickRole: ['button', 'Lotukerfið'],
-        },
-        {
-          css: '[role=dialog] .aspect-square button',
-        },
+        ...MOL_OPEN[1],
+        { clickRole: ['button', 'Lotukerfið'] },
+        { css: '[role=dialog] .aspect-square button' },
       ],
     },
     {
       name: 'Stig 1 — lotukerfið, listi',
-      steps: [
-        {
-          click: 'Stig 1: Mólmassi',
-        },
-        {
-          click: 'Sjáum dæmi',
-        },
-        {
-          click: 'Eitt dæmi til',
-        },
-        {
-          click: 'byrja æfingar',
-        },
-        {
-          clickRole: ['button', 'Lotukerfið'],
-        },
-        {
-          click: 'Listi',
-        },
-      ],
+      steps: [...MOL_OPEN[1], { clickRole: ['button', 'Lotukerfið'] }, { click: 'Listi' }],
+    },
+    {
+      name: 'Stig 1 — niðurstaða',
+      steps: [...molToResult(1, 10), SETTLE],
     },
     {
       name: 'Stig 2 — kennsla',
-      steps: [
-        {
-          click: 'Stig 2: Mól-umbreytingar',
-        },
-      ],
+      steps: [{ css: '[data-level-card="2"]' }, SETTLE],
     },
     {
+      // The first problem of a run is always grams to moles.
       name: 'Stig 2 — dæmi',
+      steps: [...MOL_OPEN[2], SETTLE],
+      loop: molLoop(2, ['android', 'iphone', 'se', 'landscape']),
+    },
+    {
+      name: 'Stig 2 — reyna aftur',
+      steps: [...MOL_OPEN[2], SETTLE],
+      loop: molRetryLoop(2, ['android', 'iphone']),
+    },
+    {
+      // The third is always a count of particles: the full keyboard, and a
+      // line under the field on how to write a power of ten.
+      name: 'Stig 2 — fjöldi einda',
+      steps: [...MOL_OPEN[2], ...molPast(2, 2), SETTLE],
+      loop: molLoop(2, ['android', 'iphone', 'se']),
+    },
+    {
+      name: 'Stig 2 — ógilt svar',
       steps: [
-        {
-          click: 'Stig 2: Mól-umbreytingar',
-        },
-        {
-          click: 'Byrja æfingar',
-        },
+        ...MOL_OPEN[2],
+        { fill: [MOL_FIELD[2], '3,5 × 10'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
-      loop: {
-        prompt: { css: '#molmassi-l2-question' },
-        action: { role: 'button', name: 'Svara' },
-        answer: [{ fill: ['input[placeholder="Svar..."]', '99999'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta dæmi' },
-        together: [[{ css: '#molmassi-l2-question' }, { css: 'input[placeholder="Svar..."]' }]],
-        // On its side the phone shows the verdict at the top of the question
-        // column and Næsta one short scroll below the worked solution (a §5
-        // landscape residual); the "stays usable" check still runs there.
-        viewports: ['android', 'iphone', 'se'],
-        typed: true,
-        collapsedWhy: true,
-      },
     },
     {
       name: 'Stig 2 — endurgjöf',
+      steps: [...MOL_OPEN[2], ...molWrong(2), SETTLE],
+    },
+    {
+      name: 'Stig 2 — svarið sýnt og útreikningur',
+      steps: [...MOL_OPEN[2], ...molWrongTwice(2), SETTLE],
+    },
+    {
+      name: 'Stig 2 — niðurstaða',
+      steps: [...molToResult(2, 10), SETTLE],
+    },
+    {
+      name: 'Stig 3 — dæmi',
+      steps: [...MOL_OPEN[3], SETTLE],
+      loop: molLoop(3, ['android', 'iphone', 'se', 'landscape']),
+    },
+    {
+      name: 'Stig 3 — reyna aftur',
+      steps: [...MOL_OPEN[3], SETTLE],
+      loop: molRetryLoop(3, ['android', 'iphone']),
+    },
+    {
+      name: 'Stig 3 — ógilt svar',
       steps: [
-        {
-          click: 'Stig 2: Mól-umbreytingar',
-        },
-        {
-          click: 'Byrja æfingar',
-        },
-        {
-          fill: ['input[placeholder="Svar..."]', '99999'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
+        ...MOL_OPEN[3],
+        { fill: [MOL_FIELD[3], 'abc'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
     {
-      name: 'Stig 3 — leikur',
-      steps: [
-        {
-          click: 'Stig 3: Samþætt æfing',
-        },
-      ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Svara' },
-        answer: [{ fill: ['input[placeholder^="t.d. 2,5e20"]', '99999'] }],
-        verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta' },
-        together: [[{ css: '[data-item-start]' }, { css: 'input[placeholder^="t.d. 2,5e20"]' }]],
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        typed: true,
-      },
+      name: 'Stig 3 — endurgjöf',
+      steps: [...MOL_OPEN[3], ...molWrong(3), SETTLE],
     },
     {
-      name: 'Stig 3 — dæmi, ógilt svar',
-      steps: [
-        {
-          click: 'Stig 3: Samþætt æfing',
-        },
-        {
-          fill: ['input[placeholder^="t.d. 2,5e20"]', 'abc'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
-      ],
-    },
-    {
-      name: 'Stig 3 — endurgjöf og lausnarleið',
-      steps: [
-        {
-          click: 'Stig 3: Samþætt æfing',
-        },
-        {
-          fill: ['input[placeholder^="t.d. 2,5e20"]', '99999'],
-        },
-        {
-          clickRole: ['button', 'Svara'],
-        },
-      ],
+      name: 'Stig 3 — svarið sýnt og lausnarleið',
+      steps: [...MOL_OPEN[3], ...molWrongTwice(3), SETTLE],
     },
     {
       name: 'Stig 3 — lotukerfið',
+      steps: [...MOL_OPEN[3], { clickRole: ['button', 'Lotukerfið'] }],
+    },
+    {
+      name: 'Stig 3 — niðurstaða',
+      steps: [...molToResult(3, 8), SETTLE],
+    },
+    {
+      // The level's card shows its count once its result screen has opened.
+      name: 'Valmynd eftir Stig 3 (0 af 8 rétt)',
       steps: [
-        {
-          click: 'Stig 3: Samþætt æfing',
-        },
-        {
-          clickRole: ['button', 'Lotukerfið'],
-        },
+        ...molToResult(3, 8),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        SETTLE,
       ],
     },
   ],

@@ -2090,6 +2090,106 @@ _Hand checks_
       name field, or the name being built. In Stig 3 a part pressed in the tray hands focus to the
       next part, and the last one to the name being built.
 
+**Mólhugtakið**
+
+The three levels, Stig 1 to 3. Kanna is C36.
+
+_Wording to read_
+
+- [ ] **Stig 1, a wrong first try**, worked out from the number given (`src/utils/slips.ts`). A
+      formula read wrongly: `Þú virðist hafa sleppt kristalvatninu. Punkturinn í formúlunni þýðir
+að vatnið telst með.`, `Þú virðist hafa talið kristalvatnið einu sinni. Talan fyrir framan H₂O
+segir hve margar vatnssameindir fylgja.`, `Þú virðist hafa sleppt tölunni á eftir sviganum. Hún
+margfaldar allt sem er inni í sviganum.`, `Þú virðist hafa lagt atómmassana saman án þess að
+margfalda með fjölda atóma. Litla talan á eftir tákninu segir hve mörg atómin eru.` and `Þú
+virðist hafa notað sætistölur frumefnanna. Mólmassinn er lagður saman úr atómmössunum.` One
+      atom out, as before: `Þú virðist hafa talið einu súrefnisatómi of mikið.` and `Þú virðist
+hafa gleymt einu vetnisatómi.` A near miss: `Svarið er nálægt en utan vikmarkanna, sem eru
+±0,5 g/mól. Farðu yfir atómmassana sem þú notaðir og samlagninguna.` Anything else gets the
+      method: `Teldu atómin af hverju frumefni, flettu upp atómmassa þeirra, margfaldaðu og leggðu
+saman.` Once the answer is out: `Mólmassi vatns er 18,015 g/mól.`
+- [ ] **Stig 1, an entry that is not a molar mass:** `Ógilt gildi. Skrifaðu tölu, t.d. 18,02` (as
+      before) and, for zero or less, `Mólmassi er alltaf stærri en núll. Skrifaðu tölu, t.d. 18,02`.
+- [ ] **Stig 2, a wrong first try**, two or three sentences for each of the seven kinds of
+      conversion (`slips` on each problem in `Level2.tsx`). A factor the wrong way up: `Þú virðist
+hafa margfaldað með mólmassanum. Einingin g á að styttast út, svo hún þarf að vera í nefnara
+stuðulsins.`, `Þú virðist hafa deilt með tölu Avogadros. Einingin mól á að styttast út, svo hún
+þarf að vera í nefnara stuðulsins.` The wrong factor: `Þú virðist hafa notað tölu Avogadros.
+Spurt er um massa, og hann fæst með mólmassanum.`, `Þú virðist hafa notað mólmassann. Spurt er
+um rúmmál gass, og það fæst með mólrúmmáli þess.` Atoms of one element: `Þú virðist hafa
+reiknað fjölda sameinda. Spurt er um atóm eins frumefnis, og formúlan segir hve mörg þau eru í
+hverri sameind.` and `Þú virðist hafa reiknað mól af atómunum. Spurt er um fjölda atóma, svo
+skrefið með tölu Avogadros er eftir.` A power of ten: `Tölustafirnir eru réttir en veldið á tíu
+ekki. Farðu yfir veldisvísinn og hvar komman stendur.` Anything else: `Settu upp
+einingagreiningu: skrifaðu það sem er gefið með einingu sinni og margfaldaðu með
+umreikningsstuðli þar sem einingin sem á að hverfa er í nefnara.` The word `mólrúmmál` is
+      `ordabok.md`'s; the sentences name it and never print 22,4, which is one problem's answer.
+- [ ] **Stig 3, a wrong first try** (`slips` in `Level3.tsx`): `Þú virðist hafa numið staðar við
+mólin. Spurt er um fjölda sameinda, svo eitt skref er eftir.`, `Þú virðist hafa sleppt
+mólmassanum. Massanum þarf fyrst að breyta í mól.`, `Þú virðist hafa sleppt tölu Avogadros.
+Fjölda einda þarf fyrst að breyta í mól.`, `Þú virðist hafa reiknað mól af efninu sjálfu. Spurt
+er um mól af atómum eins frumefnis, og formúlan gefur hlutfallið.`, `Þú virðist hafa deilt með
+fjölda atómanna í formúlunni. Í hverju móli af efninu eru fleiri mól af atómunum, ekki færri.`
+      Anything else: `Þetta dæmi er í fleiri en einu skrefi: finndu mólmassann, breyttu því sem er
+gefið í mól og síðan úr mólum í það sem spurt er um.`
+- [ ] **Stig 2 and 3, the answer and what is not one:** `Svarið er 2,50 mól.` after a right answer,
+      `Rétt svar er 2,50 mól.` after a second wrong one, and `Svarið þarf að vera stærra en núll.`
+      for zero or less.
+- [ ] **The label of every answer field names the unit:** `Svar (g/mól):`, `Svar (mól):`,
+      `Svar (g):`, `Svar (L):`, `Svar (sameindir):`, `Svar (formúlueiningar):`, `Svar (atóm):`.
+- [ ] **Stig 2's card of conversion factors has a fourth line:** `mól → L af gasi við STP:
+margfaldaðu með (22,4 L / 1 mól)`.
+
+_Rulings_
+
+- [ ] **Second tries in all three levels.** Each answer was checked once; a wrong first answer now
+      gets a reason and `Reyna aftur` beside `Næsta`, and a right second answer counts. The worked
+      solution (Stig 1's `Útreikningur`, Stig 2's and Stig 3's steps) states the answer, so it
+      shows only after a right answer or a second wrong one.
+- [ ] **A level is recorded as its result screen opens, at any count, and the menu keeps the best
+      run.** This replaces two earlier rulings: Stig 2 was marked done only at six of ten or
+      better, and Stig 1 and 3 only when the student pressed `Ljúka stigi` on the summary
+      (mobile-pass decision 42 (c)). A level played to 0 of 8 now shows `✓ 0 af 8 rétt` on its
+      card. Say if a level should need a count to be ticked.
+- [ ] **`Svara` is `Athuga`**, and `Næsta dæmi` is `Næsta`, the standard's words.
+- [ ] **No answer field takes focus as a question opens.** Stig 1 and 2 put the cursor in the field,
+      which on a phone raises the keyboard over the formula before it is read. On a laptop a
+      student now clicks the field, or presses Tab, before typing.
+- [ ] **An entry that is zero or less is asked for again and is not a try**, like one that is no
+      number. Before, `0` was a wrong answer.
+- [ ] **Stig 1's `Lotukerfið` is a grey button under the field**, in the same place in Stig 3. It
+      was a blue button beside `Vísbending`. The hint stays on screen once opened, under the
+      verdict too.
+- [ ] **Stig 1's difficulty chip is grey** (`Erfitt (±2 g/mól)`). It was green, yellow or red, and
+      green and red now mean right and wrong only. Stig 3's page background is blue like the
+      other sections; it was red.
+- [ ] **The menu lost its tag chips and the box "Námsferillinn"** under the cards; the standard's
+      menu is one sentence and the cards. The Námsleiðin line, the chapter line and "Af hverju
+      mólmassi?" are unchanged.
+- [ ] **The language switcher stays**, though only the menu is translated: the levels, like the
+      shared buttons and result screen, are Icelandic. That is the open `useGameI18n` question.
+
+_Hand checks_
+
+- [ ] On a phone: one item of each level answered wrong, tried again and answered wrong again. In
+      the browser checks every question, verdict and button of all 28 items was on screen without
+      scrolling at 360 by 640, with the answer and its worked sum out too. At 375 by 548 the same
+      holds, except that under a long worked sum the verdict is at the top of the screen and
+      `Næsta` a short scroll below it. The teaching pages scroll: the second and third of Stig 1
+      and the one of Stig 2.
+- [ ] On a phone held on its side: the question is beside the field, and a first wrong verdict is
+      on screen with both buttons. Once the answer is out in Stig 1 and Stig 3 the verdict is at
+      the top of the screen and `Næsta` is under the worked sum.
+- [ ] On a school laptop (1366 by 768) and at 1440 by 900: every item of every level has its
+      question, field, verdict and buttons on screen in every state, with the field and the
+      buttons beside the question. The worked sum of Stig 1 starts at the foot of the window, under
+      the verdict, and is read by scrolling; `Næsta` stays on screen beside it.
+- [ ] With a screen reader: the field is named by its unit (`Svar (g/mól):`); a line asking again
+      for an entry is read at once; after `Athuga` focus is on the verdict (`Niðurstaða`), after
+      `Reyna aftur` in the field, and a new question opens on the question, not in the field.
+- [ ] Typing on a phone: tap the field in Stig 2 with the keyboard up and check that the question
+      is above the keyboard with the field.
+
 ### C36. Mólhugtakið: the Kanna opening, counting by weighing (2026-12-22)
 
 A new first menu card in Mólhugtakið, for the weeks the spring course gives the mole (3.4): four
