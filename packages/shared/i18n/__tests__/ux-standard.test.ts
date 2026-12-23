@@ -219,6 +219,130 @@ describe('an aligned game is built from the shared parts', () => {
   });
 });
 
+/**
+ * A class the shared `OptionList` sets on an option itself: alignment, size and weight (and
+ * `justify-*`, which does nothing there, since the label fills the option). Handed in through
+ * `optionClassName`, such a class loses: of two classes that set one property the later one in
+ * the built stylesheet wins, whatever their order in the attribute, and that is the option's own
+ * (`text-left` after `text-center`, `text-sm` after `text-lg`, `font-semibold` after
+ * `font-bold`). Nothing fails when it loses, so five Year 2 screens and three Year 3 ones showed
+ * short answers at the left edge in 14 px while their source asked for them centred and larger
+ * (measured in a browser, 2026-12-23). `centered` and `large` on the list choose the class
+ * instead. A class under another variant (`phone:px-2`) is the caller's own and passes; `sm:` is
+ * held too, since the option has an `sm:` size.
+ *
+ * Padding is the same trap: the option's is `px-3 py-2`. A bare `p-3` comes before both in the
+ * stylesheet and changes nothing, and a bare `px-2` or `py-1` loses to the larger one that comes
+ * after it. A larger one (`py-3`) does win, and so does any padding under a variant
+ * (`phone:py-1`, `sm:p-4`).
+ */
+const OPTION_OWN_CLASS =
+  /^(sm:)?(text-(left|center|right|justify|start|end|xs|sm|base|lg|xl|\dxl)|font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|justify-[a-z-]+)$/;
+
+/** Bare padding that changes nothing beside the option's `px-3 py-2`. */
+function losingPadding(word: string): boolean {
+  const match = /^(p|px|py)-([\d.]+)$/.exec(word);
+  if (!match) return false;
+  const size = Number(match[2]);
+  return match[1] === 'p' || size <= (match[1] === 'px' ? 3 : 2);
+}
+
+const optionLoses = (word: string) => OPTION_OWN_CLASS.test(word) || losingPadding(word);
+
+/**
+ * Screens that still hand such classes over, each in a pull request open beside this one; a line
+ * allows those words in that file and no others, and goes once the screen is moved.
+ * Varmafræði spámaður: the Year 3 thread's PR #260 moves them to the label.
+ * Takmarkandi hvarfefni: PR #268 brings Stig 1 and Stig 3 with these, to be moved to the props.
+ */
+const OPTION_CLASS_PENDING: Record<string, string[]> = {
+  '3-ar/thermodynamics-predictor/src/components/GameScreen.tsx': ['justify-center', 'text-center'],
+  '1-ar/takmarkandi/src/components/Level1.tsx': ['p-3'],
+  '1-ar/takmarkandi/src/components/Level3.tsx': ['justify-center', 'p-3', 'text-center', 'text-lg'],
+};
+
+/** What is written after each `optionClassName=` in a file: a string, or a `{…}` expression. */
+function optionClassValues(text: string): { value: string; line: number }[] {
+  const found: { value: string; line: number }[] = [];
+  const marker = /\boptionClassName=/g;
+  for (let match = marker.exec(text); match; match = marker.exec(text)) {
+    const start = match.index + match[0].length;
+    let end = start;
+    if (text[start] === '{') {
+      let depth = 0;
+      for (; end < text.length; end++) {
+        if (text[end] === '{') depth++;
+        else if (text[end] === '}' && --depth === 0) break;
+      }
+    } else {
+      end = text.indexOf(text[start], start + 1);
+    }
+    found.push({
+      value: text.slice(start, end + 1),
+      line: text.slice(0, match.index).split('\n').length,
+    });
+  }
+  return found;
+}
+
+/** Every game's source, aligned or not: the shared list can be used anywhere. */
+const allGameFiles = readdirSync(gamesRoot)
+  .filter((year) => /^\d-ar$/.test(year))
+  .flatMap((year) =>
+    readdirSync(join(gamesRoot, year)).flatMap((game) =>
+      sourceFiles(join(gamesRoot, year, game, 'src'))
+    )
+  );
+
+describe('an option list is aligned and sized by its props', () => {
+  it('reads the classes written after optionClassName, in a string or an expression', () => {
+    const text = [
+      '<OptionList optionClassName="font-mono text-lg" />',
+      '<OptionList',
+      "  optionClassName={short ? 'justify-center text-center' : 'phone:px-2'}",
+      '/>',
+    ].join('\n');
+    const values = optionClassValues(text);
+    expect(values.map(({ line }) => line)).toEqual([1, 3]);
+    const words = values.flatMap(({ value }) => value.split(/[\s'"`{}()]+/));
+    expect(words.filter((word) => OPTION_OWN_CLASS.test(word))).toEqual([
+      'text-lg',
+      'justify-center',
+      'text-center',
+    ]);
+    // Another variant's class is the caller's own; the option has an `sm:` size of its own.
+    expect(OPTION_OWN_CLASS.test('phone:text-[13px]')).toBe(false);
+    expect(OPTION_OWN_CLASS.test('phone:aria-[checked=false]:hidden')).toBe(false);
+    expect(OPTION_OWN_CLASS.test('sm:text-lg')).toBe(true);
+    expect(OPTION_OWN_CLASS.test('font-mono')).toBe(false);
+    // Bare padding no larger than the option's `px-3 py-2` changes nothing, and `p-*` never does.
+    for (const lost of ['p-3', 'p-4', 'px-2', 'px-3', 'py-1', 'py-2']) {
+      expect(optionLoses(lost), lost).toBe(true);
+    }
+    for (const kept of ['py-3', 'py-2.5', 'px-4', 'phone:py-1', 'phone:px-2', 'sm:p-4', 'pt-1']) {
+      expect(optionLoses(kept), kept).toBe(false);
+    }
+  });
+
+  it('hands optionClassName no alignment, size, weight or bare padding, which would lose', () => {
+    const found = allGameFiles.flatMap((file) => {
+      const path = relative(gamesRoot, file);
+      const pending = OPTION_CLASS_PENDING[path] ?? [];
+      return optionClassValues(withoutComments(readFileSync(file, 'utf8'))).flatMap(
+        ({ value, line }) =>
+          value
+            .split(/[\s'"`{}()]+/)
+            .filter((word) => optionLoses(word) && !pending.includes(word))
+            .map((word) => `${relative(repoRoot, file)}:${line}  ${word}`)
+      );
+    });
+    expect(
+      found,
+      'use centered and large on OptionList or put the class on the label; padding under a variant'
+    ).toEqual([]);
+  });
+});
+
 describe('the shared parts say the words the standard fixes', () => {
   const part = (name: string) =>
     readFileSync(join(repoRoot, 'packages', 'shared', 'components', 'Practice', name), 'utf8');

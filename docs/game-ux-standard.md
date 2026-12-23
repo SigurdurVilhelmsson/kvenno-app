@@ -117,6 +117,14 @@ since a tick is either there or not. A typed answer stays in its field for the s
 corrected. Text the game cannot read as an answer at all is asked for again in a line under the
 field and uses no try.
 
+Options start at the left edge of their box. Short answers set in columns (a number, a symbol, one
+word, a drawing) are centred with `centered` and set at 18 px with `large`. Alignment, size and
+weight are never handed to the option as classes through `optionClassName`: the option sets them
+itself, and of two classes for one property the later one in the stylesheet wins, so `text-center`
+there leaves the words at the left edge. Bare padding loses the same way to the option's own
+`px-3 py-2`: `p-3` changes nothing, nor does `py-1`. A larger one (`py-3`) or one under a variant
+(`phone:py-1`, `sm:p-4`) wins. `ux-standard.test.ts` fails on a class that would lose, in any game.
+
 A question with two options has no second try, since the second try could only be the other
 option: a wrong pick prints `Rétt svar: …` and the reason at once, and the row is `Næsta` alone
 (`run={{ ...run, canRetry: false }}`). Where a problem is worked in several steps that each have an

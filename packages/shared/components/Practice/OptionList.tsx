@@ -15,7 +15,25 @@ interface OptionListBase {
   groupRef?: Ref<HTMLDivElement>;
   /** The group's layout: columns and margins. One column when left out. */
   className?: string;
-  /** Added to every option, e.g. `font-mono` or `justify-center`. */
+  /**
+   * The words of every option centred in it: for short answers set in columns (a number, a
+   * symbol, one word). A drawing given as the label is centred too. Left out, they start at the
+   * option's left edge.
+   */
+  centered?: boolean;
+  /** 18 px words at every width, for the same short answers. Left out: 14 px, 16 px from `sm`. */
+  large?: boolean;
+  /**
+   * Added to every option, for what the option does not set itself: `font-mono`, a `phone:`
+   * padding. Alignment, size and weight are not for this prop. The option sets them, and of two
+   * classes that set one property the later one in the stylesheet wins, whatever the order
+   * here: `text-center` loses to the option's `text-left`, `text-lg` to its `text-sm` and
+   * `font-bold` to its `font-semibold`. `justify-center` does nothing either, since the label
+   * fills the option. Use `centered` and `large`. Padding likewise: a bare `p-3` changes
+   * nothing beside the option's `px-3 py-2`, and `px-2` or `py-1` loses to them. A larger one
+   * (`py-3`) or one under a variant (`phone:py-1`, `sm:p-4`) wins. `ux-standard.test.ts`
+   * fails on the classes that lose.
+   */
   optionClassName?: string;
 }
 
@@ -51,6 +69,8 @@ export function OptionList(props: OptionListProps) {
     disabled = false,
     groupRef,
     className = '',
+    centered = false,
+    large = false,
     optionClassName = '',
   } = props;
   const isChosen = (id: string) =>
@@ -73,7 +93,11 @@ export function OptionList(props: OptionListProps) {
             aria-checked={chosen}
             disabled={disabled}
             onClick={() => props.onSelect(option.id)}
-            className={`flex min-h-11 items-center gap-2 rounded-lg border-2 px-3 py-2 text-left text-sm sm:text-base font-semibold transition-colors disabled:cursor-not-allowed ${
+            className={`flex min-h-11 items-center gap-2 rounded-lg border-2 px-3 py-2 ${
+              centered ? 'text-center' : 'text-left'
+            } ${
+              large ? 'text-lg' : 'text-sm sm:text-base'
+            } font-semibold transition-colors disabled:cursor-not-allowed ${
               chosen
                 ? 'border-kvenno-orange bg-orange-50 text-warm-900'
                 : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400 disabled:opacity-60'
@@ -91,7 +115,10 @@ export function OptionList(props: OptionListProps) {
                 ✓
               </span>
             )}
-            <span className="min-w-0 flex-1">{option.label}</span>
+            {/* A drawing is a block, which `text-center` does not move: the margins centre it. */}
+            <span className={`min-w-0 flex-1 ${centered ? '[&>svg]:mx-auto' : ''}`}>
+              {option.label}
+            </span>
           </button>
         );
       })}
