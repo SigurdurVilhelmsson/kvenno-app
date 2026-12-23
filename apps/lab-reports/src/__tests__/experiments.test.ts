@@ -167,3 +167,27 @@ describe('jafnvaegi worksheet', () => {
     expect(config.worksheet!.steps.length).toBeGreaterThan(0);
   });
 });
+
+describe('hlutleysing_syru - the gas in the bottle', () => {
+  // Siggi's ruling, 2026-12-23: the bottle's 450 mL was air before the reaction, so the CO₂ formed
+  // is the balloon's volume alone. With the 450 mL added, a complete reaction reads about 137 %.
+  const rubric = JSON.stringify(getExperiment('hlutleysing_syru'));
+
+  it('does not require the 450 mL to be added to the balloon volume', () => {
+    expect(rubric).not.toMatch(/must add 450/i);
+  });
+
+  it('tells the grader the balloon volume alone is the CO₂, and not to deduct for an older worksheet', () => {
+    expect(rubric).toMatch(/balloon volume ALONE is the volume of CO₂ formed/);
+    expect(rubric).toMatch(/450 mL[^.]*is NOT added/);
+    expect(rubric).toMatch(/do NOT deduct points for following the worksheet/);
+  });
+
+  it('quotes numbers that follow from the worksheet (0,05 mól at 20 °C and 1 atm)', () => {
+    const litres = (0.05 * 0.082057 * 293.15) / 1;
+    expect(litres).toBeCloseTo(1.2, 1);
+    expect(Math.round(((litres + 0.45) / litres) * 100)).toBe(137);
+    expect(rubric).toContain('about 1,2 L');
+    expect(rubric).toContain('about 137 %');
+  });
+});

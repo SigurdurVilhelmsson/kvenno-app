@@ -3893,6 +3893,20 @@ From the vertical-scroll design's §7 and the mobile-pass decisions' last sectio
       the three Google imports are gone, the shared tokens and `game-base.css` name the system
       font, and Íslenskubraut sets the two names in its own `index.css` beside the fonts it
       bundles. No page changes, since none ever loaded them. `system-font.test.ts` holds it.
+- [x] **The report rubric for year 3's Tilraun 3 required the bottle's 450 mL to be added to the
+      balloon's volume** before PV = nRT (`apps/lab-reports/src/config/experiments/hlutleysing_syru.ts`),
+      as the class worksheet says. That gas was air, in the bottle before the reaction, so the CO₂
+      formed is the growth in gas volume, which is the balloon alone: 0,05 mól is 1,20 L at 20 °C
+      and 1 atm, and with the 450 mL added a complete reaction reads 137 %. **Siggi's ruling,
+      2026-12-23: leave the 450 mL out.** Fixed the same day, the PR carrying this entry: the
+      rubric says the balloon's volume alone is the CO₂, and a report that added the 450 mL from
+      an older copy of the worksheet loses no points but is told why. `experiments.test.ts` holds
+      it. The balloon bench planned for `3-ar/gas-law-challenge` follows the same rule.
+  - [ ] **The worksheet still says to add it** (hand, Siggi's file). Drafted by Claude to replace
+        the sentence with the bracket: _Reiknið nú rúmmál blöðrunnar. Það sýnir hve mikið gasið í
+        flöskunni og blöðrunni jókst að rúmmáli við hvarfið, og sú aukning er rúmmál þess CO₂ sem
+        myndaðist. Loftið fyrir ofan edikið í flöskunni (um 450 mL) var þar áður en hvarfið hófst,
+        svo því er ekki bætt við._
 
 ### D2. Operations and tooling
 
