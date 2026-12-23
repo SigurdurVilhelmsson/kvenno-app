@@ -5,10 +5,12 @@ import {
   BalanceView,
   LabBench,
   LabRecord,
+  OptionList,
   PracticeActions,
   PredictionStep,
   ResultScreen,
   SectionBar,
+  choiceReason,
   usePracticeRun,
 } from '../Practice';
 
@@ -357,5 +359,83 @@ describe('BalanceView', () => {
     const balance = container.querySelector('[data-balance]') as HTMLElement;
     expect(balance.dataset.onPan).toBe('water');
     expect(balance.querySelector('rect[fill="#bae6fd"]')).not.toBeNull();
+  });
+});
+
+describe('OptionList', () => {
+  const options = [
+    { id: 'a', label: 'Hitastig' },
+    { id: 'b', label: 'Hvati' },
+    { id: 'c', label: 'Yfirborð' },
+  ];
+
+  it('is a radio group named by the question, with the choice marked and no verdict colours', () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <OptionList options={options} selected={null} onSelect={onSelect} label="Hvað breytir Ea?" />
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Hvað breytir Ea?' });
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.textContent)).toEqual(['Hitastig', 'Hvati', 'Yfirborð']);
+    expect(radios.every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
+    fireEvent.click(radios[1]);
+    expect(onSelect).toHaveBeenCalledWith('b');
+
+    rerender(
+      <OptionList
+        options={options}
+        selected="b"
+        onSelect={onSelect}
+        label="Hvað breytir Ea?"
+        disabled
+      />
+    );
+    expect(screen.getByRole('radio', { name: 'Hvati' }).getAttribute('aria-checked')).toBe('true');
+    // Closed after Athuga, and nothing here says which option was right.
+    expect(screen.getAllByRole('radio').every((r) => (r as HTMLButtonElement).disabled)).toBe(true);
+    expect(group.innerHTML).not.toMatch(/green|red|emerald|rose/);
+  });
+
+  it('with multiple, is a group of checkboxes that reports the one tapped', () => {
+    const onSelect = vi.fn();
+    render(
+      <OptionList
+        multiple
+        options={options}
+        selected={new Set(['a', 'c'])}
+        onSelect={onSelect}
+        label="Hvað eykur hraðann?"
+      />
+    );
+    expect(screen.getByRole('group', { name: 'Hvað eykur hraðann?' })).toBeTruthy();
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true']);
+    // The tick box is decoration: the option's name is its label alone.
+    expect(screen.getByRole('checkbox', { name: 'Hvati' })).toBe(boxes[1]);
+    fireEvent.click(boxes[1]);
+    expect(onSelect).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('choiceReason', () => {
+  const options = [
+    { text: 'Hvati', correct: true, explanation: 'Hvati opnar leið með lægri Ea.' },
+    { text: 'Hitastig', correct: false, explanation: 'Hitastig breytir ekki Ea' },
+  ];
+
+  it('gives the chosen option’s own reason on a first wrong try, without the answer', () => {
+    const reason = choiceReason(options[1], options, false);
+    expect(reason).toBe('Hitastig breytir ekki Ea');
+    expect(reason).not.toContain('Hvati');
+  });
+
+  it('prints the answer and its reason after a second wrong try', () => {
+    expect(choiceReason(options[1], options, true)).toBe(
+      'Hitastig breytir ekki Ea. Rétt svar: Hvati. Hvati opnar leið með lægri Ea.'
+    );
+  });
+
+  it('gives a right answer its own reason either way', () => {
+    expect(choiceReason(options[0], options, true)).toBe('Hvati opnar leið með lægri Ea.');
   });
 });

@@ -106,6 +106,15 @@ decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
 and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`.
 
+Where the control is a choice it is an `OptionList`: the option picked is marked in orange and can
+be changed until `Athuga`, `Reyna aftur` clears it, and no option is ever coloured right or wrong,
+so a first wrong verdict cannot show the answer. With `multiple` the options are tick boxes for
+"every one that applies", and the ticks stay for the second try: the verdict names the rule a
+wrong tick breaks and counts the ticks wrong and the options missing, and points at none of them,
+since a tick is either there or not. A typed answer stays in its field for the second try, to be
+corrected. Text the game cannot read as an answer at all is asked for again in a line under the
+field and uses no try.
+
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
 of a phone. On a laptop such a control sits on the left and the table, the verdict and the action
@@ -280,6 +289,7 @@ to the count.
 - [ ] Every label is from the table of words.
 - [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
 - [ ] No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand.
+- [ ] A choice is an `OptionList`, picked first and committed with `Athuga`.
 - [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
       answer.
 - [ ] A view the student should think about first is behind a `PredictionStep`.
@@ -305,6 +315,7 @@ to the count.
 | `2-ar/hess-law`             | Kanna, Varmabekkurinn, Tvær leiðir aligned. Levels and Varmamælingar not.  |
 | `2-ar/organic-nomenclature` | Lengsta keðjan and its menu card aligned. The three levels are not.        |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, the Heildun practice.                |
+| `2-ar/rafeindabygging`      | Aligned: menu, three levels, the Gildisrafeindir practice.                 |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Lærdómshamur and Keppnishamur, each a run of ten.           |

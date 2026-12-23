@@ -1,52 +1,65 @@
 // @vitest-environment jsdom
 /**
- * Where the screen lands, and where focus goes, as a student moves through the
- * game.
+ * Where the screen lands, and where focus goes, as a student moves through the game.
  *
- * On a phone every screen of this game is taller than the viewport, and the
- * browser keeps the old scroll offset when React swaps the content. Without
- * help, a student who taps "Næsta spurning" at the foot of the screen lands
- * below the next question, and opening Stig 2 from the menu lands halfway down
- * its teaching text.
+ * On a phone every screen of this game is taller than the viewport, and the browser keeps the
+ * old scroll offset when React swaps the content. Without help, a student who taps Næsta at the
+ * foot of the screen lands below the next question, and opening Stig 2 from the menu lands
+ * halfway down its teaching text. The game uses the shared helpers in `@shared/utils`
+ * (`reveal.ts`, `armed.ts`) and the shared practice loop, and these tests hold it to them:
  *
- * The game used to scroll by itself; it now uses the shared helpers in
- * `@shared/utils` (`reveal.ts`), and these tests hold it to what it did before
- * plus what the vertical-scroll pass added:
+ * - A screen swap starts the new screen at the top, at every width, and focuses the section's
+ *   name in its bar. Back on the menu, the first level not yet done is focused.
+ * - After Athuga, focus moves to the verdict, not to Næsta, so a second Enter lands on
+ *   nothing; and the row after a check ignores a press within 400 ms of appearing, so a second
+ *   tap cannot skip the verdict either.
+ * - Næsta brings the new item's top back and focuses its own start (its n value, its element).
+ * - "Reyna aftur" focuses the control again: the options, or the field with what was typed.
  *
- * - Every new screen and every next item starts at the top of the page, **at
- *   any width**, as it always has. Focus moves to the new screen's heading or
- *   the new item's own start (its n value, its element), never to `<body>`.
- * - After "Athuga", a desktop brings Stig 1's and Stig 2's verdict block into
- *   view only when it is below the fold, as `scrollIntoView({ block:
- *   'nearest' })` did; Stig 3's verdict replaces the button in place and gets
- *   no scroll there. A phone shows as much as fits from the question down to
- *   Næsta in every level.
- * - Focus then moves to the verdict, not to Næsta, so a second Enter lands on
- *   nothing, and Næsta ignores a press within 400 ms of appearing, so a second
- *   tap cannot skip the feedback either.
- * - Back on the menu, focus goes to the first level not yet done.
+ * jsdom has no layout, so every box is stubbed. Queries are scoped to the rendered container
+ * (vitest `retry: 2`).
  */
-
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
 import App from '../App';
+import { radios, setTicks, tickBoxes } from './playthrough';
+import { GildiScreen } from '../components/GildiScreen';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
+import { configPuzzles } from '../data/electron-configs';
+import { periodicPuzzles } from '../data/periodic-configs';
+import { puzzles } from '../data/quantum-numbers';
+
+/** Animation frames wait in a queue until `frame()` runs the ones already asked for. */
+let frames = new Map<number, FrameRequestCallback>();
+let lastFrame = 0;
+function frame() {
+  const due = [...frames.values()];
+  frames = new Map();
+  act(() => due.forEach((cb) => cb(0)));
+}
+
+/** A click, then the frame in which the game reveals and focuses what it opened. */
+function press(el: Element) {
+  fireEvent.click(el);
+  frame();
+}
 
 /** Where every element's top is, as far as the components can tell. */
-let top = 700;
-let phone = false;
+let top = -300;
+let phone = true;
 let clock = 1000;
 const scrollBy = vi.fn();
 const scrollTo = vi.fn();
 
 beforeEach(() => {
-  top = 700;
-  phone = false;
+  localStorage.clear();
+  top = -300;
+  phone = true;
   clock = 1000;
   scrollBy.mockClear();
   scrollTo.mockClear();
@@ -65,10 +78,13 @@ beforeEach(() => {
   Object.defineProperty(window, 'innerHeight', { value: 640, configurable: true });
   Object.defineProperty(window, 'visualViewport', { value: undefined, configurable: true });
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
-  // Frames run at once, so the commit reveal can be read synchronously.
+  frames = new Map();
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-    cb(0);
-    return 0;
+    frames.set(++lastFrame, cb);
+    return lastFrame;
+  });
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+    frames.delete(id);
   });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     () =>
@@ -89,233 +105,298 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  localStorage.clear();
 });
 
 const focused = () => document.activeElement as HTMLElement | null;
 const TOP = { top: 0, behavior: 'auto' };
-/** Past the Næsta guard. */
-const later = () => {
-  clock += 500;
-};
 
-function startLevel1() {
-  render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-  for (const next of [/Sjáum dæmi/, /Eitt dæmi til/, /byrja æfingar/]) {
-    fireEvent.click(screen.getByRole('button', { name: next }));
-  }
-}
+/** The position in the section's bar, "2 af 8". */
+const position = (container: HTMLElement) =>
+  container.querySelector('span[aria-label*=" af "]')?.getAttribute('aria-label');
 
-function answerLevel1() {
-  fireEvent.click(document.querySelector<HTMLButtonElement>('button.quantum-card')!);
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
+/** The verdict group focus lands in after a check. */
+function expectVerdictFocused(text: 'Rétt!' | 'Rangt') {
+  expect(focused()?.getAttribute('role')).toBe('group');
+  expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
+  expect(focused()?.textContent).toContain(text);
 }
 
 describe('Stig 1', () => {
+  function toLevel() {
+    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
+    return { container, view: within(container) };
+  }
+  function toPractice() {
+    const level = toLevel();
+    for (const label of ['Áfram', 'Áfram', 'Byrja']) {
+      fireEvent.click(level.view.getByRole('button', { name: label }));
+    }
+    return level;
+  }
+
   it.each([
     ['a desktop', false],
     ['a phone', true],
-  ])('opens every teaching step and the exercises at the top on %s', (_, isPhone) => {
+  ])('opens every teaching page and the practice at the top on %s', (_, isPhone) => {
     phone = isPhone;
-    render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container, view } = toLevel();
+    // The level's first page is opened by the menu, which does the scrolling.
     expect(scrollTo).not.toHaveBeenCalled();
 
-    const headings = [/Dæmi: n = 2/, /Dæmi: n = 3/];
-    for (const [i, next] of [/Sjáum dæmi/, /Eitt dæmi til/].entries()) {
+    const headings = ['Dæmi: n = 2', 'Dæmi: n = 3'];
+    for (const [i, label] of ['Áfram', 'Áfram', 'Byrja'].entries()) {
       scrollTo.mockClear();
-      fireEvent.click(screen.getByRole('button', { name: next }));
+      fireEvent.click(view.getByRole('button', { name: label }));
       expect(scrollTo).toHaveBeenCalledWith(TOP);
-      expect(focused()?.textContent).toMatch(headings[i]);
+      expect(focused()?.tagName).toBe('H1');
+      expect(focused()?.textContent).toBe('Stig 1: Skammtatölur');
+      if (i < 2) expect(view.getByRole('heading', { level: 2, name: headings[i] })).toBeTruthy();
     }
-
-    scrollTo.mockClear();
-    fireEvent.click(screen.getByRole('button', { name: /byrja æfingar/ }));
-    expect(scrollTo).toHaveBeenCalledWith(TOP);
-    expect(focused()?.textContent).toMatch(/^n = 1$/);
+    expect(position(container)).toBe('1 af 8');
   });
 
-  it('opens each next question at the top of the page at any width, with focus on its n', () => {
-    startLevel1();
-    answerLevel1();
-    later();
-    scrollBy.mockClear();
-    top = -300;
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    // The page's own wrapper, at -300, goes to the very top: no sticky header
-    // in jsdom and no gap, so exactly the old scroll to 0, and instant.
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -300, behavior: 'auto' });
-    expect(screen.getByText(/Spurning 2 \/ 8/)).toBeTruthy();
-    expect(focused()?.textContent).toMatch(/^n = \d$/);
-  });
+  it('after Athuga focuses the verdict, and drops a Næsta press within 400 ms', () => {
+    const { container, view } = toPractice();
+    setTicks(container, 0, (valid) => !valid);
+    const check = view.getByRole('button', { name: 'Athuga' });
+    press(check);
 
-  it('brings the verdict up on a desktop only where it is below the fold', () => {
-    startLevel1();
-    answerLevel1();
-    // 800 − (640 − 16): the block's bottom lands 16 px above the fold, as its
-    // 16 px scroll margin put it under scrollIntoView.
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 176, behavior: 'smooth' });
-  });
-
-  it('leaves the page alone on a desktop where the verdict is in view', () => {
-    top = 200;
-    startLevel1();
-    answerLevel1();
-    expect(scrollBy).not.toHaveBeenCalled();
-  });
-
-  it('on a phone shows the question down to Næsta, and focuses the verdict', () => {
-    phone = true;
-    startLevel1();
-    answerLevel1();
-    // 800 − (640 − 8): Næsta's bottom 8 px above the fold, the span fitting.
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 168, behavior: 'smooth' });
-    expect(focused()?.getAttribute('role')).toBe('group');
-    expect(focused()?.textContent).toMatch(/Rétt!|Ekki rétt/);
-  });
-
-  it('focuses the verdict, not Næsta, at any width, and drops a Næsta press within 400 ms', () => {
-    startLevel1();
-    answerLevel1();
-    expect(focused()?.getAttribute('role')).toBe('group');
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('rafeind-l1-verdict');
-    expect(focused()?.textContent).toMatch(/Rétt!|Ekki rétt/);
+    expectVerdictFocused('Rangt');
+    // Athuga is gone, not relabelled: Næsta is a different element.
+    expect(check.isConnected).toBe(false);
 
     clock += 150;
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    expect(screen.getByText(/Spurning 1 \/ 8/)).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(position(container)).toBe('1 af 8');
+    // The second try is guarded the same way.
+    fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(view.queryByRole('button', { name: 'Athuga' })).toBeNull();
 
-    clock += 300;
-    fireEvent.click(screen.getByRole('button', { name: /Næsta spurning/ }));
-    expect(screen.getByText(/Spurning 2 \/ 8/)).toBeTruthy();
+    clock += 400;
+    scrollBy.mockClear();
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(position(container)).toBe('2 af 8');
+    // The card's top was above the screen: it comes back to the top of the screen.
+    expect(scrollBy).toHaveBeenCalledWith({ top: -308, behavior: 'smooth' });
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect(focused()?.textContent).toBe(`n = ${puzzles[1].n}`);
+  });
+
+  it('Athuga drops a press within 400 ms of "Reyna aftur", so a double press spends no try', () => {
+    const { container, view } = toPractice();
+    setTicks(container, 0, (valid) => !valid);
+    press(view.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+
+    // The ticks are still the ones marked wrong, and Athuga is live again.
+    clock += 150;
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(view.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(view.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    clock += 400;
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expectVerdictFocused('Rangt');
+    expect(view.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
+  it('"Reyna aftur" focuses the options again, with the ticks kept', () => {
+    const { container, view } = toPractice();
+    setTicks(container, 0, (valid) => !valid);
+    const ticked = tickBoxes(container).map((box) => box.getAttribute('aria-checked'));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(focused()?.getAttribute('role')).toBe('group');
+    expect(focused()?.getAttribute('aria-label')).toBe(puzzles[0].description_is);
+    expect(tickBoxes(container).map((box) => box.getAttribute('aria-checked'))).toEqual(ticked);
+  });
+
+  it('on a desktop too, focus moves to the verdict and then to the next question', () => {
+    phone = false;
+    const { container, view } = toPractice();
+    setTicks(container, 0, (valid) => valid);
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expectVerdictFocused('Rétt!');
+    clock += 500;
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(focused()?.textContent).toBe(`n = ${puzzles[1].n}`);
   });
 });
 
-function startLevel2() {
-  render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-  fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
-}
-
-function answerLevel2() {
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: '1s2' } });
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
-}
-
 describe('Stig 2', () => {
-  it('opens the exercises at the top with focus on the element', () => {
-    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
+  function toPractice() {
+    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
+    return { container, view };
+  }
+  const field = (container: HTMLElement) =>
+    container.querySelector<HTMLInputElement>('input.config-input')!;
+
+  it('opens the practice at the top, with focus on the name of the section', () => {
+    const { container } = toPractice();
     expect(scrollTo).toHaveBeenCalledWith(TOP);
-    expect(focused()?.textContent).toMatch(/Z = 1/);
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Stig 2: Rafeindasmíð');
+    expect(position(container)).toBe(`1 af ${configPuzzles.length}`);
   });
 
-  it('brings the verdict up on a desktop, and the answer down to Næsta on a phone', () => {
-    startLevel2();
-    answerLevel2();
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 176, behavior: 'smooth' });
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('rafeind-l2-verdict');
-    expect(focused()?.textContent).toMatch(/Ekki rétt/);
-    cleanup();
+  it('after Athuga focuses the verdict, and Næsta focuses the next element', () => {
+    const { container, view } = toPractice();
+    fireEvent.change(field(container), { target: { value: '1s2' } });
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expectVerdictFocused('Rangt');
 
-    phone = true;
-    scrollBy.mockClear();
-    startLevel2();
-    answerLevel2();
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 168, behavior: 'smooth' });
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('rafeind-l2-verdict');
+    clock += 150;
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(position(container)).toBe(`1 af ${configPuzzles.length}`);
+
+    clock += 400;
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(position(container)).toBe(`2 af ${configPuzzles.length}`);
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect(focused()?.textContent).toContain(configPuzzles[1].elementName_is);
+    expect(field(container).value).toBe('');
   });
 
-  it('opens each next element at the top, with focus on it', () => {
-    startLevel2();
-    answerLevel2();
-    later();
-    scrollBy.mockClear();
-    top = -300;
-    fireEvent.click(screen.getByRole('button', { name: /Næsta frumefni/ }));
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -300, behavior: 'auto' });
-    expect(screen.getByText(/Frumefni 2 \/ 8/)).toBeTruthy();
-    expect(focused()?.textContent).toMatch(/Z = 6/);
+  it('"Reyna aftur" focuses the field, which keeps what was typed', () => {
+    const { container, view } = toPractice();
+    fireEvent.change(field(container), { target: { value: '1s2' } });
+    press(view.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(focused()).toBe(field(container));
+    expect(field(container).value).toBe('1s2');
+  });
+
+  it('Enter in the field checks the answer, as Athuga does', () => {
+    const { container } = toPractice();
+    fireEvent.change(field(container), { target: { value: '1s2' } });
+    fireEvent.keyDown(field(container), { key: 'Enter' });
+    frame();
+    expectVerdictFocused('Rangt');
+  });
+
+  it('Enter within 400 ms of "Reyna aftur" spends no try', () => {
+    const { container, view } = toPractice();
+    fireEvent.change(field(container), { target: { value: '1s2' } });
+    press(view.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    // The second Enter of a double press lands in the field, which has focus now.
+    clock += 150;
+    fireEvent.keyDown(field(container), { key: 'Enter' });
+    frame();
+    expect(view.queryByRole('button', { name: 'Næsta' })).toBeNull();
+    expect(view.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    clock += 400;
+    fireEvent.keyDown(field(container), { key: 'Enter' });
+    frame();
+    expectVerdictFocused('Rangt');
+    expect(view.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
 
   it('keeps phone keyboards from capitalising or correcting the configuration', () => {
-    startLevel2();
-    const input = screen.getByRole('textbox');
+    const { container } = toPractice();
+    const input = field(container);
     expect(input.getAttribute('autocapitalize')).toBe('none');
     expect(input.getAttribute('autocorrect')).toBe('off');
     expect(input.getAttribute('autocomplete')).toBe('off');
     expect(input.getAttribute('spellcheck')).toBe('false');
-    expect(input.getAttribute('enterkeyhint')).toBe('done');
   });
 });
-
-function startLevel3() {
-  render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-  fireEvent.click(screen.getByRole('button', { name: /Byrja æfingar/ }));
-}
-
-function answerLevel3() {
-  fireEvent.click(document.querySelector<HTMLButtonElement>('button.mc-option')!);
-  fireEvent.click(screen.getByRole('button', { name: /Athuga svar/ }));
-}
 
 describe('Stig 3', () => {
-  it('leaves the verdict in place on a desktop, where it replaces Athuga', () => {
-    startLevel3();
-    expect(scrollTo).toHaveBeenCalledWith(TOP);
-    answerLevel3();
-    expect(scrollBy).not.toHaveBeenCalled();
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('rafeind-l3-verdict');
+  function toPractice() {
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
+    return { container, view };
+  }
+  const wrong = (container: HTMLElement, index: number) =>
+    radios(container).find((b) => b.textContent !== periodicPuzzles[index].fullShorthand)!;
+
+  it('after Athuga focuses the verdict, and Næsta focuses the next element', () => {
+    const { container, view } = toPractice();
+    expect(focused()?.textContent).toBe('Stig 3: Lotukerfi og rafeindir');
+    fireEvent.click(wrong(container, 0));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expectVerdictFocused('Rangt');
+
+    clock += 150;
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(position(container)).toBe(`1 af ${periodicPuzzles.length}`);
+
+    clock += 400;
+    fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
+    expect(position(container)).toBe(`2 af ${periodicPuzzles.length}`);
+    expect(focused()?.hasAttribute('data-item-start')).toBe(true);
+    expect(focused()?.textContent).toContain(periodicPuzzles[1].elementName_is);
   });
 
-  it('on a phone shows the question down to Næsta', () => {
-    phone = true;
-    startLevel3();
-    answerLevel3();
-    expect(scrollBy).toHaveBeenCalledTimes(1);
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 168, behavior: 'smooth' });
-    expect(focused()?.getAttribute('aria-labelledby')).toBe('rafeind-l3-verdict');
-  });
-
-  it('opens each next element at the top, and drops a Næsta press within 400 ms', () => {
-    startLevel3();
-    answerLevel3();
-    fireEvent.click(screen.getByRole('button', { name: /Næsta frumefni/ }));
-    expect(screen.getByText(/Frumefni 1 \/ 8/)).toBeTruthy();
-
-    later();
-    top = -300;
-    fireEvent.click(screen.getByRole('button', { name: /Næsta frumefni/ }));
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -300, behavior: 'auto' });
-    expect(screen.getByText(/Frumefni 2 \/ 8/)).toBeTruthy();
-    expect(focused()?.textContent).toMatch(/Z = \d+/);
+  it('"Reyna aftur" focuses the options again, with nothing chosen', () => {
+    const { container, view } = toPractice();
+    fireEvent.click(wrong(container, 0));
+    press(view.getByRole('button', { name: 'Athuga' }));
+    clock += 500;
+    press(view.getByRole('button', { name: 'Reyna aftur' }));
+    expect(focused()?.getAttribute('role')).toBe('radiogroup');
+    expect(container.querySelector('[role="radio"][aria-checked="true"]')).toBeNull();
+    expect((view.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 
-describe('menu', () => {
-  it('opens at the top when a student comes back, with focus on the first level not done', () => {
+describe('Gildisrafeindir og jónir', () => {
+  it('opens the practice at the top, and after Athuga focuses the verdict', () => {
+    const { container } = render(<GildiScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
+    expect(scrollTo).toHaveBeenCalledWith(TOP);
+    expect(focused()?.textContent).toBe('Gildisrafeindir og jónir');
+    expect(position(container)).toBe('1 af 10');
+
+    fireEvent.click(radios(container)[0]);
+    press(view.getByRole('button', { name: 'Athuga' }));
+    expect(focused()?.getAttribute('role')).toBe('group');
+    expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
+  });
+});
+
+describe('the menu', () => {
+  it('on return, focuses the first level not yet done', () => {
     localStorage.setItem(
       'rafeindabygging-progress',
-      JSON.stringify({
-        level1Completed: true,
-        level1Score: 5,
-        level2Completed: false,
-        level2Score: 0,
-        level3Completed: false,
-        level3Score: 0,
-        totalGamesPlayed: 1,
-      })
+      JSON.stringify({ level1Completed: true, level2Completed: false, level3Completed: false })
     );
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Lotukerfi og rafeindir/ }));
+    const { container } = render(<App />);
+    const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: /Stig 3: Lotukerfi og rafeindir/ }));
     expect(scrollTo).toHaveBeenCalledWith(TOP);
-    scrollTo.mockClear();
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Stig 3: Lotukerfi og rafeindir');
 
-    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    scrollTo.mockClear();
+    fireEvent.click(view.getByRole('button', { name: '← Til baka' }));
     expect(scrollTo).toHaveBeenCalledWith(TOP);
-    expect(screen.getByText(/Hvað er rafeindabygging\?/)).toBeTruthy();
-    expect(focused()?.getAttribute('data-level-card')).toBe('level2');
+    expect(view.getByRole('heading', { name: 'Af hverju rafeindabygging?' })).toBeTruthy();
+    expect(focused()?.getAttribute('data-level-card')).toBe('2');
+  });
+
+  it('on return with every level done, focuses the page heading, never <body>', () => {
+    localStorage.setItem(
+      'rafeindabygging-progress',
+      JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: true })
+    );
+    const { container } = render(<App />);
+    const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: /Gildisrafeindir og jónir/ }));
+    expect(focused()?.textContent).toBe('Gildisrafeindir og jónir');
+    fireEvent.click(view.getByRole('button', { name: '← Til baka' }));
+    // No card is waiting, so focus goes to the menu's first heading.
+    expect(focused()).not.toBe(document.body);
+    expect(focused()?.tagName).toMatch(/^H[12]$/);
   });
 });

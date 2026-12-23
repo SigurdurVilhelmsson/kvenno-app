@@ -40,13 +40,14 @@ const gamesRoot = join(repoRoot, 'apps', 'games');
 const TAB_SUFFIX = ' - Kvennaskólinn';
 
 /**
- * `2-ar/rafeindabygging` sets `gameTitle` per screen — `Skammtatölur`,
- * `Rafeindasmíð`, `Lotukerfi og rafeindir` and their `— Kennsla` variants — so
- * the header names the sub-topic the student is in rather than the game. That is
- * deliberate and useful, and it is the only game built that way. Its hub card and
- * tab still have to agree; only the header check is waived.
+ * Games whose header may name something other than the game. None since 2026-12-22.
+ * `2-ar/rafeindabygging` was the one: it set `gameTitle` per screen (`Skammtatölur`,
+ * `Rafeindasmíð`, `Lotukerfi og rafeindir` and their `— Kennsla` variants). Its section
+ * screens now open with a `SectionBar` naming the section (docs/game-ux-standard.md), and
+ * its one Header, on the menu, names the game. A slug added here still has to earn it:
+ * the last test below fails for one that sets a single title.
  */
-const HEADER_EXEMPT = new Set(['rafeindabygging']);
+const HEADER_EXEMPT = new Set<string>();
 
 function hubCards(): Map<string, string> {
   const src = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
@@ -209,8 +210,8 @@ describe('every game has one name', () => {
   });
 
   it('the header exemption is real, and is only used where it is earned', () => {
-    // If rafeindabygging ever collapses to a single gameTitle, delete it from
-    // HEADER_EXEMPT rather than leaving a waiver nothing needs.
+    // A game that collapses to a single gameTitle comes out of HEADER_EXEMPT
+    // rather than keeping a waiver nothing needs, as rafeindabygging did.
     for (const slug of HEADER_EXEMPT) {
       const game = GAMES.find((g) => g.slug === slug);
       expect(game, `${slug} is exempt but is not a game`).toBeDefined();

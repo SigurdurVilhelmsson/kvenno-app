@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { Header } from '@shared/components';
 import {
-  isPhone,
-  revealSpan,
+  ActionButton,
+  FeedbackPanel,
+  OptionList,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
   shuffleArray,
-  useArmedAfter,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -13,131 +19,170 @@ import {
 
 import { puzzles } from '../data/quantum-numbers';
 import { formatQuantum } from '../utils/electrons';
-import { ITEM_START } from '../utils/itemStart';
+import { brokenRuleLines, combinationText, missingLine, quantumSlip } from '../utils/slips';
+
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL1_TITLE = 'Stig 1: Skammtatölur';
 
 interface Level1Props {
-  /** How many of the questions were answered right, out of how many. */
+  /** Called once, when the result opens, with the run's count. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+const TEACH_CARD =
+  'bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3';
+
 export function Level1({ onComplete, onBack }: Level1Props) {
+  // Taught before it is asked: three pages, then the questions.
   const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
   const [teachStep, setTeachStep] = useState(0);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [submitted, setSubmitted] = useState(false);
-  // Right answers, counted (mobile-pass decision 1 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(puzzles.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [retrying, setRetrying] = useState(false);
+  // A new run shuffles the options again.
+  const [round, setRound] = useState(0);
 
-  const puzzle = puzzles[currentIndex];
-  const isLast = currentIndex >= puzzles.length - 1;
+  const puzzle = puzzles[index];
 
   // The data lists every valid combination before every invalid one, so in data
   // order "tick the top two or three" passed all eight questions. Shuffle once
-  // per question (keyed on `puzzle`, so the order holds while the student reads
-  // it). `selected` holds positions in this shuffled list, so grading and the
-  // verdict below read it too, never `puzzle.options`.
-  const displayedOptions = useMemo(() => shuffleArray(puzzle.options), [puzzle]);
-  const allRight = displayedOptions.every((opt, idx) => opt.isValid === selected.has(idx));
+  // per question (the order holds while the student reads it). An option's id
+  // is its place in this shuffled list, so grading and the verdict read this
+  // list too, never `puzzle.options`.
+  const options = useMemo(
+    () => shuffleArray(puzzle.options).map((option, i) => ({ ...option, id: String(i) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the question or the run changes
+    [puzzle, round]
+  );
+  const chosen = options.filter((option) => selected.has(option.id));
+  // Every valid option ticked and every invalid one left alone.
+  const allRight = options.every((option) => option.isValid === selected.has(option.id));
 
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
+  // A screen swap (a teaching page, the questions, the result, a new run) starts at the top
+  // with the section's name focused. Each new question brings the card's top back and
+  // focuses its n value.
+  useScreenTop(phase === 'teach' ? `teach-${teachStep}` : done ? 'done' : `play-${round}`, {
+    anyWidth: true,
+  });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
   const questionRef = useRef<HTMLHeadingElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the question through Næsta if it fits (else the first option ticked, else
+  // the verdict at the top), and focus on the verdict, not on Næsta, so a second Enter lands
+  // on nothing (design P3). At any width, so a laptop shows the verdict and the action row.
+  useRevealAfterCommit(
+    answered,
+    () => {
+      const first = options.findIndex((option) => selected.has(option.id));
+      return {
+        bottom: nextRef.current,
+        tops: [
+          questionRef.current,
+          first < 0 ? null : (optionsRef.current?.children[first] ?? null),
+          feedbackRef.current,
+        ],
+        focus: feedbackRef.current,
+      };
+    },
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: focus returns to the options, not to <body>, and
+  // the question shows with Athuga below it.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current],
+      focus: optionsRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  // A new screen (a teaching step, or the exercises) starts at the top of the
-  // page at every width, as it always has, and its heading takes focus.
-  useScreenTop(`${phase}:${teachStep}`, { anyWidth: true, focus: ITEM_START });
-  // The next question starts at the top of the page too: the browser keeps the
-  // old scroll offset, and on a phone that lands a student below the new
-  // question's n value. `always` + `gap: 0` on the page's own wrapper, which
-  // sits directly under the sticky header, is exactly the old scroll to the top
-  // at every width; focus moves to the new question's n value.
-  const pageRef = useItemTop<HTMLDivElement>(currentIndex, {
-    anyWidth: true,
-    always: true,
-    instant: true,
-    gap: 0,
-  });
-
-  // After Athuga the verdict is drawn below the option cards. On a desktop it
-  // is brought into view only where it is below the fold, exactly as before
-  // (`scrollIntoView({ block: 'nearest' })` with the block's 16 px bottom
-  // margin). On a phone the shared reveal shows as much as fits from the
-  // question down to Næsta, and at every width focus moves to the verdict, not
-  // to Næsta, so a second Enter lands on nothing (design P3).
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    if (submitted && !isPhone()) revealSpan(feedbackRef.current, [], { anyWidth: true, gap: 16 });
-  }, [submitted]);
-  useRevealAfterCommit(submitted, () => {
-    const firstChosen = [...selected].sort((a, b) => a - b)[0];
-    return {
-      bottom: nextRef.current,
-      tops: [
-        questionRef.current,
-        firstChosen === undefined ? null : (optionsRef.current?.children[firstChosen] ?? null),
-        verdictRef.current,
-      ],
-      focus: verdictRef.current,
-    };
-  });
-  // A double tap on Athuga must not land on Næsta a moment later.
-  const armed = useArmedAfter(400, `${currentIndex}:${submitted}`);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
-  const handleToggle = (idx: number) => {
-    if (submitted) return;
+  const toggle = (id: string) => {
     const next = new Set(selected);
-    if (next.has(idx)) next.delete(idx);
-    else next.add(idx);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     setSelected(next);
   };
-
-  const handleSubmit = () => {
-    if (submitted || selected.size === 0) return;
-    setSubmitted(true);
-
-    // Every valid option ticked and every invalid one left alone.
-    if (allRight) setCorrectCount((c) => c + 1);
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it. The ticks stay for the second
+  // try, so the screen drops a check within 400 ms of "Reyna aftur" itself: it would spend
+  // the second try on the ticks just marked wrong.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (selected.size > 0) run.check(allRight);
+  });
+  // The ticks stay for the second try, to be corrected: the verdict says which of them is
+  // invalid and how many valid ones are missing.
+  const handleRetry = () => {
+    afterRetry.mark();
+    run.retry();
+    setRetrying(true);
   };
-
-  const handleNext = () => {
-    if (isLast) {
-      onComplete(correctCount, puzzles.length);
-      return;
-    }
-    setCurrentIndex((i) => i + 1);
+  const clearItem = () => {
     setSelected(new Set());
-    setSubmitted(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  // ==================== TEACHING PHASE ====================
+  /**
+   * The reason under the verdict. A first wrong try names each invalid combination ticked,
+   * with the rule it breaks, and counts the valid ones left out without naming them. A
+   * second wrong try lists the valid ones.
+   */
+  const reason = (): string => {
+    if (run.isRight) return puzzle.explanation_is;
+    if (!run.showAnswer) {
+      // A first wrong try: the rules broken and how many are missing, never which option.
+      const rules = brokenRuleLines(puzzle.n, chosen);
+      const missed = options.filter((option) => option.isValid && !selected.has(option.id)).length;
+      return [...rules, ...(missed > 0 ? [missingLine(missed, rules.length === 0)] : [])].join(
+        '\n'
+      );
+    }
+    const slips = chosen.flatMap((option) => quantumSlip(puzzle.n, option) ?? []);
+    const valid = options.filter((option) => option.isValid).map(combinationText);
+    return ['Rétt svar:', ...valid, ...slips, puzzle.explanation_is].join('\n');
+  };
+
+  // --- Teaching pages ---
   if (phase === 'teach') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-        <Header
-          variant="game"
-          backHref="/efnafraedi/2-ar/games/"
-          gameTitle="Skammtatölur — Kennsla"
-        />
-        <div className="max-w-lg mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
-          <div className="flex justify-between items-center mb-4 phone:mb-2">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-            >
-              ← Til baka
-            </button>
-            <span className="text-sm text-warm-500">Kennsla {teachStep + 1}/3</span>
-          </div>
+      <div className={PAGE}>
+        <div className="max-w-3xl mx-auto">
+          <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
 
           {teachStep === 0 && (
-            <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 phone:p-3 phone:space-y-3 animate-slide-in">
+            <div className={TEACH_CARD}>
               <h2 className="text-xl font-bold text-warm-800">Hvað eru skammtatölur?</h2>
               <p className="text-warm-700">
-                Hver rafeind í atómi hefur fjórar <strong>skammtatölur</strong> sem lýsa stöðu
-                hennar og hegðun. Saman virka þær eins og „heimilisfang" rafeindarinnar.
+                <strong>Rafeindabygging</strong> lýsir því hvernig rafeindir dreifast í svigrúmum
+                (orbitals) atómsins. Hver rafeind í atómi hefur fjórar <strong>skammtatölur</strong>{' '}
+                sem lýsa stöðu hennar og hegðun. Saman virka þær eins og „heimilisfang"
+                rafeindarinnar.
               </p>
               <div className="space-y-3">
                 <div className="bg-blue-50 p-3 rounded-lg">
@@ -147,13 +192,13 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                     Ákvarðar hvolfið / orkustigið. n = 1, 2, 3, ...
                   </p>
                 </div>
-                <div className="bg-green-50 p-3 rounded-lg">
-                  <strong className="text-green-800">l</strong>{' '}
-                  <span className="text-green-600">(aukaskammtatala)</span>
-                  <p className="text-sm text-green-700 mt-1">
+                <div className="bg-teal-50 p-3 rounded-lg">
+                  <strong className="text-teal-800">l</strong>{' '}
+                  <span className="text-teal-600">(aukaskammtatala)</span>
+                  <p className="text-sm text-teal-700 mt-1">
                     Ákvarðar lögun svigrúmsins. l = 0 til n−1
                   </p>
-                  <p className="text-xs text-green-600 mt-1">l=0 → s, l=1 → p, l=2 → d, l=3 → f</p>
+                  <p className="text-xs text-teal-600 mt-1">l=0 → s, l=1 → p, l=2 → d, l=3 → f</p>
                 </div>
                 <div className="bg-purple-50 p-3 rounded-lg">
                   <strong className="text-purple-800">mₗ</strong>{' '}
@@ -170,17 +215,11 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setTeachStep(1)}
-                className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                Sjáum dæmi →
-              </button>
             </div>
           )}
 
           {teachStep === 1 && (
-            <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 phone:p-3 phone:space-y-3 animate-slide-in">
+            <div className={TEACH_CARD}>
               <h2 className="text-xl font-bold text-warm-800">Dæmi: n = 2</h2>
               <p className="text-warm-700">Hvaða gildi eru leyfileg þegar n = 2?</p>
 
@@ -206,24 +245,17 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 </div>
               </div>
 
-              <div className="bg-red-50 border-2 border-red-200 p-3 rounded-lg">
-                <p className="text-sm text-red-800">
+              <div className="bg-amber-50 border-2 border-amber-200 p-3 rounded-lg">
+                <p className="text-sm text-amber-800">
                   <strong>Ógilt:</strong> l = 2 þegar n = 2 — l getur aldrei verið jafn eða stærri
                   en n!
                 </p>
               </div>
-
-              <button
-                onClick={() => setTeachStep(2)}
-                className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                Eitt dæmi til →
-              </button>
             </div>
           )}
 
           {teachStep === 2 && (
-            <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 phone:p-3 phone:space-y-3 animate-slide-in">
+            <div className={TEACH_CARD}>
               <h2 className="text-xl font-bold text-warm-800">Dæmi: n = 3</h2>
 
               <div className="bg-warm-50 p-4 rounded-lg space-y-2">
@@ -246,44 +278,54 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   <p>mₛ: +½ eða −½ (alltaf)</p>
                 </div>
               </div>
-
-              <button
-                onClick={() => setPhase('practice')}
-                className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-colors"
-              >
-                Ég er tilbúin/n — byrja æfingar →
-              </button>
             </div>
           )}
+
+          {/* One orange button a page: Áfram while another page follows, Byrja before the
+              questions (docs/game-ux-standard.md). */}
+          <div className="flex">
+            {teachStep < 2 ? (
+              <ActionButton key={teachStep} onClick={() => setTeachStep(teachStep + 1)}>
+                Áfram
+              </ActionButton>
+            ) : (
+              <ActionButton key="start" onClick={() => setPhase('practice')}>
+                Byrja
+              </ActionButton>
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
-  // ==================== PRACTICE PHASE ====================
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Skammtatölur" />
-
-      <div ref={pageRef} className="max-w-3xl mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
-        {/* Progress */}
-        <div className="flex justify-between items-center gap-3 mb-4 phone:mb-2">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-          >
-            ← Til baka
-          </button>
-          <div className="text-sm text-warm-600 text-right">
-            Spurning {currentIndex + 1} / {puzzles.length}
-          </div>
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL1_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
         </div>
+      </div>
+    );
+  }
 
-        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 phone:p-3 animate-slide-in">
-          {/* Quantum number display. It stays on a phone, only smaller: it is the
-              only place n appears in the question. */}
-          <div data-item-start className="text-center mb-6 phone:mb-2 phone-land:mb-1">
-            <div className="inline-block bg-teal-100 px-6 py-3 rounded-xl phone:px-4 phone:py-1">
+  return (
+    <div className={PAGE}>
+      <div className="max-w-3xl mx-auto">
+        <SectionBar title={LEVEL1_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 phone:p-3">
+          {/* The n value. It stays on a phone, only smaller: it is the only place n appears
+              in most of the questions. */}
+          <div data-item-start className="text-center mb-6 lg:mb-4 phone:mb-2 phone-land:mb-1">
+            <div className="inline-block bg-teal-100 px-6 py-3 lg:py-2 rounded-xl phone:px-4 phone:py-1">
               <span className="text-3xl font-bold text-teal-800 phone:text-2xl">
                 n = {puzzle.n}
               </span>
@@ -298,89 +340,75 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           </h2>
 
           {/* Rules reminder */}
-          <div className="bg-blue-50 p-3 rounded-lg mb-6 text-sm text-blue-800 phone:p-2 phone:mb-3 phone-land:mb-2">
-            <strong>Reglur:</strong> l: 0 til n-1 &bull; mₗ: -l til +l &bull; mₛ: +½ eða -½
+          <div className="bg-blue-50 p-3 rounded-lg mb-6 lg:mb-4 text-sm text-blue-800 phone:p-2 phone:mb-3 phone-land:mb-2">
+            <strong>Reglur:</strong> l: 0 til n−1 &bull; mₗ: −l til +l &bull; mₛ: +½ eða −½
           </div>
 
-          {/* Options */}
-          <div
-            ref={optionsRef}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 phone:gap-2 phone:mb-3 phone-land:grid-cols-3"
-          >
-            {displayedOptions.map((opt, idx) => {
-              const isSelected = selected.has(idx);
-              let className = 'quantum-card';
-              if (isSelected && !submitted) className += ' selected';
-              if (submitted) {
-                if (opt.isValid) className += ' correct';
-                else if (isSelected) className += ' incorrect';
-              }
+          {/* Every valid combination is to be ticked, so the options are tick boxes. Nothing
+              on them says which was right: the verdict below does. */}
+          <OptionList
+            multiple
+            groupRef={optionsRef}
+            options={options.map((option) => ({
+              id: option.id,
+              label: (
+                <span className="font-mono phone-land:text-sm">
+                  <span className="whitespace-nowrap">l = {option.l},</span>{' '}
+                  <span className="whitespace-nowrap">mₗ = {formatQuantum(option.ml)},</span>{' '}
+                  <span className="whitespace-nowrap">
+                    mₛ = {formatQuantum(option.ms, { signed: true })}
+                  </span>
+                </span>
+              ),
+            }))}
+            selected={selected}
+            onSelect={toggle}
+            disabled={answered}
+            label={puzzle.description_is}
+            className="sm:grid-cols-2 mb-6 lg:mb-4 phone:mb-3 phone-land:grid-cols-3"
+          />
 
-              return (
-                <button
-                  key={idx}
-                  onClick={() => handleToggle(idx)}
-                  className={className}
-                  disabled={submitted}
-                  aria-pressed={isSelected}
-                >
-                  <div className="font-mono text-lg text-center phone:text-base phone-land:text-sm">
-                    <span className="whitespace-nowrap">l = {opt.l},</span>{' '}
-                    <span className="whitespace-nowrap">mₗ = {formatQuantum(opt.ml)},</span>{' '}
-                    <span className="whitespace-nowrap">
-                      mₛ = {formatQuantum(opt.ms, { signed: true })}
-                    </span>
-                  </div>
-                  {submitted && (
-                    <div className="text-center mt-2 text-sm phone:mt-1">
-                      {opt.isValid ? '✓ Gilt' : '✗ Ógilt'}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {!answered && (
+            <PracticeActions
+              run={run}
+              onCheck={handleCheck}
+              onRetry={handleRetry}
+              onNext={handleNext}
+              canCheck={selected.size > 0}
+              checkRef={checkRef}
+            />
+          )}
 
-          {/* Submit / Next. Athuga and Næsta are separate elements (keyed), never
-              one button relabelled, and Næsta ignores a press within 400 ms of
-              appearing. */}
-          {!submitted ? (
-            <button
-              key="check"
-              onClick={handleSubmit}
-              disabled={selected.size === 0}
-              className="game-btn w-full py-3 rounded-xl font-bold text-white bg-teal-500 hover:bg-teal-600 disabled:bg-warm-300 disabled:cursor-not-allowed transition-colors"
+          {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+              `Rétt!` or `Rangt` itself; under it is what is wrong with the ticks made. */}
+          {answered && (
+            <div
+              ref={feedbackRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Niðurstaða"
+              className="mb-4 phone:mb-3"
             >
-              Athuga svar
-            </button>
-          ) : (
-            <div key="feedback" ref={feedbackRef} className="scroll-mb-4">
-              {/* The feedback region focus moves to after Athuga (P3), named by its
-                  verdict. */}
-              <div
-                ref={verdictRef}
-                role="group"
-                tabIndex={-1}
-                aria-labelledby="rafeind-l1-verdict"
-                className={`p-4 rounded-xl mb-2 phone:p-3 focus:outline-none ${
-                  allRight
-                    ? 'bg-green-50 border-2 border-green-300'
-                    : 'bg-red-50 border-2 border-red-300'
-                }`}
-              >
-                <div id="rafeind-l1-verdict" className="text-lg font-bold mb-2 phone:mb-1">
-                  {allRight ? '✅ Rétt!' : '❌ Ekki rétt'}
-                </div>
-                <p className="text-sm text-warm-700">{puzzle.explanation_is}</p>
-              </div>
-              <button
-                ref={nextRef}
-                onClick={armed(handleNext)}
-                className="game-btn w-full mt-4 py-3 rounded-xl font-bold text-white bg-teal-500 hover:bg-teal-600 transition-colors phone:mt-2"
-              >
-                {isLast ? 'Ljúka stigi' : 'Næsta spurning →'}
-              </button>
+              <FeedbackPanel
+                feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                config={{
+                  showExplanation: true,
+                  showMisconceptions: false,
+                  showRelatedConcepts: false,
+                  showNextSteps: false,
+                }}
+              />
             </div>
+          )}
+
+          {answered && (
+            <PracticeActions
+              run={run}
+              onCheck={handleCheck}
+              onRetry={handleRetry}
+              onNext={handleNext}
+              nextRef={nextRef}
+            />
           )}
         </div>
       </div>

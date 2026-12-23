@@ -159,6 +159,8 @@ export {
   LabAction,
   LabField,
   BalanceView,
+  OptionList,
+  choiceReason,
   usePracticeRun,
 } from './Practice';
 export type {
@@ -175,5 +177,8 @@ export type {
   LabRecordRow,
   BalanceViewProps,
   OnPan,
+  OptionListProps,
+  ChoiceOption,
+  ReasonedOption,
   PracticeRun,
 } from './Practice';

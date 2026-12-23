@@ -120,7 +120,7 @@ afterEach(() => {
 
 const focused = () => document.activeElement as HTMLElement | null;
 
-/** The answer option whose own text is exactly `text` (the letter prefix aside). */
+/** The answer option whose own text is exactly `text`. */
 function option(container: HTMLElement, text: string): HTMLElement {
   const found = [...container.querySelectorAll<HTMLElement>('button.text-left')].find(
     (b) => b.querySelector('span.flex-1')?.textContent === text

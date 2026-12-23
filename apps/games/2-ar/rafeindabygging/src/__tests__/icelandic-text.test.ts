@@ -79,6 +79,7 @@ describe('corrected wording in rafeindabygging', () => {
       'src/data/electron-configs.ts',
       'src/data/periodic-configs.ts',
       'src/data/quantum-numbers.ts',
+      'src/utils/slips.ts',
     ]) {
       expect(names).toContain(expected);
     }

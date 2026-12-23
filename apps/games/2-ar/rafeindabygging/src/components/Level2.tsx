@@ -1,124 +1,136 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Header } from '@shared/components';
 import {
-  isPhone,
-  revealSpan,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
+  ActionButton,
+  FeedbackPanel,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import { useArmedSince, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { configPuzzles, normalizeConfig } from '../data/electron-configs';
-import { countElectrons, firstOutOfOrder, hundFilling, rafeindir } from '../utils/electrons';
-import { ITEM_START } from '../utils/itemStart';
+import { hundFilling, rafeindir, readSubshells } from '../utils/electrons';
+import { configSlip, unreadableConfig } from '../utils/slips';
+
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL2_TITLE = 'Stig 2: Rafeindasmíð';
 
 interface Level2Props {
-  /** How many of the questions were answered right, out of how many. */
+  /** Called once, when the result opens, with the run's count. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
 export function Level2({ onComplete, onBack }: Level2Props) {
+  // Taught before it is asked: the Aufbau order, Pauli and Hund.
   const [showIntro, setShowIntro] = useState(true);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(configPuzzles.length);
+  const { index, answered, done, correctCount, total } = run;
   const [userInput, setUserInput] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  // Right answers, counted (mobile-pass decision 1 (b)): no running score.
-  const [correctCount, setCorrectCount] = useState(0);
+  // Said in place of a verdict where the text typed is not a configuration: no try is used.
+  const [invalid, setInvalid] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
 
-  const puzzle = configPuzzles[currentIndex];
-  const isLast = currentIndex >= configPuzzles.length - 1;
-  const [diagnostic, setDiagnostic] = useState<string | null>(null);
+  const puzzle = configPuzzles[index];
+  // The answer, its explanation and the orbital diagram are printed after a right answer or
+  // a second wrong one, never after the first wrong try.
+  const final = answered && (run.isRight || run.showAnswer);
 
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
+  // A screen swap (the teaching page, the questions, the result, a new run) starts at the top
+  // with the section's name focused. Each new element brings the card's top back and focuses
+  // the element.
+  useScreenTop(showIntro ? 'intro' : done ? 'done' : `play-${round}`, { anyWidth: true });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
   const inputRowRef = useRef<HTMLDivElement>(null);
-  const diagramRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the answer typed through Næsta if it fits, else the verdict at the top, and
+  // focus on the verdict, not on Næsta, so a second Enter lands on nothing (design P3). At
+  // any width, so a laptop shows the verdict and the action row together.
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [inputRowRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: focus returns to the field, which still holds
+  // what was typed, to be corrected.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [inputRowRef.current],
+      focus: fieldRef.current,
+    }),
+    { anyWidth: true }
+  );
 
-  // The exercises start at the top of the page at every width, as they always
-  // have, with the heading focused.
-  useScreenTop(showIntro, { anyWidth: true, focus: ITEM_START });
-  // So does each next element: the browser keeps the old scroll offset, which
-  // on a phone hides the new element. `always` + `gap: 0` on the page's own
-  // wrapper, directly under the sticky header, is exactly the old scroll to
-  // the top at every width; focus moves to the new element.
-  const pageRef = useItemTop<HTMLDivElement>(currentIndex, {
-    anyWidth: true,
-    always: true,
-    instant: true,
-    gap: 0,
-  });
-
-  // The orbital diagram is drawn above the verdict, so from sodium on the
-  // verdict lands below the fold. On a desktop the verdict block is brought
-  // into view only where it is below the fold, exactly as before
-  // (`scrollIntoView({ block: 'nearest' })` with its 16 px bottom margin). On a
-  // phone the shared reveal shows as much as fits from the answer down to
-  // Næsta, and at every width focus moves to the verdict (design P3).
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
   useEffect(() => {
-    if (submitted && !isPhone()) revealSpan(feedbackRef.current, [], { anyWidth: true, gap: 16 });
-  }, [submitted]);
-  useRevealAfterCommit(submitted, () => ({
-    bottom: nextRef.current,
-    tops: [inputRowRef.current, diagramRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  // A double tap or a second Enter must not land on Næsta a moment later.
-  const armed = useArmedAfter(400, `${currentIndex}:${submitted}`);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
-  const handleSubmit = () => {
-    if (submitted || !userInput.trim()) return;
-
-    const userNorm = normalizeConfig(userInput);
-    const correctNorm = normalizeConfig(puzzle.correctConfig);
-    const correct = userNorm === correctNorm;
-
-    setIsCorrect(correct);
-    setSubmitted(true);
-    if (correct) {
-      setCorrectCount((c) => c + 1);
-      setDiagnostic(null);
-    } else {
-      // Counted from what the student typed, not from userNorm: normalizing
-      // strips the spaces, and `1s2 2s2` would then read as 22 electrons.
-      const userCount = countElectrons(userInput);
-      const correctCount = countElectrons(puzzle.correctConfig);
-      if (userCount !== null && correctCount !== null && userCount !== correctCount) {
-        const diff = correctCount - userCount;
-        if (diff > 0) {
-          setDiagnostic(
-            `Þig vantar ${diff} ${rafeindir(diff)} (heild: ${userCount}, ætti að vera ${correctCount}).`
-          );
-        } else {
-          setDiagnostic(
-            `Þú ert með ${-diff} ${rafeindir(-diff)} aukalega (heild: ${userCount}, ætti að vera ${correctCount}).`
-          );
-        }
-      } else {
-        const order = firstOutOfOrder(userInput, puzzle.correctConfig);
-        setDiagnostic(
-          order
-            ? `Réttar rafeindir, en skrifaðu í Aufbau-röð: ${order[0]} fyllist á undan ${order[1]}.`
-            : null
-        );
-      }
-    }
-  };
-
-  const handleNext = () => {
-    if (isLast) {
-      onComplete(correctCount, configPuzzles.length);
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it, nor Enter in the field, where
+  // focus goes after "Reyna aftur". What was typed stays for the second try, so the screen
+  // drops a check within 400 ms of "Reyna aftur" itself: it would spend that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (answered || !userInput.trim()) return;
+    const right = normalizeConfig(userInput) === normalizeConfig(puzzle.correctConfig);
+    // Text that is not a configuration at all is asked for again, not marked wrong.
+    if (!right && readSubshells(userInput) === null) {
+      setInvalid(unreadableConfig(userInput));
       return;
     }
-    setCurrentIndex((i) => i + 1);
+    setInvalid(null);
+    run.check(right);
+  });
+  const handleRetry = () => {
+    afterRetry.mark();
+    run.retry();
+    setRetrying(true);
+  };
+  const clearItem = () => {
     setUserInput('');
-    setSubmitted(false);
-    setIsCorrect(false);
-    setDiagnostic(null);
+    setInvalid(null);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
+  };
+
+  /**
+   * The reason under the verdict. A first wrong try says what is wrong with what was typed
+   * (a subshell too full, electrons missing, the order) and keeps the answer back.
+   */
+  const reason = (): string => {
+    if (run.isRight) return puzzle.explanation_is;
+    // Read from what the student typed, not from the normalised copy: normalising strips
+    // the spaces, and `1s2 2s2` would then read as 22 electrons.
+    const slip = configSlip(userInput, puzzle.correctConfig);
+    if (!run.showAnswer) return slip;
+    return [`Rétt svar: ${puzzle.correctConfig}`, slip, puzzle.explanation_is].join('\n');
   };
 
   // Orbital box diagram
@@ -161,23 +173,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     );
   };
 
-  // --- Teaching intro ---
+  // --- Teaching page ---
   if (showIntro) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-        <Header
-          variant="game"
-          backHref="/efnafraedi/2-ar/games/"
-          gameTitle="Rafeindasmíð — Kennsla"
-        />
-        <div className="max-w-lg mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 mb-4 pointer-coarse:py-2.5 pointer-coarse:-mt-2.5 pointer-coarse:mb-1.5"
-          >
-            ← Til baka
-          </button>
-          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 phone:p-3 phone:space-y-3 animate-slide-in">
+      <div className={PAGE}>
+        <div className="max-w-3xl mx-auto">
+          <SectionBar title={LEVEL2_TITLE} onBack={onBack} />
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Hvernig fylla á í svigrúm?</h2>
             <p className="text-warm-700">
               Rafeindir fylla svigrúm í ákveðinni röð — frá lægstu orku til hæstu. Þetta kallast{' '}
@@ -224,14 +226,14 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               </p>
             </div>
 
-            <div className="bg-green-50 p-4 rounded-lg">
-              <h3 className="font-bold text-green-800 mb-2">Dæmi: Súrefni (O, Z=8)</h3>
-              <div className="text-sm text-green-700 font-mono space-y-1">
+            <div className="bg-teal-50 p-4 rounded-lg">
+              <h3 className="font-bold text-teal-800 mb-2">Dæmi: Súrefni (O, Z=8)</h3>
+              <div className="text-sm text-teal-700 font-mono space-y-1">
                 <p>1s² → 2 rafeindir (samtals 2 af 8)</p>
                 <p>2s² → 2 rafeindir (samtals 4 af 8)</p>
                 <p>2p⁴ → 4 rafeindir (samtals 8 af 8) ✓</p>
               </div>
-              <p className="text-sm text-green-700 mt-2">
+              <p className="text-sm text-teal-700 mt-2">
                 Rafeindaskipan: <strong>1s² 2s² 2p⁴</strong>
               </p>
             </div>
@@ -248,41 +250,42 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               <strong>Skrifaðu svona:</strong> 1s2 eða 1s² — bæði virka. Hafðu bil milli
               undirhvolfa: 1s2 2s2 2p1 (bór)
             </div>
-
-            <button
-              onClick={() => setShowIntro(false)}
-              className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-colors"
-            >
-              Byrja æfingar →
-            </button>
+          </div>
+          <div className="flex">
+            <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
           </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Rafeindasmíð" />
-
-      <div ref={pageRef} className="max-w-3xl mx-auto p-4 md:p-8 phone:px-3 phone:py-2">
-        <div className="flex justify-between items-center gap-3 mb-4 phone:mb-2">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-          >
-            ← Til baka
-          </button>
-          <div className="text-sm text-warm-600 text-right">
-            Frumefni {currentIndex + 1} / {configPuzzles.length}
-          </div>
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL2_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
         </div>
+      </div>
+    );
+  }
 
-        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 phone:p-3 animate-slide-in">
+  return (
+    <div className={PAGE}>
+      <div className="max-w-3xl mx-auto">
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 phone:p-3">
           {/* Element display */}
-          <div data-item-start className="text-center mb-6 phone:mb-3">
+          <div data-item-start className="text-center mb-6 lg:mb-4 phone:mb-3">
             <div className="inline-flex items-center gap-4">
-              <div className="bg-teal-100 px-6 py-4 rounded-xl phone:px-4 phone:py-1.5">
+              <div className="bg-teal-100 px-6 py-4 lg:py-2 rounded-xl phone:px-4 phone:py-1.5">
                 <div className="text-4xl font-bold text-teal-800 phone:text-3xl">
                   {puzzle.element}
                 </div>
@@ -298,12 +301,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           </div>
 
           {/* Aufbau reminder */}
-          <div className="bg-blue-50 p-3 rounded-lg mb-6 text-sm text-blue-800 phone:p-2 phone:mb-3">
+          <div className="bg-blue-50 p-3 rounded-lg mb-6 lg:mb-4 text-sm text-blue-800 phone:p-2 phone:mb-3">
             <strong>Aufbau-röð:</strong> 1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p → 5s → 4d → 5p
           </div>
 
-          {/* Input */}
-          <div ref={inputRowRef} className="mb-6 phone:mb-3">
+          {/* Input. What was typed stays in the field for the second try. */}
+          <div ref={inputRowRef} className="mb-6 lg:mb-4 phone:mb-3">
             <label
               htmlFor="config-input"
               className="block text-sm font-medium text-warm-700 mb-2 phone:mb-1"
@@ -311,6 +314,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               Sláðu inn rafeindaskipan (t.d. bór: 1s2 2s2 2p1):
             </label>
             <input
+              ref={fieldRef}
               id="config-input"
               type="text"
               value={userInput}
@@ -322,74 +326,76 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               spellCheck={false}
               enterKeyHint="done"
               className="config-input"
-              disabled={submitted}
-              onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+              disabled={answered}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                handleCheck();
+              }}
             />
             <p className="text-xs text-warm-500 mt-1">
               Notaðu tölustafi (1s2) eða hávísa (1s²) — bæði virka.
             </p>
           </div>
 
-          {/* Submit. Athuga and Næsta are separate elements (keyed), and Næsta
-              ignores a press within 400 ms of appearing. */}
-          {!submitted ? (
-            <button
-              key="check"
-              onClick={handleSubmit}
-              disabled={!userInput.trim()}
-              className="game-btn w-full py-3 rounded-xl font-bold text-white bg-teal-500 hover:bg-teal-600 disabled:bg-warm-300 disabled:cursor-not-allowed transition-colors"
+          {!answered && invalid && (
+            <p role="alert" className="mb-3 text-sm font-semibold text-amber-800">
+              {invalid}
+            </p>
+          )}
+
+          {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+              after a check mounts with the verdict, and ignores a press for 400 ms. */}
+          {!answered && (
+            <PracticeActions
+              run={run}
+              onCheck={handleCheck}
+              onRetry={handleRetry}
+              onNext={handleNext}
+              canCheck={userInput.trim() !== ''}
+              checkRef={checkRef}
+            />
+          )}
+
+          {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+              `Rétt!` or `Rangt` itself. The orbital diagram shows the answer, so it waits
+              for the last verdict. */}
+          {answered && (
+            <div
+              ref={feedbackRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Niðurstaða"
+              className="mb-4 phone:mb-3"
             >
-              Athuga svar
-            </button>
-          ) : (
-            <>
-              {/* Orbital diagram */}
-              <div ref={diagramRef} className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
-                <h3 className="text-sm font-semibold text-warm-700 mb-3 text-center phone:mb-2">
-                  Svigrúmamynd:
-                </h3>
-                {renderOrbitalDiagram()}
-              </div>
-
-              <div ref={feedbackRef} className="scroll-mb-4">
-                {/* The feedback region focus moves to after Athuga (P3), named by
-                    its verdict. */}
-                <div
-                  ref={verdictRef}
-                  role="group"
-                  tabIndex={-1}
-                  aria-labelledby="rafeind-l2-verdict"
-                  className={`p-4 rounded-xl mb-2 phone:p-3 focus:outline-none ${isCorrect ? 'bg-green-50 border-2 border-green-300' : 'bg-red-50 border-2 border-red-300'}`}
-                >
-                  <div id="rafeind-l2-verdict" className="text-lg font-bold mb-2 phone:mb-1">
-                    {isCorrect ? '✅ Rétt!' : '❌ Ekki rétt'}
-                  </div>
-                  {!isCorrect && (
-                    <>
-                      <p className="text-sm font-mono text-warm-800 mb-2">
-                        Rétt svar: {puzzle.correctConfig}
-                      </p>
-                      {diagnostic && (
-                        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 mb-2">
-                          <span className="font-semibold">Athugaðu: </span>
-                          {diagnostic}
-                        </p>
-                      )}
-                    </>
-                  )}
-                  <p className="text-sm text-warm-700">{puzzle.explanation_is}</p>
+              <FeedbackPanel
+                feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                config={{
+                  showExplanation: true,
+                  showMisconceptions: false,
+                  showRelatedConcepts: false,
+                  showNextSteps: false,
+                }}
+              />
+              {final && (
+                <div className="bg-warm-50 p-4 lg:p-3 rounded-xl mt-4 lg:mt-3 phone:p-3 phone:mt-3">
+                  <h3 className="text-sm font-semibold text-warm-700 mb-3 lg:mb-2 text-center phone:mb-2">
+                    Svigrúmsmynd:
+                  </h3>
+                  {renderOrbitalDiagram()}
                 </div>
+              )}
+            </div>
+          )}
 
-                <button
-                  key="next"
-                  ref={nextRef}
-                  onClick={armed(handleNext)}
-                  className="game-btn w-full mt-4 py-3 rounded-xl font-bold text-white bg-teal-500 hover:bg-teal-600 transition-colors phone:mt-2"
-                >
-                  {isLast ? 'Ljúka stigi' : 'Næsta frumefni →'}
-                </button>
-              </div>
-            </>
+          {answered && (
+            <PracticeActions
+              run={run}
+              onCheck={handleCheck}
+              onRetry={handleRetry}
+              onNext={handleNext}
+              nextRef={nextRef}
+            />
           )}
         </div>
       </div>

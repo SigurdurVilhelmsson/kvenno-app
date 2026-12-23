@@ -35,7 +35,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 2, ml: 0, ms: 0.5, isValid: false }, // l=2 invalid for n=2
       { l: 1, ml: 2, ms: 0.5, isValid: false }, // ml > l
     ],
-    explanation_is: 'Þegar n=2: l getur verið 0 eða 1. Fyrir l=1: mₗ = -1, 0, +1.',
+    explanation_is: 'Þegar n=2: l getur verið 0 eða 1. Fyrir l=1: mₗ = −1, 0, +1.',
     explanation_en: 'When n=2: l can be 0 or 1. For l=1: mₗ = -1, 0, +1.',
   },
   {
@@ -50,7 +50,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 1, ml: -2, ms: 0.5, isValid: false }, // ml < -l
       { l: 1, ml: 1, ms: 0, isValid: false }, // ms must be ±½
     ],
-    explanation_is: 'Fyrir l=1: mₗ = -1, 0, +1 (3 gildi). mₛ verður að vera +½ eða -½.',
+    explanation_is: 'Fyrir l=1: mₗ = −1, 0, +1 (3 gildi). mₛ verður að vera +½ eða −½.',
     explanation_en: 'For l=1: mₗ = -1, 0, +1 (3 values). mₛ must be +½ or -½.',
   },
   {
@@ -65,7 +65,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 3, ml: 0, ms: 0.5, isValid: false }, // l=3 invalid for n=3
       { l: 2, ml: 3, ms: 0.5, isValid: false }, // ml > l
     ],
-    explanation_is: 'Þegar n=3: l = 0, 1, eða 2. l=2 gefur 3d svigrúm (mₗ: -2 til +2).',
+    explanation_is: 'Þegar n=3: l = 0, 1, eða 2. l=2 gefur 3d svigrúm (mₗ: −2 til +2).',
     explanation_en: 'When n=3: l = 0, 1, or 2. l=2 gives 3d orbitals (mₗ: -2 to +2).',
   },
   {
@@ -80,7 +80,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 2, ml: -3, ms: 0.5, isValid: false }, // ml < -l
       { l: 3, ml: 0, ms: 0.5, isValid: false }, // wrong l for n=3
     ],
-    explanation_is: 'Fyrir l=2 (d-svigrúm): mₗ = -2, -1, 0, +1, +2 (5 svigrúm).',
+    explanation_is: 'Fyrir l=2 (d-svigrúm): mₗ = −2, −1, 0, +1, +2 (5 svigrúm).',
     explanation_en: 'For l=2 (d-orbital): mₗ = -2, -1, 0, +1, +2 (5 orbitals).',
   },
   {
@@ -110,7 +110,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 0, ml: 0, ms: 0, isValid: false }, // ms cannot be 0
     ],
     explanation_is:
-      'mₛ (spunaskammtatala) getur aðeins verið +½ eða -½. Þetta táknar spuna rafeindanna.',
+      'mₛ (spunaskammtatala) getur aðeins verið +½ eða −½. Þetta táknar spuna rafeindanna.',
     explanation_en: 'mₛ (spin quantum number) can only be +½ or -½. This represents electron spin.',
   },
   {
@@ -125,7 +125,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 3, ml: -4, ms: 0.5, isValid: false }, // ml < -l
       { l: 4, ml: 0, ms: 0.5, isValid: false }, // l=4 invalid for n=4
     ],
-    explanation_is: 'Fyrir l=3 (f-svigrúm): mₗ = -3 til +3 (7 svigrúm, 14 rafeindir).',
+    explanation_is: 'Fyrir l=3 (f-svigrúm): mₗ = −3 til +3 (7 svigrúm, 14 rafeindir).',
     explanation_en: 'For l=3 (f-orbital): mₗ = -3 to +3 (7 orbitals, 14 electrons).',
   },
 ];

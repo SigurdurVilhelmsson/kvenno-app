@@ -83,12 +83,9 @@ export function optionButtons(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]'));
 }
 
-/** An option's own text, with its leading letter stripped. */
+/** An option's own text. */
 export function optionTextOf(button: HTMLElement): string {
-  return button
-    .textContent!.trim()
-    .replace(/^[a-d]\.\s*/, '')
-    .trim();
+  return button.textContent!.trim();
 }
 
 /**

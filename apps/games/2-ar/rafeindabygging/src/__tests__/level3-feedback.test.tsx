@@ -3,6 +3,7 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { radios } from './playthrough';
 import { Level3 } from '../components/Level3';
 import { periodicPuzzles } from '../data/periodic-configs';
 
@@ -41,20 +42,21 @@ function renderLevel() {
   return { ui: within(rendered.container), container: rendered.container };
 }
 
-function options(container: HTMLElement): HTMLButtonElement[] {
-  return Array.from(container.querySelectorAll<HTMLButtonElement>('button.mc-option'));
-}
+const options = radios;
 
 /** Answer each element in turn; return the feedback text shown for each. */
 function feedbackByElement(): Record<string, string> {
   const { ui, container } = renderLevel();
-  fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+  fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
   const out: Record<string, string> = {};
   for (const puzzle of periodicPuzzles) {
     fireEvent.click(options(container).find((b) => b.textContent === puzzle.fullShorthand)!);
-    fireEvent.click(ui.getByRole('button', { name: /Athuga svar/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
     out[puzzle.element] = container.textContent!;
-    fireEvent.click(ui.getByRole('button', { name: /Næsta frumefni|Ljúka stigi/ }));
+    fireEvent.click(
+      ui.queryByRole('button', { name: 'Næsta' }) ??
+        ui.getByRole('button', { name: 'Sjá niðurstöður' })
+    );
   }
   return out;
 }
@@ -85,13 +87,59 @@ describe('the valence electrons named after an answer', () => {
   });
 });
 
-describe('the option buttons', () => {
-  it('tell assistive technology which one is chosen', () => {
+describe('the options', () => {
+  it('tell assistive technology which one is chosen, in a group named by the question', () => {
     const { ui, container } = renderLevel();
-    fireEvent.click(ui.getByRole('button', { name: /Byrja æfingar/ }));
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    expect(ui.getByRole('radiogroup', { name: 'Hvaða eðalgasstytting er rétt?' })).toBeTruthy();
     const [first, second] = options(container);
     fireEvent.click(first);
-    expect(first.getAttribute('aria-pressed')).toBe('true');
-    expect(second.getAttribute('aria-pressed')).toBe('false');
+    expect(first.getAttribute('aria-checked')).toBe('true');
+    expect(second.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('carry no mark of right or wrong after a check', () => {
+    const { ui, container } = renderLevel();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    const wrong = options(container).find(
+      (b) => b.textContent !== periodicPuzzles[0].fullShorthand
+    )!;
+    fireEvent.click(wrong);
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(container.textContent).toContain('Rangt');
+    for (const option of options(container)) {
+      expect(option.className).not.toMatch(/green|red/);
+      expect((option as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+});
+
+describe('an exception', () => {
+  it('is explained with the answer, not after a first wrong try', () => {
+    const { ui, container } = renderLevel();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    const next = () => fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    const pick = (text: string) =>
+      fireEvent.click(options(container).find((b) => b.textContent === text)!);
+    for (const puzzle of periodicPuzzles) {
+      if (puzzle.element === 'Cr') break;
+      pick(puzzle.fullShorthand);
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      next();
+    }
+    const chromium = periodicPuzzles.find((p) => p.element === 'Cr')!;
+    pick('[Ar] 4s² 3d⁴');
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    const verdict = () => container.querySelector('.feedback-panel')!.textContent!;
+    expect(verdict()).toContain(
+      'Þetta gefur Aufbau-röðin, en frumefnið er ein af undantekningunum.'
+    );
+    expect(verdict()).not.toContain('Hálffyllt');
+
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    pick(chromium.fullShorthand);
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(verdict()).toContain('Rétt!');
+    expect(verdict()).toContain(chromium.exceptionExplanation_is);
   });
 });
