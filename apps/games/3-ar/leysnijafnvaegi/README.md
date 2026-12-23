@@ -1,8 +1,9 @@
 # Leysnijafnvægi
 
-**Status: complete and registered.** Four phases, 69 tests of its own, in `build-games.mjs`, on the
-hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun and before Varmafræði (it was last,
-after Stuðpúðar, until the line took the course's order on 2026-12-22).
+**Status: complete and registered.** Four phases and a Nærmynd, 124 tests of its own, in
+`build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun and before
+Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on 2026-12-22).
+On the one interface for games since 2026-12-22: see _On the shared design_ below.
 
 The 25th game, and the **last of Phase 5's four confirmed curriculum gaps**. Ka/Kb closed with
 Sýrufastinn, empirical formula with Reynsluformúlur, electrolytes and precipitation with
@@ -135,11 +136,13 @@ src/data/problems.ts           10 solubility · 6 common-ion · 6 mixing · 2 fr
 src/engine/naermynd.ts          Nærmynd's numbers: AgCl saturated, common ion, mixing, Mohr
 src/data/naermynd-steps.tsx     Nærmynd's four scenes, as data
 src/components/                NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
-                               ScientificInput (the answer row, with the `±` key),
-                               Sci (a number held on one line) and BackButton
-src/__tests__/                 100 tests — ksp.test.ts, phone-play.test.tsx, phone-scroll.test.tsx,
-                               decimal-comma.test.tsx, stated-claims.test.ts, screens.test.tsx,
-                               naermynd.test.ts and naermynd-screen.test.tsx
+                               ScientificInput (the answer row, with the `±` key) and
+                               Sci (a number held on one line)
+src/__tests__/                 124 tests — ksp.test.ts, both-books.test.ts, stated-claims.test.ts,
+                               screens.test.tsx, second-try.test.tsx, phase-flow.test.tsx,
+                               phone-play.test.tsx, phone-scroll.test.tsx, decimal-comma.test.tsx,
+                               naermynd.test.ts and naermynd-screen.test.tsx; play.tsx is the
+                               driver they share (it plays by label and role, as a student does)
 ```
 
 ## On a phone
@@ -156,22 +159,71 @@ at its `×`, and panels that set two numbers side by side stack below `sm`.
 through the shared helpers in `@shared/utils` (`useScreenTop`, `revealSpan`,
 `useRevealAfterCommit`, `useArmedAfter`); the game's own `src/utils/reveal.ts` is gone.
 
-- Every screen opens at its heading, and back on the menu the next phase not yet done is on screen
-  and focused. On a phone the menu shows all four phases first, with the overview paragraph after
-  them; in landscape they are 2 × 2.
+- Every screen opens at its top with its name focused, at any width, and back on the menu the next
+  phase not yet done is on screen and focused. On a phone the menu shows all four phases first,
+  with the overview paragraph after them; in landscape they are 2 × 2.
 - Kanna: the salts are a grid of four on a phone (three below 360 px, seven on its side). Picking
   one brings its card on screen with the list and moves focus to the card. Letting go of the
   slider — its `change`, never while the finger is still dragging — brings in the bars through
-  "Áfram í Skilja". On its side, the salt card and the slider sit side by side.
-- Skilja: each "Næsta skref" focuses the new rung and, on a phone, brings it in down to the button.
-- Æfa and Beita: after the commit, focus goes to the feedback (a group named by the verdict), and
-  on a phone as much as fits of problem → answer → feedback → "Næsta dæmi" is brought in. Every
-  next button ignores a press within 400 ms of appearing, so a double tap cannot skip the feedback.
-  Enter in the number moves to the power of ten; Enter there checks. On its side, the problem sits
-  beside the answer.
-- A desktop window scrolls exactly as before (`revealBelowFoldOnDesktop`, `useItemStart` and `useRevealTopOnDesktop` in
-  `@shared/utils`); the one change there is focus
-  moving to headings, the feedback, the salt card and the new question.
+  `Áfram`, on a laptop too, since the first move is what brings that button. On its side, the salt
+  card and the slider sit side by side.
+- Skilja: each `Áfram` focuses the new rung and, on a phone, brings it in down to the button.
+- Æfa and Beita are laid out by the shared `PracticeFrame`: after `Athuga`, focus goes to the
+  verdict (a group labelled `Niðurstaða`), and as much as fits of problem → answer → verdict →
+  `Næsta` is brought in. `Næsta` and `Reyna aftur` ignore a press within 400 ms of appearing, and
+  `Athuga` one within 400 ms of `Reyna aftur`, so a double tap can neither skip the verdict nor
+  spend the second try. Enter in the number moves to the power of ten; Enter there checks. On a
+  laptop the problem and the verdict are on the left and the answer and its buttons on the right;
+  on a phone on its side the problem sits beside the answer.
+
+## On the shared design (2026-12-22)
+
+The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The section names are its own (Siggi's
+November ruling); the buttons, the bar and the result are the shared ones.
+
+- **The site header is on the menu only.** Every section opens with `SectionBar`: `← Til baka`,
+  the section's name and, in Skilja, Æfa, Beita and Nærmynd, where the student is (`3/10`). The
+  game's own `BackButton` is gone.
+- **Kanna** says `Prófaðu að draga sleðann.` in a status line until the slider has moved, and then
+  shows `Áfram`, which opens Skilja. **Skilja**'s rungs end in `Áfram` and the last in `Byrja`,
+  which opens Æfa; the note on samjónahrif opens with the last rung.
+- **Æfa** is one run of ten on `usePracticeRun` and `PracticeActions`, ending in `ResultScreen`
+  (`N af 10 rétt`). A wrong first answer gets its reason without the answer (the two slips of
+  decision 120, or which half of the entry is off) and `Reyna aftur` with the entry kept; a right
+  second try counts; a second wrong one prints `Rétt svar: …`. The note on the ratio comes only
+  with the answer. An empty or unreadable entry is asked again and uses no try.
+- **Beita** is one run of eight (`N af 8 rétt`). A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
+  radios; a salt in an order is a pressed chip showing its place) and `Athuga` checks. An item with
+  two possible answers (yes or no, and the Mohr pair) has one try, and the working comes with the
+  verdict. The order of three has a second try: the first verdict gives the method, never an order
+  or a threshold. The reminder to dilute stands beside the options, outside the problem's box: the
+  phone checks read the problem before and after a double tap, and a line that goes at `Athuga`
+  looked to them like a new problem.
+- **The menu** shows each counted section's best count and `Lokið` for Kanna and Skilja. Progress
+  saved before the counts shows `Lokið` for Æfa and Beita too.
+- **Green and red are the verdict's.** Nærmynd's chips, buttons and panels are neutral and the mark
+  for Q past Ksp is amber. The particles keep their colours (chloride green, Ag₂CrO₄ brick red).
+
+**Where the guards live now.** `second-try.test.tsx` holds that no first wrong verdict in Æfa or on
+the order of three contains the answer (it failed 6 of 15 with the one-try rule and the withheld
+answer taken out), the second tries, and the counts. `screens.test.tsx` keeps the checks it had
+(empty bars, the two books, the empty-field example, the slips of decision 120) and plays them
+through `Athuga`. `phase-flow.test.tsx` holds where each finish goes, the best count on the menu
+and old saved progress. `phone-scroll.test.tsx` holds focus and reveals. Three of its tests held a
+desktop window still: feedback moved only when it ran past the bottom edge, working taller than
+the window came up to its first line, and `<main>` came back only when its top had scrolled away.
+They are replaced by any-width ones, since the shared frame reveals at every width and a section
+opens at its top. The two-column laptop layout is not rendered in these tests (`useIsWide` is
+false in jsdom); its fit was measured in a browser, below. The recorded phone paths are in
+`e2e/mobile-game-screens.ts`: 35 of them, five with a play loop, and the order of three, the
+tallest item, has a loop of its own.
+
+**Measured, in the local font and CI's wider one:** at 360 × 640 and 390 × 664 every Æfa problem
+and Beita item shows its prompt through `Athuga` on arrival, and every verdict with its buttons.
+At 375 × 548 the Mohr pair's verdict leaves `Næsta` about 24 px under the screen. At 1366 × 768
+Æfa and Beita show the verdict and `Næsta` without scrolling; the working under the Mohr pair's
+verdict runs 80 to 100 px under the window, which the frame leaves to a scroll.
 
 ## Nærmynd: the ions behind Ksp (2026-11-15)
 
@@ -211,10 +263,10 @@ by Brown, 18-fold by the Icelandic book).
 
 - **Æfa names the two slips this topic is known for** (decision 120 (b)). For a 1:2 or 2:1 salt,
   a molar solubility within 2 % of √Ksp is told it took the square root, which holds only for
-  1:1, and one within 2 % of ∛Ksp that the 4 in Ksp = 4s³ was forgotten. The line sits under the
-  verdict as "Algeng villa", styled as the shared `FeedbackPanel`'s misconception slot; the
-  screen keeps its own feedback card, since its verdicts and focus group are what the tests and
-  the phone loops name. `solubilitySlip` in `engine/ksp.ts` decides it; `ksp.test.ts` holds the
+  1:1, and one within 2 % of ∛Ksp that the 4 in Ksp = 4s³ was forgotten. Since 2026-12-22 the
+  line is the reason in the shared `FeedbackPanel` under `Rangt`, on the first wrong try and the
+  second; until then it sat under the screen's own feedback card as "Algeng villa".
+  `solubilitySlip` in `engine/ksp.ts` decides it; `ksp.test.ts` holds the
   engine and `screens.test.tsx` plays both slips, and a plain wrong answer, through the screen.
 - **Kanna says where the two books disagree** (decision 121). Every salt carrying a
   `divergenceNote` (AgI, Ag₂CrO₄, CaCO₃, BaSO₄) shows "Íslenska kennslubókin gefur annað gildi —

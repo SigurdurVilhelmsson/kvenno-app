@@ -1,10 +1,35 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NaermyndScreen } from '../components/NaermyndScreen';
 import { STEPS } from '../data/naermynd-steps';
 
+afterEach(cleanup);
+
 describe('Leysnijafnvægi Nærmynd', () => {
+  it('walks the scenes with Áfram, counted in the bar, and ends on the way back to the menu', () => {
+    const onBack = vi.fn();
+    render(<NaermyndScreen onBack={onBack} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nærmynd');
+    expect(
+      (screen.getByRole('button', { name: 'Fyrra skref' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    STEPS.forEach((step, i) => {
+      expect(screen.getByRole('heading', { name: `${i + 1}. ${step.title}` })).toBeTruthy();
+      expect(document.querySelector('[aria-label*=" af "]')?.textContent).toBe(
+        `${i + 1}/${STEPS.length}`
+      );
+      if (i + 1 < STEPS.length) {
+        expect(screen.queryByRole('button', { name: 'Til baka í valmynd' })).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+      }
+    });
+    // The last scene: the one orange way on is back to the menu.
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it('opens on the saturated solution and says the ions are exaggerated', () => {
     render(<NaermyndScreen onBack={() => {}} />);
     expect(screen.getByRole('heading', { name: '1. Mettuð lausn' })).toBeTruthy();

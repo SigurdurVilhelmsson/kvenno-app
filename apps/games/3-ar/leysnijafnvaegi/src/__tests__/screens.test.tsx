@@ -2,10 +2,22 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import {
+  AEFA_RUN,
+  answer,
+  answerBeita,
+  asEntry,
+  button,
+  check,
+  next,
+  pick,
+  type,
+  verdict,
+} from './play';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
-import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../data/problems';
+import { MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../data/problems';
 import { SALTS, SALT_NOTES, saltBy } from '../data/salts';
 import { gradeScientific, molarSolubility } from '../engine/ksp';
 
@@ -65,35 +77,36 @@ describe('Kanna says where the two books disagree', () => {
   });
 });
 
-describe('Beita says in words whether the prediction was right', () => {
-  it('on a mixing problem, both ways', () => {
+describe('Beita checks a tapped answer with Athuga', () => {
+  it('a tap picks and does not grade', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    const first = MIXING_PROBLEMS[0];
-    const guess = first.precipitates ? /Já, Q/ : /Nei, Q/;
-    fireEvent.click(within(container).getByRole('button', { name: guess }));
-    expect(within(container).getByText('Rétt.')).toBeTruthy();
-    fireEvent.click(within(container).getByText('Næsta dæmi'));
-
-    const second = MIXING_PROBLEMS[1];
-    const wrongGuess = second.precipitates ? /Nei, Q/ : /Já, Q/;
-    fireEvent.click(within(container).getByRole('button', { name: wrongGuess }));
-    expect(within(container).getByText('Ekki rétt.')).toBeTruthy();
+    expect(button(container, 'Athuga').hasAttribute('disabled')).toBe(true);
+    pick(container, !MIXING_PROBLEMS[0].precipitates);
+    expect(verdict(container)).toBeNull();
+    // The pick can be changed until it is checked.
+    pick(container, MIXING_PROBLEMS[0].precipitates);
+    check(container);
+    expect(verdict(container)).toMatch(/Rétt!/);
   });
 
-  it('on a ranking problem', () => {
+  it('says in words whether a yes-or-no answer was right, both ways', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    for (const p of MIXING_PROBLEMS) {
-      fireEvent.click(
-        within(container).getByRole('button', { name: p.precipitates ? /Já, Q/ : /Nei, Q/ })
-      );
-      fireEvent.click(within(container).getByText('Næsta dæmi'));
-    }
-    for (const o of FRACTIONAL_PROBLEMS[0].order) {
-      fireEvent.click(within(container).getByRole('button', { name: o.formula }));
-    }
-    fireEvent.click(within(container).getByText('Athuga röðina'));
-    expect(within(container).getByText('Rétt.')).toBeTruthy();
-    expect(within(container).queryByText('Ekki rétt.')).toBeNull();
+    answerBeita(container, 0);
+    expect(verdict(container)).toMatch(/Rétt!/);
+    next(container);
+    answerBeita(container, 1, false);
+    expect(verdict(container)).toMatch(/Rangt/);
+  });
+
+  it('says it on an order of salts', () => {
+    const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    MIXING_PROBLEMS.forEach((_, i) => {
+      answerBeita(container, i);
+      next(container);
+    });
+    expect(button(container, 'Athuga').hasAttribute('disabled')).toBe(true);
+    answerBeita(container, MIXING_PROBLEMS.length);
+    expect(verdict(container)).toMatch(/Rétt!/);
   });
 });
 
@@ -113,13 +126,15 @@ describe('Æfa’s answer fields', () => {
 
   it('an empty check leaves the fields open and the answer hidden', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    fireEvent.click(within(container).getByText('Athuga'));
+    check(container);
 
     const alert = within(container).getByRole('alert');
     expect(alert.textContent).toMatch(/^Fylltu í báða reitina/);
     // The example the message offers is not an answer either.
     expect(alert.textContent).not.toMatch(/1,34/);
-    expect(within(container).queryByText(/Svarið er/)).toBeNull();
+    // Nothing was graded, so no try was used and no answer is out.
+    expect(verdict(container)).toBeNull();
+    expect(container.textContent).not.toMatch(/Rétt svar/);
     expect(within(container).getByLabelText('Tala').hasAttribute('disabled')).toBe(false);
     expect(within(container).getByLabelText('Veldisvísir').hasAttribute('disabled')).toBe(false);
 
@@ -132,9 +147,9 @@ describe('Æfa’s answer fields', () => {
     fireEvent.change(within(container).getByLabelText('Veldisvísir'), {
       target: { value: String(power) },
     });
-    fireEvent.click(within(container).getByText('Athuga'));
-    expect(within(container).getByText('Rétt.')).toBeTruthy();
-    expect(within(container).queryByRole('alert')).toBeNull();
+    check(container);
+    expect(verdict(container)).toMatch(/Rétt!/);
+    expect(within(container).queryByText(/^Fylltu í báða reitina/)).toBeNull();
   });
 
   it('the "Svar" heading names the pair of fields', () => {
@@ -148,15 +163,6 @@ describe('Æfa’s answer fields', () => {
     }
   });
 });
-
-/** A value as the two fields would hold it, to three significant figures. */
-function asEntry(value: number) {
-  const power = Math.floor(Math.log10(value));
-  return {
-    mantissa: (value / 10 ** power).toFixed(2).replace('.', ','),
-    exponent: String(power),
-  };
-}
 
 describe('Æfa’s feedback names only mistakes it can see', () => {
   it('the right-digits-wrong-power message blames nothing that cannot produce it', () => {
@@ -193,8 +199,9 @@ describe('Æfa’s feedback names only mistakes it can see', () => {
     fireEvent.change(within(container).getByLabelText('Veldisvísir'), {
       target: { value: String(Number(entry.exponent) + 1) },
     });
-    fireEvent.click(within(container).getByText('Athuga'));
-    const message = within(container).getByText(/^Tölustafirnir eru réttir/).textContent!;
+    check(container);
+    const message = verdict(container)!;
+    expect(message).toMatch(/Tölustafirnir eru réttir/);
 
     // A cause the message names has to be one that lands on this outcome
     // somewhere in the pool; otherwise the advice is false every time it shows.
@@ -224,55 +231,38 @@ describe('Æfa’s question reads as a sentence', () => {
       const lower = salt.name.charAt(0).toLocaleLowerCase('is') + salt.name.slice(1);
       expect(text, salt.formula).toContain(`(${lower})`);
 
-      fireEvent.change(within(container).getByLabelText('Tala'), { target: { value: '9,9' } });
-      fireEvent.change(within(container).getByLabelText('Veldisvísir'), {
-        target: { value: '-30' },
-      });
-      fireEvent.click(within(container).getByText('Athuga'));
-      fireEvent.click(within(container).getByRole('button', { name: /Næsta dæmi|Ljúka/ }));
+      type(container, { mantissa: '9,9', exponent: '-30' });
+      check(container);
+      if (i + 1 < SOLUBILITY_PROBLEMS.length) next(container);
     }
   });
 });
 
 describe('Æfa names the two slips it can diagnose', () => {
   // Until 2026-10-23 a √Ksp or a ∛Ksp entered for a 1:2 salt graded `tolustafir` or `baedi`,
-  // whose messages say only that the numbers do not match. The entry now names the slip, as
-  // the misconception (mobile-pass decision 120 (b)).
-  const ORDER = { ledd: 0, mid: 1, thung: 2 } as const;
-  const run = [...SOLUBILITY_PROBLEMS].sort((a, b) => ORDER[a.difficulty] - ORDER[b.difficulty]);
-
-  function answer(container: HTMLElement, value: number) {
-    const entry = asEntry(value);
-    fireEvent.change(within(container).getByLabelText('Tala'), {
-      target: { value: entry.mantissa },
-    });
-    fireEvent.change(within(container).getByLabelText('Veldisvísir'), {
-      target: { value: entry.exponent },
-    });
-    fireEvent.click(within(container).getByText('Athuga'));
-  }
-
+  // whose messages say only that the numbers do not match. The first verdict now names the
+  // slip as its reason (mobile-pass decision 120 (b)).
   it('says which root a wrong answer for a 1:2 or 2:1 salt took, and nothing for a 1:1 salt', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     let squareRoots = 0;
     let cubeRoots = 0;
-    run.forEach((p, i) => {
+    AEFA_RUN.forEach((p, i) => {
       const salt = saltBy(p.formula);
       const twoToOne = p.direction === 'kspToS' && salt.x + salt.y === 3;
       // Alternate the two slips across the 1:2 salts, and give √Ksp everywhere else.
       const cube = twoToOne && i % 2 === 0;
       answer(container, cube ? Math.cbrt(salt.ksp) : Math.sqrt(salt.ksp));
-      const slip = within(container).queryByText(/^Algeng villa:/)?.parentElement?.textContent;
+      const said = verdict(container)!;
       if (!twoToOne) {
-        expect(slip, p.id).toBeUndefined();
+        expect(said, p.id).not.toMatch(/kvaðratrótin|fjarkinn/);
       } else if (cube) {
         cubeRoots++;
-        expect(slip, p.id).toMatch(/fjarkinn í Ksp = 4s³ gleymdist/);
+        expect(said, p.id).toMatch(/fjarkinn í Ksp = 4s³ gleymdist/);
       } else {
         squareRoots++;
-        expect(slip, p.id).toMatch(/kvaðratrótin, sem á aðeins við þegar hlutfallið er 1:1/);
+        expect(said, p.id).toMatch(/kvaðratrótin, sem á aðeins við þegar hlutfallið er 1:1/);
       }
-      fireEvent.click(within(container).getByRole('button', { name: /Næsta dæmi|Ljúka/ }));
+      if (i + 1 < AEFA_RUN.length) next(container);
     });
     expect(squareRoots).toBeGreaterThan(0);
     expect(cubeRoots).toBeGreaterThan(0);
@@ -280,10 +270,10 @@ describe('Æfa names the two slips it can diagnose', () => {
 
   it('blames neither slip for an answer that is simply wrong', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    run.forEach((p) => {
+    AEFA_RUN.forEach((p, i) => {
       answer(container, p.answer * 1.3);
-      expect(within(container).queryByText(/^Algeng villa:/), p.id).toBeNull();
-      fireEvent.click(within(container).getByRole('button', { name: /Næsta dæmi|Ljúka/ }));
+      expect(verdict(container), p.id).not.toMatch(/kvaðratrótin|fjarkinn/);
+      if (i + 1 < AEFA_RUN.length) next(container);
     });
   });
 });

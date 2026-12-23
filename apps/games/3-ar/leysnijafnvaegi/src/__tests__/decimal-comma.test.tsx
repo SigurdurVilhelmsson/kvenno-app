@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
+import { check, next, pick } from './play';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { MIXING_PROBLEMS } from '../data/problems';
@@ -68,8 +69,9 @@ describe('Beita', () => {
     const index = MIXING_PROBLEMS.findIndex((p) => p.ratio < 10 && p.ratio > 1);
     expect(index).toBeGreaterThanOrEqual(0);
     for (let i = 0; i <= index; i++) {
-      fireEvent.click(within(container).getByRole('button', { name: /Já, Q/ }));
-      if (i < index) fireEvent.click(within(container).getByText('Næsta dæmi'));
+      pick(container, true);
+      check(container);
+      if (i < index) next(container);
     }
     const ratio = MIXING_PROBLEMS[index].ratio.toFixed(2).replace('.', ',');
     expect(within(container).getByText(`Q / Ksp = ${ratio}`)).toBeTruthy();
