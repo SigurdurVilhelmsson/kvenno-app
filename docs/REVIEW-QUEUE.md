@@ -3488,6 +3488,32 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. �
         carry both statements (`_heimild`, `_leyfi`), and `content/islenskubraut/bin/README.md`
         marks that file as CC BY-SA in an otherwise MIT repo. Nothing a student sees uses BÍN
         data yet, so no page or PDF needs the attribution yet. C7 covers the cards.
+- [x] **troika-three-text follows drei's version by hand** (found 2026-12-23, Dependabot PR
+      #213). The week's grouped update moved `packages/shared` to troika-three-text 0.54.0 while
+      drei 10.7.9 asks for `^0.52.4`, so the lockfile held both. `MoleculeViewer3D.tsx` switched
+      the Web Worker off on one copy and drei drew the labels with the other, so the 3D view
+      never finished loading under the site's CSP: `e2e/threejs-labels.spec.ts` failed on the PR,
+      and again here. With troika back on 0.52.5 and the rest of that update kept, three 0.187.0
+      included, it passes. The PR carrying this entry: `.github/dependabot.yml` ignores
+      troika-three-text, and `one-troika.test.ts` fails in the Unit Tests job when the lockfile
+      holds two versions, naming the cause. When drei moves to a newer troika, that test says to
+      move ours with it.
+- [ ] **jsdom 31 needs the unit tests moved over** (2026-12-23, Dependabot PR #142, not merged).
+      Two things stand in the way.
+  - The PR's own lockfile cannot run. It pairs parse5-parser-stream 8.1.0 with parse5 8.0.1, and
+    every test file that needs jsdom fails to start, 447 of them, on
+    `tokenizer.flushCharacters is not a function`. parse5-parser-stream 8.1.1 asks for the right
+    parse5, and jsdom 31.1.0 and later ask for that.
+  - jsdom 31.3.0 on a fresh lockfile starts, and then 16 of 9 843 tests fail in 12 files (`main`,
+    2026-12-23). jsdom 31 answers `window.matchMedia`, for a window of 1024 by 768, so
+    `WIDE_QUERY` is true and every test now sees the laptop layout where it was written for one
+    column (`useIsWide` was "false in jsdom"). It also prints an inline percentage to four
+    decimals (`33.3333%`), which two tests of a progress bar compare more closely than that.
+    Checked: with `matchMedia` taken away again in a setup file, 14 of the 16 pass, and the two
+    left are the width comparisons in `1-ar/dimensional-analysis`.
+  - To do: decide what the unit tests see (one column as before, through a `matchMedia` set up
+    for every test, or the laptop layout), loosen the two width comparisons, then take jsdom
+    31.3.0 or later. jsdom is a development dependency only; nothing a student loads changes.
 
 ### D3. Íslenskubraut review (2026-10-09)
 
