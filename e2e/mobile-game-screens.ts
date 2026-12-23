@@ -259,6 +259,56 @@ const alTypedLoop = (labels: string[], last = false): LoopCheck => ({
   together: [[{ css: '[data-data-table]' }, { css: alField(labels[labels.length - 1]) }]],
 });
 /**
+ * Hraðabekkurinn (`2-ar/kinetics`), the bench for the class lab Tilraun 2. A pour
+ * is a lab action: the clock runs 15 ms to the second, so the longest run (line 1,
+ * 138 s) takes about two seconds, and the question opens only when it ends. The
+ * waits are for the paths; the loop checks ask for reduced motion, where the
+ * reading comes at once. Each item is answered once and left with Næsta.
+ */
+const HRADA_OPEN: ScreenStep[] = [{ css: '[data-level-card="hradabekkur"]' }];
+const HRADA_FIELD = '[data-lab-controls] [data-lab-field] input';
+const hradaPour = (seconds: number): ScreenStep[] => [
+  WAIT_GUARD,
+  { css: '[data-lab-action]' },
+  { wait: seconds * 15 + 300 },
+];
+const HRADA_TYPE: ScreenStep[] = [
+  { fill: [HRADA_FIELD, '1'] },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const HRADA_PICK: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const HRADA_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const HRADA_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+};
+/** Line 1 timed and its 1/t answered: the prediction about line 2. */
+const HRADA_TO_FIRST_PREDICTION = [...HRADA_OPEN, ...hradaPour(138), ...HRADA_TYPE];
+/** The order in S₂O₃²⁻, before line 3 is timed (34 s). */
+const HRADA_TO_THIO = [...HRADA_TO_FIRST_PREDICTION, ...HRADA_PREDICT];
+const HRADA_TO_ROWS = [...HRADA_TO_THIO, ...hradaPour(34), ...HRADA_PICK];
+const HRADA_TO_SECOND_PREDICTION = [...HRADA_TO_ROWS, ...HRADA_PICK];
+/** The order in H⁺, before line 5 is timed (66 s). */
+const HRADA_TO_ACID = [...HRADA_TO_SECOND_PREDICTION, ...HRADA_PREDICT];
+const HRADA_TO_LAW = [...HRADA_TO_ACID, ...hradaPour(66), ...HRADA_PICK];
+const HRADA_TO_CONSTANT = [...HRADA_TO_LAW, ...HRADA_PICK];
+const HRADA_TO_MEAN = [...HRADA_TO_CONSTANT, ...HRADA_TYPE];
+/**
  * Kanna in `1-ar/molmassi`: four predictions, each answered and left with
  * Áfram, then Mólvogin, a balance that also counts moles. A weighing there is a
  * lab action, not a commit: focus stays on Vigta for the next try, so the
@@ -5162,6 +5212,150 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // On the SE a second scroll is needed: the stretch target (§5).
         viewports: ['android', 'iphone', 'landscape'],
       },
+    },
+    // Hraðabekkurinn (2026-12-23): the bench for the class lab Tilraun 2, Hraði efnahvarfa.
+    // A pour is a lab action, held as paths; the seven graded items and the two predictions
+    // are loops.
+    {
+      name: 'Hraðabekkurinn — lína 1, ekkert mælt',
+      steps: [...HRADA_OPEN, SETTLE],
+    },
+    {
+      name: 'Hraðabekkurinn — klukkan gengur í línu 1',
+      steps: [...HRADA_OPEN, WAIT_GUARD, { css: '[data-lab-action]' }, { wait: 700 }],
+    },
+    {
+      name: 'Hraðabekkurinn — 1/t í línu 1',
+      steps: [...HRADA_OPEN, ...hradaPour(138), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // One significant figure: wrong, and the longest hint.
+        answer: [{ fill: [HRADA_FIELD, '0,007'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        // The time is on the clock and said again in the line above the field.
+        together: [[{ css: '[data-run-status]' }, { css: HRADA_FIELD }]],
+      },
+    },
+    {
+      // No number in it: asked for again under the field, and no try is used.
+      name: 'Hraðabekkurinn — 1/t, svar sem er ekki tala',
+      steps: [
+        ...HRADA_OPEN,
+        ...hradaPour(138),
+        { fill: [HRADA_FIELD, '1/138'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Hraðabekkurinn — spá um tvöfaldan styrk S₂O₃²⁻',
+      steps: [...HRADA_TO_FIRST_PREDICTION, SETTLE],
+      loop: HRADA_PREDICTION,
+    },
+    {
+      name: 'Hraðabekkurinn — lína 3, ekkert mælt',
+      steps: [...HRADA_TO_THIO, SETTLE],
+    },
+    {
+      name: 'Hraðabekkurinn — stig með tilliti til S₂O₃²⁻',
+      steps: [...HRADA_TO_THIO, ...hradaPour(34), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Núllta stigs: wrong for S₂O₃²⁻.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The three lines are read while the order is chosen.
+        together: [[{ css: '[data-line-table]' }, { css: '[role="radiogroup"]' }]],
+      },
+    },
+    {
+      name: 'Hraðabekkurinn — hvaða línur sýna áhrif H⁺',
+      steps: [...HRADA_TO_ROWS, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Lines 1, 2 and 3: the series for the other reactant.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-line-table]' }, { css: '[role="radiogroup"]' }]],
+      },
+    },
+    {
+      name: 'Hraðabekkurinn — spá um tvöfaldan styrk sýrunnar',
+      steps: [...HRADA_TO_SECOND_PREDICTION, SETTLE],
+      loop: HRADA_PREDICTION,
+    },
+    {
+      name: 'Hraðabekkurinn — stig með tilliti til H⁺',
+      steps: [...HRADA_TO_ACID, ...hradaPour(66), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Fyrsta stigs, the second option: here the first is the right one.
+        answer: [{ css: '[role="radio"]:nth-of-type(2)' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-line-table]' }, { css: '[role="radiogroup"]' }]],
+      },
+    },
+    {
+      name: 'Hraðabekkurinn — hraðalögmálið',
+      steps: [...HRADA_TO_LAW, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // First order in both: the law the coefficients would suggest.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-statements]' }, { css: '[role="radiogroup"]' }]],
+      },
+    },
+    {
+      name: 'Hraðabekkurinn — hraðafastinn í línu 2',
+      steps: [...HRADA_TO_CONSTANT, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Divided by both concentrations: wrong, and the longest hint.
+        answer: [{ fill: [HRADA_FIELD, '0,282'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        typed: true,
+        together: [[{ css: '[data-line-table]' }, { css: HRADA_FIELD }]],
+      },
+    },
+    {
+      name: 'Hraðabekkurinn — meðaltal k',
+      steps: [...HRADA_TO_MEAN, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Two decimals where the Mæliblað has three.
+        answer: [{ fill: [HRADA_FIELD, '0,15'] }],
+        verdict: { css: '.feedback-panel' },
+        // The last item of the bench.
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        typed: true,
+        together: [[{ css: '[data-line-table]' }, { css: HRADA_FIELD }]],
+      },
+    },
+    {
+      name: 'Hraðabekkurinn — niðurstaða',
+      steps: [
+        ...HRADA_TO_MEAN,
+        { fill: [HRADA_FIELD, '1'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
     },
   ],
   '2-ar/lewis-structures': [

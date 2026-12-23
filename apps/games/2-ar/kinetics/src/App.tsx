@@ -12,13 +12,14 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { HEILDUN_TITLE, HeildunScreen } from './components/HeildunScreen';
+import { HRADABEKKUR_TITLE, Hradabekkur } from './components/Hradabekkur';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NaermyndScreen } from './components/NaermyndScreen';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'level1' | 'level2' | 'level3';
+type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'hradabekkur' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -31,7 +32,8 @@ type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'level1' | 'level2' | 'leve
  *
  * The practice beside the levels (Heildað hraðalögmál og Arrhenius) keeps its
  * best count too since 2026-12-22. It is not a level, so it is not part of
- * "N af 3 stigum lokið".
+ * "N af 3 stigum lokið". Nor is Hraðabekkurinn, the bench for the class lab
+ * Tilraun 2: it completes nothing, and the menu shows only its best run.
  */
 interface Progress {
   level1Completed: boolean;
@@ -45,6 +47,8 @@ interface Progress {
   level3Total?: number;
   heildunCorrect?: number;
   heildunTotal?: number;
+  hradabekkurCorrect?: number;
+  hradabekkurTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -149,6 +153,23 @@ function App() {
   if (activeLevel === 'naermynd') {
     return <NaermyndScreen onBack={toMenu} />;
   }
+  // The bench for the class lab Tilraun 2, Hraði efnahvarfa. It opens with its own SectionBar
+  // and brings no page frame of its own, so the frame is here.
+  if (activeLevel === 'hradabekkur') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <Hradabekkur
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              hradabekkurCorrect: Math.max(progress.hradabekkurCorrect ?? 0, correct),
+              hradabekkurTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
   if (activeLevel === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, t) => recordLevel(1, c, t)} />;
   }
@@ -165,12 +186,15 @@ function App() {
     progress.level2Completed,
     progress.level3Completed,
   ].filter(Boolean).length;
-  const anyProgress = levelsCompleted > 0 || progress.heildunTotal !== undefined;
+  const anyProgress =
+    levelsCompleted > 0 ||
+    progress.heildunTotal !== undefined ||
+    progress.hradabekkurTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Nærmynd, the levels, the practice beside them), why it matters and the course line,
-  // then the way to start over. What a rate is, which used to stand above the cards, opens
-  // Stig 1 instead. Year 2: Teal/Cyan theme.
+  // cards (Nærmynd, the levels, the practice beside them, the class lab), why it matters and the
+  // course line, then the way to start over. What a rate is, which used to stand above the
+  // cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Hvarfhraði" />
@@ -219,6 +243,24 @@ function App() {
               result={
                 progress.heildunTotal !== undefined
                   ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
+                  : null
+              }
+            />
+
+            {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
+                it is never marked done and counts toward nothing. */}
+            <MenuCard
+              tone="tilraun"
+              eyebrow="Tilraun"
+              icon="⏳"
+              data-level-card="hradabekkur"
+              onClick={() => setActiveLevel('hradabekkur')}
+              title={HRADABEKKUR_TITLE}
+              subtitle="Tilraun 2: Hraði efnahvarfa"
+              description="Æfðu þig fyrir tilraunina: helltu Na₂S₂O₃ og saltsýru saman, taktu tímann þar til krossinn hverfur og finndu hraðalögmálið og hraðafastann."
+              result={
+                progress.hradabekkurTotal !== undefined
+                  ? resultLabel(progress.hradabekkurCorrect, progress.hradabekkurTotal)
                   : null
               }
             />

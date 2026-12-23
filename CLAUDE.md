@@ -475,12 +475,13 @@ screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` hold
 not yet moved joins `ALIGNED_FILES` (three benches: Varmabekkurinn and Tvær leiðir in
 `2-ar/hess-law`, the second Hess's law with NaOH and saltsýra, beyond the class worksheet, and Ál
 og kopar in `1-ar/takmarkandi`, the class's limiting-reactant lab, group by group; Kanna in
-`2-ar/hess-law` and in `1-ar/molmassi`: four predictions on counting by weighing, then Mólvogin, a
-balance that counts moles; a weighing there is a lab action, so focus stays on `Vigta`; and the
-practice Lengsta keðjan in `2-ar/organic-nomenclature`). The standard's table _Which games follow
-it_ says which games are there; the others are moved over in the order the courses teach them. A
-timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
-keeps.
+`2-ar/hess-law`; and the practice Lengsta keðjan in `2-ar/organic-nomenclature`). A new screen in
+a game already in `ALIGNED` needs no line there: Hraðabekkurinn, the class's rate lab, in
+`2-ar/kinetics`, and Kanna in `1-ar/molmassi`, four predictions on counting by weighing, then
+Mólvogin, a balance that counts moles (a weighing there is a lab action, so focus stays on
+`Vigta`). The standard's table _Which games follow it_ says which games are there; the others are
+moved over in the order the courses teach them. A timed Keppnishamur and a Nærmynd take the same
+bar and buttons, and the standard says what each keeps.
 
 ### Adding a new game
 
