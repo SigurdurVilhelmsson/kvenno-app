@@ -289,7 +289,8 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   // nothing until a field is filled or an answer chosen.
   const armed = useArmedAfter(400, `${index}:${commits}`);
   // Nor one on "Reyna aftur" the Athuga that comes back in its place: what was
-  // typed is kept, so it would spend the second try.
+  // typed is kept, so it would spend the second try. Enter in the fields goes
+  // through the same guard.
   const afterRetry = useArmedSince(400);
 
   const reset = () => {
@@ -563,7 +564,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                     exponentPlaceholder="-2"
                     className="mb-4 phone:mb-3"
                     disabled={extent !== null}
-                    onSubmit={checkExtent}
+                    onSubmit={afterRetry.guard(checkExtent)}
                   />
                 </div>
                 <div ref={liveRef}>

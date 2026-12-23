@@ -23,6 +23,7 @@ import {
   formatDecimal,
   parseStudentNumber,
   revealSpan,
+  useArmedSince,
   useIsWide,
   useItemTop,
   useScreenTop,
@@ -227,7 +228,11 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
     setInvalid(null);
   };
   // The second try keeps what was typed, so a slip is mended rather than typed again.
+  // The field gets focus back with that answer in it, so the second Enter of a double
+  // press must not check it again: Enter is dropped for 400 ms after `Reyna aftur`.
+  const afterRetry = useArmedSince(400);
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -426,7 +431,7 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
               onKeyDown={(e) => {
                 if (e.key !== 'Enter') return;
                 e.preventDefault();
-                check();
+                afterRetry.guard(check)();
               }}
               enterKeyHint="done"
               disabled={run.answered}

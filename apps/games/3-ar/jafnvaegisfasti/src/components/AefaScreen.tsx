@@ -679,8 +679,13 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
     run.check(result.outcome === 'rett');
   };
 
-  // What was typed stays, so the student corrects it.
+  // What was typed stays, so the student corrects it. Focus returns to the
+  // fields with that entry in them, so Enter is dropped for 400 ms after
+  // "Reyna aftur", as a press on the button is: quick presses of the key must
+  // not check the same entry again and spend the second try.
+  const afterRetry = useArmedSince(400);
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -743,7 +748,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
               mantissaPlaceholder="2,8"
               exponentPlaceholder="-3"
               disabled={run.answered}
-              onSubmit={check}
+              onSubmit={afterRetry.guard(check)}
             />
             <p className="mt-2 text-xs text-warm-500 phone:mt-1">
               Tvær tölur: fyrst talan, svo veldisvísirinn. Bæði komma og punktur virka.
@@ -1010,7 +1015,10 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
     if (graded.outcome === 'rett' && shape === 'right') setCorrectCount((n) => n + 1);
   };
 
+  // The entry stays and focus returns to it, so Enter is dropped for 400 ms
+  // here too.
   const retryConstant = () => {
+    afterRetry.mark();
     setConstant(null);
     setRetries((n) => n + 1);
   };
@@ -1211,7 +1219,7 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
                   exponentPlaceholder="4"
                   className="mb-4 phone:mb-3"
                   disabled={constant !== null}
-                  onSubmit={checkConstant}
+                  onSubmit={afterRetry.guard(checkConstant)}
                 />
               </div>
               {constant === null && invalid && (

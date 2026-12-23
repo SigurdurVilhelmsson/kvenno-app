@@ -23,6 +23,7 @@ import {
   parseStudentNumber,
   revealSpan,
   useArmedAfter,
+  useArmedSince,
   useIsPhone,
   useItemTop,
   useScreenTop,
@@ -430,8 +431,13 @@ export function GameScreen({
   };
 
   // The second try keeps what was typed, so a slip in rounding or units is mended rather
-  // than typed again.
+  // than typed again. The field gets focus back with that answer in it, so the second
+  // Enter of a double press must not check it again and spend the second try: Enter is
+  // dropped for 400 ms after `Reyna aftur`, as a press on the button is.
+  const afterRetry = useArmedSince(400);
+  const keyCheck = afterRetry.guard(check);
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setVerdict(null);
     setRetries((n) => n + 1);
@@ -468,9 +474,9 @@ export function GameScreen({
 
   // The window listener reads the handlers through a ref, so it always sees this render's
   // state: a closure refreshed only on a keystroke graded with a stale clock.
-  const keys = useRef({ check, getHint, toggleSolution, active, done: run.done });
+  const keys = useRef({ check: keyCheck, getHint, toggleSolution, active, done: run.done });
   useLayoutEffect(() => {
-    keys.current = { check, getHint, toggleSolution, active, done: run.done };
+    keys.current = { check: keyCheck, getHint, toggleSolution, active, done: run.done };
   });
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -936,7 +942,7 @@ export function GameScreen({
                       onKeyDown={(e) => {
                         if (e.key !== 'Enter') return;
                         e.preventDefault();
-                        check();
+                        keyCheck();
                       }}
                       enterKeyHint="done"
                       disabled={lawStep || answered}

@@ -249,6 +249,11 @@ Siggi ruled in November. What changed, and what to keep:
   not give the answer, with `Reyna aftur` and `Næsta`; a right second try counts; a second wrong
   one prints `Rétt svar: …`. Multiple choice is a radio group checked with `Athuga`
   (`OptionList` in `components/practice.tsx`), with no green or red on the options.
+- **Enter does not spend the second try (2026-12-23).** `Reyna aftur` gives the two fields focus
+  with the entry still in them. Enter in the number moves to the power of ten and Enter there
+  sends the answer, so three quick presses of the key checked the unchanged entry again. Enter is
+  now dropped for 400 ms after `Reyna aftur`, as a press on `Athuga` is (`useArmedSince`), for Kp,
+  the constant of Tengd jafnvægi and Beita's x (`enter-after-retry.test.tsx`).
 - **Tengd jafnvægi has two steps.** The equation must stand before the constant opens, so a wrong
   equation has `Reyna aftur` and no `Næsta`, and a second wrong one sets the operations for the
   student, after which the item does not count. The constant then takes the ordinary row. **This
@@ -299,7 +304,7 @@ src/engine/naermynd.ts       Nærmynd's two flasks: path, counts and Q at each m
 src/components/             NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
                             ScientificInput (the `× 10` answer row, with a ± sign button on touch),
                             practice (the option list, the verdict group, the blue line)
-src/__tests__/              237 tests, and play.tsx, the helpers they play through
+src/__tests__/              240 tests, and play.tsx, the helpers they play through
 ```
 
 ## Phones

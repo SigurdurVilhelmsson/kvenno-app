@@ -57,6 +57,11 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   has one, the first verdict withholds the answer, and a right second try counts
   (`second-try.test.tsx`). An answer checked with "Sýna lausn" or the last hint open is still left
   out of the count, and the verdict says so.
+- **Enter does not spend the second try (2026-12-23).** `Reyna aftur` gives the field focus with
+  the answer still in it, and Enter in the field, or anywhere outside a control, checked it again
+  at once: the second press of a double Enter used the second try on the unchanged answer. Enter
+  is now dropped for 400 ms after `Reyna aftur`, as a press on `Athuga` is (`useArmedSince`), in
+  the levels and in Gasblöndur (`enter-after-retry.test.tsx`).
 - **There is no feedback screen.** `FeedbackScreen.tsx` is gone; the verdict is a focus group
   under the field (`#gas-law-verdict`), and the simulator shows the answer once the verdict prints
   it. Side by side (from 768 px, and on a phone on its side) `Næsta` sits under the verdict with
@@ -153,6 +158,7 @@ src/__tests__/challenge-timer-and-keys.test.tsx
 src/__tests__/icelandic-grammar.test.tsx
 src/__tests__/points-in-keppnishamur-only.test.tsx   practice counts, Keppnishamur points
 src/__tests__/second-try.test.tsx                    Reyna aftur in practice, not in Keppnishamur
+src/__tests__/enter-after-retry.test.tsx             Enter just after Reyna aftur checks nothing
 src/__tests__/screen-scroll.test.tsx                 where focus goes after each step
 src/__tests__/last-hint-reveals-answer.test.tsx      the last hint gives the answer: not counted
 ```
