@@ -7,14 +7,21 @@
  *
  * **The stems are the ones the school's textbook writes the names with** (efnafræði 2e,
  * ch. 20, m68846: etan, própan, bútan, pentan, hexan, heptan, oktan, nónan, dekan), and the
- * alkyne ending is `-ýn` there (`viðskeytið -ýn … 1-bútýn`). The builder used to build names
- * from the English roots `meth`/`eth`/`oct`, so it printed `ethan` and `octen` while Stig 1
- * taught `etan` and `oktan` beside it.
+ * alkyne ending is `-ýn` there. The builder used to build names from the English roots
+ * `meth`/`eth`/`oct`, so it printed `ethan` and `octen` while Stig 1 taught `etan` and
+ * `oktan` beside it.
+ *
+ * **A number stands directly before the part of the name it places, and a hyphen stands
+ * only between a number and a letter** (Siggi, 2026-12-23: IUPAC's numbering and hyphen
+ * rules, as the class's naming booklet numbers its names). So the double bond's number
+ * comes before the ending, `bút-1-en`, where the textbook puts it in front of the whole
+ * name, and a side group joins the chain's name with no hyphen: `2-metýlpentan`,
+ * `4-metýlpent-1-en`. `numbered` below is the one place that form is written.
  *
  * **Numbering follows the rule the game states** — "Númeraðu keðjuna svo tvítengi/þrítengi
  * fái lægstu tölu" — and then gives the branches the lowest locants. The chain is always
  * drawn C1 → Cn, but the name is free to count from either end, which is the point of the
- * rule: a double bond between C3 and C4 of four carbons is 1-búten, not "3-búten".
+ * rule: a double bond between C3 and C4 of four carbons is bút-1-en, not "bút-3-en".
  */
 
 export type BondType = 'single' | 'double' | 'triple';
@@ -65,6 +72,14 @@ export const BRANCH_MULTIPLIERS: Record<number, string> = {
   7: 'hepta',
   8: 'okta',
 };
+
+/**
+ * A stem and an ending with the number of what the ending names between them, or none:
+ * `numbered('bút', 1, 'en')` is `bút-1-en`, `numbered('própan', 2, 'ól')` is `própan-2-ól`
+ * and `numbered('próp', null, 'en')` is `própen`.
+ */
+export const numbered = (stem: string, locant: number | null, ending: string): string =>
+  locant === null ? `${stem}${ending}` : `${stem}-${locant}-${ending}`;
 
 export const bondOrder = (type: BondType): number =>
   type === 'single' ? 1 : type === 'double' ? 2 : 3;
@@ -180,14 +195,13 @@ export function nameChain(chain: Chain): ChainName {
   const stem = CHAIN_STEMS[n] ?? `C${n}`;
   const ending = BOND_ENDINGS[principalType ?? 'single'];
   // Two or three carbons leave no choice of position, so the name omits it (própen, etýn).
-  const locant = principalType && n >= 4 ? `${chosen.principalLocant}-` : '';
-  const parent = `${locant}${stem}${ending}`;
+  const parent = numbered(stem, principalType && n >= 4 ? chosen.principalLocant : null, ending);
 
   let name = parent;
   if (chosen.branchLocants.length > 0) {
     const multiplier = BRANCH_MULTIPLIERS[chosen.branchLocants.length] ?? '';
-    // A locant after the branch prefix is set off by a hyphen: 4-metýl-1-penten.
-    name = `${chosen.branchLocants.join(',')}-${multiplier}metýl${locant ? '-' : ''}${parent}`;
+    // The side group joins the chain's name with no hyphen: 4-metýlpent-1-en.
+    name = `${chosen.branchLocants.join(',')}-${multiplier}metýl${parent}`;
   }
 
   return {
@@ -217,7 +231,7 @@ export function sameBondsAsDrawn(a: ChainBond[], b: ChainBond[]): boolean {
  * The chain is drawn C1 → Cn, but a name counts from whichever end gives the multiple bond
  * the lowest number — the rule Stig 2 states and the textbook uses ("Við byrjum að telja frá
  * þeim enda keðjunnar sem er næstur tvítenginu"). So C–C–C=C, with the double bond between
- * C3 and C4, is 1-búten and must be graded as 1-búten: `nameChain` above, which the Stig 1
+ * C3 and C4, is bút-1-en and must be graded as bút-1-en: `nameChain` above, which the Stig 1
  * builder shows, names it exactly that. On n carbons, bond position p mirrors to n − p.
  */
 export function isSameUnbranchedChain(

@@ -1915,6 +1915,19 @@ correcting the glossary's `lanþaníð`; and `staðalform` for scientific notati
 standard state in the book. All but the first are platform rows. **Þ does not case-fold in grep**:
 the vapour-pressure sweep missed an all-capitals `GUFUÞRÝSTINGI` that the JavaScript guard caught.
 
+**Organic names follow the class booklet since 2026-12-23** (Siggi: "Use the IUPAC numbering and
+hyphen rules, and the Icelandic endings, per the booklet"; the booklet is the naming handout for
+EFNA2EH05's IUPAC week). A number stands directly before the part it places (`bút-1-en`,
+`pent-2-ýn`, `própan-1-ól`, `cis-bút-2-en`, `3-metýlbút-1-en`), a hyphen stands only between a
+number and a letter (`2-metýlpentan`, not the booklet's `2-metýl-pentan`), and a ketone ends in
+`-on` and an ester in `-at` (`própanon`, `metýletanat`). This is the one place the booklet wins
+over the textbook, which writes `1-búten`, `-ón` and `-óat`. `2-ar/organic-nomenclature` is the
+only game that prints such names: `numbered` in its `utils/naming.ts` writes them,
+`name-form.test.ts` holds every printed name to the three rules, and a typed name is still right
+in the textbook's form. Not ruled, so unchanged: the family word `Ketón`, the stem `nón-` and
+common names such as `asetón` (`docs/REVIEW-QUEUE.md` C53). A name built this way declines on its
+last part: `í bút-2-eni`.
+
 `sjálfvirkur` has zero hits and is not the word for spontaneous; do not grep for it.
 
 The `stilla` rename swept the game (6 files), the `Námsleiðin` chain string in every

@@ -89,20 +89,20 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
     target: { carbons: 3, bonds: [{ position: 1, type: 'double' }] },
     hint: 'próp = 3 kolefni, en = tvítengi',
   },
-  // A number in front
+  // A number before the ending
   {
     id: 5,
-    name: '1-búten',
+    name: 'bút-1-en',
     formula: 'C₄H₈',
     target: { carbons: 4, bonds: [{ position: 1, type: 'double' }] },
-    hint: '1- = tvítengi á stað 1, bút = 4 kolefni',
+    hint: 'bút = 4 kolefni, -1-en = tvítengi á stað 1',
   },
   {
     id: 6,
-    name: '2-búten',
+    name: 'bút-2-en',
     formula: 'C₄H₈',
     target: { carbons: 4, bonds: [{ position: 2, type: 'double' }] },
-    hint: '2- = tvítengi á stað 2, bút = 4 kolefni',
+    hint: 'bút = 4 kolefni, -2-en = tvítengi á stað 2',
   },
   // Alkynes
   {
@@ -114,25 +114,25 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
   },
   {
     id: 8,
-    name: '1-bútýn',
+    name: 'bút-1-ýn',
     formula: 'C₄H₆',
     target: { carbons: 4, bonds: [{ position: 1, type: 'triple' }] },
-    hint: '1- = þrítengi á stað 1, bút = 4 kolefni',
+    hint: 'bút = 4 kolefni, -1-ýn = þrítengi á stað 1',
   },
   // Longer chains
   {
     id: 9,
-    name: '2-pentýn',
+    name: 'pent-2-ýn',
     formula: 'C₅H₈',
     target: { carbons: 5, bonds: [{ position: 2, type: 'triple' }] },
-    hint: '2- = þrítengi á stað 2, pent = 5 kolefni',
+    hint: 'pent = 5 kolefni, -2-ýn = þrítengi á stað 2',
   },
   {
     id: 10,
-    name: '1-hexen',
+    name: 'hex-1-en',
     formula: 'C₆H₁₂',
     target: { carbons: 6, bonds: [{ position: 1, type: 'double' }] },
-    hint: '1- = tvítengi á stað 1, hex = 6 kolefni',
+    hint: 'hex = 6 kolefni, -1-en = tvítengi á stað 1',
   },
 ];
 
@@ -187,7 +187,7 @@ export function readingOf(challenge: BuildChallenge): string {
     `-${BOND_ENDINGS[type]} þýðir ${BOND_WORD[type]}`,
   ];
   // The name carries a number only where the bond has more than one place to be.
-  const numbered = /^\d/.test(name);
+  const numbered = /\d/.test(name);
   const number =
     bond && numbered
       ? ` Talan ${bond.position} segir að ${BOND_WORD[type]}ð byrji á kolefni ${bond.position}.`
@@ -375,7 +375,8 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
         placed && !sameBondsAsDrawn(bonds, target.bonds)
           ? ` Þú settir tengið milli C${placed.position} og C${placed.position + 1}: talið frá hinum enda keðjunnar er það á stað ${target.bonds[0].position}.`
           : '';
-      return `${name} hefur ${structureInWords(target)}.${fromOtherEnd}`;
+      // The name opens the sentence, so it takes a capital: `Bút-1-en hefur …`.
+      return `${name[0].toUpperCase()}${name.slice(1)} hefur ${structureInWords(target)}.${fromOtherEnd}`;
     }
     if (!run.showAnswer) return slips.map((slip) => LOOK_AGAIN[slip]).join(' ');
     return `Rétt svar: ${structureInWords(target)}.\n${readingOf(challenge)}`;
@@ -399,7 +400,7 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
               className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 phone:p-3"
             >
               <div className="text-center text-3xl font-bold text-warm-800 phone:text-2xl">
-                2-hexen
+                hex-2-en
               </div>
               <ul className="mt-3 space-y-1 text-sm text-warm-700">
                 <li>
@@ -409,8 +410,8 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                   <strong>-en</strong> er viðskeytið: eitt tvítengi, hin tengin eru eintengi.
                 </li>
                 <li>
-                  <strong>2-</strong> er staðsetningartalan: tvítengið byrjar á kolefni 2, svo að
-                  það er milli C2 og C3.
+                  <strong>-2-</strong> er staðsetningartalan og stendur á undan viðskeytinu:
+                  tvítengið byrjar á kolefni 2, svo að það er milli C2 og C3.
                 </li>
               </ul>
               <div className="mt-2 flex justify-center">
@@ -420,7 +421,7 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                     type: 'alkene',
                     carbons: 6,
                     formula: 'C₆H₁₂',
-                    correctName: '2-hexen',
+                    correctName: 'hex-2-en',
                     doublePosition: 2,
                   })}
                   mode="organic"
@@ -441,8 +442,9 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                   eintengi.
                 </li>
                 <li>
-                  Það skiptir ekki máli frá hvorum enda þú telur: í 2-hexeni má tvítengið standa
-                  milli C2 og C3 eða milli C4 og C5, sameindin er sú sama.
+                  Það skiptir ekki máli frá hvorum enda þú telur: í{' '}
+                  <span className="whitespace-nowrap">hex-2-eni</span> má tvítengið standa milli C2
+                  og C3 eða milli C4 og C5, sameindin er sú sama.
                 </li>
               </ul>
             </div>

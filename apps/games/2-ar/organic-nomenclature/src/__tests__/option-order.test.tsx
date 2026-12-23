@@ -42,18 +42,18 @@ const CORRECT_ANSWERS = [
   'etanól',
   'própansýra',
   'metanal',
-  'própanón',
+  'própanon',
   'CH₃OH',
   'CH₃COOH',
   'CH₃CH₂CH₂OH',
   'Eter (C–O–C)',
   'Amíð (-CONH₂)',
   'etoxýetan',
-  'metýletanóat',
+  'metýletanat',
   'dímetýlamín',
-  'cis-2-búten',
+  'cis-bút-2-en',
   'Kolefnisatómin geta ekki snúist um tvítengið',
-  '2-penten',
+  'pent-2-en',
 ];
 
 /** Walk the teaching pages and land on the first question. */

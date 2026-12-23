@@ -76,7 +76,7 @@ describe('Stig 2', () => {
     const rules = [...container.querySelectorAll('[data-rule]')];
     expect(rules).toHaveLength(3);
     const text = container.textContent!;
-    for (const example of ['própan', '2-penten', '2-metýlpentan']) {
+    for (const example of ['própan', 'pent-2-en', '2-metýlpentan']) {
       expect(text, example).toContain(`Nafnið er ${example}.`);
       expect(
         molecules.map((m) => m.correctName),
@@ -120,9 +120,11 @@ describe('Byggja sameindir', () => {
     );
     const ui = within(container);
     const worked = container.querySelector('[data-worked-name]')!;
-    expect(worked.textContent).toContain('2-hexen');
-    expect(worked.textContent).toMatch(/hex-.*-en.*2-/);
-    expect(BUILD_CHALLENGES.map((c) => c.name)).not.toContain('2-hexen');
+    expect(worked.textContent).toContain('hex-2-en');
+    expect(worked.textContent).toMatch(
+      /hex-.*-en.*-2- er staðsetningartalan og stendur á undan viðskeytinu/
+    );
+    expect(BUILD_CHALLENGES.map((c) => c.name)).not.toContain('hex-2-en');
     expect(container.querySelector('[data-chain]')).toBeNull();
     begin(ui);
     expect(container.querySelector('[data-chain]')).not.toBeNull();

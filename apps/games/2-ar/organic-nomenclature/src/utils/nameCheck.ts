@@ -2,7 +2,7 @@
  * What Stig 2 says about a name a student built from parts, or typed, for a drawn molecule.
  *
  * A name is taken apart into what each part stands for (the carbons of the chain, the kind
- * of bond, the number in front, a side group and its number) and each is compared with the
+ * of bond, the bond's number, a side group and its number) and each is compared with the
  * molecule itself, never with the spelling of the key. So the first verdict on a wrong name
  * can say which part to look at again without printing the name, and a typed name and a
  * built one are judged by one rule.
@@ -104,8 +104,10 @@ const NAME = new RegExp(
 
 /**
  * A typed name taken apart, or null when it is not a name of this kind at all. Accents and
- * capitals do not matter, and the bond's number may stand in front (`1-búten`), as the
- * textbook writes it, or before the ending (`bút-1-en`).
+ * capitals do not matter. The bond's number may stand before the ending (`bút-1-en`), as
+ * the game and the class's booklet write it, or in front of the name (`1-búten`), as the
+ * textbook does, and a side group may be set off by a hyphen (`2-metýl-pentan`), as the
+ * booklet writes it: a student who learnt either form is not marked wrong for it.
  */
 export function readName(text: string): NameAttempt | null {
   const match = NAME.exec(plain(text));
@@ -208,12 +210,13 @@ export function nameHint(molecule: NamedMolecule, attempt: NameAttempt): string 
  * once the second try has gone wrong too.
  */
 export function explainName(molecule: NamedMolecule): string {
+  // In the order the name is written: the stem, the bond's number, the ending.
+  const number = bondNumber(molecule);
   const parts = [
     `${CHAIN_STEMS[molecule.carbons]} (${molecule.carbons} kolefni)`,
+    ...(number !== null ? [`staðsetningartala ${number}`] : []),
     `${BOND_ENDINGS[BOND_OF[molecule.type]]} (${BOND_WORD[molecule.type]})`,
   ];
-  const number = bondNumber(molecule);
-  if (number !== null) parts.push(`staðsetningartala ${number}`);
   const branches = molecule.branches ?? [];
   for (const branch of branches) {
     parts.push(`${branchName(branch.length)}hópur á kolefni ${branch.atPosition}`);

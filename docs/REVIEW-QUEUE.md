@@ -2966,10 +2966,11 @@ kolefna og tengi (1/2)`.
 hluta í einu.`, then the three rules the level already had, each with a worked example: `Þrjú
 kolefni gefa próp-, og öll tengin eru eintengi: -an. Nafnið er própan.`, `Fimm kolefni gefa
 pent-, og tvítengið gefur -en. Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu: frá
-vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Nafnið er 2-penten.`, `Lengsta
-keðjan hefur fimm kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur
-lægri tölu. Nafnið er 2-metýlpentan.` The third rule's heading is new: `Hliðarhópur fær tölu
-kolefnisins sem hann er tengdur við`.
+vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Talan stendur á undan
+viðskeytinu, með bandstriki báðum megin. Nafnið er pent-2-en.`, `Lengsta keðjan hefur fimm
+kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur lægri tölu. Nafnið er
+2-metýlpentan.` The third rule's heading is new: `Hliðarhópur fær tölu kolefnisins sem hann er
+tengdur við`. (The second example as it reads since C53.)
 - [ ] **Stig 2, a wrong first try** says which part of the name to look at again, one sentence a
       part (`nameHint` in the game): `Forskeytið ræðst af fjölda kolefna í keðjunni. Teldu kolefnin
 á myndinni.` (for a branched molecule `Forskeytið telur kolefnin í lengstu keðjunni, ekki öll
@@ -2979,34 +2980,35 @@ eintengi, eða eitt þeirra tvítengi eða þrítengi.`, `Talan segir á hvaða 
 fleiri þarf tölu sem segir hvar tví- eða þrítengið byrjar.`, and four more for a number that
       is not needed and for a side group left out, added, misnamed or misplaced.
 - [ ] **Stig 2, the reason under a right name and after a second wrong try:** `bút (4 kolefni) +
-en (tvítengi) + staðsetningartala 2.`, and for a branched molecule `bút (4 kolefni) + an
+staðsetningartala 2 + en (tvítengi).`, and for a branched molecule `bút (4 kolefni) + an
 (eintengi) + metýlhópur á kolefni 2. Forskeytið telur kolefnin í lengstu keðjunni, 4, ekki öll
-5 kolefnin í sameindinni.` The second wrong try prints `Rétt svar: 2-búten.` first.
+5 kolefnin í sameindinni.` The second wrong try prints `Rétt svar: bút-2-en.` first. (The
+      order of the parts and the name's form are C53's.)
 - [ ] **Stig 2, typed text that is no name of this kind** is asked for again and uses no try:
-      `Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu
-fremst ef hennar þarf, til dæmis 2-hexen.`
+      `Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu á
+undan viðskeytinu ef hennar þarf, til dæmis hex-2-en.`
 - [ ] **Stig 3, a reason for each of the 41 wrong options**, by the option's own text
       (`WRONG_OPTION_REASONS` in the game). A group by the mark that tells it apart: `Aldehýð hefur
 C=O í enda keðju, með vetni á sama kolefni.`, `Ketón hefur C=O á kolefni inni í keðju, milli
 tveggja kolefna.`, `Í amíni er nitrið tengt kolefni sem ber ekkert C=O.` A name by its formula
       and a formula by its name: `Etanal er CH₃CHO: tvö kolefni, aldehýð.`, `CH₃CH(OH)CH₃ er
-2-própanól: –OH er á kolefni 2.`, `Etanón er ekki til: í ketóni er C=O milli tveggja kolefna,
-svo að kolefnin eru minnst þrjú.` Cis and trans: `Í trans-2-búteni eru metýlhóparnir hvor
+própan-2-ól: –OH er á kolefni 2.`, `Etanon er ekki til: í ketóni er C=O milli tveggja kolefna,
+svo að kolefnin eru minnst þrjú.` Cis and trans: `Í trans-bút-2-eni eru metýlhóparnir hvor
 sínum megin við tvítengið.`, `Tvítengi er styttra en eintengi, og lengd tengis ræður engu um
 fjölda hverfa.`, `Hóparnir hrinda hver öðrum frá í bútani líka, og samt er bútan aðeins ein
 sameind.`
 - [ ] **Byggja sameindir, its teaching page `Úr nafni í byggingu`:** `Nafnið segir allt sem þarf
-til að byggja keðjuna. Lestu það í þremur hlutum.`, then 2-hexen read as `hex- er forskeytið:
-sex kolefni í keðjunni.`, `-en er viðskeytið: eitt tvítengi, hin tengin eru eintengi.`, `2- er
-staðsetningartalan: tvítengið byrjar á kolefni 2, svo að það er milli C2 og C3.`, and under
-      `Svona byggir þú keðjuna` three lines, the last `Það skiptir ekki máli frá hvorum enda þú
-telur: í 2-hexeni má tvítengið standa milli C2 og C3 eða milli C4 og C5, sameindin er sú
-sama.`
+til að byggja keðjuna. Lestu það í þremur hlutum.`, then hex-2-en read as `hex- er forskeytið:
+sex kolefni í keðjunni.`, `-en er viðskeytið: eitt tvítengi, hin tengin eru eintengi.`, `-2- er
+staðsetningartalan og stendur á undan viðskeytinu: tvítengið byrjar á kolefni 2, svo að það er
+milli C2 og C3.`, and under `Svona byggir þú keðjuna` three lines, the last `Það skiptir ekki
+máli frá hvorum enda þú telur: í hex-2-eni má tvítengið standa milli C2 og C3 eða milli C4 og
+C5, sameindin er sú sama.`
 - [ ] **Byggja sameindir, a wrong first try**, one sentence for each thing that does not fit:
       `Fjöldi kolefna passar ekki við forskeyti nafnsins.`, `Tengin í keðjunni passa ekki við
 viðskeyti nafnsins.`, `Tengið er ekki þar sem talan í nafninu segir. Talan segir á hvaða
 kolefni tengið byrjar, talið frá þeim enda sem gefur lægri tölu.`
-- [ ] **Byggja sameindir, the other verdicts:** right, `2-búten hefur 4 kolefni og tvítengi á
+- [ ] **Byggja sameindir, the other verdicts:** right, `Bút-2-en hefur 4 kolefni og tvítengi á
 stað 2.`, with `Þú settir tengið milli C3 og C4: talið frá hinum enda keðjunnar er það á stað
 1.` when the chain was built from the other end; a second wrong try, `Rétt svar: 3 kolefni og
 eingöngu eintengi.` and the name read out, `próp- stendur fyrir 3 kolefni og -an þýðir
@@ -3048,9 +3050,10 @@ nafnhlutar` (each group's formula and the part of a name it gives) and Byggja it
       Say if it should say less (that the name is wrong, and nothing more).
 - [ ] **Stig 2's hints state part of the answer** (each molecule's own, as before: the number of
       carbons and the bond). A hint changes nothing in the count, as before (C3).
-- [ ] **A typed name is read by its parts, so more spellings are right than before:** `bút-1-en`
-      beside `1-búten`, a space or a hyphen after `metýl`. Accents and capitals were already
-      ignored.
+- [ ] **A typed name is read by its parts, so more spellings are right than before:** `1-búten`
+      beside `bút-1-en`, a space or a hyphen after `metýl`. Accents and capitals were already
+      ignored. (Since C53 `bút-1-en` is the form the game writes, and `1-búten` the other one it
+      reads.)
 - [ ] **What left the menu:** the box `Hvað er IUPAC nafnakerfið?` with its two cards (now Stig 1's
       first page), the table of prefixes under the cards, and the screen `Þú hefur lokið öllum
 stigum!`. The menu shows `3 af 3 stigum lokið` and the reset.
@@ -3072,7 +3075,7 @@ stigum!`. The menu shows `3 af 3 stigum lokið` and the reset.
       every item of all four had its start and `Athuga` on screen as it opened, and its verdict
       with `Næsta` after each check, at 360 by 640 in both fonts and at 1366 by 657 and 1440 by
       789, but for the one case below.
-- [ ] **Stig 3 on a phone, the question `Hvers vegna eru til tvær hverfur af 2-búteni en aðeins
+- [ ] **Stig 3 on a phone, the question `Hvers vegna eru til tvær hverfur af bút-2-eni en aðeins
 ein af bútani?`:** after a second wrong try the verdict is taller than the screen, so the
       question is above it and the verdict stands from the top down to `Næsta`.
 - [ ] **Stig 2 by parts on a laptop:** the parts are the small chips a phone has, in two rows, and
@@ -3105,6 +3108,78 @@ for this). Measured in a browser before and after at 360 by 640 and 1366 by 768.
       option. Lífræn nafnagift Stig 1's were also 18 px and are 14 px on a phone and 16 px on a
       laptop, as its Stig 3's are, since the two levels share one screen. Say if either should go
       back.
+
+### C53. Lífræn nafnagift writes names by the class booklet's rules (2026-12-23)
+
+Siggi's ruling, 2026-12-23: "Use the IUPAC numbering and hyphen rules, and the Icelandic endings,
+per the booklet." The booklet is the class's naming handout for the IUPAC week (_Lífræn efnafræði
+– Nafnakerfið (2. bekkur), styttri útgáfa_). Until then the game wrote the textbook's forms. It
+is applied in one change to every section that prints a name (Stig 1 to 3, Byggja sameindir and
+the Sameindasmiður), so that no build prints two forms. Lengsta keðjan names branched alkanes
+only, which already agreed. Detail: the game's README, "How names are written". The game's
+`name-form.test.ts` holds every name it prints to the three rules.
+
+- **The number stands directly before the part it places:** `bút-1-en`, `pent-2-ýn`,
+  `própan-1-ól`, `cis-bút-2-en`, `3-metýlbút-1-en`, where the game had `1-búten`, `2-pentýn`,
+  `1-própanól`, `cis-2-búten`, `3-metýl-1-búten`.
+- **A hyphen stands only between a number and a letter:** `2-metýlpentan`, as before.
+- **The booklet's endings:** `-on` and `-at` (`própanon`, `metýletanat`), where the game had `-ón`
+  and `-óat`.
+- **A typed name is right in either form:** `1-búten` as well as `bút-1-en`, with or without a
+  hyphen after `metýl`.
+
+**How the ruling was read: say if any of it is wrong**
+
+- [ ] **No hyphen between a side group and its chain.** The booklet writes `2-metýl-pentan` and
+      `3,5-dímetýl-hex-1-en`; the game writes `2-metýlpentan` and `3-metýlbút-1-en`, by IUPAC's
+      rule that a hyphen joins a number and a letter only.
+- [ ] **An ester is one word:** `metýletanat`, `etýlmetanat`. The booklet writes its own with a
+      capital and a hyphen (`Etýl-4-etýl-hexanat`), and the book writes `metýletanóat` as one
+      word.
+- [ ] **Left as they were, since the ruling names numbers, hyphens and endings:** the family word
+      `Ketón` on its card and in running text (`í ketóni`; the booklet writes `keton` and, once,
+      `ketóna`), the stem `nón-` (`nónan`; the booklet `nonan`), `karbónýlhópur` (the booklet
+      `karbonýl-`), the common names `asetón`, `metýlasetat` and `etýlasetat`, and the names of
+      the groups the booklet leaves out (`metoxýetan`, `metýlamín`, `etanamíð`).
+- [ ] **Stig 2's name builder has its parts in the order of the name:** `bút-`, then the number,
+      then `-en`. The number's part reads `-1-`, `-2-` or `-3-`; it read `1-`, `2-`, `3-` and
+      stood first.
+- [ ] **The reason under a name lists its parts in the order they are written:**
+      `bút (4 kolefni) + staðsetningartala 2 + en (tvítengi).` The number came last.
+- [ ] **A name that opens a sentence takes a capital:** `Bút-2-en hefur 4 kolefni og tvítengi á
+stað 2.`, `Própan-1-ól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.`, `Bút-2-ýn hefur þrítengi,
+ekki tvítengi.` Stig 3's question `Hvaða formúlu hefur PRÓPAN-1-ÓL?` keeps the capitals
+      its questions already had.
+
+**Wording to read** (Claude's draft, where a sentence was written anew and not only its name)
+
+- [ ] **Where the number stands, said four times:** Stig 1's note, `Fyrir 4+ kolefni birtist
+staðsetningartala tvítengis/þrítengis á undan viðskeytinu`; Stig 2's second rule, `Fyrir 4+
+kolefni með tvítengi/þrítengi, bættu við staðsetningartölu á undan viðskeytinu`, and in its
+      worked example `Talan stendur á undan viðskeytinu, með bandstriki báðum megin. Nafnið er
+pent-2-en.`; Byggja sameindir's teaching page, `-2- er staðsetningartalan og stendur á undan
+viðskeytinu: tvítengið byrjar á kolefni 2, svo að það er milli C2 og C3.`; and Stig 2's
+      answer to text it cannot read, `Nafn er forskeyti og viðskeyti, með tölu á undan viðskeytinu
+ef hennar þarf, til dæmis hex-2-en.`
+- [ ] **Byggja sameindir's hints read the name in its own order:** `bút = 4 kolefni, -1-en =
+tvítengi á stað 1`, `pent = 5 kolefni, -2-ýn = þrítengi á stað 2`. They had `1- = tvítengi á
+stað 1, bút = 4 kolefni`.
+- [ ] **The ester's card:** `Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur
+fyrst, svo sýran með -at í stað -sýra: etansýra og metanól gefa metýletanat
+(metýlasetat).`, and under its question `Sýruhlutinn CH₃COO– kemur úr etansýru (etanat) og
+metýlhópurinn úr metanóli = metýletanat, líka kallað metýlasetat. Etýlmetanat væri
+HCOOCH₂CH₃, úr metansýru og etanóli.`
+- [ ] **Names in the dative, with the ending on the last part:** `í hex-2-eni`, `af bút-2-eni`,
+      `Í trans-bút-2-eni`, `Í pent-1-eni`, `Í bút-1-eni`.
+
+**Hand check**
+
+- [ ] On a phone a name written with hyphens can break at one where a line of running text ends
+      (`própan-2-` and `ól` on the next line). The names on the teaching pages are kept on one
+      line (the three that close Stig 2's worked examples, where `pent-2-en` broke at 360 px,
+      Stig 3's cis and trans page and Byggja sameindir's page), and a name a student is asked
+      about stands alone on a line or in an option and does not break. A name inside a verdict's
+      explanation can still break. Say if those should be kept whole too.
 
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
