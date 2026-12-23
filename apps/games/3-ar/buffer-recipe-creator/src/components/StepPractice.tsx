@@ -435,20 +435,23 @@ function StepRun({
         label={step.legend}
         options={step.options.map((option) => ({
           id: option.id,
+          // Centred on the label itself. The shared option sets its own text to the
+          // left, and a centring class handed to it through `optionClassName` loses to
+          // that one in the stylesheet, so the words would sit at the left edge.
           label: (
-            <>
+            <span className="block text-center">
               <span className="block">{option.label}</span>
               <span className="block whitespace-nowrap text-xs font-normal text-warm-600">
                 {option.note}
               </span>
-            </>
+            </span>
           ),
         }))}
         selected={choice}
         onSelect={setChoice}
         disabled={closed}
         className="mb-4 grid-cols-3 gap-3 phone:mb-3 phone:gap-2"
-        optionClassName="justify-center text-center phone:px-2"
+        optionClassName="phone:px-2"
       />
     ) : (
       // Two fields stand side by side on a phone, each under its label: the

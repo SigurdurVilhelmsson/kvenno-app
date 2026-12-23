@@ -105,6 +105,19 @@ describe('Stig 2, the direction', () => {
     expect(stepHeading()).toMatch(/^Skref 1 af 3/);
   });
 
+  it('centres each option on its own label, not through the option', () => {
+    // The shared option sets its own text to the left, and in the stylesheet that rule comes
+    // after the centring one, so a centring class on the option itself does nothing. A browser
+    // check (the desktop comparison of PR 260) found the words at the left edge that way.
+    openLevel2();
+    const radios = screen.getAllByRole('radio');
+    expect(radios).toHaveLength(3);
+    for (const radio of radios) {
+      expect(radio.className).not.toMatch(/\btext-center\b/);
+      expect(radio.querySelector('.text-center')?.textContent).toBe(radio.textContent);
+    }
+  });
+
   it('clears the choice for the second try', () => {
     const puzzle = openLevel2();
     pick(wrongDirection(truth2(puzzle).direction));

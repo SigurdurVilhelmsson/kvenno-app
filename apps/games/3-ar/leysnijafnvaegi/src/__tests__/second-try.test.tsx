@@ -149,6 +149,19 @@ describe('Æfa: the second try', () => {
 });
 
 describe('Beita: an item with two possible answers has one try', () => {
+  it('yes or no: each answer is centred on its own label, not through the option', () => {
+    // The shared option sets its own text to the left, and in the stylesheet that rule comes
+    // after the centring one, so a centring class on the option itself does nothing. A browser
+    // check (the desktop comparison of PR 260) found the words at the left edge that way.
+    const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    const radios = within(container).getAllByRole('radio');
+    expect(radios).toHaveLength(2);
+    for (const one of radios) {
+      expect(one.className).not.toMatch(/\btext-center\b/);
+      expect(one.querySelector('.text-center')?.textContent).toBe(one.textContent);
+    }
+  });
+
   it('yes or no: the answer and the working come with the verdict', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     MIXING_PROBLEMS.forEach((p, i) => {

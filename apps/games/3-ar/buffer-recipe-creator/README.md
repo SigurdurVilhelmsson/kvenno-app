@@ -266,7 +266,9 @@ names are its own (Siggi's November ruling). What that changed:
     once the answer is out.
   - A step that asks which of three (higher, equal, lower) is the shared `OptionList`
     (2026-12-23), the option look of every aligned game. On a phone the row is 4 px shorter; a
-    laptop's has not moved.
+    laptop's has not moved. The words are centred by a class on the label itself: one handed to
+    the option through `optionClassName` loses to the shared part's own left alignment, which
+    comes later in the stylesheet (`second-try.test.tsx` holds it).
 - **A first wrong verdict never gives the answer.** It names the mistake where the numbers typed
   are ones a known mistake makes (`engine/slips.ts`: the ratio upside down, the difference instead
   of the power, e for 10, moles for grams, the two fields swapped, an even split, litres for

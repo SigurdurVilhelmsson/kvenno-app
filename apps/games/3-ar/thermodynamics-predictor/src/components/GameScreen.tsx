@@ -85,6 +85,17 @@ const RADIOS: { id: Spontaneity; label: string }[] = [
   { id: 'non-spontaneous', label: 'Ekki sjálfgengt' },
 ];
 
+/**
+ * The three as the shared option list takes them, each centred on the label itself. The
+ * shared option sets its own text to the left, and a centring class handed to it through
+ * `optionClassName` loses to that one in the stylesheet: on a phone, where a column is a
+ * little wider than its word, the words sat at the left edge.
+ */
+const RADIO_OPTIONS = RADIOS.map(({ id, label }) => ({
+  id,
+  label: <span className="block text-center">{label}</span>,
+}));
+
 /** Asked again, with no try used, when what is in the ΔG° field is not a number. */
 const UNREADABLE = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.';
 
@@ -422,12 +433,12 @@ function Play({
         <OptionList
           groupRef={radiosRef}
           label="Sjálfgengi"
-          options={RADIOS}
+          options={RADIO_OPTIONS}
           selected={pick === '' ? null : pick}
           onSelect={(id) => setPick(id as Spontaneity)}
           disabled={radiosLocked}
           className="grid-cols-[auto_auto_auto] phone:gap-1.5"
-          optionClassName="game-btn justify-center text-center leading-tight phone:px-1 phone:text-[13px]"
+          optionClassName="game-btn leading-tight phone:px-1 phone:text-[13px]"
         />
       </div>
     </div>

@@ -61,15 +61,18 @@ const ITEMS: Item[] = [
   ...FRACTIONAL_PROBLEMS.map((problem) => ({ kind: 'fractional' as const, problem })),
 ];
 
+// Each answer is centred on the label itself. The shared option sets its own text to the
+// left, and a centring class handed to it through `optionClassName` loses to that one in
+// the stylesheet, so the words would sit at the left edge of the button.
 const YES = (
-  <>
+  <span className="block text-center">
     Já, <span className="whitespace-nowrap">Q &gt; Ksp</span>
-  </>
+  </span>
 );
 const NO = (
-  <>
+  <span className="block text-center">
     Nei, <span className="whitespace-nowrap">Q &lt; Ksp</span>
-  </>
+  </span>
 );
 /** The two answers to a mixing item, as the shared option list takes them. */
 const YES_NO = [
@@ -235,7 +238,7 @@ function BeitaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                   onSelect={(id) => setGuess(id === 'true')}
                   disabled={run.answered}
                   className="grid-cols-2 gap-3"
-                  optionClassName="game-btn justify-center text-center"
+                  optionClassName="game-btn"
                 />
               </div>
             ) : (
