@@ -7,6 +7,7 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { clockPastGuards } from './play';
 import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
 
 /** Atoms in a condensed formula such as CH₃CH₂OCH₂CH₃ or (CH₃)₂NH; one level of brackets. */
@@ -31,6 +32,9 @@ const byId = (id: number) => {
   if (!c) throw new Error(`no challenge ${id}`);
   return c;
 };
+
+// A teaching page's button ignores a press within 400 ms of its page opening.
+clockPastGuards();
 
 describe('the new items', () => {
   it('ask about each of the four groups and about cis and trans', () => {
@@ -75,37 +79,48 @@ describe('the new items', () => {
   });
 });
 
-describe('the cards', () => {
-  it('teach the four new groups and then cis and trans before the challenges', () => {
+describe('the teaching pages', () => {
+  /** The three pages' text and their group cards, read on the way to the questions. */
+  function readPages() {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
-    const seen: string[] = [];
-    for (let guard = 0; guard < 20; guard++) {
-      seen.push(container.querySelector('[data-item-start]')!.textContent!);
-      if (ui.queryByRole('button', { name: /Byrja áskoranir/ })) break;
-      fireEvent.click(ui.getByRole('button', { name: /^Næsta/ }));
+    const pages: { text: string; cards: string[] }[] = [];
+    for (let page = 0; page < 3; page++) {
+      pages.push({
+        text: container.textContent ?? '',
+        cards: [...container.querySelectorAll('[data-group-card]')].map((card) =>
+          card.getAttribute('data-group-card')!
+        ),
+      });
+      if (page === 2) {
+        expect(ui.getByRole('img', { name: /cis-2-búten.*trans-2-búten/ })).toBeTruthy();
+        expect(ui.getByRole('button', { name: 'Byrja' })).toBeTruthy();
+      } else {
+        fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+      }
     }
-    expect(seen).toHaveLength(9);
+    return pages;
+  }
+
+  it('teach the four new groups and then cis and trans before the questions', () => {
+    const [first, second, third] = readPages();
+    expect(first.cards).toHaveLength(4);
+    expect(second.cards).toHaveLength(4);
     for (const [i, name] of ['Eter', 'Ester', 'Amín', 'Amíð'].entries()) {
-      expect(seen[4 + i].startsWith(name), name).toBe(true);
+      expect(second.cards[i].startsWith(name), name).toBe(true);
     }
-    expect(seen[4 + 0]).toContain('Forskeyti');
-    const last = seen[8];
-    expect(last).toContain('cis-2-búten');
-    expect(last).toContain('trans-2-búten');
-    expect(last).toMatch(/ekki um tvítengi/);
-    expect(ui.getByRole('img', { name: /cis-2-búten.*trans-2-búten/ })).toBeTruthy();
+    // An ether is named with a prefix, where the other groups have a suffix.
+    expect(second.text).toContain('Forskeyti');
+    expect(third.cards).toEqual([]);
+    expect(third.text).toContain('cis-2-búten');
+    expect(third.text).toContain('trans-2-búten');
+    expect(third.text).toMatch(/ekki um tvítengi/);
   });
 
   it('spell karbónýl as the book does', () => {
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(container);
-    let text = '';
-    for (let guard = 0; guard < 20; guard++) {
-      text += container.textContent;
-      if (ui.queryByRole('button', { name: /Byrja áskoranir/ })) break;
-      fireEvent.click(ui.getByRole('button', { name: /^Næsta/ }));
-    }
+    const text = readPages()
+      .map((page) => page.text)
+      .join(' ');
     expect(text).toContain('Karbónýlhópur');
     expect(text).not.toMatch(/karbonýl/i);
   });

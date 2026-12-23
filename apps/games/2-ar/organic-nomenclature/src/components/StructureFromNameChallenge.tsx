@@ -1,58 +1,71 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { FeedbackPanel } from '@shared/components';
+import {
+  ActionButton,
+  AnimatedMolecule,
+  FeedbackPanel,
+  HintButton,
+  PhoneDisclosure,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import {
   focusTarget,
-  isPhone,
   revealSpan,
-  revealTop,
-  usableArea,
-  useArmedAfter,
+  useArmedSince,
+  useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
+import type { LevelProps } from './ChoiceLevel';
 import {
+  BOND_ENDINGS,
+  CHAIN_STEMS,
   isSameUnbranchedChain,
   nextBondType,
   sameBondsAsDrawn,
   type BondType,
 } from '../utils/naming';
+import { organicToMolecule } from '../utils/organicConverter';
 
 /**
- * StructureFromNameChallenge
+ * Byggja sameindir: the other direction of Stig 2. A name is given and the chain is built:
+ * the number of carbons, and a double or triple bond at the place the name says.
  *
- * Reverse challenge: Given an IUPAC name, students must build
- * the correct molecular structure by:
- * 1. Setting the correct number of carbons
- * 2. Setting the correct bond type(s) at the right position(s)
- *
- * Tests bidirectional understanding of nomenclature.
+ * A teaching page reads one name part by part, then ten names on the shared practice loop
+ * (docs/game-ux-standard.md), then the shared result. A first wrong try is told which part
+ * of the name the chain does not fit, and the chain stays as built for the second try. A
+ * right second try counts. The hint and `Endurstilla` never change the count.
  */
+
+export const BUILD_TITLE = 'Byggja sameindir';
 
 interface TargetStructure {
   carbons: number;
   bonds: { position: number; type: BondType }[];
 }
 
-interface Challenge {
+export interface BuildChallenge {
   id: number;
   name: string;
   formula: string;
   target: TargetStructure;
   hint: string;
-  difficulty: 'easy' | 'medium' | 'hard';
 }
 
-const CHALLENGES: Challenge[] = [
-  // Easy - Alkanes
+export const BUILD_CHALLENGES: BuildChallenge[] = [
+  // Alkanes
   {
     id: 1,
     name: 'própan',
     formula: 'C₃H₈',
     target: { carbons: 3, bonds: [] }, // all single bonds
     hint: 'próp = 3 kolefni, an = eintengi',
-    difficulty: 'easy',
   },
   {
     id: 2,
@@ -60,16 +73,14 @@ const CHALLENGES: Challenge[] = [
     formula: 'C₅H₁₂',
     target: { carbons: 5, bonds: [] },
     hint: 'pent = 5 kolefni, an = eintengi',
-    difficulty: 'easy',
   },
-  // Easy - Alkenes
+  // Alkenes
   {
     id: 3,
     name: 'eten',
     formula: 'C₂H₄',
     target: { carbons: 2, bonds: [{ position: 1, type: 'double' }] },
     hint: 'et = 2 kolefni, en = tvítengi',
-    difficulty: 'easy',
   },
   {
     id: 4,
@@ -77,16 +88,14 @@ const CHALLENGES: Challenge[] = [
     formula: 'C₃H₆',
     target: { carbons: 3, bonds: [{ position: 1, type: 'double' }] },
     hint: 'próp = 3 kolefni, en = tvítengi',
-    difficulty: 'easy',
   },
-  // Medium - Position numbers
+  // A number in front
   {
     id: 5,
     name: '1-búten',
     formula: 'C₄H₈',
     target: { carbons: 4, bonds: [{ position: 1, type: 'double' }] },
     hint: '1- = tvítengi á stað 1, bút = 4 kolefni',
-    difficulty: 'medium',
   },
   {
     id: 6,
@@ -94,16 +103,14 @@ const CHALLENGES: Challenge[] = [
     formula: 'C₄H₈',
     target: { carbons: 4, bonds: [{ position: 2, type: 'double' }] },
     hint: '2- = tvítengi á stað 2, bút = 4 kolefni',
-    difficulty: 'medium',
   },
-  // Medium - Alkynes
+  // Alkynes
   {
     id: 7,
     name: 'etýn',
     formula: 'C₂H₂',
     target: { carbons: 2, bonds: [{ position: 1, type: 'triple' }] },
     hint: 'et = 2 kolefni, ýn = þrítengi',
-    difficulty: 'medium',
   },
   {
     id: 8,
@@ -111,16 +118,14 @@ const CHALLENGES: Challenge[] = [
     formula: 'C₄H₆',
     target: { carbons: 4, bonds: [{ position: 1, type: 'triple' }] },
     hint: '1- = þrítengi á stað 1, bút = 4 kolefni',
-    difficulty: 'medium',
   },
-  // Hard - More complex
+  // Longer chains
   {
     id: 9,
     name: '2-pentýn',
     formula: 'C₅H₈',
     target: { carbons: 5, bonds: [{ position: 2, type: 'triple' }] },
     hint: '2- = þrítengi á stað 2, pent = 5 kolefni',
-    difficulty: 'hard',
   },
   {
     id: 10,
@@ -128,101 +133,190 @@ const CHALLENGES: Challenge[] = [
     formula: 'C₆H₁₂',
     target: { carbons: 6, bonds: [{ position: 1, type: 'double' }] },
     hint: '1- = tvítengi á stað 1, hex = 6 kolefni',
-    difficulty: 'hard',
   },
 ];
 
-// Misconceptions
-const MISCONCEPTIONS = {
-  carbons: 'Forskeytið segir til um fjölda kolefna: met=1, et=2, próp=3, bút=4, pent=5, hex=6.',
-  suffix: 'Viðskeytið segir til um tengjategund: -an (eintengi), -en (tvítengi), -ýn (þrítengi).',
-  position:
-    'Staðsetningartalan segir hvar ómettuð tenging byrjar (t.d. 2-búten = tvítengi milli C2 og C3).',
+const BOND_WORD: Record<BondType, string> = {
+  single: 'eintengi',
+  double: 'tvítengi',
+  triple: 'þrítengi',
 };
 
-interface StructureFromNameChallengeProps {
-  /** How many of the names were built right. Hints never change it. */
-  onComplete: (correct: number, total: number) => void;
-  onBack: () => void;
+type Built = { carbons: number; bonds: { position: number; type: BondType }[] };
+
+/** The parts of the name a built chain does not fit, in the order a name is read. */
+export type BuildSlip = 'carbons' | 'bonds' | 'position';
+
+export function buildSlips(built: Built, target: TargetStructure): BuildSlip[] {
+  if (isSameUnbranchedChain(built, target)) return [];
+  const slips: BuildSlip[] = [];
+  if (built.carbons !== target.carbons) slips.push('carbons');
+  // A double bond where the name asks for a triple is the ending misread, not the number.
+  const multiple = built.bonds.filter((b) => b.type !== 'single');
+  const sameKinds =
+    multiple.length === target.bonds.length &&
+    multiple.every((b) => target.bonds.some((t) => t.type === b.type));
+  if (!sameKinds) slips.push('bonds');
+  // Only the place is left to be wrong.
+  if (slips.length === 0) slips.push('position');
+  return slips;
 }
 
-export function StructureFromNameChallenge({
-  onComplete,
-  onBack,
-}: StructureFromNameChallengeProps) {
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  const [carbonCount, setCarbonCount] = useState(4);
-  const [bonds, setBonds] = useState<{ position: number; type: BondType }[]>([]);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  // Right answers, one try each, with no running score on screen (mobile-pass
-  // decision 1 (b)). A hint never changes it (decision 2 (b)).
-  const [correctCount, setCorrectCount] = useState(0);
+/** What a first wrong try is told: which part of the name to read again, never the answer. */
+const LOOK_AGAIN: Record<BuildSlip, string> = {
+  carbons: 'Fjöldi kolefna passar ekki við forskeyti nafnsins.',
+  bonds: 'Tengin í keðjunni passa ekki við viðskeyti nafnsins.',
+  position:
+    'Tengið er ekki þar sem talan í nafninu segir. Talan segir á hvaða kolefni tengið byrjar, talið frá þeim enda sem gefur lægri tölu.',
+};
 
-  const challenge = CHALLENGES[currentChallenge];
-  // Each new name to build: on a phone the card's top comes back under the
-  // screen's top edge, and focus moves to it at every width, because "Næsta
-  // áskorun" has unmounted.
-  const challengeRef = useItemTop<HTMLDivElement>(currentChallenge);
-  const feedbackBoxRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After Athuga, a phone shows the name through Næsta when it fits, or else
-  // the verdict at the top, and focus moves to the feedback, not to Næsta, so a
-  // second Enter lands on nothing (design P3).
-  useRevealAfterCommit(showFeedback, () => ({
-    bottom: nextRef.current,
-    tops: [challengeRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showFeedback}`);
+/** What the name says, in words: `4 kolefni og tvítengi á stað 2`. */
+function structureInWords(target: TargetStructure): string {
+  const bond = target.bonds[0];
+  if (!bond) return `${target.carbons} kolefni og eingöngu eintengi`;
+  return `${target.carbons} kolefni og ${BOND_WORD[bond.type]} á stað ${bond.position}`;
+}
 
-  // A desktop window keeps what the game's own helper did there, at any width:
-  // the feedback is brought to the top when it opened above the screen or near
-  // its foot, and "Næsta áskorun" brings back a name left above the screen. A
-  // phone does both through the shared hooks above.
-  useEffect(() => {
-    const el = feedbackBoxRef.current;
-    if (!showFeedback || !el || isPhone()) return;
-    const { top } = el.getBoundingClientRect();
-    if (top < 0 || top > usableArea().bottom - 120) revealTop(el, { anyWidth: true, always: true });
-  }, [showFeedback]);
-  useEffect(() => {
-    const el = challengeRef.current;
-    if (showFeedback || !el || isPhone()) return;
-    if (el.getBoundingClientRect().top < 0) revealTop(el, { anyWidth: true, always: true });
-  }, [challengeRef, currentChallenge, showFeedback]);
+/** How the name is read, part by part. Shown once the answer is out. */
+export function readingOf(challenge: BuildChallenge): string {
+  const { target, name } = challenge;
+  const bond = target.bonds[0];
+  const type: BondType = bond?.type ?? 'single';
+  const parts = [
+    `${CHAIN_STEMS[target.carbons]}- stendur fyrir ${target.carbons} kolefni`,
+    `-${BOND_ENDINGS[type]} þýðir ${BOND_WORD[type]}`,
+  ];
+  // The name carries a number only where the bond has more than one place to be.
+  const numbered = /^\d/.test(name);
+  const number =
+    bond && numbered
+      ? ` Talan ${bond.position} segir að ${BOND_WORD[type]}ð byrji á kolefni ${bond.position}.`
+      : '';
+  return `${parts.join(' og ')}.${number}`;
+}
 
-  // The hint replaces the button that opened it, so focus moves to the hint
-  // rather than falling to <body>. It is taller than the button, so on a phone
-  // the hint and Athuga are brought into view together: on a short screen the
-  // hint would otherwise push Athuga below the bottom edge.
-  const hintRef = useRef<HTMLDivElement>(null);
-  const checkRef = useRef<HTMLButtonElement>(null);
-  const hintAsked = useRef(false);
-  const openHint = () => {
-    hintAsked.current = true;
-    setShowHint(true);
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+// Chain dimensions as CSS custom properties: below md the atoms shrink and the chain wraps
+// onto rows so a phone shows the whole molecule at once; from md up they are the original
+// desktop sizes. `--hit` makes each bond button a 44 px touch target on coarse pointers,
+// centred on the bond so nothing moves.
+const CHAIN_VARS =
+  '[--atom:30px] [--atom-font:12px] [--bond:44px] md:[--atom:40px] md:[--atom-font:14px] md:[--bond:50px] [--hit:0px] pointer-coarse:[--hit:44px]';
+const BOND_BOX_HEIGHT = 'max(var(--hit), var(--atom))';
+const BOND_HEIGHT = 5;
+// A double bond is sky blue and a triple bond purple, only so that they are told apart:
+// neither is a verdict's colour.
+const BOND_LINES: Record<BondType, { count: number; colour: string; height: number; gap: number }> =
+  {
+    single: {
+      count: 1,
+      colour: 'bg-warm-400 group-hover:bg-warm-300',
+      height: BOND_HEIGHT,
+      gap: 0,
+    },
+    double: { count: 2, colour: 'bg-sky-400 group-hover:bg-sky-300', height: BOND_HEIGHT, gap: 3 },
+    triple: {
+      count: 3,
+      colour: 'bg-purple-400 group-hover:bg-purple-300',
+      height: BOND_HEIGHT - 1,
+      gap: 2,
+    },
   };
+const BOND_SPOKEN: Record<BondType, string> = {
+  single: 'einföld',
+  double: 'tvöföld',
+  triple: 'þreföld',
+};
+
+const START_CARBONS = 4;
+
+export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
+  // Taught before it is asked: one name read part by part, then the names.
+  const [page, setPage] = useState<'kennsla' | 'aefing'>('kennsla');
+  const run = usePracticeRun(BUILD_CHALLENGES.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [carbonCount, setCarbonCount] = useState(START_CARBONS);
+  const [bonds, setBonds] = useState<{ position: number; type: BondType }[]>([]);
+  // What the chain did not fit at the last check.
+  const [slips, setSlips] = useState<BuildSlip[]>([]);
+  const [showHint, setShowHint] = useState(false);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
+  const phone = useIsPhone();
+  const wide = useIsWide();
+
+  const challenge = BUILD_CHALLENGES[index];
+
+  // A screen swap (the teaching page, the names, the result, a new run) starts at the top
+  // with the section's name focused. Each new name brings the card's top back and focuses
+  // the name; on a phone in one jump, so the reveal below measures the page at rest.
+  useScreenTop(page === 'kennsla' ? 'kennsla' : done ? 'done' : `play-${round}`, {
+    anyWidth: true,
+  });
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
+  const nameRef = useRef<HTMLDivElement>(null);
+  const builderRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the name through Næsta if it fits, else the verdict at the top, and focus
+  // on the verdict, never on Næsta, so a second Enter lands on nothing.
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [nameRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away: the chain is as it was left, to be corrected, and
+  // takes focus with the name over it.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [cardRef.current, nameRef.current],
+      focus: builderRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens where its button stood, so focus moves to the hint rather than falling to
+  // <body>. It is taller than the button, so on a phone the hint and Athuga are brought into
+  // view together.
   useEffect(() => {
-    if (!showHint || !hintAsked.current) return;
-    hintAsked.current = false;
+    if (!hintAsked) return;
     revealSpan(checkRef.current, [hintRef.current]);
     focusTarget(hintRef.current);
-  }, [showHint]);
+  }, [hintAsked]);
+  // Each name, on a phone: the page moves just far enough to show Athuga with the name
+  // over it.
+  useEffect(() => {
+    if (page === 'aefing' && !done) {
+      revealSpan(checkRef.current, [cardRef.current, nameRef.current]);
+    }
+  }, [page, round, done, index, cardRef]);
 
-  // Initialize bonds when carbon count changes
+  // The result is recorded when its screen opens: there is no button to "finish".
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
   const updateCarbonCount = (newCount: number) => {
     if (newCount < 2 || newCount > 8) return;
     setCarbonCount(newCount);
-    // Keep only valid bonds
+    // Keep only the bonds the shorter chain still has.
     setBonds((prev) => prev.filter((b) => b.position < newCount));
   };
-
-  // Cycle bond type at position: single → double → triple → single, skipping a type that
-  // would give either carbon a fifth bond
+  // A bond goes single → double → triple → single, skipping a kind that would give either
+  // carbon a fifth bond.
   const cycleBond = (position: number) => {
     setBonds((prev) => {
       const next = nextBondType({ carbons: carbonCount, bonds: prev, branches: [] }, position);
@@ -230,178 +324,219 @@ export function StructureFromNameChallenge({
       return next === 'single' ? others : [...others, { position, type: next }];
     });
   };
-
-  // Check if current structure matches target
-  const checkAnswer = useCallback(() => {
-    const correct = isSameUnbranchedChain({ carbons: carbonCount, bonds }, challenge.target);
-
-    setIsCorrect(correct);
-    setShowFeedback(true);
-
-    if (correct) setCorrectCount((prev) => prev + 1);
-  }, [carbonCount, bonds, challenge]);
-
-  // Get feedback details
-  const getFeedback = () => {
-    const target = challenge.target;
-
-    if (isCorrect) {
-      // Built at the Cn end of the chain: say where it was put, so "á stað 1" does not
-      // contradict the C3–C4 the student can see
-      const placed = bonds.find((b) => b.type !== 'single');
-      const fromOtherEnd =
-        placed && !sameBondsAsDrawn(bonds, target.bonds)
-          ? ` Þú settir tengið milli C${placed.position} og C${placed.position + 1} — talið frá hinum enda keðjunnar er það á stað ${target.bonds[0].position}.`
-          : '';
-      return {
-        isCorrect: true,
-        explanation: `Rétt! ${challenge.name} hefur ${target.carbons} kolefni${
-          target.bonds.length > 0
-            ? ` og ${target.bonds[0].type === 'double' ? 'tvítengi' : 'þrítengi'} á stað ${target.bonds[0].position}`
-            : ' og eingöngu eintengi'
-        }.${fromOtherEnd}`,
-        relatedConcepts: ['IUPAC nafnakerfi', 'Kolefniskeðjur', 'Vetniskolefni'],
-        nextSteps: 'Frábært! Þú getur greint byggingu sameindar út frá nafni.',
-      };
-    }
-
-    // Determine what went wrong. A double bond where the name asks for a triple is the ending
-    // misread, not the position: it used to be sent to the position note, because it only
-    // counted the multiple bonds and never compared their type.
-    const built = bonds.filter((b) => b.type !== 'single');
-    let misconception: string;
-    if (carbonCount !== target.carbons) {
-      misconception = MISCONCEPTIONS.carbons;
-    } else if (
-      built.length !== target.bonds.length ||
-      built.some((b) => !target.bonds.some((t) => t.type === b.type))
-    ) {
-      misconception = MISCONCEPTIONS.suffix;
-    } else {
-      misconception = MISCONCEPTIONS.position;
-    }
-
-    return {
-      isCorrect: false,
-      explanation: `Rétt svar: ${target.carbons} kolefni${
-        target.bonds.length > 0
-          ? `, ${target.bonds[0].type === 'double' ? 'tvítengi' : 'þrítengi'} á stað ${target.bonds[0].position}`
-          : ', öll eintengi'
-      }.`,
-      misconception,
-      relatedConcepts: ['IUPAC nafnakerfi', 'Kolefniskeðjur', 'Vetniskolefni'],
-      nextSteps:
-        'Skoðaðu nafnið vandlega: forskeyti → fjöldi, viðskeyti → tengi, tala → staðsetning.',
-    };
-  };
-
-  // Next challenge
-  const handleNext = () => {
-    if (currentChallenge < CHALLENGES.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setCarbonCount(4);
-      setBonds([]);
-      setShowFeedback(false);
-      setShowHint(false);
-    } else {
-      onComplete(correctCount, CHALLENGES.length);
-    }
-  };
-
-  // Reset current
-  const handleReset = () => {
-    setCarbonCount(4);
+  const resetChain = () => {
+    setCarbonCount(START_CARBONS);
     setBonds([]);
   };
 
-  // Chain dimensions as CSS custom properties: below md the atoms shrink and the chain wraps
-  // onto rows so a phone shows the whole molecule at once; from md up they are the original
-  // desktop sizes. `--hit` makes each bond button a 44 px touch target on coarse pointers,
-  // centred on the bond so nothing moves.
-  const chainVars =
-    '[--atom:30px] [--atom-font:12px] [--bond:44px] md:[--atom:40px] md:[--atom-font:14px] md:[--bond:50px] [--hit:0px] pointer-coarse:[--hit:44px]';
-  const bondBoxHeight = 'max(var(--hit), var(--atom))';
-  const bondHeight = 5;
-
-  const getDifficultyColor = () => {
-    switch (challenge.difficulty) {
-      case 'easy':
-        return 'bg-green-100 text-green-700 border-green-300';
-      case 'medium':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-300';
-      case 'hard':
-        return 'bg-red-100 text-red-700 border-red-300';
-    }
+  // The row under the verdict is a second <PracticeActions>, so its guard against a double
+  // press does not reach the Athuga that comes back above it. The chain stays for the second
+  // try, so the screen drops a check within 400 ms of "Reyna aftur" itself: it would spend
+  // that try unchanged.
+  const afterRetry = useArmedSince();
+  const handleCheck = afterRetry.guard(() => {
+    if (answered) return;
+    const found = buildSlips({ carbons: carbonCount, bonds }, challenge.target);
+    setSlips(found);
+    run.check(found.length === 0);
+  });
+  const clearItem = () => {
+    resetChain();
+    setSlips([]);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  // The chain stays as built for the second try, to be corrected.
+  const handleRetry = () => {
+    afterRetry.mark();
+    setHintAsked(false);
+    setRetrying(true);
+    run.retry();
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-        {/* Header */}
-        <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-6 phone:mb-3 phone:gap-x-3">
-          <button
-            onClick={onBack}
-            className="text-warm-500 hover:text-warm-700 whitespace-nowrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-          >
-            ← Til baka
-          </button>
-          <div className="ml-auto flex items-center gap-3 sm:gap-4 phone:gap-2">
-            <div className="text-sm text-warm-500 whitespace-nowrap">
-              Áskorun {currentChallenge + 1} af {CHALLENGES.length}
+  /** The reason under the verdict. The first wrong one says which part, not the answer. */
+  const reason = (): string => {
+    const { target, name } = challenge;
+    if (run.isRight) {
+      // Built at the Cn end of the chain: say where it was put, so that "á stað 1" does not
+      // contradict the C3–C4 the student can see.
+      const placed = bonds.find((b) => b.type !== 'single');
+      const fromOtherEnd =
+        placed && !sameBondsAsDrawn(bonds, target.bonds)
+          ? ` Þú settir tengið milli C${placed.position} og C${placed.position + 1}: talið frá hinum enda keðjunnar er það á stað ${target.bonds[0].position}.`
+          : '';
+      return `${name} hefur ${structureInWords(target)}.${fromOtherEnd}`;
+    }
+    if (!run.showAnswer) return slips.map((slip) => LOOK_AGAIN[slip]).join(' ');
+    return `Rétt svar: ${structureInWords(target)}.\n${readingOf(challenge)}`;
+  };
+
+  // --- Teaching page ---
+  if (page === 'kennsla') {
+    return (
+      <div className={PAGE}>
+        <div className="mx-auto max-w-3xl">
+          <SectionBar title={BUILD_TITLE} onBack={onBack} />
+          <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
+            <div>
+              <h2 className="text-xl font-bold text-warm-800 phone:text-lg">Úr nafni í byggingu</h2>
+              <p className="mt-2 text-warm-700">
+                Nafnið segir allt sem þarf til að byggja keðjuna. Lestu það í þremur hlutum.
+              </p>
             </div>
+            <div
+              data-worked-name
+              className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 phone:p-3"
+            >
+              <div className="text-center text-3xl font-bold text-warm-800 phone:text-2xl">
+                2-hexen
+              </div>
+              <ul className="mt-3 space-y-1 text-sm text-warm-700">
+                <li>
+                  <strong>hex-</strong> er forskeytið: sex kolefni í keðjunni.
+                </li>
+                <li>
+                  <strong>-en</strong> er viðskeytið: eitt tvítengi, hin tengin eru eintengi.
+                </li>
+                <li>
+                  <strong>2-</strong> er staðsetningartalan: tvítengið byrjar á kolefni 2, svo að
+                  það er milli C2 og C3.
+                </li>
+              </ul>
+              <div className="mt-2 flex justify-center">
+                <AnimatedMolecule
+                  molecule={organicToMolecule({
+                    id: 0,
+                    type: 'alkene',
+                    carbons: 6,
+                    formula: 'C₆H₁₂',
+                    correctName: '2-hexen',
+                    doublePosition: 2,
+                  })}
+                  mode="organic"
+                  size="md"
+                  animation="none"
+                  showAtomLabels={true}
+                  ariaLabel="Sex kolefni í keðju, tvítengi milli annars og þriðja kolefnis"
+                  fit
+                />
+              </div>
+            </div>
+            <div>
+              <h3 className="font-bold text-warm-800">Svona byggir þú keðjuna</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-warm-700">
+                <li>Hnapparnir − og + breyta fjölda kolefna.</li>
+                <li>
+                  Smelltu á tengingu til að breyta henni: eintengi, tvítengi, þrítengi og aftur
+                  eintengi.
+                </li>
+                <li>
+                  Það skiptir ekki máli frá hvorum enda þú telur: í 2-hexeni má tvítengið standa
+                  milli C2 og C3 eða milli C4 og C5, sameindin er sú sama.
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="flex">
+            <ActionButton onClick={() => setPage('aefing')}>Byrja</ActionButton>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        <h1 className="text-2xl md:text-3xl font-bold text-center mb-2 text-emerald-600 phone:text-xl phone:mb-1">
-          🔬 Byggðu sameindina
-        </h1>
-        <p className="text-center text-warm-600 mb-6 phone:mb-3 phone:text-sm">
-          Lestu nafnið og byggðu rétta byggingu
-        </p>
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={BUILD_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    );
+  }
 
-        {/* A phone on its side: the name to build | building it (design §3).
-            Plain blocks elsewhere, so desktop margins are unchanged. */}
-        <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start">
-          <div>
-            {/* Challenge card */}
+  const stepper =
+    'h-12 w-12 shrink-0 rounded-full text-xl font-bold transition-colors bg-warm-200 text-warm-800 hover:bg-warm-300 disabled:cursor-not-allowed disabled:bg-warm-100 disabled:text-warm-400';
+
+  // --- The names ---
+  return (
+    <div className={PAGE}>
+      <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+        <SectionBar title={BUILD_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        {/* A laptop, and a phone on its side: the name to build | building it. */}
+        <div
+          ref={cardRef}
+          className={`rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3 ${
+            wide
+              ? 'grid grid-cols-2 items-start gap-6'
+              : 'space-y-4 phone:space-y-3 phone-land:grid phone-land:grid-cols-2 phone-land:items-start phone-land:gap-4 phone-land:space-y-0'
+          }`}
+        >
+          <div className="space-y-4 phone:space-y-3">
+            {/* Only the name: the formula would give the number of carbons. */}
             <div
-              ref={challengeRef}
+              ref={nameRef}
               data-item-start
-              className="bg-gradient-to-br from-emerald-50 to-teal-50 p-4 sm:p-6 rounded-xl border-2 border-emerald-200 mb-6 scroll-mt-4 phone:p-3 phone:mb-3"
+              className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 text-center focus:outline-none sm:p-6 phone:p-3"
             >
-              <div className="flex items-center justify-between mb-4 phone:mb-1">
-                <span
-                  className={`px-3 py-1 rounded-full text-sm font-medium border ${getDifficultyColor()}`}
-                >
-                  {challenge.difficulty === 'easy'
-                    ? 'Auðvelt'
-                    : challenge.difficulty === 'medium'
-                      ? 'Miðlungs'
-                      : 'Erfitt'}
-                </span>
-                <span className="text-warm-500 font-mono">{challenge.formula}</span>
-              </div>
-
-              <div className="text-center">
-                <div className="text-sm text-warm-500 mb-1">Byggðu þessa sameind:</div>
-                <div className="text-4xl font-bold text-emerald-700">{challenge.name}</div>
+              <h2 className="text-sm font-medium text-warm-600">Byggðu þessa sameind:</h2>
+              <div className="mt-1 text-4xl font-bold text-warm-800 phone:text-3xl">
+                {challenge.name}
               </div>
             </div>
+
+            {showHint && !answered && (
+              <div
+                ref={hintRef}
+                tabIndex={-1}
+                className="rounded-xl border border-yellow-200 bg-yellow-50 p-3 focus:outline-none"
+              >
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{challenge.hint}</span>
+              </div>
+            )}
           </div>
-          <div>
-            {/* Molecule builder */}
-            {!showFeedback && (
-              <div className="mb-6 phone:mb-4">
-                {/* Carbon chain visualization */}
-                <div
-                  className={`bg-warm-900 rounded-xl p-4 mb-4 overflow-x-auto phone:p-3 phone:mb-3 ${chainVars}`}
-                >
-                  <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-y-3 min-w-fit">
-                    {Array.from({ length: carbonCount }).map((_, i) => (
+
+          <div className="space-y-4 phone:space-y-3">
+            {/* The chain. It stays under the verdict as it was built, and cannot be changed
+                there. */}
+            <div
+              ref={builderRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Keðjan sem þú byggir"
+              className="focus:outline-none"
+            >
+              <div
+                data-chain
+                className={`overflow-x-auto rounded-xl bg-warm-900 p-4 phone:p-3 ${CHAIN_VARS}`}
+              >
+                <div className="flex min-w-fit flex-wrap items-center justify-center gap-y-3 md:flex-nowrap">
+                  {Array.from({ length: carbonCount }).map((_, i) => {
+                    const type = bonds.find((b) => b.position === i + 1)?.type ?? 'single';
+                    const lines = BOND_LINES[type];
+                    return (
                       <div key={i} className="flex items-center">
-                        {/* Carbon atom */}
                         <div
-                          className="flex items-center justify-center rounded-full bg-warm-700 border-2 border-warm-500 text-white font-bold select-none"
+                          className="flex select-none items-center justify-center rounded-full border-2 border-warm-500 bg-warm-700 font-bold text-white"
                           style={{
                             width: 'var(--atom)',
                             height: 'var(--atom)',
@@ -410,255 +545,197 @@ export function StructureFromNameChallenge({
                         >
                           C{i + 1}
                         </div>
-
-                        {/* Bond */}
                         {i < carbonCount - 1 && (
                           <button
+                            type="button"
                             onClick={() => cycleBond(i + 1)}
-                            className="relative flex flex-col justify-center items-center hover:scale-110 transition-transform cursor-pointer group"
+                            disabled={answered}
+                            className="group relative flex cursor-pointer flex-col items-center justify-center transition-transform hover:scale-110 disabled:cursor-default disabled:hover:scale-100"
                             style={{
                               width: 'var(--bond)',
-                              height: bondBoxHeight,
-                              marginBlock: `calc((var(--atom) - ${bondBoxHeight}) / 2)`,
+                              height: BOND_BOX_HEIGHT,
+                              marginBlock: `calc((var(--atom) - ${BOND_BOX_HEIGHT}) / 2)`,
                             }}
-                            title="Smelltu til að breyta tengingu"
-                            aria-label={`Tenging ${i + 1}–${i + 2}: ${
-                              { single: 'einföld', double: 'tvöföld', triple: 'þreföld' }[
-                                bonds.find((b) => b.position === i + 1)?.type ?? 'single'
-                              ]
-                            }. Smelltu til að breyta.`}
+                            title={answered ? undefined : 'Smelltu til að breyta tengingu'}
+                            aria-label={`Tenging ${i + 1}–${i + 2}: ${BOND_SPOKEN[type]}.${
+                              answered ? '' : ' Smelltu til að breyta.'
+                            }`}
                           >
-                            {(() => {
-                              const bond = bonds.find((b) => b.position === i + 1);
-                              const bondType = bond?.type || 'single';
-
-                              if (bondType === 'single' || !bond) {
-                                return (
-                                  <div
-                                    className="bg-warm-400 group-hover:bg-warm-300 rounded-full"
-                                    style={{ width: '100%', height: bondHeight }}
-                                  />
-                                );
-                              }
-
-                              if (bondType === 'double') {
-                                return (
-                                  <>
-                                    <div
-                                      className="bg-green-400 group-hover:bg-green-300 rounded-full"
-                                      style={{ width: '100%', height: bondHeight, marginBottom: 3 }}
-                                    />
-                                    <div
-                                      className="bg-green-400 group-hover:bg-green-300 rounded-full"
-                                      style={{ width: '100%', height: bondHeight }}
-                                    />
-                                  </>
-                                );
-                              }
-
-                              return (
-                                <>
-                                  <div
-                                    className="bg-purple-400 group-hover:bg-purple-300 rounded-full"
-                                    style={{
-                                      width: '100%',
-                                      height: bondHeight - 1,
-                                      marginBottom: 2,
-                                    }}
-                                  />
-                                  <div
-                                    className="bg-purple-400 group-hover:bg-purple-300 rounded-full"
-                                    style={{
-                                      width: '100%',
-                                      height: bondHeight - 1,
-                                      marginBottom: 2,
-                                    }}
-                                  />
-                                  <div
-                                    className="bg-purple-400 group-hover:bg-purple-300 rounded-full"
-                                    style={{ width: '100%', height: bondHeight - 1 }}
-                                  />
-                                </>
-                              );
-                            })()}
+                            {Array.from({ length: lines.count }).map((__, line) => (
+                              <div
+                                key={line}
+                                className={`rounded-full ${lines.colour}`}
+                                style={{
+                                  width: '100%',
+                                  height: lines.height,
+                                  marginBottom: line < lines.count - 1 ? lines.gap : 0,
+                                }}
+                              />
+                            ))}
                           </button>
                         )}
                       </div>
-                    ))}
-                  </div>
-
-                  {/* Legend */}
-                  <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-400">
-                    <span className="flex items-center gap-1">
-                      <span className="w-4 h-1 bg-warm-400 rounded" /> ein
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="flex flex-col gap-0.5">
-                        <span className="w-4 h-0.5 bg-green-400 rounded" />
-                        <span className="w-4 h-0.5 bg-green-400 rounded" />
-                      </span>
-                      tví
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="flex flex-col gap-0.5">
-                        <span className="w-4 h-0.5 bg-purple-400 rounded" />
-                        <span className="w-4 h-0.5 bg-purple-400 rounded" />
-                        <span className="w-4 h-0.5 bg-purple-400 rounded" />
-                      </span>
-                      þrí
-                    </span>
-                  </div>
-                  {/* The bonds' title tooltip never shows on a touchscreen, so say it there */}
-                  <p className="hidden pointer-coarse:block mt-2 text-center text-xs text-warm-300">
-                    Smelltu á tengingu til að breyta
-                  </p>
+                    );
+                  })}
                 </div>
 
-                {/* Carbon controls, with Endurstilla on the same row on a phone */}
-                <div className="flex flex-wrap justify-center items-center gap-4 mb-4 phone:gap-2 phone:mb-3">
+                {!answered && (
+                  <>
+                    <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-400">
+                      <span className="flex items-center gap-1">
+                        <span className="h-1 w-4 rounded bg-warm-400" /> ein
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <span className="flex flex-col gap-0.5">
+                          <span className="h-0.5 w-4 rounded bg-sky-400" />
+                          <span className="h-0.5 w-4 rounded bg-sky-400" />
+                        </span>
+                        tví
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <span className="flex flex-col gap-0.5">
+                          <span className="h-0.5 w-4 rounded bg-purple-400" />
+                          <span className="h-0.5 w-4 rounded bg-purple-400" />
+                          <span className="h-0.5 w-4 rounded bg-purple-400" />
+                        </span>
+                        þrí
+                      </span>
+                    </div>
+                    {/* The bonds' title tooltip never shows on a touchscreen, so say it there. */}
+                    <p className="mt-2 hidden text-center text-xs text-warm-300 pointer-coarse:block">
+                      Smelltu á tengingu til að breyta
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* The chain's own controls: grey, and none of them changes the count. */}
+              {!answered && (
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-4 phone:mt-3 phone:gap-2">
                   <button
+                    type="button"
                     onClick={() => updateCarbonCount(carbonCount - 1)}
                     aria-label="Fjarlægja kolefni"
                     disabled={carbonCount <= 2}
-                    className={`w-12 h-12 shrink-0 rounded-full font-bold text-xl transition-all ${
-                      carbonCount > 2
-                        ? 'bg-red-500 hover:bg-red-600 text-white'
-                        : 'bg-warm-200 text-warm-400 cursor-not-allowed'
-                    }`}
+                    className={stepper}
                   >
-                    -
+                    −
                   </button>
-
-                  <div className="text-center px-4 phone:px-2">
+                  <div className="px-4 text-center phone:px-2">
                     <div className="text-xl font-bold text-warm-800">{carbonCount}</div>
-                    <div className="text-xs text-warm-500">kolefni</div>
+                    <div className="text-xs text-warm-600">kolefni</div>
                   </div>
-
                   <button
+                    type="button"
                     onClick={() => updateCarbonCount(carbonCount + 1)}
                     aria-label="Bæta við kolefni"
                     disabled={carbonCount >= 8}
-                    className={`w-12 h-12 shrink-0 rounded-full font-bold text-xl transition-all ${
-                      carbonCount < 8
-                        ? 'bg-green-500 hover:bg-green-600 text-white'
-                        : 'bg-warm-200 text-warm-400 cursor-not-allowed'
-                    }`}
+                    className={stepper}
                   >
                     +
                   </button>
-
                   <button
-                    onClick={handleReset}
-                    className="sm:ml-4 px-3 py-1.5 text-sm bg-warm-200 hover:bg-warm-300 text-warm-700 rounded-lg pointer-coarse:min-h-11 pointer-coarse:px-4 phone:ml-2 phone:whitespace-nowrap"
+                    type="button"
+                    onClick={resetChain}
+                    className="rounded-lg bg-warm-200 px-3 py-1.5 text-sm text-warm-700 hover:bg-warm-300 sm:ml-4 pointer-coarse:min-h-11 pointer-coarse:px-4 phone:ml-2"
                   >
                     Endurstilla
                   </button>
                 </div>
+              )}
+            </div>
 
-                {/* Hint */}
-                {!showHint ? (
-                  <button
-                    onClick={openHint}
-                    className="w-full text-yellow-600 hover:text-yellow-700 text-sm mb-4 pointer-coarse:min-h-11 phone:mb-2"
-                  >
-                    💡 Sýna vísbendingu
-                  </button>
-                ) : (
-                  <div
-                    ref={hintRef}
-                    className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg mb-4 phone:mb-3"
-                  >
-                    <span className="text-yellow-800">{challenge.hint}</span>
-                  </div>
-                )}
+            {/* Athuga and Næsta are separate elements, never one button relabelled. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            )}
 
-                {/* Submit button: its own element, never relabelled as Næsta */}
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-xl"
-                >
-                  Athuga svar
-                </button>
+            {/* The verdict: the region focus moves to after Athuga. The panel prints `Rétt!`
+                or `Rangt` itself. */}
+            {answered && (
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="focus:outline-none"
+              >
+                <FeedbackPanel
+                  feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: false,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
               </div>
             )}
 
-            {/* Feedback */}
-            {showFeedback && (
-              <div ref={feedbackBoxRef} className="space-y-4 scroll-mt-4 phone:space-y-3">
-                {/* The feedback region focus moves to after Athuga (P3).
-                FeedbackPanel is itself role=alert and announces the verdict. */}
-                <div ref={feedbackRef} tabIndex={-1} role="group" className="focus:outline-none">
-                  <FeedbackPanel
-                    feedback={getFeedback()}
-                    config={{
-                      showExplanation: true,
-                      showMisconceptions: !isCorrect,
-                      showRelatedConcepts: true,
-                      showNextSteps: true,
-                    }}
-                  />
-                </div>
-
-                {/* Næsta ignores a press within 400 ms of appearing. */}
-                <button
-                  key="next"
-                  ref={nextRef}
-                  onClick={armed(handleNext)}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-xl"
-                >
-                  {currentChallenge < CHALLENGES.length - 1 ? 'Næsta áskorun →' : 'Ljúka →'}
-                </button>
-              </div>
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
             )}
           </div>
         </div>
 
-        {/* Reference */}
-        <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-          <h3 className="font-semibold text-warm-700 mb-2">📋 Minnisblað:</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        {/* What the parts of a name stand for, to look things up in: closed on a phone until
+            opened. */}
+        <PhoneDisclosure
+          summary="Minnisblað"
+          className="mt-6 rounded-xl bg-white p-4 shadow-sm phone:mt-3 phone:p-2"
+          buttonClassName="text-warm-700 border-transparent"
+        >
+          <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Minnisblað</h3>
+          <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
             <div>
-              <div className="font-bold text-warm-600 mb-1">Forskeyti:</div>
+              <div className="mb-1 font-bold text-warm-600">Forskeyti:</div>
               <div className="grid grid-cols-3 gap-1">
-                {['met-1', 'et-2', 'próp-3', 'bút-4', 'pent-5', 'hex-6'].map((p) => {
-                  const [prefix, count] = p.split('-');
-                  return (
-                    <div
-                      key={p}
-                      className="bg-white p-1 rounded border text-center whitespace-nowrap"
-                    >
-                      {count}: {prefix}
-                    </div>
-                  );
-                })}
+                {[1, 2, 3, 4, 5, 6].map((count) => (
+                  <div
+                    key={count}
+                    className="whitespace-nowrap rounded border bg-white p-1 text-center"
+                  >
+                    {count}: {CHAIN_STEMS[count]}
+                  </div>
+                ))}
               </div>
             </div>
             <div>
-              <div className="font-bold text-warm-600 mb-1">Viðskeyti:</div>
+              <div className="mb-1 font-bold text-warm-600">Viðskeyti:</div>
               <div className="space-y-1">
-                <div className="bg-white p-1 rounded border text-center">-an = eintengi</div>
-                <div className="bg-green-50 p-1 rounded border border-green-200 text-center">
+                <div className="rounded border bg-white p-1 text-center">-an = eintengi</div>
+                <div className="rounded border border-sky-200 bg-sky-50 p-1 text-center">
                   -en = tvítengi
                 </div>
-                <div className="bg-purple-50 p-1 rounded border border-purple-200 text-center">
+                <div className="rounded border border-purple-200 bg-purple-50 p-1 text-center">
                   -ýn = þrítengi
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="mt-4 w-full bg-warm-200 rounded-full h-2">
-          <div
-            className="bg-emerald-500 h-2 rounded-full transition-all duration-300"
-            style={{
-              width: `${((currentChallenge + (showFeedback ? 1 : 0)) / CHALLENGES.length) * 100}%`,
-            }}
-          />
-        </div>
+        </PhoneDisclosure>
       </div>
     </div>
   );

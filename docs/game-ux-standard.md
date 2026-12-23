@@ -335,7 +335,7 @@ to the count.
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
-| `2-ar/organic-nomenclature` | Lengsta keðjan and its menu card aligned. The three levels are not.        |
+| `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan.             |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðabekkurinn (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, the Kerspenna practice.              |

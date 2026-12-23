@@ -1,21 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { PhoneDisclosure } from '@shared/components';
 
-import {
-  isPhone,
-  revealTop,
-  shuffleArray,
-  usableArea,
-  useArmedAfter,
-  useItemTop,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
+import { ChoiceLevel, type ChoiceItem, type LevelProps } from './ChoiceLevel';
 
-interface Level3Props {
-  /** How many of the challenges were answered right. */
-  onComplete: (correct: number, total: number) => void;
-  onBack: () => void;
-}
+/**
+ * Stig 3: eight functional groups, and cis and trans. Three teaching pages, then eighteen
+ * questions on the shared practice loop (docs/game-ux-standard.md). The pages and the loop
+ * itself are `ChoiceLevel`'s.
+ */
+
+export const LEVEL3_TITLE = 'Stig 3: Hagnýtar sameindir';
 
 interface FunctionalGroup {
   nameIcelandic: string;
@@ -26,7 +19,6 @@ interface FunctionalGroup {
   example: string;
   exampleName: string;
   description: string;
-  color: string;
 }
 
 const functionalGroups: FunctionalGroup[] = [
@@ -37,7 +29,6 @@ const functionalGroups: FunctionalGroup[] = [
     example: 'CH₃OH',
     exampleName: 'metanól',
     description: 'Hýdroxýlhópur bundinn við kolefni',
-    color: 'bg-blue-100 border-blue-400 text-blue-800',
   },
   {
     nameIcelandic: 'Aldehýð',
@@ -46,7 +37,6 @@ const functionalGroups: FunctionalGroup[] = [
     example: 'CH₃CHO',
     exampleName: 'etanal',
     description: 'Karbónýlhópur í enda keðju',
-    color: 'bg-amber-100 border-amber-400 text-amber-800',
   },
   {
     nameIcelandic: 'Ketón',
@@ -55,7 +45,6 @@ const functionalGroups: FunctionalGroup[] = [
     example: 'CH₃COCH₃',
     exampleName: 'própanón',
     description: 'Karbónýlhópur í miðri keðju',
-    color: 'bg-orange-100 border-orange-400 text-orange-800',
   },
   {
     nameIcelandic: 'Karboxýlsýra',
@@ -64,7 +53,6 @@ const functionalGroups: FunctionalGroup[] = [
     example: 'CH₃COOH',
     exampleName: 'etansýra',
     description: 'Karboxýlhópur (sýruhópur)',
-    color: 'bg-red-100 border-red-400 text-red-800',
   },
   // The four groups below follow the book's kafli 20.2–20.4 (m68847–m68849): ethers, esters,
   // amines and amides, each named as the book names its own examples.
@@ -77,7 +65,6 @@ const functionalGroups: FunctionalGroup[] = [
     exampleName: 'metoxýetan',
     description:
       'Súrefnisatóm milli tveggja kolefnisatóma. Eter hefur ekkert viðskeyti: minni alkýlhópurinn og súrefnið eru nefnd sem alkoxýhópur (metoxý-, etoxý-) framan við lengri keðjuna. Almennt heiti: etýlmetýleter.',
-    color: 'bg-sky-100 border-sky-400 text-sky-800',
   },
   {
     nameIcelandic: 'Ester',
@@ -87,7 +74,6 @@ const functionalGroups: FunctionalGroup[] = [
     exampleName: 'metýletanóat',
     description:
       'Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur fyrst, svo sýran með -óat í stað -sýra: etansýra og metanól gefa metýletanóat (metýlasetat).',
-    color: 'bg-pink-100 border-pink-400 text-pink-800',
   },
   {
     nameIcelandic: 'Amín',
@@ -97,7 +83,6 @@ const functionalGroups: FunctionalGroup[] = [
     exampleName: 'metýlamín',
     description:
       'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Alkýlhóparnir á nitrinu eru taldir upp: metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammoníak.',
-    color: 'bg-indigo-100 border-indigo-400 text-indigo-800',
   },
   {
     nameIcelandic: 'Amíð',
@@ -107,7 +92,6 @@ const functionalGroups: FunctionalGroup[] = [
     exampleName: 'etanamíð',
     description:
       'Nituratóm tengt kolefni karbónýlhóps. Myndast úr karboxýlsýru og amíni eða ammoníaki, eins og ester úr sýru og alkóhóli. Etanamíð heitir líka asetamíð.',
-    color: 'bg-lime-100 border-lime-400 text-lime-800',
   },
 ];
 
@@ -362,398 +346,192 @@ function ButeneIsomers() {
   );
 }
 
-export function Level3({ onComplete, onBack }: Level3Props) {
-  const [phase, setPhase] = useState<'learn' | 'challenge'>('learn');
-  const [currentGroup, setCurrentGroup] = useState(0);
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  // Right answers, one try each, with no running score on screen (mobile-pass decision 1 (b)).
-  const [correctCount, setCorrectCount] = useState(0);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  // (quiz has no hints)
+// ---------------------------------------------------------------------------------------
+// The reason under a first wrong try: what the option chosen is, and no more. A wrong
+// option is a group, a name, a formula or a claim, and what it is does not depend on the
+// question it stands in, so one sentence each serves every question that offers it.
+// ---------------------------------------------------------------------------------------
 
-  // The functional-group cards, then one card on cis and trans.
-  const learnSteps = functionalGroups.length + 1;
-  const handleNextGroup = () => {
-    if (currentGroup < learnSteps - 1) {
-      setCurrentGroup((prev) => prev + 1);
-    } else {
-      setPhase('challenge');
-    }
-  };
+const WRONG_OPTION_REASONS: Record<string, string> = {
+  // A group, by the mark that tells it from the others.
+  'Alkóhól (-OH)': 'Alkóhól hefur –OH á kolefni sem ber ekkert tvítengt súrefni.',
+  'Aldehýð (-CHO)': 'Aldehýð hefur C=O í enda keðju, með vetni á sama kolefni.',
+  'Karboxýlsýra (-COOH)': 'Karboxýlsýra hefur bæði C=O og –OH á sama kolefni.',
+  'Ketón (C=O)': 'Ketón hefur C=O á kolefni inni í keðju, milli tveggja kolefna.',
+  'Ester (-COO-C)': 'Ester hefur C=O og við hlið þess súrefni sem tengist öðru kolefni.',
+  'Amín (-NH₂)': 'Í amíni er nitrið tengt kolefni sem ber ekkert C=O.',
+  // A name, by the formula it stands for.
+  metanól: 'Metanól er CH₃OH: eitt kolefni, alkóhól.',
+  '1-própanól': '1-própanól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.',
+  etanal: 'Etanal er CH₃CHO: tvö kolefni, aldehýð.',
+  etansýra: 'Etansýra er CH₃COOH: tvö kolefni, karboxýlsýra.',
+  metansýra: 'Metansýra er HCOOH: eitt kolefni, karboxýlsýra.',
+  própan: 'Própan er CH₃CH₂CH₃: þrjú kolefni og enginn virknihópur.',
+  etanón:
+    'Etanón er ekki til: í ketóni er C=O milli tveggja kolefna, svo að kolefnin eru minnst þrjú.',
+  metoxýprópan: 'Metoxýprópan er CH₃OCH₂CH₂CH₃: metoxýhópur á própankeðju.',
+  '1-bútanól': '1-bútanól er CH₃CH₂CH₂CH₂OH: alkóhól, með –OH.',
+  etýlasetat: 'Etýlasetat er CH₃COOCH₂CH₃: ester, með C=O.',
+  etýlmetanóat: 'Etýlmetanóat er HCOOCH₂CH₃: úr metansýru og etanóli.',
+  metoxýetan: 'Metoxýetan er CH₃OCH₂CH₃: eter, án C=O.',
+  metýlamín: 'Metýlamín er CH₃NH₂: einn metýlhópur á nitrinu.',
+  trímetýlamín: 'Trímetýlamín er (CH₃)₃N: þrír metýlhópar á nitrinu.',
+  etanamíð: 'Etanamíð er CH₃CONH₂: amíð, með C=O.',
+  // A formula, by the name it has.
+  'CH₃OH': 'CH₃OH er metanól: eitt kolefni, alkóhól.',
+  'CH₃CHO': 'CH₃CHO er etanal: aldehýð.',
+  HCOOH: 'HCOOH er metansýra: karboxýlsýra.',
+  'CH₄': 'CH₄ er metan: alkan, án virknihóps.',
+  'C₂H₆': 'C₂H₆ er etan: alkan, án virknihóps.',
+  'CH₃CH₂CHO': 'CH₃CH₂CHO er própanal: aldehýð.',
+  'CH₃CH₂COOH': 'CH₃CH₂COOH er própansýra: karboxýlsýra.',
+  'CH₃CH(OH)CH₃': 'CH₃CH(OH)CH₃ er 2-própanól: –OH er á kolefni 2.',
+  // Cis and trans.
+  'trans-2-búten': 'Í trans-2-búteni eru metýlhóparnir hvor sínum megin við tvítengið.',
+  '1-búten': 'Í 1-búteni er tvítengið við enda keðjunnar, milli kolefna 1 og 2.',
+  '2-bútýn': '2-bútýn hefur þrítengi, ekki tvítengi.',
+  'Tvítengi er lengra en eintengi':
+    'Tvítengi er styttra en eintengi, og lengd tengis ræður engu um fjölda hverfa.',
+  'Búten hefur fleiri vetnisatóm en bútan': 'Búten, C₄H₈, hefur færri vetnisatóm en bútan, C₄H₁₀.',
+  'Metýlhóparnir hrinda hvor öðrum frá':
+    'Hóparnir hrinda hver öðrum frá í bútani líka, og samt er bútan aðeins ein sameind.',
+  '1-penten': 'Í 1-penteni ber kolefni 1 tvö vetnisatóm.',
+  pentan: 'Pentan hefur ekkert tvítengi.',
+  própen: 'Í própeni ber kolefni 1 tvö vetnisatóm.',
+};
 
-  const handlePrevGroup = () => {
-    if (currentGroup > 0) {
-      setCurrentGroup((prev) => prev - 1);
-    }
-  };
+const KIND: Record<Challenge['type'], string> = {
+  identify: 'Þekkja virknihóp',
+  name: 'Nefna sameind',
+  structure: 'Finna formúlu',
+  isomer: 'Cis og trans',
+};
 
-  /**
-   * The correct answer sits first in the data on 6 of the 10 challenges, so
-   * rendering them in order rewarded picking the top-left button. Memoised on
-   * the challenge index so the grid holds still while the student reads it.
-   *
-   * Grading is by string equality against `correctAnswer`, so reordering is safe
-   * here — nothing identifies an option by its position.
-   */
-  const shuffledOptions = useMemo(
-    () => shuffleArray(challenges[currentChallenge].options),
-    [currentChallenge]
-  );
+/** A full stop where the data left one out: a reason is read as a sentence. */
+const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
-  // Each functional-group card (Næsta, Fyrri) and each challenge: on a phone its
-  // top comes back under the screen's top edge, and focus moves to it at every
-  // width. Declared before useScreenTop, so on the learn → challenge swap the
-  // screen top and its heading win.
-  const itemRef = useItemTop<HTMLDivElement>(
-    phase === 'learn' ? `learn:${currentGroup}` : `challenge:${currentChallenge}`
-  );
-  useScreenTop(phase);
+/** The eighteen questions, each option with its reason. A wrong option without one throws. */
+export const LEVEL3_ITEMS: readonly ChoiceItem[] = challenges.map((challenge) => ({
+  id: challenge.id,
+  kind: KIND[challenge.type],
+  question: challenge.question,
+  formula: challenge.formula,
+  options: challenge.options.map((text) => {
+    const correct = text === challenge.correctAnswer;
+    const explanation = correct ? challenge.explanation : WRONG_OPTION_REASONS[text];
+    if (!explanation) throw new Error(`Stig 3, question ${challenge.id}: no reason for "${text}"`);
+    return { text, correct, explanation: sentence(explanation) };
+  }),
+}));
 
-  const feedbackBoxRef = useRef<HTMLDivElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  // After an answer, a phone shows the question through Næsta when it fits, or
-  // else the verdict at the top, and focus moves to the verdict, not to Næsta,
-  // so a second Enter lands on nothing (design P3).
-  useRevealAfterCommit(showFeedback, () => ({
-    bottom: nextRef.current,
-    tops: [itemRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  // A double tap on an answer must not land on Næsta.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showFeedback}`);
+// ---------------------------------------------------------------------------------------
+// The teaching pages
+// ---------------------------------------------------------------------------------------
 
-  // A desktop window keeps what the game's own helper did there, at any width:
-  // the feedback is brought to the top when it opened above the screen or near
-  // its foot, and "Byrja áskoranir" and "Næsta áskorun" bring back a question
-  // left above the screen. A phone does both through the shared hooks above.
-  useEffect(() => {
-    const el = feedbackBoxRef.current;
-    if (!showFeedback || !el || isPhone()) return;
-    const { top } = el.getBoundingClientRect();
-    if (top < 0 || top > usableArea().bottom - 120) revealTop(el, { anyWidth: true, always: true });
-  }, [showFeedback]);
-  useEffect(() => {
-    const el = itemRef.current;
-    if (phase !== 'challenge' || showFeedback || !el || isPhone()) return;
-    if (el.getBoundingClientRect().top < 0) revealTop(el, { anyWidth: true, always: true });
-  }, [itemRef, phase, currentChallenge, showFeedback]);
+const H2 = 'text-xl font-bold text-warm-800 phone:text-lg';
 
-  const handleAnswer = (answer: string) => {
-    const correct = answer === challenges[currentChallenge].correctAnswer;
-    setIsCorrect(correct);
-    setShowFeedback(true);
-
-    if (correct) setCorrectCount((prev) => prev + 1);
-  };
-
-  const handleNextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setShowFeedback(false);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
-  };
-
-  if (phase === 'learn') {
-    const onIsomers = currentGroup === functionalGroups.length;
-    const group = functionalGroups[Math.min(currentGroup, functionalGroups.length - 1)];
-
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-          <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-6 phone:mb-3">
-            <button
-              onClick={onBack}
-              className="text-warm-500 hover:text-warm-700 whitespace-nowrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-            >
-              ← Til baka
-            </button>
-            <div className="ml-auto text-sm text-warm-500 whitespace-nowrap">
-              {onIsomers
-                ? 'Cis og trans'
-                : `Virknihópur ${currentGroup + 1} af ${functionalGroups.length}`}
-            </div>
-          </div>
-
-          <h1 className="text-2xl md:text-3xl font-bold text-center mb-2 text-purple-600 phone:text-xl">
-            🔬 Virknihópar
-          </h1>
-          <p className="text-center text-warm-600 mb-8 phone:mb-4">
-            Virknihópar ákvarða eiginleika og nafn sameindar
-          </p>
-
-          <div className="flex justify-center gap-2 mb-6 phone:mb-4">
-            {Array.from({ length: learnSteps }, (_, idx) => (
-              <div
-                key={idx}
-                className={`w-3 h-3 rounded-full ${
-                  idx === currentGroup
-                    ? 'bg-purple-500'
-                    : idx < currentGroup
-                      ? 'bg-green-500'
-                      : 'bg-warm-300'
-                }`}
-              />
-            ))}
-          </div>
-
-          {onIsomers ? (
-            <div
-              ref={itemRef}
-              data-item-start
-              className="bg-pink-50 border-pink-300 text-warm-800 p-4 sm:p-8 rounded-2xl border-2 animate-slide-in"
-            >
-              <h2 className="text-2xl sm:text-4xl font-bold text-center mb-4 text-pink-800">
-                Cis og trans
-              </h2>
-              <p className="mb-4">
-                Kolefnisatóm geta snúist frjálslega um eintengi en ekki um tvítengi: tvítengið er
-                stíft. Því eru til tvær <strong>hverfur</strong> af 2-búteni, með sömu formúlu,
-                C₄H₈, en ólíka rúmfræði.
-              </p>
-              <div className="bg-white p-3 sm:p-4 rounded-xl mb-4">
-                <ButeneIsomers />
-              </div>
-              <ul className="list-disc pl-5 space-y-1 mb-4">
-                <li>
-                  <strong>cis-</strong>: metýlhóparnir eru sömu megin við tvítengið.
-                </li>
-                <li>
-                  <strong>trans-</strong>: metýlhóparnir eru hvor sínum megin við það.
-                </li>
-              </ul>
-              <p className="text-sm">
-                Hverfurnar hafa ólíka eðliseiginleika, til dæmis suðumark. Kolefni tvítengisins
-                þurfa hvort að bera tvo ólíka hópa: 1-búten á sér enga cis- eða trans-hverfu, því
-                kolefni 1 ber tvö vetnisatóm (Efnafræði 2e, kafli 20, „Vetniskolefni“).
-              </p>
-            </div>
-          ) : (
-            <div
-              ref={itemRef}
-              data-item-start
-              className={`${group.color} p-4 sm:p-8 rounded-2xl border-2 animate-slide-in`}
-            >
-              <div className="text-center mb-6 phone:mb-4">
-                <div className="text-2xl sm:text-4xl font-bold mb-2">{group.nameIcelandic}</div>
-              </div>
-
-              <div className="bg-white p-4 sm:p-6 rounded-xl mb-6 phone:mb-4">
-                <div className="grid grid-cols-2 gap-3 sm:gap-6 text-center">
-                  <div>
-                    <div className="text-sm text-warm-500 mb-1">Virknihópur</div>
-                    <div className="text-2xl sm:text-3xl font-mono font-bold whitespace-nowrap">
-                      {group.formula}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-sm text-warm-500 mb-1">
-                      {group.affixLabel ?? 'Viðskeyti'}
-                    </div>
-                    <div className="text-2xl sm:text-3xl font-bold text-green-600 whitespace-nowrap">
-                      {group.suffix}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white p-4 rounded-xl mb-4">
-                <div className="text-sm text-warm-500 mb-1">Dæmi:</div>
-                <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4">
-                  <span className="text-xl sm:text-2xl font-mono whitespace-nowrap">
-                    {group.example}
-                  </span>
-                  {/* Arrow and name wrap together, so a narrow screen breaks before the arrow */}
-                  <span className="flex items-center gap-x-3 sm:gap-x-4">
-                    <span className="text-xl sm:text-2xl text-warm-400">→</span>
-                    <span className="text-xl sm:text-2xl font-bold">{group.exampleName}</span>
-                  </span>
-                </div>
-              </div>
-
-              <div className="text-center text-sm">{group.description}</div>
-            </div>
-          )}
-
-          <div className="flex gap-4 mt-8 phone:mt-4 phone:gap-3">
-            <button
-              onClick={handlePrevGroup}
-              disabled={currentGroup === 0}
-              className={`flex-1 py-3 px-4 sm:px-6 rounded-xl font-bold phone:px-2 phone:whitespace-nowrap ${
-                currentGroup === 0
-                  ? 'bg-warm-200 text-warm-400 cursor-not-allowed'
-                  : 'bg-warm-500 hover:bg-warm-600 text-white'
-              }`}
-            >
-              ← Fyrri
-            </button>
-            <button
-              onClick={handleNextGroup}
-              className="flex-1 bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 sm:px-6 rounded-xl phone:px-2 phone:whitespace-nowrap"
-            >
-              {currentGroup === learnSteps - 1 ? 'Byrja áskoranir →' : 'Næsta →'}
-            </button>
-          </div>
-
-          <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h3 className="font-semibold text-warm-700 mb-2">📋 Allir virknihópar:</h3>
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              {functionalGroups.map((fg, idx) => (
-                <div
-                  key={idx}
-                  className={`p-2 rounded border ${idx === currentGroup ? fg.color : 'bg-white'}`}
-                >
-                  <span className="font-bold whitespace-nowrap">{fg.formula}</span>
-                  <span className="text-warm-500"> → </span>
-                  <span className="text-green-600 whitespace-nowrap">{fg.suffix}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Challenge phase
-  const challenge = challenges[currentChallenge];
-
-  const getTypeLabel = () => {
-    switch (challenge.type) {
-      case 'identify':
-        return '🔍 Þekkja virknihóp';
-      case 'name':
-        return '🏷️ Nefna sameind';
-      case 'structure':
-        return '🧪 Finna formúlu';
-      case 'isomer':
-        return '🔁 Cis og trans';
-    }
-  };
-
+function GroupCard({ group }: { group: FunctionalGroup }) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
-        <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-6 phone:mb-3 phone:gap-x-3">
-          <button
-            onClick={onBack}
-            className="text-warm-500 hover:text-warm-700 whitespace-nowrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5"
-          >
-            ← Til baka
-          </button>
-          <div className="ml-auto flex items-center gap-3 sm:gap-4 phone:gap-2">
-            <div className="text-sm text-warm-500 whitespace-nowrap">
-              Áskorun {currentChallenge + 1} af {challenges.length}
-            </div>
+    <div
+      data-group-card={group.nameIcelandic}
+      className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 phone:p-3"
+    >
+      <h3 className="text-center text-lg font-bold text-warm-800">{group.nameIcelandic}</h3>
+      <div className="mt-2 grid grid-cols-2 gap-3 text-center">
+        <div>
+          <div className="text-xs text-warm-500">Virknihópur</div>
+          <div className="whitespace-nowrap font-mono text-xl font-bold text-warm-800">
+            {group.formula}
           </div>
         </div>
-
-        <h1 className="text-2xl md:text-3xl font-bold text-center mb-2 text-purple-600 phone:text-xl">
-          {getTypeLabel()}
-        </h1>
-
-        <div
-          ref={itemRef}
-          data-item-start
-          className="bg-purple-50 p-4 sm:p-6 rounded-xl mb-6 text-center border-2 border-purple-200 scroll-mt-4 phone:p-3 phone:mb-3"
-        >
-          <div className="text-xl md:text-2xl font-bold text-warm-800 mb-2">
-            {challenge.question}
-          </div>
-          {challenge.formula && (
-            <div className="text-3xl font-mono font-bold text-purple-700">{challenge.formula}</div>
-          )}
-        </div>
-
-        {!showFeedback ? (
-          <div key="options" className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 phone:gap-2">
-            {shuffledOptions.map((option) => (
-              <button
-                key={option}
-                onClick={() => handleAnswer(option)}
-                className="p-4 rounded-xl border-2 border-purple-300 bg-white hover:bg-purple-50 hover:border-purple-400 text-lg font-bold text-warm-800 transition-all phone:p-3"
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div
-            key="feedback"
-            ref={feedbackBoxRef}
-            className="space-y-4 scroll-mt-4 phone:space-y-3"
-          >
-            {/* The feedback region focus moves to after an answer (P3), named by
-                its verdict. On a phone the ✓/✗ sits inline with the verdict. */}
-            <div
-              ref={verdictRef}
-              tabIndex={-1}
-              role="group"
-              aria-labelledby="organic-l3-verdict"
-              className={`p-6 rounded-xl text-center focus:outline-none phone:p-4 ${
-                isCorrect
-                  ? 'bg-green-100 border-2 border-green-400'
-                  : 'bg-red-100 border-2 border-red-400'
-              }`}
-            >
-              <div className="phone:flex phone:items-center phone:justify-center phone:gap-2">
-                <div className="text-4xl mb-2 phone:text-2xl phone:mb-0">
-                  {isCorrect ? '✓' : '✗'}
-                </div>
-                <div
-                  id="organic-l3-verdict"
-                  className={`text-xl font-bold ${isCorrect ? 'text-green-800' : 'text-red-800'}`}
-                >
-                  {isCorrect ? 'Rétt!' : 'Rangt'}
-                </div>
-              </div>
-              {!isCorrect && (
-                <div className="text-red-700 mt-2 phone:mt-1">
-                  Rétt svar: <strong>{challenge.correctAnswer}</strong>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 phone:p-3">
-              <div className="font-bold text-blue-800 mb-1">Útskýring:</div>
-              <div className="text-blue-700">{challenge.explanation}</div>
-            </div>
-
-            {/* Næsta is its own element, never an answer relabelled, and it
-                ignores a press within 400 ms of appearing. */}
-            <button
-              key="next"
-              ref={nextRef}
-              onClick={armed(handleNextChallenge)}
-              className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 sm:px-6 rounded-xl"
-            >
-              {currentChallenge < challenges.length - 1 ? 'Næsta áskorun →' : 'Ljúka stigi →'}
-            </button>
-          </div>
-        )}
-
-        <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-          <h3 className="font-semibold text-warm-700 mb-2">📋 Virknihópar og nafnhlutar:</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-center">
-            {functionalGroups.map((fg) => (
-              <div key={fg.nameIcelandic} className={`p-2 rounded border ${fg.color}`}>
-                <div className="font-bold whitespace-nowrap">{fg.formula}</div>
-                <div className="whitespace-nowrap">{fg.suffix}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4 w-full bg-warm-200 rounded-full h-2">
-          <div
-            className="bg-purple-500 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
-          />
+        <div>
+          <div className="text-xs text-warm-500">{group.affixLabel ?? 'Viðskeyti'}</div>
+          <div className="whitespace-nowrap text-xl font-bold text-teal-700">{group.suffix}</div>
         </div>
       </div>
+      <p className="mt-2 text-center text-warm-800">
+        <span className="text-sm text-warm-500">Dæmi: </span>
+        <span className="whitespace-nowrap font-mono">{group.example}</span>,{' '}
+        <strong>{group.exampleName}</strong>
+      </p>
+      <p className="mt-2 text-sm text-warm-700">{group.description}</p>
     </div>
+  );
+}
+
+const groupsPage = (heading: string, groups: readonly FunctionalGroup[]) => (
+  <>
+    <div>
+      <h2 className={H2}>{heading}</h2>
+      <p className="mt-2 text-warm-700">Virknihópar ákvarða eiginleika og nafn sameindar.</p>
+    </div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {groups.map((group) => (
+        <GroupCard key={group.nameIcelandic} group={group} />
+      ))}
+    </div>
+  </>
+);
+
+const IsomerPage = (
+  <>
+    <h2 className={H2}>Cis og trans</h2>
+    <p className="text-warm-800">
+      Kolefnisatóm geta snúist frjálslega um eintengi en ekki um tvítengi: tvítengið er stíft. Því
+      eru til tvær <strong>hverfur</strong> af 2-búteni, með sömu formúlu, C₄H₈, en ólíka rúmfræði.
+    </p>
+    <div className="rounded-xl border border-warm-200 bg-white p-3 sm:p-4">
+      <ButeneIsomers />
+    </div>
+    <ul className="list-disc space-y-1 pl-5 text-warm-800">
+      <li>
+        <strong>cis-</strong>: metýlhóparnir eru sömu megin við tvítengið.
+      </li>
+      <li>
+        <strong>trans-</strong>: metýlhóparnir eru hvor sínum megin við það.
+      </li>
+    </ul>
+    <p className="text-sm text-warm-700">
+      Hverfurnar hafa ólíka eðliseiginleika, til dæmis suðumark. Kolefni tvítengisins þurfa hvort að
+      bera tvo ólíka hópa: 1-búten á sér enga cis- eða trans-hverfu, því kolefni 1 ber tvö
+      vetnisatóm (Efnafræði 2e, kafli 20, „Vetniskolefni“).
+    </p>
+  </>
+);
+
+const PAGES = [
+  { content: groupsPage('Virknihópar', functionalGroups.slice(0, 4)) },
+  { content: groupsPage('Eter, ester, amín og amíð', functionalGroups.slice(4)) },
+  { content: IsomerPage },
+];
+
+/** Each group's mark and the part of the name it gives: a table to look things up in. */
+const Reference = (
+  <PhoneDisclosure
+    summary="Virknihópar og nafnhlutar"
+    className="mt-6 rounded-xl bg-white p-4 shadow-sm phone:mt-3 phone:p-2"
+    buttonClassName="text-warm-700 border-transparent"
+  >
+    <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Virknihópar og nafnhlutar</h3>
+    <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
+      {functionalGroups.map((fg) => (
+        <div key={fg.nameIcelandic} className="rounded border border-warm-200 bg-warm-50 p-2">
+          <div className="whitespace-nowrap font-mono font-bold text-warm-800">{fg.formula}</div>
+          <div className="whitespace-nowrap text-warm-700">{fg.suffix}</div>
+        </div>
+      ))}
+    </div>
+  </PhoneDisclosure>
+);
+
+export function Level3(props: LevelProps) {
+  return (
+    <ChoiceLevel
+      {...props}
+      title={LEVEL3_TITLE}
+      pages={PAGES}
+      items={LEVEL3_ITEMS}
+      reference={Reference}
+    />
   );
 }

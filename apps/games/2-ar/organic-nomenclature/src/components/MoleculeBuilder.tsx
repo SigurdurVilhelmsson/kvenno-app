@@ -28,6 +28,11 @@ interface MoleculeBuilderProps {
   compact?: boolean;
   maxCarbons?: number;
   initialCarbons?: number;
+  /**
+   * Called when the student changes the number of carbons, or a bond: the two things that
+   * move the two parts of the name. The page that shows the builder counts them.
+   */
+  onTried?: (what: 'carbons' | 'bond') => void;
 }
 
 export function MoleculeBuilder({
@@ -35,6 +40,7 @@ export function MoleculeBuilder({
   compact = false,
   maxCarbons = 10,
   initialCarbons = 4,
+  onTried,
 }: MoleculeBuilderProps) {
   const [carbonCount, setCarbonCount] = useState(initialCarbons);
   const [bonds, setBonds] = useState<Bond[]>(() => {
@@ -72,6 +78,7 @@ export function MoleculeBuilder({
   const updateCarbonCount = (newCount: number) => {
     if (newCount < 2 || newCount > maxCarbons) return;
 
+    onTried?.('carbons');
     setCarbonCount(newCount);
 
     if (newCount > carbonCount) {
@@ -95,6 +102,7 @@ export function MoleculeBuilder({
   const cycleBond = (position: number) => {
     const nextType = nextBondType(chain, position);
     const current = bonds.find((b) => b.position === position)?.type ?? 'single';
+    if (nextType !== current) onTried?.('bond');
     setOneMultipleNote(
       current === 'single' &&
         nextType === 'single' &&
@@ -114,7 +122,7 @@ export function MoleculeBuilder({
     if (hasTriple)
       return { type: 'alkyne', label: hasBranches ? 'Greinótt alkýn' : 'Alkýn', color: 'purple' };
     if (hasDouble)
-      return { type: 'alkene', label: hasBranches ? 'Greinótt alken' : 'Alken', color: 'green' };
+      return { type: 'alkene', label: hasBranches ? 'Greinótt alken' : 'Alken', color: 'sky' };
     return { type: 'alkane', label: hasBranches ? 'Greinótt alkan' : 'Alkan', color: 'gray' };
   };
 
@@ -139,10 +147,10 @@ export function MoleculeBuilder({
 
   return (
     <div
-      className={`${compact ? 'p-3' : 'p-3 md:p-4'} bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200`}
+      className={`${compact ? 'p-3' : 'p-3 md:p-4'} bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border border-teal-200`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
-        <h3 className={`font-bold text-emerald-800 ${compact ? 'text-sm' : 'text-base'}`}>
+        <h3 className={`font-bold text-teal-800 ${compact ? 'text-sm' : 'text-base'}`}>
           Sameindasmiður
         </h3>
         <label className="flex items-center gap-1.5 text-xs text-warm-600 cursor-pointer whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:gap-2">
@@ -198,7 +206,7 @@ export function MoleculeBuilder({
                           {/* Remove branch button */}
                           <button
                             onClick={() => toggleBranch(carbonPosition)}
-                            className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 hover:bg-red-600 text-white text-[10px] flex items-center justify-center leading-none transition-colors pointer-coarse:-top-2 pointer-coarse:-right-2 pointer-coarse:size-6 pointer-coarse:text-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
+                            className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-warm-500 hover:bg-warm-600 text-white text-[10px] flex items-center justify-center leading-none transition-colors pointer-coarse:-top-2 pointer-coarse:-right-2 pointer-coarse:size-6 pointer-coarse:text-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
                             aria-label="Fjarlægja metýlhóp"
                           >
                             ×
@@ -276,11 +284,11 @@ export function MoleculeBuilder({
                         return (
                           <>
                             <div
-                              className="bg-green-400 group-hover:bg-green-300 rounded-full"
+                              className="bg-sky-400 group-hover:bg-sky-300 rounded-full"
                               style={{ width: '100%', height: 'var(--bar)', marginBottom: 4 }}
                             />
                             <div
-                              className="bg-green-400 group-hover:bg-green-300 rounded-full"
+                              className="bg-sky-400 group-hover:bg-sky-300 rounded-full"
                               style={{ width: '100%', height: 'var(--bar)' }}
                             />
                           </>
@@ -336,8 +344,8 @@ export function MoleculeBuilder({
           </span>
           <span className="flex items-center gap-1">
             <span className="flex flex-col gap-0.5">
-              <span className="w-4 h-0.5 bg-green-400 rounded" />
-              <span className="w-4 h-0.5 bg-green-400 rounded" />
+              <span className="w-4 h-0.5 bg-sky-400 rounded" />
+              <span className="w-4 h-0.5 bg-sky-400 rounded" />
             </span>
             tví
           </span>
@@ -364,8 +372,8 @@ export function MoleculeBuilder({
           disabled={carbonCount <= 2}
           className={`w-12 h-12 rounded-full font-bold text-xl transition-all ${
             carbonCount > 2
-              ? 'bg-red-500 hover:bg-red-600 text-white'
-              : 'bg-warm-200 text-warm-400 cursor-not-allowed'
+              ? 'bg-warm-200 hover:bg-warm-300 text-warm-800'
+              : 'bg-warm-100 text-warm-400 cursor-not-allowed'
           }`}
         >
           -
@@ -382,8 +390,8 @@ export function MoleculeBuilder({
           disabled={carbonCount >= maxCarbons}
           className={`w-12 h-12 rounded-full font-bold text-xl transition-all ${
             carbonCount < maxCarbons
-              ? 'bg-green-500 hover:bg-green-600 text-white'
-              : 'bg-warm-200 text-warm-400 cursor-not-allowed'
+              ? 'bg-warm-200 hover:bg-warm-300 text-warm-800'
+              : 'bg-warm-100 text-warm-400 cursor-not-allowed'
           }`}
         >
           +
@@ -393,8 +401,8 @@ export function MoleculeBuilder({
       {/* Result panel */}
       <div
         className={`bg-white rounded-xl p-4 border-2 ${
-          compound.color === 'green'
-            ? 'border-green-300'
+          compound.color === 'sky'
+            ? 'border-sky-300'
             : compound.color === 'purple'
               ? 'border-purple-300'
               : 'border-warm-300'
@@ -403,8 +411,8 @@ export function MoleculeBuilder({
         <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 mb-2">
           <span
             className={`text-sm font-medium px-2 py-0.5 rounded ${
-              compound.color === 'green'
-                ? 'bg-green-100 text-green-700'
+              compound.color === 'sky'
+                ? 'bg-sky-100 text-sky-700'
                 : compound.color === 'purple'
                   ? 'bg-purple-100 text-purple-700'
                   : 'bg-warm-100 text-warm-700'
@@ -417,8 +425,8 @@ export function MoleculeBuilder({
 
         <div
           className={`text-center text-2xl font-bold ${
-            compound.color === 'green'
-              ? 'text-green-600'
+            compound.color === 'sky'
+              ? 'text-sky-600'
               : compound.color === 'purple'
                 ? 'text-purple-600'
                 : 'text-warm-700'

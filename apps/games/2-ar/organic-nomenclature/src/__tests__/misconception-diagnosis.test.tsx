@@ -1,83 +1,90 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { Level2 } from '../components/Level2';
-
-// The buttons that follow an answer ignore a press within 400 ms of appearing.
-clockPastNextGuard();
+import {
+  advance,
+  begin,
+  bond,
+  check,
+  clockPastGuards,
+  place,
+  position,
+  press,
+  questionText,
+  verdictText,
+} from './play';
+import { Level2, molecules } from '../components/Level2';
+import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
 
 /**
- * The misconception note is the one part of the feedback a student sees without opening
- * anything, so it has to name the part of the answer that is wrong.
+ * The first verdict on a wrong answer says which part of the name to look at again, so it has
+ * to name the part that is wrong, and only that part.
  *
- * - **Stig 2's drag builder** chose the note by which zones were filled, never by what was in
+ * - **Stig 2's drag builder** chose its note by which zones were filled, never by what was in
  *   them. With a prefix and an ending placed it always said "prefix" for a short chain and
  *   "position number" for a long one — so et- + -en for etan was told about prefixes, and
  *   1- + próp- + -en for 1-búten was told about the position number.
  * - **Byggja** counted the multiple bonds but never compared their type, so a double bond
  *   where the name asks for a triple (eten built for etýn) was sent to the position note.
  *
- * The notes are matched by their opening words. Queries are scoped to the rendered container:
- * the repo runs vitest with retries and no RTL auto-cleanup.
+ * Since 2026-12-23 the note is the reason under the first `Rangt` and stops short of the
+ * answer; the name comes with a second wrong try. The notes are matched by their opening
+ * words. Queries are scoped to the rendered container: the repo runs vitest with retries and
+ * no RTL auto-cleanup.
  */
 
-const PREFIX_NOTE = /Forskeytið (ákvarðast|segir)/;
-const SUFFIX_NOTE = /Viðskeytið (ákvarðast|segir)/;
-const POSITION_NOTE = /Staðsetningartala(n)? (þarf|segir)/;
+clockPastGuards();
+afterEach(cleanup);
+
+const PREFIX_NOTE = /Forskeytið (ræðst|telur)/;
+const SUFFIX_NOTE = /Viðskeytið ræðst/;
+const POSITION_NOTE = /Talan segir á hvaða kolefni/;
+const MISSING_NUMBER_NOTE = /þarf tölu sem segir hvar/;
 
 function openNaming() {
-  const rendered = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-  const ui = within(rendered.container);
-  fireEvent.click(ui.getByRole('button', { name: /Nefna sameindir/ }));
-  const zone = (id: string) =>
-    rendered.container.querySelector(`[data-zone-id="${id}"]`) as HTMLElement;
-  const pool = () => rendered.container.querySelector('[data-drop-pool]') as HTMLElement;
-  const place = (label: string, zoneId: string) => {
-    fireEvent.click(within(pool()).getByRole('button', { name: label }));
-    fireEvent.click(zone(zoneId));
-  };
-  const check = () => fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-  const text = () => rendered.container.textContent ?? '';
-  // Molecules 1-5 are etan, bútan, hexan, eten, própen; skip past them with a wrong build
+  const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+  const ui = within(container);
+  begin(ui);
+  const text = () => verdictText(container);
+  // Molecules 1-5 are etan, bútan, hexan, eten, própen; each is passed with a build that
+  // is wrong for all of them.
   const skipTo = (molecule: number) => {
     for (let i = 1; i < molecule; i++) {
-      place('met-', 'zone-prefix');
-      place('-an', 'zone-suffix');
-      check();
-      fireEvent.click(ui.getByRole('button', { name: /Halda áfram/ }));
+      place(container, 'met-', 'zone-prefix');
+      place(container, '-ýn', 'zone-suffix');
+      check(ui);
+      advance(ui);
     }
-    expect(ui.getByText(new RegExp(`Sameind ${molecule} af`))).toBeTruthy();
+    expect(position(container)).toBe(`${molecule}/${molecules.length}`);
   };
-  return { place, check, text, skipTo };
+  const build = (...parts: [label: string, zone: string][]) => {
+    for (const [label, zone] of parts) place(container, label, zone);
+    check(ui);
+  };
+  return { build, text, skipTo };
 }
 
-describe('Stig 2 drag builder: the note names the wrong part', () => {
+describe('Stig 2 drag builder: the first verdict names the wrong part', () => {
   it('a wrong ending on a short chain is about the ending, not the prefix', () => {
     const b = openNaming();
-    b.place('et-', 'zone-prefix');
-    b.place('-en', 'zone-suffix');
-    b.check();
+    b.build(['et-', 'zone-prefix'], ['-en', 'zone-suffix']);
+    expect(b.text()).toMatch(/Rangt/);
     expect(b.text()).toMatch(SUFFIX_NOTE);
     expect(b.text()).not.toMatch(PREFIX_NOTE);
   });
 
   it('a wrong prefix on a short chain is about the prefix', () => {
     const b = openNaming();
-    b.place('próp-', 'zone-prefix');
-    b.place('-an', 'zone-suffix');
-    b.check();
+    b.build(['próp-', 'zone-prefix'], ['-an', 'zone-suffix']);
     expect(b.text()).toMatch(PREFIX_NOTE);
+    expect(b.text()).not.toMatch(SUFFIX_NOTE);
   });
 
-  it('on 1-búten, a wrong prefix or ending is not blamed on the position number', () => {
+  it('on 1-búten, a wrong prefix is not blamed on the position number', () => {
     const b = openNaming();
     b.skipTo(6);
-    b.place('1-', 'zone-position');
-    b.place('próp-', 'zone-prefix');
-    b.place('-en', 'zone-suffix');
-    b.check();
+    b.build(['1-', 'zone-position'], ['próp-', 'zone-prefix'], ['-en', 'zone-suffix']);
     expect(b.text()).toMatch(PREFIX_NOTE);
     expect(b.text()).not.toMatch(POSITION_NOTE);
   });
@@ -85,10 +92,7 @@ describe('Stig 2 drag builder: the note names the wrong part', () => {
   it('on 1-búten, the wrong ending is about the ending', () => {
     const b = openNaming();
     b.skipTo(6);
-    b.place('1-', 'zone-position');
-    b.place('bút-', 'zone-prefix');
-    b.place('-an', 'zone-suffix');
-    b.check();
+    b.build(['1-', 'zone-position'], ['bút-', 'zone-prefix'], ['-an', 'zone-suffix']);
     expect(b.text()).toMatch(SUFFIX_NOTE);
     expect(b.text()).not.toMatch(POSITION_NOTE);
   });
@@ -96,35 +100,48 @@ describe('Stig 2 drag builder: the note names the wrong part', () => {
   it('on 1-búten, only the wrong number is about the position number', () => {
     const b = openNaming();
     b.skipTo(6);
-    b.place('2-', 'zone-position');
-    b.place('bút-', 'zone-prefix');
-    b.place('-en', 'zone-suffix');
-    b.check();
+    b.build(['2-', 'zone-position'], ['bút-', 'zone-prefix'], ['-en', 'zone-suffix']);
     expect(b.text()).toMatch(POSITION_NOTE);
+    expect(b.text()).not.toMatch(PREFIX_NOTE);
+    expect(b.text()).not.toMatch(SUFFIX_NOTE);
+  });
+
+  it('on 1-búten, a name with no number is told that it needs one', () => {
+    const b = openNaming();
+    b.skipTo(6);
+    b.build(['bút-', 'zone-prefix'], ['-en', 'zone-suffix']);
+    expect(b.text()).toMatch(/Rangt/);
+    expect(b.text()).toMatch(MISSING_NUMBER_NOTE);
+  });
+
+  it('never prints the name with the first verdict', () => {
+    const b = openNaming();
+    b.build(['próp-', 'zone-prefix'], ['-en', 'zone-suffix']);
+    expect(b.text()).not.toContain('Rétt svar');
+    expect(b.text()).not.toContain(molecules[0].correctName);
   });
 });
 
 describe('Byggja: a bond of the wrong type is about the ending', () => {
   it('eten built for etýn gets the ending note, not the position note', () => {
-    const rendered = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(rendered.container);
-    fireEvent.click(ui.getByRole('button', { name: /Byggja sameindir/ }));
+    const { container } = render(
+      <StructureFromNameChallenge onComplete={vi.fn()} onBack={vi.fn()} />
+    );
+    const ui = within(container);
+    begin(ui);
     for (let i = 1; i < 7; i++) {
-      fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-      fireEvent.click(ui.getByRole('button', { name: /Næsta áskorun/ }));
+      check(ui);
+      advance(ui);
     }
-    expect(ui.getByText(/^et[yý]n$/)).toBeTruthy();
-
-    const remove = ui.getByRole('button', { name: /^(-|Fjarlægja kolefni)$/ });
-    fireEvent.click(remove);
-    fireEvent.click(remove); // two carbons
-    const bond = rendered.container.querySelectorAll('.bg-warm-900 button')[0] as HTMLElement;
-    fireEvent.click(bond); // single → double
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-
-    const text = rendered.container.textContent ?? '';
-    expect(text).toMatch(/Rétt svar: 2 kolefni, þrítengi á stað 1\./);
-    expect(text).toMatch(SUFFIX_NOTE);
-    expect(text).not.toMatch(POSITION_NOTE);
+    expect(questionText(container)).toContain('etýn');
+    press(ui, 'Fjarlægja kolefni');
+    press(ui, 'Fjarlægja kolefni'); // two carbons
+    fireEvent.click(bond(container, 1)); // single → double
+    check(ui);
+    const text = verdictText(container);
+    expect(text).toContain('Tengin í keðjunni passa ekki við viðskeyti nafnsins.');
+    expect(text).not.toContain('Fjöldi kolefna');
+    expect(text).not.toContain('Tengið er ekki þar sem talan');
+    expect(text).not.toContain('Rétt svar');
   });
 });

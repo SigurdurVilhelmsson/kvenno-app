@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import { clockPastGuards } from './play';
 import { Level3 } from '../components/Level3';
 
 /**
@@ -72,6 +73,9 @@ const BANNED: { wrong: RegExp; right: string }[] = [
   },
 ];
 
+// A teaching page's button ignores a press within 400 ms of its page opening.
+clockPastGuards();
+
 describe('organic-nomenclature: Icelandic text', () => {
   it('ships none of the wrong forms, anywhere in the game source or index.html', () => {
     const files = [...sourceFiles(join(gameRoot, 'src')), join(gameRoot, 'index.html')];
@@ -90,16 +94,16 @@ describe('organic-nomenclature: Icelandic text', () => {
     expect(offences, offences.join('\n')).toEqual([]);
   });
 
-  it('shows no English on the Stig 3 learn cards', () => {
+  it('shows no English on the Stig 3 teaching pages', () => {
     const rendered = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(rendered.container);
-    // Eight functional-group cards and one on cis and trans (2026-11-15).
-    for (let card = 0; card < 9; card++) {
+    // Eight functional groups on two pages, and one page on cis and trans (2026-11-15).
+    for (let page = 0; page < 3; page++) {
       expect(rendered.container.textContent).not.toMatch(
         /Functional|Alcohol|Aldehyde|Ketone|Carboxylic|Ether|Amine|Amide/
       );
-      if (card < 8) fireEvent.click(ui.getByRole('button', { name: /^Næsta/ }));
+      if (page < 2) fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     }
-    expect(ui.getByRole('button', { name: /Byrja áskoranir/ })).toBeTruthy();
+    expect(ui.getByRole('button', { name: 'Byrja' })).toBeTruthy();
   });
 });
