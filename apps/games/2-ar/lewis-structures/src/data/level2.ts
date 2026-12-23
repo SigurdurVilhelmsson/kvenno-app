@@ -171,7 +171,7 @@ export const challenges: Level2Challenge[] = [
       centralElectrons: 6,
     },
     hints: [
-      'B er í hópi 13 og myndar venjulega 3 tengi.',
+      'B er í flokki 13 og myndar venjulega 3 tengi.',
       'Þrjú B-F eintengi. Hvert F hefur 3 stök pör.',
       'B hefur aðeins 6 rafeindir — undantekning frá áttureglunni!',
     ],

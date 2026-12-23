@@ -36,19 +36,19 @@ export function totals(challenge: Level1Challenge) {
   };
 }
 
-const GROUP_RULE = 'Í hópum 13–18 eru gildisrafeindirnar hópnúmerið mínus 10.';
+const GROUP_RULE = 'Í flokkum 13–18 eru gildisrafeindirnar flokksnúmerið mínus 10.';
 
 /** A first wrong try on a count: what the number given is, where that can be told. */
 export function countSlip(challenge: Level1Challenge, value: number): string {
   if (challenge.element) {
     const { symbol, group, atomicNumber } = challenge.element;
     if (value === group) {
-      return `${value} er hópnúmerið, ekki fjöldi gildisrafeinda. ${GROUP_RULE}`;
+      return `${value} er flokksnúmerið, ekki fjöldi gildisrafeinda. ${GROUP_RULE}`;
     }
     if (value === atomicNumber) {
       return `${value} er sætistalan. Óhlaðið ${symbol}-atóm hefur jafnmargar rafeindir alls, en gildisrafeindir eru aðeins þær sem eru í ysta hvolfi.`;
     }
-    return `Gildisrafeindir eru rafeindirnar í ysta hvolfi. Finndu hópinn sem ${symbol} er í. ${GROUP_RULE}`;
+    return `Gildisrafeindir eru rafeindirnar í ysta hvolfi. Finndu flokkinn sem ${symbol} er í. ${GROUP_RULE}`;
   }
 
   if (challenge.elements) {

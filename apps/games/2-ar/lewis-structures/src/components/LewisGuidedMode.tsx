@@ -385,7 +385,7 @@ export function LewisGuidedMode({
     }
     if (misses < 2) {
       return step.action === 'count'
-        ? 'Leggðu saman gildisrafeindir allra atóma. Hópnúmer segir fjölda gildisrafeinda.'
+        ? 'Leggðu saman gildisrafeindir allra atóma. Flokksnúmer segir fjölda gildisrafeinda.'
         : 'Eitt eintengi liggur frá miðatóminu til hvers ytra atóms.';
     }
     return `Rétt svar: ${step.targetValue}`;
@@ -781,7 +781,7 @@ export function LewisGuidedMode({
       </div>
       <div className="text-warm-700">
         {step.action === 'count' &&
-          'Leggðu saman gildisrafeindir allra atóma. Hópnúmer segir fjölda gildisrafeinda.'}
+          'Leggðu saman gildisrafeindir allra atóma. Flokksnúmer segir fjölda gildisrafeinda.'}
         {step.action === 'place-central' &&
           'Miðatómið er venjulega það sem getur myndað flest tengi (ekki H).'}
         {step.action === 'draw-bonds' &&

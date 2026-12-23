@@ -6742,12 +6742,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 1 — könnun',
-      steps: [{ clickRole: ['button', 'Stig 1: VSEPR Kenning'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', 'Stig 1: VSEPR-kenning'] }, { wait: 300 }],
     },
     {
       name: 'Stig 1 — valin lögun',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         // The shape picker is a radio group on a phone and a grid of buttons elsewhere
         // (desktop-compare replays this path at 1280 px), so the chip is found by its label.
         { css: 'button:has-text("Áttflötungur"):has-text("SF₆")' },
@@ -6757,7 +6757,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — spurning',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
       ],
@@ -6765,7 +6765,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — spurning með vísbendingu',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending'] },
         { wait: 300 },
@@ -6775,7 +6775,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // The first question is CO₂'s shape; the options are shuffled, so each is named.
       name: 'Stig 1 — rangt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Beygð'] },
         { clickRole: ['button', 'Athuga'] },
@@ -6785,7 +6785,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — annað rangt svar, svarið prentað',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Beygð'] },
         { clickRole: ['button', 'Athuga'] },
@@ -6802,7 +6802,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — rétt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Línuleg'] },
         { clickRole: ['button', 'Athuga'] },
@@ -6812,7 +6812,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — leikur',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
       ],
       loop: {

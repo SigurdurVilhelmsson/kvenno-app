@@ -64,20 +64,20 @@ export const HINT_GAVE_ANSWER: Record<3 | 4, string> = {
 export const challenges: Level1Challenge[] = [
   {
     id: 1,
-    title: 'Gildisrafeindir í hópi',
+    title: 'Gildisrafeindir í flokki',
     type: 'count_valence',
     question: 'Hversu margar gildisrafeindir hefur kolefni (C)?',
     element: { symbol: 'C', group: 14, atomicNumber: 6 },
     correctAnswer: 4,
     hints: {
-      topic: 'Gildisrafeindir tengjast hópnúmeri frumefnisins í lotukerfinu.',
-      strategy: 'Finndu kolefni (C) í lotukerfinu og athugaðu hvaða hóp það er í.',
+      topic: 'Gildisrafeindir tengjast flokksnúmeri frumefnisins í lotukerfinu.',
+      strategy: 'Finndu kolefni (C) í lotukerfinu og athugaðu í hvaða flokki það er.',
       method:
-        'Kolefni er í hópi 14 (IV A). Fyrir frumefni í hópum 13–18 (nema He): gildisrafeindir = hópnúmer − 10.',
-      solution: 'C er í hópi 14: 14 − 10 = 4 gildisrafeindir.',
+        'Kolefni er í flokki 14 (IV A). Fyrir frumefni í flokkum 13–18 (nema He): gildisrafeindir = flokksnúmer − 10.',
+      solution: 'C er í flokki 14: 14 − 10 = 4 gildisrafeindir.',
     },
     explanation:
-      'C er í hópi 14, svo gildisrafeindirnar eru 14 − 10 = 4. Í hópum 13–18 eru gildisrafeindirnar hópnúmerið mínus 10.',
+      'C er í flokki 14, svo gildisrafeindirnar eru 14 − 10 = 4. Í flokkum 13–18 eru gildisrafeindirnar flokksnúmerið mínus 10.',
   },
   {
     id: 2,
@@ -87,14 +87,14 @@ export const challenges: Level1Challenge[] = [
     element: { symbol: 'Cl', group: 17, atomicNumber: 17 },
     correctAnswer: 7,
     hints: {
-      topic: 'Halógenar eru í hópi 17 í lotukerfinu.',
-      strategy: 'Finndu klór og athugaðu hvaða hóp það tilheyrir.',
-      method: 'Klór er halógen í hópi 17 (VII A). Gildisrafeindir = 17 − 10 = 7.',
+      topic: 'Halógenar eru í flokki 17 í lotukerfinu.',
+      strategy: 'Finndu klór og athugaðu hvaða flokki það tilheyrir.',
+      method: 'Klór er halógen í flokki 17 (VII A). Gildisrafeindir = 17 − 10 = 7.',
       solution: 'Cl hefur 7 gildisrafeindir og þarf því 1 rafeind til að ná áttureglunni.',
     },
     revealsAt: 3,
     explanation:
-      'Cl er í hópi 17 (VII A), sem þýðir 7 gildisrafeindir. Halógenar þurfa 1 rafeind til að ná áttureglunni.',
+      'Cl er í flokki 17 (VII A), sem þýðir 7 gildisrafeindir. Halógenar þurfa 1 rafeind til að ná áttureglunni.',
   },
   {
     id: 3,
@@ -128,7 +128,7 @@ export const challenges: Level1Challenge[] = [
     ],
     correctAnswer: 8,
     hints: {
-      topic: 'Nitur (N) er í hópi 15, vetni (H) í hópi 1.',
+      topic: 'Nitur (N) er í flokki 15, vetni (H) í flokki 1.',
       strategy: 'Margfaldaðu fjölda hvers atóms með gildisrafeindafjölda þess.',
       method: 'NH₃: 1×N + 3×H = 1×(5) + 3×(1)',
       solution: '1(5) + 3(1) = 5 + 3 = 8 gildisrafeindir.',

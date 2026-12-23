@@ -94,6 +94,9 @@ const BANNED: [RegExp, string][] = [
   // Found 2026-11-02 in three Stig 3 titles and four hints; decision 73 retitled challenge 6
   // `Ediksýra eða asetaldehýð` partly because vs. is English.
   [/\bvs\b/, 'the English vs (eða, og or á móti)'],
+  // Siggi's ruling, 2026-12-23: a hydrocarbon is vetniskolefni, since the other word also
+  // means a carbohydrate in the textbook. The solubility screen named ethanol's chain with it.
+  [/kolvetni/i, 'a hydrocarbon is vetniskolefni; its chain is kolefniskeðja'],
 ];
 
 // Næsta ignores a press within 400 ms of appearing; these tests press it at once.

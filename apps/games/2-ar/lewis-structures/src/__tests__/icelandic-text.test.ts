@@ -74,6 +74,15 @@ const GAME_WORDS: [RegExp, string][] = [
   [/\báttu\b/, 'áttund'],
 ];
 
+/**
+ * A group of the periodic table is `flokkur`, and its number `flokksnúmer` (Siggi's ruling,
+ * 2026-12-23; the textbook writes flokk- before a group number 586 times to 2, and
+ * `flokksnúmer` 4 times to 0). The game said the other word at 27 sites. The pattern is a
+ * word that begins with it, so a compound that ends in it (a functional group, were this
+ * game ever to name one) still passes.
+ */
+const PERIODIC_GROUP = /(?<![a-záðéíóúýþæö-])hóp/i;
+
 /** English that stood inside Icelandic sentences. */
 const ENGLISH =
   /\b(tetrahedral|hybrid|lone pairs?|radicals?|electron deficient|expanded octet|octet rule|formal charge)\b/i;
@@ -106,6 +115,20 @@ describe('lewis-structures source', () => {
       )
     );
     expect(hits).toEqual([]);
+  });
+
+  it('calls a group of the periodic table flokkur', () => {
+    const hits = files.flatMap(({ name, lines }) =>
+      lines
+        .map((line, i) => ({ line, at: `${name}:${i + 1}` }))
+        .filter(({ line }) => PERIODIC_GROUP.test(line))
+        .map(({ line, at }) => `${at}: ${line.trim()}`)
+    );
+    expect(hits).toEqual([]);
+    expect(PERIODIC_GROUP.test('C er í hópi 14')).toBe(true);
+    expect(PERIODIC_GROUP.test('gildisrafeindir = Hópnúmer')).toBe(true);
+    expect(PERIODIC_GROUP.test('C er í flokki 14')).toBe(false);
+    expect(PERIODIC_GROUP.test('hýdroxýlhópurinn')).toBe(false);
   });
 
   it('puts no English word inside Icelandic text', () => {

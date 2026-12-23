@@ -26,7 +26,7 @@ describe('Stig 1 opens on a teaching page', () => {
     const { ui, container } = mount(1);
     // This stood on the menu, above the level cards, until 2026-12-22.
     expect(ui.getByRole('heading', { name: 'Hvað eru Lewis-formúlur?' })).toBeTruthy();
-    expect(container.textContent).toContain('gildisrafeindir = hópnúmer − 10');
+    expect(container.textContent).toContain('gildisrafeindir = flokksnúmer − 10');
     expect(container.textContent).toContain('Áttureglan');
     // The first question waits for it.
     expect(field(container)).toBeNull();

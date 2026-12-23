@@ -42,9 +42,9 @@ describe('a first wrong try is never told the answer', () => {
 describe('a slip is named only when the number given is that slip', () => {
   it('the group number, on an atom', () => {
     const carbon = bySymbol('C');
-    expect(countSlip(carbon, 14)).toContain('14 er hópnúmerið');
+    expect(countSlip(carbon, 14)).toContain('14 er flokksnúmerið');
     for (const other of [3, 5, 6, 12, 15]) {
-      expect(countSlip(carbon, other)).not.toContain('er hópnúmerið');
+      expect(countSlip(carbon, other)).not.toContain('er flokksnúmerið');
     }
   });
 
@@ -57,7 +57,7 @@ describe('a slip is named only when the number given is that slip', () => {
     // one that leads to the answer, and it is true.
     const chlorine = bySymbol('Cl');
     expect(chlorine.element).toMatchObject({ group: 17, atomicNumber: 17 });
-    expect(countSlip(chlorine, 17)).toContain('17 er hópnúmerið');
+    expect(countSlip(chlorine, 17)).toContain('17 er flokksnúmerið');
   });
 
   it('each element counted once, every electron, and the atoms, on a molecule', () => {

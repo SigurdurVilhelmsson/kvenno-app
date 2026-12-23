@@ -2590,8 +2590,8 @@ stigum lokið` and the reset, asked twice.
 **Lewis-formúlur: wording to read**
 
 - [ ] **Stig 1, a wrong first try** says what the number typed is, where that can be told
-      (`utils/slips.ts` in the game): `14 er hópnúmerið, ekki fjöldi gildisrafeinda. Í hópum
-13–18 eru gildisrafeindirnar hópnúmerið mínus 10.`, `6 er sætistalan. Óhlaðið C-atóm hefur
+      (`utils/slips.ts` in the game): `14 er flokksnúmerið, ekki fjöldi gildisrafeinda. Í
+flokkum 13–18 eru gildisrafeindirnar flokksnúmerið mínus 10.`, `6 er sætistalan. Óhlaðið C-atóm hefur
 jafnmargar rafeindir alls, en gildisrafeindir eru aðeins þær sem eru í ysta hvolfi.`, `Þú færð
 7 ef hvert frumefni er talið einu sinni. Margfaldaðu gildisrafeindir hvers frumefnis með fjölda
 atóma þess í formúlunni.`, `10 er fjöldi allra rafeinda í H₂O. Teldu aðeins gildisrafeindirnar,
@@ -2603,8 +2603,8 @@ er bætt við.`, `7 er fjöldinn sem atómið hefur. Spurt er hve margar rafeind
 átta.`, `8 er fjöldinn sem áttureglan miðar við. Spurt er hve margar rafeindir vantar upp á
 hann.`
 - [ ] **Stig 1, a wrong number that is none of those** gets the rule alone: `Gildisrafeindir eru
-rafeindirnar í ysta hvolfi. Finndu hópinn sem C er í. Í hópum 13–18 eru gildisrafeindirnar
-hópnúmerið mínus 10.`, `Leggðu saman gildisrafeindir allra atómanna: fjöldi atóma af hverri
+rafeindirnar í ysta hvolfi. Finndu flokkinn sem C er í. Í flokkum 13–18 eru
+gildisrafeindirnar flokksnúmerið mínus 10.`, `Leggðu saman gildisrafeindir allra atómanna: fjöldi atóma af hverri
 tegund sinnum gildisrafeindir hennar.` (with `OH⁻ er jón, svo hleðslan breytir fjöldanum.` for
       the ion), `Áttureglan miðar við 8 rafeindir í ysta hvolfi. Berðu það saman við
 gildisrafeindirnar sem atómið hefur.`
@@ -2613,8 +2613,8 @@ HEFUR 6 gildisrafeindir. Spurt er hve margar það VILL hafa.`, in capitals for 
 - [ ] **Stig 1, a field that holds no whole number** is asked for again and uses no try:
       `Skrifaðu fjöldann sem heila tölu, t.d. 12.`
 - [ ] **Stig 1's first page** has the heading `Hvað eru Lewis-formúlur?` over what the menu's
-      intro said, then `Gildisrafeindir og hópnúmer` with the new sentence `Gildisrafeindir eru
-rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af hópnum sem frumefnið er í.`, the
+      intro said, then `Gildisrafeindir og flokksnúmer` with the new sentence `Gildisrafeindir eru
+rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af flokknum sem frumefnið er í.`, the
       group rule and the octet rule.
 - [ ] **Stig 2, the walkthrough:** a first wrong try at the lone pairs reads `Settu stök pör á
 ytri atómin fyrst, þar til hvert þeirra hefur 8 rafeindir í kringum sig (H fær engin). Það sem
@@ -2637,6 +2637,12 @@ alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir same
 
 **Lewis-formúlur: rulings**
 
+- [x] **A group of the periodic table is `flokkur`** (Siggi, 2026-12-23, PR #275; the book
+      writes it 586 times to 2). The game said the other word at 27 places: Stig 1's rule
+      card (`Flokkar 1 og 2`, `Flokkar 13–18`, `í flokki 18`), its hints and verdicts, one
+      Stig 2 hint and the walkthrough's first hint. The number is `flokksnúmer`, the book's
+      word (4 to 0). Two hints changed case with it: `athugaðu í hvaða flokki það er` and
+      `athugaðu hvaða flokki það tilheyrir`. The game's `icelandic-text.test.ts` holds it.
 - [ ] **Stig 2's board has no `Reyna aftur` and no `Næsta` after a wrong check.** A drawing is
       changed and checked again as often as it takes; each wrong check names the rule broken,
       never the key. After two wrong checks `Sýna lausn` is offered, and a molecule finished with
@@ -2741,8 +2747,9 @@ vísbendingu`.
       `Tengd efni:` and `Frábært! Þú skilur VSEPR vel. Haltu áfram.` or `Mundu: Teldu svæði
 rafeindaþéttleika fyrst, síðan athugaðu stök pör.` The menu keeps `Algeng sameindarlögun` and
       `Af hverju VSEPR?`.
-- [ ] **The title `Stig 1: VSEPR Kenning`** keeps its capital K, and the menu's sentence says
-      `VSEPR kenninguna`. Say if it should be `VSEPR-kenning`.
+- [x] **The title is `Stig 1: VSEPR-kenning`** and the menu's sentence says
+      `VSEPR-kenninguna` (Siggi, 2026-12-23, PR #275; the book, 24 to 0). The games-hub card's
+      `VSEPR kenningunni` is the Reimagine thread's to change.
 
 **VSEPR-rúmfræði: hand checks**
 
@@ -2786,7 +2793,7 @@ ammóníak (NH₃) í vatni?`, `Leysist etanól (C₂H₅OH) í hexani?`; the op
       `Nei, leysist ekki`; the beaker described as `einn samfelldur vökvi`, `fast efni á
 botninum` or `lag sem flýtur ofan á leysinum`. Hexane is `Óskautaður leysir með London-kröftum`
       (it said hexane had only weak forces), and ethanol's reason reads `Etanól hefur tvo ólíka
-enda: skautaður O-H hópurinn leysist í vatni en kolvetniskeðjan í hexani. Það blandast báðum.`
+enda: skautaður O-H hópurinn leysist í vatni en kolefniskeðjan í hexani. Það blandast báðum.`
       where it used a word for "amphiphilic" that is in neither the book nor the glossary. The
       menu card: `Spáðu hvort efni leysist í vatni eða hexani: líkt leysist í líku.`
 - [ ] **Fasabreytingar og fasarit, a wrong first number** names the slip without its size, or
@@ -2810,6 +2817,11 @@ svarið sem tölu í kJ, t.d. 12,5.` (as before).
 
 **Millisameindakraftar: rulings**
 
+- [x] **A hydrocarbon is `vetniskolefni`** (Siggi, 2026-12-23, PR #275), since the other
+      word also means a carbohydrate. The one place was Leysni's reason for ethanol, which
+      now says `kolefniskeðjan`: the book's commonest word for the chain (36 times, against
+      27 for `vetniskolefniskeðja`) and the one Lífræn nafnagift uses. Say if the longer
+      word is wanted.
 - [ ] **Stig 1's first verdict gives no count of what is missing**, though the standard says a
       tick-box verdict gives counts. With three forces to tick, "one is missing" names it. Say
       if the standard should say so, or the count should be given.

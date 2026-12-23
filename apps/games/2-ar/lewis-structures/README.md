@@ -159,7 +159,7 @@ level (`correct`, `wrong`, `second`, `twice`).
   could copy back. It now names the rule broken (`lewis-diagnosis.test.ts` asserts the key never
   appears); the key is behind "Sýna lausn" after a second miss.
 - Stig 1's element table printed C = 4 under the question about carbon and cut off before Cl
-  (decision 65). The level now shows the rule (hópar 1–2, hópar 13–18, He). The menu deliberately
+  (decision 65). The level now shows the rule (flokkar 1–2, flokkar 13–18, He). The menu deliberately
   keeps its table.
 - Stig 1 printed the per-atom breakdown under "how many in total?"; it now appears with the
   feedback. OH⁻'s breakdown printed `+1` under "Hleðsla"; it now shows the −1 being subtracted

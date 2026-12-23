@@ -60,7 +60,7 @@ interface Level1Props {
   onBack: () => void;
 }
 
-export const LEVEL1_TITLE = 'Stig 1: VSEPR Kenning';
+export const LEVEL1_TITLE = 'Stig 1: VSEPR-kenning';
 
 interface Geometry {
   id: string;
