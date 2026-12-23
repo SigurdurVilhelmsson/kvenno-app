@@ -3,31 +3,39 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { clockPastNextGuard } from './next-guard-clock';
 import {
   POOL,
   answerAngle,
   answerCount,
   check,
+  explain,
+  hint,
   next,
+  pickShape,
+  playChoice,
   playMolecule,
+  retry,
   startLevel2,
-} from './level2-play';
-import { clockPastNextGuard } from './next-guard-clock';
-import { Level1 } from '../components/Level1';
-import { Level3 } from '../components/Level3';
+  startLevel3,
+  startQuiz,
+  verdict,
+  type How,
+} from './play';
 
 /**
- * No running score (mobile-pass decision 1, ruled (b)). Every level showed
- * `{score} stig` beside the question counter, Stig 1 paid 15 × a hint
- * multiplier, and the menu and the end screen added the levels up into
- * `Heildarstig`. Now a level counts its right answers, one try each, and
- * reports `N af M rétt` to the menu and the end screen; opening a hint never
- * changes the count (decision 2 (b)), save Stig 2's second angle tier, which states the
- * answer (item 1 as applied, call 3). Stig 2 counts its three graded steps per
- * molecule and not the written explanation, which is checked only for length.
+ * No running score (mobile-pass decision 1, ruled (b)), and one result for every level
+ * (docs/game-ux-standard.md). A level counts its right answers, a right second try included,
+ * and ends on the shared result screen, `N af M rétt`; the menu shows each level's best run.
+ * Opening a hint never changes the count (decision 2 (b)), save Stig 2's second angle hint,
+ * which states the answer (item 1 as applied, call 3). Stig 2 counts its three steps with an
+ * answer per molecule and not the written explanation, which nobody reads.
  *
- * Queries are scoped to each rendered container (the repo runs vitest with
- * `retry: 2` and no RTL auto-cleanup).
+ * There is no "all done" screen: a level ends on its result and the result returns to the
+ * menu. The old one told a student who had played only Stig 3 that every level was done.
+ *
+ * Queries are scoped to each rendered container (the repo runs vitest with `retry: 2` and no
+ * RTL auto-cleanup).
  */
 
 const RUNNING_SCORE = [/\bStig:\s*\d/, /\d+\s*stig\b/];
@@ -52,35 +60,21 @@ function expectNoScore(container: HTMLElement) {
   for (const pattern of RUNNING_SCORE) expect(container.textContent).not.toMatch(pattern);
 }
 
-const optionButtons = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll('button')).filter((b) =>
-    /^[a-d]\./.test(b.textContent?.trim() ?? '')
-  );
+const HOWS: How[] = ['correct', 'wrong', 'second', 'twice'];
 
-/**
- * Answer every multiple-choice question at a rotating position, opening the
- * hint first when asked, and return how many the screen marked right.
- */
+/** Play every question of a choice level, a different way each time. */
 function playChoices(
   ui: ReturnType<typeof within>,
   container: HTMLElement,
+  level: 1 | 3,
   questions: number,
-  finish: RegExp,
   openHint: boolean
 ) {
   let right = 0;
   for (let q = 0; q < questions; q++) {
-    if (openHint) fireEvent.click(ui.getByRole('button', { name: 'Sýna vísbendingu' }));
+    if (openHint) hint(ui);
     expectNoScore(container);
-    const position = q % 4;
-    fireEvent.click(optionButtons(container)[position]);
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga svar' }));
-    const correctAt = optionButtons(container).findIndex((b) =>
-      b.className.includes('border-green-500')
-    );
-    if (correctAt === position) right++;
-    expectNoScore(container);
-    fireEvent.click(ui.getByRole('button', { name: finish }));
+    if (playChoice(ui, container, level, HOWS[q % HOWS.length])) right++;
   }
   return right;
 }
@@ -88,19 +82,13 @@ function playChoices(
 describe('Stig 1', () => {
   for (const openHint of [false, true]) {
     it(`reports right answers of 8, ${openHint ? 'with' : 'without'} the hint open`, () => {
-      const onComplete = vi.fn();
-      const rendered = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
-      unmount = rendered.unmount;
-      const ui = within(rendered.container);
-      fireEvent.click(ui.getByRole('button', { name: /Hefja spurningar/ }));
-      const right = playChoices(
-        ui,
-        rendered.container,
-        8,
-        /Næsta spurning|Ljúka stigi 1/,
-        openHint
-      );
-      expect(onComplete).toHaveBeenCalledWith(right, 8);
+      const { ui, container, unmount: done, onComplete } = startQuiz();
+      unmount = done;
+      expect(onComplete).not.toHaveBeenCalled();
+      const right = playChoices(ui, container, 1, 8, openHint);
+      expect(right).toBe(4);
+      expect(onComplete).toHaveBeenCalledWith(4, 8);
+      expect(container.querySelector('[data-result]')?.textContent).toBe('4 af 8 rétt');
     });
   }
 });
@@ -114,37 +102,49 @@ describe('Stig 2', () => {
       playMolecule(ui, container, m);
     }
     expect(onComplete).toHaveBeenCalledWith(30, 30);
+    expect(container.querySelector('[data-result]')?.textContent).toBe('30 af 30 rétt');
   });
 
-  it('does not count a wrong step, and does not count the explanation', () => {
+  it('counts a right second try, not a step wrong twice, and not the explanation', () => {
     const { ui, container, unmount: done, onComplete } = startLevel2();
     unmount = done;
-    const [first, ...rest] = POOL;
-    // A wrong count, then the rest of the molecule right, with a short explanation.
+    const [first, second, ...rest] = POOL;
+
+    // Water: the count wrong twice, the rest right.
     answerCount(ui, container, first.bondingPairs + 1, first.lonePairs);
-    expect(ui.getByText(/^Rangt/)).toBeTruthy();
+    expect(verdict(container)).toContain('Rangt');
+    retry(ui);
+    answerCount(ui, container, first.bondingPairs + 1, first.lonePairs);
     next(ui);
-    fireEvent.click(ui.getByRole('button', { name: first.shape }));
+    pickShape(ui, first.shape);
     check(ui);
     next(ui);
-    fireEvent.change(container.querySelector('input[type=text]') as HTMLElement, {
-      target: { value: first.angle },
-    });
+    answerAngle(ui, container, first.angle);
+    next(ui);
+    // Ten characters are enough: the explanation has no verdict and no count.
+    explain(ui, container, 'Fjögur svæði.');
+
+    // Ammonia: the count wrong, then right.
+    answerCount(ui, container, second.bondingPairs, second.lonePairs + 1);
+    retry(ui);
+    answerCount(ui, container, second.bondingPairs, second.lonePairs);
+    expect(verdict(container)).toContain('Rétt!');
+    next(ui);
+    pickShape(ui, second.shape);
     check(ui);
     next(ui);
-    fireEvent.change(container.querySelector('textarea') as HTMLElement, {
-      target: { value: 'Fjögur svæði.' },
-    });
-    check(ui);
+    answerAngle(ui, container, second.angle);
     next(ui);
+    explain(ui, container);
+
     for (const m of rest) playMolecule(ui, container, m);
     expect(onComplete).toHaveBeenCalledWith(29, 30);
   });
 });
 
 describe('Stig 2, the angle hint', () => {
-  // Item 1 as applied, call 3 (Siggi 2026-10-23): the second tier states the angle, so a right
-  // angle after it is not counted, as an answer the game had already shown. The first tier only
+  // Item 1 as applied, call 3 (Siggi 2026-10-23): the second hint states the angle, so a right
+  // angle after it is not counted, as an answer the game had already shown. The first only
   // points at the reasoning, and stays free (decision 2).
   function playFirstWithHint(tiers: 1 | 2) {
     const { ui, container, unmount: done, onComplete } = startLevel2();
@@ -152,32 +152,30 @@ describe('Stig 2, the angle hint', () => {
     const [first, ...rest] = POOL;
     answerCount(ui, container, first.bondingPairs, first.lonePairs);
     next(ui);
-    fireEvent.click(ui.getByRole('button', { name: first.shape }));
+    pickShape(ui, first.shape);
     check(ui);
     next(ui);
-    fireEvent.click(ui.getByRole('button', { name: 'Sýna vísbendingu' }));
-    if (tiers === 2) fireEvent.click(ui.getByRole('button', { name: 'Sýna nánari vísbendingu' }));
+    hint(ui);
+    if (tiers === 2) hint(ui);
     answerAngle(ui, container, first.angle);
-    const verdict = container.querySelector('#vsepr-l2-verdict')?.textContent;
+    const said = verdict(container);
     next(ui);
-    fireEvent.change(container.querySelector('textarea') as HTMLElement, {
-      target: { value: 'Svæði rafeindaþéttleika hrinda hvert öðru eins langt frá og hægt er.' },
-    });
-    check(ui);
-    next(ui);
+    explain(ui, container);
     for (const m of rest) playMolecule(ui, container, m);
-    return { verdict, onComplete };
+    return { said, onComplete };
   }
 
-  it('does not count a right angle after the tier that states it', () => {
-    const { verdict, onComplete } = playFirstWithHint(2);
-    expect(verdict).toBe('Rétt! Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.');
+  it('does not count a right angle after the hint that states it', () => {
+    const { said, onComplete } = playFirstWithHint(2);
+    expect(said).toContain('Rétt!');
+    expect(said).toContain('Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.');
     expect(onComplete).toHaveBeenCalledWith(29, 30);
   });
 
-  it('still counts it after the first tier alone', () => {
-    const { verdict, onComplete } = playFirstWithHint(1);
-    expect(verdict).toBe('Rétt!');
+  it('still counts it after the first hint alone', () => {
+    const { said, onComplete } = playFirstWithHint(1);
+    expect(said).toContain('Rétt!');
+    expect(said).not.toContain('telst ekki með');
     expect(onComplete).toHaveBeenCalledWith(30, 30);
   });
 });
@@ -185,17 +183,12 @@ describe('Stig 2, the angle hint', () => {
 describe('Stig 3', () => {
   for (const openHint of [false, true]) {
     it(`reports right answers of 16, ${openHint ? 'with' : 'without'} the hint open`, () => {
-      const onComplete = vi.fn();
-      const rendered = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
-      unmount = rendered.unmount;
-      const right = playChoices(
-        within(rendered.container),
-        rendered.container,
-        16,
-        /Næsta spurning|Ljúka stigi 3/,
-        openHint
-      );
-      expect(onComplete).toHaveBeenCalledWith(right, 16);
+      const { ui, container, unmount: done, onComplete } = startLevel3();
+      unmount = done;
+      const right = playChoices(ui, container, 3, 16, openHint);
+      expect(right).toBe(8);
+      expect(onComplete).toHaveBeenCalledWith(8, 16);
+      expect(container.querySelector('[data-result]')?.textContent).toBe('8 af 16 rétt');
     });
   }
 });
@@ -206,19 +199,22 @@ function startApp() {
   return { ui: within(rendered.container), container: rendered.container };
 }
 
-describe('the menu and the end screen', () => {
-  it('show "N af M rétt" per level and no total', () => {
+const card = (container: HTMLElement, level: number) =>
+  container.querySelector(`[data-level-card="${level}"]`) as HTMLElement;
+
+describe('the menu', () => {
+  it('shows "N af M rétt" per level and no total', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ level1Completed: true, level1Correct: 6, level1Total: 8 })
     );
     const { container } = startApp();
-    expect(container.textContent).toContain('✓ 6 af 8 rétt');
+    expect(card(container, 1).textContent).toContain('✓ 6 af 8 rétt');
     expectNoScore(container);
     expect(container.textContent).not.toMatch(/Heildar ?stig/);
   });
 
-  it('show a level saved in points as done, with no count', () => {
+  it('shows a level saved in points as done, with no count', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -232,11 +228,23 @@ describe('the menu and the end screen', () => {
       })
     );
     const { container } = startApp();
-    expect(container.textContent).toContain('✓ Lokið');
+    expect(card(container, 1).textContent).toContain('✓ Lokið');
     expect(container.textContent).not.toContain('90');
   });
 
-  it('end with each level as a count once the set is done', () => {
+  it('gets the result of a level played, by way of its result screen', () => {
+    const { ui, container } = startApp();
+    fireEvent.click(card(container, 3));
+    const right = playChoices(ui, container, 3, 16, false);
+    expect(container.querySelector('[data-result]')?.textContent).toBe(`${right} af 16 rétt`);
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(card(container, 3).textContent).toContain(`✓ ${right} af 16 rétt`);
+    // Two levels were never played: nothing says the game is finished.
+    expect(container.textContent).not.toContain('lokið öllum stigum');
+    expect(container.textContent).toContain('1 af 3 stigum lokið');
+  });
+
+  it('has no "all done" screen when the last level completes the set', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -248,13 +256,28 @@ describe('the menu and the end screen', () => {
       })
     );
     const { ui, container } = startApp();
-    fireEvent.click(ui.getByRole('button', { name: /Stig 3: Svigrúmablöndun og skautun/ }));
-    const right = playChoices(ui, container, 16, /Næsta spurning|Ljúka stigi 3/, false);
-    expect(container.textContent).toContain('Þú hefur lokið öllum stigum!');
-    expect(container.textContent).toContain('7 af 8 rétt');
-    expect(container.textContent).toContain('Lokið');
-    expect(container.textContent).toContain(`${right} af 16 rétt`);
+    fireEvent.click(card(container, 3));
+    playChoices(ui, container, 3, 16, false);
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(container.textContent).not.toContain('Til hamingju');
+    expect(container.textContent).not.toContain('lokið öllum stigum');
+    expect(card(container, 1).textContent).toContain('✓ 7 af 8 rétt');
+    expect(card(container, 2).textContent).toContain('✓ Lokið');
+    expect(card(container, 3).textContent).toContain('✓ 8 af 16 rétt');
+    expect(container.textContent).toContain('3 af 3 stigum lokið');
     expect(container.textContent).not.toMatch(/Heildar ?stig/);
     expect(container.textContent).not.toContain('300');
+  });
+
+  it('keeps the best run of a level', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ level3Completed: true, level3Correct: 15, level3Total: 16 })
+    );
+    const { ui, container } = startApp();
+    fireEvent.click(card(container, 3));
+    playChoices(ui, container, 3, 16, false);
+    fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(card(container, 3).textContent).toContain('✓ 15 af 16 rétt');
   });
 });

@@ -1,13 +1,23 @@
 import { useState, useMemo, useEffect, useRef, type KeyboardEvent } from 'react';
 
-import { AnimatedMolecule, FeedbackPanel } from '@shared/components';
+import {
+  ActionButton,
+  AnimatedMolecule,
+  FeedbackPanel,
+  HintButton,
+  OptionList,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
 import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
 import type { TieredHints } from '@shared/types';
 import {
   revealSpan,
   shuffleArray,
-  useArmedAfter,
   useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -16,7 +26,7 @@ import {
 import { BondAngleMeasurement } from './BondAngleMeasurement';
 import { ElectronRepulsionAnimation } from './ElectronRepulsionAnimation';
 import { ShapeTransitionAnimation } from './ShapeTransitionAnimation';
-import { tabletBelowMd, useTabletTopOnChange } from '../utils/tabletBand';
+import { tabletBelowMd } from '../utils/tabletBand';
 import { geometryToMolecule } from '../utils/vseprConverter';
 
 // Misconceptions for VSEPR geometry
@@ -25,7 +35,7 @@ const VSEPR_MISCONCEPTIONS: Record<string, string> = {
     'Svæði rafeindaþéttleika = bindandi pör + stök pör. Tvítengi og þrítengi telja hvort sem EITT svæði.',
   lone_pairs: 'Stök pör taka meira pláss en bindandi pör og ýta horninu niður.',
   geometry:
-    'Rafeindaröðun og sameindaröðun eru ekki það sama: stök pör sjást ekki í sameindaröðun.',
+    'Rafeindalögun og sameindarlögun eru ekki það sama: stök pör sjást ekki í sameindarlögun.',
   bond_angle:
     'Stök pör minnka hornið: ferflötungur (109,5°) → þríhyrningslaga pýramídi (107°) → beygð (104,5°).',
 };
@@ -41,18 +51,16 @@ const MISCONCEPTION_FOR: Record<Challenge['type'], string> = {
   lone_pair_effect: VSEPR_MISCONCEPTIONS.lone_pairs,
 };
 
-// Related concepts for VSEPR
-const VSEPR_RELATED: string[] = [
-  'VSEPR kenningin',
-  'Svæði rafeindaþéttleika',
-  'Sameindaröðun',
-  'Tengihorn',
-];
-
 interface Level1Props {
+  /**
+   * Called once, when the result opens: how many of the questions were answered right, out
+   * of how many. A right second try counts. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
+
+export const LEVEL1_TITLE = 'Stig 1: VSEPR Kenning';
 
 interface Geometry {
   id: string;
@@ -248,7 +256,7 @@ const challenges: Challenge[] = [
         id: 'b',
         text: '3 svæði rafeindaþéttleika',
         correct: false,
-        explanation: 'Þig vantar eitt stakt par.',
+        explanation: 'Þú hefur ekki talið öll stöku pörin.',
       },
       {
         id: 'c',
@@ -260,7 +268,7 @@ const challenges: Challenge[] = [
         id: 'd',
         text: '6 svæði rafeindaþéttleika',
         correct: false,
-        explanation: 'Það eru aðeins 4 rafeindapör í ysta hvolfi súrefnis.',
+        explanation: 'Súrefni hefur ekki svo mörg rafeindapör í ysta hvolfi.',
       },
     ],
     hints: {
@@ -292,7 +300,7 @@ const challenges: Challenge[] = [
         id: 'c',
         text: 'Þríhyrningslaga flatt',
         correct: false,
-        explanation: 'Þríhyrningslaga flatt er 2D; NH₃ er þrívíður pýramídi.',
+        explanation: 'Þríhyrningslaga flatt hefur 3 svæði rafeindaþéttleika, ekki 4.',
       },
       {
         id: 'd',
@@ -486,6 +494,9 @@ const challenges: Challenge[] = [
   },
 ];
 
+/** The questions, for the tests to answer by what the data says is right. */
+export const LEVEL1_CHALLENGES: readonly Challenge[] = challenges;
+
 /**
  * Stig 1's four explore widgets, as phone-only tabs (design §4). On a phone the
  * shape picker comes first and one widget shows at a time under it; everywhere
@@ -509,55 +520,109 @@ function stepIndex(key: string, index: number, count: number): number | null {
   return null;
 }
 
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+/** The reason an option carries, without the verdict the panel prints itself. */
+function reasonOf(option: { explanation: string }): string {
+  return option.explanation.replace(/^Rétt!\s*/, '');
+}
+
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [phase, setPhase] = useState<'explore' | 'quiz'>('explore');
+  // Teach before test: the level opens on the shapes to explore, and the questions follow.
+  const [page, setPage] = useState<'explore' | 'practice'>('explore');
   const [selectedGeometry, setSelectedGeometry] = useState<Geometry | null>(null);
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [tab, setTab] = useState<ExploreTab>('repulsion');
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  // Right answers, one try each. No score, and the hint changes nothing (decisions 1 and 2).
-  const [correctCount, setCorrectCount] = useState(0);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
   const phone = useIsPhone();
+  const wide = useIsWide();
 
-  const challenge = challenges[currentChallenge];
+  const challenge = challenges[index];
 
-  // Starting the questions and going back replace the screen: on a phone it starts at its
-  // top, and focus goes to its heading (the quiz has none, so to the question). Each new
-  // question brings the card's top back on a phone and focuses the question. Between a
-  // phone and md the old jump to the top of the page stays.
+  // The options are shuffled once per question and hold still while the student answers.
+  // Each option's own `correct` flag travels with it.
+  const options = useMemo(
+    () => shuffleArray(challenges[index].options),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+    [index, round]
+  );
+  const picked = options.find((option) => option.id === selected);
+  const right = options.find((option) => option.correct);
+  // The verdict on screen is the last one for this question.
+  const settled = answered && (run.isRight || run.showAnswer);
+
+  // A screen swap (the shapes, the questions, the result, a new run) starts at the top with
+  // the section's name focused. Each new question brings the card's top back and focuses the
+  // question.
+  useScreenTop(page === 'practice' ? (done ? 'done' : `play-${round}`) : page, { anyWidth: true });
+  // On a phone the card's top comes back in one jump, so the reveal below measures the page
+  // where it has come to rest and not half-way through a smooth scroll.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
   const questionRef = useRef<HTMLParagraphElement>(null);
-  useScreenTop(phase, { focus: phase === 'quiz' ? questionRef : undefined });
-  const cardRef = useItemTop<HTMLDivElement>(currentChallenge);
-  useTabletTopOnChange(phase);
-  useTabletTopOnChange(currentChallenge);
-
-  // After Athuga: the question through Næsta if it fits (else the student's choice, else
-  // the verdict at the top), and focus on the feedback, not on Næsta, so a second Enter
-  // lands on nothing (design P3).
-  const chosenRef = useRef<HTMLButtonElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, chosenRef.current, feedbackRef.current],
-    focus: feedbackRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showResult}`);
-  // Opening the hint replaces its link with the hint, which pushed Athuga down and dropped
-  // focus to <body> with the link: keep the hint through Athuga in view on a phone, and move
-  // focus to the hint (design §3, hints).
+  const optionsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: checkRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the question through Næsta if it fits, else the verdict at the top, and
+  // focus on the verdict, never on Næsta, so a second Enter lands on nothing (design P3).
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [questionRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away and clears the wrong choice: focus returns to the
+  // options.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current],
+      focus: optionsRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens above the action row and pushes Athuga down: keep the hint and the button
+  // on screen together, and focus the hint (the hint button has unmounted).
+  useRevealAfterCommit(
+    hintAsked,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current, hintRef.current],
+      focus: hintRef.current,
+    }),
+    { anyWidth: true }
+  );
+
+  // Each question, on a phone: the section bar, the molecule, the question and Athuga can be
+  // more than a small screen holds, so the page moves just far enough to show Athuga with the
+  // card above it, or with the question above it when the card is too tall. `useItemTop`
+  // alone leaves a card whose top is on screen where it is. A laptop stays put.
+  useEffect(() => {
+    if (page === 'practice' && !done) {
+      revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
+    }
+  }, [page, round, done, index, cardRef]);
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   // A picked shape changes what the widgets below the picker show. On a phone, keep the
   // picker and the open tab in view together when they fit, else the tabs and the open
@@ -575,39 +640,45 @@ export function Level1({ onComplete, onBack }: Level1Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: only a new pick reveals
   }, [selectedGeometry]);
 
-  // Shuffle options for current challenge - memoize to keep stable during challenge
-  const shuffledOptions = useMemo(() => {
-    const shuffled = shuffleArray(challenge.options);
-    // Assign new sequential IDs (a, b, c, d) after shuffling
-    return shuffled.map((opt, idx) => ({
-      ...opt,
-      id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when challenge index changes
-  }, [currentChallenge, challenge.options]);
-
-  const checkAnswer = () => {
-    const selected = shuffledOptions.find((opt) => opt.id === selectedOption);
-    const correct = selected?.correct ?? false;
-    setIsCorrect(correct);
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
+  const handleCheck = () => {
+    if (answered || !picked) return;
+    run.check(picked.correct);
+  };
+  const handleRetry = () => {
+    setSelected(null);
+    setRetrying(true);
+    setHintAsked(false);
+    run.retry();
+  };
+  const clearItem = () => {
+    setSelected(null);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const nextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setSelectedOption(null);
-      setShowResult(false);
-      setShowHint(false);
-      setIsCorrect(false);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
+  /**
+   * The reason under the verdict. A first wrong try is told what is wrong with the option
+   * chosen, and the right one is kept back for the second try.
+   */
+  const reason = (): string => {
+    if (!right) return '';
+    if (run.isRight) return reasonOf(right);
+    if (!settled) return picked ? reasonOf(picked) : '';
+    return `Rétt svar: ${right.text}\n${reasonOf(right)}`;
   };
 
-  // Exploration phase
-  if (phase === 'explore') {
+  // --- The shapes to explore: the teaching page the level opens on ---
+  if (page === 'explore') {
     const repulsion = (
       <ElectronRepulsionAnimation
         geometryId={selectedGeometry?.id || 'tetrahedral'}
@@ -808,19 +879,27 @@ export function Level1({ onComplete, onBack }: Level1Props) {
     });
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
+      <div className={PAGE}>
         <div className="max-w-5xl mx-auto lg:max-w-6xl">
-          <div className="flex items-center justify-between mb-6 phone:mb-2">
-            <button
-              onClick={onBack}
-              className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:min-h-11"
-            >
-              <span>&larr;</span> Til baka
-            </button>
-            <div className="text-sm text-warm-600">Stig 1: Könnun</div>
-          </div>
+          <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
 
-          <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 mb-6 phone:p-3 phone:mb-3">
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 mb-6 phone:p-3 phone:mb-3">
+            {/* What VSEPR is. It stood above the menu's cards until the menu took the form
+                every game's menu has; the level that teaches it opens with it instead. */}
+            <div className="bg-teal-50 p-4 sm:p-6 rounded-xl mb-6 phone:p-3 phone:mb-3">
+              <h2 className="font-bold text-teal-800 mb-3 phone:mb-2">Hvað er VSEPR?</h2>
+              <p className="text-teal-900 text-sm mb-4 phone:mb-3">
+                <strong>VSEPR</strong> (Valence Shell Electron Pair Repulsion) segir að svæði
+                rafeindaþéttleika í ysta hvolfi miðatóms <em>hrindi hvert öðru frá</em> og staðsetji
+                sig eins langt í sundur og hægt er. Þetta ákvarðar lögun sameindarinnar.
+              </p>
+              <div className="bg-white p-3 rounded-lg border border-teal-200">
+                <p className="text-sm text-teal-800 font-mono text-center">
+                  Svæði rafeindaþéttleika = Bindandi pör + Stök pör
+                </p>
+              </div>
+            </div>
+
             <h2
               id="vsepr-explore-heading"
               className="text-2xl font-bold text-teal-800 mb-4 phone:text-xl phone:mb-2"
@@ -919,196 +998,167 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             )}
           </div>
 
-          <button
-            onClick={() => setPhase('quiz')}
-            className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-          >
-            Hefja spurningar →
-          </button>
+          {/* The questions follow: the one word every teaching page ends in. */}
+          <div className="flex">
+            <ActionButton onClick={() => setPage('practice')}>Byrja</ActionButton>
+          </div>
         </div>
       </div>
     );
   }
 
-  // Quiz phase
-  const correctOption = shuffledOptions.find((opt) => opt.correct);
-  // The panel heads itself Rétt!/Rangt, and several explanations open
-  // with their own "Rétt!", which a wrong answer must not be shown.
-  const why = (correctOption?.explanation ?? '').replace(/^Rétt!\s*/, '');
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL1_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // --- Practice ---
   const geo = challenge.geometryId
     ? GEOMETRIES.find((g) => g.id === challenge.geometryId)
     : undefined;
+  // A laptop puts the molecule beside the question where the question has one.
+  const beside = wide && geo !== undefined;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        {/* The back link and the question counter, on one line on a phone (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={() => setPhase('explore')}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:min-h-11 phone:shrink-0"
-          >
-            <span>&larr;</span> Til baka
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Spurning {currentChallenge + 1} af {challenges.length}
+    <div className={PAGE}>
+      <div className={`${beside ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL1_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+
+        {/* A laptop, and a phone on its side: the molecule | the question, the options, the
+            verdict and the action row, so the row is on screen with the molecule. */}
+        <div
+          ref={cardRef}
+          className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 ${
+            beside
+              ? 'grid grid-cols-2 gap-6 items-start'
+              : geo
+                ? 'phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:items-start'
+                : ''
+          }`}
+        >
+          {geo && (
+            <div className="bg-warm-900 p-3 sm:p-4 rounded-xl mb-6 flex flex-col items-center phone:p-2 phone:mb-3">
+              <AnimatedMolecule
+                molecule={geometryToMolecule({
+                  id: geo.id,
+                  example: geo.example,
+                  exampleName: geo.exampleName,
+                  bondingPairs: geo.bondingPairs,
+                  lonePairs: geo.lonePairs,
+                })}
+                mode="vsepr"
+                size="md"
+                fit
+                animation="fade-in"
+                showLonePairs={true}
+                // Not the shape's name: several questions ask for it.
+                ariaLabel={`Sameindin ${geo.example}`}
+              />
+              <div className="text-warm-300 text-sm mt-2 font-medium phone:mt-1">{geo.example}</div>
             </div>
-          </div>
-        </div>
+          )}
 
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-teal-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
-          />
-        </div>
+          <div>
+            <p
+              ref={questionRef}
+              data-item-start
+              className="text-warm-800 text-lg font-medium mb-4 phone:text-base phone:mb-3"
+            >
+              {challenge.question}
+            </p>
 
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          {/* A phone on its side: the question and the molecule | the choices and the
-              feedback. The two groups are plain blocks, so desktop margins are unchanged. */}
-          <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start">
-            <div>
-              <p
-                ref={questionRef}
-                data-item-start
-                className="text-warm-700 text-lg mb-6 phone:text-base phone:mb-3"
+            <OptionList
+              options={options.map((option) => ({ id: option.id, label: option.text }))}
+              label={challenge.question}
+              selected={selected}
+              onSelect={setSelected}
+              disabled={answered}
+              groupRef={optionsRef}
+              className="mb-4 phone:mb-3"
+            />
+
+            {showHint && !answered && (
+              <div
+                ref={hintRef}
+                tabIndex={-1}
+                className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
               >
-                {challenge.question}
-              </p>
-
-              {/* Show relevant geometry visual if available */}
-              {geo && (
-                <div className="bg-warm-900 p-3 sm:p-4 rounded-xl mb-6 flex flex-col items-center phone:p-2 phone:mb-3">
-                  <AnimatedMolecule
-                    molecule={geometryToMolecule({
-                      id: geo.id,
-                      example: geo.example,
-                      exampleName: geo.exampleName,
-                      bondingPairs: geo.bondingPairs,
-                      lonePairs: geo.lonePairs,
-                    })}
-                    mode="vsepr"
-                    size="md"
-                    fit
-                    animation="fade-in"
-                    showLonePairs={true}
-                    // Not the shape's name: several questions ask for it.
-                    ariaLabel={`Sameindin ${geo.example}`}
-                  />
-                  <div className="text-warm-300 text-sm mt-2 font-medium phone:mt-1">
-                    {geo.example}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <div className="space-y-3 mb-6 phone:space-y-2 phone:mb-3">
-                {shuffledOptions.map((option) => (
-                  <button
-                    key={option.id}
-                    ref={selectedOption === option.id ? chosenRef : undefined}
-                    onClick={() => !showResult && setSelectedOption(option.id)}
-                    disabled={showResult}
-                    className={`w-full p-4 phone:p-3 rounded-xl border-2 text-left transition-all ${
-                      showResult
-                        ? option.correct
-                          ? 'border-green-500 bg-green-50'
-                          : selectedOption === option.id
-                            ? 'border-red-500 bg-red-50'
-                            : 'border-warm-200 bg-warm-50 opacity-50'
-                        : selectedOption === option.id
-                          ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-200'
-                          : 'border-warm-300 hover:border-teal-400 hover:bg-teal-50'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="font-bold text-warm-500 uppercase">{option.id}.</span>
-                      <span className="flex-1">{option.text}</span>
-                    </div>
-                    {showResult && selectedOption === option.id && (
-                      // On a phone, a right answer's note is hidden when the feedback below
-                      // says exactly the same thing; a wrong answer's note always shows.
-                      <div
-                        className={`mt-2 text-sm ${option.correct ? 'text-green-700' : 'text-red-700'} ${
-                          option.correct && option.explanation === why ? 'phone:hidden' : ''
-                        }`}
-                      >
-                        {option.explanation}
-                      </div>
-                    )}
-                  </button>
-                ))}
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{challenge.hints.topic}</span>
               </div>
+            )}
 
-              {!showResult && !showHint && (
-                <button
-                  onClick={() => setShowHint(true)}
-                  className="text-teal-600 hover:text-teal-800 text-sm underline mb-4 pointer-coarse:min-h-11 phone:mb-2"
-                >
-                  Sýna vísbendingu
-                </button>
-              )}
-
-              {showHint && !showResult && (
-                <div
-                  ref={hintRef}
-                  className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
-                >
-                  <span className="font-bold text-yellow-800">Vísbending: </span>
-                  <span className="text-yellow-900">{challenge.hints.topic}</span>
-                </div>
-              )}
-
-              {/* Athuga and Næsta are separate elements (keyed), never one button relabelled,
-                  and Næsta ignores a press within 400 ms of appearing. */}
-              {!showResult && (
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  disabled={!selectedOption}
-                  className="w-full bg-teal-500 hover:bg-teal-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-                >
-                  Athuga svar
-                </button>
-              )}
-
-              {showResult && (
-                <>
-                  {/* The feedback region focus moves to after Athuga (P3). FeedbackPanel is
-                      itself role=alert and announces the verdict. */}
-                  <div ref={feedbackRef} tabIndex={-1} role="group" className="mb-4">
-                    <FeedbackPanel
-                      feedback={{
-                        isCorrect,
-                        explanation: why,
-                        misconception: isCorrect ? undefined : MISCONCEPTION_FOR[challenge.type],
-                        relatedConcepts: VSEPR_RELATED,
-                        nextSteps: isCorrect
-                          ? 'Frábært! Þú skilur VSEPR vel. Haltu áfram.'
-                          : 'Mundu: Teldu svæði rafeindaþéttleika fyrst, síðan athugaðu stök pör.',
-                      }}
-                      config={{
-                        showExplanation: true,
-                        showMisconceptions: !isCorrect,
-                        showRelatedConcepts: true,
-                        showNextSteps: true,
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={selected !== null}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
                       }}
                     />
-                  </div>
-                  <button
-                    key="next"
-                    ref={nextRef}
-                    onClick={armed(nextChallenge)}
-                    className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-                  >
-                    {currentChallenge < challenges.length - 1 ? 'Næsta spurning' : 'Ljúka stigi 1'}
-                  </button>
-                </>
-              )}
-            </div>
+                  )
+                }
+              />
+            )}
+
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself. The note on the idea the question tests comes with
+                the answer, after the second wrong try. */}
+            {answered && (
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="mb-4 focus:outline-none phone:mb-3"
+              >
+                <FeedbackPanel
+                  feedback={{
+                    isCorrect: run.isRight,
+                    explanation: reason(),
+                    misconception: run.showAnswer ? MISCONCEPTION_FOR[challenge.type] : undefined,
+                  }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: run.showAnswer,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
+              </div>
+            )}
+
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
+            )}
           </div>
         </div>
       </div>

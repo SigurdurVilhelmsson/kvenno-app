@@ -5806,276 +5806,441 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '2-ar/vsepr-geometry': [
     {
       name: 'Valmynd',
-      steps: [
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ wait: 300 }],
     },
     {
       name: 'Stig 1 — könnun',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: VSEPR Kenning'],
-        },
-        {
-          wait: 300,
-        },
-      ],
+      steps: [{ clickRole: ['button', 'Stig 1: VSEPR Kenning'] }, { wait: 300 }],
     },
     {
       name: 'Stig 1 — valin lögun',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: VSEPR Kenning'],
-        },
-        {
-          // The shape picker is a radio group on a phone and a grid of buttons elsewhere
-          // (desktop-compare replays this path at 1280 px), so the chip is found by its label.
-          css: 'button:has-text("Áttflötungur"):has-text("SF₆")',
-        },
-        {
-          wait: 500,
-        },
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        // The shape picker is a radio group on a phone and a grid of buttons elsewhere
+        // (desktop-compare replays this path at 1280 px), so the chip is found by its label.
+        { css: 'button:has-text("Áttflötungur"):has-text("SF₆")' },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Stig 1 — spurning',
+      steps: [
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Stig 1 — spurning með vísbendingu',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: VSEPR Kenning'],
-        },
-        {
-          clickRole: ['button', 'Hefja spurningar'],
-        },
-        {
-          css: 'button.underline',
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      // The first question is CO₂'s shape; the options are shuffled, so each is named.
+      name: 'Stig 1 — rangt svar, endurgjöf',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: VSEPR Kenning'],
-        },
-        {
-          clickRole: ['button', 'Hefja spurningar'],
-        },
-        {
-          css: 'button:has(span.uppercase)',
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — annað rangt svar, svarið prentað',
+      steps: [
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Reyna aftur ignores a press within 400 ms of appearing, and Athuga one within
+        // 400 ms of Reyna aftur.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Ferflötungur'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 1 — rétt svar, endurgjöf',
+      steps: [
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'Línuleg'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Stig 1 — leikur',
       steps: [
-        {
-          clickRole: ['button', 'Stig 1: VSEPR Kenning'],
-        },
-        {
-          clickRole: ['button', 'Hefja spurningar'],
-        },
+        { clickRole: ['button', 'Stig 1: VSEPR Kenning'] },
+        { clickRole: ['button', 'Byrja'] },
       ],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ css: 'button:has(span.uppercase)' }],
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Beygð'] }],
         verdict: { css: '.feedback-panel' },
-        next: { role: 'button', name: 'Næsta spurning' },
-        // In landscape the feedback, with its misconception note, is taller than the screen,
-        // so Næsta is one scroll below the verdict there (design §5); §6.2.10 still holds the
-        // loop usable.
-        viewports: ['android', 'iphone', 'se'],
-        scrollsToAction: 1,
+        // A wrong first try: the second try is the way on that stays in the item.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
+          steps: [
+            { wait: 450 },
+            { clickRole: ['radio', 'Ferflötungur'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
     {
       name: 'Stig 2 — telja svæði rafeindaþéttleika',
+      steps: [{ clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 2 — vísbending',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Spá fyrir um lögun'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — leikur',
+      name: 'Stig 2 — talning sem ekki verður lesin',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Spá fyrir um lögun'],
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2.5'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
-      loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        // H₂O has two lone pairs: one is wrong, and shows the right count as well.
-        answer: [
-          { fill: ['div:nth-child(1) > input[type=number]', '2'] },
-          { fill: ['div:nth-child(2) > input[type=number]', '1'] },
-        ],
-        verdict: { css: '#vsepr-l2-verdict' },
-        next: { role: 'button', name: 'Næsta skref' },
-        viewports: ['android', 'iphone', 'se', 'landscape'],
-        scrollsToAction: 1,
-        typed: true,
-        together: [
-          [{ css: '[data-item-start]' }, { css: 'div:nth-child(2) > input[type=number]' }],
-        ],
-      },
     },
     {
       name: 'Stig 2 — röng talning',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Spá fyrir um lögun'],
-        },
-        {
-          fill: ['div:nth-child(1) > input[type=number]', '5'],
-        },
-        {
-          fill: ['div:nth-child(2) > input[type=number]', '0'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '5'] },
+        { fill: ['#count-lone', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — röng talning tvisvar, svarið prentað',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '5'] },
+        { fill: ['#count-lone', '0'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        // Athuga ignores a press within 400 ms of Reyna aftur, since the numbers stay.
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — velja lögun',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        // Næsta ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — röng lögun',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        // The next step's Athuga stands where Næsta was and ignores a press within 400 ms.
+        { wait: 450 },
+        { clickRole: ['radio', 'Ferflötungur'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
     {
       name: 'Stig 2 — lögun opinberuð',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Spá fyrir um lögun'],
-        },
-        {
-          fill: ['div:nth-child(1) > input[type=number]', '2'],
-        },
-        {
-          fill: ['div:nth-child(2) > input[type=number]', '2'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          // Næsta ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          clickRole: ['button', 'Beygð'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 800,
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 800 },
       ],
     },
     {
-      name: 'Stig 2 — tengihorn',
+      name: 'Stig 2 — tengihorn, báðar vísbendingar',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Spá fyrir um lögun'],
-        },
-        {
-          fill: ['div:nth-child(1) > input[type=number]', '2'],
-        },
-        {
-          fill: ['div:nth-child(2) > input[type=number]', '2'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          // Næsta ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          clickRole: ['button', 'Beygð'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          // Næsta ignores a press within 400 ms of appearing.
-          wait: 500,
-        },
-        {
-          clickRole: ['button', 'Næsta skref'],
-        },
-        {
-          fill: ['input[type=text]', '50'],
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          wait: 500,
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 3 — spurning',
+      name: 'Stig 2 — rangt tengihorn',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { fill: ['#vsepr-angle', '50'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
       ],
+    },
+    {
+      name: 'Stig 2 — rétt tengihorn, hornið teiknað',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { fill: ['#vsepr-angle', '104,5'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Stig 2 — útskýring og dæmi um hana',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { fill: ['#vsepr-angle', '104,5'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { fill: ['#vsepr-explanation', 'Stöku pörin tvö ýta tengjunum saman.'] },
+        { clickRole: ['button', 'Áfram'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 2 — leikur, talning',
+      steps: [{ clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
-        action: { role: 'button', name: 'Athuga svar' },
-        answer: [{ css: 'button:has(span.uppercase)' }],
-        verdict: { css: '#vsepr-l3-verdict' },
-        next: { role: 'button', name: 'Næsta spurning' },
+        action: { role: 'button', name: 'Athuga' },
+        // H₂O has two lone pairs: one is wrong.
+        answer: [{ fill: ['#count-bonding', '2'] }, { fill: ['#count-lone', '1'] }],
+        verdict: { css: '.feedback-panel' },
+        // A wrong first try: the second try is the way on that stays in the step.
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // Athuga ignores a press within 400 ms of Reyna aftur, since the numbers stay.
+          steps: [
+            { wait: 450 },
+            { fill: ['#count-lone', '2'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
         viewports: ['android', 'iphone', 'se', 'landscape'],
-        scrollsToAction: 1,
-        // A hybridization question's verdict is followed by the orbital diagram that explains
-        // it; on the SE and in landscape Næsta is one scroll below it (design §5).
-        teachingFeedback: true,
+        typed: true,
+        together: [[{ css: '[data-item-start]' }, { css: '#count-lone' }]],
       },
     },
     {
-      name: 'Stig 3 — endurgjöf og svigrúmablöndunarrit',
+      name: 'Stig 2 — leikur, lögun',
       steps: [
-        {
-          clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'],
-        },
-        {
-          css: 'button:has(span.uppercase)',
-        },
-        {
-          clickRole: ['button', 'Athuga svar'],
-        },
-        {
-          clickRole: ['button', 'Skoða hugtakaútskýringu'],
-        },
-        {
-          wait: 300,
-        },
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
       ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ clickRole: ['radio', 'Ferflötungur'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The right shape draws the molecule above the step: the page shows it from its
+          // top, and Næsta is under the verdict.
+          steps: [
+            { wait: 450 },
+            { clickRole: ['radio', 'Beygð'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Stig 2 — leikur, tengihorn',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The tetrahedron's angle: wrong for water, whose lone pairs close it.
+        answer: [{ fill: ['#vsepr-angle', '109,5'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The typed angle stays for the second try. Næsta after a right angle opens the
+          // written explanation, which is the swap.
+          steps: [
+            { wait: 450 },
+            { fill: ['#vsepr-angle', '104,5'] },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+        together: [[{ css: '[data-item-start]' }, { css: '#vsepr-angle' }]],
+      },
+    },
+    {
+      name: 'Stig 3 — spurning',
+      steps: [{ clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 3 — spurning með vísbendingu',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The first question is carbon's hybridization in CH₄. The options are shuffled and
+      // three of them start alike, so each is found by its whole text.
+      name: 'Stig 3 — rangt svar, endurgjöf',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        { css: '[role="radio"]:has(span:text-is("sp²"))' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — annað rangt svar, svarið og svigrúmablöndunarrit',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        { css: '[role="radio"]:has(span:text-is("sp²"))' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { css: '[role="radio"]:has(span:text-is("sp"))' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — rétt svar og svigrúmablöndunarrit',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        { css: '[role="radio"]:has(span:text-is("sp³"))' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stig 3 — leikur',
+      steps: [{ clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]:has(span:text-is("sp²"))' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The right answer brings the orbital diagram and the idea behind the question,
+          // under the action row: Næsta stays with the verdict.
+          steps: [
+            { wait: 450 },
+            { css: '[role="radio"]:has(span:text-is("sp³"))' },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
     },
   ],
   '2-ar/intermolecular-forces': [

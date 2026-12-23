@@ -1,20 +1,35 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { PhoneDisclosure } from '@shared/components';
 import {
+  FeedbackPanel,
+  HintButton,
+  OptionList,
+  PhoneDisclosure,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  usePracticeRun,
+} from '@shared/components';
+import {
+  revealSpan,
   shuffleArray,
-  useArmedAfter,
   useIsPhone,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
+  useScreenTop,
 } from '@shared/utils';
 
-import { useTabletTopOnChange } from '../utils/tabletBand';
-
 interface Level3Props {
+  /**
+   * Called once, when the result opens: how many of the questions were answered right, out
+   * of how many. A right second try counts. The hint never changes it.
+   */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
+
+export const LEVEL3_TITLE = 'Stig 3: Svigrúmablöndun og skautun';
 
 interface Challenge {
   id: number;
@@ -185,7 +200,7 @@ const challenges: Challenge[] = [
         id: 'b',
         text: 'Óskautuð',
         correct: false,
-        explanation: 'Vatn er skautað vegna beygðu lögunarinnar.',
+        explanation: 'O-H tengin eru skautuð. Jafnast tvískautsvægin út í beygðri lögun?',
       },
       {
         id: 'c',
@@ -215,7 +230,8 @@ const challenges: Challenge[] = [
         id: 'a',
         text: 'Skautuð',
         correct: false,
-        explanation: 'Þó C=O tengin séu skautuð, þá er sameindin ekki skautuð.',
+        explanation:
+          'C=O tengin eru skautuð, en lögunin ræður líka. Í hvaða áttir vísa tvískautsvægin?',
       },
       {
         id: 'b',
@@ -251,7 +267,8 @@ const challenges: Challenge[] = [
         id: 'a',
         text: 'Skautuð vegna F atóma',
         correct: false,
-        explanation: 'Þó B-F tengin séu skautuð, er sameindin samhverf.',
+        explanation:
+          'B-F tengin eru skautuð, en lögunin ræður líka. Í hvaða áttir vísa tvískautsvægin?',
       },
       {
         id: 'b',
@@ -418,8 +435,7 @@ const challenges: Challenge[] = [
         id: 'c',
         text: '4 σ-tengi og 2 π-tengi',
         correct: false,
-        explanation:
-          'Tvítengið er eitt σ-tengi og eitt π-tengi, svo það eru 4 C–H σ-tengi og 1 C–C σ-tengi, 5 í allt.',
+        explanation: 'Tvítengi er eitt σ-tengi og eitt π-tengi, ekki tvö π-tengi.',
       },
       {
         id: 'd',
@@ -533,14 +549,13 @@ const challenges: Challenge[] = [
         text: 'Tvítengið er styttra, svo vetnisatómin rekast saman ef þau snúast',
         correct: false,
         explanation:
-          'Lengdin ræður ekki: það sem hindrar snúninginn er að π-tengið rofnar þegar p-svigrúmin snúast hvort frá öðru.',
+          'Lengdin ræður ekki. Hugsaðu um hvernig π-tengið liggur miðað við ásinn milli kolefnanna.',
       },
       {
         id: 'c',
         text: 'σ-tengi er ekki til í tvítengi',
         correct: false,
-        explanation:
-          'Tvítengi er einmitt eitt σ-tengi og eitt π-tengi. Það er π-tengið sem hindrar snúninginn.',
+        explanation: 'Tvítengi er einmitt eitt σ-tengi og eitt π-tengi.',
       },
       {
         id: 'd',
@@ -750,7 +765,7 @@ function HybridizationDiagramStacked({ domains }: { domains: number }) {
           </g>
         );
       })}
-      <text x={cx} y="216" textAnchor="middle" fill="#059669" fontSize="13" fontWeight="bold">
+      <text x={cx} y="216" textAnchor="middle" fill="#0f766e" fontSize="13" fontWeight="bold">
         {c.shape}
       </text>
       <text x={cx} y="234" textAnchor="middle" fill="#6b7280" fontSize="12">
@@ -900,7 +915,7 @@ function HybridizationDiagram({ domains }: { domains: number }) {
         <text x="230" y="42" fill="#374151" fontSize="16">
           →
         </text>
-        <text x="255" y="58" textAnchor="middle" fill="#059669" fontSize="12" fontWeight="bold">
+        <text x="255" y="58" textAnchor="middle" fill="#0f766e" fontSize="12" fontWeight="bold">
           {c.shape}
         </text>
         <text x="255" y="74" textAnchor="middle" fill="#6b7280" fontSize="10">
@@ -911,329 +926,327 @@ function HybridizationDiagram({ domains }: { domains: number }) {
   );
 }
 
+// Every kind of question carries one grey chip: green and red belong to the verdict panel.
+const TYPE_LABEL: Record<Challenge['type'], string> = {
+  hybridization: 'Svigrúmablöndun',
+  polarity: 'Skautun',
+  multi_center: 'Mörg miðatóm',
+  sigma_pi: 'σ- og π-tengi',
+  dipole: 'Tvískautsvægi',
+};
+
+// The central atom's count of regions, for the diagram shown with the last verdict of a
+// hybridization question.
+const DIAGRAM_DOMAINS: Record<string, number> = {
+  'CH₄': 4,
+  'CO₂': 2,
+  'NH₃': 4,
+  'SF₆': 6,
+};
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
+
+/** The reason an option carries, without the verdict the panel prints itself. */
+function reasonOf(option: { explanation: string }): string {
+  return option.explanation.replace(/^Rétt!\s*/, '');
+}
+
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [currentChallenge, setCurrentChallenge] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
+  // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
+  const run = usePracticeRun(challenges.length);
+  const { index, answered, done, correctCount, total } = run;
+  const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
-  const [showConcept, setShowConcept] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  // Right answers, one try each. No score, and the hint changes nothing (decisions 1 and 2).
-  const [correctCount, setCorrectCount] = useState(0);
+  // Set only by the hint button, so the hint takes focus when it is asked for.
+  const [hintAsked, setHintAsked] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [round, setRound] = useState(0);
 
-  const challenge = challenges[currentChallenge];
-
+  const challenge = challenges[index];
   const phone = useIsPhone();
+  const wide = useIsWide();
 
-  // A new question brings the card's top back on a phone and focuses the question. Between a
-  // phone and md the old jump to the top of the page stays.
-  const cardRef = useItemTop<HTMLDivElement>(currentChallenge);
-  useTabletTopOnChange(currentChallenge);
+  // The data lists the answer at b in half the questions and never at d, so the options are
+  // shuffled once per question and hold still while the student answers. Each option's own
+  // `correct` flag travels with it.
+  const options = useMemo(
+    () => shuffleArray(challenges[index].options),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+    [index, round]
+  );
+  const picked = options.find((option) => option.id === selected);
+  const right = options.find((option) => option.correct);
+  // The verdict on screen is the last one for this question: what draws or names the answer
+  // may now show.
+  const settled = answered && (run.isRight || run.showAnswer);
 
-  // After Athuga: the question through Næsta if it fits (else the student's choice, else the
-  // verdict at the top), and focus on the verdict, not on Næsta, so a second Enter lands on
-  // nothing (design P3).
+  // A screen swap (the questions, the result, a new run) starts at the top with the section's
+  // name focused. Each new question brings the card's top back and focuses the question.
+  useScreenTop(done ? 'done' : `play-${round}`, { anyWidth: true });
+  // On a phone the card's top comes back in one jump, so the reveal below measures the page
+  // where it has come to rest and not half-way through a smooth scroll.
+  const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
   const questionRef = useRef<HTMLParagraphElement>(null);
-  const chosenRef = useRef<HTMLButtonElement>(null);
-  const verdictRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showResult, () => ({
-    bottom: nextRef.current,
-    tops: [questionRef.current, chosenRef.current, verdictRef.current],
-    focus: verdictRef.current,
-  }));
-  // A double tap on Athuga must not land on Næsta.
-  const armed = useArmedAfter(400, `${currentChallenge}:${showResult}`);
-  // Opening the hint keeps it in view with Athuga on a phone, and focus moves to it (design
-  // §3, hints).
+  const optionsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(showHint, () => ({
-    bottom: checkRef.current,
-    tops: [hintRef.current],
-    focus: hintRef.current,
-  }));
-
-  // The data lists the answer at b in half the questions and never at d, so
-  // shuffle per question. The ids double as the visible letters and are
-  // reassigned by position, so grading must look them up here too.
-  const shuffledOptions = useMemo(
-    () =>
-      shuffleArray(challenge.options).map((opt, idx) => ({
-        ...opt,
-        id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
-      })),
-    [challenge]
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // After Athuga: the question through Næsta if it fits, else the verdict at the top, and
+  // focus on the verdict, never on Næsta, so a second Enter lands on nothing (design P3).
+  useRevealAfterCommit(
+    answered,
+    () => ({
+      bottom: nextRef.current,
+      tops: [questionRef.current, feedbackRef.current],
+      focus: feedbackRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // "Reyna aftur" takes the verdict away and clears the wrong choice: focus returns to the
+  // options.
+  useRevealAfterCommit(
+    retrying && !answered,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current],
+      focus: optionsRef.current,
+    }),
+    { anyWidth: true }
+  );
+  // The hint opens above the action row and pushes Athuga down: keep the hint and the button
+  // on screen together, and focus the hint (the hint button has unmounted).
+  useRevealAfterCommit(
+    hintAsked,
+    () => ({
+      bottom: checkRef.current,
+      tops: [questionRef.current, hintRef.current],
+      focus: hintRef.current,
+    }),
+    { anyWidth: true }
   );
 
-  const checkAnswer = () => {
-    const selected = shuffledOptions.find((opt) => opt.id === selectedOption);
-    const correct = selected?.correct ?? false;
-    setIsCorrect(correct);
-    if (correct) setCorrectCount((prev) => prev + 1);
-    setShowResult(true);
+  // Each question, on a phone: the section bar, the molecule, the question and Athuga can be
+  // more than a small screen holds, so the page moves just far enough to show Athuga with the
+  // card above it, or with the question above it when the card is too tall. `useItemTop`
+  // alone leaves a card whose top is on screen where it is. A laptop stays put.
+  useEffect(() => {
+    if (!done) revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
+  }, [round, done, index, cardRef]);
+
+  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
+
+  const handleCheck = () => {
+    if (answered || !picked) return;
+    run.check(picked.correct);
+  };
+  const handleRetry = () => {
+    setSelected(null);
+    setRetrying(true);
+    setHintAsked(false);
+    run.retry();
+  };
+  const clearItem = () => {
+    setSelected(null);
+    setShowHint(false);
+    setHintAsked(false);
+    setRetrying(false);
+  };
+  const handleNext = () => {
+    clearItem();
+    run.next();
+  };
+  const handleAgain = () => {
+    clearItem();
+    setRound((n) => n + 1);
+    run.restart();
   };
 
-  const nextChallenge = () => {
-    if (currentChallenge < challenges.length - 1) {
-      setCurrentChallenge((prev) => prev + 1);
-      setSelectedOption(null);
-      setShowResult(false);
-      setShowHint(false);
-      setShowConcept(false);
-      setIsCorrect(false);
-    } else {
-      onComplete(correctCount, challenges.length);
-    }
+  /**
+   * The reason under the verdict. A first wrong try is told what is wrong with the option
+   * chosen, and the right one is kept back for the second try.
+   */
+  const reason = (): string => {
+    if (!right) return '';
+    if (run.isRight) return reasonOf(right);
+    if (!settled) return picked ? reasonOf(picked) : '';
+    return `Rétt svar: ${right.text}\n${reasonOf(right)}`;
   };
 
-  const getTypeLabel = (type: string) => {
-    switch (type) {
-      case 'hybridization':
-        return 'Svigrúmablöndun';
-      case 'polarity':
-        return 'Skautun';
-      case 'multi_center':
-        return 'Mörg miðatóm';
-      case 'sigma_pi':
-        return 'σ- og π-tengi';
-      case 'dipole':
-        return 'Tvískautsvægi';
-      default:
-        return type;
-    }
-  };
-
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'hybridization':
-        return 'bg-purple-100 text-purple-800';
-      case 'polarity':
-        return 'bg-blue-100 text-blue-800';
-      case 'multi_center':
-        return 'bg-green-100 text-green-800';
-      case 'sigma_pi':
-        return 'bg-teal-100 text-teal-800';
-      case 'dipole':
-        return 'bg-orange-100 text-orange-800';
-      default:
-        return 'bg-warm-100 text-warm-800';
-    }
-  };
+  // --- Result ---
+  if (done) {
+    return (
+      <div className={`${PAGE} flex items-center justify-center`}>
+        <div className="w-full">
+          <ResultScreen
+            title={LEVEL3_TITLE}
+            correct={correctCount}
+            total={total}
+            onMenu={onBack}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    );
+  }
 
   const badge = (
-    <span
-      className={`inline-block px-3 py-1 rounded-full text-sm font-medium phone:px-2 phone:py-0.5 phone:text-xs ${getTypeColor(challenge.type)}`}
-    >
-      {getTypeLabel(challenge.type)}
+    <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-warm-100 text-warm-700 phone:px-2 phone:py-0.5 phone:text-xs">
+      {TYPE_LABEL[challenge.type]}
     </span>
   );
 
+  // What the last verdict brings: the orbital diagram after a hybridization question, and the
+  // idea the question rests on. Both show the answer, so they wait for that verdict. On a
+  // laptop they sit under the molecule, beside the verdict; in one column they follow the
+  // action row, so Næsta stays with the verdict.
+  const diagramDomains =
+    challenge.type === 'hybridization' ? DIAGRAM_DOMAINS[challenge.formula] : undefined;
+  const afterword = settled && (
+    <div className="space-y-4 phone:space-y-3">
+      {diagramDomains !== undefined && <HybridizationDiagram domains={diagramDomains} />}
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 phone:p-3">
+        <div className="font-bold text-blue-900 text-sm mb-1">Hugtakaútskýring</div>
+        <p className="text-blue-900 text-sm">{challenge.conceptExplanation}</p>
+      </div>
+    </div>
+  );
+
+  // --- Practice ---
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        {/* Header: the back link and the counter, on one line on a phone (P4). */}
-        <div className="flex items-center justify-between mb-6 phone:mb-2 phone:gap-3">
-          <button
-            onClick={onBack}
-            className="text-warm-600 hover:text-warm-800 flex items-center gap-2 pointer-coarse:min-h-11 phone:shrink-0"
-          >
-            <span>&larr;</span> Til baka
-          </button>
-          <div className="text-right phone:flex phone:flex-wrap phone:items-baseline phone:justify-end phone:gap-x-2 phone:min-w-0">
-            <div className="text-sm text-warm-600">
-              Spurning {currentChallenge + 1} af {challenges.length}
-            </div>
-          </div>
-        </div>
+    <div className={PAGE}>
+      <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
+        <SectionBar title={LEVEL3_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
-        {/* Progress bar */}
-        <div className="w-full bg-warm-200 rounded-full h-2 mb-6 phone:h-1.5 phone:mb-3">
-          <div
-            className="bg-teal-500 h-2 phone:h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${((currentChallenge + 1) / challenges.length) * 100}%` }}
-          />
-        </div>
+        {/* A laptop, and a phone on its side: the molecule | the question, the options, the
+            verdict and the action row, so the row is on screen with the molecule. */}
+        <div
+          ref={cardRef}
+          className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 ${
+            wide
+              ? 'grid grid-cols-2 gap-6 items-start'
+              : 'phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:items-start'
+          }`}
+        >
+          <div>
+            {/* The kind of question. On a phone it runs inline, on the molecule's first line. */}
+            {!phone && <div className="mb-4">{badge}</div>}
 
-        <div ref={cardRef} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          {/* A phone on its side: the molecule | the question, choices and feedback. The two
-              groups are plain blocks, so desktop margins are unchanged. */}
-          <div className="phone-land:grid phone-land:grid-cols-2 phone-land:gap-4 phone-land:items-start">
-            <div>
-              {/* Type badge. On a phone it runs inline, on the molecule's first line. */}
-              {!phone && <div className="mb-4">{badge}</div>}
-
-              {/* Molecule info */}
-              <div className="bg-warm-900 rounded-xl p-3 sm:p-4 mb-6 text-center phone:p-2 phone:mb-3">
-                {phone ? (
-                  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                    {badge}
-                    <span className="text-2xl font-bold text-white">{challenge.formula}</span>
-                    <span className="text-warm-400">{challenge.name}</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="text-3xl font-bold text-white">{challenge.formula}</div>
-                    <div className="text-warm-400">{challenge.name}</div>
-                  </>
-                )}
-                {challenge.lewisStructure && (
-                  <div className="font-mono text-teal-400 mt-2 whitespace-pre phone:mt-1">
-                    {challenge.lewisStructure}
-                  </div>
-                )}
-              </div>
-
-              {/* Question */}
-              <p
-                ref={questionRef}
-                data-item-start
-                className="text-warm-700 text-lg mb-6 phone:text-base phone:mb-3"
-              >
-                {challenge.question}
-              </p>
-            </div>
-
-            <div>
-              {/* Options */}
-              <div className="space-y-3 mb-6 phone:space-y-2 phone:mb-3">
-                {shuffledOptions.map((option) => (
-                  <button
-                    key={option.id}
-                    ref={selectedOption === option.id ? chosenRef : undefined}
-                    onClick={() => !showResult && setSelectedOption(option.id)}
-                    disabled={showResult}
-                    className={`w-full p-4 phone:p-3 rounded-xl border-2 text-left transition-all ${
-                      showResult
-                        ? option.correct
-                          ? 'border-green-500 bg-green-50'
-                          : selectedOption === option.id
-                            ? 'border-red-500 bg-red-50'
-                            : 'border-warm-200 bg-warm-50 opacity-50'
-                        : selectedOption === option.id
-                          ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-200'
-                          : 'border-warm-300 hover:border-teal-400 hover:bg-teal-50'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="font-bold text-warm-500 uppercase">{option.id}.</span>
-                      <span className="flex-1">{option.text}</span>
-                    </div>
-                    {showResult && selectedOption === option.id && (
-                      <div
-                        className={`mt-2 text-sm ${option.correct ? 'text-green-700' : 'text-red-700'}`}
-                      >
-                        {option.explanation}
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {/* Hint */}
-              {!showResult && !showHint && (
-                <button
-                  onClick={() => setShowHint(true)}
-                  className="text-teal-600 hover:text-teal-800 text-sm underline mb-4 pointer-coarse:min-h-11 phone:mb-2"
-                >
-                  Sýna vísbendingu
-                </button>
-              )}
-
-              {showHint && !showResult && (
-                <div
-                  ref={hintRef}
-                  className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
-                >
-                  <span className="font-bold text-yellow-800">Vísbending: </span>
-                  <span className="text-yellow-900">{challenge.hint}</span>
+            <div className="bg-warm-900 rounded-xl p-3 sm:p-4 mb-6 text-center phone:p-2 phone:mb-3">
+              {phone ? (
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                  {badge}
+                  <span className="text-2xl font-bold text-white">{challenge.formula}</span>
+                  <span className="text-warm-400">{challenge.name}</span>
                 </div>
-              )}
-
-              {/* Check answer button. Athuga and Næsta are separate elements (keyed), never one
-              button relabelled, and Næsta ignores a press within 400 ms of appearing. */}
-              {!showResult && (
-                <button
-                  key="check"
-                  ref={checkRef}
-                  onClick={checkAnswer}
-                  disabled={!selectedOption}
-                  className="w-full bg-teal-500 hover:bg-teal-600 disabled:bg-warm-300 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-                >
-                  Athuga svar
-                </button>
-              )}
-
-              {/* Result and concept explanation */}
-              {showResult && (
+              ) : (
                 <>
-                  {/* The feedback region focus moves to after Athuga (P3), named by its verdict. */}
-                  <div
-                    ref={verdictRef}
-                    tabIndex={-1}
-                    role="group"
-                    aria-labelledby="vsepr-l3-verdict"
-                    className={`p-4 rounded-xl mb-4 phone:p-3 phone:mb-3 ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}
-                  >
-                    <div
-                      id="vsepr-l3-verdict"
-                      className={`font-bold text-lg ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
-                    >
-                      {isCorrect ? 'Rétt!' : 'Rangt'}
-                    </div>
-                  </div>
-
-                  {/* Hybridization diagram — shown after hybridization questions */}
-                  {challenge.type === 'hybridization' && (
-                    <div className="mb-4 phone:mb-3">
-                      <HybridizationDiagram
-                        domains={
-                          challenge.formula === 'CH₄'
-                            ? 4
-                            : challenge.formula === 'CO₂'
-                              ? 2
-                              : challenge.formula === 'NH₃'
-                                ? 4
-                                : challenge.formula === 'SF₆'
-                                  ? 6
-                                  : challenge.formula === 'C₂H₄'
-                                    ? 3
-                                    : challenge.formula === 'C₂H₂'
-                                      ? 2
-                                      : 4
-                        }
-                      />
-                    </div>
-                  )}
-
-                  {/* Concept explanation toggle */}
-                  <button
-                    onClick={() => setShowConcept(!showConcept)}
-                    className="w-full text-left p-4 bg-purple-50 rounded-xl mb-4 hover:bg-purple-100 transition-colors phone:p-3 phone:mb-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-purple-800">💡 Skoða hugtakaútskýringu</span>
-                      <span className="text-purple-600">{showConcept ? '▲' : '▼'}</span>
-                    </div>
-                  </button>
-
-                  {showConcept && (
-                    <div className="bg-purple-50 p-4 rounded-xl mb-4 border border-purple-200 phone:p-3 phone:mb-3">
-                      <p className="text-purple-900 text-sm">{challenge.conceptExplanation}</p>
-                    </div>
-                  )}
-
-                  <button
-                    key="next"
-                    ref={nextRef}
-                    onClick={armed(nextChallenge)}
-                    className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 px-6 rounded-xl transition-colors"
-                  >
-                    {currentChallenge < challenges.length - 1 ? 'Næsta spurning' : 'Ljúka stigi 3'}
-                  </button>
+                  <div className="text-3xl font-bold text-white">{challenge.formula}</div>
+                  <div className="text-warm-400">{challenge.name}</div>
                 </>
               )}
+              {challenge.lewisStructure && (
+                <div className="font-mono text-teal-400 mt-2 whitespace-pre phone:mt-1">
+                  {challenge.lewisStructure}
+                </div>
+              )}
             </div>
+
+            {wide && afterword}
+          </div>
+
+          <div>
+            <p
+              ref={questionRef}
+              data-item-start
+              className="text-warm-800 text-lg font-medium mb-4 phone:text-base phone:mb-3"
+            >
+              {challenge.question}
+            </p>
+
+            <OptionList
+              options={options.map((option) => ({ id: option.id, label: option.text }))}
+              label={challenge.question}
+              selected={selected}
+              onSelect={setSelected}
+              disabled={answered}
+              groupRef={optionsRef}
+              className="mb-4 phone:mb-3"
+            />
+
+            {showHint && !answered && (
+              <div
+                ref={hintRef}
+                tabIndex={-1}
+                className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
+              >
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{challenge.hint}</span>
+              </div>
+            )}
+
+            {/* Athuga and Næsta are separate elements, never one button relabelled: the row
+                after a check mounts with the verdict, and ignores a press for 400 ms. */}
+            {!answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                canCheck={selected !== null}
+                checkRef={checkRef}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      onClick={() => {
+                        setShowHint(true);
+                        setHintAsked(true);
+                      }}
+                    />
+                  )
+                }
+              />
+            )}
+
+            {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
+                `Rétt!` or `Rangt` itself. */}
+            {answered && (
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Niðurstaða"
+                className="mb-4 focus:outline-none phone:mb-3"
+              >
+                <FeedbackPanel
+                  feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  config={{
+                    showExplanation: true,
+                    showMisconceptions: false,
+                    showRelatedConcepts: false,
+                    showNextSteps: false,
+                  }}
+                />
+              </div>
+            )}
+
+            {answered && (
+              <PracticeActions
+                run={run}
+                onCheck={handleCheck}
+                onRetry={handleRetry}
+                onNext={handleNext}
+                nextRef={nextRef}
+              />
+            )}
+
+            {!wide && afterword && <div className="mt-4 phone:mt-3">{afterword}</div>}
           </div>
         </div>
 
@@ -1250,37 +1263,19 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-warm-50">
-                  <th className="p-2 text-left">Svið</th>
+                  <th className="p-2 text-left">Svæði</th>
                   <th className="p-2 text-left">Svigrúmablöndun</th>
                   <th className="p-2 text-left">Lögun</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t">
-                  <td className="p-2">2</td>
-                  <td className="hybridization-sp">sp</td>
-                  <td>Línuleg</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-2">3</td>
-                  <td className="hybridization-sp2">sp²</td>
-                  <td>Þríhyrningslaga flatt</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-2">4</td>
-                  <td className="hybridization-sp3">sp³</td>
-                  <td>Ferflötungur</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-2">5</td>
-                  <td className="hybridization-sp3d">sp³d</td>
-                  <td>Þríhyrndur tvípýramídi</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-2">6</td>
-                  <td className="hybridization-sp3d2">sp³d²</td>
-                  <td>Áttflötungur</td>
-                </tr>
+                {[2, 3, 4, 5, 6].map((domains) => (
+                  <tr key={domains} className="border-t">
+                    <td className="p-2">{domains}</td>
+                    <td>{HYBRIDIZATION_CONFIGS[domains].label}</td>
+                    <td>{HYBRIDIZATION_CONFIGS[domains].shape}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </PhoneDisclosure>
@@ -1292,18 +1287,20 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           >
             <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">⚡ Skautun</h3>
             <div className="space-y-2 text-sm">
-              <div className="bg-green-50 p-2 rounded">
+              <div className="bg-warm-50 p-2 rounded">
                 <strong>Óskautuð:</strong> Samhverf lögun → tvískautsvægi jafnast út
               </div>
-              <div className="bg-blue-50 p-2 rounded">
+              <div className="bg-warm-50 p-2 rounded">
                 <strong>Skautuð:</strong> Ósamhverf → nettó tvískautsvægi ≠ 0
               </div>
               <div className="text-warm-600 mt-2">
                 <strong>Dæmi:</strong>
+                {/* The molecule on screen is held back until its question is settled:
+                    otherwise the card below it gives the answer. */}
                 {POLARITY_EXAMPLES.filter(
-                  (ex) => showResult || ex.formula !== challenge.formula
-                ).map((ex) => (
-                  <div key={ex.formula}>{ex.text}</div>
+                  (example) => settled || example.formula !== challenge.formula
+                ).map((example) => (
+                  <div key={example.formula}>{example.text}</div>
                 ))}
               </div>
             </div>

@@ -2566,6 +2566,93 @@ lokið` and the reset.
       the two phones with its `Athuga`. On the phones the walkthrough's lone-pair step is a short
       scroll at 375 by 548, and Stig 2's `Vísbending` is under the lone pairs.
 
+**VSEPR-rúmfræði: wording to read**
+
+Stig 2's sentences under a first wrong try are worked out from the answer given (`utils/slips.ts`
+in the game), so none is stored beside a molecule.
+
+- [ ] **Stig 2, a wrong first count** says which of the two numbers to look at, and the slip
+      where the numbers show one: `Fjöldi tengisvæða er réttur. Skoðaðu stöku pörin aftur.`
+      followed by `Teldu pörin, ekki rafeindirnar: tvær rafeindir mynda eitt par.`, `Teldu aðeins
+stök pör á miðatóminu, ekki á atómunum í kring.` or `Gildisrafeindir miðatómsins sem fara ekki
+í tengi mynda stök pör.`; `Fjöldi stakra para er réttur. Skoðaðu tengisvæðin aftur.` followed
+      by `Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða
+þrítengi.` or `Hvert atóm sem tengist miðatóminu gefur eitt tengisvæði.`; `Heildarfjöldi svæða
+er réttur, en skiptingin milli tengisvæða og stakra para er það ekki.`; `Hvorug talan er rétt.
+Teldu fyrst atómin sem tengjast miðatóminu og síðan stöku pörin á því.`
+- [ ] **Stig 2, a wrong first shape:** `Þetta er rafeindalögunin, sem telur stöku pörin með.
+Sameindarlögunin lýsir aðeins því hvar atómin eru.`, or what the shape picked is the shape
+      of: `Þríhyrningslaga pýramídi er lögunin þegar 1 af 4 svæðum er stakt par.`, `T-laga er
+lögunin þegar 2 af 5 svæðum eru stök pör.`
+- [ ] **Stig 2, a wrong first angle:** `Þetta er hornið í rafeindalöguninni (ferflötungur) án
+stakra para. Stök pör hrinda meira en bindandi pör.`, `Þetta horn er í löguninni, en í henni
+eru fleiri en eitt horn.`, `Þetta horn er í löguninni, en spurt er um hornið milli tengja sem
+liggja hlið við hlið.`, `Eitt hornið sem þú skrifaðir er ekki í þessari lögun.`, `Hornið
+passar ekki við þessa lögun.`
+- [ ] **Stig 2, a field that cannot be read** is asked for again and uses no try: `Skrifaðu heila
+tölu í báða reitina.`, `Skrifaðu hornið sem tölu í gráðum.`
+- [ ] **Stig 2, the verdicts:** a right count reads `Samtals svæði rafeindaþéttleika: 4`, a right
+      shape `Rafeindalögun: Ferflötungur → sameindarlögun: beygð.`, a right angle `Tengihornið er
+104,5°.`; a second wrong try prints `Rétt svar: 2 tengisvæði og 2 stök pör` (or the shape, or
+      the angle) first. After the hint that states the angle: `Tengihornið er 104,5°. Síðasta
+vísbendingin gaf svarið, svo svarið telst ekki með.`
+- [ ] **Stig 1, three reasons reworded** so a first wrong try does not give the answer: `Þú hefur
+ekki talið öll stöku pörin.`, `Súrefni hefur ekki svo mörg rafeindapör í ysta hvolfi.`,
+      `Þríhyrningslaga flatt hefur 3 svæði rafeindaþéttleika, ekki 4.` The note under a printed
+      answer reads `Rafeindalögun og sameindarlögun eru ekki það sama: stök pör sjást ekki í
+sameindarlögun.`; it said `Rafeindaröðun og sameindaröðun`, words no other screen uses.
+- [ ] **Stig 3, six reasons reworded** for the same reason: `O-H tengin eru skautuð. Jafnast
+tvískautsvægin út í beygðri lögun?`, `C=O tengin eru skautuð, en lögunin ræður líka. Í hvaða
+áttir vísa tvískautsvægin?` (and the same for `B-F tengin`), `Tvítengi er eitt σ-tengi og eitt
+π-tengi, ekki tvö π-tengi.`, `Lengdin ræður ekki. Hugsaðu um hvernig π-tengið liggur miðað við
+ásinn milli kolefnanna.`, `Tvítengi er einmitt eitt σ-tengi og eitt π-tengi.`
+- [ ] **Stig 3's reference table** heads its first column `Svæði`; it said `Svið`, which the game
+      bans for a region of electron density. The note after a settled question is headed
+      `Hugtakaútskýring`, and a second wrong try prints `Rétt svar: …` before the reason in Stig 1
+      and Stig 3.
+
+**VSEPR-rúmfræði: rulings**
+
+- [ ] **Stig 2 is one run of 30 steps, each with `Athuga`, its own verdict and a second try.**
+      Before, a step had one try. The count is still out of 30.
+- [ ] **A shape step with two options has one try** (BF₃, SF₆, XeF₄): a wrong pick prints the
+      answer at once. **CO₂'s shape step offers one option**, `Línuleg`, since two regions allow
+      no other shape, so it cannot be answered wrong and always counts. Say whether it should be
+      left out of the count, or get a second option.
+- [ ] **The drawn molecule appears after a wrong shape too**, with the answer; before, a wrong
+      shape moved on without it and the angle was asked of a molecule never shown.
+- [ ] **The written reason is still asked for, and still nothing reads it.** It comes after the
+      angle, is never counted, and `Áfram` opens at ten characters; then an example of an
+      explanation is shown and `Næsta` moves on. Einingagreining's Stig 3 has the same question
+      open under C34. Say whether it stays.
+- [ ] **The angle step's second hint states the angle**, and a right answer after it is not
+      counted, as before (C3). It is now a second press of `Vísbending` where it was `Sýna nánari
+vísbendingu`.
+- [ ] **Stig 3's hints come close to the answer on some questions** (the first lists `2=sp,
+3=sp², 4=sp³`). A hint changes nothing in the count, as before. Lewis-formúlur's Stig 3 has
+      the same question open above.
+- [ ] **The reference tables stay open beside the questions on a laptop**: Stig 2's
+      `Lögunartafla` gives the shape for each count of regions and lone pairs, and Stig 3's
+      `Tafla um svigrúmablöndun` the hybridization for each count. Both were there before; on a
+      phone they start closed. Say whether a question should hide them.
+- [ ] **`Hvað er VSEPR?` moved from the menu to the first page of Stig 1**, and the screen
+      `Þú hefur lokið öllum stigum!` is gone. So are the lines under each of Stig 1's verdicts:
+      `Tengd efni:` and `Frábært! Þú skilur VSEPR vel. Haltu áfram.` or `Mundu: Teldu svæði
+rafeindaþéttleika fyrst, síðan athugaðu stök pör.` The menu keeps `Algeng sameindarlögun` and
+      `Af hverju VSEPR?`.
+- [ ] **The title `Stig 1: VSEPR Kenning`** keeps its capital K, and the menu's sentence says
+      `VSEPR kenninguna`. Say if it should be `VSEPR-kenning`.
+
+**VSEPR-rúmfræði: hand checks**
+
+- [ ] Play one molecule of Stig 2 on a phone and on a school laptop, once wrong and once right at
+      each step. In the browser checks every question of Stig 1 and Stig 3, and every step of
+      Stig 2's ten molecules, had its control and `Athuga` on screen as it opened and its verdict
+      with `Næsta` after a check, at 360 by 640, 375 by 548, 1366 by 657 and 1440 by 789. On the
+      phones the drawn molecule opens above a settled shape step and is cut off there until the
+      angle step, where it is on screen with the question. At 1366 by 657 the 2D/3D switch above
+      the drawing is cut off once the shape of PCl₅, SF₄ or ClF₃ is settled.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched

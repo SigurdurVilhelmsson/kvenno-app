@@ -1,18 +1,22 @@
 // @vitest-environment jsdom
-import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
 import {
   advanceTo,
   answerAngle,
   answerCount,
-  check,
+  hint,
+  isRight,
   next,
   playMolecule,
   POOL,
+  retry,
   startLevel2,
-} from './level2-play';
-import { clockPastNextGuard } from './next-guard-clock';
+  toAngleStep,
+  toShapeStep,
+  verdict,
+} from './play';
 
 /**
  * What Stig 2 tells a student, step by step. Each of these was wrong:
@@ -27,6 +31,9 @@ import { clockPastNextGuard } from './next-guard-clock';
  *    the angle stays 90°;
  *  - three Lewis sketches joined a lone pair to the atom with a bond stroke,
  *    so counting strokes gave the wrong number of bonding pairs.
+ *
+ * The correct counts are printed with the last verdict: a first wrong try gets a
+ * second (`second-try.test.tsx`).
  *
  * Queries are scoped to the rendered container (the repo runs vitest with
  * `retry: 2` and no RTL auto-cleanup), and the level is unmounted afterwards.
@@ -55,23 +62,32 @@ function start() {
 
 const at = (formula: string) => POOL.findIndex((m) => m.formula === formula);
 
-/** The hint button, under either spelling it has shipped with. */
-const hintButton = /S[ýy]na v[íi]sbendingu/;
+/** Answer the count step wrong twice, so the answer is printed. */
+function countWrongTwice(
+  ui: ReturnType<typeof start>['ui'],
+  container: HTMLElement,
+  bonding: number,
+  lone: number
+) {
+  answerCount(ui, container, bonding, lone);
+  retry(ui);
+  answerCount(ui, container, bonding, lone);
+}
 
 describe('the count step', () => {
-  it('shows the correct counts after a wrong answer', () => {
+  it('shows the correct counts once both tries are wrong', () => {
     const { ui, container } = start();
-    answerCount(ui, container, 2, 1); // H₂O has 2 lone pairs
-    expect(ui.getByText(/Rangt/)).toBeTruthy();
-    expect(ui.getByText(/Rétt svar: 2 tengisvæði og 2 stök pör/)).toBeTruthy();
-    expect(container.textContent).toContain('Samtals svæði rafeindaþéttleika: 4');
+    countWrongTwice(ui, container, 2, 1); // H₂O has 2 lone pairs
+    expect(verdict(container)).toContain('Rangt');
+    expect(verdict(container)).toContain('Rétt svar: 2 tengisvæði og 2 stök pör');
+    expect(verdict(container)).toContain('Samtals svæði rafeindaþéttleika: 4');
   });
 
   it('names one lone pair in the singular', () => {
     const { ui, container } = start();
     advanceTo(ui, container, at('NH₃'));
-    answerCount(ui, container, 3, 0);
-    expect(ui.getByText(/Rétt svar: 3 tengisvæði og 1 stakt par/)).toBeTruthy();
+    countWrongTwice(ui, container, 3, 0);
+    expect(verdict(container)).toContain('Rétt svar: 3 tengisvæði og 1 stakt par');
   });
 
   it('asks for bonding domains, which CO₂ has two of, not bonding pairs (decisions item 67)', () => {
@@ -82,16 +98,16 @@ describe('the count step', () => {
     expect(ui.getByLabelText('Tengisvæði')).toBeTruthy();
     expect(ui.getByLabelText('Stök pör')).toBeTruthy();
     expect(container.textContent).not.toMatch(/Bindandi pör/i);
-    fireEvent.click(ui.getByRole('button', { name: hintButton }));
+    hint(ui);
     expect(container.textContent).toContain('eintengi, tvítengi eða þrítengi');
     answerCount(ui, container, 2, 0);
-    expect(ui.queryByText(/Rangt/)).toBeNull();
+    expect(isRight(container)).toBe(true);
   });
 
   it("gives carbon's real valence electron count for CO₂", () => {
     const { ui, container } = start();
     advanceTo(ui, container, at('CO₂'));
-    fireEvent.click(ui.getByRole('button', { name: hintButton }));
+    hint(ui);
     expect(container.textContent).toContain('C hefur 4 gildisrafeindir');
   });
 
@@ -110,47 +126,51 @@ describe('the count step', () => {
     };
     const { ui, container } = start();
     for (const m of POOL) {
-      fireEvent.click(ui.getByRole('button', { name: hintButton }));
+      hint(ui);
       expect(container.textContent, m.formula).toMatch(
         new RegExp(`hefur ${valence[m.formula]} gildisrafeindir`)
       );
       playMolecule(ui, container, m);
     }
   });
+
+  it('offers the hint once: the button goes when the hint is open', () => {
+    const { ui } = start();
+    hint(ui);
+    expect(ui.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+  });
 });
 
 describe('the geometry step', () => {
   it('declines one lone pair after "með"', () => {
     const { ui, container } = start();
-    advanceTo(ui, container, at('NH₃'));
-    answerCount(ui, container, 3, 1);
-    next(ui);
+    toShapeStep(ui, container, at('NH₃'));
     expect(container.textContent).toContain('3 tengisvæði + 1 stakt par');
     expect(container.textContent).toContain('Með 1 stöku pari, hvaða');
-    fireEvent.click(ui.getByRole('button', { name: hintButton }));
+    hint(ui);
     expect(container.textContent).toContain('Hversu mikil áhrif hefur 1 stakt par?');
   });
 
   it('declines several lone pairs after "með"', () => {
     const { ui, container } = start();
-    answerCount(ui, container, 2, 2);
-    next(ui);
+    toShapeStep(ui, container, 0);
     expect(container.textContent).toContain('Með 2 stökum pörum, hvaða');
+  });
+
+  it('names the question for a screen reader as it reads on screen', () => {
+    const { ui, container } = start();
+    toShapeStep(ui, container, 0);
+    expect(
+      ui.getByRole('radiogroup', { name: 'Með 2 stökum pörum, hvaða sameindarlögun myndast?' })
+    ).toBeTruthy();
   });
 });
 
 describe('the angle and explanation steps', () => {
-  function toAngleStep(formula: string) {
+  function atAngleStep(formula: string) {
     const level = start();
-    const { ui, container } = level;
-    const m = POOL[at(formula)];
-    advanceTo(ui, container, at(formula));
-    answerCount(ui, container, m.bondingPairs, m.lonePairs);
-    next(ui);
-    fireEvent.click(ui.getByRole('button', { name: m.shape }));
-    check(ui);
-    next(ui);
-    return { ...level, m };
+    toAngleStep(level.ui, level.container, at(formula));
+    return { ...level, m: POOL[at(formula)] };
   }
 
   /** The hint panel's own text; the Lögunartafla reference below it lists every angle. */
@@ -161,31 +181,32 @@ describe('the angle and explanation steps', () => {
     return label?.parentElement?.textContent ?? '';
   }
 
-  it('tiers the angle hint: the angle itself only on a second press (decisions item 71)', () => {
-    const { ui, container, m } = toAngleStep('NH₃');
-    fireEvent.click(ui.getByRole('button', { name: hintButton }));
-    // The first tier points at the reasoning and prints no angle at all.
+  it('gives the angle hint in two: the angle itself only on a second press (decisions item 71)', () => {
+    const { ui, container, m } = atAngleStep('NH₃');
+    hint(ui);
+    // The first points at the reasoning and prints no angle at all.
     expect(hintText(container)).toContain('Rafeindalögunin er ferflötungur.');
     expect(hintText(container)).toContain('Hvernig breyta stöku pörin þeim?');
     expect(hintText(container)).not.toMatch(/\d/);
 
-    fireEvent.click(ui.getByRole('button', { name: 'Sýna nánari vísbendingu' }));
+    hint(ui);
     expect(hintText(container)).toContain('horn nálægt 107°');
-    expect(ui.queryByRole('button', { name: 'Sýna nánari vísbendingu' })).toBeNull();
+    expect(ui.queryByRole('button', { name: 'Vísbending' })).toBeNull();
 
     answerAngle(ui, container, m.angle);
-    expect(ui.getByText(/Rétt! Tengihornið er/)).toBeTruthy();
+    expect(isRight(container)).toBe(true);
+    expect(verdict(container)).toContain('Tengihornið er 107°.');
   });
 
-  it('says there are no lone pairs in the first tier where there are none', () => {
-    const { ui, container } = toAngleStep('CH₄');
-    fireEvent.click(ui.getByRole('button', { name: hintButton }));
+  it('says there are no lone pairs in the first hint where there are none', () => {
+    const { ui, container } = atAngleStep('CH₄');
+    hint(ui);
     expect(hintText(container)).toContain('Hér eru engin stök pör til að breyta þeim.');
     expect(hintText(container)).not.toMatch(/\d/);
   });
 
   it('asks for the explanation in a sentence that agrees', () => {
-    const { ui, container, m } = toAngleStep('CH₄');
+    const { ui, container, m } = atAngleStep('CH₄');
     answerAngle(ui, container, m.angle);
     next(ui);
     expect(container.textContent).toContain(
@@ -194,21 +215,21 @@ describe('the angle and explanation steps', () => {
   });
 
   it('keeps the T of T-laga upper-case inside the sentence', () => {
-    const { ui, container, m } = toAngleStep('ClF₃');
+    const { ui, container, m } = atAngleStep('ClF₃');
     answerAngle(ui, container, m.angle);
     next(ui);
     expect(container.textContent).toContain('sameindarlögun ClF₃ er T-laga:');
   });
 
   it('does not say lone pairs shrink the angle of square-planar XeF₄', () => {
-    const { ui, container, m } = toAngleStep('XeF₄');
+    const { ui, container, m } = atAngleStep('XeF₄');
     answerAngle(ui, container, m.angle);
-    expect(ui.getByText(/Rétt! Tengihornið er 90°/)).toBeTruthy();
+    expect(verdict(container)).toContain('Tengihornið er 90°.');
     expect(container.textContent).not.toContain('minnka hornið');
   });
 
   it('still says so for NH₃, where they do', () => {
-    const { ui, container, m } = toAngleStep('NH₃');
+    const { ui, container, m } = atAngleStep('NH₃');
     answerAngle(ui, container, m.angle);
     expect(container.textContent).toContain('minnka hornið');
   });
