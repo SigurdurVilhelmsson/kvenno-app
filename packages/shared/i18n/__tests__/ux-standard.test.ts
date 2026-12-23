@@ -53,6 +53,7 @@ const ALIGNED = [
   '3-ar/jafnvaegisfasti',
   '3-ar/equilibrium-shifter',
   '3-ar/syrufastinn',
+  '3-ar/buffer-recipe-creator',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */

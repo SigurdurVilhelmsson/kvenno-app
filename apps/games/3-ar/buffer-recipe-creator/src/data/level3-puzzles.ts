@@ -1,17 +1,18 @@
 // Level 3: Design Constraints with Stock Solutions
 // Students work with pre-made stock solutions and calculate volumes
 
-import type { TieredHints } from '@shared/types';
-
 import { solveStockRecipe } from '../engine/buffer';
 import type { BufferProblem } from '../types';
 import { BUFFER_PROBLEMS } from './problems';
 
+/** The three steps of a Stig 3 puzzle, in order. */
+export type Level3Step = 'hlutfall' | 'mol' | 'rummal';
+
 /**
  * A Level 3 puzzle as the level renders it.
  *
- * **Every number in `hints` and `explanationIs` is derived, not written** — the
- * same arrangement `level2-puzzles.ts` has had since 2026-09-22. Until
+ * **Every number in `stepHints` and `explanationIs` is derived, not written** —
+ * the same arrangement `level2-puzzles.ts` has had since 2026-09-22. Until
  * 2026-09-23 this file stored `correctAcidVolume`, `correctBaseVolume` and
  * `correctWaterVolume` and typed every hint by hand. The ammonium puzzle had been
  * worked from pKa 9,25; when Appendix D moved it to 9,26 only the pKa in the
@@ -19,6 +20,9 @@ import { BUFFER_PROBLEMS } from './problems';
  * pH − pKa of 0,24, and the level graded volumes worked from the old ratio.
  * The prose below is authored; the numbers it quotes come from the same
  * `solveStockRecipe` the level grades with, so the two cannot disagree again.
+ *
+ * **The hints belong to a step and never give its answer** (2026-12-22), as in
+ * Stig 2: the worked solution is printed by the level once the answer is out.
  */
 export interface Level3Puzzle {
   id: number;
@@ -31,7 +35,8 @@ export interface Level3Puzzle {
   targetVolume: number; // Target final volume (mL)
   targetConcentration: number; // Target buffer concentration (M)
   volumeTolerance: number; // Relative tolerance for volumes (e.g., 0.05 = +/-5%)
-  hints: TieredHints;
+  /** Opened one at a time with "Vísbending", for the step being worked. */
+  stepHints: Record<Level3Step, string[]>;
   explanationIs: string;
 }
 
@@ -61,8 +66,9 @@ interface RecipeText {
 }
 
 /** What a puzzle's author writes: the inputs and the prose, never a computed number. */
-type Level3PuzzleSource = Omit<Level3Puzzle, 'hints' | 'explanationIs'> & {
-  hintsIs: (n: RecipeText) => TieredHints;
+type Level3PuzzleSource = Omit<Level3Puzzle, 'stepHints' | 'explanationIs'> & {
+  /** The first hint of the first step, naming the system. May quote pH and pKa. */
+  topicIs: (n: RecipeText) => string;
   explanationIs: (n: RecipeText) => string;
 };
 
@@ -128,8 +134,28 @@ function build(source: Level3PuzzleSource): Level3Puzzle {
     waterVolume: fmt(r.waterVolume, 1),
   };
 
-  const { hintsIs, explanationIs, ...inputs } = source;
-  return { ...inputs, hints: hintsIs(n), explanationIs: explanationIs(n) };
+  const { topicIs, explanationIs, ...inputs } = source;
+  const side = diff > 0 ? 'hærra' : diff < 0 ? 'lægra' : null;
+  const stepHints: Record<Level3Step, string[]> = {
+    hlutfall: [
+      topicIs(n),
+      side
+        ? `Markmiðs-pH er ${side} en pKa, svo hlutfallið á að vera ${diff > 0 ? 'stærra' : 'minna'} en 1.`
+        : 'Markmiðs-pH er jafnt pKa, svo veldisvísirinn er 0.',
+      `Notaðu 10ˣ á reiknivélinni: 10^(${n.diff}).`,
+    ],
+    mol: [
+      `Mól sýru = heildarmól / (1 + hlutfall) = ${n.totalMoles} / (1 + ${n.ratio}).`,
+      'Mól basa = heildarmól − mól sýru.',
+    ],
+    rummal: [
+      `Rúmmál sýrubirgðar = mól sýru / ${n.stockAcid} M, og rúmmál basabirgðar = mól basa / ` +
+        `${n.stockBase} M. Þá fæst rúmmálið í lítrum.`,
+      'Breyttu í millilítra: 1 L = 1000 mL.',
+    ],
+  };
+
+  return { ...inputs, stepHints, explanationIs: explanationIs(n) };
 }
 
 const SOURCES: Level3PuzzleSource[] = [
@@ -145,12 +171,7 @@ const SOURCES: Level3PuzzleSource[] = [
     targetVolume: 100, // 100 mL final
     targetConcentration: 0.1, // 0.1 M total
     volumeTolerance: 0.05,
-    hintsIs: (n) => ({
-      topic: 'Þetta snýst um þynningu birgðalausna og Henderson-Hasselbalch jöfnuna.',
-      strategy: `Fyrst: Reiknaðu hlutfall [Basi]/[Sýra] fyrir pH ${n.pH} með pKa = ${n.pKa}. Síðan: Reiknaðu mól og þá rúmmál.`,
-      method: `Hlutfall = 10^(${n.pH}-${n.pKa}) = ${n.ratio}. Heildarmól = ${n.conc} M × ${n.volumeL} L = ${n.totalMoles} mól. Skiptu í sýru og basa.`,
-      solution: `Sýra: ${n.acidMoles} mól, Basi: ${n.baseMoles} mól. Úr ${n.stock} M birgð: Sýra = ${n.acidVolume} mL, Basi = ${n.baseVolume} mL.`,
-    }),
+    topicIs: () => 'Þetta snýst um þynningu birgðalausna og Henderson-Hasselbalch jöfnuna.',
     explanationIs: (n) =>
       `Til að búa til ${n.targetVolume} mL af ${n.conc} M fosfatstuðpúða við pH ${n.pH}, þarftu ${n.acidVolume} mL af ${n.stockAcid} M NaH₂PO₄ og ${n.baseVolume} mL af ${n.stockBase} M Na₂HPO₄, fyllt upp í ${n.targetVolume} mL með vatni.`,
   },
@@ -165,12 +186,7 @@ const SOURCES: Level3PuzzleSource[] = [
     targetVolume: 250, // 250 mL final
     targetConcentration: 0.1,
     volumeTolerance: 0.05,
-    hintsIs: (n) => ({
-      topic: `Asetatstuðpúði með pKa = ${n.pKa} og markmiðs-pH = ${n.pH}.`,
-      strategy: `Hlutfall = 10^(${n.pH}-${n.pKa}) = 10^${n.diff} ≈ ${n.ratio}. Meira af basa en sýru.`,
-      method: `Heildarmól = ${n.conc} × ${n.volumeL} = ${n.totalMoles} mól. Sýra: ${n.acidMoles} mól, Basi: ${n.baseMoles} mól.`,
-      solution: `Úr ${n.stock} M birgð: Sýra = ${n.acidVolume} mL, Basi = ${n.baseVolume} mL, Vatn = ${n.waterVolume} mL.`,
-    }),
+    topicIs: (n) => `Asetatstuðpúði með pKa = ${n.pKa} og markmiðs-pH = ${n.pH}.`,
     explanationIs: (n) =>
       `Fyrir ${n.targetVolume} mL af ${n.conc} M asetatstuðpúða við pH ${n.pH} þarftu ${n.acidVolume} mL af ${n.stockAcid} M ediksýru og ${n.baseVolume} mL af ${n.stockBase} M natríumasetati.`,
   },
@@ -185,12 +201,7 @@ const SOURCES: Level3PuzzleSource[] = [
     targetVolume: 500,
     targetConcentration: 0.05,
     volumeTolerance: 0.05,
-    hintsIs: (n) => ({
-      topic: `Fosfatstuðpúði við pH ${n.pH}, sem er UNDIR pKa (${n.pKa}).`,
-      strategy: `Hlutfall = 10^(${n.pH}-${n.pKa}) = 10^(${n.diff}) = ${n.ratio}. Meira af sýru.`,
-      method: `Heildarmól = ${n.conc} × ${n.volumeL} = ${n.totalMoles} mól. Sýra: ${n.acidMoles} mól, Basi: ${n.baseMoles} mól.`,
-      solution: `Úr ${n.stock} M birgð: Sýra = ${n.acidVolume} mL, Basi = ${n.baseVolume} mL, Vatn = ${n.waterVolume} mL.`,
-    }),
+    topicIs: (n) => `Fosfatstuðpúði við pH ${n.pH}, sem er UNDIR pKa (${n.pKa}).`,
     explanationIs: (n) =>
       `Við pH ${n.pH} (undir pKa) þarf meira af sýru. Hlutfall ${n.ratio} þýðir um 60 % meira af sýru en basa.`,
   },
@@ -205,12 +216,7 @@ const SOURCES: Level3PuzzleSource[] = [
     targetVolume: 200,
     targetConcentration: 0.2,
     volumeTolerance: 0.05,
-    hintsIs: (n) => ({
-      topic: `Ammóníumstuðpúði með pKa = ${n.pKa} og markmiðs-pH = ${n.pH}.`,
-      strategy: `pH > pKa þannig að hlutfall > 1. Hlutfall = 10^(${n.diff}) = ${n.ratio}.`,
-      method: `Heildarmól = ${n.conc} × ${n.volumeL} = ${n.totalMoles} mól. Sýra: ${n.acidMoles} mól, Basi: ${n.baseMoles} mól.`,
-      solution: `Úr ${n.stock} M birgð: Sýra = ${n.acidVolume} mL, Basi = ${n.baseVolume} mL, Vatn = ${n.waterVolume} mL.`,
-    }),
+    topicIs: (n) => `Ammóníumstuðpúði með pKa = ${n.pKa} og markmiðs-pH = ${n.pH}.`,
     explanationIs: (n) =>
       `Ammóníumstuðpúði við pH ${n.pH} þarf hlutfall ${n.ratio}, sem þýðir næstum tvöfalt meira af NH₃ en NH₄Cl.`,
   },
@@ -225,12 +231,7 @@ const SOURCES: Level3PuzzleSource[] = [
     targetVolume: 1000,
     targetConcentration: 0.1,
     volumeTolerance: 0.05,
-    hintsIs: (n) => ({
-      topic: `Fosfatstuðpúði við pH ${n.pH}, sem er töluvert undir pKa (${n.pKa}).`,
-      strategy: `Hlutfall = 10^(${n.pH}-${n.pKa}) = 10^(${n.diff}) = ${n.ratio}. Miklu meira af sýru.`,
-      method: `Heildarmól = ${n.conc} × ${n.volumeL} = ${n.totalMoles} mól. Sýra: ${n.acidMoles} mól, Basi: ${n.baseMoles} mól.`,
-      solution: `Úr ${n.stock} M birgð: Sýra = ${n.acidVolume} mL, Basi = ${n.baseVolume} mL, Vatn = ${n.waterVolume} mL.`,
-    }),
+    topicIs: (n) => `Fosfatstuðpúði við pH ${n.pH}, sem er töluvert undir pKa (${n.pKa}).`,
     explanationIs: (n) =>
       `Við pH ${n.pH} (${n.absDiff} undir pKa) er hlutfall aðeins ${n.ratio}, sem þýðir 2,5× meira af sýru en basa.`,
   },

@@ -1,13 +1,28 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
+import { clockPastNextGuard } from './next-guard-clock';
+import {
+  RATIO,
+  WRONG,
+  onward,
+  openHints,
+  playDirection,
+  playRatio,
+  press,
+  truth2,
+  truth3,
+  type,
+  typed,
+} from './play';
 import App from '../App';
 import Level1 from '../components/Level1';
-import Level2 from '../components/Level2';
-import Level3 from '../components/Level3';
+import Level2, { LEVEL2_ITEMS } from '../components/Level2';
+import Level3, { LEVEL3_ITEMS } from '../components/Level3';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
 import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
@@ -26,35 +41,21 @@ import { solveBuffer, solveStockRecipe } from '../engine/buffer';
  * box before the student has typed anything.
  */
 
+clockPastNextGuard();
+
 beforeEach(() => {
-  vi.useFakeTimers();
-  Element.prototype.scrollIntoView = vi.fn();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  localStorage.clear();
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
+  document.body.innerHTML = '';
 });
-
-const settle = () => act(() => void vi.advanceTimersByTime(400));
-const comma = (n: number, dp: number) => n.toFixed(dp).replace('.', ',');
-
-function lastButton(container: HTMLElement, name: string | RegExp) {
-  const all = within(container).getAllByRole('button', { name });
-  return all[all.length - 1];
-}
-
-function fillLast(container: HTMLElement, values: string[]) {
-  const fields = Array.from(container.querySelectorAll('input[inputmode="decimal"]'));
-  const mine = fields.slice(fields.length - values.length);
-  mine.forEach((field, i) => fireEvent.change(field, { target: { value: values[i] } }));
-}
 
 /** Text nodes plus every attribute a student reads or hears. */
 function printed(container: HTMLElement): string[] {
-  // Stig 1 carries an inline <style> for its keyframes; CSS is not something a student reads.
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   const out: string[] = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -69,82 +70,138 @@ function printed(container: HTMLElement): string[] {
   return out;
 }
 
-/** Step through every screen of the game, collecting what it prints and its placeholders. */
+/**
+ * Step through every screen of the game, collecting what it prints and its
+ * placeholders: each puzzle of Stig 2 and Stig 3 with every hint open, once
+ * wrong on the first try of each step (the named mistake), once wrong twice
+ * (the printed answer and the working) and once right.
+ */
 function walk() {
   const seen: string[] = [];
   const placeholders = { level2: new Set<string>(), level3: new Set<string>() };
-  const record = (container: HTMLElement, level?: 'level2' | 'level3') => {
-    seen.push(...printed(container));
+  const record = (level?: 'level2' | 'level3') => {
+    seen.push(...printed(document.body));
     if (!level) return;
-    for (const el of Array.from(container.querySelectorAll('input[placeholder]'))) {
+    for (const el of Array.from(document.querySelectorAll('input[placeholder]'))) {
       placeholders[level].add(el.getAttribute('placeholder')!);
     }
   };
 
-  record(render(<App />).container);
+  render(<App />);
+  record();
   cleanup();
 
-  const one = render(<Level1 />).container;
-  record(one);
-  fireEvent.click(within(one).getByRole('button', { name: /Sýna samanburð/ }));
-  fireEvent.click(within(one).getByRole('button', { name: 'Athuga stuðpúða' }));
-  record(one);
+  render(<Level1 onComplete={() => {}} onBack={() => {}} />);
+  record();
+  fireEvent.click(screen.getByRole('button', { name: 'Bæta við 0,01 M sterkri sýru' }));
+  fireEvent.click(screen.getByRole('button', { name: /Sýna samanburð/ }));
+  record();
+  LEVEL1_CHALLENGES.forEach(() => {
+    const forward = () => screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
+    for (let taps = 0; forward().disabled && taps < 30; taps += 1) {
+      const low = (screen.getByRole('status').textContent ?? '').includes('of lágt');
+      press(low ? 'Bæta við basasameind' : 'Fjarlægja basasameind');
+      record();
+    }
+    fireEvent.click(forward());
+  });
+  record();
   cleanup();
 
-  const two = render(<Level2 onComplete={() => {}} onBack={() => {}} />).container;
-  const p2 = BUFFER_PROBLEMS.find((p) => p.id === LEVEL2_PUZZLES[0].problemId)!;
-  const r2 = solveBuffer(p2);
-  record(two, 'level2');
-  fireEvent.click(within(two).getByRole('button', { name: /Hærra/ }));
-  fireEvent.click(lastButton(two, 'Athuga svar'));
-  settle();
-  record(two, 'level2');
-  fillLast(two, [comma(r2.ratio, 3)]);
-  fireEvent.click(lastButton(two, 'Athuga svar'));
-  settle();
-  record(two, 'level2');
-  fillLast(two, [comma(r2.acidMass, 3), comma(r2.baseMass, 3)]);
-  fireEvent.click(lastButton(two, 'Athuga svar'));
-  settle();
-  record(two, 'level2');
-  cleanup();
+  for (const how of ['twice', 'right'] as const) {
+    render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    record('level2');
+    press('Byrja');
+    for (const puzzle of LEVEL2_PUZZLES) {
+      const t = truth2(puzzle);
+      openHints();
+      record('level2');
+      playDirection(puzzle, how);
+      openHints();
+      record('level2');
+      // The inverted ratio and the moles for the masses: the named mistakes.
+      type(RATIO, typed(1 / t.ratio));
+      press('Athuga');
+      record('level2');
+      press('Reyna aftur');
+      type(RATIO, how === 'twice' ? WRONG : typed(t.ratio));
+      press('Athuga');
+      openHints();
+      record('level2');
+      type('Sýrumassi', typed(t.acidMoles));
+      type('Basamassi', typed(t.baseMoles));
+      press('Athuga');
+      record('level2');
+      press('Reyna aftur');
+      type('Sýrumassi', how === 'twice' ? WRONG : typed(t.acidMass));
+      type('Basamassi', how === 'twice' ? WRONG : typed(t.baseMass));
+      press('Athuga');
+      record('level2');
+      onward();
+    }
+    record('level2');
+    cleanup();
 
-  const three = render(<Level3 onComplete={() => {}} onBack={() => {}} />).container;
-  const p3 = BUFFER_PROBLEMS.find((p) => p.id === LEVEL3_PUZZLES[0].problemId)!;
-  const r3 = solveStockRecipe(p3, LEVEL3_PUZZLES[0]);
-  record(three, 'level3');
-  fireEvent.click(within(three).getByRole('button', { name: /Byrja/ }));
-  record(three, 'level3');
-  fillLast(three, [comma(r3.ratio, 3)]);
-  fireEvent.click(lastButton(three, 'Athuga svar'));
-  settle();
-  record(three, 'level3');
-  fillLast(three, [comma(r3.acidMoles, 6), comma(r3.baseMoles, 6)]);
-  fireEvent.click(lastButton(three, 'Athuga svar'));
-  settle();
-  record(three, 'level3');
-  fillLast(three, [comma(r3.acidVolume, 2), comma(r3.baseVolume, 2)]);
-  fireEvent.click(lastButton(three, 'Athuga svar'));
-  settle();
-  record(three, 'level3');
-  cleanup();
+    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    record('level3');
+    press('Byrja');
+    for (const puzzle of LEVEL3_PUZZLES) {
+      const t = truth3(puzzle);
+      openHints();
+      record('level3');
+      playRatio(t.ratio, how);
+      openHints();
+      record('level3');
+      type('Mól sýru', typed(t.baseMoles, 6));
+      type('Mól basa', typed(t.acidMoles, 6));
+      press('Athuga');
+      record('level3');
+      press('Reyna aftur');
+      type('Mól sýru', how === 'twice' ? WRONG : typed(t.acidMoles, 6));
+      type('Mól basa', how === 'twice' ? WRONG : typed(t.baseMoles, 6));
+      press('Athuga');
+      openHints();
+      record('level3');
+      type('Rúmmál sýru', typed(t.acidVolume / 1000, 6));
+      type('Rúmmál basa', typed(t.baseVolume / 1000, 6));
+      press('Athuga');
+      record('level3');
+      press('Reyna aftur');
+      type('Rúmmál sýru', how === 'twice' ? WRONG : typed(t.acidVolume));
+      type('Rúmmál basa', how === 'twice' ? WRONG : typed(t.baseVolume));
+      press('Athuga');
+      record('level3');
+      onward();
+    }
+    record('level3');
+    cleanup();
+  }
   return { seen, placeholders };
 }
 
 describe('every screen, stepped through', () => {
   it('prints no decimal point anywhere', () => {
     const { seen } = walk();
-    expect(seen.join(' ').length).toBeGreaterThan(5000);
+    expect(seen.join(' ').length).toBeGreaterThan(50000);
     for (const text of seen) {
       const hit = text.match(/.{0,30}\d\.\d.{0,30}/);
       expect(hit?.[0], 'a number printed with a full stop').toBeUndefined();
     }
   });
 
-  it('shows no placeholder the level would accept as an answer', () => {
+  it('shows no placeholder or example the level would accept as an answer', () => {
     const { placeholders } = walk();
     expect(placeholders.level2.size).toBeGreaterThanOrEqual(2);
     expect(placeholders.level3.size).toBeGreaterThanOrEqual(2);
+    // The line for an empty field gives an example too ("t.d. 3,50").
+    for (const [level, items] of [
+      ['level2', LEVEL2_ITEMS],
+      ['level3', LEVEL3_ITEMS],
+    ] as const) {
+      for (const step of items.flatMap((item) => item.steps)) {
+        if (step.kind === 'fields') placeholders[level].add(step.empty);
+      }
+    }
 
     const answers2 = LEVEL2_PUZZLES.flatMap((pz) => {
       const r = solveBuffer(BUFFER_PROBLEMS.find((p) => p.id === pz.problemId)!);
@@ -173,7 +230,7 @@ describe('every screen, stepped through', () => {
       ['level3', answers3],
     ] as const) {
       for (const text of placeholders[level]) {
-        const match = text.match(/\d+(?:[.,]\d+)?/);
+        const match = text.match(/\d+(?:[.,]\d+)?(?=\.?$)/);
         if (!match) continue; // a name, not a number
         const shown = parseStudentNumber(match[0].replace('.', ','));
         for (const { value, tol } of answers) {

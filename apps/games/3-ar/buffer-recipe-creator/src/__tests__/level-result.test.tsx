@@ -1,35 +1,42 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { clockPastNextGuard } from './next-guard-clock';
+import { onward, playLevel2, playLevel3, press } from './play';
 import App from '../App';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { startMixture } from '../components/Level1';
+import { LEVEL1_CHALLENGES, LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
 
 /**
- * What the menu says about a finished level (mobile-pass decision 1 (b)).
+ * What the menu says about a level that has been played.
  *
- * It said "✓ 600 stig" per level and kept a Heildarstig total and a count of games
- * played. Points are gone. No level here can end with a wrong answer — Næsta waits
- * for a right one, and Stig 1's pH bar names the verdict before the check — so a
- * count would always read "N af N rétt". Each level reports that it is done
- * instead, as Einingakeðjan's Stig 1 does (decision 23).
+ * Points went on 2026-10-03 (mobile-pass decision 1 (b)), and every level then
+ * reported "Lokið", since none could end with a wrong answer: "Næsta" waited
+ * for a right one. Stig 2 and Stig 3 now have the standard's practice loop, so
+ * a puzzle can end wrong and each level ends "N af M rétt"; the menu keeps the
+ * best run. Stig 1 has nothing to check and still reports "Lokið", as does a
+ * level saved before counts existed.
  */
 
+clockPastNextGuard();
+
+const KEY = 'buffer-recipe-creator-progress';
+
 beforeEach(() => {
-  vi.useFakeTimers();
-  Element.prototype.scrollIntoView = vi.fn();
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+  localStorage.clear();
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
+  document.body.innerHTML = '';
 });
 
-const settle = () => act(() => void vi.advanceTimersByTime(400));
+const card = (level: 1 | 2 | 3) =>
+  screen.getByRole('button', { name: new RegExp(`Stig ${level}:`) });
+const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 
 function expectNoPoints(where: string) {
   const text = document.body.textContent ?? '';
@@ -39,58 +46,133 @@ function expectNoPoints(where: string) {
   expect(text, where).not.toContain('Leikir spilaðir');
 }
 
+/**
+ * Back to the menu, and past the 200 ms a leaving screen stays mounted to fade:
+ * a level opened again inside that time is the same one, still on its result.
+ */
+async function toMenu() {
+  press('Til baka í valmynd');
+  await act(() => new Promise((resolve) => setTimeout(resolve, 250)));
+}
+
+/** Plays Stig 2 from its card to its result, the first `wrong` puzzles printed. */
+function playStig2(wrong: number) {
+  fireEvent.click(card(2));
+  press('Byrja');
+  LEVEL2_PUZZLES.forEach((puzzle, i) => {
+    playLevel2(puzzle, i < wrong ? { masses: 'twice' } : {});
+    onward();
+  });
+}
+
 describe('the menu', () => {
   it('shows a level saved under the old points format as Lokið', () => {
     localStorage.setItem(
-      'buffer-recipe-creator-progress',
+      KEY,
       JSON.stringify({
         level1Completed: true,
         level1Score: 540,
-        level2Completed: false,
-        level2Score: 0,
+        level2Completed: true,
+        level2Score: 300,
         level3Completed: false,
         level3Score: 0,
         totalGamesPlayed: 2,
       })
     );
     render(<App />);
-    const card = screen.getByRole('button', { name: /Stig 1: Hugmyndafræði/ });
-    expect(card.textContent).toContain('✓ Lokið');
-    expect(document.body.textContent).toContain('Framvinda: 1 af 3 stigum lokið');
+    expect(card(1).textContent).toContain('Lokið');
+    expect(card(2).textContent).toContain('Lokið');
+    expect(card(2).textContent).not.toMatch(/af \d rétt/);
+    expect(card(3).textContent).not.toContain('Lokið');
+    expect(document.body.textContent).toContain('Framvinda: 2 af 3 stigum lokið');
     expectNoPoints('menu');
   });
 
-  it('marks Stig 1 done after it is played through, with no score on the way', () => {
+  it('marks Stig 1 "Lokið" once its six tasks are done, with no count', () => {
     render(<App />);
     expect(document.body.textContent).not.toContain('Framvinda:');
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Hugmyndafræði/ }));
-    settle();
-
-    const tap = (name: string, times = 1) => {
-      for (let i = 0; i < times; i++) fireEvent.click(screen.getByRole('button', { name }));
-    };
-    // Base molecules to add (+) or remove (−) from the 5 : 5 start of each challenge.
-    const SOLVE = [0, 4, -2, 0, 3, 0];
-    expect(SOLVE).toHaveLength(LEVEL1_CHALLENGES.length);
-    SOLVE.forEach((change, i) => {
-      if (change > 0) tap('Bæta við basasameind', change);
-      if (change < 0) tap('Fjarlægja basasameind', -change);
-      tap('Athuga stuðpúða');
-      settle();
-      expectNoPoints(`challenge ${i + 1}`);
-      tap(i < SOLVE.length - 1 ? 'Næsta verkefni →' : 'Ljúka stigi →');
-      settle();
+    fireEvent.click(card(1));
+    LEVEL1_CHALLENGES.forEach((challenge, i) => {
+      // One base molecule at a time, towards the band, from the task's own start.
+      const { acid, base } = startMixture(i);
+      const add = base / acid < challenge.targetRatioMin;
+      const forward = () => screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
+      for (let taps = 0; forward().disabled && taps < 30; taps += 1) {
+        press(add ? 'Bæta við basasameind' : 'Fjarlægja basasameind');
+      }
+      expectNoPoints(`task ${i + 1}`);
+      fireEvent.click(forward());
     });
-    settle();
-
-    const card = screen.getByRole('button', { name: /Stig 1: Hugmyndafræði/ });
-    expect(within(card).getByText('✓ Lokið')).toBeTruthy();
+    expect(document.querySelector('[data-result]')?.textContent).toBe('Lokið');
+    // Saved as the result opens, not when the student leaves it.
+    expect(saved().level1Completed).toBe(true);
+    press('Til baka í valmynd');
+    expect(card(1).textContent).toContain('Lokið');
+    expect(card(1).textContent).not.toMatch(/af \d rétt/);
     expect(document.body.textContent).toContain('Framvinda: 1 af 3 stigum lokið');
     expectNoPoints('menu after Stig 1');
-    expect(JSON.parse(localStorage.getItem('buffer-recipe-creator-progress')!)).toEqual({
-      level1Completed: true,
-      level2Completed: false,
-      level3Completed: false,
+  });
+
+  it('shows Stig 2 as its count, saved as the result opens', () => {
+    render(<App />);
+    playStig2(2);
+    expect(document.querySelector('[data-result]')?.textContent).toBe('3 af 5 rétt');
+    expect(saved().results.level2).toEqual({ correct: 3, total: 5 });
+    expect(saved().level2Completed).toBe(true);
+    press('Til baka í valmynd');
+    expect(card(2).textContent).toContain('3 af 5 rétt');
+    expect(card(1).textContent).not.toContain('Lokið');
+    expectNoPoints('menu after Stig 2');
+  });
+
+  it('keeps the best run of a level', async () => {
+    render(<App />);
+    playStig2(1);
+    await toMenu();
+    expect(card(2).textContent).toContain('4 af 5 rétt');
+    // A worse run leaves it standing.
+    playStig2(3);
+    expect(document.querySelector('[data-result]')?.textContent).toBe('2 af 5 rétt');
+    await toMenu();
+    expect(card(2).textContent).toContain('4 af 5 rétt');
+    // A better one replaces it, played again from the result screen.
+    playStig2(4);
+    press('Æfa aftur');
+    LEVEL2_PUZZLES.forEach((puzzle) => {
+      playLevel2(puzzle);
+      onward();
     });
+    await toMenu();
+    expect(card(2).textContent).toContain('5 af 5 rétt');
+    expect(saved().results.level2).toEqual({ correct: 5, total: 5 });
+  });
+
+  it('replaces "Lokið" from an old save with the count of a run', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ level1Completed: false, level2Completed: false, level3Completed: true })
+    );
+    render(<App />);
+    expect(card(3).textContent).toContain('Lokið');
+    fireEvent.click(card(3));
+    press('Byrja');
+    LEVEL3_PUZZLES.forEach((puzzle, i) => {
+      playLevel3(puzzle, i === 0 ? { ratio: 'twice' } : {});
+      onward();
+    });
+    press('Til baka í valmynd');
+    expect(card(3).textContent).toContain('4 af 5 rétt');
+    expect(document.body.textContent).toContain('Framvinda: 1 af 3 stigum lokið');
+  });
+
+  it('leaves a level unmarked when the student goes back before its end', () => {
+    render(<App />);
+    fireEvent.click(card(2));
+    press('Byrja');
+    playLevel2(LEVEL2_PUZZLES[0]);
+    onward();
+    press('← Til baka');
+    expect(card(2).textContent).not.toMatch(/Lokið|rétt/);
+    expect(localStorage.getItem(KEY) === null || !saved().level2Completed).toBe(true);
   });
 });

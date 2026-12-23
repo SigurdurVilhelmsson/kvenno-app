@@ -217,14 +217,10 @@ export function BufferCapacityVisualization({
     )
     .join(' ');
 
-  // pH color based on value
-  const getPhColor = (pH: number): string => {
-    if (pH < 4) return '#ef4444';
-    if (pH < 6) return '#f97316';
-    if (pH < 8) return '#84cc16';
-    if (pH < 10) return '#22c55e';
-    return '#3b82f6';
-  };
+  // The game's own colours (`docs/game-ux-standard.md`: green and red are a
+  // verdict's): the buffer violet and water sky blue, as on the Nærmynd curve,
+  // the acid amber and the base indigo, as in Stig 1.
+  const BUFFER = '#a78bfa';
 
   return (
     <div className="bg-gradient-to-b from-warm-800 to-warm-900 rounded-xl p-3 sm:p-4 shadow-lg">
@@ -271,7 +267,7 @@ export function BufferCapacityVisualization({
               y={padding.top}
               width={xScale(pKa + 1) - xScale(pKa - 1)}
               height={graphHeight}
-              fill="#22c55e"
+              fill={BUFFER}
               opacity="0.2"
             />
             {/* Compact: above the plot, where neither the curve nor its pH marker can reach */}
@@ -279,7 +275,7 @@ export function BufferCapacityVisualization({
               x={xScale(pKa)}
               y={compact ? padding.top - 10 : padding.top + 12}
               textAnchor="middle"
-              fill="#22c55e"
+              fill="#c4b5fd"
               fontSize={fontSize.tick}
               fontWeight="bold"
             >
@@ -316,7 +312,7 @@ export function BufferCapacityVisualization({
               cx={xScale(Math.min(pKa + 3, Math.max(pKa - 3, adjustedState.pH)))}
               cy={yScale(bufferCapacity)}
               r="6"
-              fill={getPhColor(adjustedState.pH)}
+              fill={BUFFER}
               stroke="#fff"
               strokeWidth="2"
             />
@@ -377,9 +373,7 @@ export function BufferCapacityVisualization({
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-4">
         <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
           <div className="text-xs text-warm-400">Núverandi pH</div>
-          <div className="text-xl font-bold" style={{ color: getPhColor(adjustedState.pH) }}>
-            {formatDecimal(adjustedState.pH, 2)}
-          </div>
+          <div className="text-xl font-bold text-white">{formatDecimal(adjustedState.pH, 2)}</div>
         </div>
         <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
           <div className="text-xs text-warm-400">Upphafs-pH</div>
@@ -387,11 +381,7 @@ export function BufferCapacityVisualization({
         </div>
         <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
           <div className="text-xs text-warm-400">ΔpH</div>
-          <div
-            className={`text-lg font-semibold ${
-              Math.abs(adjustedState.pH - initialPH) < 0.5 ? 'text-green-400' : 'text-orange-400'
-            }`}
-          >
+          <div className="text-lg font-semibold text-warm-100">
             {formatDecimal(adjustedState.pH - initialPH, 2)}
           </div>
         </div>
@@ -407,7 +397,7 @@ export function BufferCapacityVisualization({
           {/* Visual representation of buffer components */}
           <div className="flex items-center justify-center gap-4 mb-3">
             <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold mx-auto">
+              <div className="w-12 h-12 rounded-full bg-amber-700 flex items-center justify-center text-white text-xs font-bold mx-auto">
                 {acidName}
               </div>
               <div className="text-xs text-warm-400 mt-1">
@@ -416,7 +406,7 @@ export function BufferCapacityVisualization({
             </div>
             <div className="text-warm-400 text-2xl">⇌</div>
             <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold mx-auto">
+              <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold mx-auto">
                 {baseName}
               </div>
               <div className="text-xs text-warm-400 mt-1">
@@ -428,21 +418,21 @@ export function BufferCapacityVisualization({
           {/* Addition controls */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <div className="text-xs text-red-400 font-semibold mb-1 text-center">
+              <div className="text-xs text-amber-300 font-semibold mb-1 text-center">
                 + Sterk sýra (H⁺)
               </div>
               <div className="flex gap-1">
                 <button
                   onClick={() => handleAddAcid(0.01)}
                   aria-label="Bæta við 0,01 M sterkri sýru"
-                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-red-600 hover:bg-red-700 text-white text-xs rounded transition-colors"
+                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-amber-700 hover:bg-amber-800 text-white text-xs rounded transition-colors"
                 >
                   +0,01 M
                 </button>
                 <button
                   onClick={() => handleAddAcid(0.05)}
                   aria-label="Bæta við 0,05 M sterkri sýru"
-                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-red-600 hover:bg-red-700 text-white text-xs rounded transition-colors"
+                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-amber-700 hover:bg-amber-800 text-white text-xs rounded transition-colors"
                 >
                   +0,05 M
                 </button>
@@ -453,21 +443,21 @@ export function BufferCapacityVisualization({
             </div>
 
             <div>
-              <div className="text-xs text-blue-400 font-semibold mb-1 text-center">
+              <div className="text-xs text-indigo-300 font-semibold mb-1 text-center">
                 + Sterkur basi (OH⁻)
               </div>
               <div className="flex gap-1">
                 <button
                   onClick={() => handleAddBase(0.01)}
                   aria-label="Bæta við 0,01 M sterkum basa"
-                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded transition-colors"
                 >
                   +0,01 M
                 </button>
                 <button
                   onClick={() => handleAddBase(0.05)}
                   aria-label="Bæta við 0,05 M sterkum basa"
-                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+                  className="flex-1 py-1.5 pointer-coarse:min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded transition-colors"
                 >
                   +0,05 M
                 </button>
@@ -507,11 +497,8 @@ export function BufferCapacityVisualization({
           <div className="grid grid-cols-2 gap-4">
             {/* Buffer solution */}
             <div className="text-center">
-              <div className="text-xs text-green-400 font-semibold mb-1">Með stuðpúða</div>
-              <div
-                className="h-24 rounded-lg flex items-center justify-center text-white font-bold text-lg transition-colors"
-                style={{ backgroundColor: getPhColor(adjustedState.pH) }}
-              >
+              <div className="text-xs text-violet-300 font-semibold mb-1">Með stuðpúða</div>
+              <div className="h-24 rounded-lg flex items-center justify-center bg-violet-600 text-white font-bold text-lg">
                 pH {formatDecimal(adjustedState.pH, 2)}
               </div>
               {/* From the buffer's own starting pH, as the ΔpH readout above measures it. This
@@ -523,11 +510,8 @@ export function BufferCapacityVisualization({
 
             {/* Pure water */}
             <div className="text-center">
-              <div className="text-xs text-red-400 font-semibold mb-1">Án stuðpúða (vatn)</div>
-              <div
-                className="h-24 rounded-lg flex items-center justify-center text-white font-bold text-lg transition-colors"
-                style={{ backgroundColor: getPhColor(unbufferedPH) }}
-              >
+              <div className="text-xs text-sky-300 font-semibold mb-1">Án stuðpúða (vatn)</div>
+              <div className="h-24 rounded-lg flex items-center justify-center bg-sky-600 text-white font-bold text-lg">
                 pH {formatDecimal(unbufferedPH, 2)}
               </div>
               <div className="text-xs text-warm-400 mt-1">
@@ -550,11 +534,11 @@ export function BufferCapacityVisualization({
         <div className="text-xs text-yellow-400 font-semibold mb-1">Hvernig stuðpúðinn virkar:</div>
         <div className="text-xs text-warm-300 space-y-1">
           <div>
-            • <span className="text-red-400">Við sýrubótun:</span> {baseName} + H⁺ → {acidName}
+            • <span className="text-amber-300">Við sýrubótun:</span> {baseName} + H⁺ → {acidName}
           </div>
           <div>
-            • <span className="text-blue-400">Við basabótun:</span> {acidName} + OH⁻ → {baseName} +
-            H₂O
+            • <span className="text-indigo-300">Við basabótun:</span> {acidName} + OH⁻ → {baseName}{' '}
+            + H₂O
           </div>
           <div className="text-warm-400 mt-2">
             Stuðpúðagetan er mest þegar pH = pKa (hlutfall {baseName}/{acidName} ≈ 1)
@@ -565,7 +549,7 @@ export function BufferCapacityVisualization({
       {/* Legend */}
       <div className="flex justify-center gap-4 mt-3 text-xs">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-green-500/30 border border-green-500" />
+          <div className="w-3 h-3 rounded-full bg-violet-400/30 border border-violet-400" />
           <span className="text-warm-400">Besta svæði (pKa ± 1)</span>
         </div>
         <div className="flex items-center gap-1">

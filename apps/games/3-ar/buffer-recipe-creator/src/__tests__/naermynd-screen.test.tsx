@@ -58,11 +58,27 @@ describe('Nærmynd: stuðpúði og vatn', () => {
       expect(label).toContain(`${buffer.HA} CH₃COOH`);
       if (buffer.A > 0) expect(label).toContain(`${buffer.A} CH₃COO⁻`);
       expectNoDecimalPoint(step.title);
-      fireEvent.click(screen.getByRole('button', { name: 'Næsta skref →' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     });
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(
       `${STEPS.length + 1}. Kannaðu sjálf/ur`
     );
+  });
+
+  it('has one way on from every scene, and the way back to the menu from the last', async () => {
+    const onBack = vi.fn();
+    render(<Naermynd onBack={onBack} />);
+    await settle();
+    STEPS.forEach(() => {
+      expect(screen.queryByRole('button', { name: 'Til baka í valmynd' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    });
+    // The last scene is the one to try things on: nothing comes after it.
+    expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
+    expect(onBack).toHaveBeenCalledTimes(2);
   });
 
   it('lets the student choose the reagent and drag the slider', async () => {

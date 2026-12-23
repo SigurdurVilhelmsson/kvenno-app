@@ -11,16 +11,17 @@ volumes to draw from stock solutions. The menu cites Brown et al., chapter 17.
 
 ## The shape
 
-| Stig | Menu label                           | What the student does                                          | Items |
-| ---- | ------------------------------------ | -------------------------------------------------------------- | ----- |
-| 1    | Hugmyndafræði                        | Add and remove acid/base molecules until the ratio hits a band | 6     |
-| 2    | Útreikningar                         | Direction (more acid or more base?) → ratio → two masses       | 5     |
-| 3    | Birgðalausnir og rúmmálsútreikningar | Ratio → moles → volumes of each stock solution                 | 5     |
+| Stig | Menu label                           | What the student does                                        | Items |
+| ---- | ------------------------------------ | ------------------------------------------------------------ | ----- |
+| 1    | Hugmyndafræði                        | Add and remove acid/base molecules until the pH is on target | 6     |
+| 2    | Útreikningar                         | Direction (more acid or more base?), then ratio, then masses | 5     |
+| 3    | Birgðalausnir og rúmmálsútreikningar | Ratio, then moles, then the volume of each stock solution    | 5     |
 
-Stig 1 has no numbers to type: it grades whether [base]/[acid] falls inside the challenge's
-`targetRatioMin`–`targetRatioMax` band, and the six bands all contain `10^(pH − pKa)` for their own
-pKa. Stig 2 and 3 are the calculation. Levels are not gated (the 2026-08-29 ruling); progress is kept
-under the `buffer-recipe-creator-progress` key.
+Stig 1 is a page to try things on: nothing is typed, checked or counted. The way on opens when
+[base]/[acid] is inside the task's `targetRatioMin`–`targetRatioMax` band, and the six bands all
+contain `10^(pH − pKa)` for their own pKa. Stig 2 and 3 are the calculation, five puzzles of three
+steps each, counted. Levels are not gated (the 2026-08-29 ruling); progress is kept under the
+`buffer-recipe-creator-progress` key. How each screen works is under _On the shared design_ below.
 
 ## Nærmynd: a buffer beside water (2026-11-15)
 
@@ -71,7 +72,9 @@ so its hints taught `10^(0,25) = 1,78` for a pH − pKa of 0,24, the worked solu
 marked wrong. `solveStockRecipe` in `engine/buffer.ts` now derives the volumes and water, the three
 stored fields are gone, and `level3-puzzles.ts` builds its hints and explanations from the same
 numbers the way `level2-puzzles.ts` does. The worked solution shows the `mol / M = L` step before
-converting to mL. `level3-recipe.test.tsx` plays every puzzle through the real component.
+converting to mL. `second-try.test.tsx` plays every puzzle through the real component and checks
+the printed working's arithmetic, `printed-answers.test.ts` works the first recipe by hand, and
+`slips.test.ts` grades volumes just inside and just outside each puzzle's tolerance.
 
 ## Every pKa comes from Brown Appendix D
 
@@ -96,11 +99,11 @@ All of that is gone: the HintSystem is passed `showPointCost={false}` and no mul
 `hint-cost.test.tsx` plays each level with and without every tier open and requires the same end and
 no point on screen.
 
-No level reports a count of right answers either, where the ruling's default is "N af M rétt". None
-can end on a wrong answer — Næsta waits for a right one, and Stig 1's pH bar names the verdict before
-the check — so the count would always be full. Each level reports that it is done, and the menu shows
-"✓ Lokið", as Einingakeðjan's Stig 1 reports completion (decision 23). Progress saved before this
-carries `levelNScore` and `totalGamesPlayed`; both are ignored (`level-result.test.tsx`).
+Until 2026-12-22 no level reported a count of right answers either: none could end on a wrong
+answer, since Næsta waited for a right one, so each reported only that it was done. Stig 2 and 3
+now count (see _On the shared design_), and Stig 1, which checks nothing, still ends `Lokið`.
+Progress saved before 2026-10-03 carries `levelNScore` and `totalGamesPlayed`; both are ignored, and
+a level finished before counts were saved shows `Lokið` on the menu (`level-result.test.tsx`).
 
 ## Terminology and name
 
@@ -116,19 +119,23 @@ component.
 ## Layout
 
 ```
-src/App.tsx                               menu, progress, chain chip
+src/App.tsx                               menu, progress (best count per level), chain chip
 src/engine/buffer.ts                      solveBuffer, solveStockRecipe, bufferRange
+src/engine/slips.ts                       the known mistakes of each step, and what a wrong verdict says
 src/engine/naermynd.ts                     Nærmynd's chemistry: exact pH, particle counts
 src/data/naermynd-steps.tsx                Nærmynd's five scenes
 src/components/Naermynd.tsx, BufferCurve   Nærmynd's screen and its pH curve
 src/types.ts                              BufferProblem (no stored answers)
 src/data/problems.ts                      28 problems: the pool Stig 2 and 3 draw from
-src/data/level1-challenges.ts             6 ratio-band challenges
-src/data/level2-puzzles.ts                5 puzzles; hint and explanation numbers derived from solveBuffer
+src/data/level1-challenges.ts             6 ratio-band tasks
+src/data/level2-puzzles.ts                5 puzzles; hints per step, their numbers derived from solveBuffer
 src/data/level3-puzzles.ts                5 puzzles; stock concentrations authored, everything else derived
+src/components/StepPractice.tsx           the stepped practice screen Stig 2 and 3 share, and ProblemCard
+src/components/LevelIntro.tsx             the teaching page Stig 2 and 3 open on
 src/components/                           Level1, Level2, Level3, FlaskComparison,
                                           BufferCapacityVisualization
-src/__tests__/                            engine, data, text and played-through tests
+src/__tests__/                            engine, data, text and played-through tests; play.tsx plays
+                                          a level for them
 LEVEL1_README.md, PROTOTYPE_SUMMARY.md,   historical notes from the Level 1 prototype;
 TEST_LEVEL1.md, VISUAL_COMPARISON.md      they describe files and plans that no longer match
 ```
@@ -141,8 +148,9 @@ three of the five puzzles a student who copied the revealed worked solution was 
 the level that had just revealed it — the formate puzzle (#19) gave ratio 1,78 and acid mass
 2,58 g against a grader wanting 1,82 and 1,63 g, with the acid and base moles swapped. Now only
 the prose is authored (`topicIs`, `noteIs`); every number comes from the `solveBuffer` the grader
-calls. `level2-hints.test.ts` reads the masses, ratios and pKa back out of the text and puts them
-through the level's own comparison. A puzzle pointing at a `phAdjustment` or `rangeQuestion`
+calls. `step-hints.test.ts` reads the ratios and pKa back out of the text and puts them through
+the level's own comparison (since 2026-12-22 the hints are per step and stop short of the step's
+answer, and the worked solution is printed by the level itself once the answer is out). A puzzle pointing at a `phAdjustment` or `rangeQuestion`
 problem throws on import, since the derived sentences describe mixing two salts.
 
 The dead English and Polish copies of Stig 2's hints went with it — nothing in this game renders
@@ -165,17 +173,17 @@ where a comma would break the path.
 Each has a test that fails against the version before it.
 
 - **Stig 1 counted a challenge every time it was checked.** Six taps on "Athuga stuðpúða" finished the
-  level from challenge 1 with 600 points. A solved challenge is now counted once
-  (`level1-flow.test.tsx`).
-- **Stig 1's last challenge was never seen.** Completion swapped to the menu on the last correct check;
-  the level now ends on "Ljúka stigi", like Stig 2 and 3.
+  level from challenge 1 with 600 points. Stig 1 has had no check and no count since 2026-12-22;
+  `level1-explore.test.tsx` holds that the tap that reaches a target cannot also press `Áfram`.
+- **Stig 1's last challenge was never seen.** Completion swapped to the menu on the last correct check.
+  The level now ends on the shared result screen, like Stig 2 and 3.
 - **Stig 1's live readouts disagreed with its check.** The pH bar said "Fullkomið!" inside ±0,1 pH
   while the check graded the ratio band (5 : 6 on challenge 1 read "Fullkomið!", then "Næstum rétt");
   with one component removed the pH fell back to pKa; and the "Algeng villa" box compared the ratio
   with 1 rather than the challenge's band, so on challenge 2 it told a student with too little base
   that there was too much.
 - **Stig 2 and 3 awarded a puzzle twice on a quick double tap**, because an answered step stays live
-  while it fades out. Each check now ignores a tap after its step is over (`level2-flow.test.tsx`).
+  while it fades out. Each check now ignores a tap after its step is over (`second-try.test.tsx`).
 - **The addition simulator's chemistry.** Water given 0,01 M strong acid read pH 5 (it divided an
   M amount by 1000); the comparison measured the buffer's ΔpH from 7, so an acetate buffer that moved
   0,18 read 2,44 — more than the water — under "Stuðpúðinn verndar pH"; adding base also took the
@@ -224,8 +232,70 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
   the plot. `buffer-capacity-sim.test.tsx` checks 2,87 at exhaustion, 1,30 and 1,00 past it,
   12,70 on the base side, and a pH that falls at every step.
 - **Stig 2's flask comparison says what was added** (decision 119): a caption, "Eftir að 0,01 mól
-  af sterkri sýru er bætt við 1 L", read from the panel's own props (`level2-flow.test.tsx`).
+  af sterkri sýru er bætt við 1 L", read from the panel's own props (`second-try.test.tsx`).
+
+## On the shared design (2026-12-22)
+
+The game follows `docs/game-ux-standard.md`, and `ux-standard.test.ts` holds it there. The level
+names are its own (Siggi's November ruling). What that changed:
+
+- **Menu.** The site header is on the menu only. Stig 2 and 3 show their best count as
+  `N af 5 rétt`; Stig 1 shows `Lokið`, as does a level finished before counts were saved.
+- **Every section** opens with the shared `SectionBar`: `← Til baka`, the level's name and the
+  position (`2/5`).
+- **Stig 1 is a page to try things on.** Grey buttons add and remove molecules, the pH and the
+  ratio are read live, and a blue line where `Áfram` stands says which way the pH lies from the
+  target. `Áfram` opens once the mixture is on target, with what that shows. There is no
+  `Athuga`, no hint and no verdict, and after the six tasks the result screen says `Lokið`. Each
+  task opens off its target (`startMixture`, five of each wherever that is not the answer), so
+  there is always something to change. The level used to grade the ratio with `Athuga stuðpúða`,
+  show the target band, and carry tiered hints; the hint fields are gone from the data.
+- **Stig 2 and 3 open on a teaching page** ending `Byrja` (Stig 2 had none), then run five puzzles
+  on `usePracticeRun`, ending in the shared result screen. Both use `StepPractice`:
+  - A puzzle is three steps, each worked from the one before. The first two have to stand before
+    the next opens: a wrong answer has `Reyna aftur` and no `Næsta`, and a second wrong answer
+    prints the step's answer with its working and opens the next step.
+  - The last step has the loop's own row: `Reyna aftur` and `Næsta` after a wrong first try,
+    `Rétt svar: …` with the whole working after a second.
+  - **A puzzle counts when every step was right before its answer was printed**, on a first or a
+    second try. A right last step worked from a printed answer says that the puzzle does not count.
+  - Only the step just checked shows a verdict panel. A step that stands stays as one blue line
+    with its value, above the step that uses it.
+  - `Vísbending` opens the step's hints one at a time. They cost nothing and never give the step's
+    answer (`step-hints.test.ts`); the old fourth tier, the worked solution, is printed by the level
+    once the answer is out.
+- **A first wrong verdict never gives the answer.** It names the mistake where the numbers typed
+  are ones a known mistake makes (`engine/slips.ts`: the ratio upside down, the difference instead
+  of the power, e for 10, moles for grams, the two fields swapped, an even split, litres for
+  millilitres, multiplying by the stock concentration), and otherwise says which number is too
+  high or too low. `slips.test.ts` holds that each slip is itself graded wrong, matches only its
+  own mistake, and that no first verdict contains the answer.
+- **An entry that is not a positive number** is asked for again in a line under the fields and
+  uses no try. Placeholders and that line's examples are never an answer
+  (`rendered-text.test.tsx`).
+- **Nærmynd** has the bar with the scene's position, grey chips, grey `Fyrra skref` and `Spila`
+  (the scene's drip again; the label lost its `aftur`, a word the standard keeps for `Æfa aftur`),
+  orange `Áfram`, and `Til baka í valmynd` on the last scene.
+- **Colour.** Green and red are the verdict's alone. The two pictures (`FlaskComparison`,
+  `BufferCapacityVisualization`) use violet, sky, amber and indigo; the flasks keep the indicator's
+  colours, which are the chemistry.
+- **On a laptop** Stig 1 has the molecules beside the buttons, and Stig 2 and 3 put the problem and
+  the steps that stand beside the step being worked, so the verdict and its buttons are on screen
+  at 1366 by 657. **On a phone** a step with two fields has them side by side, each under its
+  label, and the method box is set close, so the numbers a step is typed from stay above a
+  keyboard (360 by 640, in the local font and CI's). On the smallest phone (375 by 548) the first
+  puzzle moves just far enough to show `Athuga`, and Stig 1 brings `Áfram` into view when the
+  target is reached, as it does on a phone on its side.
+
+Tests: `second-try.test.tsx` (the loop, the count, the teaching pages), `slips.test.ts`,
+`step-hints.test.ts`, `printed-answers.test.ts`, `level1-explore.test.tsx`, `hint-cost.test.tsx`,
+`level-result.test.tsx` (the menu), `screen-focus.test.tsx`, `rendered-text.test.tsx`. Wording
+and choices for Siggi: `docs/REVIEW-QUEUE.md` C33.
 
 ## Open
 
-Nothing at present.
+- **Nærmynd on a 1366 by 768 laptop:** from the second scene on, the row with `Áfram` ends about
+  18 px under a 657 px window, since the scene is revealed from its title down to the glasses and
+  the curve, as it was before 2026-12-22. It fits 1440 by 900.
+- **On the smallest phone after a printed answer** the next step's `Athuga` is under the screen:
+  the page stops at the printed working, which is read first.

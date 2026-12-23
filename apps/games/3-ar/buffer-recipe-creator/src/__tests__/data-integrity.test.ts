@@ -19,7 +19,7 @@ describe('LEVEL2_PUZZLES data integrity', () => {
       expect(puzzle).toHaveProperty('taskIs');
       expect(puzzle).toHaveProperty('ratioTolerance');
       expect(puzzle).toHaveProperty('massTolerance');
-      expect(puzzle).toHaveProperty('hints');
+      expect(puzzle).toHaveProperty('stepHints');
       expect(puzzle).toHaveProperty('explanationIs');
 
       expect(typeof puzzle.id).toBe('number');
@@ -31,22 +31,13 @@ describe('LEVEL2_PUZZLES data integrity', () => {
     }
   });
 
-  it('all puzzles have complete hint objects', () => {
+  it('all puzzles have hints for each of the three steps', () => {
     for (const puzzle of LEVEL2_PUZZLES) {
-      expect(puzzle.hints).toHaveProperty('topic');
-      expect(puzzle.hints).toHaveProperty('strategy');
-      expect(puzzle.hints).toHaveProperty('method');
-      expect(puzzle.hints).toHaveProperty('solution');
-
-      expect(typeof puzzle.hints.topic).toBe('string');
-      expect(typeof puzzle.hints.strategy).toBe('string');
-      expect(typeof puzzle.hints.method).toBe('string');
-      expect(typeof puzzle.hints.solution).toBe('string');
-
-      expect(puzzle.hints.topic.length).toBeGreaterThan(0);
-      expect(puzzle.hints.strategy.length).toBeGreaterThan(0);
-      expect(puzzle.hints.method.length).toBeGreaterThan(0);
-      expect(puzzle.hints.solution.length).toBeGreaterThan(0);
+      expect(Object.keys(puzzle.stepHints).sort()).toEqual(['hlutfall', 'massi', 'stefna']);
+      for (const hints of Object.values(puzzle.stepHints)) {
+        expect(hints.length).toBeGreaterThanOrEqual(2);
+        for (const hint of hints) expect(hint.trim().length).toBeGreaterThan(10);
+      }
     }
   });
 
