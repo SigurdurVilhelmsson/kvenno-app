@@ -132,6 +132,80 @@ platform-wide — the same treatment `brunaefnahvarf` and `niðurbrot` got.
 question, same shape, as `nettójónajafna` against `nettó jónajafna`. The glossary's own form was
 taken.
 
+## Ál og kopar (2026-12-22)
+
+The fourth card on the menu, marked `Tilraun`, is the class lab _Verkleg æfing: Takmarkandi þáttur_
+(EFNA2MH03) as a bench built on `docs/game-ux-standard.md`: a group weighs out kopar(II)klóríð and
+ál, dissolves the salt in 100 mL of water, puts the ál in and fills in the worksheet's table, from
+grams to moles, to the limiting reactant and back to the grams left in the glass. It is not a
+level: never marked done, counted toward nothing, and the menu shows only its best run
+(`alOgKoparCorrect`, `alOgKoparTotal`).
+
+- **It opens on the worksheet's table of groups** (`GroupPicker`): six groups, each with its mass
+  of ál and of kopar(II)klóríð, and the student picks their own before `Byrja`. Kopar(II)klóríð is
+  the limiting reactant for groups 1, 2 and 5 and ál for groups 3, 4 and 6, so a class sees both
+  cases. Group 3 is the close one: its two quotients are 0,00464 and 0,00497.
+- **The Mæliblað is the worksheet's table**: a column for each of Al, CuCl₂, AlCl₃ and Cu and the
+  rows `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
+  `Mól í lokin (mól)` and `Massi í lok (g)`. The worksheet writes its units in square brackets;
+  the bench writes them in parentheses, as every Mæliblað does. Once the equation is stilled, its
+  coefficients stand over the columns. A row fills as its item is answered.
+- **Four lab actions, in the worksheet's order** (`LAB_STEPS`): weigh the salt, dissolve it, weigh
+  the ál, put the ál in. They belong to the second item, which asks what settles on the ál, so the
+  student has seen the glass before any number is asked for.
+- **Nine graded items and one prediction** (`itemsFor`, `predictionFor` in `data/alOgKopar.ts`):
+  the equation, built with a stepper under each formula; what settles on the ál; the molar masses
+  of CuCl₂ and AlCl₃; moles at the start; which reactant limits; moles used; moles formed; moles
+  of the reactant in excess left; the three masses in the glass at the end. The practice loop is
+  the shared one (`usePracticeRun`, `PracticeActions`): a second try, the worked answer after a
+  second miss, `N af 9 rétt`. The prediction stands once the limiting reactant is known: what the
+  glass looks like next lesson, which the worksheet asks the class to look at. It is never
+  counted.
+- **Only the six groups' masses are stored**, as the balance shows them. The coefficients are found
+  from the formulas (`balance`), the molar masses from `packages/shared/data/elements.ts`, and
+  every later line from the values as the Mæliblað prints them, so each line on screen can be
+  redone by hand from the one above it. `al-og-kopar.test.ts` writes out all six groups' tables
+  and holds the bench to them, checks that the masses at the end add up to the masses weighed,
+  and checks that every typed item rejects 0, double, half and a word.
+- **Tolerances** (`TOLERANCE`, `MOLAR_TOLERANCE`): a calculated answer may be 3 % off. Carrying
+  every digit through, or rounding each line to two figures, moves an answer by up to 2,8 %, and
+  the nearest wrong method, the yield worked from the reactant in excess, is 6,8 % off. A molar
+  mass is held to 0,25 %, since the two asked for are 0,8 % apart.
+- **A first wrong verdict never gives the answer.** The equation names the elements that do not
+  agree, with the count on each side. A typed item gets the slip it shows: the two numbers
+  swapped between the fields, the comma in the wrong place, a subscript left out of a molar mass,
+  the reactants taken 1 : 1, the amounts worked from the reactant in excess; and it says first
+  which of its numbers are already right. A choice gets what is wrong with that choice
+  (`choiceReason`).
+- **An entry that cannot be marked is asked for again and uses no try** (`EntryAlert`,
+  `role="alert"`): text that is not a number, and a number rounded too far to tell right from
+  wrong (`COARSE_MOLES`, `COARSE_GRAMS`, `COARSE_MOLAR`).
+- **The glass never names the solid before the student has.** `BeakerView` shows the blue-green
+  solution and a red-brown solid on the ál, and its text says what is seen. The prediction shows
+  two glasses, `Núna` and `Í næstu kennslustund`, the second only once the student has chosen.
+- **Fit.** The Mæliblað has four number columns, which a 360 px phone cannot hold at the shared
+  padding, so `LabRecord` takes an optional `dense` (phone-only classes; a laptop is unchanged).
+  Beside each typed item stand only the lines of the Mæliblað the answer is worked out from
+  (`DataTable`, "Af mæliblaðinu"), directly above the fields, so the pair is at most 352 px tall
+  with the keyboard up. On a laptop the tools and the Mæliblað sit beside the controls
+  (`useIsWide`). Replayed for groups 1 and 3, right answers and wrong-twice, at 360 by 640,
+  390 by 664, 375 by 548, 1366 by 657 and 1440 by 789, in the CI font and the session's: no
+  item's `Athuga`, verdict or `Næsta` off screen, no sideways scroll.
+- The salt is taken as the worksheet writes it, CuCl₂ (134,45 g/mól). If the jar holds the
+  dihydrate (170,48 g/mól), group 3's limiting reactant becomes the salt and every group's moles
+  of salt change; the formula stands in one place (`WEIGHED_SALT`). Asked in
+  `docs/REVIEW-QUEUE.md` C40.
+- The worksheet's title says `takmarkandi þáttur`. The bench's own text says
+  `takmarkandi hvarfefni`, the governed term and the game's name, and keeps the worksheet's title
+  only where it names the worksheet.
+
+Files: `components/AlOgKopar.tsx` (the screen), `components/AlOgKoparViews.tsx` (the group table,
+the equation builder, the atom table, the beaker, the small tables, the options),
+`data/alOgKopar.ts`, and the tests `al-og-kopar.test.ts` (data and grading),
+`al-og-kopar-screen.test.tsx` (the screen played through) and `al-og-kopar-host.test.tsx` (the card
+and the section in `App.tsx`). Its phone paths and loops are the `Ál og kopar` block in
+`e2e/mobile-game-screens.ts`.
+
 ## Layout
 
 ```
@@ -141,9 +215,10 @@ src/utils/calculations.ts           the molecule-count maths for Stig 1-2
 src/utils/yield.ts                  the mass maths for Stig 3
 src/data/reactions.ts               20 reactions
 src/data/yieldProblems.ts           5 mass problems; only the givens are written down
-src/components/                     Level1, Level2, Level3, Molecule
+src/data/alOgKopar.ts               the class lab: six groups' masses, items, grading
+src/components/                     Level1, Level2, Level3, Molecule, AlOgKopar, AlOgKoparViews
 src/__tests__/                      data-integrity, yield, level3-playable, phone-scroll,
-                                    icelandic-text, play-integrity
+                                    icelandic-text, play-integrity, al-og-kopar (three files)
 ```
 
 ## Fixed 2026-11-15

@@ -195,6 +195,70 @@ const HESS_KANNA_PREDICTION: LoopCheck = {
 };
 const SETTLE: ScreenStep = { wait: 300 };
 /**
+ * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi
+ * þáttur. Hópur 1 is recorded: 1,00 g of ál and 2,00 g of kopar(II)klóríð, where the salt
+ * limits and ál is left. A lab action keeps focus on its button, so the four are held as
+ * paths; the nine graded items and the prediction are loops. Each item is answered wrong
+ * once and left with Næsta. A stepper's name is part of another's (Cu, CuCl₂), so the
+ * steppers and the fields are named by the formula or the label they belong to.
+ */
+const AL_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="alOgKopar"]' },
+  { clickRole: ['radio', 'Hópur 1:'] },
+  { clickRole: ['button', 'Byrja'] },
+];
+/** The plus button over one formula's coefficient. */
+const AL_RAISE_AL: ScreenStep = { css: '[data-coefficient="al"] button' };
+const alField = (label: string): string =>
+  `[data-lab-controls] [data-lab-field]:has(label:text-is("${label}")) input`;
+const alFill = (value: string, ...labels: string[]): ScreenStep[] =>
+  labels.map((label): ScreenStep => ({ fill: [alField(label), value] }));
+const AL_NEXT: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+const alType = (...labels: string[]): ScreenStep[] => [...alFill('1', ...labels), ...AL_NEXT];
+const AL_PICK: ScreenStep[] = [{ css: '[role="radio"]' }, ...AL_NEXT];
+const AL_ACT: ScreenStep[] = [WAIT_GUARD, { css: '[data-lab-action]' }];
+const AL_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const AL_MOLAR = ['Mólmassi CuCl₂', 'Mólmassi AlCl₃'];
+const AL_START = ['Al í byrjun', 'CuCl₂ í byrjun'];
+const AL_USED = ['Al sem eyðist', 'CuCl₂ sem eyðist'];
+const AL_FORMED = ['AlCl₃ sem myndast', 'Cu sem myndast'];
+const AL_LEFT = ['Al í lokin'];
+const AL_END = ['AlCl₃ í lokin', 'Cu í lokin', 'Al í lokin'];
+/** The equation left with one coefficient raised: the tools, nothing weighed. */
+const AL_TO_LAB = [...AL_OPEN, AL_RAISE_AL, ...AL_NEXT];
+const alActs = (count: number): ScreenStep[] => [
+  ...AL_TO_LAB,
+  ...Array.from({ length: count }, () => AL_ACT).flat(),
+];
+const AL_TO_MOLAR = [...alActs(4), ...AL_PICK];
+const AL_TO_START = [...AL_TO_MOLAR, ...alType(...AL_MOLAR)];
+const AL_TO_LIMITING = [...AL_TO_START, ...alType(...AL_START)];
+const AL_TO_PREDICTION = [...AL_TO_LIMITING, ...AL_PICK];
+const AL_TO_USED = [...AL_TO_PREDICTION, ...AL_PREDICT];
+const AL_TO_FORMED = [...AL_TO_USED, ...alType(...AL_USED)];
+const AL_TO_LEFT = [...AL_TO_FORMED, ...alType(...AL_FORMED)];
+const AL_TO_END = [...AL_TO_LEFT, ...alType(...AL_LEFT)];
+/** A typed item of the bench: every field filled wrong, the last one named beside the data. */
+const alTypedLoop = (labels: string[], last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: alFill('99', ...labels),
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  typed: true,
+  // The lines of the Mæliblað the answer is worked out from sit above the fields.
+  together: [[{ css: '[data-data-table]' }, { css: alField(labels[labels.length - 1]) }]],
+});
+/**
  * Kanna in `1-ar/molmassi`: four predictions, each answered and left with
  * Áfram, then Mólvogin, a balance that also counts moles. A weighing there is a
  * lab action, not a commit: focus stays on Vigta for the next try, so the
@@ -3248,6 +3312,124 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           wait: 300,
         },
+      ],
+    },
+    // Ál og kopar (2026-12-22): the bench for the class lab Verkleg æfing: Takmarkandi þáttur.
+    // The four lab actions are held as paths; the nine graded items and the prediction are
+    // loops.
+    {
+      name: 'Ál og kopar — hópur valinn',
+      steps: [{ css: '[data-level-card="alOgKopar"]' }, SETTLE],
+    },
+    {
+      name: 'Ál og kopar — efnajafnan stillt',
+      steps: [...AL_OPEN, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Two ál and one of each of the others: not balanced.
+        answer: [AL_RAISE_AL],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The atoms on each side are counted while the coefficients are set.
+        together: [[{ css: '[data-data-table]' }, { css: '[data-equation-builder]' }]],
+      },
+    },
+    {
+      name: 'Ál og kopar — tækin, ekkert vigtað',
+      steps: [...alActs(0), SETTLE],
+    },
+    {
+      name: 'Ál og kopar — kopar(II)klóríðið vigtað',
+      steps: [...alActs(1), SETTLE],
+    },
+    {
+      name: 'Ál og kopar — saltið leyst upp',
+      steps: [...alActs(2), SETTLE],
+    },
+    {
+      name: 'Ál og kopar — álið vigtað',
+      steps: [...alActs(3), SETTLE],
+    },
+    {
+      name: 'Ál og kopar — hvað sest á álið',
+      steps: [...alActs(4), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Álklóríð, the first option: it stays dissolved.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        // The glass is looked at while the solid is named.
+        together: [[{ css: '[data-beaker]' }, { css: '[role="radiogroup"]' }]],
+      },
+    },
+    {
+      name: 'Ál og kopar — mólmassar',
+      steps: [...AL_TO_MOLAR, SETTLE],
+      loop: alTypedLoop(AL_MOLAR),
+    },
+    {
+      name: 'Ál og kopar — mól í byrjun',
+      steps: [...AL_TO_START, SETTLE],
+      loop: alTypedLoop(AL_START),
+    },
+    {
+      name: 'Ál og kopar — takmarkandi hvarfefnið',
+      steps: [...AL_TO_LIMITING, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Ál, the first option: in Hópur 1 the salt limits.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-data-table]' }, { css: '[role="radiogroup"]' }]],
+      },
+    },
+    {
+      name: 'Ál og kopar — spá um glasið í næstu kennslustund',
+      steps: [...AL_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+      },
+    },
+    {
+      name: 'Ál og kopar — mól sem eyðast',
+      steps: [...AL_TO_USED, SETTLE],
+      loop: alTypedLoop(AL_USED),
+    },
+    {
+      name: 'Ál og kopar — mól sem myndast',
+      steps: [...AL_TO_FORMED, SETTLE],
+      loop: alTypedLoop(AL_FORMED),
+    },
+    {
+      name: 'Ál og kopar — mól í lokin',
+      steps: [...AL_TO_LEFT, SETTLE],
+      loop: alTypedLoop(AL_LEFT),
+    },
+    {
+      name: 'Ál og kopar — massi í lokin',
+      steps: [...AL_TO_END, SETTLE],
+      // The last item of the bench.
+      loop: alTypedLoop(AL_END, true),
+    },
+    {
+      name: 'Ál og kopar — niðurstaða',
+      steps: [
+        ...AL_TO_END,
+        // Not 1: beside 1,32 g that reads as rounded too far, and is asked for again.
+        ...alFill('99', ...AL_END),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
   ],

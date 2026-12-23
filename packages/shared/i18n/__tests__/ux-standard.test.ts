@@ -69,6 +69,8 @@ const ALIGNED_FILES: string[] = [
   '2-ar/hess-law/src/components/TvaerLeidirViews.tsx',
   '2-ar/hess-law/src/components/KannaScreen.tsx',
   '2-ar/hess-law/src/components/KannaViews.tsx',
+  '1-ar/takmarkandi/src/components/AlOgKopar.tsx',
+  '1-ar/takmarkandi/src/components/AlOgKoparViews.tsx',
   '2-ar/organic-nomenclature/src/components/ChainScreen.tsx',
   '2-ar/organic-nomenclature/src/components/SkeletonView.tsx',
 ];

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -330,6 +330,29 @@ describe('LabBench', () => {
     expect(screen.getByText('25,1 g')).toBeTruthy();
     expect(screen.getAllByLabelText('óútfyllt')).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Mæliblað' })).toBeTruthy();
+  });
+
+  it('sets a dense record closer on a phone only', () => {
+    const props = {
+      rowHeading: 'Hópur 1',
+      columns: ['Al', 'CuCl₂', 'AlCl₃', 'Cu'].map((formula) => ({ key: formula, label: formula })),
+      rows: [{ key: 'massi', label: 'Massi í byrjun (g)', cells: { Al: '1,00', 'CuCl₂': '2,00' } }],
+    };
+    const classes = (container: HTMLElement) =>
+      ['[data-lab-record]', 'table', 'thead th', 'tbody th', 'tbody td'].map((selector) =>
+        (container.querySelector(selector) as HTMLElement).className.split(/\s+/)
+      );
+    const plain = classes(render(<LabRecord {...props} />).container);
+    cleanup();
+    const dense = classes(render(<LabRecord {...props} dense />).container);
+    const changed = plain.flatMap((was, at) => [
+      ...was.filter((name) => !dense[at].includes(name)),
+      ...dense[at].filter((name) => !was.includes(name)),
+    ]);
+    // The four columns of an equation's substances must fit 360 px: closer cells, smaller text.
+    expect(changed).toEqual(expect.arrayContaining(['phone:px-1', 'phone:p-2']));
+    // Whatever it changes is a phone class, so a laptop's record cannot move.
+    expect(changed.filter((name) => !name.startsWith('phone:'))).toEqual([]);
   });
 });
 
