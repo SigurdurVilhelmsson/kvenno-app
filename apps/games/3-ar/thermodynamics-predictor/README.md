@@ -190,9 +190,14 @@ and the wording, over every component. The two-column laptop layout is not rende
 (`useIsWide` is false in jsdom); its fit was measured in a browser. The recorded phone paths are in
 `e2e/mobile-game-screens.ts`: 28 of them, five with a play loop.
 
-**One shared change came with it.** `PracticeFrame`'s left column is a flex column with a gap
-where it had a margin between its children. With reduced motion the margin landed a frame after
-the reveal, and this game's first verdict ended 8 px under a 1366 by 768 laptop's window.
+**One shared change came with it.** On a laptop `PracticeFrame` puts the space between the prompt
+and the verdict under it on the verdict's own group, as a top margin, where the prompt gained a
+bottom margin when the verdict arrived. With reduced motion a margin that changes on an element
+already on the page lands a frame after the reveal, and this game's first verdict ended 8 px under
+a 1366 by 768 laptop's window on 16 of its 30 problems. A flex gap was tried first and does not
+do: it does not collapse with a margin the prompt's last line carries, and the desktop comparison
+found Lausnir's Stig 2 verdict 16 px lower. With the margin, the 263 laptop screens of the nine
+other games on the frame match main exactly.
 
 **Measured, in the local font and CI's wider one:** at 360 × 640 and 390 × 664 all 30 problems show
 the problem through `Athuga` on arrival (590 px at most) and every first verdict with its buttons;
