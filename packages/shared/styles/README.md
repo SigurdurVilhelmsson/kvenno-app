@@ -23,6 +23,10 @@ and holds the CSS and the constants together.
   `phone:` → `phone-land:` → `pin:`, so each wins over the built-in breakpoints.
 - Keep `pointer-coarse:` for touch-only target growth. `phone:` is layout.
 - Visually removed headings and subtitles use `phone:sr-only`, never `phone:hidden`.
+- A block that **leaves** `phone:sr-only` at the moment an answer is checked also carries
+  `transition-none`. With reduced motion `theme.css` gives every element a transition of 0,01 ms,
+  so the block keeps the hidden state's margin and border for one frame, and the reveal measures
+  the page in that frame (Útfellingarhvörf's rule sheet: `Næsta` ended below a 360 px screen).
 - `phone:contents` only on a role-less `div`. CSS `order` only on non-focusable blocks.
 
 ## Level/phase header fold (design P4)

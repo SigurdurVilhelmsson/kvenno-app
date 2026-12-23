@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
 import { clockPastNextGuard } from './next-guard-clock';
+import { throughSheet } from './reglublad-play';
+import { KANNA_PREDICTIONS } from '../data/kanna';
 
 clockPastNextGuard();
 
@@ -32,7 +34,13 @@ describe('the way on goes to the next phase', () => {
 
     fireEvent.click(ui.getByRole('button', { name: /Kanna/ }));
     expect(bar()).toBe('Kanna');
-    // Nothing to go on to until both outcomes have been seen.
+    // Kanna opens on its predictions; nothing is counted, so any option does.
+    for (const _ of KANNA_PREDICTIONS) {
+      fireEvent.click(ui.getAllByRole('radio')[0]);
+      fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
+      fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    }
+    // Then the pouring bench: nothing to go on to until both outcomes have been seen.
     expect(ui.getByRole('button', { name: 'Áfram' })).toHaveProperty('disabled', true);
     // The first pair precipitates; NaCl + KNO₃ does not.
     fireEvent.click(ui.getByRole('button', { name: 'Helltu saman' }));
@@ -41,6 +49,10 @@ describe('the way on goes to the next phase', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
 
     expect(bar()).toBe('Skilja');
+    // Skilja opens on the rule sheet, then sets it beside the book's table.
+    expect(ui.getByRole('heading', { name: 'Reglublaðið' })).toBeTruthy();
+    throughSheet(container);
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     expect(ui.getByRole('heading', { name: 'Þrjár jöfnur, ein saga' })).toBeTruthy();
 
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
@@ -66,7 +78,7 @@ describe('the menu', () => {
     // The header's link, an arrow alone on a phone, and the visible one under the cards.
     expect(ui.getAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(2);
 
-    for (const card of ['naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'flokkar']) {
+    for (const card of ['naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'glosin', 'flokkar']) {
       fireEvent.click(container.querySelector<HTMLElement>(`[data-phase-card="${card}"]`)!);
       expect(container.querySelector('header'), card).toBeNull();
       expect(ui.getAllByRole('heading', { level: 1 }), card).toHaveLength(1);
@@ -86,7 +98,12 @@ describe('the menu', () => {
     expect(text).not.toContain('Lykilskref');
     expect(text).toContain('Af hverju útfellingarhvörf?');
     expect(text).toContain('Kafli 4 — Efnafræði 2e');
-    expect(container.querySelectorAll('[data-phase-card]')).toHaveLength(6);
+    // Nærmynd, the four phases and the two practices beside them.
+    expect(
+      [...container.querySelectorAll('[data-phase-card]')].map((card) =>
+        card.getAttribute('data-phase-card')
+      )
+    ).toEqual(['naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'glosin', 'flokkar']);
     unmount();
   });
 });

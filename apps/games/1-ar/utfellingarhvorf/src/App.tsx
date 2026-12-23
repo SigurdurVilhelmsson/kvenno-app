@@ -7,15 +7,16 @@ import { useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { GLOSIN_TITLE, GlosinScreen } from './components/GlosinScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { ReactionTypesScreen } from './components/ReactionTypesScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
-type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita' | 'flokkar';
+type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita' | 'glosin' | 'flokkar';
 
-type Counted = 'aefa' | 'beita' | 'flokkar';
+type Counted = 'aefa' | 'beita' | 'glosin' | 'flokkar';
 
 interface Progress {
   completed: Screen[];
@@ -30,6 +31,11 @@ interface Progress {
   /** "Hvers konar hvarf?", the practice beside the phases. */
   flokkarCorrect?: number;
   flokkarTotal?: number;
+  /** "Hvað er í glösunum?", the unlabelled glasses. */
+  glosinCorrect?: number;
+  glosinTotal?: number;
+  /** Runs of it finished here: each run puts the solutions in other glasses. */
+  glosinRounds?: number;
 }
 
 const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
@@ -44,7 +50,8 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     id: 'skilja',
     number: '2',
     name: 'Skilja',
-    description: 'Sameindajafna → heildarjónajafna → nettójónajafna.',
+    description:
+      'Skrifaðu leysnireglurnar eftir glösunum og sjáðu þrjár jöfnur um sama efnahvarfið.',
     icon: '💡',
   },
   {
@@ -89,6 +96,7 @@ function App() {
         completed: completed.includes(section) ? completed : [...completed, section],
         [`${section}Correct`]: Math.max(best ?? 0, correct),
         [`${section}Total`]: total,
+        ...(section === 'glosin' ? { glosinRounds: (progress.glosinRounds ?? 0) + 1 } : {}),
       } as Partial<Progress>);
     },
     [completed, progress, updateProgress]
@@ -105,6 +113,11 @@ function App() {
       return progress.flokkarTotal === undefined
         ? null
         : resultLabel(progress.flokkarCorrect, progress.flokkarTotal);
+    }
+    if (section === 'glosin') {
+      return progress.glosinTotal === undefined
+        ? null
+        : resultLabel(progress.glosinCorrect, progress.glosinTotal);
     }
     if (!completed.includes(section)) return null;
     if (section === 'aefa') return resultLabel(progress.aefaCorrect, progress.aefaTotal);
@@ -181,6 +194,19 @@ function App() {
                 />
               ))}
 
+              {/* The rules put to use once the four phases are done: glasses
+                  with no label, told apart by what precipitates. */}
+              <MenuCard
+                tone="aefing"
+                eyebrow="Æfing"
+                icon="🧪"
+                title={GLOSIN_TITLE}
+                subtitle="Ómerkt glös og merktar lausnir: finndu hvað er í hverju glasi."
+                result={sectionResult('glosin')}
+                data-phase-card="glosin"
+                onClick={() => setScreen('glosin')}
+              />
+
               {/* Practice beside the phases (Siggi's Phase 4 ruling, 2026-11-15):
                   the four kinds of reaction in book ch04/m68710, recognition only. */}
               <MenuCard
@@ -220,6 +246,14 @@ function App() {
         {screen === 'flokkar' && (
           <ReactionTypesScreen
             onComplete={(correct, total) => recordRun('flokkar', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'glosin' && (
+          <GlosinScreen
+            round={progress.glosinRounds ?? 0}
+            onComplete={(correct, total) => recordRun('glosin', correct, total)}
             onBack={backToMenu}
           />
         )}

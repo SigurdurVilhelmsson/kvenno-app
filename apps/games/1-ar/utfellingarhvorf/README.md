@@ -1,7 +1,7 @@
 # Útfellingarhvörf
 
-**Status: complete and registered.** Four phases, 103 tests of its own, in `build-games.mjs`, on the
-hub, and in the Y1 `Námsleiðin` chain between Stilla efnajöfnur and Takmarkandi.
+**Status: complete and registered.** Four phases, a particle view and a practice, 188 tests of its
+own, in `build-games.mjs`, on the hub, and in the Y1 `Námsleiðin` chain.
 
 Phase 5 of the games roadmap. The third of the four confirmed curriculum gaps to close, after
 Sýrufastinn (Ka/Kb) and Reynsluformúlur (empirical formula). This one closes **three** absences at
@@ -134,10 +134,16 @@ to mean electrolyte, not that the word is wrong.
 src/data/ions.ts               ions, charges, and the school's solubility table
 src/engine/precipitation.ts    formulas, verdicts, balancing, the three equations
 src/data/problems.ts           17 scenarios as ion pairs; 24 drill compounds
-src/components/                NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
-                               ReactionTypesScreen
+src/data/kanna.ts              Kanna's five predictions, every outcome derived from the engine
+src/data/reglublad.ts          Skilja's rule sheet: the bench's salts by rule, and the rule they fit
+src/data/glosin.ts             Hvað er í glösunum?: three puzzles, every test's outcome derived
+src/components/                NaermyndScreen, KannaScreen (the predictions, then KannaBench, the
+                               pouring; KannaViews draws both), SkiljaScreen (Reglublad, its
+                               table page, then SkiljaLadder, the three equations), AefaScreen,
+                               BeitaScreen, GlosinScreen, ReactionTypesScreen
 src/__tests__/                 the engine, the data, the graders, and the screens played through
 src/__tests__/beita-play.ts    how the tests play a Beita scenario, through the options and buttons
+src/__tests__/reglublad-play.ts  how the tests write a rule and walk the rule sheet
 ```
 
 The engine is exercised over **every** soluble pairing in the pool, not just the shipped scenarios —
@@ -151,12 +157,15 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 `packages/shared/i18n/__tests__/ux-standard.test.ts`. The chemistry, the data and the engine were
 not touched; what changed is the frame round them.
 
-- **The menu is one sentence and six `MenuCard`s**: Nærmynd, the four phases and the practice
-  `Hvers konar hvarf?`. The site `Header` is on the menu only. Every section screen opens with
+- **The menu is one sentence and seven `MenuCard`s**: Nærmynd, the four phases and the two
+  practices, `Hvað er í glösunum?` (since 2026-12-23, below) and `Hvers konar hvarf?`. The site
+  `Header` is on the menu only. Every section screen opens with
   `SectionBar`. The overview paragraph and the "Þú lærir" list left the menu; the "Lykilskref" box
   is on Beita's opening page.
-- **Kanna** pours with a `LabAction` (`Helltu saman`) and ends in `Áfram`. **Skilja** climbs its
-  ladder with `Áfram` and ends in `Byrja`. **Nærmynd** has grey scene chips, a grey `Fyrra skref`
+- **Kanna** opens on five predictions (the shared `PredictionStep`, since 2026-12-23, below), then
+  pours with a `LabAction` (`Helltu saman`) and ends in `Áfram`. **Skilja** opens on the
+  rule sheet (since 2026-12-23, below), then climbs its ladder with `Áfram` and ends in `Byrja`.
+  **Nærmynd** has grey scene chips, a grey `Fyrra skref`
   and an orange `Áfram`, and its last scene says `Til baka í valmynd`.
 - **Æfa is a counted run of ten compounds** on `usePracticeRun` and `PracticeActions`, ending in
   `ResultScreen`. A wrong first try says which of the two answers to look at again and never the
@@ -180,6 +189,172 @@ not touched; what changed is the frame round them.
 
 Wording drafted and choices made on the way: `docs/REVIEW-QUEUE.md` C34.
 
+## Kanna opens on predictions (2026-12-23)
+
+Kanna let a student pour and look. It now asks first: five glasses are called before they are
+poured, and the free pouring of the seventeen pairs comes after them, as step 6 of 6 in the
+`SectionBar`. Nothing is counted and the menu says `Lokið` whatever was picked.
+
+The five build one idea, that **a precipitate is a new pairing of the ions in the glass**, and each
+after the first can be reasoned from the ones before it (`src/data/kanna.ts`):
+
+1. AgNO₃ + NaCl: two clear solutions give a solid. The solid is not named yet.
+2. Which two of the four ions made it? The answer shows all four pairings and what each does in
+   water: the two the bottles held were dissolved, and of the two new ones only AgCl is not.
+3. AgNO₃ + KCl: the same solid again, with another ion beside the chloride.
+4. NaCl + KNO₃: nothing, since both new pairs have been seen dissolved.
+5. Pb(NO₃)₂ + KI: KNO₃ can be ruled out, but whether lead and iodide hold together cannot be told
+   from the glasses so far. The explanation says so, and that is what Skilja's table is for.
+
+**Every outcome, option and explanation is derived** from `react()` and `solubility()`, so a
+prediction cannot disagree with the bench after it or with Æfa's grading. The one stored fact per
+glass is its solid's colour, named in words (`Hvítt`, `Gult`), since the beaker has three states.
+`kanna.test.ts` holds the chemistry as facts (AgCl, PbI₂), that each outcome is among its options,
+and that what an explanation says was seen earlier really was on screen earlier; reordering the
+glasses fails it. `kanna-screen.test.tsx` plays the section through its buttons.
+
+No rule is named: the words are `botnfall`, `fast efni`, `tær lausn`, `leysist upp`. The third
+glass, AgNO₃ + KCl, is not among the bench's seventeen pairs; the other three are, and a test holds
+them to the same reactions.
+
+The pouring bench is `KannaBench`, the old `KannaScreen` without a bar of its own. Its words, its
+gate (one glass of each kind poured before `Áfram`) and its phone layout are unchanged.
+
+## Skilja opens on the rule sheet (2026-12-23)
+
+Skilja used to show the three equations with the book's solubility table folded under them, so a
+student met the rules as a list to learn. It now opens on **Reglublaðið**: the salts the bench's
+seventeen glasses showed, sorted by the book's rules, and the student writes the rule each group
+follows before the book's table is shown. Then comes the table page, then the three equations as
+before. One bar counts all nine pages. Nothing is counted and the menu says `Lokið`.
+
+**The evidence is read off the scenarios** (`src/data/reglublad.ts`). Every reactant of a glass
+dissolved, since it was a clear solution; each of the two new pairings either precipitated or stayed
+dissolved. That is 40 salts. A salt is listed with every group one of its ions puts it in: Na₂CO₃
+is a group-1 salt and a carbonate, and it is what makes Na⁺ the carbonates' exception.
+
+**A rule is a word and its exceptions**: `leysanleg` or `óleysanleg`, and the partner ions it does
+not hold with. The right rule is the one that accounts for every salt of the group with the fewest
+exceptions, worked out from the salts and never stored. Five of the book's seven rows come out of
+the bench with one right answer, and they are the book's:
+
+| Group                                       | Rule the bench gives       |
+| ------------------------------------------- | -------------------------- |
+| Salts with Na⁺, K⁺ or NH₄⁺                  | soluble, no exception      |
+| Nitrates                                    | soluble, no exception      |
+| Chlorides and iodides                       | soluble, but Ag⁺ and Pb²⁺  |
+| Sulfates                                    | soluble, but Ba²⁺ and Sr²⁺ |
+| Carbonates, chromates, phosphates, sulfides | insoluble, but Na⁺ and K⁺  |
+
+**Fluorides and hydroxides are not asked.** The bench shows one fluoride of each kind and two
+hydroxides of each kind, so either word needs as many exceptions as the other and no rule can be
+written from them. `SHEET` and `OFF_SHEET` are that split, computed. A new scenario that tips one of
+them joins the sheet by itself, and `reglublad.test.ts` then fails where it pins the five.
+
+**A miss does not close the rule.** `Athuga` judges it against every salt of the group (`judge`). A
+rule that calls some salts wrong gets `Rangt` and how many of each list it gets wrong, never which
+salts or ions. A rule that accounts for all of them the long way round (the other word, with every
+partner but the real exceptions listed) is told that turning it round needs fewer. The verdict goes
+when the rule is changed, the row keeps `Athuga`, and there is no `Reyna aftur`: the standard's live
+control (`docs/game-ux-standard.md`, "A control that stays live"). When the rule is right the
+sentence the student built stands as the rule, and `Næsta` opens the next group.
+
+**The table page sets the student's five sentences beside the book's seven rows**, and says which
+of the book's rows reach further than the bench did (`bookSaysMore`: bromide, Hg₂²⁺, Ca²⁺ and the
+rest). The two rows the bench leaves open show their salts and why no rule came of them.
+
+The words of a rule are the book's and this game's table's, `leysanleg` and `óleysanleg`. The item
+is laid out by the shared `PracticeFrame`, which is why an item is not remounted between groups: the
+frame reveals and focuses a new item only when its key changes on a mounted frame.
+
+`SkiljaScreen` holds the one `SectionBar` of the three parts (`skiljaBar`, `SKILJA_PAGES`) and hands
+it to each part, which places it at the top of its own frame at the page it is on. So the parts
+cannot disagree on the title, the way back or the count of pages.
+
+**The written sentence carries `transition-none`, and it is needed.** With reduced motion the site
+gives every element a transition of 0,01 ms (`theme.css`), so a box leaving `phone:sr-only` keeps
+that state's margin and border for one frame. The sentence was a line shorter in that frame on a
+360 px phone, the frame measured the page then, and `Næsta` ended 22 px below the screen on the
+last rule. Found by the phone tests in one of two fonts; `reglublad-screen.test.tsx` holds the
+class.
+
+Tests: `reglublad.test.ts` (the evidence, the five rules as facts, the judge from both sides, the
+sentences), `reglublad-screen.test.tsx` (the section played through its controls, the table page,
+Skilja as a whole). Re-entering Skilja plays the sheet again; it keeps no record of its own.
+
+## Hvað er í glösunum? (2026-12-23)
+
+The last thing the Year 1 review advised for this game: the rules put to use on glasses that have
+lost their labels. It is a practice card of its own on the menu, after the four phases, and a bench
+in the terms of `docs/game-ux-standard.md`. Three puzzles, each counted right or wrong, `N af 3
+rétt`.
+
+A puzzle names the solutions that stand in the glasses, one in each, and puts two or three labelled
+solutions on the bench. The student picks a cell of the table (a glass and a labelled solution),
+pours with `Helltu saman`, sees a cloudy sample or a clear one, and says at the end of each row what
+the glass holds. `Athuga` marks the names.
+
+| Puzzle | In the glasses                     | Labelled solutions  | What differs |
+| ------ | ---------------------------------- | ------------------- | ------------ |
+| 1      | NaCl, Na₂CO₃, NaNO₃                | AgNO₃, CaCl₂        | the anion    |
+| 2      | Pb(NO₃)₂, Ba(NO₃)₂, Mg(NO₃)₂, KNO₃ | KI, Na₂SO₄, Na₂CO₃  | the cation   |
+| 3      | Ba(NO₃)₂, MgCl₂, MgSO₄, Na₂SO₄     | BaCl₂, NaOH, Na₂CO₃ | both         |
+
+The third also turns on two pairs that look as if they should be solids and dissolve, both shown
+on Kanna's bench: Ba(OH)₂, the exception in the hydroxide row, so the barium glass stays clear with
+NaOH while both magnesium glasses cloud; and MgSO₄, which stands dissolved in a glass though BaSO₄
+falls out.
+
+**Nothing but the ions is written down** (`src/data/glosin.ts`). What every test gives comes from
+`react()`, so a puzzle cannot disagree with the table the student wrote rules from in Skilja.
+`buildPuzzle` refuses, as the file loads, a puzzle in which two solutions answer every test alike
+and one with a labelled solution that does the same to every glass. Silver is kept away from
+sulfate and hydroxide: the table calls both insoluble, and in a real glass the first often stays
+clear and the second turns brown.
+
+**A test never names the solid.** Until the answer is out a cell shows a cloudy glass or a clear
+one, as a real one would, and the status line says `botnfall myndast` or `ekkert botnfall`. Which
+solid it is, is what the student has to work out.
+
+**Which glass holds what is worked out from how many runs this browser has finished**
+(`arrangement`), with no chance in it: never the listed order, a new one each run, and the same one
+every time for the same run, so a test and a phone path can say what glass B holds. The count is
+`glosinRounds` in the saved progress. The glasses of a run stay put though the count goes up as the
+result opens.
+
+**The two tries, and what each says.** A solution named for two glasses is asked about again and
+uses no try. A first wrong naming hears how many glasses are right and never which; `Reyna aftur`
+opens the bench again with the names and the tests kept, so the student can pour more. Once the
+answer is out (right, or wrong twice) **the table is the answer**: every cell shows what its test
+gives, the ones never poured with a dashed border and the legend `ekki prófað`, each row ends in
+what the glass held with `ekki X` under it where the student said X, and the pouring leaves the
+bench. The verdict lists the solid each labelled solution gives (`solidsByReagent`).
+
+**Tests are counted and never scored.** `Prófanir: n` stands under the table. A right answer is
+told how many tests it used and how many always suffice when each is chosen well:
+`testsThatAlwaysSuffice` searches for it (3, 5 and 5), it is not stored. Testing every glass with
+every labelled solution takes 6, 12 and 12.
+
+**On a laptop the solids stand beside the table**, in the controls' column over `Næsta`, where the
+pouring was. Under the table they made the verdict too tall for a 1366 by 768 screen, whose page is
+657 px high. A row is 40 px under a mouse and 44 px under a finger (`ROW`).
+
+The table's first column is one letter wide on a phone, so its heading `Glas` is left to screen
+readers there: printed, it broke as `Gla` and `s`. A name is chosen in a `<select>`, whose text the
+shared touch rule sets at 16 px, which is why puzzle 3's labelled solution is BaCl₂ and not the
+nitrate: the shorter formula heads a narrow column.
+
+The book's table is folded under the bench (`Leysnireglurnar`), the same list as under Skilja's
+ladder.
+
+Tests: `glosin.test.ts` (the puzzles as facts, every cell against the engine, the two refusals, the
+deal, the judge, the fewest tests), `glosin-screen.test.tsx` (the bench played through its cells,
+selects and buttons, both tries, the settled table, the laptop layout, the run and the menu).
+Forty-four faults were seeded one at a time; three got through and each has a test now. The one
+left changes no result (a shortcut in the search).
+
+Wording, choices and limits: `docs/REVIEW-QUEUE.md` C46.
+
 ## On a phone
 
 Built for 360 × 740 first; from `sm` up every screen keeps its desktop layout. The vertical-scroll
@@ -188,11 +363,28 @@ at 360 × 640 and 390 × 664, with every visible change behind `phone:`, `phone-
 
 - **The menu is the shared `MenuCard`s**, close-set on a phone. Back from a phase, the next one not
   yet done is focused, and on a phone brought into view.
-- **Kanna: after a pick or a pour, the pairs, the beakers and the result share the screen**, so
-  the next pair is a tap away with no scroll. The pairs go three to a row with their formulas
+- **Kanna's predictions fit a portrait phone whole**: the glasses, the question, the options and
+  `Sjá hvað gerist`, and after it the picked option, what happened, why, and `Áfram`. On a phone on
+  its side the options are a short scroll below the glasses (`docs/REVIEW-QUEUE.md` C44).
+- **Kanna's bench: after a pick or a pour, the pairs, the beakers and the result share the
+  screen**, so the next pair is a tap away with no scroll. The pairs go three to a row with their formulas
   stacked (that markup exists only on a phone), and the beakers are smaller. On the SE only the
   beakers and the result fit. On a phone on its side the pairs sit beside the beakers and the
   result. After a pour, focus moves to the result.
+- **Skilja's rule sheet fits a portrait phone whole**: the two lists of salts, the word, the
+  partner ions and `Athuga`, with nothing scrolled, at 360 × 640 and 390 × 664. To make room the
+  controls read as the sentence (`Klóríð og joðíð eru` over the two words, `nema með` over the
+  ions), so the written-out sentence is left to screen readers until the rule is right; then it
+  takes the controls' place over the verdict and `Næsta`. After a miss the verdict, the ions and
+  `Athuga` are on screen, and on the two tallest groups the top of the lists is a short scroll up.
+  On the SE the first and third groups open with `Athuga` a short scroll down. The table page is a
+  page to read.
+- **`Hvað er í glösunum?` fits a portrait phone whole**, at 360 × 640 and 390 × 664: the task, the
+  table, `Helltu saman` and `Athuga` on opening, and after `Athuga` the table, the verdict and its
+  buttons. The legend, the status line and the column headings are closer set there. On the SE the
+  first puzzle opens with `Athuga` 5 px under the fold, and after a verdict on a four-glass puzzle
+  the top of the table is a short scroll up. On a phone on its side the pouring and `Athuga` are a
+  scroll down, and so is the foot of a settled verdict.
 - **Skilja keeps its ladder.** On a phone `Áfram` shows the rung it opened down to the button, and
   focus moves to the rung. The net ionic equation's box under the last rung is teaching, read in
   full, so `Byrja` may be a scroll below it.

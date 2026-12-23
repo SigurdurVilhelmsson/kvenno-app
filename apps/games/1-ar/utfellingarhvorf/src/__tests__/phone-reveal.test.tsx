@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY, revealOnDesktop } from '@shared/utils';
 
+import { throughSheet } from './reglublad-play';
 import App from '../App';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
-import { SkiljaScreen } from '../components/SkiljaScreen';
+import { KannaBench } from '../components/KannaBench';
+import { LADDER_STEPS, SkiljaLadder } from '../components/SkiljaLadder';
+import { skiljaBar } from '../components/SkiljaScreen';
 import { SOLUBILITY_RULES } from '../data/ions';
 import { DRILL_ITEMS, SCENARIOS } from '../data/problems';
 
@@ -189,10 +191,12 @@ describe('the menu and the phases', () => {
     expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
 
     fireEvent.click(screen.getByRole('button', { name: /Skilja/ }));
-    later();
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
-    later();
-    fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    // The rule sheet, the book's table beside it, then the three equations.
+    throughSheet(document.body, later);
+    for (let page = 0; page < LADDER_STEPS; page += 1) {
+      later();
+      fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    }
     later();
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
@@ -210,7 +214,7 @@ describe('Kanna', () => {
   };
 
   it('on a desktop window, a pick brings the beakers and the pour button into view', () => {
-    const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    const { container } = render(<KannaBench onComplete={() => {}} />);
     rects.set(beakers(container), box(900, 988));
     rects.set(pourBox(), box(1000, 1048));
     fireEvent.click(pair());
@@ -220,7 +224,7 @@ describe('Kanna', () => {
   });
 
   it('on a desktop window, a pour brings the result into view, and focus goes to it', () => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<KannaBench onComplete={() => {}} />);
     rects.set(pourBox(), box(900, 1100));
     pour();
 
@@ -229,7 +233,7 @@ describe('Kanna', () => {
   });
 
   it('nothing moves when the result is already on screen', () => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<KannaBench onComplete={() => {}} />);
     fireEvent.click(pair());
     pour();
 
@@ -238,7 +242,7 @@ describe('Kanna', () => {
   });
 
   it('"Helltu saman" takes no press within 400 ms of a new pair, so a double tap cannot pour it', () => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<KannaBench onComplete={() => {}} />);
     later();
     fireEvent.click(pair());
     fireEvent.click(screen.getByRole('button', { name: 'Helltu saman' }));
@@ -250,7 +254,7 @@ describe('Kanna', () => {
 
   it('on a phone, shows the pairs through the result, so the next pair needs no scroll', () => {
     phone = true;
-    const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    const { container } = render(<KannaBench onComplete={() => {}} />);
     rects.set(pair().parentElement!, box(300, 600));
     rects.set(beakers(container), box(612, 700));
     rects.set(pourBox(), box(712, 760));
@@ -262,7 +266,7 @@ describe('Kanna', () => {
 
   it('on a phone, falls back to the beakers and the result when the list does not fit too', () => {
     phone = true;
-    const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    const { container } = render(<KannaBench onComplete={() => {}} />);
     rects.set(pair().parentElement!, box(100, 600));
     rects.set(beakers(container), box(612, 700));
     rects.set(pourBox(), box(712, 1000));
@@ -272,12 +276,14 @@ describe('Kanna', () => {
   });
 });
 
-describe('Skilja', () => {
+describe("Skilja's three equations", () => {
   const next = () => screen.getByRole('button', { name: 'Áfram' });
   const rung = (name: string) => screen.getByRole('group', { name });
+  const ladder = (onComplete: () => void = () => {}) =>
+    render(<SkiljaLadder bar={skiljaBar(() => {})} first={1} onComplete={onComplete} />);
 
   it('on a desktop window, brings the rung it opens into view', () => {
-    render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
+    ladder();
     rects.set(rung('2. Heildarjónajafna'), box(900, 1100));
     later();
     fireEvent.click(next());
@@ -288,7 +294,7 @@ describe('Skilja', () => {
 
   it('on a phone, shows the rung just opened down to the button', () => {
     phone = true;
-    render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
+    ladder();
     rects.set(rung('2. Heildarjónajafna'), box(500, 700));
     rects.set(next().parentElement!, box(800, 860));
     later();
@@ -298,14 +304,14 @@ describe('Skilja', () => {
   });
 
   it('moves focus to the rung just opened', () => {
-    render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
+    ladder();
     later();
     fireEvent.click(next());
     expect(focused()).toBe(rung('2. Heildarjónajafna'));
   });
 
   it('ignores a second press within 400 ms, so a double tap opens one rung', () => {
-    render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
+    ladder();
     later();
     fireEvent.click(next());
     fireEvent.click(next());
@@ -314,7 +320,7 @@ describe('Skilja', () => {
 
   it('"Byrja" is its own button, and ignores a press as it appears', () => {
     const onComplete = vi.fn();
-    render(<SkiljaScreen onComplete={onComplete} onBack={() => {}} />);
+    ladder(onComplete);
     later();
     fireEvent.click(next());
     later();
