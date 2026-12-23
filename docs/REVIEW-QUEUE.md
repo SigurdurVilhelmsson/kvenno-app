@@ -3870,6 +3870,62 @@ answer is told is new, and Claude drafted it: `utils/slips.ts` holds every sente
       either should be tightened further.
 - [ ] **On a phone on its side** a shown answer is a short scroll in Stig 2 and Stig 3.
 
+### C48. Lewis-formúlur: Kanna on measured bonds, and Besta formúlan (2026-12-23)
+
+Two new sections in `2-ar/lewis-structures`, built for the course's weeks on Efnatengi. Both are
+on the one interface (`docs/game-ux-standard.md`). All the Icelandic is Claude's draft. Detail:
+the game's README, "Kanna and Besta formúlan".
+
+- [ ] **Read Kanna's three predictions** (`src/data/tengin.ts`): the set-up, question, options
+      and explanation of each, and the closing sentence. The numbers are the book's (kafli 7,
+      m68741, the table of bond lengths and bond energies): C–C 1,54 Å and 345 kJ/mól, C=C 1,34
+      and 611, C≡C 1,20 and 837, C–O 1,43 and C=O 1,23. The third prediction rests on the
+      book's sentence in m68740, that experiments show all three C–O bonds of the carbonate ion
+      exactly alike.
+- [ ] **Read Besta formúlan's opening page** (`src/components/BestaScreen.tsx`,
+      `src/data/besta.ts`): the four guidelines, in the book's order and numbering (m68740), and
+      the worked example on koldíoxíð's three formulas.
+- [ ] **Read its question and verdict sentences** (`src/data/besta.ts`): „Hér eru þrjár
+      Lewis-formúlur, og í þeim öllum hefur hvert atóm áttund. Reiknaðu formlegu hleðslurnar.
+      Hver þeirra er æskilegust?“; the two first-try sentences („Önnur formúla hefur minni
+      formlegar hleðslur.“, „Önnur formúla hefur jafn stórar hleðslur, en neikvæðu hleðsluna á
+      öðru atómi.“); and the three reasons a formula loses by, each naming its guideline.
+- [ ] **Read the two menu cards** (`src/App.tsx`). Kanna: „Hvað segja mælingar um tengin?“ and
+      „Þrjár spár um lengd og orku tengja og um tengin í karbónatjóninni, áður en vokmyndir koma
+      til sögunnar.“ Besta formúlan: „Þrjár Lewis-formúlur fyrir sama efnið, allar með áttund.
+      Veldu þá æskilegustu út frá formlegri hleðslu.“
+- [ ] **Ruling: the name `Besta formúlan`.** The book says a formula is „æskilegri“ or
+      „líklegust“, never „best“. The card could be `Æskilegasta formúlan` instead; the question
+      itself already asks „Hver þeirra er æskilegust?“.
+- [ ] **Ruling: where Kanna stands.** It is the third card, just before Stig 3, because its
+      last answer (the carbonate ion's three bonds are alike) is why Stig 3's vokmyndir are
+      needed. Every other game's Kanna is the first card. It could move to the top, where its
+      first two predictions (shorter and stronger bonds) fit as well.
+- [ ] **Ruling: the charges are held back until the last verdict.** A first wrong try is told
+      only the charges of the formula it chose and that another formula does better, so the
+      student still has to work out the other two. The other way is to print every charge with
+      the first verdict, which gives the answer away.
+- [ ] **Ruling: the four species.** SCN⁻ is the book's own example and N₂O its own exercise;
+      NO₂⁻ and ClNO are added, each with an atom order that is wrong (N=O–O, Cl–O=N). N₂O is the
+      one question that turns on guideline 4: N≡N–O and N=N=O carry charges of the same size,
+      and the negative one is on súrefni only in the first. No question turns on guideline 3,
+      which three atoms in a row cannot decide; it is printed with the others and not applied.
+- [ ] **Ruling: no measured bond length for the carbonate ion.** The book gives none, so Kanna
+      shows only what the Lewis formula would predict (1,23 Å, 1,43 Å, 1,43 Å) beside the
+      sentence that all three are measured alike. A measured value from a source you accept
+      would make the point with a number.
+- [ ] **Word: `tengjaorka`.** Your 2026-11-15 ruling, used here although this table's heading
+      in the book says `tengisorka`. `Tengilengd` is the book's glossary word.
+- [ ] **Hand check on a phone:** play Besta formúlan by touch; the three drawings and `Athuga`
+      should be on screen together, and the charges should appear only with the last verdict.
+- [ ] **Hand check with a screen reader:** each formula is read as its line formula and the
+      lone pairs on each atom („N=C=S. Stök rafeindapör: N 2, C 0, S 2.“), and after the last
+      verdict the charges are read with it.
+- **Known limits, all on a stretch size.** On a phone on its side (740 by 340) both sections
+  need a scroll to reach `Sjá hvað gerist` or `Athuga`, as every Kanna and every tall item does.
+  On a laptop the folded guidelines card runs below the screen after a verdict; the verdict and
+  `Næsta` stay on screen. The phone checks hold everything else (`e2e/mobile-game-screens.ts`).
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

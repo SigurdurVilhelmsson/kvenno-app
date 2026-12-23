@@ -40,6 +40,49 @@ The platform's no-running-score rule took this game as its template: `CLAUDE.md`
 (commit `a01736c`) as what a new game copies, `levelNCorrect` / `levelNTotal` beside the old
 `levelNCompleted`. `resultLabel` is now the shared one from `@shared/components`.
 
+## Kanna and Besta formúlan (2026-12-23)
+
+Two sections beside the levels, each with its own menu card and `SectionBar`, built for the course's
+weeks on Efnatengi (16 March to 10 April; chapter 7 of the Icelandic book). Neither is a level: they
+are not part of `N af 3 stigum lokið`, and their progress is `kannaCompleted`, `bestaCorrect` and
+`bestaTotal` (the best run is kept). The menu's order is Stig 1, Stig 2, Kanna, Stig 3, Besta
+formúlan.
+
+- **Kanna** (`components/TenginScreen.tsx`, data in `data/tengin.ts`, pictures in
+  `components/TenginViews.tsx`) is three predictions on the shared `PredictionStep`, never counted,
+  ending `Lokið`. Which C–C bond is shortest; where the C=C bond energy falls beside the single
+  bond's and twice it; and what measurements show of the three bonds in the carbonate ion, whose
+  Lewis formula has one double bond and two single ones. It stands just before Stig 3 because its
+  last answer (all three bonds are alike) is the reason Stig 3's vokmyndir are needed. **The numbers
+  are the book's**, chapter 7, m68741, the table of bond lengths and bond energies: C–C 1,54 Å and
+  345 kJ/mól, C=C 1,34 and 611, C≡C 1,20 and 837, C–O 1,43, C=O 1,23. Each outcome is derived from
+  the table (`outcome`, `energyBand`); the carbonate outcome is the book's sentence in m68740, that
+  experiments show all three C–O bonds exactly alike. **No measured length is printed for the
+  carbonate ion**, since the book gives none, and `tengin.test.ts` holds that. The word is
+  `tengjaorka`, Siggi's 2026-11-15 ruling, though this table's heading in the book says
+  `tengisorka`.
+- **Besta formúlan** (`components/BestaScreen.tsx`, data in `data/besta.ts`) is a practice of four
+  questions, `N af 4 rétt`. Each shows three drawn Lewis formulas for one species, every atom with
+  its octet, and asks which is preferred: SCN⁻, N₂O, NO₂⁻ and ClNO. It opens on a worked example,
+  the book's three formulas for koldíoxíð with the four guidelines (m68740, numbered as the book
+  numbers them), ending `Byrja`. **Formal charge is all that tells the formulas apart, so the
+  charges are the answer:** they are drawn, and listed beside each formula, only with the last
+  verdict. A first wrong try is told the charges of the formula chosen and how it falls short
+  (`firstMiss`), never which formula is preferred; a right answer and a second wrong try get the
+  whole comparison (`comparison`), with the guideline each other formula loses by. The formulas are
+  shuffled per question and again on `Æfa aftur`.
+- **Nothing about a formula is typed in.** `utils/formalCharge.ts` computes every charge from the
+  drawing (`chargeLines`, shared with Stig 3's worked example), and `preferred` ranks the three by
+  the book's guidelines: all zero (1), the smallest charges (2), then the negative charge on the
+  more electronegative atom (4). Guideline 3 never decides between formulas of three atoms and is
+  shown but not applied. `besta-data.test.ts` holds each question to have one preferred formula,
+  every candidate to have all its octets and the species' electron count, and the preferred one to
+  be listed first in the data and never first on screen by rule. An atom with no electronegativity
+  in the table makes the comparison refuse rather than guess.
+- **Layout.** On a laptop the formulas stand beside the action row, the verdict and the folded
+  guidelines (`useIsWide`), so nothing scrolls before a verdict at 1366 by 657. On a phone the
+  guidelines are a `PhoneDisclosure` under the card.
+
 ## What matters before touching it
 
 **One interface with every other game (`docs/game-ux-standard.md`, 2026-12-22).**
@@ -178,6 +221,12 @@ src/components/Level3.tsx            Stig 3: worked example, 8 questions, shuffl
 src/components/LewisDrawingCanvas.tsx  the Stig 2 board, its diagnosis and "Sýna lausn"
 src/components/LewisGuidedMode.tsx   the step-by-step walkthrough Stig 2 opens on
 src/components/FormalChargeExample.tsx  the worked example Stig 3 opens on
+src/components/TenginScreen.tsx      Kanna: three predictions on measured bonds
+src/components/TenginViews.tsx       Kanna's pictures: lengths, energies, the carbonate ion
+src/components/BestaScreen.tsx       Besta formúlan: worked example, four questions
+src/data/tengin.ts                   the book's bond table and Kanna's three predictions
+src/data/besta.ts                    the four species, their candidates, the guidelines
+src/utils/formalCharge.ts            formal charges from a drawing; ranking by the guidelines
 src/components/LewisStructure.tsx    the one pen: bonds, symbols, dots, charge badges
 src/utils/lewisLayout.ts             the one geometry every structure is drawn from
 src/utils/lonePairs.ts               where central lone pairs sit; pairCount
@@ -191,7 +240,8 @@ src/__tests__/                       second-try, slips, level1-data, level3-data
                                      lewis-layout, lone-pair-drawing, lewis-diagnosis,
                                      teach-before-test, level1-grading, option-order,
                                      guided-mode, hint-focus, phone-play, icelandic-text,
-                                     lewisConverter
+                                     lewisConverter, tengin, tengin-screen, besta-data,
+                                     besta-screen, sections-host
 src/__tests__/next-guard-clock.ts, playthrough.tsx   test helpers
 ```
 
@@ -204,6 +254,9 @@ DOM environment.
 - **Rulings and wording for Siggi** from the move onto the one interface are in
   `docs/REVIEW-QUEUE.md` C35, under Lewis-formúlur: the board checked any number of times,
   Stig 3's hints, the sentences drafted for wrong tries.
+- **Kanna and Besta formúlan** wait on Siggi in `docs/REVIEW-QUEUE.md` C48: all their Icelandic,
+  where Kanna stands on the menu, and the name `Besta formúlan`. On a phone on its side both
+  sections need a scroll to the action, as every Kanna does.
 - **Hand checks** in `docs/REVIEW-QUEUE.md` B: whether a screen reader announces Stig 2's
   wrong-drawing note twice, and Siggi playing the game on a phone.
 - **The no-WebGL panel's wording** (`Þrívíddarsýn er ekki tiltæk`), shared by all three 3D games,
