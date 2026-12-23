@@ -143,7 +143,9 @@ or a mode this section replaced, this section is the current one.
   `App.tsx` was 1 600 lines holding every mode; it is a switch now, and each section is a file.
 - **A level is the shared practice loop**, and the mode's old name, Æfingarhamur, is gone from the
   screen: the bar says `Stig 1: Auðvelt`. The answer has two parts, ΔG° typed and one of three
-  radios (`Sjálfgengt`, `Jafnvægi`, `Ekki sjálfgengt`) on the shared `OptionList`. A wrong first `Athuga` says which part is
+  radios (`Sjálfgengt`, `Jafnvægi`, `Ekki sjálfgengt`) on the shared `OptionList`, each centred by a
+  class on its label (one handed to the option loses to the shared part's own left alignment, and
+  on a phone the words sat 3 px left of centre until 2026-12-23). A wrong first `Athuga` says which part is
   off and never either answer: for a wrong verdict the rule for reading the sign of ΔG°
   (`SIGN_RULE`); for a wrong ΔG° the mistake the number is, where it is one of four
   (`src/utils/slips.ts`: ΔS° left in J, T in °C, TΔS° added, the sign), and otherwise the method.

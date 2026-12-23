@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   FeedbackPanel,
+  OptionList,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -60,16 +61,24 @@ const ITEMS: Item[] = [
   ...FRACTIONAL_PROBLEMS.map((problem) => ({ kind: 'fractional' as const, problem })),
 ];
 
+// Each answer is centred on the label itself. The shared option sets its own text to the
+// left, and a centring class handed to it through `optionClassName` loses to that one in
+// the stylesheet, so the words would sit at the left edge of the button.
 const YES = (
-  <>
+  <span className="block text-center">
     Já, <span className="whitespace-nowrap">Q &gt; Ksp</span>
-  </>
+  </span>
 );
 const NO = (
-  <>
+  <span className="block text-center">
     Nei, <span className="whitespace-nowrap">Q &lt; Ksp</span>
-  </>
+  </span>
 );
+/** The two answers to a mixing item, as the shared option list takes them. */
+const YES_NO = [
+  { id: 'true', label: YES },
+  { id: 'false', label: NO },
+];
 
 /** How to work an order out, for a first wrong try at one. It does not give the order. */
 const orderMethod = (ion: string) =>
@@ -221,30 +230,16 @@ function BeitaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                 )}
                 {/* Each relation is held whole, so a narrow option breaks after
                     "Já," or "Nei," and never between Q and Ksp. */}
-                <div
-                  ref={controlRef}
-                  role="radiogroup"
-                  aria-label="Myndast botnfall?"
-                  className="flex gap-3"
-                >
-                  {[true, false].map((option) => (
-                    <button
-                      key={String(option)}
-                      type="button"
-                      role="radio"
-                      aria-checked={guess === option}
-                      disabled={run.answered}
-                      onClick={() => setGuess(option)}
-                      className={`game-btn min-h-11 flex-1 rounded-lg border-2 px-3 py-3 font-semibold transition-colors disabled:cursor-not-allowed sm:px-4 ${
-                        guess === option
-                          ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-                          : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
-                      }`}
-                    >
-                      {option ? YES : NO}
-                    </button>
-                  ))}
-                </div>
+                <OptionList
+                  groupRef={controlRef}
+                  label="Myndast botnfall?"
+                  options={YES_NO}
+                  selected={guess === null ? null : String(guess)}
+                  onSelect={(id) => setGuess(id === 'true')}
+                  disabled={run.answered}
+                  className="grid-cols-2 gap-3"
+                  optionClassName="game-btn"
+                />
               </div>
             ) : (
               <div

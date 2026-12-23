@@ -138,6 +138,21 @@ describe('a first wrong try', () => {
   });
 });
 
+describe('The three verdicts', () => {
+  it('are centred each on its own label, not through the option', () => {
+    // The shared option sets its own text to the left, and in the stylesheet that rule comes
+    // after the centring one, so a centring class on the option itself does nothing. A browser
+    // check (the desktop comparison of PR 260) found the words at the left edge that way.
+    const { container } = openProblem(H2O2);
+    const radios = within(container).getAllByRole('radio');
+    expect(radios).toHaveLength(3);
+    for (const one of radios) {
+      expect(one.className).not.toMatch(/\btext-center\b/);
+      expect(one.querySelector('.text-center')?.textContent).toBe(one.textContent);
+    }
+  });
+});
+
 describe('Reyna aftur', () => {
   it('keeps a right ΔG° locked and asks for the verdict again', () => {
     const { container } = openProblem(H2O2);

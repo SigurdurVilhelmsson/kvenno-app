@@ -24,6 +24,7 @@ import {
   ActionButton,
   EntryAlert,
   HintButton,
+  OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -429,34 +430,29 @@ function StepRun({
   const pair = phone && step.kind === 'fields' && step.fields.length === 2;
   const control =
     step.kind === 'choice' ? (
-      <div
-        ref={controlRef}
-        role="radiogroup"
-        aria-label={step.legend}
-        className="mb-4 grid grid-cols-3 gap-3 phone:mb-3 phone:gap-2"
-      >
-        {step.options.map((option) => {
-          const chosen = choice === option.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={chosen}
-              disabled={closed}
-              onClick={() => setChoice(option.id)}
-              className={`min-h-11 rounded-lg border-2 px-2 py-2 text-center transition-colors disabled:cursor-not-allowed ${
-                chosen
-                  ? 'border-kvenno-orange bg-orange-50 font-semibold text-warm-900'
-                  : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
-              }`}
-            >
-              <span className="block font-semibold">{option.label}</span>
-              <span className="block whitespace-nowrap text-xs text-warm-600">{option.note}</span>
-            </button>
-          );
-        })}
-      </div>
+      <OptionList
+        groupRef={controlRef}
+        label={step.legend}
+        options={step.options.map((option) => ({
+          id: option.id,
+          // Centred on the label itself. The shared option sets its own text to the
+          // left, and a centring class handed to it through `optionClassName` loses to
+          // that one in the stylesheet, so the words would sit at the left edge.
+          label: (
+            <span className="block text-center">
+              <span className="block">{option.label}</span>
+              <span className="block whitespace-nowrap text-xs font-normal text-warm-600">
+                {option.note}
+              </span>
+            </span>
+          ),
+        }))}
+        selected={choice}
+        onSelect={setChoice}
+        disabled={closed}
+        className="mb-4 grid-cols-3 gap-3 phone:mb-3 phone:gap-2"
+        optionClassName="phone:px-2"
+      />
     ) : (
       // Two fields stand side by side on a phone, each under its label: the
       // numbers they are typed from then stay on screen above a soft keyboard.
