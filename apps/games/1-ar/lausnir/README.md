@@ -10,8 +10,9 @@ solute becomes when it dissolves and whether the solution conducts.
 
 ## Structure
 
-Five menu cards, none gated: Nærmynd and four levels. Stig 1–3 are the original concept →
-prediction → calculation progression; Stig 0 was added on 2026-09-20.
+Six menu cards, none gated: Nærmynd, four levels and the bench Lausnabekkurinn (2026-12-23, its
+own section below). Stig 1–3 are the original concept → prediction → calculation progression;
+Stig 0 was added on 2026-09-20.
 
 | Stig | Menu name     | What it asks                                                                              |
 | ---- | ------------- | ----------------------------------------------------------------------------------------- |
@@ -26,7 +27,8 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 `packages/shared/i18n/__tests__/ux-standard.test.ts`. The chemistry, the numbers and the grading
 did not change; what did:
 
-- **The menu** is the site header, one sentence, five `MenuCard`s, `Af hverju lausnir?`, the
+- **The menu** is the site header, one sentence, the `MenuCard`s (five then, six with
+  Lausnabekkurinn), `Af hverju lausnir?`, the
   Námsleiðin and chapter lines, `Fleiri leikir` and the reset link. The "how it works" box, the
   progress tile, the formula list and the closing "Til hamingju" screen are gone. Each card shows
   its own result: `N af M rétt` for Stig 0, 2 and 3 (the best run; a count out of another total is
@@ -134,6 +136,69 @@ true ionisation is 0,27 of one, so one pair is drawn with a dashed ring and a no
 value, the template's rule 3. `naermynd.test.tsx` holds the counts and the bulbs. Wording drafted
 by Claude, review item C23.
 
+## Lausnabekkurinn (2026-12-23)
+
+The `Tilraun` card, last on the menu, is the class lab _Blöndun lausna og fellingarhvarf_
+(EFNA2MH03, spring) as a bench (`components/Lausnabekkur.tsx`, on the shared `LabBench`). It is
+for practising before the lab, with the worksheet's salts, tools and numbers. It is not a level:
+it is never marked done, and its card keeps the best run (`lausnabekkurCorrect`,
+`lausnabekkurTotal`).
+
+The group picks its worksheet on the opening page: A, which makes up 100 mL of 0,1 M CuCl₂ and
+dilutes it to 250 mL of 0,01 M, or B, 100 mL of 0,1 M Fe(NO₃)₃ diluted to 250 mL of 0,008 M. Then
+nine steps: eight graded items (`N af 8 rétt`) and one prediction that is not counted.
+
+- **Lausn 1:** the molar mass of the salt in the jar (170,48 or 404,02 g/mól), the grams to
+  weigh (1,70 or 4,04 g),
+  three acts at the bench (`Vigta saltið`, `Leysa saltið upp`, `Bæta vatni við`), where the
+  curved surface must stand at the mark, and why the flask is filled to the mark and not with
+  100 mL of water.
+- **Lausn 2:** a prediction of what the added water does to the mól of salt, the volume to take
+  from lausn 1 by the worksheet's `M₁ × V₁ = M₂ × V₂` (25 or 20 mL), which tool measures it, three
+  acts (`Taka lausn 1 með pípettunni`, `Tæma pípettuna í flöskuna`, `Fylla að strikinu`), the
+  molarity of the anion in lausn 2 (0,02 M Cl⁻ or 0,024 M NO₃⁻), and what to do after filling
+  past the mark.
+
+The Mæliblað is one `LabRecord` of six lines and one column, `Skráð`. A line is written once it
+is the group's: a typed line when its item is settled, a volume when its flask has been filled.
+The result screen links to Útfellingarhvörf for the worksheet's last part, the teacher's
+precipitation of KI with Pb(NO₃)₂.
+
+- **Every number is derived** (`utils/lausnabekkur.ts`): the formulas, the formula of the salt
+  weighed (`weighed`) and the worksheets' four figures each are all that is typed in (`SHEETS`). The
+  molar mass is summed from `ATOMIC_MASSES` as the bench prints them, which is why Fe(NO₃)₃·9H₂O is
+  404,02 and not the 403,99 of unrounded masses; the tolerance takes both, and 404,00.
+  `parseFormula` in `@shared/utils` reads brackets since this bench, for `Fe(NO₃)₃`, and the dot of
+  a hydrate since the salts became hydrates.
+- **Grading** (`data/lausnabekkur.ts`). A molar mass is right within 0,25 %, the grams within
+  0,5 %, and the volume and the ion's molarity within 0,5 %, each tested from both sides. An
+  entry that is no number, or rounded too far to mark (`170` for the molar mass), is asked for
+  again under the field and uses no try. A typed answer stays for the second try, and an Enter
+  within 400 ms of `Reyna aftur` is dropped (`useArmedSince`).
+- **A first wrong try says what to look at**, never the answer: each wrong option carries its own
+  line (`look`), and a typed slip is named where it can be told (a small number or a bracket left
+  out of the sum, the crystal water left out or counted once, the mass of a whole mól, the comma a
+  place off, the two volumes swapped, the salt's molarity given for the ion's).
+- **The flask is the shared `FlaskView`** (`Practice/LabTools.tsx`), which Málmabekkurinn in
+  `2-ar/redox-reactions` uses too. Its `hals` stage, the surface in the neck short of the mark,
+  is what the question about the mark is asked over. The three necks in that item's options are
+  the bench's own (`NeckView`).
+- **The words are the worksheet's** where it has one: `strikið` for the mark, `afjónað vatn`,
+  `dropateljari`, `pípetta` and `belgur`. The curved surface is called `skálin` in the question
+  and named `bjúgflötur`, the glossary's word, in the answer. The worksheet calls its last part
+  `fellingarhvarf`; the bench says `útfellingarhvarfið`, the governed term.
+- **The salts are weighed as the hydrates** (Siggi, 2026-12-23): CuCl₂·2H₂O and Fe(NO₃)₃·9H₂O. The
+  solutions and the ions are still written as the worksheets write them, and the first task says the
+  jar's salt carries crystal water. A whole number within 1 of the dry molar mass is taken as the
+  water left out and is not asked again. The opening page still shows the worksheet's formula
+  (`docs/REVIEW-QUEUE.md` C49).
+- **Fit.** Measured in CI's font with wrong answers first, both worksheets: every step shows its
+  prompt, its control and its way on without a scroll at 360×640, 390×664, 375×548, 1366×657 and
+  1440×789. The bar's title is set a little closer on a phone, since `Lausnabekkurinn` was 2 px
+  too wide for one line at 360 px. On a phone on its side the items need a scroll.
+- **Tests:** `lausnabekkur.test.ts` (the numbers, the grading from both sides, the wording's
+  rules) and `lausnabekkur-screen.test.tsx` (the run, the acts, focus, asking again, the record).
+
 ## What matters before touching it
 
 **Stig 3 generates only physically possible, physically doable problems.**
@@ -190,21 +255,26 @@ src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
 src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
 src/components/Level3.tsx                    Stig 3, 11 problems pre-generated per run
 src/components/NaermyndElectrolytes.tsx      Nærmynd
+src/components/Lausnabekkur.tsx              Lausnabekkurinn, the class lab as a bench
+src/components/LausnabekkurViews.tsx         its neck, pipette, facts box and worksheet picker
 src/components/Beaker.tsx                    Stig 1 beaker
 src/components/StoichiometryVisualization.tsx  Stig 2 concentration before/after
 src/components/TemperatureSolubility.tsx     SOLUBILITY_DATA, curves, Stig 2 temperature visuals
 src/components/FormulaCard.tsx, StepBySolution.tsx  Stig 3 reference and worked solution
 src/data/chemicals.ts                        20 chemicals: molar mass, form, maxMolarity
 src/data/electrolytes.ts                     Stig 0 solutes and classOf
+src/data/lausnabekkur.ts                     the bench's wording, items and grading
 src/utils/problem-generator.ts               Stig 3 generators
 src/utils/validation.ts                      input parsing and the 2 % check
+src/utils/lausnabekkur.ts                    the bench's numbers, from the two worksheets
 src/types.ts
 src/__tests__/                               electrolytes, weighable-substances, problem-generator,
                                              solubility-data, cooling-scenarios,
                                              level2-no-answer-leak, level2-results,
                                              level-results, stig3-grading, app-progress,
                                              phone-scroll, naermynd, concentration-definition,
-                                             icelandic-text, decimal-comma, utils
+                                             icelandic-text, decimal-comma, utils,
+                                             lausnabekkur, lausnabekkur-screen
 HARVEST.md                                   the 2026-08-27 saturation harvest
 LEVEL1_README.md                             April prototype notes; stale, see below
 ```
@@ -238,8 +308,8 @@ test needs the root config's DOM environment.
   which the six-point arrays do not allow yet.
 - **Molar masses are typed twice** in `data/chemicals.ts` (`molarMass` and `molarMassDisplay`), most
   rounded to whole numbers, so NaCl is 58,5 here and 58,44 in Mólhugtakið. Every rounded value is
-  inside Stig 3's 2 % tolerance. Weighing them with `packages/shared/utils/formula.ts` needs it to
-  read parentheses first (`Ca(OH)₂`).
+  inside Stig 3's 2 % tolerance. `packages/shared/utils/formula.ts` reads brackets since
+  2026-12-23 (`Ca(OH)₂`), so they could be weighed there; Lausnabekkurinn already is.
 - **i18n.** The menu uses `t()` with `en` and `pl` blocks while every level is hardcoded
   Icelandic. That split sits inside the platform-wide undecided `useGameI18n` question (see
   `CLAUDE.md`) rather than answering it. The strings of the removed menu blocks left `i18n.ts` on

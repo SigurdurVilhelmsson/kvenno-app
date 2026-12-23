@@ -236,7 +236,8 @@ the student fills in is one row: the quantity's name, the field, the unit. The l
 quantity alone.
 
 The row is `LabField`. A balance is the shared `BalanceView` (`Practice/LabTools.tsx`), so every
-bench weighs on the same one; a tool a second bench needs moves there too. A bench that weighs
+bench weighs on the same one; a tool a second bench needs moves there too, as the mæliflaska did
+(`FlaskView`, with a stage for each point of making up a solution). A bench that weighs
 something of its own (screws, a heap of carbon) draws it and passes it as `load`. A bench with two
 records (the worksheet's table and its `Úrvinnsla`) gives the second a `caption`, and each table is
 named by its heading. A record with four or more number columns passes `dense`, which sets it
@@ -344,8 +345,8 @@ to the count.
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                              |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
 | `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
-| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna (five predictions, then the pouring), Skilja (the rule sheet, then the three equations), Æfa, Beita, Hvað er í glösunum? (a bench), Hvers konar hvarf? |
-| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3.                                       |
+| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnabekkurinn (class lab).          |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
 | `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |

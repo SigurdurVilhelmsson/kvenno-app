@@ -250,16 +250,11 @@ function losingPadding(word: string): boolean {
 const optionLoses = (word: string) => OPTION_OWN_CLASS.test(word) || losingPadding(word);
 
 /**
- * Screens that still hand such classes over, each in a pull request open beside this one; a line
- * allows those words in that file and no others, and goes once the screen is moved.
- * Varmafræði spámaður: the Year 3 thread's PR #260 moves them to the label.
- * Takmarkandi hvarfefni: PR #268 brings Stig 1 and Stig 3 with these, to be moved to the props.
+ * Screens that still hand such classes over while a pull request open beside this one moves
+ * them: a line allows those words in that file and no others, and goes once the screen is moved.
+ * Empty since Takmarkandi hvarfefni's Stig 1 and Stig 3 took the props; keep it so.
  */
-const OPTION_CLASS_PENDING: Record<string, string[]> = {
-  '3-ar/thermodynamics-predictor/src/components/GameScreen.tsx': ['justify-center', 'text-center'],
-  '1-ar/takmarkandi/src/components/Level1.tsx': ['p-3'],
-  '1-ar/takmarkandi/src/components/Level3.tsx': ['justify-center', 'p-3', 'text-center', 'text-lg'],
-};
+const OPTION_CLASS_PENDING: Record<string, string[]> = {};
 
 /** What is written after each `optionClassName=` in a file: a string, or a `{…}` expression. */
 function optionClassValues(text: string): { value: string; line: number }[] {

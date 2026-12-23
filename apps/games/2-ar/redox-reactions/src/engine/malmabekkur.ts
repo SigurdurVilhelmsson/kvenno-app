@@ -9,7 +9,7 @@
  */
 import { standardPotential, type Couple } from '@shared/data/electrode-potentials';
 import { ATOMIC_MASSES, type ElementSymbol } from '@shared/data/elements';
-import { molarMassOf, parseFormula } from '@shared/utils';
+import { formulaParts, molarMassOf } from '@shared/utils';
 
 /** The worksheet's row, left to right as it prints it. `[H]` stands for hydrogen. */
 export const SERIES = [
@@ -88,13 +88,23 @@ export function leftOf(a: SeriesEntry, b: SeriesEntry): boolean {
 export type SaltId = 'bacl2' | 'cucl2';
 
 /**
- * The formulas as the worksheet writes them, with no water of crystallisation.
- * Kept in this one place: if the bottle on the shelf is a hydrate, the formula
- * changes here and every mass follows (docs/REVIEW-QUEUE.md).
+ * The salts as the worksheet and the equations write them, and as they are in
+ * the solution: with no water of crystallisation.
  */
 export const SALT_FORMULA: Record<SaltId, string> = {
   bacl2: 'BaCl₂',
   cucl2: 'CuCl₂',
+};
+
+/**
+ * The salts as the jars on the shelf hold them, which is what the balance
+ * weighs: both are dihydrates (Siggi, 2026-12-23; docs/REVIEW-QUEUE.md C43).
+ * Kept in this one place, and every mass follows from it. The crystal water
+ * goes into the solution, so a mole of the hydrate gives a mole of the salt.
+ */
+export const WEIGHED_FORMULA: Record<SaltId, string> = {
+  bacl2: 'BaCl₂·2H₂O',
+  cucl2: 'CuCl₂·2H₂O',
 };
 
 /** The solution of Tilraun 3: 100 mL of 0,1 M. */
@@ -107,17 +117,30 @@ export interface Atom {
   mass: number;
 }
 
-/** The atoms of a salt's formula with their atomic masses, in the formula's order. */
-export function atomsOf(salt: SaltId): Atom[] {
-  return parseFormula(SALT_FORMULA[salt]).map(({ symbol, count }) => ({
-    symbol,
-    count,
-    mass: ATOMIC_MASSES[symbol],
+/** A part of the weighed formula: the salt itself, or its water with the number before it. */
+export interface FormulaPart {
+  formula: string;
+  /** How many of the part one formula unit holds: 1 for the salt, 2 for its water. */
+  times: number;
+  atoms: Atom[];
+}
+
+/** The weighed formula part by part, each atom with its atomic mass, in the formula's order. */
+export function partsOf(salt: SaltId): FormulaPart[] {
+  return formulaParts(WEIGHED_FORMULA[salt]).map(({ formula, times, atoms }) => ({
+    formula,
+    times,
+    atoms: atoms.map(({ symbol, count }) => ({ symbol, count, mass: ATOMIC_MASSES[symbol] })),
   }));
 }
 
-/** g/mól, from the shared atomic masses. */
+/** g/mól of the salt as weighed, from the shared atomic masses. */
 export function molarMass(salt: SaltId): number {
+  return molarMassOf(WEIGHED_FORMULA[salt]);
+}
+
+/** g/mól of the salt without its water: what a student gets who reads the worksheet's formula. */
+export function dryMolarMass(salt: SaltId): number {
   return molarMassOf(SALT_FORMULA[salt]);
 }
 
@@ -126,7 +149,7 @@ export function molesNeeded(): number {
   return (CONCENTRATION * VOLUME_ML) / 1000;
 }
 
-/** Grams to weigh out: m = n · M. */
+/** Grams of the hydrate to weigh out: m = n · M. */
 export function gramsNeeded(salt: SaltId): number {
   return molesNeeded() * molarMass(salt);
 }

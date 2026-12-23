@@ -1139,9 +1139,11 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
       follows from the geometry; no source was checked for the wording.
 - [ ] **What the metals are weighed in.** Tilraun 1's worksheet lists measuring cylinders, a
       balance and a ruler. The bench weighs water in the cylinder and each metal in `ílát`.
-- [ ] **The bench's numbers are made up to be plausible:** water 49,75 g in 50,0 mL, aluminium
-      26,80 g and 10,0 mL, copper 44,31 g and 5,0 mL, lead 56,90 g and 5,0 mL. Say if the class's
-      samples are a different size.
+- [x] **The bench's numbers are made up to be plausible:** water 49,75 g in 50,0 mL, aluminium
+      26,80 g and 10,0 mL, copper 44,31 g and 5,0 mL, lead 56,90 g and 5,0 mL. **Ruled 2026-12-23
+      (Siggi, PR 271): close enough, they stand.**
+- [ ] **Are the class's samples in Mælibekkurinn a different size?** The ruling above did not
+      cover it.
 - [ ] **Worksheet words against the games' words.** The worksheet writes `ml`, the games `mL`. Its
       formula says `uppgefinn eðlismassi` and its table `Skráður eðlismassi`; the bench keeps the
       table's heading and writes `uppgefinn (skráður)` once in the error task.
@@ -1178,10 +1180,11 @@ vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the 
 
 **Rulings**
 
-- [ ] **The readings are invented.** NaOH: 4,10 g in 99,60 g of water, 21,5 °C rising to 29,4 °C.
+- [x] **The readings are invented.** NaOH: 4,10 g in 99,60 g of water, 21,5 °C rising to 29,4 °C.
       NH₄NO₃: 10,02 g in 99,68 g, 21,3 °C falling to 15,9 °C. They come from the accepted values
       less 8 % of the heat, lost to or gained from the room, so the measured values are −40,7 and
-      +23,7 kJ/mól, 8,1 % and 7,7 % short. Say if the class's results usually land elsewhere.
+      +23,7 kJ/mól, 8,1 % and 7,7 % short. **Ruled 2026-12-23 (Siggi, PR 271): close enough, they
+      stand.**
 - [ ] **Worksheet words against the games'.** The worksheet says `mólarleysnivarmi` and
       `hvarfvarmi`; the bench says `upplausnarvermi` (the book's word, on the governed `vermi`)
       and names the worksheet's word once. The worksheet writes `Cs` and `J/g°C`; the bench writes
@@ -3170,13 +3173,13 @@ drafted every word.
 - [ ] **It goes beyond the worksheet.** Tilraun 1 dissolves NaOH and NH₄NO₃ and has no run with
       acid. This is the usual school experiment for the law, added because the course teaches the
       law in the same three weeks. Say if it should go, or if the class should do it too.
-- [ ] **The readings are invented.** Hvarf 2: 103,70 g of solution and 61,90 g of acid, 21,4 °C
+- [x] **The readings are invented.** Hvarf 2: 103,70 g of solution and 61,90 g of acid, 21,4 °C
       rising to 28,4 °C. Hvarf 3: 161,50 g of diluted acid and 4,10 g of NaOH, 21,6 °C rising to
       33,6 °C. They come from table values (−55,83 kJ/mól for H⁺ + OH⁻ → H₂O, from the book's
       formation enthalpies, and the worksheet's −44,27) less the heat an open beaker passes to the
       room: 8 % where the solid dissolves, 4 % where two solutions are mixed. So the measured values
       are −40,7, −53,7 and −92,1 kJ/mól, the sum of the two steps is −94,4, and the direct route is
-      2,4 % short of it. Say if a class's two routes usually land closer or further apart.
+      2,4 % short of it. **Ruled 2026-12-23 (Siggi, PR 271): close enough, they stand.**
 - [ ] **The acid:** 60 mL of 2,0 M, the strength Tilraun 3 of the same course uses, taken as
       1,03 g/mL. It is in excess (0,12 mól against 0,1025 mól of NaOH).
 - [ ] **ΔH is per mole of NaOH on all three**, and hvarf 2 is written as the net ionic equation
@@ -3234,13 +3237,15 @@ every word.
       4 and 5. They give 1/t of 0,00725, 0,0141, 0,0294, 0,0147 and 0,0152 s⁻¹, so doubling
       S₂O₃²⁻ raises 1/t 1,94 and 2,09 times and doubling H⁺ only 1,04 and 1,03 times. Say what a
       class's times usually are, above all for lines 4 and 5.
-- [ ] **The order in H⁺ comes out as zero**, so the law is `hraði = k[S₂O₃²⁻]`. Say if the class is
-      expected to find another order, or if the acid lines should rise more than 4 %.
-- [ ] **k is worked out with the concentration in the table**, the bottle's 0,1 M, as the
+- [x] **The order in H⁺ comes out as zero**, so the law is `hraði = k[S₂O₃²⁻]`. **Ruled
+      2026-12-23 (Siggi, PR 271): kept as built.**
+- [x] **k is worked out with the concentration in the table**, the bottle's 0,1 M, as the
       worksheet's table lists it, and not the 0,05 M in the glass after two 20 mL portions are
-      mixed. With the mixture's concentration every k doubles. Say which the report should use.
-- [ ] **The unit of k prints as M⁻¹s⁻¹**, because 1/t stands for the rate and has no M in it; the
-      worked answer says so. Say if k should carry `s⁻¹` and 1/t be called a rate outright.
+      mixed. With the mixture's concentration every k doubles. **Ruled 2026-12-23 (Siggi, PR 271):
+      kept as built, with one line added saying that the glass holds half of each concentration.**
+      The line stands in the note of the item that asks for k, and its wording is below.
+- [x] **The unit of k prints as M⁻¹s⁻¹**, because 1/t stands for the rate and has no M in it; the
+      worked answer says so. **Ruled 2026-12-23 (Siggi, PR 271): kept as built.**
 - [ ] **The five k are 0,145, 0,141, 0,147, 0,147 and 0,152, mean 0,146**, to three decimals.
 - [ ] **The worksheet's first half is not on the bench:** the grams of Na₂S₂O₃ for solutions 1 and
       2 and the dilutions for 3, 5 and 6. It could be a second card. Say if it should be, and
@@ -3273,6 +3278,9 @@ every word.
 - [ ] **The three findings beside the law item**, such as
       `Tvöfalt hærri styrkur S₂O₃²⁻ gaf um það bil tvöfalt hærra 1/t.`
 - [ ] **The two predictions and their explanations**, and the closing lines on the result screen.
+- [ ] **The note where k is asked for**, with the line Siggi's ruling of 2026-12-23 added:
+      `Hér stendur 1/t fyrir hraðann og styrkurinn er tekinn úr töflunni.` and
+      `Í glasinu er styrkur hvors efnis helmingi lægri, því að 20 mL af hvorri lausn er hellt saman.`
 - [ ] **The line that asks again**:
       `Ég gat ekki lesið töluna. Skrifaðu hana sem tugabrot með kommu, til dæmis 0,025.`, and the
       shared `Svarið þarf að vera stærra en núll.` for a zero.
@@ -3293,26 +3301,35 @@ items and one prediction. Claude drafted every word.
 
 **Rulings**
 
-- [ ] **Is the kopar(II)klóríð on the shelf CuCl₂ or CuCl₂·2H₂O?** The bench takes it as the
-      worksheet writes it, CuCl₂, 134,45 g/mól. The dihydrate is 170,48 g/mól. With it every
-      group's moles of salt change, and group 3's limiting reactant becomes the salt instead of
-      the ál; the other five groups keep theirs. For the dihydrate speaks the worksheet's own
-      sentence that water forms and need not be written in the equation. For CuCl₂ speak the
-      group masses: only with 134,45 do three groups get each limiting reactant, with group 3 as
-      the close case. The jar tells: a brown or yellow-brown powder is CuCl₂, blue-green crystals
-      are the dihydrate. The formula stands in one place in the code (`WEIGHED_SALT`).
+- [x] **Is the kopar(II)klóríð on the shelf CuCl₂ or CuCl₂·2H₂O?** **Ruled 2026-12-23 (Siggi,
+      PR 271): the dihydrate.** The bench weighs CuCl₂·2H₂O, 170,48 g/mól, and says so where the
+      molar masses are asked for. The equation and the mole lines keep CuCl₂, as the worksheet
+      does. Groups 1, 2, 3 and 5 now have the salt as their limiting reactant and groups 4 and 6
+      the ál. The formula stands in one place in the code (`WEIGHED_SALT`).
+- [ ] **Group 3 with the dihydrate.** Its limiting reactant is now the salt, with 0,00147 mól of
+      ál left, so the table no longer gives three groups each limiting reactant. 2,50 g of salt
+      for group 3 would bring that back. The table stays as the worksheet has it until Siggi
+      says; the question is also in the open-questions walk-through.
+- [ ] **What the hydrate changes on the table.** The column is still headed CuCl₂, with a line
+      under the Mæliblað saying that its mass and molar mass are the hydrate's. A salt left over
+      is weighed as the hydrate (`CuCl₂·2H₂O í lokin`). The masses at the end no longer add up
+      to the masses weighed: the crystal water of the salt that reacted is in the solution, and
+      the last answer says so (group 1: 2,57 g of 3,00 g, 0,42 g of water). Say if the water
+      should stand in the table instead.
 - [ ] **The six groups and their masses** are the worksheet's table: 1,00, 0,50, 0,25, 0,50, 1,00
       and 0,25 g of ál against 2,00, 2,00, 2,00, 6,00, 5,00 and 6,00 g of salt. Say if the table
       in use differs.
 - [ ] **The molar masses**, to two decimals from the platform's atomic masses: Al 26,98, Cu 63,55,
-      CuCl₂ 134,45 and AlCl₃ 133,33 g/mól. The student works out the last two and is held to
-      0,25 %, so a sum from a table with one decimal still passes.
+      CuCl₂·2H₂O 170,48 and AlCl₃ 133,33 g/mól. The student works out the last two and is held to
+      0,25 %, so a sum from a table with one decimal still passes. The atomic masses under
+      `Atómmassar` print to four significant figures since the hydrate came in, so hydrogen is
+      1,008 and oxygen 16,00.
 - [ ] **A calculated answer may be 3 % off.** Rounding each line to two figures moves an answer by
       up to 2,8 %; the nearest wrong method is 6,8 % off.
 - [ ] **Moles print with three significant figures and grams with two decimals**; what is left
       of the reactant in excess is a difference and keeps the decimals of the coarser of its two
-      terms (group 3: 0,0149 − 0,0139 = 0,0010). Each line is worked out from the line above as
-      printed, so it can be redone by hand.
+      terms (group 3: 0,00927 − 0,00780 = 0,00147). Each line is worked out from the line above
+      as printed, so it can be redone by hand.
 - [ ] **The row heads follow the worksheet with its square brackets turned into parentheses:**
       `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
       `Mól í lokin (mól)` and `Massi í lok (g)`.
@@ -3321,11 +3338,10 @@ items and one prediction. Claude drafted every word.
       worksheet's word should stand on the bench too.
 - [ ] **The second item asks what settles on the ál**, after the four lab actions, with the glass
       described only by what is seen. Its options are álklóríð, kopar, kopar(II)klóríð and ál.
-- [ ] **The prediction** stands once the limiting reactant is known and before the changes are
+- [x] **The prediction** stands once the limiting reactant is known and before the changes are
       worked out: what the glass looks like next lesson if the reaction runs to its end. It
       takes the solution as colourless when the salt is used up and as lighter blue-green when
-      ál runs out. Say if that is what the class sees, and whether the glass does run to its
-      end by the next lesson.
+      ál runs out. **Ruled 2026-12-23 (Siggi, PR 271): close enough to what the class sees.**
 - [ ] **The mass of AlCl₃ at the end is named `fræðilegar heimtur`** in the last item's note and
       on the result screen, as the worksheet's second question asks for it.
 - [ ] **An entry that cannot be read, or is rounded too far to mark, is asked for again and uses
@@ -3343,13 +3359,28 @@ items and one prediction. Claude drafted every word.
 - [ ] **The four lab actions:** `Vigta kopar(II)klóríðið`, `Leysa upp í vatninu`, `Vigta álið` and
       `Setja álið út í lausnina`.
 - [ ] **The status lines under the bench:** `Vogin er tóm og bikarglasið líka.`,
-      `Vogin sýnir 2,00 g af kopar(II)klóríði.`,
+      `Vogin sýnir 2,00 g af kopar(II)klóríð díhýdrati.`,
       `Kopar(II)klóríðið er uppleyst í 100 mL af vatni. Lausnin er blágræn.`,
       `Vogin sýnir 1,00 g af áli.` and `Rauðbrúnt efni sest á álið og lausnin hitnar.`
 - [ ] **What a screen reader hears for the glass:**
       `Bikarglas með blágrænni lausn. Rauðbrúnt efni sest á álið.`,
       `Bikarglas með ljósblágrænni lausn. Á botninum er aðeins kopar.` and
       `Bikarglas með litlausri lausn. Á botninum er ál, þakið kopar.`
+- [ ] **The hydrate's lines (2026-12-23):** the group table's heading `Massi CuCl₂·2H₂O` and its
+      rows, which read `Hópur 1: 1,00 g ál og 2,00 g kopar(II)klóríð díhýdrat`; the name, which
+      declines its last word only (`díhýdrati`); the note where the molar masses are asked for,
+      `Saltið í krukkunni er með kristalvatni: CuCl₂·2H₂O. Vatnið var vigtað með og telst því með í mólmassanum.`;
+      the line under the Mæliblað,
+      `Saltið var vigtað sem CuCl₂·2H₂O. Massi og mólmassi í dálki CuCl₂ eru því með kristalvatninu.`;
+      the hints
+      `Þetta er mólmassi CuCl₂ án kristalvatnsins. Saltið var vigtað sem CuCl₂·2H₂O, svo vatnssameindirnar teljast með.`,
+      `Talan 2 framan við H₂O segir að vatnssameindirnar séu 2. Mólmassi vatns telst því tvisvar.`,
+      `Saltið var vigtað með kristalvatninu. Deildu massanum með mólmassa CuCl₂·2H₂O af mæliblaðinu.`
+      and
+      `Afgangurinn af saltinu er talinn eins og það var vigtað. Notaðu mólmassa CuCl₂·2H₂O af mæliblaðinu.`;
+      and in the answers
+      `Í hverju móli af CuCl₂·2H₂O er eitt mól af CuCl₂, svo mólfjöldinn er sá sami.` and
+      `Það sem vantar er kristalvatnið úr saltinu sem hvarfaðist.`
 - [ ] **The nine task lines and their notes**, such as
       `Skrifaðu efnajöfnu hvarfsins og stilltu hana.`,
       `Hve mörg mól af hvoru hvarfefni eyðast í hvarfinu?` and
@@ -3500,21 +3531,33 @@ the row of metals. Eleven graded items and two predictions. Claude drafted every
 
 **Rulings**
 
-- [ ] **Are the salts on the shelf BaCl₂ and CuCl₂, or their dihydrates?** The bench takes them
-      as the worksheet writes them: 2,08 g of BaCl₂ and 1,34 g of CuCl₂ for 100 mL of 0,1 M. With
-      BaCl₂·2H₂O it is 2,44 g and with CuCl₂·2H₂O 1,70 g. The same question as in C40 for the
-      copper salt. Each formula stands in one place in the code (`engine/malmabekkur.ts`).
+- [x] **Are the salts on the shelf BaCl₂ and CuCl₂, or their dihydrates?** **Ruled 2026-12-23
+      (Siggi, PR 271): the dihydrates.** The bench weighs 2,44 g of BaCl₂·2H₂O (244,26 g/mól) or
+      1,70 g of CuCl₂·2H₂O (170,48 g/mól) for 100 mL of 0,1 M, and the first item says that the
+      jar holds the salt with its crystal water. The solution is still 0,1 M BaCl₂(aq) or
+      CuCl₂(aq). Each formula stands in one place in the code (`engine/malmabekkur.ts`).
+- [ ] **A whole number within 1 of the molar mass without the water is taken as the water left
+      out**, and uses a try: `208` for the barium salt, `134` or `135` for the copper salt. The
+      same on Lausnabekkurinn (C49). The mass of the dry salt (2,08 g, 1,34 g) gets its own hint.
 - [ ] **`Virkniröð málma` where the worksheet says `spennuröð málma`.** `ordabok.md` gives the
       first. The bench prints `Virkniröð málma (á verkseðlinum: spennuröð málma)` over the row
       and uses `virkniröðin` in its own sentences. Say if the worksheet's word should stand on
       the bench too. The word is in one place (`ROD` in `data/malmabekkur.ts`).
-- [ ] **The arrow under the row, `Afoxunarhæfni eykst`, points towards Li.** The worksheet's
+- [x] **The arrow under the row, `Afoxunarhæfni eykst`, points towards Li.** The worksheet's
       file did not show which way its arrow points, so the direction is from the chemistry: the
-      metals to the left give up electrons most readily.
-- [ ] **What glas 2 shows in 2. hluti.** The bench says a red-brown solid settles on the
-      magnesium and the blue fades. In the lab the copper is often dark and the magnesium also
-      gives bubbles in the solution. Say what the class should expect to see, and whether the
-      bubbles should be mentioned.
+      metals to the left give up electrons most readily. **Checked 2026-12-23 (PR 271) against the
+      class's handout Oxun og afoxun, sent that day: its page 5 draws the arrow towards Li over
+      `Afoxunarhæfni eykst`, as built.**
+- [x] **What glas 2 shows in 2. hluti.** **Ruled 2026-12-23 (Siggi, PR 271): dark copper, and one
+      line on the bubbles.** The glass now reads
+      `Dökkt efni sest á bútinn, blái liturinn dofnar og loftbólur myndast`, and the deposit is
+      drawn dark brown with three bubbles beside it.
+- [ ] **Where the bubbles in glas 2 are explained.** 2. hluti only notes them:
+      `Þar sjást líka loftbólur, sem 3. hluti skýrir.` The answer to the equation for magnesium
+      in saltsýra, in 3. hluti, then says
+      `Loftbólurnar í glasi 2 í 2. hluta voru líka vetnisgas, því að CuCl₂(aq) er örlítið súr lausn.`
+      The reason is the book's, chapter 14, on dissolved metal ions as weak acids. Say if the
+      bubbles should be explained where they are first seen, or in other words.
 - [ ] **What the three glasses show in 3. hluti:** many bubbles from magnesium, slow bubbles from
       zinc, nothing at the copper.
 - [ ] **The last item goes beyond the worksheet:** an iron nail in CuCl₂(aq) and a piece of
@@ -3873,6 +3916,10 @@ answer is told is new, and Claude drafted it: `utils/slips.ts` holds every sente
       `Næsta` does not move when it opens.
 - [ ] **Every Year 1 game is in the guard's `ALIGNED` list**, and the bench's two lines left
       `ALIGNED_FILES`, since the whole game is held now.
+- [ ] **The two answers of Stig 1 and of Stig 3's first step are taller, and Stig 3's formulas
+      are centred at 18 px** (2026-12-23, PR 271). PR 268 asked for this and it did not
+      show, since a class handed to the shared option list lost to the list's own. PR 269 added
+      `centered` and `large`, and the two screens use them now.
 
 **Hand checks**
 
@@ -3942,6 +3989,123 @@ the game's README, "Kanna and Besta formúlan".
   need a scroll to reach `Sjá hvað gerist` or `Athuga`, as every Kanna and every tall item does.
   On a laptop the folded guidelines card runs below the screen after a verdict; the verdict and
   `Næsta` stay on screen. The phone checks hold everything else (`e2e/mobile-game-screens.ts`).
+
+### C49. Lausnabekkurinn: the class lab Blöndun lausna as a bench in Lausnir (2026-12-23)
+
+The last card on the game's menu, the class lab _Blöndun lausna og fellingarhvarf_ (EFNA2MH03).
+The group picks its worksheet, A or B, makes up 100 mL of 0,1 M solution of its salt in a
+mæliflaska (lausn 1) and dilutes a measured part of it to 250 mL (lausn 2). Eight graded items
+and one prediction. Claude drafted every word.
+
+**Rulings**
+
+- [x] **Are the salts on the shelf CuCl₂ and Fe(NO₃)₃, or their hydrates?** **Ruled 2026-12-23
+      (Siggi, PR 271): the hydrates.** The bench weighs 1,70 g of CuCl₂·2H₂O (170,48 g/mól) or
+      4,04 g of Fe(NO₃)₃·9H₂O for 100 mL of 0,1 M, and the first item says that the jar holds
+      the salt with its crystal water. The opening page still shows the worksheet's formula and
+      name. Each formula stands in one place in the code (`SHEETS` in `utils/lausnabekkur.ts`).
+- [ ] **The molar mass of Fe(NO₃)₃·9H₂O prints as 404,02**, the sum of the atomic masses as the
+      bench prints them (55,85, 14,01, 16,00 and 1,008). With unrounded masses it is 403,99, and
+      the ruling's card said 404,00. All three are marked right. Say if the class's table gives
+      other masses.
+- [ ] **A molar mass may be 0,25 % off, the grams 0,5 %, the volume and the ion's mólstyrkur
+      0,5 %.** So `404` is right for Fe(NO₃)₃·9H₂O, while `170` for CuCl₂·2H₂O is asked for again
+      with two decimals and uses no try, as is an entry that is no number. `1,7` g is right,
+      being 1,70. A whole number within 1 of the molar mass without the water (`134`, `135`,
+      `242`) is taken as the water left out and uses a try, as on Málmabekkurinn (C43).
+- [ ] **`Strikið` for the mark of the mæliflaska**, the worksheet's word. Málmabekkurinn (C43)
+      says `markið` in its act `Fylla að markinu`. Say which the benches should share.
+- [ ] **The curved surface is `skálin` in the question and `bjúgflötur` in the answer.**
+      `ordabok.md` gives `bjúgflötur`; the question describes the shape so that it does not turn
+      on knowing the word.
+- [ ] **`Útfellingarhvarfið` where the worksheet says `fellingarhvarf`.** The result screen says
+      that the worksheet's last part, KI with Pb(NO₃)₂, is in the game Útfellingarhvörf, and links
+      to it. Say if the worksheet's word should stand there, and if the link is wanted.
+- [ ] **The colour of lausn 1 on worksheet B.** The bench draws Fe(NO₃)₃(aq) yellow-brown and its
+      flask is described as `gulbrúnni lausn`. Say what the class sees.
+- [ ] **The third act at the first flask is `Bæta vatni við`,** and the question about the mark
+      opens with the water in the neck, short of the mark. The flask is drawn full only once
+      that question is settled.
+- [ ] **The item on filling past the mark** has one right answer, `Búa lausn 2 til aftur.` Say
+      if the class is told otherwise.
+- [ ] **The prediction is not counted**, and the result says so. It asks what the added water
+      does to the mól of salt, before the volume is worked out.
+- [ ] **The menu shows the best run**, and the bench is never marked done.
+
+**Wording to read**
+
+- [ ] **The name `Lausnabekkurinn`** (another choice is `Blöndun lausna`), the card's subtitle
+      `Verkleg æfing: Blöndun lausna` and its description, which begins
+      `Æfðu þig fyrir tilraunina:`.
+- [ ] **The opening page:** `Veldu verkseðilinn sem hópurinn þinn fékk.`, the note
+      `Fyrst býr hópurinn til lausn 1 úr föstu salti. Svo er hluti af henni þynntur í lausn 2.`,
+      the buttons `Verkseðill A` and `Verkseðill B` with `CuCl₂, kopar(II)klóríð` and
+      `Fe(NO₃)₃, járn(III)nítrat`, and under `Af verkseðlinum` the list of tools and
+      `M₁ × V₁ = M₂ × V₂ (M = mólstyrkur og V = rúmmál)`.
+- [ ] **The six acts:** `Vigta saltið`, `Leysa saltið upp`, `Bæta vatni við`,
+      `Taka lausn 1 með pípettunni`, `Tæma pípettuna í flöskuna` and `Fylla að strikinu`, and the
+      lines the bench says after each, such as
+      `Saltið leystist upp þegar flaskan var hrist, um hálffull af afjónuðu vatni.` and the one
+      that ends „og flöskunni hvolft nokkrum sinnum“.
+- [ ] **The lines of the Mæliblað:** `Mólmassi CuCl₂·2H₂O (g/mól)`,
+      `Lausn 1: massi CuCl₂·2H₂O (g)`,
+      `Lausn 1: rúmmál (mL)`, `Lausn 2: tekið úr lausn 1 (mL)`, `Lausn 2: rúmmál (mL)` and
+      `Lausn 2: mólstyrkur Cl⁻ (M)`.
+- [ ] **The eight task lines**, such as
+      `Hvað þarf að vigta mörg grömm af CuCl₂·2H₂O í 100 mL flöskuna?`,
+      `Vatnið er komið upp í hálsinn og yfirborðið þar er skálarlaga. Hvar á skálin að standa þegar hætt er?`,
+      `Hvers vegna er fyllt að strikinu í stað þess að hella 100 mL af vatni á saltið?`,
+      `Hvaða tæki af verkseðlinum mælir 25 mL af lausn 1 nákvæmast?` and
+      `Hópur fyllir óvart upp fyrir strikið á 250 mL flöskunni. Hvað á hann að gera?`
+- [ ] **The options**, above all the three about the surface
+      (`Brúnir skálarinnar eru við strikið og botninn undir því.`,
+      `Botn skálarinnar situr á strikinu.`, `Öll skálin er ofan við strikið.`) and the four about
+      filling past the mark.
+- [ ] **The prediction:**
+      `Hvað verður um mólfjölda saltsins í flöskunni á meðan vatninu er bætt við?`, its options
+      `Hann minnkar`, `Hann breytist ekki` and `Hann eykst`, and the sentence shown with the
+      result. The flasks are captioned `Fyrir` and `Eftir`.
+- [ ] **The hints after a first wrong try**, above all
+      `Litla talan á eftir Cl í CuCl₂·2H₂O segir hve mörg Cl-atómin eru. Teldu atómmassa Cl jafn oft.`,
+      `Talan utan við svigann í Fe(NO₃)₃ margfaldar allt sem stendur innan hans. Hve mörg atóm af hverju frumefni eru þá í formúlunni?`,
+      `Þetta er massi eins móls. Í flöskunni er minna en eitt mól: finndu mólfjöldann fyrst.`,
+      `Þetta er meira en öll lausn 2.` and what follows it,
+      `Þetta er mólstyrkur saltsins í lausn 2. Hve margar klóríðjónir gefur hver formúlueining af CuCl₂?`
+      and `Það sem tekið er úr flöskunni er ekki hreint vatn. Hvað fer með því?`
+- [ ] **The hydrate's lines (2026-12-23):** the first task,
+      `Lausn 1 á að vera 100 mL af 0,1 M CuCl₂(aq). Saltið í krukkunni er með kristalvatni: CuCl₂·2H₂O. Hver er mólmassi þess?`;
+      its answer, which ends `Kristalvatnið er vigtað með saltinu og telst því með.`; the answer
+      on the mass, which ends
+      `Í hverju móli af CuCl₂·2H₂O er eitt mól af CuCl₂, svo lausnin verður 0,1 M CuCl₂(aq).`;
+      the hints
+      `Þetta er mólmassi CuCl₂ án kristalvatnsins. Saltið er vigtað sem CuCl₂·2H₂O, svo vatnssameindirnar teljast með.`
+      and
+      `Þetta er massi CuCl₂ án kristalvatnsins. Saltið er vigtað sem CuCl₂·2H₂O: notaðu mólmassa þess af mæliblaðinu.`;
+      the hint for water counted once, which begins `Talan 2 framan við H₂O segir að`; and the
+      status line `Vogin sýnir 1,70 g af CuCl₂·2H₂O.`
+- [ ] **The lines that ask again:**
+      `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.` and the three that
+      begin `Þetta er of gróft námundað til að meta það.`
+- [ ] **The answers printed with a right answer or after a second wrong try**, such as the one
+      on the mark, which begins `Skálin heitir bjúgflötur.`, and the one on the pipette, which
+      says the solution is drawn up `með belg, aldrei með munninum`.
+- [ ] **The result screen:** `Spáin telst ekki með.`, the sentence that begins
+      `Hópurinn bjó til 100 mL af 0,1 M` and the line that links to Útfellingarhvörf.
+
+**Hand checks**
+
+- [ ] On a phone: the worksheet can be picked and `Byrja` reached on the opening page, the six
+      acts each show their result without scrolling, the three necks in the options about the
+      surface can be told apart, and each number can be typed with the keypad open.
+- [ ] With a screen reader: each flask is read with how full it is, the pipette with what it
+      holds, and each of the three necks with where the surface stands.
+
+**Known limits of the fit** (measured 2026-12-23 in CI's font at 360×640, 390×664, 375×548,
+740×340, 1366×657 and 1440×789, both worksheets, a run of two wrong tries on every item): on the
+three upright phones and both laptop sizes every step shows its prompt, its control and its way
+on without a scroll. The bar's title is set a little closer on a phone, where `Lausnabekkurinn`
+was 2 px too wide for one line at 360 px. On a phone on its side `Byrja`, `Sjá hvað gerist` and
+`Áfram` are a short scroll down, and an item's prompt is above the screen once `Athuga` is on it.
 
 ## D. Work that needs no ruling
 

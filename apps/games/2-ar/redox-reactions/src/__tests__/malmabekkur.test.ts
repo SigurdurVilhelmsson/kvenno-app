@@ -12,6 +12,8 @@ import {
   judgeGrams,
   judgeMolarMass,
   judgeOxidationNumbers,
+  atomicMassRows,
+  atomicMassShown,
   LAB_ACTIONS,
   labStatus,
   molarMassShown,
@@ -31,6 +33,7 @@ import {
   drive,
   leftOf,
   molesNeeded,
+  partsOf,
   reacts,
   SERIES,
   type SaltId,
@@ -88,6 +91,25 @@ describe('what is seen in the glasses', () => {
     }
   });
 
+  it('shows dark copper and bubbles in glass 2 of part 2, and explains the bubbles in part 3', () => {
+    const glass = GLASSES.find((entry) => entry.key === '2-2')!;
+    expect(glass.observation).toBe(
+      'Dökkt efni sest á bútinn, blái liturinn dofnar og loftbólur myndast'
+    );
+    expect(PREDICTIONS[0].explanation).toBe(
+      'Í glasi 2 sest dökkt efni á magnesíumbútinn og blái liturinn dofnar. Þar sjást líka loftbólur, sem 3. hluti skýrir. Í glasi 1 sést engin breyting.'
+    );
+    // What the bubbles are is said only where hydrogen from an acid has been met: part 2's
+    // result does not give away part 3's prediction.
+    expect(PREDICTIONS[0].explanation).not.toMatch(/vetni|sýr/i);
+    for (const salt of SALT_IDS) {
+      const equation = itemsFor(salt).find((entry) => entry.id === 'jafna-3')!;
+      expect(equation.answer).toBe(
+        'Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g). Loftbólurnar eru vetnisgas. Loftbólurnar í glasi 2 í 2. hluta voru líka vetnisgas, því að CuCl₂(aq) er örlítið súr lausn.'
+      );
+    }
+  });
+
   it('reacts in glass 2 of part 2 and in glasses 1 and 2 of part 3', () => {
     expect(reacting(2)).toEqual([2]);
     expect(reacting(3)).toEqual([1, 2]);
@@ -114,16 +136,51 @@ describe('the solution of part 1', () => {
     expect(molesNeeded()).toBeCloseTo(0.01, 12);
   });
 
-  it('prints the molar masses from the shared atomic masses', () => {
-    expect(molarMassShown('bacl2').text).toBe('208,23');
-    expect(molarMassShown('cucl2').text).toBe('134,45');
-    expect(molarSum('bacl2')).toBe('137,33 + 2 × 35,45');
-    expect(molarSum('cucl2')).toBe('63,55 + 2 × 35,45');
+  it('weighs the salts as the jars hold them, with their crystal water', () => {
+    // Siggi, 2026-12-23: the salts on the shelf are the dihydrates. The
+    // equations and the solutions keep the worksheet's formulas.
+    expect(SALTS.map((salt) => salt.weighed)).toEqual(['BaCl₂·2H₂O', 'CuCl₂·2H₂O']);
+    expect(SALTS.map((salt) => salt.formula)).toEqual(['BaCl₂', 'CuCl₂']);
+    expect(SALTS.map((salt) => salt.solution)).toEqual(['BaCl₂(aq)', 'CuCl₂(aq)']);
+  });
+
+  it('prints the molar masses of the hydrates from the shared atomic masses', () => {
+    expect(molarMassShown('bacl2').text).toBe('244,26');
+    expect(molarMassShown('cucl2').text).toBe('170,48');
+    expect(molarSum('bacl2')).toBe('137,33 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00)');
+    expect(molarSum('cucl2')).toBe('63,55 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00)');
+  });
+
+  it('prints atomic masses that sum to the molar mass printed, hydrogen as 1,008', () => {
+    expect(atomicMassRows('bacl2')).toEqual([
+      { symbol: 'Ba', text: '137,33' },
+      { symbol: 'Cl', text: '35,45' },
+      { symbol: 'H', text: '1,008' },
+      { symbol: 'O', text: '16,00' },
+    ]);
+    expect(atomicMassRows('cucl2').map((row) => row.symbol)).toEqual(['Cu', 'Cl', 'H', 'O']);
+    // The sum line of the answer, worked by hand from the printed masses:
+    // 244,262 and 170,482, which round to what the bench prints.
+    expect(137.33 + 2 * 35.45 + 2 * (2 * 1.008 + 16.0)).toBeCloseTo(244.262, 9);
+    expect(63.55 + 2 * 35.45 + 2 * (2 * 1.008 + 16.0)).toBeCloseTo(170.482, 9);
+    for (const salt of SALT_IDS) {
+      const byHand = partsOf(salt).reduce(
+        (sum, part) =>
+          sum +
+          part.times *
+            part.atoms.reduce(
+              (inner, atom) => inner + atom.count * atomicMassShown(atom.mass).value,
+              0
+            ),
+        0
+      );
+      expect(Number(byHand.toFixed(2))).toBe(molarMassShown(salt).value);
+    }
   });
 
   it('prints the grams to the 0,01 g the balance shows', () => {
-    expect(gramsShown('bacl2').text).toBe('2,08');
-    expect(gramsShown('cucl2').text).toBe('1,34');
+    expect(gramsShown('bacl2').text).toBe('2,44');
+    expect(gramsShown('cucl2').text).toBe('1,70');
   });
 
   it('has three acts, and says what each did', () => {
@@ -141,19 +198,45 @@ describe('the molar mass', () => {
   const judge = (salt: SaltId, M: string) => judgeMolarMass(salt, { M });
 
   it('takes the printed value and a sum of atomic masses rounded to one decimal', () => {
-    for (const entry of ['208,23', '208.23', '208,2', '208,3', '208']) {
+    // 244,27 and 170,49 are the sums with hydrogen as 1,01; 244,3 and 170,5 with every mass to one decimal.
+    for (const entry of ['244,26', '244.26', '244,27', '244,3', '244,2', '244']) {
       expect(judge('bacl2', entry).right, entry).toBe(true);
     }
-    for (const entry of ['134,45', '134,4', '134,5', '134,446']) {
+    for (const entry of ['170,48', '170,49', '170,5', '170,4', '170,476']) {
       expect(judge('cucl2', entry).right, entry).toBe(true);
     }
   });
 
   it('asks again, with no try used, for a value rounded too far to mark', () => {
-    const verdict = judge('cucl2', '134');
+    const verdict = judge('cucl2', '170');
     expect(verdict.right).toBe(false);
     expect(verdict.ask).toBe(true);
     expect(verdict.hint).toContain('tveimur aukastöfum');
+  });
+
+  it('says the crystal water is missing where the worksheet’s formula was weighed', () => {
+    for (const [salt, entry, formula] of [
+      ['bacl2', '208,23', 'BaCl₂'],
+      ['cucl2', '134,45', 'CuCl₂'],
+      ['cucl2', '134'],
+    ] as const) {
+      const verdict = judge(salt, entry);
+      expect(verdict.right, entry).toBe(false);
+      expect(verdict.ask, entry).toBeUndefined();
+      expect(verdict.hint).toContain('án kristalvatnsins');
+      if (formula) expect(verdict.hint).toContain(`mólmassi ${formula} án`);
+    }
+  });
+
+  it('says the water counts twice where it was counted once', () => {
+    for (const [salt, entry] of [
+      ['bacl2', '226,25'],
+      ['cucl2', '152,47'],
+    ] as const) {
+      const verdict = judge(salt, entry);
+      expect(verdict.right).toBe(false);
+      expect(verdict.hint).toContain('Talan 2 framan við H₂O');
+    }
   });
 
   it('asks again for something that is not a number', () => {
@@ -165,9 +248,11 @@ describe('the molar mass', () => {
   });
 
   it('names the slip where the small number was left out', () => {
+    // One chlorine and both waters: 208,81 and 135,03. The first is 0,28 % from
+    // the barium salt without its water, outside the 0,25 % that reads as that.
     for (const [salt, entry] of [
-      ['bacl2', '172,78'],
-      ['cucl2', '99,00'],
+      ['bacl2', '208,81'],
+      ['cucl2', '135,03'],
     ] as const) {
       const verdict = judge(salt, entry);
       expect(verdict.right).toBe(false);
@@ -178,13 +263,25 @@ describe('the molar mass', () => {
   });
 
   it('names the slip where the small number was given to the metal', () => {
-    expect(judge('bacl2', '310,10').hint).toContain('næst á undan henni, Cl');
-    expect(judge('cucl2', '162,54').hint).toContain('næst á undan henni, Cl');
+    expect(judge('bacl2', '346,14').hint).toContain('næst á undan henni, Cl');
+    expect(judge('cucl2', '198,58').hint).toContain('næst á undan henni, Cl');
   });
 
   it('never prints the answer with a first wrong try', () => {
     for (const salt of SALT_IDS) {
-      for (const entry of ['172,78', '99,00', '310,10', '162,54', '100', '0', '416,46']) {
+      for (const entry of [
+        '208,81',
+        '135,03',
+        '346,14',
+        '198,58',
+        '208,23',
+        '134,45',
+        '226,25',
+        '152,47',
+        '100',
+        '0',
+        '488,52',
+      ]) {
         const { hint, right } = judge(salt, entry);
         if (right) continue;
         expect(hint, `${salt} ${entry}`).not.toContain(molarMassShown(salt).text);
@@ -208,21 +305,22 @@ describe('the mass to weigh out', () => {
   const judge = (salt: SaltId, m: string) => judgeGrams(salt, { m });
 
   it('takes the printed mass and what a rounded molar mass gives', () => {
-    // 2,0800 from M = 208, 2,0830 from atomic masses to one decimal; 1,3400 and 1,3450 likewise.
-    for (const entry of ['2,08', '2,082', '2,083', '2,0800', '2.08']) {
+    // 2,4400 from M = 244, 2,4430 from atomic masses to one decimal; 1,7000 and 1,7050 likewise.
+    for (const entry of ['2,44', '2,443', '2,4426', '2,4400', '2.44']) {
       expect(judge('bacl2', entry).right, entry).toBe(true);
     }
-    for (const entry of ['1,34', '1,344', '1,345', '1,35']) {
+    for (const entry of ['1,70', '1,705', '1,7048', '1,71']) {
       expect(judge('cucl2', entry).right, entry).toBe(true);
     }
   });
 
   it('asks again, with no try used, for a mass with one decimal', () => {
+    // 1,7 g of the copper salt is the same number as 1,70 g, so it is right.
+    expect(judge('cucl2', '1,7').right).toBe(true);
     for (const [salt, entry] of [
-      ['bacl2', '2,1'],
-      ['cucl2', '1,3'],
+      ['bacl2', '2,4'],
       ['bacl2', '2'],
-      ['cucl2', '1'],
+      ['cucl2', '2'],
     ] as const) {
       const verdict = judge(salt, entry);
       expect(verdict.right, entry).toBe(false);
@@ -233,10 +331,10 @@ describe('the mass to weigh out', () => {
 
   it('says the comma is out of place for a mass ten times off', () => {
     for (const [salt, entry] of [
-      ['bacl2', '20,8'],
-      ['bacl2', '0,208'],
-      ['cucl2', '13,4'],
-      ['cucl2', '0,134'],
+      ['bacl2', '24,4'],
+      ['bacl2', '0,244'],
+      ['cucl2', '17,0'],
+      ['cucl2', '0,170'],
     ] as const) {
       const verdict = judge(salt, entry);
       expect(verdict.right, entry).toBe(false);
@@ -246,18 +344,22 @@ describe('the mass to weigh out', () => {
   });
 
   it('says so where the mass of a whole mól was entered', () => {
-    expect(judge('bacl2', '208,23').hint).toContain('massi eins móls');
-    expect(judge('cucl2', '134,45').hint).toContain('massi eins móls');
+    expect(judge('bacl2', '244,26').hint).toContain('massi eins móls');
+    expect(judge('cucl2', '170,48').hint).toContain('massi eins móls');
   });
 
-  it('marks the mass of the dihydrate wrong, with the general way to it', () => {
-    for (const [salt, entry] of [
-      ['bacl2', '2,44'],
-      ['cucl2', '1,70'],
+  it('says the crystal water is missing where the mass is that of the salt without it', () => {
+    // 0,010 mól of the worksheet's formula: 2,08 g and 1,34 g.
+    for (const [salt, entry, formula, weighed] of [
+      ['bacl2', '2,08', 'BaCl₂', 'BaCl₂·2H₂O'],
+      ['cucl2', '1,34', 'CuCl₂', 'CuCl₂·2H₂O'],
     ] as const) {
       const verdict = judge(salt, entry);
       expect(verdict.right).toBe(false);
-      expect(verdict.hint).toContain('n = c × V');
+      expect(verdict.ask).toBeUndefined();
+      expect(verdict.hint).toBe(
+        `Þetta er massi ${formula} án kristalvatnsins. Saltið er vigtað sem ${weighed}: notaðu mólmassa þess af mæliblaðinu.`
+      );
     }
   });
 
@@ -518,10 +620,33 @@ describe('the words', () => {
   it('name both salts and the solution each makes', () => {
     expect(SALTS.map((salt) => salt.name)).toEqual(['baríumklóríð', 'kopar(II)klóríð']);
     expect(resultLine('bacl2')).toBe(
-      'Hópurinn bjó til 100 mL af 0,1 M BaCl₂(aq) úr 2,08 g af BaCl₂.'
+      'Hópurinn bjó til 100 mL af 0,1 M BaCl₂(aq) úr 2,44 g af BaCl₂·2H₂O.'
     );
     expect(resultLine('cucl2')).toBe(
-      'Hópurinn bjó til 100 mL af 0,1 M CuCl₂(aq) úr 1,34 g af CuCl₂.'
+      'Hópurinn bjó til 100 mL af 0,1 M CuCl₂(aq) úr 1,70 g af CuCl₂·2H₂O.'
     );
+  });
+
+  it('say that the jar holds the hydrate, and that a mole of it gives a mole of the salt', () => {
+    const [molar, grams] = itemsFor('bacl2');
+    expect(molar.prompt).toBe(
+      'Hópurinn býr til 100 mL af 0,1 M BaCl₂(aq). Saltið í krukkunni er með kristalvatni: BaCl₂·2H₂O. Hver er mólmassi þess?'
+    );
+    expect(molar.answer).toBe(
+      'M(BaCl₂·2H₂O) = 137,33 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00) = 244,26 g/mól. Kristalvatnið er vigtað með saltinu og telst því með.'
+    );
+    expect(grams.prompt).toBe(
+      'Hve mörg grömm af BaCl₂·2H₂O þarf að vigta til að útbúa 100 mL af 0,1 M BaCl₂(aq)?'
+    );
+    expect(grams.answer).toBe(
+      'n = 0,1 mól/L × 0,100 L = 0,010 mól og m = 0,010 mól × 244,26 g/mól = 2,44 g. Í hverju móli af BaCl₂·2H₂O er eitt mól af BaCl₂, svo lausnin verður 0,1 M BaCl₂(aq).'
+    );
+    expect(labStatus('cucl2', 1)).toBe('Vogin sýnir 1,70 g af CuCl₂·2H₂O.');
+    // Parts 2 and 3 are about the solution, and name the salt as the worksheet does.
+    const later = itemsFor('cucl2')
+      .slice(3)
+      .flatMap((item) => [item.prompt, item.answer]);
+    for (const text of later) expect(text, text).not.toContain('H₂O·');
+    for (const text of later) expect(text, text).not.toContain('·2H₂O');
   });
 });

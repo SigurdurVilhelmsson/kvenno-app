@@ -159,7 +159,7 @@ describe('Málmabekkurinn on screen', () => {
     press('Byrja');
     expect(screen.getByText(`1/${STEPS}`)).toBeTruthy();
     expect(screen.getByText(item('cucl2', 'molmassi').prompt)).toBeTruthy();
-    expect(written('Mólmassi CuCl₂')).toBe('·');
+    expect(written('Mólmassi CuCl₂·2H₂O')).toBe('·');
   });
 
   it.each(SALT_IDS)('plays through with %s: eleven right, thirteen steps', (salt) => {
@@ -191,19 +191,21 @@ describe('Málmabekkurinn on screen', () => {
 
   it('writes a line on the Mæliblað only once it is the group’s', () => {
     start('bacl2');
-    expect(written('Mólmassi BaCl₂')).toBe('·');
-    expect(written('Massi BaCl₂')).toBe('·');
+    expect(written('Mólmassi BaCl₂·2H₂O')).toBe('·');
+    expect(written('Massi BaCl₂·2H₂O')).toBe('·');
     expect(written('Rúmmál lausnar')).toBe('·');
 
     answer('bacl2', 'molmassi');
-    expect(written('Mólmassi BaCl₂')).toBe('208,23');
+    expect(written('Mólmassi BaCl₂·2H₂O')).toBe('244,26');
     forward();
     // The molar mass is now given beside the question that needs it.
-    expect(document.querySelector('[data-facts]')!.textContent).toContain('208,23 g/mól');
-    expect(page()).not.toContain('2,08');
+    expect(document.querySelector('[data-facts]')!.textContent).toContain(
+      'Mólmassi BaCl₂·2H₂O244,26 g/mól'
+    );
+    expect(page()).not.toContain('2,44');
 
     answer('bacl2', 'massi');
-    expect(written('Massi BaCl₂')).toBe('2,08');
+    expect(written('Massi BaCl₂·2H₂O')).toBe('2,44');
     forward();
 
     // The volume is written down when the flask is at its mark.
@@ -225,7 +227,7 @@ describe('Málmabekkurinn on screen', () => {
     press('Sjá hvað gerist');
     press('Áfram');
     expect(written('2. hluti, glas 1')).toBe('Engin breyting');
-    expect(written('2. hluti, glas 2')).toContain('Rauðbrúnt efni');
+    expect(written('2. hluti, glas 2')).toContain('Dökkt efni');
     expect(written('3. hluti, glas 1')).toBe('·');
     // The equation is a line of its own, empty until the student has it.
     expect(written('2. hluti, efnajafna')).toBe('·');
@@ -253,7 +255,7 @@ describe('Málmabekkurinn on screen', () => {
       expect(screen.getByRole('status').textContent).toBe(labStatus('cucl2', done + 1));
     });
     // The balance read the mass the student worked out, and has made way for the flask.
-    expect(labStatus('cucl2', 1)).toContain('1,34 g');
+    expect(labStatus('cucl2', 1)).toContain('1,70 g af CuCl₂·2H₂O');
     expect(document.querySelector('[data-flask]')!.getAttribute('data-stage')).toBe('full');
     expect(action()).toBeNull();
     expect(screen.getByText(entry.prompt)).toBeTruthy();
@@ -280,7 +282,7 @@ describe('Málmabekkurinn on screen', () => {
     const prediction = PREDICTIONS[0];
     expect(screen.getByText(prediction.question)).toBeTruthy();
     expect(screen.getByText(prediction.setup)).toBeTruthy();
-    expect(page()).not.toContain('Rauðbrúnt');
+    expect(page()).not.toContain('Dökkt efni');
     expect(page()).not.toContain('Engin breyting');
     expect(document.querySelector('[data-after="true"]')).toBeNull();
 
@@ -289,6 +291,14 @@ describe('Málmabekkurinn on screen', () => {
     press('Sjá hvað gerist');
     expect(glass('2-1').getAttribute('data-sign')).toBe('engin');
     expect(glass('2-2').getAttribute('data-sign')).toBe('kopar');
+    // Glas 2 also gives a few bubbles, all under the surface of its solution; glas 1 none.
+    const surface = Number(glass('2-2').querySelector('rect')!.getAttribute('y'));
+    const bubbles = [...glass('2-2').querySelectorAll('circle')];
+    expect(bubbles).toHaveLength(3);
+    for (const bubble of bubbles) {
+      expect(Number(bubble.getAttribute('cy'))).toBeGreaterThan(surface + 3);
+    }
+    expect(glass('2-1').querySelectorAll('circle')).toHaveLength(0);
     expect(page()).toContain(prediction.explanation);
     expect(page()).not.toContain('Rangt');
     press('Áfram');
@@ -362,18 +372,18 @@ describe('Málmabekkurinn on screen', () => {
     const done = vi.fn();
     start('bacl2', done);
 
-    // The small number left out: the hint names the slip, never the sum.
-    type('Mólmassi BaCl₂', '172,78');
+    // The crystal water left out: the hint names the slip, never the sum.
+    type('Mólmassi BaCl₂·2H₂O', '208,23');
     press('Athuga');
-    expect(verdict().textContent).toContain('Litla talan');
-    expect(page()).not.toContain('208,23');
+    expect(verdict().textContent).toContain('án kristalvatnsins');
+    expect(page()).not.toContain('244,26');
     press('Reyna aftur');
-    const field = screen.getByLabelText('Mólmassi BaCl₂') as HTMLInputElement;
-    expect(field.value).toBe('172,78');
+    const field = screen.getByLabelText('Mólmassi BaCl₂·2H₂O') as HTMLInputElement;
+    expect(field.value).toBe('208,23');
     expect(document.activeElement).not.toBe(document.body);
-    type('Mólmassi BaCl₂', '208,23');
+    type('Mólmassi BaCl₂·2H₂O', '244,26');
     press('Athuga');
-    expect(verdict().textContent).toContain('208,23 g/mól');
+    expect(verdict().textContent).toContain('244,26 g/mól');
     forward();
 
     ORDER.slice(1).forEach((id, at) => {
@@ -387,17 +397,17 @@ describe('Málmabekkurinn on screen', () => {
 
   it('drops an Enter right after "Reyna aftur", which would spend the second try unchanged', () => {
     start('bacl2');
-    type('Mólmassi BaCl₂', '172,78');
+    type('Mólmassi BaCl₂·2H₂O', '208,81');
     press('Athuga');
     press('Reyna aftur');
 
     // The second Enter of a double press lands in the field, which keeps the answer.
-    fireEvent.keyDown(screen.getByLabelText('Mólmassi BaCl₂'), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByLabelText('Mólmassi BaCl₂·2H₂O'), { key: 'Enter' });
     expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
     expect(check()).toBeTruthy();
 
     settle();
-    fireEvent.keyDown(screen.getByLabelText('Mólmassi BaCl₂'), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByLabelText('Mólmassi BaCl₂·2H₂O'), { key: 'Enter' });
     expect(within(verdict()).getByText('Rangt')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
@@ -406,7 +416,7 @@ describe('Málmabekkurinn on screen', () => {
     start('cucl2');
     playTo('cucl2', 'massi');
 
-    type('Massi CuCl₂', '1,3');
+    type('Massi CuCl₂·2H₂O', '2');
     press('Athuga');
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('0,01 g');
@@ -414,11 +424,11 @@ describe('Málmabekkurinn on screen', () => {
     expect(check()).toBeTruthy();
 
     // Typing takes the line away, and the first try is still to come.
-    type('Massi CuCl₂', '13,4');
+    type('Massi CuCl₂·2H₂O', '17,0');
     expect(screen.queryByRole('alert')).toBeNull();
     press('Athuga');
     expect(verdict().textContent).toContain('komman er ekki á réttum stað');
-    expect(page()).not.toContain('1,34 g');
+    expect(page()).not.toContain('1,70 g');
     expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
   });
 
@@ -493,6 +503,6 @@ describe('Málmabekkurinn on screen', () => {
     press('Byrja');
     expect(screen.getByText(`1/${STEPS}`)).toBeTruthy();
     expect(screen.getByText(item('cucl2', 'molmassi').prompt)).toBeTruthy();
-    expect(written('Mólmassi CuCl₂')).toBe('·');
+    expect(written('Mólmassi CuCl₂·2H₂O')).toBe('·');
   });
 });

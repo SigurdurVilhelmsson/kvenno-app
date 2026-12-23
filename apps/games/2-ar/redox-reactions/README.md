@@ -252,8 +252,15 @@ prediction has been shown.
 - **A first wrong try says what to look at**, never the answer: each wrong option carries its own
   line (`look`), and a typed slip is named where it can be told (the small number left out of the
   sum, the comma a place off, before and after swapped).
-- **The salts are taken as the worksheet writes them**, BaCl₂ and CuCl₂. If the jars hold the
-  dihydrates the grams change (`docs/REVIEW-QUEUE.md` C43).
+- **The salts are weighed as the dihydrates** (Siggi, 2026-12-23): BaCl₂·2H₂O, 244,26 g/mól and 2,44
+  g, or CuCl₂·2H₂O, 170,48 g/mól and 1,70 g. The solutions are still written BaCl₂(aq) and
+  CuCl₂(aq), and the task says the jar's salt carries crystal water. A molar mass or a mass worked
+  out without the water gets a hint that names the slip; a whole number within 1 of the dry molar
+  mass is taken as that slip and is not asked again (`docs/REVIEW-QUEUE.md` C43).
+- **Glas 2 in 2. hluti shows what the class sees** (Siggi, 2026-12-23): a dark solid on the
+  magnesium, the blue colour fading, and bubbles. The prediction's answer notes the bubbles and 3.
+  hluti explains them in its equation's answer: CuCl₂(aq) is a slightly acidic solution (the book's
+  chapter 14), so some vetnisgas forms beside the copper.
 
 ## Open
 

@@ -12,11 +12,11 @@ import {
 import { useEscapeKey } from '@shared/hooks';
 import { shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
-import { Molecule } from './Molecule';
 import { REACTIONS } from '../data/reactions';
 import type { Reaction } from '../types';
 import { calculateCorrectAnswer } from '../utils/calculations';
 import { pickSlip } from '../utils/slips';
+import { Molecule } from './Molecule';
 
 interface Level1Props {
   /** The section's name, as its menu card has it. */
@@ -298,7 +298,7 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                 onSelect={setSelected}
                 disabled={answered}
                 className="grid-cols-2 gap-3"
-                optionClassName="p-3 sm:p-4"
+                optionClassName="py-3 sm:p-4"
               />
             }
             verdict={

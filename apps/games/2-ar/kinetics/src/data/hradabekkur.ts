@@ -17,7 +17,9 @@
  *
  * Concentrations are the worksheet's, those of the solutions before they are
  * mixed. 1/t stands for the rate, as on the worksheet, so k has the unit
- * M⁻¹s⁻¹ here and not the s⁻¹ of a first-order rate constant.
+ * M⁻¹s⁻¹ here and not the s⁻¹ of a first-order rate constant. Siggi kept all
+ * three as built on 2026-12-23, with one line added where k is worked out: two
+ * equal portions are mixed, so the glass holds half of each concentration.
  */
 import { formatDecimal, parseStudentNumber, type InvalidReason } from '@shared/utils';
 
@@ -52,6 +54,12 @@ export const SOLUTIONS = {
 
 /** How much of each solution goes into every run, in mL. */
 export const VOLUME = 20;
+
+/**
+ * What the table's concentrations are, said where k is worked out from them:
+ * those of the bottles. Equal portions are mixed, so each is halved in the glass.
+ */
+export const HALVED_NOTE = `Í glasinu er styrkur hvors efnis helmingi lægri, því að ${VOLUME} mL af hvorri lausn er hellt saman.`;
 
 export type Line = 1 | 2 | 3 | 4 | 5;
 
@@ -374,7 +382,7 @@ export const BENCH_ITEMS: BenchItem[] = [
     type: 'constant',
     row: CONSTANT_ROW,
     prompt: `Reiknaðu hraðafastann k fyrir línu ${CONSTANT_ROW.line}.`,
-    note: `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann.`,
+    note: `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann og styrkurinn er tekinn úr töflunni. ${HALVED_NOTE}`,
   },
   {
     type: 'mean',

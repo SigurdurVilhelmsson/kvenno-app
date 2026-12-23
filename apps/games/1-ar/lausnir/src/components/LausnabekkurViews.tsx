@@ -1,0 +1,172 @@
+import { useId, type ReactNode } from 'react';
+
+import { sheetLabel, type Salt, type Surface } from '../data/lausnabekkur';
+import type { SheetId } from '../utils/lausnabekkur';
+
+// Drawing colours. Nothing here is green or red, which belong to the verdict
+// panel (docs/game-ux-standard.md).
+const GLASS = '#64748b';
+const INK = '#1c1917';
+
+// ------------------------------------------------------------------ the neck
+
+/** Where the bottom of the curved surface stands, and its rim, in the neck's close-up. */
+const SURFACE: Record<Surface, { rim: number; bottom: number }> = {
+  undir: { rim: 26, bottom: 34 },
+  a: { rim: 18, bottom: 26 },
+  yfir: { rim: 8, bottom: 16 },
+};
+/** The mark on the neck, in the close-up's coordinates. */
+const MARK_Y = 26;
+
+/**
+ * A close-up of the flask's neck: the mark and the curved surface of the
+ * liquid. It is drawn beside an option whose text says the same, so it is
+ * hidden from a screen reader.
+ */
+export function NeckView({ surface, liquid }: { surface: Surface; liquid: string }) {
+  const { rim, bottom } = SURFACE[surface];
+  const dip = 2 * bottom - rim;
+  return (
+    <svg
+      viewBox="0 0 44 52"
+      className="h-13 w-11 shrink-0"
+      aria-hidden="true"
+      data-neck
+      data-surface={surface}
+    >
+      <path d={`M9 ${rim} Q22 ${dip} 35 ${rim} V52 H9 Z`} fill={liquid} />
+      <path d="M9 0 V52 M35 0 V52" fill="none" stroke={GLASS} strokeWidth={2.5} />
+      <line x1={5} y1={MARK_Y} x2={39} y2={MARK_Y} stroke={INK} strokeWidth={1.5} />
+    </svg>
+  );
+}
+
+// --------------------------------------------------------------- the pipette
+
+const PIPETTE_TUBE =
+  'M17 22 V46 C17 50 12 52 12 58 V76 C12 82 17 84 17 88 V104 L20 112 L23 104 V88 C23 84 28 82 28 76 V58 C28 52 23 50 23 46 V22';
+/** The mark on the pipette's stem, above its belly. */
+const PIPETTE_MARK = 32;
+
+/** The pipette with its rubber bulb, empty or drawn up to its mark. */
+export function PipetteView({
+  filled,
+  liquid,
+  label,
+}: {
+  filled: boolean;
+  liquid: string;
+  label: string;
+}) {
+  const clip = useId();
+  return (
+    <figure className="flex flex-col items-center" data-pipette data-filled={filled}>
+      <svg viewBox="0 0 40 116" className="h-auto w-10 phone:w-8" role="img" aria-label={label}>
+        <defs>
+          <clipPath id={clip}>
+            <path d={`${PIPETTE_TUBE} Z`} />
+          </clipPath>
+        </defs>
+        {filled && (
+          <rect
+            x={0}
+            y={PIPETTE_MARK}
+            width={40}
+            height={116}
+            fill={liquid}
+            clipPath={`url(#${clip})`}
+          />
+        )}
+        <ellipse cx={20} cy={12} rx={9} ry={10} fill="#a8a29e" />
+        <path
+          d={PIPETTE_TUBE}
+          fill="none"
+          stroke={GLASS}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <line x1={14} y1={PIPETTE_MARK} x2={26} y2={PIPETTE_MARK} stroke={INK} strokeWidth={1.5} />
+      </svg>
+    </figure>
+  );
+}
+
+// ------------------------------------------------------------------ the bench
+
+/** The tools of a station side by side. */
+export function Tools({ children }: { children: ReactNode }) {
+  return <div className="flex items-end justify-center gap-4 phone:gap-2">{children}</div>;
+}
+
+/** A tool with a word under it, where two flasks stand side by side. */
+export function Named({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center">
+      {children}
+      <p className="mt-1 text-xs font-semibold text-warm-600">{name}</p>
+    </div>
+  );
+}
+
+/** A few numbers set beside the field they are needed for. */
+export function Facts({ caption, rows }: { caption: string; rows: [string, string][] }) {
+  return (
+    <div data-facts>
+      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-warm-600">{caption}</p>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+        {rows.map(([name, value]) => (
+          <div key={name} className="contents">
+            <dt className="font-semibold text-warm-700">{name}</dt>
+            <dd className="text-right tabular-nums text-warm-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ choosing
+
+const CHOICE =
+  'min-h-11 w-full rounded-xl border-2 px-3 py-2 text-left transition-colors disabled:cursor-not-allowed';
+const CHOSEN = 'border-kvenno-orange bg-orange-50 text-warm-900';
+
+/** The two worksheets: the group picks the one it was given. */
+export function SheetPicker({
+  salts,
+  selected,
+  onSelect,
+  label,
+}: {
+  salts: Salt[];
+  selected: SheetId | null;
+  onSelect: (id: SheetId) => void;
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid gap-2 sm:grid-cols-2">
+      {salts.map((salt) => {
+        const chosen = selected === salt.id;
+        const { title, detail } = sheetLabel(salt);
+        return (
+          <button
+            key={salt.id}
+            type="button"
+            role="radio"
+            aria-checked={chosen}
+            onClick={() => onSelect(salt.id)}
+            className={`${CHOICE} ${
+              chosen ? CHOSEN : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
+            }`}
+            data-sheet={salt.id}
+          >
+            <span className="block font-bold text-warm-900">{title}</span>
+            <span className="block text-sm">{detail}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

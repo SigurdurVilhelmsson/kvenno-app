@@ -8,12 +8,14 @@ import {
   GROUPS,
   GROUP_HEADINGS,
   ITEM_COUNT,
+  MASS_ELEMENTS,
   MOLAR_TOLERANCE,
   PRODUCTS,
   REACTANTS,
   SPECIES,
   TOLERANCE,
   UNREADABLE,
+  WEIGHED_SALT,
   answerText,
   atomCounts,
   atomicMass,
@@ -31,6 +33,7 @@ import {
   massTotals,
   molarMass,
   predictionFor,
+  weighedFormulaOf,
   type BenchItem,
   type Chain,
   type GroupId,
@@ -87,31 +90,61 @@ describe('the equation', () => {
   });
 });
 
+describe('the salt', () => {
+  it('is weighed with its crystal water and written without it in the equation', () => {
+    // The jar holds the dihydrate (Siggi, 2026-12-23): the balance, the molar
+    // mass and the grams left over are the hydrate's, the equation's is CuCl₂.
+    expect(WEIGHED_SALT.formula).toBe('CuCl₂·2H₂O');
+    expect(WEIGHED_SALT.name).toBe('kopar(II)klóríð díhýdrat');
+    expect(WEIGHED_SALT.dative).toBe('kopar(II)klóríð díhýdrati');
+    expect(formulaOf('salt')).toBe('CuCl₂');
+    expect(SPECIES.map(weighedFormulaOf)).toEqual(['Al', 'CuCl₂·2H₂O', 'AlCl₃', 'Cu']);
+    expect(equationText()).not.toContain('H₂O');
+  });
+});
+
 describe('molar masses', () => {
   it('prints each to two decimals from the shared atomic masses', () => {
-    expect(SPECIES.map((s) => `${formulaOf(s)} ${molarMass(s).text}`)).toEqual([
+    expect(SPECIES.map((s) => `${weighedFormulaOf(s)} ${molarMass(s).text}`)).toEqual([
       'Al 26,98',
-      'CuCl₂ 134,45',
+      'CuCl₂·2H₂O 170,48',
       'AlCl₃ 133,33',
       'Cu 63,55',
     ]);
     for (const species of SPECIES) {
-      expect(molarMass(species).value).toBeCloseTo(molarMassOf(formulaOf(species)), 2);
+      expect(molarMass(species).value).toBeCloseTo(molarMassOf(weighedFormulaOf(species)), 2);
     }
   });
 
+  it('gives the atomic masses of every element weighed, as a periodic table prints them', () => {
+    expect(MASS_ELEMENTS.map((element) => `${element} ${atomicMass(element).text}`)).toEqual([
+      'Al 26,98',
+      'Cu 63,55',
+      'Cl 35,45',
+      'H 1,008',
+      'O 16,00',
+    ]);
+  });
+
   it('a compound is the sum of its atoms as printed, so the sum can be done by hand', () => {
-    const cl = atomicMass('Cl').value;
-    expect(atomicMass('Cu').value + 2 * cl).toBeCloseTo(molarMass('salt').value, 9);
-    expect(atomicMass('Al').value + 3 * cl).toBeCloseTo(molarMass('alcl3').value, 9);
-    expect(atomicMass('Cl').text).toBe('35,45');
+    const mass = (element: Parameters<typeof atomicMass>[0]) => atomicMass(element).value;
+    const water = 2 * mass('H') + mass('O');
+    const twoDecimals = (value: number) => Number(value.toFixed(2));
+    expect(twoDecimals(mass('Cu') + 2 * mass('Cl') + 2 * water)).toBe(molarMass('salt').value);
+    expect(twoDecimals(mass('Al') + 3 * mass('Cl'))).toBe(molarMass('alcl3').value);
+    // The water is 36,03 g of each mole of the salt: left out, the sum is CuCl₂'s.
+    expect(twoDecimals(mass('Cu') + 2 * mass('Cl'))).toBe(134.45);
   });
 });
 
 /**
- * The six groups' tables, as worked out line by line from the printed values
- * with half-way values rounded up. Group 4's 0,0278 is 0,0185 × 3/2 = 0,02775,
- * which a float holds a hair under.
+ * The six groups' tables, worked out apart from the game, line by line from the
+ * printed values with half-way values rounded up: 2,00 g of CuCl₂·2H₂O at
+ * 170,48 g/mól is 0,0117 mól, and so on down each column. Group 4's 0,0278 is
+ * 0,0185 × 3/2 = 0,02775, which a float holds a hair under.
+ *
+ * `water` is the crystal water of the salt that reacted (36,03 g for each
+ * mole): it was on the balance at the start and stands in no column at the end.
  */
 const TABLE: Record<
   GroupId,
@@ -122,62 +155,62 @@ const TABLE: Record<
     change: [string, string, string, string];
     left: string;
     endMass: { alcl3: string; cu: string; left: string };
-    total: string;
+    total: { start: string; end: string; water: string };
   }
 > = {
   1: {
-    start: ['0,0371', '0,0149'],
-    quotient: ['0,0186', '0,00497'],
+    start: ['0,0371', '0,0117'],
+    quotient: ['0,0186', '0,00390'],
     limiting: 'salt',
-    change: ['0,00993', '0,0149', '0,00993', '0,0149'],
-    left: '0,0272',
-    endMass: { alcl3: '1,32', cu: '0,95', left: '0,73' },
-    total: '3,00',
+    change: ['0,00780', '0,0117', '0,00780', '0,0117'],
+    left: '0,0293',
+    endMass: { alcl3: '1,04', cu: '0,74', left: '0,79' },
+    total: { start: '3,00', end: '2,57', water: '0,42' },
   },
   2: {
-    start: ['0,0185', '0,0149'],
-    quotient: ['0,00925', '0,00497'],
+    start: ['0,0185', '0,0117'],
+    quotient: ['0,00925', '0,00390'],
     limiting: 'salt',
-    change: ['0,00993', '0,0149', '0,00993', '0,0149'],
-    left: '0,0086',
-    endMass: { alcl3: '1,32', cu: '0,95', left: '0,23' },
-    total: '2,50',
+    change: ['0,00780', '0,0117', '0,00780', '0,0117'],
+    left: '0,0107',
+    endMass: { alcl3: '1,04', cu: '0,74', left: '0,29' },
+    total: { start: '2,50', end: '2,07', water: '0,42' },
   },
   3: {
-    start: ['0,00927', '0,0149'],
-    quotient: ['0,00464', '0,00497'],
-    limiting: 'al',
-    change: ['0,00927', '0,0139', '0,00927', '0,0139'],
-    left: '0,0010',
-    endMass: { alcl3: '1,24', cu: '0,88', left: '0,13' },
-    total: '2,25',
+    start: ['0,00927', '0,0117'],
+    quotient: ['0,00464', '0,00390'],
+    limiting: 'salt',
+    change: ['0,00780', '0,0117', '0,00780', '0,0117'],
+    left: '0,00147',
+    endMass: { alcl3: '1,04', cu: '0,74', left: '0,04' },
+    total: { start: '2,25', end: '1,82', water: '0,42' },
   },
   4: {
-    start: ['0,0185', '0,0446'],
-    quotient: ['0,00925', '0,0149'],
+    start: ['0,0185', '0,0352'],
+    quotient: ['0,00925', '0,0117'],
     limiting: 'al',
     change: ['0,0185', '0,0278', '0,0185', '0,0278'],
-    left: '0,0168',
-    endMass: { alcl3: '2,47', cu: '1,77', left: '2,26' },
-    total: '6,50',
+    left: '0,0074',
+    endMass: { alcl3: '2,47', cu: '1,77', left: '1,26' },
+    total: { start: '6,50', end: '5,50', water: '1,00' },
   },
   5: {
-    start: ['0,0371', '0,0372'],
-    quotient: ['0,0186', '0,0124'],
+    start: ['0,0371', '0,0293'],
+    quotient: ['0,0186', '0,00977'],
     limiting: 'salt',
-    change: ['0,0248', '0,0372', '0,0248', '0,0372'],
-    left: '0,0123',
-    endMass: { alcl3: '3,31', cu: '2,36', left: '0,33' },
-    total: '6,00',
+    change: ['0,0195', '0,0293', '0,0195', '0,0293'],
+    left: '0,0176',
+    endMass: { alcl3: '2,60', cu: '1,86', left: '0,47' },
+    total: { start: '6,00', end: '4,93', water: '1,06' },
   },
   6: {
-    start: ['0,00927', '0,0446'],
-    quotient: ['0,00464', '0,0149'],
+    start: ['0,00927', '0,0352'],
+    quotient: ['0,00464', '0,0117'],
     limiting: 'al',
     change: ['0,00927', '0,0139', '0,00927', '0,0139'],
-    left: '0,0307',
-    endMass: { alcl3: '1,24', cu: '0,88', left: '4,13' },
-    total: '6,25',
+    left: '0,0213',
+    endMass: { alcl3: '1,24', cu: '0,88', left: '3,63' },
+    total: { start: '6,25', end: '5,75', water: '0,50' },
   },
 };
 
@@ -191,8 +224,8 @@ describe('the six groups', () => {
       '5: 1,00 / 5,00',
       '6: 0,25 / 6,00',
     ]);
-    expect(groupLabel(group(3))).toBe('Hópur 3: 0,25 g ál og 2,00 g kopar(II)klóríð');
-    expect(GROUP_HEADINGS).toEqual(['Hópur', 'Massi áls', 'Massi kopar(II)klóríðs']);
+    expect(groupLabel(group(3))).toBe('Hópur 3: 0,25 g ál og 2,00 g kopar(II)klóríð díhýdrat');
+    expect(GROUP_HEADINGS).toEqual(['Hópur', 'Massi áls', 'Massi CuCl₂·2H₂O']);
     expect(groupCells(group(3))).toEqual(['Hópur 3', '0,25 g', '2,00 g']);
   });
 
@@ -214,11 +247,19 @@ describe('the six groups', () => {
     expect(c.endMass[c.excess].text).toBe(want.endMass.left);
   });
 
-  it.each(IDS)('keeps the mass of hópur %i from start to end', (id) => {
-    const totals = massTotals(chain(id));
-    expect(totals.start.text).toBe(TABLE[id].total);
-    expect(totals.end.text).toBe(TABLE[id].total);
-  });
+  it.each(IDS)(
+    'finds the mass hópur %i weighed again at the end, the crystal water counted',
+    (id) => {
+      const totals = massTotals(chain(id));
+      expect(totals.start.text).toBe(TABLE[id].total.start);
+      expect(totals.end.text).toBe(TABLE[id].total.end);
+      expect(totals.water.text).toBe(TABLE[id].total.water);
+      // The lines are rounded one by one, so the sum may be a digit or two off in the last place.
+      const missing = totals.start.value - totals.end.value - totals.water.value;
+      expect(Math.abs(missing)).toBeLessThan(0.025);
+      expect(totals.end.value).toBeLessThan(totals.start.value);
+    }
+  );
 
   it.each(IDS)('agrees with the exact calculation for hópur %i', (id) => {
     // The game's own engine, with every digit carried: the same limiting
@@ -227,23 +268,25 @@ describe('the six groups', () => {
       id: 'al-og-kopar',
       equation: equationText(),
       reactant1: { formula: formulaOf('al'), coeff: COEFFICIENTS.al, color: '' },
-      reactant2: { formula: formulaOf('salt'), coeff: COEFFICIENTS.salt, color: '' },
+      // The engine weighs what it is given, so it is given the salt as the jar holds it.
+      reactant2: { formula: weighedFormulaOf('salt'), coeff: COEFFICIENTS.salt, color: '' },
       products: PRODUCTS.map((p) => ({ formula: formulaOf(p), coeff: COEFFICIENTS[p], color: '' })),
       difficulty: 'hard',
     };
     const c = chain(id);
     const exact = solveMassYield(reaction, c.mass.al.value, c.mass.salt.value, 0.1, 'AlCl₃');
-    expect(exact.limitingFormula).toBe(formulaOf(c.limiting));
-    expect(exact.excessFormula).toBe(formulaOf(c.excess));
+    expect(exact.limitingFormula).toBe(weighedFormulaOf(c.limiting));
+    expect(exact.excessFormula).toBe(weighedFormulaOf(c.excess));
     expect(Math.abs(c.endMass.alcl3.value - exact.theoreticalGrams)).toBeLessThan(0.01);
     expect(Math.abs(c.endMass[c.excess].value - exact.excessLeftGrams)).toBeLessThan(0.01);
   });
 
   it('has both kinds of group, and one where fewer moles do not limit', () => {
-    expect(IDS.filter((id) => chain(id).limiting === 'al')).toEqual([3, 4, 6]);
-    const five = chain(5);
-    expect(five.start.al.value).toBeLessThan(five.start.salt.value);
-    expect(five.limiting).toBe('salt');
+    // With the dihydrate on the balance the salt limits in four groups, hópur 3 among them.
+    expect(IDS.filter((id) => chain(id).limiting === 'al')).toEqual([4, 6]);
+    const three = chain(3);
+    expect(three.start.al.value).toBeLessThan(three.start.salt.value);
+    expect(three.limiting).toBe('salt');
   });
 });
 
@@ -251,7 +294,7 @@ describe('the six groups', () => {
 
 /** The table with every digit carried, from the exact atomic masses. */
 function exactChain(c: Chain) {
-  const molar = (s: Species) => molarMassOf(formulaOf(s));
+  const molar = (s: Species) => molarMassOf(weighedFormulaOf(s));
   const start = { al: c.mass.al.value / molar('al'), salt: c.mass.salt.value / molar('salt') };
   const lim = c.limiting;
   const change = Object.fromEntries(
@@ -314,14 +357,21 @@ describe.each(IDS)('grading hópur %i', (id) => {
   });
 
   it.each(TYPED.filter((type) => type !== 'molarMass'))(
-    '%s: takes the printed answer rounded to two figures',
+    '%s: never refuses the printed answer rounded to two figures',
     (type) => {
       const it = item(c, type);
       const [printed] = rightAnswers(c, it);
       const rounded = Object.fromEntries(
         Object.entries(printed).map(([key, value]) => [key, twoFigures(value)])
       );
-      expect(judge(c, it, typedFrom(rounded)).right, JSON.stringify(rounded)).toBe(true);
+      const verdict = judge(c, it, typedFrom(rounded));
+      if (type === 'endMasses') {
+        // A mass near 1 g is up to 4 % off at two figures (1,04 g written 1,0),
+        // outside the tolerance. It is asked for again and no try is spent.
+        expect(verdict.right || verdict.ask === true, JSON.stringify(rounded)).toBe(true);
+      } else {
+        expect(verdict.right, JSON.stringify(rounded)).toBe(true);
+      }
     }
   );
 
@@ -344,17 +394,32 @@ describe.each(IDS)('grading hópur %i', (id) => {
     const lim = c.limiting;
     const exc = c.excess;
     const M = (s: Species) => molarMass(s).value;
+    const water = 2 * atomicMass('H').value + atomicMass('O').value;
+    const dry = atomicMass('Cu').value + 2 * atomicMass('Cl').value;
     const cases: { type: ItemType; values: Record<string, number>; says: RegExp }[] = [
-      // Molar masses: the subscript left out, and the two swapped.
+      // Molar masses: the crystal water left out or counted once, the subscript left out, the two swapped.
       {
         type: 'molarMass',
-        values: { salt: atomicMass('Cu').value + atomicMass('Cl').value, alcl3: M('alcl3') },
-        says: /Litla talan í CuCl₂/,
+        values: { salt: dry, alcl3: M('alcl3') },
+        says: /^Þetta er mólmassi CuCl₂ án kristalvatnsins/,
+      },
+      {
+        type: 'molarMass',
+        values: { salt: dry + water, alcl3: M('alcl3') },
+        says: /^Talan 2 framan við H₂O/,
+      },
+      {
+        type: 'molarMass',
+        values: {
+          salt: atomicMass('Cu').value + atomicMass('Cl').value + 2 * water,
+          alcl3: M('alcl3'),
+        },
+        says: /Litla talan í CuCl₂·2H₂O/,
       },
       {
         type: 'molarMass',
         values: { salt: M('salt'), alcl3: atomicMass('Al').value + atomicMass('Cl').value },
-        says: /^Talan fyrir CuCl₂ er rétt\. Litla talan í AlCl₃/,
+        says: /^Talan fyrir CuCl₂·2H₂O er rétt\. Litla talan í AlCl₃/,
       },
       { type: 'molarMass', values: { salt: M('alcl3'), alcl3: M('salt') }, says: /víxlast/ },
       // Moles at the start: multiplied, turned over, the other molar mass, the mass itself.
@@ -372,12 +437,18 @@ describe.each(IDS)('grading hópur %i', (id) => {
       {
         type: 'startMoles',
         values: { al: c.start.al.value, salt: c.mass.salt.value / M('al') },
-        says: /^Talan fyrir Al er rétt\. Notaðu mólmassa efnisins sjálfs, CuCl₂/,
+        says: /^Talan fyrir Al er rétt\. Notaðu mólmassa efnisins sjálfs, CuCl₂·2H₂O/,
+      },
+      // The grams of the hydrate divided by the molar mass of the salt without its water.
+      {
+        type: 'startMoles',
+        values: { al: c.start.al.value, salt: c.mass.salt.value / dry },
+        says: /^Talan fyrir Al er rétt\. Saltið var vigtað með kristalvatninu/,
       },
       {
         type: 'startMoles',
         values: { al: c.start.al.value, salt: c.mass.salt.value },
-        says: /massi CuCl₂ í grömmum/,
+        says: /massi CuCl₂·2H₂O í grömmum/,
       },
       // What is used up: the limiting one not all gone, the other all gone, 1 : 1, the ratio turned over.
       {
@@ -476,10 +547,12 @@ describe.each(IDS)('grading hópur %i', (id) => {
       if (!verdict.right) expect(verdict.ask).toBe(true);
     }
     const molar = item(c, 'molarMass');
-    expect(judge(c, molar, { salt: '134', alcl3: molarMass('alcl3').text })).toMatchObject({
+    expect(judge(c, molar, { salt: '170', alcl3: molarMass('alcl3').text })).toMatchObject({
       right: false,
       ask: true,
     });
+    // A whole number that is the salt without its water is a slip, not a rounding.
+    expect(judge(c, molar, { salt: '134', alcl3: molarMass('alcl3').text }).ask).toBeUndefined();
   });
 
   it('writes out each answer from the printed numbers', () => {
@@ -488,14 +561,22 @@ describe.each(IDS)('grading hópur %i', (id) => {
       '2Al + 3CuCl₂ → 2AlCl₃ + 3Cu. Þá eru 2 Al, 3 Cu og 6 Cl beggja megin við örina.'
     );
     expect(answers[itemIndex('molarMass')]).toBe(
-      'M(CuCl₂) = 63,55 + 2 × 35,45 = 134,45 g/mól. M(AlCl₃) = 26,98 + 3 × 35,45 = 133,33 g/mól.'
+      'M(CuCl₂·2H₂O) = 63,55 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00) = 170,48 g/mól. M(AlCl₃) = 26,98 + 3 × 35,45 = 133,33 g/mól.'
     );
-    expect(answers[itemIndex('startMoles')]).toContain(
-      `n(Al) = ${c.mass.al.text} g / 26,98 g/mól = ${c.start.al.text} mól.`
+    expect(answers[itemIndex('startMoles')]).toBe(
+      `n(Al) = ${c.mass.al.text} g / 26,98 g/mól = ${c.start.al.text} mól. ` +
+        `n(CuCl₂·2H₂O) = ${c.mass.salt.text} g / 170,48 g/mól = ${c.start.salt.text} mól. ` +
+        'Í hverju móli af CuCl₂·2H₂O er eitt mól af CuCl₂, svo mólfjöldinn er sá sami.'
     );
     expect(answers[itemIndex('endMasses')]).toContain(
-      `Samtals eru þetta ${TABLE[id].total} g, sami massi og var vigtaður í byrjun.`
+      `Samtals eru þetta ${TABLE[id].total.end} g af þeim ${TABLE[id].total.start} g sem voru vigtuð. Það sem vantar er kristalvatnið úr saltinu sem hvarfaðist.`
     );
+    // What is left of the salt is counted as it was weighed.
+    if (c.excess === 'salt') {
+      expect(answers[itemIndex('endMasses')]).toContain(
+        `CuCl₂·2H₂O: ${c.end.salt.text} mól × 170,48 g/mól = ${TABLE[id].endMass.left} g.`
+      );
+    }
     expect(answers[itemIndex('endMasses')]).toContain(
       `Fræðilegar heimtur álklóríðs eru því ${TABLE[id].endMass.alcl3} g.`
     );
@@ -506,14 +587,32 @@ describe.each(IDS)('grading hópur %i', (id) => {
   });
 });
 
+describe('hópur 3, where little of the ál is left', () => {
+  it('takes the careful answer, and asks again where it is written with two figures', () => {
+    const c = chain(3);
+    const left = item(c, 'left');
+    expect(c.end.al.text).toBe('0,00147');
+    // With every digit carried 0,00144 mól are left, which is right. Written
+    // 0,0014 it is 5 % from the table's value and still what a right answer
+    // rounds to, so it is asked for again and not marked wrong.
+    expect(judge(c, left, { al: '0,00144' })).toEqual({ right: true, hint: '' });
+    expect(judge(c, left, { al: '0,0015' })).toEqual({ right: true, hint: '' });
+    expect(judge(c, left, { al: '0,0014' })).toMatchObject({ right: false, ask: true });
+    // A number no right answer rounds to is marked wrong as before.
+    const far = judge(c, left, { al: '0,003' });
+    expect(far.right).toBe(false);
+    expect(far.ask).toBeUndefined();
+  });
+});
+
 describe('the worked answers of hópur 1 and hópur 4', () => {
   it('carry the moles over by the ratio of coefficients', () => {
     const one = chain(1);
     expect(answerText(one, item(one, 'used'))).toBe(
-      'CuCl₂ er takmarkandi og klárast: 0,0149 mól eyðast. Af Al eyðast 0,0149 mól × 2/3 = 0,00993 mól.'
+      'CuCl₂ er takmarkandi og klárast: 0,0117 mól eyðast. Af Al eyðast 0,0117 mól × 2/3 = 0,00780 mól.'
     );
     expect(answerText(one, item(one, 'left'))).toBe(
-      'Al í lokin: 0,0371 mól − 0,00993 mól = 0,0272 mól. CuCl₂ klárast, svo af því eru 0 mól eftir.'
+      'Al í lokin: 0,0371 mól − 0,00780 mól = 0,0293 mól. CuCl₂ klárast, svo af því eru 0 mól eftir.'
     );
     const four = chain(4);
     expect(answerText(four, item(four, 'formed'))).toBe(
@@ -525,7 +624,7 @@ describe('the worked answers of hópur 1 and hópur 4', () => {
 describe('the tolerances', () => {
   it('sit between what rounding moves an answer and the nearest wrong method', () => {
     // The yield worked from the reactant in excess is the nearest wrong
-    // answer of any group: hópur 3, where the two reactants nearly match.
+    // answer of any group: hópur 3, where the two reactants come closest.
     let nearest = Infinity;
     let widest = 0;
     for (const id of IDS) {
@@ -548,6 +647,13 @@ describe('the tolerances', () => {
     const apart = Math.abs(molarMass('salt').value - molarMass('alcl3').value);
     expect(apart / molarMass('salt').value).toBeGreaterThan(2 * MOLAR_TOLERANCE);
     expect(0.05 / molarMass('alcl3').value).toBeLessThan(MOLAR_TOLERANCE);
+    // So does the salt's from atomic masses to two decimals (1,01 for hydrogen)
+    // or with every digit, and a water molecule too few does not.
+    const hydrate = molarMass('salt').value;
+    for (const sum of [170.49, molarMassOf(weighedFormulaOf('salt'))]) {
+      expect(Math.abs(sum - hydrate) / hydrate).toBeLessThan(MOLAR_TOLERANCE);
+    }
+    expect(18.016 / hydrate).toBeGreaterThan(2 * MOLAR_TOLERANCE);
   });
 });
 
@@ -589,8 +695,8 @@ describe('the items', () => {
   });
 
   it('tells the student who picks the reactant with fewer moles what misled them', () => {
-    const five = chain(5);
-    const al = item(five, 'limiting').options!.find((o) => o.text.startsWith('Ál'))!;
+    const three = chain(3);
+    const al = item(three, 'limiting').options!.find((o) => o.text.startsWith('Ál'))!;
     expect(al.correct).toBe(false);
     expect(al.explanation).toMatch(/^Færri mól eru af Al/);
     const one = chain(1);

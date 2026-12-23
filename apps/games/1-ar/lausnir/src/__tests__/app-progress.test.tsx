@@ -7,14 +7,29 @@ import App from '../App';
  * The menu's cards must agree with the game the student is playing: each level
  * records its result as its result screen opens, and the card shows it.
  *
- * Stig 1 and Stig 3 are replaced by stand-ins here: playing them through for
- * real would take the test past what it is about, which is what App does with
- * the result. `level-results.test.tsx` plays the real levels.
+ * Stig 1, Stig 3 and the bench are replaced by stand-ins here: playing them
+ * through for real would take the test past what it is about, which is what
+ * App does with the result. `level-results.test.tsx` plays the real levels and
+ * `lausnabekkur-screen.test.tsx` the real bench.
  */
 vi.mock('../components/Level1', () => ({
   Level1: ({ onComplete, onBack }: { onComplete: () => void; onBack: () => void }) => (
     <>
       <button onClick={() => onComplete()}>result opens</button>
+      <button onClick={onBack}>back</button>
+    </>
+  ),
+}));
+vi.mock('../components/Lausnabekkur', () => ({
+  Lausnabekkur: ({
+    onComplete,
+    onBack,
+  }: {
+    onComplete: (correct: number, total: number) => void;
+    onBack: () => void;
+  }) => (
+    <>
+      <button onClick={() => onComplete(5, 8)}>result opens</button>
       <button onClick={onBack}>back</button>
     </>
   ),
@@ -62,13 +77,13 @@ const OLD_FORMAT_ALL_DONE = {
 
 const card = (name: RegExp) => screen.getByRole('button', { name });
 
-describe('the menu is five cards in the platform order', () => {
-  it('lists Nærmynd, then Stig 0 to Stig 3', () => {
+describe('the menu is six cards in the platform order', () => {
+  it('lists Nærmynd, then Stig 0 to Stig 3, then the bench for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((el) =>
       el.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['naermynd', '0', '1', '2', '3']);
+    expect(cards).toEqual(['naermynd', '0', '1', '2', '3', 'lausnabekkur']);
   });
 
   it('has no progress tile, no formula list and no "how it works" box', () => {
@@ -184,6 +199,32 @@ describe('a level is recorded as its result opens, and stays on its result', () 
     expect(card(/Stig 0: Rafkleyfi/).textContent).toContain('12 af 15 rétt');
     expect(card(/Stig 2: Rökstuðningur/).textContent).toContain('10 af 12 rétt');
     expect(card(/Stig 3: Útreikningar/).textContent).toContain('3 af 11 rétt');
+  });
+
+  it('records the bench with its count, keeps the best run, and never marks it a level done', () => {
+    render(<App />);
+    expect(card(/Lausnabekkurinn/).textContent).not.toContain('rétt');
+    fireEvent.click(card(/Lausnabekkurinn/));
+    // The bench has its own bar: the site header is the menu's alone.
+    expect(document.querySelector('header')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
+
+    expect(card(/Lausnabekkurinn/).textContent).toContain('✓ 5 af 8 rétt');
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    expect(saved).toMatchObject({ lausnabekkurCorrect: 5, lausnabekkurTotal: 8 });
+    expect(Object.keys(saved).some((key) => /lausnabekkurCompleted/.test(key))).toBe(false);
+    // Something is saved, so the reset is offered.
+    expect(screen.getByRole('button', { name: 'Endurstilla' })).toBeDefined();
+  });
+
+  it('keeps the bench’s best run', () => {
+    localStorage.setItem(KEY, JSON.stringify({ lausnabekkurCorrect: 7, lausnabekkurTotal: 8 }));
+    render(<App />);
+    fireEvent.click(card(/Lausnabekkurinn/));
+    fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
+    fireEvent.click(screen.getByRole('button', { name: 'back' }));
+    expect(card(/Lausnabekkurinn/).textContent).toContain('✓ 7 af 8 rétt');
   });
 
   it('offers the reset only once something is done', () => {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 /**
  * Drawings of tools that more than one virtual experiment puts on its bench
@@ -101,6 +101,84 @@ export function BalanceView({
           {earlier}
         </p>
       )}
+    </figure>
+  );
+}
+
+/**
+ * How far the making-up of a solution has come in a volumetric flask: empty, a
+ * little in the bottom (a measure of stock solution run in), dissolved in part
+ * of the water, filled into the neck short of the mark, or at the mark with the
+ * stopper in.
+ */
+export type FlaskStage = 'tom' | 'botn' | 'half' | 'hals' | 'full';
+
+export interface FlaskViewProps {
+  stage: FlaskStage;
+  /** The colour of the liquid. Nothing is drawn while the flask is empty. */
+  liquid: string;
+  /** What is printed beside the mark on the neck: "100 mL". */
+  capacity: string;
+  /** What a screen reader hears in place of the drawing. */
+  label: string;
+  /** Width classes, for where several tools stand side by side. */
+  size?: string;
+}
+
+const FLASK_OUTLINE =
+  'M33 8 v44 C33 62 12 72 12 92 C12 104 20 110 30 110 h20 C60 110 68 104 68 92 C68 72 47 62 47 52 v-44';
+const FLASK_LEVEL: Record<Exclude<FlaskStage, 'tom'>, number> = {
+  botn: 100,
+  half: 84,
+  hals: 42,
+  full: 30,
+};
+
+/**
+ * The volumetric flask, with its mark on the neck. First drawn for
+ * Málmabekkurinn in `2-ar/redox-reactions`; here since Lausnabekkurinn in
+ * `1-ar/lausnir` makes up its solutions in the same flask.
+ */
+export function FlaskView({
+  stage,
+  liquid,
+  capacity,
+  label,
+  size = 'w-25 phone:w-20',
+}: FlaskViewProps) {
+  const clip = useId();
+  return (
+    <figure className="flex flex-col items-center" data-flask data-stage={stage}>
+      <svg viewBox="0 0 100 116" className={`h-auto ${size}`} role="img" aria-label={label}>
+        <defs>
+          <clipPath id={clip}>
+            <path d={`${FLASK_OUTLINE} z`} />
+          </clipPath>
+        </defs>
+        {stage !== 'tom' && (
+          <rect
+            x={0}
+            y={FLASK_LEVEL[stage]}
+            width={100}
+            height={116}
+            fill={liquid}
+            clipPath={`url(#${clip})`}
+          />
+        )}
+        <path
+          d={FLASK_OUTLINE}
+          fill="none"
+          stroke="#64748b"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <line x1={29} y1={30} x2={51} y2={30} stroke="#1c1917" strokeWidth={1.5} />
+        <text x={54} y={33} fontSize={8} fontWeight={700} fill="#44403c">
+          {capacity}
+        </text>
+        {stage === 'full' && <rect x={30} y={1} width={20} height={9} rx={2} fill="#a8a29e" />}
+      </svg>
     </figure>
   );
 }

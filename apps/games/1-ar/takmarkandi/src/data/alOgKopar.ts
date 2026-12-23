@@ -12,12 +12,14 @@
  * shared atomic masses, and every later line from the values as the Mæliblað
  * prints them, so each line on screen can be redone by hand from the one above.
  *
- * The salt is taken as the worksheet writes it, CuCl₂. Whether the jar on the
- * shelf holds that or its dihydrate is asked in `docs/REVIEW-QUEUE.md` C40; the
- * formula stands in one place here (`WEIGHED_SALT`) for the day it is answered.
+ * The jar on the shelf holds the dihydrate, CuCl₂·2H₂O (Siggi, 2026-12-23,
+ * `docs/REVIEW-QUEUE.md` C40), so that is what the balance weighs
+ * (`WEIGHED_SALT`): its molar mass turns the grams into moles, and the grams
+ * left over are counted the same way. The equation and the mole lines write
+ * CuCl₂, as the worksheet does, since the crystal water goes into the solution.
  */
 import { ATOMIC_MASSES, type ElementSymbol } from '@shared/data/elements';
-import { formatDecimal, molarMassOf, parseFormula, parseStudentNumber } from '@shared/utils';
+import { formatDecimal, formulaParts, parseFormula, parseStudentNumber } from '@shared/utils';
 
 const num = parseStudentNumber;
 
@@ -28,12 +30,20 @@ export type Species = 'al' | 'salt' | 'alcl3' | 'cu';
 export type ReactantId = 'al' | 'salt';
 export type ProductId = 'alcl3' | 'cu';
 
-/** What the group weighs out as kopar(II)klóríð. */
-export const WEIGHED_SALT = { formula: 'CuCl₂', name: 'kopar(II)klóríð' };
+/**
+ * What the group weighs out as kopar(II)klóríð: the salt as the jar holds it,
+ * with its crystal water. A hydrate's name declines its last word only.
+ */
+export const WEIGHED_SALT = {
+  formula: 'CuCl₂·2H₂O',
+  name: 'kopar(II)klóríð díhýdrat',
+  dative: 'kopar(II)klóríð díhýdrati',
+};
 
+/** The substances as the equation writes them: the salt as it is in the solution. */
 export const SUBSTANCES: Record<Species, { formula: string; name: string }> = {
   al: { formula: 'Al', name: 'ál' },
-  salt: WEIGHED_SALT,
+  salt: { formula: 'CuCl₂', name: 'kopar(II)klóríð' },
   alcl3: { formula: 'AlCl₃', name: 'álklóríð' },
   cu: { formula: 'Cu', name: 'kopar' },
 };
@@ -43,6 +53,9 @@ export const PRODUCTS: ProductId[] = ['alcl3', 'cu'];
 export const SPECIES: Species[] = [...REACTANTS, ...PRODUCTS];
 
 export const formulaOf = (species: Species): string => SUBSTANCES[species].formula;
+/** A substance as the balance meets it: the salt with its crystal water, the rest as written. */
+export const weighedFormulaOf = (species: Species): string =>
+  species === 'salt' ? WEIGHED_SALT.formula : formulaOf(species);
 const otherReactant = (reactant: ReactantId): ReactantId => (reactant === 'al' ? 'salt' : 'al');
 
 /** How much water the salt is dissolved in, in mL. */
@@ -68,15 +81,15 @@ export const GROUPS: Group[] = [
 
 export const groupById = (id: GroupId): Group => GROUPS.find((group) => group.id === id)!;
 
-/** "Hópur 3: 0,25 g ál og 2,00 g kopar(II)klóríð", as the worksheet's table reads. */
+/** "Hópur 3: 0,25 g ál og 2,00 g kopar(II)klóríð díhýdrat", as the worksheet's table reads. */
 export const groupLabel = (group: Group): string =>
   `Hópur ${group.id}: ${group.al} g ál og ${group.salt} g ${WEIGHED_SALT.name}`;
 
-/** The headings of the worksheet's table of groups. Both substances are neuter: the genitive adds an s. */
+/** The headings of the worksheet's table of groups. The salt stands as its formula, which says what the jar holds. */
 export const GROUP_HEADINGS: [string, string, string] = [
   'Hópur',
   `Massi ${SUBSTANCES.al.name}s`,
-  `Massi ${WEIGHED_SALT.name}s`,
+  `Massi ${WEIGHED_SALT.formula}`,
 ];
 
 /** A group's line under those headings. */
@@ -209,17 +222,65 @@ export function equationText(given: Coefficients = COEFFICIENTS): string {
 
 // --------------------------------------------------------------- molar masses
 
-/** An atomic mass as the bench prints it, in g/mól. */
-export const atomicMass = (element: ElementSymbol): Printed => fixed(ATOMIC_MASSES[element], 2);
+/**
+ * An atomic mass as the bench prints it, in g/mól: to four significant figures,
+ * as a periodic table gives them, so hydrogen is 1,008 and oxygen 16,00.
+ */
+export const atomicMass = (element: ElementSymbol): Printed =>
+  significant(ATOMIC_MASSES[element], 4);
 
-/** A molar mass as the Mæliblað prints it, in g/mól. */
-export const molarMass = (species: Species): Printed => fixed(molarMassOf(formulaOf(species)), 2);
+type Atoms = { symbol: ElementSymbol; count: number }[];
 
-/** "63,55 + 2 × 35,45": the sum a molar mass is, from the printed atomic masses. */
-const molarSum = (species: Species): string =>
-  ATOMS[species]
+/** The atoms weighed as the bench prints them, so a sum on screen can be redone by hand. */
+const weigh = (atoms: Atoms, times: (atom: Atoms[number]) => number = (atom) => atom.count) =>
+  atoms.reduce((sum, atom) => sum + atomicMass(atom.symbol).value * times(atom), 0);
+
+/** The parts each substance is weighed in: the salt, and beside it its crystal water. */
+const WEIGHED_PARTS = Object.fromEntries(
+  SPECIES.map((species) => [species, formulaParts(weighedFormulaOf(species))])
+) as Record<Species, ReturnType<typeof formulaParts>>;
+
+/** The elements of the substances on the balance, in the order their formulas first name them. */
+export const MASS_ELEMENTS: ElementSymbol[] = [
+  ...new Set(
+    SPECIES.flatMap((species) =>
+      WEIGHED_PARTS[species].flatMap((part) => part.atoms.map((atom) => atom.symbol))
+    )
+  ),
+];
+
+/**
+ * A molar mass as the Mæliblað prints it, in g/mól: the sum of the printed
+ * atomic masses of the substance as it is weighed, so the salt's is the
+ * dihydrate's.
+ */
+export const molarMass = (species: Species): Printed =>
+  fixed(
+    WEIGHED_PARTS[species].reduce((sum, part) => sum + part.times * weigh(part.atoms), 0),
+    2
+  );
+
+/** The molar mass of the salt without its crystal water: what a sum that forgets the water gives. */
+const dryMolarMass = (species: Species): number => weigh(WEIGHED_PARTS[species][0].atoms);
+
+/** The crystal water in a mole of the salt as weighed, in g. */
+const CRYSTAL_WATER = WEIGHED_PARTS.salt
+  .slice(1)
+  .reduce((sum, part) => sum + part.times * weigh(part.atoms), 0);
+
+/** "63,55 + 2 × 35,45": the sum one part of a formula is, from the printed atomic masses. */
+const partSum = (atoms: Atoms): string =>
+  atoms
     .map(({ symbol, count }) =>
       count === 1 ? atomicMass(symbol).text : `${count} × ${atomicMass(symbol).text}`
+    )
+    .join(' + ');
+
+/** "63,55 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00)": the sum a molar mass is, the water in brackets. */
+const molarSum = (species: Species): string =>
+  WEIGHED_PARTS[species]
+    .map((part) =>
+      part.times === 1 ? partSum(part.atoms) : `${part.times} × (${partSum(part.atoms)})`
     )
     .join(' + ');
 
@@ -310,11 +371,21 @@ export function chainFor(group: Group): Chain {
   };
 }
 
-/** The masses in the glass at the start and at the end, each summed as printed. */
-export function massTotals(chain: Chain): { start: Printed; end: Printed } {
+/**
+ * The masses weighed at the start and the masses of the table's last line, each
+ * summed as printed, and the crystal water of the salt that reacted. That water
+ * is weighed with the salt and stands in no column at the end: it is in the
+ * solution. So the end falls short of the start by it, to within the rounding
+ * of the lines above.
+ */
+export function massTotals(chain: Chain): { start: Printed; end: Printed; water: Printed } {
   const startSum = chain.mass.al.value + chain.mass.salt.value;
   const endSum = SPECIES.reduce((sum, species) => sum + chain.endMass[species].value, 0);
-  return { start: fixed(startSum, 2), end: fixed(endSum, 2) };
+  return {
+    start: fixed(startSum, 2),
+    end: fixed(endSum, 2),
+    water: fixed(chain.change.salt.value * CRYSTAL_WATER, 2),
+  };
 }
 
 // -------------------------------------------------------------------- items
@@ -446,17 +517,17 @@ export function itemsFor(chain: Chain): BenchItem[] {
       type: 'observe',
       prompt:
         'Vigtaðu efnin, leystu kopar(II)klóríðið upp og settu álið út í. Hvaða efni er það sem sest á álið?',
-      note: `Hópur ${group.id}: ${group.salt} g af kopar(II)klóríði, ${WATER_ML} mL af afjónuðu vatni og ${group.al} g af áli.`,
+      note: `Hópur ${group.id}: ${group.salt} g af ${WEIGHED_SALT.dative}, ${WATER_ML} mL af afjónuðu vatni og ${group.al} g af áli.`,
       options: solidOptions(),
     },
     {
       type: 'molarMass',
       prompt: 'Reiknaðu mólmassa efnasambandanna tveggja.',
-      note: 'Mólmassar áls og kopars eru atómmassar þeirra og eru þegar á mæliblaðinu.',
+      note: `Saltið í krukkunni er með kristalvatni: ${WEIGHED_SALT.formula}. Vatnið var vigtað með og telst því með í mólmassanum. Mólmassar áls og kopars eru þegar á mæliblaðinu.`,
       fields: (['salt', 'alcl3'] as Species[]).map((species) => ({
         key: species,
         species,
-        label: `Mólmassi ${formulaOf(species)}`,
+        label: `Mólmassi ${weighedFormulaOf(species)}`,
         unit: 'g/mól',
       })),
     },
@@ -497,11 +568,15 @@ export function itemsFor(chain: Chain): BenchItem[] {
     {
       type: 'endMasses',
       prompt: 'Reiknaðu massa efnanna sem eru í glasinu í lokin.',
-      note: `Massi ${alcl3.formula} í lokin er það sem kallast fræðilegar heimtur.`,
+      note:
+        `Massi ${alcl3.formula} í lokin er það sem kallast fræðilegar heimtur.` +
+        (excess === 'salt'
+          ? ` Afgangurinn af saltinu er talinn eins og það var vigtað, sem ${WEIGHED_SALT.formula}.`
+          : ''),
       fields: ([...PRODUCTS, excess] as Species[]).map((species) => ({
         key: species,
         species,
-        label: `${formulaOf(species)} í lokin`,
+        label: `${weighedFormulaOf(species)} í lokin`,
         unit: 'g',
       })),
     },
@@ -552,7 +627,7 @@ export function labStatus(group: Group, done: number): string {
     case 0:
       return 'Vogin er tóm og bikarglasið líka.';
     case 1:
-      return `Vogin sýnir ${group.salt} g af kopar(II)klóríði.`;
+      return `Vogin sýnir ${group.salt} g af ${WEIGHED_SALT.dative}.`;
     case 2:
       return `Kopar(II)klóríðið er uppleyst í ${WATER_ML} mL af vatni. Lausnin er blágræn.`;
     case 3:
@@ -621,8 +696,9 @@ export interface Verdict {
  */
 export const TOLERANCE = 0.03;
 /**
- * A molar mass is held closer: the two asked for are 0,8 % apart, so 0,25 %
- * takes a sum rounded to one decimal and tells the two from each other.
+ * A molar mass is held closer: 0,25 % takes a sum rounded to one decimal, or
+ * made from atomic masses with fewer digits, and is far inside the nearest
+ * slip, a chlorine atom or a water molecule too few.
  */
 export const MOLAR_TOLERANCE = 0.0025;
 
@@ -654,11 +730,23 @@ function typedDecimals(typed: string): number | null {
   return match ? (match[1] ?? '').length : null;
 }
 
-/** The right value, rounded further than the tolerance allows. */
-function coarse(typed: string, value: number, raw: number, printed: Printed): boolean {
+/**
+ * A right value rounded further than the tolerance allows: written with fewer
+ * decimals than the Mæliblað prints, and what an answer inside the tolerance
+ * rounds to at that many. The band matters where little is left of a reactant
+ * (hópur 3: 0,00147 mól), since a careful student's 0,00144 rounds to 0,0014,
+ * which the printed value alone would not own.
+ */
+function coarse(
+  typed: string,
+  value: number,
+  raw: number,
+  printed: Printed,
+  tolerance = TOLERANCE
+): boolean {
   const decimals = typedDecimals(typed);
-  if (decimals === null || decimals >= printed.decimals) return false;
-  return value !== 0 && fixed(raw, decimals).value === value;
+  if (decimals === null || decimals >= printed.decimals || value === 0) return false;
+  return Math.abs(value - raw) <= Math.abs(raw) * tolerance + 0.5 * 10 ** -decimals + 1e-9;
 }
 
 const COARSE_MOLES =
@@ -683,12 +771,12 @@ function read(fields: Field[], typed: Typed): Record<string, number> | null {
 }
 
 /** "Talan fyrir Al er rétt. " before the hint for a later field, so the student knows where to look. */
-const settled = (done: Species[]): string =>
+const settled = (done: Species[], named: (species: Species) => string = formulaOf): string =>
   done.length === 0
     ? ''
     : done.length === 1
-      ? `Talan fyrir ${formulaOf(done[0])} er rétt. `
-      : `Tölurnar fyrir ${listed(done.map(formulaOf))} eru réttar. `;
+      ? `Talan fyrir ${named(done[0])} er rétt. `
+      : `Tölurnar fyrir ${listed(done.map(named))} eru réttar. `;
 
 export function judgeEquation(given: Coefficients): Verdict {
   const off = atomCounts(given).filter((count) => count.left !== count.right);
@@ -706,21 +794,34 @@ export function judgeEquation(given: Coefficients): Verdict {
   );
 }
 
-/** Where the subscript of a formula was left out, or given to the wrong element. */
+/** "tvisvar", "9 sinnum": how often a part counted so many times is weighed. */
+const sinnum = (times: number): string => (times === 2 ? 'tvisvar' : `${times} sinnum`);
+
+/**
+ * Where the crystal water was left out or counted once, or the subscript of a
+ * formula was left out or given to the wrong element.
+ */
 function molarSlip(species: Species, value: number): string | null {
-  const atoms = ATOMS[species];
-  const repeated = atoms.find((atom) => atom.count > 1);
-  if (!repeated) return null;
-  const once = atoms.reduce((sum, atom) => sum + atomicMass(atom.symbol).value, 0);
-  if (near(value, once, MOLAR_TOLERANCE)) {
-    return `Litla talan í ${formulaOf(species)} segir að ${repeated.symbol}-atómin séu ${repeated.count}. Atómmassi ${repeated.symbol} telst því ${repeated.count} sinnum.`;
+  const [salt, ...waters] = WEIGHED_PARTS[species];
+  const formula = weighedFormulaOf(species);
+  const water = waters.reduce((sum, part) => sum + part.times * weigh(part.atoms), 0);
+  for (const part of waters) {
+    if (near(value, weigh(salt.atoms), MOLAR_TOLERANCE)) {
+      return `Þetta er mólmassi ${salt.formula} án kristalvatnsins. Saltið var vigtað sem ${formula}, svo vatnssameindirnar teljast með.`;
+    }
+    if (part.times > 1 && near(value, weigh(salt.atoms) + weigh(part.atoms), MOLAR_TOLERANCE)) {
+      return `Talan ${part.times} framan við ${part.formula} segir að vatnssameindirnar séu ${part.times}. Mólmassi vatns telst því ${sinnum(part.times)}.`;
+    }
   }
-  const misplaced = atoms.reduce(
-    (sum, atom) => sum + atomicMass(atom.symbol).value * (atom === repeated ? 1 : repeated.count),
-    0
-  );
+  const repeated = salt.atoms.find((atom) => atom.count > 1);
+  if (!repeated) return null;
+  const once = weigh(salt.atoms, () => 1) + water;
+  if (near(value, once, MOLAR_TOLERANCE)) {
+    return `Litla talan í ${formula} segir að ${repeated.symbol}-atómin séu ${repeated.count}. Atómmassi ${repeated.symbol} telst því ${sinnum(repeated.count)}.`;
+  }
+  const misplaced = weigh(salt.atoms, (atom) => (atom === repeated ? 1 : repeated.count)) + water;
   if (near(value, misplaced, MOLAR_TOLERANCE)) {
-    return `Litla talan í ${formulaOf(species)} á við frumefnið sem stendur næst á undan henni, ${repeated.symbol}.`;
+    return `Litla talan í ${formula} á við frumefnið sem stendur næst á undan henni, ${repeated.symbol}.`;
   }
   return null;
 }
@@ -741,12 +842,12 @@ export function judgeMolarMass(item: BenchItem, typed: Typed): Verdict {
       done.push(field.species);
       continue;
     }
-    if (coarse(typed[field.key], value, target(field).value, target(field))) {
+    if (coarse(typed[field.key], value, target(field).value, target(field), MOLAR_TOLERANCE)) {
       return ask(COARSE_MOLAR);
     }
     const slip = molarSlip(field.species, value);
     return wrong(
-      `${settled(done)}${slip ?? `Mólmassi ${formulaOf(field.species)} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`}`
+      `${settled(done, weighedFormulaOf)}${slip ?? `Mólmassi ${weighedFormulaOf(field.species)} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`}`
     );
   }
   return RIGHT;
@@ -778,17 +879,24 @@ export function judgeStartMoles(chain: Chain, item: BenchItem, typed: Typed): Ve
       return say(`Þetta er öfugt hjá ${formula}: deildu massanum með mólmassanum.`);
     }
     if (near(value, mass / molarMass(otherReactant(reactant)).value)) {
-      return say(`Notaðu mólmassa efnisins sjálfs, ${formula}.`);
+      return say(`Notaðu mólmassa efnisins sjálfs, ${weighedFormulaOf(reactant)}.`);
+    }
+    if (weighedFormulaOf(reactant) !== formula && near(value, mass / dryMolarMass(reactant))) {
+      return say(
+        `Saltið var vigtað með kristalvatninu. Deildu massanum með mólmassa ${weighedFormulaOf(reactant)} af mæliblaðinu.`
+      );
     }
     if (near(value, mass)) {
-      return say(`Þetta er massi ${formula} í grömmum. Deildu honum með mólmassanum.`);
+      return say(
+        `Þetta er massi ${weighedFormulaOf(reactant)} í grömmum. Deildu honum með mólmassanum.`
+      );
     }
     if (coarse(typed[reactant], value, chain.startRaw[reactant], chain.start[reactant])) {
       return ask(COARSE_MOLES);
     }
     if (shifted(value, chain.startRaw[reactant])) return say(MISPLACED);
     return say(
-      `Mólfjöldi ${formula} er massinn af voginni deilt með mólmassa ${formula} af mæliblaðinu.`
+      `Mólfjöldi ${formula} er massinn af voginni deilt með mólmassa ${weighedFormulaOf(reactant)} af mæliblaðinu.`
     );
   }
   return RIGHT;
@@ -914,10 +1022,10 @@ export function judgeEndMasses(chain: Chain, item: BenchItem, typed: Typed): Ver
       done.push(species);
       continue;
     }
-    const formula = formulaOf(species);
+    const formula = weighedFormulaOf(species);
     const molar = molarMass(species).value;
     const moles = end[species].value;
-    const say = (hint: string) => wrong(`${settled(done)}${hint}`);
+    const say = (hint: string) => wrong(`${settled(done, weighedFormulaOf)}${hint}`);
     if (near(value, moles)) {
       return say(
         `Þetta er mólfjöldi ${formula}. Margfaldaðu hann með mólmassanum til að fá massann í grömmum.`
@@ -932,6 +1040,11 @@ export function judgeEndMasses(chain: Chain, item: BenchItem, typed: Typed): Ver
     if (species === excess && near(value, change[excess].value * molar)) {
       return say(
         `Þetta er massinn sem eyddist af ${formula}. Notaðu mólfjöldann sem er eftir í lokin.`
+      );
+    }
+    if (formula !== formulaOf(species) && near(value, moles * dryMolarMass(species))) {
+      return say(
+        `Afgangurinn af saltinu er talinn eins og það var vigtað. Notaðu mólmassa ${formula} af mæliblaðinu.`
       );
     }
     if (SPECIES.some((peer) => peer !== species && near(value, moles * molarMass(peer).value))) {
@@ -988,14 +1101,16 @@ export function answerText(chain: Chain, item: BenchItem): string {
       return item
         .fields!.map(
           ({ species }) =>
-            `M(${formulaOf(species)}) = ${molarSum(species)} = ${molarMass(species).text} g/mól.`
+            `M(${weighedFormulaOf(species)}) = ${molarSum(species)} = ${molarMass(species).text} g/mól.`
         )
         .join(' ');
     case 'startMoles':
-      return REACTANTS.map(
+      return `${REACTANTS.map(
         (reactant) =>
-          `n(${formulaOf(reactant)}) = ${mass[reactant].text} g / ${molarMass(reactant).text} g/mól = ${start[reactant].text} mól.`
-      ).join(' ');
+          `n(${weighedFormulaOf(reactant)}) = ${mass[reactant].text} g / ${molarMass(reactant).text} g/mól = ${start[reactant].text} mól.`
+      ).join(
+        ' '
+      )} Í hverju móli af ${WEIGHED_SALT.formula} er eitt mól af ${formulaOf('salt')}, svo mólfjöldinn er sá sami.`;
     case 'used':
       return `${lim} er takmarkandi og klárast: ${change[limiting].text} mól eyðast. Af ${exc} eyðast ${carried(chain, excess)}.`;
     case 'formed':
@@ -1005,14 +1120,10 @@ export function answerText(chain: Chain, item: BenchItem): string {
     case 'endMasses': {
       const lines = item.fields!.map(
         ({ species }) =>
-          `${formulaOf(species)}: ${end[species].text} mól × ${molarMass(species).text} g/mól = ${endMass[species].text} g.`
+          `${weighedFormulaOf(species)}: ${end[species].text} mól × ${molarMass(species).text} g/mól = ${endMass[species].text} g.`
       );
       const totals = massTotals(chain);
-      const kept =
-        totals.start.value === totals.end.value
-          ? ` Samtals eru þetta ${totals.end.text} g, sami massi og var vigtaður í byrjun.`
-          : '';
-      return `${lines.join(' ')} Fræðilegar heimtur álklóríðs eru því ${endMass.alcl3.text} g.${kept}`;
+      return `${lines.join(' ')} Fræðilegar heimtur álklóríðs eru því ${endMass.alcl3.text} g. Samtals eru þetta ${totals.end.text} g af þeim ${totals.start.text} g sem voru vigtuð. Það sem vantar er kristalvatnið úr saltinu sem hvarfaðist.`;
     }
     default:
       return item.options?.find((option) => option.correct)?.explanation ?? '';

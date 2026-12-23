@@ -13,15 +13,18 @@
 import { formatDecimal, parseStudentNumber } from '@shared/utils';
 
 import {
-  atomsOf,
   CONCENTRATION,
+  dryMolarMass,
   gramsNeeded,
   molarMass,
   molesNeeded,
+  partsOf,
   reacts,
   SALT_FORMULA,
   SERIES,
   VOLUME_ML,
+  WEIGHED_FORMULA,
+  type FormulaPart,
   type SaltId,
   type SeriesEntry,
 } from '../engine/malmabekkur';
@@ -73,15 +76,30 @@ function fixed(value: number, decimals: number): Printed {
 
 export interface Salt {
   id: SaltId;
+  /** As the worksheet and the equations write it. */
   formula: string;
   name: string;
+  /** As the jar holds it and the balance weighs it: with its crystal water. */
+  weighed: string;
   /** The solution in its glass and in the flask. */
   solution: string;
 }
 
 export const SALTS: Salt[] = [
-  { id: 'bacl2', formula: SALT_FORMULA.bacl2, name: 'baríumklóríð', solution: 'BaCl₂(aq)' },
-  { id: 'cucl2', formula: SALT_FORMULA.cucl2, name: 'kopar(II)klóríð', solution: 'CuCl₂(aq)' },
+  {
+    id: 'bacl2',
+    formula: SALT_FORMULA.bacl2,
+    name: 'baríumklóríð',
+    weighed: WEIGHED_FORMULA.bacl2,
+    solution: 'BaCl₂(aq)',
+  },
+  {
+    id: 'cucl2',
+    formula: SALT_FORMULA.cucl2,
+    name: 'kopar(II)klóríð',
+    weighed: WEIGHED_FORMULA.cucl2,
+    solution: 'CuCl₂(aq)',
+  },
 ];
 
 export const saltById = (id: SaltId): Salt => SALTS.find((salt) => salt.id === id)!;
@@ -97,17 +115,39 @@ export const CONCENTRATION_TEXT = formatDecimal(CONCENTRATION, 1);
 /** "0,100": the flask's volume in litres. */
 export const LITRES_TEXT = formatDecimal(VOLUME_ML / 1000, 3);
 
-/** "137,33 + 2 × 35,45": the sum a molar mass is. */
-export const molarSum = (salt: SaltId): string =>
-  atomsOf(salt)
+/**
+ * An atomic mass as a periodic table prints it: two decimals, and three for an
+ * element lighter than 10 g/mól, so that hydrogen is 1,008 and not 1,01. The
+ * sum of the printed masses is then the molar mass the bench prints, which
+ * `malmabekkur.test.ts` holds.
+ */
+export const atomicMassShown = (mass: number): Printed => fixed(mass, mass < 10 ? 3 : 2);
+
+const partSum = ({ atoms }: FormulaPart): string =>
+  atoms
     .map(({ count, mass }) =>
-      count === 1 ? fixed(mass, 2).text : `${count} × ${fixed(mass, 2).text}`
+      count === 1 ? atomicMassShown(mass).text : `${count} × ${atomicMassShown(mass).text}`
     )
     .join(' + ');
 
-/** The atomic masses a molar mass is summed from, as the bench prints them. */
-export const atomicMassRows = (salt: SaltId): { symbol: string; text: string }[] =>
-  atomsOf(salt).map(({ symbol, mass }) => ({ symbol, text: fixed(mass, 2).text }));
+/** "137,33 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00)": the sum a molar mass is, the water in brackets. */
+export const molarSum = (salt: SaltId): string =>
+  partsOf(salt)
+    .map((part) => (part.times === 1 ? partSum(part) : `${part.times} × (${partSum(part)})`))
+    .join(' + ');
+
+/** The atomic masses a molar mass is summed from, as the bench prints them: each element once. */
+export const atomicMassRows = (salt: SaltId): { symbol: string; text: string }[] => {
+  const rows: { symbol: string; text: string }[] = [];
+  for (const { atoms } of partsOf(salt)) {
+    for (const { symbol, mass } of atoms) {
+      if (!rows.some((row) => row.symbol === symbol)) {
+        rows.push({ symbol, text: atomicMassShown(mass).text });
+      }
+    }
+  }
+  return rows;
+};
 
 /** The opening page: the group picks the salt it was given. */
 export const OPENING = {
@@ -155,7 +195,7 @@ export const GLASSES: Glass[] = [
     metal: 'Mg',
     ion: 'Cu',
     contents: 'Mg í CuCl₂(aq)',
-    observation: 'Rauðbrúnt efni sest á bútinn og blái liturinn dofnar',
+    observation: 'Dökkt efni sest á bútinn, blái liturinn dofnar og loftbólur myndast',
     sign: 'kopar',
   },
   {
@@ -215,9 +255,9 @@ export const LAB_ACTIONS = ['Vigta saltið', 'Leysa saltið upp', 'Fylla að mar
 
 /** What the bench says after each act. */
 export function labStatus(salt: SaltId, done: number): string {
-  const { formula } = saltById(salt);
+  const { weighed } = saltById(salt);
   if (done <= 0) return 'Mæliflaskan er tóm og merkt.';
-  if (done === 1) return `Vogin sýnir ${gramsShown(salt).text} g af ${formula}.`;
+  if (done === 1) return `Vogin sýnir ${gramsShown(salt).text} g af ${weighed}.`;
   if (done === 2) {
     return 'Saltið er komið í mæliflöskuna með um 50 mL af afjónuðu vatni. Flaskan var hrist með tappanum í þar til allt leystist upp.';
   }
@@ -298,16 +338,16 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
     {
       id: 'molmassi',
       part: 1,
-      prompt: `Hópurinn býr til ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M ${salt.solution}. Hver er mólmassi ${salt.formula}?`,
-      fields: [{ key: 'M', label: `Mólmassi ${salt.formula}`, unit: 'g/mól' }],
-      answer: `M(${salt.formula}) = ${molarSum(saltId)} = ${M.text} g/mól.`,
+      prompt: `Hópurinn býr til ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M ${salt.solution}. Saltið í krukkunni er með kristalvatni: ${salt.weighed}. Hver er mólmassi þess?`,
+      fields: [{ key: 'M', label: `Mólmassi ${salt.weighed}`, unit: 'g/mól' }],
+      answer: `M(${salt.weighed}) = ${molarSum(saltId)} = ${M.text} g/mól. Kristalvatnið er vigtað með saltinu og telst því með.`,
     },
     {
       id: 'massi',
       part: 1,
-      prompt: `Hve mörg grömm af ${salt.formula} þarf að vigta til að útbúa ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M lausn?`,
-      fields: [{ key: 'm', label: `Massi ${salt.formula}`, unit: 'g' }],
-      answer: `n = ${CONCENTRATION_TEXT} mól/L × ${LITRES_TEXT} L = ${molesShown().text} mól og m = ${molesShown().text} mól × ${M.text} g/mól = ${grams.text} g.`,
+      prompt: `Hve mörg grömm af ${salt.weighed} þarf að vigta til að útbúa ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M ${salt.solution}?`,
+      fields: [{ key: 'm', label: `Massi ${salt.weighed}`, unit: 'g' }],
+      answer: `n = ${CONCENTRATION_TEXT} mól/L × ${LITRES_TEXT} L = ${molesShown().text} mól og m = ${molesShown().text} mól × ${M.text} g/mól = ${grams.text} g. Í hverju móli af ${salt.weighed} er eitt mól af ${salt.formula}, svo lausnin verður ${CONCENTRATION_TEXT} M ${salt.solution}.`,
     },
     {
       id: 'markid',
@@ -472,7 +512,8 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
           look: STATES,
         },
       ],
-      answer: 'Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g). Loftbólurnar eru vetnisgas.',
+      answer:
+        'Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g). Loftbólurnar eru vetnisgas. Loftbólurnar í glasi 2 í 2. hluta voru líka vetnisgas, því að CuCl₂(aq) er örlítið súr lausn.',
     },
     {
       id: 'oxast-3',
@@ -567,7 +608,7 @@ export const PREDICTIONS: Prediction[] = [
     options: PART_2_OPTIONS,
     outcome: outcomeOf(2, PART_2_OPTIONS),
     explanation:
-      'Í glasi 2 sest rauðbrúnt efni á magnesíumbútinn og blái liturinn dofnar. Í glasi 1 sést engin breyting.',
+      'Í glasi 2 sest dökkt efni á magnesíumbútinn og blái liturinn dofnar. Þar sjást líka loftbólur, sem 3. hluti skýrir. Í glasi 1 sést engin breyting.',
   },
   {
     before: placeOf('skyring-3'),
@@ -649,22 +690,46 @@ function coarse(typed: string, value: number, raw: number, printed: Printed): bo
 /** The typed answers of an item, by field key. */
 export type Typed = Record<string, string>;
 
-/** Where the small number of a formula was left out, or given to the wrong element. */
+/**
+ * Where the crystal water was left out or counted once, or where the small
+ * number of the formula was left out or given to the wrong element.
+ */
 function molarSlip(saltId: SaltId, value: number): string | null {
-  const { formula } = saltById(saltId);
-  const atoms = atomsOf(saltId);
-  const repeated = atoms.find((atom) => atom.count > 1);
-  if (!repeated) return null;
-  const once = atoms.reduce((sum, atom) => sum + atom.mass, 0);
-  if (near(value, once, MOLAR_TOLERANCE)) {
-    return `Litla talan í ${formula} segir hve mörg ${repeated.symbol}-atómin eru. Teldu atómmassa ${repeated.symbol} jafn oft.`;
+  const { formula, weighed } = saltById(saltId);
+  const [salt, ...water] = partsOf(saltId);
+  const weigh = (part: FormulaPart) =>
+    part.atoms.reduce((sum, atom) => sum + atom.mass * atom.count, 0);
+  const waters = water.reduce((sum, part) => sum + part.times * weigh(part), 0);
+  if (water.length > 0) {
+    // Also as a whole number: 134 and 135 are CuCl₂ without its water, by two-decimal and by
+    // one-decimal atomic masses, and neither is a rounding of the hydrate.
+    const dry = dryMolarMass(saltId);
+    if (
+      near(value, dry, MOLAR_TOLERANCE) ||
+      (Number.isInteger(value) && Math.abs(value - dry) < 1)
+    ) {
+      return `Þetta er mólmassi ${formula} án kristalvatnsins. Saltið er vigtað sem ${weighed}, svo vatnssameindirnar teljast með.`;
+    }
+    const once = water.find((part) => part.times > 1);
+    if (
+      once &&
+      near(value, weigh(salt) + waters - (once.times - 1) * weigh(once), MOLAR_TOLERANCE)
+    ) {
+      return `Talan ${once.times} framan við ${once.formula} segir að vatnssameindirnar séu ${once.times}. Teldu mólmassa vatns jafn oft.`;
+    }
   }
-  const misplaced = atoms.reduce(
+  const repeated = salt.atoms.find((atom) => atom.count > 1);
+  if (!repeated) return null;
+  const single = salt.atoms.reduce((sum, atom) => sum + atom.mass, 0);
+  if (near(value, single + waters, MOLAR_TOLERANCE)) {
+    return `Litla talan í ${weighed} segir hve mörg ${repeated.symbol}-atómin eru. Teldu atómmassa ${repeated.symbol} jafn oft.`;
+  }
+  const misplaced = salt.atoms.reduce(
     (sum, atom) => sum + atom.mass * (atom === repeated ? 1 : repeated.count),
     0
   );
-  if (near(value, misplaced, MOLAR_TOLERANCE)) {
-    return `Litla talan í ${formula} á við frumefnið sem stendur næst á undan henni, ${repeated.symbol}.`;
+  if (near(value, misplaced + waters, MOLAR_TOLERANCE)) {
+    return `Litla talan á eftir ${repeated.symbol} í ${weighed} á við frumefnið sem stendur næst á undan henni, ${repeated.symbol}.`;
   }
   return null;
 }
@@ -678,7 +743,7 @@ export function judgeMolarMass(saltId: SaltId, typed: Typed): Verdict {
   if (coarse(entry, value, molarMass(saltId), target)) return ask(COARSE_MOLAR);
   return wrong(
     molarSlip(saltId, value) ??
-      `Mólmassi ${saltById(saltId).formula} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`
+      `Mólmassi ${saltById(saltId).weighed} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`
   );
 }
 
@@ -693,6 +758,12 @@ export function judgeGrams(saltId: SaltId, typed: Typed): Verdict {
   if (near(value, molarMass(saltId), MOLAR_TOLERANCE)) {
     return wrong(
       'Þetta er massi eins móls. Í flöskunni er minna en eitt mól: finndu mólfjöldann fyrst.'
+    );
+  }
+  if (near(value, molesNeeded() * dryMolarMass(saltId), GRAM_TOLERANCE)) {
+    const { formula, weighed } = saltById(saltId);
+    return wrong(
+      `Þetta er massi ${formula} án kristalvatnsins. Saltið er vigtað sem ${weighed}: notaðu mólmassa þess af mæliblaðinu.`
     );
   }
   if (shifted(value, raw, GRAM_TOLERANCE)) {
@@ -780,5 +851,5 @@ export const MOMENT = { before: 'Fyrir', after: 'Eftir' };
 /** The sentence on the result screen. */
 export function resultLine(saltId: SaltId): string {
   const salt = saltById(saltId);
-  return `Hópurinn bjó til ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M ${salt.solution} úr ${gramsShown(saltId).text} g af ${salt.formula}.`;
+  return `Hópurinn bjó til ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M ${salt.solution} úr ${gramsShown(saltId).text} g af ${salt.weighed}.`;
 }

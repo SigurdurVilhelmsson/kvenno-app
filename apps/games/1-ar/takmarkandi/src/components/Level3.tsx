@@ -19,7 +19,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AnswerField } from './AnswerField';
 import { YIELD_PROBLEMS, molarMassTable, type YieldProblem } from '../data/yieldProblems';
 import {
   isRightMass,
@@ -28,6 +27,7 @@ import {
   percentSlip,
   theoreticalSlip,
 } from '../utils/slips';
+import { AnswerField } from './AnswerField';
 
 interface Level3Props {
   /** The section's name, as its menu card has it. */
@@ -377,7 +377,9 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
                   onSelect={setSelected}
                   disabled={answered}
                   className="grid-cols-2 gap-3"
-                  optionClassName="justify-center p-3 text-center font-mono text-lg"
+                  centered
+                  large
+                  optionClassName="py-3 font-mono"
                 />
               ) : (
                 <AnswerField

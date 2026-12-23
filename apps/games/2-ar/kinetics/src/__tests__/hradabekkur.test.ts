@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { choiceReason } from '@shared/components';
+import { formatDecimal } from '@shared/utils';
 
 import {
   BENCH_ITEMS,
   CONSTANT_ROW,
+  HALVED_NOTE,
   K_UNIT,
   PREDICTIONS,
   ROWS,
@@ -25,6 +27,7 @@ import {
   meanConstant,
   meanConstantText,
   measuredLines,
+  molarity,
   molarityText,
   order,
   overallOrder,
@@ -514,6 +517,25 @@ describe('the wording', () => {
     expect(all).toContain('hraðalögmál');
     expect(all).toContain('hraðafast');
     expect(all).not.toMatch(/hraðajafn|k-fast|mol\b|mol\//);
+  });
+
+  it('says where k is worked out that the glass holds half of each concentration', () => {
+    // Siggi, 2026-12-23: k keeps the table's concentration, and one line says what the glass holds.
+    expect(HALVED_NOTE).toBe(
+      'Í glasinu er styrkur hvors efnis helmingi lægri, því að 20 mL af hvorri lausn er hellt saman.'
+    );
+    expect(item('constant').note).toBe(
+      `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann og styrkurinn er tekinn úr töflunni. ${HALVED_NOTE}`
+    );
+    // The line is said once, and the worked answer still divides by the table's value.
+    expect(everything.filter((text) => text.includes(HALVED_NOTE))).toHaveLength(1);
+    expect(answerText(item('constant'))).toContain(
+      `/ ${molarityText(CONSTANT_ROW, 'thio')} M = ${rateConstantText(CONSTANT_ROW)}`
+    );
+    // The value the halved concentration gives is not right, and its hint names the table's.
+    const halved = formatDecimal(inverse(CONSTANT_ROW) / (molarity(CONSTANT_ROW, 'thio') / 2), 3);
+    expect(judgeConstant(CONSTANT_ROW, halved).right).toBe(false);
+    expect(judgeConstant(CONSTANT_ROW, halved).hint).toContain('með styrkinn úr töflunni');
   });
 
   it('says mL and M as the other benches do', () => {
