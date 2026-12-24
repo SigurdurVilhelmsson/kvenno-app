@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 
-import { formatPercent } from '../utils/format';
+import { formatPercent, formatTenfold } from '../utils/format';
 
 interface MaxwellBoltzmannProps {
   temperature: number;
@@ -30,7 +30,7 @@ function maxwellBoltzmann(E: number, T: number): number {
  * Calculate fraction of molecules with energy >= Ea
  * Uses trapezoidal integration
  */
-function calculateFractionAboveEa(T: number, Ea: number, maxE: number = 150): number {
+export function calculateFractionAboveEa(T: number, Ea: number, maxE: number = 150): number {
   const steps = 500;
   const dE = maxE / steps;
 
@@ -55,6 +55,27 @@ function calculateFractionAboveEa(T: number, Ea: number, maxE: number = 150): nu
   }
 
   return totalArea > 0 ? areaAboveEa / totalArea : 0;
+}
+
+/** How many kJ/mól above Ea the inset shows. The tail falls by a factor e every RT, 2 to 4. */
+export const INSET_SPAN = 12;
+
+/**
+ * The inset's magnification, as a power of ten.
+ *
+ * At real scale the curve at Ea stands between a twenty-fifth and 10⁻¹⁶ of the peak's height,
+ * so the shading above Ea cannot be seen at any setting of Stig 1's sliders (mobile-pass
+ * decision 80). The inset draws the tail at the main plot's own height scale times 10ᵏ, the
+ * largest power of ten that keeps the curve at Ea inside the box. A whole power of ten so the
+ * label is a number a student can read, and so that within one power the shading still grows
+ * and shrinks with the sliders.
+ *
+ * `peak` is the height the main plot is scaled to, `atEa` the curve's height at Ea, and
+ * `insetShare` the inset's height as a share of the plot's.
+ */
+export function tailPower(peak: number, atEa: number, insetShare: number): number {
+  if (!(atEa > 0) || !(peak > 0)) return 0;
+  return Math.max(0, Math.floor(Math.log10((insetShare * peak) / atEa)));
 }
 
 /**
@@ -194,6 +215,35 @@ export function MaxwellBoltzmann({
 
   const curveColor = getTemperatureColor(temperature);
 
+  // The inset: the tail from Ea to Ea + INSET_SPAN, its left edge on the Ea line, which leaves
+  // it room at every Ea the slider reaches. Its heights are the main plot's times 10^power.
+  const inset = useMemo(() => {
+    const box = compact
+      ? { top: margin.top + 22, height: 84, width: 88 }
+      : { top: margin.top + 16, height: 72, width: 80 };
+    const left = scaleX(activationEnergy);
+    const bottom = box.top + box.height;
+    // The curve at Ea reaches at most 92 % of the box, so its top edge stays clear of the frame.
+    const power = tailPower(
+      maxY,
+      maxwellBoltzmann(activationEnergy, temperature),
+      (0.92 * box.height) / plotHeight
+    );
+    const factor = Math.pow(10, power);
+    const x = (E: number) => left + ((E - activationEnergy) / INSET_SPAN) * box.width;
+    const y = (value: number) => bottom - (value / maxY) * plotHeight * factor;
+    const steps = 48;
+    let curve = '';
+    for (let i = 0; i <= steps; i++) {
+      const E = activationEnergy + (i / steps) * INSET_SPAN;
+      curve += `${i === 0 ? 'M' : ' L'} ${x(E)} ${y(maxwellBoltzmann(E, temperature))}`;
+    }
+    const area = `${curve} L ${left + box.width} ${bottom} L ${left} ${bottom} Z`;
+    return { ...box, left, bottom, power, curve, area };
+  }, [compact, margin.top, scaleX, activationEnergy, temperature, plotHeight, maxY]);
+  const magnified = inset.power > 0;
+  const tenfold = formatTenfold(inset.power);
+
   return (
     <div className={`bg-warm-900 rounded-xl p-3 sm:p-4 ${className}`}>
       <div className="mb-2 flex justify-between items-center gap-2">
@@ -210,7 +260,12 @@ export function MaxwellBoltzmann({
           className="bg-warm-950 rounded-lg w-full"
           style={responsive ? { aspectRatio: `${width}/${height}` } : undefined}
           role="img"
-          aria-label={`Maxwell-Boltzmann dreifing við ${temperature} K. ${percentAboveEa} % sameinda hafa orku yfir virkjunarorku.`}
+          aria-label={
+            `Maxwell-Boltzmann dreifing við ${temperature} K. ${percentAboveEa} % sameinda hafa orku yfir virkjunarorku.` +
+            (magnified
+              ? ` Innfelld mynd sýnir halann yfir virkjunarorkunni með hæðina stækkaða ${tenfold}-falt.`
+              : '')
+          }
         >
           {/* Grid lines */}
           <g className="text-warm-700">
@@ -326,6 +381,51 @@ export function MaxwellBoltzmann({
             Ea
           </text>
 
+          {/* The tail, magnified. Drawn after the Ea line so its frame sits on the line. */}
+          {magnified && (
+            <g data-tail-inset data-power={inset.power}>
+              {/* What the inset shows, marked just under the energy axis (on the axis the curve
+                  hides it), and a line up to the inset's corner */}
+              <line
+                x1={scaleX(activationEnergy)}
+                y1={height - margin.bottom + 4}
+                x2={scaleX(activationEnergy + INSET_SPAN)}
+                y2={height - margin.bottom + 4}
+                stroke="#22c55e"
+                strokeWidth="3"
+              />
+              <line
+                x1={scaleX(activationEnergy + INSET_SPAN)}
+                y1={height - margin.bottom + 4}
+                x2={inset.left + inset.width}
+                y2={inset.bottom}
+                stroke="#6b7280"
+                strokeWidth="1"
+                strokeDasharray="2,2"
+              />
+              <rect
+                x={inset.left}
+                y={inset.top}
+                width={inset.width}
+                height={inset.height}
+                fill="#1c1917"
+                stroke="#6b7280"
+                strokeWidth="1"
+              />
+              <path d={inset.area} fill="#22c55e" fillOpacity="0.45" stroke="none" />
+              <path d={inset.curve} fill="none" stroke={curveColor} strokeWidth="2" />
+              <text
+                x={inset.left + inset.width - 4}
+                y={inset.top + (compact ? 18 : 13)}
+                textAnchor="end"
+                className="fill-green-300 font-bold"
+                style={{ fontSize: fontSize.ea }}
+              >
+                × {tenfold}
+              </text>
+            </g>
+          )}
+
           {/* Comparison curve (if provided) */}
           {comparePathD && (
             <path
@@ -362,6 +462,14 @@ export function MaxwellBoltzmann({
           Ea = {activationEnergy} kJ/mól
         </div>
       </div>
+
+      {/* The inset is not to scale with the curve, and says so (docs/particle-view-template.md) */}
+      {magnified && (
+        <p className="mt-2 text-xs text-warm-300" data-tail-note>
+          Innfellda myndin sýnir halann frá Ea að Ea + {INSET_SPAN} kJ/mól. Hæð hans er stækkuð{' '}
+          {tenfold}-falt, því í réttum hlutföllum sést hann varla eða alls ekki.
+        </p>
+      )}
 
       {/* Educational note */}
       <div className="mt-2 text-xs text-warm-400 text-center">

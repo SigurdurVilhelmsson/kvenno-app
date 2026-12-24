@@ -16,11 +16,12 @@ import {
   typeName,
 } from './play';
 import { Level1, LEVEL1_ITEMS, LEVEL1_TITLE } from '../components/Level1';
-import { Level2, LEVEL2_TITLE, molecules } from '../components/Level2';
+import { hintFor, Level2, LEVEL2_TITLE, molecules } from '../components/Level2';
 import { Level3, LEVEL3_ITEMS } from '../components/Level3';
 import {
   BUILD_CHALLENGES,
   BUILD_TITLE,
+  hintFor as buildHintFor,
   StructureFromNameChallenge,
 } from '../components/StructureFromNameChallenge';
 
@@ -186,7 +187,7 @@ describe('Stig 2', () => {
     const { ui } = start();
     openHint(ui);
     frame();
-    expect(focused()?.textContent).toContain(molecules[0].hint);
+    expect(focused()?.textContent).toContain(hintFor(molecules[0]));
     expect(ui.queryByRole('button', { name: 'Vísbending' })).toBeNull();
   });
 
@@ -243,7 +244,7 @@ describe('Byggja sameindir', () => {
     const { ui } = start();
     openHint(ui);
     frame();
-    expect(focused()?.textContent).toContain(BUILD_CHALLENGES[0].hint);
+    expect(focused()?.textContent).toContain(buildHintFor(BUILD_CHALLENGES[0]));
     expect(focused()).not.toBe(document.body);
   });
 });

@@ -136,10 +136,10 @@ describe('every name the game asks for is in the one form', () => {
     }
   });
 
-  it('Byggja sameindir: likewise, and the hint reads the name in its own order', () => {
+  // The hint prints no name since 2026-12-24 (`hints.test.tsx`), so only the name is held here.
+  it('Byggja sameindir: likewise', () => {
     for (const challenge of BUILD_CHALLENGES) {
       expect(broken(challenge.name), challenge.name).toEqual([]);
-      expect(broken(challenge.hint), challenge.hint).toEqual([]);
       const bond = challenge.target.bonds[0];
       const stem = CHAIN_STEMS[challenge.target.carbons];
       const ending = BOND_ENDINGS[bond?.type ?? 'single'];

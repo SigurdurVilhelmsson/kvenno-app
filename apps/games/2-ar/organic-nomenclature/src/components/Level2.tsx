@@ -50,7 +50,7 @@ import {
  * parts hold no side group. Either way the name is taken apart and each part is compared
  * with the molecule (`utils/nameCheck`), so a first wrong try is told which part to look at
  * again and keeps what was built or typed for the second try. A right second try counts.
- * The hint never changes the count.
+ * The hint never changes the count, and never gives a part of the name (`hintFor`).
  */
 
 export const LEVEL2_TITLE = 'Stig 2: Nefna sameindir';
@@ -65,7 +65,27 @@ export interface Molecule {
   doublePosition?: number;
   triplePosition?: number;
   branches?: OrganicBranch[];
-  hint: string;
+  /** Said after the verdict, beside the name's parts. */
+  remark?: string;
+}
+
+/**
+ * What `Vísbending` says: where to look and which of the three rules applies, never a part of
+ * the name. Until 2026-12-24 each molecule carried its own hint, and most gave the name away
+ * (`2 kolefni + eintengi = et + an`); a hint may not, by Siggi's rule of 2026-12-23. The
+ * parts and what each stands for come after the verdict, from `explainName`. The hint follows
+ * from the molecule, so a new molecule cannot bring a hint that names it.
+ */
+export function hintFor(molecule: Molecule): string {
+  if (molecule.branches?.length) {
+    return 'Finndu lengstu kolefniskeðjuna: hún ræður forskeytinu. Hliðarhópurinn fær tölu kolefnisins sem hann situr á, talið frá þeim enda sem gefur lægri tölu.';
+  }
+  if (molecule.type !== 'alkane' && molecule.carbons >= 4) {
+    const [bond, bondDative] =
+      molecule.type === 'alkene' ? ['tvítengið', 'tvítenginu'] : ['þrítengið', 'þrítenginu'];
+    return `Teldu kolefnin og finndu ${bond}. Keðja með fjögur kolefni eða fleiri þarf staðsetningartölu: númeraðu frá þeim enda sem gefur ${bondDative} lægri tölu.`;
+  }
+  return 'Teldu kolefnin í keðjunni: fjöldinn ræður forskeytinu. Skoðaðu svo tengin á milli þeirra: þau ráða viðskeytinu.';
 }
 
 export const molecules: Molecule[] = [
@@ -77,7 +97,6 @@ export const molecules: Molecule[] = [
     structure: 'C-C',
     formula: 'C₂H₆',
     correctName: 'etan',
-    hint: '2 kolefni + eintengi = et + an',
   },
   {
     id: 2,
@@ -86,7 +105,6 @@ export const molecules: Molecule[] = [
     structure: 'C-C-C-C',
     formula: 'C₄H₁₀',
     correctName: 'bútan',
-    hint: '4 kolefni + eintengi = bút + an',
   },
   {
     id: 3,
@@ -95,7 +113,6 @@ export const molecules: Molecule[] = [
     structure: 'C-C-C-C-C-C',
     formula: 'C₆H₁₄',
     correctName: 'hexan',
-    hint: '6 kolefni + eintengi = hex + an',
   },
 
   // Alkenes
@@ -107,7 +124,6 @@ export const molecules: Molecule[] = [
     formula: 'C₂H₄',
     correctName: 'eten',
     doublePosition: 1,
-    hint: '2 kolefni + tvítengi = et + en',
   },
   {
     id: 5,
@@ -117,7 +133,6 @@ export const molecules: Molecule[] = [
     formula: 'C₃H₆',
     correctName: 'própen',
     doublePosition: 1,
-    hint: '3 kolefni + tvítengi = próp + en',
   },
   {
     id: 6,
@@ -127,7 +142,6 @@ export const molecules: Molecule[] = [
     formula: 'C₄H₈',
     correctName: 'bút-1-en',
     doublePosition: 1,
-    hint: '4+ kolefni þarf staðsetningartölu',
   },
   {
     id: 7,
@@ -137,7 +151,6 @@ export const molecules: Molecule[] = [
     formula: 'C₄H₈',
     correctName: 'bút-2-en',
     doublePosition: 2,
-    hint: 'Tvítengi byrjar á kolefni 2',
   },
 
   // Alkynes
@@ -149,7 +162,6 @@ export const molecules: Molecule[] = [
     formula: 'C₂H₂',
     correctName: 'etýn',
     triplePosition: 1,
-    hint: '2 kolefni + þrítengi = et + ýn',
   },
   {
     id: 9,
@@ -159,7 +171,6 @@ export const molecules: Molecule[] = [
     formula: 'C₃H₄',
     correctName: 'própýn',
     triplePosition: 1,
-    hint: '3 kolefni + þrítengi = próp + ýn',
   },
   {
     id: 10,
@@ -169,7 +180,6 @@ export const molecules: Molecule[] = [
     formula: 'C₄H₆',
     correctName: 'bút-1-ýn',
     triplePosition: 1,
-    hint: '4+ kolefni þarf staðsetningartölu',
   },
   {
     id: 11,
@@ -179,7 +189,6 @@ export const molecules: Molecule[] = [
     formula: 'C₅H₈',
     correctName: 'pent-2-ýn',
     triplePosition: 2,
-    hint: 'Þrítengi byrjar á kolefni 2',
   },
   {
     id: 12,
@@ -189,7 +198,6 @@ export const molecules: Molecule[] = [
     formula: 'C₅H₁₀',
     correctName: 'pent-1-en',
     doublePosition: 1,
-    hint: '5 kolefni, tvítengi á stað 1',
   },
 
   // Branched alkanes — exercise the parent-chain rule (find the longest C chain).
@@ -201,7 +209,7 @@ export const molecules: Molecule[] = [
     formula: 'C₄H₁₀',
     correctName: '2-metýlprópan',
     branches: [{ atPosition: 2, length: 1 }],
-    hint: 'Lengsta kolefniskeðjan er 3 (própan). Metýlhópur á kolefni 2. Sama summuformúla og bútan!',
+    remark: 'Sama summuformúla og bútan!',
   },
   {
     id: 14,
@@ -211,7 +219,6 @@ export const molecules: Molecule[] = [
     formula: 'C₅H₁₂',
     correctName: '2-metýlbútan',
     branches: [{ atPosition: 2, length: 1 }],
-    hint: 'Finndu lengstu keðju (4 kolefni = bútan) og númeraðu svo lágt númer fáist fyrir metýlhópinn.',
   },
   {
     id: 15,
@@ -221,7 +228,6 @@ export const molecules: Molecule[] = [
     formula: 'C₆H₁₄',
     correctName: '3-metýlpentan',
     branches: [{ atPosition: 3, length: 1 }],
-    hint: 'Lengsta keðjan er 5 kolefni (pentan). Metýlhópurinn er á miðkolefninu — númer 3 burtséð frá báðum endum.',
   },
 ];
 
@@ -538,9 +544,10 @@ export function Level2({ onComplete, onBack }: LevelProps) {
 
   /** The reason under the verdict. The first wrong one says which part, not the name. */
   const reason = (): string => {
-    if (run.isRight) return explainName(molecule);
+    const explained = [explainName(molecule), molecule.remark].filter(Boolean).join(' ');
+    if (run.isRight) return explained;
     if (!run.showAnswer) return attempt ? nameHint(molecule, attempt) : '';
-    return `Rétt svar: ${molecule.correctName}.\n${explainName(molecule)}`;
+    return `Rétt svar: ${molecule.correctName}.\n${explained}`;
   };
 
   // --- Teaching page ---
@@ -681,7 +688,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                 className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4 focus:outline-none phone:mb-3 phone:p-3"
               >
                 <span className="font-bold text-yellow-800">Vísbending: </span>
-                <span className="text-yellow-900">{molecule.hint}</span>
+                <span className="text-yellow-900">{hintFor(molecule)}</span>
               </div>
             )}
           </div>

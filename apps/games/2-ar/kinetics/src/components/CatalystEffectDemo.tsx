@@ -5,11 +5,15 @@ import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 import { formatFactor, formatPercent } from '../utils/format';
 
 interface CatalystEffectDemoProps {
-  /** Temperature in Kelvin */
+  /**
+   * Temperature in Kelvin. Followed, not copied: the demo has no temperature slider of its own
+   * (mobile-pass decision 80 (b), 2026-12-24). It used to copy this on mount and then run its
+   * own, so Stig 1 had two temperature sliders that disagreed after the first drag.
+   */
   temperature?: number;
-  /** Base activation energy without catalyst (kJ/mol) */
+  /** Activation energy without a catalyst (kJ/mol). Followed, as the temperature is. */
   baseActivationEnergy?: number;
-  /** Activation energy with catalyst (kJ/mol) */
+  /** Activation energy with the catalyst (kJ/mol) as the demo opens; its one slider moves it. */
   catalyzedActivationEnergy?: number;
   /** Show interactive controls */
   interactive?: boolean;
@@ -20,14 +24,16 @@ interface CatalystEffectDemoProps {
 // Gas constant in kJ/(mol·K)
 const R = 8.314e-3;
 
-/** The top of the "Ea (án hvata)" slider, which the energy axis has to leave room for. */
-const BASE_EA_MAX = 100;
+/** The highest Ea the energy axis leaves room for: the top of Stig 1's Ea slider. */
+const BASE_EA_MAX = 80;
 
 /**
- * Calculate fraction of molecules with energy >= Ea using Arrhenius
+ * The share of collisions with at least Ea between the two molecules: the factor e^(−Ea/RT)
+ * of the Arrhenius equation. Not the share of molecules above Ea that the energy panel
+ * integrates, which is a few times larger at the same settings, so the two readouts carry
+ * different names (`árekstra` here, `sameinda` there).
  */
-function calculateFractionAboveEa(T: number, Ea: number): number {
-  // Simplified Boltzmann factor approximation
+function collisionShare(T: number, Ea: number): number {
   return Math.exp(-Ea / (R * T));
 }
 
@@ -47,8 +53,8 @@ export function CatalystEffectDemo({
   interactive = true,
   compact = false,
 }: CatalystEffectDemoProps) {
-  const [temp, setTemp] = useState(temperature);
-  const [baseEa, setBaseEa] = useState(baseActivationEnergy);
+  const temp = temperature;
+  const baseEa = baseActivationEnergy;
   const [catEaChosen, setCatEa] = useState(catalyzedActivationEnergy);
   // The "með hvata" slider stops 5 kJ/mól below the uncatalysed Ea, and lowering "án hvata"
   // moves that stop. Everything shown reads this capped value: it used to read the value chosen
@@ -56,14 +62,12 @@ export function CatalystEffectDemo({
   // reaction, beside a slider thumb sitting at the cap.
   const catEa = Math.min(catEaChosen, baseEa - 5);
   const [showAnimation, setShowAnimation] = useState(false);
-  const tempId = useId();
-  const baseEaId = useId();
   const catEaId = useId();
 
   // Calculate reaction rates using Arrhenius equation (relative)
   const rates = useMemo(() => {
-    const fractionWithout = calculateFractionAboveEa(temp, baseEa);
-    const fractionWith = calculateFractionAboveEa(temp, catEa);
+    const fractionWithout = collisionShare(temp, baseEa);
+    const fractionWith = collisionShare(temp, catEa);
     const speedup = fractionWith / fractionWithout;
 
     return {
@@ -187,63 +191,31 @@ export function CatalystEffectDemo({
         )}
       </div>
 
-      {/* Interactive controls */}
+      {/* The catalyst's own control. Temperature and the uncatalysed Ea follow the caller. */}
       {interactive && !compact && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 p-3 bg-warm-700/50 rounded-lg">
-          <div>
-            <label htmlFor={tempId} className="text-xs text-warm-400 block mb-1">
-              Hitastig
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id={tempId}
-                type="range"
-                min="250"
-                max="500"
-                step="10"
-                value={temp}
-                onChange={(e) => setTemp(Number(e.target.value))}
-                className="flex-1 h-1.5 bg-warm-600 rounded-lg appearance-none cursor-pointer accent-blue-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-600),var(--color-warm-600))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
-              />
-              <span className="text-xs font-mono text-blue-400 w-12">{temp} K</span>
-            </div>
+        <div className="mb-4 p-3 bg-warm-700/50 rounded-lg">
+          <label htmlFor={catEaId} className="text-xs text-warm-400 block mb-1">
+            Ea (með hvata)
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id={catEaId}
+              type="range"
+              min="10"
+              max={baseEa - 5}
+              step="5"
+              value={catEa}
+              onChange={(e) => setCatEa(Number(e.target.value))}
+              aria-valuetext={`${catEa} kJ á mól`}
+              className="flex-1 h-1.5 bg-warm-600 rounded-lg appearance-none cursor-pointer accent-green-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-600),var(--color-warm-600))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+            />
+            <span className="text-xs font-mono text-green-400 whitespace-nowrap">
+              {catEa} kJ/mól
+            </span>
           </div>
-          <div>
-            <label htmlFor={baseEaId} className="text-xs text-warm-400 block mb-1">
-              Ea (án hvata)
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id={baseEaId}
-                type="range"
-                min="30"
-                max={BASE_EA_MAX}
-                step="5"
-                value={baseEa}
-                onChange={(e) => setBaseEa(Number(e.target.value))}
-                className="flex-1 h-1.5 bg-warm-600 rounded-lg appearance-none cursor-pointer accent-red-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-600),var(--color-warm-600))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
-              />
-              <span className="text-xs font-mono text-red-400 w-12">{baseEa}</span>
-            </div>
-          </div>
-          <div>
-            <label htmlFor={catEaId} className="text-xs text-warm-400 block mb-1">
-              Ea (með hvata)
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id={catEaId}
-                type="range"
-                min="10"
-                max={baseEa - 5}
-                step="5"
-                value={catEa}
-                onChange={(e) => setCatEa(Number(e.target.value))}
-                className="flex-1 h-1.5 bg-warm-600 rounded-lg appearance-none cursor-pointer accent-green-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-600),var(--color-warm-600))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
-              />
-              <span className="text-xs font-mono text-green-400 w-12">{catEa}</span>
-            </div>
-          </div>
+          <p className="mt-2 text-xs text-warm-400" data-follows>
+            Hitastigið ({temp} K) og Ea án hvata ({baseEa} kJ/mól) fylgja sleðunum fyrir ofan.
+          </p>
         </div>
       )}
 
@@ -531,7 +503,7 @@ export function CatalystEffectDemo({
           <div className="text-red-400 text-xs font-medium mb-1">Án hvata</div>
           <div className="text-white text-lg font-bold">Ea = {baseEa} kJ/mól</div>
           <div className="text-warm-400 text-xs mt-1">
-            {formatPercent(rates.withoutCatalyst * 100)} % sameinda geta hvarfast
+            {formatPercent(rates.withoutCatalyst * 100)} % árekstra hafa næga orku
           </div>
         </div>
 
@@ -539,7 +511,7 @@ export function CatalystEffectDemo({
           <div className="text-green-400 text-xs font-medium mb-1">Með hvata</div>
           <div className="text-white text-lg font-bold">Ea' = {catEa} kJ/mól</div>
           <div className="text-warm-400 text-xs mt-1">
-            {formatPercent(rates.withCatalyst * 100)} % sameinda geta hvarfast
+            {formatPercent(rates.withCatalyst * 100)} % árekstra hafa næga orku
           </div>
         </div>
       </div>
