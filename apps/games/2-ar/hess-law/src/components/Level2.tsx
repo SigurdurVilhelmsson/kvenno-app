@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  ExtraMark,
   FeedbackPanel,
   HintButton,
   PinnedActions,
@@ -8,7 +9,7 @@ import {
   ResultScreen,
   SectionBar,
   TaskStrip,
-  usePracticeRun,
+  useRunWithExtras,
 } from '@shared/components';
 import {
   formatDecimal,
@@ -21,9 +22,9 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { EnergyPathwayDiagram } from './EnergyPathwayDiagram';
 import type { Equation } from '../data/challenges';
 import { PUZZLES } from '../data/puzzles';
+import type { Puzzle } from '../data/puzzles';
 import {
   firstMismatch,
   formatCoefficient,
@@ -33,6 +34,7 @@ import {
 } from '../utils/equation-math';
 import { calculateSum } from '../utils/hess-calculations';
 import { cancelledText, mismatchText } from '../utils/sum-text';
+import { EnergyPathwayDiagram } from './EnergyPathwayDiagram';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL2_TITLE = 'Stig 2: Þrautir';
@@ -221,8 +223,15 @@ const PAGE =
 const GREY =
   'shrink-0 px-4 phone:px-3 py-3 pointer-coarse:min-h-11 whitespace-nowrap rounded-xl bg-warm-200 hover:bg-warm-300 text-warm-800 font-semibold transition-colors';
 
-const freshCards = (puzzleIndex: number): Equation[] =>
-  PUZZLES[puzzleIndex].availableEquations.map((eq) => ({ ...eq }));
+/**
+ * The puzzles the level counts, and the Ítarefni ones that follow its result (Siggi,
+ * 2026-12-23: a level counts its taught items only, and a student may stop before the rest).
+ */
+const TAUGHT_PUZZLES = PUZZLES.filter((p) => !p.extra);
+const EXTRA_PUZZLES = PUZZLES.filter((p) => p.extra);
+
+const freshCards = (puzzle: Puzzle): Equation[] =>
+  puzzle.availableEquations.map((eq) => ({ ...eq }));
 
 /**
  * Stig 2: combine the cards into the target equation. The cards are a control that stays
@@ -231,12 +240,17 @@ const freshCards = (puzzleIndex: number): Equation[] =>
  * goes when a card changes; the row keeps `Athuga` and has no `Reyna aftur`, since nothing
  * was closed. Once a puzzle has had a miss, the grey `Sleppa` passes it uncounted, so the
  * level still ends `N af M rétt`.
+ *
+ * The count is over the taught puzzles. The Ítarefni puzzles are opened from the result,
+ * each with the mark at its heading, and lead back to the same result uncounted.
  */
 export function Level2({ onComplete, onBack }: Level2Props) {
-  const run = usePracticeRun(PUZZLES.length);
-  const { index, done, correctCount, total } = run;
+  const parts = useRunWithExtras(TAUGHT_PUZZLES.length, EXTRA_PUZZLES.length);
+  const { run, showResult, correctCount, total } = parts;
+  const puzzles = parts.inExtras ? EXTRA_PUZZLES : TAUGHT_PUZZLES;
+  const { index } = run;
   const solved = run.answered;
-  const [equations, setEquations] = useState<Equation[]>(() => freshCards(0));
+  const [equations, setEquations] = useState<Equation[]>(() => freshCards(TAUGHT_PUZZLES[0]));
   const [selectedEquations, setSelectedEquations] = useState<string[]>([]);
   // A wrong check of the cards as they stand. Changing a card withdraws it.
   const [missed, setMissed] = useState(false);
@@ -245,11 +259,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const [showHint, setShowHint] = useState(false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
   const [hintAsked, setHintAsked] = useState(false);
-  const [round, setRound] = useState(0);
   const phone = useIsPhone();
   const wide = useIsWide();
 
-  const puzzle = PUZZLES[index];
+  const puzzle = puzzles[index];
   const chosen = useMemo(
     () => equations.filter((eq) => selectedEquations.includes(eq.id)),
     [equations, selectedEquations]
@@ -257,7 +270,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   // A screen swap (the puzzles, the result, a new run) starts at the top with the section's
   // name focused. Each new puzzle brings the card's top back and focuses its title.
-  useScreenTop(done ? 'done' : `play-${round}`, { anyWidth: true });
+  useScreenTop(parts.screenKey, { anyWidth: true });
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
   const verdictRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -266,8 +279,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // On a laptop: the column that holds the target, the drawing and the verdict.
   const viewRef = useRef<HTMLDivElement>(null);
 
-  const startPuzzle = (puzzleIndex: number) => {
-    setEquations(freshCards(puzzleIndex));
+  const startPuzzle = (next: Puzzle) => {
+    setEquations(freshCards(next));
     setSelectedEquations([]);
     setMissed(false);
     setMisses(0);
@@ -297,7 +310,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   };
   // `Hreinsa`: the cards as the puzzle hands them out. The misses so far stay counted.
   const handleClear = () => {
-    setEquations(freshCards(index));
+    setEquations(freshCards(puzzle));
     setSelectedEquations([]);
     setMissed(false);
   };
@@ -335,13 +348,16 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     setMisses((n) => n + 1);
   };
   const handleNext = () => {
-    startPuzzle(Math.min(index + 1, PUZZLES.length - 1));
+    startPuzzle(puzzles[Math.min(index + 1, puzzles.length - 1)]);
     run.next();
   };
   const handleAgain = () => {
-    startPuzzle(0);
-    setRound((n) => n + 1);
-    run.restart();
+    startPuzzle(TAUGHT_PUZZLES[0]);
+    parts.restart();
+  };
+  const handleExtras = () => {
+    startPuzzle(EXTRA_PUZZLES[0]);
+    parts.openExtras();
   };
 
   const currentSum = calculateSum(chosen);
@@ -386,11 +402,14 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   );
 
   // The result is recorded when its screen opens: there is no button to "finish" a level.
+  // It is the taught puzzles' result, so coming back from the Ítarefni ones records nothing
+  // new.
+  const taughtDone = showResult || parts.inExtras;
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (taughtDone) report.current(correctCount, total);
+  }, [taughtDone, correctCount, total]);
 
   // Calculate energy pathway steps for the diagram
   const energySteps = useMemo(
@@ -405,7 +424,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   );
 
   // --- Result ---
-  if (done) {
+  if (showResult) {
     return (
       <div className={`${PAGE} flex items-center justify-center`}>
         <div className="w-full">
@@ -415,6 +434,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}
+            onExtras={parts.extraCount > 0 ? handleExtras : undefined}
           />
         </div>
       </div>
@@ -443,6 +463,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     <div className={wide ? 'mb-3' : 'mb-4 phone:mb-3'}>
       <h2 data-item-start className="text-xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1">
         {puzzle.title}
+        {puzzle.extra && <ExtraMark className="ml-2 align-middle" />}
       </h2>
       <p className="text-warm-700">{puzzle.description}</p>
     </div>
@@ -720,7 +741,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   return (
     <div className={PAGE}>
       <div className="max-w-4xl mx-auto lg:max-w-6xl">
-        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar
+          title={LEVEL2_TITLE}
+          onBack={onBack}
+          position={{ current: index + 1, total: run.total }}
+        />
 
         <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3">
           {board}

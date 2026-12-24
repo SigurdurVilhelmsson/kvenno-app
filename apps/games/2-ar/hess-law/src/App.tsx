@@ -7,6 +7,7 @@ import {
   MenuCard,
   MenuProgress,
   MoreGamesLink,
+  bestCorrect,
   resultLabel,
 } from '@shared/components';
 import { useGameI18n } from '@shared/hooks';
@@ -91,7 +92,7 @@ const LEVELS: {
     title: LEVEL2_TITLE,
     subtitle: 'Sameina jöfnur til að ná markmiðsjöfnu',
     description:
-      'Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær síðustu þrautirnar eru Born-Haber-hringferli.',
+      'Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær Born-Haber-þrautir fylgja sem ítarefni.',
   },
   {
     level: 3,
@@ -137,7 +138,9 @@ function App() {
   const toMenu = () => setActiveLevel('menu');
 
   /**
-   * A level's result is recorded when its result screen opens; the best run is kept. Levels
+   * A level's result is recorded when its result screen opens; the best run is kept, among
+   * runs over the same number of puzzles (Stig 2 counted eight until its two Ítarefni puzzles
+   * left the count, so a run saved then is replaced by the next one, not mixed with it). Levels
    * are not gated (ruling 2026-08-29), so they can be finished in any order, and a finished
    * level leads back to the menu from its own result screen. There is no screen for having
    * finished all three: a game has a menu, section screens and a result, nothing else
@@ -147,12 +150,17 @@ function App() {
     const key = `level${level}` as const;
     updateProgress({
       [`${key}Completed`]: true,
-      [`${key}Correct`]: Math.max(progress[`${key}Correct`] ?? 0, correct),
+      [`${key}Correct`]: bestCorrect(
+        progress[`${key}Correct`],
+        progress[`${key}Total`],
+        correct,
+        total
+      ),
       [`${key}Total`]: total,
     } as Partial<Progress>);
   };
 
-  /** "6 af 8 rétt", or "Lokið" for a level finished before counts were kept. */
+  /** "5 af 6 rétt", or "Lokið" for a level finished before counts were kept. */
   const levelResult = (level: LevelNumber): string | null => {
     if (!progress[`level${level}Completed`]) return null;
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);

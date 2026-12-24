@@ -30,6 +30,11 @@ export interface Puzzle {
    * worked cycle for CsF (kafli 7.5, m68741), which `born-haber.test.ts` holds them to.
    */
   source?: string;
+  /**
+   * The puzzle goes beyond EFNA2EH05 (Siggi, 2026-12-23: the Born-Haber puzzles are extras).
+   * It stays in the level and counts as before; its heading carries the shared mark.
+   */
+  extra?: boolean;
 }
 
 /**
@@ -354,6 +359,7 @@ export const PUZZLES: Puzzle[] = [
     explanation:
       'Snúa myndunarjöfnunni við (+553,5) og leggja hin fjögur skrefin við: 76,5 + 79,4 + 375,7 − 328,2 + 553,5 = +756,9 kJ. Grindarorka er jákvæð: það kostar orku að aðskilja jónirnar.',
     source: SRC_BORN_HABER,
+    extra: true,
   },
   {
     id: 8,
@@ -391,5 +397,6 @@ export const PUZZLES: Puzzle[] = [
     explanation:
       'Snúa við þurrgufun, hálfri tengjaorku og jónunarorku, og leggja við myndunarvermi og grindarorku: −76,5 − 79,4 − 375,7 − 553,5 + 756,9 = −328,2 kJ. Neikvætt: orka losnar þegar flúoratóm tekur við rafeind.',
     source: SRC_BORN_HABER,
+    extra: true,
   },
 ];

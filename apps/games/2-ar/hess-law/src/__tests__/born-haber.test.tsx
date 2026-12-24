@@ -2,9 +2,19 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { advance, check, clockPastNextGuard, solvePuzzle } from './level-play';
+import { EXTRA_LABEL } from '@shared/components';
+
 import { Level2 } from '../components/Level2';
 import { CSF_CYCLE, CSF_LATTICE, PUZZLES } from '../data/puzzles';
+import {
+  advance,
+  check,
+  clockPastNextGuard,
+  openExtras,
+  solvePuzzle,
+  solveTaught,
+  TAUGHT,
+} from './level-play';
 
 /**
  * Born-Haber as a Hess cycle (year-2 plan, Phase 4; Siggi, 2026-11-15). The book builds the
@@ -45,16 +55,44 @@ describe('the CsF cycle', () => {
   });
 });
 
-describe('the lattice-energy puzzle, played', () => {
-  it('is solved by the four steps forward and formation reversed', () => {
-    const puzzle = bornHaber[0];
-    const index = PUZZLES.indexOf(puzzle);
+describe('the two puzzles as extras', () => {
+  // EFNA2EH05 does not teach the Born-Haber cycle (Siggi, 2026-12-23). The puzzles stay in
+  // the level, after its result and outside its count (`level2-extras.test.tsx`); each
+  // carries the shared mark beside its heading.
+  it('marks the Born-Haber puzzles and no other', () => {
+    expect(PUZZLES.filter((p) => p.extra)).toEqual(bornHaber);
+    expect(bornHaber).toHaveLength(2);
+  });
+
+  it('keeps them last, so the counted puzzles come first in the data too', () => {
+    expect(PUZZLES.slice(-2)).toEqual(bornHaber);
+  });
+
+  it('shows the mark beside the heading of a marked puzzle only', () => {
     const view = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const page = within(view.container);
-    for (const earlier of PUZZLES.slice(0, index)) {
-      solvePuzzle(page, view.container, earlier);
+    const mark = () => view.container.querySelector('h2 [data-extra-mark]');
+    for (const taught of TAUGHT) {
+      expect(mark()).toBeNull();
+      solvePuzzle(page, view.container, taught);
       advance(page);
     }
+    openExtras(page);
+    for (const puzzle of bornHaber) {
+      expect(view.container.querySelector('h2')?.textContent).toContain(puzzle.title);
+      expect(mark()?.textContent).toBe(EXTRA_LABEL);
+      solvePuzzle(page, view.container, puzzle);
+      advance(page);
+    }
+  });
+});
+
+describe('the lattice-energy puzzle, played', () => {
+  it('is solved by the four steps forward and formation reversed', () => {
+    const view = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    const page = within(view.container);
+    solveTaught(page, view.container);
+    openExtras(page);
     expect(view.container.textContent).toContain('Jónunarorka sesíns');
     const cards = Array.from(view.container.querySelectorAll<HTMLElement>('[data-equation-card]'));
     expect(cards).toHaveLength(5);

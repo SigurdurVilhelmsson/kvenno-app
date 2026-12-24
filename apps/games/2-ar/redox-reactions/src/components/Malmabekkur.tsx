@@ -95,7 +95,7 @@ const FLASK_LABEL = [
   'Tóm 100 mL mæliflaska.',
   'Tóm 100 mL mæliflaska.',
   'Mæliflaska með uppleystu salti, um það bil hálf.',
-  'Mæliflaska með tappa, fyllt að 100 mL markinu.',
+  'Mæliflaska með tappa, fyllt að 100 mL strikinu.',
 ];
 
 /** The fields of an item under the headings they share, in the order given. */

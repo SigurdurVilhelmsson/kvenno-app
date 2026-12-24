@@ -464,6 +464,16 @@ three kinds of screen, the words on every button, the colours and the order on t
 shared parts in `packages/shared/components/Practice/` build them:
 
 - `MenuCard` (menu), `SectionBar` (every section screen), `ResultScreen` (`N af M rétt`).
+  `MenuCard extra` draws the mark `Ítarefni` (`ExtraMark`; the word is `EXTRA_LABEL`, one constant)
+  on a section the course does not teach, and `ExtraMark` stands beside the heading of such an item
+  inside a section. A marked card counts as any other. Marked items inside a counted section are
+  its last, come after its result and are not counted (Siggi, 2026-12-23): `useRunWithExtras`
+  runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
+  `2-ar/hess-law` ends `N af 6 rétt`. Which sections are extras is Siggi's ruling,
+  and the standard lists them: for EFNA2EH05, Kerspenna in `2-ar/redox-reactions`,
+  Samþynningareiginleikar in `2-ar/intermolecular-forces` and the two Born-Haber puzzles in
+  `2-ar/hess-law` (2026-12-23). Each has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
+  Stig 3 of `2-ar/redox-reactions` is taught and carries none.
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
   `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an
   `Athuga`, `Næsta` or `Reyna aftur` button by hand.

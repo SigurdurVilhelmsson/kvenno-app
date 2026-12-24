@@ -27,7 +27,7 @@ export const gameTranslations = createGameTranslations({
         name: 'Stig 2: Þrautir',
         description: 'Sameina jöfnur til að ná markmiðsjöfnu',
         details:
-          'Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær síðustu þrautirnar eru Born-Haber-hringferli.',
+          'Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær Born-Haber-þrautir fylgja sem ítarefni.',
       },
       level3: {
         name: 'Stig 3: Útreikningar',

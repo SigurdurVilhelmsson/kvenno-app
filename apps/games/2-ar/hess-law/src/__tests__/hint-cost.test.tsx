@@ -2,6 +2,11 @@
 import { render, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
+import { CHALLENGES } from '../data/challenges';
+import { gameTranslations } from '../i18n';
 import {
   advance,
   answerLevel1,
@@ -9,16 +14,12 @@ import {
   begin,
   clockPastNextGuard,
   level1Options,
+  playAll,
   readLevel3Answer,
   solvePuzzle,
+  TAUGHT,
   tIs,
 } from './level-play';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
-import { CHALLENGES } from '../data/challenges';
-import { PUZZLES } from '../data/puzzles';
-import { gameTranslations } from '../i18n';
 
 // Level 3 used to award 20 points for an unaided correct answer and 10 for one
 // where the hint had been opened, and its button said so: "Sýna vísbendingu
@@ -50,10 +51,8 @@ function playLevel2(openHints: boolean) {
   const onComplete = vi.fn();
   const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
   const ui = within(container);
-  for (const puzzle of PUZZLES) {
-    solvePuzzle(ui, container, puzzle, openHints);
-    advance(ui);
-  }
+  // The puzzles the level counts, and then the Ítarefni ones its result offers.
+  playAll(ui, (puzzle) => solvePuzzle(ui, container, puzzle, openHints));
   return onComplete;
 }
 
@@ -91,10 +90,10 @@ describe('hess-law: a hint never changes the result', () => {
     expect(playLevel1(true)).toHaveBeenCalledWith(6, 6);
   });
 
-  it('Stig 2 reports every puzzle solved with or without the hint open', () => {
-    expect(playLevel2(false)).toHaveBeenCalledWith(PUZZLES.length, PUZZLES.length);
+  it('Stig 2 reports every counted puzzle solved with or without the hint open', () => {
+    expect(playLevel2(false)).toHaveBeenCalledWith(TAUGHT.length, TAUGHT.length);
     cleanup();
-    expect(playLevel2(true)).toHaveBeenCalledWith(PUZZLES.length, PUZZLES.length);
+    expect(playLevel2(true)).toHaveBeenCalledWith(TAUGHT.length, TAUGHT.length);
   });
 
   it('Stig 3 reports 6 of 6 with or without the hint open', () => {

@@ -3,6 +3,11 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
+import { CHALLENGES } from '../data/challenges';
+import { PUZZLES } from '../data/puzzles';
 import {
   advance,
   answerLevel1,
@@ -14,13 +19,9 @@ import {
   retry,
   skipPuzzle,
   solvePuzzle,
+  TAUGHT,
   tIs,
 } from './level-play';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
-import { CHALLENGES } from '../data/challenges';
-import { PUZZLES } from '../data/puzzles';
 
 /**
  * No running score (mobile-pass decision 1, ruled (b)). Stig 1 and 2 showed a
@@ -115,7 +116,7 @@ describe('Stig 2', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    PUZZLES.forEach((puzzle, i) => {
+    TAUGHT.forEach((puzzle, i) => {
       expectNoScore(container);
       if (i === 0) {
         // One card alone is plainly wrong; the answer is never shown, so the solve counts.
@@ -130,22 +131,22 @@ describe('Stig 2', () => {
       advance(ui);
     });
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(PUZZLES.length, PUZZLES.length);
-    expect(resultOf(container)).toBe(`${PUZZLES.length} af ${PUZZLES.length} rétt`);
+    expect(onComplete).toHaveBeenCalledWith(TAUGHT.length, TAUGHT.length);
+    expect(resultOf(container)).toBe('6 af 6 rétt');
   });
 
   it('reports a puzzle passed with `Sleppa` as not solved', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    PUZZLES.forEach((puzzle, i) => {
+    TAUGHT.forEach((puzzle, i) => {
       if (i === 0) skipPuzzle(ui, container);
       else {
         solvePuzzle(ui, container, puzzle);
         advance(ui);
       }
     });
-    expect(onComplete).toHaveBeenCalledWith(PUZZLES.length - 1, PUZZLES.length);
+    expect(onComplete).toHaveBeenCalledWith(TAUGHT.length - 1, TAUGHT.length);
   });
 
   it('offers `Sleppa` only after a wrong check of that puzzle', () => {

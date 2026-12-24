@@ -137,8 +137,8 @@ export type { TaskStripProps, PinnedActionsProps } from './PinnedTask';
 export { Presence, FadePresence } from './Transition';
 
 // Game menus: the card and progress line every Year-3 menu shares (2026-11-17)
-export { MenuCard, MenuProgress } from './GameMenu';
-export type { MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
+export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress } from './GameMenu';
+export type { ExtraMarkProps, MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
 
 // The small parts a practice screen puts around the loop: the verdict group, the
 // neutral line under it, the unreadable-entry message, focus after "Reyna aftur"
@@ -153,6 +153,9 @@ export {
   HintButton,
   ResultScreen,
   resultLabel,
+  bestCorrect,
+  EXTRAS_NOTE,
+  EXTRAS_OPEN,
   PredictionStep,
   LabBench,
   LabRecord,
@@ -163,6 +166,7 @@ export {
   OptionList,
   choiceReason,
   usePracticeRun,
+  useRunWithExtras,
 } from './Practice';
 export type {
   SectionBarProps,
@@ -183,5 +187,6 @@ export type {
   OptionListProps,
   ChoiceOption,
   ReasonedOption,
+  RunWithExtras,
   PracticeRun,
 } from './Practice';

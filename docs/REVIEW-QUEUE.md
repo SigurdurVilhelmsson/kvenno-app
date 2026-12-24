@@ -1150,11 +1150,15 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
       (Siggi, PR 271): close enough, they stand.**
 - [ ] **Are the class's samples in Mælibekkurinn a different size?** The ruling above did not
       cover it.
-- [ ] **Worksheet words against the games' words.** The worksheet writes `ml`, the games `mL`. Its
+- [x] **Worksheet words against the games' words.** The worksheet writes `ml`, the games `mL`. Its
       formula says `uppgefinn eðlismassi` and its table `Skráður eðlismassi`; the bench keeps the
-      table's heading and writes `uppgefinn (skráður)` once in the error task.
-- [ ] **`kolvetni` in Útfellingarhvörf's sign for combustion** means a hydrocarbon there, and the
-      new practice avoids the word. Which word should the games use for a hydrocarbon?
+      table's heading and writes `uppgefinn (skráður)` once in the error task. **Ruled 2026-12-23
+      (Siggi, PR 277): the games' word, and a bench names the worksheet's once. As built, and
+      the rule for every bench to come.**
+- [x] **`kolvetni` in Útfellingarhvörf's sign for combustion** meant a hydrocarbon there. **Ruled
+      2026-12-23 (Siggi, PR 277): a hydrocarbon is `vetniskolefni`, the book's word.** The sign
+      now reads `vetniskolefni gefa CO₂ og H₂O` and `ordabok.md` carries
+      `hydrocarbon;vetniskolefni`. No platform ban, since `kolvetni` is also a carbohydrate.
 - [ ] **A wrong first try offers both `Reyna aftur` and `Næsta`.** A student may move on without
       a second try; the item then counts as wrong. Say if `Næsta` should wait for the second try.
 
@@ -1191,12 +1195,13 @@ vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the 
       less 8 % of the heat, lost to or gained from the room, so the measured values are −40,7 and
       +23,7 kJ/mól, 8,1 % and 7,7 % short. **Ruled 2026-12-23 (Siggi, PR 271): close enough, they
       stand.**
-- [ ] **Worksheet words against the games'.** The worksheet says `mólarleysnivarmi` and
+- [x] **Worksheet words against the games'.** The worksheet says `mólarleysnivarmi` and
       `hvarfvarmi`; the bench says `upplausnarvermi` (the book's word, on the governed `vermi`)
       and names the worksheet's word once. The worksheet writes `Cs` and `J/g°C`; the bench writes
-      `c(vatn)`, `c(gler)` and `J/(g·°C)`.
-- [ ] **4,18 here and 4,184 in Varmamælingar**, on the same menu. The bench uses the worksheet's
-      constant, the practice the book's. Say if one should give way.
+      `c(vatn)`, `c(gler)` and `J/(g·°C)`. **Ruled 2026-12-23 (Siggi, PR 277): the games'
+      word, the worksheet's named once. As built.**
+- [x] **4,18 here and 4,184 in Varmamælingar**, on the same menu. The bench uses the worksheet's
+      constant, the practice the book's. **Ruled 2026-12-23 (Siggi, PR 277): both stay.**
 - [ ] **Lokahiti is the highest reading for NaOH and the lowest for NH₄NO₃**, not the last one. The
       worksheet says to record `hæsta hitastigið sem lausnin nær` and then to do `alveg eins` with
       NH₄NO₃, which cools; the bench takes the lowest there. The worksheet has the student watch the
@@ -1271,14 +1276,21 @@ moved on the same reasoning, from their course plans, without a ruling of their 
 
 **Rulings**
 
-- [ ] **Year 2 in the order of EFNA2EH05** (course plan, spring 2026): Lögmál Hess, Lífræn
+- [x] **Year 2 in the order of EFNA2EH05** (course plan, spring 2026): Lögmál Hess, Lífræn
       nafnagift, Hvarfhraði, Rafeindabygging, Oxun og afoxun, Lewis-formúlur, VSEPR,
-      Millisameindakraftar. Say if the hub should keep another order.
-- [ ] **Year 3 in the order of EFNA3JL05** (course plan, autumn 2026): Gaslögmál,
+      Millisameindakraftar. **Confirmed 2026-12-23 (Siggi, PR 277): the order stays as built.**
+- [x] **Year 3 in the order of EFNA3JL05** (course plan, autumn 2026): Gaslögmál,
       Jafnvægisfastinn, Hliðrun jafnvægis, Sýrufastinn, Stuðpúðar, pH Títrun, Leysnijafnvægi,
       Varmafræði. The plan names chapter 17 and not its sections, so buffers before titration
-      before solubility is the book's order inside that chapter; say if the class takes it another
-      way.
+      before solubility is the book's order inside that chapter. **Confirmed 2026-12-23 (Siggi,
+      PR 277): the order stays as built.**
+- [ ] **A card for Rafeindabygging on the Year 1 hub, under EFNA2AT02. Not built yet.** Ruled
+      2026-12-23 (Siggi): the Year 1 hub also gets a card that opens the same game and names the
+      sections first-years use (Stig 2, Stig 3 and Gildisrafeindir; the first-year weeks leave
+      out the quantum numbers). To settle when it is built: its place in the list (the course
+      plan has rafeindaskipan last, after naming), its words, where the game's `Fleiri leikir`
+      leads for a first-year, whether the Year 1 `Námsleiðin` line names it, and Cr and Cu in
+      Stig 3, which the first-year course leaves out.
 - [ ] **The chapter under each line is still the Icelandic book's** (Siggi, 2026-11-15), so the
       numbers do not run in order through years 1 and 2 (Year 3's do: 9, 13, 13, 14, 14, 14, 15,
       16), and the course plans cite Brown's numbers. Left as ruled.
@@ -3366,9 +3378,11 @@ every word.
 
 - [ ] **The name `Hraðabekkurinn`**, the card's subtitle `Tilraun 2: Hraði efnahvarfa` and its
       description.
-- [ ] **`hraðalögmál` and `hraðafasti`** where the worksheet says `hraðajafna` and `k-fasti`
-      (the governed words), and the column heads `[S₂O₃²⁻] (M)`, `Lausn nr.`, `Tími (s)`,
-      `1/t (s⁻¹)`, `k (M⁻¹s⁻¹)` and the row `Meðaltal`.
+- [x] **`hraðalögmál` and `hraðafasti`** where the worksheet says `hraðajafna` and `k-fasti`
+      (the governed words). **Ruled 2026-12-23 (Siggi, PR 277): the games' word, the
+      worksheet's named once. As built.**
+- [ ] **The column heads** `[S₂O₃²⁻] (M)`, `Lausn nr.`, `Tími (s)`, `1/t (s⁻¹)`, `k (M⁻¹s⁻¹)` and
+      the row `Meðaltal`.
 - [ ] **The lab action `Hella saman og taka tímann`** and its three status lines:
       `Krossinn sést í gegnum lausnina.`, `Klukkan gengur.` and `Krossinn hvarf eftir 138 s.`
 - [ ] **`Séð ofan í glasið`** under the drawing, and the note under the clock:
@@ -3437,9 +3451,9 @@ items and one prediction. Claude drafted every word.
 - [ ] **The row heads follow the worksheet with its square brackets turned into parentheses:**
       `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
       `Mól í lokin (mól)` and `Massi í lok (g)`.
-- [ ] **`takmarkandi hvarfefni` where the worksheet says `takmarkandi þáttur`.** The bench keeps
-      the worksheet's title as a name and uses the governed term in its own sentences. Say if the
-      worksheet's word should stand on the bench too.
+- [x] **`takmarkandi hvarfefni` where the worksheet says `takmarkandi þáttur`.** The bench keeps
+      the worksheet's title as a name and uses the governed term in its own sentences. **Ruled
+      2026-12-23 (Siggi, PR 277): the games' word, the worksheet's named once. As built.**
 - [ ] **The second item asks what settles on the ál**, after the four lab actions, with the glass
       described only by what is seen. Its options are álklóríð, kopar, kopar(II)klóríð and ál.
 - [x] **The prediction** stands once the limiting reactant is known and before the changes are
@@ -3603,15 +3617,18 @@ the game's README, "Kanna and Svigrúmsmyndir".
       hvolfunum?“ and „Sex spár um jónunarorku kalíums, kalsíums og fleiri frumefna, áður en
       skammtatölurnar koma til sögunnar.“ Svigrúmsmyndir: „Fylltu svigrúmsmynd sex atóma, eina
       rafeind í einu, eftir Aufbau-reglunni og reglu Hunds.“
-- [ ] **Ruling: is this the right place for them?** The game used to open on quantum numbers.
-      Kanna now comes first, and Svigrúmsmyndir after Stig 2. The Year 2 questions ask whether
-      the course teaches quantum numbers at all; if it does not, Kanna and Svigrúmsmyndir could
-      be the game's first two cards.
+- [x] **Ruling: is this the right place for them?** The game used to open on quantum numbers.
+      Kanna now comes first, and Svigrúmsmyndir after Stig 2. **Ruled 2026-12-23 (Siggi, PR
+      EXTRAS): Year 2's chapter 6 teaches all four quantum numbers, so the game stays as built
+      (Kanna, Stig 1 on the quantum numbers, Stig 2, Svigrúmsmyndir, Stig 3, Gildisrafeindir)
+      and no card carries `Ítarefni`.**
 - [ ] **Ruling: the unknown element.** The third prediction shows arsen's six ionisation
       energies as an unnamed X and asks for its group. The book's table gives no element with a
       smaller jump to read, so the element is a fourth-period one the class may not have met.
-- [ ] **Ruling: `Einsetulögmál Paulis` or `einsetulögmál Pauli`.** The game writes the first
-      (its wording test holds it), `ordabok.md` the second. The new page follows the game.
+- [x] **Ruling: `Einsetulögmál Paulis` or `einsetulögmál Pauli`.** The game writes the first
+      (its wording test holds it), `ordabok.md` wrote the second. **Ruled 2026-12-23 (Siggi, PR
+      EXTRAS): `einsetulögmál Paulis`, as the book and the game write it; `ordabok.md` is
+      corrected.**
 - [ ] **Word: `svigrúmsmynd`.** The book's word (17 hits in chapter 6); added to `ordabok.md` as
       `orbital diagram;svigrúmsmynd`.
 - [ ] **Hand check on a phone:** fill járn's diagram by touch. A tap puts in one electron, a
@@ -3643,10 +3660,15 @@ the row of metals. Eleven graded items and two predictions. Claude drafted every
 - [ ] **A whole number within 1 of the molar mass without the water is taken as the water left
       out**, and uses a try: `208` for the barium salt, `134` or `135` for the copper salt. The
       same on Lausnabekkurinn (C49). The mass of the dry salt (2,08 g, 1,34 g) gets its own hint.
-- [ ] **`Virkniröð málma` where the worksheet says `spennuröð málma`.** `ordabok.md` gives the
+- [x] **`Virkniröð málma` where the worksheet says `spennuröð málma`.** `ordabok.md` gives the
       first. The bench prints `Virkniröð málma (á verkseðlinum: spennuröð málma)` over the row
-      and uses `virkniröðin` in its own sentences. Say if the worksheet's word should stand on
-      the bench too. The word is in one place (`ROD` in `data/malmabekkur.ts`).
+      and uses `virkniröðin` in its own sentences. **Ruled 2026-12-23 (Siggi, PR 277): the
+      games' word, the worksheet's named once. As built.** The word is in one place (`ROD` in
+      `data/malmabekkur.ts`).
+- [x] **The mark on the mæliflaska is `strikið`.** The bench said `markið` in its third act.
+      **Ruled 2026-12-23 (Siggi, PR 277): `strikið`, the worksheet's word, on every bench.**
+      The act is now `Fylla að strikinu`, with the flask's label, the line after the act and
+      the item on why the flask is filled to the mark.
 - [x] **The arrow under the row, `Afoxunarhæfni eykst`, points towards Li.** The worksheet's
       file did not show which way its arrow points, so the direction is from the chemistry: the
       metals to the left give up electrons most readily. **Checked 2026-12-23 (PR 271) against the
@@ -3687,7 +3709,7 @@ the row of metals. Eleven graded items and two predictions. Claude drafted every
 - [ ] **The opening page:** `Veldu saltið sem hópurinn þinn fékk.`, the note under it, which
       says each group makes up one of the two solutions and that 2. hluti uses both, and the
       heading `Af verkseðlinum` over the row and the worksheet's rule.
-- [ ] **The three acts:** `Vigta saltið`, `Leysa saltið upp` and `Fylla að markinu`, and the
+- [ ] **The three acts:** `Vigta saltið`, `Leysa saltið upp` and `Fylla að strikinu`, and the
       lines the bench says after each, from `Mæliflaskan er tóm og merkt.` to the one that ends
       „og flöskunni hvolft nokkrum sinnum“.
 - [ ] **The lines of the Mæliblað**, such as `Mólmassi BaCl₂ (g/mól)`, `Rúmmál lausnar (mL)`,
@@ -4117,14 +4139,16 @@ and one prediction. Claude drafted every word.
       with two decimals and uses no try, as is an entry that is no number. `1,7` g is right,
       being 1,70. A whole number within 1 of the molar mass without the water (`134`, `135`,
       `242`) is taken as the water left out and uses a try, as on Málmabekkurinn (C43).
-- [ ] **`Strikið` for the mark of the mæliflaska**, the worksheet's word. Málmabekkurinn (C43)
-      says `markið` in its act `Fylla að markinu`. Say which the benches should share.
+- [x] **`Strikið` for the mark of the mæliflaska**, the worksheet's word. Málmabekkurinn (C43)
+      said `markið`. **Ruled 2026-12-23 (Siggi, PR 277): `strikið` on every bench;
+      Málmabekkurinn is changed.**
 - [ ] **The curved surface is `skálin` in the question and `bjúgflötur` in the answer.**
       `ordabok.md` gives `bjúgflötur`; the question describes the shape so that it does not turn
       on knowing the word.
-- [ ] **`Útfellingarhvarfið` where the worksheet says `fellingarhvarf`.** The result screen says
-      that the worksheet's last part, KI with Pb(NO₃)₂, is in the game Útfellingarhvörf, and links
-      to it. Say if the worksheet's word should stand there, and if the link is wanted.
+- [x] **`Útfellingarhvarfið` where the worksheet says `fellingarhvarf`.** **Ruled 2026-12-23
+      (Siggi, PR 277): the games' word. As built.**
+- [ ] **The link to Útfellingarhvörf on the result screen.** It says that the worksheet's last
+      part, KI with Pb(NO₃)₂, is in that game, and links to it. Say if the link is wanted.
 - [ ] **The colour of lausn 1 on worksheet B.** The bench draws Fe(NO₃)₃(aq) yellow-brown and its
       flask is described as `gulbrúnni lausn`. Say what the class sees.
 - [ ] **The third act at the first flask is `Bæta vatni við`,** and the question about the mark
@@ -4278,6 +4302,71 @@ Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
   predictions at 375 by 548 included.
 - **Fixed with it:** the menu's reference tiles broke `Þríhyrningslaga flatt` mid-word at
   360 px in CI's font; they have less side padding on a phone now.
+
+### C51. The mark for extras, `Ítarefni`, in three Year 2 games (2026-12-23)
+
+Siggi ruled on 2026-12-23 which Year 2 sections go beyond EFNA2EH05. Each stays in its game and
+carries a mark. The mark is the shared `ExtraMark` chip: `extra` on a `MenuCard`, or the chip
+beside an item's heading (`docs/game-ux-standard.md`, Menu).
+
+- [x] **The word.** **Ruled 2026-12-23 (Siggi, PR 277): `Ítarefni`, and years 1 and 3 use the
+      same word.** It stands in one constant, `EXTRA_LABEL`.
+- [x] **Stig 3 of Oxun og afoxun carries no mark.** His first answer listed balancing by
+      half-reactions among the extras, from the course plan's wording. The class's handout Oxun
+      og afoxun asks for half-reactions in its exercise 5, and he **ruled the mark off the same
+      day (PR 277): Stig 3 is course material, Kerspenna keeps its mark, and balancing with
+      H₂O and H⁺ in acid stays inside Kerspenna.**
+- [ ] **Where it stands.** On the card Kerspenna in Oxun og afoxun and on
+      Samþynningareiginleikar in Millisameindakraftar, beside the title, grey on white. In Lögmál
+      Hess it stands beside the heading of the two Born-Haber puzzles, and the Stig 2 card
+      carries none, since six of its eight puzzles are taught.
+- [ ] **Still to mark: four kinds of item in Lífræn nafnagift's Stig 3.** Siggi, 2026-12-23: ethers,
+      amines, amides and cis and trans come in the elective course on organic and biochemistry.
+      Their cards and questions get the chip beside their headings, and Stig 3's card none, as
+      in Lögmál Hess. That game's names are in the booklet's form now (PR 272, C53), so this is
+      a small PR of its own: the seven items come last, behind a result of `N af 11 rétt`.
+- [ ] **The chip says only the word.** Nothing on the menu explains it. Say if a menu with a
+      marked card should carry a line on what the word means, and give the line.
+- [x] **Do marked items count?** **Ruled 2026-12-23 (Siggi, PR 277): "No: last in the level,
+      not counted", with "Each level counts its taught items only: Hess Stig 2 ends N af 6 rétt.
+      The Ítarefni items follow, marked, and a student may stop before them."** A marked card
+      (Kerspenna, Samþynningareiginleikar) counts as any other card. Built for Lögmál Hess's
+      Stig 2 in this PR, on shared parts (`useRunWithExtras`, `ResultScreen onExtras`), so the
+      other three levels with marked items take the same form: Lífræn nafnagift's Stig 3
+      (`N af 11 rétt`), pH Títrun's Stig 3 (`N af 9 rétt`) and Leysnijafnvægi's Beita
+      (`N af 6 rétt`).
+- [ ] **How a student stops before the Ítarefni items** (Claude's design; the card did not
+      settle it). The six taught puzzles end on the result, `N af 6 rétt`, which is saved then.
+      Under `Til baka í valmynd` and `Æfa aftur` a bordered box carries the mark, one sentence
+      and a third, grey-bordered button. The two puzzles then run as `1/2` and `2/2`, each
+      marked at its heading, and lead back to the same result, where the box offers them again.
+      `Æfa aftur` starts the six taught puzzles. The other form would be one run with a line
+      between the parts; say if you would rather have that.
+- [ ] **Wording drafted by Claude for that box:** the button `Opna ítarefni` and this sentence:
+      `Ítarefnið sem fylgir fer út fyrir námsefni áfangans og telst ekki með í niðurstöðunni.`
+      Both are in the shared `ResultScreen`, so every game says the same.
+- [ ] **Stig 2's card in Lögmál Hess** now ends `Tvær Born-Haber-þrautir fylgja sem ítarefni.`
+      (was `Tvær síðustu þrautirnar eru Born-Haber-hringferli.`). Drafted by Claude.
+- [ ] **A count saved before the change.** A student who had `7 af 8 rétt` on Stig 2 sees that
+      on the card until the next run, which replaces it whatever its number (`5 af 6 rétt`
+      takes the place of `7 af 8 rétt`). Among runs over the same number of puzzles the best is
+      kept, as before (`bestCorrect`). Say if an old count should be cleared at once instead.
+- [ ] **On a phone held sideways (740 by 340)** the button `Opna ítarefni` is 13 px under the
+      fold on the result; the two buttons above it are on screen. At 360 by 640, 390 by 664,
+      375 by 548 and on a laptop the whole result is on screen.
+- [ ] **Not marked, waiting on a ruling:** ppm and ppb in Lausnir's Stig 3 (Siggi, 2026-12-22:
+      ppm might come in, as an extra), where they are drawn in one set with mass percent and
+      mole fraction.
+- [ ] **Year 3's Ítarefni, ruled and not built.** **Ruled 2026-12-23 (Siggi): "Three: add
+      polyprotic and Mohr".** Ítarefni are the numbers on how much K moves when the mixture is
+      heated or cooled in Hliðrun jafnvægis (which way it shifts is taught), the two polyprotic
+      problems of pH Títrun's Stig 3 (H₂SO₃ and H₃PO₄), and in Leysnijafnvægi the order of
+      precipitation (the order of three, the Mohr pair) with the Mohr titration scene. Taught,
+      so no mark: Kp, ICE in pressures and Tengd jafnvægi; gas collected over water and volumes
+      of gas in reactions; weak bases and the pH of salt solutions. The course is taught from
+      August, so these marks follow Year 2's.
+- [ ] **By hand on a phone:** the three menus at 360 px, where the chip moves under a title too
+      long to share its line.
 
 ## D. Work that needs no ruling
 

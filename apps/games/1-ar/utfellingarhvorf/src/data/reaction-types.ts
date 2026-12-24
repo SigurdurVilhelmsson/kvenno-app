@@ -27,7 +27,7 @@ export const TYPE_SIGN: Record<ReactionType, string> = {
   utfelling: 'Tvær lausnir (aq) mynda fast efni (s), botnfall.',
   syrubasa: 'Sýra gefur H⁺ og basi tekur við því; sýra og basi gefa oft salt og vatn.',
   redox: 'Frumefni breytir um oxunartölu: oftast stendur frumefni eitt og sér öðrum megin.',
-  bruni: 'Efni hvarfast við O₂ og gefur hita og loga; kolvetni gefa CO₂ og H₂O.',
+  bruni: 'Efni hvarfast við O₂ og gefur hita og loga; vetniskolefni gefa CO₂ og H₂O.',
 };
 
 export interface ReactionItem {

@@ -14,11 +14,11 @@ benches, Varmabekkurinn and Tvær leiðir, each described further down. None is 
 opens under a `SectionBar`, with no game header, and the counted ones end on the shared
 `ResultScreen`.
 
-| Stig | Menu name              | What it asks                                                                               |
-| ---- | ---------------------- | ------------------------------------------------------------------------------------------ |
-| 1    | `Stig 1: Skilningur`   | Teaching page, then 6 choices on ΔH signs, reversing and multiplying                       |
-| 2    | `Stig 2: Þrautir`      | 8 puzzles: choose, reverse (`Snúa við jöfnu`) and scale (×1–3) given equations to a target |
-| 3    | `Stig 3: Útreikningar` | Teaching page, then 6 ΔH°f calculations, one of them worked backwards                      |
+| Stig | Menu name              | What it asks                                                                                 |
+| ---- | ---------------------- | -------------------------------------------------------------------------------------------- |
+| 1    | `Stig 1: Skilningur`   | Teaching page, then 6 choices on ΔH signs, reversing and multiplying                         |
+| 2    | `Stig 2: Þrautir`      | 6 puzzles and 2 Ítarefni ones: choose, reverse (`Snúa við jöfnu`) and scale (×1–3) equations |
+| 3    | `Stig 3: Útreikningar` | Teaching page, then 6 ΔH°f calculations, one of them worked backwards                        |
 
 - **Stig 1** (`components/Level1.tsx`, data in `data/challenges.ts`) draws one equation per item in
   an energy diagram and asks a choice on the shared `OptionList`. Item 1 has two options, so it
@@ -44,10 +44,10 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
   the target line in the staircase (`EnergyPathwayDiagram`) and counts, however many checks it
   took. **Two grey controls are this game's own.** `Hreinsa` puts every card back as it came and
   changes no count. `Sleppa` appears after the first wrong check of a puzzle and goes on to the
-  next one: the passed puzzle is not counted right, so the level ends `N af 8 rétt` with N the
-  puzzles solved. It ignores a press within 400 ms of the wrong check, so a double tap on `Athuga`
-  cannot land on it. The level is forward only. On a portrait phone the target strip and the
-  action row are `TaskStrip` / `PinnedActions`. `level2-summed-equation.test.tsx`,
+  next one: the passed puzzle is not counted right, so the level ends `N af 6 rétt` with N the
+  taught puzzles solved. It ignores a press within 400 ms of the wrong check, so a double tap on
+  `Athuga` cannot land on it. The level is forward only. On a portrait phone the target strip and
+  the action row are `TaskStrip` / `PinnedActions`. `level2-summed-equation.test.tsx`,
   `level2-grading.test.tsx` and `level2-target-line.test.tsx` hold all of it.
   **Puzzles 7 and 8 are the book's Born-Haber cycle for CsF** (kafli 7, m68741; 2026-11-15):
   sublimation, half the F₂ bond energy, ionisation energy, electron affinity and the formation
@@ -55,6 +55,18 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
   book's 756,9 kJ/mól; puzzle 8 runs the cycle the other way to find the electron affinity.
   Their numbers come from kafli 7, not the formation table, so each carries `source` and
   `formation.test.ts` leaves them to `born-haber.test.tsx`.
+  **Both are extras** (Siggi, 2026-12-23): EFNA2EH05 does not teach the cycle, so each carries
+  `extra` and the shared mark `Ítarefni` beside its heading (`ExtraMark`). The Stig 2 card carries
+  none, since six of its eight puzzles are taught.
+  **The two are not counted and come after the result** (Siggi, 2026-12-23: "Each level counts its
+  taught items only: Hess Stig 2 ends N af 6 rétt. The Ítarefni items follow, marked, and a
+  student may stop before them."). The level runs in two parts on the shared `useRunWithExtras`:
+  the six taught puzzles end on the `ResultScreen` with `N af 6 rétt`, which is recorded then.
+  Under its two buttons a box with the mark offers the rest (`Opna ítarefni`). Opened, the two
+  puzzles run with their own position (`1/2`, `2/2`), are never counted, and lead back to the
+  same result. `Æfa aftur` starts the six again. The menu keeps the best run among runs over the
+  same number of puzzles (`bestCorrect`), so a count saved as `N af 8` shows as saved until the
+  next run replaces it. `level2-extras.test.tsx` holds it.
 - **Stig 3** (`components/Level3.tsx`) asks for ΔH°rxn on five items and for ΔH°f(CO) on the
   fourth. The input is `type="text"` + `inputMode="decimal"` read through `parseStudentNumber`,
   graded at 2 % relative (`ANSWER_TOLERANCE`, `utils/hess-calculations.ts`). What was typed stays
