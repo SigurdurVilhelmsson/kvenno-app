@@ -1214,8 +1214,8 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælitilraunin`.
 - [x] **The lab screens are named `-tilraunin`, no longer `-bekkurinn`** (PR 290). **Ruled
       2026-12-24 (Siggi, decision card): "Rename to -tilraunin".** He had asked whether
       "bekkurinn" meant a class or a bench and found it odd either way; his worksheets call each
-      lab a `Tilraun`. Mælibekkurinn is `Mælitilraunin`, Varmabekkurinn `Varmatilraunin`,
-      Hraðabekkurinn `Hraðatilraunin`, Málmabekkurinn `Málmatilraunin` and Lausnabekkurinn
+      lab a `Tilraun`. Mælitilraunin is `Mælitilraunin`, Varmatilraunin `Varmatilraunin`,
+      Hraðatilraunin `Hraðatilraunin`, Málmatilraunin `Málmatilraunin` and Lausnatilraunin
       `Lausnatilraunin`; older notes, commits and pull requests use the old names. The code keeps
       its names (`Varmabekkur.tsx`, `LabBench`) and English prose still says "bench". Not ruled, so
       unchanged: `Ál og kopar`, `Tvær leiðir`, `Mólvogin`. The sentences that named a bench were
@@ -4890,12 +4890,12 @@ game's README, "Skilja opens on the rule sheet".
 flokkuð eftir jónum. Skrifaðu regluna sem þau fylgja, með sem fæstum undantekningum.` and the
       later ones `Skrifaðu regluna sem þessi sölt fylgja, með sem fæstum undantekningum.`; the two
       lists `Leystust upp í vatni` and `Mynduðu botnfall` (empty: `Mynduðu botnfall: ekkert
-salt.`); the controls `Klóríð og joðíð eru` over `leysanleg` (`leysast upp í vatni`) and
-      `óleysanleg` (`mynda botnfall`), and `nema með (engri, einni eða fleiri)` over the ions.
+salt.`); the controls `Klóríð og joðíð eru` over `auðleyst` (`leysast upp í vatni`) and
+      `torleyst` (`mynda botnfall`), and `nema með (engri, einni eða fleiri)` over the ions.
 - [ ] **The five group headings**: `Sölt með Na⁺, K⁺ eða NH₄⁺`, `Nítröt (NO₃⁻)`, `Klóríð (Cl⁻) og
 joðíð (I⁻)`, `Súlföt (SO₄²⁻)`, `Karbónöt (CO₃²⁻), krómöt (CrO₄²⁻), fosföt (PO₄³⁻) og súlfíð
 (S²⁻)`.
-- [ ] **The sentence the student builds** (`Reglan þín`): `Klóríð og joðíð eru leysanleg. Nema með
+- [ ] **The sentence the student builds** (`Reglan þín`): `Klóríð og joðíð eru auðleyst. Nema með
 Ag⁺ og Pb²⁺.`, and with no ion picked `Engar undantekningar.`
 - [ ] **The verdicts.** Right: `Reglan þín stenst öll 12 söltin í listunum tveimur.` A rule that
       calls salts wrong: `Eftir reglunni þinni ættu 2 sölt sem mynduðu botnfall að leysast upp.
@@ -4936,13 +4936,15 @@ um sama efnahvarfið.` It read `Sameindajafna → heildarjónajafna → nettój�
       beaker in Lausnir does (`docs/game-ux-standard.md`, "A control that stays live"). The
       alternative is the counted loop of two tries, which would print the rule after the second.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [x] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru leysanleg. Nema með
+- [x] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru auðleyst. Nema með
 Ag⁺, Ca²⁺, Cu²⁺ og Zn²⁺.` accounts for the same nine salts as the book's rule and is sent
       back with the count of exceptions each way (4 against 2; for the sulfates also 4 against 2).
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [ ] **The words are `leysanleg` and `óleysanleg`**, the book's (104 and 44 in its text) and this
-      game's table's. `ordabok.md` says `auðleystur` and `torleystur`, which the book writes 0 and
-      11 times. Say if the glossary should follow the book here.
+- [x] **The words are `auðleyst` and `torleyst`**, the glossary's (`soluble;auðleystur`,
+      `insoluble;torleystur`). Ruled 2026-12-24 (Siggi: "Auðleyst is the official translation of
+      soluble, and torleyst is the official translation of insoluble"), against the book's
+      `leysanleg` and `óleysanleg` (104 and 44 in its text), which this screen said until the
+      Year 1 thread's sweep (PR 289). The quotes in this entry say the new words.
 - [x] **The unknown-glass task advised in the same review** is built as its own practice,
       `Hvað er í glösunum?` (C46).
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
@@ -5751,12 +5753,12 @@ alignment thread agreed to it (C33).
       sama saltsýra færir pH þar úr 7,00 í 1,54. Senurnar á eftir sýna þetta dropa fyrir dropa.“
       The outcome draws the buffer before and after.
 - [ ] **Read Leysnijafnvægi's prediction.** „Eftir leysnireglunum er silfurklóríð, AgCl,
-      „óleysanlegt“. 50 mL af 1,0 × 10⁻⁵ M AgNO₃ er hellt saman við 50 mL af jafnsterkri
+      „torleyst“. 50 mL af 1,0 × 10⁻⁵ M AgNO₃ er hellt saman við 50 mL af jafnsterkri
       NaCl-lausn.“ „Fellur silfurklóríð út?“ The options: „Já, nær allt silfrið fellur út“, „Já,
       en aðeins lítill hluti þess“, „Nei, ekkert fellur út“. The explanation: „Rúmmálið
       tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = 5,0 × 10⁻⁶ M og Q = [Ag⁺][Cl⁻] =
       2,5 × 10⁻¹¹. Það er minna en Ksp = 1,8 × 10⁻¹⁰, svo ekkert fellur út: allar jónirnar haldast
-      í lausn. „Óleysanlegt“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en
+      í lausn. „Torleyst“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en
       mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.“ The outcome draws the glass
       after mixing, with no solid.
 - [x] **Ruling: Gaslögmál's question turns on °C against kelvin.** The setup says the number on
@@ -5791,6 +5793,123 @@ alignment thread agreed to it (C33).
   together on arrival, and after the tap the picture and the verdict are on screen while `Áfram`
   is a scroll below (its lower edge 65 to 106 px under the screen's). The two-column prediction
   named under C52 would cure it in every game.
+
+### C58. Blöðrutilraunin: the class lab Tilraun 3 as a bench in Gaslögmál (2026-12-24)
+
+A card marked `Tilraun` on the game's menu, after Gasblöndur og efnahvörf: the class lab _Tilraun
+3, Hlutleysing sýru með gasmyndun_ (EFNA3JL05). The group weighs 0,05 mól of matarsódi, puts it
+in a balloon on a 500 mL bottle with 100 mL of borðedik, measures the filled balloon and works out
+the CO₂ and the prósentuheimtur. Eight graded items and one prediction. Claude drafted every word.
+
+**Rulings**
+
+- [x] **The bottle's 450 mL of air is left out of the count.** **Ruled 2026-12-23 (Siggi,
+      decision card): only the balloon's volume gives the CO₂.** The item that asks for the mól
+      says so in its own line, since the printed worksheet still says to add the 450 mL, and an
+      answer with the air added gets a hint that names the slip.
+- [x] **`Kjörgaslögmálið` and `prósentuheimtur`, with the worksheet's `gaslíkingin` and `nýtni`
+      named once each.** **Ruled 2026-12-23 (Siggi, decision card): the games' word, the
+      worksheet's once.** As built.
+- [ ] **The readings are invented:** the balloon's ummál 39,0 cm, the pressure 1003 hPa and the
+      room at 21 °C. They give a balloon of 1,00 L, 0,0410 mól of CO₂ and prósentuheimtur of
+      82,0 %. Say what the class's balloons measure, and whether about 80 % is what they get.
+- [ ] **The worksheet has no line for the room's temperature**, which PV = nRT needs. The bench
+      reads 21 °C off a thermometer in the room and the Mæliblað has a line for it.
+- [ ] **4 % edik is read as 4 g of ediksýra in 100 mL**, 0,067 mól, so the matarsódi is the
+      limiting reactant. Say if the bottle's label means something else.
+- [ ] **The pressure is given in hPa, as on Veðurstofan's page**, and one item asks for it in
+      atm (1003 hPa is 0,990 atm). The levels of the game stay in atm.
+- [ ] **The balloon is taken as a sphere**, and `2πr` and `4πr³/3` are given beside the item. The
+      worksheet prints the second and says `Þvermál / ummál`; the bench measures the ummál only.
+- [ ] **The prediction** asks how large the balloon gets, with the air above the edik named in
+      its set-up. Its options are about 1,67 L (the air added), about 1,22 L (all the CO₂) and
+      something less than 1,22 L, which is what is seen. It is not counted.
+- [ ] **Why the balloon holds less than the most possible:** the explanation says part of the
+      CO₂ stays dissolved in the liquid, as in a fizzy drink, and that the balloon is no exact
+      sphere. Say if the class is told another reason.
+- [ ] **Where the uncertainty is largest** has one right answer, the balloon's ummál: the tape
+      reads to 0,5 cm of 39,0 cm, about 1,3 %, which is about 4 % in the volume, against 0,2 %
+      for the balance and 0,1 % for the pressure. The steps of the tools (0,01 g, 0,5 cm, 1 hPa)
+      are invented.
+- [ ] **Tolerances:** the grams and the pressure may be 0,5 % off, the radius 1 %, the volumes
+      and the mól 1,5 %, the prósentuheimtur one percentage point. An answer worked out without
+      rounding on the way, or with 273,15, is right.
+- [ ] **An entry rounded too far to mark is asked for again and uses no try** (`4` for the grams,
+      `1` for the pressure), as in Lausnatilraunin (C49). The ruling of 2026-12-23 on tries
+      covers an entry the bench cannot read; this half is still open in C40.
+- [ ] **Left out of the bench:** the worksheet's pH readings before and after, and its questions
+      on the equation and the samoka pair. The result screen says the class does those in the
+      lesson. Say if they should be items.
+- **As on the other benches:** the prediction is not counted and the result says so, the menu
+  shows the best run, and the bench is never marked done.
+
+**Wording to read**
+
+- [ ] **The card's subtitle** `Verkleg æfing: Hlutleysing sýru með gasmyndun` and its description,
+      `Æfðu þig fyrir tilraunina: matarsódi í edik, blaðra á stútinn og CO₂ talið með kjörgaslögmálinu.`
+      The name `Blöðrutilraunin` is Siggi's (2026-12-24, his card on the lab screens' names; the
+      screen was built as Blöðrubekkurinn and never reached main under that name).
+- [ ] **The four acts:** `Hella edikinu í flöskuna`, `Vigta matarsódann`,
+      `Setja blöðruna á stútinn` and `Mæla ummál blöðrunnar`, the two task lines
+      (`Gerðu tilraunina tilbúna: edikið í flöskuna, matarsódinn vigtaður og settur í blöðruna.`
+      and `Loftbólurnar eru hættar að myndast. Mældu ummál blöðrunnar þar sem hún er breiðust.`)
+      and the lines the bench says after each act, such as
+      `Matarsódinn er í blöðrunni og blaðran er á stútnum. Ekkert hefur enn farið ofan í edikið.`
+- [ ] **The lines of the Mæliblað:** `Matarsódi sem við vigtuðum (g)`,
+      `Mest mögulegt CO₂ (mól)`, `Loftþrýstingur (atm)`, `Hitastig í stofunni (°C)`,
+      `Ummál blöðru (cm)`, `Rúmmál blöðru (L)`, `CO₂ sem myndaðist (mól)` and
+      `Prósentuheimtur (%)`.
+- [ ] **The eight task lines**, such as
+      `Á verkseðlinum á að vigta 0,05 mól af matarsóda, NaHCO₃. Hve mörg grömm eru það?`,
+      `Hvort hvarfefnið klárast fyrst, og hve mikið CO₂ getur þá mest myndast?`,
+      `Hve mikið rúmmál tækju 0,0500 mól af CO₂ í stofunni? Á verkseðlinum heitir kjörgaslögmálið gaslíkingin.`,
+      `Gerðu ráð fyrir að blaðran sé kúla. Hver er radíus hennar og rúmmál?` and the one that
+      begins `Loftið yfir edikinu var í flöskunni fyrir hvarfið og er þar enn`.
+- [ ] **The options** of the two choices, such as `Matarsódinn, svo mest myndast 0,0500 mól`,
+      `Hvorugt, svo mest myndast 0,117 mól`, `Í ummáli blöðrunnar` and `Í loftþrýstingnum`, and
+      the lines a wrong one gets (`Berðu mólin saman. Af hvoru efninu er minna?`).
+- [ ] **The prediction:** its set-up
+      (`Blaðran er á stútnum og matarsódinn enn í henni. Yfir edikinu í flöskunni eru um 450 mL af lofti.`),
+      its question, its three options, what is seen
+      (`Það freyðir í flöskunni og blaðran blæs út. Brotna línan sýnir kúlu sem tekur 1,22 L.`)
+      and its explanation.
+- [ ] **The hints for a typed slip**, about thirty, such as
+      `Þetta er mólmassinn, massi eins móls. Á verkseðlinum er beðið um minna en eitt mól.`,
+      `Þetta er þrýstingurinn í hPa. Hér er spurt um atm.`,
+      `Hitastigið var notað í °C. Í PV = nRT er T alltaf í kelvinum: K = °C + 273.`,
+      `Þetta er ummálið. Radíusinn er vegalengdin frá miðju kúlunnar út að brún.`,
+      `Þetta er hlutfallið sem brot. Hér er spurt um prósentur.` and the one on the bottle's air,
+      which begins `Þú bættir loftinu í flöskunni við rúmmálið.`
+- [ ] **Asking again:** `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.`,
+      `Þetta er of gróft námundað til að meta það.` with what follows it for each field (such as
+      `Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.`), and
+      `Tölustafirnir eru réttir en komman er ekki á réttum stað.`
+- [ ] **The eight explanations**, above all the one on the limiting reactant, which ends
+      `Na⁺ er meðjón og er sleppt úr jöfnunni.`, and the last, on the uncertainty.
+- [ ] **The captions beside the items:** `Atómmassar (g/mól)`, `Hvarfefnin`, `Gögn`,
+      `Kjörgaslögmálið, PV = nRT`, `Formúlur`, `Af mæliblaðinu` and
+      `Hve nákvæmt les hvert tæki?`
+- [ ] **The result:** the line that begins `Úr 4,20 g af matarsóda mynduðust 0,0410 mól af CO₂`,
+      `Spáin telst ekki með.` and
+      `Í tímanum mælið þið líka pH ediksins fyrir og eftir hvarfið og skoðið samoka sýru-basa parið.`
+
+**Hand checks**
+
+- [ ] **On a phone:** play the bench through with a wrong answer first on each item. The task,
+      the field or options, `Athuga`, the verdict and the way on should be on screen without a
+      scroll, and each act at the bottle should leave the bottle and the next act on screen.
+- [ ] **With a screen reader:** the bottle's drawing is read by its label at each stage, each
+      act's line is announced, and focus goes to the verdict after `Athuga`.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664, 375 by 548
+  and 1366 by 657 every step shows its prompt, its control and its way on without a scroll; the
+  tightest is 8 px inside the screen. The bottle's drawing is cropped while the balloon hangs
+  limp.
+- **Known limit, a phone on its side.** At 740 by 340 the first item's `Athuga` is 34 px under
+  the screen on arrival, and the prediction's button 145 px under on arrival and 123 px under
+  once the outcome shows. The two-column prediction named under C52 would cure the second.
+- **Tests:** `blodrubekkur.test.ts`, `blodrubekkur-screen.test.tsx` and the bench's block in
+  `e2e/mobile-game-screens.ts` (seventeen screens, nine of them loops).
 
 ## D. Work that needs no ruling
 

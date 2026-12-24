@@ -3,6 +3,7 @@ import type { Ref } from 'react';
 import { Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 
 import { LEVELS, questions, type Level } from '../data';
+import { BLODRUBEKKUR_TITLE } from '../data/blodrubekkur';
 import { GameMode, GasLawProgress } from '../types';
 
 interface MenuScreenProps {
@@ -14,6 +15,8 @@ interface MenuScreenProps {
   onNaermynd: () => void;
   /** Opens Gasblöndur og efnahvörf: Dalton's law and gas stoichiometry. */
   onBlondur: () => void;
+  /** Opens Blöðrutilraunin, the bench of the class lab Tilraun 3. */
+  onBlodrubekkur: () => void;
   /** The screen's root, for App's screen-swap anchoring. */
   rootRef?: Ref<HTMLDivElement>;
 }
@@ -26,8 +29,8 @@ function roundLabel(progress: GasLawProgress, level: Level): string | null {
 
 /**
  * Gaslögmál's menu, in pH Títrun's order (2026-11-17): the teaching box, Nærmynd, the
- * three levels as cards that start a practice round, Gasblöndur, then Keppnishamur and
- * the progress line. A level used to be chosen first and started from a mode button
+ * three levels as cards that start a practice round, Gasblöndur, the bench of the class
+ * lab (Blöðrutilraunin, 2026-12-24), then Keppnishamur and the progress line. A level used to be chosen first and started from a mode button
  * further down.
  */
 export function MenuScreen({
@@ -36,12 +39,14 @@ export function MenuScreen({
   onStart,
   onNaermynd,
   onBlondur,
+  onBlodrubekkur,
   rootRef,
 }: MenuScreenProps) {
   const levelsDone = ([1, 2, 3] as const).filter((level) => progress.practice?.[level]).length;
   const hasProgress =
     levelsDone > 0 ||
     progress.blondur !== undefined ||
+    progress.blodrubekkur !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0 ||
     (progress.challengeBestStreak ?? 0) > 0;
   return (
@@ -129,6 +134,21 @@ export function MenuScreen({
                 }
                 data-menu-card="blondur"
                 onClick={onBlondur}
+              />
+              <MenuCard
+                tone="tilraun"
+                eyebrow="Tilraun"
+                icon="🎈"
+                title={BLODRUBEKKUR_TITLE}
+                subtitle="Verkleg æfing: Hlutleysing sýru með gasmyndun"
+                description="Æfðu þig fyrir tilraunina: matarsódi í edik, blaðra á stútinn og CO₂ talið með kjörgaslögmálinu."
+                result={
+                  progress.blodrubekkur
+                    ? `${progress.blodrubekkur.correct} af ${progress.blodrubekkur.total} rétt`
+                    : null
+                }
+                data-menu-card="blodrubekkur"
+                onClick={onBlodrubekkur}
               />
             </div>
 

@@ -1408,18 +1408,21 @@ const lausnTyped = (label: string, wrong: string): LoopCheck => ({
   together: [[{ css: '[data-facts]' }, { css: lausnField(label) }]],
   viewports: LAUSN_PHONES,
 });
-/** A choice of the bench; the first option is a wrong one in all four. */
-const lausnChoice = (last = false): LoopCheck => ({
+/**
+ * A choice of a bench, answered wrong. The first option is a wrong one in all four of
+ * Lausnatilraunin's; `wrong` names another where a bench's first option is the right one.
+ */
+const lausnChoice = (last = false, wrong = 1): LoopCheck => ({
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: 'Athuga' },
-  answer: [{ css: '[data-lab-controls] [role="radio"]:nth-of-type(1)' }],
+  answer: [{ css: `[data-lab-controls] [role="radio"]:nth-of-type(${wrong})` }],
   verdict: { css: '.feedback-panel' },
   // A wrong first try: the second try is the way on that stays in the item.
   next: { role: 'button', name: 'Reyna aftur' },
   advance: {
     steps: [
       WAIT_GUARD,
-      { css: '[data-lab-controls] [role="radio"]:nth-of-type(1)' },
+      { css: `[data-lab-controls] [role="radio"]:nth-of-type(${wrong})` },
       { clickRole: ['button', 'Athuga'] },
       { wait: 500 },
     ],
@@ -1427,6 +1430,45 @@ const lausnChoice = (last = false): LoopCheck => ({
   },
   viewports: LAUSN_PHONES,
 });
+/**
+ * Blöðrutilraunin (`3-ar/gas-law-challenge`, 2026-12-24): the bench for the class lab
+ * Tilraun 3, Hlutleysing sýru með gasmyndun. It is built from the parts Lausnatilraunin is,
+ * so its paths use that bench's helpers. The acts at the bottle and the tape are lab
+ * actions, held as paths; the eight graded items and the prediction are loops. An entry the
+ * bench cannot mark is asked for again and uses no try, so the paths type entries it can
+ * mark. The first option of the limiting reactant is the right one, so that loop picks the
+ * second.
+ */
+const BLODRU_OPEN: ScreenStep[] = [{ css: '[data-menu-card="blodrubekkur"]' }, { wait: 400 }];
+const BLODRU_GRAMS = 'Massi matarsóda';
+const BLODRU_ATM = 'Loftþrýstingur';
+const BLODRU_VOLUME = 'Rúmmál';
+const BLODRU_RADIUS = 'Radíus';
+const BLODRU_MOLES = 'CO₂ sem myndaðist';
+const BLODRU_YIELD = 'Prósentuheimtur';
+/** The set-up: the mass, three acts at the bottle, then which reactant runs out. */
+const BLODRU_TO_SETUP = [...BLODRU_OPEN, ...lausnType(BLODRU_GRAMS, '4,20')];
+const BLODRU_TO_LIMITING = lausnActs(BLODRU_TO_SETUP, 3);
+const BLODRU_TO_ATM = [...BLODRU_TO_LIMITING, ...LAUSN_PICK];
+/** The most the reaction can give, and the prediction of the balloon before it fills. */
+const BLODRU_TO_MOST = [...BLODRU_TO_ATM, ...lausnType(BLODRU_ATM, '0,990')];
+const BLODRU_TO_PREDICTION = [...BLODRU_TO_MOST, ...lausnType(BLODRU_VOLUME, '1,22')];
+const BLODRU_TO_TAPE: ScreenStep[] = [
+  ...BLODRU_TO_PREDICTION,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** The balloon measured, then its radius and volume, the CO₂ in it and the yield. */
+const BLODRU_TO_BALLOON = lausnActs(BLODRU_TO_TAPE, 1);
+const blodruBalloon = (radius: string, volume: string): ScreenStep[] => [
+  { fill: [lausnField(BLODRU_RADIUS), radius] },
+  { fill: [lausnField(BLODRU_VOLUME), volume] },
+];
+const BLODRU_TO_MOLES = [...BLODRU_TO_BALLOON, ...blodruBalloon('6,21', '1,00'), ...LAUSN_NEXT];
+const BLODRU_TO_YIELD = [...BLODRU_TO_MOLES, ...lausnType(BLODRU_MOLES, '0,0410')];
+const BLODRU_TO_UNCERTAINTY = [...BLODRU_TO_YIELD, ...lausnType(BLODRU_YIELD, '82,0')];
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -11410,6 +11452,132 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           wait: 400,
         },
+      ],
+    },
+    // Blöðrutilraunin (2026-12-24): the lab for the class lab Tilraun 3. The acts at the
+    // bottle and the tape are paths; the eight graded items and the prediction are loops.
+    // They stand last in the list: Firefox replays every fourth state by its place here, so
+    // a state added higher up would change which of the older ones it replays.
+    {
+      name: 'Blöðrutilraunin — massi matarsódans',
+      steps: [...BLODRU_OPEN, SETTLE],
+      // The molar mass typed as the mass: wrong, and the hint names the slip.
+      loop: lausnTyped(BLODRU_GRAMS, '84,01'),
+    },
+    {
+      // Too few figures to mark: asked for again under the field, and no try is used.
+      name: 'Blöðrutilraunin — massinn, of gróft námundað',
+      steps: [
+        ...BLODRU_OPEN,
+        { fill: [lausnField(BLODRU_GRAMS), '4'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Blöðrutilraunin — massinn, svarið eftir aðra tilraun',
+      steps: [
+        ...BLODRU_OPEN,
+        { fill: [lausnField(BLODRU_GRAMS), '84,01'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Blöðrutilraunin — tóm flaska',
+      steps: [...BLODRU_TO_SETUP, SETTLE],
+    },
+    {
+      name: 'Blöðrutilraunin — edikið í flöskunni',
+      steps: [...lausnActs(BLODRU_TO_SETUP, 1), SETTLE],
+    },
+    {
+      name: 'Blöðrutilraunin — matarsódinn vigtaður',
+      steps: [...lausnActs(BLODRU_TO_SETUP, 2), SETTLE],
+    },
+    {
+      name: 'Blöðrutilraunin — takmarkandi hvarfefni',
+      steps: [...BLODRU_TO_LIMITING, SETTLE],
+      // The first option is the right one here, so the loop picks the second.
+      loop: lausnChoice(false, 2),
+    },
+    {
+      name: 'Blöðrutilraunin — loftþrýstingur í atm',
+      steps: [...BLODRU_TO_ATM, SETTLE],
+      // The reading in hPa typed where atm is asked for.
+      loop: lausnTyped(BLODRU_ATM, '1003'),
+    },
+    {
+      name: 'Blöðrutilraunin — mest mögulegt rúmmál',
+      steps: [...BLODRU_TO_MOST, SETTLE],
+      // The temperature left in °C.
+      loop: lausnTyped(BLODRU_VOLUME, '0,087'),
+    },
+    {
+      name: 'Blöðrutilraunin — spá um blöðruna',
+      steps: [...BLODRU_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Blöðrutilraunin — spáin sýnd',
+      steps: [
+        ...BLODRU_TO_PREDICTION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Blöðrutilraunin — blaðran full, ómæld',
+      steps: [...BLODRU_TO_TAPE, SETTLE],
+    },
+    {
+      name: 'Blöðrutilraunin — radíus og rúmmál blöðrunnar',
+      steps: [...BLODRU_TO_BALLOON, SETTLE],
+      // Two fields in one item: the ummál typed as the radius, and the volume in cm³.
+      loop: {
+        ...lausnTyped(BLODRU_RADIUS, '39,0'),
+        answer: blodruBalloon('39,0', '1003'),
+      },
+    },
+    {
+      name: 'Blöðrutilraunin — mól CO₂',
+      steps: [...BLODRU_TO_MOLES, SETTLE],
+      // The bottle's air added to the balloon's volume, the slip the worksheet invites.
+      loop: lausnTyped(BLODRU_MOLES, '0,0594'),
+    },
+    {
+      name: 'Blöðrutilraunin — prósentuheimtur',
+      steps: [...BLODRU_TO_YIELD, SETTLE],
+      // The share typed as a fraction.
+      loop: lausnTyped(BLODRU_YIELD, '0,82'),
+    },
+    {
+      name: 'Blöðrutilraunin — mesta óvissan',
+      steps: [...BLODRU_TO_UNCERTAINTY, SETTLE],
+      // The last item of the bench.
+      loop: lausnChoice(true),
+    },
+    {
+      name: 'Blöðrutilraunin — niðurstaða',
+      steps: [
+        ...BLODRU_TO_UNCERTAINTY,
+        { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
   ],
