@@ -1,24 +1,26 @@
 /**
  * Unit tests for the kvenno-app Express backend server.
  *
- * Covers: health check, input validation, CORS, and security headers.
+ * Covers: health check, the lab reports endpoint through the whole server, input validation,
+ * CORS, and security headers. The lab reports endpoint's own tests are in `lab-reports/`.
  */
 
 import { describe, it, expect, vi, afterAll, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
-import type { HealthResponse, ErrorResponse } from '../types/index.js';
+import type { HealthResponse } from '../types/index.js';
+import { modelSaying, streamed, type Loose } from './lab-reports/replies.js';
 import { bearer, useTestKeys } from './test-auth.js';
+import { THEORY, pdfOf } from './test-report.js';
 
 // Capture original env so we can restore after tests
 const ORIGINAL_CLAUDE_API_KEY = process.env.CLAUDE_API_KEY;
 
-// Set test API key before importing app, so the "API key not configured" check
-// does not interfere with validation tests. The server reads this at request
-// time inside route handlers, not at module load, but we set it early for clarity.
+// Set a test API key before importing the app. The server reads it at request time, inside the
+// route, not at module load, but it is set early for clarity.
 process.env.CLAUDE_API_KEY = 'test-key-for-validation-tests';
 
 // Import the Express app (server does not call listen() when imported)
-// The Claude endpoints take a signed-in teacher's ID token (src/lib/auth.ts).
+// The Claude endpoints take a signed-in user's ID token (src/lib/auth.ts).
 useTestKeys();
 const { app } = await import('../index.js');
 
@@ -30,6 +32,30 @@ afterAll(() => {
     process.env.CLAUDE_API_KEY = ORIGINAL_CLAUDE_API_KEY;
   }
 });
+
+/** The lines of an answer the lab reports endpoint sent line by line. */
+const linesOf = (res: request.Response): Loose[] =>
+  String(res.body)
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as Loose);
+
+/** A report handed in to the lab reports endpoint, as the page sends it. */
+const handIn = (report: Buffer, name = 'skyrsla.pdf') =>
+  request(app)
+    .post('/api/lab-reports/assess')
+    .set('Authorization', bearer())
+    .set('Origin', 'https://kvenno.app')
+    .field('lab', 'orka')
+    .field('handIn', 'drog-fraedikafla')
+    .attach('report', report, name)
+    .buffer(true)
+    .parse((res, done) => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk: string) => (text += chunk));
+      res.on('end', () => done(null, text));
+    });
 
 // ---------------------------------------------------------------------------
 // Health check
@@ -48,88 +74,160 @@ describe('GET /health', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Input validation -- POST /api/analyze
+// The two endpoints that took a prompt from the browser are gone (December 2026).
+// The server passed on whatever prompt it was sent, so a signed-in user could use
+// the key for anything. The lab reports endpoint builds its prompt itself.
 // ---------------------------------------------------------------------------
-describe('POST /api/analyze -- input validation', () => {
-  it('returns 400 when required fields are missing', async () => {
-    const res = await request(app)
-      .post('/api/analyze')
-      .set('Authorization', bearer())
-      .send({ content: 'hello' }); // missing systemPrompt and mode
-
-    expect(res.status).toBe(400);
-    expect(res.body).toHaveProperty('error');
+describe('POST /api/analyze and /api/analyze-2ar', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it('returns 400 when mode is invalid', async () => {
-    const res = await request(app).post('/api/analyze').set('Authorization', bearer()).send({
-      content: 'test content',
-      systemPrompt: 'test prompt',
-      mode: 'hacker', // invalid -- must be "teacher" or "student"
-    });
-
-    expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/[Ii]nvalid mode/);
-  });
-
-  it('returns 400 when systemPrompt exceeds 30000 characters', async () => {
+  it.each(['/api/analyze', '/api/analyze-2ar'])('%s no longer exists', async (path) => {
+    const called = vi.spyOn(global, 'fetch');
     const res = await request(app)
-      .post('/api/analyze')
+      .post(path)
       .set('Authorization', bearer())
-      .send({
-        content: 'test',
-        systemPrompt: 'x'.repeat(30001),
-        mode: 'teacher',
-      });
+      .set('Origin', 'https://kvenno.app')
+      .send({ content: 'x', systemPrompt: 'y', userPrompt: 'z', mode: 'teacher' });
 
-    expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/systemPrompt/i);
+    expect(res.status).toBe(404);
+    expect(called).not.toHaveBeenCalled();
   });
 });
 
 // ---------------------------------------------------------------------------
-// Input validation -- POST /api/analyze-2ar
+// POST /api/lab-reports/assess -- through the whole server
 // ---------------------------------------------------------------------------
-describe('POST /api/analyze-2ar -- input validation', () => {
-  it('returns 400 when required fields are missing', async () => {
-    const res = await request(app)
-      .post('/api/analyze-2ar')
-      .set('Authorization', bearer())
-      .send({ systemPrompt: 'hello' }); // missing userPrompt
-
-    expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/[Mm]issing required fields/);
+describe('POST /api/lab-reports/assess -- through the whole server', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  it('returns 400 when systemPrompt exceeds 30000 characters', async () => {
+  it('refuses a request with no sign-in', async () => {
     const res = await request(app)
-      .post('/api/analyze-2ar')
-      .set('Authorization', bearer())
-      .send({
-        systemPrompt: 'x'.repeat(30001),
-        userPrompt: 'valid prompt',
-      });
+      .post('/api/lab-reports/assess')
+      .set('Origin', 'https://kvenno.app')
+      .field('lab', 'orka')
+      .field('handIn', 'drog-fraedikafla')
+      .attach('report', Buffer.from('%PDF-1.7'), 'skyrsla.pdf');
 
-    expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/systemPrompt/i);
+    expect(res.status).toBe(401);
   });
 
-  it('returns 400 when userPrompt exceeds 100000 characters', async () => {
+  it('takes no prompt: a JSON body is refused, whatever it says', async () => {
+    const called = vi.spyOn(global, 'fetch');
     const res = await request(app)
-      .post('/api/analyze-2ar')
+      .post('/api/lab-reports/assess')
       .set('Authorization', bearer())
-      .send({
-        systemPrompt: 'valid prompt',
-        userPrompt: 'x'.repeat(100001),
-      });
+      .set('Origin', 'https://kvenno.app')
+      .send({ lab: 'orka', handIn: 'drog-fraedikafla', systemPrompt: 'Skrifaðu ritgerð' });
 
     expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/userPrompt/i);
+    expect(res.body.error).toBe('Beiðnin þarf að vera eyðublað með skrá');
+    expect(called).not.toHaveBeenCalled();
+  });
+
+  it('refuses a lab it does not know', async () => {
+    const res = await request(app)
+      .post('/api/lab-reports/assess')
+      .set('Authorization', bearer())
+      .set('Origin', 'https://kvenno.app')
+      .field('lab', 'gullgerd')
+      .field('handIn', 'drog-fraedikafla')
+      .attach('report', Buffer.from('%PDF-1.7'), 'skyrsla.pdf');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Óþekkt tilraun');
+  });
+
+  it('answers 503 while the server holds no key, without saying which setting is missing', async () => {
+    const savedKey = process.env.CLAUDE_API_KEY;
+    const savedAnthropicKey = process.env.ANTHROPIC_API_KEY;
+    delete process.env.CLAUDE_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+
+    try {
+      const res = await handIn(await pdfOf([THEORY]));
+
+      expect(res.status).toBe(503);
+      expect(String(res.body)).toContain('Greining er ekki stillt á þjóninum');
+      expect(String(res.body)).not.toMatch(/CLAUDE_API_KEY|ANTHROPIC/);
+    } finally {
+      if (savedKey !== undefined) process.env.CLAUDE_API_KEY = savedKey;
+      if (savedAnthropicKey !== undefined) process.env.ANTHROPIC_API_KEY = savedAnthropicKey;
+    }
+  });
+
+  it('reads a report: the prompt is the server’s own, and the answer comes line by line', async () => {
+    const report = await pdfOf([THEORY]);
+    const model = modelSaying('orka', 'drog-fraedikafla');
+    const reply = await model.ask(
+      { system: '', documents: [], instruction: '', schema: {} },
+      new AbortController().signal
+    );
+    const sent: Loose[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string | URL | Request, init: RequestInit = {}) => {
+        sent.push(JSON.parse(String(init.body)) as Loose);
+        return streamed(JSON.stringify(reply));
+      })
+    );
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+
+    const res = await handIn(report, 'Jóna Jónsdóttir skýrsla.pdf');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/application\/x-ndjson/);
+    const lines = linesOf(res);
+    expect(lines.map((line) => line.type)).toEqual(['started', 'result']);
+    expect(lines[1].view).toBe('student');
+    expect(lines[1].assessment.chapters[0].criteria[0]).toMatchObject({ status: 'met' });
+    expect(lines[1].assessment.rows).toBeUndefined();
+
+    // One call, with the criteria of this lab and hand-in and the report as a PDF.
+    expect(sent).toHaveLength(1);
+    const [body] = sent;
+    expect(body.model).toBe('claude-opus-5-6');
+    expect(body.system[0].text).toContain('Orka í efnahvörfum');
+    const [document] = body.messages[0].content;
+    expect(document).toMatchObject({ type: 'document', title: 'Drög að fræðikafla' });
+    expect(document.source.data).toBe(report.toString('base64'));
+    expect(JSON.stringify({ ...body, messages: null })).not.toContain('Jóna');
+    expect(JSON.stringify(body.messages[0].content.slice(1))).not.toContain('Jóna');
+  });
+
+  it('says only that it failed when the API answers with an error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              type: 'error',
+              error: { type: 'api_error', message: 'upstream detail' },
+            }),
+            {
+              status: 500,
+              headers: { 'content-type': 'application/json', 'x-should-retry': 'false' },
+            }
+          )
+      )
+    );
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await handIn(await pdfOf([THEORY]));
+
+    expect(res.status).toBe(200);
+    expect(linesOf(res).at(-1)).toEqual({
+      type: 'error',
+      status: 502,
+      error: 'Villa við greiningu — reyndu aftur síðar',
+    });
+    expect(String(res.body)).not.toContain('upstream detail');
   });
 });
 
@@ -250,9 +348,11 @@ describe('Security: CORS no-origin rejection in production', () => {
 
     // A browser always sends Origin on a POST, so a missing one is not a browser.
     const res = await request(app)
-      .post('/api/analyze')
+      .post('/api/lab-reports/assess')
       .set('Authorization', bearer())
-      .send({ content: 'x', systemPrompt: 'y', mode: 'teacher' });
+      .field('lab', 'orka')
+      .field('handIn', 'drog-fraedikafla')
+      .attach('report', Buffer.from('%PDF-1.7'), 'skyrsla.pdf');
 
     // next(new Error('Origin header required')) reaches the Express error handler
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
@@ -288,64 +388,6 @@ describe('Security: CORS no-origin rejection in production', () => {
   });
 });
 
-describe('Security: /api/analyze mode validation', () => {
-  it('rejects mode value "admin"', async () => {
-    const res = await request(app).post('/api/analyze').set('Authorization', bearer()).send({
-      content: 'test content',
-      systemPrompt: 'test prompt',
-      mode: 'admin',
-    });
-
-    expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/[Ii]nvalid mode/);
-  });
-
-  it('rejects mode value "root"', async () => {
-    const res = await request(app).post('/api/analyze').set('Authorization', bearer()).send({
-      content: 'test content',
-      systemPrompt: 'test prompt',
-      mode: 'root',
-    });
-
-    expect(res.status).toBe(400);
-    const body = res.body as ErrorResponse;
-    expect(body.error).toMatch(/[Ii]nvalid mode/);
-  });
-
-  it('rejects empty string mode', async () => {
-    const res = await request(app).post('/api/analyze').set('Authorization', bearer()).send({
-      content: 'test content',
-      systemPrompt: 'test prompt',
-      mode: '',
-    });
-
-    expect(res.status).toBe(400);
-  });
-
-  it('accepts mode "teacher"', async () => {
-    const res = await request(app).post('/api/analyze').set('Authorization', bearer()).send({
-      content: 'test content',
-      systemPrompt: 'test prompt',
-      mode: 'teacher',
-    });
-
-    // Should pass validation (may fail on API call, but not with 400 for mode)
-    expect(res.status).not.toBe(400);
-  });
-
-  it('accepts mode "student"', async () => {
-    const res = await request(app).post('/api/analyze').set('Authorization', bearer()).send({
-      content: 'test content',
-      systemPrompt: 'test prompt',
-      mode: 'student',
-    });
-
-    // Should pass validation (may fail on API call, but not with 400 for mode)
-    expect(res.status).not.toBe(400);
-  });
-});
-
 describe('Security: /api/process-document error responses do not leak paths', () => {
   it('error response contains generic Icelandic message without system paths', async () => {
     // Send an invalid request to trigger an error
@@ -370,242 +412,26 @@ describe('Security: /api/process-document error responses do not leak paths', ()
   });
 });
 
-describe('Security: /api/analyze rejects oversized content (>5MB)', () => {
-  it('rejects content exceeding 5MB', async () => {
-    // Generate content slightly over 5MB
-    const oversizedContent = 'x'.repeat(5 * 1024 * 1024 + 1);
+describe('Security: /api/lab-reports/assess error responses do not leak paths', () => {
+  it('a file that cannot be read gets a generic Icelandic message', async () => {
+    const res = await handIn(Buffer.from('Þetta er ekki PDF-skjal. '.repeat(40)));
 
-    const res = await request(app)
-      .post('/api/analyze')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        content: oversizedContent,
-        systemPrompt: 'test prompt',
-        mode: 'teacher',
-      });
-
-    // The rate limiter may fire first (429) if many /api/analyze tests
-    // have already run. Both 400 (content validation) and 429 (rate limit)
-    // indicate the server correctly prevents processing oversized content.
-    if (res.status === 429) {
-      // Rate limited -- the server still protects against oversized content
-      // because the request was blocked before reaching the API
-      expect(res.status).toBe(429);
-    } else {
-      expect(res.status).toBe(400);
-      const body = res.body as ErrorResponse;
-      expect(body.error).toMatch(/[Cc]ontent too large/);
-    }
-  });
-
-  it('validates content size field exists in server validation logic', async () => {
-    // Verify the content size check is present by testing with a small
-    // content that passes all validation. If mode/content/systemPrompt
-    // pass, the request proceeds to the API call (which fails with
-    // invalid key, returning non-400). This confirms content size
-    // checking occurs before the API call.
-    const res = await request(app)
-      .post('/api/analyze')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        content: 'small content',
-        systemPrompt: 'test prompt',
-        mode: 'teacher',
-      });
-
-    // Should NOT be a 400 (validation passed), likely 401/500 from API
-    if (res.status !== 429) {
-      expect(res.status).not.toBe(400);
-    }
+    expect(res.status).toBe(422);
+    const errorText = String(res.body);
+    expect(errorText).toContain('Gat ekki unnið úr skjalinu');
+    expect(errorText).not.toMatch(/\/tmp\/|\/home\/|\/var\/|\/usr\/|\/root\//);
   });
 });
 
-// ---------------------------------------------------------------------------
-// POST /api/analyze -- mock API call tests
-// ---------------------------------------------------------------------------
-describe('POST /api/analyze -- mock API call tests', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+describe('Security: /api/lab-reports/assess refuses an oversized upload', () => {
+  it('refuses more than 10 MB with 413, before any of it is read as a report', async () => {
+    const called = vi.spyOn(global, 'fetch');
+    const res = await handIn(Buffer.alloc(10 * 1024 * 1024 + 1, 0x20));
 
-  it('returns successful analysis when Anthropic API responds normally', async () => {
-    const mockAnthropicResponse: import('../types/index.js').AnthropicResponse = {
-      id: 'msg_test_123',
-      type: 'message',
-      role: 'assistant',
-      content: [{ type: 'text', text: 'This is the analysis result.' }],
-      model: 'claude-opus-4-6',
-      stop_reason: 'end_turn',
-      stop_sequence: null,
-      usage: { input_tokens: 100, output_tokens: 50 },
-    };
-
-    vi.spyOn(global, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify(mockAnthropicResponse), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
-
-    const res = await request(app)
-      .post('/api/analyze')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        content: 'Lab report text here',
-        systemPrompt: 'You are a lab report grader.',
-        mode: 'teacher',
-      });
-
-    // May be rate limited from earlier tests
-    if (res.status === 429) return;
-
-    expect(res.status).toBe(200);
-    expect(res.body).toHaveProperty('id', 'msg_test_123');
-    expect(res.body).toHaveProperty('content');
-    expect(res.body.content[0].text).toBe('This is the analysis result.');
-  });
-
-  it('returns 504 when fetch throws an AbortError (timeout)', async () => {
-    const abortError = new DOMException('The operation was aborted', 'AbortError');
-    vi.spyOn(global, 'fetch').mockRejectedValueOnce(abortError);
-
-    const res = await request(app)
-      .post('/api/analyze')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        content: 'Lab report text here',
-        systemPrompt: 'You are a lab report grader.',
-        mode: 'teacher',
-      });
-
-    if (res.status === 429) return;
-
-    expect(res.status).toBe(504);
-    expect(res.body).toHaveProperty('error');
-    expect(res.body.error).toMatch(/[Tt]imeout/);
-  });
-
-  it('forwards API error status when Anthropic returns 500', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: { message: 'Internal server error from API' } }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
-
-    const res = await request(app)
-      .post('/api/analyze')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        content: 'Lab report text here',
-        systemPrompt: 'You are a lab report grader.',
-        mode: 'teacher',
-      });
-
-    if (res.status === 429) return;
-
-    expect(res.status).toBe(500);
-    expect(res.body).toHaveProperty('error');
-    expect(res.body.error).toBe('Internal server error from API');
-  });
-
-  it('returns 500 when CLAUDE_API_KEY is not set', async () => {
-    const savedKey = process.env.CLAUDE_API_KEY;
-    const savedAnthropicKey = process.env.ANTHROPIC_API_KEY;
-    delete process.env.CLAUDE_API_KEY;
-    delete process.env.ANTHROPIC_API_KEY;
-
-    try {
-      const res = await request(app)
-        .post('/api/analyze')
-        .set('Authorization', bearer())
-        .set('Origin', 'https://kvenno.app')
-        .send({
-          content: 'Lab report text here',
-          systemPrompt: 'You are a lab report grader.',
-          mode: 'teacher',
-        });
-
-      if (res.status === 429) return;
-
-      expect(res.status).toBe(500);
-      expect(res.body).toHaveProperty('error');
-      // The server returns a generic error, not leaking that the key is missing
-      expect(res.body.error).toMatch(/[Ii]nternal server error/);
-    } finally {
-      // Restore keys
-      if (savedKey !== undefined) process.env.CLAUDE_API_KEY = savedKey;
-      if (savedAnthropicKey !== undefined) process.env.ANTHROPIC_API_KEY = savedAnthropicKey;
-    }
-  });
-});
-
-// ---------------------------------------------------------------------------
-// POST /api/analyze-2ar -- mock API call tests
-// ---------------------------------------------------------------------------
-describe('POST /api/analyze-2ar -- mock API call tests', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('returns successful analysis when Anthropic API responds normally', async () => {
-    const mockAnthropicResponse: import('../types/index.js').AnthropicResponse = {
-      id: 'msg_2ar_test',
-      type: 'message',
-      role: 'assistant',
-      content: [{ type: 'text', text: 'Checklist results here.' }],
-      model: 'claude-opus-4-6',
-      stop_reason: 'end_turn',
-      stop_sequence: null,
-      usage: { input_tokens: 80, output_tokens: 40 },
-    };
-
-    vi.spyOn(global, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify(mockAnthropicResponse), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
-
-    const res = await request(app)
-      .post('/api/analyze-2ar')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        systemPrompt: 'You are a 2nd year checklist grader.',
-        userPrompt: 'Student lab content here.',
-      });
-
-    if (res.status === 429) return;
-
-    expect(res.status).toBe(200);
-    expect(res.body).toHaveProperty('id', 'msg_2ar_test');
-    expect(res.body.content[0].text).toBe('Checklist results here.');
-  });
-
-  it('returns 504 when fetch throws an AbortError (timeout)', async () => {
-    const abortError = new DOMException('The operation was aborted', 'AbortError');
-    vi.spyOn(global, 'fetch').mockRejectedValueOnce(abortError);
-
-    const res = await request(app)
-      .post('/api/analyze-2ar')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .send({
-        systemPrompt: 'You are a 2nd year checklist grader.',
-        userPrompt: 'Student lab content here.',
-      });
-
-    if (res.status === 429) return;
-
-    expect(res.status).toBe(504);
-    expect(res.body).toHaveProperty('error');
-    expect(res.body.error).toMatch(/[Tt]imeout/);
+    expect(res.status).toBe(413);
+    expect(String(res.body)).toContain('Skráin er of stór');
+    expect(called).not.toHaveBeenCalled();
+    called.mockRestore();
   });
 });
 

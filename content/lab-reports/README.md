@@ -35,6 +35,17 @@ where they start.
 
 So there are no points on a criterion, and nothing to keep in balance when one is added.
 
+Three things are checked in code and not left to the model (`server/src/lab-reports/`):
+
+- **Every passage it quotes is looked for in the report.** If the passage is not there, the
+  criterion is **unmarked**: the student is told the tool could not say, and the teacher sees what
+  the model claimed. A number in a quoted passage must stand in the report as quoted.
+- **A sentence to the student never carries the answer.** One that holds a number or an equation
+  side from `kennari.vidmid` is withheld. So write the accepted values there with their numbers,
+  as the sheets do.
+- **A student never gets a level, a point or a line of `kennari.vidmid`.** Who is a teacher is
+  decided on the server.
+
 ## The standard: `skyrsla.yaml`
 
 Three parts.
@@ -76,8 +87,14 @@ number of criteria the row rests on.
   `lagmark: 1` is every criterion met.
 - A level with no `lagmark` is suggested as soon as anything is met.
 
-The two `Lagfæra` rows count only the criteria that were **not** met in the draft: fixed since then
-counts 1. If the draft had nothing to fix, the top level is suggested.
+An **unmarked** criterion counts 0. Where the row would reach a higher level if every unmarked
+one turned out met, the teacher is shown that level too, as the most the row can be.
+
+The two `Lagfæra` rows count only the criteria that were **not** met in the draft. One that is met
+now counts 1. One that was missing and is partly met now counts ½. One that stands where it stood
+counts 0. If the draft had nothing to fix, the top level is suggested. The draft is read again
+beside the final report, since nothing is stored; without the draft's file nothing is suggested
+for these two rows.
 
 To move a line, change a `lagmark`. To change what a row rests on, change its `byggir_a`. The build
 refuses rows whose top levels no longer add up to 100.

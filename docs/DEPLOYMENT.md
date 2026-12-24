@@ -207,8 +207,8 @@ AZURE_TENANT_ID=...            # same value as VITE_AZURE_TENANT_ID
 AZURE_CLIENT_ID=...            # same value as VITE_AZURE_CLIENT_ID
 ```
 
-`AZURE_TENANT_ID` and `AZURE_CLIENT_ID` are **required since 2026-10-24**. The three Claude
-endpoints (`/api/analyze`, `/api/analyze-2ar`, `/api/process-document`) accept only a request that
+`AZURE_TENANT_ID` and `AZURE_CLIENT_ID` are **required since 2026-10-24**. The lab-report
+endpoints (`/api/lab-reports/assess`, `/api/process-document`) accept only a request that
 carries the signed-in user's Microsoft ID token, and the server checks it against these
 (`server/src/lib/auth.ts`): the signature against the tenant's published keys, `aud` = the client
 ID, `iss` and `tid` = the tenant, and `exp`. With either unset those endpoints answer 503, so a
@@ -216,6 +216,14 @@ host missing them breaks lab reports rather than leaving the Claude key open. Th
 the keys from `login.microsoftonline.com`, so the host needs outbound HTTPS there.
 `AUTH_DISABLED=true` skips the check for local work beside `VITE_BYPASS_AUTH`, and is ignored when
 `NODE_ENV=production`.
+
+**`LAB_REPORTS_TEACHERS` decides who is a teacher** (since 2026-12-24): the teachers' sign-in
+names or the object ids of their accounts, separated by commas or spaces. A teacher's answer from
+`/api/lab-reports/assess` holds the suggested levels of the marking sheet and the reference the
+criteria are judged by; a student's never does. With the list empty everyone is a student.
+`server/.env.example` lists the other optional settings (`LAB_REPORTS_MODEL`,
+`LAB_REPORTS_EFFORT`, `LAB_REPORTS_AT_ONCE`). The default model, Claude Opus 5.6, needs 30-day
+data retention on the Anthropic account.
 
 `FRONTEND_URL` is load-bearing beyond CORS convenience: in production the server
 **rejects any `Origin` that does not match**, with HTTP 500. It also rejects a
@@ -230,8 +238,9 @@ After deployment:
 - [ ] Chemistry hub: `/efnafraedi/`
 - [ ] Year hubs: `/efnafraedi/{1-ar,2-ar,3-ar,val,f-bekkir}/`
 - [ ] Games load: `/efnafraedi/1-ar/games/molmassi.html`
-- [ ] Lab reports: `/efnafraedi/{2-ar,3-ar}/lab-reports/` — sign in and analyse one report.
-      A 503 from `/api/analyze` means `AZURE_TENANT_ID`/`AZURE_CLIENT_ID` are missing from
+- [ ] Lab reports: `/efnafraedi/{2-ar,3-ar}/lab-reports/` — sign in and analyse one report
+      (once the page is unpaused and on the new endpoint). A 503 from `/api/lab-reports/assess`
+      means `AZURE_TENANT_ID`/`AZURE_CLIENT_ID` or `ANTHROPIC_API_KEY` are missing from
       `server/.env`
 - [ ] Íslenskubraut: `/islenskubraut/`
 - [ ] Legacy redirect: `/1-ar/` → `/efnafraedi/1-ar/`

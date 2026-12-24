@@ -1,6 +1,6 @@
 # kvenno.app Backend Server
 
-Express.js backend for kvenno.app. Handles lab report analysis (Claude API proxy), DOCX-to-PDF conversion, and Íslenskubraut PDF generation. Part of the [kvenno-app monorepo](../README.md).
+Express.js backend for kvenno.app. It reads lab reports against each lab's criteria with Claude (`POST /api/lab-reports/assess`) and converts a Word document to PDF for the old lab-reports page. Part of the [kvenno-app monorepo](../README.md).
 
 ## Quick Start
 
@@ -522,11 +522,11 @@ changes and running the TypeScript sources directly — no build step needed.
 # Health check (dev only — production rejects requests with no Origin header)
 curl http://localhost:8000/health
 
-# Test analyze endpoint. It needs a signed-in user's Microsoft ID token (Authorization: Bearer),
-# or AUTH_DISABLED=true in .env outside production; without either it answers 401.
-curl -X POST http://localhost:8000/api/analyze \
-  -H "Content-Type: application/json" \
-  -d '{"content":"test","systemPrompt":"test","mode":"teacher"}'
+# Read a report. It needs a signed-in user's Microsoft ID token (Authorization: Bearer), or
+# AUTH_DISABLED=true in .env outside production; without either it answers 401.
+# The request is a form: the lab, the hand-in and the file. No prompt is accepted.
+curl -N -X POST http://localhost:8000/api/lab-reports/assess \
+  -F lab=orka -F handIn=drog-fraedikafla -F report=@skyrsla.pdf
 ```
 
 ## Architecture
@@ -558,115 +558,83 @@ curl -X POST http://localhost:8000/api/analyze \
 
 ## Configuration
 
-### Token Limits
+### Reading a lab report: `POST /api/lab-reports/assess`
 
-The backend uses `max_tokens: 8192` for Claude API calls (both teacher and student modes). This was increased from 2000 to prevent response truncation for complex reports.
+The code is in `src/lab-reports/`. The criteria come from `content/lab-reports/` through the
+generated `src/lib/lab-reports-data.ts`; the browser sends no prompt and no criteria.
 
-**Location**: `server/src/index.ts:485` (`/api/analyze`) and `:605`
-(`/api/analyze-2ar`) — two call sites, both must be changed together.
+**The request** is `multipart/form-data`:
 
-```typescript
-max_tokens: 8192,  // Increased to handle complex reports without truncation
+| Field                | What                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `lab`                | a lab's id, such as `orka`                                                                  |
+| `handIn`             | `drog-fraedikafla`, `drog-nidurstodukafla` or `lokaskyrsla`                                 |
+| `report`             | the file, `.pdf` or `.docx`                                                                 |
+| `draft-<hand-in id>` | with `lokaskyrsla` only, optional: the draft handed in earlier, so the fixes can be counted |
+| `view`               | optional `student`: a teacher asking for the answer a student gets                          |
+
+At most 10 MB in all and 40 pages a document. A document needs a text layer: a scan is refused.
+
+**The answer.** A request that is refused gets ordinary JSON, `{ "error": "…" }`, with its status
+(400, 401, 413, 415, 422, 429, 503). One that is accepted gets `200` and
+`application/x-ndjson`, one JSON object a line:
+
+```
+{"type":"queued","ahead":2}        only when it has to wait; sent again as the line shortens
+{"type":"started","pages":4}
+{"type":"waiting"}                 every 15 s while the model reads
+{"type":"result","view":"student","assessment":{…}}
+{"type":"error","status":502,"error":"…"}        in place of the result
 ```
 
-**Why 8192?**
+**Who gets what.** A student's answer holds, for each criterion, its status (`met`, `partly`,
+`missing`, or `unmarked` where the tool could not say), the passage of the report it rests on and
+one sentence. It holds no level, no points, no row of the marking sheet and nothing of the
+teacher's reference. A teacher's answer adds the suggested level for each row and the reference.
+Who is a teacher is read from `LAB_REPORTS_TEACHERS` in `.env`, never from the request.
 
-- Handles detailed feedback for long reports (8+ pages)
-- Prevents JSON truncation mid-response
-- Supports multiple sections with reasoning
-- Accommodates both teacher and student mode requirements
+**What is checked in code, not by the model:**
 
-**Environment Variable** (Optional):
-You can make this configurable by adding to `.env`:
+- Every passage the model gives is looked for in the report's own text (`quotes.ts`). A verdict
+  whose passage is not there becomes `unmarked`, and the teacher's answer says what the model
+  claimed. A number in a passage must stand in the report as quoted.
+- A sentence to the student that carries a number or an equation side from the teacher's
+  reference is withheld (`guard.ts`).
+- The level suggested for a row is counted from the verdicts (`suggest.ts`).
+
+**Limits** (`route.ts`): 6 reports a minute and 30 a day for a student, 30 and 600 for a teacher,
+per signed-in user. Only a request that reaches the model is counted. The model reads at most
+`LAB_REPORTS_AT_ONCE` reports at once (4), forty more may wait, and the rest get 503.
+
+**The model** (`model.ts`): `@anthropic-ai/sdk`, Claude Opus 5.6 unless `LAB_REPORTS_MODEL` names
+another, adaptive thinking, effort `medium` unless `LAB_REPORTS_EFFORT` says otherwise, a reply
+schema, and the server-side fallback for a request the model refuses. Opus 5.6 needs 30-day data
+retention on the Anthropic account; with zero data retention, name a model cleared for it. The
+model has 240 seconds from the moment the report's turn comes.
+
+### What is logged
+
+Nothing of a report: no text, no passage, no file name (a file's name often holds the student's).
+One line a read, with the model, why it stopped, the seconds it took and the token counts:
 
 ```bash
-MAX_TOKENS=8192
+sudo journalctl -u kvenno-backend | grep "\[lab-reports\]"
 ```
 
-Then in code:
+### Word documents
 
-```javascript
-max_tokens: parseInt(process.env.MAX_TOKENS || '8192', 10),
-```
+A `.docx` is converted to PDF with LibreOffice for the model, with its own profile folder for
+each conversion and at most three at once. Its text is also read with pandoc, because
+LibreOffice's PDF holds no text for Word equations and the passages the model quotes are looked
+for in the text.
 
-### Debug Logging
+### nginx
 
-The backend includes enhanced logging for troubleshooting API responses:
-
-**Location**: `server/src/index.ts:526-539`
-
-```typescript
-console.log('[Analysis] Response received:', {
-  stopReason: data.stop_reason,
-  textLength: textContent.length,
-  textPreview: textContent.substring(0, 200),
-  textEnd: textContent.substring(textContent.length - 200),
-  usage: data.usage,
-  cacheCreated: data.usage?.cache_creation_input_tokens || 0,
-  cacheHit: data.usage?.cache_read_input_tokens || 0,
-});
-```
-
-**What's Logged**:
-
-- `stopReason`: Why Claude stopped generating (e.g., "end_turn", "max_tokens")
-- `textLength`: Character count of response
-- `textPreview`: First 200 characters
-- `textEnd`: Last 200 characters (helpful for truncation detection)
-- `usage`: Token usage statistics (input_tokens, output_tokens)
-- `cacheCreated` / `cacheHit`: prompt-cache tokens written and read
-
-**When to Check Logs**:
-
-- Responses seem incomplete
-- JSON parsing errors occur
-- Want to monitor token usage
-- Debugging timeout issues
-
-**View Logs**:
-
-```bash
-sudo journalctl -u kvenno-backend -n 100
-```
-
-**Filter for Analysis Logs**:
-
-```bash
-sudo journalctl -u kvenno-backend | grep "\[Analysis\]"
-```
-
-### Timeouts
-
-**Analyze Endpoint**: 85 seconds (90s limit with 5s buffer)
-
-- Generous timeout for processing 8+ reports simultaneously
-- Anthropic API typically responds in 30-60 seconds per report
-- Adjust if needed in `server/src/index.ts:470` (`/api/analyze`) and `:593`
-  (`/api/analyze-2ar`)
-
-**Process Document Endpoint**: 30 seconds
-
-- Sufficient for .docx → PDF conversion via LibreOffice
-- Includes pandoc equation extraction
-- Adjust if needed in `server/src/index.ts:162` (the LibreOffice `execFile`
-  timeout)
-
-### nginx Buffering
-
-**Important**: For large API responses (8192 token responses), nginx must have proper buffering:
-
-```nginx
-# In /etc/nginx/sites-available/kvenno.app
-location /api/ {
-    proxy_buffering on;  # MUST be "on" for large responses
-    proxy_buffer_size 16k;
-    proxy_buffers 8 16k;
-    proxy_busy_buffers_size 32k;
-    proxy_pass http://localhost:8000;
-}
-```
-
-Without proper buffering, responses may be truncated mid-JSON.
+`server/nginx-site.conf` proxies `/api/` with `proxy_buffering off`, so the lines above reach the
+browser as they are written, and the server also sends `X-Accel-Buffering: no`.
+`proxy_read_timeout` is 120 s, well above the 15 s between lines. `client_max_body_size` is a
+little above the server's own 10 MB, so that a file that is too large gets the server's message
+and not nginx's page.
 
 ## Support
 

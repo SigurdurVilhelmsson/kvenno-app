@@ -251,19 +251,53 @@ Plus `server/dist/` — the compiled Express backend, emitted outside `dist/` by
 
 Express backend at `server/` (port 8000):
 
-- `POST /api/process-document` — DOCX → PDF conversion (LibreOffice)
-- `POST /api/analyze` — Lab report analysis via Claude API
-- `POST /api/analyze-2ar` — 2nd year simplified checklist analysis
+- `POST /api/lab-reports/assess` — one hand-in of one lab, read against that lab's criteria
+- `POST /api/process-document` — DOCX → PDF conversion (LibreOffice), for the old lab-reports
+  page only; it goes when that page does
 - `GET /health` — Health check
 
 `GET /api/islenskubraut/pdf` was removed on 2026-10-24: the build renders every card to a static
 file under `/islenskubraut/spjold/`, and the app has linked to those since 2026-10-11.
 
-**The three `POST` endpoints need a signed-in user since 2026-10-24** (`requireLogin` in `server/src/lib/auth.ts`):
+**Both `POST` endpoints need a signed-in user since 2026-10-24** (`requireLogin` in `server/src/lib/auth.ts`):
 the lab-reports app sends its MSAL ID token (`apps/lab-reports/src/utils/authToken.ts`) and the
 server verifies it against `AZURE_TENANT_ID` and `AZURE_CLIENT_ID` in `server/.env`, failing closed
 (503) while either is unset. Until then anyone sending the site's `Origin` header could use the
 Claude key (`docs/REVIEW-QUEUE.md` D4).
+
+**`POST /api/lab-reports/assess` (2026-12-24) replaces `/api/analyze` and `/api/analyze-2ar`, which
+are removed.** Those two passed on whatever prompt the browser sent, so a signed-in user could use
+the key for anything, and the browser decided who was a teacher. The code is `server/src/lab-reports/`:
+
+- **The request is a form** (`multipart/form-data`): `lab` and `handIn` (ids from
+  `content/lab-reports/`), the file `report` (`.pdf` or `.docx`, 10 MB in all, 40 pages), and with
+  the final report an optional earlier draft as `draft-<hand-in id>`. No prompt is accepted: the
+  server builds it from the generated criteria (`prompt.ts`). The server takes no JSON body at all.
+- **A refused request gets ordinary JSON with its status. An accepted one gets `200` and lines of
+  JSON** (`application/x-ndjson`): `queued` with how many wait before it, `started`, `waiting`
+  every 15 s, then `result` or `error`. The model reads at most four reports at once
+  (`LAB_REPORTS_AT_ONCE`); forty may wait.
+- **The model answers met, partly or missing for each criterion, with a passage and one
+  sentence, and nothing else.** `quotes.ts` looks for each passage in the report's text, and a
+  verdict whose passage is not there becomes `unmarked`. A number in a passage must stand in the
+  report as quoted. `guard.ts` withholds a sentence that carries a number or an equation side
+  from the teacher's reference. `suggest.ts` counts the level for each row of the marking sheet,
+  in code. A Word report is converted with LibreOffice for the model, and its text for the quote
+  check is also read with pandoc, since LibreOffice's PDF holds no text for Word equations.
+- **A student's answer holds no level, point, row or reference** (`forStudent` in `assess.ts`;
+  the tests hold it to a list of allowed keys). **Who is a teacher is decided on the server**, from
+  `LAB_REPORTS_TEACHERS` in `server/.env` (sign-in names or account object ids); with the list
+  empty everyone is a student.
+- **Limits are per signed-in user**: 6 reports a minute and 30 a day for a student, 30 and 600 for
+  a teacher. Only a request that reaches the model is counted. Before the sign-in is checked an
+  address may send 120 a minute.
+- **The call** (`model.ts`) uses `@anthropic-ai/sdk`: Claude Opus 5.6 (`LAB_REPORTS_MODEL` names
+  another), adaptive thinking, effort `medium` (`LAB_REPORTS_EFFORT`), a reply schema, the
+  server-side fallback for a refusal, streamed. Opus 5.6 needs 30-day data retention on the
+  Anthropic account. Nothing of a report is stored or logged on the server, and the uploaded
+  file's name goes nowhere: it often holds the student's.
+- **Nothing here has met a real report**: the tests stand in for the API, so how well the
+  passages are found and how the sentences read is first seen after a deploy (`docs/REVIEW-QUEUE.md` C64).
 
 ## Game Design Philosophy (April 2026 restructure)
 
@@ -709,9 +743,10 @@ written up for a teacher in [`content/lab-reports/README.md`](content/lab-report
   `mólarleysnivarmi`), which the 2026-12-23 ruling holds until the worksheets change.
 - **No student's report, name or mark goes in the repository**, as an example or as a test.
 
-**Until the student page moves to the new endpoint, the app still grades by the old files**:
+**The student page is not on the new endpoint yet.** The paused app still holds the old files,
 `apps/lab-reports/src/config/experiments/` (registered in its `index.ts`) and
-`src/config/prompts.ts`. Do not add a lab there. Open choices: `docs/REVIEW-QUEUE.md` C64.
+`src/config/prompts.ts`, and calls the two endpoints that are removed, so it cannot be unpaused
+as it is. Do not add a lab there. Open choices: `docs/REVIEW-QUEUE.md` C64.
 
 ### Adding a new track
 
@@ -2160,6 +2195,6 @@ Do not invent Icelandic chemistry terms. A game written in April 2026 re-committ
   `assets/{game}/` (a hashed entry, a hashed stylesheet and the deferred chunks), which must be
   deployed together. See `docs/bundle-sizes.md`.
 - **Lab reports need 2 builds:** One for `/efnafraedi/2-ar/lab-reports/` and one for `/efnafraedi/3-ar/lab-reports/`
-- **Server needs system deps:** `pandoc` and `libreoffice` for .docx processing
+- **Server needs system deps:** `pandoc` and `libreoffice`, to read a Word report
 - **API key security:** Claude API key lives in `server/.env` (never committed), proxied through Express backend
 - **Legacy redirects:** Old root-level chemistry URLs (`/1-ar`, `/2-ar`, etc.) redirect to `/efnafraedi/...` via nginx
