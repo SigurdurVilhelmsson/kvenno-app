@@ -2,6 +2,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Level2 } from '../components/Level2';
+import { indicators } from '../data/indicators';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { formatMolarity, LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
+import { answerText, slipsFor } from '../data/level3-slips';
 import {
   WRONG,
   answer,
@@ -41,12 +47,6 @@ import {
   verdict,
   wrongIndicator,
 } from './play';
-import { Level2 } from '../components/Level2';
-import { indicators } from '../data/indicators';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { formatMolarity, LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
-import { answerText, slipsFor } from '../data/level3-slips';
 
 /**
  * The practice loop of the three levels, as `docs/game-ux-standard.md` gives it.
@@ -105,15 +105,62 @@ describe('Stig 1: a wrong first try', () => {
     }
   );
 
-  it('gets the method instead where the strategy hint is already open', () => {
-    openLevel1();
-    const challenge = LEVEL1_CHALLENGES[0];
-    press('Vísbending');
-    press('Vísbending');
-    pick1(challenge, false);
-    press('Athuga');
-    expect(panelText()).toContain(challenge.hints.method);
-    expect(panelText()).not.toContain(challenge.hints.strategy);
+  it.each(LEVEL1_CHALLENGES.map((c, i) => [c.id, i] as const))(
+    'question %i gets the method instead where the strategy hint is already open, and still not the answer',
+    (id, index) => {
+      openLevel1();
+      for (let i = 0; i < index; i += 1) {
+        answer1(LEVEL1_CHALLENGES[i]);
+        onward();
+      }
+      const challenge = LEVEL1_CHALLENGES[index];
+      const right = challenge.options!.find((o) => o.isCorrect)!;
+      press('Vísbending');
+      press('Vísbending');
+      pick1(challenge, false);
+      press('Athuga');
+      expect(panelText()).toContain(challenge.hints.method);
+      expect(panelText()).not.toContain(challenge.hints.strategy);
+      expect(panelText()).not.toMatch(GIVES_AWAY[id]);
+      expect(panelText()).not.toContain(right.labelIs);
+    }
+  );
+});
+
+/**
+ * What would give each question's answer away. A hint never does (Siggi,
+ * 2026-12-23: one rule in every game), and a first verdict here is a hint's
+ * words. Until then the method hint of questions 1 to 6, and the strategy hint
+ * of question 6, said one of these.
+ */
+const GIVES_AWAY: Record<number, RegExp> = {
+  // where the curve starts and where it jumps
+  1: /pH 7\b|pH = 7|u\.þ\.b\. 1|~1/,
+  // the two features the right option names
+  2: /pH > 7|yfir pH 7|stuðpúðasvæði/i,
+  // the colour
+  3: /litlaus/i,
+  4: /rau[ðt]/i,
+  // where the region is
+  5: /hálfjafngildis|pKₐ ± 1/i,
+  // the rule itself
+  6: /bratta kafla|lit við jafngildispunkt|sýnir jafngildispunkt/i,
+  // where the equivalence point is, and the litvísir
+  7: /undir pH 7|5,3|metýlrau/i,
+};
+
+describe('Stig 1: no hint gives the answer', () => {
+  it('has said for every question what would', () => {
+    expect(Object.keys(GIVES_AWAY).map(Number)).toEqual(LEVEL1_CHALLENGES.map((c) => c.id));
+  });
+
+  it.each(LEVEL1_CHALLENGES.map((c) => [c.id, c] as const))('question %i', (id, challenge) => {
+    const right = challenge.options!.find((o) => o.isCorrect)!;
+    const { topic, strategy, method } = challenge.hints;
+    for (const hint of [topic, strategy, method]) {
+      expect(hint, hint).not.toMatch(GIVES_AWAY[id]);
+      expect(hint.toLowerCase(), hint).not.toContain(right.labelIs.toLowerCase());
+    }
   });
 });
 

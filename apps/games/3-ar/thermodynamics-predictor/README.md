@@ -348,6 +348,14 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
 
 ## Open
 
+- **The protein problem's words (2026-12-24).** Siggi gave `umbrotið` for a folded protein and
+  `óumbrotið` for an unfolded one (`afmyndað` too, which can also mean misfolded), and spells the
+  word `prótein`, as the textbook mostly does. The reaction line follows him:
+  `Prótein (umbrotið) → Prótein (óumbrotið)`. The name `Prótein verður óumbrotið` and the
+  `Til umhugsunar` question are Claude's draft from those two words and wait on his read
+  (`docs/REVIEW-QUEUE.md` C33). `icelandic-text.test.tsx` holds the reaction line and keeps the
+  earlier forms out. On a phone the line takes two rows, so this problem is 24 px taller than
+  the others.
 - **ΔS° is checked against the book since 2026-11-14** (`STANDARD_ENTROPY` in `thermo.ts`, the
   S° column of `m68865`; `standard-entropy.test.ts`). Six are out of its reach: ice (twice),
   glucose, the protein, ATP, and CaCO₃. ATP was sourced elsewhere on 2026-11-15: ΔH° −20,5 kJ/mol

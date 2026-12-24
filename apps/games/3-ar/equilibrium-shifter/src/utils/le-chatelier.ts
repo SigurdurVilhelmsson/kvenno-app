@@ -15,9 +15,10 @@ import { Equilibrium, Stress, ShiftResult, ShiftDirection } from '../types';
  * Calculate the equilibrium shift based on applied stress
  *
  * Every Icelandic string here is what the student reads: `explanationIs`,
- * `reasoningIs` and `molecularViewIs`. The English fields serve only the
- * English language option. The Icelandic reasoning and molecular view were
- * missing until 2026-09-23, so the Icelandic screen showed the English ones.
+ * `reasoningIs` and `molecularViewIs`. The English fields are shown nowhere
+ * since the game lost its language choice (2026-12-24); until then they were
+ * its English option. The Icelandic reasoning and molecular view were missing
+ * until 2026-09-23, so the Icelandic screen showed the English ones.
  *
  * @param equilibrium - The equilibrium system
  * @param stress - The applied stress

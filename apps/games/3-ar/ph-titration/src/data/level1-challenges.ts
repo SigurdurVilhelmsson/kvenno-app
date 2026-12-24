@@ -66,7 +66,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       topic: 'Þetta snýst um títrunarferla sterkra sýra og basa.',
       strategy: 'Hugsaðu um upphafs-pH og hvar jafngildispunkturinn er.',
       method:
-        'Sterk sýra hefur mjög lágt upphafs-pH (u.þ.b. 1). Jafngildispunktur er nákvæmlega við pH 7.',
+        'Sterk sýra jónast að fullu, svo upphafs-pH er mjög lágt. Saltið sem myndast er hlutlaust. Hvar er jafngildispunkturinn þá?',
       solution: 'pH byrjar við ~1, jafngildispunktur við pH 7. Sterk sýra + sterkur basi.',
     },
     explanationIs:
@@ -112,7 +112,8 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       topic: 'Þetta snýst um títrunarferla veikra sýra og sterkra basa.',
       strategy:
         'Veik sýra jónast ekki að fullu, svo upphafs-pH er hærra. Hugsaðu hvað myndast við jafngildispunkt.',
-      method: 'Veik sýra + sterkur basi myndar samoka basa (basískt) við jafngildispunkt → pH > 7.',
+      method:
+        'Við jafngildispunkt er öll sýran orðin að samoka basa sínum. Er lausn af honum súr, hlutlaus eða basísk?',
       solution:
         'Stuðpúðasvæði + jafngildispunktur yfir pH 7 eru lykileinkenni veikrar sýru + sterks basa.',
     },
@@ -153,7 +154,8 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
     hints: {
       topic: 'Þetta snýst um litabreytingasvið litvísa og pH gildi.',
       strategy: 'Fenólftalín breytir lit YFIR pH 8,3. Berðu saman við pH 7.',
-      method: 'Ef pH < 8,3, þá er fenólftalín á súru formi → litlaust.',
+      method:
+        'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni.',
       solution: 'pH 7 < 8,3, svo fenólftalín er LITLAUST við jafngildispunkt HCl + NaOH.',
     },
     explanationIs:
@@ -195,7 +197,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       strategy:
         'pH 2 er UNDIR litabreytingasviðinu (3,1-4,4). Hvaða lit hefur litvísirinn í súrri lausn?',
       method:
-        'Metýlappelsínugult er rautt undir pH 3,1, appelsínugult á milli, og gult yfir pH 4,4.',
+        'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni, og inni í því blandast þeir.',
       solution: 'pH 2 < 3,1, svo metýlappelsínugult er RAUTT.',
     },
     explanationIs:
@@ -240,7 +242,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       strategy:
         'Stuðpúði myndast þegar bæði veik sýra og samoka basi hennar eru til staðar í sambærilegu magni.',
       method:
-        'Við hálfjafngildispunkt er [HA] = [A⁻], svo pH = pKₐ. Stuðpúðasvæði er pH = pKₐ ± 1.',
+        'Í upphafi er nær eingöngu HA í flöskunni og við jafngildispunkt nær eingöngu A⁻. Hvar á leiðinni þar á milli er jafnmikið af hvoru?',
       solution: 'Stuðpúðasvæðið er fyrir og eftir hálfjafngildispunkt (pH = pKₐ ± 1).',
     },
     explanationIs:
@@ -283,9 +285,9 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
     hints: {
       topic: 'Þetta snýst um val á litvísi fyrir títrun.',
       strategy:
-        'Jafngildispunktur er ekki alltaf við pH 7. Veldu litvísi sem breytir lit við jafngildispunktinn.',
+        'Jafngildispunktur er ekki alltaf við pH 7. Hvað á litvísirinn að sýna þér þegar hann skiptir um lit?',
       method:
-        'Við jafngildispunktinn er ferillinn nær lóðréttur: einn dropi breytir pH um nokkrar einingar. Litvísir sem skiptir um lit einhvers staðar á þeim kafla sýnir jafngildispunktinn upp á dropa.',
+        'Við jafngildispunktinn er ferillinn nær lóðréttur: einn dropi breytir pH um nokkrar einingar. Hvað gerist ef litvísirinn skiptir um lit löngu fyrir þann kafla, eða löngu eftir hann?',
       solution:
         'HCl + NaOH (pH 7) → brómþýmólblátt, metýlrautt eða fenólftalín; CH₃COOH + NaOH (pH 8,7) → fenólftalín.',
     },

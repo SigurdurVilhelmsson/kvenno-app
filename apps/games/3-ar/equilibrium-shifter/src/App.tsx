@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 import {
   Header,
-  LanguageSwitcher,
   ErrorBoundary,
   FadePresence,
   MenuCard,
@@ -10,11 +9,10 @@ import {
   PhoneDisclosure,
   MoreGamesLink,
 } from '@shared/components';
-import { useProgress, useAccessibility, useGameI18n, useGameProgress } from '@shared/hooks';
+import { useProgress, useAccessibility, useGameProgress } from '@shared/hooks';
 import { focusTarget, isPhone, revealTop, revealSpan } from '@shared/utils';
 
 import { GameScreen } from './components/GameScreen';
-import { gameTranslations } from './i18n';
 import type { GameMode } from './types';
 import { RUN_LENGTH } from './utils/run';
 import './styles.css';
@@ -53,7 +51,6 @@ function App() {
   });
 
   const { settings, toggleHighContrast, setTextSize } = useAccessibility();
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
 
   const [screen, setScreen] = useState<'menu' | 'game'>('menu');
   const [gameMode, setGameMode] = useState<GameMode>('learning');
@@ -284,25 +281,14 @@ function App() {
   return (
     <div ref={pageTopRef} className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
       {screen === 'menu' && (
-        <Header
-          variant="game"
-          backHref="/efnafraedi/3-ar/games/"
-          gameTitle="Jafnvægisstjóri"
-          authSlot={
-            <LanguageSwitcher
-              language={language}
-              onLanguageChange={setLanguage}
-              variant="compact"
-            />
-          }
-        />
+        <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Jafnvægisstjóri" />
       )}
       <div
         className={`min-h-screen ${settings.highContrast ? 'high-contrast' : ''} ${settings.reducedMotion ? 'reduced-motion' : ''}`}
       >
         {/* Accessibility Skip Link */}
         <a href="#main-content" className="skip-link">
-          {t('accessibility.skipToContent', 'Fara beint í efni')}
+          Fara beint í efni
         </a>
 
         {/* Main Content */}
@@ -315,7 +301,6 @@ function App() {
             <GameScreen
               key={runId}
               mode={gameMode}
-              language={language}
               active={screen === 'game'}
               onBack={goToMenu}
               onSolved={incrementProblems}
@@ -328,13 +313,11 @@ function App() {
           {/* Accessibility Menu: settings, not part of the game, so it sits below it and on a
               phone it starts closed under its own heading (design P9). */}
           <PhoneDisclosure
-            summary={t('accessibility.menuTitle', 'Aðgengisval')}
+            summary="Aðgengisval"
             className="bg-white rounded-lg shadow-xs p-4 mt-6 max-w-3xl mx-auto phone:p-1 phone:mt-3"
             buttonClassName="text-sm text-warm-700 border-transparent"
           >
-            <h2 className="text-sm font-semibold text-warm-700 mb-3 phone:sr-only">
-              {t('accessibility.menuTitle', 'Aðgengisval')}
-            </h2>
+            <h2 className="text-sm font-semibold text-warm-700 mb-3 phone:sr-only">Aðgengisval</h2>
             <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-4">
               {/* On touch the whole label is a 44 px row and the box is 24 px;
                   the pointer-coarse variants leave the desktop panel as it was. */}
@@ -345,34 +328,21 @@ function App() {
                   onChange={toggleHighContrast}
                   className="rounded shrink-0 pointer-coarse:h-6 pointer-coarse:w-6"
                 />
-                <span className="text-sm">{t('accessibility.highContrast', 'Há birtuskil')}</span>
+                <span className="text-sm">Há birtuskil</span>
               </label>
 
               <div className="flex items-center gap-2">
                 <span className="text-sm" data-a11y-note>
-                  {t('accessibility.textSize', 'Leturstærð')}:
+                  Leturstærð:
                 </span>
                 <select
                   value={settings.textSize}
                   onChange={(e) => setTextSize(e.target.value as 'small' | 'medium' | 'large')}
                   className="text-sm border rounded px-2 py-1 pointer-coarse:min-h-11"
                 >
-                  <option value="small">{t('accessibility.textSizeSmall', 'Lítil')}</option>
-                  <option value="medium">{t('accessibility.textSizeMedium', 'Miðlungs')}</option>
-                  <option value="large">{t('accessibility.textSizeLarge', 'Stór')}</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-sm">Tungumál:</span>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value as 'is' | 'en' | 'pl')}
-                  className="text-sm border rounded px-2 py-1 pointer-coarse:min-h-11"
-                >
-                  <option value="is">Íslenska</option>
-                  <option value="en">English</option>
-                  <option value="pl">Polski</option>
+                  <option value="small">Lítil</option>
+                  <option value="medium">Miðlungs</option>
+                  <option value="large">Stór</option>
                 </select>
               </div>
             </div>

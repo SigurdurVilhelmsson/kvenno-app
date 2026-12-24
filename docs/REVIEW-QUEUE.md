@@ -978,16 +978,28 @@ landed in PR #150. These were left for a follow-up, each needing a ruling or a d
 
 - [ ] **Gaslögmál, significant figures:** several stored answers carry more figures than their
       givens justify (the plan's Gaslögmál section). Round each to the figures its data has?
+      **Ruled: yes**, every printed answer is rounded to the figures its data has (Siggi,
+      2026-12-24, decision card of seven older content choices). To
+      be built in the thread "Align year 3 games' design", with the next item.
 - [ ] **Gaslögmál, givens in °C:** every temperature is given in K, so a student never converts.
-      Give some in °C?
-- [ ] **Gaslögmál, units (plan decision 4):** atm only; the book also uses kPa, torr and mm Hg.
-      Introduce them?
-- [ ] **Varmafræði, "Prótín (fellt) → Prótín (óvafið)"** (`data/problems.ts:268`): "fellt" reads
+      Give some in °C? **Ruled: yes**, some problems in the levels give the temperature in °C
+      (same card). To be built with the item above.
+- [x] **Gaslögmál, units (plan decision 4):** atm only; the book also uses kPa, torr and mm Hg.
+      Introduce them? **Ruled: no.** The levels stay in atm; torr and kPa are in Gasblöndur og
+      efnahvörf (Siggi, 2026-12-24, decision card of seven older content choices). Nothing to build.
+- [x] **Varmafræði, "Prótín (fellt) → Prótín (óvafið)"** (`data/problems.ts:268`): "fellt" reads
       as precipitated, not folded. The book's words for a folded and an unfolded protein were not
-      checked; a ruling or a corpus check is needed before renaming.
-- [ ] **Varmafræði, CaCO₃'s S°:** the book's `m68865` row disagrees with itself (its ΔfG° is 83,7
+      checked; a ruling or a corpus check is needed before renaming. **Ruled** (Siggi, 2026-12-24,
+      in the project chat): "Folded protein is "umbrotið prótein" and unfolded is "afmyndað" or
+      "óumbrotið", while afmyndað is sometimes also used for misfolded." The problem now reads
+      `Prótein (umbrotið) → Prótein (óumbrotið)`, with `óumbrotið` since `afmyndað` has the second
+      reading, and the word is spelt as he and the book spell it. Done 2026-12-24, PR #280. The
+      problem's name and question, redrafted to fit, are to read under C33 (Varmafræði spámaður).
+- [x] **Varmafræði, CaCO₃'s S°:** the book's `m68865` row disagrees with itself (its ΔfG° is 83,7
       where its ΔfH° − TΔS° gives 149,3), so CaCO₃ was left out of `STANDARD_ENTROPY` and the
-      game's 161 J/(mól·K) stays unsourced. Take Brown's value, or keep it out?
+      game's 161 J/(mól·K) stays unsourced. Take Brown's value, or keep it out? **Ruled: the
+      game keeps 161 J/(mól·K) and the book's row stays out of `STANDARD_ENTROPY`** (Siggi,
+      2026-12-24, decision card of seven older content choices). Nothing to build.
 - [ ] **The plan's other open decisions** (its "Decisions for Siggi", items 3 and 5–7) are raised
       as the work reaches them.
 - [ ] **Gaslögmál, "Gasblöndur og efnahvörf"** (2026-11-15, Siggi's Phase 4 pick): Dalton's law,
@@ -1296,6 +1308,12 @@ The eight Year-3 games are moved onto `docs/game-ux-standard.md` one pull reques
 order the course teaches them. Each game's open items are added here as it is moved. Claude drafted
 every word below.
 
+On 2026-12-24 Siggi accepted the notes on choices already built in bulk (decision card: "Each
+thread ticks its notes on choices already built, dated today. Boxes that ask you for a fact, a word
+or a reading stay open. What you dislike when you play, you raise then."). Those boxes are ticked
+below as accepted in bulk. What stays open in each game is the wording to read, the hand checks,
+and a question that asks for a word or a ruling.
+
 **Gaslögmál (2026-12-22)**
 
 - [ ] **Wording to read.** The verdict's reasons: `Svarið er innan vikmarka.` (was `Rétt! Innan
@@ -1306,19 +1324,25 @@ stærðir breytast í verkefninu og hverjar eru fastar.` Gasblöndur: `Farðu af
 stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærmynd: the heading
       `Sameindirnar á bak við PV = nRT` (the bar above it now says `Nærmynd`) and `Fyrra skref`
       without its arrow.
-- [ ] **A timed mode in the standard.** Keppnishamur keeps its clock, points, streak, single try
+- [x] **A timed mode in the standard.** Keppnishamur keeps its clock, points, streak, single try
       and the answer with the verdict, and takes the shared bar (`Keppnishamur: Stig 1`), words and
       buttons. It has no result screen. The standard now says this for every game's timed mode;
       say if a timed run should end in a result screen too.
-- [ ] **The second try replaces decision 93 (a).** `Reyna aftur` used to come only after a near
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The second try replaces decision 93 (a).** `Reyna aftur` used to come only after a near
       miss and never counted. Now every wrong first try has one, the first verdict does not give
-      the answer, and a right second try counts, as in Stilla efnajöfnur.
-- [ ] **The law step on Stig 2 and 3** gets one second try and is then told the law. It is still
+      the answer, and a right second try counts, as in Stilla efnajöfnur. Settled (Siggi,
+      2026-12-23, two decision cards: the four rules on tries stay as the games have them, and a
+      first verdict never gives the answer).
+- [x] **The law step on Stig 2 and 3** gets one second try and is then told the law. It is still
       not counted, and `Sleppa` still skips it.
-- [ ] **A round is saved when the result screen opens**, after `Sjá niðurstöður`. A student who
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A round is saved when the result screen opens**, after `Sjá niðurstöður`. A student who
       answers the last question and closes the tab has no result saved for that round.
-- [ ] **`Sleppa` and `Sýna lausn` keep their words**, in grey, as controls only this game has.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **`Sleppa` and `Sýna lausn` keep their words**, in grey, as controls only this game has.
       The letters `(H)` and `(S)` are off the buttons; the keys still work.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **`Fyrra skref` names its object**, against the standard's rule, so it is not read as
       `← Til baka`. Say if another word is better.
 - [ ] **Found in passing, not changed.** The law cards say `T og n eru fastar` and Nærmynd says
@@ -1345,25 +1369,31 @@ ofan. Nú fastinn: …`, and `Réttu aðgerðirnar eru valdar hér fyrir ofan.` 
 - [ ] **The direction question.** Beita asked `hvora áttina gengur hvarfið?` in its text; the same
       words now name the two options there and the three in Æfa, where the third is `Þegar í
 jafnvægi`. Say if Æfa wants a question that does not presuppose two directions.
-- [ ] **The second try replaces decision 95's way out.** A wrong equation in Tengd jafnvægi used
+- [x] **The second try replaces decision 95's way out.** A wrong equation in Tengd jafnvægi used
       to offer `Sýna svarið og halda áfram` at once. Now it has `Reyna aftur`, and a second wrong
       one sets the operations for the student; the item then does not count, and the student still
       works out K.
-- [ ] **A step with two options has no second try**: Beita's direction and its five per cent
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A step with two options has no second try**: Beita's direction and its five per cent
       question. The other option would be the answer. Decision 96 graded the direction while both
       buttons moved on; now it is chosen, then checked with `Athuga`. The standard says this for
-      every game.
-- [ ] **A Beita item counts only when every step was right** (the direction, x before it was
+      every game. Settled (Siggi, 2026-12-23, decision card: the four rules on tries stay as the
+      games have them).
+- [x] **A Beita item counts only when every step was right** (the direction, x before it was
       printed, and the five per cent question where it is asked), so Beita ends in `N af 11 rétt`.
-      A wrong direction followed by a right x counts nothing. Say if the steps should count one by
-      one instead.
-- [ ] **Æfa has one result over its four tasks**, `N af 26 rétt`, and its bar counts 1 to 26. The
+      A wrong direction followed by a right x counts nothing. Settled: an item of several steps
+      counts only when every step was right (Siggi, 2026-12-23, decision card: the four rules on
+      tries stay as the games have them).
+- [x] **Æfa has one result over its four tasks**, `N af 26 rétt`, and its bar counts 1 to 26. The
       four tasks no longer end one by one.
-- [ ] **The menu keeps the best count** of Æfa and of Beita, and shows `Lokið` for a section
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The menu keeps the best count** of Æfa and of Beita, and shows `Lokið` for a section
       finished before this change, since no count was saved then.
-- [ ] **Nothing is marked done by reading.** Kanna shows `Prófaðu allar fjórar blöndurnar (2/4)`
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Nothing is marked done by reading.** Kanna shows `Prófaðu allar fjórar blöndurnar (2/4)`
       as a line until all four have been tried, then `Áfram`; it used to be a disabled button with
       those words.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hand checks.** Play Æfa's four tasks and two Beita problems on a phone, on a phone on its
       side and on a school laptop. In the browser checks at 360 by 640 the problem, the table, the
       field and the verdict shared a screen at each Beita step, and at 1366 by 768 a whole Beita
@@ -1375,6 +1405,17 @@ jafnvægi`. Say if Æfa wants a question that does not presuppose two directions
 
 - [x] **The practice mode is `Æfingahamur`** (Siggi, 2026-12-23; C27). It was `Lærdómshamur`
       when the items below were written; they name it as it is now. Done 2026-12-23, PR #276.
+- [x] **The game is in Icelandic only** (Siggi, 2026-12-24, decision card: the language choice
+      goes from the nine games that had one). The switcher in the menu's header and the list
+      `Tungumál` under `Aðgengisval` are gone, with the game's English and Polish text. With
+      English or Polish chosen the game had shown each equilibrium's English name and description
+      and the English explanation; a student who chose one, here or in another game, now reads
+      Icelandic. Done 2026-12-24, PR #280.
+- [x] **Left in the source, shown nowhere:** the English name and description of each of the 30
+      equilibria and the English explanations the engine writes beside the Icelandic ones. Removing
+      them changes the data's type and the engine's tests and nothing on screen, so it is left for
+      a clean-up.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Wording to read.** The Æfingahamur card now opens `Tíu spurningar.` before `Engin
 tímatakmörkun, ítarlegar útskýringar, vísbendingakerfi og útskýrð svör.` Keppnishamur's button
       reads `Byrja` (a screen reader hears `Byrja Keppnishamur`, as before). The hints open under
@@ -1382,39 +1423,48 @@ tímatakmörkun, ítarlegar útskýringar, vísbendingakerfi og útskýrð svör
 til vinstri ←.` or `Rétt svar: engin hliðrun ⇌.` In Keppnishamur: `🔥 3 í röð` (was `🔥 3
 röð`), `+25 stig` as the verdict's last line (was `+25 stig!`), `Tíminn rann út. Rétt svar: …`
       when the clock runs out, and `Stig: 180 · Besta röð: 4` under the result.
-- [ ] **Æfingahamur is a run of ten questions with an end**, `N af 10 rétt`, where it used to go
+- [x] **Æfingahamur is a run of ten questions with an end**, `N af 10 rétt`, where it used to go
       on until the student left. The menu keeps the best run. A run left early records no result,
-      though its right answers still count toward opening Keppnishamur. Say if ten is the wrong
-      length, or if the mode should stay open-ended.
-- [ ] **`Prófa annað álag` uses one of the ten.** It is the next question on the same
+      though its right answers still count toward opening Keppnishamur. Settled: it stays a run
+      of ten (Siggi, 2026-12-24, decision card: the long runs and how they count stay as built).
+- [x] **`Prófa annað álag` uses one of the ten.** It is the next question on the same
       equilibrium, with the stresses already asked taken off the list. The equilibria of a run are
       not repeated.
-- [ ] **A second try, and what the first verdict says.** A tap on an answer used to be final. Now
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A second try, and what the first verdict says.** A tap on an answer used to be final. Now
       the answer is picked and checked with `Athuga`, and a wrong first try shows the hint's method
       tier as its reason (`Hvarfefninu N₂O₄ var bætt við. Það stendur vinstra megin í jöfnunni.
 Hvort hvarfið, fram eða bak, eyðir hluta af því?`), with `Reyna aftur` and `Næsta`. With three
       answers a wrong first try leaves two, so the second try is worth less than in a typed
-      answer. Say if a right second try should not count here.
-- [ ] **The fourth hint** still states the answer, and a right answer checked with it open still
+      answer. Settled: every option stays for the second try and only a question of two options
+      has one try, so a right second try counts here (Siggi, 2026-12-23, decision card: the four
+      rules on tries stay as the games have them).
+- [x] **The fourth hint** still states the answer, and a right answer checked with it open still
       does not count. The run is ten questions either way, so such an answer now lowers the result
-      by one; it used to be left out of both numbers.
-- [ ] **Keppnishamur no longer moves on by itself.** It used to grade on the tap and go to the
+      by one; it used to be left out of both numbers. Settled: after a hint that leaves nothing
+      to work out the item is not counted (Siggi, 2026-12-23, decision card: one rule in every game
+      for what a hint or a first verdict gives away).
+- [x] **Keppnishamur no longer moves on by itself.** It used to grade on the tap and go to the
       next question six seconds later (three after a timeout). Now the answer is checked with
       `Athuga`, the clock stops while the verdict shows, and `Næsta` moves on. The speed bonus is
       unchanged: it reads the clock at `Athuga`.
-- [ ] **A Keppnishamur round ends in the shared result screen**, `N af 10 rétt` with the points
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A Keppnishamur round ends in the shared result screen**, `N af 10 rétt` with the points
       and the best streak on one line. The old results page (accuracy in per cent, right answers
       by difficulty, `Spila aftur`, `Aðalvalmynd`) is gone. The standard's timed-mode paragraph
       said no result screen; it now says a round of fixed length has one. The same question as
       under Gaslögmál above, answered the other way for a round that has a last question.
-- [ ] **No green or red outside the verdict.** The arrows and the glowing side of the reaction are
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **No green or red outside the verdict.** The arrows and the glowing side of the reaction are
       indigo and pink once the answer is out. The Q vs K panel's `Q < K` and its `Niðurstaða` box
       were green for a shift to the right and red for one to the left, so a right answer could
       stand over a red box; both are indigo now.
-- [ ] **On a phone, where `Næsta` stands.** In Æfingahamur the explanation, the Q vs K panel, the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **On a phone, where `Næsta` stands.** In Æfingahamur the explanation, the Q vs K panel, the
       numbers and the reasoning are read before `Næsta`, which is up to three screens below the
       verdict; that order is as it was. In Keppnishamur `Næsta` is right under the verdict and the
       reading below it. Say if Æfingahamur should have `Næsta` under the verdict too.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hand checks.** Play a Æfingahamur run and a Keppnishamur round on a phone and on a school
       laptop. In the browser checks all 30 equilibria opened with the reaction, the question and
       `Athuga` on one screen at 360 by 640 and 375 by 548, and at 1366 by 768 and 1440 by 900 the
@@ -1446,32 +1496,42 @@ með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með de
       `Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 1,3e-3 fyrir
 1,3 × 10⁻³.`, `Svarið þarf að vera stærra en núll.`, `Sláðu pH inn í reitinn, t.d. 2,87.` and
       `Sláðu svarið inn í reitinn áður en þú athugar.`
-- [ ] **Kanna's guess is the shared prediction step**, made once and never counted. Its own
+- [x] **Kanna's guess is the shared prediction step**, made once and never counted. Its own
       opening line (`Rétt hjá þér, og taktu eftir hvað það þýðir:`) is gone, since the step says
       `Spáin stóðst` or `Spáin stóðst ekki`. Another acid measured afterwards shows its Ka column
       at once, where the guess used to be asked again for each acid.
-- [ ] **Æfa: x has to stand before anything else opens.** A wrong x has `Reyna aftur` and no
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Æfa: x has to stand before anything else opens.** A wrong x has `Reyna aftur` and no
       `Næsta`, and a second wrong x prints it with its working. It used to show the whole solution
       after one wrong try, with `Reyna aftur` beside `Áfram`.
-- [ ] **Æfa: the check on x and the pH field open together.** Step 2 is read, with the division
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Æfa: the check on x and the pH field open together.** Step 2 is read, with the division
       written out and the bar, and has no button of its own; it used to be a screen between two
       presses of `Áfram`. A right x shows no working, only `Rétt!`.
-- [ ] **Æfa and Beita end in a count**, `N af 7 rétt` and `N af 10 rétt`, and the menu keeps the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Æfa and Beita end in a count**, `N af 7 rétt` and `N af 10 rétt`, and the menu keeps the
       best one (`Lokið` for a section finished before this change). An Æfa problem counts when x
       and pH were both right before either was printed, so a right pH worked from a printed x does
       not count. Say if the two numbers should count one by one.
-- [ ] **Beita has a second try.** A first wrong answer gets the mistake or the method, never the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Beita has a second try.** A first wrong answer gets the mistake or the method, never the
       answer; a second prints `Rétt svar: …` with the worked solution. The solution used to show
       after one wrong try. Some of the mistake sentences leave the answer one step away (`pH =
 14,00 − pOH` for a pOH, `Margfaldaðu með 100` for a fraction). Say if that is too close.
-- [ ] **An entry that is not a number uses no try**: an empty field, text the game cannot read, and
+      Settled: a first verdict may show what is wrong with the student's own answer, never the
+      answer itself, and these name the slip in the student's own number (Siggi, 2026-12-23,
+      decision card: one rule in every game for what a hint or a first verdict gives away).
+- [x] **An entry that is not a number uses no try**: an empty field, text the game cannot read, and
       zero or less for x. In Beita a negative number is a wrong try, since the forgotten minus is
       one of the mistakes it names.
-- [ ] **Skilja's six steps end in one `Áfram`, the last in `Byrja`**, which opens Æfa. The chips
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Skilja's six steps end in one `Áfram`, the last in `Byrja`**, which opens Æfa. The chips
       above them are grey.
-- [ ] **No green or red outside the verdict.** The dissociation bar is indigo under the five per
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **No green or red outside the verdict.** The dissociation bar is indigo under the five per
       cent line and amber over it (was green and red), and the boxes in Skilja and Nærmynd are
       neutral.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hand checks.** Play Kanna, three Æfa problems and three Beita problems on a phone, on a
       phone on its side and on a school laptop. In the browser checks at 360 by 640 and 375 by 548
       a right x left the problem, the check and the pH field on one screen, and each verdict shared
@@ -1534,34 +1594,41 @@ hlutfallið á að vera stærra en 1.`, `Notaðu 10ˣ á reiknivélinni: 10^(0,2
 sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmálið í lítrum.` and
       `Breyttu í millilítra: 1 L = 1000 mL.` The third mass hint and the volume hints leave one
       multiplication or division to the answer. Say if that is too close.
-- [ ] **Stig 1 is a page to try things on, with no check.** It used to grade the ratio with
+- [x] **Stig 1 is a page to try things on, with no check.** It used to grade the ratio with
       `Athuga stuðpúða`, give `Rétt!` or a miss, and carry tiered hints. Now the pH and the ratio
       are read live, a blue line says which way the pH lies from the target, and `Áfram` opens
       once the mixture is on it. Nothing is counted, so the level ends `Lokið`. The target band of
       the ratio is no longer shown, since it was the answer; the hint fields are gone from
       `src/data/level1-challenges.ts`. Say if Stig 1 should be a counted practice instead.
-- [ ] **Stig 1's starting mixtures.** Each task opens off its target: five of each wherever that is
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's starting mixtures.** Each task opens off its target: five of each wherever that is
       not the answer, and six acid to two base, two to six, or seven to four on the three tasks
       whose answer is five of each (`startMixture` in `Level1.tsx`).
-- [ ] **Stig 2 and 3 are counted, with second tries.** Each puzzle is three steps. A wrong first
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2 and 3 are counted, with second tries.** Each puzzle is three steps. A wrong first
       or second step has `Reyna aftur` and no `Næsta`; a second wrong answer prints the step's
       answer with its working and opens the next step, and the puzzle then does not count. The
       last step has `Reyna aftur` and `Næsta`. The levels used to wait for a right answer at every
       step, show the whole solution as the fourth hint, and end `Lokið`. The menu keeps the best
       count (`N af 5 rétt`).
-- [ ] **Stig 2's first step, the direction, has three options and a second try.** With `Hærra`,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2's first step, the direction, has three options and a second try.** With `Hærra`,
       `Jafnt` and `Lægra` a second try still leaves two, so it is treated as a typed step is: the
       choice is cleared, and a second wrong one prints the comparison.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Stig 2 opens on a teaching page**, as Stig 3 did. It is short and drafted from the level's
       own formula card.
-- [ ] **The two pictures lost their green and red.** `Stuðpúðageta` and the two flasks use violet,
+- [x] **The two pictures lost their green and red.** `Stuðpúðageta` and the two flasks use violet,
       sky, amber and indigo for the buffer, the water, acid and base. The flasks' liquid keeps the
       indicator's colours.
-- [ ] **A step with two fields has them side by side on a phone**, each under its label, and the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A step with two fields has them side by side on a phone**, each under its label, and the
       method box is set closer, so the numbers the step is typed from stay above the keyboard.
-- [ ] **Left as it was:** Nærmynd's row with `Áfram` ends about 18 px under the window of a 1366
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Left as it was:** Nærmynd's row with `Áfram` ends about 18 px under the window of a 1366
       by 768 laptop from the second scene on (it fits 1440 by 900). On the smallest phone the page
       stops at a printed answer's working, with the next step's `Athuga` under the screen.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hand checks.** Play Stig 1, two Stig 2 puzzles and two Stig 3 puzzles on a phone, on a
       phone on its side and on a school laptop. In the browser checks at 360 by 640, in both the
       local font and the wider one CI uses, every step showed its prompt, its fields and `Athuga`,
@@ -1631,50 +1698,77 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       Problem 11: the pOH sentence,
       `Hluti af OH⁻ fór í að hlutleysa sýruna. Aðeins það sem er umfram ræður pH.` and
       `Deildu umframmagninu með heildarrúmmálinu: sýninu og NaOH-lausninni samanlagt.`
-- [ ] **Every question has a second try.** A wrong first answer gets a reason and `Reyna aftur`
+- [x] **Every question has a second try.** A wrong first answer gets a reason and `Reyna aftur`
       beside `Næsta`; a right second answer counts; a second wrong one prints the answer. Until
       now each question of Stig 1 and Stig 3 was answered once and the answer shown at once, and
-      Stig 2 printed the true concentration after the first check.
-- [ ] **Stig 1: a tap picks, `Athuga` checks.** The options are lettered as before. A wrong first
+      Stig 2 printed the true concentration after the first check. Settled (Siggi, 2026-12-23,
+      decision card: the four rules on tries stay as the games have them).
+- [x] **Stig 1: a tap picks, `Athuga` checks.** The options are lettered as before. A wrong first
       try shows the question's second hint (`Hugsaðu um upphafs-pH og hvar jafngildispunkturinn er.`),
       or its third when the student had already opened two. The note on the common mistake, the
       explanation and, on a question whose options are curves, the curve with its description come
       only with the answer.
-- [ ] **Stig 1's fourth hint is no longer offered.** It stated the answer, which the loop now
-      prints itself after a second wrong try. Three remain. **The third hint still gives the
-      answer on questions 3, 4 and 5** (`Metýlappelsínugult er rautt undir pH 3,1, …`), as it did
-      before. A student who has opened two hints and then answers wrong is shown that third hint
-      as the reason, so on those three questions the first verdict can give the answer too. Say if
-      the three should be reworded; the hints are otherwise as they were.
-- [ ] **Stig 2: `Reyna aftur` reopens only what was wrong, on the same sample.** A litvísir that
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's fourth hint is no longer offered.** It stated the answer, which the loop now
+      prints itself after a second wrong try. Three remain. The third hint still gave the answer
+      on questions 3, 4 and 5 (`Metýlappelsínugult er rautt undir pH 3,1, …`), and a student who
+      had opened two hints and then answered wrong was shown it as the reason. Ruled: a hint or a
+      first verdict never gives the answer (Siggi, 2026-12-23, decision card: one rule in every game
+      for what a hint or a first verdict gives away). Held to every Stig 1 hint, it found seven:
+      the third hint of questions 1 to 6 and the second of question 6 (`Veldu litvísi sem breytir
+lit við jafngildispunktinn.`, which is the right option, and was the reason under every
+      first wrong answer there). All seven are reworded, and a test lists per question what would
+      give it away. Done 2026-12-24, PR #280.
+- [ ] **Stig 1's new hints to read.** Each ends where the student's own step begins. Question 1,
+      third hint: `Sterk sýra jónast að fullu, svo upphafs-pH er mjög lágt. Saltið sem myndast er
+hlutlaust. Hvar er jafngildispunkturinn þá?` Question 2, third: `Við jafngildispunkt er öll
+sýran orðin að samoka basa sínum. Er lausn af honum súr, hlutlaus eða basísk?` Questions 3
+      and 4, third (the question itself gives the range and the two colours): `Spurningin telur
+litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn,
+yfir því þann seinni.`, and on question 4, whose options include the mixed colour, it goes on
+      `, og inni í því blandast þeir.` Question 5, third: `Í upphafi er nær eingöngu HA í
+flöskunni og við jafngildispunkt nær eingöngu A⁻. Hvar á leiðinni þar á milli er jafnmikið af
+hvoru?` Question 6, second: `Jafngildispunktur er ekki alltaf við pH 7. Hvað á litvísirinn
+að sýna þér þegar hann skiptir um lit?`, and third: `Við jafngildispunktinn er ferillinn nær
+lóðréttur: einn dropi breytir pH um nokkrar einingar. Hvað gerist ef litvísirinn skiptir um
+lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as they were. Say
+      where one still gives too much, or too little to help.
+- [x] **Stig 2: `Reyna aftur` reopens only what was wrong, on the same sample.** A litvísir that
       does not suit goes back to the list and the flask is titrated again; a missed endpoint goes
       back to the búretta, refilled, with the litvísir kept; a wrong calculation goes back to the
       field with the entry kept. The sample's concentration is the same throughout, so the second
       try is on a new portion of the same solution. A titration counts when all three parts are
       right at the first or the second check. Until now a second go came only after the answer
       was shown, on a new sample, and did not count.
-- [ ] **Stig 2: what the bench shows once the answer is out** stands under the bench as
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2: what the bench shows once the answer is out** stands under the bench as
       `Títrunin þín`: the student's endpoint and the equivalence volume, their concentration and
       what their endpoint gives, the true concentration, their litvísir and what it does on this
       curve. The star for the equivalence point is drawn on the curve only then.
-- [ ] **Stig 2's hint closes when the bench moves to its next step**, so `Vísbending` is offered
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2's hint closes when the bench moves to its next step**, so `Vísbending` is offered
       again where the hint text no longer applies to what is on screen. It is the same one hint
       per titration as before.
-- [ ] **Stig 3's worked steps are closed under a right answer** and open when the answer was
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 3's worked steps are closed under a right answer** and open when the answer was
       printed. A student who was right can still open them.
-- [ ] **No closing screen.** The trophy screen that opened when the last of the three levels was
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **No closing screen.** The trophy screen that opened when the last of the three levels was
       finished is gone: each level ends in the shared result (`N af 7 rétt`, `N af 6 rétt`,
       `N af 11 rétt`) with `Til baka í valmynd` and `Æfa aftur`, and the menu's line counts the
       levels done. The menu keeps a level's best count.
-- [ ] **On a phone** the curve in a Stig 1 question or verdict is lower (190 px, was 240), and
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **On a phone** the curve in a Stig 1 question or verdict is lower (190 px, was 240), and
       once a verdict shows, the text options that were not picked are folded away so that the
       verdict and its buttons share the screen with the question. The three curves stay.
-- [ ] **Left as it was:** on the smallest phone (375 by 548) questions 5 and 7 of Stig 1 open
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Left as it was:** on the smallest phone (375 by 548) questions 5 and 7 of Stig 1 open
       with `Athuga` just under the screen, and a long last verdict in Stig 1 or Stig 3 leaves
       `Næsta` under it; one short scroll reaches both. On a phone on its side Stig 1's last
       verdict is taller than the screen. On a 1366 by 768 laptop Stig 2 opens with the fourth
       litvísir and `Setja litvísinn í flöskuna` under the window; picking a litvísir brings the
       button on screen.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **A link to Einingakeðjan's titration chains, under the Stig 3 card (2026-12-23).** The menu
       says `Æfðu útreikninginn skref fyrir skref:` and then the link `Keðjur í títrun`, which is
       that set's own title (C41). It opens `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`
@@ -1706,40 +1800,48 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       `Hvað þýðir „óleysanlegt“?`, `Frá Ksp að mólarleysni`, `Jónirnar á bak við Ksp`.
       `Rétt stærðarþrep, en tölurnar stemma ekki.` lost its `Reiknaðu aftur.`, which read oddly
       before a printed answer.
-- [ ] **Æfa has a second try.** One check used to be final and printed the answer. Now a wrong
+- [x] **Æfa has a second try.** One check used to be final and printed the answer. Now a wrong
       first answer gets the reason it got before (the square root on a 1:2 salt, the forgotten 4,
       the digits or the power of ten) without the answer, and `Reyna aftur` with the entry kept. A
       right second try counts; a second wrong one prints the answer. The note on the ratio
       (`Hlutfallið er 1:2 …`) comes only with the answer, since it gives the method away.
-- [ ] **Beita: a tap picks, `Athuga` checks.** A tap on `Já, Q > Ksp` or `Nei, Q < Ksp` used to
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Beita: a tap picks, `Athuga` checks.** A tap on `Já, Q > Ksp` or `Nei, Q < Ksp` used to
       be the answer, and the order had a button of its own, `Athuga röðina`. A yes or no, and the
       Mohr pair (an order of two), have one of two answers, so they have one try and the working
       comes with the verdict. The order of three carbonates has a second try: the first verdict
       gives the method above, the taps stay, and a second wrong order prints the right one with
       what each salt needs.
-- [ ] **Æfa and Beita end in a count**, `N af 10 rétt` and `N af 8 rétt`, with
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Æfa and Beita end in a count**, `N af 10 rétt` and `N af 8 rétt`, with
       `Til baka í valmynd` and `Æfa aftur`. The menu keeps the best count of each; progress saved
       before this shows `Lokið`. The running `k rétt` beside the problem number is gone.
-- [ ] **An entry that is not a number uses no try**: an empty field, or one the game cannot read,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **An entry that is not a number uses no try**: an empty field, or one the game cannot read,
       is asked again (`Fylltu í báða reitina — …`, as before).
-- [ ] **Kanna ends in `Áfram`; Skilja's rungs in `Áfram` and the last in `Byrja`**, which opens
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Kanna ends in `Áfram`; Skilja's rungs in `Áfram` and the last in `Byrja`**, which opens
       Æfa. Kanna's button comes once the slider has moved, and is brought on screen when the
       student lets go of it, on a laptop too. The note on samjónahrif under Skilja's ladder now
       opens with the last rung only, above `Byrja`.
-- [ ] **Beita's reminder to dilute** (`Mundu að þynna fyrst. Heildarrúmmálið er 100 mL.`) stands
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Beita's reminder to dilute** (`Mundu að þynna fyrst. Heildarrúmmálið er 100 mL.`) stands
       beside the two options and not in the problem's box. It goes when the working comes, as
       before.
-- [ ] **No green or red outside the verdict.** Nærmynd's scene chips and the concentration
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **No green or red outside the verdict.** Nærmynd's scene chips and the concentration
       buttons are grey, its panels neutral, and the mark for Q past Ksp is amber (was red). A
       picked salt, option or place in the order is ringed orange. **The particles keep their
       colours:** chloride is still green, and the Ag₂CrO₄ that comes down is still brick red,
       which is its real colour and the point of the Mohr scene. Say if the green should change.
-- [ ] **Left as it was:** the wording of every question (`Er AgCl látið falla út?`). The working
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Left as it was:** the wording of every question (`Er AgCl látið falla út?`). The working
       under the Mohr pair's verdict is the tallest in the game: on a 1366 by 768 laptop its last
       lines run under the screen with the verdict and `Næsta` in view, and on the smallest phone
       (375 by 548) `Næsta` is about 24 px under it. On a phone on its side Beita's last verdicts
       are taller than the screen. Skilja's first rung opens with `Áfram` about 40 px under a 360
       by 640 screen, where `Næsta skref` stood.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hand checks.** Play Kanna, three Æfa problems (one of them a 1:2 salt) and Beita through
       its two orders on a phone, on a phone on its side and on a school laptop. In the browser
       checks at 360 by 640 and 390 by 664, in both the local font and the wider one CI uses,
@@ -1775,62 +1877,85 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       its line for the right digits with the wrong power of ten:
       `Tölustafirnir eru réttir en veldisvísirinn ekki. Athugaðu hvernig eˣ var breytt í tíu í veldi.`
       and for an empty entry: `Fylltu í báða reitina, tölu og veldisvísi, t.d. 3,2 og −1.`
-- [ ] **A level has a second try, and a right part is kept.** One check used to be final and
+- [x] **A level has a second try, and a right part is kept.** One check used to be final and
       printed the answer. Now a wrong first answer gets the lines above, never either answer, and
       `Reyna aftur` on the same problem. The part that was right (ΔG° or the verdict) is locked
       with its value; the other is asked again. A right second try counts; a second wrong one
       prints the answer, the reasoning, the two bars and the steps. The check that no first
       verdict holds the answer runs over all 30 problems.
-- [ ] **The temperature is fixed between the first check and the answer.** The slider is free
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The temperature is fixed between the first check and the answer.** The slider is free
       before `Athuga`, as it was, and the answer is graded at what it shows. From the first check
       it stays there, so the second try is at the question the verdict was about. With the answer
       out it moves again, and the bars and the graph follow it. Say if it should stay fixed.
-- [ ] **Keppnishamur shows the temperature without a slider.** It showed a disabled slider and
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Keppnishamur shows the temperature without a slider.** It showed a disabled slider and
       `Í keppni er hitastigið fast.`; now it is a plain row (`500 K (227°C)`). It keeps its clock,
       points, streak, one try and the answer with the verdict; its bar reads
       `Keppnishamur: Stig 1` and has no count, since a run has no end.
-- [ ] **The formula line is the field's label.** The scaffold of decision 109 (c),
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The formula line is the field's label.** The scaffold of decision 109 (c),
       `ΔG° = (ΔH) − (T)(ΔS/1000)` with the problem's numbers, stands directly above the field,
       and the field finishes the line. The visible label `ΔG° (kJ/mól)` went; a screen reader
       hears `ΔG° við 298 K í kJ/mól`.
-- [ ] **The temperature moved into the problem card**, under ΔH° and ΔS°, so that a phone shows
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The temperature moved into the problem card**, under ΔH° and ΔS°, so that a phone shows
       the problem through `Athuga` without scrolling. The umbreytingarhitastig note is under the
       problem on a laptop and under the graph on a phone.
-- [ ] **Könnun ends in `Byrja`, which opens Stig 1**, once the slider has been past the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Könnun ends in `Byrja`, which opens Stig 1**, once the slider has been past the
       umbreytingarhitastig. It had `Byrja æfingarham →` and `← Valmynd` from the start. On a
       phone the ΔG line and the two bars are above the slider, so the thumb is under what it
       moves. Its heading lost the section's name, which the bar carries:
       `Hvernig hitastig hefur áhrif á ΔG`.
-- [ ] **ΔG° og K has a second try and keeps its count.** It was one attempt with the working at
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **ΔG° og K has a second try and keeps its count.** It was one attempt with the working at
       once. Now a first wrong answer gets the slip it always named, the line on the power of ten
       or the method, and `Reyna aftur`; the working comes with the answer. The teaching page ends
       in `Byrja` (was `Æfa: sjö dæmi →`), or `Áfram` when a round is under way; the grey link
       `Skýring og sleði` goes back to it mid-round. The run ends in `N af 7 rétt` with
       `Til baka í valmynd` and `Æfa aftur`, and the menu card shows the best count, which it did
       not before.
-- [ ] **The name Æfingarhamur is off the screen.** A level's bar says `Stig 1: Auðvelt`, as its
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The name Æfingarhamur is off the screen.** A level's bar says `Stig 1: Auðvelt`, as its
       menu card does. The menu's cards and their texts are unchanged.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [ ] **The protein problem's name and question to read (2026-12-24).** The reaction line is
+      Siggi's words (C24): `Prótein (umbrotið) → Prótein (óumbrotið)`. Its name and its
+      `Til umhugsunar` question were built on a verb he did not rule on (`Afvöfnun prótíns`,
+      `Hvers vegna afvafnast prótín við háan hita?`), so Claude redrafted both from his two words
+      alone: the name `Prótein verður óumbrotið` and the question `Hvers vegna verður prótein
+óumbrotið við háan hita?` The other candidate for the name is `Afmyndun próteins`, from his
+      `afmyndað`, which he says can also be read as misfolded. The spelling `prótein` is his and,
+      by the walk-through's count, the book's (44 to 10); BÍN-kjarninn lists only `prótín`. On a
+      phone the longer reaction line takes two lines, so this one problem is 24 px taller: it
+      fits 360 by 640 and 390 by 664 from its name through `Athuga` (590 and 557 px), and on the
+      smallest phone (375 by 548) `Athuga` is about 40 px under the screen, where four other
+      Stig 3 problems leave it about 17 px under.
 - [ ] **One line still names the mode.** Two ΔG° og K problems (ammonia at 298 K and 700 K) say
       where their numbers come from: `ΔH° og ΔS° eins og í Æfingahamnum`, spelt as ruled on
       2026-12-23 (C27, PR #276; it said `Æfingarhamnum`). No menu card carries that name any
       more, so say if it should read `eins og í Stigi 2` or similar instead.
-- [ ] **No green or red outside the verdict.** The bar that favours a spontaneous reaction is
+- [x] **No green or red outside the verdict.** The bar that favours a spontaneous reaction is
       teal and the one that opposes it amber (were green and red), the menu's `ΔH (vermi)` and
       `ΔS (óreiða)` headings are amber and violet (were red and purple), and the three verdict
       buttons carry no tick or cross: the picked one is ringed orange. The four scenario chips
       were green, red, amber and blue; they are teal (always spontaneous), amber (never), and
       indigo and violet for the two that depend on temperature.
-- [ ] **One shared part changed with it**, by one line: the frame every practice screen sits in
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **One shared part changed with it**, by one line: the frame every practice screen sits in
       (`PracticeFrame`) spaces its left column with a gap where it had a margin. With reduced
       motion the margin landed a frame late and this game's first verdict ended 8 px under a
       laptop's window. The eight other games that use the frame pass their tests with it; the
       desktop comparison on the pull request shows what it moved there.
-- [ ] **Left as it was:** the wording of every problem and of the reasoning with the answer, the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Left as it was:** the wording of every problem and of the reasoning with the answer, the
       `Til umhugsunar (ekki metið):` prompts of Stig 3, the menu's teaching text and the `±` key.
       On a phone on its side the answer with its bars and steps is taller than the screen, in a
       level and in Keppnishamur, and `Næsta` is a flick down. On the smallest phone (375 by 548)
       a level opens shown from the problem's name down, with `Athuga` on screen and the card's
       two labels above it.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hand checks.** Play Könnun, three problems of Stig 1 (one wrong twice, one wrong then
       right, one with the temperature moved first), two of ΔG° og K and a Keppnishamur run on a
       phone, on a phone on its side and on a school laptop. In the browser checks at 360 by 640
