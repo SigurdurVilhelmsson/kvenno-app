@@ -1144,6 +1144,11 @@ below.
       for `hijab`, the one picture of a headscarf it has; `strætó` searches `urban bus`.
 - [ ] **Thirteen new texts have no recording**, so no play button (with C15).
 - [ ] **Ten Polish glosses were machine-drafted** for the new chips (with C18).
+- [x] **The card page played every recording once `DROG_BIRT` was off** (found and fixed
+      2026-12-24). `SpjaldPage` handed its recordings `marks`, which is true on every page with
+      the switch off, so a recording no teacher had heard, and one heard as wrong, both played for
+      students. It hands them `?drog` alone now, and `card-recordings.test.tsx` holds it. The
+      switch has been on since November, so no student met it.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

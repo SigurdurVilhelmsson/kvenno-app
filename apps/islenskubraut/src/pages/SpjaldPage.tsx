@@ -55,7 +55,7 @@ export function SpjaldPage() {
       { replace: true }
     );
   // Drafts show while they are live (`DROG_BIRT`) or under `?drog`; only `?drog` marks them.
-  const { show: drafts, marks } = useDrog();
+  const { show: drafts, marks, asked } = useDrog();
   const [mal, setMal] = useMal(drafts);
   const [activeTab, setActiveTab] = useState<ViewTab>(TABS[0].id);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -235,8 +235,9 @@ export function SpjaldPage() {
         className="max-w-lg mx-auto"
       >
         {/* Recordings play when approved, every one under ?drog, and while the drafts are live
-            every one not heard as wrong (REVIEW-QUEUE C15). */}
-        <DrogContext.Provider value={marks}>
+            every one not heard as wrong (REVIEW-QUEUE C15). `asked`, not `marks`: with the switch
+            off `marks` is true on every page, and every draft would play for students. */}
+        <DrogContext.Provider value={asked}>
           <MalContext.Provider value={mal}>
             {activeTab === 'spurningaspjald' && (
               <SpurningaSpjald category={category} level={level} />
