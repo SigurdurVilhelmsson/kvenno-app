@@ -883,7 +883,7 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
 - [x] **Hvarfhraði, decision 80** (the Maxwell–Boltzmann tail and the catalyst demo copying the
       sliders only on mount) has no ruling in the decisions document and the code is unchanged,
       while C3 above reads "Done: 12–122". Rule it, or record why it is done. **Ruled (b) by
-      Siggi on 2026-12-24 (decision card) and built the same day, PR #PR_TAIL_NUMBER: a magnified
+      Siggi on 2026-12-24 (decision card) and built the same day, PR #288: a magnified
       inset of the tail above Ea, and the catalyst demo follows Stig 1's two sliders. The ruling
       and what was built are in the decisions document; the sentences to read are in C35.**
 
@@ -2729,7 +2729,7 @@ beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.
       The two beside it were in the data already, a tier before the one shown until now:
       `Hvatar taka þátt en myndast aftur í lok hvarfsins` (the catalyst) and
       `Hvörf gerast á yfirborði fastra efna` (surface area).
-- [ ] **Stig 1's energy panel says its tail is magnified** (2026-12-24, PR #PR_TAIL_NUMBER). In the
+- [ ] **Stig 1's energy panel says its tail is magnified** (2026-12-24, PR #288). In the
       inset's frame: `× 10⁴`. Under the readout: `Innfellda myndin sýnir halann frá Ea að Ea + 12
 kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést hann varla eða alls ekki.`
       The number follows the sliders, from `10-falt` to `10¹⁵-falt`. For a screen reader:
@@ -2753,24 +2753,24 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
       `Hvati lækkar virkjunarorku (Ea) með öðrum hvarfgangi` (question 4) and
       `Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast` (question 6). A demo is
       neither a hint nor a verdict, so the ruling on hints does not reach it. Say whether the
-      captions should wait for the verdict. The rebuild for decision 80 (PR #PR_TAIL_NUMBER) left
+      captions should wait for the verdict. The rebuild for decision 80 (PR #288) left
       them alone: on question 4 the diagram itself shows a lower Ea with the catalyst, caption or
       no caption, so the question is whether the demos belong beside those three questions at
       all, or on the teaching page before them.
-- [ ] **Which of the two shares was renamed** (decision 80 left it open; PR #PR_TAIL_NUMBER). The
+- [ ] **Which of the two shares was renamed** (decision 80 left it open; PR #288). The
       energy panel keeps `% sameinda með E ≥ Ea`, the area under its curve. The catalyst demo
       prints `e^(−Ea/RT)`, which is smaller at the same setting (1,1 × 10⁻⁴ % against
       4,7 × 10⁻⁴ % at 350 K and 40 kJ/mól), and now calls it the share of collisions with enough
       energy. The book's chapter 12 calls that factor the share of molecules with enough energy;
       say if the demo should use the book's words and the panel's readout change instead.
-- [ ] **The inset magnifies only the height, by a whole power of ten** (PR #PR_TAIL_NUMBER), so a
+- [ ] **The inset magnifies only the height, by a whole power of ten** (PR #288), so a
       student can undo it in the head, and it covers 12 kJ/mól above Ea at every setting. The
       power changes as a slider moves (`× 10` at 500 K and Ea = 20, `× 10⁴` at 350 K and 40,
       `× 10¹⁵` at 250 K and 80), which is the point the panel makes, but the wedge itself looks
       much the same at every setting. Say if a fixed magnification, with the wedge shrinking and growing, would teach
       more.
 - [ ] **The collision demo under Stig 1 almost never shows a reaction** (found 2026-12-24).
-      Until PR #PR_TAIL_NUMBER `Árekstrarhermun` started its thirty particles over about once a
+      Until PR #288 `Árekstrarhermun` started its thirty particles over about once a
       second, and a collision that reacted removed A and B and made nothing, so `Hvörf` counted
       particles that had vanished. Both are fixed: the particles stay, an AB appears where the
       pair met and `Hvörf` is the number of AB on screen. What is left is the demo's scale. A
@@ -2793,7 +2793,7 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
 - [ ] Play one level and the practice on a phone and on a school laptop. In the browser checks
       every verdict and action row was on screen at 360 by 640 and at 1366 by 768.
 - [ ] In Stig 1, set 500 K and Ea = 20 and watch `Árekstrarhermun` for a minute or two
-      (PR #PR_TAIL_NUMBER): the particles should drift without jumping to new places, a green AB
+      (PR #288): the particles should drift without jumping to new places, a green AB
       should appear where an A and a B met and stay, and `Hvörf` should say how many AB there
       are.
 
@@ -3443,7 +3443,7 @@ tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum.`, `Nefndu fim
 sameindir: settu nafnið saman úr hlutum eða skrifaðu það.`, `Átta virknihópar, nöfn þeirra og
 formúlur, og cis og trans um tvítengi.`, and for Byggja sameindir `Úr nafni í byggingu` over
       `Lestu nafnið og byggðu keðjuna: réttan fjölda kolefna og tví- eða þrítengi á réttum stað.`
-- [ ] **Stig 2's hints are three new sentences** (2026-12-24, PR #PR_HINTS_NUMBER), one for each
+- [ ] **Stig 2's hints are three new sentences** (2026-12-24, PR #288), one for each
       kind of molecule. A plain chain: `Teldu kolefnin í keðjunni: fjöldinn ræður forskeytinu.
 Skoðaðu svo tengin á milli þeirra: þau ráða viðskeytinu.` A chain that takes a number:
       `Teldu kolefnin og finndu tvítengið. Keðja með fjögur kolefni eða fleiri þarf
@@ -3500,12 +3500,12 @@ nafnhlutar` (each group's formula and the part of a name it gives) and Byggja it
       (`2 kolefni + eintengi = et + an`), and Byggja sameindir's give the chain to build
       (`próp = 3 kolefni, an = eintengi`). To be built when the game is next changed, and listed
       here until then. **Held to the rule on 2026-12-24 (Siggi, decision card of 2026-12-23: "One
-      rule in every game"; PR #PR_HINTS_NUMBER), as Hvarfhraði's Stig 1 was: a weaker hint, and
+      rule in every game"; PR #288), as Hvarfhraði's Stig 1 was: a weaker hint, and
       the count left alone.** Both sections' hints now say where to look and which rule applies,
       and follow from the molecule or the name, so none is typed per item (`hintFor` in each
       file). `hints.test.tsx` fails on a hint with a digit, a name or a part of one. What the old
       hints said comes after the verdict, as it already did (`explainName`).
-- [ ] **Which way the rule was applied here** (PR #PR_HINTS_NUMBER). The ruling names two cures: a
+- [ ] **Which way the rule was applied here** (PR #288). The ruling names two cures: a
       weaker hint where the hint stated the answer, and an answer not counted after a hint that
       leaves only arithmetic. These hints stated the answer, so they were weakened. The other
       reading keeps the old hints and stops counting an answer after one. Say if you want that
@@ -3541,7 +3541,7 @@ stigum!`. The menu shows `3 af 3 stigum lokið` and the reset.
       every item of all four had its start and `Athuga` on screen as it opened, and its verdict
       with `Næsta` after each check, at 360 by 640 in both fonts and at 1366 by 657 and 1440 by
       789, but for the one case below.
-- [ ] **Stig 2 by parts on a phone, with the hint open** (2026-12-24, PR #PR_HINTS_NUMBER): the new
+- [ ] **Stig 2 by parts on a phone, with the hint open** (2026-12-24, PR #288): the new
       hints are four or five lines where the old ones were one or two. At 360 by 640 and 390 by
       664 the hint, the parts and `Athuga` are all on screen (`Athuga` ends 8 px above the lower
       edge), and the drawing above the hint is scrolled out but for its formula. The hint says to
@@ -3641,7 +3641,7 @@ viðskeytinu: tvítengið byrjar á kolefni 2, svo að það er milli C2 og C3.`
 ef hennar þarf, til dæmis hex-2-en.`
 - [x] **Byggja sameindir's hints read the name in its own order:** `bút = 4 kolefni, -1-en =
 tvítengi á stað 1`, `pent = 5 kolefni, -2-ýn = þrítengi á stað 2`. They had `1- = tvítengi á
-stað 1, bút = 4 kolefni`. **Gone 2026-12-24 (PR #PR_HINTS_NUMBER):** these hints were the
+stað 1, bút = 4 kolefni`. **Gone 2026-12-24 (PR #288):** these hints were the
       chain to build, so they are replaced by two sentences on how a name is read, listed in
       C35.
 - [ ] **The ester's card:** `Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur

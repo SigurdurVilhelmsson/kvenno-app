@@ -308,7 +308,7 @@ Nothing that is a defect. The questions waiting on Siggi are in REVIEW-QUEUE C35
 
 ## The energy panel's tail (2026-12-24)
 
-Mobile-pass decision 80, ruled (b) by Siggi on 2026-12-24 (PR #PR_TAIL_NUMBER). At real scale the
+Mobile-pass decision 80, ruled (b) by Siggi on 2026-12-24 (PR #288). At real scale the
 share of molecules above Ea runs from about 2 % (500 K, Ea = 20) down to 10⁻¹⁴ % (250 K, Ea = 80),
 so the green shading under the curve was a sliver at the hottest setting and nothing at the rest.
 
@@ -335,7 +335,7 @@ so the green shading under the curve was a sliver at the hottest setting and not
 ## The collision demo (2026-12-24)
 
 Two older faults in `Árekstrarhermun`, found while reading the laptop comparison of the change
-above and fixed with it (PR #PR_TAIL_NUMBER). Neither came from that change.
+above and fixed with it (PR #288). Neither came from that change.
 
 - **The particles started over about once a second.** `CollisionDemo.tsx` writes its particle
   list in the JSX, so every render hands the shared `ParticleSimulation` a new array, and the

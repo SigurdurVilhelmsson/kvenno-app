@@ -811,7 +811,7 @@ two temperature sliders) and rename one of the two `% sameinda` readouts, which 
 things.
 **Ruled 2026-12-24, (b)** (Siggi, decision card: "Accept all seven"; the card's words: "Hvarfhraði's
 energy panel gets a magnified tail", and in the list beside it "The catalyst demo follows the same
-two sliders, where today it has its own."). **Built the same day, PR #PR_TAIL_NUMBER:** an inset
+two sliders, where today it has its own."). **Built the same day, PR #288:** an inset
 from Ea to Ea + 12 kJ/mól with only its height magnified, by a power of ten printed in its frame
 and said in a sentence under the readout; the catalyst demo reads Stig 1's temperature and Ea and
 keeps one slider, `Ea (með hvata)`; its readout is now `% árekstra hafa næga orku`, since it
