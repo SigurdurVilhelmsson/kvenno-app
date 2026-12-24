@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, PhoneDisclosure, SectionBar } from '@shared/components';
+import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
 import {
   PARTICLE_LABEL,
   ParticleBeaker,
@@ -15,10 +15,10 @@ import {
   revealSpan,
   revealTop,
   useIsWide,
+  useScreenTop,
 } from '@shared/utils';
 
-import { BufferCurve, CURVE_COLOR } from './BufferCurve';
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import {
   ML_PER_PARTICLE,
   PARTICLES_PER_MMOL,
@@ -33,10 +33,12 @@ import {
   type Glass,
   type Reagent,
 } from '../engine/naermynd';
+import { BufferCurve, CURVE_COLOR } from './BufferCurve';
 
 /**
  * Nærmynd: a buffer beside pure water, with the same acid or base dripped into
- * both. The game's Explore phase: nothing is graded and nothing is stored.
+ * both. The game's Explore phase: nothing is graded and nothing is stored. It
+ * opens on one prediction, where the H⁺ went when the buffer's pH hardly moved.
  * Built on the shared particle view (docs/particle-view-template.md), with
  * every number from `engine/naermynd.ts`.
  */
@@ -54,11 +56,84 @@ const ROWS: Species[] = ['HA', 'A', 'H3O', 'OH', 'Na', 'Cl'];
 const GLASS_NAME: Record<Glass, string> = { buffer: 'Stuðpúði', water: 'Hreint vatn' };
 const REAGENT_NAME: Record<Reagent, string> = { HCl: 'saltsýru', NaOH: 'natríumhýdroxíði' };
 
+const NAERMYND_TITLE = 'Nærmynd';
+
+/** What a glass holds, in words: its particles by count, then its pH. */
+function glassLabel(glass: Glass, reagent: Reagent, volume: number): string {
+  const counts = countsAfter(glass, reagent, volume);
+  const parts = ROWS.filter((k) => (counts[k] ?? 0) > 0).map(
+    (k) => `${counts[k]} ${PARTICLE_LABEL[k]}`
+  );
+  return (
+    `${GLASS_NAME[glass]} eftir ${formatDecimal(volume, 2)} mL af ${REAGENT_NAME[reagent]}: ` +
+    (parts.length > 0 ? `${parts.join(', ')}.` : 'engar agnir sýndar.') +
+    ` pH ${formatDecimal(pHAfter(glass, reagent, volume), 2)}.`
+  );
+}
+
 interface NaermyndProps {
   onBack: () => void;
 }
 
+/**
+ * The section opens on one prediction and shows its scenes after it. Nothing of the prediction
+ * is kept: it is asked again each time the section opens.
+ */
 export function Naermynd({ onBack }: NaermyndProps) {
+  const [predicted, setPredicted] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
+  // This game's App leaves focus to the screen it opens: the bar's title takes it.
+  useLayoutEffect(() => {
+    focusTarget(topRef.current?.querySelector('h1') ?? null);
+  }, []);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3">
+      <div ref={topRef} className="mx-auto max-w-4xl">
+        <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+        <PredictionStep
+          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          question={PREDICTION.question}
+          options={PREDICTION.options}
+          outcome={PREDICTION.outcome}
+          explanation={PREDICTION.explanation}
+          onDone={() => setPredicted(true)}
+        >
+          <figure>
+            <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
+              {PREDICTION.volumes.map((v) => (
+                <div key={v}>
+                  <div className="text-center text-sm font-semibold text-warm-700">
+                    {v === 0 ? 'Fyrir' : `Eftir ${formatDecimal(v, 1)} mL`}
+                  </div>
+                  <ParticleBeaker
+                    counts={countsAfter('buffer', 'HCl', v)}
+                    fill={fillAt(v)}
+                    drip={false}
+                    still
+                    dimSpectator
+                    label={glassLabel('buffer', 'HCl', v)}
+                    reagent={null}
+                    height={220}
+                  />
+                  <div className="text-center text-sm text-warm-700">
+                    pH = {formatDecimal(pHAfter('buffer', 'HCl', v), 2)}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <figcaption className="mt-1 text-center text-xs text-warm-600">
+              {PREDICTION.caption}
+            </figcaption>
+          </figure>
+        </PredictionStep>
+      </div>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [reagent, setReagent] = useState<Reagent>('HCl');
   const [volume, setVolume] = useState(0);
@@ -167,14 +242,7 @@ export function Naermynd({ onBack }: NaermyndProps) {
   const glasses = (['buffer', 'water'] as const).map((glass) => {
     const counts = countsAfter(glass, reagent, volume);
     const pH = pHAfter(glass, reagent, volume);
-    const parts = ROWS.filter((k) => (counts[k] ?? 0) > 0).map(
-      (k) => `${counts[k]} ${PARTICLE_LABEL[k]}`
-    );
-    const label =
-      `${GLASS_NAME[glass]} eftir ${formatDecimal(volume, 2)} mL af ${REAGENT_NAME[reagent]}: ` +
-      (parts.length > 0 ? `${parts.join(', ')}.` : 'engar agnir sýndar.') +
-      ` pH ${formatDecimal(pH, 2)}.`;
-    return { glass, counts, pH, label };
+    return { glass, counts, pH, label: glassLabel(glass, reagent, volume) };
   });
 
   const exploreControls = (
@@ -190,7 +258,7 @@ export function Naermynd({ onBack }: NaermyndProps) {
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3 [overflow-anchor:none]">
       <div className="max-w-6xl mx-auto">
         <SectionBar
-          title="Nærmynd"
+          title={NAERMYND_TITLE}
           onBack={onBack}
           position={{ current: stepIndex + 1, total: TOTAL }}
         />

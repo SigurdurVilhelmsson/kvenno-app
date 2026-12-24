@@ -9,6 +9,7 @@ import {
   KB,
   KW,
   N_ACID,
+  PARTICLES_PER_MMOL,
   PKA,
   V_ACID,
   V_EQ,
@@ -83,6 +84,25 @@ function hh(v: number): ReactNode {
 const eqS = speciesAt(V_EQ);
 const after = 35;
 const afterS = speciesAt(after);
+
+/**
+ * The one prediction asked before the scenes, on every opening: the pH at the equivalence
+ * point. The slip it is for is that an acid and a base that have used each other up leave a
+ * neutral solution. Never counted, never stored; the picture is the flask at that volume.
+ */
+export const PREDICTION = {
+  setup: `Ediksýra, ${formatDecimal(V_ACID, 1)} mL af ${formatDecimal(C_ACID, 3)} M lausn, er títruð með ${formatDecimal(C_BASE, 3)} M NaOH. Í jafngildispunktinum, eftir ${mL(V_EQ)} mL, er mólfjöldi OH⁻ sem bætt hefur verið við jafn mólfjölda ediksýrunnar í upphafi.`,
+  question: 'Hvert er pH lausnarinnar í jafngildispunktinum?',
+  options: [
+    { id: 'undir', label: 'Undir 7' },
+    { id: 'sjo', label: 'Nákvæmlega 7' },
+    { id: 'yfir', label: 'Yfir 7' },
+  ],
+  outcome: 'yfir',
+  volume: V_EQ,
+  caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Ein CH₃COOH og ein OH⁻ eru ýktar með strikahring, svo þær sjáist. Na⁺ er meðjón og vatnssameindir eru ekki sýndar.`,
+  explanation: `Öll ediksýran hefur hvarfast, en eftir er asetatjónin, CH₃COO⁻. Hún er samoka basi veikrar sýru og þar með veikur basi: hún tekur róteind frá vatni og myndar OH⁻. Því er pH = ${ph(V_EQ)}, yfir 7. Væri sýran sterk, til dæmis HCl, væri pH 7,00 í jafngildispunktinum. Senurnar á eftir sýna títrunina frá byrjun.`,
+};
 
 export const STEPS: Step[] = [
   {

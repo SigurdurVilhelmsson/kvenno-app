@@ -374,6 +374,14 @@ Breyting, Nú, which becomes Jafnvægi once the counts stop changing).
 - **At equilibrium the particles keep changing places**, one of each species going and another
   appearing every 1,8 s, so both reactions are seen to continue while the counts hold. With reduced
   motion nothing plays by itself and the particles do not fade.
+- **It opens on one prediction (2026-12-23),** before the flasks (`docs/game-ux-standard.md`,
+  Nærmynd): a closed flask at 800 °C holds only the products, CO₂ and H₂; what does it hold at
+  equilibrium? The options are only CO₂ and H₂ as at the start, all four, and only CO and H₂O. The
+  outcome draws both flasks at the end of the path, 11 CO, 11 H₂O, 9 CO₂ and 9 H₂ in each, with
+  the colours named under them. It is the shared `PredictionStep`, asked on every opening, never
+  stored and never counted.
+  `PREDICTION` is in `data/naermynd-prediction.ts`, a file of its own since this Nærmynd has no
+  scenes file; its counts are `countsAt`'s (`docs/REVIEW-QUEUE.md` C55).
 - Tests: `naermynd.test.ts` (the path, Q monotone toward K from both sides, conservation, the shared
   end) and `naermynd-screen.test.tsx`; e2e paths `Nærmynd — upphaf` and `Nærmynd — jafnvægi`.
 

@@ -164,6 +164,13 @@ pH readout and the curve move together. Nothing is graded or stored.
 - The moving SVGs carry `data-live` for `desktop-compare`.
 - **It is the platform's template for visualisations** (Siggi, 2026-11-14):
   `docs/particle-view-template.md` writes up the design and logic to copy.
+- **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
+  Nærmynd): at the equivalence point of ediksýra titrated with NaOH, is pH under 7, exactly 7 or
+  over 7? The outcome draws the flask at 25,00 mL, pH 8,72: only CH₃COO⁻ and Na⁺ are left, and one
+  CH₃COOH and one OH⁻ are drawn exaggerated with a dashed ring, as the scenes draw them. It is the
+  shared `PredictionStep`, asked on every opening, never stored and never counted. `PREDICTION` in
+  `data/naermynd-steps.tsx`; the pH is `pHAt`'s. This game's App leaves focus to the screen it
+  opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
 
 ## What matters before touching it
 

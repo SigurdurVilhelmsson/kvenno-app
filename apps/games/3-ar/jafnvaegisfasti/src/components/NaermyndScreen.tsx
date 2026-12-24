@@ -7,14 +7,25 @@
  * It has no scenes to step through: one slider is the whole control, with the
  * game's own "Spila" and "Stöðva" beside it, in grey as every game's own
  * control is (`docs/game-ux-standard.md`). The bar is the way back.
+ *
+ * Before the flasks the screen asks one prediction, what a flask started from
+ * the products alone holds at equilibrium (`data/naermynd-prediction.ts`), on
+ * every opening. It is never counted and never stored.
  */
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { PredictionStep, SectionBar } from '@shared/components';
 import { equationOf } from '@shared/engine/equilibrium';
-import { formatDecimal, formatScientific, prefersReducedMotion, useIsWide } from '@shared/utils';
+import {
+  formatDecimal,
+  formatScientific,
+  prefersReducedMotion,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
+import { PREDICTION } from '../data/naermynd-prediction';
 import {
   C0,
   K,
@@ -275,11 +286,68 @@ function IceTable({ id, t }: { id: FlaskId; t: number }) {
   );
 }
 
+/** Which colour is which species. */
+function Legend({ className }: { className: string }) {
+  return (
+    <ul className={`flex flex-wrap ${className}`}>
+      {SPECIES.map((s) => (
+        <li key={s} className="flex items-center gap-1">
+          <svg width="12" height="12" aria-hidden="true">
+            <circle cx="6" cy="6" r="5" fill={COLORS[s]} />
+          </svg>
+          {s}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface Props {
   onBack: () => void;
 }
 
+const NAERMYND_TITLE = 'Nærmynd';
+
 export function NaermyndScreen({ onBack }: Props) {
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'flasks' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndFlasks onBack={onBack} />;
+  return (
+    <div className="mx-auto max-w-4xl">
+      <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+      <PredictionStep
+        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        question={PREDICTION.question}
+        options={PREDICTION.options}
+        outcome={PREDICTION.outcome}
+        explanation={PREDICTION.explanation}
+        onDone={() => setPredicted(true)}
+      >
+        <figure>
+          <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
+            {FLASKS.map((f) => (
+              <div key={f.id}>
+                <div
+                  className="text-center text-xs font-semibold sm:text-sm"
+                  style={{ color: TRACE[f.id] }}
+                >
+                  {f.title}
+                </div>
+                <Flask id={f.id} t={PREDICTION.time} offset={0} still />
+              </div>
+            ))}
+          </div>
+          <Legend className="mt-1 justify-center gap-x-3 text-xs text-warm-700" />
+          <figcaption className="mt-1 text-center text-xs text-warm-600">
+            {PREDICTION.caption}
+          </figcaption>
+        </figure>
+      </PredictionStep>
+    </div>
+  );
+}
+
+function NaermyndFlasks({ onBack }: Props) {
   const [still] = useState(prefersReducedMotion);
   const wide = useIsWide();
   const [t, setT] = useState(0);
@@ -344,7 +412,7 @@ export function NaermyndScreen({ onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-4xl lg:max-w-6xl">
-      <SectionBar title="Nærmynd" onBack={onBack} />
+      <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
         <h2 className="mb-3 text-lg font-bold text-warm-800 sm:text-xl phone:mb-2 phone:text-base">
           Tvær leiðir að sama jafnvægi
@@ -387,16 +455,7 @@ export function NaermyndScreen({ onBack }: Props) {
           {wide && qGraph}
         </div>
 
-        <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-warm-700">
-          {SPECIES.map((s) => (
-            <li key={s} className="flex items-center gap-1">
-              <svg width="12" height="12" aria-hidden="true">
-                <circle cx="6" cy="6" r="5" fill={COLORS[s]} />
-              </svg>
-              {s}
-            </li>
-          ))}
-        </ul>
+        <Legend className="mb-3 gap-x-4 gap-y-1 text-sm text-warm-700" />
 
         <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
           {/* At the end of the run "Spila" starts it again from the beginning. */}

@@ -44,6 +44,15 @@ being the first consumer.
 - **Capacity is shown, not defined**: the buffer takes 2,5 mL of either reagent, a dashed line on the
   curve marks it, and scene 4 drips past it.
 
+**It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
+Nærmynd): 1,5 mL of 1,0 M saltsýra is dripped into the buffer and pH only falls from 4,74 to 4,14,
+so what became of the H⁺? The options are that they are still free, that asetat took them and
+became ediksýra, and that ediksýra took them. The outcome draws the buffer glass before and after:
+10 CH₃COOH and 10 CH₃COO⁻ become 16 and 4, with no free H⁺. It is the shared `PredictionStep`,
+asked on every opening, never stored and never counted. `PREDICTION` in
+`data/naermynd-steps.tsx`; its numbers are the engine's. This game's App leaves focus to the
+screen it opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
+
 Tests: `naermynd.test.ts` (the chemistry) and `naermynd-screen.test.tsx` (every scene played, the
 slider, no decimal point on screen). Wording is drafted by Claude (`docs/REVIEW-QUEUE.md` C23).
 

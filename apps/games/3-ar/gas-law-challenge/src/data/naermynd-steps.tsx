@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
-import type { SceneKind } from '../engine/naermynd';
+import { formatDecimal } from '@shared/utils';
+
+import { MOL_PER_PARTICLE, N0, P0, T0, celsius, stateAt, type SceneKind } from '../engine/naermynd';
 
 /**
  * The scenes of this game's Nærmynd, as data (docs/particle-view-template.md).
@@ -15,6 +17,37 @@ export interface Step {
   equations: string[];
   body: ReactNode;
 }
+
+/** Twice the reading in °C: 27 °C becomes 54 °C, which is 327 K and far from twice 300 K. */
+const T_HEATED = T0 + celsius(T0);
+const before = stateAt('charles', T0);
+const heated = stateAt('charles', T_HEATED);
+const growth = (heated.V / before.V - 1) * 100;
+const degC = (t: number) => formatDecimal(celsius(t), 0);
+const kelvin = (t: number) => formatDecimal(t, 0);
+const litres = (v: number) => formatDecimal(v, 1);
+
+/**
+ * The one prediction Nærmynd opens on, before any scene (docs/game-ux-standard.md, Predict,
+ * then see): the gas under a free stimpill is heated until its reading in °C has doubled.
+ * The slip it is after is taking the volume to follow the Celsius number. Never counted and
+ * never kept; every number is the engine's.
+ */
+export const PREDICTION = {
+  setup: `Í strokknum er ${formatDecimal(N0, 2)} mól af gasi undir lausum stimpli. Lóðið á stimplinum heldur þrýstingnum í ${formatDecimal(P0, 2)} atm og rúmmálið er ${litres(before.V)} L. Gasið er hitað úr ${degC(T0)} °C í ${degC(T_HEATED)} °C, svo talan á hitamælinum tvöfaldast.`,
+  question: 'Hvað verður um rúmmálið?',
+  options: [
+    { id: 'tvofalt', label: 'Það tvöfaldast' },
+    { id: 'litid', label: `Það eykst um ${formatDecimal(growth, 0)} %` },
+    { id: 'eins', label: 'Það breytist ekki' },
+  ],
+  outcome: 'litid',
+  /** The two temperatures drawn, in K. */
+  from: T0,
+  to: T_HEATED,
+  caption: `Sami strokkur fyrir og eftir hitun. Hver hringur er ${formatDecimal(MOL_PER_PARTICLE, 3)} mól.`,
+  explanation: `Rúmmál gass við fastan þrýsting er í beinu hlutfalli við hitastigið í kelvinum, ekki í °C. Í kelvinum fór hitastigið úr ${kelvin(T0)} K í ${kelvin(T_HEATED)} K, sem er ${formatDecimal(growth, 0)} % hækkun, og rúmmálið jókst jafnmikið, úr ${litres(before.V)} L í ${litres(heated.V)} L. Til að tvöfalda rúmmálið þarf ${kelvin(2 * T0)} K. Senurnar á eftir sýna hvað sameindirnar gera, eitt lögmál í einu.`,
+};
 
 export const STEPS: Step[] = [
   {

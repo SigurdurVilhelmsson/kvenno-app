@@ -4502,6 +4502,95 @@ functions. Detail: each game's README, "Nærmynd".
   is a short scroll below (its lower edge 25 to 63 px under the screen's). The pictures are 153
   to 186 px tall there. The two-column prediction named under C52 would cure it in every game.
 
+### C55. A prediction before the Nærmynd of the six year-3 games (2026-12-23)
+
+The Nærmynd of `3-ar/ph-titration`, `3-ar/gas-law-challenge`, `3-ar/jafnvaegisfasti`,
+`3-ar/syrufastinn`, `3-ar/buffer-recipe-creator` and `3-ar/leysnijafnvaegi` now opens on one
+prediction, as the five of C52 and C54 do: the shared `PredictionStep`, then the scenes as before.
+So every Nærmynd on the platform has one. Each asks about the slip its scenes are after, and that
+slip is one of its options. All the Icelandic is Claude's draft. Each is `PREDICTION` in the game's
+`src/data/naermynd-steps.tsx` (Jafnvægisfastinn's in `src/data/naermynd-prediction.ts`), and every
+number in it comes from the game's own functions. Detail: each game's README, "Nærmynd". The year-3
+alignment thread agreed to it (C33).
+
+- [ ] **Read pH Títrun's prediction.** „Ediksýra, 25,0 mL af 0,100 M lausn, er títruð með 0,100 M
+      NaOH. Í jafngildispunktinum, eftir 25,00 mL, er mólfjöldi OH⁻ sem bætt hefur verið við jafn
+      mólfjölda ediksýrunnar í upphafi.“ „Hvert er pH lausnarinnar í jafngildispunktinum?“ The
+      options: „Undir 7“, „Nákvæmlega 7“, „Yfir 7“. The explanation: „Öll ediksýran hefur
+      hvarfast, en eftir er asetatjónin, CH₃COO⁻. Hún er samoka basi veikrar sýru og þar með
+      veikur basi: hún tekur róteind frá vatni og myndar OH⁻. Því er pH = 8,72, yfir 7. Væri sýran
+      sterk, til dæmis HCl, væri pH 7,00 í jafngildispunktinum. Senurnar á eftir sýna títrunina
+      frá byrjun.“ The outcome draws the flask at 25,00 mL.
+- [ ] **Read Gaslögmál's prediction.** „Í strokknum er 1,00 mól af gasi undir lausum stimpli.
+      Lóðið á stimplinum heldur þrýstingnum í 1,00 atm og rúmmálið er 24,6 L. Gasið er hitað úr
+      27 °C í 54 °C, svo talan á hitamælinum tvöfaldast.“ „Hvað verður um rúmmálið?“ The options:
+      „Það tvöfaldast“, „Það eykst um 9 %“, „Það breytist ekki“. The explanation: „Rúmmál gass við
+      fastan þrýsting er í beinu hlutfalli við hitastigið í kelvinum, ekki í °C. Í kelvinum fór
+      hitastigið úr 300 K í 327 K, sem er 9 % hækkun, og rúmmálið jókst jafnmikið, úr 24,6 L í
+      26,8 L. Til að tvöfalda rúmmálið þarf 600 K. Senurnar á eftir sýna hvað sameindirnar gera,
+      eitt lögmál í einu.“ The outcome draws the cylinder before and after.
+- [ ] **Read Jafnvægisfastinn's prediction.** „Í lokaða flösku við 800 °C eru aðeins sett
+      myndefni vatnsgashvarfsins, CO₂ og H₂, jafnmikið af hvoru: CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g).“
+      „Hvað er í flöskunni þegar jafnvægi hefur náðst?“ The options: „Aðeins CO₂ og H₂, eins og í
+      byrjun“, „Öll fjögur efnin“, „Aðeins CO og H₂O“. The explanation: „Hvarfið gengur líka til
+      vinstri: CO₂ og H₂ hvarfast og mynda CO og H₂O þar til Q = K = 0,64. Þá eru 11 CO, 11 H₂O,
+      9 CO₂ og 9 H₂ á myndinni, sama blanda og fæst þegar byrjað er á hvarfefnunum. Hvörfin hætta
+      ekki við jafnvægi: þau ganga jafnhratt í báðar áttir. Á næsta skjá sérðu leiðina þangað.“
+      The outcome draws both flasks at equilibrium, with the colours named under them.
+- [ ] **Read Sýrufastinn's prediction.** „Flússýra, HF, er veik sýra: í 1,0 M lausn hafa aðeins
+      2,6 % sameindanna klofnað í H⁺ og F⁻. Lausnin er þynnt tífalt með vatni, í 0,10 M.“ „Hve
+      stór hluti sameindanna hefur klofnað eftir þynninguna?“ The options: „Minni hluti en áður“,
+      „Sami hluti og áður, því Ka breytist ekki“, „Stærri hluti en áður“. The explanation: „Í
+      1,0 M lausninni hafa 2,6 % sameindanna klofnað en í 0,10 M lausninni 7,9 %: á myndinni 1 og
+      3 af 40. Því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar. Ka breytist ekki við
+      þynningu: hann lýsir sýrunni, en hlutinn sem klofnar fer eftir styrknum. Senurnar á eftir
+      sýna hvers vegna.“ The outcome draws the two glasses, 40 molecules in each.
+- [ ] **Read Stuðpúðasmíði's prediction.** „Í 50 mL af stuðpúða eru ediksýra, CH₃COOH, og
+      asetatjónir, CH₃COO⁻, jafnmikið af hvoru. 1,5 mL af 1,0 M saltsýru er dreypt í hann og pH
+      lækkar aðeins úr 4,74 í 4,14.“ „Hvað varð um H⁺ jónirnar úr saltsýrunni?“ The options: „Þær
+      eru enn lausar í lausninni“, „Asetatjónir tóku við þeim og urðu að ediksýru“, „Ediksýran
+      tók við þeim“. The explanation: „Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru
+      10 CH₃COOH og 10 CH₃COO⁻ á myndinni, eftir eru 16 og 4, og engin H⁺ er laus. pH fylgir
+      hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺:
+      sama saltsýra færir pH þar úr 7,00 í 1,54. Senurnar á eftir sýna þetta dropa fyrir dropa.“
+      The outcome draws the buffer before and after.
+- [ ] **Read Leysnijafnvægi's prediction.** „Eftir leysnireglunum er silfurklóríð, AgCl,
+      „óleysanlegt“. 50 mL af 1,0 × 10⁻⁵ M AgNO₃ er hellt saman við 50 mL af jafnsterkri
+      NaCl-lausn.“ „Fellur silfurklóríð út?“ The options: „Já, nær allt silfrið fellur út“, „Já,
+      en aðeins lítill hluti þess“, „Nei, ekkert fellur út“. The explanation: „Rúmmálið
+      tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = 5,0 × 10⁻⁶ M og Q = [Ag⁺][Cl⁻] =
+      2,5 × 10⁻¹¹. Það er minna en Ksp = 1,8 × 10⁻¹⁰, svo ekkert fellur út: allar jónirnar haldast
+      í lausn. „Óleysanlegt“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en
+      mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.“ The outcome draws the glass
+      after mixing, with no solid.
+- [ ] **Ruling: Gaslögmál's question turns on °C against kelvin.** The setup says the number on
+      the thermometer doubles, and „Það tvöfaldast“ is the slip. Say if that reads as a trick.
+- [ ] **Ruling: Leysnijafnvægi's answer is that nothing comes down**, against a rule the year-1
+      game Útfellingarhvörf teaches. The explanation says the rule's word is rough, not wrong.
+      Say if the question should name a mixture where some does come down instead.
+- [ ] **Ruling: the options stand in a fixed order**, as in C54. The right one is last in pH
+      Títrun, Sýrufastinn and Leysnijafnvægi and second in the other three.
+- [ ] **Ruling: each is asked on every opening** and stores nothing. The answer to the same
+      question in C52 settles all eleven.
+- [ ] **Ruling: the Nærmynd cards on the menus are unchanged**, as in C54.
+- [ ] **Hand check on a phone:** open each Nærmynd, predict and tap `Sjá hvað gerist`: the
+      picture, the verdict and `Áfram` should be on screen together, and `Áfram` should lead to
+      the first scene, with the scenes as they were.
+- [ ] **Hand check with a screen reader:** each outcome's drawing is read by its own label, focus
+      goes to the verdict after `Sjá hvað gerist`, and in pH Títrun, Stuðpúðasmíði and Gaslögmál
+      the screen opens with focus on the bar's title, `Nærmynd`.
+- **Focus on opening.** The Apps of pH Títrun, Stuðpúðasmíði and Gaslögmál leave focus to the
+  screen they open, so there the prediction's screen focuses the bar's title itself. pH Títrun's
+  `screen-anchoring.test.tsx` expected the scenes' `h2` on opening and now expects the bar's `h1`.
+- **Fit, measured in CI's font with a wrong prediction.** At 360 by 640, 390 by 664 and 375 by
+  548 the prompt and `Sjá hvað gerist` are on screen on arrival, and the picture, the verdict and
+  `Áfram` after the tap. At 1366 by 657 and 1440 by 789 nothing scrolls. The pictures with their
+  captions are 181 to 194 px tall on a phone.
+- **Known limit, a phone on its side.** At 740 by 340 the question and its button do not fit
+  together on arrival, and after the tap the picture and the verdict are on screen while `Áfram`
+  is a scroll below (its lower edge 65 to 106 px under the screen's). The two-column prediction
+  named under C52 would cure it in every game.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

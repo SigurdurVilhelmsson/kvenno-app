@@ -1,15 +1,17 @@
 /**
  * Nærmynd — the particles behind percent dissociation.
  *
- * Nothing is graded or stored. Three scenes show the same weak acid at three
- * concentrations and a weak acid beside a strong one; the fourth lets the
- * student pick any acid and concentration. Built on the shared particle view
- * (docs/particle-view-template.md), every number from `engine/naermynd.ts`.
+ * Nothing is graded or stored. The section opens on one prediction, what a
+ * tenfold dilution does to the share dissociated. Then three scenes show the
+ * same weak acid at three concentrations and a weak acid beside a strong one;
+ * the fourth lets the student pick any acid and concentration. Built on the
+ * shared particle view (docs/particle-view-template.md), every number from
+ * `engine/naermynd.ts`.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, SectionBar } from '@shared/components';
+import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
   ParticleBeaker,
   ParticleGlyph,
@@ -24,11 +26,12 @@ import {
   revealSpan,
   revealTop,
   useIsWide,
+  useScreenTop,
 } from '@shared/utils';
 
 import { CONCENTRATIONS, isAnswerable } from '../data/acids';
 import type { WeakAcid } from '../data/acids';
-import { STEPS, type GlassSpec } from '../data/naermynd-steps';
+import { PREDICTION, STEPS, type GlassSpec } from '../data/naermynd-steps';
 import { EXPLORABLE_ACIDS } from '../data/problems';
 import {
   UNITS,
@@ -51,7 +54,65 @@ interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+const NAERMYND_TITLE = 'Nærmynd';
+
+/**
+ * The section opens on one prediction and shows its scenes after it. Nothing of the prediction
+ * is kept: it is asked again each time the section opens.
+ */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  const text = glyphText(SCENE_ACID);
+  return (
+    <div className="mx-auto max-w-5xl">
+      <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+      <PredictionStep
+        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        question={PREDICTION.question}
+        options={PREDICTION.options}
+        outcome={PREDICTION.outcome}
+        explanation={PREDICTION.explanation}
+        onDone={() => setPredicted(true)}
+      >
+        <figure>
+          <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
+            {PREDICTION.glasses.map((c) => {
+              const counts = weakCounts(SCENE_ACID, c);
+              return (
+                <div key={c}>
+                  <div className="text-center text-sm font-semibold text-warm-700">
+                    {M(c)} {SCENE_ACID.formula}
+                  </div>
+                  <ParticleBeaker
+                    counts={counts}
+                    fill={1}
+                    drip={false}
+                    still
+                    dimSpectator
+                    label={`${M(c)} ${SCENE_ACID.formula}: ${counts.A} af ${UNITS} sameindum hafa klofnað, ${formatDecimal(fraction(SCENE_ACID, c) * 100, 1)} %.`}
+                    reagent={null}
+                    height={220}
+                    text={text}
+                  />
+                  <div className="text-center text-sm text-warm-700">
+                    {formatDecimal(fraction(SCENE_ACID, c) * 100, 1)} % klofnað
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <figcaption className="mt-1 text-center text-xs text-warm-600">
+            {PREDICTION.caption}
+          </figcaption>
+        </figure>
+      </PredictionStep>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [acid, setAcid] = useState<WeakAcid>(SCENE_ACID);
   const [c, setC] = useState(0.1);
@@ -112,7 +173,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   return (
     <div className="mx-auto max-w-5xl">
       <SectionBar
-        title="Nærmynd"
+        title={NAERMYND_TITLE}
         onBack={onBack}
         position={{ current: stepIndex + 1, total: TOTAL }}
       />

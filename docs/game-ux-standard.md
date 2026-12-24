@@ -294,12 +294,12 @@ scene. The numbered scene chips stay under the heading, in neutral grey. The row
 a grey `Fyrra skref` and the orange `Áfram`; on the last scene the orange button is `Til baka í
 valmynd`. Nothing in a Nærmynd is graded. A Nærmynd that is one view driven by a slider, with no
 scenes, has the bar without a position, and its play button is grey: `Spila`, and `Stöðva` while it
-runs (Jafnvægisfastinn). A Nærmynd may open on one prediction (`PredictionStep`) about what its
-view will show, with the misconception it targets among the options: it is asked on every opening,
-stored nowhere, and its `Áfram` leads to the first scene (Millisameindakraftar, Hvarfhraði, Oxun og
-afoxun, Útfellingarhvörf, Lausnir). The picture of what happened is the view's own drawing at the
-state asked about, at most about 190 px tall, so the sentence under it stays on a phone on its
-side.
+runs (Jafnvægisfastinn). A Nærmynd opens on one prediction (`PredictionStep`) about what its view
+will show, with the misconception it targets among the options: it is asked on every opening,
+stored nowhere, and its `Áfram` leads to the first scene. All eleven games with a Nærmynd have one
+since 2026-12-23. The picture of what happened is the view's own drawing at the state asked about,
+at most about 190 px tall, so the sentence under it stays on a phone on its side. Where a game's
+App leaves focus to the screen it opens, the prediction's screen focuses the bar's title itself.
 
 ### 3. Result
 

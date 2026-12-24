@@ -251,6 +251,14 @@ marked done and grades nothing.
   molecule ionises while a free H⁺ rejoins another F⁻ (`exchange` in the shared system), so the
   counts never change.
 
+**It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
+Nærmynd): flússýra at 1,0 M, where 2,6 % of the molecules have dissociated, is diluted tenfold, so
+what share has dissociated then? The options are a smaller share, the same share since Ka does not
+change, and a larger share. The outcome draws scene 1's first two glasses, 1 and 3 ions of 40. It
+is the shared `PredictionStep`, asked on every opening, never stored and never counted.
+`PREDICTION` in `data/naermynd-steps.tsx`; its numbers are the engine's (`docs/REVIEW-QUEUE.md`
+C55).
+
 Tests: `naermynd.test.ts` and `naermynd-screen.test.tsx`. Wording is drafted by Claude
 (`docs/REVIEW-QUEUE.md` C23).
 

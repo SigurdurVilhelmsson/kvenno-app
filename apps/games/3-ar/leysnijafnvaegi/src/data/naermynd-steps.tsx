@@ -10,9 +10,12 @@ import {
   CL_GONE_AT_RED,
   COMMON_CL,
   COMMON_FACTOR,
+  MIX_CONCENTRATIONS,
+  MIX_VOLUME_ML,
   S_COMMON,
   S_WATER,
   WATER_PER_ION,
+  mixAt,
 } from '../engine/naermynd';
 
 /**
@@ -43,6 +46,33 @@ export interface Step {
 
 const sci = (v: number) => formatScientific(v, 2);
 const millions = formatDecimal(WATER_PER_ION / 1e6, 1);
+
+/** The opening prediction's two solutions: the third of the mixing scene's four strengths. */
+const PREDICTION_C = MIX_CONCENTRATIONS[2];
+const PREDICTION_MIX = mixAt(PREDICTION_C);
+
+/**
+ * The one prediction Nærmynd opens on, before its scenes
+ * (docs/particle-view-template.md). Its slip is the first-year rule read as a law: a salt the
+ * solubility rules call insoluble comes down whenever its two ions meet. Asked on every
+ * opening, never counted, kept nowhere.
+ */
+export const PREDICTION = {
+  setup: `Eftir leysnireglunum er silfurklóríð, AgCl, „óleysanlegt“. ${MIX_VOLUME_ML} mL af ${sci(PREDICTION_C)} M AgNO₃ er hellt saman við ${MIX_VOLUME_ML} mL af jafnsterkri NaCl-lausn.`,
+  question: 'Fellur silfurklóríð út?',
+  options: [
+    { id: 'allt', label: 'Já, nær allt silfrið fellur út' },
+    { id: 'hluti', label: 'Já, en aðeins lítill hluti þess' },
+    { id: 'ekkert', label: 'Nei, ekkert fellur út' },
+  ],
+  outcome: 'ekkert',
+  /** The strength of both solutions before they are mixed, M. */
+  concentration: PREDICTION_C,
+  title: 'Eftir blöndun',
+  caption:
+    'Jónirnar eru ýktar: í raun eru þær allt of fáar til að teikna. Na⁺ og NO₃⁻ eru meðjónir.',
+  explanation: `Rúmmálið tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = ${sci(PREDICTION_MIX.diluted.cation)} M og Q = [Ag⁺][Cl⁻] = ${sci(PREDICTION_MIX.q)}. Það er minna en Ksp = ${sci(AGCL.ksp)}, svo ekkert fellur út: allar jónirnar haldast í lausn. „Óleysanlegt“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.`,
+};
 
 export const STEPS: Step[] = [
   {

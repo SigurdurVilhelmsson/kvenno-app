@@ -9778,14 +9778,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Nærmynd, the particle view (2026-11-14): its first scene, the scene with the NaOH
     // dissolving above the flask, the equivalence point and the slider.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — NaOH leysist upp',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', 'Áfram'] },
         { wait: 600 },
@@ -9794,7 +9795,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — jafngildispunktur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '6. Jafngildispunktur'] },
         { wait: 600 },
@@ -9803,7 +9804,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '8. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -10045,10 +10046,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — lögmál Boyles',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { fill: ['#gas-naermynd-control', '12'] },
         { wait: 400 },
       ],
@@ -10056,7 +10058,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — lögmál Charles og alkul',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { clickRole: ['button', '2. Lögmál Charles'] },
         { fill: ['#gas-naermynd-control', '600'] },
         { wait: 400 },
@@ -10065,7 +10067,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — lögmál Avogadros',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { clickRole: ['button', '4. Lögmál Avogadros'] },
         { fill: ['#gas-naermynd-control', '2'] },
         { wait: 400 },
@@ -10074,7 +10076,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — síðasta skref',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Áfram'] },
@@ -10599,14 +10601,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — jafnvægi',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { fill: ['input[type="range"]', '10'] },
         { wait: 600 },
@@ -11417,14 +11420,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     // Nærmynd: the three dilutions, strong against weak, and the explore scene.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — þynning',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — sterk og veik',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '3. Sterk sýra og veik'] },
         { wait: 600 },
@@ -11434,7 +11438,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', 'Áfram'] },
         { wait: 450 },
@@ -12001,14 +12005,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Nærmynd, a buffer beside water (2026-11-15): the two glasses, the buffer run out,
     // and the slider with NaOH chosen.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — tvö glös',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — stuðpúðinn þrýtur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '4. Stuðpúðinn þrýtur'] },
         { wait: 600 },
@@ -12018,7 +12023,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         ...Array.from({ length: 5 }, (): ScreenStep[] => [
           { clickRole: ['button', 'Áfram'] },
@@ -12464,14 +12469,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — mettuð lausn',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — blöndun',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '3. Tvær lausnir blandaðar'] },
         { wait: 600 },
@@ -12480,7 +12486,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — Mohr-títrun, rautt',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '4. Mohr-títrun'] },
         { fill: ['#mohr-ag', '-4.5'] },
@@ -12491,7 +12497,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — síðasta sena með Áfram',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', 'Áfram'] },
         WAIT_GUARD,
