@@ -132,7 +132,10 @@ export interface ParticleGroup {
 export interface ReactionConfig {
   /** Reactant type IDs */
   reactants: [string, string];
-  /** Product type IDs */
+  /**
+   * Product type IDs, one or two. One product takes the pair's place and momentum; two
+   * each take a reactant's (`reactionProducts` in `./reaction`).
+   */
   products: string[];
   /** Minimum energy required for reaction */
   activationEnergy?: number;

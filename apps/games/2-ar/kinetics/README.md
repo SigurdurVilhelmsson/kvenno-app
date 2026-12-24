@@ -121,6 +121,8 @@ longer shows literal `**Hugtak:**` (`__tests__/level1-feedback.test.tsx`).
 the catalysed Ea below the uncatalysed one, and names every slider (`__tests__/demos.test.tsx`).
 The collision demo's `Árekstrar/sek` counter changes every run, so it carries `data-live` and
 `scripts/desktop-compare.mjs` masks it; a new animated readout needs the same mark.
+The collision demo keeps its particles between renders and shows the AB a reaction makes; see
+_The collision demo_ below.
 
 **The language switcher was stripped on 2026-09-19.** The game had no `t()` call and no `i18n.ts`
 is left; `switcher-earns-its-place.test.ts` lists it among the stripped games and fails if the
@@ -329,6 +331,41 @@ so the green shading under the curve was a sliver at the hottest setting and not
   of collisions with enough energy, a few times smaller at the same setting. Both said
   `% sameinda` until now; the catalyst demo says `% árekstra hafa næga orku`.
 - Nothing here moves on every frame, so nothing new is marked `data-live`.
+
+## The collision demo (2026-12-24)
+
+Two older faults in `Árekstrarhermun`, found while reading the laptop comparison of the change
+above and fixed with it (PR #PR_TAIL_NUMBER). Neither came from that change.
+
+- **The particles started over about once a second.** `CollisionDemo.tsx` writes its particle
+  list in the JSX, so every render hands the shared `ParticleSimulation` a new array, and the
+  simulation spawned all thirty again whenever the array was a new one. The demo renders once a
+  second for `Árekstrar/sek`, and at every render of Stig 1. The simulation now compares the list
+  by what it says (`particlesKey` in `ParticleSimulation.tsx`), so a render leaves the particles
+  where they are. A new temperature or a new width still starts them over, as before.
+- **A reaction made two particles vanish.** `reaction.products` was never read: A and B were
+  removed and nothing was added, so the `AB` of the legend never appeared and the box slowly
+  emptied. `reactionProducts` (`ParticleSimulation/reaction.ts`) puts the product where the pair
+  met, with the pair's momentum; with two products each takes a reactant's place.
+- **`Hvörf` is the number of AB on screen**, read through `onParticleCountChange`. It was a tally
+  kept beside the simulation, which went on counting product that a restart had taken away.
+- Tests: `packages/shared/components/__tests__/particle-simulation.test.tsx` counts the random
+  draws of a spawn across renders (it fails against the old simulation, 270 draws for 90) and
+  holds `reactionProducts`; `__tests__/collision-demo.test.tsx` holds the reaction the demo poses
+  and where `Hvörf` comes from.
+- **Why the laptop comparison showed it.** `scripts/desktop-compare.mjs` seeds one random stream,
+  which the demo and the shuffle of Stig 1's options share. The restart drew 90 numbers about
+  every second, so the order of the options depended on timing, and `Stig 1 — niðurstaða` read
+  `1 af 6 rétt` in one run and `2 af 6 rétt` in the next. The demo now draws only when a
+  collision has enough energy.
+- The shared hook `useParticleSimulation` is used by no app and was left alone.
+
+**Still open (REVIEW-QUEUE C35): a reaction is rare on the demo's own scale.** A collision reacts
+when the pair's kinetic energy, in the simulation's units, reaches the number on the Ea slider,
+and seven times in ten then. Watched for a minute at each setting: two reactions at 500 K with
+Ea = 20, none at 350 K with Ea = 40 (where Stig 1 starts), none at 500 K with Ea = 80 and none at
+250 K with Ea = 20. So `Hvörf` stays at 0 unless the student pushes both sliders to the corner.
+The scale is the demo's design and was not changed here.
 
 **Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 1 said a collision must have the energy to
 `rjúfa tengsl`; a bond is `tengi`. Stig 2's bromate challenge holds [H⁺] fixed, and its

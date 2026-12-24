@@ -28,7 +28,10 @@ export function CollisionDemo({
   className = '',
   responsive = true,
 }: CollisionDemoProps) {
-  const [reactionCount, setReactionCount] = useState(0);
+  // `Hvörf` is the product on screen, not a tally kept beside it: the simulation starts
+  // over when the temperature or its size changes, and a tally of its own would then count
+  // reactions whose product is no longer there.
+  const [productCount, setProductCount] = useState(0);
   const [collisionRate, setCollisionRate] = useState(0);
   const collisionCountRef = useRef(0);
   const lastRateUpdateRef = useRef(Date.now());
@@ -93,13 +96,14 @@ export function CollisionDemo({
         products: ['AB'],
         activationEnergy: activationEnergy,
         probability: 0.7,
-        onReaction: () => {
-          setReactionCount((prev) => prev + 1);
-        },
       },
     ],
     [activationEnergy]
   );
+
+  const handleParticleCounts = useCallback((counts: Record<string, number>) => {
+    setProductCount(counts.AB ?? 0);
+  }, []);
 
   // Track collision frequency (collisions per second)
   const handleCollisionCount = useCallback((count: number) => {
@@ -134,7 +138,7 @@ export function CollisionDemo({
           <span className="text-yellow-400 whitespace-nowrap tabular-nums" data-live>
             Árekstrar/sek: <span className="inline-block w-[3ch] text-right">{collisionRate}</span>
           </span>
-          <span className="text-green-400 whitespace-nowrap">Hvörf: {reactionCount}</span>
+          <span className="text-green-400 whitespace-nowrap">Hvörf: {productCount}</span>
         </div>
       </div>
 
@@ -175,6 +179,7 @@ export function CollisionDemo({
           running={true}
           showLabels={showLabels}
           onCollisionCount={handleCollisionCount}
+          onParticleCountChange={handleParticleCounts}
           ariaLabel="Árekstrarhermun: agnir A og B hvarfast í myndefni AB þegar árekstur hefur næga orku (E ≥ Ea)"
         />
       </div>

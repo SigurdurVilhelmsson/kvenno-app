@@ -2769,6 +2769,18 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
       `× 10¹⁵` at 250 K and 80), which is the point the panel makes, but the wedge itself looks
       much the same at every setting. Say if a fixed magnification, with the wedge shrinking and growing, would teach
       more.
+- [ ] **The collision demo under Stig 1 almost never shows a reaction** (found 2026-12-24).
+      Until PR #PR_TAIL_NUMBER `Árekstrarhermun` started its thirty particles over about once a
+      second, and a collision that reacted removed A and B and made nothing, so `Hvörf` counted
+      particles that had vanished. Both are fixed: the particles stay, an AB appears where the
+      pair met and `Hvörf` is the number of AB on screen. What is left is the demo's scale. A
+      collision reacts when the pair's energy, in the simulation's own units, reaches the number
+      on the Ea slider. In a minute at each setting there were two reactions at 500 K with
+      Ea = 20 and none at 350 K with Ea = 40 (where Stig 1 starts), at 500 K with Ea = 80 or at
+      250 K with Ea = 20. Say whether the scale should be drawn again so that a student sees a
+      few reactions a minute at the starting setting, more when it is hotter and fewer with a
+      higher Ea, or whether the demo should only show collisions and leave reacting to the energy
+      panel beside it.
 - [x] **The practice Heildað hraðalögmál og Arrhenius now shows its best count on the menu.** It
       was recorded nowhere before. It still does not count toward the three levels.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
@@ -2780,6 +2792,10 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
 
 - [ ] Play one level and the practice on a phone and on a school laptop. In the browser checks
       every verdict and action row was on screen at 360 by 640 and at 1366 by 768.
+- [ ] In Stig 1, set 500 K and Ea = 20 and watch `Árekstrarhermun` for a minute or two
+      (PR #PR_TAIL_NUMBER): the particles should drift without jumping to new places, a green AB
+      should appear where an A and a B met and stay, and `Hvörf` should say how many AB there
+      are.
 
 **Rafeindabygging: wording to read**
 

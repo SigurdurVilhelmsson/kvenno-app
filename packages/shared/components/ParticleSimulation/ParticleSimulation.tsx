@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 
+import { reactionProducts } from './reaction';
 import type {
   ParticleSimulationProps,
   Particle,
@@ -72,6 +73,18 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
     runningRef.current = running;
   }, [running]);
   const [particleCounts, setParticleCounts] = useState<Record<string, number>>({});
+  // Ids for the particles a reaction makes; `r-` so none can equal a spawned `p-` id.
+  const productIdRef = useRef(0);
+
+  // The groups by what they say, not by which array they are. A caller that writes its
+  // list in the JSX hands over a new array at every render, and the simulation spawned its
+  // particles again for each one: kinetics' collision demo renders once a second for its
+  // collision rate alone, so its particles started over every second and nothing a
+  // reaction made could stay (found 2026-12-24). The set-up starting over is for a set-up
+  // that changed.
+  const particlesKey = JSON.stringify(initialParticles);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: by value, through the key
+  const particleGroups = useMemo(() => initialParticles, [particlesKey]);
 
   // Enhanced rendering defaults
   const enhanced: EnhancedRenderingConfig = useMemo(
@@ -110,7 +123,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
     const newParticles: Particle[] = [];
     let idCounter = 0;
 
-    initialParticles.forEach((group) => {
+    particleGroups.forEach((group) => {
       const type = typeMap.get(group.typeId);
       if (!type) return;
 
@@ -152,7 +165,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
     particlesRef.current = newParticles;
     updateParticleCounts();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: updateParticleCounts is called at init, not a reactive dep
-  }, [initialParticles, typeMap, temperature, width, height, getSpeedFromTemperature]);
+  }, [particleGroups, typeMap, temperature, width, height, getSpeedFromTemperature]);
 
   // Update particle counts
   const updateParticleCounts = useCallback(() => {
@@ -310,6 +323,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
       // Handle collisions
       if (physics.enableCollisions) {
         const toRemove = new Set<string>();
+        const toAdd: Particle[] = [];
         let frameCollisions = 0;
 
         for (let i = 0; i < particles.length; i++) {
@@ -328,6 +342,16 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
                 if (processReaction(p1, p2, reaction)) {
                   toRemove.add(p1.id);
                   toRemove.add(p2.id);
+                  toAdd.push(
+                    ...reactionProducts(
+                      p1,
+                      p2,
+                      reaction.products,
+                      typeMap,
+                      () => `r-${productIdRef.current++}`,
+                      !!enhanced.motionTrail
+                    )
+                  );
                   reacted = true;
                   break;
                 }
@@ -353,9 +377,9 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
 
         onCollisionCount?.(frameCollisions);
 
-        // Remove reacted particles
+        // The reactants go and what they made takes their place
         if (toRemove.size > 0) {
-          particlesRef.current = particles.filter((p) => !toRemove.has(p.id));
+          particlesRef.current = particles.filter((p) => !toRemove.has(p.id)).concat(toAdd);
           updateParticleCounts();
         }
       }
