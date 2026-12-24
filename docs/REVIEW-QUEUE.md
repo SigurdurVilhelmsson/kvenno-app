@@ -4161,6 +4161,28 @@ for this). Measured in a browser before and after at 360 by 640 and 1366 by 768.
       laptop, as its Stig 3's are, since the two levels share one screen. Say if either should go
       back.
 
+**Nærmynd on a laptop (2026-12-24): three choices and a hand check**
+
+Siggi reported on 24 December that pH Títrun's Nærmynd needed scrolling on his laptop and that the
+page jumped on `Áfram`. The three Year 2 views were measured at 1366 by 657 the same day:
+Oxun og afoxun hid the table of amounts under its beaker, Millisameindakraftar hid two of the four
+alcohols on step 3, and in all three `Áfram` stood up to 116 px higher or lower from one step to
+the next. Since PR #299 they follow the pattern the Year 3 views took in PR #295: each scene is as
+tall as the screen and stands at its top, with the step buttons at its foot. Measured from 1024 by
+600 to 1920 by 969 in both fonts; a phone is unchanged.
+
+- [ ] **Look once on the school laptop** at Nærmynd in Hvarfhraði, Oxun og afoxun and
+      Millisameindakraftar: make the prediction and step through the five scenes. Each scene
+      should be whole on screen, and `Áfram` should not move or move the page.
+- [ ] **The bar `Nærmynd`, the heading and the step chips are above the screen while a scene
+      shows.** The scene's own numbered heading (`2. Rafeindir flytjast`) says where the student
+      is, and scrolling up shows the rest. Say if the step chips should stay in sight.
+- [ ] **A short scene leaves white space above the buttons.** That is the price of buttons that
+      stay in one place; the drawings are as large as the screen allows.
+- [ ] **The scenes are wider than the prediction before them** (the card grows from 896 to
+      1152 px as the prediction is left), and Millisameindakraftar's four alcohols stand in one
+      row from 1280 px wide, two by two on a narrower laptop.
+
 ### C53. Lífræn nafnagift writes names by the class booklet's rules (2026-12-23)
 
 Siggi's ruling, 2026-12-23: "Use the IUPAC numbering and hyphen rules, and the Icelandic endings,

@@ -207,6 +207,23 @@ amounts sit left and the step's text and buttons right.
   masculine, where `-efni` was neuter. `ordabok.md` carries both and `governed-terms.test.ts`
   bans the `-efni` forms; `andoxunarefni` (an antioxidant) is a different word and passes.
 
+- **On a laptop each scene fills the screen and stays put (2026-12-24).** Siggi found pH Títrun's
+  Nærmynd needing a scroll on his laptop, with the page jumping on `Áfram`. Here the table of
+  amounts under the beaker was below the fold at 1366 by 657, `Áfram` touched the fold on step 4
+  and stood up to 80 px higher or lower from one step to the next.
+  It follows the pattern the Year 3 views took that day: the two columns are one grid marked
+  `data-scene`, at least as tall as the screen (`min-h-[min(calc(100dvh-1.5rem),40rem)]`), with
+  the step row at its foot (`mt-auto`). The scene is brought to the top of the screen as the
+  prediction is left and again on each step (`revealTop` with `always`, in `NaermyndScreen.tsx`),
+  so the bar, the heading and the step chips scroll off above it and focus goes to the step's
+  heading. The card is `max-w-6xl` on a laptop. A phone is unchanged.
+  `__tests__/naermynd-laptop.test.tsx` holds the structure and `e2e/naermynd-laptop.spec.ts`
+  measures the fit in a browser at 1366 by 657 and 1280 by 593, as for the Year 3 views.
+  The beaker is held to the screen's height (`[&>svg]:max-h-[max(10rem,calc(100dvh-21rem))]`), so
+  its key and the five amounts stay on screen under it. Measured in Chromium from 1024 by 600 to
+  1920 by 969, in the default font and in CI's: every scene whole, the page still and `Áfram` at
+  one place on all five steps.
+
 ## Kerspenna (2026-11-15)
 
 The `Æfing` card under the levels opens cell potentials and half-reactions in acid (year-2 audit,

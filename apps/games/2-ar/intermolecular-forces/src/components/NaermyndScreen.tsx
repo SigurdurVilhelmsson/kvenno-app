@@ -8,12 +8,13 @@
  * which is the point: evaporating and boiling separate molecules, they do not break them.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
+  isWide,
   revealTop,
   useArmedAfter,
   useIsWide,
@@ -128,6 +129,15 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   // it is asked again each time the section opens.
   const [predicted, setPredicted] = useState(false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  // On a laptop the scenes open with the scene itself at the top of the screen, where every
+  // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the scenes are painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
   const [stepIndex, setStepIndex] = useState(0);
   const [chosen, setChosen] = useState<Liquid['id']>('etanol');
   const stepTopRef = useRef<HTMLDivElement>(null);
@@ -142,22 +152,33 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       firstStep.current = false;
       return;
     }
-    revealTop(stepTopRef.current, { anyWidth: true });
+    // On a laptop the scene goes back to the top of the screen, where it opened, so a page
+    // the student has not scrolled does not move.
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
+    else revealTop(stepTopRef.current, { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
   }, [stepIndex]);
 
   const step = STEPS[stepIndex];
   const flasks: Liquid['id'][] = step.flasks ?? ['vatn', chosen];
-  // Beside the text on a laptop the flasks have half the width, so four of them stand two by
-  // two there.
+  // On a laptop the page is wider than elsewhere in the game, so the four alcohols stand in
+  // one row beside the text and the series reads from left to right. On a screen too narrow
+  // for that they stand two by two.
   const cols =
     flasks.length === 1
       ? 'max-w-56 grid-cols-1'
       : flasks.length === 2
         ? 'max-w-md grid-cols-2'
         : wide
-          ? 'max-w-md grid-cols-2'
+          ? 'grid-cols-2 xl:grid-cols-4'
           : 'max-w-3xl grid-cols-2 sm:grid-cols-4';
+  // A laptop holds each flask to the height the screen leaves it, so the whole scene stays on
+  // one screen on a short one: half of it each where four stand two by two.
+  const held = !wide
+    ? ''
+    : flasks.length > 2
+      ? '[&>svg]:max-h-[max(6rem,calc(50dvh-9rem))] xl:[&>svg]:max-h-[max(10rem,calc(100dvh-14rem))]'
+      : '[&>svg]:max-h-[max(10rem,calc(100dvh-14rem))]';
 
   const heading = (
     <div ref={stepTopRef} className="scroll-mt-4">
@@ -196,7 +217,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         {flasks.map((id) => {
           const l = liquid(id);
           return (
-            <figure key={id} className="rounded-xl border border-warm-200 p-2">
+            <figure key={id} className={`rounded-xl border border-warm-200 p-2 ${held}`}>
               <Flask id={id} boil={!!step.boil} />
               <figcaption aria-live="polite" className="mt-1 text-center text-sm text-warm-800">
                 <span className="font-semibold">{l.name}</span> {l.formula}
@@ -268,16 +289,21 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     );
   }
 
+  // On a laptop the page is as wide as every game's Nærmynd is there, wider than the rest of
+  // this game.
+  const pageWidth = wide ? 'max-w-6xl' : 'max-w-4xl';
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
-      <div className="mx-auto max-w-4xl">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3 [overflow-anchor:none]">
+      <div className={`mx-auto ${pageWidth}`}>
         <SectionBar
           title={NAERMYND_TITLE}
           onBack={onBack}
           position={{ current: stepIndex + 1, total: STEPS.length }}
         />
       </div>
-      <div className="mx-auto max-w-4xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
+      <div
+        className={`mx-auto ${pageWidth} rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3`}
+      >
         <h2 className="mb-3 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-lg">
           Gufa yfir vökva
         </h2>
@@ -306,17 +332,23 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        {/* On a laptop the flasks sit beside the step's text and its way on, so the drawing,
-            the reading and Áfram are on one screen at 1366 by 768. A phone keeps the order it
-            had: heading, picker, flasks, text, step row. */}
+        {/* A laptop: the whole scene on one screen, the flasks on the left and the step's
+            title, text and way on on the right. The scene is as tall as the screen (to a
+            limit), so the step buttons keep their place from scene to scene, and the screen
+            opens with the scene at its top (the layout effect above). A phone keeps the
+            order it had: heading, picker, flasks, text, step row. */}
         {wide ? (
-          <div className="grid grid-cols-2 items-start gap-6">
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-2 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+          >
             <div>{view}</div>
-            <div>
+            <div className="flex flex-col">
               {heading}
               {picker}
               {body}
-              {stepRow}
+              <div className="mt-auto">{stepRow}</div>
             </div>
           </div>
         ) : (
