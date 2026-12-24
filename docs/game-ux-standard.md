@@ -352,8 +352,9 @@ fields or options), the acts that lead to an item, the predictions and the item 
 before, the lines of the `Mæliblað` and when each is written, what to draw at each stage, and
 how a typed item is marked. The run supplies the bar, the acts, the sheet of facts beside a sum
 (`LabFacts`), the tools' row (`LabToolRow`), the practice loop, the predictions, asking again
-and the result, so three labs in two games read and behave as one: Magnesíumtilraunin and
-Blöðrutilraunin in `3-ar/gas-law-challenge` and Jafnvægistilraunin in `3-ar/equilibrium-shifter`.
+and the result, so four labs in three games read and behave as one: Magnesíumtilraunin and
+Blöðrutilraunin in `3-ar/gas-law-challenge`, Jafnvægistilraunin in `3-ar/equilibrium-shifter` and
+Ediksýrutilraunin in `3-ar/ph-titration`.
 `utils/labRun.ts` marks a typed number one way for all of them (`judgeTarget`: an entry it cannot
 read or one rounded too far is asked for again, a known slip is named, a comma a place off is
 named), and `utils/labNumbers.ts` rounds as on paper and adds up a molar mass from the class's
@@ -529,7 +530,7 @@ to the count.
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
-| `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3.              |
+| `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |
 

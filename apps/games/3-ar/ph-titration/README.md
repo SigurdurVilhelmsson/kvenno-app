@@ -14,6 +14,7 @@ cites `Kafli 14 — Efnafræði 2e`.
 three ways at once, then three levels, none gated, each opened from a card on the menu. Every
 screen is built from the shared parts of `docs/game-ux-standard.md` since 2026-12-22 (see _The
 shared design_ below): each level ends in the shared result screen and there is no closing screen.
+The last card, marked `Tilraun`, is the class's lab on this material (_Ediksýrutilraunin_ below).
 
 | Stig | Menu name              | What it asks                                                                                                                                                                          |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -213,6 +214,90 @@ pH readout and the curve move together. Nothing is graded or stored.
   outside its column. `naermynd-laptop.test.tsx` holds the structure and
   `e2e/naermynd-laptop.spec.ts` the fit at 1366 by 657 and 1280 by 593, for all six Year 3
   Nærmynd views. The five others follow this pattern; each README says what stands where.
+
+## Ediksýrutilraunin: the class lab Tilraun 4 (2026-12-24)
+
+The last card on the menu, marked `Tilraun`: the class lab _Títrun ediksýru með NaOH_ (Tilraun 4
+of EFNA3JL05). A group makes its own NaOH solution, titrates an ediksýra of unknown strength
+twice, first with a litvísir and then with a pH meter in the glass, draws the títrunarferill and
+reads the jafngildispunktur and pKₐ off it. The card stands last because the lab uses what the
+three levels teach. It is no level: finishing it completes none of the three, and it keeps its
+own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
+
+- **Twelve steps: eleven counted items and one prediction**, in the worksheet's order, ending
+  `N af 11 rétt`. The grams of NaOH for 250 mL of 0,10 M (1,00 g), the exact concentration from
+  what the balance showed (0,102 M), the NaOH used as the búretta's two readings give it
+  (21,35 mL), the acid's concentration by the litvísir (0,0871 M), which particles of the acid
+  are in the glass at pH 2,90, the jafngildispunktur read off the curve (21,25 mL), the
+  concentration by the pH meter (0,0867 M), how far the two methods are apart (0,5 %), where on
+  the curve `[CH₃COOH] = [CH₃COO⁻]`, the pH read there (4,74, so pKₐ) and why the glass is basic
+  at the jafngildispunktur. Before the second titration's curve is drawn the student predicts
+  where the pH stands after 16,0 mL (5,22: the flat stretch is a stuðpúði), and the prediction
+  is not counted. The worksheet's questions on why no litvísir is needed with a meter and on
+  the other litvísar stay on paper; the result screen says so.
+- **Nine acts in four labs**, each a `LabAction`: weighing the NaOH and filling the mæliflaska;
+  rinsing and filling the búretta, measuring the sample with a belgpípetta and titrating until
+  the pink stays; a new sample in a bikarglas with the pH meter in it; then 0,5 mL at a time
+  through the jump and 5 mL past it.
+- **Three quantities are invented** and stand in `READINGS` (`utils/ediksyrubekkur.ts`): the
+  acid on the shelf (0,0870 M), what the group weighed (1,02 g) and where the búretta stood
+  (0,50 mL). Everything else is worked out from them and from the worksheet's quantities, each
+  step from the steps before it as the Mæliblað prints them, so a worked answer can be followed
+  on a calculator from the record alone.
+- **Every pH is the game's own `calculateWeakStrongPH`**, with Kₐ from the shared Appendix D
+  table, so the lab's curve is the one Stig 2 and Nærmynd draw. The litvísir titration ends at
+  the first reading of the búretta, in its steps of 0,05 mL, at which the glass has reached the
+  pH where fenólftalín turns in the game's own `data/indicators.ts`. The pH meter's table has
+  the worksheet's steps: 1,0 mL at a time, 0,5 mL at a time once within 5 mL of the first
+  titration's end, to 5 mL past it. The meter has no error of its own, so the pKₐ read off the
+  curve lands on the table's 4,74.
+- **The two methods give two answers**, 0,0871 M and 0,0867 M, because the curve is read between
+  readings 0,5 mL apart while the búretta is read to 0,05 mL. The result screen says what the
+  shelf's acid was, and that is the only place the value is shown.
+- **The curve is drawn only as far as the group has measured.** Its axes are fixed (0 to 27 mL,
+  pH 0 to 14). The prediction shows it to 2 mL and, once seen, to 16 mL; the second titration
+  draws it to 16 and 22 mL; the questions after it show it whole. A dashed line marks 10,6 mL
+  for the pKₐ reading and 21,25 mL for the last question, and none for the question that asks
+  where the half-way point is. For the two read-off items a strip of the group's own readings
+  stands beside the curve on a laptop and under it on a phone (`ReadingStrip`). The drawings are
+  the lab's own (`EdiksyrubekkurViews.tsx`), smaller than Stig 2's apparatus so a step fits a
+  phone.
+- **Words.** The governed word with the worksheet's once: `að strikinu` (`að marki`),
+  `fenólftalín` (`fenólþalein`), `stuðpúði` (`buffersvæði`) and `samoka basi`
+  (`tilsvarandi basi`). `H⁺`, not `H₃O⁺`. A student reads `tilraun`; `bekkur` stays in file
+  names.
+- **Marking** is the shared `judgeTarget`. A typed value may be off by 2 % (the grams), 0,5 %
+  (the NaOH concentration), 0,2 % (either acid concentration, so the two methods are told apart)
+  or 5 % (the percentage, which is right over either concentration). An entry the screen cannot
+  read, or one rounded too far (`0,1` M, `21,4` mL, an acid concentration to two figures), is
+  asked for again with no try used. A known slip is named without the answer: mL used as litres,
+  mól for grams, the whole litre, the mass for the concentration, the other titration's volume,
+  a third figure lost to early rounding, a comma a place off. **A value read off the curve is
+  right anywhere between the two readings that bracket it** (21,0 to 21,5 mL; pH 4,69 to 4,77),
+  and the Mæliblað records the middle of the jump and the interpolated pH, which the later sums
+  use.
+- **The right option stands third, second and first** in the three choice items: the shared lab
+  run does not shuffle, so the data varies the place.
+- **The best run is saved with the game's progress** (`tilraunCorrect`, `tilraunTotal` in
+  `ph-titration-progress`). The card shows it, the menu's `Endurstilla` clears it, and the line
+  `N af 3 stigum lokið` counts levels only. Back from the lab, focus returns to the lab's own
+  card, where its result is, and not to the next level.
+- **The screen is the shared lab run.** `Ediksyrubekkur.tsx` builds a `LabRunConfig` and hands
+  it to `LabRun` from `@shared/components` with the props App gives it, spread, as
+  Jafnvægistilraunin in Hliðrun jafnvægis and Gaslögmál's two labs do. `data/ediksyrubekkur.ts`
+  holds every word and marking rule.
+- **Fit, measured in CI's font with wrong answers first:** at 360 by 640, 390 by 664 and 375 by
+  548 every state of the run has its task, its control, its verdict and its way on on screen
+  (tightest 8 px), and at 1366 by 657 too (22 px), where the group's readings stand beside the
+  curve. On a phone on its side the first item and the prediction need a scroll, so no loop
+  lists 740 by 340. The búretta is drawn 80 px wide on a phone: at 96 px the item on the
+  volume used was 8 px too tall for the room a keyboard leaves at 360 by 640.
+- **Tests:** `ediksyrubekkur.test.ts` (the numbers, worked a second way),
+  `ediksyrubekkur-run.test.ts` (the run's order, the wording's rules, the curve's stages, the
+  marking from both sides), `ediksyrubekkur-screen.test.tsx` (the run, the acts, the Mæliblað,
+  the curve at each step, focus, asking again, the prediction) and
+  `ediksyrubekkur-menu.test.tsx` (the card, the saved result, the reset, the levels left
+  alone). `playLab.tsx` holds the helpers the last two share.
 
 ## What matters before touching it
 

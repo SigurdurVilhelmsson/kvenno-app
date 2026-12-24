@@ -616,10 +616,13 @@ the bottle was there beforehand), both configurations of the shared lab run; on 
 in `3-ar/equilibrium-shifter`, Jafnvægistilraunin, the class's demonstration of one equilibrium
 shifted in five glasses, each glass predicted before it is seen;
 Vetnistilraunin in `1-ar/stilla-efnajofnur`, the class's lab on magnesíum in saltsýra, where
-nothing is measured and the two equations are balanced with the levels' own steppers; and
+nothing is measured and the two equations are balanced with the levels' own steppers;
 Frumefnatilraunin in `1-ar/lotukerfid`, the autumn's lab on nine elements in numbered glasses,
 each named by its cell in the levels' own periodic table, and five of them sorted by lustre and
-heft. The standard's table _Which games follow it_ says what each game holds.
+heft; and, on the lab run again, Ediksýrutilraunin in `3-ar/ph-titration`, the class's titration
+of ediksýra with a litvísir and then with a pH-mælir, where the jafngildispunktur and pKₐ are
+read off the group's own curve. The standard's table _Which games follow it_ says what each game
+holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
 

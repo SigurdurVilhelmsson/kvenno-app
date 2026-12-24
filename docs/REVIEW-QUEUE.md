@@ -7091,6 +7091,200 @@ Fourteen counted items and one prediction. Claude drafted every word.
   lab's block in `e2e/mobile-game-screens.ts` (thirteen screens, seven of them loops, last in
   the game's list).
 
+### C63. Ediksýrutilraunin: the class lab Tilraun 4 as a lab screen in pH Títrun (2026-12-24)
+
+The last card on the game's menu, marked `Tilraun`: the class's lab _Títrun ediksýru með NaOH_
+(Tilraun 4 of EFNA3JL05). The group makes 250 mL of about 0,10 M NaOH and works out its exact
+strength, titrates 25,00 mL of an ediksýrulausn of unknown strength with fenólftalín, titrates a
+second sample with a pH-mælir, and reads the jafngildispunktur and pKₐ off its own curve. Eleven
+graded items and one prediction, in the worksheet's order. Claude drafted every word.
+
+**Rulings**
+
+- [x] **The games' words, with the worksheet's named once each:** `að strikinu` (the sheet says
+      `að marki`), `fenólftalín` (`fenólþalein`), `stuðpúði` (`buffersvæði`) and `samoka basi`
+      (`tilsvarandi basi`). **Ruled 2026-12-23 (Siggi, decision cards): the games' word, the
+      worksheet's once, and the mark on a mæliflaska is `strikið` on every lab screen.** As
+      built. The búretta is read `af botni skálarinnar`, the worksheet's own word (C49).
+- [x] **`H⁺`, not `H₃O⁺`**, in every line a student reads (ruled 2026-11-14).
+- [ ] **The name `Ediksýrutilraunin`.** It follows Siggi's ruling on the lab screens' names
+      (2026-12-24, "Rename to -tilraunin") and was not on that card. `Títrunartilraunin` would
+      name the method and not the sample.
+- [ ] **A card of its own, last on the menu**, after Stig 3 and the line `Keðjur í títrun`,
+      since the lab uses all three levels: the curve's shape, the litvísir and the sums. Its
+      best run stands on its card (`N af 11 rétt`) and is not one of the three levels, so with
+      only the lab played the menu's line reads `Framvinda: 0 af 3 stigum lokið`, and
+      `Endurstilla` clears the lab's result with the levels'. Say if the lab should stand
+      elsewhere, or first.
+- [ ] **Three quantities are invented**, since the worksheet leaves them to the day: the
+      ediksýra on the shelf is 0,0870 M, the balance shows 1,02 g of NaOH where 1,00 g is
+      aimed at, and the búretta stands at 0,50 mL when the titration starts. Say what strength
+      the class's ediksýra usually has, and whether the screen should ever draw other numbers.
+- [ ] **Every pH on the screen is the game's own model** (`calculateWeakStrongPH`, which draws
+      the levels' curves too), with no error added for the meter. So the group's table is
+      smoother than a real one, and the pH read at the hálfjafngildispunktur lands on the
+      table's pKₐ, 4,74. Say if the meter should read a little off, so that the class's own
+      value differs from the table's.
+- [ ] **Where the litvísir turns.** The endpoint is the first 0,05 mL at which the model's pH
+      has passed 8,3, where the game's data starts fenólftalín's range. That is 21,35 mL used
+      and pH 9,8 in the flask, against 21,25 mL read off the curve. So the two methods give
+      0,0871 M and 0,0867 M, 0,5 % apart, and both within half a percent of the shelf's value.
+- [ ] **The group's table**: 1,0 mL at a time to 16,0 mL, then 0,5 mL at a time to 26,5 mL, as
+      the worksheet says (0,5 mL from 5 mL before the first endpoint, and 5 mL past it). The
+      student does two acts for it and does not type the readings.
+- [ ] **A value read off the curve is right anywhere between the two readings that bracket
+      it**: 21,0 to 21,5 mL for the jafngildispunktur, 4,69 to 4,77 for the pH at 10,6 mL
+      (`4,7` too). The Mæliblað then records the middle of the steepest stretch, 21,25 mL, and
+      the steps after it say so and work from that number.
+- [ ] **The curve is drawn only as far as the group has measured**: to 2 mL when the prediction
+      is asked, to 16 mL when it is shown, to 22 mL after the first act of the fine steps and
+      whole after the second. A dashed line stands at 10,6 mL where the pH is read
+      and at 21,25 mL on the last item; none is drawn where the student is asked where the
+      hálfjafngildispunktur is. Beside the curve stand the rows of the group's table around the
+      value to be read.
+- [ ] **Tolerances.** The mass may be 2 % off and the NaOH's strength 0,5 %. Both ediksýra
+      strengths must be right in the third figure (0,2 %), since the two methods differ only
+      there: `0,087` is asked for again with no try used, and `0,0870` is marked wrong with a
+      line on the third figure. The percentage counts over either strength (`0,46` and `0,5`).
+- [ ] **The prediction is not counted**, as on every lab screen: where the pH stands after
+      16,0 mL, with the options `Undir 6`, `Á milli 6 og 8` and `Yfir 8`.
+- [ ] **What stays on paper.** The worksheet's questions on why no litvísir is needed with a
+      pH-mælir, and on the particles between the points and after the jafngildispunktur (its
+      point D), are not asked; the result screen names them. Points A, B and C are named in the
+      worked answers. The Excel graph is the screen's own curve. Say if one of them should be an
+      item.
+- [ ] **The result screen gives the shelf's strength**, 0,0870 M, which the class never learns
+      on the day, so that the student sees how near each method came.
+- [ ] **The screen has its own small drawings** (mæliflaska, búretta over a keiluflaska,
+      bikarglas with the pH-mælir, the curve) and not Stig 2's apparatus, which is built for a
+      titration the student steers drop by drop.
+- [ ] **The right option stands third, second and first** in the three choices, since the lab
+      run does not shuffle.
+- [ ] **Back from the lab, focus goes to the lab's own card**, where the menu otherwise sends
+      it to the next unfinished level.
+- **As on the other lab screens:** the menu shows the best run, an entry the screen cannot read
+  or one rounded too far to mark is asked for again with no try used, a first wrong verdict
+  names the slip and never prints the answer, and the open question of the mark `Tilraun`
+  beside a name that ends in -tilraunin is C29's.
+
+**Wording to read**
+
+- [ ] **The card's subtitle** `Verkleg æfing: Títrun ediksýru með NaOH` and its description,
+      `Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum.`
+- [ ] **The four task lines of the acts**, such as
+      `Búðu til NaOH-lausnina: vigtaðu NaOH á plastbakka, leystu það upp í 250 mL mæliflösku og fylltu að strikinu (á verkseðlinum: að marki) með afjónuðu vatni.`
+      and
+      `Nú nálgast rúmmálið úr fyrri títruninni. Bættu við 0,5 mL í einu og haltu síðan áfram 5 mL fram yfir jafngildispunktinn.`;
+      **the nine acts:** `Vigta NaOH á plastbakka`, `Leysa NaOH upp og fylla að strikinu`,
+      `Skola og fylla búrettuna`, `Mæla sýruna með belgpípettu`,
+      `Títra þar til liturinn helst`, `Mæla nýtt sýni í bikarglas`,
+      `Setja pH-mælinn í lausnina`, `Bæta við 0,5 mL í einu` and
+      `Títra 5 mL fram yfir stökkið`; and the line the screen says after each, such as
+      `Vogin sýnir 1,02 g af NaOH. Það er ekki nákvæmlega 1,00 g.`,
+      `Búrettan er skoluð með NaOH-lausninni og fyllt. Lesið er af botni skálarinnar á vökvanum: 0,50 mL.`,
+      `Bleikur litur helst í lausninni þótt flöskunni sé snúið. Búrettan sýnir 21,85 mL.` and
+      `Á einum stað tekur pH stökk. Eftir það hækkar það hægt á ný.`
+- [ ] **The lines of the Mæliblað:** `NaOH sem þarf (g)`, `NaOH vigtað (g)`,
+      `Nákvæmur styrkur NaOH (M)`, `Búretta í upphafi (mL)`, `Búretta í lokin (mL)`,
+      `Notað NaOH (mL)`, `[CH₃COOH] með litvísi (M)`, `pH við 0 mL af NaOH`,
+      `Jafngildispunktur af ferli (mL)`, `[CH₃COOH] með pH-mæli (M)`,
+      `Frávik milli aðferða (%)` and `pKₐ af ferli`.
+- [ ] **The eleven task lines**, such as
+      `Í tilraunina þarf 250 mL af 0,10 M NaOH-lausn. Hve mörg grömm af NaOH þarf að vigta?`,
+      `Bleiki liturinn hélst þegar búrettan sýndi 21,85 mL. Hún byrjaði í 0,50 mL. Hve mikið af NaOH-lausninni var notað?`,
+      `pH-mælirinn sýnir 2,90 áður en nokkru NaOH er bætt við. Hvaða agnir úr sýrunni eru í lausninni?`,
+      `Lestu af ferlinum og töflunni: við hvaða rúmmál af NaOH er jafngildispunkturinn?`,
+      `Aðferðirnar tvær gáfu 0,0871 M og 0,0867 M. Hve miklu munar á þeim, í prósentum af styrknum?`,
+      `Hvar á ferlinum er jafn mikið af CH₃COOH og CH₃COO⁻ í lausninni?` and
+      `Mitt í stökkinu er pH um 8,6, ekki 7. Hvers vegna er lausnin basísk í jafngildispunktinum?`,
+      and the field labels `Massi NaOH`, `Styrkur NaOH`, `Notað NaOH`, `[CH₃COOH]`,
+      `Rúmmál NaOH`, `Frávik` and `pH við 10,6 mL`.
+- [ ] **The options** of the three choices, such as
+      `Mest CH₃COOH sameindir og svolítið af H⁺ og CH₃COO⁻`,
+      `Þegar helmingurinn af NaOH að jafngildispunkti er kominn í`,
+      `Asetatjónin, CH₃COO⁻, er veikur basi og tekur H⁺ frá vatni` and
+      `NaOH er sterkur basi, svo svolítið af því er eftir í lausninni`, and the line each wrong
+      one gets, such as
+      `Ef hver einasta sameind hefði gefið frá sér H⁺ væri pH um 1,1. Mælirinn sýnir 2,90.`,
+      `Í jafngildispunktinum hefur NaOH hvarfast við alla sýruna. Hve mikið er þá eftir af CH₃COOH?`
+      and the one that begins `Í seinni títruninni var enginn litvísir í lausninni`.
+- [ ] **The prediction:** its set-up,
+      `NaOH er bætt við, 1,0 mL í einu. Fyrsti millilítrinn færir pH úr 2,90 í 3,47 og sá næsti í 3,77.`,
+      its question, `Hvar spáir þú að pH verði þegar 16,0 mL eru komnir í?`, what is seen,
+      `Eftir 16,0 mL sýnir mælirinn 5,22. Ferillinn er nærri flatur.`, and its explanation,
+      which names the worksheet's word once and ends
+      `Þetta er kafli B á ferlinum á verkseðlinum.`
+- [ ] **The hints for a typed slip**, about twenty, such as
+      `Þetta er massinn í heilum lítra. Lausnin er 250 mL.`,
+      `Þetta er massinn á voginni. Hér er spurt um mólstyrk lausnarinnar.`,
+      `Þetta er aflesturinn í lokin. Búrettan stóð ekki í 0,00 mL þegar títrunin hófst.`,
+      `Þú notaðir 0,10 M. Nákvæmur styrkur NaOH-lausnarinnar er á mæliblaðinu.`,
+      `Þú deildir með rúmmáli NaOH-lausnarinnar. Í hvaða rúmmáli voru mólin af sýrunni?`,
+      `Þetta er styrkurinn úr fyrri títruninni. Notaðu rúmmálið sem var lesið af ferlinum.`,
+      `Þetta lítur út eins og pH-gildi. Hér er spurt um rúmmálið á lárétta ásnum.`,
+      `Þetta er rúmmálið. Hér er spurt um pH-gildið á lóðrétta ásnum við það rúmmál.` and
+      `Þetta er hlutfallið sem tugabrot. Prósent eru hundraðshlutar.`; the line on the third
+      figure,
+      `Þetta er nærri lagi, en þriðji markverði stafurinn er ekki réttur. Reiknaðu með öllum stöfunum og námundaðu aðeins í lokin.`;
+      and the lines for an answer that fits none of them, such as
+      `Jafngildispunkturinn er þar sem ferillinn er brattastur. Finndu þær tvær mælingar í röð þar sem pH hækkar mest.`
+- [ ] **Asking again:** the lines are Blöðrutilraunin's (C58), with what follows
+      `Þetta er of gróft námundað til að meta það.` for each field here, such as
+      `Búrettan er lesin með tveimur aukastöfum.` and
+      `Aðferðirnar tvær eru bornar saman á eftir, svo skráðu styrkinn með þremur markverðum stöfum.`
+- [ ] **The eleven worked answers**, above all the first, which ends
+      `Sjaldnast tekst að vigta nákvæmlega þann massa, og þess vegna er styrkurinn næst reiknaður út frá því sem vogin sýnir.`,
+      the one on the particles at the start, which ends
+      `Þetta er punktur A á ferlinum á verkseðlinum.`, the one on the percentage, which ends
+      `svo jafngildispunkturinn af ferlinum er óvissari.`, the one on the pH at 10,6 mL, which
+      ends `og taflan yfir sýrufasta gefur sama gildi.`, and the last, which names the
+      worksheet's `tilsvarandi basi` once and writes the asetatjón's reaction with water.
+- [ ] **The captions:** `Gögn` on the sheets of facts, with rows such as `Mæliflaska`,
+      `Styrkur sem stefnt er að`, `NaOH á voginni`, `NaOH-lausnin`, `Sýnið`, `Með litvísi` and
+      `Með pH-mæli`; `Úr töflu hópsins` over the rows beside the curve; and the chart's axes,
+      `mL af NaOH` and `pH`.
+- [ ] **The drawings' labels**, read out by a screen reader, such as
+      `Tóm 250 mL mæliflaska.`,
+      `Búrettan er full af NaOH-lausn og sýnir 0,50 mL. Keiluflaskan undir henni er tóm.`,
+      `Bikarglas með litlausri lausn. pH-mælirinn í henni sýnir 2,90.` and the curve's, which
+      begins `Títrunarferill: pH á lóðrétta ásnum og mL af NaOH á þeim lárétta.` and says how
+      far the readings reach.
+- [ ] **The result:** `Spáin telst ekki með.`, the line that begins
+      `Ediksýrulausnin á hillunni var 0,0870 M.` and the one that begins
+      `Á verkseðlinum er líka spurt hvers vegna ekki þarf litvísi þegar pH-mælir er notaður`.
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task, the
+      field or options, `Athuga`, the verdict and the way on should be on screen without a
+      scroll, each act should leave the drawing and the next act on screen, and the curve's
+      axis numbers and the rows beside it should be readable.
+- [ ] **With a screen reader:** each drawing is read by its label at each stage, the curve by
+      how far it reaches, each act's line is announced, and focus goes to the verdict after
+      `Athuga` and to the prediction's result after `Sjá hvað gerist`.
+- [ ] **With the page zoomed to 200 % on a laptop:** the curve, its dashed line and the pink of
+      the turned litvísir can still be told from their backgrounds, and the Mæliblað's twelve
+      lines stay readable. The game has no `Aðgengisval` of its own.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664 and 375 by
+  548 each of the run's 57 states has its task, its control, its verdict and its way on on
+  screen with no scroll by hand, the tightest 8 px inside. At 1366 by 657 the same holds, the
+  tightest 22 px inside; the group's readings stand beside the curve there, so that the verdict
+  fits under it.
+- **Known limit.** On a phone on its side, 740 by 340, the first item arrives with `Athuga`
+  30 px under the screen, and the prediction arrives with `Sjá hvað gerist` 173 px under and
+  shows `Áfram` 52 px under. During three acts `Athuga`, which waits for the act, is 4 to
+  24 px under while the act's own button is on screen. No loop lists that size. The check
+  that a phone on its side stays usable passes on every loop.
+- **One trap met.** With the búretta drawn 96 px wide on a phone, the item on the volume used
+  measured 360 px from its task to its field at 360 by 640, over the 352 px a keyboard leaves.
+  The drawing is 80 px wide on a phone, and nothing on it is text.
+- **Tests:** `ediksyrubekkur.test.ts` (24), `ediksyrubekkur-run.test.ts` (46),
+  `ediksyrubekkur-screen.test.tsx` (25), `ediksyrubekkur-menu.test.tsx` (8) and the lab's
+  block in `e2e/mobile-game-screens.ts` (twenty-six screens, twelve of them loops, last in
+  the game's list). The prediction's loop names its question by `signature`, since the curve's
+  axis numbers are drawn text.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

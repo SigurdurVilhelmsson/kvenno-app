@@ -1751,6 +1751,47 @@ const FRUM_ROW: LoopCheck = {
   // fifth row as the item opens, and on screen once that row has its box.
   scrollsToAction: 1,
 };
+/**
+ * Ediksýrutilraunin (`3-ar/ph-titration`, 2026-12-24): the screen for the class lab Tilraun 4,
+ * Títrun ediksýru með NaOH. It is the shared lab run, so its paths use Lausnatilraunin's
+ * helpers and the sister lab's prediction steps. The acts at the balance, the búretta and the
+ * pH meter are lab actions, held as paths; the eleven graded items and the prediction are
+ * loops. An entry the screen cannot mark is asked for again and uses no try, so the loops type
+ * values it marks wrong: a known slip each. The right option stands third, second and first
+ * in the three choices, so the first is a wrong one but for the last item.
+ */
+const EDIK_OPEN: ScreenStep[] = [{ css: '[data-level-card="tilraun"]' }, { wait: 400 }];
+const EDIK_GRAMS = 'Massi NaOH';
+const EDIK_BASE = 'Styrkur NaOH';
+const EDIK_USED = 'Notað NaOH';
+const EDIK_ACID = '[CH₃COOH]';
+const EDIK_VOLUME = 'Rúmmál NaOH';
+const EDIK_APART = 'Frávik';
+const EDIK_PH = 'pH við 10,6 mL';
+/** The NaOH solution: the mass, two acts at the balance and the flask, its exact strength. */
+const EDIK_TO_WEIGH = [...EDIK_OPEN, ...lausnType(EDIK_GRAMS, '1,00')];
+const EDIK_TO_BASE = lausnActs(EDIK_TO_WEIGH, 2);
+/** The titration with the litvísir: three acts, the volume used, the acid's strength. */
+const EDIK_TO_BURETTE = [...EDIK_TO_BASE, ...lausnType(EDIK_BASE, '0,102')];
+const EDIK_TO_USED = lausnActs(EDIK_TO_BURETTE, 3);
+const EDIK_TO_ACID = [...EDIK_TO_USED, ...lausnType(EDIK_USED, '21,35')];
+/** The pH meter: a new sample in two acts, what is in the glass, and the prediction. */
+const EDIK_TO_METER = [...EDIK_TO_ACID, ...lausnType(EDIK_ACID, '0,0871')];
+const EDIK_TO_START = lausnActs(EDIK_TO_METER, 2);
+const EDIK_TO_PREDICTION = [...EDIK_TO_START, ...LAUSN_PICK];
+/** The curve: two acts through the jump, then what is read off it and worked out from it. */
+const EDIK_TO_JUMP = [...EDIK_TO_PREDICTION, ...JAFN_PREDICT];
+const EDIK_TO_EQUIVALENCE = lausnActs(EDIK_TO_JUMP, 2);
+const EDIK_TO_SECOND = [...EDIK_TO_EQUIVALENCE, ...lausnType(EDIK_VOLUME, '21,25')];
+const EDIK_TO_APART = [...EDIK_TO_SECOND, ...lausnType(EDIK_ACID, '0,0867')];
+const EDIK_TO_HALF = [...EDIK_TO_APART, ...lausnType(EDIK_APART, '0,5')];
+const EDIK_TO_PKA = [...EDIK_TO_HALF, ...LAUSN_PICK];
+const EDIK_TO_BASIC = [...EDIK_TO_PKA, ...lausnType(EDIK_PH, '4,74')];
+/** A typed item with no sheet of data: what it is worked out from stands in `beside`. */
+const edikTyped = (label: string, wrong: string, beside: string): LoopCheck => ({
+  ...lausnTyped(label, wrong),
+  together: [[{ css: beside }, { css: lausnField(label) }]],
+});
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -11568,6 +11609,165 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { fill: ['#ph-titration-l3-answer', '998'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
+      ],
+    },
+    // Ediksýrutilraunin, the class lab Tilraun 4: last on the menu, and last in this list.
+    {
+      name: 'Ediksýrutilraunin — massi NaOH',
+      steps: [...EDIK_OPEN, SETTLE],
+      // The mól typed where grams are asked for.
+      loop: lausnTyped(EDIK_GRAMS, '0,025'),
+    },
+    {
+      name: 'Ediksýrutilraunin — massinn, tala sem ekki verður lesin',
+      steps: [
+        ...EDIK_OPEN,
+        { fill: [lausnField(EDIK_GRAMS), 'eitt gramm'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — massinn, svarið eftir aðra tilraun',
+      steps: [
+        ...EDIK_OPEN,
+        { fill: [lausnField(EDIK_GRAMS), '0,025'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — vogin og mæliflaskan',
+      steps: [...EDIK_TO_WEIGH, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — NaOH vigtað',
+      steps: [...lausnActs(EDIK_TO_WEIGH, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — nákvæmur styrkur NaOH',
+      steps: [...EDIK_TO_BASE, SETTLE],
+      // The mass on the balance typed as the strength.
+      loop: lausnTyped(EDIK_BASE, '1,02'),
+    },
+    {
+      name: 'Ediksýrutilraunin — styrkurinn, of gróft námundað',
+      steps: [
+        ...EDIK_TO_BASE,
+        { fill: [lausnField(EDIK_BASE), '0,1'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — búrettan tóm',
+      steps: [...EDIK_TO_BURETTE, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — búrettan fyllt',
+      steps: [...lausnActs(EDIK_TO_BURETTE, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — sýnið í keiluflöskunni',
+      steps: [...lausnActs(EDIK_TO_BURETTE, 2), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — notað NaOH',
+      steps: [...EDIK_TO_USED, SETTLE],
+      // The last reading typed as the volume used. Both readings stand in the question.
+      loop: edikTyped(EDIK_USED, '21,85', '[data-item-start]'),
+    },
+    {
+      name: 'Ediksýrutilraunin — styrkur sýrunnar með litvísi',
+      steps: [...EDIK_TO_ACID, SETTLE],
+      // The mól divided by the volume of NaOH.
+      loop: lausnTyped(EDIK_ACID, '0,119'),
+    },
+    {
+      name: 'Ediksýrutilraunin — tómt bikarglas og pH-mælir',
+      steps: [...EDIK_TO_METER, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — nýtt sýni í bikarglasi',
+      steps: [...lausnActs(EDIK_TO_METER, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — agnirnar í upphafi',
+      steps: [...EDIK_TO_START, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Ediksýrutilraunin — spá um ferilinn',
+      steps: [...EDIK_TO_PREDICTION, SETTLE],
+      // The curve's axis labels are text in the drawing above the question, so the
+      // question's own sentence is what names the item.
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Ediksýrutilraunin — spáin sýnd',
+      steps: [
+        ...EDIK_TO_PREDICTION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — ferillinn að 16 mL',
+      steps: [...EDIK_TO_JUMP, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — stökkið mælt',
+      steps: [...lausnActs(EDIK_TO_JUMP, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — jafngildispunktur lesinn af ferlinum',
+      steps: [...EDIK_TO_EQUIVALENCE, SETTLE],
+      // A volume on the flat stretch. The group's readings stand with the field.
+      loop: edikTyped(EDIK_VOLUME, '20,0', '[data-reading-strip]'),
+    },
+    {
+      name: 'Ediksýrutilraunin — styrkur sýrunnar með pH-mæli',
+      steps: [...EDIK_TO_SECOND, SETTLE],
+      // The first titration's answer typed again.
+      loop: lausnTyped(EDIK_ACID, '0,0871'),
+    },
+    {
+      name: 'Ediksýrutilraunin — frávik milli aðferða',
+      steps: [...EDIK_TO_APART, SETTLE],
+      // The share typed as a fraction.
+      loop: lausnTyped(EDIK_APART, '0,005'),
+    },
+    {
+      name: 'Ediksýrutilraunin — hálfjafngildispunkturinn',
+      steps: [...EDIK_TO_HALF, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Ediksýrutilraunin — pH lesið í hálfjafngildispunkti',
+      steps: [...EDIK_TO_PKA, SETTLE],
+      // The volume typed where the pH is asked for.
+      loop: edikTyped(EDIK_PH, '10,6', '[data-reading-strip]'),
+    },
+    {
+      name: 'Ediksýrutilraunin — basísk í jafngildispunkti',
+      steps: [...EDIK_TO_BASIC, SETTLE],
+      // The last item, and the first option is the right one here: the loop picks the second.
+      loop: lausnChoice(true, 2),
+    },
+    {
+      name: 'Ediksýrutilraunin — niðurstaða',
+      steps: [
+        ...EDIK_TO_BASIC,
+        { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
   ],
