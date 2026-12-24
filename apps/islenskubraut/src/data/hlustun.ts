@@ -2785,6 +2785,43 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'Það heyrist ___ í því.',
+    file: 'dedf8b3679aef853.mp3',
+    v: '08d3704b064c',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A1',
+        where: 'rammi',
+      },
+      {
+        category: 'farartaeki',
+        level: 'A1',
+        where: 'rammi',
+      },
+    ],
+    say: 'Það heyrist … í því.',
+    heard: 'það heyrist í því',
+    score: 0,
+  },
+  {
+    text: 'Það ___.',
+    file: '8336c35da9319b0d.mp3',
+    v: '2f4ee69caf41',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A1',
+        where: 'rammi',
+      },
+    ],
+    say: 'Það ….',
+    heard: 'það',
+    score: 0,
+  },
+  {
     text: 'Þetta er ___ sem býr ___.',
     file: 'd04464aff25f9302.mp3',
     v: 'd768bfd15620',
@@ -2831,6 +2868,32 @@ export const hlustun: HlustunClip[] = [
     say: 'Það étur ….',
     heard: 'það etur',
     score: 0.125,
+  },
+  {
+    text: 'Það er ___ viðkomu.',
+    file: 'b956e1512e4948d7.mp3',
+    v: '5a20cc486637',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A2',
+        where: 'rammi',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'rammi',
+      },
+      {
+        category: 'klaednadur',
+        level: 'A2',
+        where: 'rammi',
+      },
+    ],
+    say: 'Það er … viðkomu.',
+    heard: 'það er viðkomu',
+    score: 0,
   },
   {
     text: 'Maður finnur það ___.',
@@ -2945,6 +3008,22 @@ export const hlustun: HlustunClip[] = [
     ],
     say: 'Það er … að snerta vegna þess að ….',
     heard: 'það er að snerta vegna þess að',
+    score: 0,
+  },
+  {
+    text: 'Það sést oftast ___ vegna þess að ___.',
+    file: '2c81a573dc0c6bcc.mp3',
+    v: '6961c6d8b2ea',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'B1',
+        where: 'rammi',
+      },
+    ],
+    say: 'Það sést oftast … vegna þess að ….',
+    heard: 'það sést oftast vegna þess að',
     score: 0,
   },
   {
@@ -3084,6 +3163,116 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'kjúklingur',
+    file: 'f5d75e5e31d3cba2.mp3',
+    v: 'e424b4c6d67f',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'matur',
+        level: 'A1',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvers konar matur er þetta?',
+      },
+    ],
+    heard: 'kjúklingur',
+    score: 0,
+  },
+  {
+    text: 'lambakjöt',
+    file: 'bed9e61e0fc8d573.mp3',
+    v: '2ce8bc69ba00',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvers konar matur er þetta?',
+      },
+    ],
+    heard: 'lambakjöt',
+    score: 0,
+  },
+  {
+    text: 'svínakjöt',
+    file: '47653b02415783c1.mp3',
+    v: 'ff9c50c71f2b',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvers konar matur er þetta?',
+      },
+    ],
+    heard: 'svínakjöt',
+    score: 0,
+  },
+  {
+    text: 'egg',
+    file: '34707c3f40dfa20c.mp3',
+    v: '92cc3a6c886b',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'matur',
+        level: 'A1',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvers konar matur er þetta?',
+      },
+    ],
+    heard: 'ek',
+    score: 0.667,
+  },
+  {
     text: 'mjólkurvara',
     file: '9631be280c4e60b1.mp3',
     v: 'deda6aa27946',
@@ -3158,6 +3347,36 @@ export const hlustun: HlustunClip[] = [
     say: 'brauð eða korn',
     heard: 'brauð eða korn',
     score: 0,
+  },
+  {
+    text: 'hrísgrjón',
+    file: '97b72771060d98cc.mp3',
+    v: '34131cd4f5fc',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'matur',
+        level: 'A1',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvers konar matur er þetta?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvers konar matur er þetta?',
+      },
+    ],
+    heard: 'hrísk rjón',
+    score: 0.222,
   },
   {
     text: 'drykkur',
@@ -4207,6 +4426,216 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'góð',
+    file: '87dc4d926b07eed7.mp3',
+    v: '996f98750564',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'A1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'A1',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'góð',
+    score: 0,
+  },
+  {
+    text: 'vond',
+    file: 'c3b18a50cec11964.mp3',
+    v: 'c3d656fa5c22',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'A1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'A1',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'vond',
+    score: 0,
+  },
+  {
+    text: 'engin',
+    file: '2e1a21a4c4cbf1c5.mp3',
+    v: 'ba00b80853a5',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'A1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'A1',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'enginn',
+    score: 0,
+  },
+  {
+    text: 'fersk',
+    file: '369c627ea9add1c2.mp3',
+    v: '47f8baf5eb68',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'fersk',
+    score: 0,
+  },
+  {
+    text: 'sterk',
+    file: '4aaa7f4bddf1bbb8.mp3',
+    v: 'd199bdb5d9b1',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'en sterk',
+    score: 0,
+  },
+  {
+    text: 'mild',
+    file: '8290c583738717f6.mp3',
+    v: '73c0a1578a71',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'A2',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvernig lykt er þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'og mild',
+    score: 0,
+  },
+  {
     text: 'ilmandi',
     file: '349932141f17d448.mp3',
     v: '84588a9f7d4c',
@@ -4244,6 +4673,46 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard: 'ég stingandi',
+    score: 0,
+  },
+  {
+    text: 'sæt',
+    file: '89601ce4151091ae.mp3',
+    v: 'cca544eb44b3',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'sæt',
+    score: 0,
+  },
+  {
+    text: 'beisk',
+    file: '1aaf026e03cfbb5f.mp3',
+    v: 'a484f879fb5a',
+    approved: false,
+    places: [
+      {
+        category: 'matur',
+        level: 'B1',
+        where: 'Hvernig lykt er af því?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvernig lykt er þar?',
+      },
+    ],
+    heard: 'ún beisk',
     score: 0,
   },
   {
@@ -5246,6 +5715,36 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard: 'rúta',
+    score: 0,
+  },
+  {
+    text: 'strætó',
+    file: 'e6214f80ceea9c1d.mp3',
+    v: '42864d3b2c1b',
+    approved: false,
+    places: [
+      {
+        category: 'farartaeki',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'farartaeki',
+        level: 'A1',
+        where: 'Hvers konar farartæki er þetta?',
+      },
+      {
+        category: 'farartaeki',
+        level: 'A2',
+        where: 'Hvers konar farartæki er þetta?',
+      },
+      {
+        category: 'farartaeki',
+        level: 'B1',
+        where: 'Hvers konar farartæki er þetta?',
+      },
+    ],
+    heard: 'strætó',
     score: 0,
   },
   {
@@ -6953,6 +7452,21 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'hjúkrunarfræðingur',
+    file: '45afea5a6585eabc.mp3',
+    v: 'a99be57e2f2b',
+    approved: false,
+    places: [
+      {
+        category: 'manneskja',
+        level: null,
+        where: 'Starf/hlutverk',
+      },
+    ],
+    heard: 'hjúkrunarfræðingur',
+    score: 0,
+  },
+  {
     text: 'lögreglumaður',
     file: '5b35a97fa267b893.mp3',
     v: '595cb103ed41',
@@ -6980,6 +7494,21 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard: 'kokkur',
+    score: 0,
+  },
+  {
+    text: 'bílstjóri',
+    file: '95e526b83a3d8fb5.mp3',
+    v: '985870b63d91',
+    approved: false,
+    places: [
+      {
+        category: 'manneskja',
+        level: null,
+        where: 'Starf/hlutverk',
+      },
+    ],
+    heard: 'bílstjóri',
     score: 0,
   },
   {
@@ -7925,6 +8454,22 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'Þessi manneskja er ___ og er þekkt fyrir ___.',
+    file: 'b8203a7db0e04b6d.mp3',
+    v: '41def4a08dba',
+    approved: false,
+    places: [
+      {
+        category: 'manneskja',
+        level: 'B1',
+        where: 'rammi',
+      },
+    ],
+    say: 'Þessi manneskja er … og er þekkt fyrir ….',
+    heard: 'þessi manneskja er og er þekkt fyrir',
+    score: 0,
+  },
+  {
     text: 'Hún/Hann er oft ___ vegna þess að ___.',
     file: '7347c7afc993eff3.mp3',
     v: '83ba8001ba58',
@@ -7954,6 +8499,21 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'þetta er kennari hún er ung hunlu',
     score: 0.114,
+  },
+  {
+    text: 'Þetta er kona sem er há. Hún er ung og með gleraugu. Hún vinnur sem læknir.',
+    file: 'de99a20614501cb8.mp3',
+    v: '16f2d4381dde',
+    approved: false,
+    places: [
+      {
+        category: 'manneskja',
+        level: 'A2',
+        where: 'dæmi',
+      },
+    ],
+    heard: 'þetta er kona sem er há hún er ung og með gleraugu hún vinnur sem læknir',
+    score: 0,
   },
   {
     text: 'Ég held að þetta sé söngvari vegna þess að hún er fræg og syngur. Þessi manneskja er ung og er þekkt fyrir tónlist.',
@@ -8082,6 +8642,31 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'heilsugæsla',
+    file: '920ad427410542a7.mp3',
+    v: '9177d2fc0a22',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvers konar staður er þetta?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvers konar staður er þetta?',
+      },
+    ],
+    heard: 'heilsugæsla',
+    score: 0,
+  },
+  {
     text: 'búð/verslun',
     file: '0a876af0e32aabd4.mp3',
     v: 'bef3b40146ae',
@@ -8180,6 +8765,31 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard: 'kirkja',
+    score: 0,
+  },
+  {
+    text: 'moska',
+    file: '662b28624453c67b.mp3',
+    v: '779bda5350a1',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvers konar staður er þetta?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvers konar staður er þetta?',
+      },
+    ],
+    heard: 'moska',
     score: 0,
   },
   {
@@ -8673,6 +9283,81 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'býr',
+    file: 'ca62ccb8dc0c4cf9.mp3',
+    v: '74d8366ac8c4',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'A1',
+        where: 'Hvað gerir maður þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvað gerir maður þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvað gerir maður þar?',
+      },
+    ],
+    heard: 'hún býr',
+    score: 0,
+  },
+  {
+    text: 'hvílir sig',
+    file: '4209337432e4fc9d.mp3',
+    v: '782b5f785b5e',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hvað gerir maður þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvað gerir maður þar?',
+      },
+    ],
+    heard: 'hvílir sig',
+    score: 0,
+  },
+  {
+    text: 'stundar íþróttir',
+    file: 'ebdc72b78ae49aa5.mp3',
+    v: 'd5ed9f0e6173',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvað gerir maður þar?',
+      },
+    ],
+    heard: 'stundar íþróttir',
+    score: 0,
+  },
+  {
+    text: 'skemmtir sér',
+    file: '6b5ba29ebbfe9cd2.mp3',
+    v: '663168b27e80',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvað gerir maður þar?',
+      },
+    ],
+    heard: 'skemmtir sér',
+    score: 0,
+  },
+  {
     text: 'nemendur',
     file: 'a9f7d868241d09fb.mp3',
     v: '0d2c00431d16',
@@ -8883,6 +9568,22 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: '___ fara þangað oftast ___.',
+    file: '753624c4d6c033d1.mp3',
+    v: 'd9aacb70669a',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'rammi',
+      },
+    ],
+    say: '… fara þangað oftast ….',
+    heard: 'fara þangað oftast',
+    score: 0,
+  },
+  {
     text: 'Þetta er skóli. Maður lærir þar.',
     file: 'c6f7cfd6c3ce20c4.mp3',
     v: 'f90113e6ec86',
@@ -9064,6 +9765,36 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'kjóll',
+    file: 'de35fc20bbdb3b65.mp3',
+    v: 'a64f9cd4d728',
+    approved: false,
+    places: [
+      {
+        category: 'klaednadur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'klaednadur',
+        level: 'A1',
+        where: 'Hvers konar klæðnaður er þetta?',
+      },
+      {
+        category: 'klaednadur',
+        level: 'A2',
+        where: 'Hvers konar klæðnaður er þetta?',
+      },
+      {
+        category: 'klaednadur',
+        level: 'B1',
+        where: 'Hvers konar klæðnaður er þetta?',
+      },
+    ],
+    heard: 'kjóll',
+    score: 0,
+  },
+  {
     text: 'jakki',
     file: 'c473cbf76eec89d8.mp3',
     v: '08a2b48ee6eb',
@@ -9212,6 +9943,36 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'kúfa',
     score: 0.25,
+  },
+  {
+    text: 'slæða',
+    file: 'd62838f45f40e0cf.mp3',
+    v: 'b15c3de43501',
+    approved: false,
+    places: [
+      {
+        category: 'klaednadur',
+        level: null,
+        where: 'Tegund',
+      },
+      {
+        category: 'klaednadur',
+        level: 'A1',
+        where: 'Hvers konar klæðnaður er þetta?',
+      },
+      {
+        category: 'klaednadur',
+        level: 'A2',
+        where: 'Hvers konar klæðnaður er þetta?',
+      },
+      {
+        category: 'klaednadur',
+        level: 'B1',
+        where: 'Hvers konar klæðnaður er þetta?',
+      },
+    ],
+    heard: 'ég slæða',
+    score: 0,
   },
   {
     text: 'hanskar',
@@ -9805,6 +10566,21 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'með mynstri',
+    file: '3a268f51065b3115.mp3',
+    v: 'a0afa9510c2a',
+    approved: false,
+    places: [
+      {
+        category: 'klaednadur',
+        level: 'B1',
+        where: 'Hvernig lítur það út?',
+      },
+    ],
+    heard: 'með mynstri',
+    score: 0,
+  },
+  {
     text: 'einlitt',
     file: '49dba3b069dc616b.mp3',
     v: '4710fd918753',
@@ -9818,6 +10594,26 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'ein litt',
     score: 0.143,
+  },
+  {
+    text: 'hlýtt',
+    file: '11eff71a31d7fb1f.mp3',
+    v: 'aed97db3c6d9',
+    approved: false,
+    places: [
+      {
+        category: 'klaednadur',
+        level: 'A2',
+        where: 'Hvernig er það viðkomu?',
+      },
+      {
+        category: 'klaednadur',
+        level: 'B1',
+        where: 'Hvernig er það viðkomu?',
+      },
+    ],
+    heard: 'hlýtt',
+    score: 0,
   },
   {
     text: 'til að hlýja sér',
@@ -11824,6 +12620,21 @@ export const hlustun: HlustunClip[] = [
     ],
     say: 'Kennarinn segir: …!',
     heard: 'kennarinn segir',
+    score: 0,
+  },
+  {
+    text: 'Ég skil ekki.',
+    file: 'a980c5aa0afeb2fe.mp3',
+    v: '8fa6008692ec',
+    approved: false,
+    places: [
+      {
+        category: 'skolinn',
+        level: 'A1',
+        where: 'rammi',
+      },
+    ],
+    heard: 'n ég skil ekki',
     score: 0,
   },
   {

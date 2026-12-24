@@ -79,6 +79,10 @@
     "v": "29bd68f88af7",
     "value": false
   },
+  "___ fara þangað oftast ___.": {
+    "v": "d9aacb70669a",
+    "value": false
+  },
   "___ nota það oftast ___.": {
     "v": "0255daee988f",
     "value": false
@@ -125,6 +129,10 @@
   },
   "beint": {
     "v": "65798ae34605",
+    "value": false
+  },
+  "beisk": {
+    "v": "a484f879fb5a",
     "value": false
   },
   "beiskt": {
@@ -235,6 +243,10 @@
     "v": "ba91b9cda2cb",
     "value": false
   },
+  "bílstjóri": {
+    "v": "985870b63d91",
+    "value": false
+  },
   "bók": {
     "v": "40ac8f2f48e9",
     "value": false
@@ -253,6 +265,10 @@
   },
   "búð/verslun": {
     "v": "bef3b40146ae",
+    "value": false
+  },
+  "býr": {
+    "v": "74d8366ac8c4",
     "value": false
   },
   "daglega": {
@@ -283,6 +299,10 @@
     "v": "a2ac89e6e68b",
     "value": false
   },
+  "egg": {
+    "v": "92cc3a6c886b",
+    "value": false
+  },
   "einlitt": {
     "v": "4710fd918753",
     "value": false
@@ -311,6 +331,10 @@
     "v": "d6b01de0576e",
     "value": false
   },
+  "engin": {
+    "v": "ba00b80853a5",
+    "value": false
+  },
   "enska": {
     "v": "a86aeda20f0c",
     "value": false
@@ -329,6 +353,10 @@
   },
   "ferkantað": {
     "v": "ddf3a4e09c0c",
+    "value": false
+  },
+  "fersk": {
+    "v": "47f8baf5eb68",
     "value": false
   },
   "ferskt": {
@@ -487,6 +515,10 @@
     "v": "b39bcc495dff",
     "value": false
   },
+  "góð": {
+    "v": "996f98750564",
+    "value": false
+  },
   "gömul/gamall": {
     "v": "d4d15950dac2",
     "value": false
@@ -505,6 +537,10 @@
   },
   "hart": {
     "v": "3fda84b40e39",
+    "value": false
+  },
+  "heilsugæsla": {
+    "v": "9177d2fc0a22",
     "value": false
   },
   "heima": {
@@ -531,6 +567,10 @@
     "v": "455df91f0270",
     "value": false
   },
+  "hjúkrunarfræðingur": {
+    "v": "a99be57e2f2b",
+    "value": false
+  },
   "hlaupahjól": {
     "v": "9bdf9159dbe8",
     "value": false
@@ -549,6 +589,10 @@
   },
   "hluti": {
     "v": "3e9b8812e789",
+    "value": false
+  },
+  "hlýtt": {
+    "v": "aed97db3c6d9",
     "value": false
   },
   "horn": {
@@ -571,12 +615,20 @@
     "v": "d6ed5bb5e664",
     "value": false
   },
+  "hrísgrjón": {
+    "v": "34131cd4f5fc",
+    "value": false
+  },
   "hugmynd": {
     "v": "37ebbfd1a381",
     "value": false
   },
   "hvæsir": {
     "v": "eba141147add",
+    "value": false
+  },
+  "hvílir sig": {
+    "v": "782b5f785b5e",
     "value": false
   },
   "hvítir/hvítar": {
@@ -663,12 +715,20 @@
     "v": "18892610e794",
     "value": false
   },
+  "kjóll": {
+    "v": "a64f9cd4d728",
+    "value": false
+  },
   "kjöt": {
     "v": "e66a70e35b75",
     "value": false
   },
   "kjöt (kjötæta)": {
     "v": "e23f3aed18d2",
+    "value": false
+  },
+  "kjúklingur": {
+    "v": "e424b4c6d67f",
     "value": false
   },
   "kokkar": {
@@ -701,6 +761,10 @@
   },
   "kúlulaga": {
     "v": "fdf2fded8e09",
+    "value": false
+  },
+  "lambakjöt": {
+    "v": "2ce8bc69ba00",
     "value": false
   },
   "langt": {
@@ -823,6 +887,10 @@
     "v": "32424b861955",
     "value": false
   },
+  "með mynstri": {
+    "v": "a0afa9510c2a",
+    "value": false
+  },
   "með skegg": {
     "v": "4799907268b5",
     "value": false
@@ -855,6 +923,10 @@
     "v": "228c57359cda",
     "value": false
   },
+  "mild": {
+    "v": "73c0a1578a71",
+    "value": false
+  },
   "milt": {
     "v": "4f8a1f53d4a3",
     "value": false
@@ -877,6 +949,10 @@
   },
   "mjúkt": {
     "v": "baea6f1e821c",
+    "value": false
+  },
+  "moska": {
+    "v": "779bda5350a1",
     "value": false
   },
   "mynstur": {
@@ -1015,6 +1091,10 @@
     "v": "1799be949d9b",
     "value": false
   },
+  "skemmtir sér": {
+    "v": "663168b27e80",
+    "value": false
+  },
   "skip": {
     "v": "72b29982ae5c",
     "value": false
@@ -1075,6 +1155,10 @@
     "v": "1b29cf0ce4f0",
     "value": false
   },
+  "slæða": {
+    "v": "b15c3de43501",
+    "value": false
+  },
   "slétt": {
     "v": "0c378f5b023e",
     "value": false
@@ -1115,6 +1199,10 @@
     "v": "670752d2516b",
     "value": false
   },
+  "sterk": {
+    "v": "d199bdb5d9b1",
+    "value": false
+  },
   "sterkt": {
     "v": "b668ca879ab1",
     "value": false
@@ -1141,6 +1229,14 @@
   },
   "strokleður": {
     "v": "e491730341dd",
+    "value": false
+  },
+  "strætó": {
+    "v": "42864d3b2c1b",
+    "value": false
+  },
+  "stundar íþróttir": {
+    "v": "d5ed9f0e6173",
     "value": false
   },
   "stutt": {
@@ -1191,6 +1287,10 @@
     "v": "46a89202e2e7",
     "value": false
   },
+  "svínakjöt": {
+    "v": "ff9c50c71f2b",
+    "value": false
+  },
   "svörum": {
     "v": "745b0457a590",
     "value": false
@@ -1205,6 +1305,10 @@
   },
   "sælgæti": {
     "v": "d281720b25d7",
+    "value": false
+  },
+  "sæt": {
+    "v": "cca544eb44b3",
     "value": false
   },
   "sætt": {
@@ -1435,6 +1539,10 @@
     "v": "66eade71ba29",
     "value": false
   },
+  "vond": {
+    "v": "c3d656fa5c22",
+    "value": false
+  },
   "vont": {
     "v": "c469793ec0fe",
     "value": false
@@ -1463,6 +1571,10 @@
     "v": "dc8ce1c32d9f",
     "value": false
   },
+  "Ég skil ekki.": {
+    "v": "8fa6008692ec",
+    "value": false
+  },
   "Ég þarf ___ til að ___.": {
     "v": "67efb32a4f15",
     "value": false
@@ -1483,12 +1595,20 @@
     "v": "28d6cb94f895",
     "value": false
   },
+  "Það ___.": {
+    "v": "2f4ee69caf41",
+    "value": false
+  },
   "Það er ___ að snerta vegna þess að ___.": {
     "v": "264e3a2d9a13",
     "value": false
   },
   "Það er ___ og hentar vel ___.": {
     "v": "75b5f2829cf3",
+    "value": false
+  },
+  "Það er ___ viðkomu.": {
+    "v": "5a20cc486637",
     "value": false
   },
   "Það er ___.": {
@@ -1543,12 +1663,24 @@
     "v": "712957b4fe43",
     "value": false
   },
+  "Það heyrist ___ í því.": {
+    "v": "08d3704b064c",
+    "value": false
+  },
   "Það hljómar ___.": {
     "v": "0980665c4d02",
     "value": false
   },
+  "Það sést oftast ___ vegna þess að ___.": {
+    "v": "6961c6d8b2ea",
+    "value": false
+  },
   "Það étur ___.": {
     "v": "72e363cb3a58",
+    "value": false
+  },
+  "Þessi manneskja er ___ og er þekkt fyrir ___.": {
+    "v": "41def4a08dba",
     "value": false
   },
   "Þessi manneskja er ___ og er þekkt/óþekkt fyrir ___.": {
@@ -1617,6 +1749,10 @@
   },
   "Þetta er kennari. Hún er ung. Hún les.": {
     "v": "54c92dfc82b2",
+    "value": false
+  },
+  "Þetta er kona sem er há. Hún er ung og með gleraugu. Hún vinnur sem læknir.": {
+    "v": "16f2d4381dde",
     "value": false
   },
   "Þetta er kona sem er há. Hún er ung og myndarleg. Hún vinnur sem læknir.": {

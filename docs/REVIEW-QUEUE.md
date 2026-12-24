@@ -451,11 +451,13 @@ after `hefur`: `feldur` → `feld`).
     appearance or taste answers; the rest as written.
   - `manneskja`: the student picks `hún` or `hann`, since a person's pronoun follows the person,
     not the noun (`kennari` can be `hún`). `Þetta er ___.` takes the job as written.
-- [ ] **Should the builder change the card's `Það` at all?** The cards print `Það er ___.` and
+- [x] **Should the builder change the card's `Það` at all?** The cards print `Það er ___.` and
       `Maður notar það ___.`; for a masculine or feminine subject the builder writes `Hann er
 stór.` and `Maður notar hann …`. That is correct Icelandic, but it means an A1 learner meets
       the gendered pronouns here before C8's A1.2 step would teach them. The other choice is to
-      keep `Það` and agree only the adjective, which is wrong for a gendered noun (`Það er stór`).
+      keep `Það` and agree only the adjective, which is wrong for a gendered noun (`Það er stór`). **Ruled
+      2026-12-24 (Siggi, C57): it does.** `Hann` and `hún` stay, and the page says why each word
+      changed.
 - [ ] **Two readings chosen by Claude.** BÍN reads `hali` as three words (`hal`, `hali`,
       `halur`) and `sætt` as two (`sær`, `sætur`); the builder refuses to guess, so the YAML
       names `hali` and `sætur` under `lemmas`. Confirm both.
@@ -612,7 +614,7 @@ rammanum.`
 
 ### C15. Recordings on the cards, "Hlustaðu" (2026-10-16)
 
-A play button beside every word, frame and worked example on the card page: 524 recordings,
+A play button beside every word, frame and worked example on the card page: 558 recordings,
 synthesised with Reykjavík University's Talrómur C voice (CC BY 4.0). **None plays for students
 until a teacher approves it on the listening page** and `pnpm islenskubraut:yfirferd --apply`
 writes it `true` in `content/islenskubraut/hljod/hljod.yaml`; the build refuses a `true` written by
@@ -625,17 +627,22 @@ hand. Add `?drog` to a card page to hear them. Workflow: `content/islenskubraut/
       value all the verdicts there give it: `true` heard as right and never wrong, `rangt` the
       other way, `false` heard both ways. A recording made again goes back to `false`, and a
       ruling (`--urskurdur "Nafn"`, kept in the record) settles one heard both ways
-      (`content/islenskubraut/hljod/README.md`). The page puts first the eight that a speech recogniser
+      (`content/islenskubraut/hljod/README.md`). The page puts first the ten that a speech recogniser
       heard as something else, over 20 %: `les`, `gogg`, `goggur`, `úr ull`, `reglustika`, `feld`,
-      `húfa`, `oddhvasst`. The research estimated 3–5 hours for all of them, so the work can be
+      `húfa`, `oddhvasst`, and of those made on 2026-12-24 `egg` (heard `ek`) and `hrísgrjón`
+      (heard `hrísk rjón`). The research estimated 3–5 hours for all of them, so the work can be
       split by card.
-- [ ] **Is a synthetic voice acceptable for the cards at all?** If not, the same files can be
+- [x] **Is a synthetic voice acceptable for the cards at all?** If not, the same files can be
       recorded by a person under the same names. Each one then goes back to `false` until it has
-      been heard again, so nothing a person recorded plays to students unheard.
-- [ ] **Record `hlýtt`** (2026-10-18), the one text on the cards without a clip. The clothes card
+      been heard again, so nothing a person recorded plays to students unheard. **Ruled
+      2026-12-24 (Siggi, C57): it stays, and the teachers listen.** A person records over a clip
+      heard as wrong.
+- [x] **Record `hlýtt`** (2026-10-18), the one text on the cards without a clip. The clothes card
       said `heitt` to the touch until a teacher's correction: `heitt` is for food, `hlýtt` for
       clothes. It has no play button until `pnpm islenskubraut:hljod --jobs` and
-      `talgerving.py` have made one, on a machine with the Talrómur setup.
+      `talgerving.py` have made one, on a machine with the Talrómur setup. **Made 2026-12-24
+      (PR 279)** with the 33 other texts that had none, in a cloud session: every one of the 534
+      texts on the cards now has a recording, and none has been heard by a person.
 - [ ] **The QR codes on the printed cards** wait until some recordings are approved.
 - [ ] **The Icelandic, drafted by Claude:** the button label `Hlusta: <texti>` (read by screen
       readers) and the credit line `Upptökur: <rödd>.`. The listening page's own text is C20's.
@@ -1181,7 +1188,7 @@ below.
       `Þetta eru hrísgrjón.` and `Þau eru sölt.` Read them in `pnpm islenskubraut:smidur`, with C9.
 - [ ] **Nine new A1 chips have a picture search word only** (with C10). `slæða` searches ARASAAC
       for `hijab`, the one picture of a headscarf it has; `strætó` searches `urban bus`.
-- [ ] **Thirteen new texts have no recording**, so no play button (with C15).
+- [x] **Thirteen new texts have no recording**, so no play button (with C15). Made 2026-12-24.
 - [ ] **Ten Polish glosses were machine-drafted** for the new chips (with C18).
 - [x] **The card page played every recording once `DROG_BIRT` was off** (found and fixed
       2026-12-24). `SpjaldPage` handed its recordings `marks`, which is true on every page with
@@ -1239,7 +1246,9 @@ below.
 - [x] **The voice (ruled 2026-12-24): the synthetic voice stays, and the teachers listen.** The
       500 clips stay, A1's 241 are heard first, and a person records over any clip heard as wrong.
       The other choices were a person recording all of it, or no sound. The 34 texts without a
-      clip still have none (with C15).
+      clip got one the same day, made with the same voice in a cloud session (C15), so every
+      text on the cards has a play button. The recogniser doubts two of the 34, `egg` and
+      `hrísgrjón`.
 - [x] **Four spots that may land badly with some students (ruled 2026-12-24): leave them, and
       ask the teachers.** Nothing changes now. The other choices were to change the dog text
       alone, or to leave them without a note.
@@ -1255,6 +1264,13 @@ below.
       `1. og 2. þrep (A1–B1)`, so a `1. stig` label would sit beside a `1. þrep` that means
       something else. Either can be taken up again after the first term of use. This closes
       that part of C16.
+- [x] **The builder's pronoun (ruled 2026-12-24): `hann` and `hún` stay.** Where the card prints
+      `Það er ___.`, the builder writes `Hann er svartur.` for `jakki` and underlines the words
+      that changed, as it has since October. The other choices were `það` for every noun, which
+      is wrong Icelandic for a masculine or feminine one, or neuter subjects only at A1, which
+      drops most garments, foods and vehicles. The A1 teacher note already teaches it
+      (`bíll → hann, úlpa → hún, skip → það`). Whether each built sentence reads right is still
+      the teachers' to say (C9).
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

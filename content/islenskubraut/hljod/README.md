@@ -207,6 +207,9 @@ eight of 524 scored over 20 %, which is where the listening page draws the line:
 - `úr ull` (heard `sú rull`) and `reglustika` (heard `reglu slíka`)
 - `feld`, `húfa` and `oddhvasst`
 
+The 34 recordings made on 2026-12-24 added two: `egg` (heard `ek`) and `hrísgrjón` (heard
+`hrísk rjón`). That makes ten of 558.
+
 **If a recording is wrong,** delete its file from `apps/islenskubraut/public/hljod/` and make it
 again (below); `--record` then sets it back to `false`, to be heard afresh.
 `pnpm islenskubraut:hljod` lists every `rangt` one. A word the voice keeps saying wrongly can be
@@ -228,24 +231,31 @@ for one. It does stop if a recording marked `true` has no file, or `stada.json` 
 repository:
 
     uv venv -p 3.10 rodd && . rodd/bin/activate
-    python -m ensurepip && pip install "pip<24.1" setuptools wheel
-    pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchaudio==2.5.1
-    pip install fairseq==0.12.2 ice-g2p && fetch-models
-    pip install --no-build-isolation parallel_wavegan
-    pip install espnet kaldiio soundfile huggingface_hub "scipy<1.13"
+    python -m ensurepip && python -m pip install "pip<24.1" setuptools wheel
+    python -m pip install --index-url https://download.pytorch.org/whl/cpu \
+      --extra-index-url https://pypi.org/simple "torch==2.5.1+cpu" "torchaudio==2.5.1+cpu"
+    python -m pip install fairseq==0.12.2 ice-g2p && fetch-models
+    python -m pip install --no-build-isolation parallel_wavegan
+    python -m pip install espnet kaldiio soundfile huggingface_hub "scipy==1.12.0"
 
 It also needs `ffmpeg` for the MP3s. The versions are pinned because the tools are old:
 
 - **Python 3.10:** fairseq 0.12 does not build on newer Pythons.
 - **`pip<24.1`:** fairseq's `omegaconf` has metadata that newer pips refuse.
-- **`scipy<1.13`:** the vocoder imports a function that SciPy 1.13 removed.
+- **`scipy==1.12.0`:** the vocoder imports a function that SciPy 1.13 removed. Name the version:
+  given `scipy<1.13`, pip tried every older one in turn and ended building 1.6 from source.
+- **`python -m pip`:** a uv environment has no `pip` command of its own, so a bare `pip` can be
+  another Python's.
+- **`--extra-index-url`:** PyTorch's index alone no longer has everything torch needs to install.
+
+These lines ran as written on 2026-12-24, on Linux with uv 0.11.
 
 The voice downloads itself from Hugging Face on the first run. The first 431 recordings took under five
 minutes on a laptop-class CPU.
 
 To sort the review pages by the recogniser's reading, run this in the same environment:
 
-    pip install "transformers<4.50"
+    python -m pip install "transformers<4.50"
     python scripts/islenskubraut/hljod/hlustun.py hljod-verk.json content/islenskubraut/hljod/hlustun.json
     pnpm islenskubraut:build
 
