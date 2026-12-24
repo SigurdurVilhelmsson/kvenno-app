@@ -88,6 +88,7 @@ export function ScientificInput({
         onKeyDown={(e) => {
           if (e.key !== 'Enter') return;
           e.preventDefault();
+          if (e.repeat) return;
           exponentField.current?.focus();
         }}
         enterKeyHint="next"
@@ -106,6 +107,8 @@ export function ScientificInput({
         onKeyDown={(e) => {
           if (e.key !== 'Enter' || !onSubmit) return;
           e.preventDefault();
+          // A key held down in the first field repeats here, and would send a half-typed answer.
+          if (e.repeat) return;
           onSubmit();
         }}
         enterKeyHint="done"

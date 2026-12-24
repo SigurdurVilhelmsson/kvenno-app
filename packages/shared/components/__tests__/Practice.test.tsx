@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BalanceView,
   LabBench,
+  LabField,
   LabRecord,
   OptionList,
   PracticeActions,
@@ -18,6 +19,7 @@ import {
   useRunWithExtras,
   Verdict,
 } from '../Practice';
+import { ScientificInput } from '../ScientificInput';
 
 /** Næsta and its neighbours drop a press within 400 ms of appearing; step past it. */
 function pastGuard() {
@@ -562,6 +564,62 @@ describe('LabBench', () => {
     expect(changed).toEqual(expect.arrayContaining(['phone:px-1', 'phone:p-2']));
     // Whatever it changes is a phone class, so a laptop's record cannot move.
     expect(changed.filter((name) => !name.startsWith('phone:'))).toEqual([]);
+  });
+});
+
+describe('Enter held down', () => {
+  it('runs a bench field’s check once, however long the key is held', () => {
+    const onEnter = vi.fn();
+    render(<LabField label="Massi" unit="g" value="2,5" onChange={() => {}} onEnter={onEnter} />);
+    const field = screen.getByLabelText('Massi');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    fireEvent.keyDown(field, { key: 'Enter', repeat: true });
+    fireEvent.keyDown(field, { key: 'Enter', repeat: true });
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onEnter).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves from the number to the power of ten and sends nothing from there', () => {
+    const onSubmit = vi.fn();
+    render(
+      <ScientificInput
+        label="Ksp"
+        mantissa="1,8"
+        exponent=""
+        onMantissaChange={() => {}}
+        onExponentChange={() => {}}
+        mantissaPlaceholder="1,0"
+        exponentPlaceholder="-5"
+        onSubmit={onSubmit}
+      />
+    );
+    const number = screen.getByLabelText('Tala');
+    const power = screen.getByLabelText('Veldisvísir');
+    fireEvent.keyDown(number, { key: 'Enter' });
+    expect(document.activeElement).toBe(power);
+    fireEvent.keyDown(power, { key: 'Enter', repeat: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.keyDown(power, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not jump to the power of ten on a repeat', () => {
+    render(
+      <ScientificInput
+        label="Ksp"
+        mantissa="1,8"
+        exponent=""
+        onMantissaChange={() => {}}
+        onExponentChange={() => {}}
+        mantissaPlaceholder="1,0"
+        exponentPlaceholder="-5"
+      />
+    );
+    const number = screen.getByLabelText('Tala');
+    number.focus();
+    fireEvent.keyDown(number, { key: 'Enter', repeat: true });
+    expect(document.activeElement).toBe(number);
   });
 });
 
