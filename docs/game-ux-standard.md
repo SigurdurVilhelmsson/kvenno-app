@@ -480,7 +480,7 @@ to the count.
 <!-- prettier-ignore -->
 | Game                        | State on 2026-12-22                                                        |
 | --------------------------- | -------------------------------------------------------------------------- |
-| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices.                              |
+| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices, Vetnistilraunin (class lab). |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
 | `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
