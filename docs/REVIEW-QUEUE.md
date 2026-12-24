@@ -858,6 +858,8 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
       **Done 2026-11-15 (PR #165):** a right answer under such a hint is not counted in either
       game (`hint-reveals-answer.test.tsx` in Lewis-formúlur, `right-count.test.tsx` in Oxun og
       afoxun). Siggi's ruling of 2026-12-23 (decision card: "One rule in every game") keeps it.
+      `docs/game-ux-standard.md` now states the rule as two tests, and `ux-standard.test.ts`
+      holds every game to the three sentences a verdict says it in (PR RULINGS).
 - [x] **VSEPR Stig 3 still explains SF₆'s expanded octet with d-orbitals** (`Level3.tsx:166`);
       decision 7 was applied to Stig 2 only. Same model in Stig 3? **It stays (Siggi, 2026-12-24,
       decision card): Stig 3 keeps sp³d² for SF₆ and the hint that it needs d-svigrúm, since the
@@ -1195,6 +1197,18 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
 - [x] **A wrong first try offers both `Reyna aftur` and `Næsta`.** A student may move on without
       a second try; the item then counts as wrong. **Ruled 2026-12-23 (Siggi, decision card): as
       built. After a wrong first try a student may try again or go on.**
+- [x] **An entry that is not a number is asked for again on Mælibekkurinn and uses no try**
+      (PR RULINGS): an empty field or letters, in any of its fields, and in the reading before
+      the height of the eye is judged. Until then it was a wrong try. **Ruled 2026-12-23 (Siggi,
+      decision card): every bench asks again for an entry it cannot read.** An Enter within
+      400 ms of `Reyna aftur` is dropped there too, since the typed answer stays for the second
+      try.
+- [x] **A held Enter key acts once** (PR RULINGS). `LabField` and `ScientificInput` take the first
+      press only: held down, the key checked an item, went on and checked the next, and in a number
+      with a power of ten it sent the answer half typed. The games' own Enter handlers, in 36
+      files, are unchanged and were not checked one by one: where focus moves to the verdict after
+      a commit, the repeats land there and do nothing. The standard asks a handler that leaves
+      focus in the field to return on `event.repeat`.
 
 **Hand checks**
 
@@ -1204,6 +1218,8 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
       beside the question, and `Næsta` comes where `Athuga` was.
 - [ ] With a screen reader: after `Athuga` focus is on the verdict, and each bench field is named by
       its quantity with the unit read after it.
+- [ ] Hold Enter down in a field of Mælibekkurinn, on a real keyboard: it checks once, and the
+      verdict stays until `Næsta` is pressed.
 
 ### C30. Varmabekkurinn: the class lab Tilraun 1, Orka í efnahvörfum, as a bench (2026-12-22)
 
@@ -1242,6 +1258,11 @@ vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the 
       thermometer the whole time. The bench shows a reading every 30 seconds instead, which is its
       own device.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **An entry that is not a number is asked for again and uses no try** (PR RULINGS). The line
+      `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,5.` now stands under the
+      fields, where it was a `Rangt` verdict that used a try. **Ruled 2026-12-23 (Siggi, decision
+      card): every bench asks again for an entry it cannot read.** A count of moles rounded too far
+      to mark still uses a try: that was not ruled (C40).
 - [x] **The sign of ΔH is asked for**, and the percentage is taken by size with either sign.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The open-beaker prediction** gives away part of the report's discussion of error. Say if it
@@ -4104,6 +4125,9 @@ drafted every word.
       acid. This is the usual school experiment for the law, added because the course teaches the
       law in the same three weeks. **Ruled 2026-12-24 (Siggi, decision card): Tvær leiðir stays.**
 - [ ] **Does the class do the run with acid too?** The ruling above left it to you.
+- [x] **An entry that is not a number is asked for again and uses no try** (PR RULINGS), as on
+      Varmabekkurinn (C30) and with the same line. **Ruled 2026-12-23 (Siggi, decision card):
+      every bench asks again for an entry it cannot read.**
 - [x] **The readings are invented.** Hvarf 2: 103,70 g of solution and 61,90 g of acid, 21,4 °C
       rising to 28,4 °C. Hvarf 3: 161,50 g of diluted acid and 4,10 g of NaOH, 21,6 °C rising to
       33,6 °C. They come from table values (−55,83 kJ/mól for H⁺ + OH⁻ → H₂O, from the book's
@@ -4313,8 +4337,8 @@ items and one prediction. Claude drafted every word.
       on the result screen, as the worksheet's second question asks for it.
 - [x] **An entry that cannot be read is asked for again and uses no try**, as on the levels
       moved onto the standard. **Ruled 2026-12-23 (Siggi, decision card): every bench asks again
-      for an entry it cannot read.** Varmabekkurinn and Tvær leiðir still use a try and follow in
-      a later PR.
+      for an entry it cannot read.** Varmabekkurinn, Tvær leiðir and Mælibekkurinn used a try and
+      ask again since PR RULINGS (C30, C38, C29).
 - [ ] **An entry rounded too far to mark is also asked for again and uses no try** (`0,001` for
       group 3's 0,0008 mól). The ruling above did not cover it. Say if such an entry should be a
       try.

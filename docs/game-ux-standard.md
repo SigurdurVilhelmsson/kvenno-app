@@ -134,11 +134,25 @@ is a `max-w-4xl` frame.
 A right answer on the second try counts. One given after the answer was printed does not (mobile-pass
 decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 
+**What a first verdict and a hint may give away** (Siggi, 2026-12-23, for every game: "A first
+verdict may show what is wrong with the student's own answer, never the answer itself. After a hint
+that leaves only arithmetic the item is not counted."). Hold a screen to two tests:
+
+1. _The first wrong verdict._ It may say what the student's own answer comes to or which rule it
+   breaks: the sum their coefficients give, the slip their number fits, how many ticks are wrong.
+   It never prints the answer, and never a value the answer is read straight off.
+2. _A hint._ One that names the method, the formula or the next step costs nothing and changes no
+   count. One that leaves only arithmetic (the item's own numbers set into the formula) or states
+   the answer counts as the answer shown: a right answer after it is still `Rétt!`, is not counted,
+   and the verdict says so in one of the three sentences under [The words](#the-words).
+
 `Athuga` comes back where `Reyna aftur` stood, so `PracticeActions` drops a press on it for 400 ms
 after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
 and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`. So
 does Enter in a field that keeps its answer and gets focus back: `mark()` in `onRetry`, and
-`guard(check)` on the key.
+`guard(check)` on the key. A key held down repeats, and the repeats would check an item, go on and
+check the next: `LabField` and `ScientificInput` take the first press only, and a handler a game
+writes for Enter that leaves focus in the field returns on `event.repeat`.
 
 Where the control is a choice it is an `OptionList`: the option picked is marked in orange and can
 be changed until `Athuga`, `Reyna aftur` clears it, and no option is ever coloured right or wrong,
@@ -162,8 +176,17 @@ option: a wrong pick prints `Rétt svar: …` and the reason at once, and the ro
 (`run={{ ...run, canRetry: false }}`). Where a problem is worked in several steps that each have an
 answer (name the species, count the electrons, find the multipliers), every step is an item of the
 one run, so the bar counts steps and the result is `N af M rétt` over all of them; what the steps
-build (the balanced equation) comes under the last step's final verdict. A right answer given with
-a hint open that states it is said to be so in the verdict and is not counted (review queue C3).
+build (the balanced equation) comes under the last step's final verdict. A level whose steps are
+checked one by one counts its steps, however long that makes the run (Siggi, 2026-12-24: Stig 3 of
+Oxun og afoxun ends `N af 24 rétt`, Stig 2 of VSEPR-rúmfræði `N af 30 rétt`, Stig 3 of Takmarkandi
+hvarfefni `N af 15 rétt`).
+
+**A box for the student's own words** (Stig 3 of Einingagreining, Stig 2 of VSEPR-rúmfræði). Where
+a level asks for an explanation nothing can mark, the box is never required and never counted, and
+the line under it says so (`Þú mátt sleppa þessu. Enginn metur textann, …`). The action row is open
+with the box empty. After the verdict the screen shows something to hold the words against, whether
+the box was filled or not: the worked solution in Einingagreining, an explanation written for the
+molecule in VSEPR-rúmfræði (Siggi, 2026-12-24).
 
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
@@ -290,9 +313,14 @@ cell, with the ones never tried marked as such, and the act leaves the controls.
 the verdict would say at length then stands in the controls' column, so the verdict under the table
 stays on a 1366 by 768 screen.
 
+Every bench asks again, with no try used, for an entry it cannot read: an empty field or letters
+(Siggi, 2026-12-23). The function that marks the entry returns `ask` with the line to show, the
+bench draws it in an `EntryAlert` under the fields and leaves the run alone, and typing takes the
+line away. A number, however wrong, is marked and uses a try.
+
 A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
-`ordabok.md` use different words, the glossary's word is used and the difference goes to
-`docs/REVIEW-QUEUE.md`.
+`ordabok.md` use different words, the bench uses the glossary's word and names the worksheet's once
+(Siggi, 2026-12-23), and the difference goes to `docs/REVIEW-QUEUE.md`.
 
 **Nærmynd** (`docs/particle-view-template.md`). The bar says `Nærmynd` and its position is the
 scene. The numbered scene chips stay under the heading, in neutral grey. The row under the view is
@@ -355,6 +383,17 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 `Fyrra skref` is one exception, so that it cannot be taken for `← Til baka`. `Opna ítarefni` is the
 other: a result screen has no item on it to say what would open.
 
+A right answer that is not counted because of a hint says so in one of three sentences, word for
+word, beside whatever else the verdict says:
+
+- `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` The hint set the numbers into the
+  formula.
+- `Vísbendingin gaf svarið, svo svarið telst ekki með.` The hint stated the answer.
+- `Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.` The last of several tiers did.
+
+`ux-standard.test.ts` fails on any other sentence in a game that says a hint kept an answer from
+counting.
+
 A control only one game has keeps that game's word (`Sleppa` past the law step in Gaslögmál, `Sýna
 lausn` under its answer field). It is grey, never orange, and the game's README says what it does
 to the count.
@@ -385,6 +424,9 @@ to the count.
 - [ ] A choice is an `OptionList`, picked first and committed with `Athuga`.
 - [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
       answer.
+- [ ] A hint that leaves only arithmetic, or states the answer, keeps the item from counting, and
+      the verdict says so in one of the three fixed sentences.
+- [ ] A bench asks again, with no try used, for an entry that is not a number.
 - [ ] A view the student should think about first is behind a `PredictionStep`.
 - [ ] An experiment is a `LabBench` whose `Mæliblað` has the worksheet's columns.
 - [ ] On a 1366 by 768 laptop the view, the verdict and the action row are on screen together.

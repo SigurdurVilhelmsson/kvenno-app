@@ -479,6 +479,10 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
   `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an
   `Athuga`, `Næsta` or `Reyna aftur` button by hand.
+- **Hints and first verdicts, one rule in every game** (Siggi, 2026-12-23): a first wrong verdict
+  may say what is wrong with the student's own answer and never gives the answer; a hint that
+  leaves only arithmetic, or states the answer, keeps a right answer from counting, and the verdict
+  says so in one of three fixed sentences the standard lists (`ux-standard.test.ts` holds them).
 - `OptionList`: the options of a choice (`multiple` for every one that applies). The pick is
   orange, nothing is coloured right or wrong, and `choiceReason` words the reason under the verdict.
   Short answers in columns take `centered` and `large`; a class for alignment, size or weight in
@@ -490,7 +494,10 @@ shared parts in `packages/shared/components/Practice/` build them:
   (`Practice/LabTools.tsx`); a tool a second bench needs moves there, as `FlaskView`, the
   mæliflaska, did. `BalanceView` takes a `load`, a drawing of the game's own for the pan (screws,
   a heap of carbon). `LabRecord` takes `dense` for a table of four or more number columns: closer
-  on a phone, a laptop unchanged.
+  on a phone, a laptop unchanged. **Every bench asks again, with no try used, for an entry that is
+  not a number** (Siggi, 2026-12-23): the function that marks the entry returns `ask`, and the
+  bench shows the line in an `EntryAlert` under the fields. `LabField` and `ScientificInput` act
+  once on an Enter key held down.
 - **The school's lab salts are hydrates** (Siggi, 2026-12-23): a bench weighs `CuCl₂·2H₂O`,
   `BaCl₂·2H₂O` or `Fe(NO₃)₃·9H₂O` and says the jar's salt carries crystal water, while the
   solution and the equation keep the worksheet's formula. A molar mass or a mass worked out

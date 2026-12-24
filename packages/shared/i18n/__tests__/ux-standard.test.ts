@@ -382,3 +382,38 @@ describe('the shared parts say the words the standard fixes', () => {
     }
   });
 });
+
+/**
+ * A right answer that a hint kept from counting says so in one of three
+ * sentences (Siggi, 2026-12-23: after a hint that leaves only arithmetic the
+ * item is not counted). One wording in every game, so a student who has met it
+ * once knows it. The check reads line by line: a sentence is one string.
+ */
+const HINT_NOT_COUNTED = [
+  'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.',
+  'Vísbendingin gaf svarið, svo svarið telst ekki með.',
+  'Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.',
+];
+
+describe('a right answer that a hint kept from counting', () => {
+  const said = allGameFiles.flatMap((file) => hits(file, /ísbending.*telst ekki með/i));
+
+  it('is told so in one of the three fixed sentences, in every game', () => {
+    const other = said.filter((hit) => !HINT_NOT_COUNTED.some((fixed) => hit.includes(fixed)));
+    expect(other).toEqual([]);
+  });
+
+  it('finds each of the three in a game, so the check reads real lines', () => {
+    for (const fixed of HINT_NOT_COUNTED) {
+      expect(
+        said.some((hit) => hit.includes(fixed)),
+        fixed
+      ).toBe(true);
+    }
+  });
+
+  it('is listed, word for word, in the standard', () => {
+    const standard = readFileSync(join(repoRoot, 'docs', 'game-ux-standard.md'), 'utf8');
+    for (const fixed of HINT_NOT_COUNTED) expect(standard, fixed).toContain(`\`${fixed}\``);
+  });
+});
