@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import App from '../App';
 import { Maelibekkur } from '../components/Maelibekkur';
 import {
@@ -18,6 +17,7 @@ import {
   volumeOf,
   type BenchItem,
 } from '../data/maelibekkur';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Mælibekkurinn, played through its real buttons and fields: the bench for the
@@ -179,6 +179,46 @@ describe('reading the measuring cylinder', () => {
     press('Athuga');
     expect(within(result()).getByText('Rétt!')).toBeTruthy();
     expect(result().textContent).toMatch(/Aflesturinn er 62,5 mL/);
+  });
+
+  it('asks again, with no try used, for an entry that is not a number', () => {
+    openBench();
+    predict('Of hár');
+    type('Rúmmál', 'abc');
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toMatch(/Ég gat ekki lesið töluna/);
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    // Typing takes the line away, and the first try is still to come.
+    type('Rúmmál', '62,5');
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Athuga');
+    expect(within(result()).getByText('Rangt')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+  });
+
+  it('drops an Enter right after "Reyna aftur", which would spend the second try unchanged', () => {
+    openBench();
+    predict('Of hár');
+    fireEvent.click(screen.getByRole('radio', { name: 'Sama hæð' }));
+    type('Rúmmál', '70');
+    press('Athuga');
+    expect(within(result()).getByText('Rangt')).toBeTruthy();
+
+    // The clock stands still from here: the Enter comes in the instant of the press.
+    let now = performance.now() + 500;
+    vi.mocked(performance.now).mockImplementation(() => now);
+    press('Reyna aftur');
+    const field = screen.getByLabelText('Rúmmál');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    now += 450;
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(within(result()).getByText('Rangt')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   it('takes a decimal comma: the fields are text with a decimal keypad', () => {

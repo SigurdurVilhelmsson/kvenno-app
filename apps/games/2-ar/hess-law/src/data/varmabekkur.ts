@@ -283,10 +283,16 @@ export interface Verdict {
   right: boolean;
   /** Said after a first wrong try: what to look at, never the answer. */
   hint: string;
+  /**
+   * The entry is not a number, so it cannot be marked at all. The bench asks
+   * for it again with `hint` under the fields, and no try is used.
+   */
+  ask?: boolean;
 }
 
 const RIGHT: Verdict = { right: true, hint: '' };
 const wrong = (hint: string): Verdict => ({ right: false, hint });
+const ask = (hint: string): Verdict => ({ right: false, hint, ask: true });
 const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,5.';
 
 const near = (value: number, target: number, tolerance = TOLERANCE): boolean =>
@@ -303,7 +309,7 @@ export interface MassesEntry {
 export function judgeMasses(salt: Salt, entry: MassesEntry): Verdict {
   const water = num(entry.water);
   const solution = num(entry.solution);
-  if (!Number.isFinite(water) || !Number.isFinite(solution)) return wrong(UNREADABLE);
+  if (!Number.isFinite(water) || !Number.isFinite(solution)) return ask(UNREADABLE);
   if (!same(water, waterMass(salt), 2)) {
     return wrong(
       same(water, num(salt.withWater), 2)
@@ -329,7 +335,7 @@ export interface TemperatureEntry {
 export function judgeTemperature(salt: Salt, entry: TemperatureEntry): Verdict {
   const end = num(entry.end);
   const change = num(entry.deltaT);
-  if (!Number.isFinite(end) || !Number.isFinite(change)) return wrong(UNREADABLE);
+  if (!Number.isFinite(end) || !Number.isFinite(change)) return ask(UNREADABLE);
   if (!same(end, endTemp(salt), 1)) {
     return wrong(
       warms(salt)
@@ -366,7 +372,7 @@ export function judgeHeat(salt: Salt, entry: HeatEntry): Verdict {
   const solution = num(entry.solution);
   const glass = num(entry.glass);
   const total = num(entry.total);
-  if (![solution, glass, total].every(Number.isFinite)) return wrong(UNREADABLE);
+  if (![solution, glass, total].every(Number.isFinite)) return ask(UNREADABLE);
   const change = deltaT(salt);
 
   const qs = qSolution(salt);
@@ -413,7 +419,7 @@ export interface EnthalpyEntry {
 export function judgeEnthalpy(salt: Salt, entry: EnthalpyEntry): Verdict {
   const amount = num(entry.moles);
   const value = num(entry.deltaH);
-  if (!Number.isFinite(amount) || !Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(amount) || !Number.isFinite(value)) return ask(UNREADABLE);
 
   const n = moles(salt);
   if (!near(amount, n)) {
@@ -459,7 +465,7 @@ export function judgeEnthalpy(salt: Salt, entry: EnthalpyEntry): Verdict {
 /** The size of the difference counts; either sign is taken. */
 export function judgeDifference(salt: Salt, typed: string): Verdict {
   const value = Math.abs(num(typed));
-  if (!Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(value)) return ask(UNREADABLE);
   const target = Math.abs(difference(salt));
   if (Math.abs(value - target) <= DIFFERENCE_POINTS) return RIGHT;
   if (Math.abs(value * 100 - target) <= DIFFERENCE_POINTS) {

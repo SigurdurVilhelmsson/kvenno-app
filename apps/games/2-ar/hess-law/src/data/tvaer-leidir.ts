@@ -316,6 +316,8 @@ export const TOLERANCE = 0.02;
 
 const RIGHT: Verdict = { right: true, hint: '' };
 const wrong = (hint: string): Verdict => ({ right: false, hint });
+/** Not a number: asked for again under the fields, and no try is used. */
+const ask = (hint: string): Verdict => ({ right: false, hint, ask: true });
 const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,5.';
 
 const near = (value: number, target: number, tolerance = TOLERANCE): boolean =>
@@ -338,7 +340,7 @@ const ADDED: Record<RunId, { alone: string; missing: string }> = {
 
 export function judgeMasses(run: Run, typed: string): Verdict {
   const value = num(typed);
-  if (!Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(value)) return ask(UNREADABLE);
   if (same(value, solutionMass(run), 2)) return RIGHT;
   if (same(value, liquidMass(run), 2)) {
     return wrong(`${ADDED[run.id].alone} ${ADDED[run.id].missing}`);
@@ -359,7 +361,7 @@ export interface TemperatureEntry {
 export function judgeTemperature(run: Run, entry: TemperatureEntry): Verdict {
   const end = num(entry.end);
   const change = num(entry.deltaT);
-  if (!Number.isFinite(end) || !Number.isFinite(change)) return wrong(UNREADABLE);
+  if (!Number.isFinite(end) || !Number.isFinite(change)) return ask(UNREADABLE);
   if (!same(end, endTemp(run), 1)) {
     return wrong('Lokahitinn er hæsta hitastigið sem lausnin nær, áður en hún fer að kólna aftur.');
   }
@@ -382,7 +384,7 @@ export interface EnthalpyEntry {
 export function judgeEnthalpy(run: Run, entry: EnthalpyEntry): Verdict {
   const q = num(entry.q);
   const value = num(entry.deltaH);
-  if (!Number.isFinite(q) || !Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(q) || !Number.isFinite(value)) return ask(UNREADABLE);
 
   const total = qTotal(run);
   if (!near(q, total)) {
@@ -431,7 +433,7 @@ export function judgeEnthalpy(run: Run, entry: EnthalpyEntry): Verdict {
 
 export function judgeHess(typed: string): Verdict {
   const value = num(typed);
-  if (!Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(value)) return ask(UNREADABLE);
   const target = hessSum();
   if (near(value, target)) return RIGHT;
   if (near(-value, target)) {
@@ -466,7 +468,7 @@ export function judgeHess(typed: string): Verdict {
  */
 export function judgeCompare(typed: string): Verdict {
   const value = Math.abs(num(typed));
-  if (!Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(value)) return ask(UNREADABLE);
   const targets = [Math.abs(comparison()), Math.abs(comparisonOnDirect())];
   if (targets.some((target) => same(value, target, 1))) return RIGHT;
   if (targets.some((target) => same(value * 100, target, 1))) {

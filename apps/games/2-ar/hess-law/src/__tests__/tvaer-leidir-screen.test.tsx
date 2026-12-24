@@ -193,6 +193,40 @@ describe('Tvær leiðir on screen', () => {
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
+  it('asks again, with no try used, for an entry that is not a number', () => {
+    start();
+
+    measure();
+    type('Massi lausnar', 'abc');
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toContain('Ég gat ekki lesið töluna');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    // Typing takes the line away, and the first try is still to come.
+    type('Massi lausnar', grams(liquidMass(run2)));
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Athuga');
+    expect(verdict().textContent).toContain('Rangt');
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+  });
+
+  it('drops an Enter right after "Reyna aftur", which would spend the second try unchanged', () => {
+    start();
+
+    measure();
+    type('Massi lausnar', '1');
+    press('Athuga');
+    press('Reyna aftur');
+    // The second Enter of a double press lands in the field, which keeps the answer.
+    fireEvent.keyDown(screen.getByLabelText('Massi lausnar'), { key: 'Enter' });
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+
+    settle();
+    fireEvent.keyDown(screen.getByLabelText('Massi lausnar'), { key: 'Enter' });
+    expect(verdict().textContent).toContain('Rangt');
+  });
+
   it('a second wrong try prints the worked answer and fills the Mæliblað', () => {
     start();
 

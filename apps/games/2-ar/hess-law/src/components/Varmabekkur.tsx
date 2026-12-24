@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 
 import {
   BalanceView,
+  EntryAlert,
   FeedbackPanel,
   LabAction,
   LabBench,
@@ -18,12 +19,12 @@ import {
   focusTarget,
   formatDecimal,
   revealSpan,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
 } from '@shared/utils';
 
-import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
 import {
   BENCH_ITEMS,
   C_GLASS,
@@ -57,6 +58,7 @@ import {
   type Salt,
   type Verdict,
 } from '../data/varmabekkur';
+import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
 
 export const VARMABEKKUR_TITLE = 'Varmabekkurinn';
 
@@ -124,13 +126,18 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [measured, setMeasured] = useState(0);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  // An entry that is not a number is asked for again here, and no try is used.
+  const [asking, setAsking] = useState<string | null>(null);
   const field = (key: string) => fields[key] ?? '';
-  const setField = (key: string) => (value: string) =>
+  const setField = (key: string) => (value: string) => {
     setFields((current) => ({ ...current, [key]: value }));
+    setAsking(null);
+  };
   const clearItem = () => {
     setFields({});
     setMeasured(0);
     setVerdict(null);
+    setAsking(null);
   };
 
   const step = index + 1 + PREDICTIONS.filter((p) => predicted[p.id] && p.before <= index).length;
@@ -170,6 +177,12 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
     focusTarget(controlRef.current);
   }, [measuredAll]);
 
+  // The line that asks again must not push Athuga under the screen.
+  useLayoutEffect(() => {
+    if (asking === null) return;
+    revealSpan(checkRef.current, [promptRef.current, controlRef.current]);
+  }, [asking]);
+
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
@@ -203,13 +216,22 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
             ? filled('mol', 'dh')
             : filled('munur');
 
-  const check = () => {
+  // Typed answers stay for the second try, so an Enter within 400 ms of
+  // "Reyna aftur" is dropped here: it would spend that try on the same answer.
+  const afterRetry = useArmedSince();
+  const check = afterRetry.guard(() => {
     if (answered || !canCheck) return;
     const result = judge();
+    if (result.ask) {
+      setAsking(result.hint);
+      return;
+    }
+    setAsking(null);
     setVerdict(result);
     run.check(result.right);
-  };
+  });
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -382,6 +404,11 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
   const controls = (children: ReactNode) => (
     <div ref={controlRef} tabIndex={-1} className="space-y-3 outline-none phone:space-y-2">
       {children}
+      {asking !== null && !answered && (
+        <div className="[&>div]:mb-0" data-entry-alert>
+          <EntryAlert reason="olaesilegt" empty={asking} unreadable={asking} />
+        </div>
+      )}
     </div>
   );
 
