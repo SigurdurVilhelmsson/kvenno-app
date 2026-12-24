@@ -3,7 +3,7 @@
 > **History since 2026-12-24.** Siggi ruled "Remove it: Icelandic only": the switcher and the
 > English and Polish text went from the last nine games (PRs 280, 284 and 285), and the shared
 > `LanguageSwitcher`, `useGameI18n`, `useI18n` and the three translation files with them (PR
-> I18N). Every game is in Icelandic only, and `switcher-earns-its-place.test.ts` now holds all of
+> 290). Every game is in Icelandic only, and `switcher-earns-its-place.test.ts` now holds all of
 > them to that; `no-flattened-polish.test.ts` is retired, since no Polish is left to check. What
 > follows describes the translation wiring as it stood before the ruling. It is kept as the record
 > of what was measured and why, and nothing in it is guidance for a new game.
