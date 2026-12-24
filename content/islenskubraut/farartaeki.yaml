@@ -131,7 +131,7 @@ guidingQuestions:
         - skip/bátur
         - sleði
         - hlaupahjól
-        - sportvagn
+        - sportbíll
         - þyrla
   - id: q2
     question: Hvernig lítur það út?
@@ -276,7 +276,7 @@ guidingQuestions:
         - á þjóðveginum
         - á flugvellinum
         - í höfninni
-        - á lestarbraut
+        - á lestarstöðinni
   - id: q8
     question: Hvenær er þetta notað?
     icon: 🕐

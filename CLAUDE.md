@@ -232,7 +232,7 @@ dist/
         spjold/giskaleikur-*.pdf       # The 21 guessing games, two pages each
         spjold/texti-*.pdf             # The 21 talk-to-write sheets, one page each
         spjold/egget-*.pdf             # The 21 can-do sheets: student strips, class checklist
-    └── hljod/*.mp3                    # The 558 recordings, played only once approved
+    └── hljod/*.mp3                    # The 560 recordings, played only once approved
 ```
 
 Plus `server/dist/` — the compiled Express backend, emitted outside `dist/` by `pnpm build`
@@ -745,7 +745,11 @@ the parser was written before the host was reachable and threw on it until the f
 run fixed four words and left eight unknown, five after three were removed
 (`docs/REVIEW-QUEUE.md` D2, D3), and **it cannot
 catch a real word in the wrong place**: `mjallar` and `súðar` passed as genitives of `mjöll` and
-`súð` in a list of animal sounds. C7 holds the two open rulings.
+`súð` in a list of animal sounds. **CI runs the check since 2026-12-24** (Siggi's ruling, C57), in
+the lint job after the generated-data check and with no network: a word never looked up fails
+it, so a new word needs `--fetch` and its answer committed, or an entry in `ekki-i-bin.yaml`.
+The same day BÍN knew or a person had accepted every word, 1029 of 1029. C7 holds the one open
+ruling.
 **`ordmyndir.json` is CC BY-SA 4.0, not MIT** (licence supplied 2026-10-09): BÍN's terms forbid
 changing the data and require naming it as from Beygingarlýsing íslensks nútímamáls, owned by
 Stofnun Árna Magnússonar í íslenskum fræðum. The file carries that in `_heimild`/`_leyfi`, and
@@ -853,7 +857,7 @@ GreynirCorrect on 2026-10-16, run by hand and not part of the build. The card pa
 `content/islenskubraut/texti/README.md`.
 
 **Recordings, "Hlustaðu" (2026-10-16).** Every word, frame and worked example on the card page has a
-play button once its recording is approved. There are 558 MP3s in `apps/islenskubraut/public/hljod/`,
+play button once its recording is approved. There are 560 MP3s in `apps/islenskubraut/public/hljod/`,
 each named by a hash of its text (`clipName` in `scripts/islenskubraut/hljod.mjs`), so an edited text
 needs a new one. They are **synthesised**: Reykjavík University's Talrómur C voice (CC BY 4.0) with
 ice-g2p for pronunciation, by `scripts/islenskubraut/hljod/talgerving.py`. That is a Python 3.10
@@ -872,7 +876,7 @@ sets its clip back to `false`, and **the build fails while the record is out of 
 `approvals`: a `true` carried in by a merge, across a remake or by hand cannot be told from a real
 one, so only a verdict approves), and on an approved clip with no file. A text with no
 clip simply has no button, so editing a card never needs the Python setup. `hlustun.py` transcribes each clip back with RU's wav2vec2 recogniser to sort the
-review pages; it flags ten of 558 over 20 % (C15). It merges into
+review pages; it flags ten of 560 over 20 % (C15). It merges into
 `content/islenskubraut/hljod/hlustun.json`, which is committed, since the build turns it into
 `src/data/hlustun.ts` for the listening page, with each clip's audio hash (`clipVersion`); each
 reading carries the hash it heard, and one of other audio is dropped. Tiro's TTS

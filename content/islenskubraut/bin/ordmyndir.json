@@ -7786,6 +7786,18 @@
     "lestarbraut": {
       "found": false
     },
+    "lestarstöðinni": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "lestarstöð",
+          "guid": "74c3ee8fc2c3fac375d8219c46c3082f",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["ÞGFETgr"]
+        }
+      ]
+    },
     "lestu": {
       "found": true,
       "lemmas": [
@@ -12165,6 +12177,18 @@
           "ofl": "no",
           "kyn": "hk",
           "tags": ["ÞGFETgr"]
+        }
+      ]
+    },
+    "sportbíll": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "sportbíll",
+          "guid": "53fabdf8022078e026743052220f4fa4",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
         }
       ]
     },

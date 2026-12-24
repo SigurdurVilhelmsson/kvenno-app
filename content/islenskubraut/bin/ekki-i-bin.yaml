@@ -15,3 +15,9 @@ straumlínulaga: Stendur í Íslenskri nútímamálsorðabók (Málið.is, 2026-
 verkefnablað: Stendur í Íslenskri nútímamálsorðabók (Málið.is, 2026-10-16).
 # A proper name, in Skólinn's B1 teacher note.
 líno: Heiti orðalistans LÍNO-2 (Listi yfir íslenskan námsorðaforða), sem Námsorð Skólans koma úr.
+# Accepted by Siggi on 2026-12-24 (REVIEW-QUEUE C57). Neither is a dictionary headword.
+# The site's own word for a frame to speak from: the card page's tab is „Setningarammar“.
+setningaramma: Orð vefsins sjálfs (flipinn „Setningarammar“), samsett úr setning og rammi, sem bæði standa í BÍN.
+# LÍNO-2's own word for the words every subject uses; three forms stand on Skólinn's card.
+námsorð: Orð orðalistans LÍNO-2 (Listi yfir íslenskan námsorðaforða) um orð sem eru notuð í öllum fögum.
+námsorðin: Sama orð með greini (Skólinn, athugasemd kennara á B1).

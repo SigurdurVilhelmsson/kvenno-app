@@ -2761,7 +2761,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að nota/finna þetta?',
-              chips: ['á lestarbraut'],
+              chips: ['á lestarstöðinni'],
             },
             {
               question: 'Hvenær er þetta notað?',

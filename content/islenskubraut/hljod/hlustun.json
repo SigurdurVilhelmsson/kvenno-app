@@ -2788,5 +2788,15 @@
     "heard": "n ég skil ekki",
     "score": 0.0,
     "v": "8fa6008692ec"
+  },
+  "sportbíll": {
+    "heard": "sport bíll",
+    "score": 0.111,
+    "v": "bc0d775b2d8a"
+  },
+  "á lestarstöðinni": {
+    "heard": "á lestarstöðinni",
+    "score": 0.0,
+    "v": "0b19bdbdcd0e"
   }
 }

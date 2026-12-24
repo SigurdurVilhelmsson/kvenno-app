@@ -1066,11 +1066,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '72b29982ae5c',
   },
-  sportvagn: {
-    file: '52fd768057da1b10.mp3',
-    approved: false,
-    v: '9be29d7e341b',
-  },
   þyrla: {
     file: '6db92076d8a75bb7.mp3',
     approved: false,
@@ -1210,11 +1205,6 @@ export const hljod: Record<string, Hljod> = {
     file: '705e6a5ba57f86d4.mp3',
     approved: false,
     v: 'abae58bf7768',
-  },
-  'á lestarbraut': {
-    file: 'f4e7e2959f540668.mp3',
-    approved: false,
-    v: 'ee7e18230601',
   },
   'Það fer ___.': {
     file: '40322ed24d86de8b.mp3',
@@ -2700,5 +2690,15 @@ export const hljod: Record<string, Hljod> = {
     file: 'a980c5aa0afeb2fe.mp3',
     approved: false,
     v: '8fa6008692ec',
+  },
+  sportbíll: {
+    file: '31c87105aa428e3a.mp3',
+    approved: false,
+    v: 'bc0d775b2d8a',
+  },
+  'á lestarstöðinni': {
+    file: 'b2fbb840b7aad6a0.mp3',
+    approved: false,
+    v: '0b19bdbdcd0e',
   },
 };

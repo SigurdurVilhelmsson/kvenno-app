@@ -12,6 +12,10 @@
 - `ekki-i-bin.yaml` lists correct words that BÍN-kjarninn does not carry, each with the
   reason someone checked it. People edit this one.
 
+**CI runs the check** (since 2026-12-24), without `--fetch` and so without the network. After
+adding or changing a word, run `pnpm islenskubraut:bin --fetch` and commit `ordmyndir.json`
+(and `beygingar.json` if it changed) with the content, or the lint job fails on the new word.
+
 ## Licence of `ordmyndir.json` and `beygingar.json`
 
 The rest of this repository is MIT. **`ordmyndir.json` and `beygingar.json` are not.** It is data from BÍN-kjarninn,

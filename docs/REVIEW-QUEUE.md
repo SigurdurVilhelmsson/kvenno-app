@@ -388,11 +388,11 @@ changes how the game teaches or looks rather than correcting a defect.
 
 `pnpm islenskubraut:bin` checks every word in `content/islenskubraut/*.yaml` against
 BÍN-kjarninn. The first live run was 2026-10-09 (D2): 522 words, 514 known, 8 left for a
-person, now 5 (D3). These two need a ruling.
+person, now 5 (D3), and none since 2026-12-24 (C57). One ruling is still open.
 
-- [ ] **Gate CI on it?** The check is offline once `content/islenskubraut/bin/ordmyndir.json`
-      is committed, so CI could run it. The cost is that every new word needs a fetch, or an
-      entry in `bin/ekki-i-bin.yaml`, before its PR goes green.
+- [x] **CI runs it** (Siggi, 2026-12-24, C57): a step in the lint job, offline, from the answers
+      committed in `content/islenskubraut/bin/`. Every new word needs a fetch, or an entry in
+      `bin/ekki-i-bin.yaml`, before its PR goes green.
 - [ ] **Show gender and the needed form on the cards.** The original ask: a frame like
       `Það hefur ___.` needs `feld`, `hala`, `gogg`, while the chips say `feldur`, `hali`,
       `goggur`. BÍN supplies the gender and the forms; it cannot say which case each frame's
@@ -625,7 +625,7 @@ rammanum.`
 
 ### C15. Recordings on the cards, "Hlustaðu" (2026-10-16)
 
-A play button beside every word, frame and worked example on the card page: 558 recordings,
+A play button beside every word, frame and worked example on the card page: 560 recordings,
 synthesised with Reykjavík University's Talrómur C voice (CC BY 4.0). **None plays for students
 until a teacher approves it on the listening page** and `pnpm islenskubraut:yfirferd --apply`
 writes it `true` in `content/islenskubraut/hljod/hljod.yaml`; the build refuses a `true` written by
@@ -733,7 +733,8 @@ machine wrote it (C57, 2026-12-24). Workflow: `content/islenskubraut/glossur/REA
   - `námsráðgjafi` → `pedagog szkolny`, the dictionary's `doradca zawodowy i edukacyjny` being too
     long for a chip; `listir` → `sztuka`; `félagsfræði` → `socjologia`; `úlpa` → `kurtka zimowa`,
     since `jakki` is `kurtka`; `í hádeginu` → `w przerwie obiadowej`.
-  - `sportvagn` → `samochód sportowy`, which waits on the word itself (D3: `sportbíll` or `sporvagn`).
+  - `sportbíll` → `samochód sportowy` (the word was `sportvagn` until 2026-12-24, C57), and
+    `á lestarstöðinni` → `na dworcu kolejowym`, drafted the same day.
   - **With a Polish speaker:** they read the glosses, then set `approved: true` and `approvedBy`.
   - **Without one:** delete `words` and `categories` and approve the dictionary link alone. Its
     entries are written by Árnastofnun's editors.
@@ -782,11 +783,12 @@ are drafts too, under C13–C18.
       reading the card picks others by hand. Words like `meðferð` and `heimild` are frequent
       across subjects but not obvious at B1, which is the teachers' to judge with the rest of
       the card. The research suggested 30–50; twelve fit the printed card.
-- [ ] **BÍN does not know** `námsorð`, `verkefnablað` and `LÍNO` (in the B1 teacher note).
+- [x] **BÍN does not know** `námsorð`, `verkefnablað` and `LÍNO` (in the B1 teacher note).
       `verkefnablað` (a headword in Íslensk nútímamálsorðabók) and `LÍNO` (the list's name) were
       accepted in `content/islenskubraut/bin/ekki-i-bin.yaml` on 2026-10-16. `námsorð` is in no
       dictionary on Málið.is, nor is `námsorðaforði`; it is LÍNO's own word, so keep it or name
-      it otherwise (`orð sem eru notuð í öllum fögum`?).
+      it otherwise (`orð sem eru notuð í öllum fögum`?). **Siggi accepted `námsorð` on
+      2026-12-24 (C57)**, so this item is closed but for a teacher's reading of the card.
 - [ ] **When it is right,** delete `draft: true` from `skolinn.yaml`, and the card joins the grid.
 
 ### C20. The teachers' review pages (2026-10-16)
@@ -1294,6 +1296,17 @@ below.
       page 1 of the PDF (D3). Klæðnaður and Matur keep the darker `#A6500C` and `#BF3B1A`, which
       carry white text at 4,5:1 (D3). Skólinn's B1 Námsorð stay the twelve most frequent of
       LÍNO-2 until a teacher picks others (C19). The other choice was to change one of them.
+- [x] **The words BÍN did not know, and the check in CI (ruled 2026-12-24): accept all.**
+      Farartæki's B1 `á lestarbraut` is `á lestarstöðinni` and its `sportvagn` is `sportbíll`,
+      both known to BÍN; `setningarammi` (the site's own word) and `námsorð` (LÍNO-2's) are
+      accepted in `bin/ekki-i-bin.yaml`; and CI's lint job runs `pnpm islenskubraut:bin`. The
+      other choices were to settle the words without the CI step, or for Siggi to word them.
+      Built the same day: the card, the Farartæki guessing game and the Polish glosses carry the
+      two new words, each has a recording (the recogniser read both back well), and the check
+      passes with 1029 of 1029 words known or accepted.
+- [ ] **The two new words are drafts like the rest of the card**, for the teachers: `á teinum`
+      was the other candidate for where a train is, and `sportbíll` stands at B1 as `sportvagn`
+      did. The old two recordings stay in `hljod.yaml` unused, with 24 older ones.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 
@@ -4707,11 +4720,14 @@ joins the list of probably-right compounds below.
     `þríhyrningslaga` are headwords in Íslensk nútímamálsorðabók and are now accepted. The rest
     are not, and each needs a person:
     - `á lestarbraut` (Farartæki): `lestabraut` is only in Blöndal, while `járnbraut` is in 18
-      sources. `á teinum` or `á járnbraut`?
+      sources. `á teinum` or `á járnbraut`? **Ruled 2026-12-24 (C57): `á lestarstöðinni`**,
+      beside `á flugvellinum` and `í höfninni`; BÍN knows it.
     - `sportvagn` (Farartæki): in no dictionary. `sporvagn` (a tram, 17 sources) or `sportbíll`
-      (16) was probably meant; they are different things.
+      (16) was probably meant; they are different things. **Ruled 2026-12-24 (C57):
+      `sportbíll`.**
     - `setningaramma` (B1 teacher note in six categories): `setningarammi` is in no dictionary,
       though the app's own tab says `Setningarammar`. Keep it, or accept it with a reason.
+      **Accepted 2026-12-24 (C57)**, as the site's own word, in `bin/ekki-i-bin.yaml`.
 - [x] **The shape question is not about shape.** Now shapes only, in all five categories: A1
       `kringlótt`, `ferkantað`, `ílangt`, `flatt`; A2 adds `kúlulaga`, `oddhvasst`, `bogið`,
       `beint`; B1 adds `sporöskjulaga`, `þríhyrningslaga`, `sívalningslaga`, `óreglulegt`. Size

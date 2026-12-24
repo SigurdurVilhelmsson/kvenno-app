@@ -6161,9 +6161,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'sportvagn',
-    file: '52fd768057da1b10.mp3',
-    v: '9be29d7e341b',
+    text: 'sportbíll',
+    file: '31c87105aa428e3a.mp3',
+    v: 'bc0d775b2d8a',
     approved: false,
     places: [
       {
@@ -6172,7 +6172,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvers konar farartæki er þetta?',
       },
     ],
-    heard: 'sport vagn',
+    heard: 'sport bíll',
     score: 0.111,
   },
   {
@@ -6901,9 +6901,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'á lestarbraut',
-    file: 'f4e7e2959f540668.mp3',
-    v: 'ee7e18230601',
+    text: 'á lestarstöðinni',
+    file: 'b2fbb840b7aad6a0.mp3',
+    v: '0b19bdbdcd0e',
     approved: false,
     places: [
       {
@@ -6912,7 +6912,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvar er hægt að nota/finna þetta?',
       },
     ],
-    heard: 'sá lestarbraut',
+    heard: 'á lestarstöðinni',
     score: 0,
   },
   {

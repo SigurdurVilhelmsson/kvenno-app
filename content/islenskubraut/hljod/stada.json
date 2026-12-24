@@ -1179,6 +1179,10 @@
     "v": "8530afde2306",
     "value": false
   },
+  "sportbíll": {
+    "v": "bc0d775b2d8a",
+    "value": false
+  },
   "sportvagn": {
     "v": "9be29d7e341b",
     "value": false
@@ -1877,6 +1881,10 @@
   },
   "á lestarbraut": {
     "v": "ee7e18230601",
+    "value": false
+  },
+  "á lestarstöðinni": {
+    "v": "0b19bdbdcd0e",
     "value": false
   },
   "á lífi": {
