@@ -1221,8 +1221,9 @@ below.
 - [x] **What the teachers read first (ruled 2026-12-24): A1, starting with what students use
       alone.** Round one is A1 of every card: its recordings and builder sentences first, then
       levels, wording and sheets. A2 and B1 follow, and the switch goes off after round one (A).
-      The listening page lists one level alone for it (`?stig=A1`, the 241 recordings a student
-      first meets at A1; a text heard at A1 is not listed again at A2).
+      The listening page lists one level alone for it (`?stig=A1`, the recordings a student
+      first meets at A1; a text heard at A1 is not listed again at A2). That was 241 recordings
+      when ruled and is 256 since every text got a clip the same day; A2 adds 158 and B1 120.
 - [ ] **New Icelandic on the review pages for that ruling, drafted by Claude.** On the review
       page: "Fyrsta umferð er stig A1 á öllum spjöldum. Byrjaðu á því sem nemendur nota á eigin
       spýtur: upptökunum á A1 og setningasmiðunum. Farðu síðan yfir stigin, orðalagið og blöðin á
