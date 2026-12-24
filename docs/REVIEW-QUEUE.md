@@ -1380,13 +1380,25 @@ moved on the same reasoning, from their course plans, without a ruling of their 
       Varmafræði. The plan names chapter 17 and not its sections, so buffers before titration
       before solubility is the book's order inside that chapter. **Confirmed 2026-12-23 (Siggi,
       PR 277): the order stays as built.**
-- [ ] **A card for Rafeindabygging on the Year 1 hub, under EFNA2AT02. Not built yet.** Ruled
-      2026-12-23 (Siggi): the Year 1 hub also gets a card that opens the same game and names the
-      sections first-years use (Stig 2, Stig 3 and Gildisrafeindir; the first-year weeks leave
-      out the quantum numbers). To settle when it is built: its place in the list (the course
-      plan has rafeindaskipan last, after naming), its words, where the game's `Fleiri leikir`
-      leads for a first-year, whether the Year 1 `Námsleiðin` line names it, and Cr and Cu in
-      Stig 3, which the first-year course leaves out.
+- [x] **A card for Rafeindabygging on the Year 1 hub, under EFNA2AT02.** Ruled 2026-12-23
+      (Siggi): the Year 1 hub also gets a card that opens the same game and names the sections
+      first-years use (Stig 2, Stig 3 and Gildisrafeindir; the first-year weeks leave out the
+      quantum numbers). **Built 2026-12-24 (PR HUBCARD).** What the ruling left open is in the
+      five boxes below, each built the way that changes least.
+- [ ] **The card stands last under EFNA2AT02**, after Nafnakerfið, as rafeindaskipan stands
+      last in the course plan.
+- [ ] **A first-year's way back leads to the Year 1 list.** The card opens the game with `?ar=1`,
+      and the header's link and `Fleiri leikir` then lead to the Year 1 list of games. Opened
+      any other way they lead to Year 2's, as before. The other choice is Year 2's list for
+      everybody.
+- [ ] **One line on the menu names the first-year sections**, under the menu's opening sentence,
+      when the game is opened from the Year 1 list. All six cards stay, in the same order, so a
+      first-year also sees Kanna, Stig 1 on the quantum numbers and Svigrúmsmyndir, with no
+      mark. Marking those three for a first-year, or leaving them out, is not built.
+- [ ] **The Year 1 `Námsleiðin` line does not name the game**, since the ruling was about the
+      hub. The game's own line and chapter are Year 2's for a first-year too.
+- [ ] **Cr and Cu in Stig 3**, which the first-year course leaves out, are still asked of a
+      first-year: Stig 3 is one run, the same for everybody.
 - [x] **The chapter under each line is still the Icelandic book's** (Siggi, 2026-11-15), so the
       numbers do not run in order through years 1 and 2 (Year 3's do: 9, 13, 13, 14, 14, 14, 15,
       16), and the course plans cite Brown's numbers. Left as ruled.
@@ -1395,10 +1407,20 @@ moved on the same reasoning, from their course plans, without a ruling of their 
       course each and show no heading.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
+**Wording to read** (drafted 2026-12-24)
+
+- [ ] The Year 1 card for Rafeindabygging:
+      `Rafeindaskipan frumefna og jóna: Stig 2, Stig 3 og Gildisrafeindir`.
+- [ ] The line on the game's menu for a first-year:
+      `Námsefni EFNA2AT02: Stig 2, Stig 3 og Gildisrafeindir og jónir.`
+
 **Hand checks**
 
 - [ ] Open the three games hubs and one menu per year after the deploy: the cards and the
       `Námsleiðin` line run in the same order.
+- [ ] Open Rafeindabygging from the Year 1 list after the deploy: the menu names the three
+      sections, and both the header's arrow and `Fleiri leikir` lead back to the Year 1 list.
+      Opened from the Year 2 list, they lead to Year 2's.
 
 ### C33. Year-3 games on the shared design (2026-12-22)
 

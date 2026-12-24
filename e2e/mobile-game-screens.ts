@@ -9861,6 +9861,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // The Year 1 list of games opens this second-year game with `?ar=1` (2026-12-24): the menu
+    // then carries one more line, which names the sections EFNA2AT02 uses.
+    {
+      name: 'Valmynd — opnuð af lista 1. árs',
+      steps: [{ query: '?ar=1' }, { wait: 300 }],
+    },
     // Every section opens under its own bar and ends on the shared result (2026-12-22). An
     // option is picked and then checked with Athuga; a wrong first try gets Reyna aftur.
     // Gildisrafeindir og jónir (2026-11-15): 15 is a distractor on the first question, and no

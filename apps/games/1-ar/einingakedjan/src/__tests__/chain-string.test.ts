@@ -93,8 +93,29 @@ describe('the Y1 Námsleiðin chain', () => {
   it('names the games as the hub does, in the order the hub lists them', () => {
     const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
     const year = hub.slice(hub.indexOf("'1-ar': {"), hub.indexOf("'2-ar': {"));
-    const titles = [...year.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
-    expect(titles.join(' → ')).toBe(EXPECTED);
+    const cards = [
+      ...year.matchAll(
+        /title:\s*'([^']+)',\s*\n\s*description:[^\n]*\n\s*slug:\s*'[^']+',(\s*\n\s*year:)?/g
+      ),
+    ];
+    // A card with `year:` opens another year's game and is no node of this year's line.
+    const own = cards.filter((m) => !m[2]).map((m) => m[1]);
+    expect(own.join(' → ')).toBe(EXPECTED);
+  });
+
+  it('leaves the second-year game on the hub out of the line', () => {
+    // EFNA2AT02 ends on rafeindaskipan, so the Year 1 hub carries a card for the second-year
+    // Rafeindabygging (Siggi, 2026-12-23). His ruling was about the hub; the line is unchanged.
+    const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
+    const year = hub.slice(hub.indexOf("'1-ar': {"), hub.indexOf("'2-ar': {"));
+    const autumn = year.slice(0, year.indexOf("code: 'EFNA2MH03'"));
+    const borrowed = [...autumn.matchAll(/title:\s*'([^']+)',[^}]*?year:\s*'([^']+)'/g)];
+    expect(borrowed.map((m) => [m[1], m[2]])).toEqual([['Rafeindabygging', '2-ar']]);
+    expect(year.match(/year:\s*'/g)).toHaveLength(1);
+    expect(EXPECTED).not.toContain('Rafeindabygging');
+    // It stands last under the autumn course, as rafeindaskipan does in the course plan.
+    const titles = [...autumn.matchAll(/title:\s*'([^']+)'/g)].map((m) => m[1]);
+    expect(titles[titles.length - 1]).toBe('Rafeindabygging');
   });
 
   it('covers every game the build script emits for 1-ar', () => {

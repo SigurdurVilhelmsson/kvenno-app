@@ -263,6 +263,28 @@ gained `kannaCompleted`, `svigrumCorrect` and `svigrumTotal`. On the menu a stud
 begun lands on Kanna; one who finished Stig 1 before Kanna existed lands on the next level
 (`opening-host.test.tsx`).
 
+## On the Year 1 list too (2026-12-24)
+
+EFNA2AT02, the first year's autumn course, ends on rafeindaskipan: subshell and noble-gas
+notation, predicting ions and very simple Lewis symbols, with no quantum numbers. Siggi ruled on
+2026-12-23 that the Year 1 list of games "gets a card for Rafeindabygging under EFNA2AT02 that
+opens the same game and names the sections first-years use". The card is in
+`apps/landing/src/pages/GamesHub.tsx` (`year: '2-ar'`) and opens the game with `?ar=1`.
+
+The game is the same one, with the same six cards and the same saved results. The address
+changes two things, both in `App.tsx`:
+
+- **The way back.** The header's link and `Fleiri leikir` under the course line lead to the Year
+  1 list, where the student came from (`gamesList`). Opened any other way they lead to Year 2's.
+- **One line on the menu**, under its opening sentence: `YEAR_1_SECTIONS` names Stig 2, Stig 3
+  and Gildisrafeindir og jónir as that course's material.
+
+`year-1-visit.test.tsx` holds both, and that any other address leaves the game as it was. The
+shared `games-link-to-hub.test.ts` reads the card off the hub and expects this game's source to
+name both lists. Not changed for a first-year: the `Námsleiðin` line and the chapter under it
+are Year 2's, Kanna, Stig 1 and Svigrúmsmyndir carry no mark, and Stig 3 still asks Cr and Cu,
+which the first-year course leaves out. Those are listed for Siggi in `docs/REVIEW-QUEUE.md` C32.
+
 ## Open
 
 - **Energy ordering has little practice.** Why 4s fills before 3d is a teaching panel in Stig 2;

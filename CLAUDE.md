@@ -454,6 +454,14 @@ holds the line to the hub's card order; the Y3 one maps the three nodes whose la
 card's title. Notes below that place a game "between" two others in a chain describe the book's
 order at the time they were written.
 
+**One game stands on two years' lists (2026-12-24).** EFNA2AT02 ends on rafeindaskipan, so the
+Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
+2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
+game then sends both `Fleiri leikir` links to the Year 1 list and names on its menu the sections
+that course uses (`year-1-visit.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
+`games-link-to-hub.test.ts` and Year 1's `chain-string.test.ts` read `year:` off the card, and
+`apps/landing/src/__tests__/games-hub.test.tsx` holds where each card leads.
+
 ## Development Guidelines
 
 ### One interface for every game and lab: `docs/game-ux-standard.md`

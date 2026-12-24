@@ -45,7 +45,9 @@ Top to bottom, always in this order:
      keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught);
    - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
 4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
-   (`MoreGamesLink`), to the year's list of games.
+   (`MoreGamesLink`), to the year's list of games. A game that another year's list carries too
+   (`2-ar/rafeindabygging`, opened from Year 1's list with `?ar=1`) leads back to the list the
+   student came from, from both links.
 5. The reset link.
 
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
