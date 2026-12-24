@@ -23,7 +23,8 @@ function assert(condition, message) {
  * Every text on the cards a student can listen to, with where it appears: the chips at every
  * level, the vocabulary page's words, the frames and the worked examples. A Map from the text
  * exactly as printed to a list of places `{ category, level, where }`, in content order. `level`
- * is null for the vocabulary page, which is the same at every level.
+ * is null for the vocabulary page, where a word's level is its group's `startsAt` and `where` is
+ * the group's name.
  */
 export function textsToVoice(categories) {
   const texts = new Map();

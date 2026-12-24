@@ -157,6 +157,14 @@ export function Yfirferd() {
             vísar hingað.
           </p>
         )}
+        <p>
+          Fyrsta umferð er stig A1 á öllum spjöldum. Byrjaðu á því sem nemendur nota á eigin spýtur:{' '}
+          <Link to="/yfirferd/hljod?stig=A1" className="underline hover:text-warm-900">
+            upptökunum á A1
+          </Link>{' '}
+          og setningasmiðunum. Farðu síðan yfir stigin, orðalagið og blöðin á A1. A2 og B1 koma á
+          eftir.
+        </p>
         <ol className="list-decimal pl-6 space-y-1">
           <li>
             Opnaðu hvert atriði. Hlekkirnir sýna drögin eins og nemandi myndi sjá þau, og

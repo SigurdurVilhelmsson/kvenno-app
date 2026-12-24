@@ -130,6 +130,16 @@ describe('the review page', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('says what round one is and links to A1’s recordings', () => {
+    // The teachers read A1 first, starting with what a student uses with no teacher beside them
+    // (Siggi's ruling, 2026-12-24, REVIEW-QUEUE C57).
+    renderAt('/yfirferd');
+    expect(screen.getByText(/Fyrsta umferð er stig A1 á öllum spjöldum/)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'upptökunum á A1' }).getAttribute('href')).toBe(
+      '/yfirferd/hljod?stig=A1'
+    );
+  });
+
   it('keeps a note in this browser and puts it in the file and the text sent back', () => {
     renderAt('/yfirferd');
     fireEvent.change(screen.getByLabelText('Athugasemd um Hvað er þetta?, Dýr'), {

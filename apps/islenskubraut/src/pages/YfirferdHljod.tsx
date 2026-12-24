@@ -4,9 +4,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 import { Container } from '@kvenno/shared/components';
 
+import { DROG_BIRT } from '../birting';
 import { DrogContext, HljodCredit, Hlusta } from '../components/Hlusta';
 import { categories } from '../data';
 import { hlustun, type HlustunClip, type HlustunPlace } from '../data/hlustun';
+import type { Level } from '../data/types';
 import { beginPlay, heardStore, type Heard } from '../yfirferd/heard';
 import { useKeepScroll } from '../yfirferd/scroll';
 import { Sending } from '../yfirferd/Sending';
@@ -51,6 +53,28 @@ function placeText(p: HlustunPlace): string {
   return `${nameOf(p.category)}${p.level ? ` ${p.level}` : ''}, ${where}`;
 }
 
+const LEVELS: Level[] = ['A1', 'A2', 'B1'];
+
+/** The level a place first shows the text at: its own, or on the vocabulary page the word's start. */
+function placeLevel(text: string, p: HlustunPlace): Level {
+  if (p.level) return p.level;
+  const group = categories
+    .find((c) => c.id === p.category)
+    ?.subCategories.find((s) => s.name === p.where);
+  return group?.startsAt?.[text] ?? 'A1';
+}
+
+/**
+ * The level a student first meets a recording at: on the card being reviewed when one is chosen,
+ * otherwise on any card. A review goes level by level (A1 first, REVIEW-QUEUE C57), and a text
+ * heard at A1 is not heard again at A2, so each level lists only what is new at it.
+ */
+export function firstLevel(clip: HlustunClip, flokkur: string): Level {
+  const places = clip.places.filter((p) => !flokkur || p.category === flokkur);
+  const first = Math.min(...places.map((p) => LEVELS.indexOf(placeLevel(clip.text, p))));
+  return LEVELS[first] ?? 'A1';
+}
+
 /** This teacher's verdict on the clip as it is now: one given to an earlier recording is not. */
 function current(review: Review, clip: HlustunClip) {
   const mine = review.clips[clip.text];
@@ -69,12 +93,14 @@ const marks = (review: Review) =>
 /**
  * Every recording on the cards, for a teacher to hear and mark right or wrong (REVIEW-QUEUE C15).
  * Drafts play here, as under `?drog`. The ones a speech recogniser heard as something else come
- * first. No page a student sees links here; the review page does.
+ * first. `?stig=A1` lists one level alone, which is how a review round is heard. No page a student
+ * sees links here; the review page does.
  */
 export function YfirferdHljod() {
   const { review, update, saved } = useReview();
   const [params, setParams] = useSearchParams();
   const flokkur = params.get('flokkur') ?? '';
+  const stig = LEVELS.find((l) => l === params.get('stig')) ?? '';
   const onlyDoubtful = params.has('efi');
   const unmarked = params.has('ometnar');
   // What was already marked when "not yet marked" was switched on, and when. A row marked during
@@ -104,16 +130,19 @@ export function YfirferdHljod() {
       .sort((a, b) => doubt(b.clip) - doubt(a.clip) || a.i - b.i)
       .map(({ clip }) => clip);
   }, []);
+  const inScope = (c: HlustunClip) =>
+    (!flokkur || c.places.some((p) => p.category === flokkur)) &&
+    (!stig || firstLevel(c, flokkur) === stig);
   const shown = ordered.filter(
     (c) =>
-      (!flokkur || c.places.some((p) => p.category === flokkur)) &&
+      inScope(c) &&
       (!onlyDoubtful || doubtful(c)) &&
       (!unmarked ||
         markedBefore.get(c.text) === undefined ||
         markedBefore.get(c.text) !== current(review, c)?.at)
   );
-  const inScope = hlustun.filter((c) => !flokkur || c.places.some((p) => p.category === flokkur));
-  const marked = inScope.filter((c) => current(review, c)).length;
+  const scope = hlustun.filter(inScope);
+  const marked = scope.filter((c) => current(review, c)).length;
 
   const setVerdict = (clip: HlustunClip, verdict: Verdict | null) =>
     update((r) => {
@@ -154,8 +183,10 @@ export function YfirferdHljod() {
       <h1 className="font-heading text-2xl sm:text-3xl font-bold text-warm-900 mb-4">Hlustun</h1>
       <div className="max-w-2xl space-y-3 text-warm-800 mb-6">
         <p>
-          Upptökurnar eru gerðar með talgervli, ekki lesnar af manneskju. Engin þeirra heyrist á
-          spjöldunum fyrr en búið er að samþykkja hana.
+          Upptökurnar eru gerðar með talgervli, ekki lesnar af manneskju.{' '}
+          {DROG_BIRT
+            ? 'Á meðan yfirferðin stendur yfir heyrast þær allar á spjöldunum, nema þær sem hafa verið merktar rangar.'
+            : 'Engin þeirra heyrist á spjöldunum fyrr en búið er að samþykkja hana.'}
         </p>
         <p>
           Hlustaðu á hverja og merktu hana „Rétt“ ef hún segir textann eins og á að segja hann. Ef
@@ -184,6 +215,19 @@ export function YfirferdHljod() {
             ))}
           </select>
         </label>
+        <label className="text-sm text-warm-800">
+          Stig{' '}
+          <select
+            value={stig}
+            onChange={(e) => setParam('stig', e.target.value || null)}
+            className="ml-1 rounded-lg border border-warm-300 bg-surface-raised px-2 py-1 pointer-coarse:min-h-11"
+          >
+            <option value="">Öll stig</option>
+            <option value="A1">A1</option>
+            <option value="A2">Nýtt á A2</option>
+            <option value="B1">Nýtt á B1</option>
+          </select>
+        </label>
         <label className="inline-flex items-center gap-2 text-sm text-warm-800 pointer-coarse:min-h-11">
           <input
             type="checkbox"
@@ -205,7 +249,7 @@ export function YfirferdHljod() {
         </label>
       </div>
       <p className="text-sm text-warm-700 mb-4" aria-live="polite">
-        Þú hefur metið {marked} af {inScope.length}. Sýndar: {shown.length}.
+        Þú hefur metið {marked} af {scope.length}. Sýndar: {shown.length}.
       </p>
 
       <DrogContext.Provider value={true}>

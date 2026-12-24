@@ -1163,6 +1163,18 @@ below.
       birtist allt efnið á síðunni, drögin líka, nema upptökur sem merktar hafa verið rangar."
       Drafted by Claude. A draft card's heading there says `(drög)` now; `(drög, ekki á forsíðu)`
       had been untrue since November, the card being on the home page.
+- [x] **What the teachers read first (ruled 2026-12-24): A1, starting with what students use
+      alone.** Round one is A1 of every card: its recordings and builder sentences first, then
+      levels, wording and sheets. A2 and B1 follow, and the switch goes off after round one (A).
+      The listening page lists one level alone for it (`?stig=A1`, the 241 recordings a student
+      first meets at A1; a text heard at A1 is not listed again at A2).
+- [ ] **New Icelandic on the review pages for that ruling, drafted by Claude.** On the review
+      page: "Fyrsta umferð er stig A1 á öllum spjöldum. Byrjaðu á því sem nemendur nota á eigin
+      spýtur: upptökunum á A1 og setningasmiðunum. Farðu síðan yfir stigin, orðalagið og blöðin á
+      A1. A2 og B1 koma á eftir." On the listening page: the filter `Stig` with `Öll stig`, `A1`,
+      `Nýtt á A2` and `Nýtt á B1`, and a sentence that had said no recording plays before it is
+      approved, untrue since November: "Á meðan yfirferðin stendur yfir heyrast þær allar á
+      spjöldunum, nema þær sem hafa verið merktar rangar."
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

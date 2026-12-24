@@ -9,7 +9,7 @@
 
 import type { Level } from './types';
 
-/** Where a text is on the cards; `level` is null on the vocabulary page, the same at every level. */
+/** Where a text is on the cards; `level` is null on the vocabulary page: see `startsAt`. */
 export interface HlustunPlace {
   category: string;
   level: Level | null;

@@ -918,7 +918,9 @@ glossary language (`pl.yaml`), and Bildetema's address in `tenglar/tenglar.yaml`
 card's items (card, word list, guessing game, talk-to-write, can-do, builder, recordings, links,
 glosses) with each one's state, links that open the drafts as students would see them and as they
 print, and a note box. `/islenskubraut/yfirferd/hljod` (`YfirferdHljod.tsx`) plays every recording
-with `Rétt`/`Rangt`, the recogniser's doubts first. **No server holds a review:** it is kept in the
+with `Rétt`/`Rangt`, the recogniser's doubts first, and lists one card or one level alone
+(`?stig=A1`: the recordings a student first meets at that level, `firstLevel`), since the teachers
+read A1 first (2026-12-24, C57). **No server holds a review:** it is kept in the
 teacher's browser (`src/yfirferd/store.ts`, `localStorage`, read back when another tab writes it
 and never written back: only a change made in that tab is written) until they clear it, though
 Safari on iOS drops it after seven days unvisited, which the page says, and sent,
