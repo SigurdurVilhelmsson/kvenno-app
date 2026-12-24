@@ -2,6 +2,14 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Level2, NOT_A_COUNT } from '../components/Level2';
+import {
+  LARGER_QUOTIENT,
+  NOT_MULTIPLIED,
+  PRODUCTS_METHOD,
+  RAW_COUNT,
+  TIMES_METHOD,
+} from '../utils/slips';
 import {
   FAR_OFF,
   TITLES,
@@ -22,14 +30,6 @@ import {
   verdictText,
   write,
 } from './play';
-import { Level2, NOT_A_COUNT } from '../components/Level2';
-import {
-  LARGER_QUOTIENT,
-  NOT_MULTIPLIED,
-  PRODUCTS_METHOD,
-  RAW_COUNT,
-  TIMES_METHOD,
-} from '../utils/slips';
 
 setup();
 
@@ -139,43 +139,46 @@ describe('a wrong first answer', () => {
     expect(field().readOnly).toBe(true);
   });
 
-  it('is told the mistake its number makes', () => {
-    // One mistake a question, since a question has two tries: by turns the
-    // higher quotient and a count left undivided, and the factor left out.
-    const seen = new Set<string>();
-    for (let run = 0; run < 12; run++) {
-      const { unmount } = render(
-        <Level2 title={TITLES[2]} onComplete={vi.fn()} onBack={vi.fn()} />
-      );
-      for (let q = 0; q < 8; q++) {
-        const count = count2();
-        const mistakes: [number, string][] = [];
-        if (count.type === 'times') {
-          const higher = Math.max(...count.quotients);
-          if (higher !== count.answer) mistakes.push([higher, LARGER_QUOTIENT]);
-          const undivided = count.reactants.find(
-            (r) => r.coeff !== 1 && r.count !== count.answer && r.count !== higher
-          );
-          if (undivided) mistakes.push([undivided.count, RAW_COUNT]);
-        } else if (count.productCoeff !== 1) {
-          mistakes.push([count.times, NOT_MULTIPLIED]);
-        }
-        const [number, reason] =
-          mistakes.length > 0
-            ? mistakes[(run + q) % mistakes.length]
-            : [Number(FAR_OFF), count.type === 'times' ? TIMES_METHOD : PRODUCTS_METHOD];
-        write(String(number));
-        check();
-        expect(verdictText(), `${count.asked}: ${number}`).toContain(reason);
-        expect(verdictText()).not.toContain('Rétt svar');
-        seen.add(reason);
-        retry();
-        write(String(count.answer));
-        check();
-        next();
+  // One mistake a question, since a question has two tries: by turns the
+  // higher quotient and a count left undivided, and the factor left out.
+  // Each run is a test of its own, so that none plays ninety-six questions:
+  // as one test this took half the time a test is given on a slow runner.
+  const RUNS = Array.from({ length: 12 }, (_, run) => run);
+  const seen = new Set<string>();
+
+  it.each(RUNS)('is told the mistake its number makes (run %i)', (run) => {
+    start();
+    for (let q = 0; q < 8; q++) {
+      const count = count2();
+      const mistakes: [number, string][] = [];
+      if (count.type === 'times') {
+        const higher = Math.max(...count.quotients);
+        if (higher !== count.answer) mistakes.push([higher, LARGER_QUOTIENT]);
+        const undivided = count.reactants.find(
+          (r) => r.coeff !== 1 && r.count !== count.answer && r.count !== higher
+        );
+        if (undivided) mistakes.push([undivided.count, RAW_COUNT]);
+      } else if (count.productCoeff !== 1) {
+        mistakes.push([count.times, NOT_MULTIPLIED]);
       }
-      unmount();
+      const [number, reason] =
+        mistakes.length > 0
+          ? mistakes[(run + q) % mistakes.length]
+          : [Number(FAR_OFF), count.type === 'times' ? TIMES_METHOD : PRODUCTS_METHOD];
+      write(String(number));
+      check();
+      expect(verdictText(), `${count.asked}: ${number}`).toContain(reason);
+      expect(verdictText()).not.toContain('Rétt svar');
+      seen.add(reason);
+      retry();
+      write(String(count.answer));
+      check();
+      next();
     }
+  });
+
+  it('has met every kind of mistake in those runs', () => {
+    // Reads what the runs above met, so it says nothing when run alone.
     for (const reason of [LARGER_QUOTIENT, RAW_COUNT, NOT_MULTIPLIED]) {
       expect(seen, `never reached: ${reason}`).toContain(reason);
     }

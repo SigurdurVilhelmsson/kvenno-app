@@ -70,10 +70,16 @@ export interface Group {
   salt: string;
 }
 
+/**
+ * The worksheet's table, but for the salt of hópur 3: 2,50 g where the sheet
+ * printed before 2026-12-24 says 2,00 g (Siggi, 2026-12-24). The jar holds the
+ * dihydrate, and at 2,00 g the salt ran out first in four groups of six. At
+ * 2,50 g the ál does in hópur 3, so three groups have each kind.
+ */
 export const GROUPS: Group[] = [
   { id: 1, al: '1,00', salt: '2,00' },
   { id: 2, al: '0,50', salt: '2,00' },
-  { id: 3, al: '0,25', salt: '2,00' },
+  { id: 3, al: '0,25', salt: '2,50' },
   { id: 4, al: '0,50', salt: '6,00' },
   { id: 5, al: '1,00', salt: '5,00' },
   { id: 6, al: '0,25', salt: '6,00' },
@@ -81,7 +87,7 @@ export const GROUPS: Group[] = [
 
 export const groupById = (id: GroupId): Group => GROUPS.find((group) => group.id === id)!;
 
-/** "Hópur 3: 0,25 g ál og 2,00 g kopar(II)klóríð díhýdrat", as the worksheet's table reads. */
+/** "Hópur 3: 0,25 g ál og 2,50 g kopar(II)klóríð díhýdrat", as a line of the table of groups reads. */
 export const groupLabel = (group: Group): string =>
   `Hópur ${group.id}: ${group.al} g ál og ${group.salt} g ${WEIGHED_SALT.name}`;
 
@@ -654,9 +660,20 @@ export interface Prediction {
   explanation: string;
 }
 
+/**
+ * Under a tenth of the salt left: the glass is so pale that it can pass for
+ * colourless, and the prediction's explanation says so (hópur 3).
+ */
+const FAINT_SHARE = 0.1;
+
 export function predictionFor(chain: Chain): Prediction {
-  const { limiting, excess } = chain;
+  const { limiting, excess, start, end } = chain;
   const saltLeft = excess === 'salt';
+  const share = saltLeft ? end.salt.value / start.salt.value : 0;
+  const stillThere =
+    share < FAINT_SHARE
+      ? `Af því eru þó aðeins um ${Math.round(100 * share)} % eftir í lausninni. Hún er því enn blágræn en mjög ljós og getur virst nærri litlaus.`
+      : 'Hluti þess er því enn í lausninni og hún er áfram blágræn, en ljósari en í byrjun.';
   return {
     before: itemIndex('used'),
     setup: `Glasið fær að standa til næstu kennslustundar. ${formulaOf(limiting)} er takmarkandi hvarfefnið.`,
@@ -669,7 +686,7 @@ export function predictionFor(chain: Chain): Prediction {
     ],
     outcome: saltLeft ? 'blagraen-ekkert-al' : 'litlaus-al',
     explanation: saltLeft
-      ? 'Álið klárast, svo í glasinu er aðeins koparinn sem myndaðist. Kopar(II)klóríð er í umframmagni. Hluti þess er því enn í lausninni og hún er áfram blágræn, en ljósari en í byrjun. Berðu þetta saman við glasið ykkar í næstu kennslustund.'
+      ? `Álið klárast, svo í glasinu er aðeins koparinn sem myndaðist. Kopar(II)klóríð er í umframmagni. ${stillThere} Berðu þetta saman við glasið ykkar í næstu kennslustund.`
       : 'Kopar(II)klóríðið klárast, og það gaf lausninni litinn. Lausnin verður því litlaus. Ál er í umframmagni, svo hluti þess er eftir í glasinu, þakinn kopar. Berðu þetta saman við glasið ykkar í næstu kennslustund.',
   };
 }
@@ -690,9 +707,12 @@ export interface Verdict {
 
 /**
  * How far a calculated answer may be from the bench's. Carrying every digit
- * through the table, or rounding each line to two figures, moves an answer by
- * up to 2,8 %; the nearest wrong method, the yield worked from the reactant in
- * excess, is 6,8 % off. `al-og-kopar.test.ts` holds both sides.
+ * through the table moves an answer by up to 0,5 %, and a line rounded to two
+ * figures moves it further. The nearest wrong method, the yield worked from the
+ * reactant in excess, is 5,7 % off: in hópur 3, where the two reactants are
+ * nearly in the ratio of the equation. What is left of the salt there is the
+ * one answer this does not hold (`judgeEndMasses`). `al-og-kopar.test.ts` holds
+ * all of it.
  */
 export const TOLERANCE = 0.03;
 /**
@@ -734,8 +754,9 @@ function typedDecimals(typed: string): number | null {
  * A right value rounded further than the tolerance allows: written with fewer
  * decimals than the Mæliblað prints, and what an answer inside the tolerance
  * rounds to at that many. The band matters where little is left of a reactant
- * (hópur 3: 0,00147 mól), since a careful student's 0,00144 rounds to 0,0014,
- * which the printed value alone would not own.
+ * (hópur 3: 0,0008 mól of the salt), since a student who writes 0,001 has
+ * written what a right answer rounds to, which the printed value alone would
+ * not own.
  */
 function coarse(
   typed: string,
@@ -1018,12 +1039,19 @@ export function judgeEndMasses(chain: Chain, item: BenchItem, typed: Typed): Ver
   const done: Species[] = [];
   for (const { species, key } of fields) {
     const value = values[key];
-    if (accepts(value, endMassRaw[species], endMass[species])) {
+    const molar = molarMass(species).value;
+    // What is left is a difference of two rounded numbers. Where they are close
+    // (hópur 3: 0,0147 − 0,0139 = 0,0008 mól) a student who carried every digit
+    // has 0,00077 mól and 0,13 g against the table's 0,14 g, more than the
+    // tolerance apart. So a mass is also right where it is the mass of an
+    // amount that the line above takes as what is left.
+    const ofLeftover =
+      species === excess && same(value / molar, end[excess].value, end[excess].decimals);
+    if (accepts(value, endMassRaw[species], endMass[species]) || ofLeftover) {
       done.push(species);
       continue;
     }
     const formula = weighedFormulaOf(species);
-    const molar = molarMass(species).value;
     const moles = end[species].value;
     const say = (hint: string) => wrong(`${settled(done, weighedFormulaOf)}${hint}`);
     if (near(value, moles)) {
