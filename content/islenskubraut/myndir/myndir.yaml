@@ -15,11 +15,11 @@
 #             shows its word alone, and `--fetch` does not search for it again.
 #
 # Siggi went through every picture beside its word on 2026-12-24 and marked five, which were
-# replaced the same day and wait for his look: `rautt`, `grænt`, `hvítt` and `blátt` (a thing of
-# that colour, as the November ones are, where a splash of paint stood) and `úti` (people
-# outside, where a ball beside a square stood). `rófa` and `hali` wait too: `rófa` is new and
-# took the picture `hali` had, a dog's tail, and `hali` shows a dinosaur's. The other 155 are
-# approved.
+# replaced the same day: `rautt`, `grænt`, `hvítt` and `blátt` (a thing of that colour, as the
+# November ones are, where a splash of paint stood) and `úti` (people outside, where a ball
+# beside a square stood). `rófa` is new and took the picture `hali` had, a dog's tail, and
+# `hali` shows a dinosaur's. He looked at those seven the same afternoon and approved them, so
+# every chosen picture is approved: 162 of 162.
 #
 # `words` holds one entry per chip, whatever card it is on. `categories` overrides it for a
 # card where the same chip means something else: on Staðir, `hátt` is a tall building, not a
@@ -33,8 +33,8 @@ words:
   feldur: { search: hair, id: 24256, approved: true }
   fjaðrir: { search: feather, id: 5545, approved: true }
   hreistur: { search: fish scales, id: 5456, approved: true }
-  rófa: { search: tail, id: 5967 }
-  hali: { search: dinosaur tail, id: 34961 }
+  rófa: { search: tail, id: 5967, approved: true }
+  hali: { search: dinosaur tail, id: 34961, approved: true }
   flýgur: { search: fly, id: 6246, approved: true }
   hleypur: { search: run, id: 6465, approved: true }
   á bæ: { search: farm, id: 3337, approved: true }
@@ -59,14 +59,14 @@ words:
   mjög stórt: { search: huge, none: true }
 
   # Litir
-  rautt: { search: rose, id: 3151 }
-  grænt: { search: grass, id: 3113 }
+  rautt: { search: rose, id: 3151, approved: true }
+  grænt: { search: grass, id: 3113, approved: true }
   gult: { search: yellow, id: 38269, approved: true }
   bleikt: { search: pink, id: 37584, approved: true }
   brúnt: { search: brown, id: 5076, approved: true }
   appelsínugult: { search: orange colour, id: 2624, approved: true }
-  hvítt: { search: snow ball, id: 24891 }
-  blátt: { search: wave, id: 4706 }
+  hvítt: { search: snow ball, id: 24891, approved: true }
+  blátt: { search: wave, id: 4706, approved: true }
   svart: { search: black, id: 2886, approved: true }
 
   # Matur og drykkur
@@ -184,7 +184,7 @@ words:
   fullorðnir: { search: adults, id: 6887, approved: true }
   til að leika sér: { search: play, id: 23392, approved: true }
   heima: { search: home, id: 6964, approved: true }
-  úti: { search: walk in the countryside, id: 38286 }
+  úti: { search: walk in the countryside, id: 38286, approved: true }
   inni: { search: inside, id: 5439, approved: true }
   á morgnana: { search: morning, id: 25704, approved: true }
   á daginn: { search: day, id: 7022, approved: true }

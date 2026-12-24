@@ -51,17 +51,18 @@ Four entries say so today: `flatt`, `mjög stórt`, `engin` and `án hjóla`.
 
 ## Who has looked at them
 
-- **155 of the 162 are approved** (Siggi): 14 in November 2026, and 142 on 2026-12-24, when he
-  went through a review sheet of every word beside its picture and marked five. One of those
-  was given to another word the same day, below.
-- **The five he marked were replaced the same day and wait for his look** (`docs/REVIEW-QUEUE.md`
-  C10): `rautt`, `grænt`, `hvítt` and `blátt` showed a splash of paint and now show a thing of
-  that colour, as November's colours do (a rose, grass, a snowball, a wave), and `úti` showed a
-  ball beside a square and now shows two people walking outside.
-- **`rófa` and `hali` wait for his look too.** He noted that a dog's tail is `rófa` and a cow's
-  `hali`, and the picture approved for `hali` is an arrow at a dog's tail. So `rófa`, new on the
-  Dýr card, took it, and `hali` shows an arrow at a dinosaur's long tail, since ARASAAC has no
-  cow's.
+- **All 162 are approved** (Siggi): 14 in November 2026, 142 on 2026-12-24, when he went
+  through a review sheet of every word beside its picture and marked five, and the last seven
+  that afternoon, below. One of the 142 was given to another word the same day.
+- **The five he marked were replaced the same day** (`docs/REVIEW-QUEUE.md` C10): `rautt`,
+  `grænt`, `hvítt` and `blátt` showed a splash of paint and now show a thing of that colour, as
+  November's colours do (a rose, grass, a snowball, a wave), and `úti` showed a ball beside a
+  square and now shows two people walking outside.
+- **`rófa` and `hali` changed with the tail words.** He noted that a dog's tail is `rófa` and a
+  cow's `hali`, and the picture approved for `hali` was an arrow at a dog's tail. So `rófa`, new
+  on the Dýr card, took it, and `hali` shows an arrow at a dinosaur's long tail, since ARASAAC
+  has no cow's.
+- **He was shown those seven beside their words and approved them** (2026-12-24, 15:19).
 - The 147 had been fetched on 2026-12-24 and looked at by Claude first, who replaced about 55 of
   ARASAAC's first matches: some showed another thing (a plum for `villt dýr`, a saltworks for
   `í vinnunni`), some a better one was found for.

@@ -506,12 +506,13 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       `hali`'s picture the same day, C57), so every category passes
       the half rule, and the printed A1 cards, the A1 word lists and the picture cards print
       them.
-- [ ] **The five he marked have a new picture that he has not seen.** `rautt`, `grænt`, `hvítt`
+- [x] **The five he marked have a new picture.** Approved by Siggi 2026-12-24 (PR 279), shown
+      them beside their words with `rófa` and `hali` (C57). `rautt`, `grænt`, `hvítt`
       and `blátt` showed a splash of paint; he asked for red roses, green grass, snow and blue
       water, and they now show a rose (3151), grass (3113), a snowball (24891) and a wave
       (4706). `úti` showed a ball beside a square, and he asked for a house in place of the
       square; ARASAAC has no such picture, so it shows two people walking outside under the sun
-      (38286). The five show on the site and print as bare words until he approves them.
+      (38286). Every chosen picture is approved since then, 162 of 162.
       `svart` is still a splash of black paint and `inni` a ball inside a square; he left both
       unmarked.
 - [ ] **Four words have no picture:** `flatt`, `mjög stórt`, `engin` and `án hjóla`. Nothing
@@ -529,7 +530,7 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       sale, shared on the same terms. **Built 2026-12-24 (PR 279):** the A1 card's question page
       prints each approved picture above its word (beside it in a coloured box), as large as
       the card's three pages allow, with the credit above the footer. Since the pairings above
-      were approved the same day, a card prints every picture but the five that wait for a look.
+      were approved the same day, a card prints every chosen picture.
 - [x] **Pictures on the word lists** (ruled and built 2026-12-24, C57): the A1 list prints each
       word's approved picture before the word, once at least half of the category's A1 words
       have one, and a long list then takes two pages. Picture cards to cut out came with it.
@@ -1237,14 +1238,17 @@ below.
       of every animal. The card's Útlit now offers `rófa` and `hali` at A1 and adds `tagl`,
       `dindill` and `sporður` at A2; the guessing game gives each animal its own word; the A1
       text's dog has `feld og rófu`; and the seven new texts have a recording.
-- [ ] **Drafted by Claude around that note, for the teachers:** the levels above; `sporður` for
-      the cod, in the game and in the A2 text (`hreistur og sporð`), which Siggi did not name;
-      `rófa` for `refur`, where `skott` is as common; and `hali` kept for `ljón`, `fíll` and
-      `úlfaldi`. The glosses say whose tail each word is (`cola (de perro, gato)`), since most
-      of the students' languages have one word for all of them.
-- [ ] **Two pictures to look at with them:** `rófa` took the picture `hali` had, an arrow at a
-      dog's tail, and `hali` shows an arrow at a dinosaur's long tail, since ARASAAC has no
-      cow's (C10). Both print as bare words until approved.
+- [x] **Three choices Claude made around that note, approved by Siggi 2026-12-24:** `sporður`
+      for the cod, in the game and in the A2 text (`hreistur og sporð`), which his note did not
+      name; `rófa` for `refur`, where `skott` is as common; and `hali` kept for `ljón`, `fíll`
+      and `úlfaldi`.
+- [ ] **Still for the teachers there:** the levels above (`rófa` and `hali` at A1; `tagl`,
+      `dindill` and `sporður` from A2). The glosses say whose tail each word is
+      (`cola (de perro, gato)`), since most of the students' languages have one word for all
+      of them; a speaker reads those with the rest (C18).
+- [x] **Two pictures looked at with them** (Siggi, 2026-12-24): `rófa` took the picture `hali`
+      had, an arrow at a dog's tail, and `hali` shows an arrow at a dinosaur's long tail, since
+      ARASAAC has no cow's (C10). Both are approved.
 - [ ] **Dýr's guessing game has four animals from outside Iceland:** `ljón`, `fíll`, `úlfaldi`
       and `slanga`, each described in the card's own chips. `úlfaldi` is a `húsdýr`, and at A1 it
       differs from `hestur` only in where it is found and how it feels. Read the twelve
