@@ -1,8 +1,8 @@
 /**
- * The signed-in user's Microsoft ID token, for the backend's Claude endpoints.
+ * The signed-in user's Microsoft ID token, for the backend's Claude endpoint.
  *
- * The server checks it on `/api/analyze`, `/api/analyze-2ar` and `/api/process-document`
- * (`server/src/lib/auth.ts`). Until 2026-10-24 those endpoints took anyone who sent the site's
+ * The server checks it on `/api/lab-reports/assess` (`server/src/lib/auth.ts`), and decides from
+ * it who is a teacher. Until 2026-10-24 the endpoints of the time took anyone who sent the site's
  * Origin header, so the Claude key behind them was an open proxy (`docs/REVIEW-QUEUE.md` D4).
  *
  * MSAL is imported lazily, so a module that imports this one does not construct the MSAL

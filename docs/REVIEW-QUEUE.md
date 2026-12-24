@@ -1194,9 +1194,11 @@ first three steps" of the proposed design. Step 1 is `content/lab-reports/`: the
 (`skyrsla.yaml`) and one sheet per lab, from which the module the server will grade by is
 generated. Step 2 is the endpoint that reads a report against them,
 `POST /api/lab-reports/assess` (`server/src/lab-reports/`), which replaced the two endpoints that
-took a prompt from the browser. Step 3 (the student page) follows; until then the paused app
-still holds the old TypeScript files and calls the two removed endpoints, so **it cannot be
-unpaused before step 3**. The tool stays paused until D4's open boxes are ticked.
+took a prompt from the browser. Step 3 is the page (`apps/lab-reports`), one flow for every year
+on that endpoint, with the old TypeScript files, the prompt builders and the browser's file
+reading removed. **The three land as three PRs, and the tool cannot be unpaused before the
+third**: until then the app on main calls the two removed endpoints. The tool stays paused until
+D4's open boxes are ticked.
 
 - [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
       a statement a report meets or does not, and every line of the three lab sheets rewords the
@@ -1230,8 +1232,9 @@ unpaused before step 3**. The tool stays paused until D4's open boxes are ticked
       the demonstration does not show.
 - [ ] **Whether years 1 and 2 mark by the same sheet.** The copy Siggi sent is from a third-year
       class. One standard serves every lab until he says otherwise.
-- [ ] **The labs' ids changed** (`orka-2ar` to `orka`, `hlutleysing_syru` to `hlutleysing-syru`).
-      Step 3 has to carry a session saved under an old id.
+- [x] **The labs' ids changed** (`orka-2ar` to `orka`, `hlutleysing_syru` to `hlutleysing-syru`).
+      Step 3 reads a result saved under an old id and shows it under the lab's name
+      (`OLD_LAB_IDS` in `apps/lab-reports/src/review/history.ts`). 2026-12-24.
 
 From step 2, the endpoint:
 
@@ -1259,13 +1262,50 @@ From step 2, the endpoint:
       the wrong kind, with no text layer (a scan) or too long; for the day's limit; and
       `Ekki tókst að fara yfir þessa skýrslu. Láttu kennarann þinn vita.` where the model
       refuses a report.
-- [ ] **What a student is told when the tool cannot say** (`unmarked`) is step 3's wording: the
-      endpoint sends the status and no sentence.
+- [ ] **What a student is told when the tool cannot say** (`unmarked`) is the page's wording,
+      Claude's draft: the mark `Ekki metið` and under it `Ekki tókst að meta þetta atriði. Lestu
+kaflann yfir með það í huga.` The endpoint sends the status and no sentence.
 - [ ] **A scan is refused**, since the passages are checked against the report's text. A student
       who photographs a hand-written report has to type it. Not ruled.
 - [ ] **After the deploy, install `server/nginx-site.conf`** (as in A): its `/api/` location takes
       12 MB in place of 10, so that a file that is too large gets the server's message and not
-      nginx's page. Nothing breaks without it.
+      nginx's page. Nothing breaks without it. Since step 3 the same file's Content-Security-Policy
+      no longer allows `cdnjs.cloudflare.com`, which only the old page's PDF reader used.
+
+From step 3, the page:
+
+- [ ] **The page's Icelandic is Claude's draft**, every sentence of it: rows X22 onwards of the
+      reading sheet. The marks are `Komið`, `Að hluta`, `Vantar`, `Ekki metið` and
+      `Kennari metur`, and every result says `Þetta er ábending, ekki einkunn. Kennarinn metur
+skýrsluna.`
+- [ ] **The page is named `Tilraunaskýrslur`**, as the year hubs' cards spell it. The old page
+      and its paused notice said `Tilraunarskýrslur`, and its browser tab `Kennslutól -
+Skýrslumat`; the tab now reads `Tilraunaskýrslur - Kvennaskólinn`. Siggi: say if the
+      other spelling is the right one, and the hubs change instead.
+- [ ] **Siggi: what the page says about the report's privacy.** It reads `Gervigreind (Claude)
+les skýrsluna. Vefurinn geymir hana ekki, og yfirferðin er aðeins vistuð í þessum vafra.`
+      That is true of kvenno.app, whose server stores and logs nothing of a report. With the
+      default model Anthropic keeps what it is sent for up to 30 days, which the sentence does
+      not say. The wording goes with the choice of model and retention above, and with whatever
+      the school tells students about AI tools.
+- [ ] **A teacher reads one report at a time.** The old teacher page took a pile of files and
+      exported a table; the new page shows a teacher the same view as a student plus a panel
+      with a suggested level for each row and the lab's reference. A class at once is step 5 of
+      the design (the teacher's side), which is not approved yet.
+- [ ] **What is kept in the browser.** A student's last twenty reviews for the signed-in
+      account, until they delete them (`Eyða`, with a second press). A teacher's answer is
+      never kept. Results a student saved with the old tool are listed and shown without their
+      points, which followed no marking sheet. **Sessions a teacher saved with the old tool are
+      left in that browser's storage and are not listed**: they hold students' file names and
+      marks, the new page has no view for them, and deleting them unasked seemed wrong. A
+      button to clear them is a small addition if Siggi wants one.
+- [ ] **A student sees the checklist before sending anything**, the same lines as
+      `pnpm lab-reports:gatlisti` prints, including the worksheet's list of tools and chemicals
+      where a lab has one. Nothing of `kennari.vidmid` is in the page.
+- [ ] **Not tried: the sign-in and a real answer.** The page was driven in a browser at laptop
+      and phone size with the sign-in bypassed and a made-up answer. The sign-in itself is the
+      code that was there before, and no real report has been read. D4's check after the deploy
+      covers both: hand in as a student and, once `LAB_REPORTS_TEACHERS` is set, as a teacher.
 
 ### C28. Íslenskubraut card wording and word pairings (2026-11-25)
 
@@ -7075,7 +7115,8 @@ eMudhra CA keys). Its report went to Siggi, not into the repo; the kvenno-app it
   - [x] **Both builds say so** (2026-11-02, PR #134): `LAB_REPORTS_PAUSED` in
         `apps/lab-reports/src/config/paused.ts` shows only `components/Paused.tsx`, with no sign-in,
         and the year hubs' cards read `Í hléi` instead of `✓ Í notkun`. Set it to false to bring the
-        old app back.
+        page back: since 2026-12-24 that is the rewritten page (C64), and the hubs' cards change
+        by hand with it.
   - [x] **Siggi: the page's wording**, drafted by Claude: `Verkfærið er í hléi á meðan það er
 endurgert. Það verður tekið aftur í notkun á næstu önn.`, and `Í hléi` on the hub cards. — 2026-11-02:
         Siggi: fine as it is.

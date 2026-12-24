@@ -4,9 +4,9 @@ Measured: 2026-09-20 (26 games), from a `pnpm build:games` run made the same day
 
 **Provenance.** Every game figure below is read off the on-disk `dist/` immediately after that
 build, so the table is current to the source in this commit rather than to an mtime argument. Sizes
-are KiB (bytes ÷ 1024). The three app tables further down (lab-reports, landing, íslenskubraut) are
-**not** re-derived here — they still date from the 2026-08-17 pass against the 2026-08-15 build, and
-nothing since has touched those apps' source.
+are KiB (bytes ÷ 1024). The landing and íslenskubraut tables further down are
+**not** re-derived here — they still date from the 2026-08-17 pass against the 2026-08-15 build.
+The lab-reports table was measured again on 2026-12-24, when that app was rewritten.
 
 **The newest games cluster at the bottom of the table** — `reynsluformulur` 273 KB,
 `utfellingarhvorf` 284 KB, `leysnijafnvaegi` 286 KB, `syrufastinn` 289 KB, `jafnvaegisfasti`
@@ -124,22 +124,28 @@ done | sort -rn
 
 ## Lab Reports (multi-chunk SPA, deployed to 2-ar and 3-ar)
 
-| File                        | Size    | Gzip   |
-| --------------------------- | ------- | ------ |
-| pdf.worker.min.mjs          | 1210 KB | 356 KB |
-| index.js                    | 784 KB  | 218 KB |
-| react-vendor.js             | 185 KB  | 57 KB  |
-| index.css                   | 55 KB   | 10 KB  |
-| ui-vendor.js (lucide-react) | 6 KB    | 2.5 KB |
-| index.html                  | 1 KB    | 0.4 KB |
-| rolldown-runtime.js         | 0.6 KB  | 0.4 KB |
+Measured 2026-12-24, after the page was rewritten onto `/api/lab-reports/assess`, from a build
+with `LAB_REPORTS_PAUSED` switched off for the measurement. (With the pause on, as the site is
+built today, the bundler drops the page itself and the build is the notice, about 575 KB.)
 
-Total per deployment: ~2.2 MB (two deployments: 2-ar and 3-ar), of which 1210 KB is the PDF worker
-fetched on demand — about 1.0 MB is blocking on initial page load. The worker was missing from the
-earlier version of this table, which is why the total read ~1.1 MB.
+| File                                   | Size   | Gzip   |
+| -------------------------------------- | ------ | ------ |
+| PublicClientApplication.js (MSAL)      | 300 KB | 76 KB  |
+| react-vendor.js                        | 213 KB | 66 KB  |
+| index.js                               | 107 KB | 31 KB  |
+| index.css                              | 71 KB  | 12 KB  |
+| dist.js (MSAL, loaded with the above)  | 16 KB  | 5.7 KB |
+| ui-vendor.js (lucide-react)            | 7 KB   | 2.9 KB |
+| Logger.js, authConfig.js, runtime, ... | 4 KB   | 2.2 KB |
+| index.html                             | 1.6 KB | 0.6 KB |
+
+Total per deployment: about 720 KB (two deployments: 2-ar and 3-ar), 197 KB gzipped. Until
+December 2026 it was about 2.2 MB, of which 1210 KB was the pdf.js worker and 784 KB the main
+chunk: the browser read every PDF itself before sending its text. The server reads the report
+now, so the page ships no PDF reader, and `index.js` holds the page and the labs' checklists
+(`src/data/labs.ts`, generated).
 
 Vendor chunks: react-vendor (react + react-dom), ui-vendor (lucide-react).
-React.lazy() is used for TeacherResults, StudentFeedback, and SessionHistory components, though Rollup currently inlines them due to shared dependencies.
 
 ## Landing Page (SPA with chemistry year hubs)
 
@@ -200,10 +206,10 @@ Bundle cost: effectively **0 KB** of additional dependencies. The component code
    copy of React and Tailwind, so the ~275-400 KB is mostly duplicated across games. That is the
    deliberate cost of self-contained, offline-capable HTML. Only revisit it if a game exceeds ~500 KB.
 
-3. **Lab reports PDF worker** (~1210 KB) is the largest single asset. It loads as a web worker
-   on-demand, so it does not block initial page load.
+3. **Lab reports ships no PDF reader** since December 2026 (it was a ~1210 KB worker). Its largest
+   asset is Microsoft's sign-in library, about 300 KB.
 
 4. **Landing page carries no 3D code** (react-vendor 185 KB + index 63 KB). It previously code-split a
    MoleculeViewer3D chunk; the landing app no longer references it at all.
 
-5. **Gzip compression** reduces transfer sizes significantly (lab-reports main chunk: 784 KB -> 218 KB gzipped). Ensure nginx serves with gzip/brotli.
+5. **Gzip compression** reduces transfer sizes significantly (lab-reports: 720 KB -> 197 KB gzipped). Ensure nginx serves with gzip/brotli.

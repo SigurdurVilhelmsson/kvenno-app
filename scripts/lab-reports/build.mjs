@@ -1,19 +1,26 @@
 #!/usr/bin/env node
-/** content/lab-reports/ -> the module the server reads. `--check` exits 1 if it is stale. */
-import { readFileSync, writeFileSync } from 'node:fs';
+/**
+ * content/lab-reports/ -> the module the server reads, and the public part of it for the page.
+ * `--check` exits 1 if either is stale.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadAll } from './load.mjs';
-import { prettify, renderServerModule } from './render.mjs';
+import { prettify, renderAppModule, renderServerModule } from './render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SERVER_FILE = resolve(ROOT, 'server/src/lib/lab-reports-data.ts');
+const APP_FILE = resolve(ROOT, 'apps/lab-reports/src/data/labs.ts');
 
 const check = process.argv.includes('--check');
 const content = loadAll();
 
-const outputs = [[SERVER_FILE, renderServerModule(content)]];
+const outputs = [
+  [SERVER_FILE, renderServerModule(content)],
+  [APP_FILE, renderAppModule(content)],
+];
 
 let stale = 0;
 for (const [file, source] of outputs) {
@@ -29,6 +36,7 @@ for (const [file, source] of outputs) {
   if (check) {
     console.error(`STALE: ${file.replace(`${ROOT}/`, '')}`);
   } else {
+    mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, next, 'utf8');
     console.log(`wrote ${file.replace(`${ROOT}/`, '')}`);
   }

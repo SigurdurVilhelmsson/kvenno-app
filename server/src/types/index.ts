@@ -18,25 +18,6 @@ export interface ErrorResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Document processing types
-// ---------------------------------------------------------------------------
-
-/** Result from pandoc processing */
-export interface PandocResult {
-  content: string;
-  format: 'markdown';
-  equations: string[];
-}
-
-/** Response from POST /api/process-document */
-export interface ProcessDocumentResponse {
-  pdfData: string;
-  equations: string[];
-  type: 'converted-pdf';
-  format: 'pdf';
-}
-
-// ---------------------------------------------------------------------------
 // Íslenskubraut data types — generated, identical to the app's copy
 // ---------------------------------------------------------------------------
 

@@ -33,18 +33,6 @@ export function converterEnv(): NodeJS.ProcessEnv {
 }
 
 /**
- * Check if LibreOffice is available
- */
-export async function isLibreOfficeAvailable(): Promise<boolean> {
-  try {
-    await execFileAsync('libreoffice', ['--version'], { env: converterEnv() });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Convert .docx to PDF using LibreOffice (headless mode)
  */
 export async function convertDocxToPdf(docxPath: string): Promise<string> {

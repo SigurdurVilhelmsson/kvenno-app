@@ -8,13 +8,15 @@ import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import * as page from '../../../apps/lab-reports/src/data/labs';
 import { HAND_INS, LABS, MARK_ROWS } from '../../../server/src/lib/lab-reports-data';
 import { checklist } from '../checklist.mjs';
 import { loadAll } from '../load.mjs';
-import { prettify, renderServerModule } from '../render.mjs';
+import { prettify, renderAppModule, renderServerModule } from '../render.mjs';
 
 const { standard, labs } = loadAll();
 const GENERATED = resolve(__dirname, '../../../server/src/lib/lab-reports-data.ts');
+const FOR_PAGE = resolve(__dirname, '../../../apps/lab-reports/src/data/labs.ts');
 
 describe('the checklist a student is handed', () => {
   it('holds every criterion of the whole report once', () => {
@@ -94,5 +96,55 @@ describe('the module the server reads', () => {
   it("gives the sheet's twelve rows 100 points between them", () => {
     const top = MARK_ROWS.reduce((sum, row) => sum + row.levels[row.levels.length - 1].points, 0);
     expect(top).toBe(100);
+  });
+});
+
+describe('the module the page reads, which every browser is sent', () => {
+  const source = readFileSync(FOR_PAGE, 'utf8');
+
+  it('is what the content generates today', async () => {
+    expect(source).toBe(await prettify(renderAppModule({ standard, labs }), FOR_PAGE));
+  });
+
+  it('carries the hand-ins and every criterion of every lab, in the order of the checklist', () => {
+    expect(page.HAND_INS).toEqual(
+      standard.handIns.map(({ id, title, chapters }) => ({ id, title, chapters }))
+    );
+    expect(page.LABS.map((lab) => lab.id)).toEqual(labs.map((lab) => lab.id));
+    for (const lab of labs) {
+      const sent = page.LABS.find((entry) => entry.id === lab.id)!;
+      expect(sent.chapters.map((chapter) => chapter.items.map((item) => item.text))).toEqual(
+        lab.chapters.map((chapter) => chapter.items.map((item) => item.text))
+      );
+    }
+  });
+
+  it("holds nothing of the teacher's reference", () => {
+    for (const lab of labs) {
+      expect(lab.teacherReference.length).toBeGreaterThan(0);
+      for (const line of lab.teacherReference) expect(source).not.toContain(line);
+    }
+    expect(source).not.toMatch(/teacherReference|vidmid/);
+  });
+
+  it('holds no row of the marking sheet, no level or point, and not which criteria are counted', () => {
+    expect(Object.keys(page).sort()).toEqual(['HAND_INS', 'LABS']);
+    expect(source).not.toMatch(/points|threshold|levels|restsOn|feedbackOnly|MARK_ROWS/);
+    // The sheet's rows are named for what is handed in, so a row's title can stand in a hand-in's.
+    // Its levels cannot: no level's name is a word of the checklist.
+    const levels = new Set(standard.rows.flatMap((row) => row.levels.map((level) => level.title)));
+    for (const title of ['Töluvert', 'Fullnægjandi', 'Turnitin']) {
+      expect(levels.has(title)).toBe(true);
+      expect(source).not.toContain(title);
+    }
+    const allowed = ['id', 'judgedBy', 'note', 'reference', 'rule', 'text'];
+    for (const lab of page.LABS) {
+      expect(Object.keys(lab).sort()).toEqual(
+        ['chapters', 'course', 'id', 'number', 'title', 'worksheet', 'year'].sort()
+      );
+      for (const item of lab.chapters.flatMap((chapter) => chapter.items)) {
+        for (const key of Object.keys(item)) expect(allowed).toContain(key);
+      }
+    }
   });
 });

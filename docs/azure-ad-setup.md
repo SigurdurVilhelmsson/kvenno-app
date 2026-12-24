@@ -38,9 +38,6 @@ Set these in the `.env` file for the lab-reports app (or in CI/CD):
 VITE_AZURE_CLIENT_ID=your-azure-client-id
 VITE_AZURE_TENANT_ID=your-azure-tenant-id
 
-# Required: Comma-separated list of teacher email addresses
-VITE_TEACHER_EMAILS=teacher1@kvenno.is,teacher2@kvenno.is
-
 # Optional: Base path for the deployment (set by build script)
 VITE_BASE_PATH=/efnafraedi/2-ar/lab-reports/
 
@@ -91,41 +88,24 @@ Initialization (`initializeMsal()`) must be called before rendering the app. It:
 
 ## Teacher Role System
 
-Teachers are identified by email address, configured via the `VITE_TEACHER_EMAILS` environment variable.
+**The server decides who is a teacher** (since 2026-12-24). The browser has no list of teachers
+and no role check of its own: `VITE_TEACHER_EMAILS` and `apps/lab-reports/src/utils/roles.ts` are
+gone, since a list in the page's JavaScript could be read and a check in the browser could be
+skipped.
 
-### Implementation (`apps/lab-reports/src/utils/roles.ts`)
-
-```typescript
-// Emails are loaded from environment at build time
-export const TEACHER_EMAILS: string[] = (import.meta.env.VITE_TEACHER_EMAILS || '')
-  .split(',')
-  .map((e: string) => e.trim())
-  .filter(Boolean);
-
-// Check if a user is a teacher
-export const isTeacher = (email: string): boolean => {
-  return TEACHER_EMAILS.some(
-    (teacherEmail) => teacherEmail.toLowerCase() === email.toLowerCase().trim()
-  );
-};
-
-// Get role from MSAL account
-export const getUserRole = (account: AccountInfo | null): 'teacher' | 'student' => {
-  if (!account?.username) return 'student';
-  return isTeacher(account.username) ? 'teacher' : 'student';
-};
-```
-
-### Security Note
-
-This is a **client-side role check for UI purposes only**. It controls which features are shown/hidden in the UI (e.g., teacher grading interface vs. student view). It does not provide server-side authorization. For critical operations, roles should be validated server-side (planned future enhancement).
+`LAB_REPORTS_TEACHERS` in `server/.env` lists the teachers' sign-in names or account object ids,
+separated by commas. The server reads the signed-in user's ID token (`server/src/lib/auth.ts`,
+`server/src/lab-reports/roles.ts`) and answers a teacher with the criteria, the suggested level
+for each row of the marking sheet and the lab's reference. Everyone else gets a student's answer,
+which holds none of those. With the list empty everyone is a student.
 
 ### Adding Teachers
 
-Update the `VITE_TEACHER_EMAILS` environment variable with a comma-separated list, rebuild, and redeploy:
+Add the sign-in name to `LAB_REPORTS_TEACHERS` in `server/.env` on the server and restart the
+backend. No rebuild of the page is needed.
 
 ```bash
-VITE_TEACHER_EMAILS=existing.teacher@kvenno.is,new.teacher@kvenno.is
+LAB_REPORTS_TEACHERS=existing.teacher@kvenno.is,new.teacher@kvenno.is
 ```
 
 ## Components

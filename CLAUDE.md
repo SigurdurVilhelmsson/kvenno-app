@@ -15,7 +15,7 @@ kvenno-app/
 ├── apps/
 │   ├── landing/          # Landing page (track selector) + chemistry year hubs (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
-│   ├── lab-reports/      # AI-powered lab report grading (React SPA)
+│   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
 │   └── games/            # 26 chemistry games (single-file HTML, except the 3 Three.js ones)
 │       ├── 1-ar/         # 10 games for year 1
 │       ├── 2-ar/         # 8 games for year 2
@@ -252,14 +252,16 @@ Plus `server/dist/` — the compiled Express backend, emitted outside `dist/` by
 Express backend at `server/` (port 8000):
 
 - `POST /api/lab-reports/assess` — one hand-in of one lab, read against that lab's criteria
-- `POST /api/process-document` — DOCX → PDF conversion (LibreOffice), for the old lab-reports
-  page only; it goes when that page does
 - `GET /health` — Health check
+
+`POST /api/process-document`, which turned a Word file into a PDF for the browser to read, was
+removed on 2026-12-24 with the old lab-reports page: the endpoint above converts a Word report
+itself.
 
 `GET /api/islenskubraut/pdf` was removed on 2026-10-24: the build renders every card to a static
 file under `/islenskubraut/spjold/`, and the app has linked to those since 2026-10-11.
 
-**Both `POST` endpoints need a signed-in user since 2026-10-24** (`requireLogin` in `server/src/lib/auth.ts`):
+**The `POST` endpoint needs a signed-in user, as its predecessors have since 2026-10-24** (`requireLogin` in `server/src/lib/auth.ts`):
 the lab-reports app sends its MSAL ID token (`apps/lab-reports/src/utils/authToken.ts`) and the
 server verifies it against `AZURE_TENANT_ID` and `AZURE_CLIENT_ID` in `server/.env`, failing closed
 (503) while either is unset. Until then anyone sending the site's `Origin` header could use the
@@ -731,8 +733,11 @@ written up for a teacher in [`content/lab-reports/README.md`](content/lab-report
   calculations and questions its worksheet asks for, and under `kennari.vidmid` the accepted
   values and rulings, which a student never sees. **Adding a lab is that one file.**
 - `scripts/lab-reports/load.mjs` validates and resolves them, and
-  `server/src/lib/lab-reports-data.ts` is **generated; never edit it by hand**. CI's lint job and
-  `pnpm build` run `--check`.
+  `server/src/lib/lab-reports-data.ts` and `apps/lab-reports/src/data/labs.ts` are **generated;
+  never edit them by hand**. CI's lint job and `pnpm build` run `--check`. The app's module is
+  sent to every browser, so it holds what the printed checklist holds and no more: no row of the
+  marking sheet, no level or point, nothing of `kennari.vidmid`, and not which criteria are
+  counted (`scripts/lab-reports/__tests__/checklist.test.ts` holds it to that).
 - **No criterion carries points.** The tool is to say met, partly or missing for each criterion;
   code counts the criteria a row rests on and suggests one of that row's own levels (`lagmark` on a
   level is the share needed); the teacher sets the level. A rule with `metur: kennari` is never
@@ -743,10 +748,35 @@ written up for a teacher in [`content/lab-reports/README.md`](content/lab-report
   `mólarleysnivarmi`), which the 2026-12-23 ruling holds until the worksheets change.
 - **No student's report, name or mark goes in the repository**, as an example or as a test.
 
-**The student page is not on the new endpoint yet.** The paused app still holds the old files,
-`apps/lab-reports/src/config/experiments/` (registered in its `index.ts`) and
-`src/config/prompts.ts`, and calls the two endpoints that are removed, so it cannot be unpaused
-as it is. Do not add a lab there. Open choices: `docs/REVIEW-QUEUE.md` C64.
+**The page (`apps/lab-reports`, 2026-12-24) is one flow for every year, on that endpoint.** It is
+still behind the pause (`LAB_REPORTS_PAUSED` in `src/config/paused.ts`), which waits on
+`docs/REVIEW-QUEUE.md` D4. No lab lives in the app's source: the TypeScript experiment files, the
+prompt builders and the two year-specific pages are gone.
+
+- `src/pages/ReportsPage.tsx`: the student picks the lab (those of the year the build is for,
+  read from `VITE_BASE_PATH`), what is handed in (the three hand-ins) and the file, sees that
+  lab's checklist for that hand-in before anything is sent, then where the review stands, then
+  the result chapter by chapter.
+- **A result is words, never a number**: `Komið`, `Að hluta`, `Vantar`, `Ekki metið` and
+  `Kennari metur` (`src/review/words.ts`), with the passage of the report a verdict rests on, and
+  every result says it is no grade (`NOT_GRADE`). `Ekki metið` is a criterion whose passage the
+  server could not find in the report, so it is the reader's to judge.
+- **Which answer came is the server's say** (`view`). A teacher's adds `TeacherPanel`: a suggested
+  level for each row of the marking sheet, how its criteria fell, and the lab's reference; the
+  teacher can switch to what the student would see. The page cuts a student's answer down to the
+  parts a student may have (`asStudentSees`) before it shows or keeps it, whatever was sent.
+- `src/review/assess.ts` sends the form and reads the server's lines. **Files go under a neutral
+  name** (`report.docx`), since a file's own name often holds the student's. The browser reads no
+  file: pdf.js and its 1,2 MB worker are gone, and the site's CSP no longer names the CDN it came
+  from.
+- `src/review/history.ts` keeps a student's reviews in that browser, twenty for each account
+  (`lab-report-review:<id>`); a teacher's answer is about somebody else's report and is never
+  kept. A student's results from before the rewrite (`grading_session:`) are listed and shown
+  without their points, which followed no marking sheet.
+- **Who is a teacher is no longer a build setting**: `VITE_TEACHER_EMAILS` and `VITE_APP_MODE`
+  are gone, and `LAB_REPORTS_TEACHERS` in `server/.env` decides.
+- **Nothing here has met a real sign-in or a real report**: the tests stand in for both. Open
+  choices and what to check after the first deploy: `docs/REVIEW-QUEUE.md` C64.
 
 ### Adding a new track
 
