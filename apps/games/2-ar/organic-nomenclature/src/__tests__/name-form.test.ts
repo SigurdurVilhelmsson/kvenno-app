@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { molecules } from '../components/Level2';
 import { LEVEL3_CHALLENGES, LEVEL3_ITEMS } from '../components/Level3';
-import { BUILD_CHALLENGES, hintFor } from '../components/StructureFromNameChallenge';
+import { BUILD_CHALLENGES } from '../components/StructureFromNameChallenge';
 import { BOND_ENDINGS, CHAIN_STEMS, nameChain, numbered, type BondType } from '../utils/naming';
 
 /**
@@ -136,10 +136,10 @@ describe('every name the game asks for is in the one form', () => {
     }
   });
 
-  it('Byggja sameindir: likewise, and the hint holds no name out of form', () => {
+  // The hint prints no name since 2026-12-24 (`hints.test.tsx`), so only the name is held here.
+  it('Byggja sameindir: likewise', () => {
     for (const challenge of BUILD_CHALLENGES) {
       expect(broken(challenge.name), challenge.name).toEqual([]);
-      expect(broken(hintFor(challenge)), challenge.name).toEqual([]);
       const bond = challenge.target.bonds[0];
       const stem = CHAIN_STEMS[challenge.target.carbons];
       const ending = BOND_ENDINGS[bond?.type ?? 'single'];
