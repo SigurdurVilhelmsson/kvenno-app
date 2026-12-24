@@ -563,8 +563,9 @@ the names and descriptions.
 One printable page per card and level: the words new at that level, a line for the student's own
 language, and four review boxes. A2 and B1 list only the answers the level below does not print.
 
-- [ ] **Read one list per category** from a card page's "Orðalisti (PDF)" link. Is "new at this
-      level" the right choice, or should A2 and B1 repeat the level below?
+- [x] **"New at this level" stands** (Siggi, 2026-12-24, C57): at A2 and B1 a list prints only
+      the words the level below does not, about 30 rather than 90.
+- [ ] **Read one list per category** from a card page's "Orðalisti (PDF)" link.
 - [ ] **The Icelandic, drafted by Claude:**
   - the title `Orðalisti`
   - the column headings `Orð` and `Á mínu tungumáli`
@@ -777,9 +778,10 @@ are drafts too, under C13–C18.
 
 - [ ] **Read the card at all three levels.** Are these the right things, places and subjects for
       Kvennaskólinn? Is the list of instructions the one teachers actually use?
-- [ ] **Námsorð:** keep the top twelve by frequency, or pick twelve from LÍNO-2 by hand? Words
-      like `meðferð` and `heimild` are frequent across subjects but not obvious at B1. The
-      research suggested 30–50; twelve fit the printed card.
+- [x] **Námsorð stay the top twelve by frequency** (Siggi, 2026-12-24, C57), until a teacher
+      reading the card picks others by hand. Words like `meðferð` and `heimild` are frequent
+      across subjects but not obvious at B1, which is the teachers' to judge with the rest of
+      the card. The research suggested 30–50; twelve fit the printed card.
 - [ ] **BÍN does not know** `námsorð`, `verkefnablað` and `LÍNO` (in the B1 teacher note).
       `verkefnablað` (a headword in Íslensk nútímamálsorðabók) and `LÍNO` (the list's name) were
       accepted in `content/islenskubraut/bin/ekki-i-bin.yaml` on 2026-10-16. `námsorð` is in no
@@ -1287,6 +1289,11 @@ below.
       Icelandic–Polish dictionary and ISLEX, neither of which serves the six languages he named,
       or to open each first. A search found no Árnastofnun dictionary for any of the six. The
       panel's own Icelandic is still to read (C11).
+- [x] **Four small choices already built (ruled 2026-12-24): all four stand.** Word lists at A2
+      and B1 print only the words new at that level (C12). A card page opens on Orðaforði,
+      page 1 of the PDF (D3). Klæðnaður and Matur keep the darker `#A6500C` and `#BF3B1A`, which
+      carry white text at 4,5:1 (D3). Skólinn's B1 Námsorð stay the twelve most frequent of
+      LÍNO-2 until a teacher picks others (C19). The other choice was to change one of them.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 
@@ -4800,8 +4807,8 @@ joins the list of probably-right compounds below.
       `preview-matches-pdf.test.tsx` renders all 18 cards both ways and requires every string
       each PDF page prints to appear on its web sheet in the same order; it fails on 18 of 18
       against the old question card.
-  - **Siggi's to confirm:** opening on page 1 rather than on the question card. The order is
-    one line in `SpjaldPage.tsx`, and the PDF's order could change instead.
+  - **Confirmed by Siggi, 2026-12-24 (C57):** the card page opens on page 1, Orðaforði, rather
+    than on the question card.
 
 **Accessibility and UX (`apps/islenskubraut/`)**
 
@@ -4816,8 +4823,8 @@ All five fixed 2026-10-10 (PR for this branch).
       is one shade darker, and the shared header's active track tab is `kvenno-orange-700`.
       `e2e/islenskubraut-a11y.spec.ts` runs axe (WCAG 2.1 AA) on the home page and on every tab of
       every category, with the real header, fonts and colours; it fails on 7 of 7 pages against
-      the old code. **Siggi to confirm the two new category colours**, which also print on the
-      PDFs.
+      the old code. **The two new category colours are confirmed** (Siggi, 2026-12-24, C57);
+      they also print on the PDFs.
 - [x] **Level and tab buttons do not expose their state.** The level buttons are a labelled group
       with `aria-pressed`; the views are a `tablist` of `tab`s with `aria-selected`, one
       `tabpanel`, and arrow keys, Home and End between them.
