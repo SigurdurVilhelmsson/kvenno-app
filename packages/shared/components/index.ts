@@ -151,6 +151,8 @@ export {
   PracticeFrame,
   ActionButton,
   HintButton,
+  HINT_COST_WORDS,
+  hintCostLabel,
   ResultScreen,
   resultLabel,
   bestCorrect,
@@ -171,6 +173,7 @@ export {
 export type {
   SectionBarProps,
   PracticeActionsProps,
+  HintCost,
   PracticeFrameProps,
   ResultScreenProps,
   PredictionStepProps,
