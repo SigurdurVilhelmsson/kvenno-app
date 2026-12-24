@@ -6,7 +6,7 @@ import { Level2 } from '../components/Level2';
 import { indicators } from '../data/indicators';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import { formatMolarity, LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
+import { LEVEL3_CHALLENGES, LEVEL3_TAUGHT } from '../data/level3-challenges';
 import { answerText, slipsFor } from '../data/level3-slips';
 import {
   WRONG,
@@ -37,6 +37,7 @@ import {
   pour,
   press,
   reading,
+  reachLevel3,
   recordEndpoint,
   settle,
   stubBrowser,
@@ -45,6 +46,7 @@ import {
   type3,
   typed,
   verdict,
+  walkLevel3,
   wrongIndicator,
 } from './play';
 
@@ -258,15 +260,12 @@ describe('Stig 1 ends in the shared result', () => {
 });
 
 describe('Stig 3: a wrong first try', () => {
-  it.each(LEVEL3_CHALLENGES.map((c, i) => [c.id, i] as const))(
+  // All eleven: the two Ítarefni problems are reached from the result.
+  it.each(LEVEL3_CHALLENGES.map((c) => [c.id, c] as const))(
     'problem %i is told how to set it up, and not the answer',
-    (_id, index) => {
+    (_id, challenge) => {
       openLevel3();
-      for (let i = 0; i < index; i += 1) {
-        answer3(LEVEL3_CHALLENGES[i]);
-        onward();
-      }
-      const challenge = LEVEL3_CHALLENGES[index];
+      reachLevel3(challenge);
       type3(WRONG);
       press('Athuga');
 
@@ -282,7 +281,7 @@ describe('Stig 3: a wrong first try', () => {
   it('is told which mistake its number is, where the problem knows it', () => {
     let told = 0;
     openLevel3();
-    for (const challenge of LEVEL3_CHALLENGES) {
+    walkLevel3((challenge) => {
       const [slip] = slipsFor(challenge);
       if (slip) {
         type3(String(slip.value).replace('.', ','));
@@ -294,8 +293,7 @@ describe('Stig 3: a wrong first try', () => {
         told += 1;
       }
       answer3(challenge);
-      onward();
-    }
+    });
     expect(told).toBeGreaterThan(5);
   });
 });
@@ -317,7 +315,7 @@ describe('Stig 3: the second try', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);
     playLevel3((i) => (i % 3 === 0 ? 'second' : 'right'));
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     expect(onComplete).toHaveBeenCalledWith(n, n);
   });
 
@@ -345,7 +343,7 @@ describe('Stig 3: the second try', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);
     playLevel3((i) => (i === 2 ? 'twice' : 'right'));
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     expect(onComplete).toHaveBeenCalledWith(n - 1, n);
   });
 });

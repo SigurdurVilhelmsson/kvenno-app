@@ -296,7 +296,7 @@ export function ChoiceLevel({
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-warm-500">
                 {item.kind}
                 {parts.inExtras && (
-                  <ExtraMark className="ml-2 align-middle normal-case tracking-normal" />
+                  <ExtraMark afterWords className="ml-2 align-middle normal-case tracking-normal" />
                 )}
               </p>
             )}

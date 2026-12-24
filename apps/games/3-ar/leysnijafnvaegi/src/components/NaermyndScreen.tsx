@@ -4,7 +4,7 @@
  * The section opens on one prediction: whether a salt the solubility rules call
  * insoluble comes down from two very dilute solutions. Then four scenes: a
  * saturated solution, a common ion, two solutions mixed with Q against Ksp, and
- * the Mohr titration. Built on the particle-view template
+ * the Mohr titration, which is Ítarefni and marked so. Built on the particle-view template
  * (docs/particle-view-template.md); every number from `engine/naermynd.ts`. The
  * ions are exaggerated in every scene, since the real ones are far too few to
  * draw, and each scene says so.
@@ -12,7 +12,13 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import {
+  ActionButton,
+  EXTRA_LABEL,
+  ExtraMark,
+  PredictionStep,
+  SectionBar,
+} from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -345,6 +351,7 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
                   <span aria-hidden="true">{i + 1}</span>
                   <span className="sr-only">
                     {i + 1}. {s.title}
+                    {s.extra && `, ${EXTRA_LABEL}`}
                   </span>
                 </button>
               </li>
@@ -355,6 +362,7 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
         <div ref={stepTopRef} className="scroll-mt-4">
           <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
             {stepIndex + 1}. {step.title}
+            {step.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
           </h3>
           <div className="mb-3 space-y-1 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
             {step.equations.map((e) => (

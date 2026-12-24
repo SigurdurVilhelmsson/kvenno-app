@@ -5305,10 +5305,10 @@ Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
 - **Fixed with it:** the menu's reference tiles broke `Þríhyrningslaga flatt` mid-word at
   360 px in CI's font; they have less side padding on a phone now.
 
-### C51. The mark for extras, `Ítarefni`, in four Year 2 games (2026-12-23)
+### C51. The mark for extras, `Ítarefni`, in four Year 2 and three Year 3 games (2026-12-23)
 
-Siggi ruled on 2026-12-23 which Year 2 sections go beyond EFNA2EH05. Each stays in its game and
-carries a mark. The mark is the shared `ExtraMark` chip: `extra` on a `MenuCard`, or the chip
+Siggi ruled on 2026-12-23 which Year 2 sections go beyond EFNA2EH05, and which Year 3 ones go
+beyond EFNA3JL05. Each stays in its game and carries a mark. The mark is the shared `ExtraMark` chip: `extra` on a `MenuCard`, or the chip
 beside an item's heading (`docs/game-ux-standard.md`, Menu).
 
 - [x] **The word.** **Ruled 2026-12-23 (Siggi, PR 277): `Ítarefni`, and years 1 and 3 use the
@@ -5394,14 +5394,45 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
 - [ ] **Not marked, waiting on a ruling:** ppm and ppb in Lausnir's Stig 3 (Siggi, 2026-12-22:
       ppm might come in, as an extra), where they are drawn in one set with mass percent and
       mole fraction.
-- [ ] **Year 3's Ítarefni, ruled and not built.** **Ruled 2026-12-23 (Siggi): "Three: add
-      polyprotic and Mohr".** Ítarefni are the numbers on how much K moves when the mixture is
-      heated or cooled in Hliðrun jafnvægis (which way it shifts is taught), the two polyprotic
-      problems of pH Títrun's Stig 3 (H₂SO₃ and H₃PO₄), and in Leysnijafnvægi the order of
-      precipitation (the order of three, the Mohr pair) with the Mohr titration scene. Taught,
-      so no mark: Kp, ICE in pressures and Tengd jafnvægi; gas collected over water and volumes
-      of gas in reactions; weak bases and the pH of salt solutions. The course is taught from
-      August, so these marks follow Year 2's.
+- [x] **Year 3's Ítarefni** (built 2026-12-24, PR Y3MARKS). **Ruled 2026-12-23 (Siggi):
+      "Three: add polyprotic and Mohr".** Marked: in Hliðrun jafnvægis the numbers on how much
+      K moves when the mixture is heated or cooled (which way it shifts is taught); in pH
+      Títrun's Stig 3 the two problems on fjölvirkar sýrur (H₂SO₃ and H₃PO₄), last and not
+      counted, so the level ends `N af 9 rétt`; in Leysnijafnvægi the two orders of
+      precipitation (the Mohr pair, the order of three), last and not counted, so Beita ends
+      `N af 6 rétt`, and Nærmynd's scene `Mohr-títrun`. Taught, so no mark: Kp, ICE in
+      pressures and Tengd jafnvægi; gas collected over water and volumes of gas in reactions;
+      weak bases and the pH of salt solutions. Measured in CI's font: both results with their
+      offer are whole at 360 by 640, 390 by 664, 375 by 548 and on a laptop, and sideways at
+      740 by 340 `Opna ítarefni` is 17 px under the fold; the Ítarefni items show their prompt
+      through `Athuga` on arrival and the verdict with its buttons at the three phone sizes,
+      except that at 375 by 548 the Mohr pair's verdict leaves `Næsta` 24 px under, as it did
+      before the change.
+- [ ] **Choices Claude made in the three Year 3 games**, each small to change:
+  - Hliðrun jafnvægis: the chip stands after the numbers panel's heading,
+    `Tölurnar á bak við hliðrunina`, whenever the panel puts a number on how far K moved
+    with temperature. The whole panel then carries it, though its line on Q is taught; say if
+    only the lines on K should carry it. A heating or cooling the game has no number for shows
+    no number and no mark, and no other stress is marked. On a phone the heading takes a
+    second line with the chip (24 px).
+  - pH Títrun: the reference tables under Stig 3's problems keep their pKₐ rows for H₂CO₃ and
+    H₃PO₄ under the counted problems too, since the Henderson-Hasselbalch problems read them.
+    No counted problem names a fjölvirk sýra.
+  - Leysnijafnvægi: the two orders stand under a new small heading, `Hlutfelling`, which
+    carries the chip. Of the menu's `Þú lærir` lines the one on hlutfelling carries it. In
+    Nærmynd the scene's heading and its button in the row of scenes carry it, and the scene
+    stays the fourth of four.
+  - Neither card (Stig 3, Beita) carries a chip, as in Lögmál Hess and Lífræn nafnagift.
+  - A count saved over the old number of items (`10 af 11 rétt`, `7 af 8 rétt`) stays on the
+    card until the next run, which replaces it whatever its number, as in Lögmál Hess.
+- [ ] **Wording drafted by Claude for Year 3's marks:** the heading `Hlutfelling`; pH Títrun's
+      Stig 3 card, now `Styrkreikningar og títrunarferill` over
+      `Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni.`
+      (was `Styrkreikningar og fjölvirkar sýrur` over
+      `Reiknaðu styrk, pH og rúmmál. Leystu verkefni um fjölvirkar sýrur og notaðu Henderson-Hasselbalch jöfnuna.`);
+      and Beita's card in Leysnijafnvægi, now
+      `Q á móti Ksp með raunverulegri þynningu. Tvö verkefni um hlutfellingu fylgja sem ítarefni.`
+      (was `Q á móti Ksp með raunverulegri þynningu, og hlutfelling.`).
 - [ ] **By hand on a phone:** the three menus at 360 px, where the chip moves under a title too
       long to share its line.
 

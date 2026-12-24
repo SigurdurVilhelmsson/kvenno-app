@@ -1448,6 +1448,23 @@ const PH_ENDPOINT: ScreenStep[] = [
 ];
 const PH_CONCENTRATION = '[data-lab-field] input';
 const PH_STIG3: ScreenStep[] = [{ clickRole: ['button', 'Stig 3: Útreikningar'] }, { wait: 400 }];
+/** Stig 3 counts nine problems. 999 is wrong on each, and `Næsta` goes on without a retry. */
+const phStig3Past = (count: number): ScreenStep[] =>
+  Array.from({ length: count }, (_, i): ScreenStep[] => [
+    { fill: ['#ph-titration-l3-answer', '999'] },
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === 8 ? 'Sjá niðurstöður' : 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat();
+/** Stig 3's result, which offers the two problems on polyprotic acids (Ítarefni). */
+const PH_STIG3_RESULT: ScreenStep[] = [...PH_STIG3, ...phStig3Past(9)];
+/** From that result into the first of them. A result's buttons wait 400 ms. */
+const PH_STIG3_EXTRAS: ScreenStep[] = [
+  ...PH_STIG3_RESULT,
+  { clickRole: ['button', 'Opna ítarefni'] },
+  SETTLE,
+];
 
 // Nafnakerfið: the menu cards, the way past the four rule pages, and whole runs.
 const NK_STIG_1: ScreenStep = { clickRole: ['button', 'Stig 1: Grunnreglur'] };
@@ -1513,7 +1530,9 @@ const NK_ANJON = '[aria-labelledby="nf-anion"] [role="radio"]';
 
 // Leysnijafnvægi. Æfa and Beita serve their items in a fixed order. 9 × 10⁻¹ is wrong on
 // every one of Æfa's ten; "Nei" is right on some of Beita's six yes-or-no items and wrong
-// on others, and one try either way, so it is a way past them.
+// on others, and one try either way, so it is a way past them. Those six are what Beita
+// counts: the sixth ends in the result, which offers the two orders of precipitation as
+// Ítarefni (`Opna ítarefni`), so a path past six items stands in the first of the two.
 const LEYSNI_WRONG: ScreenStep[] = [
   { fill: ['input[aria-label="Tala"]', '9'] },
   { fill: ['input[aria-label="Veldisvísir"]', '-1'] },
@@ -1525,23 +1544,38 @@ const leysniAefaPast = (count: number, last = 'Næsta'): ScreenStep[] =>
     WAIT_GUARD,
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
+/** `count` of Beita's six counted items passed. The sixth ends in the result. */
 const leysniBeitaPast = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (_, i): ScreenStep[] => [
-    // The seventh item is an order of two: tap both, in the order they stand.
-    ...(i < 6
-      ? [{ clickRole: ['radio', 'Nei, Q'] } as ScreenStep]
-      : [
-          { clickRole: ['button', 'Ag₂CrO₄'] } as ScreenStep,
-          { clickRole: ['button', 'AgCl'] } as ScreenStep,
-        ]),
+    { clickRole: ['radio', 'Nei, Q'] },
     WAIT_GUARD,
     { clickRole: ['button', 'Athuga'] },
     WAIT_GUARD,
-    { clickRole: ['button', 'Næsta'] },
+    { clickRole: ['button', i === 5 ? 'Sjá niðurstöður' : 'Næsta'] },
   ]).flat();
-// The last item: three carbonates, tapped in the order that is wrong.
+/** Beita's result after its six counted items. */
+const LEYSNI_BEITA_RESULT: ScreenStep[] = leysniBeitaPast(6);
+/** From that result into the first Ítarefni item, the order of two. */
+const LEYSNI_BEITA_EXTRAS: ScreenStep[] = [
+  ...LEYSNI_BEITA_RESULT,
+  // The result's buttons ignore a press within 400 ms of opening.
+  WAIT_GUARD,
+  { clickRole: ['button', 'Opna ítarefni'] },
+  SETTLE,
+];
+/** The order of two passed: both tapped in the order they stand, and on to the order of three. */
+const LEYSNI_BEITA_TWO_PAST: ScreenStep[] = [
+  ...LEYSNI_BEITA_EXTRAS,
+  { clickRole: ['button', 'Ag₂CrO₄'] },
+  { clickRole: ['button', 'AgCl'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+];
+// The last Ítarefni item: three carbonates, tapped in the order that is wrong.
 const LEYSNI_THREE_WRONG: ScreenStep[] = [
-  ...leysniBeitaPast(7),
+  ...LEYSNI_BEITA_TWO_PAST,
   { clickRole: ['button', 'CaCO₃'] },
   { clickRole: ['button', 'SrCO₃'] },
   { clickRole: ['button', 'FeCO₃'] },
@@ -10715,6 +10749,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
       ],
     },
+    {
+      // Nine problems count. The result offers the two on polyprotic acids, as Ítarefni.
+      name: 'Stig 3 — niðurstaða með ítarefni í boði',
+      steps: [...PH_STIG3_RESULT, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni, tvívirk sýra',
+      steps: PH_STIG3_EXTRAS,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#ph-titration-l3-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-given]' }, { css: '#ph-titration-l3-answer' }]],
+        typed: true,
+      },
+    },
+    {
+      // The second and last of them leads back to the same result.
+      name: 'Stig 3 — ítarefni, þrívirk sýra, svarið sýnt',
+      steps: [
+        ...PH_STIG3_EXTRAS,
+        { fill: ['#ph-titration-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Næsta'] },
+        WAIT_GUARD,
+        { fill: ['#ph-titration-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { fill: ['#ph-titration-l3-answer', '998'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
   ],
   '3-ar/gas-law-challenge': [
     {
@@ -13365,11 +13437,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The seventh item is the Mohr pair: an order of two is one of two, so one try.
+      // Six problems count. The result offers the two orders of precipitation, as Ítarefni.
+      name: 'Beita — niðurstaða með ítarefni í boði',
+      steps: [{ clickRole: ['button', 'Beita'] }, ...LEYSNI_BEITA_RESULT, SETTLE],
+    },
+    {
+      name: 'Beita — ítarefni, röð tveggja',
+      steps: [{ clickRole: ['button', 'Beita'] }, ...LEYSNI_BEITA_EXTRAS],
+    },
+    {
+      // The first Ítarefni item is the Mohr pair: an order of two is one of two, so one try.
       name: 'Beita — röð tveggja, endurgjöf',
       steps: [
         { clickRole: ['button', 'Beita'] },
-        ...leysniBeitaPast(6),
+        ...LEYSNI_BEITA_EXTRAS,
         { clickRole: ['button', 'Ag₂CrO₄'] },
         { clickRole: ['button', 'AgCl'] },
         WAIT_GUARD,
@@ -13395,7 +13476,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Beita — niðurstaða',
+      // The Ítarefni items lead back to the result of the six counted ones.
+      name: 'Beita — niðurstaða eftir ítarefni',
       steps: [
         { clickRole: ['button', 'Beita'] },
         ...LEYSNI_THREE_WRONG,
@@ -13470,7 +13552,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Beita — röð þriggja',
-      steps: [{ clickRole: ['button', 'Beita'] }, ...leysniBeitaPast(7)],
+      steps: [{ clickRole: ['button', 'Beita'] }, ...LEYSNI_BEITA_TWO_PAST],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -13480,7 +13562,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { clickRole: ['button', 'FeCO₃'] },
         ],
         verdict: { css: '.feedback-panel' },
-        // The last item: the way on is to the result.
+        // The last Ítarefni item: the way on is back to the result.
         next: { role: 'button', name: 'Sjá niðurstöður' },
       },
     },

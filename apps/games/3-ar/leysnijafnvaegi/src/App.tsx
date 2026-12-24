@@ -1,6 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  ExtraMark,
+  Header,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+} from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
@@ -52,7 +59,8 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     id: 'beita',
     number: '4',
     name: 'Beita',
-    description: 'Q á móti Ksp með raunverulegri þynningu, og hlutfelling.',
+    description:
+      'Q á móti Ksp með raunverulegri þynningu. Tvö verkefni um hlutfellingu fylgja sem ítarefni.',
 
     icon: '🎯',
   },
@@ -211,7 +219,10 @@ function App() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>Hlutfellingu, þar sem lægra Ksp fellur ekki endilega út fyrst</span>
+                    <span>
+                      Hlutfellingu, þar sem lægra Ksp fellur ekki endilega út fyrst
+                      <ExtraMark afterWords className="ml-2 align-middle" />
+                    </span>
                   </li>
                 </ul>
               </div>

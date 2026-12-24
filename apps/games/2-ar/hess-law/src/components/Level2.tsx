@@ -495,7 +495,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     <div className={wide ? 'mb-3' : 'mb-4 phone:mb-3'}>
       <h2 data-item-start className="text-xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1">
         {puzzle.title}
-        {puzzle.extra && <ExtraMark className="ml-2 align-middle" />}
+        {puzzle.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
       </h2>
       <p className="text-warm-700">{puzzle.description}</p>
       {!parts.inExtras && index === LIVE_SUM_PUZZLES && (

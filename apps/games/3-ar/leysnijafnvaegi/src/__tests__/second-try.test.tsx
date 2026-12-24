@@ -1,6 +1,11 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { AefaScreen } from '../components/AefaScreen';
+import { BeitaScreen } from '../components/BeitaScreen';
+import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS } from '../data/problems';
+import { saltBy } from '../data/salts';
+import { formatScientific } from '../engine/ksp';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   AEFA_RUN,
@@ -8,21 +13,19 @@ import {
   answerBeita,
   asEntry,
   BEITA_RUN,
+  BEITA_TAUGHT,
   check,
   has,
   next,
   pick,
+  playBeitaTaught,
   press,
   rank,
+  reachBeita,
   resultCount,
   verdict,
   verdictGroup,
 } from './play';
-import { AefaScreen } from '../components/AefaScreen';
-import { BeitaScreen } from '../components/BeitaScreen';
-import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS } from '../data/problems';
-import { saltBy } from '../data/salts';
-import { formatScientific } from '../engine/ksp';
 
 /**
  * The shared practice loop in Æfa and Beita (`docs/game-ux-standard.md`): a
@@ -186,10 +189,7 @@ describe('Beita: an item with two possible answers has one try', () => {
     );
     expect(index).toBeGreaterThanOrEqual(0);
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    for (let i = 0; i < index; i++) {
-      answerBeita(container, i);
-      next(container);
-    }
+    reachBeita(container, index);
     answerBeita(container, index, false);
     const problem = BEITA_RUN[index].problem as (typeof FRACTIONAL_PROBLEMS)[number];
     expect(verdict(container)).toContain(
@@ -201,12 +201,10 @@ describe('Beita: an item with two possible answers has one try', () => {
   it('a wrong one-try item is not counted', () => {
     const onComplete = vi.fn();
     const { container } = render(<BeitaScreen onComplete={onComplete} onBack={() => {}} />);
-    BEITA_RUN.forEach((_, i) => {
-      answerBeita(container, i, i !== 0);
-      next(container);
-    });
-    expect(resultCount(container)).toBe(`${BEITA_RUN.length - 1} af ${BEITA_RUN.length} rétt`);
-    expect(onComplete).toHaveBeenCalledWith(BEITA_RUN.length - 1, BEITA_RUN.length);
+    playBeitaTaught(container, (i) => i !== 0);
+    const n = BEITA_TAUGHT.length;
+    expect(resultCount(container)).toBe(`${n - 1} af ${n} rétt`);
+    expect(onComplete).toHaveBeenCalledWith(n - 1, n);
   });
 });
 
@@ -220,14 +218,11 @@ describe('Beita: an order of three salts has a second try', () => {
   function open() {
     const onComplete = vi.fn();
     const { container } = render(<BeitaScreen onComplete={onComplete} onBack={() => {}} />);
-    for (let i = 0; i < index; i++) {
-      answerBeita(container, i);
-      next(container);
-    }
+    reachBeita(container, index);
     return { container, onComplete };
   }
 
-  it('is the last item, so the run ends with it', () => {
+  it('is the last Ítarefni item, so they end with it', () => {
     expect(index).toBe(BEITA_RUN.length - 1);
   });
 
@@ -262,8 +257,11 @@ describe('Beita: an order of three salts has a second try', () => {
     check(container);
     expect(verdict(container)).toMatch(/Rétt!/);
     next(container);
-    expect(resultCount(container)).toBe(`${BEITA_RUN.length} af ${BEITA_RUN.length} rétt`);
-    expect(onComplete).toHaveBeenCalledWith(BEITA_RUN.length, BEITA_RUN.length);
+    // Back on the result of the counted items, which the orders are no part of.
+    const n = BEITA_TAUGHT.length;
+    expect(resultCount(container)).toBe(`${n} af ${n} rétt`);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(n, n);
   });
 
   it('a second wrong try prints the order with what each salt needs', () => {

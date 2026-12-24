@@ -1,3 +1,4 @@
+import { ExtraMark } from '@shared/components';
 import { formatScientific } from '@shared/utils';
 
 import type { EquilibriumConstant } from '../data/constants';
@@ -17,6 +18,12 @@ import { TEMPERATURE_STEP_C } from '../engine/stress';
  * and a line between them that says which moved. For every stress but
  * temperature only Q moves; for temperature only K does. A student who sees
  * that twice has the idea.
+ *
+ * **How far K moves with temperature is Ítarefni** (Siggi's ruling, 2026-12-23): the course
+ * teaches which way heating or cooling shifts an equilibrium, and not the size of the change
+ * in K. So where the panel puts a number on that change it carries the mark beside its
+ * heading. Nothing here is counted, so the mark is all there is to it. A temperature change
+ * the panel cannot put a number on (`kUnknown`) shows no such number and gets no mark.
  */
 
 interface Props {
@@ -88,7 +95,12 @@ export function NumbersPanel({ outcome, constant, order }: Props) {
   return (
     <div className="rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50 p-2 sm:p-4">
       <div className="mb-3 flex items-center gap-2 font-bold text-indigo-800">
-        <span className="text-lg">🔢</span> Tölurnar á bak við hliðrunina
+        <span className="text-lg">🔢</span>
+        {/* One span, so the mark follows the heading's words onto their last line on a phone. */}
+        <span>
+          Tölurnar á bak við hliðrunina
+          {temperatureMoved && <ExtraMark afterWords className="ml-2 align-middle" />}
+        </span>
       </div>
 
       {/* K, with where it came from. */}

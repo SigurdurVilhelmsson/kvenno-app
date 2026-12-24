@@ -52,6 +52,69 @@ describe('the numbers panel', () => {
     expect(screen.getAllByText('óbreytt').length).toBe(Object.keys(out.before).length);
   });
 
+  it('marks the panel as Ítarefni only where it puts a number on how far K moved', () => {
+    // Siggi's ruling, 2026-12-23: which way heating or cooling shifts an equilibrium is
+    // taught; how much K changes is beyond the course.
+    const mark = () => document.querySelector('[data-extra-mark]');
+    const heading = () => screen.getByText(/Tölurnar á bak við hliðrunina/);
+
+    for (const type of ['increase-temp', 'decrease-temp'] as const) {
+      const out = draw(11, { type, target: null });
+      expect(out.kAfter).not.toBe(out.kBefore);
+      expect(mark()?.textContent).toBe('Ítarefni');
+      // Beside the heading, read after a comma.
+      expect(heading().textContent).toMatch(/Tölurnar á bak við hliðrunina, Ítarefni$/);
+      cleanup();
+    }
+
+    // A stress that moves Q and leaves K alone is taught, numbers and all.
+    draw(11, { type: 'add-reactant', target: 'N₂' });
+    expect(mark()).toBeNull();
+    cleanup();
+    draw(11, { type: 'increase-pressure', target: null });
+    expect(mark()).toBeNull();
+    cleanup();
+
+    // A temperature change the panel has no number for shows none, so it has no mark.
+    const unknown = draw(3, { type: 'increase-temp', target: null });
+    expect(unknown.kUnknown).toBe(true);
+    expect(mark()).toBeNull();
+    cleanup();
+    draw(3, { type: 'add-catalyst', target: null });
+    expect(mark()).toBeNull();
+  });
+
+  it('marks every temperature stress that moves K, in every shipped system, and no other', () => {
+    let marked = 0;
+    for (const e of equilibria) {
+      const constant = CONSTANTS[e.id];
+      const start = STARTING_MIXTURES[e.id];
+      if (!constant || !start) continue;
+      for (const stress of e.possibleStresses) {
+        const outcome = applyStress(e, constant, start, stress);
+        if (!outcome) continue;
+        const { container } = render(
+          <NumbersPanel
+            outcome={outcome}
+            constant={constant}
+            order={[...e.reactants.map((m) => m.formula), ...e.products.map((m) => m.formula)]}
+          />
+        );
+        const moved = outcome.kAfter !== outcome.kBefore;
+        if (moved) {
+          expect(stress.type, `${e.id}`).toMatch(/-temp$/);
+          marked++;
+        }
+        expect(
+          container.querySelectorAll('[data-extra-mark]').length,
+          `${e.id} ${stress.type}`
+        ).toBe(moved ? 1 : 0);
+        cleanup();
+      }
+    }
+    expect(marked).toBeGreaterThan(0);
+  });
+
   it('distinguishes an unmeasurable temperature change from an inert one', () => {
     draw(3, { type: 'increase-temp', target: null });
     expect(screen.getByText(/Hún er ekki núll; hún er ómæld/)).toBeTruthy();

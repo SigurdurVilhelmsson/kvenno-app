@@ -2,6 +2,10 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
 import {
   WRONG,
   answer,
@@ -27,13 +31,9 @@ import {
   titrationOf,
   type3,
   verdict,
+  walkLevel3,
   wrongIndicator,
 } from './play';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 /**
  * Plays every question of every level through the real components and checks
@@ -226,10 +226,11 @@ describe("Level 2 grades the concentration on the student's own endpoint", () =>
 describe('Level 3 played through', () => {
   it('shows no decimal point and never counts past the last problem', () => {
     openLevel3();
-    const n = LEVEL3_CHALLENGES.length;
 
-    LEVEL3_CHALLENGES.forEach((_, i) => {
-      const where = `problem ${i + 1}`;
+    // The nine counted problems, and from the result the two Ítarefni ones.
+    walkLevel3((challenge, i, list) => {
+      const n = list.length;
+      const where = `problem ${challenge.id}`;
       press('Vísbending');
       expectNoDecimalPoint(where);
       expectPositionWithin(n, where);
@@ -246,22 +247,18 @@ describe('Level 3 played through', () => {
       expect(document.querySelector('details')!.open, where).toBe(true);
       expectNoDecimalPoint(`${where}, answer printed`);
       expect(position()).toBe(`${i + 1}/${n}`);
-
-      onward();
-      if (i < n - 1) expectPositionWithin(n, `after ${where}`);
     });
     expectNoDecimalPoint('result');
   });
 
   it('shows no decimal point under a right answer either', () => {
     openLevel3();
-    for (const challenge of LEVEL3_CHALLENGES) {
+    walkLevel3((challenge) => {
       answer3(challenge);
       expect(verdict(), `problem ${challenge.id}`).toBe(true);
       document.querySelector('details')!.open = true;
       expectNoDecimalPoint(`problem ${challenge.id}, right`);
-      onward();
-    }
+    });
   });
 });
 

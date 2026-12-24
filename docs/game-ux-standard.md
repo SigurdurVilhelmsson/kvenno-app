@@ -56,9 +56,11 @@ cannot end wrong.
 A section that goes beyond the course the game is taught in stays in the game and carries the mark
 `Ítarefni`: `extra` on its `MenuCard` draws the shared `ExtraMark` chip beside the title, grey on
 white so that it is not read as a result. Where only some items of a section go beyond the course,
-each of them carries the same chip beside its heading and the card carries none. The word stands
-in one constant, `EXTRA_LABEL` (`packages/shared/components/GameMenu/ExtraMark.tsx`), and which
-sections are extras is Siggi's ruling, course by course.
+each of them carries the same chip beside its heading and the card carries none. Straight after
+a heading's or a line's words the chip takes `afterWords`, so that a screen reader says a comma
+between them (`Hlutfelling, Ítarefni`) and not the two as one word. The word stands in one
+constant, `EXTRA_LABEL` (`packages/shared/components/GameMenu/ExtraMark.tsx`), and which sections
+are extras is Siggi's ruling, course by course.
 
 A marked card counts as any other card. Marked items inside a counted section are not in its count
 (Siggi, 2026-12-23: "Each level counts its taught items only … The Ítarefni items follow, marked,
@@ -74,11 +76,23 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt`          |
 | Lífræn nafnagift     | eter, amín, amíð and cis and trans, after Stig 3's `N af 11 rétt` |
 
-Each of the four games has a test that holds the mark to those places and off every other card.
+| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                              |
+| ----------------- | ---------------------------------------------------------------------------- |
+| pH Títrun         | the two problems on fjölvirkar sýrur, after Stig 3's `N af 9 rétt`           |
+| Leysnijafnvægi    | the two orders of precipitation, after Beita's `N af 6 rétt`; Nærmynd's Mohr |
+| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel        |
+
+Each of the seven games has a test that holds the mark to those places and off every other.
 Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
 teaching of their own, so their two pages come after the result as well, each marked at its
 heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
 options, not in a reason, and not in the table under it.
+
+A view that is never counted takes the mark and nothing else: a Nærmynd scene beyond the course
+carries it at its heading and at its place in the row of scenes (Mohr-títrun in Leysnijafnvægi),
+and a panel carries it beside its heading while it shows what goes beyond the course (the numbers
+panel of Hliðrun jafnvægis after heating or cooling, where it puts a number on the change in K;
+which way the equilibrium shifts is taught and is not marked).
 
 ### 2. Section screen
 
