@@ -1143,8 +1143,9 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
 - [ ] **Reading from above gives too high a reading.** The bench says so because the scale is on
       the front of the cylinder and the lowest part of the surface is in the middle of it. That
       follows from the geometry; no source was checked for the wording.
-- [ ] **What the metals are weighed in.** Tilraun 1's worksheet lists measuring cylinders, a
+- [x] **What the metals are weighed in.** Tilraun 1's worksheet lists measuring cylinders, a
       balance and a ruler. The bench weighs water in the cylinder and each metal in `ílát`.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The bench's numbers are made up to be plausible:** water 49,75 g in 50,0 mL, aluminium
       26,80 g and 10,0 mL, copper 44,31 g and 5,0 mL, lead 56,90 g and 5,0 mL. **Ruled 2026-12-23
       (Siggi, PR 271): close enough, they stand.**
@@ -1159,8 +1160,9 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælibekkurinn`.
       2026-12-23 (Siggi, PR 277): a hydrocarbon is `vetniskolefni`, the book's word.** The sign
       now reads `vetniskolefni gefa CO₂ og H₂O` and `ordabok.md` carries
       `hydrocarbon;vetniskolefni`. No platform ban, since `kolvetni` is also a carbohydrate.
-- [ ] **A wrong first try offers both `Reyna aftur` and `Næsta`.** A student may move on without
-      a second try; the item then counts as wrong. Say if `Næsta` should wait for the second try.
+- [x] **A wrong first try offers both `Reyna aftur` and `Næsta`.** A student may move on without
+      a second try; the item then counts as wrong. **Ruled 2026-12-23 (Siggi, decision card): as
+      built. After a wrong first try a student may try again or go on.**
 
 **Hand checks**
 
@@ -1202,16 +1204,20 @@ vatns`, `Massi lausnar`, `Lokahiti`, `Mólfjöldi`, `Munur`), the hints and the 
       word, the worksheet's named once. As built.**
 - [x] **4,18 here and 4,184 in Varmamælingar**, on the same menu. The bench uses the worksheet's
       constant, the practice the book's. **Ruled 2026-12-23 (Siggi, PR 277): both stay.**
-- [ ] **Lokahiti is the highest reading for NaOH and the lowest for NH₄NO₃**, not the last one. The
+- [x] **Lokahiti is the highest reading for NaOH and the lowest for NH₄NO₃**, not the last one. The
       worksheet says to record `hæsta hitastigið sem lausnin nær` and then to do `alveg eins` with
       NH₄NO₃, which cools; the bench takes the lowest there. The worksheet has the student watch the
       thermometer the whole time. The bench shows a reading every 30 seconds instead, which is its
       own device.
-- [ ] **The sign of ΔH is asked for**, and the percentage is taken by size with either sign.
-- [ ] **The open-beaker prediction** gives away part of the report's discussion of error. Say if it
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The sign of ΔH is asked for**, and the percentage is taken by size with either sign.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The open-beaker prediction** gives away part of the report's discussion of error. Say if it
       should go.
-- [ ] **Left out:** the worksheet's first part (the hand warmer). The runs with acid that make
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Left out:** the worksheet's first part (the hand warmer). The runs with acid that make
       Hess's law at the bench were built the same day as a card of their own (C38).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -1243,20 +1249,25 @@ beginning). Claude drafted every word.
       student cannot steer onto it, and a live sum would say the target is reached before the check
       in the same way. Options: (a) as built, after the check only; (b) live in every puzzle;
       (c) live in the first two puzzles, as a worked example, and after the check from the third.
-- [ ] **The feedback names one species, never a card.** A wrong check says which species stands on
+      **Ruled 2026-12-24 (Siggi, decision card): (c), live in the first two puzzles. Not built
+      yet;** the box stays open until it is.
+- [x] **The feedback names one species, never a card.** A wrong check says which species stands on
       the wrong side, is left over, is missing or has the wrong coefficient, in that order, and
       underlines it. It does not say which card to turn or scale. Say if that is too much or too
       little help. The old line (`Athugaðu hvort þú hefur snúið við réttum jöfnum …`) is gone.
-- [ ] **The choice of five predictions:** a hand warmer (energy leaves the system), a cold pack
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The choice of five predictions:** a hand warmer (energy leaves the system), a cold pack
       (cold does not flow), the same heat into 100 g and 200 g of water (heat is not temperature),
       the ledger (q of the system is minus q of the surroundings) and a bent wire (work also
       changes internal energy). The class lab's first part has the students work out the hand
       warmer's reaction, so Kanna does not name it, and it does not name the cold pack's salt,
       whose temperature change Varmabekkurinn asks the student to predict.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Work is met once and not practised.** The wire step states ΔU = q + w and the game then
       goes on with heat alone. Say if the course wants more on work (pressure-volume work is in the
       book's chapter 5).
-- [ ] **Kanna is not counted** and shows `Lokið` on its card, like Kanna in Stilla efnajöfnur.
+- [x] **Kanna is not counted** and shows `Lokið` on its card, like Kanna in Stilla efnajöfnur.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -1291,11 +1302,13 @@ moved on the same reasoning, from their course plans, without a ruling of their 
       plan has rafeindaskipan last, after naming), its words, where the game's `Fleiri leikir`
       leads for a first-year, whether the Year 1 `Námsleiðin` line names it, and Cr and Cu in
       Stig 3, which the first-year course leaves out.
-- [ ] **The chapter under each line is still the Icelandic book's** (Siggi, 2026-11-15), so the
+- [x] **The chapter under each line is still the Icelandic book's** (Siggi, 2026-11-15), so the
       numbers do not run in order through years 1 and 2 (Year 3's do: 9, 13, 13, 14, 14, 14, 15,
       16), and the course plans cite Brown's numbers. Left as ruled.
-- [ ] **Year 1 shows its games under the two course names and codes.** Years 2 and 3 have one
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Year 1 shows its games under the two course names and codes.** Years 2 and 3 have one
       course each and show no heading.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -2391,29 +2404,36 @@ word.
 
 **Rulings**
 
-- [ ] **The hardware shop.** The first two predictions count screws and nuts by weighing them, and
+- [x] **The hardware shop.** The first two predictions count screws and nuts by weighing them, and
       the atoms come third. Say if the class would rather start somewhere else (the book starts
       from the atom).
-- [ ] **The samples.** 12,0 g of carbon beside 24,3 g of magnesium, a mole of each to the 0,1 g the
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The samples.** 12,0 g of carbon beside 24,3 g of magnesium, a mole of each to the 0,1 g the
       shop balance reads (both read 1,00 mól and 6,02 × 10²³), and then 10,0 g of copper beside
       10,0 g of aluminium (0,16 and 0,37 mól). The single atoms are given as 12,011 and 24,305 amu,
       as the game's periodic table prints them.
-- [ ] **What counts as a mole on Mólvogin.** The balance reads to 0,01 g and shows moles to three
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **What counts as a mole on Mólvogin.** The balance reads to 0,01 g and shows moles to three
       decimals, and a weighing goes on the Mæliblað when the display reads 1,000 mól. Carbon has one
       such mass (12,01 g), water two (18,01 and 18,02), salt five (58,42 to 58,46) and sucrose
       thirty-four (342,13 to 342,46). No weighing is called right or wrong: the status line says
       how many moles are on the pan and whether that is under or over. After four misses on one
       substance it adds `Skoðaðu hvað eitt atóm vegur í amu.`
-- [ ] **Two substances are enough.** `Áfram` opens once two of the four (carbon, water, table salt,
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Two substances are enough.** `Áfram` opens once two of the four (carbon, water, table salt,
       sucrose) are on the Mæliblað. Say if it should ask for all four.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **`amu` for a molecule and a formula unit too**, as in `Ein formúlueining af borðsalti vegur
 58,440 amu.`
-- [ ] **Kanna is not counted** and shows `Lokið`, like Kanna in Stilla efnajöfnur and Lögmál Hess.
+- [x] **Kanna is not counted** and shows `Lokið`, like Kanna in Stilla efnajöfnur and Lögmál Hess.
       A new student comes back from any level to the Kanna card until Kanna or Stig 1 is done; a
       student who had finished Stig 1 before this is not sent back to it.
-- [ ] **The three level cards are as they were.** The menu gained one `MenuCard`; moving the levels
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The three level cards are as they were.** The menu gained one `MenuCard`; moving the levels
       onto the standard is the year-1 sweep's work, so the game is in `ALIGNED_FILES` by its three
       new files and not in `ALIGNED`.
+      Since then the levels moved onto the standard and the game is in `ALIGNED`.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Fixed with it, no ruling needed**
 
@@ -3250,16 +3270,21 @@ lengstu keðjunni.`, `Frá hvorum enda er keðjan númeruð?`, `Hvað heitir sam
       game may not say `grein` for one (Siggi, 2026-10-01). The older levels say `metýlhópur`,
       which fits them because every branch there is a methyl; here one drawing has an ethyl. The
       rule is worded as the book words it: `þannig að hliðarhóparnir fái lægstu mögulegu tölur`.
-- [ ] **What counts:** the name right at the first or second try, the chain found in at most two
+- [x] **What counts:** the name right at the first or second try, the chain found in at most two
       tries and the numbering in one. The numbering is a choice of two ends, so a second try is
       given away. Say if a wrong numbering should not cost the item.
-- [ ] **Only methyl and ethyl groups on chains of four to six carbons**, up to three groups,
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Only methyl and ethyl groups on chains of four to six carbons**, up to three groups,
       named with `dí-` and `trí-` (`heptan` is among the chips only as a wrong choice). Two different groups on one chain (alphabetical order) are left
       out, and so are double bonds.
-- [ ] **The name is put together from chips, not typed**, so a hyphen or a comma is never what
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The name is put together from chips, not typed**, so a hyphen or a comma is never what
       makes an answer wrong. The typed name stays in Stig 2.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Where it sits:** last on the menu, after Stig 3. It belongs with Stig 2's branched
-      alkanes; say if it should sit there instead.
+      alkanes; say if it should sit there instead. **Ruled 2026-12-24 (Siggi, decision card): it
+      moves beside Stig 2. Not built yet;** it moves with the practices from the naming booklet
+      (C56), which re-order the menu.
 
 **Hand checks**
 
@@ -3286,9 +3311,10 @@ drafted every word.
 
 **Rulings**
 
-- [ ] **It goes beyond the worksheet.** Tilraun 1 dissolves NaOH and NH₄NO₃ and has no run with
+- [x] **It goes beyond the worksheet.** Tilraun 1 dissolves NaOH and NH₄NO₃ and has no run with
       acid. This is the usual school experiment for the law, added because the course teaches the
-      law in the same three weeks. Say if it should go, or if the class should do it too.
+      law in the same three weeks. **Ruled 2026-12-24 (Siggi, decision card): Tvær leiðir stays.**
+- [ ] **Does the class do the run with acid too?** The ruling above left it to you.
 - [x] **The readings are invented.** Hvarf 2: 103,70 g of solution and 61,90 g of acid, 21,4 °C
       rising to 28,4 °C. Hvarf 3: 161,50 g of diluted acid and 4,10 g of NaOH, 21,6 °C rising to
       33,6 °C. They come from table values (−55,83 kJ/mól for H⁺ + OH⁻ → H₂O, from the book's
@@ -3296,16 +3322,20 @@ drafted every word.
       room: 8 % where the solid dissolves, 4 % where two solutions are mixed. So the measured values
       are −40,7, −53,7 and −92,1 kJ/mól, the sum of the two steps is −94,4, and the direct route is
       2,4 % short of it. **Ruled 2026-12-23 (Siggi, PR 271): close enough, they stand.**
-- [ ] **The acid:** 60 mL of 2,0 M, the strength Tilraun 3 of the same course uses, taken as
+- [x] **The acid:** 60 mL of 2,0 M, the strength Tilraun 3 of the same course uses, taken as
       1,03 g/mL. It is in excess (0,12 mól against 0,1025 mól of NaOH).
-- [ ] **ΔH is per mole of NaOH on all three**, and hvarf 2 is written as the net ionic equation
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **ΔH is per mole of NaOH on all three**, and hvarf 2 is written as the net ionic equation
       `H⁺(aq) + OH⁻(aq) → H₂O(l)`, as Siggi's H⁺ ruling has it.
-- [ ] **`Munur` is the direct route against the sum of the two steps**, not against a table value,
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **`Munur` is the direct route against the sum of the two steps**, not against a table value,
       and either may be the base (−2,4 or −2,5 %). The table value, −100,1 kJ/mól, is named only
       on the result screen.
-- [ ] **The second prediction** (will hvarf 3 warm by the sum of the two steps' 14,9 °C?) has
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The second prediction** (will hvarf 3 warm by the sum of the two steps' 14,9 °C?) has
       `Minna en 14,9 °C` as its outcome, because hvarf 1 warmed 103,70 g and hvarf 3 warms
       165,60 g. Say if this is a trap worth setting.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Wording to read**
 
@@ -3322,8 +3352,9 @@ drafted every word.
 
 **Also changed**
 
-- [ ] **Varmabekkurinn's beaker is drawn to its marks**: 100 mL now stands at the 100 mL line, where
+- [x] **Varmabekkurinn's beaker is drawn to its marks**: 100 mL now stands at the 100 mL line, where
       it stood at the 200 mL line. The desktop comparison reports it; it is meant.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **A field's unit broke inside the word** (`kJ/mó` over `l`) at 360 px in a font wider than
       Inter, on every bench with a `kJ/mól` field. The shared `LabField` keeps the unit on one
       line now; in Inter nothing moves.
@@ -3362,17 +3393,23 @@ every word.
       The line stands in the note of the item that asks for k, and its wording is below.
 - [x] **The unit of k prints as M⁻¹s⁻¹**, because 1/t stands for the rate and has no M in it; the
       worked answer says so. **Ruled 2026-12-23 (Siggi, PR 271): kept as built.**
-- [ ] **The five k are 0,145, 0,141, 0,147, 0,147 and 0,152, mean 0,146**, to three decimals.
-- [ ] **The worksheet's first half is not on the bench:** the grams of Na₂S₂O₃ for solutions 1 and
-      2 and the dilutions for 3, 5 and 6. It could be a second card. Say if it should be, and
-      whether the solid on the shelf is Na₂S₂O₃·5H₂O.
-- [ ] **The clock runs faster than the classroom's**, 15 ms to the second, and the screen says so.
-- [ ] **The two predictions** (what doubling each concentration does to the time) come before the
+- [x] **The five k are 0,145, 0,141, 0,147, 0,147 and 0,152, mean 0,146**, to three decimals.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The worksheet's first half is not on the bench:** the grams of Na₂S₂O₃ for solutions 1 and
+      2 and the dilutions for 3, 5 and 6. It could be a second card. **Ruled 2026-12-24 (Siggi,
+      decision card): not built now, until you ask for it.** The solid is taken as Na₂S₂O₃·5H₂O,
+      248,17 g/mól, which you accepted the same day; it matters only if the card is built.
+- [x] **The clock runs faster than the classroom's**, 15 ms to the second, and the screen says so.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The two predictions** (what doubling each concentration does to the time) come before the
       student times the third line of each series, and reveal lines 2 and 4.
-- [ ] **An entry that is no answer uses no try**, as the standard says: an empty field, text that
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **An entry that is no answer uses no try**, as the standard says: an empty field, text that
       is not a number (`1/138`) or a value that is not above zero is asked for again in a line
-      under the field. A real slip (the time itself, too few figures) is a try.
-- [ ] **The menu shows the best run**, and the bench is never marked done.
+      under the field. A real slip (the time itself, too few figures) is a try. **Ruled
+      2026-12-23 (Siggi, decision card): every bench asks again for an entry it cannot read.**
+- [x] **The menu shows the best run**, and the bench is never marked done.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Wording to read**
 
@@ -3422,50 +3459,78 @@ items and one prediction. Claude drafted every word.
 - [x] **Is the kopar(II)klóríð on the shelf CuCl₂ or CuCl₂·2H₂O?** **Ruled 2026-12-23 (Siggi,
       PR 271): the dihydrate.** The bench weighs CuCl₂·2H₂O, 170,48 g/mól, and says so where the
       molar masses are asked for. The equation and the mole lines keep CuCl₂, as the worksheet
-      does. Groups 1, 2, 3 and 5 now have the salt as their limiting reactant and groups 4 and 6
-      the ál. The formula stands in one place in the code (`WEIGHED_SALT`).
-- [ ] **Group 3 with the dihydrate.** Its limiting reactant is now the salt, with 0,00147 mól of
-      ál left, so the table no longer gives three groups each limiting reactant. 2,50 g of salt
-      for group 3 would bring that back. The table stays as the worksheet has it until Siggi
-      says; the question is also in the open-questions walk-through.
-- [ ] **What the hydrate changes on the table.** The column is still headed CuCl₂, with a line
+      does. Groups 1, 2, 3 and 5 then had the salt as their limiting reactant and groups 4 and 6
+      the ál; with group 3's 2,50 g (below) it is groups 1, 2 and 5 against 3, 4 and 6. The
+      formula stands in one place in the code (`WEIGHED_SALT`).
+- [x] **Group 3 with the dihydrate.** With 2,00 g of salt its limiting reactant was the salt, so
+      the table no longer gave three groups each limiting reactant. **Ruled 2026-12-24 (Siggi,
+      PR 282): group 3 weighs 2,50 g of the salt.** The ál is its limiting reactant again
+      (0,00927 mól of ál against 0,0147 mól of salt). The bench differs from the printed worksheet
+      for this one group until the sheet is reprinted.
+- [ ] **At 2,50 g group 3 is nearly in the equation's ratio.** About 5 % of its salt is left
+      (0,0008 mól, 0,13 g), so the glass next lesson is nearly colourless, and the answer to the
+      prediction says so for this group: still blue-green, but very light. The amounts balance
+      at 2,37 g of the dihydrate. 3,00 g would leave about a fifth of the salt, and 2,75 g about
+      14 %, with a glass that is plainly blue-green. Say if group 3 should weigh more.
+- [ ] **What is left of group 3's salt is right as either of two masses.** The table's line is
+      0,0147 − 0,0139 = 0,0008 mól and 0,14 g, while a student who carries every digit has
+      0,00077 mól and 0,13 g. A mass is therefore also right when it is the mass of an amount the
+      line above takes as right. `0,12` and `0,15` are wrong, and nothing is widened in the other
+      groups. Say if only the table's 0,14 g should be right.
+- [ ] **A student who rounds the amount used to two figures before subtracting** gets 0,0007 mól
+      in group 3 (0,0147 − 0,014), which is marked wrong with the general hint. Left as it is;
+      say if that answer should be asked for again without a try.
+- [x] **What the hydrate changes on the table.** The column is still headed CuCl₂, with a line
       under the Mæliblað saying that its mass and molar mass are the hydrate's. A salt left over
       is weighed as the hydrate (`CuCl₂·2H₂O í lokin`). The masses at the end no longer add up
       to the masses weighed: the crystal water of the salt that reacted is in the solution, and
       the last answer says so (group 1: 2,57 g of 3,00 g, 0,42 g of water). Say if the water
       should stand in the table instead.
-- [ ] **The six groups and their masses** are the worksheet's table: 1,00, 0,50, 0,25, 0,50, 1,00
-      and 0,25 g of ál against 2,00, 2,00, 2,00, 6,00, 5,00 and 6,00 g of salt. Say if the table
-      in use differs.
-- [ ] **The molar masses**, to two decimals from the platform's atomic masses: Al 26,98, Cu 63,55,
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [ ] **The six groups and their masses** are the worksheet's table, but for group 3's salt
+      (above): 1,00, 0,50, 0,25, 0,50, 1,00 and 0,25 g of ál against 2,00, 2,00, 2,50, 6,00, 5,00
+      and 6,00 g of salt. Say if the table in use differs.
+- [x] **The molar masses**, to two decimals from the platform's atomic masses: Al 26,98, Cu 63,55,
       CuCl₂·2H₂O 170,48 and AlCl₃ 133,33 g/mól. The student works out the last two and is held to
       0,25 %, so a sum from a table with one decimal still passes. The atomic masses under
       `Atómmassar` print to four significant figures since the hydrate came in, so hydrogen is
       1,008 and oxygen 16,00.
-- [ ] **A calculated answer may be 3 % off.** Rounding each line to two figures moves an answer by
-      up to 2,8 %; the nearest wrong method is 6,8 % off.
-- [ ] **Moles print with three significant figures and grams with two decimals**; what is left
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A calculated answer may be 3 % off.** Carrying every digit where the table rounds each
+      line moves an answer by up to 0,5 %, and a line rounded to two figures moves it further. The
+      nearest wrong method, the yield worked out from the reactant in excess, is 5,7 % off, in
+      group 3. What is left of group 3's salt is the one answer this does not hold for (above).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Moles print with three significant figures and grams with two decimals**; what is left
       of the reactant in excess is a difference and keeps the decimals of the coarser of its two
-      terms (group 3: 0,00927 − 0,00780 = 0,00147). Each line is worked out from the line above
+      terms (group 3: 0,0147 − 0,0139 = 0,0008). Each line is worked out from the line above
       as printed, so it can be redone by hand.
-- [ ] **The row heads follow the worksheet with its square brackets turned into parentheses:**
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The row heads follow the worksheet with its square brackets turned into parentheses:**
       `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
       `Mól í lokin (mól)` and `Massi í lok (g)`.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **`takmarkandi hvarfefni` where the worksheet says `takmarkandi þáttur`.** The bench keeps
       the worksheet's title as a name and uses the governed term in its own sentences. **Ruled
       2026-12-23 (Siggi, PR 277): the games' word, the worksheet's named once. As built.**
-- [ ] **The second item asks what settles on the ál**, after the four lab actions, with the glass
+- [x] **The second item asks what settles on the ál**, after the four lab actions, with the glass
       described only by what is seen. Its options are álklóríð, kopar, kopar(II)klóríð and ál.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The prediction** stands once the limiting reactant is known and before the changes are
       worked out: what the glass looks like next lesson if the reaction runs to its end. It
       takes the solution as colourless when the salt is used up and as lighter blue-green when
       ál runs out. **Ruled 2026-12-23 (Siggi, PR 271): close enough to what the class sees.**
 - [ ] **The mass of AlCl₃ at the end is named `fræðilegar heimtur`** in the last item's note and
       on the result screen, as the worksheet's second question asks for it.
-- [ ] **An entry that cannot be read, or is rounded too far to mark, is asked for again and uses
-      no try**, as on the levels moved onto the standard. Varmabekkurinn and Tvær leiðir use a
-      try. Say which the benches should do.
-- [ ] **The menu shows the best run**, and the bench is never marked done.
+- [x] **An entry that cannot be read is asked for again and uses no try**, as on the levels
+      moved onto the standard. **Ruled 2026-12-23 (Siggi, decision card): every bench asks again
+      for an entry it cannot read.** Varmabekkurinn and Tvær leiðir still use a try and follow in
+      a later PR.
+- [ ] **An entry rounded too far to mark is also asked for again and uses no try** (`0,001` for
+      group 3's 0,0008 mól). The ruling above did not cover it. Say if such an entry should be a
+      try.
+- [x] **The menu shows the best run**, and the bench is never marked done.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Wording to read**
 
@@ -3516,6 +3581,8 @@ items and one prediction. Claude drafted every word.
 - [ ] **The prediction:** `Hvernig lítur glasið út ef hvarfið gengur til enda?`, its four options,
       the captions `Núna` and `Í næstu kennslustund`, and the two explanations, which end
       `Berðu þetta saman við glasið ykkar í næstu kennslustund.`
+- [ ] **Group 3's explanation of the prediction (2026-12-24):**
+      `Álið klárast, svo í glasinu er aðeins koparinn sem myndaðist. Kopar(II)klóríð er í umframmagni. Af því eru þó aðeins um 5 % eftir í lausninni. Hún er því enn blágræn en mjög ljós og getur virst nærri litlaus.`
 - [ ] **The small table's caption `Af mæliblaðinu`** and the result screen's lines:
       `Spáin telst ekki með.` and
       `Hjá hópi 1 var CuCl₂ takmarkandi hvarfefnið og fræðilegar heimtur álklóríðs voru 1,32 g.`
@@ -3562,30 +3629,39 @@ as before: each set ends `Lokið`. Claude drafted every new word.
 
 **Rulings**
 
-- [ ] **Which problem is in which set.** `Æfa`: A1, A3, A4, A5. `Beita`: B1, B2, B4, B5.
+- [x] **Which problem is in which set.** `Æfa`: A1, A3, A4, A5. `Beita`: B1, B2, B4, B5.
       `Keðjur með mólstyrk`: A2, L1, B3, L2, B8. `Keðjur í títrun`: B6, B7. B8 (BaSO₄ to MgSO₄)
       has no molarity in it; it is last in the solutions set because the course teaches
       gravimetric analysis there.
-- [ ] **Titration is not on the first-year menu** (your answer of 2026-12-22: a third-year
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Titration is not on the first-year menu** (your answer of 2026-12-22: a third-year
       concept). The two problems open only at `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`,
       which pH Títrun will link to when it is reworked. Until then nothing links to them.
-- [ ] **Molarity left Skilja.** Skilja teaches molar mass and density, which is all `Æfa` and
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Molarity left Skilja.** Skilja teaches molar mass and density, which is all `Æfa` and
       `Beita` use; molarity is taught on the opening page of its own set.
-- [ ] **Kanna's `Áfram` waits** until the three things on the page have been tried. It was live
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Kanna's `Áfram` waits** until the three things on the page have been tried. It was live
       from the start.
-- [ ] **A prediction and a repair are picked, then committed** (`Sjá hvað gerist`, `Athuga`). A tap
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A prediction and a repair are picked, then committed** (`Sjá hvað gerist`, `Athuga`). A tap
       used to commit at once. A wrong repair is told why and asked again with `Reyna aftur`; a right
       one has `Áfram`, which brings the board back with the repair made. Only `Æfa` asks for a
       prediction, as before.
-- [ ] **An open hint stays open** while the chain is changed, and `Vísbending` leaves the row.
-- [ ] **What left the menu**: the heading `Fjórir áfangar`, the paragraph on what the student will
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **An open hint stays open** while the chain is changed, and `Vísbending` leaves the row.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **What left the menu**: the heading `Fjórir áfangar`, the paragraph on what the student will
       do and the `Þú lærir` list. Skilja and the opening page of the solutions set say it.
-- [ ] **The standard now has one rule for a step with two options** where it had two: one try, the
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The standard now has one rule for a step with two options** where it had two: one try, the
       reason given, not counted when wrong; `Reyna aftur` only where the next step is worked from
       the choice. No game changes by it. It also describes a board that stays live, as this one.
-- [ ] **The phone checks gained two things** (`e2e/`): a recorded path may load the game again
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The phone checks gained two things** (`e2e/`): a recorded path may load the game again
       with a query string, and a loop may start part-way through an item (`midItem`). The interface
       guard lists this game under `NOTHING_COUNTED`, since no screen of it reports a count.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -3622,9 +3698,10 @@ the game's README, "Kanna and Svigrúmsmyndir".
       EXTRAS): Year 2's chapter 6 teaches all four quantum numbers, so the game stays as built
       (Kanna, Stig 1 on the quantum numbers, Stig 2, Svigrúmsmyndir, Stig 3, Gildisrafeindir)
       and no card carries `Ítarefni`.**
-- [ ] **Ruling: the unknown element.** The third prediction shows arsen's six ionisation
+- [x] **Ruling: the unknown element.** The third prediction shows arsen's six ionisation
       energies as an unnamed X and asks for its group. The book's table gives no element with a
       smaller jump to read, so the element is a fourth-period one the class may not have met.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **Ruling: `Einsetulögmál Paulis` or `einsetulögmál Pauli`.** The game writes the first
       (its wording test holds it), `ordabok.md` wrote the second. **Ruled 2026-12-23 (Siggi, PR
       EXTRAS): `einsetulögmál Paulis`, as the book and the game write it; `ordabok.md` is
@@ -3657,9 +3734,10 @@ the row of metals. Eleven graded items and two predictions. Claude drafted every
       1,70 g of CuCl₂·2H₂O (170,48 g/mól) for 100 mL of 0,1 M, and the first item says that the
       jar holds the salt with its crystal water. The solution is still 0,1 M BaCl₂(aq) or
       CuCl₂(aq). Each formula stands in one place in the code (`engine/malmabekkur.ts`).
-- [ ] **A whole number within 1 of the molar mass without the water is taken as the water left
+- [x] **A whole number within 1 of the molar mass without the water is taken as the water left
       out**, and uses a try: `208` for the barium salt, `134` or `135` for the copper salt. The
       same on Lausnabekkurinn (C49). The mass of the dry salt (2,08 g, 1,34 g) gets its own hint.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **`Virkniröð málma` where the worksheet says `spennuröð málma`.** `ordabok.md` gives the
       first. The bench prints `Virkniröð málma (á verkseðlinum: spennuröð málma)` over the row
       and uses `virkniröðin` in its own sentences. **Ruled 2026-12-23 (Siggi, PR 277): the
@@ -3686,20 +3764,27 @@ the row of metals. Eleven graded items and two predictions. Claude drafted every
       bubbles should be explained where they are first seen, or in other words.
 - [ ] **What the three glasses show in 3. hluti:** many bubbles from magnesium, slow bubbles from
       zinc, nothing at the copper.
-- [ ] **The last item goes beyond the worksheet:** an iron nail in CuCl₂(aq) and a piece of
+- [x] **The last item goes beyond the worksheet:** an iron nail in CuCl₂(aq) and a piece of
       copper in ZnCl₂(aq), to use the row on pairs the class has not tried.
-- [ ] **Which pairs react is worked out from the book's table of standard potentials**, not
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Which pairs react is worked out from the book's table of standard potentials**, not
       stored. The table has no row for Hg or Pt, which stand in the worksheet's row; no item asks
       about them.
-- [ ] **A molar mass may be 0,25 % off and the grams 0,5 %.** A molar mass with fewer than two
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A molar mass may be 0,25 % off and the grams 0,5 %.** A molar mass with fewer than two
       decimals, or grams with fewer than two, is asked for again and uses no try, as is an entry
       that is no number. Ál og kopar does the same (C40); Varmabekkurinn and Tvær leiðir still
       use a try.
-- [ ] **Oxidation numbers are typed as whole numbers, with or without a plus sign**, since a
+      Asking again for an entry that cannot be read is also ruled (2026-12-23, decision card).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Oxidation numbers are typed as whole numbers, with or without a plus sign**, since a
       phone's number keypad has no sign key. The answer is printed with the sign, `+2`.
-- [ ] **The two predictions are not counted**, and the result says so. The Mæliblað shows a
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The two predictions are not counted**, and the result says so. The Mæliblað shows a
       glass only once its prediction has been shown.
-- [ ] **The menu shows the best run**, and the bench is never marked done.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The menu shows the best run**, and the bench is never marked done.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Wording to read**
 
@@ -3774,26 +3859,34 @@ efni`, `tær lausn`, `leysist upp`); the glossary's `auðleystur` and `torleystu
 
 **Rulings**
 
-- [ ] **The five glasses and their order.** AgNO₃ + NaCl (what happens), the same glass (which two
+- [x] **The five glasses and their order.** AgNO₃ + NaCl (what happens), the same glass (which two
       ions made the solid), AgNO₃ + KCl (the same solid with another ion beside the chloride),
       NaCl + KNO₃ (nothing), Pb(NO₃)₂ + KI (yellow PbI₂). The last is the one the teacher shows in
       the spring lab. Say if the class would rather open on it.
-- [ ] **The first solid is not named** until the student has said which two ions made it. The line
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The first solid is not named** until the student has said which two ions made it. The line
       under the glass says only that a white solid forms and that it is called `botnfall`.
-- [ ] **The last explanation says the glass could not be called** from the ones before it:
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The last explanation says the glass could not be called** from the ones before it:
       `Það þarf að prófa, eða kunna reglurnar sem koma í næsta áfanga.` It is there to make the
       table in Skilja wanted.
-- [ ] **The third glass, AgNO₃ + KCl, is not one of the seventeen pairs** of the bench, Æfa or
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The third glass, AgNO₃ + KCl, is not one of the seventeen pairs** of the bench, Æfa or
       Beita. It comes from the same engine. Say if it should join the bench.
-- [ ] **The bench still asks for a glass of each kind** before `Áfram`, though the predictions have
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The bench still asks for a glass of each kind** before `Áfram`, though the predictions have
       shown both, so that every student pours something of their own choosing. Say if `Áfram`
       should be open from the start.
-- [ ] **No prediction is asked before a pour on the bench.** It was weighed and left out: the pairs,
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **No prediction is asked before a pour on the bench.** It was weighed and left out: the pairs,
       the beakers and the result fill a phone screen there, and a guess with nothing to reason from
       teaches little. Say if it is wanted anyway.
-- [ ] **Not built yet, both advised in the Year 1 review:** the student writing down the pattern
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Not built yet, both advised in the Year 1 review:** the student writing down the pattern
       from their own pours before Skilja shows the book's table, and an unknown-bottle task as the
       last application. They follow as their own pieces unless you say otherwise.
+      Both are built since: Reglublaðið (C45) and Hvað er í glösunum? (C46).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -3847,31 +3940,38 @@ um sama efnahvarfið.` It read `Sameindajafna → heildarjónajafna → nettój�
 
 **Rulings**
 
-- [ ] **The rule sheet is the first part of Skilja**, not a card of its own and not the end of
+- [x] **The rule sheet is the first part of Skilja**, not a card of its own and not the end of
       Kanna. So Kanna stays free of rules, and a student who opens Skilja again writes the five
       rules again before the equations. Say if it should be its own card on the menu, or skippable
       the second time.
-- [ ] **Five of the book's seven rows are asked.** The bench's glasses show one fluoride that
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Five of the book's seven rows are asked.** The bench's glasses show one fluoride that
       dissolves and one that does not, and two hydroxides of each kind, so no rule can be written
       from them; the table page says so and shows the book's rows. Adding a glass or two to the
       bench would bring them in. Say if that is wanted.
-- [ ] **The rules the bench gives are narrower than the book's**: chlorides and iodides without
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The rules the bench gives are narrower than the book's**: chlorides and iodides without
       bromide, the exceptions Ag⁺ and Pb²⁺ without Hg₂²⁺, sulfates with Ba²⁺ and Sr²⁺ but not Ca²⁺,
       Ag⁺ or Pb²⁺. The student's rule is marked right when it fits what the glasses showed, and the
       table page marks the book's row `nær lengra en bekkurinn`.
-- [ ] **A wrong rule is told how many salts it gets wrong, never which.** The student finds them in
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A wrong rule is told how many salts it gets wrong, never which.** The student finds them in
       the two lists. Say if a second miss should point at one salt.
-- [ ] **Any number of tries, and nothing counted.** The rule stays open until it is right, as the
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Any number of tries, and nothing counted.** The rule stays open until it is right, as the
       beaker in Lausnir does (`docs/game-ux-standard.md`, "A control that stays live"). The
       alternative is the counted loop of two tries, which would print the rule after the second.
-- [ ] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru leysanleg. Nema með
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru leysanleg. Nema með
 Ag⁺, Ca²⁺, Cu²⁺ og Zn²⁺.` accounts for the same nine salts as the book's rule and is sent
       back with the count of exceptions each way (4 against 2; for the sulfates also 4 against 2).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **The words are `leysanleg` and `óleysanleg`**, the book's (104 and 44 in its text) and this
       game's table's. `ordabok.md` says `auðleystur` and `torleystur`, which the book writes 0 and
       11 times. Say if the glossary should follow the book here.
-- [ ] **The unknown-glass task advised in the same review** is built as its own practice,
+- [x] **The unknown-glass task advised in the same review** is built as its own practice,
       `Hvað er í glösunum?` (C46).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -3928,32 +4028,40 @@ prófanir. 3 vel valdar prófanir duga alltaf, hvernig sem lausnirnar lenda í g
 
 **Rulings**
 
-- [ ] **It is a card of its own**, an `Æfing` after Beita, and not Beita's last items. Beita's
+- [x] **It is a card of its own**, an `Æfing` after Beita, and not Beita's last items. Beita's
       items are typed equations and this is a bench, and a student who has done Beita once can
       open it alone. Say if it should be the end of Beita instead.
-- [ ] **A test never names the solid**, only cloudy or clear, until the answer is out. Naming it
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A test never names the solid**, only cloudy or clear, until the answer is out. Naming it
       (`AgCl`) would give the glass away in one pour.
-- [ ] **The glasses are named in the table, by a choice at the end of each row.** The standard puts
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The glasses are named in the table, by a choice at the end of each row.** The standard puts
       fields in the controls; here the name sits beside the evidence it is read from, which is what
       keeps a four-glass puzzle on a 360 by 640 phone.
-- [ ] **Two tries, as everywhere.** The first miss says how many glasses are right and never
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Two tries, as everywhere.** The first miss says how many glasses are right and never
       which; the bench is closed while that verdict stands and `Reyna aftur` opens it with every
       test kept, so more can be poured before the second try. After the second miss the table shows
       what each glass held and fills in every cell, the ones never poured marked `ekki prófað`.
-- [ ] **A solution chosen for two glasses is asked about and uses no try**, like text a field
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A solution chosen for two glasses is asked about and uses no try**, like text a field
       cannot read.
-- [ ] **Tests are counted and never scored.** `Prófanir: n` is on screen throughout, and a right
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Tests are counted and never scored.** `Prófanir: n` is on screen throughout, and a right
       answer says how few always suffice (3, 5 and 5 here, worked out by search over every
       arrangement, against 6, 12 and 12 cells). A student who guesses right with no test is marked
       right and told so. Say if a guess with too few tests to know should not count.
-- [ ] **The same three puzzles each time, dealt differently.** Which glass holds what changes with
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The same three puzzles each time, dealt differently.** Which glass holds what changes with
       the number of runs saved, so a second play is not the first by rote; the first deal is fixed
       so the phone tests can replay it.
-- [ ] **The salts.** Puzzle 1: NaCl, Na₂CO₃, NaNO₃ with AgNO₃ and CaCl₂. Puzzle 2: Pb(NO₃)₂,
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The salts.** Puzzle 1: NaCl, Na₂CO₃, NaNO₃ with AgNO₃ and CaCl₂. Puzzle 2: Pb(NO₃)₂,
       Ba(NO₃)₂, Mg(NO₃)₂, KNO₃ with KI, Na₂SO₄ and Na₂CO₃. Puzzle 3: Ba(NO₃)₂, MgCl₂, MgSO₄, Na₂SO₄
       with BaCl₂, NaOH and Na₂CO₃. Silver is kept away from sulfate and hydroxide, where the book's
       table and the bottle disagree (Ag₂SO₄ is slightly soluble, AgOH falls out as Ag₂O). Say if
       the class would rather see salts from its own shelf.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Words.** `ómerkt glös`, `merktar lausnir`, `sýni`, `prófun`, `óprófað`: everyday words, none
       from `ordabok.md`, which has no entry for an unknown sample or a test of this kind. Say if
       the lab has its own words for them.
@@ -4022,30 +4130,42 @@ answer is told is new, and Claude drafted it: `utils/slips.ts` holds every sente
 
 **Rulings**
 
-- [ ] **Stig 3 is one run of fifteen steps**, five problems of three, and its result is
+- [x] **Stig 3 is one run of fifteen steps**, five problems of three, and its result is
       `N af 15 rétt`. It counted problems before. Each step is graded by itself, so a student who
-      misses the limiting reactant can still get the two calculations right.
-- [ ] **Stig 3's review page between problems is gone.** The whole calculation comes under the
+      misses the limiting reactant can still get the two calculations right. **Ruled 2026-12-24
+      (Siggi, decision card): kept as built. A level whose steps are graded one by one counts
+      its steps.**
+- [x] **Stig 3's review page between problems is gone.** The whole calculation comes under the
       last step's final verdict, and what each step found stays on the card for the next step.
-- [ ] **A choice of two has one try** (Stig 1 and Stig 3's first step), by the standard. A wrong
-      pick is told the answer and why at once.
-- [ ] **A typed number has two tries.** The first wrong one is told the slip or the method and
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A choice of two has one try** (Stig 1 and Stig 3's first step), by the standard. A wrong
+      pick is told the answer and why at once. **Ruled 2026-12-23 (Siggi, decision card): a
+      two-option question gets one try.**
+- [x] **A typed number has two tries.** The first wrong one is told the slip or the method and
       never the answer; the second prints the answer and the worked sum.
-- [ ] **An entry that is no number uses no try** and is asked for again under the field. In
-      Stig 2 that is anything but a whole number above zero.
-- [ ] **What left the menu**: the `Framvinda` box and the list `Hvað lærir þú?`. Each card shows
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **An entry that is no number uses no try** and is asked for again under the field. In
+      Stig 2 that is anything but a whole number above zero. **Ruled 2026-12-23 (Siggi, decision
+      card): asked again, no try spent.**
+- [x] **What left the menu**: the `Framvinda` box and the list `Hvað lærir þú?`. Each card shows
       its level's best `N af M rétt`.
-- [ ] **A level is recorded as its result opens**, so leaving from the result page keeps it.
-- [ ] **Stig 2's `Aðferð:` box** stands above the counts on a phone, so the counts are directly
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **A level is recorded as its result opens**, so leaving from the result page keeps it.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Stig 2's `Aðferð:` box** stands above the counts on a phone, so the counts are directly
       over the field, and over the field on a laptop.
-- [ ] **On a laptop the worked solution stands under the buttons**, beside the verdict, so
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **On a laptop the worked solution stands under the buttons**, beside the verdict, so
       `Næsta` does not move when it opens.
-- [ ] **Every Year 1 game is in the guard's `ALIGNED` list**, and the bench's two lines left
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Every Year 1 game is in the guard's `ALIGNED` list**, and the bench's two lines left
       `ALIGNED_FILES`, since the whole game is held now.
-- [ ] **The two answers of Stig 1 and of Stig 3's first step are taller, and Stig 3's formulas
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The two answers of Stig 1 and of Stig 3's first step are taller, and Stig 3's formulas
       are centred at 18 px** (2026-12-23, PR 271). PR 268 asked for this and it did not
       show, since a class handed to the shared option list lost to the list's own. PR 269 added
       `centered` and `large`, and the two screens use them now.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
 
@@ -4087,23 +4207,27 @@ the game's README, "Kanna and Besta formúlan".
 - [ ] **Ruling: the name `Besta formúlan`.** The book says a formula is „æskilegri“ or
       „líklegust“, never „best“. The card could be `Æskilegasta formúlan` instead; the question
       itself already asks „Hver þeirra er æskilegust?“.
-- [ ] **Ruling: where Kanna stands.** It is the third card, just before Stig 3, because its
+- [x] **Ruling: where Kanna stands.** It is the third card, just before Stig 3, because its
       last answer (the carbonate ion's three bonds are alike) is why Stig 3's vokmyndir are
       needed. Every other game's Kanna is the first card. It could move to the top, where its
-      first two predictions (shorter and stronger bonds) fit as well.
-- [ ] **Ruling: the charges are held back until the last verdict.** A first wrong try is told
+      first two predictions (shorter and stronger bonds) fit as well. **Ruled 2026-12-24 (Siggi,
+      decision card): it stays the third card.**
+- [x] **Ruling: the charges are held back until the last verdict.** A first wrong try is told
       only the charges of the formula it chose and that another formula does better, so the
       student still has to work out the other two. The other way is to print every charge with
       the first verdict, which gives the answer away.
-- [ ] **Ruling: the four species.** SCN⁻ is the book's own example and N₂O its own exercise;
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the four species.** SCN⁻ is the book's own example and N₂O its own exercise;
       NO₂⁻ and ClNO are added, each with an atom order that is wrong (N=O–O, Cl–O=N). N₂O is the
       one question that turns on guideline 4: N≡N–O and N=N=O carry charges of the same size,
       and the negative one is on súrefni only in the first. No question turns on guideline 3,
       which three atoms in a row cannot decide; it is printed with the others and not applied.
-- [ ] **Ruling: no measured bond length for the carbonate ion.** The book gives none, so Kanna
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: no measured bond length for the carbonate ion.** The book gives none, so Kanna
       shows only what the Lewis formula would predict (1,23 Å, 1,43 Å, 1,43 Å) beside the
       sentence that all three are measured alike. A measured value from a source you accept
       would make the point with a number.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Word: `tengjaorka`.** Your 2026-11-15 ruling, used here although this table's heading
       in the book says `tengisorka`. `Tengilengd` is the book's glossary word.
 - [ ] **Hand check on a phone:** play Besta formúlan by touch; the three drawings and `Athuga`
@@ -4134,11 +4258,12 @@ and one prediction. Claude drafted every word.
       bench prints them (55,85, 14,01, 16,00 and 1,008). With unrounded masses it is 403,99, and
       the ruling's card said 404,00. All three are marked right. Say if the class's table gives
       other masses.
-- [ ] **A molar mass may be 0,25 % off, the grams 0,5 %, the volume and the ion's mólstyrkur
+- [x] **A molar mass may be 0,25 % off, the grams 0,5 %, the volume and the ion's mólstyrkur
       0,5 %.** So `404` is right for Fe(NO₃)₃·9H₂O, while `170` for CuCl₂·2H₂O is asked for again
       with two decimals and uses no try, as is an entry that is no number. `1,7` g is right,
       being 1,70. A whole number within 1 of the molar mass without the water (`134`, `135`,
       `242`) is taken as the water left out and uses a try, as on Málmabekkurinn (C43).
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **`Strikið` for the mark of the mæliflaska**, the worksheet's word. Málmabekkurinn (C43)
       said `markið`. **Ruled 2026-12-23 (Siggi, PR 277): `strikið` on every bench;
       Málmabekkurinn is changed.**
@@ -4147,18 +4272,22 @@ and one prediction. Claude drafted every word.
       on knowing the word.
 - [x] **`Útfellingarhvarfið` where the worksheet says `fellingarhvarf`.** **Ruled 2026-12-23
       (Siggi, PR 277): the games' word. As built.**
-- [ ] **The link to Útfellingarhvörf on the result screen.** It says that the worksheet's last
+- [x] **The link to Útfellingarhvörf on the result screen.** It says that the worksheet's last
       part, KI with Pb(NO₃)₂, is in that game, and links to it. Say if the link is wanted.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **The colour of lausn 1 on worksheet B.** The bench draws Fe(NO₃)₃(aq) yellow-brown and its
       flask is described as `gulbrúnni lausn`. Say what the class sees.
-- [ ] **The third act at the first flask is `Bæta vatni við`,** and the question about the mark
+- [x] **The third act at the first flask is `Bæta vatni við`,** and the question about the mark
       opens with the water in the neck, short of the mark. The flask is drawn full only once
       that question is settled.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **The item on filling past the mark** has one right answer, `Búa lausn 2 til aftur.` Say
       if the class is told otherwise.
-- [ ] **The prediction is not counted**, and the result says so. It asks what the added water
+- [x] **The prediction is not counted**, and the result says so. It asks what the added water
       does to the mól of salt, before the volume is worked out.
-- [ ] **The menu shows the best run**, and the bench is never marked done.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The menu shows the best run**, and the bench is never marked done.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Wording to read**
 
@@ -4269,25 +4398,31 @@ Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
       questions (`O-H tvískautsvægin`), which a rewording could bring in line.
 - [ ] **Word: `jafnast út`.** The book says both that the moments `jafnast út` (10 times) and
       that they `núllast út` (6 times). The first was taken, as Stig 3 has it.
-- [ ] **Ruling: the electronegativities are the book's one-decimal figure** (m68738: H 2,1,
+- [x] **Ruling: the electronegativities are the book's one-decimal figure** (m68738: H 2,1,
       C 2,5, N 3,0, O 3,5, F 4,0, …), now in `packages/shared/data/electronegativity.ts` and read
       by Lewis-formúlur too. Most tables today print two decimals (H 2,20, C 2,55). With the
       book's values C–H and S–H each differ by 0,4.
-- [ ] **Ruling: the eight molecules.** HF, H₂S, BF₃, NH₃, CH₄, CH₃Cl, PF₅ and SF₆, each one the
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the eight molecules.** HF, H₂S, BF₃, NH₃, CH₄, CH₃Cl, PF₅ and SF₆, each one the
       book itself rules on in m68742, in order from one bond to six. CO₂ and H₂O are the worked
       pair on the opening page and in Kanna, and are asked in no question.
-- [ ] **Ruling: the arrows are held back until the last verdict.** A first wrong try is told
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the arrows are held back until the last verdict.** A first wrong try is told
       what its answer claims and how to test it, and nothing is drawn, since the arrows are the
       answer. The other way is to draw each bond's arrow from the start and ask only for the
       sum, which makes the question easier and skips the step of reading the electronegativities.
-- [ ] **Ruling: the model.** An arrow's length is the electronegativity difference alone, as
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the model.** An arrow's length is the electronegativity difference alone, as
       the book's rule has it, and a lone pair adds no arrow of its own. That decides all eight
       correctly. It could not rank NH₃ against NF₃, which Stig 3 explains in words.
-- [ ] **Ruling: the arrow has no plus sign at its positive end.** The book draws a small one
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the arrow has no plus sign at its positive end.** The book draws a small one
       there (m68742). Here the arrow is a plain arrow toward the more electronegative atom, and
       the rule beside the questions says so.
-- [ ] **Ruling: Stig 3's four polarity questions are unchanged.** They are still words alone
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: Stig 3's four polarity questions are unchanged.** They are still words alone
       and could show the same arrow view with their settled verdict.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Hand check on a phone:** play the practice by touch. The drawing, the three answers and
       `Athuga` should be on screen together, and the arrows should appear only with the last
       verdict, beside the molecule.
@@ -4316,10 +4451,11 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       og afoxun asks for half-reactions in its exercise 5, and he **ruled the mark off the same
       day (PR 277): Stig 3 is course material, Kerspenna keeps its mark, and balancing with
       H₂O and H⁺ in acid stays inside Kerspenna.**
-- [ ] **Where it stands.** On the card Kerspenna in Oxun og afoxun and on
+- [x] **Where it stands.** On the card Kerspenna in Oxun og afoxun and on
       Samþynningareiginleikar in Millisameindakraftar, beside the title, grey on white. In Lögmál
       Hess it stands beside the heading of the two Born-Haber puzzles, and the Stig 2 card
       carries none, since six of its eight puzzles are taught.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Still to mark: four kinds of item in Lífræn nafnagift's Stig 3.** Siggi, 2026-12-23: ethers,
       amines, amides and cis and trans come in the elective course on organic and biochemistry.
       Their cards and questions get the chip beside their headings, and Stig 3's card none, as
@@ -4335,25 +4471,28 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       other three levels with marked items take the same form: Lífræn nafnagift's Stig 3
       (`N af 11 rétt`), pH Títrun's Stig 3 (`N af 9 rétt`) and Leysnijafnvægi's Beita
       (`N af 6 rétt`).
-- [ ] **How a student stops before the Ítarefni items** (Claude's design; the card did not
+- [x] **How a student stops before the Ítarefni items** (Claude's design; the card did not
       settle it). The six taught puzzles end on the result, `N af 6 rétt`, which is saved then.
       Under `Til baka í valmynd` and `Æfa aftur` a bordered box carries the mark, one sentence
       and a third, grey-bordered button. The two puzzles then run as `1/2` and `2/2`, each
       marked at its heading, and lead back to the same result, where the box offers them again.
       `Æfa aftur` starts the six taught puzzles. The other form would be one run with a line
       between the parts; say if you would rather have that.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Wording drafted by Claude for that box:** the button `Opna ítarefni` and this sentence:
       `Ítarefnið sem fylgir fer út fyrir námsefni áfangans og telst ekki með í niðurstöðunni.`
       Both are in the shared `ResultScreen`, so every game says the same.
 - [ ] **Stig 2's card in Lögmál Hess** now ends `Tvær Born-Haber-þrautir fylgja sem ítarefni.`
       (was `Tvær síðustu þrautirnar eru Born-Haber-hringferli.`). Drafted by Claude.
-- [ ] **A count saved before the change.** A student who had `7 af 8 rétt` on Stig 2 sees that
+- [x] **A count saved before the change.** A student who had `7 af 8 rétt` on Stig 2 sees that
       on the card until the next run, which replaces it whatever its number (`5 af 6 rétt`
       takes the place of `7 af 8 rétt`). Among runs over the same number of puzzles the best is
       kept, as before (`bestCorrect`). Say if an old count should be cleared at once instead.
-- [ ] **On a phone held sideways (740 by 340)** the button `Opna ítarefni` is 13 px under the
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **On a phone held sideways (740 by 340)** the button `Opna ítarefni` is 13 px under the
       fold on the result; the two buttons above it are on screen. At 360 by 640, 390 by 664,
       375 by 548 and on a laptop the whole result is on screen.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Not marked, waiting on a ruling:** ppm and ppb in Lausnir's Stig 3 (Siggi, 2026-12-22:
       ppm might come in, as an extra), where they are drawn in one set with mass percent and
       mole fraction.
@@ -4380,11 +4519,12 @@ Icelandic is Claude's draft. Detail: the game's README, "Kanna", "Hvar verkar ve
       m68761): the boiling point rises down group 14; water, ammonia and hydrogen fluoride boil
       far above their groups' trends; etanól boils at 78,4 °C and dímetýleter at −24,8 °C on
       one molar mass; and a hydrogen bond has 5 to 10 % of a covalent bond's strength.
-- [ ] **Ruling: the graphs print no reading.** The book gives the hydrides' boiling points only
+- [x] **Ruling: the graphs print no reading.** The book gives the hydrides' boiling points only
       as points on its graphs, so the screens draw them, read to about 5 °C, and print only
       what the book's text states as a number: NH₃ −33 °C, HF 19,5 °C, water 100 °C and where
       each trend would put the lightest hydride (−120, −80 and −110 °C). Say if the graph should
       print each point's value, and from which source.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Word: `hýdríð`.** The book's word (ten modules use it, m68761 among them). `ordabok.md`
       had no entry and now carries `hydride;hýdríð`. Kanna's first step says what it means.
 - [ ] **Read the practice's opening page** (`src/data/vetnistengi.ts`, `VETNISTENGI_INTRO`): the
@@ -4396,31 +4536,36 @@ Icelandic is Claude's draft. Detail: the game's README, "Kanna", "Hvar verkar ve
       bundin hvort öðru í sömu sameind. Það er samgilt tengi. Vetnistengi verkar á milli tveggja
       sameinda.“ and „Vetnið sem þú merktir er bundið við kolefni. …“, and the reason printed
       with each settled verdict.
-- [ ] **Ruling: the eight pairs and their order.** Vatn og vatn, HF og HF, metan og vatn (no
+- [x] **Ruling: the eight pairs and their order.** Vatn og vatn, HF og HF, metan og vatn (no
       bond), ammóníak og ammóníak, metanól og vatn, dímetýleter og dímetýleter (no bond),
       dímetýleter og vatn, ammóníak og vatn. The order is fixed, from the plainest to the pair
       where a molecule can take a bond it cannot give. Six of the eight have a bond.
-- [ ] **Ruling: every right pair of atoms counts.** Between ammóníak and vatn the bond can go
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: every right pair of atoms counts.** Between ammóníak and vatn the bond can go
       from an H on N to the O or from an H on O to the N, and either is marked right. A bond is
       held to need a lone pair on the N, O or F that takes it, as the book's rule has it.
-- [ ] **Ruling: the drawings show which atom is bound to which and not the shape.** The atoms
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the drawings show which atom is bound to which and not the shape.** The atoms
       stand on a square grid, so water's two bonds meet at a right angle, ammóníak lies flat and
       `CH₃` is one cell. The verdict says the molecules turn in the liquid where the two atoms
       do not face each other in the drawing.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Read Nærmynd's prediction** (`PREDICTION` in `src/data/naermynd-steps.tsx`): „Vatn sýður
       í potti við 100 °C. Bólur myndast á botninum og stíga upp í gegnum vatnið.“, „Hvað er inni
       í bólunum?“, the four options („Vetni og súrefni (H₂ og O₂)“, „Loft“, „Vatnssameindir
       (H₂O)“, „Ekkert efni, aðeins varmi“) and the explanation.
-- [ ] **Ruling: Nærmynd asks its prediction on every opening** and stores nothing, so a student
+- [x] **Ruling: Nærmynd asks its prediction on every opening** and stores nothing, so a student
       who comes back for the alcohols answers it again (two taps). Say if once is enough, which
       means storing that it was made.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Read the two menu cards** (`src/App.tsx`). Kanna: „Suðumark: hvað heldur sameindum
       saman?“ and „Fimm spár um suðumark, frá metani til vatns, áður en kraftarnir fá nöfn.“ The
       practice: „Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda“.
       Nærmynd's card now ends „og hvað er í bólunum þegar vatn sýður.“
-- [ ] **Ruling: the menu's order.** Kanna, Nærmynd, Leysni, Stig 1 to 3, Hvar verkar
+- [x] **Ruling: the menu's order.** Kanna, Nærmynd, Leysni, Stig 1 to 3, Hvar verkar
       vetnistengið?, Fasabreytingar og fasarit, Samþynningareiginleikar. Kanna stands first
       because it reaches the hydrogen bond before Stig 1 asks for it.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Hand check on a phone:** play the practice by touch. An atom is a circle of 44 px; the
       drawing, `Athuga` and the verdict should be on screen together, and the dashed bond should
       appear only with the last verdict.
@@ -4480,14 +4625,17 @@ functions. Detail: each game's README, "Nærmynd".
       losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli
       rafskautanna, og þess vegna logar peran. Óhlaðin atóm myndast ekki.“ The outcome draws the
       NaCl beaker with its bulb lit.
-- [ ] **Ruling: the options stand in a fixed order**, the same on every opening, since nothing
+- [x] **Ruling: the options stand in a fixed order**, the same on every opening, since nothing
       is counted and the explanation names them. The right one is last in Hvarfhraði and second
       in the other three. Say if they should be shuffled.
-- [ ] **Ruling: each is asked on every opening** and stores nothing, the same question as C52
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: each is asked on every opening** and stores nothing, the same question as C52
       puts for Millisameindakraftar. One answer there settles all five.
-- [ ] **Ruling: the Nærmynd cards on the menus are unchanged.** Millisameindakraftar's card
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the Nærmynd cards on the menus are unchanged.** Millisameindakraftar's card
       names its prediction; these four say what the view shows, as before. Say if each card
       should name the question.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Hand check on a phone:** open each Nærmynd, predict and tap `Sjá hvað gerist`: the
       picture, the verdict and `Áfram` should be on screen together, and `Áfram` should lead to
       the first scene, with the scenes as they were.
@@ -4563,16 +4711,21 @@ alignment thread agreed to it (C33).
       í lausn. „Óleysanlegt“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en
       mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.“ The outcome draws the glass
       after mixing, with no solid.
-- [ ] **Ruling: Gaslögmál's question turns on °C against kelvin.** The setup says the number on
+- [x] **Ruling: Gaslögmál's question turns on °C against kelvin.** The setup says the number on
       the thermometer doubles, and „Það tvöfaldast“ is the slip. Say if that reads as a trick.
-- [ ] **Ruling: Leysnijafnvægi's answer is that nothing comes down**, against a rule the year-1
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: Leysnijafnvægi's answer is that nothing comes down**, against a rule the year-1
       game Útfellingarhvörf teaches. The explanation says the rule's word is rough, not wrong.
       Say if the question should name a mixture where some does come down instead.
-- [ ] **Ruling: the options stand in a fixed order**, as in C54. The right one is last in pH
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the options stand in a fixed order**, as in C54. The right one is last in pH
       Títrun, Sýrufastinn and Leysnijafnvægi and second in the other three.
-- [ ] **Ruling: each is asked on every opening** and stores nothing. The answer to the same
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: each is asked on every opening** and stores nothing. The answer to the same
       question in C52 settles all eleven.
-- [ ] **Ruling: the Nærmynd cards on the menus are unchanged**, as in C54.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **Ruling: the Nærmynd cards on the menus are unchanged**, as in C54.
+      **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [ ] **Hand check on a phone:** open each Nærmynd, predict and tap `Sjá hvað gerist`: the
       picture, the verdict and `Áfram` should be on screen together, and `Áfram` should lead to
       the first scene, with the scenes as they were.
