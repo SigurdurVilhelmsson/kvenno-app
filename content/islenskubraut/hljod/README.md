@@ -54,7 +54,9 @@ listening page and give a ruling (below).
 
 **Teachers listen on the site**, at `/islenskubraut/yfirferd/hljod`, which only the review page,
 `/islenskubraut/yfirferd`, links to. Every recording plays there, drafts included, with `Rétt` and
-`Rangt` beside it and a box for what is wrong. The page keeps the marks in the teacher's browser,
+`Rangt` beside it and a box for what is wrong. The page lists one card or one level alone
+(`?flokkur=dyr`, `?stig=A1`): a recording is listed at the first level a student meets it, and the
+first round of review is A1 (`docs/REVIEW-QUEUE.md` C57). The page keeps the marks in the teacher's browser,
 and they type their name and press `Sækja skrá` and send the file back. Its name carries the date
 and time, theirs and the start of their browser's id, so no two downloads share one; keep every
 one, since a later file need not hold all an earlier did. A teacher who cannot send a file presses

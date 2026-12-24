@@ -1175,6 +1175,28 @@ below.
       `Nýtt á A2` and `Nýtt á B1`, and a sentence that had said no recording plays before it is
       approved, untrue since November: "Á meðan yfirferðin stendur yfir heyrast þær allar á
       spjöldunum, nema þær sem hafa verið merktar rangar."
+- [x] **How the review reaches the teachers (ruled 2026-12-24): the review pages only.** They use
+      the review page and the listening page, set to A1 for round one. The spreadsheet's wording
+      stays unfinished (`PLACEHOLDER ICELANDIC` in `export-xlsx.mjs`), so no export goes to a
+      teacher.
+- [ ] **Siggi reads the review pages' own Icelandic before a teacher opens them.** All of it is in
+      the Claude Doc "Íslenskubraut review pages: the Icelandic to read" (sent 2026-12-24, 81 rows:
+      the review page, the listening page, the sending panel, the copied text, the builder list and
+      the draft notes). He corrects a row there; a row left unchanged counts as read.
+- [ ] **The builder list (`/islenskubraut/smidur`) said drafts are held back,** untrue since
+      November. While the drafts are live it now says "Á meðan yfirferðin stendur yfir sjá nemendur
+      alla setningasmiðina á spjöldunum, drögin líka." and gives a builder's state as `staðfest`
+      or `drög`. Drafted by Claude; rows D02 and D04 of the document above.
+- [x] **Students' first languages (ruled 2026-12-24): glosses now, marked machine-made.** The
+      Bildetema link is approved, and A1 glosses are machine-drafted in Arabic, Spanish, Urdu,
+      Ukrainian, Russian and Vietnamese, the languages Siggi named for the group. They show at
+      once, each marked in its own language as machine translation until a speaker has read it,
+      and Polish gets the same mark. The other choices were to show a language only once read, or
+      links only. Still to build.
+- [x] **A1 pictures (ruled 2026-12-24): fetch, show, print once approved.** The other 151 are
+      fetched from ARASAAC, Claude checks each beside its word, and they show on the site at once.
+      Siggi approves them on a review sheet, and approved ones also go on the printed cards, which
+      then carry ARASAAC's licence (CC BY-NC-SA) and credit. Still to build.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

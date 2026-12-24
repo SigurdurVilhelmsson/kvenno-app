@@ -1018,7 +1018,9 @@ Leiðbeiningar tab — is placeholder wording drafted by Claude and never review
 colleague until Siggi has rewritten it.** The instructions tell a reviewer how to add, delete and
 reorder rows, so misleading wording produces a workbook the importer then refuses. Tracked in the
 plan's "Unfinished — required before the first real review cycle" section, along with the fact that
-nobody has yet opened an exported workbook in real Excel.
+nobody has yet opened an exported workbook in real Excel. **Siggi ruled on 2026-12-24 that
+the teachers' review goes through the review pages only**, so the workbook stays unfinished
+(`docs/REVIEW-QUEUE.md` C57).
 
 ### Deployment
 
