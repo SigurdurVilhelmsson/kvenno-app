@@ -42,7 +42,9 @@ Top to bottom, always in this order:
      keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
    - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`. A practice stands
      directly after the section it exercises, not last on the menu (Siggi, 2026-12-24: Lengsta
-     keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught);
+     keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught). A
+     practice the sections themselves build on stands before the first of them: Sýrur, basar og
+     pH in Sýrufastinn, between Nærmynd and Kanna, and it is not numbered among them;
    - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
 4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
    (`MoreGamesLink`), to the year's list of games. A game that another year's list carries too
@@ -114,13 +116,23 @@ and a section opened from its lower cards would keep the menu's scroll and start
 the screen. The game's `App.tsx` passes `anyWidth` to `useScreenTop` for every screen but the menu;
 the way back to the menu does not move a laptop.
 
+A set or a single item may be opened by the game's address, for a link from another game or for a
+teacher who wants one item on the board: `?sett=titrun` in Einingakeðjan, `?stig=2&nr=7` in Lögmál
+Hess. An item opened so is that item alone under the same bar, with its place in the section. It
+counts nothing, saves nothing to the game's progress and ends `Lokið`. An address the game cannot
+read opens its menu, as no address does.
+
 Under the bar a section is one of six things.
 
 **A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
 `Áfram` when another page follows. A practice that can be opened before its topic has been taught
-opens with one (teach before test). A page whose point is to try things (Kanna) shows a line where
-the button will stand, saying what is left to try (`Prófaðu allar fjórar blöndurnar (2/4)`), and
-the button once all of it has been tried. Its own controls are grey, and nothing on it is graded.
+opens with one (teach before test). A practice in parts has one before each part: the first ends
+in `Byrja`, and a page that stands between the items of one run ends in `Áfram`, since `Byrja`
+there would read as a new start, and shows no position in the bar. On a laptop a teaching page
+stands in two columns where that shows it whole with its button. A page whose point is to try
+things (Kanna) shows a line where the button will stand, saying what is left to try
+(`Prófaðu allar fjórar blöndurnar (2/4)`), and the button once all of it has been tried. Its own
+controls are grey, and nothing on it is graded.
 
 **A prediction** (`PredictionStep`). The student is asked what will happen before seeing it:
 
@@ -131,6 +143,8 @@ the button once all of it has been tried. Its own controls are grey, and nothing
 4. `Áfram`.
 
 A prediction is never counted and never red. It can be changed until `Sjá hvað gerist` is pressed.
+One that stands inside a counted practice is asked on the first round of a visit, and `Æfa aftur`
+goes past it: a second round should not open on a question whose outcome was just shown.
 Where the outcome has a before and an after, both stay on screen, each named. Where the outcome is
 the set-up's own picture with the answer drawn in (a graph that gains its last point), `setup` is
 given as a function of whether the outcome shows, so one picture stands where two would, and the
@@ -528,7 +542,7 @@ to the count.
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
-| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
+| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
 | `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |

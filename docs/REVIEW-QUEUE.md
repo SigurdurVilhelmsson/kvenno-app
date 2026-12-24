@@ -7285,6 +7285,179 @@ graded items and one prediction, in the worksheet's order. Claude drafted every 
   the game's list). The prediction's loop names its question by `signature`, since the curve's
   axis numbers are drawn text.
 
+### C65. Sýrur, basar og pH: a practice before Ka in Sýrufastinn (2026-12-24)
+
+A card on Sýrufastinn's menu, marked `Æfing`, between Nærmynd and the four phases. The phases
+start at Ka; the first half of the chapter, which EFNA3JL05 teaches before it (21 September to 16
+October), had no game: róteindir and samoka pör, water's own ions and Kw, the pH scale, strong
+acids and bases. This is that part as one run of seventeen counted items in four parts, each
+part behind a short teaching page, with two predictions that are never counted. It was the
+advice "an opening on the pH scale, strong acids, Kw and conjugate pairs for Sýrufastinn" in the
+Year 3 fit with the course. Claude drafted every word. C64 is left for the lab-reports thread.
+
+**Rulings**
+
+- [x] **`H⁺`, not `H₃O⁺`**, in every line a student reads (ruled 2026-11-14), so water's own
+      reaction is written `H₂O ⇌ H⁺ + OH⁻` and Kw as `[H⁺][OH⁻]`.
+- [x] **The games' word `samoka basi`, with the worksheet's `tilsvarandi basi` named once**, on
+      the first teaching page (ruled 2026-12-23, "The games' word, worksheet's once").
+- [ ] **The card: its name, its mark and its place.** `Sýrur, basar og pH`, eyebrow `Æfing`,
+      after Nærmynd and before Kanna, because the four phases build on it. Until now a practice
+      stood after the section it exercises (2026-12-24, Lengsta keðjan); the standard gains the
+      sentence that one the sections build on stands before the first of them. Say if it should
+      be a fifth phase, or a game of its own on the hub.
+- [ ] **It is none of the four phases.** The heading `Fjórir áfangar` and the cards 1 to 4 are
+      as they were, and `N af 4 áföngum lokið` counts the four alone, so with only the practice
+      played the line reads `0 af 4 áföngum lokið` above a card that says `N af 17 rétt`.
+      `Endurstilla` clears its count with the rest.
+- [ ] **What it asks and what it leaves out.** Asked: who gives and who takes a róteind, samoka
+      basi and samoka sýra, water as acid and as base, Kw, súr or basísk from [OH⁻], pH by eye and
+      by calculator, [H⁺] and [OH⁻] from pH, a hundredfold, the pH of a strong acid and of a
+      strong base, telling a strong acid from an acidic solution. Left out: the word for a
+      species that both gives and takes (the answer says `Það getur hvort tveggja.`), Kw at
+      other temperatures, how strong a samoka basi is, Lewis acids, and the pH of a very thin
+      strong acid as a sum (the first prediction shows it and no item asks it).
+- [ ] **Two predictions, never counted, asked once a visit.** A round begun with `Æfa aftur`
+      keeps the four teaching pages and goes past both predictions. Nærmynd's prediction is
+      asked on every opening; these are not, since a second round of seventeen items should not
+      open on a question whose outcome was just shown.
+- [ ] **The first prediction counts water's own H⁺.** Saltsýra at pH 4,00 thinned tenfold five
+      times reads 4,00, 5,00, 6,00, 6,79, 6,98 and 7,00, the last being 6,998 to two decimals.
+      The option it targets is that the acid passes 7 and turns basic.
+- [ ] **The second prediction:** 25,0 mL each of 0,10 M saltsýra (pH 1,00) and 0,10 M ediksýra
+      (pH 2,87, `um 75 sinnum minna af H⁺`) both need 25,0 mL of 0,10 M NaOH. Tilraun 4 comes four
+      weeks later in the course, so this is the first time the class meets it.
+- [ ] **Tilraun 3 is the setting of two items**, and one reading is invented: the pH paper
+      shows 6 in the bottle after the reaction, which gives [OH⁻] = 1 × 10⁻⁸ M to one figure. Say
+      what the paper usually shows.
+- [ ] **The numbers.** Item 15 is the book's own example, 0,0125 M KOH (pH 12,10). The six
+      strong acids and six strong bases are the book's table. 0,10 M ediksýra reads pH 2,87, as
+      in Æfa and in pH Títrun.
+- [ ] **Tolerances.** A pH may be 0,02 off, as in Æfa. [OH⁻] from [H⁺] may be 2 % off, [H⁺]
+      from pH 2,40 3 % (so `4,0e-3` and `3,98e-3` are both right), and [OH⁻] from the paper's
+      pH 5 %. No item marks the number of figures; the third teaching page states the rule
+      (`pH er gefið með tveimur aukastöfum þegar styrkurinn hefur tvo markverða stafi.`).
+- [ ] **A scientific answer is typed with `e`** (`5,0e-12`), as in Æfa and Beita, with the same
+      two keys beside the field on a phone.
+- [ ] **A teaching page ends in `Byrja` before the first item and in `Áfram` inside the run.**
+      The standard said `Byrja` when practice follows; three of these four pages stand between
+      items of one run, where `Byrja` would read as a new start.
+- [ ] **Back on the menu the page returns to this card** while the practice has no count, and to
+      the next unfinished phase once it has one.
+- [ ] **A correction in Æfa, the Year 3 thread's file:** `lograrinn` became `logrinn` in the two
+      slip sentences of `engine/slips.ts`. The book writes `logrinn` (4) and never the other, and
+      the new sentences here use the same word.
+- [ ] **The right option stands second, third, second, first, second, third, second, first and
+      third** in the nine choices, since nothing is shuffled.
+- **As on the other practices:** a first wrong try is asked about the option it picked, or told
+  which known slip its number is, and never the answer; `Reyna aftur` keeps what was picked or
+  typed; a right second try counts; an empty field or one that is no number is asked for again
+  with no try used; the menu shows the best run.
+
+**Wording to read**
+
+- [ ] **The card:** `Sýrur, basar og pH` and
+      `Undirstaðan fyrir Ka: róteindir og samoka pör, Kw, pH-kvarðinn og sterkar sýrur.`
+- [ ] **The four part names**, which are also the teaching pages' headings:
+      `Sýra gefur róteind, basi tekur við`, `Vatn gefur sjálft H⁺ og OH⁻`, `pH-kvarðinn` and
+      `Sterkar sýrur og sterkir basar`, each under its number of four (`1 af 4`).
+- [ ] **The four teaching pages**, eighteen short paragraphs with their formulas and lists,
+      such as
+      `Þegar sýra hefur gefið frá sér róteind stendur samoka basi hennar eftir: Cl⁻ er samoka basi HCl.`,
+      `Á verkseðli Tilraunar 3 heitir samoka basi „tilsvarandi basi“.`,
+      `Örlítill hluti vatnssameinda klofnar í jónir. Það heitir sjálfjónun vatns:`,
+      `Jafnvægisfasti þessa hvarfs er klofningsfasti vatns, Kw:`,
+      `[H⁺] í vatnslausnum spannar mörg tíuveldi, svo notaður er lograkvarði:`,
+      `Til baka úr pH í styrk er farið með tíuveldi:`,
+      `Sterku sýrurnar eru fáar og þess virði að kunna:` and
+      `Sterk sýra er ekki það sama og súr lausn.`
+- [ ] **The names of the strong acids:** `vetnisbrómíðsýra`, `vetnisjoðíðsýra` and
+      `perklórsýra`, as the book's table has them.
+- [ ] **The first prediction:**
+      `Saltsýra með pH 4,00 er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað gerist með pH lausnarinnar?`,
+      its options
+      `Það hækkar um einn við hverja þynningu og fer upp fyrir 7, svo lausnin verður basísk.`,
+      `Það hækkar í átt að 7 en fer ekki yfir.` and `Það breytist ekki, því sýran er sú sama.`,
+      the table's words `pH eftir hverja þynningu:`, `Þynnt tífalt` and `Mólstyrkur sýru`, and
+      the explanation that begins `Fyrstu tvær þynningarnar hækka pH um einn hvor`.
+- [ ] **The second prediction:** its set-up, which begins
+      `Í tveimur glösum eru 25,0 mL af 0,10 M saltsýru`, its question
+      `0,10 M NaOH er bætt í hvort glas þar til öll sýran hefur hvarfast. Hvort glasið þarf meira af NaOH?`,
+      its options `Saltsýran, því í henni er miklu meira af H⁺.`,
+      `Ediksýran, því hún er veik og hvarfast treglega.` and `Þau þurfa jafn mikið.`, the
+      table's words `NaOH sem hvort glas þarf:`, `Lausn`, `pH í byrjun` and `Sýra í glasinu`, and
+      the explanation, which ends
+      `Hve mikinn basa sýra þarf ræðst af mólstyrknum. Hve súr lausnin er ræðst líka af því hve sterk sýran er.`
+- [ ] **The seventeen questions**, such as
+      `Hvað gerir bíkarbónatjónin, HCO₃⁻, í hvarfinu?`,
+      `Hver er samoka sýra bíkarbónatjónarinnar, HCO₃⁻?`,
+      `Merktu við öll pörin sem eru samoka sýru-basa pör.`,
+      `Sýru er bætt út í hreint vatn. Hvað verður um [OH⁻]?`,
+      `Á milli hvaða heilu pH-gilda er pH hennar? Svaraðu án reiknivélar.`,
+      `Segjum að pH-pappír sýni pH 6 í lausninni eftir hvarfið í Tilraun 3. Hver er þá [OH⁻]?`,
+      `Hér eru fjórar lausnir og pH þeirra. Merktu við þær þar sem sýran er sterk.` and
+      `0,10 M saltsýra hefur pH 1,00 en 0,10 M ediksýra pH 2,87. Hvað segir munurinn?`
+- [ ] **The options of the nine choices**, such as `Hún er meðjón og tekur ekki þátt í hvarfinu.`,
+      `Það er aðeins leysir og tekur ekki þátt.`, `[OH⁻] minnkar en verður aldrei núll.`,
+      `[H⁺] er 100 sinnum meiri í A en í B.` and
+      `Að aðeins lítill hluti ediksýrunnar hafi klofnað.`
+- [ ] **What a wrong option is asked on a first try** (twenty-one lines), such as
+      `Meðjón er eins báðum megin við örina. Er HCO₃⁻ það?`,
+      `Þessi eind hefur einni róteind fleira en ediksýran. Hvort gefur sýra róteind eða tekur við henni?`,
+      `Ef [OH⁻] væri núll, hvert væri þá margfeldið [H⁺][OH⁻]?`,
+      `Hverju svarar hver eining á lograkvarða?` and
+      `Fleiri róteindir gæfu meira af H⁺ og lægra pH. Hvor lausnin hefur hærra pH?`
+- [ ] **What a wrong set of marks is told:**
+      `Þig vantar par. Á hvaða pörum munar nákvæmlega einni róteind?`,
+      `Þú merktir við par sem er ekki samoka. Teldu róteindirnar sem munar á hverju pari sem þú merktir.`,
+      `Þig vantar lausn. Í lausn af sterkri sýru er [H⁺] jafnt mólstyrk sýrunnar.` and the line
+      that begins `Þú merktir við lausn af veikri sýru.`
+- [ ] **What a wrong number is told** (nineteen slips and six lines of method),
+      such as `Þetta er [H⁺] sjálft. Spurt er um [OH⁻].`,
+      `Hér hefur Kw verið margfaldað með [H⁺]. Kw er margfeldið [H⁺][OH⁻], svo það þarf að deila.`,
+      `Formerkið á veldisvísinum hefur snúist við. Styrkurinn sem spurt er um er örsmá tala.`,
+      `Þetta er pOH lausnarinnar. Spurt er um pH.`,
+      `Þetta er 10 í veldinu +pH. Mínusinn vantar í veldisvísinn.`,
+      `Svona þunn lausn fer ekki yfir pH 14. Athugaðu formerkið á pOH.` and the method
+      `Tvær leiðir eru færar: finndu [H⁺] úr pH og notaðu Kw, eða finndu pOH og svo [OH⁻] úr því.`
+- [ ] **The seventeen reasons** shown with a right answer or a printed one, such as
+      `H₂O verður að OH⁻: vatnið hefur gefið ammóníakinu róteind og er því sýran hér. Vatn getur líka tekið við róteind, frá sýru. Það getur hvort tveggja.`
+      and
+      `Taktu eftir að 1,0 M ediksýra er súrari en 0,0010 M saltsýra þótt ediksýran sé veik.`
+- [ ] **Under and beside the fields:** `Tveir aukastafir.`,
+      `Skrifaðu tíuveldið með e, t.d. 1,8e-5 fyrir 1,8 × 10⁻⁵.`,
+      `Sláðu svarið inn í reitinn áður en þú athugar.` and
+      `Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 2,87.`
+- [ ] **The pH scale's words:** `súr`, `hlutlaus`, `basísk`, `[H⁺] í M` and, for a screen reader,
+      `pH-kvarðinn frá 0 til 14, með [H⁺] í M fyrir ofan`.
+- [ ] **The result's line:**
+      `Nú kanntu að lesa lausn af pH hennar. Hvers vegna veik sýra gefur aðeins hluta af róteindum sínum, og hve stóran, er efni áfanganna fjögurra.`
+
+**Hand checks**
+
+- [ ] **A phone:** the first prediction's table of six pH values and the scale under it at 360 px
+      wide; a typed answer with the `e` and `−` keys while the keypad is up; an empty field
+      checked, where the line under it shows with the field and `Athuga`.
+- [ ] **A screen reader:** a teaching page is read in order (in two columns on a laptop); the
+      scale is one picture with a name; after `Athuga` the verdict is read, then the reason; a
+      set of marks is read as boxes that are checked or not.
+- [ ] **200 % zoom on a laptop:** the teaching pages fall back to one column and scroll.
+
+- **Fit, measured in CI's font with wrong answers first:** every item shows its prompt, its
+  control and `Athuga` on arrival, and the verdict with `Reyna aftur` or `Næsta` after a check,
+  at 360 by 640, 390 by 664, 375 by 548 and 1366 by 657 (tightest 8 px). The teaching pages
+  scroll on a phone and show whole with their button on a laptop, in two columns.
+- **Known limit:** on a phone on its side (740 by 340) several items arrive with `Athuga` under
+  the screen, so no loop lists that size.
+- **A trap met:** the shared guards read ids too. An id that held a flattened Icelandic word and
+  one that held the accentless name of nitric acid were refused; the ids are `titrun` and `hno3`.
+- **Tests:** `grunnur.test.ts` (27: the engine, every derived number, no first verdict holding
+  its answer, each typed item refusing nothing, double, half, a minus sign and what is no number),
+  `grunnur-screen.test.tsx` (28: the whole run right and wrong, the tries, the entry asked again,
+  the predictions asked once, focus and double taps, no decimal point on any page) and
+  `grunnur-menu.test.tsx` (8: the card, its count, the four phases' count, where the menu
+  returns). Phone paths: 21 states at the end of the game's list, seven loops.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

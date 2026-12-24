@@ -1792,6 +1792,99 @@ const edikTyped = (label: string, wrong: string, beside: string): LoopCheck => (
   ...lausnTyped(label, wrong),
   together: [[{ css: beside }, { css: lausnField(label) }]],
 });
+/**
+ * Sýrufastinn's practice before Ka, `Sýrur, basar og pH`: two predictions and four teaching
+ * pages among its seventeen items. A path passes an item with one answer and Næsta, which
+ * a wrong first try offers beside Reyna aftur; a teaching page's button ignores a press
+ * within 400 ms of the page.
+ */
+const GRUNNUR_OPEN: ScreenStep[] = [{ css: '[data-phase-card="grunnur"]' }, { wait: 400 }];
+const GRUNNUR_RADIO = '[data-grunnur-item] [role="radio"]';
+const GRUNNUR_BOX = '[data-grunnur-item] [role="checkbox"]';
+const GRUNNUR_FIELD = '[data-grunnur-item] input';
+const GRUNNUR_BEGIN: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Byrja'] }];
+const GRUNNUR_ON: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
+const GRUNNUR_CHOICE: ScreenStep[] = [{ css: GRUNNUR_RADIO }, ...LAUSN_NEXT];
+const GRUNNUR_MARKS: ScreenStep[] = [{ css: GRUNNUR_BOX }, ...LAUSN_NEXT];
+const GRUNNUR_TYPED: ScreenStep[] = [{ fill: [GRUNNUR_FIELD, '99'] }, ...LAUSN_NEXT];
+/** A second try with what was picked or typed left as it stood: the answer is then shown. */
+const GRUNNUR_AGAIN: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+/** Part 1: the prediction on dilution, its page, four choices and the marks. */
+const GRUNNUR_TO_PAGE1 = [...GRUNNUR_OPEN, ...JAFN_PREDICT];
+const GRUNNUR_TO_PART1 = [...GRUNNUR_TO_PAGE1, ...GRUNNUR_BEGIN];
+const GRUNNUR_TO_PAIRS = [
+  ...GRUNNUR_TO_PART1,
+  ...GRUNNUR_CHOICE,
+  ...GRUNNUR_CHOICE,
+  ...GRUNNUR_CHOICE,
+  ...GRUNNUR_CHOICE,
+];
+/** Part 2: its page, a choice, [OH⁻] typed with a power of ten, a choice. */
+const GRUNNUR_TO_PAGE2 = [...GRUNNUR_TO_PAIRS, ...GRUNNUR_MARKS];
+const GRUNNUR_TO_PART2 = [...GRUNNUR_TO_PAGE2, ...GRUNNUR_ON];
+const GRUNNUR_TO_POWER = [...GRUNNUR_TO_PART2, ...GRUNNUR_CHOICE];
+/** Part 3: its page, a choice on the scale, three typed and a choice. */
+const GRUNNUR_TO_PAGE3 = [...GRUNNUR_TO_POWER, ...GRUNNUR_TYPED, ...GRUNNUR_CHOICE];
+const GRUNNUR_TO_PART3 = [...GRUNNUR_TO_PAGE3, ...GRUNNUR_ON];
+const GRUNNUR_TO_PH = [...GRUNNUR_TO_PART3, ...GRUNNUR_CHOICE];
+/** Part 4: the prediction on titration, its page, two typed, the marks and the last choice. */
+const GRUNNUR_TO_TITRATION = [
+  ...GRUNNUR_TO_PH,
+  ...GRUNNUR_TYPED,
+  ...GRUNNUR_TYPED,
+  ...GRUNNUR_TYPED,
+  ...GRUNNUR_CHOICE,
+];
+const GRUNNUR_TO_PAGE4 = [...GRUNNUR_TO_TITRATION, ...JAFN_PREDICT];
+const GRUNNUR_TO_PART4 = [...GRUNNUR_TO_PAGE4, ...GRUNNUR_ON];
+const GRUNNUR_TO_STRONG = [...GRUNNUR_TO_PART4, ...GRUNNUR_TYPED, ...GRUNNUR_TYPED];
+const GRUNNUR_TO_LAST = [...GRUNNUR_TO_STRONG, ...GRUNNUR_MARKS];
+const GRUNNUR_TO_RESULT: ScreenStep[] = [
+  ...GRUNNUR_TO_LAST,
+  { css: GRUNNUR_RADIO },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+  { wait: 300 },
+];
+/** A choice answered wrong: the first option is a wrong one in the three recorded here. */
+const grunnurChoice = (last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: GRUNNUR_RADIO }],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    // The pick stays, and Athuga ignores a press within 400 ms of Reyna aftur.
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+  viewports: LAUSN_PHONES,
+});
+/** A typed item, answered with a number the practice names the slip of. */
+const grunnurTyped = (wrong: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ fill: [GRUNNUR_FIELD, wrong] }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: 'Næsta' },
+  },
+  typed: true,
+  // The numbers the answer is worked out from stand in the question itself.
+  together: [[{ css: '[data-item-start]' }, { css: GRUNNUR_FIELD }]],
+  viewports: LAUSN_PHONES,
+});
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -13991,6 +14084,144 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
+    },
+    // Sýrur, basar og pH: the practice before Ka. Last in the list, so that the sample
+    // another browser replays of the screens above stays as it was.
+    {
+      name: 'Sýrur, basar og pH — spá um þynningu',
+      steps: GRUNNUR_OPEN,
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Sýrur, basar og pH — þynningin sýnd',
+      steps: [
+        ...GRUNNUR_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — 1 af 4, róteindir',
+      steps: [...GRUNNUR_TO_PAGE1, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 1, val',
+      steps: GRUNNUR_TO_PART1,
+      loop: grunnurChoice(),
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 1, svarið sýnt',
+      steps: [...GRUNNUR_TO_PART1, { css: GRUNNUR_RADIO }, ...GRUNNUR_AGAIN],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 5, samoka pör merkt',
+      steps: GRUNNUR_TO_PAIRS,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // One pair that belongs and one that does not: the longest of the three lines a
+        // first wrong set of marks is told.
+        answer: [
+          { css: `${GRUNNUR_BOX}:nth-of-type(1)` },
+          { css: `${GRUNNUR_BOX}:nth-of-type(2)` },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The marks stay for the second try. Næsta then opens part 2's page.
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 5, svarið sýnt',
+      steps: [
+        ...GRUNNUR_TO_PAIRS,
+        { css: `${GRUNNUR_BOX}:nth-of-type(1)` },
+        { css: `${GRUNNUR_BOX}:nth-of-type(2)` },
+        ...GRUNNUR_AGAIN,
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — 2 af 4, Kw',
+      steps: [...GRUNNUR_TO_PAGE2, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 7, [OH⁻] með tíuveldi',
+      steps: GRUNNUR_TO_POWER,
+      // Kw multiplied where it is divided: the slip the practice names.
+      loop: grunnurTyped('2,000e-17'),
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 7, tómur reitur',
+      steps: [...GRUNNUR_TO_POWER, { clickRole: ['button', 'Athuga'] }, { wait: 400 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 7, svarið sýnt',
+      steps: [...GRUNNUR_TO_POWER, { fill: [GRUNNUR_FIELD, '2,000e-17'] }, ...GRUNNUR_AGAIN],
+    },
+    {
+      name: 'Sýrur, basar og pH — 3 af 4, pH-kvarðinn',
+      steps: [...GRUNNUR_TO_PAGE3, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 9, á kvarðanum',
+      steps: GRUNNUR_TO_PART3,
+      loop: grunnurChoice(),
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 10, pH úr [H⁺]',
+      steps: GRUNNUR_TO_PH,
+      // The minus sign of the logarithm left out.
+      loop: grunnurTyped('-3,52'),
+    },
+    {
+      name: 'Sýrur, basar og pH — spá um títrun',
+      steps: GRUNNUR_TO_TITRATION,
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Sýrur, basar og pH — títrunin sýnd',
+      steps: [
+        ...GRUNNUR_TO_TITRATION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — 4 af 4, sterkar sýrur',
+      steps: [...GRUNNUR_TO_PAGE4, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 16, of margt merkt',
+      steps: [
+        ...GRUNNUR_TO_STRONG,
+        { cssAll: GRUNNUR_BOX },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 17, síðasti',
+      steps: GRUNNUR_TO_LAST,
+      loop: grunnurChoice(true),
+    },
+    {
+      name: 'Sýrur, basar og pH — niðurstaða',
+      steps: GRUNNUR_TO_RESULT,
+    },
+    {
+      name: 'Sýrur, basar og pH — valmynd eftir umferð',
+      steps: [
+        ...GRUNNUR_TO_RESULT,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 400 },
+      ],
     },
   ],
   '3-ar/thermodynamics-predictor': [

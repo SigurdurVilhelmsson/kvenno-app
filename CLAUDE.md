@@ -619,10 +619,12 @@ Vetnistilraunin in `1-ar/stilla-efnajofnur`, the class's lab on magnesíum in sa
 nothing is measured and the two equations are balanced with the levels' own steppers;
 Frumefnatilraunin in `1-ar/lotukerfid`, the autumn's lab on nine elements in numbered glasses,
 each named by its cell in the levels' own periodic table, and five of them sorted by lustre and
-heft; and, on the lab run again, Ediksýrutilraunin in `3-ar/ph-titration`, the class's titration
+heft; on the lab run again, Ediksýrutilraunin in `3-ar/ph-titration`, the class's titration
 of ediksýra with a litvísir and then with a pH-mælir, where the jafngildispunktur and pKₐ are
-read off the group's own curve. The standard's table _Which games follow it_ says what each game
-holds.
+read off the group's own curve; and in `3-ar/syrufastinn` the practice Sýrur, basar og pH, which
+stands before the four phases: the chapter's first half (róteindir and samoka pör, Kw, the pH
+scale, strong acids and bases) as seventeen items in four taught parts. The standard's table
+_Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
 
