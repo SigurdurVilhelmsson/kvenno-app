@@ -21,15 +21,22 @@ import {
 
 import { FormalChargeExample } from './FormalChargeExample';
 import { LewisStructure } from './LewisStructure';
-import { challenges, type AtomCharge, type Level3Challenge } from '../data/level3';
+import {
+  challenges,
+  HINT_SETTLED,
+  type AtomCharge,
+  type HintSettles,
+  type Level3Challenge,
+} from '../data/level3';
 import type { LewisDrawing } from '../utils/lewisLayout';
 
-export { challenges } from '../data/level3';
+export { challenges, HINT_SETTLED } from '../data/level3';
 
 interface Level3Props {
   /**
    * Called once, when the result opens: how many of the questions were answered right, out
-   * of how many. A right second try counts. The hint never changes it.
+   * of how many. A right second try counts. A hint costs nothing, except that a right answer
+   * given with a hint open that left no chemistry to do is not counted (REVIEW-QUEUE C3).
    */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -58,10 +65,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const [showHint, setShowHint] = useState(false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
   const [hintAsked, setHintAsked] = useState(false);
+  // The right answer on screen was one the open hint had settled: said, and not counted.
+  const [settledByHint, setSettledByHint] = useState<HintSettles | null>(null);
+  const [uncounted, setUncounted] = useState(0);
   const [retrying, setRetrying] = useState(false);
   const [round, setRound] = useState(0);
 
   const challenge = challenges[index];
+  const counted = correctCount - uncounted;
   const wide = useIsWide();
 
   // The data holds the correct option second on 6 of the 8 questions and first on the other
@@ -139,11 +150,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (done) report.current(counted, total);
+  }, [done, counted, total]);
 
   const handleCheck = () => {
     if (answered || !picked) return;
+    // The hint stays open through a second try, so an answer put right with it is read off it too.
+    const settledBy = (picked.correct && showHint && challenge.hintSettles) || null;
+    setSettledByHint(settledBy);
+    if (settledBy) setUncounted((n) => n + 1);
     run.check(picked.correct);
   };
   const handleRetry = () => {
@@ -156,6 +171,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     setSelected(null);
     setShowHint(false);
     setHintAsked(false);
+    setSettledByHint(null);
     setRetrying(false);
   };
   const handleNext = () => {
@@ -164,6 +180,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   };
   const handleAgain = () => {
     clearItem();
+    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };
@@ -173,7 +190,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
    * chosen, and the right one is kept back for the second try.
    */
   const reason = (): string => {
-    if (run.isRight) return challenge.explanation;
+    if (run.isRight) {
+      return settledByHint
+        ? `${HINT_SETTLED[settledByHint]}\n${challenge.explanation}`
+        : challenge.explanation;
+    }
     if (!settled) return picked?.explanation ?? '';
     return `Rétt svar: ${right?.text ?? ''}\n${challenge.explanation}`;
   };
@@ -287,7 +308,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         <div className="w-full">
           <ResultScreen
             title={LEVEL3_TITLE}
-            correct={correctCount}
+            correct={counted}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}

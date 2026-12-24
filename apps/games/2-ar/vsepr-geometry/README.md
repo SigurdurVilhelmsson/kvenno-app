@@ -14,11 +14,11 @@ Each level opens with a `SectionBar` and ends on the shared `ResultScreen` (`N a
 menu card shows the level's best count, and progress saved before counts were kept shows
 `Lokið`. Progress lives under the localStorage key `vsepr-geometry-progress`.
 
-| Stig | Menu name                          | What it asks                                                                     |
-| ---- | ---------------------------------- | -------------------------------------------------------------------------------- |
-| 1    | Stig 1: VSEPR-kenning              | Explore 8 shapes with four widgets, then 8 multiple-choice questions             |
-| 2    | Stig 2: Spá fyrir um lögun         | 10 molecules, 3 counted steps each (count, shape, angle), then a written reason  |
-| 3    | Stig 3: Svigrúmablöndun og skautun | 16 multiple-choice questions: hybridization, polarity, two centres, σ/π, dipoles |
+| Stig | Menu name                          | What it asks                                                                      |
+| ---- | ---------------------------------- | --------------------------------------------------------------------------------- |
+| 1    | Stig 1: VSEPR-kenning              | Explore 8 shapes with four widgets, then 8 multiple-choice questions              |
+| 2    | Stig 2: Spá fyrir um lögun         | 10 molecules, 3 counted steps each (count, shape, angle), then an optional reason |
+| 3    | Stig 3: Svigrúmablöndun og skautun | 16 multiple-choice questions: hybridization, polarity, two centres, σ/π, dipoles  |
 
 - **Stig 1** (`components/Level1.tsx`) opens on its teaching page: what VSEPR is, then a shape
   picker (linear through octahedral, each with an example from CO₂ to SF₆), a 2D/3D toggle, and
@@ -34,9 +34,11 @@ menu card shows the level's best count, and progress saved before counts were ke
   prediction"). The 2D/3D view of the molecule and the repulsion animation appear once the
   shape step is settled, right or wrong, since they are its answer; the angle is drawn
   (`components/AngleDiagram.tsx`) once the angle step is settled. After the angle comes
-  `Útskýra`: the student writes why the molecule has its shape, `Áfram` shows an example of an
-  explanation, and `Næsta` moves on. Nothing reads the text, so it is never counted; `Áfram`
-  opens at ten characters (`explanationLongEnough`).
+  `Útskýra`: the student may write why the molecule has its shape, `Áfram` shows an example of
+  an explanation to compare with, and `Næsta` moves on. Nothing reads the text, so it is never
+  counted, and the box may be left empty (Siggi, 2026-12-24: "Optional, model answer after"):
+  a line under the question says so (`EXPLANATION_NOTE`), `Áfram` is open from the start, and
+  a skipped box is not shown beside the example. Until then `Áfram` opened at ten characters.
 - **Stig 3** (`components/Level3.tsx`) is 4 hybridization, 4 polarity, 2 multi-centre (C₂H₄,
   C₂H₂), 4 σ/π and 2 dipole questions through the same loop, options shuffled per question.
   Once a hybridization question is settled the `HybridizationDiagram` shows which orbitals mix
@@ -327,14 +329,17 @@ Open since Kanna and Skautuð eða óskautuð? (2026-12-23, `docs/REVIEW-QUEUE.m
 
 Waiting on Siggi since the move to the one interface (`docs/REVIEW-QUEUE.md` C35, the
 VSEPR-rúmfræði block): the reworded reasons and the slip sentences, which Claude drafted; the
-written reason staying in Stig 2 although nothing reads it; CO₂'s shape step, which offers one
-option; and the reference tables that stay open beside the questions on a laptop.
+line that says the written reason may be skipped; and the reference tables that stay open beside
+the questions on a laptop. Ruled 2026-12-24 and closed there: the written reason is optional,
+CO₂'s shape step keeps its one option and counts, the run stays 30 steps, and Stig 3 keeps
+sp³d² for SF₆ with its hints.
 
 **Fixed 2026-11-02**, found writing this file: CO₂ and SO₂ were drawn with single bonds; they
 are now O=C=O and, as Lewis-formúlur's first vokmynd, O=S–O (`MULTIPLE_BONDS` in
 `utils/vseprConverter.ts`, `vseprConverter.test.ts`). Stig 2's count step read `2.5` as 2 and
 its explanation step marked a 10–20 character answer `Rangt` after Athuga allowed it
-(`wholeCount`, `explanationLongEnough`, `level2-grading.test.tsx`). The menu and Stig 3 said
+(`wholeCount`, `level2-grading.test.tsx`; the length check went with the optional box on
+2026-12-24). The menu and Stig 3 said
 `Þríhyrnd` for trigonal planar; they say `Þríhyrningslaga flatt`, and `icelandic-text.test.ts`
 bans the bare form.
 

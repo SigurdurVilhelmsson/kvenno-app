@@ -855,8 +855,11 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
       equilibrium-shifter only. Redox Stig 3's one hint gives the electron counts on all six
       problems and the multiplier on five; Stig 1's hint gives the oxidation number on three of ten;
       Lewis Stig 1's fourth tier is the worked solution. Extend the ruling to them?
-- [ ] **VSEPR Stig 3 still explains SF₆'s expanded octet with d-orbitals** (`Level3.tsx:166`);
-      decision 7 was applied to Stig 2 only. Same model in Stig 3?
+- [x] **VSEPR Stig 3 still explains SF₆'s expanded octet with d-orbitals** (`Level3.tsx:166`);
+      decision 7 was applied to Stig 2 only. Same model in Stig 3? **It stays (Siggi, 2026-12-24,
+      decision card): Stig 3 keeps sp³d² for SF₆ and the hint that it needs d-svigrúm, since the
+      book's chapter 8 teaches sp³d blendingssvigrúm. October's rewording of why an octet expands,
+      in Stig 2 and Lewis-formúlur, stays too.**
 - [x] **pH Títrun's HF `initialPH` is 2,08 where √(Ka·C) gives 2,00.** Pinned by an `it.fails`
       test "pending a teacher decision". No screen shows it. **Set to 2,00 on 2026-11-14 (Siggi's
       go-ahead), like the other weak acids' √(Ka·C) values.**
@@ -876,7 +879,10 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
       graded on the student's own endpoint.
 - [ ] **Hvarfhraði, decision 80** (the Maxwell–Boltzmann tail and the catalyst demo copying the
       sliders only on mount) has no ruling in the decisions document and the code is unchanged,
-      while C3 above reads "Done: 12–122". Rule it, or record why it is done.
+      while C3 above reads "Done: 12–122". Rule it, or record why it is done. **Ruled (b) by
+      Siggi on 2026-12-24 (decision card): a magnified inset of the tail above Ea, and the
+      catalyst demo follows Stig 1's two sliders. Not built yet; the box is ticked with the PR
+      that builds it.**
 
 ### C22. The Orðaforði page's word levels (2026-11-12)
 
@@ -2464,16 +2470,35 @@ beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.
 - [ ] **Nærmynd** has the bar `Nærmynd`, the heading `Helmingunartími` under it, and the step row
       `Fyrra skref` and `Áfram`, with `Til baka í valmynd` on the last step, as Gaslögmál's does
       (C33). The other Nærmynd screens still say `Næsta skref`.
+- [ ] **Stig 1's hint on the collision-theory question** is new (2026-12-24, PR #278):
+      `Ekki leiða allir árekstrar til efnahvarfs. Hvað þarf árekstur að hafa til þess að hvarf verði?`
+      The two beside it were in the data already, a tier before the one shown until now:
+      `Hvatar taka þátt en myndast aftur í lok hvarfsins` (the catalyst) and
+      `Hvörf gerast á yfirborði fastra efna` (surface area).
 
 **Hvarfhraði: rulings**
 
-- [ ] **Three of Stig 1's hints state the answer** (the catalyst, surface-area and
-      collision-theory questions). Each question has four hint tiers and the level shows the third.
-      Say whether it should show an earlier tier or get new hints.
-- [ ] **The practice Heildað hraðalögmál og Arrhenius now shows its best count on the menu.** It
+- [x] **Three of Stig 1's hints stated the answer** (the catalyst, surface-area and
+      collision-theory questions). Each question has four hint tiers and the level showed the
+      third. Ruled (Siggi, 2026-12-23, decision card: "One rule in every game"; PR #278): those
+      three show the second tier, and the other three questions keep the third. The collision
+      question's second tier gave the answer as well, so it has a new sentence, listed under the
+      wording above. `level1-hints.test.tsx` fails if a hint shown says what the right option
+      says. A hint still costs nothing.
+- [ ] **The demos under Stig 1's questions state three answers while the question is open**
+      (found 2026-12-24). `Gagnvirk hermun` is on screen throughout, and its captions read
+      `Hærra hitastig → fleiri sameindir með nóga orku` (question 3),
+      `Hvati lækkar virkjunarorku (Ea) með öðrum hvarfgangi` (question 4) and
+      `Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast` (question 6). A demo is
+      neither a hint nor a verdict, so the ruling on hints does not reach it. Say whether the
+      captions should wait for the verdict. The panel is rebuilt next (decision 80, C21), which
+      is the time to change it.
+- [x] **The practice Heildað hraðalögmál og Arrhenius now shows its best count on the menu.** It
       was recorded nowhere before. It still does not count toward the three levels.
-- [ ] **The screen `Til hamingju! Þú hefur lokið öllum stigum!` is gone.** The standard has a menu,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The screen `Til hamingju! Þú hefur lokið öllum stigum!` is gone.** The standard has a menu,
       section screens and a result, and nothing else.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 **Hvarfhraði: hand checks**
 
@@ -2520,21 +2545,26 @@ undirhvolf fyrir undirhvolf.`
 
 **Rafeindabygging: rulings**
 
-- [ ] **Stig 1's first verdict does not say which tick is wrong.** An option is ticked or not, so
+- [x] **Stig 1's first verdict does not say which tick is wrong.** An option is ticked or not, so
       pointing at a wrong tick is the answer; the verdict names the rule and how many ticks break
       it. Say if it should point at the option instead.
-- [ ] **The ticks stay for the second try, and so does a typed configuration**; a single choice
+      Accepted in bulk 2026-12-24 (Siggi, decision card); it is also what his ruling of 2026-12-23
+      on first verdicts asks: what is wrong with the student's own answer, never the answer itself.
+- [x] **The ticks stay for the second try, and so does a typed configuration**; a single choice
       (Stig 3, the practice) is cleared.
-- [ ] **Ruling out the first wrong choice on the second try** was considered and not built. With
-      four options a second try is then one in three by guessing, and it changes what a second try
-      measures. Say if it is wanted, for every game at once.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Ruling out the first wrong choice on the second try** is not wanted, in any game (Siggi,
+      2026-12-23, decision card: the four rules on tries stay as the games have them). Every
+      option stays for the second try. It was considered here and not built.
 - [ ] **Stig 3 still marks Cr and Cu `⚠️ Undantekning` above the question.** With a second try
       that mark and the first verdict (`… ein af undantekningunum`) say the same thing. Say whether
       the mark should wait for the verdict.
-- [ ] **The orbital diagram in Stig 2 comes only with the answer** (right, or the second wrong
+- [x] **The orbital diagram in Stig 2 comes only with the answer** (right, or the second wrong
       try). It used to follow every check, drawn from the key.
-- [ ] **`Hvað er rafeindabygging?` moved from the menu to the first page of Stig 1**, and the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **`Hvað er rafeindabygging?` moved from the menu to the first page of Stig 1**, and the
       practice Gildisrafeindir og jónir shows its best count on its card, as Hvarfhraði's does.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 **Rafeindabygging: hand checks**
 
@@ -2586,25 +2616,31 @@ vísbendingu`), so it does not share a name with the level's own `Vísbending`, 
 
 **Oxun og afoxun: rulings**
 
-- [ ] **Stig 1's first verdict lets the answer be worked out.** It prints the sum the wrong
+- [x] **Stig 1's first verdict lets the answer be worked out.** It prints the sum the wrong
       answer makes and what the sum has to be, which is the rule applied and one subtraction from
-      the answer. Stig 3's charge line does the same for electrons. Say if a first verdict should
-      say less (the rule alone).
-- [ ] **A decimal oxidation number is a wrong answer and uses a try; an electron count that is
+      the answer. Stig 3's charge line does the same for electrons. Both stay (Siggi, 2026-12-23,
+      decision card: a first verdict may show what is wrong with the student's own answer, never
+      the answer itself; he passed over the stricter option that would reword them).
+- [x] **A decimal oxidation number is a wrong answer and uses a try; an electron count that is
       not a whole number is asked for again and uses none.** Stig 1 has always marked `-1,5`
       wrong, and its field takes numbers only. Say if both should be asked for again.
-- [ ] **Stig 2 has no second try**, since each question has two options: a wrong pick shows the
-      answer and its reason at once. An option is now picked and then checked with `Athuga`, where
-      a tap used to grade it.
-- [ ] **Stig 3 is one run of 24 steps**, each with a second try, and its result is `N af 24
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2 has no second try**, since each question has two options: a wrong pick shows the
+      answer and its reason at once (two options, one try: Siggi, 2026-12-23, decision card). An
+      option is picked and then checked with `Athuga`, where a tap used to grade it.
+- [x] **Stig 3 is one run of 24 steps**, each with a second try, and its result is `N af 24
 rétt`. The balanced equation comes under the last verdict of step 4, right or wrong, where it
-      was a fifth screen.
-- [ ] **Kerspenna has a second try** where it had one attempt, `Já`/`Nei` excepted, and its
+      was a fifth screen. Kept as built: each step counts (Siggi, 2026-12-24, decision card).
+- [x] **Kerspenna has a second try** where it had one attempt, `Já`/`Nei` excepted, and its
       `Æfing` card shows its best count. It still does not count toward the three levels.
-- [ ] **A hint that states the answer** (C3): the answer is not counted on either try, and the
+      Accepted in bulk 2026-12-24 (Siggi, decision card); the tries are as he ruled on 2026-12-23.
+- [x] **A hint that states the answer** (C3): the answer is not counted on either try, and the
       verdict says so. The hint closes at each new step of Stig 3.
-- [ ] **The screen `Til hamingju!` and the menu's intro card are gone.** The menu shows `3 af 3
+      Accepted in bulk 2026-12-24 (Siggi, decision card); it is the rule he set for every game on
+      2026-12-23.
+- [x] **The screen `Til hamingju!` and the menu's intro card are gone.** The menu shows `3 af 3
 stigum lokið` and the reset, asked twice.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The language switcher stays on the menu, but the shared parts print Icelandic only**
       (`Athuga`, `Næsta`, the verdicts, the result screen and every sentence above), so in English
       or Polish a section now mixes two languages. This is the open question of the nine games
@@ -2672,27 +2708,43 @@ alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir same
       Stig 2 hint and the walkthrough's first hint. The number is `flokksnúmer`, the book's
       word (4 to 0). Two hints changed case with it: `athugaðu í hvaða flokki það er` and
       `athugaðu hvaða flokki það tilheyrir`. The game's `icelandic-text.test.ts` holds it.
-- [ ] **Stig 2's board has no `Reyna aftur` and no `Næsta` after a wrong check.** A drawing is
+- [x] **Stig 2's board has no `Reyna aftur` and no `Næsta` after a wrong check.** A drawing is
       changed and checked again as often as it takes; each wrong check names the rule broken,
       never the key. After two wrong checks `Sýna lausn` is offered, and a molecule finished with
       it open is not counted. So the result counts molecules drawn right unaided, however many
       checks they took, where every other practice counts a second try at most. Say if a
       molecule should stop counting after some number of wrong checks.
-- [ ] **Stig 3's hints come close to the answer on some questions** (`FC = 6 − (4 óbundnar + ½ ×
-4 bundnar)` leaves one sum to do). The hint changes nothing in the count, as before. Stig 1
-      does not count a right answer given after the hint tier that states it (C3); say whether
-      Stig 3 should get the same rule or new hints.
-- [ ] **Stig 3's question with two options has no second try**: a wrong pick prints the answer
-      and its reason at once.
-- [ ] **A typed count that is not a whole number is asked for again and uses no try** (`8,5`).
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 3's hints came close to the answer on some questions** (`FC = 6 − (4 óbundnar + ½ ×
+4 bundnar)` leaves one sum to do). Ruled (Siggi, 2026-12-23, decision card: "After a hint that
+      leaves only arithmetic the item is not counted"; PR #278): a right answer given with such a
+      hint open is not counted, and the verdict says so, as in Stig 1. The level ends `N af 8
+rétt` on the answers that count.
+- [ ] **Which of Stig 3's eight hints settle the answer is Claude's judgement**, by the test
+      "is any chemistry left to do". Four do. Question 2's fills the numbers into the formula
+      and leaves one sum, and the verdict says
+      `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` Questions 5, 6 and 8 give
+      the answer in other words (`Tvítengið getur verið við hvort O-atómið sem er`,
+      `Tvítengið getur verið við hvaða O-atóm sem er`,
+      `Stöðugri formúlur hafa lægri formlegar hleðslur`), and the verdict says
+      `Vísbendingin gaf svarið, svo svarið telst ekki með.` The other four name a rule or repeat
+      what the screen shows, and count. Say if 5, 6 or 8 should count, or get a weaker hint
+      instead. The first sentence is shared with Lausnir's Stig 3 (C34).
+- [x] **Stig 3's question with two options has no second try**: a wrong pick prints the answer
+      and its reason at once (two options, one try: Siggi, 2026-12-23, decision card).
+- [x] **A typed count that is not a whole number is asked for again and uses no try** (`8,5`).
       Before, it was marked wrong.
-- [ ] **The screen `Öllum stigum lokið`, with its five lines under `Hvað lærðir þú?`, is gone**,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The screen `Öllum stigum lokið`, with its five lines under `Hvað lærðir þú?`, is gone**,
       and so is the `Tengd efni:` line under Stig 1's verdicts. The menu shows `3 af 3 stigum
 lokið` and the reset.
-- [ ] **`Hvað eru Lewis-formúlur?` moved from the menu to the first page of Stig 1.** The menu
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **`Hvað eru Lewis-formúlur?` moved from the menu to the first page of Stig 1.** The menu
       keeps its table of valence electrons and `Af hverju Lewis-formúlur?`.
-- [ ] **With the solution open, what differs from it is marked amber, not red**, and the electron
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **With the solution open, what differs from it is marked amber, not red**, and the electron
       counter is amber when too many are placed. Red and green are the verdict's alone.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 **Lewis-formúlur: hand checks**
 
@@ -2747,35 +2799,49 @@ tvískautsvægin út í beygðri lögun?`, `C=O tengin eru skautuð, en lögunin
       `Hugtakaútskýring`, and a second wrong try prints `Rétt svar: …` before the reason in Stig 1
       and Stig 3.
 
+- [ ] **Stig 2, the line under the question that says the box may be skipped** (2026-12-24, PR
+      #278):
+      `Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu dæmi um útskýringu til samanburðar.`
+      It is on screen only while the box is open.
+
 **VSEPR-rúmfræði: rulings**
 
-- [ ] **Stig 2 is one run of 30 steps, each with `Athuga`, its own verdict and a second try.**
-      Before, a step had one try. The count is still out of 30.
-- [ ] **A shape step with two options has one try** (BF₃, SF₆, XeF₄): a wrong pick prints the
-      answer at once. **CO₂'s shape step offers one option**, `Línuleg`, since two regions allow
-      no other shape, so it cannot be answered wrong and always counts. Say whether it should be
-      left out of the count, or get a second option.
-- [ ] **The drawn molecule appears after a wrong shape too**, with the answer; before, a wrong
+- [x] **Stig 2 is one run of 30 steps, each with `Athuga`, its own verdict and a second try.**
+      Before, a step had one try. The count is still out of 30. Kept as built: each step counts
+      (Siggi, 2026-12-24, decision card).
+- [x] **A shape step with two options has one try** (BF₃, SF₆, XeF₄): a wrong pick prints the
+      answer at once (two options, one try: Siggi, 2026-12-23, decision card). **CO₂'s shape
+      step offers one option**, `Línuleg`, since two regions allow no other shape, so it cannot
+      be answered wrong and always counts. It stays and counts, one sure step of thirty (Siggi,
+      2026-12-24, decision card).
+- [x] **The drawn molecule appears after a wrong shape too**, with the answer; before, a wrong
       shape moved on without it and the angle was asked of a molecule never shown.
-- [ ] **The written reason is still asked for, and still nothing reads it.** It comes after the
-      angle, is never counted, and `Áfram` opens at ten characters; then an example of an
-      explanation is shown and `Næsta` moves on. Einingagreining's Stig 3 has the same question
-      open under C34. Say whether it stays.
-- [ ] **The angle step's second hint states the angle**, and a right answer after it is not
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The written reason was asked for, and nothing read it.** It came after the angle, was
+      never counted, and `Áfram` opened at ten characters. Ruled (Siggi, 2026-12-24, decision
+      card: "Optional, model answer after"; PR #278): the box may be left empty, `Áfram` is open
+      from the start, and `Dæmi um útskýringu:` is shown either way, beside the student's text
+      or, where the box was left empty, alone. Nothing is counted. Einingagreining's Stig 3 gets
+      the same under C34.
+- [x] **The angle step's second hint states the angle**, and a right answer after it is not
       counted, as before (C3). It is now a second press of `Vísbending` where it was `Sýna nánari
 vísbendingu`.
-- [ ] **Stig 3's hints come close to the answer on some questions** (the first lists `2=sp,
-3=sp², 4=sp³`). A hint changes nothing in the count, as before. Lewis-formúlur's Stig 3 has
-      the same question open above.
+      Accepted in bulk 2026-12-24 (Siggi, decision card); it is the rule he set for every game on
+      2026-12-23.
+- [x] **Stig 3's hints come close to the answer on some questions** (the first lists `2=sp,
+3=sp², 4=sp³`). A hint changes nothing in the count, as before. They stay and still count: the
+      list is the rule itself, and counting the regions is left to do (Siggi, 2026-12-23,
+      decision card).
 - [ ] **The reference tables stay open beside the questions on a laptop**: Stig 2's
       `Lögunartafla` gives the shape for each count of regions and lone pairs, and Stig 3's
       `Tafla um svigrúmablöndun` the hybridization for each count. Both were there before; on a
       phone they start closed. Say whether a question should hide them.
-- [ ] **`Hvað er VSEPR?` moved from the menu to the first page of Stig 1**, and the screen
+- [x] **`Hvað er VSEPR?` moved from the menu to the first page of Stig 1**, and the screen
       `Þú hefur lokið öllum stigum!` is gone. So are the lines under each of Stig 1's verdicts:
       `Tengd efni:` and `Frábært! Þú skilur VSEPR vel. Haltu áfram.` or `Mundu: Teldu svæði
 rafeindaþéttleika fyrst, síðan athugaðu stök pör.` The menu keeps `Algeng sameindarlögun` and
       `Af hverju VSEPR?`.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [x] **The title is `Stig 1: VSEPR-kenning`** and the menu's sentence says
       `VSEPR-kenninguna` (Siggi, 2026-12-23, PR #275; the book, 24 to 0). The games-hub card's
       `VSEPR kenningunni` is the Reimagine thread's to change.
@@ -2851,38 +2917,48 @@ svarið sem tölu í kJ, t.d. 12,5.` (as before).
       now says `kolefniskeðjan`: the book's commonest word for the chain (36 times, against
       27 for `vetniskolefniskeðja`) and the one Lífræn nafnagift uses. Say if the longer
       word is wanted.
-- [ ] **Stig 1's first verdict gives no count of what is missing**, though the standard says a
+- [x] **Stig 1's first verdict gives no count of what is missing**, though the standard says a
       tick-box verdict gives counts. With three forces to tick, "one is missing" names it. Say
       if the standard should say so, or the count should be given.
-- [ ] **What shows which forces act now waits for the last verdict**: the `Skautuð`/`Óskautuð`
+      Accepted in bulk 2026-12-24 (Siggi, decision card); it is also what his ruling of 2026-12-23
+      on first verdicts asks: what is wrong with the student's own answer, never the answer itself.
+- [x] **What shows which forces act now waits for the last verdict**: the `Skautuð`/`Óskautuð`
       and `H-F/O/N tengi` badges, the δ labels and dipole arrow, and the note on the mistake
       made. Decision 72 put them after the check; with a second try they would answer it.
-- [ ] **The hydrogen bond is teal, not red**, on Stig 1's teaching page, in the force animation
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The hydrogen bond is teal, not red**, on Stig 1's teaching page, in the force animation
       and in the menu's table, since red now means a wrong answer and nothing else. The
       strength chips (`veikur`, `miðlungs`, `sterkastur`) left the tick boxes, where they ranked
       the forces beside the question; the teaching page and the menu's table keep the order.
-- [ ] **Stig 2: a second try keeps the order and tells how many places are right**, then the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2: a second try keeps the order and tells how many places are right**, then the
       hint; the measured boiling points are drawn only once the order is settled. The one
       problem with two compounds has one try.
-- [ ] **Stig 3's `Dýpri skilningur` shows once a scenario is settled**, without a button to open
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 3's `Dýpri skilningur` shows once a scenario is settled**, without a button to open
       it; before, it was a link to press after answering.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The solubility tool became the menu card `Leysni`: six fixed predictions, never
       counted.** It was a free pick among twelve solute and solvent pairs under Stig 2's
       rankings, a verdict in green or red and its own `n/m rétt`. The six are one of each kind:
       salt, oil and ammonia in water; iodine, sugar and ethanol in hexane. The card shows
       `Lokið` once all six are seen. Say if the other six pairs should come back.
-- [ ] **`Hvað eru millisameindakraftar (IMF)?` moved from the menu to the first page of Stig
+- [x] **`Hvað eru millisameindakraftar (IMF)?` moved from the menu to the first page of Stig
       1**, and the screen `Þú hefur lokið öllum stigum!` is gone. The menu keeps the table
       `Tegundir millisameindakrafta` and `Af hverju millisameindakraftar?`.
-- [ ] **The two practices have second tries and keep their best count on the card** (`Æfing`,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The two practices have second tries and keep their best count on the card** (`Æfing`,
       `N af 10 rétt`); before, each item had one attempt and nothing was kept. A choice item's
       first wrong verdict gives the picked option's reason; a number's gives the slip or the
       method.
-- [ ] **Samþynningareiginleikar's kelvin slip assumes 37 °C**: the one osmosis item is at body
+      Accepted in bulk 2026-12-24 (Siggi, decision card); the tries are as he ruled on 2026-12-23.
+- [x] **Samþynningareiginleikar's kelvin slip assumes 37 °C**: the one osmosis item is at body
       temperature, and the sentence for an answer worked out in °C says `37 °C = 310,15 K`. A
       second osmosis item at another temperature would need it worked out.
-- [ ] **Nærmynd's step row reads `Fyrra skref` and `Áfram`**, the words the other games'
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Nærmynd's step row reads `Fyrra skref` and `Áfram`**, the words the other games'
       Nærmynd use.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 **Millisameindakraftar: hand checks**
 
@@ -2946,27 +3022,34 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
 - [ ] **Stig 2's target line and the green on a card come only once the puzzle is solved.** After
       a wrong check the staircase used to draw the `Markmið` line; now a wrong check shows the
       summed equation and the sentence, and nothing of the target's ΔH that the strip does not
-      already print.
+      already print. Siggi ruled on 2026-12-24 (decision card) that puzzles 1 and 2 show the sum
+      as it forms and the later ones only after the check (C31). The thread building the new
+      screens builds that, and this box is settled with its PR.
 - [ ] **Stig 1 keeps its tool on items 2 to 4:** `Snúa við` and `Margfalda með 1, 2, 3` change the
       drawn equation and its ΔH until the answer is out. The item asks what the rule does, so the
       tool can show the answer's number on items 2 and 3. It did before too; say if it should
       wait until the answer is out, which would leave it for after the verdict only.
-- [ ] **Stig 1's first item has two options,** so it has no second try and a wrong pick prints the
-      answer at once, as the standard says. A third option would give it one.
-- [ ] **What left the menu:** the box `Hvað er lögmál Hess?` (its three sentences are on Stig 1's
+- [x] **Stig 1's first item has two options,** so it has no second try and a wrong pick prints the
+      answer at once, as the standard says (two options, one try: Siggi, 2026-12-23, decision
+      card).
+- [x] **What left the menu:** the box `Hvað er lögmál Hess?` (its three sentences are on Stig 1's
       teaching page) and the closing screen after the third level. Each level ends on its own
       result, and the menu says `N af 3 stigum lokið`.
-- [ ] **Varmamælingar' count is on its card,** as the best run, and does not count toward the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Varmamælingar' count is on its card,** as the best run, and does not count toward the
       three levels.
-- [ ] **Heat keeps its colours in the drawings** (red for heat given off, blue for heat taken up,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Heat keeps its colours in the drawings** (red for heat given off, blue for heat taken up,
       as the book draws them). Red and green left the options, the cards and the totals, where
       they read as wrong and right.
-- [ ] **Stig 2 has a new layout on a laptop.** The cards with `Athuga` under them on the left; the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2 has a new layout on a laptop.** The cards with `Athuga` under them on the left; the
       target, the staircase and the verdict on the right, in a column that follows the page. The
       staircase is lower there (177 px on a 1366 by 768 screen, up to 260 on a taller one), the
       running `Heildar-ΔH` is in its title row in place of a box of its own, and each step's ΔH
       is written beside its riser. Until now the target sat above both columns, and choosing a
       card pushed `Athuga` a screen down and the target off the top.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The shared buttons are Icelandic in every language.** This game keeps its language
       switcher, which changes Stig 3's titles, hints and explanations; `Athuga`, `Næsta`,
       `Reyna aftur`, `Vísbending` and the verdict stay Icelandic, as in Oxun og afoxun above.
@@ -3065,13 +3148,15 @@ formúlur, og cis og trans um tvítengi.`, and for Byggja sameindir `Úr nafni �
 
 **Lífræn nafnagift: rulings**
 
-- [ ] **Byggja sameindir has a card of its own** (`Æfing`), where it was the second of two modes
+- [x] **Byggja sameindir has a card of its own** (`Æfing`), where it was the second of two modes
       behind Stig 2, and Stig 2 is the fifteen molecules alone. A saved Stig 2 result out of 10
       was a Byggja run, so it moves to the new card once and Stig 2 then shows `Lokið` without a
       count. Byggja does not count toward the three levels.
-- [ ] **Stig 2 and Byggja sameindir open on a teaching page.** Both went straight to their first
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2 and Byggja sameindir open on a teaching page.** Both went straight to their first
       item. Stig 1's fourteen cards, one prefix at a time, are three pages (the ten prefixes as a
       table), and Stig 3's nine cards are three pages, four groups to a page.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The `Minnisblað` under Stig 1's questions is gone.** It listed the first six prefixes and
       the three endings, which is the answer to six of the ten questions outright. The tables are
       the level's first two pages. Stig 2 keeps `Nafnareglur`, Stig 3 `Virknihópar og
@@ -3079,38 +3164,53 @@ nafnhlutar` (each group's formula and the part of a name it gives) and Byggja it
       `Minnisblað` of prefixes, under the item and closed on a phone until opened: there the
       table is a tool and the question is reading a drawing, a formula or a name. Say if any of
       them should go as well.
-- [ ] **Stig 2 no longer says what family a molecule is.** The badge `Alkan`/`Alken`/`Alkýn`, the
+- [x] **Stig 2 no longer says what family a molecule is.** The badge `Alkan`/`Alken`/`Alkýn`, the
       card's colour by family and the legend under it gave the ending away before the question.
       The drawing and the formula are left.
-- [ ] **Byggja's card shows the name only.** The formula under it gave the number of carbons, and
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Byggja's card shows the name only.** The formula under it gave the number of carbons, and
       the chips `Auðvelt`/`Miðlungs`/`Erfitt` are gone.
-- [ ] **Second tries everywhere, and the answer stays where it was built.** Stig 1 and Stig 3 had
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Second tries everywhere, and the answer stays where it was built.** Stig 1 and Stig 3 had
       one try, graded on the tap; an option is now picked and checked with `Athuga`, and a wrong
       choice is cleared. In Stig 2 and Byggja the name or chain stays for the second try. Stig 2
       used to print the right name before `Reyna aftur`, so only a first try counted there; a
       right second try now counts, as in every game on the standard.
-- [ ] **Stig 2's first verdict names the parts that are wrong** (prefix, ending, number, side
+      Accepted in bulk 2026-12-24 (Siggi, decision card); the tries are as he ruled on 2026-12-23.
+- [x] **Stig 2's first verdict names the parts that are wrong** (prefix, ending, number, side
       group), never the count or the ending itself. With two parts wrong it gives both sentences.
       Say if it should say less (that the name is wrong, and nothing more).
+      Accepted in bulk 2026-12-24 (Siggi, decision card); it is also what his ruling of 2026-12-23
+      on first verdicts asks: what is wrong with the student's own answer, never the answer itself.
 - [ ] **Stig 2's hints state part of the answer** (each molecule's own, as before: the number of
-      carbons and the bond). A hint changes nothing in the count, as before (C3).
-- [ ] **A typed name is read by its parts, so more spellings are right than before:** `1-búten`
+      carbons and the bond). A hint changes nothing in the count, as before (C3). **Not yet held
+      to the rule of 2026-12-23** (a right answer after a hint that leaves no chemistry to do is
+      not counted): several of Stig 2's hints give the prefix and the ending outright
+      (`2 kolefni + eintengi = et + an`), and Byggja sameindir's give the chain to build
+      (`próp = 3 kolefni, an = eintengi`). To be built when the game is next changed, and listed
+      here until then.
+- [x] **A typed name is read by its parts, so more spellings are right than before:** `1-búten`
       beside `bút-1-en`, a space or a hyphen after `metýl`. Accents and capitals were already
       ignored. (Since C53 `bút-1-en` is the form the game writes, and `1-búten` the other one it
       reads.)
-- [ ] **What left the menu:** the box `Hvað er IUPAC nafnakerfið?` with its two cards (now Stig 1's
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **What left the menu:** the box `Hvað er IUPAC nafnakerfið?` with its two cards (now Stig 1's
       first page), the table of prefixes under the cards, and the screen `Þú hefur lokið öllum
 stigum!`. The menu shows `3 af 3 stigum lokið` and the reset.
-- [ ] **A teaching page's `Áfram` ignores a second press within 400 ms**, so a double tap turns
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A teaching page's `Áfram` ignores a second press within 400 ms**, so a double tap turns
       one page. No other game's teaching pages do this yet; say if they should.
-- [ ] **Colours.** The chain's double bond is sky and its triple bond purple (they were green and
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Colours.** The chain's double bond is sky and its triple bond purple (they were green and
       purple), Stig 2's parts are sky, grey and teal, and the functional-group cards have no
       colour of their own. Green and red are the verdict's alone.
-- [ ] **Stig 2's switch between the two ways to give a name (`Skipta í skrifa-ham`) stands under
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2's switch between the two ways to give a name (`Skipta í skrifa-ham`) stands under
       `Athuga`**, where it stood between the molecule and the parts. That is what lets the
       molecule, the parts and `Athuga` share one phone screen, so the row with `Athuga` is no
       longer pinned to the bottom of the screen, where it lay over the name's slots as a
       molecule opened. Say if the switch should be easier to find.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 **Lífræn nafnagift: hand checks**
 
@@ -3185,11 +3285,13 @@ only, which already agreed. Detail: the game's README, "How names are written". 
       `ketóna`), the stem `nón-` (`nónan`; the booklet `nonan`), `karbónýlhópur` (the booklet
       `karbonýl-`), the common names `asetón`, `metýlasetat` and `etýlasetat`, and the names of
       the groups the booklet leaves out (`metoxýetan`, `metýlamín`, `etanamíð`).
-- [ ] **Stig 2's name builder has its parts in the order of the name:** `bút-`, then the number,
+- [x] **Stig 2's name builder has its parts in the order of the name:** `bút-`, then the number,
       then `-en`. The number's part reads `-1-`, `-2-` or `-3-`; it read `1-`, `2-`, `3-` and
       stood first.
-- [ ] **The reason under a name lists its parts in the order they are written:**
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The reason under a name lists its parts in the order they are written:**
       `bút (4 kolefni) + staðsetningartala 2 + en (tvítengi).` The number came last.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **A name that opens a sentence takes a capital:** `Bút-2-en hefur 4 kolefni og tvítengi á
 stað 2.`, `Própan-1-ól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.`, `Bút-2-ýn hefur þrítengi,
 ekki tvítengi.` Stig 3's question `Hvaða formúlu hefur PRÓPAN-1-ÓL?` keeps the capitals

@@ -15,7 +15,19 @@ export interface KineticsChallenge {
   };
   orderItems?: { id: string; text: string; correctOrder: number }[];
   hints: TieredHints;
+  /**
+   * The tier the level shows, where it is not `method`. The level has one hint a question,
+   * and a hint may point the way but never state the answer (Siggi, 2026-12-23:
+   * docs/REVIEW-QUEUE.md C3, C35). On three questions `method` is the right option in other
+   * words, so they show the tier before it.
+   */
+  hintTier?: 'topic' | 'strategy';
   conceptExplanation: string;
+}
+
+/** The one hint the level shows for a question. */
+export function shownHint(challenge: KineticsChallenge): string {
+  return challenge.hints[challenge.hintTier ?? 'method'];
 }
 
 export const challenges: KineticsChallenge[] = [
@@ -178,6 +190,7 @@ export const challenges: KineticsChallenge[] = [
       solution:
         'Hvati býður upp á annan hvarfgang með lægri Ea, þannig hafa fleiri árekstrar nóga orku',
     },
+    hintTier: 'strategy',
     conceptExplanation:
       'Hvati lækkar Ea en breytir ekki ΔH eða jafnvægi. Hann hraðar bara leiðina að jafnvægi.',
   },
@@ -219,6 +232,7 @@ export const challenges: KineticsChallenge[] = [
       solution:
         'Járnduft hefur miklu meira yfirborð en kubbur, þannig fleiri árekstrar við O₂ = hraðari hvörf',
     },
+    hintTier: 'strategy',
     conceptExplanation:
       'Meira yfirborð = fleiri árekstrar = hraðari hvörf. Þess vegna eru litlar agnir hættulegri.',
   },
@@ -255,11 +269,14 @@ export const challenges: KineticsChallenge[] = [
     ],
     hints: {
       topic: 'Þetta snýst um árekstrakenningu',
-      strategy: 'Hugsaðu um bílárekstur - stefna og hraði skipta báðir máli',
+      // Until 2026-12-24 this tier named both things a collision needs, as `method` does.
+      strategy:
+        'Ekki leiða allir árekstrar til efnahvarfs. Hvað þarf árekstur að hafa til þess að hvarf verði?',
       method: 'Tveir þættir: orka ≥ Ea OG rétt stefna',
       solution:
         'Árekstur verður að hafa nógu mikla orku til að rjúfa tengi OG sameindir þurfa að snerta á réttum stað',
     },
+    hintTier: 'strategy',
     conceptExplanation:
       'Árekstrartíðni ákvarðar hversu oft sameindir mætast. En aðeins brot þeirra hefur nóga orku og rétta stefnu.',
   },

@@ -29,7 +29,6 @@ import {
   ANIMATED_GEOMETRIES,
   bondingDomainsPhrase,
   ELECTRON_GEOMETRY_NAME,
-  explanationLongEnough,
   GEOMETRIES_BY_DOMAINS,
   inSentence,
   lonePairsDative,
@@ -42,7 +41,7 @@ import { gradeBondAngle, parseAngles } from '../utils/bondAngles';
 import { angleSlip, countSlip, shapeSlip } from '../utils/slips';
 import { vseprToMolecule } from '../utils/vseprConverter';
 
-export { explanationLongEnough, MIN_EXPLANATION_LENGTH, wholeCount } from '../data/molecules';
+export { wholeCount } from '../data/molecules';
 
 interface Level2Props {
   /**
@@ -55,6 +54,13 @@ interface Level2Props {
 }
 
 export const LEVEL2_TITLE = 'Stig 2: Spá fyrir um lögun';
+
+/**
+ * Under the question of the written explanation. Nobody reads what is written, so the box may
+ * be left empty, and an example to compare with follows either way (Siggi, 2026-12-24).
+ */
+export const EXPLANATION_NOTE =
+  'Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu dæmi um útskýringu til samanburðar.';
 
 /** The steps of one molecule. The first three have an answer and are counted. */
 const STEPS = [
@@ -474,21 +480,43 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const renderStep = () => {
     if (explaining) {
+      // The box may be left empty (Siggi, 2026-12-24): nobody reads it, and the example
+      // follows either way. An empty box is not kept on screen beside the example.
+      const skipped = explaining === 'shown' && explanation.trim() === '';
+      const ask = (
+        <>
+          Útskýrðu af hverju sameindarlögun {molecule.formula} er{' '}
+          {inSentence(molecule.molecularGeometry)}:
+        </>
+      );
       return (
         <div className="space-y-4 phone:space-y-0 phone:flex phone:flex-col phone:gap-3">
-          <label htmlFor="vsepr-explanation" data-item-start className="block text-warm-700">
-            Útskýrðu af hverju sameindarlögun {molecule.formula} er{' '}
-            {inSentence(molecule.molecularGeometry)}:
-          </label>
-          <textarea
-            id="vsepr-explanation"
-            value={explanation}
-            onChange={(e) => setExplanation(e.target.value)}
-            disabled={explaining === 'shown'}
-            placeholder="Skrifaðu útskýringu..."
-            rows={4}
-            className="w-full p-3 border-2 border-warm-300 rounded-xl resize-none disabled:bg-warm-100"
-          />
+          {skipped ? (
+            <p data-item-start className="text-warm-700">
+              {ask}
+            </p>
+          ) : (
+            <>
+              <label htmlFor="vsepr-explanation" data-item-start className="block text-warm-700">
+                {ask}
+              </label>
+              {explaining === 'write' && (
+                <p id="vsepr-explanation-note" className="text-sm text-warm-600">
+                  {EXPLANATION_NOTE}
+                </p>
+              )}
+              <textarea
+                id="vsepr-explanation"
+                value={explanation}
+                onChange={(e) => setExplanation(e.target.value)}
+                disabled={explaining === 'shown'}
+                aria-describedby={explaining === 'write' ? 'vsepr-explanation-note' : undefined}
+                placeholder="Skrifaðu útskýringu..."
+                rows={4}
+                className="w-full p-3 border-2 border-warm-300 rounded-xl resize-none disabled:bg-warm-100"
+              />
+            </>
+          )}
           {explaining === 'shown' && (
             <div
               ref={exampleRef}
@@ -676,11 +704,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
             {explaining === 'write' && (
               <div className="flex">
-                <ActionButton
-                  onClick={() => setExplaining('shown')}
-                  disabled={!explanationLongEnough(explanation)}
-                  buttonRef={onwardRef}
-                >
+                <ActionButton onClick={() => setExplaining('shown')} buttonRef={onwardRef}>
                   Áfram
                 </ActionButton>
               </div>

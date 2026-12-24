@@ -286,10 +286,3 @@ export function wholeCount(text: string): number {
   const value = Number(text.trim());
   return text.trim() !== '' && Number.isInteger(value) ? value : NaN;
 }
-
-/** The explanation step accepts any answer of at least this many characters. */
-export const MIN_EXPLANATION_LENGTH = 10;
-
-export function explanationLongEnough(text: string): boolean {
-  return text.trim().length >= MIN_EXPLANATION_LENGTH;
-}
