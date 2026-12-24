@@ -51,11 +51,15 @@ Four entries say so today: `flatt`, `mjög stórt`, `engin` and `án hjóla`.
 
 ## Who has looked at them
 
-- **14 are approved** (Siggi, November 2026).
-- **The other 147 were fetched on 2026-12-24 and each was looked at by Claude beside its word.**
-  About 55 of ARASAAC's first matches were replaced: some showed another thing (a plum for
-  `villt dýr`, a saltworks for `í vinnunni`), some a better one was found for. That is a first
-  pass and not an approval. Siggi approves them on a review sheet (`docs/REVIEW-QUEUE.md` C10).
+- **156 of the 161 are approved** (Siggi): 14 in November 2026, and 142 on 2026-12-24, when he
+  went through a review sheet of every word beside its picture and marked five.
+- **The five he marked were replaced the same day and wait for his look** (`docs/REVIEW-QUEUE.md`
+  C10): `rautt`, `grænt`, `hvítt` and `blátt` showed a splash of paint and now show a thing of
+  that colour, as November's colours do (a rose, grass, a snowball, a wave), and `úti` showed a
+  ball beside a square and now shows two people walking outside.
+- The 147 had been fetched on 2026-12-24 and looked at by Claude first, who replaced about 55 of
+  ARASAAC's first matches: some showed another thing (a plum for `villt dýr`, a saltworks for
+  `í vinnunni`), some a better one was found for.
 - Pictures that stand for an idea need the closest look: `hátt` and `lágt` (a volume control),
   `ekkert` (a muted loudspeaker), `beiskt`, `súrt`, `góð` and `vond` (a face), `á kvöldin`,
   `eftir skóla` (an exit), `í frímínútum`, `til að líta vel út`.

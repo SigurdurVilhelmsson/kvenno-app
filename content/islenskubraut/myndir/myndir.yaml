@@ -14,9 +14,10 @@
 #   none:     true where a person has looked and ARASAAC has no picture that fits. The chip
 #             shows its word alone, and `--fetch` does not search for it again.
 #
-# All 151 pictures without `approved` were looked at beside their word by Claude on 2026-12-24;
-# about 55 of ARASAAC's first matches were replaced (a plum for `villt dýr`, a saltworks for
-# `í vinnunni`). A person's approval is still what `approved` records.
+# Siggi went through every picture beside its word on 2026-12-24 and marked five, which were
+# replaced the same day and wait for his look: `rautt`, `grænt`, `hvítt` and `blátt` (a thing of
+# that colour, as the November ones are, where a splash of paint stood) and `úti` (people
+# outside, where a ball beside a square stood). The other 156 are approved.
 #
 # `words` holds one entry per chip, whatever card it is on. `categories` overrides it for a
 # card where the same chip means something else: on Staðir, `hátt` is a tall building, not a
@@ -24,201 +25,201 @@
 
 words:
   # Dýr
-  gæludýr: { search: pet, id: 25654 }
-  villt dýr: { search: wild, id: 7237 }
-  húsdýr: { search: livestock, id: 25640 }
-  feldur: { search: hair, id: 24256 }
-  fjaðrir: { search: feather, id: 5545 }
-  hreistur: { search: fish scales, id: 5456 }
-  hali: { search: tail, id: 5967 }
-  flýgur: { search: fly, id: 6246 }
-  hleypur: { search: run, id: 6465 }
-  á bæ: { search: farm, id: 3337 }
+  gæludýr: { search: pet, id: 25654, approved: true }
+  villt dýr: { search: wild, id: 7237, approved: true }
+  húsdýr: { search: livestock, id: 25640, approved: true }
+  feldur: { search: hair, id: 24256, approved: true }
+  fjaðrir: { search: feather, id: 5545, approved: true }
+  hreistur: { search: fish scales, id: 5456, approved: true }
+  hali: { search: tail, id: 5967, approved: true }
+  flýgur: { search: fly, id: 6246, approved: true }
+  hleypur: { search: run, id: 6465, approved: true }
+  á bæ: { search: farm, id: 3337, approved: true }
 
   # Hljóð (Dýr, Farartæki)
-  hátt: { search: turn up the volume, id: 38216 }
-  lágt: { search: turn down the volume, id: 38215 }
-  ekkert: { search: mute, id: 38214 }
+  hátt: { search: turn up the volume, id: 38216, approved: true }
+  lágt: { search: turn down the volume, id: 38215, approved: true }
+  ekkert: { search: mute, id: 38214, approved: true }
 
   # Áferð og form
-  mjúkt: { search: soft, id: 4578 }
-  hart: { search: hard, id: 4637 }
-  kringlótt: { search: circle, id: 4603 }
-  ferkantað: { search: square, id: 4616 }
-  ílangt: { search: long, id: 26162 }
+  mjúkt: { search: soft, id: 4578, approved: true }
+  hart: { search: hard, id: 4637, approved: true }
+  kringlótt: { search: circle, id: 4603, approved: true }
+  ferkantað: { search: square, id: 4616, approved: true }
+  ílangt: { search: long, id: 26162, approved: true }
   flatt: { search: flat, none: true }
 
   # Stærð
-  lítið: { search: small, id: 4716 }
-  meðalstórt: { search: medium, id: 4693 }
-  stórt: { search: big, id: 4658 }
+  lítið: { search: small, id: 4716, approved: true }
+  meðalstórt: { search: medium, id: 4693, approved: true }
+  stórt: { search: big, id: 4658, approved: true }
   mjög stórt: { search: huge, none: true }
 
   # Litir
-  rautt: { search: red, id: 2808 }
-  grænt: { search: green, id: 4887 }
+  rautt: { search: rose, id: 3151 }
+  grænt: { search: grass, id: 3113 }
   gult: { search: yellow, id: 38269, approved: true }
   bleikt: { search: pink, id: 37584, approved: true }
   brúnt: { search: brown, id: 5076, approved: true }
   appelsínugult: { search: orange colour, id: 2624, approved: true }
-  hvítt: { search: white, id: 8043 }
-  blátt: { search: blue, id: 4869 }
-  svart: { search: black, id: 2886 }
+  hvítt: { search: snow ball, id: 24891 }
+  blátt: { search: wave, id: 4706 }
+  svart: { search: black, id: 2886, approved: true }
 
   # Matur og drykkur
-  ávöxtur: { search: fruit, id: 28339 }
-  grænmeti: { search: vegetables, id: 29131 }
-  kjöt: { search: meat, id: 2316 }
-  kjúklingur: { search: chicken, id: 4952 }
-  egg: { search: egg, id: 2427 }
-  hrísgrjón: { search: rice, id: 39387 }
-  drykkur: { search: drink, id: 4575 }
-  sætt: { search: sweet, id: 32440 }
-  salt: { search: salty, id: 32524 }
-  súrt: { search: acid, id: 37833 }
-  beiskt: { search: bitter, id: 37832 }
-  til að borða: { search: eat, id: 6456 }
-  til að drekka: { search: drink, id: 6061 }
-  í búð: { search: shop, id: 35695 }
-  á veitingastað: { search: restaurant, id: 32408 }
+  ávöxtur: { search: fruit, id: 28339, approved: true }
+  grænmeti: { search: vegetables, id: 29131, approved: true }
+  kjöt: { search: meat, id: 2316, approved: true }
+  kjúklingur: { search: chicken, id: 4952, approved: true }
+  egg: { search: egg, id: 2427, approved: true }
+  hrísgrjón: { search: rice, id: 39387, approved: true }
+  drykkur: { search: drink, id: 4575, approved: true }
+  sætt: { search: sweet, id: 32440, approved: true }
+  salt: { search: salty, id: 32524, approved: true }
+  súrt: { search: acid, id: 37833, approved: true }
+  beiskt: { search: bitter, id: 37832, approved: true }
+  til að borða: { search: eat, id: 6456, approved: true }
+  til að drekka: { search: drink, id: 6061, approved: true }
+  í búð: { search: shop, id: 35695, approved: true }
+  á veitingastað: { search: restaurant, id: 32408, approved: true }
 
-  í morgunmat: { search: breakfast, id: 4626 }
-  í hádegismat: { search: lunch, id: 4611 }
-  í kvöldmat: { search: dinner, id: 4592 }
-  sem millimál: { search: snack, id: 28205 }
+  í morgunmat: { search: breakfast, id: 4626, approved: true }
+  í hádegismat: { search: lunch, id: 4611, approved: true }
+  í kvöldmat: { search: dinner, id: 4592, approved: true }
+  sem millimál: { search: snack, id: 28205, approved: true }
 
   # Lykt (Matur, Staðir): góð lykt, vond lykt, engin lykt
-  góð: { search: good smell, id: 6574 }
-  vond: { search: stink, id: 31073 }
+  góð: { search: good smell, id: 6574, approved: true }
+  vond: { search: stink, id: 31073, approved: true }
   engin: { search: no smell, none: true }
 
   # Farartæki
-  bíll: { search: car, id: 2339 }
-  rúta: { search: bus, id: 2262 }
-  strætó: { search: urban bus, id: 2263 }
-  hjól: { search: bicycle, id: 6935 }
-  flugvél: { search: airplane, id: 6924 }
-  skip: { search: ship, id: 21573 }
-  með hjólum: { search: wheel, id: 6209 }
+  bíll: { search: car, id: 2339, approved: true }
+  rúta: { search: bus, id: 2262, approved: true }
+  strætó: { search: urban bus, id: 2263, approved: true }
+  hjól: { search: bicycle, id: 6935, approved: true }
+  flugvél: { search: airplane, id: 6924, approved: true }
+  skip: { search: ship, id: 21573, approved: true }
+  með hjólum: { search: wheel, id: 6209, approved: true }
   án hjóla: { search: without wheels, none: true }
-  til að ferðast: { search: travel, id: 28173 }
-  til að flytja: { search: transport, id: 10351 }
-  á götunni: { search: street, id: 2299 }
-  á sjónum: { search: sea, id: 2925 }
-  í loftinu: { search: sky, id: 38270 }
+  til að ferðast: { search: travel, id: 28173, approved: true }
+  til að flytja: { search: transport, id: 10351, approved: true }
+  á götunni: { search: street, id: 2299, approved: true }
+  á sjónum: { search: sea, id: 2925, approved: true }
+  í loftinu: { search: sky, id: 38270, approved: true }
 
   # Efni
-  úr málmi: { search: metal, id: 6148 }
-  úr plasti: { search: plastic, id: 10288 }
-  úr tré: { search: wood, id: 6143 }
-  úr steini: { search: stone, id: 6594 }
-  úr ull: { search: wool, id: 2948 }
-  úr bómull: { search: cotton, id: 2985 }
-  úr leðri: { search: leather, id: 5979 }
+  úr málmi: { search: metal, id: 6148, approved: true }
+  úr plasti: { search: plastic, id: 10288, approved: true }
+  úr tré: { search: wood, id: 6143, approved: true }
+  úr steini: { search: stone, id: 6594, approved: true }
+  úr ull: { search: wool, id: 2948, approved: true }
+  úr bómull: { search: cotton, id: 2985, approved: true }
+  úr leðri: { search: leather, id: 5979, approved: true }
 
   # Manneskja
-  barn: { search: child, id: 7176, skin: mulatto, hair: darkBrown }
-  fullorðin/fullorðinn: { search: adult, id: 6886, skin: aztec, hair: black }
-  gömul/gamall: { search: old, id: 21008, skin: black, hair: gray }
-  há/hár: { search: tall, id: 25782 }
-  lág/lágur: { search: short, id: 25839 }
-  ung/ungur: { search: young, id: 26146 }
-  vinnur: { search: work, id: 6624 }
-  lærir: { search: study, id: 6495 }
-  leikur sér: { search: play, id: 23392 }
-  í vinnunni: { search: office, id: 36089 }
-  í skólanum: { search: school, id: 32446 }
+  barn: { search: child, id: 7176, skin: mulatto, hair: darkBrown, approved: true }
+  fullorðin/fullorðinn: { search: adult, id: 6886, skin: aztec, hair: black, approved: true }
+  gömul/gamall: { search: old, id: 21008, skin: black, hair: gray, approved: true }
+  há/hár: { search: tall, id: 25782, approved: true }
+  lág/lágur: { search: short, id: 25839, approved: true }
+  ung/ungur: { search: young, id: 26146, approved: true }
+  vinnur: { search: work, id: 6624, approved: true }
+  lærir: { search: study, id: 6495, approved: true }
+  leikur sér: { search: play, id: 23392, approved: true }
+  í vinnunni: { search: office, id: 36089, approved: true }
+  í skólanum: { search: school, id: 32446, approved: true }
   # Starf/hlutverk (the sentence builder's Manneskja list)
-  leikari: { search: actor, id: 4554 }
-  íþróttamaður: { search: athlete, id: 3179, skin: mulatto, hair: black }
-  söngvari: { search: singer, id: 4585 }
-  stjórnmálamaður: { search: politician, id: 11346, skin: aztec, hair: black }
-  nemandi: { search: student, id: 5899, skin: aztec, hair: darkBrown }
-  kennari: { search: teacher, id: 2456, skin: mulatto, hair: darkBrown }
-  læknir: { search: doctor, id: 8263, skin: black, hair: black }
-  hjúkrunarfræðingur: { search: nurse, id: 9196 }
-  lögreglumaður: { search: police officer, id: 11345 }
-  kokkur: { search: cook, id: 3235, skin: mulatto, hair: black }
-  bílstjóri: { search: driver, id: 3019, skin: aztec, hair: black }
-  listamaður: { search: artist, id: 2834, skin: black, hair: black }
+  leikari: { search: actor, id: 4554, approved: true }
+  íþróttamaður: { search: athlete, id: 3179, skin: mulatto, hair: black, approved: true }
+  söngvari: { search: singer, id: 4585, approved: true }
+  stjórnmálamaður: { search: politician, id: 11346, skin: aztec, hair: black, approved: true }
+  nemandi: { search: student, id: 5899, skin: aztec, hair: darkBrown, approved: true }
+  kennari: { search: teacher, id: 2456, skin: mulatto, hair: darkBrown, approved: true }
+  læknir: { search: doctor, id: 8263, skin: black, hair: black, approved: true }
+  hjúkrunarfræðingur: { search: nurse, id: 9196, approved: true }
+  lögreglumaður: { search: police officer, id: 11345, approved: true }
+  kokkur: { search: cook, id: 3235, skin: mulatto, hair: black, approved: true }
+  bílstjóri: { search: driver, id: 3019, skin: aztec, hair: black, approved: true }
+  listamaður: { search: artist, id: 2834, skin: black, hair: black, approved: true }
 
   # Staðir og byggingar
-  hús: { search: house, id: 6964 }
-  skóli: { search: school, id: 32446 }
-  búð: { search: shop, id: 35695 }
-  sundlaug: { search: swimming pool, id: 30516 }
+  hús: { search: house, id: 6964, approved: true }
+  skóli: { search: school, id: 32446, approved: true }
+  búð: { search: shop, id: 35695, approved: true }
+  sundlaug: { search: swimming pool, id: 30516, approved: true }
   # Hvað gerir maður þar
-  býr: { search: live, id: 11605 }
-  borðar: { search: eat, id: 6456 }
-  verslar: { search: go shopping, id: 8986 }
-  syndir: { search: swim, id: 6568 }
-  sefur: { search: sleep, id: 6479 }
-  í bænum: { search: town, id: 2823 }
-  úti á landi: { search: countryside, id: 2683 }
-  við sjóinn: { search: beach, id: 30518 }
+  býr: { search: live, id: 11605, approved: true }
+  borðar: { search: eat, id: 6456, approved: true }
+  verslar: { search: go shopping, id: 8986, approved: true }
+  syndir: { search: swim, id: 6568, approved: true }
+  sefur: { search: sleep, id: 6479, approved: true }
+  í bænum: { search: town, id: 2823, approved: true }
+  úti á landi: { search: countryside, id: 2683, approved: true }
+  við sjóinn: { search: beach, id: 30518, approved: true }
 
   # Föt og klæðnaður
-  bolur: { search: t-shirt, id: 2309 }
-  buxur: { search: trousers, id: 2565 }
-  jakki: { search: jacket, id: 2319 }
-  skór: { search: shoes, id: 24801 }
+  bolur: { search: t-shirt, id: 2309, approved: true }
+  buxur: { search: trousers, id: 2565, approved: true }
+  jakki: { search: jacket, id: 2319, approved: true }
+  skór: { search: shoes, id: 24801, approved: true }
   peysa: { search: sweater, id: 2436, approved: true }
   skyrta: { search: shirt, id: 13640, approved: true }
   pils: { search: skirt, id: 2391, approved: true }
-  kjóll: { search: dress, id: 2613 }
+  kjóll: { search: dress, id: 2613, approved: true }
   úlpa: { search: winter coat, id: 27978, approved: true }
   sokkar: { search: socks, id: 2298, approved: true }
   húfa: { search: knitted hat, id: 39395, approved: true }
-  slæða: { search: hijab, id: 39905 }
-  til að hlýja sér: { search: warm, id: 8521 }
-  til að verja sig: { search: protect, id: 6192 }
-  til að líta vel út: { search: handsome, id: 26114 }
+  slæða: { search: hijab, id: 39905, approved: true }
+  til að hlýja sér: { search: warm, id: 8521, approved: true }
+  til að verja sig: { search: protect, id: 6192, approved: true }
+  til að líta vel út: { search: handsome, id: 26114, approved: true }
 
   # Hver, hvar og hvenær (every card)
-  allir: { search: everybody, id: 36081 }
-  börn: { search: children, id: 31462, skin: mulatto, hair: darkBrown }
-  fullorðnir: { search: adults, id: 6887 }
-  til að leika sér: { search: play, id: 23392 }
-  heima: { search: home, id: 6964 }
-  úti: { search: outside, id: 5475 }
-  inni: { search: inside, id: 5439 }
-  á morgnana: { search: morning, id: 25704 }
-  á daginn: { search: day, id: 7022 }
-  á kvöldin: { search: afternoon, id: 7268 }
-  alltaf: { search: always, id: 17322 }
+  allir: { search: everybody, id: 36081, approved: true }
+  börn: { search: children, id: 31462, skin: mulatto, hair: darkBrown, approved: true }
+  fullorðnir: { search: adults, id: 6887, approved: true }
+  til að leika sér: { search: play, id: 23392, approved: true }
+  heima: { search: home, id: 6964, approved: true }
+  úti: { search: walk in the countryside, id: 38286 }
+  inni: { search: inside, id: 5439, approved: true }
+  á morgnana: { search: morning, id: 25704, approved: true }
+  á daginn: { search: day, id: 7022, approved: true }
+  á kvöldin: { search: afternoon, id: 7268, approved: true }
+  alltaf: { search: always, id: 17322, approved: true }
   á veturna: { search: winter, id: 35583, approved: true }
   á sumrin: { search: summer holiday, id: 2826, approved: true }
   um helgar: { search: free time, id: 11653, approved: true }
   á virkum dögum: { search: weekday calendar, id: 6624, approved: true }
 
   # Skólinn (draft category, REVIEW-QUEUE C19)
-  bók: { search: book, id: 25191 }
-  penni: { search: pen, id: 2282 }
-  blýantur: { search: pencil, id: 2440 }
-  tölva: { search: computer, id: 7190 }
-  íslenska: { search: Iceland, id: 21942 }
-  stærðfræði: { search: mathematics, id: 32554 }
-  enska: { search: English, id: 32705 }
-  íþróttir: { search: physical education, id: 10258 }
-  lestu: { search: read, id: 7141 }
-  skrifaðu: { search: write, id: 2380 }
-  hlustaðu: { search: listen, id: 6572 }
-  svaraðu: { search: answer, id: 9031 }
-  lesum: { search: read, id: 7141 }
-  skrifum: { search: write, id: 2380 }
-  hlustum: { search: listen, id: 6572 }
-  tölum: { search: talk, id: 6517 }
-  reiknum: { search: calculate, id: 8518 }
-  vinur: { search: friend, id: 25790 }
-  túlkur: { search: translate, id: 39433 }
-  í skólastofunni: { search: classroom, id: 9815 }
-  á bókasafninu: { search: library, id: 6063 }
-  í íþróttasalnum: { search: sports centre, id: 6186 }
-  í frímínútum: { search: playtime, id: 27339 }
-  eftir skóla: { search: exit, id: 26411 }
+  bók: { search: book, id: 25191, approved: true }
+  penni: { search: pen, id: 2282, approved: true }
+  blýantur: { search: pencil, id: 2440, approved: true }
+  tölva: { search: computer, id: 7190, approved: true }
+  íslenska: { search: Iceland, id: 21942, approved: true }
+  stærðfræði: { search: mathematics, id: 32554, approved: true }
+  enska: { search: English, id: 32705, approved: true }
+  íþróttir: { search: physical education, id: 10258, approved: true }
+  lestu: { search: read, id: 7141, approved: true }
+  skrifaðu: { search: write, id: 2380, approved: true }
+  hlustaðu: { search: listen, id: 6572, approved: true }
+  svaraðu: { search: answer, id: 9031, approved: true }
+  lesum: { search: read, id: 7141, approved: true }
+  skrifum: { search: write, id: 2380, approved: true }
+  hlustum: { search: listen, id: 6572, approved: true }
+  tölum: { search: talk, id: 6517, approved: true }
+  reiknum: { search: calculate, id: 8518, approved: true }
+  vinur: { search: friend, id: 25790, approved: true }
+  túlkur: { search: translate, id: 39433, approved: true }
+  í skólastofunni: { search: classroom, id: 9815, approved: true }
+  á bókasafninu: { search: library, id: 6063, approved: true }
+  í íþróttasalnum: { search: sports centre, id: 6186, approved: true }
+  í frímínútum: { search: playtime, id: 27339, approved: true }
+  eftir skóla: { search: exit, id: 26411, approved: true }
 
 categories:
   stadir:
     # On Staðir these describe a building's height, not a sound.
-    hátt: { search: tall, id: 39778 }
-    lágt: { search: short, id: 39777 }
+    hátt: { search: tall, id: 39778, approved: true }
+    lágt: { search: short, id: 39777, approved: true }

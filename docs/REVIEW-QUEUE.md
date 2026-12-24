@@ -500,14 +500,19 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
 - [x] **Fetch the pictures.** Done 2026-12-24 (PR 279), on Siggi's ruling the same day (C57):
       fetch, show, print once approved. 161 of the 165 A1 words have a picture; 14 were approved
       in November.
-- [ ] **Approve each pairing (Siggi).** Claude looked at all 165 words beside their pictures on
-      2026-12-24 and replaced about 55 of ARASAAC's first matches, which is a first pass and not
-      an approval. While the drafts are live every chosen picture shows on the site. Siggi marks
-      the wrong ones on a review sheet, and the rest are then set `approved: true`. Pictures that
-      stand for an idea need the closest look: `hátt` and `lágt` on Dýr (a volume control),
-      `ekkert` (a muted loudspeaker), `beiskt`, `súrt`, `góð` and `vond` (a face), `á kvöldin`,
-      `eftir skóla` (an exit), `í frímínútum`, `til að gæta`, `til að klappa`,
-      `til að líta vel út`, `gróft`.
+- [x] **Approve each pairing (Siggi).** Done 2026-12-24 (PR 279): Siggi went through a review
+      sheet of all 165 words beside their pictures, after Claude's first pass, and marked five.
+      The other 142 are set `approved: true`, so 156 of 161 are approved, every category passes
+      the half rule, and the printed A1 cards, the A1 word lists and the picture cards print
+      them.
+- [ ] **The five he marked have a new picture that he has not seen.** `rautt`, `grænt`, `hvítt`
+      and `blátt` showed a splash of paint; he asked for red roses, green grass, snow and blue
+      water, and they now show a rose (3151), grass (3113), a snowball (24891) and a wave
+      (4706). `úti` showed a ball beside a square, and he asked for a house in place of the
+      square; ARASAAC has no such picture, so it shows two people walking outside under the sun
+      (38286). The five show on the site and print as bare words until he approves them.
+      `svart` is still a splash of black paint and `inni` a ball inside a square; he left both
+      unmarked.
 - [ ] **Four words have no picture:** `flatt`, `mjög stórt`, `engin` and `án hjóla`. Nothing
       ARASAAC has shows them; each entry says `none: true`. Say if a picture should be drawn for
       one, or the word left as text.
@@ -522,9 +527,8 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       cards, which then carry CC BY-NC-SA and ARASAAC's credit: free for the school, not for
       sale, shared on the same terms. **Built 2026-12-24 (PR 279):** the A1 card's question page
       prints each approved picture above its word (beside it in a coloured box), as large as
-      the card's three pages allow, with the credit above the footer. Until the pairings above
-      are approved a card prints only November's fourteen, so some answers have a picture and
-      their neighbours none.
+      the card's three pages allow, with the credit above the footer. Since the pairings above
+      were approved the same day, a card prints every picture but the five that wait for a look.
 - [x] **Pictures on the word lists** (ruled and built 2026-12-24, C57): the A1 list prints each
       word's approved picture before the word, once at least half of the category's A1 words
       have one, and a long list then takes two pages. Picture cards to cut out came with it.
@@ -1199,8 +1203,9 @@ below.
 - [ ] **The sentence builder has six new subjects** (`strætó`, `kjóll`, `slæða`, `kjúklingur`,
       `egg`, `hrísgrjón`) and two new jobs. `hrísgrjón` is a plural, so the builder writes
       `Þetta eru hrísgrjón.` and `Þau eru sölt.` Read them in `pnpm islenskubraut:smidur`, with C9.
-- [ ] **Nine new A1 chips have a picture search word only** (with C10). `slæða` searches ARASAAC
-      for `hijab`, the one picture of a headscarf it has; `strætó` searches `urban bus`.
+- [x] **Nine new A1 chips had a picture search word only** (with C10). Fetched and approved
+      with the rest on 2026-12-24. `slæða` shows a hijab, the one picture of a headscarf ARASAAC
+      has; `strætó` shows a city bus.
 - [x] **Thirteen new texts have no recording**, so no play button (with C15). Made 2026-12-24.
 - [ ] **Ten Polish glosses were machine-drafted** for the new chips (with C18).
 - [x] **The card page played every recording once `DROG_BIRT` was off** (found and fixed
@@ -1326,12 +1331,11 @@ below.
         has a picture, twelve to a page, the picture above a dotted line and the word. The card
         page links them at A1 as "Myndaspjöld (PDF)". The review page does not list them: they
         hold no word that is not on the card, and their pictures are approved in C10.
-  - [ ] **Neither prints a picture yet.** Paper prints approved pictures only, and a sheet with
-        a few pictures among bare words reads as unfinished, so a category's two sheets wait
-        until at least half of its A1 words have an approved picture (Claude's rule, say if it
-        should be another). Fourteen of 161 are approved, so no category is there. Once the
-        pictures in C10 are approved both follow with no further work. Siggi has a sample of
-        both with every chosen picture.
+  - [x] **Both print pictures since 2026-12-24,** when Siggi approved 156 of the 161 (C10).
+        Paper prints approved pictures only, and a sheet with a few pictures among bare words
+        reads as unfinished, so a category's two sheets wait until at least half of its A1
+        words have an approved picture. All seven categories are there.
+  - [ ] **The half rule is Claude's**, told to Siggi on 2026-12-24: say if it should be another.
   - [ ] **Two lines of Icelandic on the picture cards, drafted by Claude:** the title
         `Myndaspjöld`, which is also the button `Myndaspjöld (PDF)`, and the instruction below.
         `Klipptu spjöldin út. Klipptu orðið frá myndinni við punktalínuna og paraðu saman mynd og orð.`

@@ -233,7 +233,7 @@ dist/
         spjold/ordalisti-*.pdf         # The 21 word lists beside them, one page each (an A1 list
                                        #   with pictures: one or two)
         spjold/myndaspjold-*-A1.pdf    # Picture cards to cut out, for a category whose A1 pictures
-                                       #   are approved (none yet)
+                                       #   are approved (all seven since 2026-12-24)
         spjold/giskaleikur-*.pdf       # The 21 guessing games, two pages each
         spjold/texti-*.pdf             # The 21 talk-to-write sheets, one page each
         spjold/egget-*.pdf             # The 21 can-do sheets: student strips, class checklist
@@ -797,7 +797,8 @@ draft switch off, through the generated `apps/islenskubraut/src/data/myndir.ts`,
 showing one carries ARASAAC's credit. **The build fails** on a chip with no entry, an entry for no
 chip, or an approved picture with no file — adding an A1 chip means adding its entry. **All 165
 entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, print once approved):
-161 have a picture, 14 of them approved, and four say `none: true`, a person's finding that no
+161 have a picture, 156 of them approved (Siggi went through them the same day and marked five,
+which were replaced and wait for his look), and four say `none: true`, a person's finding that no
 pictogram shows the word, which `--fetch` leaves alone. **An entry may name `skin` and `hair`**, and
 ARASAAC then draws that person; the file's name carries the choice
 (`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
@@ -847,9 +848,9 @@ C57).** Paper prints approved pictures only, and a sheet with a picture here and
 unfinished. So `sheetHasPictures` (generated into both `types.ts` copies by `renderTypes()`) says
 a category's A1 sheets print pictures only once **at least half of the answers on its A1 card
 have an approved one**; `sheetPictures` in `server/src/lib/islenskubraut-pdf.tsx` is that rule for
-the renderer. No category passes yet, so nothing prints differently until the pictures in C10 are
-approved, and then both follow with no further change. The A1 word list then prints each word's
-picture before the word, with ARASAAC's credit. A list that would need pictures under 16 pt on
+the renderer. All seven categories pass since Siggi approved the pictures on 2026-12-24 (C10);
+a new category prints neither until its own pictures are approved. The A1 word list prints each
+word's picture before the word, with ARASAAC's credit. A list that would need pictures under 16 pt on
 one page runs onto a second, the back of the same sheet, at 24 pt, so the build allows such a
 list two pages and every other list one. `myndaspjold-<flokkur>-A1.pdf`
 (`createMyndaspjoldDocument`) is a card per A1 word that has a picture, twelve to a page: the
