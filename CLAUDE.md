@@ -579,7 +579,8 @@ keeps.
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
 solutions, and the two titration chains only at `?sett=titrun`, the address a third-year game
-links to (titration is third-year material; Siggi, 2026-12-22). No set is counted, so each ends
+links to (titration is third-year material; Siggi, 2026-12-22). That set's `Til baka` leads back
+to pH Títrun, the one game that links to it (2026-12-24). No set is counted, so each ends
 `Lokið` and the guard lists the game under `NOTHING_COUNTED`. Its README has the table.
 
 ### Adding a new game

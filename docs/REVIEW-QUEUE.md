@@ -4793,11 +4793,19 @@ items and one prediction. Claude drafted every word.
       line above takes as right. `0,12` and `0,15` are wrong, and nothing is widened in the other
       groups. Say if only the table's 0,14 g should be right.
       **Stands as built (Siggi, 2026-12-24, decision card "Accept both parts"; PR 290).**
-- [ ] **A student who rounds the amount used to two figures before subtracting** gets 0,0007 mól
-      in group 3 (0,0147 − 0,014), which is marked wrong with the general hint. Left as it is;
-      say if that answer should be asked for again without a try.
+- [x] **A student who rounds the amount used to two figures before subtracting** gets 0,0007 mól
+      in group 3 (0,0147 − 0,014), which was marked wrong with the general hint.
       **Ruled 2026-12-24 (Siggi, decision card "Make all eleven"): `0,0007 mól` is to be asked for
-      again, with no try used and a line that names the early rounding. To be built in its own PR.**
+      again, with no try used and a line that names the early rounding. Built 2026-12-24
+      (PR 300).**
+- [ ] **How far the early-rounding rule reaches (2026-12-24).** The ruling named group 3's 0,0007.
+      It is built for every group and for either term: an amount left that equals the difference
+      with the start, the amount used or both rounded to two figures first is asked for again.
+      Beside 0,0007 that is 0,0011 and 0,0010 in group 3, 0,0112 in group 2, 0,0070 in group 4
+      and 0,0170 in group 5. In groups 1 and 6 such an answer is within the tolerance and counts
+      as right, as before. The line names the rounding and no number. A student who cannot get
+      past it can still type a plainly wrong number, which uses a try. Say if only group 3's
+      0,0007 should be treated so.
 - [x] **What the hydrate changes on the table.** The column is still headed CuCl₂, with a line
       under the Mæliblað saying that its mass and molar mass are the hydrate's. A salt left over
       is weighed as the hydrate (`CuCl₂·2H₂O í lokin`). The masses at the end no longer add up
@@ -4898,6 +4906,8 @@ items and one prediction. Claude drafted every word.
 - [ ] **The lines that ask again:**
       `Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 0,025.` and
       `Þetta er of gróft námundað til að meta það. Skráðu mólfjöldann með þremur markverðum stöfum.`
+- [ ] **The line for an amount rounded before the subtraction (2026-12-24):**
+      `Hér var námundað áður en dregið var frá, og þá skekkist svarið. Dragðu frá með tölunum eins og mæliblaðið sýnir þær, með þremur markverðum stöfum.`
 - [ ] **The reasons under the limiting-reactant options**, such as
       `Deildu mólfjölda hvors hvarfefnis með stuðli þess í jöfnunni og berðu saman.`
 - [ ] **The prediction:** `Hvernig lítur glasið út ef hvarfið gengur til enda?`, its four options,
@@ -4960,6 +4970,16 @@ as before: each set ends `Lokið`. Claude drafted every new word.
       concept). The two problems open only at `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`,
       which pH Títrun will link to when it is reworked. Until then nothing links to them.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
+- [x] **The titration set leads back to pH Títrun (2026-12-24).** Ruled by Siggi on the decision
+      card "Make all eleven": the set gets a way back to pH Títrun, since it is reached only from
+      there. Built 2026-12-24 (PR 300): on that set `Til baka`, Escape at the board and the
+      result's `Til baka í valmynd` open pH Títrun's menu, where the link to the set stands under
+      the Stig 3 card. No new words. This is the second half of the box "A link to
+      Einingakeðjan's titration chains" in C33.
+- [ ] **The same button, another game's menu.** `Til baka í valmynd` on the set's result opens
+      pH Títrun's menu and not Einingakeðjan's, with the button's usual words. A student who
+      opens the set's address directly, with no visit to pH Títrun before it, also lands there.
+      Say if the button should name the game instead.
 - [x] **Molarity left Skilja.** Skilja teaches molar mass and density, which is all `Æfa` and
       `Beita` use; molarity is taught on the opening page of its own set.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**

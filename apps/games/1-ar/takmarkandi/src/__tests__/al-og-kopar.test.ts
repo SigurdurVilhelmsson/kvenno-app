@@ -12,6 +12,7 @@ import {
   MOLAR_TOLERANCE,
   PRODUCTS,
   REACTANTS,
+  ROUNDED_EARLY,
   SPECIES,
   TOLERANCE,
   UNREADABLE,
@@ -615,11 +616,24 @@ describe('hópur 3, where little of the salt is left', () => {
     // To three decimals it is what a right answer rounds to: asked for again, no try spent.
     expect(judge(c, left, { salt: '0,001' })).toMatchObject({ right: false, ask: true });
     // The numbers a right answer does not round to are marked wrong.
-    for (const typed of ['0,0007', '0,0009', '0,003']) {
+    for (const typed of ['0,0009', '0,003']) {
       const far = judge(c, left, { salt: typed });
       expect(far.right, typed).toBe(false);
       expect(far.ask, typed).toBeUndefined();
     }
+  });
+
+  it('asks again for what is left when a term was rounded before the subtraction', () => {
+    const left = item(c, 'left');
+    // 0,0147 − 0,014 and 0,015 − 0,0139: the right method, with one term rounded
+    // to two figures a line too soon. Asked for again, and no try is spent.
+    for (const typed of ['0,0007', '0,00070', '0,0011']) {
+      const verdict = judge(c, left, { salt: typed });
+      expect(verdict, typed).toEqual({ right: false, hint: ROUNDED_EARLY, ask: true });
+    }
+    // The line names the rounding and holds no number of the table.
+    expect(ROUNDED_EARLY).toMatch(/námundað áður en dregið var frá/);
+    expect(ROUNDED_EARLY).not.toMatch(/\d,\d/);
   });
 
   it('takes the mass of what is left from either of them', () => {
@@ -671,6 +685,78 @@ describe('hópur 3, where little of the salt is left', () => {
     }
     for (const id of [4, 6] as GroupId[]) {
       expect(predictionFor(chain(id)).explanation).toContain('ljósari en í byrjun');
+    }
+  });
+});
+
+describe('a term rounded to two figures before the subtraction', () => {
+  /** A value to two significant figures, half-way values up, as on paper. */
+  const two = (value: number) => Number((value * (1 + 1e-12)).toPrecision(2));
+
+  /** What is left with the start, the amount used or both rounded first. */
+  const early = (c: Chain): number[] => {
+    const from = c.start[c.excess].value;
+    const used = c.change[c.excess].value;
+    return [from - two(used), two(from) - used, two(from) - two(used)];
+  };
+
+  it.each(IDS)('hópur %i: never costs a try', (id) => {
+    const c = chain(id);
+    const left = item(c, 'left');
+    for (const value of early(c)) {
+      const typed = formatDecimal(value, 4);
+      const verdict = judge(c, left, { [c.excess]: typed });
+      // Close terms move the answer out of the tolerance; far ones leave it inside.
+      if (!verdict.right) expect(verdict.ask, `${typed} in hópur ${id}`).toBe(true);
+    }
+  });
+
+  it('is named wherever it moves the answer out of the tolerance', () => {
+    const named = IDS.flatMap((id) => {
+      const c = chain(id);
+      const left = item(c, 'left');
+      return early(c)
+        .map((value) => formatDecimal(value, 4))
+        .filter((typed) => judge(c, left, { [c.excess]: typed }).hint === ROUNDED_EARLY)
+        .map((typed) => `${id}: ${typed}`);
+    });
+    // In hópur 1 and hópur 6 the terms are far apart and every such answer is still right.
+    expect([...new Set(named)]).toEqual([
+      '2: 0,0112',
+      '3: 0,0007',
+      '3: 0,0011',
+      '3: 0,0010',
+      '4: 0,0070',
+      '5: 0,0170',
+    ]);
+  });
+
+  it('is asked for as too coarse where it is written with fewer decimals than the table', () => {
+    // 0,015 − 0,014 written 0,001 is also what the right 0,0008 rounds to.
+    for (const [id, typed] of [
+      [3, '0,001'],
+      [4, '0,007'],
+      [5, '0,017'],
+    ] as [GroupId, string][]) {
+      const c = chain(id);
+      const verdict = judge(c, item(c, 'left'), { [c.excess]: typed });
+      expect(verdict.ask, `${typed} in hópur ${id}`).toBe(true);
+      expect(verdict.hint).toMatch(/of gróft námundað/);
+    }
+  });
+
+  it('is not what a wrong method is taken for', () => {
+    // The start, the amount used and their sum keep their own hints in every group.
+    for (const id of IDS) {
+      const c = chain(id);
+      const left = item(c, 'left');
+      const from = c.start[c.excess];
+      const used = c.change[c.excess];
+      for (const typed of [from.text, used.text, text(from.value + used.value)]) {
+        const verdict = judge(c, left, { [c.excess]: typed });
+        expect(verdict.ask, `${typed} in hópur ${id}`).toBeUndefined();
+        expect(verdict.hint).not.toBe(ROUNDED_EARLY);
+      }
     }
   });
 });

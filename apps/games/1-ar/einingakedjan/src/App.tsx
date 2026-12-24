@@ -10,6 +10,7 @@ import { ExploreScreen } from './components/ExploreScreen';
 import { SOLUTIONS_TITLE, SolutionsSet } from './components/SolutionsSet';
 import { UnderstandScreen } from './components/UnderstandScreen';
 import { problemsForSet, SETS } from './data/problems';
+import { leaveFor, TITRATION_GAME_HREF } from './leave';
 
 type Screen = 'menu' | 'kanna' | 'skilja' | 'aefa' | 'beita' | 'lausnir' | 'titrun';
 
@@ -79,7 +80,8 @@ const TITRATION_TITLE = 'Keðjur í títrun';
 /**
  * The titration problems are third-year material (Siggi, 2026-12-22), so the
  * first-year menu does not offer them. They open at `?sett=titrun`, the address
- * a third-year game links to.
+ * pH Títrun links to, and the set's way back leads to that game
+ * (`TITRATION_GAME_HREF`).
  */
 const openingScreen = (): Screen =>
   typeof window !== 'undefined' &&
@@ -111,6 +113,7 @@ function App() {
   );
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToTitration = useCallback(() => leaveFor(TITRATION_GAME_HREF), []);
 
   // Each section replaces the whole screen, but the page kept the scroll
   // position of the menu card that opened it. On a phone that is a screen or
@@ -232,7 +235,7 @@ function App() {
             problems={problemsForSet('titrun')}
             predictBeforeSolving={false}
             onComplete={() => markCompleted('titrun')}
-            onBack={backToMenu}
+            onBack={backToTitration}
           />
         )}
       </main>
