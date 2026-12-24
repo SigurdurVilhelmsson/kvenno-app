@@ -1,0 +1,68 @@
+# Tilraunablað: það sem á aðeins við þessa tilraun. Allt sem á við allar skýrslur er í ../skyrsla.yaml.
+# Orðin eru orð vinnuseðilsins. Eftir breytingu: pnpm lab-reports:build
+id: hlutleysing-syru
+ar: 3
+afangi: EFNA3JL05
+numer: 3
+heiti: Hlutleysing sýru með gasmyndun
+vinnusedill: Tilraun 3, Hlutleysing sýru með gasmyndun
+
+fraedikafli:
+  hugtok:
+    - sýrur og basar
+    - tilsvarandi sýra og tilsvarandi basi
+    - sýrustig (pH) og tengsl þess við [H⁺] og [OH⁻]
+    - gaslíkingin
+    - takmarkandi hvarfefni og nýtni
+  jofnur:
+    - PV = nRT
+    - pH = −log[H⁺]
+    - '[H⁺] · [OH⁻] = 1,0 · 10⁻¹⁴'
+    - V = 4πr³ / 3
+
+taeki-og-efni:
+  listi:
+    - 500 mL gosflaska
+    - borðedik (4 % ediksýra)
+    - blaðra
+    - matarsódi (NaHCO₃)
+    - teskeið
+    - vog
+    - pH-pappír
+    - mæliglas
+
+nidurstodur:
+  maelingar:
+    - pH ediksins fyrir hvarfið og pH lausnarinnar eftir það.
+    - Massi matarsódans sem var vigtaður.
+    - Þvermál eða ummál blöðrunnar og loftþrýstingur dagsins.
+  utreikningar:
+    - Massi 0,05 mól af NaHCO₃.
+    - Rúmmál blöðrunnar.
+    - Fjöldi CO₂-sameinda sem myndast, reiknaður með gaslíkingunni.
+    - Mesta mögulega magn af CO₂ miðað við magn hvarfefna.
+    - Nýtni hvarfsins.
+    - '[H⁺] og [OH⁻] fyrir og eftir hvarfið, reiknað úr pH-mælingunum.'
+  spurningar:
+    - Skýrt er hvers vegna sleppa má Na⁺ úr efnajöfnunni.
+    - Stillt efnajafna án Na⁺ þar sem merkt er hvað er sýra, basi, tilsvarandi sýra og tilsvarandi basi.
+    - Stillt efnajafna sem sýnir að tilsvarandi sýra basans klofnar í CO₂ og annað efni.
+    - Skýrt er með rökum af hverju munurinn á pH fyrir og eftir hvarfið stafar.
+
+lokaord:
+  atridi:
+    - Rætt er hvar mesta óvissan er í mælingunum.
+    - Nýtnin er rædd og hvað gæti skýrt að hún er ekki 100 %.
+
+# Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
+kennari:
+  vidmid:
+    - 0,05 mól af NaHCO₃ eru 4,20 g (84,01 g/mól).
+    - 'Rúmmál CO₂ er rúmmál blöðrunnar einnar. Loftið í flöskunni, um 450 mL, var þar fyrir hvarfið og bætist ekki við (úrskurður 23.12.2026).'
+    - Eldri vinnuseðill segir að bæta 450 mL við. Skýrsla sem gerir það fylgir vinnuseðlinum og útreikningurinn telst ekki rangur, en nemandanum er bent á að þá mælist nýtnin of há, jafnvel yfir 100 %.
+    - 0,05 mól af CO₂ eru um 1,2 L við 20 °C og 1 atm.
+    - 'CH₃COOH(aq) + HCO₃⁻(aq) → CH₃COO⁻(aq) + H₂CO₃(aq) og síðan H₂CO₃(aq) → H₂O(l) + CO₂(g).'
+    - CH₃COOH er sýran, HCO₃⁻ basinn, CH₃COO⁻ tilsvarandi basi og H₂CO₃ tilsvarandi sýra.
+    - Na⁺ tekur ekki þátt í hvarfinu.
+    - 100 mL af 4 % ediki eru um 0,067 mól af CH₃COOH, svo matarsódinn er takmarkandi hvarfefni.
+    - 'Óvissa: mælingin á blöðrunni, pH-pappírinn, loftþrýstingurinn, CO₂ sem leysist í lausninni eða sleppur, og hitastigið.'

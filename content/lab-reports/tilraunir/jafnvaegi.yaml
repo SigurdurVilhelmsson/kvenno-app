@@ -1,0 +1,62 @@
+# Tilraunablað: það sem á aðeins við þessa tilraun. Allt sem á við allar skýrslur er í ../skyrsla.yaml.
+# Orðin eru orð vinnuseðilsins. Eftir breytingu: pnpm lab-reports:build
+id: jafnvaegi
+ar: 3
+afangi: EFNA3JL05
+numer: 2
+heiti: Jafnvægi í efnahvörfum
+vinnusedill: Jafnvægi í efnahvörfum, sýnitilraun
+
+fraedikafli:
+  hugtok:
+    - efnajafnvægi og hvað það þýðir að efnahvarf sé í jafnvægi
+    - regla Le Chatelier
+    - áhrif styrkbreytinga á jafnvægisstöðu
+    - áhrif hitabreytinga á jafnvægisstöðu í innvermnu og útvermnu hvarfi
+    - mólstyrkur lausna
+  jofnur:
+    - Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq)
+    - M = n / V
+
+taeki-og-efni:
+  listi:
+    - KSCN(s)
+    - 0,002 M KSCN-lausn
+    - 0,2 M Fe(NO₃)₃-lausn
+    - 0,1 M AgNO₃-lausn
+    - 2 bikarglös
+    - 6 tilraunaglös
+    - glasastandur
+    - dropateljarar
+
+nidurstodur:
+  maelingar:
+    - Litur KSCN-lausnarinnar og járnnítratlausnarinnar og jónirnar í hvorri þeirra.
+    - Litabreytingin í hverju tilraunaglasanna 2 til 5, miðað við viðmiðunarglasið.
+    - Það sem sést þegar AgNO₃-lausn er bætt í KSCN-lausnina.
+  utreikningar:
+    - Massi KSCN í 100 mL af 0,002 M lausn.
+    - Massi Fe(NO₃)₃ í 100 mL af 0,2 M lausn, með kristalvatninu.
+    - Massi AgNO₃ í 100 mL af 0,1 M lausn.
+  spurningar:
+    - Efnahvarfið sem verður þegar lausnunum er blandað saman, og skýring á því að liturinn breytist.
+    - 'Glas 2, fast KSCN: í hvaða átt hvarfið gengur og hvers vegna.'
+    - 'Glas 3, Fe(NO₃)₃-lausn: í hvaða átt hvarfið gengur og hvers vegna.'
+    - Efnajafna sem sýnir hvað gerist þegar AgNO₃-lausn er bætt í KSCN-lausnina.
+    - 'Glas 4, AgNO₃-lausn: í hvaða átt hvarfið gengur og hvers vegna.'
+    - 'Glas 5, heitt vatn: í hvaða átt hvarfið gengur og hvort það er innvermið eða útvermið.'
+
+lokaord:
+  atridi:
+    - Það sem sást í glösunum er borið saman við það sem regla Le Chatelier segir fyrir um.
+
+# Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
+kennari:
+  vidmid:
+    - 'Lausnirnar, 100 mL af hverri: 0,0194 g KSCN (97,18 g/mól), 8,08 g Fe(NO₃)₃·9H₂O (404,0 g/mól) og 1,70 g AgNO₃ (169,87 g/mól).'
+    - Massi járnnítrats sem er reiknaður án kristalvatns, 4,84 g, er ekki réttur.
+    - KSCN-lausnin er litlaus, með K⁺ og SCN⁻. Járnnítratlausnin er gul eða ljósgul, með Fe³⁺ og NO₃⁻. FeSCN²⁺ er dökkrautt.
+    - 'Glas 2: lausnin dökknar, því meira SCN⁻ færir jafnvægið til hægri. Glas 3: lausnin dökknar, því meira Fe³⁺ færir jafnvægið til hægri.'
+    - 'AgNO₃ í KSCN-lausn: hvítt botnfall, Ag⁺(aq) + SCN⁻(aq) → AgSCN(s). Glas 4: lausnin lýsist, því Ag⁺ tekur SCN⁻ úr lausninni og jafnvægið færist til vinstri.'
+    - 'Glas 5: lausnin lýsist yfirleitt við hitun og þá er hvarfið útvermið. Ályktun nemanda á að fylgja því sem hann sá.'
+    - Athuganirnar eru eigindlegar, svo stutt umræða um skekkjur nægir.

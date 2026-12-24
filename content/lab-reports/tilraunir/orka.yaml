@@ -1,0 +1,60 @@
+# Tilraunablað: það sem á aðeins við þessa tilraun. Allt sem á við allar skýrslur er í ../skyrsla.yaml.
+# Orðin eru orð vinnuseðilsins. Eftir breytingu: pnpm lab-reports:build
+id: orka
+ar: 2
+afangi: EFNA2EH05
+numer: 1
+heiti: Orka í efnahvörfum
+vinnusedill: Tilraun 1, Orka í efnahvörfum (ΔH)
+
+fraedikafli:
+  hugtok:
+    - orkubreyting í efnahvörfum og hvarfvarmi (ΔH)
+    - innvermin og útvermin efnahvörf og formerki ΔH
+    - mólarleysnivarmi
+    - varmi (q) og eðlisvarmi
+  jofnur:
+    - q = Cs · m · ΔT
+    - q(heild) = q(lausn) + q(gler)
+    - ΔH(hvarf) = ΔH°f(myndefna) − ΔH°f(hvarfefna)
+
+taeki-og-efni:
+  listi:
+    - 250 mL bikarglas
+    - mæliglas
+    - vog
+    - hitamælir
+    - afjónað vatn
+    - NaOH(s)
+    - NH₄NO₃(s)
+    - handhitapoki
+
+nidurstodur:
+  maelingar:
+    - 'Tafla vinnuseðilsins er fyllt út fyrir NaOH og NH₄NO₃: massi bikars, massi vatns, massi salts, massi lausnar, upphafshiti, lokahiti og ΔT.'
+  utreikningar:
+    - q(lausn), q(gler) og q(heild) fyrir NaOH.
+    - q(lausn), q(gler) og q(heild) fyrir NH₄NO₃.
+    - Mældur mólarleysnivarmi NaOH í kJ/mól.
+    - Mældur mólarleysnivarmi NH₄NO₃ í kJ/mól.
+    - Munurinn á mældu og viðurkenndu gildi í prósentum, fyrir bæði söltin.
+    - ΔH fyrir efnahvarfið í handhitapokanum, reiknað úr ΔH°f.
+  spurningar:
+    - Efnahvarfið sem gefur varmann í handhitapokanum er sett fram með stilltri efnajöfnu.
+    - Innihaldsefni handhitapokans eru talin upp og mögulegt hlutverk hvers þeirra skýrt.
+
+lokaord:
+  atridi:
+    - Sagt er hvort leysing hvors salts er innvermin eða útvermin, með vísun í mælda hitabreytingu.
+    - Skýrt er af hverju munurinn á mældu og viðurkenndu gildi gæti stafað.
+    - Rætt er um handhitapokann, efnahvarfið í honum og ΔH þess.
+
+# Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
+kennari:
+  vidmid:
+    - Viðurkenndur mólarleysnivarmi er −44,27 kJ/mól fyrir NaOH og +25,69 kJ/mól fyrir NH₄NO₃.
+    - Leysing NaOH er útvermin, svo hitinn hækkar. Leysing NH₄NO₃ er innvermin, svo hitinn lækkar.
+    - Massi lausnar er massi vatnsins og saltsins saman. Algeng villa er að nota massa vatnsins eins í q(lausn).
+    - Í q(gler) stendur massi tóma bikarglassins og Cs glers, 0,84 J/(g·°C). Cs vatns er 4,18 J/(g·°C).
+    - Mólarleysnivarminn er −q(heild) deilt með mólfjölda saltsins. Mólmassi NaOH er 40,00 g/mól og NH₄NO₃ 80,04 g/mól.
+    - 'Í handhitapokanum oxast járn: 4Fe(s) + 3O₂(g) → 2Fe₂O₃(s). ΔH°f fyrir Fe₂O₃(s) er −824,2 kJ/mól, svo ΔH hvarfsins er −1648,4 kJ.'

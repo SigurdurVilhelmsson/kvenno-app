@@ -6106,6 +6106,50 @@ alignment thread agreed to it (C33).
   is a scroll below (its lower edge 65 to 106 px under the screen's). The two-column prediction
   named under C52 would cure it in every game.
 
+### C59. Lab reports: the criteria as content, read against the marking sheet (2026-12-24)
+
+Siggi asked for a rethink of the lab reports tool, whose TypeScript checklists "became very
+cumbersome", sent the students' guidelines and the marking workbook, and ruled "Yes, build the
+first three steps" of the proposed design. Step 1 is `content/lab-reports/`: the report standard
+(`skyrsla.yaml`) and one sheet per lab, from which the module the server will grade by is
+generated. Steps 2 (the endpoint) and 3 (the student page) follow; until step 3 the app still
+reads the old TypeScript files. The tool stays paused until D4's open boxes are ticked.
+
+- [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
+      a statement a report meets or does not, and every line of the three lab sheets rewords the
+      old checklists and the worksheets. A reading sheet of all of it went to Siggi the same day.
+- [ ] **Where the guidelines and the marking sheet differ, the sheet is followed** (not ruled;
+      Siggi was told and did not object). The guidelines give Tilgangur 5 % and lokaorð 10 to
+      15 %; the sheet gives 4 and 8 points. The sheet marks a signature and the Turnitin hand-in,
+      which the guidelines do not mention, and gives 60 of 100 points for handing in the two
+      drafts, fixing them after feedback and the final hand-in.
+- [ ] **What each row rests on is Claude's reading of the sheet**, each one line to change in
+      `skyrsla.yaml`:
+  - `Uppsetning með upplýsingum framkvæmd, heiti og samstarfsfélaga` rests on four rules: the
+    chapters in order, the date, the lab's name and number, and the author, class and partners.
+  - `Framkvæmd` rests on the citation of the worksheet alone, since its top level is named
+    `Vitnað í vinnuseðil`. The short note on how it went is feedback only, and whether the group
+    departed from the worksheet is the teacher's to judge.
+  - `Greinilega samræmi milli kafla …` rests on two rules: the chapters agree, and the report has
+    been read through with nothing left half written.
+  - `Undirskrift höfundar` rests on one rule, which says the signature is at the end of the report.
+  - `Skila lokaskýrslu` is the teacher's alone: the tool cannot see Turnitin.
+- [ ] **Where the lines between levels go.** A met criterion counts 1 and a partly met one ½.
+      `Töluvert` is suggested from half of a row's criteria and the top level only when all are
+      met; a level between (`Lítið`, `Eitthvað`, `Að hluta`, `Ófullnægjandi`) as soon as anything
+      is. The two `Lagfæra` rows count only what the draft did not meet. These are `lagmark` in
+      the file. The teacher sets the level whatever is suggested.
+- [ ] **Left out, on purpose.** The guidelines' line on tables and graphs has no rule, since it
+      says it does not always apply. "Not in first or second person" is judged and told to the
+      student but counted in no row. Own words, sources and understanding are the teacher's.
+      The old checklists' rules on units and significant figures, which the guidelines do not
+      state, are not carried over. Jafnvægi's concepts leave out the effect of pressure, which
+      the demonstration does not show.
+- [ ] **Whether years 1 and 2 mark by the same sheet.** The copy Siggi sent is from a third-year
+      class. One standard serves every lab until he says otherwise.
+- [ ] **The labs' ids changed** (`orka-2ar` to `orka`, `hlutleysing_syru` to `hlutleysing-syru`).
+      Step 3 has to carry a session saved under an old id.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
