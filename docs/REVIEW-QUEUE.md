@@ -2139,7 +2139,20 @@ svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.`
 lausnum hellt saman. Þú spáir í þremur skrefum: myndast botnfall, hvort efnið fellur út og hver
 nettójónajafnan er.` The four `Lykilskref` under it came from the menu unchanged.
 - [ ] **Beita, the reason at a step that has to be right:** `Það myndast botnfall hér: annað efnanna
-sem jónirnar geta myndað er óleysanlegt.` and `KNO₃ er leysanlegt.` with the rule after it.
+sem jónirnar geta myndað er torleyst.` and `KNO₃ er auðleyst.` with the rule after it.
+- [ ] **`auðleyst` and `torleyst` where the games said `leysanlegt` and `óleysanlegt`** (Siggi,
+      2026-12-24: "Auðleyst is the official translation of soluble, and torleyst is the official
+      translation of insoluble"; PR #289). Swept in Útfellingarhvörf, Lausnir's Stig 0 and
+      Leysnijafnvægi, with the phone paths, a platform row in `governed-terms.test.ts` and a row in
+      CLAUDE.md's table. Æfa's two options are `Auðleyst` and `Torleyst`, and a rule reads `Öll
+nítröt (NO₃⁻) eru auðleyst.` or `Hýdroxíð (OH⁻) eru torleyst.` Every sentence took the new
+      word in the old one's form except three, which are to read. Leysnijafnvægi's Kanna said the
+      Year 1 word was not quite true, which the new word no longer allows, and now reads `Í
+Útfellingarhvörfum lærðirðu að silfurklóríð sé torleyst. Það leysist samt, bara mjög lítið.`
+      Its note on silver acetate opens `Langauðleystasta silfursaltið hér`. Útfellingarhvörf's
+      scenario with no reaction says `fjórar jónir sem allar eru á auðleystu hliðinni`. The
+      boxes of C33, C44, C45, C54 and C55 that quote the old words are their threads' to bring up
+      to date.
 - [ ] **Beita, a wrong first equation:** `Þú valdir meðjón. Jón sem er eins fyrir og eftir hvarfið á
 ekki heima í nettójónajöfnunni.`, `Það vantar jón. Botnfallið PbI₂ er úr katjón og anjón, og
 báðar þurfa að vera í jöfnunni.` and `Jónirnar eru réttar en stuðlarnir ekki. Formúla

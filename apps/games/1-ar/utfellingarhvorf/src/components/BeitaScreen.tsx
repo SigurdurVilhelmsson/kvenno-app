@@ -93,12 +93,12 @@ const precipitateOf = (reaction: Reaction) =>
 /** Why the precipitate is insoluble: the row of the table, with its exceptions. */
 function insolubleBecause(reaction: Reaction): string {
   const { rule } = reaction.verdicts.find((v) => !v.verdict.soluble)!.verdict;
-  return `${precipitateOf(reaction)} er óleysanlegt. ${rule.text} ${rule.exceptionText}`;
+  return `${precipitateOf(reaction)} er torleyst. ${rule.text} ${rule.exceptionText}`;
 }
 
 /** Why nothing happens: both products dissolve. */
 const nothingBecause = (reaction: Reaction) =>
-  `Bæði möguleg efni — ${reaction.products.map((p) => p.formula).join(' og ')} — eru leysanleg, svo allar fjórar jónirnar eru meðjónir og engin nettójónajafna er til.`;
+  `Bæði möguleg efni — ${reaction.products.map((p) => p.formula).join(' og ')} — eru auðleyst, svo allar fjórar jónirnar eru meðjónir og engin nettójónajafna er til.`;
 
 /**
  * What kind of slip a wrong equation is, without giving the equation: a
@@ -203,9 +203,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
       const said = choice === 'ja';
       if (said !== reaction.formsPrecipitate) {
         if (reaction.formsPrecipitate) {
-          setGate(
-            'Það myndast botnfall hér: annað efnanna sem jónirnar geta myndað er óleysanlegt.'
-          );
+          setGate('Það myndast botnfall hér: annað efnanna sem jónirnar geta myndað er torleyst.');
           setSlipped(true);
         } else {
           setEndedAtPredict(false);
@@ -226,7 +224,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
       return;
     }
     const picked = reaction.verdicts.find((v) => v.salt.formula === choice)!;
-    setGate(`${choice} er leysanlegt. ${picked.verdict.rule.text}`);
+    setGate(`${choice} er auðleyst. ${picked.verdict.rule.text}`);
     setSlipped(true);
   };
 
@@ -282,7 +280,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
               <strong>1.</strong> Skrifaðu allar jónirnar sem eru í glasinu
             </li>
             <li>
-              <strong>2.</strong> Paraðu þær á hinn veginn — gæti eitthvert parið verið óleysanlegt?
+              <strong>2.</strong> Paraðu þær á hinn veginn — gæti eitthvert parið verið torleyst?
             </li>
             <li>
               <strong>3.</strong> Leysnireglurnar svara því

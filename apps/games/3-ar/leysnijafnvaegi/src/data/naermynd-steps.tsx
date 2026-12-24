@@ -58,7 +58,7 @@ const PREDICTION_MIX = mixAt(PREDICTION_C);
  * opening, never counted, kept nowhere.
  */
 export const PREDICTION = {
-  setup: `Eftir leysnireglunum er silfurklóríð, AgCl, „óleysanlegt“. ${MIX_VOLUME_ML} mL af ${sci(PREDICTION_C)} M AgNO₃ er hellt saman við ${MIX_VOLUME_ML} mL af jafnsterkri NaCl-lausn.`,
+  setup: `Eftir leysnireglunum er silfurklóríð, AgCl, „torleyst“. ${MIX_VOLUME_ML} mL af ${sci(PREDICTION_C)} M AgNO₃ er hellt saman við ${MIX_VOLUME_ML} mL af jafnsterkri NaCl-lausn.`,
   question: 'Fellur silfurklóríð út?',
   options: [
     { id: 'allt', label: 'Já, nær allt silfrið fellur út' },
@@ -71,7 +71,7 @@ export const PREDICTION = {
   title: 'Eftir blöndun',
   caption:
     'Jónirnar eru ýktar: í raun eru þær allt of fáar til að teikna. Na⁺ og NO₃⁻ eru meðjónir.',
-  explanation: `Rúmmálið tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = ${sci(PREDICTION_MIX.diluted.cation)} M og Q = [Ag⁺][Cl⁻] = ${sci(PREDICTION_MIX.q)}. Það er minna en Ksp = ${sci(AGCL.ksp)}, svo ekkert fellur út: allar jónirnar haldast í lausn. „Óleysanlegt“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.`,
+  explanation: `Rúmmálið tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = ${sci(PREDICTION_MIX.diluted.cation)} M og Q = [Ag⁺][Cl⁻] = ${sci(PREDICTION_MIX.q)}. Það er minna en Ksp = ${sci(AGCL.ksp)}, svo ekkert fellur út: allar jónirnar haldast í lausn. „Torleyst“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.`,
 };
 
 export const STEPS: Step[] = [
@@ -147,7 +147,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           Ef Q, reiknað úr þynntu styrkjunum, er stærra en Ksp fellur silfurklóríð út þar til Q =
-          Ksp. Ef það er minna myndast ekkert botnfall, þótt efnið sé „óleysanlegt“ eftir
+          Ksp. Ef það er minna myndast ekkert botnfall, þótt efnið sé „torleyst“ eftir
           leysnireglunum. Prófaðu styrkina.
         </p>
       </>

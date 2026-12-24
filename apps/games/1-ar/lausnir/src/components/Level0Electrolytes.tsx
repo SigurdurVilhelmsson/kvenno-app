@@ -100,7 +100,7 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
             <h2 className="mb-2 font-bold text-orange-800">Hvernig þekkirðu þau í sundur?</h2>
             <ul className="space-y-2 text-sm text-orange-900">
               <li>
-                <strong>Leysanlegt jónaefni</strong> er þegar byggt úr jónum. Vatnið dregur þær í
+                <strong>Auðleyst jónaefni</strong> er þegar byggt úr jónum. Vatnið dregur þær í
                 sundur og lausnin fyllist af jónum — sterkur rafkleyfi.
               </li>
               <li>

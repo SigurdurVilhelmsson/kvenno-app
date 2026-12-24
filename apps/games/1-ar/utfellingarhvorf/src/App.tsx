@@ -58,7 +58,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     id: 'aefa',
     number: '3',
     name: 'Æfa',
-    description: 'Leysanlegt eða ekki — og hvaða regla ræður því.',
+    description: 'Auðleyst eða ekki — og hvaða regla ræður því.',
     icon: '✏️',
   },
   {

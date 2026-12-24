@@ -12,7 +12,7 @@ import { formatScientific, molarSolubility, solubilityWithCommonIon } from '../e
  *
  * Two things to discover, and the second is the one students never expect.
  *
- * **"Óleysanlegt" is a number.** A Year-1 student learned from
+ * **"Torleyst" is a number.** A Year-1 student learned from
  * `1-ar/utfellingarhvorf` that AgCl does not dissolve. It does: 1,3 × 10⁻⁵ M of
  * it, which is small and is not zero. Lining the pool up by Ksp shows a range
  * of twelve orders of magnitude hiding inside one word.
@@ -114,13 +114,13 @@ export function KannaScreen({ onComplete, onBack }: Props) {
       <SectionBar title="Kanna" onBack={onBack} />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
         <h2 className="mb-4 text-xl font-bold text-warm-800 sm:text-2xl phone:mb-2 phone:text-base">
-          Hvað þýðir „óleysanlegt“?
+          Hvað þýðir „torleyst“?
         </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
-          Í Útfellingarhvörfum lærðirðu að silfurklóríð sé óleysanlegt. Það er ekki alveg satt — það
-          leysist, bara mjög lítið. Hér er talan á bak við orðið, og hún er ekki sú sama fyrir öll
-          efni sem leysnireglurnar kalla óleysanleg.
+          Í Útfellingarhvörfum lærðirðu að silfurklóríð sé torleyst. Það leysist samt, bara mjög
+          lítið. Hér er talan á bak við orðið, og hún er ekki sú sama fyrir öll efni sem
+          leysnireglurnar kalla torleyst.
         </p>
 
         {/* On a phone a grid of four (three below 360 px, seven on its side),
