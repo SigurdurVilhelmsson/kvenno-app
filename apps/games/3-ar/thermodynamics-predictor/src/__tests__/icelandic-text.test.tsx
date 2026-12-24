@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALL_PROBLEMS, clockPastGuards, failTwice, openProblem, press, stubBrowser } from './play';
 import App from '../App';
 import { GIBBS_K_PROBLEMS } from '../data/gibbs-k';
+import { ALL_PROBLEMS, clockPastGuards, failTwice, openProblem, press, stubBrowser } from './play';
 
 /**
  * The Icelandic a student reads.
@@ -133,9 +133,10 @@ describe('Icelandic in the problem data', () => {
 
   it.each([
     ['vetnisproxíð', 'vetnisperoxíð'],
-    ['Próteín', 'Prótín'],
-    ['(felltur)', '(fellt)'],
-    ['(óvafinn)', '(óvafið)'],
+    // Siggi's words, 2026-12-24: a folded protein is `umbrotið`, an unfolded one `óumbrotið`, and
+    // he and the textbook spell the word with `ei`. The older forms are the next test's.
+    ['(fellt)', '(umbrotið)'],
+    ['(óvafið)', '(óumbrotið)'],
     ['við háum hita', 'við háan hita'],
     ['E° = 1.10 V', 'E° = 1,10 V'],
     // The textbook's word for this very reaction (ch. 18: "tvíliðun NO₂"); `Dímun` is in
@@ -149,6 +150,13 @@ describe('Icelandic in the problem data', () => {
   ])('"%s" is now "%s"', (old, now) => {
     expect(all).not.toContain(old);
     expect(all).toContain(now);
+  });
+
+  it('words the protein problem as ruled', () => {
+    expect(strings).toContain('Prótein (umbrotið) → Prótein (óumbrotið)');
+    // Every earlier spelling of the word, both earlier pairs for the two states, and the verb the
+    // name and the question were built on, which was not ruled.
+    expect(all).not.toMatch(/prót[íi]n|próteín|\(fell|óvafi|afv[öa]f/i);
   });
 
   it('names melting ice in the genitive', () => {

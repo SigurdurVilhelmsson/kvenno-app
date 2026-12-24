@@ -267,14 +267,14 @@ export const PROBLEMS: ProblemsData = {
     },
     {
       id: 26,
-      reaction: 'Prótín (fellt) → Prótín (óvafið)',
-      name: 'Afvöfnun prótíns',
+      reaction: 'Prótein (umbrotið) → Prótein (óumbrotið)',
+      name: 'Prótein verður óumbrotið',
       deltaH: 250,
       deltaS: 750,
       defaultTemp: 310,
       scenario: 4,
       difficulty: 'Erfitt',
-      advancedTask: 'Hvers vegna afvafnast prótín við háan hita?',
+      advancedTask: 'Hvers vegna verður prótein óumbrotið við háan hita?',
     },
     {
       id: 27,

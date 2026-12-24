@@ -27,7 +27,12 @@ shared design_ below): each level ends in the shared result screen and there is 
   semibold, 14 px on a phone and 16 px from 640 px wide. A phone's lists are a little shorter for
   it and a laptop's up to 72 px taller (question 7), with `Athuga` still on screen at 1366 by 657.
   `Vísbending` opens three hints one at a time; the data's fourth, which states the answer, is not
-  offered. Question 1 (2026-11-14) offers three small unlabelled curves drawn from the game's own
+  offered. **No hint that is offered gives the answer** (Siggi, 2026-12-23: a hint or a first
+  verdict never does, in any game). Until then the third hint of questions 1 to 6, and the second
+  of question 6, did (`Ef pH < 8,3, þá er fenólftalín á súru formi → litlaust.`); those seven now
+  end where the student's own step begins, mostly in a question. `second-try.test.tsx` lists per
+  question what would give it away (`GIVES_AWAY`) and fails on a hint, or a first verdict, that
+  says it. Question 1 (2026-11-14) offers three small unlabelled curves drawn from the game's own
   titrations (`MiniCurve`), so the student reads the shape; each option's description is for a
   screen reader until the result, then shown. It offered three text descriptions before. Question
   7 is a weak base with a strong acid, NH₃ + HCl: the curve falls, equivalence is below 7, and the
@@ -97,7 +102,8 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
 - **Stig 1 and Stig 3 are the shared practice loop** (`usePracticeRun`, `PracticeFrame`,
   `PracticeActions`). A wrong first try gets a reason and `Reyna aftur` beside `Næsta`; a right
   second try counts; a second wrong try prints `Rétt svar: …`. In Stig 1 the reason is the
-  question's second hint, or its third when two are already open. In Stig 3 it is the sentence for
+  question's second hint, or its third when two are already open, which is why neither may give
+  the answer. In Stig 3 it is the sentence for
   the known mistake the number is (`data/level3-slips.ts`: volumes the wrong way round, pOH for
   pH, the first equivalence point for the second, and so on), or the problem's hint.
   `level3-slips.test.ts` holds that no slip is graded right, that no two slips of a problem with

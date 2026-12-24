@@ -164,7 +164,7 @@ src/components/QKComparison.tsx   the Q vs K bars, drawn from the shift directio
 src/components/NumbersPanel.tsx   the same comparison in computed numbers
 src/engine/mixture.ts             particle counts per frame, from applyStress, on one scale
 src/components/MixtureView.tsx    the mixture's particles, three frames
-src/types.ts, src/i18n.ts, src/styles.css, src/main.tsx
+src/types.ts, src/styles.css, src/main.tsx
 src/__tests__/                    le-chatelier, numbers, numbers-panel, qk-pressure,
                                   screen-anchoring, bar-labels, learning-count, challenge-round,
                                   second-try, learning-feedback, hints, ruled-names, mixture,
@@ -314,6 +314,21 @@ Each has a test that fails against the version before it.
   the platform ban because it has no accent), and `brennisteinsvetni` from the corpus. Grammar and
   spelling fixes with them. `icelandic-text.test.ts` holds every one.
 
+## Icelandic only since 2026-12-24
+
+Siggi ruled that the nine games that still had a choice of language lose it, so every game is in
+Icelandic only. This game had two controls: the switcher in the menu's header and a list
+`Tungumál` under `Aðgengisval`. Both are gone, with `src/i18n.ts` (193 lines; its English and
+Polish blocks were never read past seven accessibility labels, which fell back to Icelandic in
+every language). What the choice did change was the feedback: with English or Polish chosen the
+game showed the equilibrium's English name and description and the English explanation, steps and
+molecular view. It now reads the Icelandic fields always.
+
+A student who once chose another language, here or in another game, still has `kvenno-language`
+stored. Nothing here reads it. `icelandic-only.test.tsx` plays a question with `en` and with `pl`
+stored and expects the Icelandic name, description and explanation, and no language control; the
+game is in `STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
+
 ## Open
 
 - **The eight unsourced systems** (hemoglobin, the two with nothing on one side of K, five gas
@@ -325,4 +340,9 @@ Each has a test that fails against the version before it.
   the weak acids, ammonia, SCN⁻ or the complex ions in water, so ids 6, 8, 9, 21, 22, 24 and 27
   keep a stored, unsourced ΔH (8, 9, 24 and 27 offer no temperature stress) and the numbers panel reports K as unknown when they are heated. Acetic acid's +5 (id 8) no longer reaches a question (below), but
   it still disagrees with the 0 stored for the same chemistry as id 24 until a source is ruled on.
-- **i18n is partial** — 7 `t()` calls, the rest hardcoded Icelandic; see `docs/i18n-coverage.md`.
+- **English text nothing shows.** The game is in Icelandic only since 2026-12-24 (below), and the
+  English it could switch to is still in the source: each equilibrium's `name` and `description`
+  (`data/equilibria.ts`), `calculateShift`'s `explanation`, `reasoning` and `molecularView`, and
+  `getStressDescription` (`utils/le-chatelier.ts`), with the tests in `le-chatelier.test.ts` that
+  read them. Deleting them is a change to the data's type and those tests and nothing a student
+  sees.

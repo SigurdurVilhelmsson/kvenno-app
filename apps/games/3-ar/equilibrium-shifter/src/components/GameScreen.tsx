@@ -19,10 +19,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { MixtureView } from './MixtureView';
-import { NumbersPanel } from './NumbersPanel';
-import { DirectionChoice, useBeside } from './practice';
-import { QKComparison } from './QKComparison';
 import { CONSTANTS, STARTING_MIXTURES } from '../data/constants';
 import { mixtureFrames } from '../engine/mixture';
 import { applyStress, equilibrate } from '../engine/stress';
@@ -30,6 +26,10 @@ import type { DifficultyLevel, Equilibrium, GameMode, ShiftDirection, Stress } f
 import { DIRECTION_TEXT, hintTiers, methodHint } from '../utils/hints';
 import { calculateShift, getStressDescriptionIs } from '../utils/le-chatelier';
 import { drawRun, drawStress, RUN_LENGTH, stressKey } from '../utils/run';
+import { MixtureView } from './MixtureView';
+import { NumbersPanel } from './NumbersPanel';
+import { DirectionChoice, useBeside } from './practice';
+import { QKComparison } from './QKComparison';
 
 /** Time limit per question in Keppnishamur. */
 export const CHALLENGE_SECONDS = 20;
@@ -67,7 +67,6 @@ const NEW_ROUND: ChallengeStats = { score: 0, streak: 0, bestStreak: 0 };
 
 export interface GameScreenProps {
   mode: GameMode;
-  language: 'is' | 'en' | 'pl';
   /** False once the student has left for the menu, while this screen fades out. */
   active: boolean;
   onBack: () => void;
@@ -101,7 +100,6 @@ export interface GameScreenProps {
  */
 export function GameScreen({
   mode,
-  language,
   active,
   onBack,
   onSolved,
@@ -366,7 +364,7 @@ export function GameScreen({
     );
   }
 
-  const explanation = shift ? (language === 'is' ? shift.explanationIs : shift.explanation) : '';
+  const explanation = shift ? shift.explanationIs : '';
 
   // The reason under the verdict: the panel prints `Rétt!` or `Rangt` itself.
   const reason = (): string => {
@@ -464,7 +462,7 @@ export function GameScreen({
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
           <div className="font-semibold text-blue-900 mb-2 phone:mb-1">Rökstuðningur:</div>
           <ul className="list-disc list-inside space-y-1 text-sm text-blue-900">
-            {(language === 'is' ? shift.reasoningIs : shift.reasoning).map((r, idx) => (
+            {shift.reasoningIs.map((r, idx) => (
               <li key={idx}>{r}</li>
             ))}
           </ul>
@@ -473,9 +471,7 @@ export function GameScreen({
 
       <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
         <div className="font-semibold text-blue-900 mb-2 phone:mb-1">Sameindasjónarhorn:</div>
-        <p className="text-sm text-blue-900 italic">
-          {language === 'is' ? shift.molecularViewIs : shift.molecularView}
-        </p>
+        <p className="text-sm text-blue-900 italic">{shift.molecularViewIs}</p>
       </div>
     </div>
   );
@@ -543,7 +539,7 @@ export function GameScreen({
             {/* Name and ΔH share a line on a phone when they fit. */}
             <div className="phone:flex phone:flex-wrap phone:items-center phone:justify-center phone:gap-x-2 phone:gap-y-1">
               <div className="text-lg text-warm-600 mb-2 phone:text-sm phone:mb-0">
-                {language === 'is' ? equilibrium.nameIs : equilibrium.name}
+                {equilibrium.nameIs}
               </div>
               <div
                 className={`thermo-indicator ${heat} phone:gap-1! phone:px-3! phone:py-1! phone:text-sm`}
@@ -622,9 +618,7 @@ export function GameScreen({
           )}
 
           <div className="bg-warm-50 rounded-lg px-2 py-4 sm:p-4 mb-6 phone:order-1 phone:py-2 phone:mb-0 phone-land:col-start-1 phone-land:row-start-4 lg:col-start-1 lg:row-start-4 lg:mb-0">
-            <p className="text-sm text-warm-700 text-center">
-              {language === 'is' ? equilibrium.descriptionIs : equilibrium.description}
-            </p>
+            <p className="text-sm text-warm-700 text-center">{equilibrium.descriptionIs}</p>
           </div>
 
           {/* The task: a plain block, so its margins are its own in every layout. */}
