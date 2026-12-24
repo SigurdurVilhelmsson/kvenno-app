@@ -454,9 +454,12 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   }
 
   // Items 2 to 4 hand the student the two rules as a tool: the equation can be turned round
-  // and multiplied, and its ΔH follows. Which of the two an item needs is the student's to
-  // choose, so the tool is live until the item is checked.
-  const showEquationControls = challenge.id >= 2 && challenge.id <= 4;
+  // and multiplied, and its ΔH follows. Item 4 needs both rules, and choosing them is the
+  // question, so its tool is live until the item is checked. On items 2 and 3 one press prints
+  // the answer's number, so there the tool opens with the last verdict, to try the rule on: a
+  // first wrong verdict leaves a second try, and the tool waits for that one too.
+  const showEquationControls =
+    challenge.tool === 'afterVerdict' ? settled : challenge.tool === 'live' && !answered;
   // Where the question asks for the drawn equation's ΔH, it stays "?" until the last verdict.
   const hideDeltaH = !!challenge.asksForShownDeltaH && !settled;
   const withheldExample = settled ? undefined : challenge.answeredByPathExample;
@@ -502,7 +505,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 equation={equation}
                 onReverse={() => setEquation((prev) => ({ ...prev, isReversed: !prev.isReversed }))}
                 onMultiply={(factor) => setEquation((prev) => ({ ...prev, multiplier: factor }))}
-                showControls={showEquationControls && !answered}
+                showControls={showEquationControls}
                 hideDeltaH={hideDeltaH}
               />
             </div>

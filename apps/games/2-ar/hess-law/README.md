@@ -25,10 +25,13 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
   has no second try and a wrong pick prints `Rétt svar: …` at once; items 2 to 6 have four. A
   wrong first try gets the reason its own option carries (`choiceReason`), which never names the
   right option, and `Reyna aftur` clears the pick. The answer, its reason and the common mistake
-  (`MISCONCEPTIONS`) come with the second wrong try. On items 2 to 4 the student can turn the
-  equation round and scale it (`Snúa við`, `Margfalda með n`) until the answer is out, and its ΔH
-  follows: that is the two rules as a tool, not the answer, since each item asks what the rule
-  does. The options are shuffled at render (`shuffleArray`, memoised on the item), so the data's
+  (`MISCONCEPTIONS`) come with the second wrong try. Items 2 to 4 carry the two rules as a tool
+  on the drawn equation (`Snúa við`, `Margfalda með n`), and its ΔH follows. On item 4, which
+  needs both rules, the tool is live until the item is checked (`tool: 'live'` in the data). On
+  items 2 and 3 one press printed the answer's number, so there it opens with the last verdict,
+  to try the rule on (`tool: 'afterVerdict'`; Siggi, 2026-12-24). `tool.test.tsx` holds the two
+  apart: a tool is live before the try only where no single press prints the right option. The
+  options are shuffled at render (`shuffleArray`, memoised on the item), so the data's
   fixed order is not a defect. A state-path panel (`StatePathComparison`) sits under every item as
   a worked example. There is no way back to an earlier item.
 - **Stig 2** (`components/Level2.tsx`, data in `data/puzzles.ts`) is a control that stays live,

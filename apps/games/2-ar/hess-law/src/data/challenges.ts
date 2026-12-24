@@ -39,6 +39,14 @@ export interface Challenge {
    * (docs/plans/2026-09-23-mobile-pass-decisions.md, item 77).
    */
   answeredByPathExample?: string;
+  /**
+   * The item hands the student the two rules as a tool on its equation: `Snúa við` and
+   * `Margfalda með`, and the ΔH follows. `'live'` has it until the item is checked.
+   * `'afterVerdict'` opens it with the last verdict, to try the rule on: on those items one
+   * press prints the answer's number, so before the try the tool was the answer
+   * (Siggi, 2026-12-24). `tool.test.tsx` holds the two apart.
+   */
+  tool?: 'live' | 'afterVerdict';
 }
 
 export const CHALLENGES: Challenge[] = [
@@ -79,6 +87,7 @@ export const CHALLENGES: Challenge[] = [
   {
     id: 2,
     title: 'Snúa við hvörfum',
+    tool: 'afterVerdict',
     description: 'Þegar þú snýrð við efnahvörfum (hvarfefni ↔ myndefni), þá snýst formerkið á ΔH.',
     concept: 'Ef A → B hefur ΔH = -100 kJ, þá hefur B → A ΔH = +100 kJ',
     equation: {
@@ -123,6 +132,7 @@ export const CHALLENGES: Challenge[] = [
   {
     id: 3,
     title: 'Margfalda jöfnur',
+    tool: 'afterVerdict',
     description: 'Þegar þú margfaldar alla stuðla í jöfnu, þá margfaldar þú einnig ΔH.',
     concept: 'Ef jafna hefur ΔH = -100 kJ, þá hefur 2× jafnan ΔH = -200 kJ',
     equation: {
@@ -167,6 +177,7 @@ export const CHALLENGES: Challenge[] = [
   {
     id: 4,
     title: 'Sameina bæði',
+    tool: 'live',
     description: 'Þú getur snúið við OG margfaldað jöfnu. Gættu þess að gera hvort tveggja!',
     concept:
       'Að snúa við breytir formerkinu og að margfalda breytir stærðinni. Röðin skiptir ekki máli.',
