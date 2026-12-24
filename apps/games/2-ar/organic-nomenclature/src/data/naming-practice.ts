@@ -15,12 +15,24 @@ import { parseSmiles, type Molecule } from '../utils/molecule';
  *  - two kinds of side group: first the alphabet, then two numberings that give the same
  *    numbers, then `dí-`, which the alphabet ignores;
  *  - rings: one side group and no number, then the lowest numbers round a ring, and last
- *    a ring that is itself a side group, because the chain has more carbons.
+ *    a ring that is itself a side group, because the chain has more carbons;
+ *  - double and triple bonds: a chain as long as the right one that leaves the double bond
+ *    out, a bond numbered the same from both ends so that the side group decides, a triple
+ *    bond, two double bonds, a double and a triple bond, and last a ring, where the double
+ *    bond is counted across;
+ *  - benzene: one side group and no number, two alike, two different, a tie the alphabet
+ *    settles, and last two chains that have more carbons than the ring, which is then the
+ *    side group `fenýl`.
+ *
+ * In the practice on double and triple bonds every chain the name is built on is also one
+ * of the molecule's longest chains. The booklet builds the name on the chain that holds
+ * the double bond, and IUPAC's 2013 recommendations on the longest chain whatever it
+ * holds; the molecules are picked so that the two never part.
  *
  * The order is fixed, so a second run poses the same molecules.
  */
 
-export type PracticeId = 'groups' | 'rings';
+export type PracticeId = 'groups' | 'rings' | 'bonds' | 'benzene';
 
 export interface Practice {
   id: PracticeId;
@@ -62,7 +74,37 @@ export const RINGS_PRACTICE: Practice = {
   ]),
 };
 
+export const BONDS_PRACTICE: Practice = {
+  id: 'bonds',
+  title: 'Tvítengi og þrítengi',
+  predict: parseSmiles('CC(C)CC=C'),
+  molecules: parsed([
+    'C=CC(CC)CC',
+    'CC(C)C=CCC',
+    'CC#CC(C)(C)C',
+    'C=CC(C)C=CC',
+    'C=CC#CCC',
+    'CC1C=CCCC1',
+  ]),
+};
+
+export const BENZENE_PRACTICE: Practice = {
+  id: 'benzene',
+  title: 'Bensen',
+  predict: parseSmiles('Cc1ccccc1'),
+  molecules: parsed([
+    'CCc1ccccc1',
+    'Cc1ccc(C)cc1',
+    'CCc1cccc(C)c1',
+    'CCCCc1cccc(CC)c1',
+    'CCCC(c1ccccc1)CCC',
+    'CC(C)CC(c1ccccc1)CCC',
+  ]),
+};
+
 export const PRACTICES: Record<PracticeId, Practice> = {
   groups: GROUPS_PRACTICE,
   rings: RINGS_PRACTICE,
+  bonds: BONDS_PRACTICE,
+  benzene: BENZENE_PRACTICE,
 };

@@ -3584,21 +3584,24 @@ Siggi's ruling, 2026-12-23, on the card "Add the booklet's missing topics to Lí
 before 26 January?": "All of it, hydrocarbons first", as new practices in the booklet's order: two
 different side groups, rings, branched alkenes and dienes, benzene, then the five families with
 numbers and precedence. The IUPAC week is 26 to 30 January. Detail: the game's README,
-"Ólíkir hliðarhópar and Hringir".
+"Ólíkir hliðarhópar and Hringir" and "Tvítengi og þrítengi and Bensen".
 
 - **Built (PR LIFRAEN-A): the first two practices**, `Ólíkir hliðarhópar` and `Hringir`, two
   `Æfing` cards on the menu. Each opens on one prediction and then poses six line drawings in a
   fixed order. For each the student marks the chain or ring the name is built on, numbers it and
   puts the name together part by part. A naming engine works every name, numbering and hint out
   from the structure, so no name is typed into the data.
-- **Still to build, a PR each:** alkenes, alkynes and dienes with side groups, and benzene; then
-  the five families (alkóhól, aldehýð, keton, karboxýlsýra, ester) with numbers and precedence.
-  The booklet teaches all of it, so none of it carries the Ítarefni mark.
+- **Built (PR LIFRAEN-B): the next two practices**, `Tvítengi og þrítengi` and `Bensen`, on the
+  same screen and steps. The first poses a tvítengi, a þrítengi, two tvítengi, one of each and a
+  ring with a tvítengi, each with side groups. The second poses bensen with one and two side
+  groups, and then a chain longer than the ring, where the ring is the side group `fenýl`.
+- **Still to build:** the five families (alkóhól, aldehýð, keton, karboxýlsýra, ester) with
+  numbers and precedence. The booklet teaches all of it, so none of it carries the Ítarefni mark.
 
 **Examples in the booklet that break its own rules: say how each should read**
 
-Found when the engine named the booklet's examples (`iupac.test.ts`). None is in the two practices
-built. The later practices leave each out until you say.
+Found when the engine named the booklet's examples (`iupac.test.ts`). None is in the four
+practices built. The practice to come leaves each out until you say.
 
 - [ ] **`2-fenýl-4-pentýl-nonan`** (exercise d under the aromatics) is not named on its longest
       chain: the pentyl group and the far end of the chain make eleven carbons in a row.
@@ -3612,7 +3615,9 @@ built. The later practices leave each out until you say.
       chain has more than one carbon a group could sit on.
 - [ ] **Dienes are written two ways:** `pent-1,3-díen` and `okt-2,4-díen`, and
       `3,3,4 trímetýl-hexa-1,4-díen`. The game will write `penta-1,3-díen`, IUPAC's form, with the
-      `a` the booklet's third example has. Say if it should be `pent-1,3-díen`.
+      `a` the booklet's third example has. Say if it should be `pent-1,3-díen`. Until you do, the
+      one diene posed (`3-metýlhexa-1,4-díen`) offers only stems with the `a` (`penta`, `hexa`,
+      `hepta`), so no student is marked on the spelling.
 - [ ] **Spelling that differs inside the booklet:** `hýdroxý` and `hydroxý`, `oxó` and `oxo`. The
       game will write `hýdroxý` and `oxó`.
 - [ ] **The stem for nine carbons** is `non` there (`Nonan`, `non-3-ýn-1-ól`) and `nón` in the
@@ -3624,9 +3629,9 @@ built. The later practices leave each out until you say.
 - [ ] **Numbers by the first point of difference.** The booklet numbers a chain from the end
       nearer its first side group, and a ring so that the sum of the numbers is lowest. The engine
       takes the lowest number at the first place two numberings differ, which is IUPAC's rule and
-      agrees with the booklet's for a chain. The twelve molecules were chosen so that the sum rule
-      gives the same numbers (`naming-practice.test.ts`), and the hints say
-      `lægstu mögulegu tölur` and never name a sum.
+      agrees with the booklet's for a chain. The molecules of all four practices were chosen so
+      that the sum rule gives the same numbers (`naming-practice.test.ts`), bensen's side groups
+      included, and the hints say `lægstu mögulegu tölur` and never name a sum.
 - [ ] **Ring or chain: the one with more carbons gives the name.** The booklet shows it by
       example only (`2-hringbútýl – pentan`). A ring and a chain of equal size are not posed.
 - [ ] **A number on a lone side group of a ring is marked wrong**: `1-metýlhringpentan` for
@@ -3651,6 +3656,67 @@ built. The later practices leave each out until you say.
       `Keðja eða hringur`) and `Ending`.
 - [ ] **`beinagrindarmynd`** for a line drawing, the book's word. `ordabok.md` has no entry for
       it, nor for a side group or a ring alkane.
+
+**Choices made in Tvítengi og þrítengi and Bensen: say if any is wrong**
+
+- [ ] **The chain is the longest one the tengi is in.** That is the rule schools teach and the
+      1993 IUPAC rule. The 2013 recommendations take the longest chain first, tengi or not. Every
+      molecule posed is one where both give the same chain (`naming-practice.test.ts`), so neither
+      reading marks a student wrong. Say which the class uses, since it decides which molecules
+      may be added later.
+- [ ] **A tengi's number is a part of the name of its own**, in front of the ending, and
+      `engin tala` is among its choices. So `3-etýlpenten` is a wrong name, with the hint
+      `Tvítengi eða þrítengi í keðju fær tölu í nafninu`.
+- [ ] **A tvítengi in a ring gets no number**: `3-metýlhringhexen`, as the booklet writes
+      `hringpenten`. `3-metýlhringhex-1-en` is marked wrong, with the hint
+      `Tvítengi í hring er alltaf á milli kolefna 1 og 2.` Say if that name should count.
+- [ ] **A ring with a tvítengi is numbered across it**: the two carbons of the tvítengi are 1 and
+      2, and the side group then gets the lowest number. A wrong start is told
+      `Í hring með tvítengi er talið yfir tvítengið: kolefnin tvö við það eru númer 1 og 2.`
+- [ ] **One side group on bensen gets no number** (`etýlbensen`), as the booklet says.
+- [ ] **A benzene ring is not named until the student names it.** The questions and the spoken
+      descriptions of a drawing say `hringurinn` and `hringur sem hringur er teiknaður inni í`.
+      The menu card and the section's title do say `Bensen`, and the card says what the drawn ring
+      is. Say if the items should name it too.
+- [ ] **Benzene is worded after the booklet:** the ring drawn inside the ring of six
+      `táknar tvítengi og eintengi til skiptis sem flakka stöðugt um hringinn`. The booklet points
+      to `flökkumyndir`; the games' word for those is `vokmynd` (ruled 2026-10-01), and neither
+      word is printed here.
+- [ ] **The opening of Bensen offers `fenýlmetan`** as the third name, beside `metýlhringhexan`
+      and `metýlbensen`. It is not a name anyone writes; it is there so that `fenýl` is met before
+      the last two molecules.
+
+**Wording to read in Tvítengi og þrítengi and Bensen** (Claude's draft)
+
+- [ ] **The two cards:** `Tvítengi og þrítengi`, `Hvar er tengið?` and
+      `Finndu lengstu keðjuna sem tvítengið er í, númeraðu hana þannig að tengið fái lægstu tölu`
+      `og settu nafnið saman.`; `Bensen`, `Bensen og fenýl` and
+      `Hringur með hring teiknuðum inni í er bensenhringur.` then
+      `Nefndu sameindir þar sem hann ræður nafninu og þar sem hann er hliðarhópur.`
+- [ ] **The third prediction** (Tvítengi og þrítengi), with the options `2-metýlpent-4-en`,
+      `4-metýlpent-1-en` and `Bæði nöfnin eru rétt`. Its reason begins
+      `Tvítengið ræður númeringunni: keðjan er númeruð frá þeim enda sem gefur tvítenginu lægri`
+      `tölu, líka þegar hliðarhópurinn fær þá hærri tölu.`
+- [ ] **The fourth prediction** (Bensen). Its reason begins
+      `Hringurinn sem er teiknaður inni í sexhringnum táknar tvítengi og eintengi til skiptis` and
+      goes on `Slíkur hringur er bensenhringur og heitir bensen`.
+- [ ] **The first step** with a tengi: `Merktu öll kolefnin í lengstu keðjunni sem tvítengið er í.`
+      A chain that leaves it out is told
+      `Tvítengið er ekki í keðjunni sem þú merktir.` and
+      `Nafnið er byggt á lengstu keðjunni sem tvítengið er í.`
+- [ ] **What a found chain or ring is told:** `Rétt: lengsta keðjan sem tvítengið er í hefur 5`
+      `kolefni.`, `Rétt: nafnið er byggt á hringnum, sem hefur 6 kolefni.` and
+      `Rétt: lengsta keðjan hefur 7 kolefni, fleiri en hringurinn.`
+- [ ] **The headings of the name's new parts:** `Tala tengis`, and `Tölur tengja` where one
+      ending carries two numbers.
+- [ ] **The hint under a wrong ending** states the rule for all four endings: `-an þegar þau eru`
+      `öll eintengi, -en fyrir tvítengi og -ýn fyrir þrítengi. Tvö tvítengi fá -díen.`
+- [ ] **The line read as an end is pressed**, one sentence with the tengi first:
+      `Talið frá þessum enda er tvítengið á milli kolefna 4 og 5, og hliðarhópurinn er tengdur`
+      `við kolefni 3.`
+- [ ] **Bensen's hints:** `Slíkur hringur á sitt eigið nafn.`,
+      `Bensenhringur sem hliðarhópur á sitt eigið nafn.` and, with the answer,
+      `Nafnið er byggt á bensenhringnum: bensen.` and `Bensenhringur sem hliðarhópur heitir fenýl.`
 
 **Wording to read** (Claude's draft)
 
@@ -3694,6 +3760,10 @@ built. The later practices leave each out until you say.
 - 1366 by 657 and 1440 by 789: every button is on screen in every state. The question stands over
   the drawing on the left and the answer on the right.
 - A phone on its side scrolls at every step. The phone checks hold it usable.
+- Tvítengi og þrítengi and Bensen, the same sizes: whole at 360 by 640 and 390 by 664 and on both
+  laptop sizes in every state. At 375 by 548 each opens with `Sjá hvað gerist` 76 and 78 px
+  under, and in the name step `Athuga` is 60 px under on the ring with a tvítengi and 18 to 83
+  px under on five molecules of Bensen.
 
 **Hand checks**
 
@@ -3701,8 +3771,11 @@ built. The later practices leave each out until you say.
       in the name step the drawing is three quarters of that size and is not pressed.
 - [ ] With a screen reader, hear one drawing: each carbon says which carbons it is joined to, and
       the name's parts say which are still empty.
-- [ ] A name in a verdict is kept on one line. None of these twelve runs past a 360 px screen, the
-      longest being `1-metýl-4-própýlhringhexan`. Names with a family ending will be longer.
+- [ ] A name in a verdict is kept on one line. None of the twenty-four runs past a 360 px
+      screen, the longest being `1-metýl-4-própýlhringhexan`. Names with a family ending will be
+      longer.
+- [ ] With a screen reader, hear one molecule of Bensen: the ring is read as a ring with a ring
+      drawn inside it and is not named, and a tvítengi is read with the two carbons it joins.
 
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 

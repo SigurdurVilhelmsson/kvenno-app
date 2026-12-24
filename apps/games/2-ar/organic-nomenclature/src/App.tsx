@@ -132,8 +132,8 @@ function App() {
     );
   }
 
-  if (activeLevel === 'groups' || activeLevel === 'rings') {
-    const id = activeLevel;
+  if (activeLevel in PRACTICES) {
+    const id = activeLevel as PracticeId;
     return (
       <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
         <NamePracticeScreen
@@ -262,6 +262,28 @@ function App() {
               subtitle="Hringur eða keðja?"
               description="Ræður hringurinn eða keðjan nafninu? Merktu kolefnin, númeraðu þau og settu nafnið saman."
               result={namingResult('rings')}
+            />
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="⛓️"
+              data-level-card="bonds"
+              onClick={() => open('bonds')}
+              title={PRACTICES.bonds.title}
+              subtitle="Hvar er tengið?"
+              description="Finndu lengstu keðjuna sem tvítengið er í, númeraðu hana þannig að tengið fái lægstu tölu og settu nafnið saman."
+              result={namingResult('bonds')}
+            />
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🔘"
+              data-level-card="benzene"
+              onClick={() => open('benzene')}
+              title={PRACTICES.benzene.title}
+              subtitle="Bensen og fenýl"
+              description="Hringur með hring teiknuðum inni í er bensenhringur. Nefndu sameindir þar sem hann ræður nafninu og þar sem hann er hliðarhópur."
+              result={namingResult('benzene')}
             />
           </div>
 

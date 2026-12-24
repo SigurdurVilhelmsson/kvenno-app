@@ -3,7 +3,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import App from '../App';
-import { GROUPS_RIGHT_NAME, RINGS_RIGHT_NAME } from '../components/NamePracticeScreen';
+import {
+  BENZENE_RIGHT_NAME,
+  BONDS_RIGHT_NAME,
+  GROUPS_RIGHT_NAME,
+  RINGS_RIGHT_NAME,
+} from '../components/NamePracticeScreen';
 import { PRACTICES, type PracticeId } from '../data/naming-practice';
 import {
   finish,
@@ -25,8 +30,13 @@ import {
 setUpNamePlay();
 
 const STORAGE_KEY = 'organic-nomenclature-progress';
-const RIGHT: Record<PracticeId, string> = { groups: GROUPS_RIGHT_NAME, rings: RINGS_RIGHT_NAME };
-const IDS: PracticeId[] = ['groups', 'rings'];
+const RIGHT: Record<PracticeId, string> = {
+  groups: GROUPS_RIGHT_NAME,
+  rings: RINGS_RIGHT_NAME,
+  bonds: BONDS_RIGHT_NAME,
+  benzene: BENZENE_RIGHT_NAME,
+};
+const IDS: PracticeId[] = ['groups', 'rings', 'bonds', 'benzene'];
 
 const card = (id: PracticeId) => document.querySelector<HTMLElement>(`[data-level-card="${id}"]`)!;
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
@@ -45,8 +55,8 @@ function openPractice(id: PracticeId) {
 describe('the cards', () => {
   it('stand after Lengsta keðjan, in the order the booklet teaches', () => {
     render(<App />);
-    expect(cards().slice(-3)).toEqual(['chain', 'groups', 'rings']);
-    expect(cards()).toHaveLength(7);
+    expect(cards().slice(-5)).toEqual(['chain', 'groups', 'rings', 'bonds', 'benzene']);
+    expect(cards()).toHaveLength(9);
   });
 
   it.each(IDS)('%s: a practice card with its title, and no result before a run', (id) => {

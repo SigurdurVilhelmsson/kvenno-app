@@ -20,6 +20,8 @@ import {
 } from '@shared/utils';
 
 import {
+  BENZENE_PRACTICE,
+  BONDS_PRACTICE,
   GROUPS_PRACTICE,
   RINGS_PRACTICE,
   type Practice,
@@ -36,6 +38,8 @@ import {
 } from '../utils/iupac';
 import type { Molecule } from '../utils/molecule';
 import {
+  bondCount,
+  bondWords,
   chipLabel,
   describeMarked,
   describeNumbered,
@@ -46,18 +50,19 @@ import {
   isComplete,
   isRightOrder,
   listed,
-  locantsUnder,
   nameHint,
   NO_NUMBER,
+  numberingStatus,
   orderFrom,
   orderHint,
-  orderStatus,
   parentHint,
+  PHENYL,
   pickedName,
   secondsOf,
   startsOf,
   traceParent,
   trayFor,
+  type Slot,
   type SlotKind,
 } from '../utils/nameSlots';
 import { BOND_ENDINGS, CHAIN_STEMS } from '../utils/naming';
@@ -65,8 +70,9 @@ import { LineView } from './LineView';
 
 /**
  * A practice on naming from a drawing, for what the class's naming booklet teaches beyond
- * the unbranched chain: two kinds of side group on one chain, and rings. One screen serves
- * every such practice; the molecules are its only difference.
+ * the unbranched chain: two kinds of side group on one chain, rings, double and triple
+ * bonds with side groups, and benzene. One screen serves every such practice; the
+ * molecules are its only difference.
  *
  * Each molecule is named in three steps, as in Lengsta keðjan, and each step is checked
  * before the next opens, since a name built on the wrong carbons teaches nothing:
@@ -139,6 +145,27 @@ export const RINGS_RIGHT_NAME = R.named.name;
 export const RINGS_CHAIN_NAME = `hring${CHAIN_STEMS[R_RING]}ýl${CHAIN_STEMS[R_SIDE]}${SINGLE}`;
 /** The name that counts every carbon as one chain. */
 export const RINGS_COUNT_NAME = `${CHAIN_STEMS[R_RING + R_SIDE]}${SINGLE}`;
+
+const B = reading(BONDS_PRACTICE.predict);
+const B_SIDE = sideGroupsOf(BONDS_PRACTICE.predict, B.parent)[0].name;
+
+export const BONDS_RIGHT_NAME = B.named.name;
+/** The name counted from the other end, where the side group gets the lower number. */
+export const BONDS_OTHER_END_NAME = joinParts(
+  partsWith(BONDS_PRACTICE.predict, B.parent, [...B.order].reverse())
+);
+
+const Z = reading(BENZENE_PRACTICE.predict);
+const Z_RING = Z.parent.atoms.length;
+const Z_SIDE = BENZENE_PRACTICE.predict.atoms.length - Z_RING;
+/** The ring with as many carbons and single bonds only. */
+const Z_PLAIN_RING = `hring${CHAIN_STEMS[Z_RING]}${SINGLE}`;
+
+export const BENZENE_RIGHT_NAME = Z.named.name;
+/** The name that reads the ring as one with single bonds only. */
+export const BENZENE_PLAIN_RING_NAME = `${CHAIN_STEMS[Z_SIDE]}ýl${Z_PLAIN_RING}`;
+/** The name that takes the one carbon for the parent and the ring for its side group. */
+export const BENZENE_SIDE_NAME = `${PHENYL}${CHAIN_STEMS[Z_SIDE]}${SINGLE}`;
 
 const DRAWING_RULE =
   'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, og vetnisatómin eru ekki teiknuð.';
@@ -239,6 +266,93 @@ const OPENINGS: Record<PracticeId, Opening> = {
       </figure>
     ),
   },
+  bonds: {
+    setup: (
+      <>
+        <p className="mb-3 text-sm text-warm-700">
+          {DRAWING_RULE} Tvöfalt strik er tvítengi. Lengsta keðjan hefur {B.parent.atoms.length}{' '}
+          kolefni: tvítengið er við annan enda hennar og hliðarhópurinn, {B_SIDE}, er nær hinum.
+        </p>
+        <LineView
+          mol={BONDS_PRACTICE.predict}
+          parent={B.parent.atoms}
+          label={describeMarked(BONDS_PRACTICE.predict, B.parent)}
+        />
+      </>
+    ),
+    question: 'Hvað heitir sameindin?',
+    options: [
+      { id: 'group', label: BONDS_OTHER_END_NAME },
+      { id: 'bond', label: BONDS_RIGHT_NAME },
+      { id: 'both', label: 'Bæði nöfnin eru rétt' },
+    ],
+    outcome: 'bond',
+    explanation: (
+      <>
+        Tvítengið ræður númeringunni: keðjan er númeruð frá þeim enda sem gefur tvítenginu lægri
+        tölu, líka þegar hliðarhópurinn fær þá hærri tölu. Talan framan við endinguna er lægri tala
+        kolefnanna tveggja sem tvítengið tengir. Sameindin heitir því{' '}
+        <Name>{BONDS_RIGHT_NAME}</Name>.
+      </>
+    ),
+    shown: (
+      <figure className="text-center">
+        <LineView
+          compact
+          mol={BONDS_PRACTICE.predict}
+          parent={B.parent.atoms}
+          numbers={numbersOf(B.order)}
+          label={describeNumbered(BONDS_PRACTICE.predict, B.parent, B.order)}
+        />
+        <figcaption className="mt-1 text-lg font-semibold text-warm-900">
+          {BONDS_RIGHT_NAME}
+        </figcaption>
+      </figure>
+    ),
+  },
+  benzene: {
+    setup: (
+      <>
+        <p className="mb-3 text-sm text-warm-700">
+          {DRAWING_RULE} Hér mynda {Z_RING} kolefni hring og inni í honum er teiknaður hringur. Við
+          eitt kolefni hans er tengdur hliðarhópur með {Z_SIDE} kolefni.
+        </p>
+        <LineView
+          mol={BENZENE_PRACTICE.predict}
+          label={`Beinagrindarmynd: hringur með ${Z_RING} kolefnum og hring teiknuðum inni í honum. Við eitt kolefni hans er tengdur hliðarhópur með ${Z_SIDE} kolefni.`}
+        />
+      </>
+    ),
+    question: 'Hvað heitir sameindin?',
+    options: [
+      { id: 'plain', label: BENZENE_PLAIN_RING_NAME },
+      { id: 'benzene', label: BENZENE_RIGHT_NAME },
+      { id: 'side', label: BENZENE_SIDE_NAME },
+    ],
+    outcome: 'benzene',
+    explanation: (
+      <>
+        Hringurinn sem er teiknaður inni í sexhringnum táknar tvítengi og eintengi til skiptis sem
+        flakka stöðugt um hringinn. Slíkur hringur er bensenhringur og heitir bensen, en{' '}
+        {Z_PLAIN_RING} hefur aðeins eintengi. Hringurinn hefur fleiri kolefni en hliðarhópurinn, svo
+        að nafnið er byggt á honum: <Name>{BENZENE_RIGHT_NAME}</Name>. Bensenhringur heitir {PHENYL}{' '}
+        þegar hann er sjálfur hliðarhópur á lengri keðju.
+      </>
+    ),
+    shown: (
+      <figure className="text-center">
+        <LineView
+          compact
+          mol={BENZENE_PRACTICE.predict}
+          parent={Z.parent.atoms}
+          label={describeMarked(BENZENE_PRACTICE.predict, Z.parent)}
+        />
+        <figcaption className="mt-1 text-lg font-semibold text-warm-900">
+          {BENZENE_RIGHT_NAME}
+        </figcaption>
+      </figure>
+    ),
+  },
 };
 
 // ---------------------------------------------------------------------------------------
@@ -267,6 +381,10 @@ interface ItemProps {
 function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   const named = useMemo(() => nameMolecule(mol), [mol]);
   const hasRing = mol.rings.length > 0;
+  // The double and triple bonds the drawing shows, as the texts of the steps speak of them.
+  const bonds = useMemo(() => bondCount(mol), [mol]);
+  const bondWord = bondWords(bonds);
+  const bondsIn = bondWord ? ` sem ${bondWord.nom} ${bondWord.plural ? 'eru' : 'er'} í` : '';
   // One side group alone on a ring is named without a number: there is nothing to number.
   const numbered = named.parts.some((part) => part.kind === 'locants');
   const steps: { id: Step; label: string }[] = [
@@ -292,7 +410,6 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   const [nameTries, setNameTries] = useState(0);
   const [answered, setAnswered] = useState(false);
 
-  const groups = useMemo(() => (parent ? sideGroupsOf(mol, parent) : []), [mol, parent]);
   /** The numbering as picked in step 2, while it is being picked. */
   const trial = parent && first !== null ? orderFrom(parent, first, second ?? undefined) : null;
   const parts = useMemo(
@@ -389,7 +506,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
       setMoves((n) => n + 1);
       return;
     }
-    setMessage(parentHint(trace, named.parents[0], tries));
+    setMessage(parentHint(trace, named.parents[0], tries, bonds));
   };
 
   const tapNumber = (id: number) => {
@@ -457,7 +574,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
     ? `Rétt: nafnið er byggt á hringnum, sem hefur ${size} kolefni.`
     : hasRing
       ? `Rétt: lengsta keðjan hefur ${size} kolefni, fleiri en hringurinn.`
-      : `Rétt: lengsta keðjan hefur ${size} kolefni.`;
+      : `Rétt: lengsta keðjan${bondsIn} hefur ${size} kolefni.`;
   const passed =
     step === 'parent'
       ? null
@@ -470,7 +587,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
     step === 'parent'
       ? hasRing
         ? 'Merktu kolefnin sem nafnið er byggt á: hringinn eða lengstu keðjuna.'
-        : 'Merktu öll kolefnin í lengstu keðjunni.'
+        : `Merktu öll kolefnin í lengstu keðjunni${bondsIn}.`
       : step === 'number'
         ? ring
           ? 'Hvernig er hringurinn númeraður?'
@@ -524,7 +641,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
         : `${marked.size} kolefni merkt.`
       : step === 'number' && parent
         ? trial
-          ? orderStatus(parent, locantsUnder(groups, trial))
+          ? numberingStatus(mol, parent, trial)
           : first !== null
             ? 'Ýttu nú á kolefnið við hliðina sem fær töluna 2.'
             : ''
@@ -583,8 +700,16 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
     </div>
   );
 
-  const slotWord = (kind: SlotKind) =>
-    kind === 'stem' && hasRing ? 'Keðja eða hringur' : SLOT_WORD[kind];
+  // A bond's number has its own word, so that it is not read as a side group's. How many
+  // bonds there are is in the drawing, so the word may say it.
+  const slotWord = (slot: Slot) =>
+    slot.bond
+      ? bonds.double > 1 || bonds.triple > 1
+        ? 'Tölur tengja'
+        : 'Tala tengis'
+      : slot.kind === 'stem' && hasRing
+        ? 'Keðja eða hringur'
+        : SLOT_WORD[slot.kind];
   const hyphens = hyphensBefore(slots, picks);
 
   // The name as picked so far, one slot for each part, and the chips of the slot that is
@@ -628,7 +753,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
                   data-slot={index}
                   aria-current={open ? 'true' : undefined}
                   aria-label={`Hluti ${index + 1} af ${slots.length}, ${slotWord(
-                    slot.kind
+                    slot
                   ).toLowerCase()}: ${value === null ? 'auður' : chipLabel(value)}`}
                   onClick={() => setOpened(index)}
                   className={`${shape} transition-colors`}
@@ -647,7 +772,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
         (active >= 0 ? (
           <div className="mt-3 phone:mt-2">
             <div id={chipsId} className="mb-1 text-xs text-warm-600">
-              Hluti {active + 1} af {slots.length}: {slotWord(slots[active].kind)}
+              Hluti {active + 1} af {slots.length}: {slotWord(slots[active])}
             </div>
             <div
               ref={chipsRef}

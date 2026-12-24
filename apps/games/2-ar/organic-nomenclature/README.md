@@ -44,18 +44,20 @@ applied in every section, and an exception to "the book's form wins":
 ## Structure
 
 On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu holds one
-sentence, seven cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
-way to start over. Three levels, none gated, and four practices beside them.
+sentence, nine cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
+way to start over. Three levels, none gated, and six practices beside them.
 
-| Card                         | Teaching pages                                                                                       | What it asks                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `Stig 1: Grunnreglur`        | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                       |
-| `Stig 2: Nefna sameindir`    | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing      |
-| `Stig 3: Hagnýtar sameindir` | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans    |
-| `Byggja sameindir` (Æfing)   | A name read part by part (`hex-2-en`, not one of the ten)                                            | 10 names to build as a chain: the number of carbons and the bond at each place                                    |
-| `Lengsta keðjan` (Æfing)     | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                               |
-| `Ólíkir hliðarhópar` (Æfing) | One prediction                                                                                       | Six line drawings with two kinds of side group: mark the chain, number it, build the name (its own section below) |
-| `Hringir` (Æfing)            | One prediction                                                                                       | Six line drawings with a ring: mark the ring or the chain, number it, build the name (the same section)           |
+| Card                           | Teaching pages                                                                                       | What it asks                                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `Stig 1: Grunnreglur`          | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                                 |
+| `Stig 2: Nefna sameindir`      | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing                |
+| `Stig 3: Hagnýtar sameindir`   | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans              |
+| `Byggja sameindir` (Æfing)     | A name read part by part (`hex-2-en`, not one of the ten)                                            | 10 names to build as a chain: the number of carbons and the bond at each place                                              |
+| `Lengsta keðjan` (Æfing)       | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                                         |
+| `Ólíkir hliðarhópar` (Æfing)   | One prediction                                                                                       | Six line drawings with two kinds of side group: mark the chain, number it, build the name (its own section below)           |
+| `Hringir` (Æfing)              | One prediction                                                                                       | Six line drawings with a ring: mark the ring or the chain, number it, build the name (the same section)                     |
+| `Tvítengi og þrítengi` (Æfing) | One prediction                                                                                       | Six line drawings with a tvítengi or a þrítengi: mark the chain it is in, number it, build the name (its own section below) |
+| `Bensen` (Æfing)               | One prediction                                                                                       | Six line drawings with a benzene ring, as the parent or as `fenýl` (the same section)                                       |
 
 - **Every section opens with `SectionBar`** (`← Til baka`, the section's name, `3/10`) and no game
   `Header`, starts at the top of the page at every width, and ends on the shared `ResultScreen`
@@ -152,9 +154,9 @@ The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C37).
 
 The sixth and seventh menu cards, both `Æfing`, and the first of the topics the class's naming
 booklet teaches and the game lacked (Siggi's ruling, 2026-12-23: "All of it, hydrocarbons first";
-`docs/REVIEW-QUEUE.md` C56, which also lists what the booklet's own examples get wrong). Still to
-come as practices of their own: alkenes, alkynes and dienes with side groups, benzene, and the
-five families with numbers and precedence.
+`docs/REVIEW-QUEUE.md` C56, which also lists what the booklet's own examples get wrong). Alkenes,
+alkynes, dienes and benzene are the next two cards (below). Still to come as practices of their
+own: the five families with numbers and precedence.
 
 - **The molecule is drawn as the booklet draws it**: a `beinagrindarmynd`, the book's word (ch. 20)
   for a line drawing. Each corner and each end of a line is a carbon and no hydrogen is drawn; the
@@ -213,6 +215,59 @@ five families with numbers and precedence.
   `name-practice-screen.test.tsx` (each practice played to `6 af 6 rétt` and through every kind of
   wrong answer; helpers in `name-play.ts`), `naming-menu.test.tsx`. Seventeen phone screens are
   recorded in `e2e/mobile-game-screens.ts` (`NAFN_GROUPS`, `NAFN_RINGS`, `nafnPast`).
+
+The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C56).
+
+## Tvítengi og þrítengi and Bensen (2026-12-23)
+
+The eighth and ninth menu cards, both `Æfing`, on the same screen, engine and three steps as the
+two above (`BONDS_PRACTICE`, `BENZENE_PRACTICE` in `src/data/naming-practice.ts`). What they add:
+
+- **One prediction first.** Tvítengi og þrítengi: a chain of five with a methyl group and a
+  tvítengi at one end, `2-metýlpent-4-en`, `4-metýlpent-1-en` or both? The tvítengi decides the
+  numbering, before any side group. Bensen: a ring of six with a ring drawn inside it and one
+  methyl group, `metýlhringhexan`, `metýlbensen` or `fenýlmetan`?
+- **The six of Tvítengi og þrítengi**: one tvítengi on a chain (`3-etýlpent-1-en`), a tie the side
+  group settles (`2-metýlhex-3-en`), a þrítengi (`4,4-dímetýlpent-2-ýn`), two tvítengi
+  (`3-metýlhexa-1,4-díen`), one of each (`hex-1-en-3-ýn`) and a ring (`3-metýlhringhexen`), where
+  the tvítengi is always between carbons 1 and 2 and so gets no number.
+- **The six of Bensen**: one side group and no number (`etýlbensen`), the lowest numbers round the
+  ring (`1,4-dímetýlbensen`, `1-etýl-3-metýlbensen`, `1-bútýl-3-etýlbensen`), then a chain with
+  more carbons than the ring, which makes the ring the side group `fenýl` (`4-fenýlheptan`,
+  `4-fenýl-2-metýlheptan`).
+- **Step 1 asks for the longest chain the tengi is in**, and says so. A chain as long that leaves
+  it out gets its own first hint (`bond-out` in `traceParent`): the tengi is not in the chain
+  marked. A molecule's `bondCount` words the question, the status and the hints, so two tvítengi
+  read in the plural and an en-ýn names both.
+- **A tengi's number is a part of the name of its own**, in front of its ending (`Tala tengis`;
+  `Tölur tengja` where one ending carries two numbers). `engin tala` is offered there as in every
+  number part, so `3-etýlpenten` is a wrong name with a hint, and so is `3-metýlhringhex-1-en`.
+  The endings offered are `an`, `en`, `díen` and `ýn`, and the hint under a wrong ending states
+  the rule for all four.
+- **Every stem of a diene carries its `a`** (`penta`, `hexa`, `hepta`), so the spelling
+  `hexa-1,4-díen` is never what an item grades. The booklet writes dienes both ways and the
+  ruling on which is open (C56).
+- **A benzene ring is never named before the student names it.** The drawing shows it as the
+  booklet does, a ring of six with a ring inside. The questions, the status lines and the spoken
+  descriptions say `hringurinn` and `hringur sem hringur er teiknaður inni í`; the stems offered
+  are `hex`, `hringhex` and `bensen`, the side groups `hringhexýl` and `fenýl`. The menu card and
+  the section's title do say Bensen, and the card's description says what the drawn ring is, so
+  the name is met as a heading and still has to be chosen. `name-slots.test.ts` and
+  `name-practice-screen.test.tsx` fail on either name in a description or a prompt.
+- **Two writers of a name, one form.** `numbered()` in `utils/naming.ts` writes the names of
+  Stig 1 to 3 from a stem, one number and an ending, and was not widened for a diene. The drawn
+  practices' names are written by the engine's `joinParts` (`utils/iupac.ts`) from the parts the
+  structure gives. `name-form.test.ts` holds both to the three rules of the ruling of 2026-12-23,
+  so a name of either writer that breaks the form fails there.
+- **The rule where the two IUPAC editions differ.** The engine takes the chain with the most
+  multiple bonds and then the longest, the rule schools teach (1993). The 2013 recommendations
+  put length first. Every molecule here is one where both give the same chain, and
+  `naming-practice.test.ts` holds that (`longestChain`), so neither reading marks a student wrong.
+- **Tests.** `name-slots.test.ts` (twelve on tengi and benzene), `name-practice-screen.test.tsx`
+  (each practice played to `6 af 6 rétt`, the tengi left out of the chain, a number left off, the
+  ring named as a hring of six), `name-form.test.ts` (every name the engine builds for a practice
+  is in the ruled form; `fenýl-` and `hexýl-` joined the hyphen ban), `naming-menu.test.tsx`.
+  Eighteen phone screens are recorded (`NAFN_BONDS`, `NAFN_BENZENE`).
 
 The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C56).
 
@@ -322,9 +377,9 @@ src/components/Level3.tsx                  Stig 3: its pages, its 18 questions a
 src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, five items of three steps
 src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
 src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
-src/components/NamePracticeScreen.tsx      Ólíkir hliðarhópar and Hringir: a prediction, six items
+src/components/NamePracticeScreen.tsx      the four drawn practices: a prediction, six items each
 src/components/LineView.tsx                a line drawing as a picture or as pressable carbons
-src/data/naming-practice.ts                the two practices' molecules, one line of SMILES each
+src/data/naming-practice.ts                the four practices' molecules, one line of SMILES each
 src/utils/nameCheck.ts                     a name read into parts, which parts are wrong, the reasons
 src/utils/progress.ts                      the saved results and the one-time move of Byggja's
 src/utils/skeleton.ts                      longest chain, side groups, numbering and name of a drawing

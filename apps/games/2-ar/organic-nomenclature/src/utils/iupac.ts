@@ -121,7 +121,7 @@ function links(parent: Parent): [number, number][] {
 }
 
 /** How many double and how many triple bonds a parent holds. Benzene holds neither. */
-function unsaturation(mol: Molecule, parent: Parent): { double: number; triple: number } {
+export function unsaturation(mol: Molecule, parent: Parent): { double: number; triple: number } {
   let double = 0;
   let triple = 0;
   for (const [a, b] of links(parent)) {

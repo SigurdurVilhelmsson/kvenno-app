@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { GROUPS_PRACTICE, PRACTICES, RINGS_PRACTICE, type Practice } from '../data/naming-practice';
-import { bookletNumberingAgrees, nameMolecule } from '../utils/iupac';
+import {
+  BENZENE_PRACTICE,
+  BONDS_PRACTICE,
+  GROUPS_PRACTICE,
+  PRACTICES,
+  RINGS_PRACTICE,
+  type Practice,
+} from '../data/naming-practice';
+import { bookletNumberingAgrees, nameMolecule, unsaturation } from '../utils/iupac';
 import { BOND, closestPair, layoutMolecule } from '../utils/layout';
+import { neighbours, type Molecule } from '../utils/molecule';
 import { trayFor } from '../utils/nameSlots';
 
 /**
@@ -33,7 +41,45 @@ const NAMES: Record<Practice['id'], { predict: string; molecules: string[] }> = 
       '3-hringbútýlhexan',
     ],
   },
+  bonds: {
+    predict: '4-metýlpent-1-en',
+    molecules: [
+      '3-etýlpent-1-en',
+      '2-metýlhex-3-en',
+      '4,4-dímetýlpent-2-ýn',
+      '3-metýlhexa-1,4-díen',
+      'hex-1-en-3-ýn',
+      '3-metýlhringhexen',
+    ],
+  },
+  benzene: {
+    predict: 'metýlbensen',
+    molecules: [
+      'etýlbensen',
+      '1,4-dímetýlbensen',
+      '1-etýl-3-metýlbensen',
+      '1-bútýl-3-etýlbensen',
+      '4-fenýlheptan',
+      '4-fenýl-2-metýlheptan',
+    ],
+  },
 };
+
+/** The most carbons any unbroken chain of the molecule has, whatever bonds it holds. */
+function longestChain(mol: Molecule): number {
+  let best = 0;
+  const walk = (at: number, seen: Set<number>) => {
+    best = Math.max(best, seen.size);
+    for (const next of neighbours(mol, at)) {
+      if (seen.has(next.atom)) continue;
+      seen.add(next.atom);
+      walk(next.atom, seen);
+      seen.delete(next.atom);
+    }
+  };
+  mol.atoms.forEach((atom) => walk(atom.id, new Set([atom.id])));
+  return best;
+}
 
 /** The widest drawing a 360 px phone shows inside the item's card. */
 const PHONE_WIDTH = 328;
@@ -44,12 +90,16 @@ const everyMolecule = all.flatMap((practice) =>
 );
 
 describe('the practices built on the naming booklet', () => {
-  it('are the two the first build poses, in the booklet`s order', () => {
-    expect(Object.keys(PRACTICES)).toEqual(['groups', 'rings']);
+  it('are the four on the booklet`s hydrocarbons, in its order', () => {
+    expect(Object.keys(PRACTICES)).toEqual(['groups', 'rings', 'bonds', 'benzene']);
     expect(PRACTICES.groups).toBe(GROUPS_PRACTICE);
     expect(PRACTICES.rings).toBe(RINGS_PRACTICE);
+    expect(PRACTICES.bonds).toBe(BONDS_PRACTICE);
+    expect(PRACTICES.benzene).toBe(BENZENE_PRACTICE);
     expect(GROUPS_PRACTICE.title).toBe('Ólíkir hliðarhópar');
     expect(RINGS_PRACTICE.title).toBe('Hringir');
+    expect(BONDS_PRACTICE.title).toBe('Tvítengi og þrítengi');
+    expect(BENZENE_PRACTICE.title).toBe('Bensen');
     for (const practice of all) expect(PRACTICES[practice.id].id).toBe(practice.id);
   });
 
@@ -83,9 +133,62 @@ describe('the practices built on the naming booklet', () => {
     const kinds = RINGS_PRACTICE.molecules.map((mol) => nameMolecule(mol).parents[0].kind);
     expect(kinds).toEqual(['ring', 'ring', 'ring', 'ring', 'ring', 'chain']);
     expect(nameMolecule(RINGS_PRACTICE.predict).parents[0].kind).toBe('ring');
-    // None has a double or triple bond: those come with the next practices.
-    for (const { mol } of everyMolecule) {
-      expect(mol.bonds.every((bond) => bond.order === 1 && !bond.aromatic)).toBe(true);
+    // Neither has a double or triple bond: those come with the practices after them.
+    for (const practice of [GROUPS_PRACTICE, RINGS_PRACTICE]) {
+      for (const mol of [practice.predict, ...practice.molecules]) {
+        expect(mol.bonds.every((bond) => bond.order === 1 && !bond.aromatic)).toBe(true);
+      }
+    }
+  });
+
+  it('pose double and triple bonds from one double bond to a ring counted across', () => {
+    const held = [BONDS_PRACTICE.predict, ...BONDS_PRACTICE.molecules].map((mol) => {
+      const named = nameMolecule(mol);
+      expect(mol.bonds.some((bond) => bond.aromatic)).toBe(false);
+      return { ...unsaturation(mol, named.parents[0]), kind: named.parents[0].kind };
+    });
+    expect(held).toEqual([
+      { double: 1, triple: 0, kind: 'chain' },
+      { double: 1, triple: 0, kind: 'chain' },
+      { double: 1, triple: 0, kind: 'chain' },
+      { double: 0, triple: 1, kind: 'chain' },
+      { double: 2, triple: 0, kind: 'chain' },
+      { double: 1, triple: 1, kind: 'chain' },
+      { double: 1, triple: 0, kind: 'ring' },
+    ]);
+  });
+
+  it('build every name with a double or triple bond on one of the longest chains', () => {
+    // The booklet takes the chain the double bond is in, IUPAC's 2013 recommendations the
+    // longest chain whatever it holds. Here the two give one name for every molecule.
+    for (const mol of [BONDS_PRACTICE.predict, ...BONDS_PRACTICE.molecules]) {
+      const named = nameMolecule(mol);
+      const parent = named.parents[0];
+      if (parent.kind === 'chain') {
+        expect(parent.atoms.length, named.name).toBe(longestChain(mol));
+      }
+    }
+    // The first molecule has a chain just as long that leaves the double bond out: the
+    // one case where a student has to choose between the two.
+    const first = BONDS_PRACTICE.molecules[0];
+    const parents = nameMolecule(first).parents;
+    const inParents = new Set(parents.flatMap((parent) => parent.atoms));
+    expect(inParents.size).toBeLessThan(first.atoms.length + 1);
+    expect(first.atoms.length).toBe(7);
+  });
+
+  it('pose benzene as the ring a name is built on, and last as the side group', () => {
+    const shape = [BENZENE_PRACTICE.predict, ...BENZENE_PRACTICE.molecules].map((mol) => {
+      const named = nameMolecule(mol);
+      expect(mol.rings).toHaveLength(1);
+      expect(mol.bonds.some((bond) => bond.aromatic)).toBe(true);
+      const parent = named.parents[0];
+      return parent.aromatic ? 'bensen' : parent.kind;
+    });
+    expect(shape).toEqual(['bensen', 'bensen', 'bensen', 'bensen', 'bensen', 'chain', 'chain']);
+    for (const mol of BENZENE_PRACTICE.molecules.slice(4)) {
+      const groups = nameMolecule(mol).parts.filter((part) => part.kind === 'group');
+      expect(groups.map((part) => part.text)).toContain('fenýl');
     }
   });
 

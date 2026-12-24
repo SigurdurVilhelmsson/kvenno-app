@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { molecules } from '../components/Level2';
 import { LEVEL3_CHALLENGES, LEVEL3_ITEMS } from '../components/Level3';
 import { BUILD_CHALLENGES } from '../components/StructureFromNameChallenge';
+import { PRACTICES } from '../data/naming-practice';
+import { nameMolecule } from '../utils/iupac';
 import { BOND_ENDINGS, CHAIN_STEMS, nameChain, numbered, type BondType } from '../utils/naming';
 
 /**
@@ -36,7 +38,8 @@ const ACCENTED_ENDING = /(?:an|en)(?:ón|óat)(?![a-záéíóúýþæö])/i;
  * A side group set off from the chain by a hyphen, or `hring` from the chain it closes.
  * The booklet's own names have both (`1-etýl-3-metýl-hringpentan`).
  */
-const HYPHEN_AFTER_GROUP = /(?:metýl|etýl|própýl|bútýl|pentýl|hring)-(?=[a-záéíóúýþæö])/i;
+const HYPHEN_AFTER_GROUP =
+  /(?:metýl|etýl|própýl|bútýl|pentýl|hexýl|fenýl|hring)-(?=[a-záéíóúýþæö])/i;
 
 const RULES: [what: string, pattern: RegExp][] = [
   ['a number in front of the name', NUMBER_IN_FRONT],
@@ -61,6 +64,8 @@ describe('the rules catch the forms the game no longer writes', () => {
       '1-etýl-3-metýl-hringpentan',
       '3-hringbútýl-hexan',
       'hring-hexan',
+      '4-fenýl-heptan',
+      '1,4-dímetýl-bensen',
     ]) {
       expect(broken(old), old).toContain('a hyphen between a side group and the chain');
     }
@@ -84,6 +89,11 @@ describe('the rules catch the forms the game no longer writes', () => {
       '1-etýl-3-metýlhringpentan',
       '3-hringbútýlhexan',
       'með hring- fyrir framan',
+      '3-metýlhexa-1,4-díen',
+      'hex-1-en-3-ýn',
+      '3-metýlhringhexen',
+      '1-etýl-3-metýlbensen',
+      '4-fenýl-2-metýlheptan',
       // Not ruled on: the family word, the common names, the carbonyl group.
       'Ketón (C=O)',
       'asetón',
@@ -189,6 +199,22 @@ describe('every name the game asks for is in the one form', () => {
       'pent-1-en',
     ]) {
       expect(names, name).toContain(name);
+    }
+  });
+});
+
+describe('the names built from a drawing', () => {
+  it('are in the one form, every molecule of every practice', () => {
+    const drawn = Object.values(PRACTICES).flatMap((practice) => [
+      practice.predict,
+      ...practice.molecules,
+    ]);
+    expect(drawn.length).toBeGreaterThanOrEqual(28);
+    for (const mol of drawn) {
+      const { name } = nameMolecule(mol);
+      expect(broken(name), name).toEqual([]);
+      // A hyphen only between a number and a letter, and never two in a row.
+      expect(name, name).not.toMatch(/[a-záéíóúýþæö]-[a-záéíóúýþæö]|--|^-|-$/i);
     }
   });
 });

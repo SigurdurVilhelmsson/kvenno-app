@@ -3,6 +3,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  BENZENE_PLAIN_RING_NAME,
+  BENZENE_RIGHT_NAME,
+  BENZENE_SIDE_NAME,
+  BONDS_OTHER_END_NAME,
+  BONDS_RIGHT_NAME,
   GROUPS_NUMBER_ORDER_NAME,
   GROUPS_RIGHT_NAME,
   NamePracticeScreen,
@@ -44,7 +49,12 @@ import {
 
 setUpNamePlay();
 
-const RIGHT: Record<PracticeId, string> = { groups: GROUPS_RIGHT_NAME, rings: RINGS_RIGHT_NAME };
+const RIGHT: Record<PracticeId, string> = {
+  groups: GROUPS_RIGHT_NAME,
+  rings: RINGS_RIGHT_NAME,
+  bonds: BONDS_RIGHT_NAME,
+  benzene: BENZENE_RIGHT_NAME,
+};
 
 /** Renders a practice and answers its prediction. */
 function open(id: PracticeId, prediction = RIGHT[id]) {
@@ -508,6 +518,239 @@ describe('step 3, the name', () => {
     expect(solution.offered[2]).toContain('pent');
     pickName(solution, { 2: 'pent' });
     expect(said()).toContain('Nafn sem er byggt á hring byrjar á hring-');
+  });
+});
+
+describe('double and triple bonds', () => {
+  it('offers the name by the bond`s number, by the side group`s, and both', () => {
+    expect(BONDS_RIGHT_NAME).toBe('4-metýlpent-1-en');
+    expect(BONDS_OTHER_END_NAME).toBe('2-metýlpent-4-en');
+    render(
+      <NamePracticeScreen practice={PRACTICES.bonds} onComplete={() => {}} onBack={() => {}} />
+    );
+    for (const name of [BONDS_OTHER_END_NAME, BONDS_RIGHT_NAME, 'Bæði nöfnin eru rétt']) {
+      expect(screen.getByRole('radio', { name })).toBeTruthy();
+    }
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('radio', { name: BONDS_OTHER_END_NAME }));
+    press('Sjá hvað gerist');
+    expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
+    expect(screen.getByText(/Tvítengið ræður númeringunni/)).toBeTruthy();
+  });
+
+  it('plays the six molecules through, the ring with a double bond last', () => {
+    const { run, onComplete } = open('bonds');
+    expect(run.map((solution) => solution.name)).toEqual([
+      '3-etýlpent-1-en',
+      '2-metýlhex-3-en',
+      '4,4-dímetýlpent-2-ýn',
+      '3-metýlhexa-1,4-díen',
+      'hex-1-en-3-ýn',
+      '3-metýlhringhexen',
+    ]);
+    finish(run);
+    expect(onComplete).toHaveBeenCalledWith(6, 6);
+    expect(screen.getByText('6 af 6 rétt')).toBeTruthy();
+  });
+
+  it('asks for the longest chain the bond is in, and refuses one as long that leaves it out', () => {
+    const { run } = open('bonds');
+    const { parent } = run[0];
+    expect(screen.getByText('Merktu öll kolefnin í lengstu keðjunni sem tvítengið er í.'));
+    const outside = PRACTICES.bonds.molecules[0].atoms
+      .map((each) => each.id)
+      .filter((id) => !parent.includes(id));
+    // The ethyl arm and the far end of the chain: five carbons, and no double bond.
+    const without = [...parent.slice(2), ...outside];
+    expect(without).toHaveLength(parent.length);
+    markParent(run[0], without);
+    expect(said()).toContain('Tvítengið er ekki í keðjunni sem þú merktir.');
+    expect(said()).toContain('Nafnið er byggt á lengstu keðjunni sem tvítengið er í.');
+    expect(said()).not.toContain('Hún hefur');
+    press('Reyna aftur');
+    press('Athuga');
+    expect(said()).toContain('Hún hefur 5 kolefni.');
+    press('Reyna aftur');
+    for (const id of without) tapAtom(id);
+    markParent(run[0]);
+    expect(screen.getByText('Rétt: lengsta keðjan sem tvítengið er í hefur 5 kolefni.'));
+  });
+
+  it('says where the bond lands while an end is picked, and refuses the end that puts it later', () => {
+    const { run } = open('bonds');
+    markParent(run[0]);
+    tapAtom(run[0].wrongTaps![0]);
+    expect(
+      screen.getByText(
+        'Talið frá þessum enda er tvítengið á milli kolefna 4 og 5, og hliðarhópurinn er tengdur við kolefni 3.'
+      )
+    ).toBeTruthy();
+    press('Athuga');
+    expect(said()).toContain('Rangt');
+    expect(said()).toContain('Keðjan er númeruð þannig að tvítengið fái lægstu mögulegu tölu.');
+    press('Reyna aftur');
+    numberIt(run[0]);
+    expect(screen.getByText('Rétt: svona er keðjan númeruð.')).toBeTruthy();
+  });
+
+  it('gives the bond`s number a part of its own before the ending', () => {
+    const { run } = open('bonds');
+    const solution = run[0];
+    markParent(solution);
+    numberIt(solution);
+    expect(solution.chips).toEqual(['3', 'etýl', 'pent', '1', 'en']);
+    pickChips(solution.chips.slice(0, 3));
+    expect(screen.getByRole('group', { name: 'Hluti 4 af 5: Tala tengis' })).toBeTruthy();
+    expect(solution.offered[3]).toContain('engin tala');
+    pickChips(['engin tala', 'en']);
+    expect(nameNow()).toBe('3-etýlpenten');
+    press('Athuga');
+    expect(said()).toContain('Tvítengi eða þrítengi í keðju fær tölu í nafninu');
+    expect(said()).not.toContain(solution.name);
+    press('Reyna aftur');
+    repick(3, '1');
+    expect(nameNow()).toBe(solution.name);
+    press('Athuga');
+    expect(said()).toContain(
+      '3-etýlpent-1-en. Lengsta keðjan sem tvítengið er í hefur 5 kolefni: pent-1-en.'
+    );
+  });
+
+  it('writes both numbers of a diene after a stem that ends on a', () => {
+    const { run } = open('bonds');
+    const diene = playTo(run, 3);
+    markParent(diene);
+    numberIt(diene);
+    expect(diene.chips).toEqual(['3', 'metýl', 'hexa', '1,4', 'díen']);
+    // Every stem offered carries the a, so that the spelling is not what is asked.
+    expect(diene.offered[2].every((stem) => stem.endsWith('a'))).toBe(true);
+    pickChips(diene.chips.slice(0, 3));
+    expect(screen.getByRole('group', { name: 'Hluti 4 af 5: Tölur tengja' })).toBeTruthy();
+    pickChips(diene.chips.slice(3));
+    expect(nameNow()).toBe('3-metýlhexa-1,4-díen');
+  });
+
+  it('writes no number for the one double bond of a ring, and says why', () => {
+    const { run } = open('bonds');
+    const ring = playTo(run, 5);
+    expect(ring.chips).toEqual(['3', 'metýl', 'hringhex', 'engin tala', 'en']);
+    markParent(ring);
+    // Any numbering that does not count across the bond is told the ring`s rule.
+    numberIt(ring, ring.wrongTaps!);
+    expect(said()).toContain('Rangt');
+    expect(said()).toMatch(
+      /Í hring með tvítengi er talið yfir tvítengið|tvítengið fái lægstu mögulegu tölu|lægstu mögulegu tölur/
+    );
+    press('Reyna aftur');
+    numberIt(ring);
+    pickName(ring, { 3: '1' });
+    expect(nameNow()).toBe('3-metýlhringhex-1-en');
+    expect(said()).toContain('Tvítengi í hring er alltaf á milli kolefna 1 og 2.');
+    press('Reyna aftur');
+    repick(3, 'engin tala');
+    press('Athuga');
+    expect(said()).toContain('3-metýlhringhexen. Nafnið er byggt á hringnum, sem hefur 6 kolefni');
+  });
+});
+
+describe('benzene', () => {
+  const pageSays = (text: string) => document.body.textContent!.toLowerCase().includes(text);
+
+  it('offers the plain ring`s name, the ring`s own and the ring as a side group', () => {
+    expect(BENZENE_RIGHT_NAME).toBe('metýlbensen');
+    expect(BENZENE_PLAIN_RING_NAME).toBe('metýlhringhexan');
+    expect(BENZENE_SIDE_NAME).toBe('fenýlmetan');
+    render(
+      <NamePracticeScreen practice={PRACTICES.benzene} onComplete={() => {}} onBack={() => {}} />
+    );
+    for (const name of [BENZENE_PLAIN_RING_NAME, BENZENE_RIGHT_NAME, BENZENE_SIDE_NAME]) {
+      expect(screen.getByRole('radio', { name })).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole('radio', { name: BENZENE_PLAIN_RING_NAME }));
+    press('Sjá hvað gerist');
+    expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
+    expect(screen.getByText(/tvítengi og eintengi til skiptis sem\s+flakka stöðugt/)).toBeTruthy();
+  });
+
+  it('plays the six through: four on the ring, two where the ring is a side group', () => {
+    const { run, onComplete } = open('benzene');
+    expect(run.map((solution) => solution.name)).toEqual([
+      'etýlbensen',
+      '1,4-dímetýlbensen',
+      '1-etýl-3-metýlbensen',
+      '1-bútýl-3-etýlbensen',
+      '4-fenýlheptan',
+      '4-fenýl-2-metýlheptan',
+    ]);
+    expect(run.map((solution) => solution.ring)).toEqual([true, true, true, true, false, false]);
+    finish(run);
+    expect(onComplete).toHaveBeenCalledWith(6, 6);
+  });
+
+  it('does not name the ring in a step`s own words before the name is asked for', () => {
+    const { run } = open('benzene');
+    const promptSays = (text: string) =>
+      document.querySelector('[data-item-start]')!.textContent!.toLowerCase().includes(text);
+    expect(screen.getByText('Skref 1 af 2.')).toBeTruthy();
+    expect(promptSays('bensen')).toBe(false);
+    markParent(run[0]);
+    expect(screen.getByText('Rétt: nafnið er byggt á hringnum, sem hefur 6 kolefni.'));
+    expect(promptSays('bensen')).toBe(false);
+    // The drawing is read out as it is drawn, and the chips offer the name among others.
+    expect(screen.getByRole('img', { name: /Inni í honum er teiknaður hringur\./ })).toBeTruthy();
+    expect(run[0].offered[2]).toEqual(['hex', 'hringhex', 'bensen']);
+    expect(pageSays('fenýl')).toBe(false);
+  });
+
+  it('names the slip: the ring named as a ring of single bonds', () => {
+    const { run } = open('benzene');
+    markParent(run[0]);
+    pickName(run[0], { 2: 'hringhex' });
+    expect(nameNow()).toBe('etýlhringhex');
+    expect(said()).toContain('Slíkur hringur á sitt eigið nafn.');
+    expect(said()).not.toContain('bensen');
+    press('Reyna aftur');
+    repick(2, 'bensen');
+    press('Athuga');
+    expect(said()).toContain('Etýlbensen. Nafnið er byggt á bensenhringnum: bensen.');
+  });
+
+  it('numbers a ring with two side groups, and takes no number for one', () => {
+    const { run } = open('benzene');
+    expect(run[0].taps).toEqual([]);
+    const two = playTo(run, 1);
+    markParent(two);
+    expect(screen.getByText('Hvernig er hringurinn númeraður?')).toBeTruthy();
+    numberIt(two, two.wrongTaps!);
+    expect(said()).toMatch(
+      /Kolefni 1 í hring er alltaf kolefni sem hliðarhópur er tengdur við\.|lægstu mögulegu tölur/
+    );
+    press('Reyna aftur');
+    numberIt(two);
+    pickName(two);
+    expect(said()).toContain('1,4-dímetýlbensen.');
+  });
+
+  it('takes the chain where it has more carbons than the ring, and calls the ring fenýl', () => {
+    const { run } = open('benzene');
+    const chain = playTo(run, 4);
+    const ring = PRACTICES.benzene.molecules[4].rings[0];
+    markParent(chain, ring);
+    expect(said()).toContain('Þú merktir hringinn. Berðu saman fjölda kolefna');
+    press('Reyna aftur');
+    for (const id of ring) tapAtom(id);
+    markParent(chain);
+    expect(screen.getByText('Rétt: lengsta keðjan hefur 7 kolefni, fleiri en hringurinn.'));
+    numberIt(chain);
+    expect(chain.offered[1]).toContain('hringhexýl');
+    pickName(chain, { 1: 'hringhexýl' });
+    expect(nameNow()).toBe('4-hringhexýlheptan');
+    expect(said()).toContain('Bensenhringur sem hliðarhópur á sitt eigið nafn.');
+    expect(said()).not.toContain('fenýl');
+    press('Reyna aftur');
+    repick(1, 'fenýl');
+    press('Athuga');
+    expect(said()).toContain('Bensenhringur sem hliðarhópur heitir fenýl.');
   });
 });
 

@@ -16,11 +16,12 @@ import {
   joinParts,
   numberingsOf,
   sideGroupsOf,
+  unsaturation,
   type NamePart,
   type Parent,
   type SideGroup,
 } from './iupac';
-import { neighbours, type Molecule } from './molecule';
+import { bondBetween, neighbours, type Molecule } from './molecule';
 import { BOND_ENDINGS, BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
 
 /* ------------------------------------------------------------------------------------ */
@@ -48,6 +49,101 @@ const withCarbons = (count: number): string => WITH_CARBONS[count] ?? `${count} 
 const sameSet = (a: readonly number[], marked: ReadonlySet<number>): boolean =>
   a.length === marked.size && a.every((id) => marked.has(id));
 
+const capital = (text: string): string => `${text[0].toUpperCase()}${text.slice(1)}`;
+
+/* ------------------------------------------------------------------------------------ */
+/* Double and triple bonds                                                                */
+/* ------------------------------------------------------------------------------------ */
+
+export interface BondCount {
+  double: number;
+  triple: number;
+}
+
+const NO_BONDS: BondCount = { double: 0, triple: 0 };
+
+/** The double and triple bonds of a molecule in the definite, as a sentence speaks of them. */
+export interface BondWords {
+  /** `tvítengið`, `tvítengin`, `tvítengið og þrítengið`. */
+  nom: string;
+  dat: string;
+  plural: boolean;
+}
+
+/** Null where every bond is single. A benzene ring's bonds are not counted. */
+export function bondWords({ double, triple }: BondCount): BondWords | null {
+  if (double + triple === 0) return null;
+  if (triple === 0)
+    return double === 1
+      ? { nom: 'tvítengið', dat: 'tvítenginu', plural: false }
+      : { nom: 'tvítengin', dat: 'tvítengjunum', plural: true };
+  if (double === 0)
+    return triple === 1
+      ? { nom: 'þrítengið', dat: 'þrítenginu', plural: false }
+      : { nom: 'þrítengin', dat: 'þrítengjunum', plural: true };
+  return { nom: 'tvítengið og þrítengið', dat: 'tvítenginu og þrítenginu', plural: true };
+}
+
+/** Every double and triple bond of the molecule, before a chain or ring is marked. */
+export function bondCount(mol: Molecule): BondCount {
+  const plain = mol.bonds.filter((bond) => !bond.aromatic);
+  return {
+    double: plain.filter((bond) => bond.order === 2).length,
+    triple: plain.filter((bond) => bond.order === 3).length,
+  };
+}
+
+/** A double or triple bond of a parent under a numbering: the two carbons it joins. */
+export interface BondAt {
+  order: 2 | 3;
+  low: number;
+  high: number;
+}
+
+/**
+ * Where a parent's double and triple bonds lie under any numbering a student can pick,
+ * also one that puts a ring's double bond between its last carbon and its first.
+ */
+export function bondsUnder(mol: Molecule, parent: Parent, order: readonly number[]): BondAt[] {
+  const found: BondAt[] = [];
+  const pairs = order.map((_, k) => [k, (k + 1) % order.length] as const);
+  for (const [k, next] of parent.kind === 'ring' ? pairs : pairs.slice(0, -1)) {
+    const bond = bondBetween(mol, order[k], order[next]);
+    if (!bond || bond.aromatic || bond.order === 1) continue;
+    found.push({ order: bond.order, low: Math.min(k, next) + 1, high: Math.max(k, next) + 1 });
+  }
+  return found.sort((a, b) => a.low - b.low);
+}
+
+const betweenCarbons = (bond: BondAt): string => `kolefna ${bond.low} og ${bond.high}`;
+
+/** `tvítengið á milli kolefna 1 og 2 og þrítengið á milli kolefna 3 og 4`. */
+function bondPlaces(bonds: readonly BondAt[]): string {
+  const say = (list: BondAt[], one: string, many: string): string[] =>
+    list.length === 0
+      ? []
+      : [`${list.length === 1 ? one : many} á milli ${listed(list.map(betweenCarbons))}`];
+  return [
+    ...say(
+      bonds.filter((bond) => bond.order === 2),
+      'tvítengið',
+      'tvítengin'
+    ),
+    ...say(
+      bonds.filter((bond) => bond.order === 3),
+      'þrítengið',
+      'þrítengin'
+    ),
+  ].join(' og ');
+}
+
+/** Where the double and triple bonds lie under a numbering, as a sentence. */
+export function bondStatus(parent: Parent, bonds: readonly BondAt[]): string {
+  if (bonds.length === 0) return '';
+  const from = parent.kind === 'ring' ? 'Með þessari númeringu' : 'Talið frá þessum enda';
+  return `${from} ${bonds.length === 1 ? 'er' : 'eru'} ${bondPlaces(bonds)}.`;
+}
+
 /* ------------------------------------------------------------------------------------ */
 /* Step 1: the chain or ring the name is built on                                         */
 /* ------------------------------------------------------------------------------------ */
@@ -66,6 +162,8 @@ export type ParentTrace =
   | { kind: 'ring-extra' }
   /** The name is built on a chain, and a ring was marked. */
   | { kind: 'chain-wanted'; ring: number }
+  /** An unbroken chain, long enough, that leaves a double or triple bond outside it. */
+  | { kind: 'bond-out' }
   /** A chain as long as the right one that the name is still not built on. */
   | { kind: 'other' };
 
@@ -107,22 +205,46 @@ export function traceParent(
   const ends = [...marked].filter((id) => within(id).length <= 1).length;
   if (marked.size > 1 && ends === 0) return { kind: 'forked' };
   if (marked.size < target.atoms.length) return { kind: 'short', length: marked.size };
+  const held = mol.bonds.filter(
+    (bond) => !bond.aromatic && bond.order > 1 && marked.has(bond.a) && marked.has(bond.b)
+  ).length;
+  const wanted = unsaturation(mol, target);
+  if (held < wanted.double + wanted.triple) return { kind: 'bond-out' };
   return { kind: 'other' };
 }
 
 const SIZE_RULE =
   'Berðu saman fjölda kolefna í hringnum og í lengstu keðjunni: nafnið er byggt á því sem hefur fleiri kolefni.';
 
-/** Why the marked carbons are not what the name is built on. `tries` counts this check. */
-export function parentHint(trace: ParentTrace, target: Parent, tries: number): string {
+/**
+ * Why the marked carbons are not what the name is built on. `tries` counts this check, and
+ * `bonds` is the target's double and triple bonds, where it has any.
+ */
+export function parentHint(
+  trace: ParentTrace,
+  target: Parent,
+  tries: number,
+  bonds: BondCount = NO_BONDS
+): string {
   const size = target.atoms.length;
+  const words = bondWords(bonds);
+  const inIt = words ? ` sem ${words.nom} ${words.plural ? 'eru' : 'er'} í` : '';
   const told =
     tries < 2
       ? ''
       : target.kind === 'ring'
         ? ` Hringurinn hefur ${size} kolefni og nafnið er byggt á honum.`
-        : ` Lengsta keðjan hefur ${size} kolefni.`;
+        : ` Lengsta keðjan${inIt} hefur ${size} kolefni.`;
   switch (trace.kind) {
+    case 'bond-out': {
+      if (!words) return `Þetta er ekki keðjan sem nafnið er byggt á.${told}`;
+      const missing = words.plural
+        ? `${capital(words.nom)} eru ekki bæði í keðjunni sem þú merktir.`
+        : `${capital(words.nom)} er ekki í keðjunni sem þú merktir.`;
+      return `${missing} Nafnið er byggt á lengstu keðjunni${inIt}.${
+        tries < 2 ? '' : ` Hún hefur ${size} kolefni.`
+      }`;
+    }
     case 'apart':
       return `Kolefnin sem þú merktir hanga ekki öll saman. Keðja er óslitin röð kolefna sem eru tengd hvert við annað.${told}`;
     case 'forked':
@@ -216,24 +338,72 @@ export function orderStatus(parent: Parent, locants: readonly number[]): string 
     : `${from} eru hliðarhóparnir tengdir við kolefni ${listed(locants)}.`;
 }
 
+/**
+ * Where the bonds and the side groups land under a numbering, beside the drawing: one
+ * sentence, the bonds first, since they are what the numbering looks at first.
+ */
+export function numberingStatus(mol: Molecule, parent: Parent, order: readonly number[]): string {
+  const bonds = bondStatus(parent, bondsUnder(mol, parent, order));
+  const locants = locantsUnder(sideGroupsOf(mol, parent), order);
+  if (bonds === '') return orderStatus(parent, locants);
+  if (locants.length === 0) return bonds;
+  const groups =
+    locants.length === 1
+      ? `hliðarhópurinn er tengdur við kolefni ${locants[0]}`
+      : `hliðarhóparnir eru tengdir við kolefni ${listed(locants)}`;
+  return `${bonds.slice(0, -1)}, og ${groups}.`;
+}
+
+const sameNumbers = (a: readonly number[], b: readonly number[]): boolean =>
+  a.length === b.length && a.every((n, k) => n === b[k]);
+
 /** Why a numbering is not the one the name uses. */
 export function orderHint(mol: Molecule, parent: Parent, order: readonly number[]): string {
   const groups = sideGroupsOf(mol, parent);
   const picked = locantsUnder(groups, order);
-  const right = locantsUnder(groups, numberingsOf(mol, parent)[0]);
+  const rightOrder = numberingsOf(mol, parent)[0];
+  const right = locantsUnder(groups, rightOrder);
   const ring = parent.kind === 'ring';
-  if (ring && picked[0] !== 1) {
+  const words = bondWords(unsaturation(mol, parent));
+  const what = ring ? 'Hringurinn er númeraður' : 'Keðjan er númeruð';
+
+  // Double and triple bonds decide first; the side groups only where the bonds do not.
+  let bondsFirst = '';
+  if (words) {
+    const pickedBonds = bondsUnder(mol, parent, order);
+    const rightBonds = bondsUnder(mol, parent, rightOrder);
+    const lows = (bonds: BondAt[], of?: 2 | 3) =>
+      bonds.filter((bond) => of === undefined || bond.order === of).map((bond) => bond.low);
+    const status = bondStatus(parent, pickedBonds);
+    // A ring's one double bond joins carbons 1 and 2, and no numbering jumps over a bond.
+    const offTheBond = (bond: BondAt) =>
+      bond.high - bond.low > 1 || (rightBonds.length === 1 && bond.low !== 1);
+    if (ring && pickedBonds.some(offTheBond)) {
+      return `${status} Í hring með tvítengi er talið yfir tvítengið: kolefnin tvö við það eru númer 1 og 2.`;
+    }
+    if (!sameNumbers(lows(pickedBonds), lows(rightBonds))) {
+      const numbers = rightBonds.length === 1 ? 'lægstu mögulegu tölu' : 'lægstu mögulegu tölur';
+      return `${status} ${what} þannig að ${words.nom} fái ${numbers}.`;
+    }
+    if (!sameNumbers(lows(pickedBonds, 2), lows(rightBonds, 2))) {
+      return `${status} Hin leiðin gefur sömu tölur. Þá fær tvítengið lægri töluna.`;
+    }
+    if (groups.length === 0) return status;
+    bondsFirst = ring
+      ? 'Kolefnin við tvítengið eru númer 1 og 2 á báða vegu, svo að hliðarhóparnir ráða. '
+      : `${capital(words.nom)} ${words.plural ? 'fá sömu tölur' : 'fær sömu tölu'} frá báðum endum, svo að hliðarhóparnir ráða. `;
+  }
+
+  if (ring && !words && picked[0] !== 1) {
     return 'Kolefni 1 í hring er alltaf kolefni sem hliðarhópur er tengdur við.';
   }
   if (picked.every((n, k) => n === right[k])) {
-    return `${orderStatus(parent, picked)} Hin leiðin gefur sömu tölur. Þá fær hliðarhópurinn sem er framar í stafrófinu lægri töluna.`;
+    return `${bondsFirst}${orderStatus(parent, picked)} Hin leiðin gefur sömu tölur. Þá fær hliðarhópurinn sem er framar í stafrófinu lægri töluna.`;
   }
-  const rule = ring
-    ? 'Hringurinn er númeraður þannig að hliðarhóparnir fái lægstu mögulegu tölur.'
-    : 'Keðjan er númeruð þannig að hliðarhóparnir fái lægstu mögulegu tölur.';
+  const rule = `${what} þannig að hliðarhóparnir fái lægstu mögulegu tölur.`;
   const tie =
     picked[0] === right[0] ? ' Þegar fyrsta talan er sú sama á báða vegu ræður sú næsta.' : '';
-  return `${orderStatus(parent, picked)} ${rule}${tie}`;
+  return `${bondsFirst}${orderStatus(parent, picked)} ${rule}${tie}`;
 }
 
 /* ------------------------------------------------------------------------------------ */
@@ -246,9 +416,11 @@ export interface Slot {
   kind: SlotKind;
   /** What belongs here, as its chip spells it. `NO_NUMBER`: nothing is written here. */
   right: string;
+  /** A number slot that holds a double or triple bond's number, not a side group's. */
+  bond?: boolean;
 }
 
-/** The pick that says no number is written in front of a side group. */
+/** The pick that says no number is written in front of a side group or an ending. */
 export const NO_NUMBER = '';
 
 /** What the chip for `NO_NUMBER` says. */
@@ -261,6 +433,7 @@ export type Picks = readonly (string | null)[];
  * The slots of a name, from the engine's parts. Every side group has a slot for its
  * numbers in front of it, also where the name writes none (one side group on a ring): that
  * a number is left out is something the student decides, not something the tray shows.
+ * The same holds for the number of a double or triple bond, in front of its ending.
  * `hring` goes into one slot with the stem after it, and `bensen` is a stem by itself.
  */
 export function slotsOf(parts: readonly NamePart[]): Slot[] {
@@ -270,9 +443,23 @@ export function slotsOf(parts: readonly NamePart[]): Slot[] {
     switch (part.kind) {
       case 'ring':
         return;
+      case 'locants':
+        slots.push(
+          parts[index + 1]?.kind === 'ending'
+            ? { kind: 'locants', right: part.text, bond: true }
+            : { kind: 'locants', right: part.text }
+        );
+        return;
       case 'group':
         if (before?.kind !== 'locants') slots.push({ kind: 'locants', right: NO_NUMBER });
         slots.push({ kind: 'group', right: part.text });
+        return;
+      case 'ending':
+        // A double or triple bond has a slot for its number too, also where none is written.
+        if (part.text !== BOND_ENDINGS.single && before?.kind !== 'locants') {
+          slots.push({ kind: 'locants', right: NO_NUMBER, bond: true });
+        }
+        slots.push({ kind: 'ending', right: part.text });
         return;
       case 'stem':
         slots.push({
@@ -332,6 +519,10 @@ export function baseOf(group: string): string {
 }
 
 const ALKYLS = ['metýl', 'etýl', 'própýl', 'bútýl', 'pentýl', 'hexýl'];
+/** A benzene ring as a side group. */
+export const PHENYL = 'fenýl';
+/** What a name built on a benzene ring ends on. */
+const BENZENE = 'bensen';
 
 /** Side groups in the order of their size, a ring after the chain of its size. */
 const groupRank = (group: string): number => {
@@ -344,16 +535,31 @@ const groupRank = (group: string): number => {
 
 /**
  * Every numbering a student might read the numbers off: a chain from either end, a ring
- * from each carbon that carries a side group, both ways round.
+ * counted across its double bond either way, and from each carbon that carries a side
+ * group, both ways round.
  */
-function numberingsToWeigh(parent: Parent, groups: readonly SideGroup[]): number[][] {
+function numberingsToWeigh(
+  mol: Molecule,
+  parent: Parent,
+  groups: readonly SideGroup[]
+): number[][] {
   if (parent.kind === 'chain') return [[...parent.atoms], [...parent.atoms].reverse()];
   const orders: number[][] = [];
-  for (const first of new Set(groups.map((group) => group.at))) {
-    for (const second of secondsOf(parent, first)) {
+  const from = (first: number, seconds: number[]) => {
+    for (const second of seconds) {
       const order = orderFrom(parent, first, second);
       if (order) orders.push(order);
     }
+  };
+  for (const first of parent.atoms) {
+    const across = secondsOf(parent, first).filter((second) => {
+      const bond = bondBetween(mol, first, second);
+      return bond !== undefined && !bond.aromatic && bond.order > 1;
+    });
+    from(first, across);
+  }
+  for (const first of new Set(groups.map((group) => group.at))) {
+    from(first, secondsOf(parent, first));
   }
   return orders;
 }
@@ -362,6 +568,7 @@ const numeric = (a: string, b: string): number => a.localeCompare(b, 'is', { num
 
 /** The number chips for the side group named `group` (with its multiplier). */
 function locantChips(
+  mol: Molecule,
   parent: Parent,
   groups: readonly SideGroup[],
   group: string,
@@ -379,7 +586,9 @@ function locantChips(
     // A number written once for two side groups on one carbon: the slip in "2-dímetýl".
     add([...new Set(numbers)]);
   }
-  for (const order of numberingsToWeigh(parent, groups)) add(locantsOfKind(groups, kind, order));
+  for (const order of numberingsToWeigh(mol, parent, groups)) {
+    add(locantsOfKind(groups, kind, order));
+  }
   const seed = right === NO_NUMBER ? [1] : right.split(',').map(Number);
   for (let shift = 0; options.size < 3 && shift < 4; shift++) {
     add(seed.map((n) => n + shift));
@@ -387,6 +596,37 @@ function locantChips(
   const chips = [...options].filter((option) => option !== NO_NUMBER).sort(numeric);
   // On a ring leaving the number out is always a choice; on a chain it never is.
   return parent.kind === 'ring' ? [NO_NUMBER, ...chips] : chips;
+}
+
+/** Whether an ending is a triple bond's (`ýn`) or a double bond's (`en`, `díen`). */
+const bondOrderOf = (ending: string): 2 | 3 => (ending.endsWith(BOND_ENDINGS.triple) ? 3 : 2);
+
+/**
+ * The number chips in front of the ending `ending`: the bond's number under each numbering
+ * a student might use, the number of the bond's other carbon, one number where there are
+ * two bonds, and always the choice of writing none.
+ */
+function bondChips(mol: Molecule, parent: Parent, ending: string, right: string): string[] {
+  const kind = bondOrderOf(ending);
+  const options = new Set<string>([right]);
+  const add = (numbers: number[]) => {
+    if (options.size < 4 && numbers.length > 0 && numbers.every((n) => n >= 1)) {
+      options.add(numbers.join(','));
+    }
+  };
+  const of = (order: readonly number[]) =>
+    bondsUnder(mol, parent, order).filter((bond) => bond.order === kind);
+  const rightBonds = of(numberingsOf(mol, parent)[0]);
+  for (const order of numberingsToWeigh(mol, parent, sideGroupsOf(mol, parent))) {
+    add(of(order).map((bond) => bond.low));
+  }
+  // The slip of reading the number at the bond's far end.
+  add(rightBonds.map((bond) => bond.high));
+  if (rightBonds.length > 1) add([rightBonds[0].low]);
+  const seed = rightBonds.map((bond) => bond.low);
+  for (let shift = 1; options.size < 3 && shift < 4; shift++) add(seed.map((n) => n + shift));
+  const chips = [...options].filter((option) => option !== NO_NUMBER).sort(numeric);
+  return [NO_NUMBER, ...chips];
 }
 
 /** The side-group chips: the right ones, and their neighbours in size and in count. */
@@ -399,6 +639,8 @@ function groupChips(slots: readonly Slot[]): string[] {
     for (let n = 1; n <= count; n++) options.add(`${BRANCH_MULTIPLIERS[n]}${base}`);
     // A ring beside the chain of its size: the slip of leaving `hring` out.
     if (base.startsWith('hring')) options.add(base.slice('hring'.length));
+    // A benzene ring beside the ring of single bonds of its size.
+    if (base === PHENYL) options.add('hringhexýl');
   }
   return [...options].sort((a, b) => groupRank(a) - groupRank(b));
 }
@@ -407,8 +649,11 @@ function groupChips(slots: readonly Slot[]): string[] {
 function stemChips(mol: Molecule, parent: Parent, right: string): string[] {
   if (parent.aromatic) return [...new Set(['hex', 'hringhex', right])];
   const size = parent.atoms.length;
+  // Before `díen` the stem takes an `a` (`hexa-1,4-díen`), and then every chip has it:
+  // the tray asks how many carbons there are, not how that letter is spelled.
+  const a = right.endsWith(`${CHAIN_STEMS[size]}a`) ? 'a' : '';
   const stems = (sizes: number[], prefix = '') =>
-    sizes.filter((n) => CHAIN_STEMS[n] !== undefined).map((n) => `${prefix}${CHAIN_STEMS[n]}`);
+    sizes.filter((n) => CHAIN_STEMS[n] !== undefined).map((n) => `${prefix}${CHAIN_STEMS[n]}${a}`);
   if (parent.kind === 'ring') {
     const rings = [size - 1, size, size + 1].filter((n) => n >= 3);
     return [...new Set([...stems([size]), ...stems(rings, 'hring'), right])];
@@ -418,6 +663,13 @@ function stemChips(mol: Molecule, parent: Parent, right: string): string[] {
 }
 
 const ENDINGS = Object.values(BOND_ENDINGS);
+/** The endings offered once the chain or ring holds a double or triple bond. */
+const BOND_ENDING_CHIPS = [
+  BOND_ENDINGS.single,
+  BOND_ENDINGS.double,
+  `${BRANCH_MULTIPLIERS[2]}${BOND_ENDINGS.double}`,
+  BOND_ENDINGS.triple,
+];
 
 export interface Tray {
   slots: Slot[];
@@ -430,17 +682,19 @@ export function trayFor(mol: Molecule, parent: Parent, parts: readonly NamePart[
   const slots = slotsOf(parts);
   const groups = sideGroupsOf(mol, parent);
   const everyGroup = groupChips(slots);
+  const unsaturated = slots.some((slot) => slot.bond);
   const chips = slots.map((slot, index) => {
     if (slot.kind === 'locants') {
       const after = slots[index + 1];
-      // A number in front of a side group; any other number stands by itself.
+      // A number stands in front of a side group or, for a bond, in front of its ending.
+      if (slot.bond) return bondChips(mol, parent, after.right, slot.right);
       return after?.kind === 'group'
-        ? locantChips(parent, groups, after.right, slot.right)
+        ? locantChips(mol, parent, groups, after.right, slot.right)
         : [slot.right];
     }
     if (slot.kind === 'group') return everyGroup;
     if (slot.kind === 'stem') return stemChips(mol, parent, slot.right);
-    return [...new Set([...ENDINGS, slot.right])];
+    return [...new Set([...(unsaturated ? BOND_ENDING_CHIPS : ENDINGS), slot.right])];
   });
   return { slots, chips };
 }
@@ -451,8 +705,17 @@ export const chipLabel = (chip: string): string => (chip === NO_NUMBER ? NO_NUMB
 export type Slip =
   /** The name is built on a ring and the pick is a chain, or the other way round. */
   | 'ring-or-chain'
+  /** The name is built on a benzene ring and the pick is another ring or a chain. */
+  | 'benzene'
   | 'stem'
   | 'ending'
+  /** A number in front of an ending where the name writes none. */
+  | 'bond-no-number'
+  /** No number in front of an ending where the name writes one. */
+  | 'bond-number-missing'
+  /** Fewer numbers than double bonds. */
+  | 'bond-number-each'
+  | 'bond-numbers'
   /** The right side groups in the wrong order. */
   | 'order'
   | 'group'
@@ -468,8 +731,13 @@ export type Slip =
 
 const SLIP_ORDER: Slip[] = [
   'ring-or-chain',
+  'benzene',
   'stem',
   'ending',
+  'bond-no-number',
+  'bond-number-missing',
+  'bond-number-each',
+  'bond-numbers',
   'order',
   'group',
   'multiplier',
@@ -494,9 +762,15 @@ export function slipsOf(slots: readonly Slot[], picks: Picks): Slip[] {
     if (pick === slot.right || pick === null) return;
     if (slot.kind === 'stem') {
       const ringWanted = slot.right.startsWith('hring') !== pick.startsWith('hring');
-      slips.add(ringWanted ? 'ring-or-chain' : 'stem');
+      slips.add(slot.right === BENZENE ? 'benzene' : ringWanted ? 'ring-or-chain' : 'stem');
     } else if (slot.kind === 'ending') {
       slips.add('ending');
+    } else if (slot.bond) {
+      if (slot.right === NO_NUMBER) slips.add('bond-no-number');
+      else if (pick === NO_NUMBER) slips.add('bond-number-missing');
+      else if (pick.split(',').length < slot.right.split(',').length) {
+        slips.add('bond-number-each');
+      } else slips.add('bond-numbers');
     } else if (!inPlace) {
       // The numbers cannot be weighed while the side groups stand in other slots.
       slips.add(shuffled ? 'order' : 'group');
@@ -518,17 +792,41 @@ export function slipsOf(slots: readonly Slot[], picks: Picks): Slip[] {
 /** What to look at again for one slip. Says what the part means, never what it is. */
 function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
   const ring = parent.kind === 'ring';
+  const unsaturated = slots.some((slot) => slot.bond);
+  const rightGroups = slots
+    .filter((slot) => slot.kind === 'group')
+    .map((slot) => baseOf(slot.right));
   switch (slip) {
+    case 'benzene':
+      return 'Hringurinn sem er teiknaður inni í sexhringnum táknar tvítengi og eintengi til skiptis sem flakka stöðugt um hringinn. Slíkur hringur á sitt eigið nafn.';
+    case 'bond-no-number':
+      return ring
+        ? 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Tvítengi í hring er alltaf á milli kolefna 1 og 2.'
+        : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í svona stuttri keðju getur tengið aðeins verið á einum stað.';
+    case 'bond-number-missing':
+      return 'Tvítengi eða þrítengi í keðju fær tölu í nafninu: lægri tölu kolefnanna tveggja sem það tengir. Talan stendur beint framan við endinguna.';
+    case 'bond-number-each':
+      return 'Hvert tvítengi fær sína tölu: lægri tölu kolefnanna tveggja sem það tengir.';
+    case 'bond-numbers':
+      return 'Talan framan við endinguna segir hvar tvítengið eða þrítengið er: hún er lægri tala kolefnanna tveggja sem það tengir. Lestu hana af tölunum á myndinni.';
     case 'ring-or-chain':
       return 'Nafn sem er byggt á hring byrjar á hring- framan við fjölda kolefnanna, nafn sem er byggt á keðju gerir það ekki. Skoðaðu hvort þú merktir.';
     case 'stem':
       return ring
         ? 'Nafn hringsins ræðst af því hve mörg kolefni eru í honum, þau sem eru númeruð.'
         : 'Nafn keðjunnar ræðst af því hve mörg kolefni eru í lengstu keðjunni, þau sem eru númeruð.';
-    case 'ending':
-      return ring
-        ? 'Endingin ræðst af tengjunum milli kolefnanna í hringnum: eintengi, tvítengi eða þrítengi.'
-        : 'Endingin ræðst af tengjunum milli kolefnanna í keðjunni: eintengi, tvítengi eða þrítengi.';
+    case 'ending': {
+      if (!unsaturated) {
+        return ring
+          ? 'Endingin ræðst af tengjunum milli kolefnanna í hringnum: eintengi, tvítengi eða þrítengi.'
+          : 'Endingin ræðst af tengjunum milli kolefnanna í keðjunni: eintengi, tvítengi eða þrítengi.';
+      }
+      const where = ring ? 'hringnum' : 'keðjunni';
+      const both = slots.filter((slot) => slot.kind === 'ending').length > 1;
+      return `Endingin ræðst af tengjunum milli kolefnanna í ${where}: -an þegar þau eru öll eintengi, -en fyrir tvítengi og -ýn fyrir þrítengi. Tvö tvítengi fá -díen.${
+        both ? ' Þegar bæði tvítengi og þrítengi eru í keðjunni kemur -en á undan -ýn.' : ''
+      }`;
+    }
     case 'order': {
       const counted = slots.some(
         (slot) => slot.kind === 'group' && baseOf(slot.right) !== slot.right
@@ -537,14 +835,22 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
         counted ? ' Forskeyti eins og dí- og trí- ráða ekki röðinni.' : ''
       }`;
     }
-    case 'group':
-      return 'Nafn hliðarhóps ræðst af fjölda kolefna í honum (metýl eitt, etýl tvö, própýl þrjú), og hringur sem hliðarhópur byrjar á hring-.';
+    case 'group': {
+      const sizes = rightGroups.includes('bútýl')
+        ? 'metýl eitt, etýl tvö, própýl þrjú, bútýl fjögur'
+        : 'metýl eitt, etýl tvö, própýl þrjú';
+      return `Nafn hliðarhóps ræðst af fjölda kolefna í honum (${sizes}), og hringur sem hliðarhópur byrjar á hring-.${
+        rightGroups.includes(PHENYL) ? ' Bensenhringur sem hliðarhópur á sitt eigið nafn.' : ''
+      }`;
+    }
     case 'multiplier':
       return 'Dí- eða trí- framan við hliðarhóp segir hve margir hliðarhópar eru af þeirri gerð. Teldu þá aftur.';
     case 'no-number':
       return 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Á hring með einn hliðarhóp eru allir staðir eins.';
     case 'number-missing':
-      return 'Hver hliðarhópur fær tölu kolefnisins sem hann er tengdur við. Lestu hana af tölunum á myndinni.';
+      return ring && unsaturated
+        ? 'Í hring með tvítengi eru staðirnir ekki allir eins, svo að hliðarhópurinn fær tölu. Lestu hana af tölunum á myndinni.'
+        : 'Hver hliðarhópur fær tölu kolefnisins sem hann er tengdur við. Lestu hana af tölunum á myndinni.';
     case 'number-each':
       return 'Hver hliðarhópur fær tölu kolefnisins sem hann er tengdur við, líka þegar tveir eru tengdir við sama kolefni.';
     default:
@@ -560,25 +866,74 @@ export function nameHint(parent: Parent, slots: readonly Slot[], picks: Picks): 
     .join(' ');
 }
 
+/** How a parent's double and triple bonds give the numbers and endings of its name. */
+function explainBonds(parent: Parent, bonds: readonly BondAt[], numbered: boolean): string[] {
+  if (bonds.length === 0) return [];
+  const doubles = bonds.filter((bond) => bond.order === 2);
+  const triples = bonds.filter((bond) => bond.order === 3);
+  if (!numbered) {
+    return [
+      parent.kind === 'ring'
+        ? 'Í hring er talið yfir tvítengið, svo að það er alltaf á milli kolefna 1 og 2 og talan er ekki skrifuð.'
+        : 'Í svona stuttri keðju getur tengið aðeins verið á einum stað, svo að talan er ekki skrifuð.',
+    ];
+  }
+  if (doubles.length === 1 && triples.length === 1) {
+    return [
+      `Tvítengið er á milli ${betweenCarbons(doubles[0])} og þrítengið á milli ${betweenCarbons(triples[0])}. Hvort fær lægri töluna sína, ${doubles[0].low} og ${triples[0].low}, og -en kemur á undan -ýn.`,
+    ];
+  }
+  const [what, ending] =
+    triples.length > 0 ? ['Þrítengið', BOND_ENDINGS.triple] : ['Tvítengið', BOND_ENDINGS.double];
+  if (bonds.length === 1) {
+    return [
+      `${what} er á milli ${betweenCarbons(bonds[0])}: það fær lægri töluna, ${bonds[0].low}, og endinguna -${ending}.`,
+    ];
+  }
+  return [
+    `Tvítengin eru á milli ${listed(bonds.map(betweenCarbons))}: þau fá lægri tölurnar, ${listed(
+      bonds.map((bond) => bond.low)
+    )}.`,
+    'Tvö tvítengi fá endinguna -díen, og a bætist við nafn keðjunnar.',
+  ];
+}
+
 /** How the right name is read off the drawing, for the last verdict. */
 export function explainName(mol: Molecule, parent: Parent, parts: readonly NamePart[]): string {
   const slots = slotsOf(parts);
   const size = parent.atoms.length;
+  // The name without its side groups: from the chain or ring on, with a bond's number.
+  const from = slots.findIndex((slot) => slot.kind === 'stem');
   const core = pickedName(
-    slots.filter((slot) => slot.kind === 'stem' || slot.kind === 'ending'),
-    slots.filter((slot) => slot.kind === 'stem' || slot.kind === 'ending').map((slot) => slot.right)
+    slots.slice(from),
+    slots.slice(from).map((slot) => slot.right)
   );
+  const bonds = bondsUnder(mol, parent, numberingsOf(mol, parent)[0]);
+  const words = bondWords(unsaturation(mol, parent));
   const sentences: string[] = [];
-  if (parent.kind === 'ring') {
+  if (parent.aromatic) {
+    sentences.push(`Nafnið er byggt á bensenhringnum: ${core}.`);
+  } else if (parent.kind === 'ring') {
     sentences.push(`Nafnið er byggt á hringnum, sem hefur ${size} kolefni: ${core}.`);
   } else if (mol.rings.length > 0) {
     const ring = Math.max(...mol.rings.map((atoms) => atoms.length));
     sentences.push(
       `Lengsta keðjan hefur ${size} kolefni, fleiri en hringurinn (${ring}): ${core}. Hringurinn er því hliðarhópur.`
     );
+  } else if (words) {
+    sentences.push(
+      `Lengsta keðjan sem ${words.nom} ${words.plural ? 'eru' : 'er'} í hefur ${size} kolefni: ${core}.`
+    );
   } else {
     sentences.push(`Lengsta keðjan hefur ${size} kolefni: ${core}.`);
   }
+  sentences.push(
+    ...explainBonds(
+      parent,
+      bonds,
+      slots.some((slot) => slot.bond && slot.right !== NO_NUMBER)
+    )
+  );
 
   const cited: string[] = [];
   slots.forEach((slot, index) => {
@@ -603,7 +958,8 @@ export function explainName(mol: Molecule, parent: Parent, parts: readonly NameP
     );
     if (counted) sentences.push('Dí- og trí- ráða ekki röðinni.');
   }
-  if (slots.some((slot) => slot.kind === 'locants' && slot.right === NO_NUMBER)) {
+  if (bases.includes(PHENYL)) sentences.push('Bensenhringur sem hliðarhópur heitir fenýl.');
+  if (slots.some((slot) => slot.kind === 'locants' && !slot.bond && slot.right === NO_NUMBER)) {
     sentences.push(
       'Einn hliðarhópur á hring þarf enga tölu, því að allir staðir á hringnum eru eins.'
     );
@@ -615,15 +971,47 @@ export function explainName(mol: Molecule, parent: Parent, parts: readonly NameP
 /* For a screen reader                                                                    */
 /* ------------------------------------------------------------------------------------ */
 
+/** How a benzene ring looks in the drawing, in the words that follow `hringur`. */
+const DRAWN_RING = 'sem hringur er teiknaður inni í';
+
 /** One carbon of the drawing in words: which it is and what it is bonded to. */
 export function describeCarbon(mol: Molecule, id: number, number?: number): string {
-  const bonded = neighbours(mol, id)
-    .map((next) => next.atom + 1)
-    .sort((a, b) => a - b);
+  const next = neighbours(mol, id);
+  const bonded = next.map((other) => other.atom + 1).sort((a, b) => a - b);
+  const multiple = next
+    .filter((other) => !other.bond.aromatic && other.bond.order > 1)
+    .map(
+      (other) =>
+        ` ${other.bond.order === 2 ? 'Tvítengi' : 'Þrítengi'} við kolefni ${other.atom + 1}.`
+    )
+    .join('');
+  // The ring is described as it is drawn: its name is what the student is asked for.
+  const benzene = mol.atoms[id].aromatic ? ` Í hring ${DRAWN_RING}.` : '';
   const numbered = number === undefined ? '' : ` Númer ${number}.`;
   return `Kolefni ${id + 1} af ${mol.atoms.length}. Tengist ${
     bonded.length === 1 ? 'kolefni' : 'kolefnum'
-  } ${listed(bonded)}.${numbered}`;
+  } ${listed(bonded)}.${multiple}${benzene}${numbered}`;
+}
+
+const COUNT_WORDS = ['', 'eitt', 'tvö', 'þrjú'];
+
+/** What kind of side group the drawing shows and how large it is, without its name. */
+const sideKind = (group: SideGroup): string => {
+  const size = `með ${withCarbons(group.atoms.length)}`;
+  if (group.name === PHENYL) return `Hringur ${size}, ${DRAWN_RING},`;
+  return `${group.name.startsWith('hring') ? 'Hringur' : 'Hliðarhópur'} ${size}`;
+};
+
+/** `Í keðjunni er eitt tvítengi.` Empty where every bond is single. */
+function bondsMarked(mol: Molecule, parent: Parent): string {
+  const { double, triple } = unsaturation(mol, parent);
+  if (double + triple === 0) return '';
+  const said = [
+    ...(double > 0 ? [`${COUNT_WORDS[double]} tvítengi`] : []),
+    ...(triple > 0 ? [`${COUNT_WORDS[triple]} þrítengi`] : []),
+  ];
+  const where = parent.kind === 'ring' ? 'hringnum' : 'keðjunni';
+  return ` Í ${where} ${double + triple === 1 ? 'er' : 'eru'} ${listed(said)}.`;
 }
 
 /**
@@ -632,12 +1020,12 @@ export function describeCarbon(mol: Molecule, id: number, number?: number): stri
  */
 export function describeMarked(mol: Molecule, parent: Parent): string {
   const what = parent.kind === 'ring' ? 'Hringurinn er merktur' : 'Lengsta keðjan er merkt';
+  const drawn = parent.aromatic ? ' Inni í honum er teiknaður hringur.' : '';
   const on = parent.kind === 'ring' ? 'hringinn' : 'keðjuna';
-  const sides = sideGroupsOf(mol, parent).map((group) => {
-    const kind = group.name.startsWith('hring') ? 'Hringur' : 'Hliðarhópur';
-    return `${kind} með ${withCarbons(group.atoms.length)} er tengdur við ${on}.`;
-  });
-  return `${what}, ${parent.atoms.length} kolefni. ${sides.join(' ')}`.trim();
+  const sides = sideGroupsOf(mol, parent).map(
+    (group) => `${sideKind(group)} er tengdur við ${on}.`
+  );
+  return `${what}, ${parent.atoms.length} kolefni.${drawn}${bondsMarked(mol, parent)} ${sides.join(' ')}`.trim();
 }
 
 /**
@@ -647,13 +1035,16 @@ export function describeMarked(mol: Molecule, parent: Parent): string {
 export function describeNumbered(mol: Molecule, parent: Parent, order: readonly number[]): string {
   const groups = sideGroupsOf(mol, parent);
   const what = parent.kind === 'ring' ? 'Hringurinn' : 'Lengsta keðjan';
+  const drawn = parent.aromatic ? ' Inni í honum er teiknaður hringur.' : '';
   const state = parent.kind === 'ring' ? 'merktur og númeraður' : 'merkt og númeruð';
+  const bonds = bondsUnder(mol, parent, order)
+    .map(
+      (bond) => ` ${bond.order === 2 ? 'Tvítengi' : 'Þrítengi'} er á milli ${betweenCarbons(bond)}.`
+    )
+    .join('');
   const sides = groups
     .map((group) => ({ group, at: order.indexOf(group.at) + 1 }))
     .sort((a, b) => a.at - b.at)
-    .map(({ group, at }) => {
-      const kind = group.name.startsWith('hring') ? 'Hringur' : 'Hliðarhópur';
-      return `${kind} með ${withCarbons(group.atoms.length)} er tengdur við kolefni ${at}.`;
-    });
-  return `${what} er ${state}, ${parent.atoms.length} kolefni. ${sides.join(' ')}`.trim();
+    .map(({ group, at }) => `${sideKind(group)} er tengdur við kolefni ${at}.`);
+  return `${what} er ${state}, ${parent.atoms.length} kolefni.${drawn}${bonds} ${sides.join(' ')}`.trim();
 }

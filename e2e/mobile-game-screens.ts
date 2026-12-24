@@ -1061,8 +1061,36 @@ const NAFN_RINGS: NafnItem[] = [
   { parent: [1, 2, 3, 6, 7, 8], taps: [3, 2], chips: ['1,1,3', 'trímetýl', 'hringhex', 'an'] },
   { parent: [0, 1, 2, 3, 8, 9], taps: [9], chips: ['3', 'hringbútýl', 'hex', 'an'] },
 ];
+/**
+ * Tvítengi og þrítengi and Bensen: the same three steps. A tengi's number is a part of its
+ * own, before the ending, and `engin tala` is offered there as anywhere.
+ */
+const NAFN_BONDS: NafnItem[] = [
+  { parent: [0, 1, 2, 3, 4], taps: [0], chips: ['3', 'etýl', 'pent', '1', 'en'] },
+  { parent: [0, 1, 3, 4, 5, 6], taps: [0], chips: ['2', 'metýl', 'hex', '3', 'en'] },
+  { parent: [0, 1, 2, 3, 4], taps: [0], chips: ['4,4', 'dímetýl', 'pent', '2', 'ýn'] },
+  { parent: [0, 1, 2, 4, 5, 6], taps: [0], chips: ['3', 'metýl', 'hexa', '1,4', 'díen'] },
+  { parent: [0, 1, 2, 3, 4, 5], taps: [0], chips: ['hex', '1', 'en', '3', 'ýn'] },
+  {
+    parent: [1, 2, 3, 4, 5, 6],
+    taps: [3, 2],
+    chips: ['3', 'metýl', 'hringhex', 'engin tala', 'en'],
+  },
+];
+const NAFN_BENZENE: NafnItem[] = [
+  { parent: [2, 3, 4, 5, 6, 7], taps: [], chips: ['engin tala', 'etýl', 'bensen'] },
+  { parent: [1, 2, 3, 4, 6, 7], taps: [1, 2], chips: ['1,4', 'dímetýl', 'bensen'] },
+  { parent: [2, 3, 4, 5, 6, 8], taps: [2, 8], chips: ['1', 'etýl', '3', 'metýl', 'bensen'] },
+  { parent: [4, 5, 6, 7, 8, 11], taps: [4, 11], chips: ['1', 'bútýl', '3', 'etýl', 'bensen'] },
+  { parent: [0, 1, 2, 3, 10, 11, 12], taps: [0], chips: ['4', 'fenýl', 'hept', 'an'] },
+  {
+    parent: [0, 1, 3, 4, 11, 12, 13],
+    taps: [0],
+    chips: ['4', 'fenýl', '2', 'metýl', 'hept', 'an'],
+  },
+];
 /** Into a practice and past its one prediction, to the first molecule. */
-const nafnOpen = (id: 'groups' | 'rings'): ScreenStep[] => [
+const nafnOpen = (id: 'groups' | 'rings' | 'bonds' | 'benzene'): ScreenStep[] => [
   { css: `[data-level-card="${id}"]` },
   ...KEDJA_PREDICT,
 ];
@@ -8839,6 +8867,143 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hringir — niðurstaða',
       steps: [...nafnOpen('rings'), ...NAFN_RINGS.flatMap(nafnPast), SETTLE],
+    },
+    // Tvítengi og þrítengi and Bensen (2026-12-23): the same steps, with the tengi's number as
+    // a part of the name and the bensen ring as a parent or a side group.
+    {
+      name: 'Tvítengi og þrítengi — spá um nafnið',
+      steps: [{ css: '[data-level-card="bonds"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Tvítengi og þrítengi — keðjan merkt',
+      steps: [...nafnOpen('bonds'), SETTLE],
+      // Five carbons in a row that leave the tvítengi outside the chain.
+      loop: nafnRefused([4, 3, 2, 5, 6].map(nafnCarbon)),
+    },
+    {
+      name: 'Tvítengi og þrítengi — númerað frá enda',
+      steps: [...nafnOpen('bonds'), ...nafnToNumbering(NAFN_BONDS[0])],
+      // The end away from the tvítengi.
+      loop: nafnRefused([nafnCarbon(4)]),
+    },
+    {
+      name: 'Tvítengi og þrítengi — nafnið sett saman',
+      steps: [...nafnOpen('bonds'), ...nafnToName(NAFN_BONDS[0])],
+      // No number for the tvítengi.
+      loop: nafnNameLoop(['3', 'etýl', 'pent', 'engin tala', 'en']),
+    },
+    {
+      name: 'Tvítengi og þrítengi — rangt nafn reynt aftur',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...nafnToName(NAFN_BONDS[0]),
+        ...['3', 'etýl', 'pent', 'engin tala', 'en'].map(nafnChip),
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Tvítengi og þrítengi — rétt nafn',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...nafnToName(NAFN_BONDS[0]),
+        ...NAFN_BONDS[0].chips.map(nafnChip),
+        NAFN_CHECK,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Tvítengi og þrítengi — tvö tvítengi',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...NAFN_BONDS.slice(0, 3).flatMap(nafnPast),
+        ...nafnToName(NAFN_BONDS[3]),
+      ],
+      // One number where the name needs two.
+      loop: nafnNameLoop(['3', 'metýl', 'hexa', '1', 'díen']),
+    },
+    {
+      name: 'Tvítengi og þrítengi — tvítengi og þrítengi í sömu keðju',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...NAFN_BONDS.slice(0, 4).flatMap(nafnPast),
+        ...nafnToName(NAFN_BONDS[4]),
+      ],
+      // The tvítengi's number one too high.
+      loop: nafnNameLoop(['hex', '2', 'en', '3', 'ýn']),
+    },
+    {
+      name: 'Tvítengi og þrítengi — hringur með tvítengi númeraður',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...NAFN_BONDS.slice(0, 5).flatMap(nafnPast),
+        ...nafnToNumbering(NAFN_BONDS[5]),
+      ],
+      // Carbon 1 at the side group: the tvítengi is then not between carbons 1 and 2.
+      loop: nafnRefused([1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Tvítengi og þrítengi — niðurstaða',
+      steps: [...nafnOpen('bonds'), ...NAFN_BONDS.flatMap(nafnPast), SETTLE],
+    },
+    {
+      name: 'Bensen — spá um nafnið',
+      steps: [{ css: '[data-level-card="benzene"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Bensen — hringurinn merktur',
+      steps: [...nafnOpen('benzene'), SETTLE],
+      // The ring and its side group marked together.
+      loop: nafnRefused([0, 1, 2, 3, 4, 5, 6, 7].map(nafnCarbon)),
+    },
+    {
+      // One side group alone on the ring: no numbering step. The ring named as a hring of six.
+      name: 'Bensen — nafn hringsins',
+      steps: [...nafnOpen('benzene'), ...nafnToName(NAFN_BENZENE[0])],
+      loop: nafnNameLoop(['engin tala', 'etýl', 'hringhex']),
+    },
+    {
+      name: 'Bensen — hringurinn númeraður',
+      steps: [
+        ...nafnOpen('benzene'),
+        ...nafnPast(NAFN_BENZENE[0]),
+        ...nafnToNumbering(NAFN_BENZENE[1]),
+      ],
+      // Carbon 2 beside carbon 1, away from the second methyl group.
+      loop: nafnRefused([2, 3].map(nafnCarbon)),
+    },
+    {
+      name: 'Bensen — tveir ólíkir hópar á hringnum',
+      steps: [
+        ...nafnOpen('benzene'),
+        ...NAFN_BENZENE.slice(0, 2).flatMap(nafnPast),
+        ...nafnToName(NAFN_BENZENE[2]),
+      ],
+      loop: nafnNameLoop(['3', 'metýl', '1', 'etýl', 'bensen']),
+    },
+    {
+      name: 'Bensen — keðjan lengri en hringurinn',
+      steps: [...nafnOpen('benzene'), ...NAFN_BENZENE.slice(0, 4).flatMap(nafnPast), SETTLE],
+      // The ring of six marked, where the chain of seven gives the name.
+      loop: nafnRefused([4, 5, 6, 7, 8, 9].map(nafnCarbon)),
+    },
+    {
+      name: 'Bensen — hringurinn sem hliðarhópur',
+      steps: [
+        ...nafnOpen('benzene'),
+        ...NAFN_BENZENE.slice(0, 4).flatMap(nafnPast),
+        ...nafnToName(NAFN_BENZENE[4]),
+      ],
+      // The ring named as a hring of six carbons with single bonds.
+      loop: nafnNameLoop(['4', 'hringhexýl', 'hept', 'an']),
+    },
+    {
+      name: 'Bensen — niðurstaða',
+      steps: [...nafnOpen('benzene'), ...NAFN_BENZENE.flatMap(nafnPast), SETTLE],
     },
   ],
   '2-ar/redox-reactions': [
