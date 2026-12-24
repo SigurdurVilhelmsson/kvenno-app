@@ -880,12 +880,12 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
       `e2e/mobile-game-screens.ts` paths. **Done 2026-11-14 on Siggi's go-ahead:** litvísir first,
       a random sample concentration, the endpoint read at the colour change and the concentration
       graded on the student's own endpoint.
-- [ ] **Hvarfhraði, decision 80** (the Maxwell–Boltzmann tail and the catalyst demo copying the
+- [x] **Hvarfhraði, decision 80** (the Maxwell–Boltzmann tail and the catalyst demo copying the
       sliders only on mount) has no ruling in the decisions document and the code is unchanged,
       while C3 above reads "Done: 12–122". Rule it, or record why it is done. **Ruled (b) by
-      Siggi on 2026-12-24 (decision card): a magnified inset of the tail above Ea, and the
-      catalyst demo follows Stig 1's two sliders. Not built yet; the box is ticked with the PR
-      that builds it.**
+      Siggi on 2026-12-24 (decision card) and built the same day, PR #PR_TAIL_NUMBER: a magnified
+      inset of the tail above Ea, and the catalyst demo follows Stig 1's two sliders. The ruling
+      and what was built are in the decisions document; the sentences to read are in C35.**
 
 ### C22. The Orðaforði page's word levels (2026-11-12)
 
@@ -2729,6 +2729,14 @@ beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.
       The two beside it were in the data already, a tier before the one shown until now:
       `Hvatar taka þátt en myndast aftur í lok hvarfsins` (the catalyst) and
       `Hvörf gerast á yfirborði fastra efna` (surface area).
+- [ ] **Stig 1's energy panel says its tail is magnified** (2026-12-24, PR #PR_TAIL_NUMBER). In the
+      inset's frame: `× 10⁴`. Under the readout: `Innfellda myndin sýnir halann frá Ea að Ea + 12
+kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést hann varla eða alls ekki.`
+      The number follows the sliders, from `10-falt` to `10¹⁵-falt`. For a screen reader:
+      `Innfelld mynd sýnir halann yfir virkjunarorkunni með hæðina stækkaða 10⁴-falt.`
+- [ ] **The catalyst demo under Stig 1** (same PR) keeps one slider, `Ea (með hvata)`, and says
+      under it `Hitastigið (350 K) og Ea án hvata (40 kJ/mól) fylgja sleðunum fyrir ofan.` Its two
+      readouts say `% árekstra hafa næga orku` where they said `% sameinda geta hvarfast`.
 
 **Hvarfhraði: rulings**
 
@@ -2745,8 +2753,22 @@ beint úr skrefi 2, en NOBr₂ er milliefni og má ekki vera í hraðalögmáli.
       `Hvati lækkar virkjunarorku (Ea) með öðrum hvarfgangi` (question 4) and
       `Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast` (question 6). A demo is
       neither a hint nor a verdict, so the ruling on hints does not reach it. Say whether the
-      captions should wait for the verdict. The panel is rebuilt next (decision 80, C21), which
-      is the time to change it.
+      captions should wait for the verdict. The rebuild for decision 80 (PR #PR_TAIL_NUMBER) left
+      them alone: on question 4 the diagram itself shows a lower Ea with the catalyst, caption or
+      no caption, so the question is whether the demos belong beside those three questions at
+      all, or on the teaching page before them.
+- [ ] **Which of the two shares was renamed** (decision 80 left it open; PR #PR_TAIL_NUMBER). The
+      energy panel keeps `% sameinda með E ≥ Ea`, the area under its curve. The catalyst demo
+      prints `e^(−Ea/RT)`, which is smaller at the same setting (1,1 × 10⁻⁴ % against
+      4,7 × 10⁻⁴ % at 350 K and 40 kJ/mól), and now calls it the share of collisions with enough
+      energy. The book's chapter 12 calls that factor the share of molecules with enough energy;
+      say if the demo should use the book's words and the panel's readout change instead.
+- [ ] **The inset magnifies only the height, by a whole power of ten** (PR #PR_TAIL_NUMBER), so a
+      student can undo it in the head, and it covers 12 kJ/mól above Ea at every setting. The
+      power changes as a slider moves (`× 10` at 500 K and Ea = 20, `× 10⁴` at 350 K and 40,
+      `× 10¹⁵` at 250 K and 80), which is the point the panel makes, but the wedge itself looks
+      much the same at every setting. Say if a fixed magnification, with the wedge shrinking and growing, would teach
+      more.
 - [x] **The practice Heildað hraðalögmál og Arrhenius now shows its best count on the menu.** It
       was recorded nowhere before. It still does not count toward the three levels.
       Accepted in bulk 2026-12-24 (Siggi, decision card).

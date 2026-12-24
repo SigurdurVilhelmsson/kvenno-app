@@ -809,6 +809,14 @@ schematic; (d) shrink the Ea slider (not recommended). **Recommendation:** (b). 
 the catalyst demo follows Level 1's T/Ea sliders (it copies them only on mount, so the screen has
 two temperature sliders) and rename one of the two `% sameinda` readouts, which measure different
 things.
+**Ruled 2026-12-24, (b)** (Siggi, decision card: "Accept all seven"; the card's words: "Hvarfhraði's
+energy panel gets a magnified tail", and in the list beside it "The catalyst demo follows the same
+two sliders, where today it has its own."). **Built the same day, PR #PR_TAIL_NUMBER:** an inset
+from Ea to Ea + 12 kJ/mól with only its height magnified, by a power of ten printed in its frame
+and said in a sentence under the readout; the catalyst demo reads Stig 1's temperature and Ea and
+keeps one slider, `Ea (með hvata)`; its readout is now `% árekstra hafa næga orku`, since it
+prints `e^(−Ea/RT)` and the energy panel the area under the curve. Guarded by the game's
+`demos.test.tsx`. The new sentences wait for his read in REVIEW-QUEUE C35.
 
 **81. Rate law, rate-determining step and reaction order.**
 `ordabok.md` says `hraðajafna`, `hraðatakmarkandi skref` and `stig efnahvarfs`. The game says

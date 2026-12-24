@@ -20,9 +20,10 @@ Arrhenius and the class lab [Hraðabekkurinn](#hraðabekkurinn-2026-12-23). Sinc
 
 - **Stig 1** (`components/Level1.tsx`, data in `data/level1-questions.ts`) opens on a teach
   screen (what a reaction rate is and the four factors, which stood on the menu until
-  2026-12-22); under each question sit temperature and Ea sliders driving `MaxwellBoltzmann` and
-  `CollisionDemo`, and a `CatalystEffectDemo` with its own sliders. A second wrong answer gets a
-  misconception line in the shared `FeedbackPanel`.
+  2026-12-22); under each question sit temperature and Ea sliders driving `MaxwellBoltzmann`,
+  `CollisionDemo` and `CatalystEffectDemo`, which keeps one slider of its own, Ea with the
+  catalyst (see _The energy panel's tail_ below). A second wrong answer gets a misconception
+  line in the shared `FeedbackPanel`.
 - **Stig 2** (`components/Level2.tsx`, data in `data/level2-questions.ts`) grades the orders, and on
   `Reikna k` (the one challenge marked `asksForRateConstant`) also a typed k: `type="text"` +
   `inputMode="decimal"`, read through `parseStudentNumber` and graded at 2 % relative
@@ -301,12 +302,33 @@ are the `Hraðabekkurinn` block in `e2e/mobile-game-screens.ts`.
 
 ## Open
 
-- **The Maxwell–Boltzmann panel cannot show its tail** (mobile-pass decision 80). At real scale the
-  fraction above Ea is tiny, so the shading is invisible at every setting; the recommendation is a
-  magnified inset. The same item asks whether the catalyst demo should follow Stig 1's sliders —
-  it copies them only on mount (`useState(temperature)` in `CatalystEffectDemo.tsx`), so the screen
-  has two temperature sliders. The decisions doc records no ruling, and the code is unchanged,
-  though REVIEW-QUEUE C3 lists items 12–122 as done.
+Nothing that is a defect. The questions waiting on Siggi are in REVIEW-QUEUE C35.
+
+## The energy panel's tail (2026-12-24)
+
+Mobile-pass decision 80, ruled (b) by Siggi on 2026-12-24 (PR #PR_TAIL_NUMBER). At real scale the
+share of molecules above Ea runs from about 2 % (500 K, Ea = 20) down to 10⁻¹⁴ % (250 K, Ea = 80),
+so the green shading under the curve was a sliver at the hottest setting and nothing at the rest.
+
+- **`MaxwellBoltzmann.tsx` draws an inset of the tail**, from Ea to Ea + 12 kJ/mól
+  (`INSET_SPAN`). Its left edge stands on the Ea line, a green mark under the energy axis shows
+  the stretch it covers, and a dashed line joins the two. Only the height is magnified, by a
+  whole power of ten (`tailPower`: the largest that keeps the curve inside the frame), and the
+  frame says which, `× 10⁴`. The sentence under the readout says the same in words, and so does
+  the drawing's `aria-label`.
+- **The inset is the panel's own curve.** It calls the same `maxwellBoltzmann` as the main plot
+  and uses the main plot's scale times the power of ten; `demos.test.tsx` holds a point of the
+  inset, divided by the magnification, to the main curve's point at the same energy, and holds
+  the curve inside the frame at 42 settings of the two sliders.
+- **`CatalystEffectDemo.tsx` follows Stig 1's two sliders.** It used to copy the temperature and
+  Ea once, on mount, and carry sliders of its own, so the screen had two temperature sliders that
+  disagreed. It keeps one, `Ea (með hvata)`, and a line that says where the other two values come
+  from.
+- **The two shares have two names.** The energy panel prints the share of molecules above Ea (the
+  area under the curve): `% sameinda með E ≥ Ea`. The catalyst demo prints `e^(−Ea/RT)`, the share
+  of collisions with enough energy, a few times smaller at the same setting. Both said
+  `% sameinda` until now; the catalyst demo says `% árekstra hafa næga orku`.
+- Nothing here moves on every frame, so nothing new is marked `data-live`.
 
 **Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 1 said a collision must have the energy to
 `rjúfa tengsl`; a bond is `tengi`. Stig 2's bromate challenge holds [H⁺] fixed, and its
@@ -328,8 +350,9 @@ hermun` is on screen while the question is open, and its captions say what the r
   hotter), question 4 (`CatalystEffectDemo.tsx`: a catalyst lowers Ea by another path, and by
   how many kJ/mól) and question 6 (`CollisionDemo.tsx`: enough energy and the right
   orientation). A demo is neither a hint nor a verdict, so the ruling above does not reach it;
-  whether the captions should wait for the verdict is asked in REVIEW-QUEUE C35. The panel is
-  rebuilt for mobile-pass decision 80 (b), ruled 2026-12-24, which is the time to change it.
+  whether the captions should wait for the verdict is asked in REVIEW-QUEUE C35. The rebuild for
+  decision 80 left them as they were: on question 4 the diagram itself shows the answer, with or
+  without its caption, so this is a question about the demos and not about three sentences.
 - **Stig 2's `Reikna k` opens `Þú veist nú stig efnahvarfsins`**, though the student still picks
   the orders from the table.
 
