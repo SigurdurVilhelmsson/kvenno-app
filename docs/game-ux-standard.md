@@ -161,6 +161,11 @@ that leaves only arithmetic the item is not counted."). Hold a screen to two tes
    count. One that leaves only arithmetic (the item's own numbers set into the formula) or states
    the answer counts as the answer shown: a right answer after it is still `Rétt!`, is not counted,
    and the verdict says so in one of the three sentences under [The words](#the-words).
+   The button that opens such a hint says so first (Siggi, 2026-12-24): `HintButton` with
+   `costs="arithmetic"` reads `Sýna útreikninginn (svarið telst þá ekki með)` and with
+   `costs="answer"` `Sýna svarið (svarið telst þá ekki með)`, where an ordinary hint's reads
+   `Vísbending`. Once one such hint is open the item is already uncounted, so a later tier's button
+   may go back to `Vísbending`.
 
 `Athuga` comes back where `Reyna aftur` stood, so `PracticeActions` drops a press on it for 400 ms
 after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
@@ -410,6 +415,15 @@ word, beside whatever else the verdict says:
 `ux-standard.test.ts` fails on any other sentence in a game that says a hint kept an answer from
 counting.
 
+The button that opens such a hint warns first, in one of two wordings the shared `HintButton`
+carries (`costs`):
+
+- `Sýna útreikninginn (svarið telst þá ekki með)` before a hint that leaves only arithmetic.
+- `Sýna svarið (svarið telst þá ekki með)` before a hint that states the answer.
+
+The guard lists the games that said one of the three sentences before this was ruled and do not
+warn yet (`WARNING_OWED`); a game leaves the list when its button takes `costs`.
+
 A control only one game has keeps that game's word (`Sleppa` past the law step in Gaslögmál, `Sýna
 lausn` under its answer field). It is grey, never orange, and the game's README says what it does
 to the count.
@@ -441,7 +455,8 @@ to the count.
 - [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
       answer.
 - [ ] A hint that leaves only arithmetic, or states the answer, keeps the item from counting, and
-      the verdict says so in one of the three fixed sentences.
+      the verdict says so in one of the three fixed sentences. Its button warns first
+      (`HintButton costs`).
 - [ ] A bench asks again, with no try used, for an entry that is not a number.
 - [ ] A view the student should think about first is behind a `PredictionStep`.
 - [ ] An experiment is a `LabBench` whose `Mæliblað` has the worksheet's columns.

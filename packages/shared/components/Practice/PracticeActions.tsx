@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
-import type { PracticeRun } from './usePracticeRun';
 import { useArmedAfter, useArmedSince } from '../../utils/armed';
+import type { PracticeRun } from './usePracticeRun';
 
 export interface PracticeActionsProps {
   /** The run from `usePracticeRun`. */
@@ -23,11 +23,48 @@ const PRIMARY =
 const HELP =
   'flex-1 min-w-0 bg-yellow-100 hover:bg-yellow-200 text-yellow-900 font-bold py-3 px-3 rounded-xl transition-colors';
 
-/** The yellow button beside Athuga. Exported so a game's hint looks like every other. */
-export function HintButton({ onClick }: { onClick: () => void }) {
+/**
+ * What the next hint does to the count (Siggi, 2026-12-24: a hint that keeps
+ * the answer from counting says so on its button before it opens).
+ * `arithmetic`: it sets the item's own numbers into the formula.
+ * `answer`: it states the answer.
+ */
+export type HintCost = 'arithmetic' | 'answer';
+
+/**
+ * The words on a hint button that costs the count: what opens, and the warning
+ * under it. One wording in every game, as the three sentences a verdict says
+ * afterwards are (`docs/game-ux-standard.md`, The words).
+ */
+export const HINT_COST_WORDS: Record<HintCost, { opens: string; warning: string }> = {
+  arithmetic: { opens: 'Sýna útreikninginn', warning: '(svarið telst þá ekki með)' },
+  answer: { opens: 'Sýna svarið', warning: '(svarið telst þá ekki með)' },
+};
+
+/** The button's whole text, as a test or a phone path reads it. */
+export function hintCostLabel(costs: HintCost): string {
+  const { opens, warning } = HINT_COST_WORDS[costs];
+  return `${opens} ${warning}`;
+}
+
+/**
+ * The yellow button beside Athuga. Exported so a game's hint looks like every
+ * other. An ordinary hint says `Vísbending` and costs nothing. Pass `costs`
+ * for the hint that would do the item's work: the button then says what opens
+ * and that the answer will not count, before the student presses it.
+ */
+export function HintButton({ onClick, costs }: { onClick: () => void; costs?: HintCost }) {
+  if (!costs) {
+    return (
+      <button type="button" onClick={onClick} className={HELP}>
+        Vísbending
+      </button>
+    );
+  }
+  const { opens, warning } = HINT_COST_WORDS[costs];
   return (
-    <button type="button" onClick={onClick} className={HELP}>
-      Vísbending
+    <button type="button" onClick={onClick} className={HELP} data-hint-costs={costs}>
+      {opens} <span className="block text-xs font-normal">{warning}</span>
     </button>
   );
 }

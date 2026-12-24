@@ -343,7 +343,19 @@ describe('the shared parts say the words the standard fixes', () => {
     readFileSync(join(repoRoot, 'packages', 'shared', 'components', 'Practice', name), 'utf8');
 
   it.each([
-    ['PracticeActions.tsx', ['Athuga', 'Reyna aftur', 'Næsta', 'Sjá niðurstöður', 'Vísbending']],
+    [
+      'PracticeActions.tsx',
+      [
+        'Athuga',
+        'Reyna aftur',
+        'Næsta',
+        'Sjá niðurstöður',
+        'Vísbending',
+        'Sýna útreikninginn',
+        '(svarið telst þá ekki með)',
+        'Sýna svarið',
+      ],
+    ],
     ['SectionBar.tsx', ['Til baka']],
     ['ResultScreen.tsx', ['Til baka í valmynd', 'Æfa aftur', 'Lokið', 'Opna ítarefni']],
     [
@@ -364,6 +376,8 @@ describe('the shared parts say the words the standard fixes', () => {
       'Næsta',
       'Sjá niðurstöður',
       'Vísbending',
+      'Sýna útreikninginn (svarið telst þá ekki með)',
+      'Sýna svarið (svarið telst þá ekki með)',
       'Til baka',
       'Til baka í valmynd',
       'Æfa aftur',
@@ -415,5 +429,38 @@ describe('a right answer that a hint kept from counting', () => {
   it('is listed, word for word, in the standard', () => {
     const standard = readFileSync(join(repoRoot, 'docs', 'game-ux-standard.md'), 'utf8');
     for (const fixed of HINT_NOT_COUNTED) expect(standard, fixed).toContain(`\`${fixed}\``);
+  });
+});
+
+/**
+ * The hint that keeps an answer from counting says so on its button before it
+ * opens (Siggi, 2026-12-24): the shared `HintButton` with `costs`. The games in
+ * `WARNING_OWED` said one of the three sentences before that ruling and do not
+ * warn yet. A game leaves the list in the change that gives its button `costs`,
+ * and a game that starts saying one of the sentences must warn from the start.
+ */
+const WARNING_OWED = [
+  '1-ar/lausnir',
+  '2-ar/lewis-structures',
+  '2-ar/redox-reactions',
+  '2-ar/vsepr-geometry',
+  '3-ar/equilibrium-shifter',
+  '3-ar/gas-law-challenge',
+];
+
+describe('a hint that keeps the answer from counting warns on its button', () => {
+  const gameOf = (file: string) => relative(gamesRoot, file).split(/[\\/]/).slice(0, 2).join('/');
+  const says = (pattern: RegExp) =>
+    new Set(allGameFiles.filter((file) => hits(file, pattern).length > 0).map(gameOf));
+  const uncounted = says(/ísbending.*telst ekki með/i);
+  const warns = says(/<HintButton\b[^>]*\bcosts=|\bcosts=\{/);
+
+  it('in every game that says a hint kept an answer from counting, but those still owed', () => {
+    const silent = [...uncounted].filter((game) => !warns.has(game)).sort();
+    expect(silent).toEqual([...WARNING_OWED].sort());
+  });
+
+  it('keeps no game on the owed list once its button warns', () => {
+    expect(WARNING_OWED.filter((game) => warns.has(game))).toEqual([]);
   });
 });

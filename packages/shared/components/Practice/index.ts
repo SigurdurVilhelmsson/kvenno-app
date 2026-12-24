@@ -1,8 +1,14 @@
 export { Verdict, VerdictDetail, EntryAlert, useRetryFocus, STEP_CHIP } from './StepParts';
 export { SectionBar } from './SectionBar';
 export type { SectionBarProps } from './SectionBar';
-export { PracticeActions, ActionButton, HintButton } from './PracticeActions';
-export type { PracticeActionsProps } from './PracticeActions';
+export {
+  PracticeActions,
+  ActionButton,
+  HintButton,
+  HINT_COST_WORDS,
+  hintCostLabel,
+} from './PracticeActions';
+export type { PracticeActionsProps, HintCost } from './PracticeActions';
 export { ResultScreen, resultLabel, bestCorrect, EXTRAS_NOTE, EXTRAS_OPEN } from './ResultScreen';
 export type { ResultScreenProps } from './ResultScreen';
 export { PredictionStep } from './PredictionStep';
