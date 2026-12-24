@@ -121,9 +121,11 @@ describe('the review page', () => {
         .getAllByRole('link')
         .map((a) => a.getAttribute('href'))
     ).toEqual(['/spjald/dyr?stig=A1&drog', '/spjald/dyr?stig=A2&drog', '/spjald/dyr?stig=B1&drog']);
-    // Skólinn is a draft card with no sentence builder.
+    // Skólinn is a draft card with no sentence builder. The drafts are live (`DROG_BIRT`), so it
+    // is on the home page, and the heading does not say it is not.
     const skolinn = screen.getByRole('heading', { level: 2, name: /Skólinn/ }).closest('section')!;
-    expect(skolinn.textContent).toContain('drög, ekki á forsíðu');
+    expect(skolinn.textContent).toContain('(drög)');
+    expect(skolinn.textContent).not.toContain('ekki á forsíðu');
     expect(within(skolinn).queryByRole('heading', { level: 3, name: 'Setningasmiður' })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });

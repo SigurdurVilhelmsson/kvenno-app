@@ -12,14 +12,15 @@ and #67 shipped the mobile pass, the vertical-scroll rollout and the jafna-jofnu
 Sections A and B are checks someone has to do by hand. C is rulings for Siggi. D is work that
 needs no ruling, only time.
 
-**Íslenskubraut's drafts are live (2026-11-12, Siggi's call).** While the site is not in use,
+**Íslenskubraut's drafts are live (Siggi's call, 2026-11-12), and stay live when the site goes
+into use in January 2027 (his ruling, 2026-12-24, C57).**
 `DROG_BIRT` in `apps/islenskubraut/src/birting.ts` shows every draft to everyone: Skólinn on the
 grid, the guessing games, talk-to-write and can-do sheets, the sentence builders, every recording
 not heard as wrong, the links, the Polish glosses and every chosen picture with a file. The site
 does not mark them; `?drog` still does. **Nothing below is approved by this.** What a teacher has
 approved is still the YAML flags (`approved`, `confirmed`, `draft`, `hljod.yaml`) and the review
-page's states, and the C items stay open. **Set `DROG_BIRT` to `false` before the site goes into
-use** (below, in A).
+page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 is approved**
+(below, in A).
 
 ---
 
@@ -84,8 +85,11 @@ use** (below, in A).
     download that never reaches the backend points at the live nginx config: check it has the
     `/api/` location from `server/nginx-site.conf`, which `deploy.sh` does not install.
 
-- [ ] **Before Íslenskubraut goes into use, set `DROG_BIRT` to `false`** in
-      `apps/islenskubraut/src/birting.ts`, so students see approved content only again (2026-11-12).
+- [ ] **Once Íslenskubraut's A1 is approved, set `DROG_BIRT` to `false`** in
+      `apps/islenskubraut/src/birting.ts`, so students see approved content only again. Until
+      2026-12-24 this said "before the site goes into use"; Siggi ruled that day that every draft
+      stays visible when term starts in January 2027, while the teachers read (C57). With the
+      switch off, A2 and B1 show only what is approved by then too.
 
 ## B. Device and accessibility checks (never run)
 
@@ -1149,6 +1153,16 @@ below.
       the switch off, so a recording no teacher had heard, and one heard as wrong, both played for
       students. It hands them `?drog` alone now, and `card-recordings.test.tsx` holds it. The
       switch has been on since November, so no student met it.
+- [x] **What students see when term starts in January (ruled 2026-12-24): everything stays
+      visible.** All drafts stay on the site unmarked, as since November. The teachers read
+      during the term, and the switch goes off once A1 is approved (A). The other choices were
+      to hold back what a student uses alone (recordings, the sentence builder, the glosses) or
+      to show only what is approved.
+- [ ] **The review page's opening sentence was reworded for that ruling**, since it said the
+      drafts show while the site is not in use. It now opens "Á meðan yfirferðin stendur yfir
+      birtist allt efnið á síðunni, drögin líka, nema upptökur sem merktar hafa verið rangar."
+      Drafted by Claude. A draft card's heading there says `(drög)` now; `(drög, ekki á forsíðu)`
+      had been untrue since November, the card being on the home page.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

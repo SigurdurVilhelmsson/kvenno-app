@@ -143,10 +143,10 @@ export function Yfirferd() {
       <div className="max-w-2xl space-y-3 text-warm-800 mb-8">
         {DROG_BIRT ? (
           <p>
-            Hér er allt á Íslenskubraut sem bíður þess að kennari fari yfir það. Á meðan vefurinn er
-            ekki kominn í notkun birtist allt efnið á síðunni, drögin líka, nema upptökur sem
-            merktar hafa verið rangar. Hér sést hvað er enn „drög“ og hvað hefur verið staðfest; á
-            síðunni sjálfri er það ekki merkt. Engin síða sem nemendur sjá vísar hingað.
+            Hér er allt á Íslenskubraut sem bíður þess að kennari fari yfir það. Á meðan yfirferðin
+            stendur yfir birtist allt efnið á síðunni, drögin líka, nema upptökur sem merktar hafa
+            verið rangar. Hér sést hvað er enn „drög“ og hvað hefur verið staðfest; á síðunni
+            sjálfri er það ekki merkt. Engin síða sem nemendur sjá vísar hingað.
           </p>
         ) : (
           <p>
@@ -202,7 +202,9 @@ export function Yfirferd() {
               <span aria-hidden="true">{category.icon}</span>
               {category.name}
               {category.draft && (
-                <span className="text-sm font-normal text-warm-700">(drög, ekki á forsíðu)</span>
+                <span className="text-sm font-normal text-warm-700">
+                  {DROG_BIRT ? '(drög)' : '(drög, ekki á forsíðu)'}
+                </span>
               )}
             </h2>
             <ul className="space-y-3">

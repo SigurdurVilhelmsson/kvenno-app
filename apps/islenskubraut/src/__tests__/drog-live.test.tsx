@@ -10,9 +10,10 @@ import { Home } from '../pages/Home';
 import { SmidurPage } from '../pages/SmidurPage';
 import { SpjaldPage } from '../pages/SpjaldPage';
 
-// While the site is not in use, the drafts are live (Siggi, 2026-11-12): shown to everyone, with
-// nothing on the page saying they are drafts unless `?drog` asks. What is approved is still in
-// the YAML and on the review page. The other tests turn the switch off to hold the gated site.
+// The drafts are live (Siggi, 2026-11-12, and for the site's first term, 2026-12-24): shown to
+// everyone, with nothing on the page saying they are drafts unless `?drog` asks. What is approved
+// is still in the YAML and on the review page. The other tests turn the switch off to hold the
+// gated site.
 vi.mock('../data/giskaleikur', () => ({ giskaleikur: { matur: { confirmed: false } } }));
 vi.mock('../data/texti', () => ({ texti: { matur: { confirmed: false } } }));
 vi.mock('../data/egget', () => ({ egget: { matur: { confirmed: false } } }));
