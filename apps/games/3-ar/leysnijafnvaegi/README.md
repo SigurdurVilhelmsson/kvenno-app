@@ -270,6 +270,14 @@ and it draws scene 3's glass after mixing, with no solid. It is the shared `Pred
 on every opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx` takes
 its concentration from the scene's own list and Q from the engine (`docs/REVIEW-QUEUE.md` C55).
 
+**On a laptop a scene is one screen (2026-12-24),** on the pattern of pH Títrun's Nærmynd (its
+README has the rules). The card is `max-w-6xl` there. The glass stands on the left, beside its
+controls in the two scenes that have them (the mixing and the Mohr titration) and alone in the
+two still ones; the title, with its `Ítarefni` mark on the Mohr scene, the text and the step row
+stand on the right, the row at the foot of a block as tall as the screen, which every step brings
+to the top. `naermynd-laptop.test.tsx` holds the block and `e2e/naermynd-laptop.spec.ts` measures
+it.
+
 ## Fixed 2026-11-14: verdicts that flipped in the Icelandic book
 
 From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`). Beita shows Brown's Ksp

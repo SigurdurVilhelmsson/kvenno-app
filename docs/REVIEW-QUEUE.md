@@ -2293,7 +2293,7 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       `Það efni sem þarf minnstan styrk fellur út fyrst.` The line that prints an answer:
       `Rétt svar: 1,34 × 10⁻⁵ M.`, `Rétt svar: Já, Q > Ksp.`, `Rétt svar: FeCO₃, SrCO₃, CaCO₃.`
       The headings under the bar lost the section's name, which the bar carries:
-      `Hvað þýðir „óleysanlegt“?`, `Frá Ksp að mólarleysni`, `Jónirnar á bak við Ksp`.
+      `Hvað þýðir „torleyst“?`, `Frá Ksp að mólarleysni`, `Jónirnar á bak við Ksp`.
       `Rétt stærðarþrep, en tölurnar stemma ekki.` lost its `Reiknaðu aftur.`, which read oddly
       before a printed answer.
 - [x] **Æfa has a second try.** One check used to be final and printed the answer. Now a wrong
@@ -2462,6 +2462,38 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       `Reyna aftur` it is on the part asked again; the three verdicts are read as a radio group
       named `Sjálfgengi`, a locked one as unavailable; Keppnishamur's clock is a timer that says
       when little time is left.
+
+**Nærmynd on a laptop (2026-12-24, PR #295)**
+
+Siggi, 2026-12-24: "When I open the titration introduction, I have to scroll up and down on my
+laptop to see all the content. When I click the "next" button, the screen jumps a bit." Measured
+on main in a window of 1366 by 657, what a 1366 by 768 laptop leaves a page: pH Títrun's first
+scene opened with `Áfram` 220 px under the screen and the first `Áfram` moved the page 268 px.
+Gaslögmál, Stuðpúðasmíði, Sýrufastinn and Leysnijafnvægi did the same, and Jafnvægisfastinn's
+play button stood half under the fold. All six are rebuilt for a laptop: a scene is one block
+with the drawings on the left and the title, the text and the step row beside them, as tall as
+the window and brought to its top. A phone and a tablet are unchanged. The Year 1 and Year 2
+threads give their five Nærmynd views the same layout (C34, C35). No Icelandic was written.
+
+- [ ] **Hand check on a school laptop.** Open Nærmynd in each of the six games and step through:
+      every scene should show its drawings, its text and `Áfram` with no scrolling, and `Áfram`
+      should stay where it is. In the browser checks at 1366 by 657 and at 1280 by 593 (a 1920
+      by 1080 screen at 150 %), in the local font and the wider one CI uses, every scene was
+      whole on screen and no step moved the page. By measurement the same holds from 1024 by 700
+      to 1920 by 953.
+- [ ] **The bar is above the screen while a scene shows.** The scene is brought to the top of
+      the window, so `Til baka`, the heading and the scene chips are a scroll up, and the last
+      scene's orange button leads to the menu as before. Keeping the bar in view would take 170
+      to 260 px from every scene, and the scenes would not fit a 1366 by 768 laptop.
+- [ ] **Jafnvægisfastinn has `Til baka í valmynd` under its slider on a laptop,** since its one
+      view has no last scene to carry the way back. A phone has the bar alone, as before.
+- [ ] **The particles' key is part of the numbers table on a laptop** in pH Títrun, where the
+      marks head the columns, and in Stuðpúðasmíði, where each row has its mark and the table
+      stands open (a phone folds it under `Agnir í hvoru glasi`).
+- [ ] **Three drawings changed on a laptop.** Sýrufastinn's glasses are drawn taller and its card
+      is wider. Gaslögmál's cylinder is one size in all four scenes; it was taller in the
+      Charles scene, which moved the page. Jafnvægisfastinn's two tables stand under their own
+      flasks.
 
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 

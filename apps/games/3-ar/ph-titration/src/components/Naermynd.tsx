@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
 import { PARTICLE_LABEL, ParticleBeaker, ParticleGlyph } from '@shared/components/ParticleBeaker';
@@ -7,9 +7,11 @@ import {
   formatDecimal,
   formatScientific,
   isPhone,
+  isWide,
   prefersReducedMotion,
   revealSpan,
   revealTop,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
@@ -83,7 +85,16 @@ export function Naermynd({ onBack }: NaermyndProps) {
     focusTarget(topRef.current?.querySelector('h1') ?? null);
   }, []);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the screen, where every
+  // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the scenes are painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
   const v = PREDICTION.volume;
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3">
@@ -123,7 +134,11 @@ export function Naermynd({ onBack }: NaermyndProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndProps) {
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
+  const wide = useIsWide();
   const [stepIndex, setStepIndex] = useState(0);
   const [volume, setVolume] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -205,13 +220,16 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
       return;
     }
     // On a phone: a scene that adds a panel above (the NaOH dissolving) must not leave its
-    // title above the screen. A title already on screen stays put. Wider, the scene from
-    // its title down to the step buttons is brought on screen whole where it fits, so a
-    // laptop shows the flask, the curve and the step buttons without scrolling by hand.
+    // title above the screen. A title already on screen stays put. On a laptop the scene
+    // goes back to the top of the screen, where it opened, so a page the student has not
+    // scrolled does not move. Between the two, the scene from its title down to the step
+    // buttons is brought on screen whole where it fits.
     if (isPhone()) revealTop(stepTopRef.current);
+    else if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
     else revealSpan(navRef.current, [stepTopRef.current], { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+    // `sceneRef` is the wrapper's one ref object, so naming it adds no run.
+  }, [stepIndex, sceneRef]);
 
   const counts = particleCountsAt(volume);
   const drawn = drawnCounts(counts);
@@ -222,16 +240,173 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
 
   const beakerLabel = beakerLabelAt(volume);
 
+  const conc = (k: SpeciesKey) =>
+    species.conc[k] === 0 ? '0' : formatScientific(species.conc[k], 2);
+  const scaleNote = (
+    <>
+      Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatnssameindir eru ekki
+      sýndar.
+    </>
+  );
+  const countsNote = (
+    <>
+      Fjöldi agna er námundaður, og ýktur þar sem strikahringur er. Styrkurinn er nákvæmur,
+      reiknaður út frá K<sub>a</sub> og pH-gildinu.
+    </>
+  );
+
+  // The scene's title and its equations.
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="text-xl font-bold text-warm-800 mb-2 phone:text-lg">
+        {stepIndex + 1}. {step ? step.title : 'Kannaðu sjálf/ur'}
+      </h3>
+      {step && (
+        <div className="bg-warm-50 border border-warm-200 rounded-xl p-3 space-y-1.5 mb-3 text-center">
+          {step.equations.map((e, i) => (
+            <p
+              key={i}
+              className={`font-mono text-warm-900 ${wide ? 'text-base' : 'text-sm sm:text-base lg:text-lg'}`}
+            >
+              {e}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  // The flask and the curve, side by side from a tablet up. The NaOH dissolving sits above
+  // the curve there, beside the flask its drops fall into; on a phone it stays above the
+  // flask. The flask is held to the screen's height: on a laptop less the particle table
+  // and the notes under it, narrower less the title, the equations, the key and the step
+  // buttons.
+  const drawings = (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {step?.dissolve && (
+        <div className="rounded-xl border border-warm-200 p-2 sm:col-start-2 sm:row-start-1 sm:[&>svg]:max-w-xs">
+          <div className="text-sm font-semibold text-warm-700 mb-1">Í búrettunni</div>
+          <NaOHDissolve still={still} />
+        </div>
+      )}
+      <div
+        className={`rounded-xl border border-warm-200 p-2 ${
+          wide
+            ? '[&>svg]:max-h-[max(11rem,calc(100dvh-21rem))]'
+            : 'lg:[&>svg]:max-h-[max(15rem,calc(100dvh-23rem))]'
+        } ${step?.dissolve ? 'sm:col-start-1 sm:row-start-1 sm:row-span-2' : ''}`}
+      >
+        <div className="text-sm font-semibold text-warm-700 mb-1">
+          Lausnin í keiluflöskunni, stækkuð
+        </div>
+        <ParticleBeaker
+          counts={counts}
+          fill={(V_ACID + volume) / (V_ACID + V_MAX)}
+          drip={drip}
+          still={still}
+          dimSpectator={dimSpectator}
+          label={beakerLabel}
+        />
+      </div>
+      <div
+        className={`rounded-xl border border-warm-200 p-2 flex flex-col ${
+          step?.dissolve ? 'sm:col-start-2' : ''
+        }`}
+      >
+        <div
+          className={`flex items-baseline justify-between gap-x-2 mb-1 ${wide ? 'flex-wrap' : ''}`}
+        >
+          <span className="text-sm font-semibold text-warm-700">Títrunarferill</span>
+          <span className="text-sm text-warm-600 whitespace-nowrap">
+            {formatDecimal(volume, 2)} mL NaOH
+          </span>
+        </div>
+        {/* From a tablet up the curve takes the height the flask gives the row (less
+            the dissolving, where it shows): drawn out of the flow, it adds none. */}
+        <div className="sm:relative sm:flex-1 sm:min-h-28">
+          <ProgressCurve
+            volume={volume}
+            className="w-full h-auto sm:absolute sm:inset-0 sm:h-full"
+          />
+        </div>
+        <div
+          className="mt-auto pt-1 text-center text-3xl font-bold text-warm-800 phone:text-2xl"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {playing ? (
+            <span aria-hidden="true">pH = {formatDecimal(pH, 2)}</span>
+          ) : (
+            <>pH = {formatDecimal(pH, 2)}</>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  const flaggedKey = (
+    <>
+      <ParticleGlyph kind="H3O" flag />
+      strikahringur: ýkt, svo hún sjáist
+    </>
+  );
+
+  // One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to the
+  // next scene, and from the last one back to the menu. The replay is the game's own
+  // control, in grey.
+  const stepRow = (
+    <div ref={navRef} className={`flex gap-3 phone:gap-2 ${wide ? '' : 'mb-4'}`}>
+      <button
+        type="button"
+        onClick={() => goTo(stepIndex - 1)}
+        disabled={stepIndex === 0}
+        className={GREY_BUTTON}
+      >
+        Fyrra skref
+      </button>
+      {step?.drip && (
+        <button type="button" onClick={replayStep} className={GREY_BUTTON}>
+          Spila
+        </button>
+      )}
+      {stepIndex < TOTAL - 1 ? (
+        <ActionButton key="on" onClick={() => goTo(stepIndex + 1)}>
+          Áfram
+        </ActionButton>
+      ) : (
+        <ActionButton key="menu" onClick={onBack}>
+          Til baka í valmynd
+        </ActionButton>
+      )}
+    </div>
+  );
+
+  // What the scene means.
+  const text = step ? step.body : <ExploreText volume={volume} />;
+  const note = (step?.note || (!step && exaggerated)) && (
+    <p className="text-sm bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900">
+      <strong>Ýkt:</strong>{' '}
+      {step?.note ??
+        'Strikahringirnir sýna jón sem er í raun langt undir einni ögn, svo hún sjáist.'}
+    </p>
+  );
+
+  // A laptop gets a wider card: the text column then holds the longest scene's text above
+  // the step buttons on a 1280 px screen.
+  const cardWidth = wide ? 'max-w-7xl' : 'max-w-6xl';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3 [overflow-anchor:none]">
-      <div className="max-w-6xl mx-auto">
+      <div className={`${cardWidth} mx-auto`}>
         <SectionBar
           title={NAERMYND_TITLE}
           onBack={onBack}
           position={{ current: stepIndex + 1, total: TOTAL }}
         />
       </div>
-      <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
+      <div
+        className={`${cardWidth} mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3`}
+      >
         <h2
           ref={headingRef}
           tabIndex={-1}
@@ -269,175 +444,145 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
           </ol>
         </nav>
 
-        {/* The scene's title and its equations. */}
-        <div ref={stepTopRef} className="scroll-mt-4">
-          <h3 tabIndex={-1} className="text-xl font-bold text-warm-800 mb-2 phone:text-lg">
-            {stepIndex + 1}. {step ? step.title : 'Kannaðu sjálf/ur'}
-          </h3>
-          {step && (
-            <div className="bg-warm-50 border border-warm-200 rounded-xl p-3 space-y-1.5 mb-3 text-center">
-              {step.equations.map((e, i) => (
-                <p key={i} className="font-mono text-sm sm:text-base lg:text-lg text-warm-900">
-                  {e}
-                </p>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* The flask and the curve, side by side from a tablet up. The NaOH dissolving sits
-            above the curve there, beside the flask its drops fall into, so the scene stays
-            one screen high on a laptop; on a phone it stays above the flask. On a wide
-            screen the flask is held to the screen's height, less the title, the equations,
-            the key and the step buttons. */}
-        <div className="space-y-3 mb-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {step?.dissolve && (
-              <div className="rounded-xl border border-warm-200 p-2 sm:col-start-2 sm:row-start-1 sm:[&>svg]:max-w-xs">
-                <div className="text-sm font-semibold text-warm-700 mb-1">Í búrettunni</div>
-                <NaOHDissolve still={still} />
-              </div>
-            )}
-            <div
-              className={`rounded-xl border border-warm-200 p-2 lg:[&>svg]:max-h-[max(15rem,calc(100dvh-23rem))] ${
-                step?.dissolve ? 'sm:col-start-1 sm:row-start-1 sm:row-span-2' : ''
-              }`}
-            >
-              <div className="text-sm font-semibold text-warm-700 mb-1">
-                Lausnin í keiluflöskunni, stækkuð
-              </div>
-              <ParticleBeaker
-                counts={counts}
-                fill={(V_ACID + volume) / (V_ACID + V_MAX)}
-                drip={drip}
-                still={still}
-                dimSpectator={dimSpectator}
-                label={beakerLabel}
-              />
-            </div>
-            <div
-              className={`rounded-xl border border-warm-200 p-2 flex flex-col ${
-                step?.dissolve ? 'sm:col-start-2' : ''
-              }`}
-            >
-              <div className="flex items-baseline justify-between gap-2 mb-1">
-                <span className="text-sm font-semibold text-warm-700">Títrunarferill</span>
-                <span className="text-sm text-warm-600 whitespace-nowrap">
-                  {formatDecimal(volume, 2)} mL NaOH
-                </span>
-              </div>
-              {/* From a tablet up the curve takes the height the flask gives the row (less
-                  the dissolving, where it shows): drawn out of the flow, it adds none. */}
-              <div className="sm:relative sm:flex-1 sm:min-h-28">
-                <ProgressCurve
-                  volume={volume}
-                  className="w-full h-auto sm:absolute sm:inset-0 sm:h-full"
-                />
-              </div>
-              <div
-                className="mt-auto pt-1 text-center text-3xl font-bold text-warm-800 phone:text-2xl"
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                {playing ? (
-                  <span aria-hidden="true">pH = {formatDecimal(pH, 2)}</span>
-                ) : (
-                  <>pH = {formatDecimal(pH, 2)}</>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* What each kind of particle is. */}
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-warm-700">
-            {ROWS.map((k) => (
-              <li key={k} className="flex items-center gap-1">
-                <ParticleGlyph kind={k} />
-                {PARTICLE_LABEL[k]}
-                {k === 'Na' && ' (meðjón)'}
-              </li>
-            ))}
-            <li className="flex items-center gap-1">
-              <ParticleGlyph kind="H3O" flag />
-              strikahringur: ýkt, svo hún sjáist
-            </li>
-          </ul>
-          <p className="text-xs text-warm-500">
-            Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatnssameindir eru ekki
-            sýndar.
-          </p>
-
-          {stepIndex === EXPLORE && <ExploreControls volume={volume} onChange={setVolume} />}
-        </div>
-
-        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to
-            the next scene, and from the last one back to the menu. The replay is the game's
-            own control, in grey. */}
-        <div ref={navRef} className="flex gap-3 mb-4 phone:gap-2">
-          <button
-            type="button"
-            onClick={() => goTo(stepIndex - 1)}
-            disabled={stepIndex === 0}
-            className={GREY_BUTTON}
+        {wide ? (
+          // A laptop: the whole scene on one screen. The drawings stand on the left with the
+          // particles' key and numbers under them; the title, the equations, the text and
+          // the way on stand on the right. The scene is as tall as the screen (to a limit),
+          // so the step buttons keep their place from scene to scene, and the screen opens
+          // with the scene at its top (`Naermynd` above), where each step leaves it. Under
+          // 1340 px the two columns are even, so the text column keeps its width.
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-2 gap-6 min-[1340px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
           >
-            Fyrra skref
-          </button>
-          {step?.drip && (
-            <button type="button" onClick={replayStep} className={GREY_BUTTON}>
-              Spila
-            </button>
-          )}
-          {stepIndex < TOTAL - 1 ? (
-            <ActionButton key="on" onClick={() => goTo(stepIndex + 1)}>
-              Áfram
-            </ActionButton>
-          ) : (
-            <ActionButton key="menu" onClick={onBack}>
-              Til baka í valmynd
-            </ActionButton>
-          )}
-        </div>
-
-        {/* What the scene means, and the numbers behind the picture. */}
-        <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-          <div className="space-y-3 text-warm-800 leading-relaxed mb-4">
-            {step ? step.body : <ExploreText volume={volume} />}
-            {(step?.note || (!step && exaggerated)) && (
-              <p className="text-sm bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900">
-                <strong>Ýkt:</strong>{' '}
-                {step?.note ??
-                  'Strikahringirnir sýna jón sem er í raun langt undir einni ögn, svo hún sjáist.'}
-              </p>
-            )}
+            <div className="space-y-3">
+              {drawings}
+              <div>
+                {/* A size smaller under 1340 px, where the column is half the card: the five
+                    numbers then stand on one line inside it in a wide font too. */}
+                <table className="w-full text-[13px] min-[1340px]:text-sm">
+                  <caption className="sr-only">Agnir og styrkur hvers efnis</caption>
+                  <thead>
+                    <tr className="text-warm-700">
+                      <td />
+                      {ROWS.map((k) => (
+                        <th key={k} scope="col" className="pb-1 pl-2 text-right font-normal">
+                          {/* Under 1280 px the mark stands over its name, so five columns fit
+                              half the card. */}
+                          <span className="inline-flex flex-col items-end gap-0.5 xl:flex-row xl:items-center xl:gap-1">
+                            <ParticleGlyph kind={k} />
+                            {PARTICLE_LABEL[k]}
+                            {k === 'Na' && ' (meðjón)'}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-t border-warm-100">
+                      <th scope="row" className="py-1 text-left font-semibold text-warm-600">
+                        Agnir
+                      </th>
+                      {ROWS.map((k) => (
+                        <td key={k} className="py-1 pl-2 text-right tabular-nums">
+                          {drawn[k]}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-t border-warm-100">
+                      <th
+                        scope="row"
+                        className="py-1 text-left font-semibold text-warm-600 xl:whitespace-nowrap"
+                      >
+                        Styrkur (M)
+                      </th>
+                      {/* One line each from 1280 px: a wrapped number costs the scene a line of height. */}
+                      {ROWS.map((k) => (
+                        <td
+                          key={k}
+                          className="py-1 pl-2 text-right tabular-nums xl:whitespace-nowrap"
+                        >
+                          {conc(k)}
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="mt-2 flex items-center gap-1 text-sm text-warm-700">{flaggedKey}</p>
+                <p className="mt-1 text-xs text-warm-500">
+                  {scaleNote} {countsNote}
+                </p>
+              </div>
+              {note}
+            </div>
+            <div className="flex flex-col">
+              {heading}
+              {stepIndex === EXPLORE && (
+                <div className="mb-3">
+                  <ExploreControls volume={volume} onChange={setVolume} />
+                </div>
+              )}
+              <div className="space-y-3 text-warm-800 leading-relaxed mb-4">{text}</div>
+              <div className="mt-auto">{stepRow}</div>
+            </div>
           </div>
-          <PhoneDisclosure summary="Agnir og styrkur">
-            <table className="w-full text-sm">
-              <caption className="sr-only">Agnir og styrkur hvers efnis</caption>
-              <thead>
-                <tr className="text-left text-warm-600">
-                  <th className="font-semibold py-1">Efni</th>
-                  <th className="font-semibold py-1 text-right">Agnir</th>
-                  <th className="font-semibold py-1 text-right">Styrkur (M)</th>
-                </tr>
-              </thead>
-              <tbody>
+        ) : (
+          <>
+            {heading}
+
+            <div className="space-y-3 mb-3">
+              {drawings}
+
+              {/* What each kind of particle is. */}
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-warm-700">
                 {ROWS.map((k) => (
-                  <tr key={k} className="border-t border-warm-100">
-                    <td className="py-1">{PARTICLE_LABEL[k]}</td>
-                    <td className="py-1 text-right tabular-nums">{drawn[k]}</td>
-                    <td className="py-1 text-right tabular-nums">
-                      {species.conc[k] === 0 ? '0' : formatScientific(species.conc[k], 2)}
-                    </td>
-                  </tr>
+                  <li key={k} className="flex items-center gap-1">
+                    <ParticleGlyph kind={k} />
+                    {PARTICLE_LABEL[k]}
+                    {k === 'Na' && ' (meðjón)'}
+                  </li>
                 ))}
-              </tbody>
-            </table>
-            <p className="text-xs text-warm-500 mt-2">
-              Fjöldi agna er námundaður, og ýktur þar sem strikahringur er. Styrkurinn er nákvæmur,
-              reiknaður út frá K<sub>a</sub> og pH-gildinu.
-            </p>
-          </PhoneDisclosure>
-        </div>
+                <li className="flex items-center gap-1">{flaggedKey}</li>
+              </ul>
+              <p className="text-xs text-warm-500">{scaleNote}</p>
+
+              {stepIndex === EXPLORE && <ExploreControls volume={volume} onChange={setVolume} />}
+            </div>
+
+            {stepRow}
+
+            {/* What the scene means, and the numbers behind the picture. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+              <div className="space-y-3 text-warm-800 leading-relaxed mb-4">
+                {text}
+                {note}
+              </div>
+              <PhoneDisclosure summary="Agnir og styrkur">
+                <table className="w-full text-sm">
+                  <caption className="sr-only">Agnir og styrkur hvers efnis</caption>
+                  <thead>
+                    <tr className="text-left text-warm-600">
+                      <th className="font-semibold py-1">Efni</th>
+                      <th className="font-semibold py-1 text-right">Agnir</th>
+                      <th className="font-semibold py-1 text-right">Styrkur (M)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ROWS.map((k) => (
+                      <tr key={k} className="border-t border-warm-100">
+                        <td className="py-1">{PARTICLE_LABEL[k]}</td>
+                        <td className="py-1 text-right tabular-nums">{drawn[k]}</td>
+                        <td className="py-1 text-right tabular-nums">{conc(k)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="text-xs text-warm-500 mt-2">{countsNote}</p>
+              </PhoneDisclosure>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

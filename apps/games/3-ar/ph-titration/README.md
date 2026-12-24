@@ -195,6 +195,24 @@ pH readout and the curve move together. Nothing is graded or stored.
   shared `PredictionStep`, asked on every opening, never stored and never counted. `PREDICTION` in
   `data/naermynd-steps.tsx`; the pH is `pHAt`'s. This game's App leaves focus to the screen it
   opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
+- **On a laptop a scene is one screen (2026-12-24).** Siggi found that the opening needed
+  scrolling up and down on a laptop and that the screen jumped on `Áfram`: the text stood under
+  the drawings with the step row below both, so no scene fitted a 1366 by 768 screen, and the
+  first scene opened higher on the page than the ones after it. Where `useIsWide` holds, the scene
+  is now a grid marked `data-scene`. The flask and the curve stand on the left with one table
+  under them, whose column heads carry the particles' marks, so the separate key is gone. The
+  title, the equations, the text and the step row stand on the right, the row at the foot of a
+  block as tall as the screen (`min-h-[min(calc(100dvh-1.5rem),40rem)]`). The screen opens with
+  that block at its top and every step puts it back there (`revealTop` with `always`), so the
+  bar, the heading and the scene chips are above the screen and `Áfram` stands in one place. No
+  scene may be taller than the block: a taller one changes the page's height and moves the
+  buttons. The card is `max-w-7xl` there. Under 1340 px the two columns are even and the table is
+  a size smaller, and under 1280 px each mark stands over its name. A phone and a tablet keep
+  the old order. Measured at nine sizes from 1024 by 700 to 1920 by 953, in the local font and
+  the wider one CI uses: no step moves the page, the way on is whole on screen and nothing stands
+  outside its column. `naermynd-laptop.test.tsx` holds the structure and
+  `e2e/naermynd-laptop.spec.ts` the fit at 1366 by 657 and 1280 by 593, for all six Year 3
+  Nærmynd views. The five others follow this pattern; each README says what stands where.
 
 ## What matters before touching it
 
