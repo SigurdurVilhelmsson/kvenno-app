@@ -10,7 +10,7 @@
  * draw, and each scene says so.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ActionButton,
@@ -23,8 +23,10 @@ import {
   focusTarget,
   formatDecimal,
   formatScientific,
+  isWide,
   prefersReducedMotion,
   revealTop,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
@@ -253,7 +255,16 @@ function describePicture(title: string, picture: Picture): string {
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const [predicted, setPredicted] = useState(false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the screen, where every
+  // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the scenes are painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
   const picture = mixPicture(PREDICTION.concentration);
   return (
     <div className="mx-auto max-w-4xl">
@@ -279,7 +290,13 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndScreenProps) {
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
+  // From a laptop up the whole scene is on one screen: the beaker and what the student
+  // changes on the left, the title, the text and the way on on the right.
+  const wide = useIsWide();
   const [stepIndex, setStepIndex] = useState(0);
   const [mixC, setMixC] = useState<number>(MIX_CONCENTRATIONS[1]);
   const [logAg, setLogAg] = useState(MOHR_LOG_MIN);
@@ -297,9 +314,13 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
       firstStep.current = false;
       return;
     }
-    revealTop(stepTopRef.current, { anyWidth: true });
+    // On a laptop the scene goes back to the top of the screen, where it opened, so a page
+    // the student has not scrolled does not move.
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
+    else revealTop(stepTopRef.current, { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+    // `sceneRef` is the wrapper's one ref object, so naming it adds no run.
+  }, [stepIndex, sceneRef]);
 
   const step = STEPS[stepIndex];
   const picture =
@@ -317,8 +338,163 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
     picture.ions.some((g) => g.kind === k && g.count > 0)
   );
 
+  // The scene's title and its equations.
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
+        {stepIndex + 1}. {step.title}
+        {step.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
+      </h3>
+      <div className="mb-3 space-y-1 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
+        {step.equations.map((e) => (
+          <p key={e} className="font-mono text-sm text-warm-900 sm:text-base">
+            {e}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+
+  // The beaker, with what each mark in it is. On a laptop it is held to the screen's height.
+  const beakerCard = (
+    <div
+      className={`mx-auto w-full rounded-xl border border-warm-200 p-2 ${
+        wide ? 'max-w-md [&>svg]:mx-auto [&>svg]:max-h-[max(10rem,calc(100dvh-16rem))]' : 'max-w-sm'
+      }`}
+    >
+      <Beaker picture={picture} label={label} still={still} />
+      <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
+        {legend.map((k) => (
+          <li key={k} className="flex items-center gap-1">
+            <svg width="12" height="12" aria-hidden="true">
+              <circle cx="6" cy="6" r="5" fill={ION[k].fill} />
+            </svg>
+            {ION[k].label}
+            {ION[k].dim && ' (meðjón)'}
+          </li>
+        ))}
+        {picture.solid.white > 0 && (
+          <li className="flex items-center gap-1">
+            <svg width="12" height="12" aria-hidden="true">
+              <rect x="1" y="2" width="10" height="8" fill="#f8fafc" stroke="#94a3b8" />
+            </svg>
+            AgCl(s)
+          </li>
+        )}
+        {picture.solid.red > 0 && (
+          <li className="flex items-center gap-1">
+            <svg width="12" height="12" aria-hidden="true">
+              <rect x="1" y="2" width="10" height="8" fill="#b45309" />
+            </svg>
+            Ag₂CrO₄(s)
+          </li>
+        )}
+      </ul>
+      <p className="mt-1 text-xs text-warm-500">
+        Jónirnar eru ýktar (strikaður hringur): í raun eru þær allt of fáar til að teikna. Tölurnar
+        í textanum eru réttar.
+      </p>
+    </div>
+  );
+
+  // What the student changes in the two scenes that have a control, and what it moves.
+  const controls =
+    step.kind === 'mix' ? (
+      <>
+        <fieldset className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
+          <legend className="px-1 text-sm font-semibold text-warm-800">
+            Styrkur beggja lausna fyrir blöndun ({MIX_VOLUME_ML} mL af hvorri)
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {MIX_CONCENTRATIONS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setMixC(c)}
+                aria-pressed={c === mixC}
+                className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
+                  c === mixC
+                    ? 'border-warm-700 bg-warm-700 text-white'
+                    : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
+                }`}
+              >
+                {M(c)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <p className="text-sm text-warm-800">
+          Eftir blöndun: [Ag⁺] = [Cl⁻] = {M(mix.diluted.cation)}.
+        </p>
+        <div aria-live="polite">
+          <QMeter q={mix.q} ksp={AGCL.ksp} />
+        </div>
+      </>
+    ) : step.kind === 'mohr' ? (
+      <>
+        <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
+          <label htmlFor="mohr-ag" className="mb-1 block text-sm font-semibold text-warm-800">
+            Silfurjónum bætt við: [Ag⁺] = {M(mohr.ag)}
+          </label>
+          <input
+            id="mohr-ag"
+            type="range"
+            min={MOHR_LOG_MIN}
+            max={MOHR_LOG_MAX}
+            step="0.05"
+            value={logAg}
+            onChange={(e) => setLogAg(Number(e.target.value))}
+            aria-valuetext={`[Ag⁺] ${M(mohr.ag)}`}
+            className="w-full"
+          />
+        </div>
+        <div
+          aria-live="polite"
+          className="rounded-xl border border-warm-200 p-3 text-sm text-warm-800"
+        >
+          <p>
+            [Cl⁻] í lausn: {M(mohr.cl)} ({formatDecimal((mohr.cl / MOHR_CL) * 100, 1)} % eftir)
+          </p>
+          <p className="mt-1 font-semibold">
+            {mohr.ag2cro4
+              ? 'Rautt silfurkrómat fellur út: klóríðið er nær búið.'
+              : mohr.agcl
+                ? 'Hvítt silfurklóríð fellur út; ekkert rautt enn.'
+                : 'Ekkert botnfall enn.'}
+          </p>
+          <p className="mt-1 text-xs text-warm-500">
+            AgCl við [Ag⁺] = {M(AG_FOR_AGCL)}, Ag₂CrO₄ við {M(AG_FOR_AG2CRO4)}.
+          </p>
+        </div>
+      </>
+    ) : null;
+
+  // One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to the
+  // next scene, and from the last one back to the menu.
+  const stepRow = (
+    <div className="flex gap-3 phone:gap-2">
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+          Áfram
+        </ActionButton>
+      ) : (
+        <ActionButton key="menu" onClick={onBack}>
+          Til baka í valmynd
+        </ActionButton>
+      )}
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className={`mx-auto ${wide ? 'max-w-6xl' : 'max-w-4xl'}`}>
       <SectionBar
         title={NAERMYND_TITLE}
         onBack={onBack}
@@ -359,156 +535,47 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        <div ref={stepTopRef} className="scroll-mt-4">
-          <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
-            {stepIndex + 1}. {step.title}
-            {step.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
-          </h3>
-          <div className="mb-3 space-y-1 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
-            {step.equations.map((e) => (
-              <p key={e} className="font-mono text-sm text-warm-900 sm:text-base">
-                {e}
-              </p>
-            ))}
-          </div>
-        </div>
-
-        <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="mx-auto w-full max-w-sm rounded-xl border border-warm-200 p-2">
-            <Beaker picture={picture} label={label} still={still} />
-            <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
-              {legend.map((k) => (
-                <li key={k} className="flex items-center gap-1">
-                  <svg width="12" height="12" aria-hidden="true">
-                    <circle cx="6" cy="6" r="5" fill={ION[k].fill} />
-                  </svg>
-                  {ION[k].label}
-                  {ION[k].dim && ' (meðjón)'}
-                </li>
-              ))}
-              {picture.solid.white > 0 && (
-                <li className="flex items-center gap-1">
-                  <svg width="12" height="12" aria-hidden="true">
-                    <rect x="1" y="2" width="10" height="8" fill="#f8fafc" stroke="#94a3b8" />
-                  </svg>
-                  AgCl(s)
-                </li>
-              )}
-              {picture.solid.red > 0 && (
-                <li className="flex items-center gap-1">
-                  <svg width="12" height="12" aria-hidden="true">
-                    <rect x="1" y="2" width="10" height="8" fill="#b45309" />
-                  </svg>
-                  Ag₂CrO₄(s)
-                </li>
-              )}
-            </ul>
-            <p className="mt-1 text-xs text-warm-500">
-              Jónirnar eru ýktar (strikaður hringur): í raun eru þær allt of fáar til að teikna.
-              Tölurnar í textanum eru réttar.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {step.kind === 'mix' && (
-              <>
-                <fieldset className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
-                  <legend className="px-1 text-sm font-semibold text-warm-800">
-                    Styrkur beggja lausna fyrir blöndun ({MIX_VOLUME_ML} mL af hvorri)
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {MIX_CONCENTRATIONS.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setMixC(c)}
-                        aria-pressed={c === mixC}
-                        className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
-                          c === mixC
-                            ? 'border-warm-700 bg-warm-700 text-white'
-                            : 'border-warm-300 bg-white text-warm-700 hover:bg-warm-100'
-                        }`}
-                      >
-                        {M(c)}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-                <p className="text-sm text-warm-800">
-                  Eftir blöndun: [Ag⁺] = [Cl⁻] = {M(mix.diluted.cation)}.
-                </p>
-                <div aria-live="polite">
-                  <QMeter q={mix.q} ksp={AGCL.ksp} />
-                </div>
-              </>
-            )}
-            {step.kind === 'mohr' && (
-              <>
-                <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
-                  <label
-                    htmlFor="mohr-ag"
-                    className="mb-1 block text-sm font-semibold text-warm-800"
-                  >
-                    Silfurjónum bætt við: [Ag⁺] = {M(mohr.ag)}
-                  </label>
-                  <input
-                    id="mohr-ag"
-                    type="range"
-                    min={MOHR_LOG_MIN}
-                    max={MOHR_LOG_MAX}
-                    step="0.05"
-                    value={logAg}
-                    onChange={(e) => setLogAg(Number(e.target.value))}
-                    aria-valuetext={`[Ag⁺] ${M(mohr.ag)}`}
-                    className="w-full"
-                  />
-                </div>
-                <div
-                  aria-live="polite"
-                  className="rounded-xl border border-warm-200 p-3 text-sm text-warm-800"
-                >
-                  <p>
-                    [Cl⁻] í lausn: {M(mohr.cl)} ({formatDecimal((mohr.cl / MOHR_CL) * 100, 1)} %
-                    eftir)
-                  </p>
-                  <p className="mt-1 font-semibold">
-                    {mohr.ag2cro4
-                      ? 'Rautt silfurkrómat fellur út: klóríðið er nær búið.'
-                      : mohr.agcl
-                        ? 'Hvítt silfurklóríð fellur út; ekkert rautt enn.'
-                        : 'Ekkert botnfall enn.'}
-                  </p>
-                  <p className="mt-1 text-xs text-warm-500">
-                    AgCl við [Ag⁺] = {M(AG_FOR_AGCL)}, Ag₂CrO₄ við {M(AG_FOR_AG2CRO4)}.
-                  </p>
-                </div>
-              </>
-            )}
-            <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
-          </div>
-        </div>
-
-        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
-            `Áfram` to the next scene, and from the last one back to the menu. */}
-        <div className="flex gap-3 phone:gap-2">
-          <button
-            type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            disabled={stepIndex === 0}
-            className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+        {wide ? (
+          // A laptop: the whole scene on one screen. The beaker stands on the left, with what
+          // the student changes beside it; the title, the equations, the text and the way on
+          // stand on the right. The scene is as tall as the screen (to a limit), so the step
+          // buttons keep their place, and the screen opens with the scene at its top
+          // (`NaermyndScreen` above).
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-6"
           >
-            Fyrra skref
-          </button>
-          {stepIndex < STEPS.length - 1 ? (
-            <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
-              Áfram
-            </ActionButton>
-          ) : (
-            <ActionButton key="menu" onClick={onBack}>
-              Til baka í valmynd
-            </ActionButton>
-          )}
-        </div>
+            {controls ? (
+              <div className="grid grid-cols-2 items-start gap-3">
+                {beakerCard}
+                <div className="space-y-3">{controls}</div>
+              </div>
+            ) : (
+              <div>{beakerCard}</div>
+            )}
+            <div className="flex flex-col">
+              {heading}
+              <div className="mb-4 space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+              <div className="mt-auto">{stepRow}</div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {heading}
+
+            <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              {beakerCard}
+
+              <div className="space-y-3">
+                {controls}
+                <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+              </div>
+            </div>
+
+            {stepRow}
+          </>
+        )}
       </div>
     </div>
   );
