@@ -495,15 +495,30 @@ ARASAAC was chosen on 2026-10-11 (CC BY-NC-SA 4.0), and the website's A1 chips f
 student sees at A1 has an entry in `content/islenskubraut/myndir/myndir.yaml` with an English
 search word Claude drafted; the workflow is `content/islenskubraut/myndir/README.md`.
 
-- [ ] **Fetch the pictures.** Run `pnpm islenskubraut:myndir --fetch` on a machine that can reach
-      ARASAAC (this session cannot). It chooses the best match for each chip and downloads it.
-- [ ] **Approve each pairing.** Open `islenskubraut-myndir-yfirlit.html`, check every picture
-      against its word, swap in a better number where one is shown, and set `approved: true`.
-      Nothing is shown to students before that. Abstract chips need the closest look:
-      `til að gæta`, `til að klappa`, `ekkert` (no smell), `án hjóla`, `til að líta vel út`, `gróft`.
-- [ ] **The licence on the cards.** The cards that carry ARASAAC pictures become CC BY-NC-SA:
-      free for the school, not for sale, shared on the same terms. Confirm that is acceptable for
-      the printed cards before the PDF PR adds the pictures there.
+- [x] **Fetch the pictures.** Done 2026-12-24 (PR 279), on Siggi's ruling the same day (C57):
+      fetch, show, print once approved. 161 of the 165 A1 words have a picture; 14 were approved
+      in November.
+- [ ] **Approve each pairing (Siggi).** Claude looked at all 165 words beside their pictures on
+      2026-12-24 and replaced about 55 of ARASAAC's first matches, which is a first pass and not
+      an approval. While the drafts are live every chosen picture shows on the site. Siggi marks
+      the wrong ones on a review sheet, and the rest are then set `approved: true`. Pictures that
+      stand for an idea need the closest look: `hátt` and `lágt` on Dýr (a volume control),
+      `ekkert` (a muted loudspeaker), `beiskt`, `súrt`, `góð` and `vond` (a face), `á kvöldin`,
+      `eftir skóla` (an exit), `í frímínútum`, `til að gæta`, `til að klappa`,
+      `til að líta vel út`, `gróft`.
+- [ ] **Four words have no picture:** `flatt`, `mjög stórt`, `engin` and `án hjóla`. Nothing
+      ARASAAC has shows them; each entry says `none: true`. Say if a picture should be drawn for
+      one, or the word left as text.
+- [ ] **Twelve people are drawn with a chosen skin and hair,** so that Manneskja's people do not
+      all look alike to students from many countries: `barn`, `fullorðin/fullorðinn`,
+      `gömul/gamall`, `nemandi`, `kennari`, `læknir`, `kokkur`, `bílstjóri`, `listamaður`,
+      `íþróttamaður`, `stjórnmálamaður`, and `börn` on Staðir. Claude chose who is drawn how.
+      ARASAAC's stick figures (`há/hár`, `lág/lágur`, `ung/ungur`) have no skin to choose.
+      `slæða` shows a hijab, the one headscarf ARASAAC has, and `lögreglumaður` a police officer
+      (with the note on that word in C57).
+- [x] **The licence on the cards (ruled 2026-12-24, C57):** approved pictures go on the printed
+      cards, which then carry CC BY-NC-SA and ARASAAC's credit: free for the school, not for
+      sale, shared on the same terms. Not built yet.
 - [ ] **The credit's Icelandic**, drafted by Claude from ARASAAC's English wording: `Myndtáknin
 eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC (https://arasaac.org),
 sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` Also the review sheet's few lines.
@@ -643,9 +658,9 @@ says `confirmed: true`; add `?drog` to see the link anyway.
   - `Hlustaðu á nemanda tala um spjaldið og skrifaðu H (með hjálp) eða S (sjálf/ur) í reitinn.
 Listinn er til að fylgjast með framförum, ekki til einkunnar.`
   - the button `Ég get… (PDF)`
-- [ ] **Label every card "A1 · 1. stig" and so on**, matching MMS's framework, as the research
-      proposes? Not done: it changes the printed cards, and it belongs with C8's question of how
-      the levels are named.
+- [x] **Label every card "A1 · 1. stig" and so on**, matching MMS's framework, as the research
+      proposes? **Ruled 2026-12-24 (Siggi, C57): no.** The levels stay A1, A2 and B1 with no
+      `stig` label.
 - [ ] **Set `confirmed: true`** in each category's file once it is right.
 
 ### C17. Visible grammar on the sentence builder (2026-10-16)
@@ -1219,11 +1234,27 @@ below.
 - [x] **A1 pictures (ruled 2026-12-24): fetch, show, print once approved.** The other 151 are
       fetched from ARASAAC, Claude checks each beside its word, and they show on the site at once.
       Siggi approves them on a review sheet, and approved ones also go on the printed cards, which
-      then carry ARASAAC's licence (CC BY-NC-SA) and credit. Still to build.
+      then carry ARASAAC's licence (CC BY-NC-SA) and credit. Fetched and checked the same day
+      (C10 has what was found); the printed cards are still to build.
 - [x] **The voice (ruled 2026-12-24): the synthetic voice stays, and the teachers listen.** The
       500 clips stay, A1's 241 are heard first, and a person records over any clip heard as wrong.
       The other choices were a person recording all of it, or no sound. The 34 texts without a
       clip still have none (with C15).
+- [x] **Four spots that may land badly with some students (ruled 2026-12-24): leave them, and
+      ask the teachers.** Nothing changes now. The other choices were to change the dog text
+      alone, or to leave them without a note.
+- [ ] **The four notes, for the teachers, who know the group.** None is wrong Icelandic, and the
+      students need each word. Manneskja asks whether a person is `á lífi` or `látin/látinn`
+      (it is there for famous people). Manneskja has `lögreglumaður` as an A1 job, and it is in
+      the guessing game; some students have reason to fear police. Farartæki's B1 text ends with
+      a helicopter that saves people `á hálendinu og á sjónum`. Dýr's A1 text, the first a
+      beginner reads, is about a dog that lives at home, and in some homes a dog does not.
+- [x] **Levels (ruled 2026-12-24): A1, A2 and B1 stay, without steps or `stig` labels.** The
+      October research proposed splitting A1 into two or three steps per card, and labelling
+      cards with MMS's `1. stig`. Kvennaskólinn's rules name the brautin's levels
+      `1. og 2. þrep (A1–B1)`, so a `1. stig` label would sit beside a `1. þrep` that means
+      something else. Either can be taken up again after the first term of use. This closes
+      that part of C16.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

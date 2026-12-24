@@ -1,5 +1,5 @@
 import { DROG_BIRT } from '../birting';
-import { ARASAAC_CREDIT, myndir, myndirDrog } from '../data/myndir';
+import { ARASAAC_CREDIT, myndir, myndirDrog, type MyndSkra } from '../data/myndir';
 
 /**
  * ARASAAC pictograms on the A1 chips (REVIEW-QUEUE D3, C10). Only pictures a person has
@@ -8,7 +8,8 @@ import { ARASAAC_CREDIT, myndir, myndirDrog } from '../data/myndir';
  */
 const shown = DROG_BIRT ? myndirDrog : myndir;
 
-export function pictureFor(categoryId: string, chip: string): number | undefined {
+/** The file of a chip's picture (`MyndSkra`), if it has one to show. */
+export function pictureFor(categoryId: string, chip: string): MyndSkra | undefined {
   return shown[categoryId]?.[chip];
 }
 
@@ -20,7 +21,7 @@ export function hasPictures(categoryId: string): boolean {
  * The picture beside a chip's word. `alt` is empty: the word is printed right beside it, so a
  * screen reader saying it twice helps no one.
  */
-export function Pictogram({ id, size = 40 }: { id: number; size?: number }) {
+export function Pictogram({ id, size = 40 }: { id: MyndSkra; size?: number }) {
   return (
     <img
       src={`${import.meta.env.BASE_URL}myndir/${id}.png`}

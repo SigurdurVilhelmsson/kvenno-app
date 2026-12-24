@@ -29,7 +29,7 @@ import {
   shallowNote,
   skipWarning,
 } from './mat.mjs';
-import { allEntries, approvedPictures, checkCoverage, readMyndir } from './myndir.mjs';
+import { allEntries, approvedPictures, checkCoverage, pictureFile, readMyndir } from './myndir.mjs';
 import {
   prettify,
   renderEggetApp,
@@ -109,14 +109,14 @@ const smidur = categories
 const myndir = readMyndir(parse(readFileSync(MYNDIR_FILE, 'utf8')));
 const coverage = checkCoverage(myndir, categories);
 const noFile = allEntries(myndir).filter(
-  (e) => e.approved && !existsSync(resolve(PICTURE_DIR, `${e.id}.png`))
+  (e) => e.approved && !existsSync(resolve(PICTURE_DIR, `${pictureFile(e)}.png`))
 );
 if (coverage.missing.length || coverage.stale.length || noFile.length) {
   throw new Error(
     'content/islenskubraut/myndir/myndir.yaml does not match the cards. ' +
       `No entry: ${coverage.missing.join('; ') || '-'}. ` +
       `No chip: ${coverage.stale.join('; ') || '-'}. ` +
-      `Approved with no file: ${noFile.map((e) => `${e.word} ${e.id}`).join('; ') || '-'}. ` +
+      `Approved with no file: ${noFile.map((e) => `${e.word} ${pictureFile(e)}`).join('; ') || '-'}. ` +
       'Run: pnpm islenskubraut:myndir'
   );
 }
@@ -298,7 +298,9 @@ const outputs = [
     SPA_MYNDIR,
     renderMyndir(
       approvedPictures(myndir, categories),
-      approvedPictures(myndir, categories, (id) => existsSync(resolve(PICTURE_DIR, `${id}.png`)))
+      approvedPictures(myndir, categories, (file) =>
+        existsSync(resolve(PICTURE_DIR, `${file}.png`))
+      )
     ),
   ],
   [SPA_TENGLAR, renderTenglar(tenglar)],

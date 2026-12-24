@@ -782,12 +782,19 @@ builder's words) an English search word, the chosen pictogram `id` and `approved
 shared and `categories` overrides a chip that means something else on one card (`hátt` is loud on
 Dýr, tall on Staðir). `pnpm islenskubraut:myndir --fetch` searches ARASAAC, fills `id` with the
 best match, keeps the rest in `frambod.json`, downloads to `apps/islenskubraut/public/myndir/` and
-writes the review sheet `islenskubraut-myndir-yfirlit.html`; ARASAAC is unreachable from a cloud
-session, so it runs locally. **Only `approved: true` pictures reach students**, through the
-generated `apps/islenskubraut/src/data/myndir.ts`, and every page showing one carries ARASAAC's
-credit. **The build fails** on a chip with no entry, an entry for no chip, or an approved picture
-with no file — adding an A1 chip means adding its entry. Workflow and licence:
-`content/islenskubraut/myndir/README.md`. Open items: `docs/REVIEW-QUEUE.md` C10.
+writes the review sheet `islenskubraut-myndir-yfirlit.html`; ARASAAC answers from a cloud session
+whose environment allows the network. **Only `approved: true` pictures reach students** with the
+draft switch off, through the generated `apps/islenskubraut/src/data/myndir.ts`, and every page
+showing one carries ARASAAC's credit. **The build fails** on a chip with no entry, an entry for no
+chip, or an approved picture with no file — adding an A1 chip means adding its entry. **All 165
+entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, print once approved):
+161 have a picture, 14 of them approved, and four say `none: true`, a person's finding that no
+pictogram shows the word, which `--fetch` leaves alone. **An entry may name `skin` and `hair`**, and
+ARASAAC then draws that person; the file's name carries the choice
+(`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
+generated data is a number or such a name (`MyndSkra`). Manneskja's people are drawn in at least
+three skins, which a test holds, with one that fails on a chosen picture with no file. Workflow
+and licence: `content/islenskubraut/myndir/README.md`. Open items: `docs/REVIEW-QUEUE.md` C10.
 
 **Links out from the card pages, "Fleiri úrræði" (2026-10-16).**
 `content/islenskubraut/tenglar/tenglar.yaml` lists resources elsewhere per level and audience

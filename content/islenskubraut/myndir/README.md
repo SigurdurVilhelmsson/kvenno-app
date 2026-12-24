@@ -19,13 +19,51 @@ for language learners and AAC. `myndir.yaml` holds the pairings.
    chosen picture and up to six others ARASAAC found, with their numbers.
 3. Where a better picture is there, put its number in `id`. Where none fits, change `search`,
    delete `id`, and fetch again.
-4. When the picture matches the word, set `approved: true`. **Only approved pictures are shown to
-   students.** A picture that shows the wrong thing teaches the wrong word, and no check can tell.
+4. When the picture matches the word, set `approved: true`. A picture that shows the wrong thing
+   teaches the wrong word, and no check can tell. **While the drafts are live** (`DROG_BIRT` in
+   `apps/islenskubraut/src/birting.ts`) **every chosen picture with a file shows on the site,
+   approved or not.** With the switch off, only approved pictures do, and only approved pictures
+   will go on the printed cards.
 5. Run `--fetch` once more to download any pictures you changed, then commit `myndir.yaml`,
    `frambod.json` and `apps/islenskubraut/public/myndir/`.
 
+## People, and words with no picture
+
+ARASAAC draws a person with the skin and hair asked for. An entry may say so:
+
+    kennari:
+      search: teacher
+      id: 2456
+      skin: mulatto
+      hair: darkBrown
+
+`skin` is one of `white`, `black`, `mulatto`, `aztec` (ARASAAC's own names; its fifth, `assian`,
+draws a pale yellow that reads as a caricature, and a test refuses it). `hair` is one of `blonde`,
+`brown`, `darkBrown`, `gray`, `darkGray`, `red`, `black`. Such a picture is drawn to order by
+ARASAAC's API and saved under a name that carries the choice,
+`2456-skin-mulatto-hair-darkBrown.png` (`pictureFile` in `scripts/islenskubraut/myndir.mjs`). The
+students come from many countries, so the people on Manneskja are drawn in at least three skins,
+which a test holds.
+
+Where a person has looked and no pictogram shows the word, the entry says `none: true` and has no
+`id`. `--fetch` then leaves it alone, and the check does not count it as waiting for a picture.
+Four entries say so today: `flatt`, `mjög stórt`, `engin` and `án hjóla`.
+
+## Who has looked at them
+
+- **14 are approved** (Siggi, November 2026).
+- **The other 147 were fetched on 2026-12-24 and each was looked at by Claude beside its word.**
+  About 55 of ARASAAC's first matches were replaced: some showed another thing (a plum for
+  `villt dýr`, a saltworks for `í vinnunni`), some a better one was found for. That is a first
+  pass and not an approval. Siggi approves them on a review sheet (`docs/REVIEW-QUEUE.md` C10).
+- Pictures that stand for an idea need the closest look: `hátt` and `lágt` (a volume control),
+  `ekkert` (a muted loudspeaker), `beiskt`, `súrt`, `góð` and `vond` (a face), `á kvöldin`,
+  `eftir skóla` (an exit), `í frímínútum`, `til að líta vel út`.
+
 The build fails if a chip on an A1 card has no entry here, if an entry is for a chip no card has,
 or if an approved picture's file is missing. So adding a chip to a card means adding it here too.
+A test also fails where a chosen picture has no file, or a file in the folder is one no entry
+names.
 
 `words` is shared by every card. `categories` overrides it where the same chip means something
 else on one card: on Staðir, `hátt` is a tall building, while on Dýr it is a loud sound.
@@ -40,4 +78,5 @@ shows them must say so; the site uses this wording (`CREDIT` in `scripts/islensk
 > Myndtáknin eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC
 > (https://arasaac.org), sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.
 
-The files in `apps/islenskubraut/public/myndir/` are ARASAAC's, unchanged.
+The files in `apps/islenskubraut/public/myndir/` are ARASAAC's, unchanged. A person drawn with a
+chosen skin and hair is ARASAAC's own drawing too, made by its API.

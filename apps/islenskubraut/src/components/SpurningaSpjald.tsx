@@ -1,10 +1,10 @@
 import { useContext } from 'react';
 
+import { Category, Level, GuidingQuestion } from '../data/types';
 import { Hlusta } from './Hlusta';
 import { Glossa, MalContext } from './Mal';
 import { Pictogram, pictureFor } from './Pictogram';
 import { Sheet } from './Sheet';
-import { Category, Level, GuidingQuestion } from '../data/types';
 
 interface SpurningaSpjaldProps {
   category: Category;
@@ -149,8 +149,16 @@ function ContextCard({
             >
               {/* A long word takes the row, and its play button wraps under it. */}
               <span className="inline-flex flex-wrap items-center gap-x-1">
-                {picture !== undefined && <Pictogram id={picture} size={24} />}
-                {option}
+                {picture === undefined ? (
+                  option
+                ) : (
+                  // The picture stays beside its word: where the two are wider than the box,
+                  // the word breaks, so a picture never sits alone on the line above it.
+                  <span className="inline-flex max-w-full items-center gap-x-1">
+                    <Pictogram id={picture} size={24} />
+                    <span className="min-w-0">{option}</span>
+                  </span>
+                )}
                 {/* The button and the separator wrap together, never the dot alone. */}
                 <span className="inline-flex items-center gap-1">
                   <Hlusta text={option} color={color} />

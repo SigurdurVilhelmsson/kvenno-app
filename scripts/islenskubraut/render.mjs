@@ -279,8 +279,9 @@ export function getSmidur(categoryId: string, level: Level): SmidurLevel | undef
 }
 
 /**
- * The approved pictograms for the A1 chips, per category and chip, as ARASAAC numbers. The
- * pictures themselves are in `apps/islenskubraut/public/myndir/<id>.png`.
+ * The approved pictograms for the A1 chips, per category and chip, as file names without `.png`:
+ * the ARASAAC number, or the number with the skin and hair the person is drawn with
+ * (`pictureFile` in `myndir.mjs`). The pictures are in `apps/islenskubraut/public/myndir/`.
  */
 export function renderMyndir(pictures, chosen = pictures) {
   return `${WARNING}
@@ -288,14 +289,20 @@ export function renderMyndir(pictures, chosen = pictures) {
 // Source of the pictures: ARASAAC (https://arasaac.org), CC BY-NC-SA 4.0. ${'`CREDIT`'} in
 // scripts/islenskubraut/myndir.mjs is the wording any page showing them must carry.
 
-/** \`myndir[categoryId][chip]\` is the ARASAAC number of an approved picture for that chip. */
-export const myndir: Record<string, Record<string, number>> = ${literal(pictures)};
+/**
+ * A picture's file in \`public/myndir/\`, without \`.png\`: its ARASAAC number, or the number with
+ * the skin and hair it is drawn with.
+ */
+export type MyndSkra = number | string;
+
+/** \`myndir[categoryId][chip]\` is the file of an approved picture for that chip. */
+export const myndir: Record<string, Record<string, MyndSkra>> = ${literal(pictures)};
 
 /**
  * Every chosen picture with its file, approved or not, shown while the drafts are live
  * (\`DROG_BIRT\` in \`src/birting.ts\`).
  */
-export const myndirDrog: Record<string, Record<string, number>> = ${literal(chosen)};
+export const myndirDrog: Record<string, Record<string, MyndSkra>> = ${literal(chosen)};
 
 export const ARASAAC_CREDIT = ${JSON.stringify(CREDIT)};
 `;
