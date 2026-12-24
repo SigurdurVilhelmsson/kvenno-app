@@ -20,7 +20,6 @@ import {
   skipPuzzle,
   solvePuzzle,
   TAUGHT,
-  tIs,
 } from './level-play';
 
 /**
@@ -165,7 +164,7 @@ describe('Stig 2', () => {
 describe('Stig 3', () => {
   it('shows no score on the way and counts only the right answers', () => {
     const onComplete = vi.fn();
-    const { container } = render(<Level3 t={tIs} onComplete={onComplete} onBack={vi.fn()} />);
+    const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
     // Every answer 0, which is wrong on all six: on the even ones twice over.

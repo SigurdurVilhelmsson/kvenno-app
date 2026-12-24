@@ -10,7 +10,6 @@ import {
   check,
   level1Options,
   retry,
-  tIs,
   verdictText,
 } from './level-play';
 import { Level1 } from '../components/Level1';
@@ -172,7 +171,7 @@ describe('Stig 1: a choice', () => {
 describe('Stig 3: a typed number', () => {
   const field = (ui: Ui) => ui.getByRole('textbox') as HTMLInputElement;
   function start(onComplete = vi.fn()) {
-    const { container } = render(<Level3 t={tIs} onComplete={onComplete} onBack={vi.fn()} />);
+    const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
     return { container, ui, onComplete };

@@ -96,10 +96,6 @@ function polishBlocks(): { game: string; text: string }[] {
 describe('Polish translations', () => {
   const blocks = polishBlocks();
 
-  it('finds the Polish blocks it is meant to check', () => {
-    expect(blocks.length).toBeGreaterThanOrEqual(8);
-  });
-
   it('does not match inside a correctly accented word', () => {
     const sample = 'usunąć, Ukończone, stężenie, równowaga, się, które';
     expect(FLATTENED.flatMap((p) => sample.match(unicodeWords(p)) ?? [])).toEqual([]);

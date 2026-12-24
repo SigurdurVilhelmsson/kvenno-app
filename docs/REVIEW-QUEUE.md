@@ -850,11 +850,14 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
       `Allar leiðirnar hér gefa sama svarið`, and Stig 0 teaches that exact factors limit nothing.
       `lengd skiptir ekki máli` (`:452-453`) is untrue too: `scoreExplanation` credits by length.
       Reword, or change the scoring?
-- [ ] **Hints that state the answer still count in Oxun og afoxun and Lewis-formúlur.** The
+- [x] **Hints that state the answer still count in Oxun og afoxun and Lewis-formúlur.** The
       2026-10-23 ruling (C3: such a hint counts as a revealed answer) reached VSEPR, gas-law and
       equilibrium-shifter only. Redox Stig 3's one hint gives the electron counts on all six
       problems and the multiplier on five; Stig 1's hint gives the oxidation number on three of ten;
       Lewis Stig 1's fourth tier is the worked solution. Extend the ruling to them?
+      **Done 2026-11-15 (PR #165):** a right answer under such a hint is not counted in either
+      game (`hint-reveals-answer.test.tsx` in Lewis-formúlur, `right-count.test.tsx` in Oxun og
+      afoxun). Siggi's ruling of 2026-12-23 (decision card: "One rule in every game") keeps it.
 - [x] **VSEPR Stig 3 still explains SF₆'s expanded octet with d-orbitals** (`Level3.tsx:166`);
       decision 7 was applied to Stig 2 only. Same model in Stig 3? **It stays (Siggi, 2026-12-24,
       decision card): Stig 3 keeps sp³d² for SF₆ and the hint that it needs d-svigrúm, since the
@@ -2892,10 +2895,13 @@ rétt`. The balanced equation comes under the last verdict of step 4, right or w
 - [x] **The screen `Til hamingju!` and the menu's intro card are gone.** The menu shows `3 af 3
 stigum lokið` and the reset, asked twice.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The language switcher stays on the menu, but the shared parts print Icelandic only**
+- [x] **The language switcher stays on the menu, but the shared parts print Icelandic only**
       (`Athuga`, `Næsta`, the verdicts, the result screen and every sentence above), so in English
       or Polish a section now mixes two languages. This is the open question of the nine games
       with a switcher, and it is sharper here than before.
+      Ruled 2026-12-24 (Siggi, decision card: "Remove it: Icelandic only"): the switcher and the
+      English and Polish text are gone, and the game reads Icelandic whatever language a student
+      had saved (PR 284). The Icelandic on screen is the text it already showed.
 
 **Oxun og afoxun: hand checks**
 
@@ -3301,9 +3307,12 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       is written beside its riser. Until now the target sat above both columns, and choosing a
       card pushed `Athuga` a screen down and the target off the top.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The shared buttons are Icelandic in every language.** This game keeps its language
+- [x] **The shared buttons are Icelandic in every language.** This game keeps its language
       switcher, which changes Stig 3's titles, hints and explanations; `Athuga`, `Næsta`,
       `Reyna aftur`, `Vísbending` and the verdict stay Icelandic, as in Oxun og afoxun above.
+      Ruled 2026-12-24 (Siggi, decision card: "Remove it: Icelandic only"): the switcher and the
+      English and Polish text are gone, and Stig 3 carries its Icelandic text itself (PR
+      284).
 
 **Lögmál Hess: hand checks**
 
@@ -3525,17 +3534,21 @@ only, which already agreed. Detail: the game's README, "How names are written". 
 
 **How the ruling was read: say if any of it is wrong**
 
-- [ ] **No hyphen between a side group and its chain.** The booklet writes `2-metýl-pentan` and
+- [x] **No hyphen between a side group and its chain.** The booklet writes `2-metýl-pentan` and
       `3,5-dímetýl-hex-1-en`; the game writes `2-metýlpentan` and `3-metýlbút-1-en`, by IUPAC's
-      rule that a hyphen joins a number and a letter only.
-- [ ] **An ester is one word:** `metýletanat`, `etýlmetanat`. The booklet writes its own with a
+      rule that a hyphen joins a number and a letter only. Read as ruled (2026-12-24): it is the
+      hyphen rule Siggi's own sentence names ("the IUPAC numbering and hyphen rules"), and he
+      called the readings put to him fine the same day. He was not asked this one by itself.
+- [x] **An ester is one word:** `metýletanat`, `etýlmetanat`. The booklet writes its own with a
       capital and a hyphen (`Etýl-4-etýl-hexanat`), and the book writes `metýletanóat` as one
-      word.
-- [ ] **Left as they were, since the ruling names numbers, hyphens and endings:** the family word
+      word. Confirmed (Siggi, 2026-12-24, project chat: "Your assumptions are fine.").
+- [x] **Left as they were, since the ruling names numbers, hyphens and endings:** the family word
       `Ketón` on its card and in running text (`í ketóni`; the booklet writes `keton` and, once,
       `ketóna`), the stem `nón-` (`nónan`; the booklet `nonan`), `karbónýlhópur` (the booklet
       `karbonýl-`), the common names `asetón`, `metýlasetat` and `etýlasetat`, and the names of
-      the groups the booklet leaves out (`metoxýetan`, `metýlamín`, `etanamíð`).
+      the groups the booklet leaves out (`metoxýetan`, `metýlamín`, `etanamíð`). Confirmed for
+      `Ketón` and `asetón`, which keep the book's spelling (Siggi, 2026-12-24, project chat:
+      "Your assumptions are fine."); `nónan` and `karbónýlhópur` are the same choice.
 - [x] **Stig 2's name builder has its parts in the order of the name:** `bút-`, then the number,
       then `-en`. The number's part reads `-1-`, `-2-` or `-3-`; it read `1-`, `2-`, `3-` and
       stood first.

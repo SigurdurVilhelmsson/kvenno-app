@@ -11,8 +11,6 @@ import { Level3 } from '../components/Level3';
 // Every level moves focus to the hint, as kinetics does. jsdom has no
 // matchMedia, so this is the desktop path: focus moves and the page does not.
 
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 afterEach(cleanup);
 
 describe('hess-law hint focus', () => {
@@ -38,12 +36,12 @@ describe('hess-law hint focus', () => {
   });
 
   it('Stig 3: opening the hint focuses the hint, not <body>', async () => {
-    render(<Level3 t={t} onComplete={() => {}} onBack={() => {}} />);
+    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     const button = screen.getByRole('button', { name: 'Vísbending' });
     button.focus();
     fireEvent.click(button);
     await waitFor(() => expect(document.activeElement).not.toBe(document.body));
-    expect(document.activeElement?.textContent).toContain('level3.hintLabel');
+    expect(document.activeElement?.textContent).toContain('Vísbending:');
   });
 });

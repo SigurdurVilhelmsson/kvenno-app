@@ -3,14 +3,12 @@ import { useState, type ReactNode } from 'react';
 import {
   ErrorBoundary,
   Header,
-  LanguageSwitcher,
   MenuCard,
   MenuProgress,
   MoreGamesLink,
   bestCorrect,
   resultLabel,
 } from '@shared/components';
-import { useGameI18n } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -21,7 +19,6 @@ import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { TVAER_LEIDIR_TITLE, TvaerLeidir } from './components/TvaerLeidir';
 import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
 import { VARMI_TITLE, VarmiScreen } from './components/VarmiScreen';
-import { gameTranslations } from './i18n';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
@@ -113,7 +110,6 @@ const SECTION_PAGE =
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'hess-law-progress',
     DEFAULT_PROGRESS
@@ -226,7 +222,7 @@ function App() {
     return <Level2 onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
   }
   if (activeLevel === 'level3') {
-    return <Level3 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
+    return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
   // Main menu
@@ -248,14 +244,7 @@ function App() {
   // above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/2-ar/games/"
-        gameTitle="Lögmál Hess"
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lögmál Hess" />
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
         <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3">

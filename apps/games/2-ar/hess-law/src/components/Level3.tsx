@@ -36,7 +36,6 @@ import { formationMethod, formationSlip } from '../utils/slips';
 export const LEVEL3_TITLE = 'Stig 3: Útreikningar';
 
 interface Level3Props {
-  t: (key: string, fallback?: string) => string;
   /**
    * Called once, when the result opens: how many of the items were answered right, out of
    * how many. A right second try counts. The hint never changes it.
@@ -47,16 +46,16 @@ interface Level3Props {
 
 interface Challenge {
   id: number;
-  titleKey: string;
-  descKey: string;
+  title: string;
+  description: string;
   type: 'calculate' | 'reverse' | 'compare';
   equation: string;
   reactants: { formula: string; coefficient: number; deltaHf: number }[];
   products: { formula: string; coefficient: number; deltaHf: number }[];
   correctAnswer: number;
   unit: string;
-  hintKey: string;
-  explanationKey: string;
+  hint: string;
+  explanation: string;
   unknownCompound?: string;
   givenDeltaHrxn?: number;
 }
@@ -86,44 +85,45 @@ const challenges: Challenge[] = (
   [
     {
       id: 1,
-      titleKey: 'level3.c1title',
-      descKey: 'level3.c1desc',
+      title: 'Brennsla metans',
+      description: 'Reiknaðu ΔH°rxn fyrir brennslu metans með ΔH°f gildum.',
       type: 'calculate',
       equation: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)',
       reactants: [term('CH4(g)', 1), term('O2(g)', 2)],
       products: [term('CO2(g)', 1), term('H2O(l)', 2)],
       unit: 'kJ/mól',
-      hintKey: 'level3.c1hint',
-      explanationKey: 'level3.c1explanation',
+      hint: 'ΔH°rxn = Σ(n × ΔH°f myndefni) - Σ(n × ΔH°f hvarfefni)',
+      explanation: 'ΔH°rxn = [1(-393,51) + 2(-285,83)] - [1(-74,6) + 2(0)] = -890,6 kJ/mól',
     },
     {
       id: 2,
-      titleKey: 'level3.c2title',
-      descKey: 'level3.c2desc',
+      title: 'Myndun ammóníaks',
+      description: 'Finndu ΔH°rxn fyrir Haber-ferlið.',
       type: 'calculate',
       equation: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
       reactants: [term('N2(g)', 1), term('H2(g)', 3)],
       products: [term('NH3(g)', 2)],
       unit: 'kJ/mól',
-      hintKey: 'level3.c2hint',
-      explanationKey: 'level3.c2explanation',
+      hint: 'Frumefni í stöðluðu ástandi hafa ΔH°f = 0',
+      explanation: 'ΔH°rxn = [2(-45,9)] - [1(0) + 3(0)] = -91,8 kJ/mól',
     },
     {
       id: 3,
-      titleKey: 'level3.c3title',
-      descKey: 'level3.c3desc',
+      title: 'Niðurbrot kalsíumkarbónats',
+      description: 'Reiknaðu ΔH° fyrir niðurbrot kalsíumkarbónats.',
       type: 'calculate',
       equation: 'CaCO₃(s) → CaO(s) + CO₂(g)',
       reactants: [term('CaCO3(s)', 1)],
       products: [term('CaO(s)', 1), term('CO2(g)', 1)],
       unit: 'kJ/mól',
-      hintKey: 'level3.c3hint',
-      explanationKey: 'level3.c3explanation',
+      hint: 'Jákvætt ΔH þýðir innvermið hvarf (tekur til sín varma)',
+      explanation: 'ΔH°rxn = [(-634,9) + (-393,51)] - [(-1220,0)] = +191,6 kJ/mól (innvermið)',
     },
     {
       id: 4,
-      titleKey: 'level3.c4title',
-      descKey: 'level3.c4desc',
+      title: 'Óþekkt myndunarvermi',
+      description:
+        'Gefið er ΔH°rxn = -566,0 kJ fyrir hvarfið eins og það er skrifað. Finndu ΔH°f fyrir CO(g).',
       type: 'reverse',
       // The book's combustion enthalpy of CO (−283,0 kJ/mól, Staðalbrunavermi á mól in
       // kafli 5, m68727), doubled for the equation as written. The answer is worked back
@@ -136,32 +136,33 @@ const challenges: Challenge[] = (
       givenDeltaHrxn: CO_COMBUSTION_RXN,
       correctAnswer: oneDecimal((2 * formationEnthalpy('CO2(g)') - CO_COMBUSTION_RXN) / 2),
       unit: 'kJ/mól',
-      hintKey: 'level3.c4hint',
-      explanationKey: 'level3.c4explanation',
+      hint: 'Settu upp ΔH°rxn = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og leystu fyrir óþekkta gildið. Mundu að stuðullinn fyrir CO er 2.',
+      explanation:
+        '-566,0 = 2(-393,51) − [2·ΔH°f(CO) + 0], svo 2·ΔH°f(CO) = -787,02 + 566,0 = -221,0 og ΔH°f(CO) = -110,5 kJ/mól.',
     },
     {
       id: 5,
-      titleKey: 'level3.c5title',
-      descKey: 'level3.c5desc',
+      title: 'Brennsla etanóls',
+      description: 'Reiknaðu varmamyndun við brennslu etanóls.',
       type: 'calculate',
       equation: 'C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(l)',
       reactants: [term('C2H5OH(l)', 1), term('O2(g)', 3)],
       products: [term('CO2(g)', 2), term('H2O(l)', 3)],
       unit: 'kJ/mól',
-      hintKey: 'level3.c5hint',
-      explanationKey: 'level3.c5explanation',
+      hint: 'Mundu að margfalda ΔH°f með stuðlinum!',
+      explanation: 'ΔH°rxn = [2(-393,51) + 3(-285,83)] - [1(-277,6) + 3(0)] = -1366,9 kJ/mól',
     },
     {
       id: 6,
-      titleKey: 'level3.c6title',
-      descKey: 'level3.c6desc',
+      title: 'Termít-efnahvarfið',
+      description: 'Reiknaðu orkuna í termít-efnahvarfinu.',
       type: 'calculate',
       equation: '2Al(s) + Fe₂O₃(s) → Al₂O₃(s) + 2Fe(s)',
       reactants: [term('Al(s)', 2), term('Fe2O3(s)', 1)],
       products: [term('Al2O3(s)', 1), term('Fe(s)', 2)],
       unit: 'kJ/mól',
-      hintKey: 'level3.c6hint',
-      explanationKey: 'level3.c6explanation',
+      hint: 'Þetta hvarf er mjög útvermið - notað til að sjóða saman járnbrautarteina.',
+      explanation: 'ΔH°rxn = [1(-1676) + 2(0)] - [2(0) + 1(-824,2)] = -851,8 kJ/mól',
     },
   ] satisfies ChallengeData[]
 ).map((c: ChallengeData) => ({
@@ -175,7 +176,7 @@ export const LEVEL3_CHALLENGES: readonly Challenge[] = challenges;
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
-export function Level3({ t, onComplete, onBack }: Level3Props) {
+export function Level3({ onComplete, onBack }: Level3Props) {
   const [showIntro, setShowIntro] = useState(true);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
@@ -299,7 +300,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
   const keyText = `${formatDecimal(challenge.correctAnswer)} ${challenge.unit}`;
   /** The reason under the verdict. The first wrong one says what is wrong, not the answer. */
   const reason = (): string => {
-    const worked = t(challenge.explanationKey);
+    const worked = challenge.explanation;
     if (run.isRight) return worked;
     const slip = formationSlip(challenge, value);
     if (!run.showAnswer) return slip ?? formationMethod(challenge);
@@ -311,9 +312,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
       answerTolerance(challenge.correctAnswer),
       1
     )} ${challenge.unit}).`;
-    return [`${t('level3.correctAnswer')} ${keyText}`, slip, off, worked]
-      .filter(Boolean)
-      .join('\n');
+    return [`Rétt svar: ${keyText}`, slip, off, worked].filter(Boolean).join('\n');
   };
 
   // Calculate products sum for display
@@ -455,9 +454,9 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
               data-item-start
               className="text-xl font-bold text-warm-800 mb-2 phone:text-lg phone:mb-1"
             >
-              {t(challenge.titleKey)}
+              {challenge.title}
             </h2>
-            <p className="text-warm-600 mb-4 phone:mb-3">{t(challenge.descKey)}</p>
+            <p className="text-warm-600 mb-4 phone:mb-3">{challenge.description}</p>
 
             {/* Chemical equation display */}
             <div className="bg-purple-50 p-4 rounded-xl mb-4 phone:p-2 phone:mb-3">
@@ -470,14 +469,14 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
               onClick={() => setShowTable(!showTable)}
               className="mb-4 text-purple-600 hover:text-purple-800 underline text-sm pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
             >
-              {showTable ? t('level3.hideTable') : t('level3.showTable')}
+              {showTable ? 'Fela ΔH°f töflu' : 'Sýna ΔH°f töflu'}
             </button>
 
             {/* Formation enthalpy table */}
             {showTable && (
               <div className="bg-warm-50 p-4 rounded-xl mb-4 md:max-h-64 md:overflow-y-auto phone:p-3 phone:mb-3">
                 <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">
-                  {t('level3.tableTitle')}
+                  Myndunarvermi (ΔH°f) í kJ/mól
                 </h3>
                 {/* On a phone each compound is one line: formula, name, value.
                     Below 340 px that line is too narrow for the longer names
@@ -518,40 +517,34 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
 
             {/* Calculation workspace */}
             <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
-              <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">{t('level3.calculation')}</h3>
+              <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">Útreikningur</h3>
 
               {/* Formula reminder */}
               <div className="bg-white p-3 rounded-lg border border-purple-200 mb-4 phone:p-2 phone:mb-2">
                 <p className="font-mono text-sm text-center text-purple-800">
-                  ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> {t('level3.products').replace(':', '')})
-                  - Σ(n × ΔH°<sub>f</sub> {t('level3.reactants').replace(':', '')})
+                  ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> Myndefni) - Σ(n × ΔH°<sub>f</sub>{' '}
+                  Hvarfefni)
                 </p>
               </div>
 
               {/* Products calculation */}
               <div className="mb-4 phone:mb-2">
-                <div className="font-semibold text-warm-800 mb-2 phone:mb-1">
-                  {t('level3.products')}
-                </div>
+                <div className="font-semibold text-warm-800 mb-2 phone:mb-1">Myndefni:</div>
                 <div className="space-y-1 text-sm font-mono">
                   {challenge.products.map(termLine)}
                   <div className="border-t pt-1 font-bold">
-                    {t('level3.totalProducts')}{' '}
-                    {productsHidden ? '?' : formatDecimal(productsSum, 1)} kJ
+                    Samtals myndefni: {productsHidden ? '?' : formatDecimal(productsSum, 1)} kJ
                   </div>
                 </div>
               </div>
 
               {/* Reactants calculation */}
               <div>
-                <div className="font-semibold text-warm-800 mb-2 phone:mb-1">
-                  {t('level3.reactants')}
-                </div>
+                <div className="font-semibold text-warm-800 mb-2 phone:mb-1">Hvarfefni:</div>
                 <div className="space-y-1 text-sm font-mono">
                   {challenge.reactants.map(termLine)}
                   <div className="border-t pt-1 font-bold">
-                    {t('level3.totalReactants')}{' '}
-                    {reactantsHidden ? '?' : formatDecimal(reactantsSum, 1)} kJ
+                    Samtals hvarfefni: {reactantsHidden ? '?' : formatDecimal(reactantsSum, 1)} kJ
                   </div>
                 </div>
               </div>
@@ -585,7 +578,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                   }}
                   enterKeyHint="done"
                   className="flex-1 min-w-0 p-3 phone:px-2 border-2 border-warm-300 rounded-xl focus:border-kvenno-orange focus:outline-none text-lg font-mono disabled:bg-warm-100"
-                  placeholder={t('level3.placeholder')}
+                  placeholder="Sláðu inn svar..."
                   disabled={answered}
                 />
                 {/* The decimal keypad has no minus key on an iPhone, and five of the six answers
@@ -615,8 +608,8 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                 tabIndex={-1}
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
               >
-                <span className="font-bold text-yellow-800">{t('level3.hintLabel')} </span>
-                <span className="text-yellow-900">{t(challenge.hintKey)}</span>
+                <span className="font-bold text-yellow-800">Vísbending: </span>
+                <span className="text-yellow-900">{challenge.hint}</span>
               </div>
             )}
 
@@ -680,11 +673,11 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
 
         {/* Key concepts reminder */}
         <div className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3">
-          <h3 className="font-bold text-warm-700 mb-2">{t('level3.keyPoints')}</h3>
+          <h3 className="font-bold text-warm-700 mb-2">Lykilatriði</h3>
           <ul className="text-sm text-warm-600 space-y-1">
-            <li>• {t('level3.keyPoint1')}</li>
-            <li>• {t('level3.keyPoint2')}</li>
-            <li>• {t('level3.keyPoint3')}</li>
+            <li>• Frumefni í stöðluðu ástandi hafa ΔH°f = 0</li>
+            <li>• Neikvætt ΔH°f = stöðugt efnasamband</li>
+            <li>• Mundu að nota stuðla í útreikningi</li>
           </ul>
         </div>
       </div>

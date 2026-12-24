@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { describe, it, expect } from 'vitest';
 
+import { LEVEL3_CHALLENGES } from '../components/Level3';
 import { CHALLENGES } from '../data/challenges';
 import { PUZZLES } from '../data/puzzles';
-import { gameTranslations } from '../i18n';
 
 /**
  * Wording this game shipped and should not ship again. Each entry was live in a
@@ -20,8 +20,9 @@ import { gameTranslations } from '../i18n';
  *   matters. It does not: both only scale ΔH, and scaling commutes.
  *
  * The scan reads component and data source with comments stripped (a comment may
- * name a form to explain why it is avoided), and the Icelandic translation block
- * through the module, since the English block rightly says "exothermic".
+ * name a form to explain why it is avoided). Until 2026-12-24 it also read the Icelandic
+ * block of a translation file; the game is Icelandic only since, and Stig 3's text stands
+ * in the level itself.
  */
 
 const SRC = join(__dirname, '..');
@@ -70,7 +71,7 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sourceFiles(full);
-    return /\.tsx?$/.test(entry.name) && entry.name !== 'i18n.ts' ? [full] : [];
+    return /\.tsx?$/.test(entry.name) ? [full] : [];
   });
 }
 
@@ -85,12 +86,10 @@ function strings(node: unknown): string[] {
   return [];
 }
 
-const IS = (gameTranslations as unknown as { is: unknown }).is;
-
 describe('hess-law Icelandic wording', () => {
   it('finds files and strings to scan', () => {
     expect(sourceFiles(SRC).length).toBeGreaterThan(8);
-    expect(strings(IS).length).toBeGreaterThan(50);
+    expect(LEVEL3_CHALLENGES.length).toBe(6);
   });
 
   it.each(BANNED.map((b) => [b.pattern.source, b] as const))(
@@ -104,14 +103,13 @@ describe('hess-law Icelandic wording', () => {
             if (pattern.test(line)) hits.push(`${file.slice(SRC.length + 1)}:${i + 1}`);
           });
       }
-      for (const s of strings(IS)) if (pattern.test(s)) hits.push(`i18n is: ${s}`);
       expect(hits, `should be ${why}`).toEqual([]);
     }
   );
 
   it('prints numbers in its Icelandic text with the decimal comma', () => {
     const texts = [
-      ...strings(IS),
+      ...LEVEL3_CHALLENGES.flatMap((c) => [c.title, c.description, c.hint, c.explanation]),
       ...strings(CHALLENGES),
       ...PUZZLES.flatMap((p) => [p.title, p.description, p.hint, p.explanation]),
     ];

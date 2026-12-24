@@ -9,7 +9,6 @@ import { problems as balancing } from '../data/half-reactions';
 import { KER_ITEMS, type KerItem } from '../data/kerspenna';
 import { problems as numbers } from '../data/oxidation-numbers';
 import { questionTypes, reactions } from '../data/redox-reactions';
-import { gameTranslations } from '../i18n';
 import { answerTo } from '../utils/slips';
 
 /**
@@ -19,17 +18,6 @@ import { answerTo } from '../utils/slips';
  * Every query is scoped to the container this helper rendered. The repo runs vitest with
  * retries and no RTL auto-cleanup, so a document-wide query could see an earlier attempt's DOM.
  */
-
-/** The game's own Icelandic strings, as `useGameI18n` hands them to a level. */
-export const t = (key: string, fallback?: string): string => {
-  const found = key
-    .split('.')
-    .reduce<unknown>(
-      (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-      gameTranslations.is
-    );
-  return typeof found === 'string' ? found : (fallback ?? key);
-};
 
 /**
  * What the student does with one item (docs/game-ux-standard.md):
@@ -176,7 +164,7 @@ export const openHint = ({ ui }: Section) => {
 
 export const startLevel1 = (): Section =>
   start(
-    (onComplete, onBack) => <Level1 t={t} onComplete={onComplete} onBack={onBack} />,
+    (onComplete, onBack) => <Level1 onComplete={onComplete} onBack={onBack} />,
     ['Áfram', 'Byrja']
   );
 
@@ -205,10 +193,7 @@ export function playLevel1(picks: Picks, options?: Options): Playthrough {
 export const LEVEL2_TOTAL = reactions.length * questionTypes.length;
 
 export const startLevel2 = (): Section =>
-  start(
-    (onComplete, onBack) => <Level2 t={t} onComplete={onComplete} onBack={onBack} />,
-    ['Byrja']
-  );
+  start((onComplete, onBack) => <Level2 onComplete={onComplete} onBack={onBack} />, ['Byrja']);
 
 /** The right answer to Stig 2's item `index`. */
 export const level2Answer = (index: number) =>
@@ -240,10 +225,7 @@ export const STEPS = ['identify', 'write-ox', 'write-red', 'balance'] as const;
 export const LEVEL3_TOTAL = balancing.length * STEPS.length;
 
 export const startLevel3 = (): Section =>
-  start(
-    (onComplete, onBack) => <Level3 t={t} onComplete={onComplete} onBack={onBack} />,
-    ['Byrja']
-  );
+  start((onComplete, onBack) => <Level3 onComplete={onComplete} onBack={onBack} />, ['Byrja']);
 
 /** `Cu²⁺` → `Cu`, `O₂` → `O`: the answer form the identify step has always accepted. */
 export const elementSymbol = (species: string) => species.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉]/g, '');

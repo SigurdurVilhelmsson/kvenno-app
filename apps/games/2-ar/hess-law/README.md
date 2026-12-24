@@ -98,10 +98,10 @@ under `hess-law-progress`. There is no timed mode.
   in `Level3.tsx`). Stig 2 prints each equation's ΔH to one decimal and each target is the sum of
   what is printed; Stig 1 rounds its real reactions to whole kJ (methane −891).
   `__tests__/formation.test.ts` holds all three levels to the shared table.
-- **The worked explanations are typed, not derived.** Stig 3's `c1explanation` … `c6explanation`
-  and `c4desc` in `i18n.ts` carry the numbers as text. They agree with the derived answers today
-  (checked 2026-11-02), but no test compares them, so a change to `thermo.ts` must be carried into
-  those strings by hand, in all three languages.
+- **The worked explanations are typed, not derived.** Each Stig 3 challenge's `explanation`, and
+  challenge 4's `description`, in `Level3.tsx` carry the numbers as text. They agree with the
+  derived answers today (checked 2026-11-02), but no test compares them, so a change to
+  `thermo.ts` must be carried into those strings by hand.
 
 **A hint never changes a result.** Stig 3 used to award 20 for an unaided answer and 10 once the
 hint was open, and its button said `(-10 stig)` — a real penalty, not a phantom one. It became a
@@ -166,7 +166,6 @@ toggle button, not a `role="button"` holding buttons (REVIEW-QUEUE D1, PR #79).
 
 ```
 src/App.tsx                          menu of MenuCards, progress (localStorage key hess-law-progress)
-src/i18n.ts                          is/en/pl strings; only Stig 3 reads them (see Leftovers)
 src/main.tsx, src/styles.css
 src/components/Level1.tsx            Stig 1: teaching page, 6 choices, the turn-and-scale tool
 src/components/StatePathComparison.tsx  Stig 1 state-function panel (three worked examples)
@@ -319,14 +318,15 @@ bar above the screen (`anyWidth` on the app's `useScreenTop`; `section-hosts.tes
 
 ## Open
 
-- **i18n.** This is one of the nine games that keep a `LanguageSwitcher` (in the menu header), and
-  whether to finish wiring them is the platform-wide open `useGameI18n` question (`CLAUDE.md`,
-  "Remaining deferred"; `docs/i18n-coverage.md`). Here the switcher changes only Stig 3's play
-  screen: the menu, Stig 1, Stig 2, Stig 3's teach screen and its wrong-answer line are hardcoded
-  Icelandic. So the `en` and `pl` blocks are rendered, through Stig 3's titles, hints and
-  explanations. Their numbers use a decimal point (`-890.6`, `+191.6`, `-566.0`): right in
-  English, wrong in Polish, which writes a comma (mobile-pass decision 4 noted both). The Polish
-  block itself is still waiting for teacher sign-off (`CLAUDE.md`, "Hess Polish i18n block").
+- **Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are
+  removed from the nine games that had them), which closes the old question here and the Polish
+  block's wait for a teacher. `LanguageSwitcher`, `useGameI18n` and `src/i18n.ts` are gone. The
+  switcher only ever changed Stig 3's play screen, so each Stig 3 challenge in `Level3.tsx` now
+  carries its own `title`, `description`, `hint` and `explanation`, the `is` block's text word for
+  word, and the level's labels are written where they are shown. A student who once chose English
+  or Polish still has `kvenno-language` saved; nothing reads it here, and
+  `icelandic-only.test.tsx` holds the menu and Stig 3 to Icelandic with each value in it. The
+  game is in `STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
 
 **Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 3 challenge 4 gave ΔH°rxn for
 S + O₂ → SO₂ and asked for ΔH°f(SO₂), which is the same number, so it printed its answer. It is now
@@ -346,16 +346,9 @@ score (decision 1 (b)), and decisions 75–79, all above. The closing screen ope
 
 Not recorded anywhere else; found while writing this file.
 
-- **Most of `i18n.ts` is dead.** `App.tsx` hardcodes its Icelandic, so `game.*`, `intro.*`,
-  `levels.level1.*`, `levels.level2.*`, `levels.level3.description` / `details`, `progress.*`,
-  `formulas.*` and `credits` are read by nothing, in all three languages. Only
-  `levels.level3.name` and `level3.*` are used. The keys for buttons the shared parts now draw
-  (`check`, `showHint`, `nextChallenge`, `completeLevel`) and the `complete` block left on
-  2026-12-23.
-- **The shared parts print Icelandic only.** `Athuga`, `Næsta`, `Reyna aftur`, `Vísbending`, the
-  verdict and the result screen do not follow the language switcher, so Stig 3 in English or Polish
-  has translated titles, hints and explanations around Icelandic buttons. The same holds in every
-  aligned game that keeps a switcher (`docs/REVIEW-QUEUE.md` C35).
+- **The translation keys nothing read went with `i18n.ts`** (2026-12-24): `game.*`, `intro.*`,
+  `levels.level1.*`, `levels.level2.*`, `progress.*`, `formulas.*` and `credits`. Only
+  `levels.level3.name` and `level3.*` were on screen, and those are in `Level3.tsx` now.
 - **Stig 1 shows one hint tier of four.** Each challenge carries `TieredHints` (`topic`,
   `strategy`, `method`, `solution`), and the level renders `hints.method` only.
 - **`'compare'`** in Stig 3's `Challenge['type']` union is used by no challenge.

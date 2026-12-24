@@ -3,8 +3,6 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { gameTranslations } from '../i18n';
-
 /**
  * The redox game's Icelandic, held to the forms that were corrected on 2026-09-23.
  *
@@ -76,7 +74,7 @@ describe('the redox game’s Icelandic', () => {
     const names = files.map((f) => f.slice(SRC.length + 1));
     for (const expected of [
       'App.tsx',
-      'i18n.ts',
+      'components/Level1.tsx',
       'data/half-reactions.ts',
       'components/HalfReactionBalancer.tsx',
       'components/OxidationStateDisplay.tsx',
@@ -101,17 +99,13 @@ describe('the redox game’s Icelandic', () => {
   });
 
   it('does not open the line on what an oxidation number is with its own label again', () => {
-    // Stig 1 renders `<strong>{concepts.oxidationNumber}:</strong> {intro.oxidationNumber}`, so
-    // a sentence that opened with its own label read "Oxunartala: Oxunartala: …".
-    for (const [lang, tr] of Object.entries(gameTranslations)) {
-      const { intro, concepts } = tr as {
-        intro: Record<string, string>;
-        concepts: Record<string, string>;
-      };
-      expect(intro.oxidationNumber, lang).toBeTruthy();
-      expect(intro.oxidationNumber, lang).not.toMatch(/^[^:]{2,30}: /);
-      expect(intro.oxidationNumber.startsWith(concepts.oxidationNumber), lang).toBe(false);
-    }
+    // Stig 1 renders `<strong>Oxunartala:</strong>` and then the sentence, so a sentence that
+    // opened with its own label read "Oxunartala: Oxunartala: …".
+    const level1 = readFileSync(join(SRC, 'components/Level1.tsx'), 'utf8');
+    const sentence = level1.match(/<strong>Oxunartala:<\/strong>(?:\{' '\})?\s*([^<{]+)/)?.[1];
+    expect(sentence?.trim()).toBeTruthy();
+    expect(sentence?.trim()).not.toMatch(/^[^:]{2,30}: /);
+    expect(sentence?.trim().startsWith('Oxunartala')).toBe(false);
   });
 
   it('gives "þarfnast" its genitive in the Stig 3 worked example', () => {
@@ -125,44 +119,35 @@ describe('the redox game’s Icelandic', () => {
   });
 
   it('names the game in its header exactly as the tab and the hub card do', () => {
-    // App passes `menu.title` to the shared Header as `gameTitle`, which the platform's
-    // game-titles-agree test cannot see (it reads only a literal `gameTitle="…"`).
+    // Until the game became Icelandic only (2026-12-24) App passed a translated string to
+    // the shared Header, which the platform's game-titles-agree test could not see; it is a
+    // literal now, and this holds it beside the tab all the same.
     const tab = readFileSync(INDEX_HTML, 'utf8').match(/<title>(.*?) - Kvennaskólinn<\/title>/);
     expect(tab?.[1]).toBe('Oxun og afoxun');
-    const menu = gameTranslations.is.menu as Record<string, string>;
-    expect(menu.title).toBe(tab?.[1]);
+    expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).toContain(`gameTitle="${tab?.[1]}"`);
   });
 
   it('gives Stig 2 and Stig 3 one name each, on the menu card, the bar and the result', () => {
     // Decision 84 (2026-10-23): Stig 3 was `Stilla hvörf` on the menu and its own heading,
     // `Stilla efnajöfnur` on the closing screen and `Stilla redox-jöfnur` in an unused title;
     // Stig 2 was `Greina hvörf` and `Greina redox`. What is balanced is an equation. The menu
-    // card, the section bar and the result screen all read `levels.levelN.name`.
-    const is = gameTranslations.is as unknown as {
-      menu: Record<string, string>;
-      levels: Record<string, { name: string; description: string }>;
-    };
+    // card, the section bar and the result screen all read the level's `LEVELn_TITLE`.
     const names = { 2: 'Stig 2: Greina redox-hvörf', 3: 'Stig 3: Stilla redox-jöfnur' };
+    const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
     for (const level of [2, 3] as const) {
-      expect(is.levels[`level${level}`].name).toBe(names[level]);
-      expect(`Stig ${level}: ${is.menu[`level${level}Title`]}`).toBe(names[level]);
-      // The level's own bar falls back to the same name when a key is missing.
       const component = readFileSync(join(SRC, `components/Level${level}.tsx`), 'utf8');
-      expect(component).toContain(`t('levels.level${level}.name', '${names[level]}')`);
+      expect(component).toContain(`export const LEVEL${level}_TITLE = '${names[level]}';`);
+      expect(component).toContain(`const title = LEVEL${level}_TITLE;`);
+      expect(app).toContain(`title: LEVEL${level}_TITLE,`);
     }
-    expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).toContain(
-      'title={t(`levels.level${level}.name`)}'
-    );
+    expect(app).toContain('title={title}');
     for (const file of files) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/Stilla (redox-)?hvörf|Greina hvörf/);
     }
   });
 
-  it('has no closing screen left, in any language', () => {
+  it('has no closing screen left', () => {
     // A game has a menu, section screens and a result (docs/game-ux-standard.md).
-    for (const [lang, tr] of Object.entries(gameTranslations)) {
-      expect(Object.keys(tr as object), lang).not.toContain('complete');
-    }
     expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).not.toMatch(/Til hamingju|'complete'/);
   });
 
@@ -173,8 +158,9 @@ describe('the redox game’s Icelandic', () => {
       const quoted = text.match(/'[^'\n]*'/g) ?? [];
       for (const line of quoted) expect(line, file).not.toMatch(/[ (=→]-\d/);
     }
-    const is = gameTranslations.is as unknown as Record<string, Record<string, string>>;
-    expect(is.menu.ruleO).toBe('O = −2 (yfirleitt)');
-    expect(is.rules.rule3).toBe('Súrefni er venjulega −2');
+    expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).toContain('O = −2 (yfirleitt)');
+    expect(readFileSync(join(SRC, 'components/Level1.tsx'), 'utf8')).toContain(
+      'Súrefni er venjulega −2'
+    );
   });
 });
