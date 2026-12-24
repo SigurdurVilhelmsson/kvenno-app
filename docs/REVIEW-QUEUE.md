@@ -2650,7 +2650,7 @@ stigum lokið` and the reset, asked twice.
       with a switcher, and it is sharper here than before.
       Ruled 2026-12-24 (Siggi, decision card: "Remove it: Icelandic only"): the switcher and the
       English and Polish text are gone, and the game reads Icelandic whatever language a student
-      had saved (PR PR_STRIP_NUMBER). The Icelandic on screen is the text it already showed.
+      had saved (PR 284). The Icelandic on screen is the text it already showed.
 
 **Oxun og afoxun: hand checks**
 
@@ -3061,7 +3061,7 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       `Reyna aftur`, `Vísbending` and the verdict stay Icelandic, as in Oxun og afoxun above.
       Ruled 2026-12-24 (Siggi, decision card: "Remove it: Icelandic only"): the switcher and the
       English and Polish text are gone, and Stig 3 carries its Icelandic text itself (PR
-      PR_STRIP_NUMBER).
+      284).
 
 **Lögmál Hess: hand checks**
 
