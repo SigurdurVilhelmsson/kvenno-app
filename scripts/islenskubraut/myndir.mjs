@@ -18,6 +18,13 @@ export const CREDIT =
   'Myndtáknin eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC ' +
   '(https://arasaac.org), sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.';
 
+/**
+ * The skin and hair ARASAAC can draw a person with, in its own spellings. An entry may name
+ * either, so the people on the cards are not all drawn alike.
+ */
+export const SKINS = ['white', 'black', 'assian', 'mulatto', 'aztec'];
+export const HAIRS = ['blonde', 'brown', 'darkBrown', 'gray', 'darkGray', 'red', 'black'];
+
 const LEVEL = 'A1';
 
 function assert(condition, message) {
@@ -47,13 +54,46 @@ export function chipsByCategory(categories) {
 
 function readEntry(where, raw) {
   assert(raw && typeof raw === 'object' && !Array.isArray(raw), `${where} must be a map`);
-  const { search, id = null, approved = false, ...rest } = raw;
+  const {
+    search,
+    id = null,
+    approved = false,
+    skin = null,
+    hair = null,
+    none = false,
+    ...rest
+  } = raw;
   assert(Object.keys(rest).length === 0, `${where} has unknown keys: ${Object.keys(rest)}`);
   assert(typeof search === 'string' && search.trim() !== '', `${where}.search must be a word`);
   assert(id === null || (Number.isInteger(id) && id > 0), `${where}.id must be an ARASAAC number`);
   assert(typeof approved === 'boolean', `${where}.approved must be true or false`);
   assert(!approved || id !== null, `${where} is approved but has no picture (id)`);
-  return { search, id, approved };
+  assert(skin === null || SKINS.includes(skin), `${where}.skin must be one of ${SKINS.join(', ')}`);
+  assert(hair === null || HAIRS.includes(hair), `${where}.hair must be one of ${HAIRS.join(', ')}`);
+  assert(
+    (skin === null && hair === null) || id !== null,
+    `${where} names skin or hair but has no picture (id)`
+  );
+  assert(typeof none === 'boolean', `${where}.none must be true or false`);
+  assert(!none || id === null, `${where} says none fits but names a picture (id)`);
+  return {
+    search,
+    id,
+    approved,
+    ...(skin && { skin }),
+    ...(hair && { hair }),
+    ...(none && { none }),
+  };
+}
+
+/**
+ * A chosen picture's file name without `.png`: the ARASAAC number, or the number with the skin
+ * and hair it is drawn with (`8263-skin-black-hair-black`). The name carries them so that
+ * changing either asks for another file rather than leaving the old drawing under the new entry.
+ */
+export function pictureFile({ id, skin, hair }) {
+  if (!skin && !hair) return id;
+  return `${id}${skin ? `-skin-${skin}` : ''}${hair ? `-hair-${hair}` : ''}`;
 }
 
 /** The parsed YAML, validated: `{ words: {word: entry}, categories: {id: {word: entry}} }`. */
@@ -118,9 +158,9 @@ export function allEntries(myndir) {
 }
 
 /**
- * The approved pictures students see, per category and chip: `{dyr: {feldur: 1234}}`. With
- * `hasFile`, every chosen picture whose file is there instead, approved or not, for while the
- * drafts are live (`DROG_BIRT` in the app).
+ * The approved pictures students see, per category and chip, as file names without `.png`
+ * (`pictureFile`): `{dyr: {feldur: 1234}}`. With `hasFile`, every chosen picture whose file is
+ * there instead, approved or not, for while the drafts are live (`DROG_BIRT` in the app).
  */
 export function approvedPictures(myndir, categories, hasFile) {
   const out = {};
@@ -128,7 +168,9 @@ export function approvedPictures(myndir, categories, hasFile) {
     const map = {};
     for (const word of [...words].sort((a, b) => a.localeCompare(b, 'is'))) {
       const entry = entryFor(myndir, id, word);
-      if (hasFile ? entry?.id != null && hasFile(entry.id) : entry?.approved) map[word] = entry.id;
+      if (entry?.id == null) continue;
+      const file = pictureFile(entry);
+      if (hasFile ? hasFile(file) : entry.approved) map[word] = file;
     }
     out[id] = map;
   }
@@ -137,7 +179,21 @@ export function approvedPictures(myndir, categories, hasFile) {
 
 export const searchUrl = (word) =>
   `${ARASAAC_API}/pictograms/en/search/${encodeURIComponent(word)}`;
-export const imageUrl = (id) => `${ARASAAC_STATIC}/${id}/${id}_300.png`;
+
+/**
+ * Where ARASAAC serves a picture: a number alone is its ready-made 300 px file, and an entry with
+ * skin or hair is drawn to order by the API (500 px, the smallest it draws).
+ */
+export function imageUrl(picture) {
+  const { id, skin, hair } = typeof picture === 'object' ? picture : { id: picture };
+  if (!skin && !hair) return `${ARASAAC_STATIC}/${id}/${id}_300.png`;
+  const query = new URLSearchParams({
+    download: 'false',
+    ...(skin && { skin }),
+    ...(hair && { hair }),
+  });
+  return `${ARASAAC_API}/pictograms/${id}?${query}`;
+}
 
 /**
  * ARASAAC's answer to a search, as pictogram numbers in its order of relevance. Pictograms it
@@ -171,12 +227,16 @@ export async function searchPictograms(word, fetchImpl = fetch) {
 
 const PNG = [0x89, 0x50, 0x4e, 0x47];
 
-/** One pictogram as PNG bytes. Anything that is not a PNG throws rather than being saved. */
-export async function fetchPicture(id, fetchImpl = fetch) {
-  const res = await fetchImpl(imageUrl(id));
-  if (res.status !== 200) throw new Error(`ARASAAC answered ${res.status} for pictogram ${id}`);
+/**
+ * One pictogram as PNG bytes, given its number or an entry (for its skin and hair). Anything that
+ * is not a PNG throws rather than being saved.
+ */
+export async function fetchPicture(picture, fetchImpl = fetch) {
+  const name = typeof picture === 'object' ? pictureFile(picture) : picture;
+  const res = await fetchImpl(imageUrl(picture));
+  if (res.status !== 200) throw new Error(`ARASAAC answered ${res.status} for pictogram ${name}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
-  if (!PNG.every((b, i) => bytes[i] === b)) throw new Error(`pictogram ${id} is not a PNG`);
+  if (!PNG.every((b, i) => bytes[i] === b)) throw new Error(`pictogram ${name} is not a PNG`);
   return bytes;
 }
 
@@ -195,8 +255,10 @@ export function reviewSheet(entries, candidates, localSrc) {
   const rows = entries
     .map((e) => {
       const where = e.category ? ` <small>(${escape(e.category)})</small>` : '';
+      const drawn = [e.skin && `skin: ${e.skin}`, e.hair && `hair: ${e.hair}`].filter(Boolean);
+      const caption = `${e.id}${drawn.length ? `<br>${escape(drawn.join(', '))}` : ''}`;
       const chosen = e.id
-        ? `<figure><img src="${escape(localSrc(e.id))}" alt=""><figcaption>${e.id}</figcaption></figure>`
+        ? `<figure><img src="${escape(localSrc(pictureFile(e)))}" alt=""><figcaption>${caption}</figcaption></figure>`
         : '<p class="none">Engin mynd valin</p>';
       const others = (candidates[e.search] ?? [])
         .filter((id) => id !== e.id)

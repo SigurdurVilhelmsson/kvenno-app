@@ -1066,11 +1066,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '72b29982ae5c',
   },
-  sportvagn: {
-    file: '52fd768057da1b10.mp3',
-    approved: false,
-    v: '9be29d7e341b',
-  },
   þyrla: {
     file: '6db92076d8a75bb7.mp3',
     approved: false,
@@ -1210,11 +1205,6 @@ export const hljod: Record<string, Hljod> = {
     file: '705e6a5ba57f86d4.mp3',
     approved: false,
     v: 'abae58bf7768',
-  },
-  'á lestarbraut': {
-    file: 'f4e7e2959f540668.mp3',
-    approved: false,
-    v: 'ee7e18230601',
   },
   'Það fer ___.': {
     file: '40322ed24d86de8b.mp3',
@@ -2531,4 +2521,219 @@ export const hljod: Record<string, Hljod> = {
       approved: false,
       v: 'daab0dbe68fa',
     },
+  'Það heyrist ___ í því.': {
+    file: 'dedf8b3679aef853.mp3',
+    approved: false,
+    v: '08d3704b064c',
+  },
+  'Það ___.': {
+    file: '8336c35da9319b0d.mp3',
+    approved: false,
+    v: '2f4ee69caf41',
+  },
+  'Það er ___ viðkomu.': {
+    file: 'b956e1512e4948d7.mp3',
+    approved: false,
+    v: '5a20cc486637',
+  },
+  'Það sést oftast ___ vegna þess að ___.': {
+    file: '2c81a573dc0c6bcc.mp3',
+    approved: false,
+    v: '6961c6d8b2ea',
+  },
+  kjúklingur: {
+    file: 'f5d75e5e31d3cba2.mp3',
+    approved: false,
+    v: 'e424b4c6d67f',
+  },
+  lambakjöt: {
+    file: 'bed9e61e0fc8d573.mp3',
+    approved: false,
+    v: '2ce8bc69ba00',
+  },
+  svínakjöt: {
+    file: '47653b02415783c1.mp3',
+    approved: false,
+    v: 'ff9c50c71f2b',
+  },
+  egg: {
+    file: '34707c3f40dfa20c.mp3',
+    approved: false,
+    v: '92cc3a6c886b',
+  },
+  hrísgrjón: {
+    file: '97b72771060d98cc.mp3',
+    approved: false,
+    v: '34131cd4f5fc',
+  },
+  góð: {
+    file: '87dc4d926b07eed7.mp3',
+    approved: false,
+    v: '996f98750564',
+  },
+  vond: {
+    file: 'c3b18a50cec11964.mp3',
+    approved: false,
+    v: 'c3d656fa5c22',
+  },
+  engin: {
+    file: '2e1a21a4c4cbf1c5.mp3',
+    approved: false,
+    v: 'ba00b80853a5',
+  },
+  fersk: {
+    file: '369c627ea9add1c2.mp3',
+    approved: false,
+    v: '47f8baf5eb68',
+  },
+  sterk: {
+    file: '4aaa7f4bddf1bbb8.mp3',
+    approved: false,
+    v: 'd199bdb5d9b1',
+  },
+  mild: {
+    file: '8290c583738717f6.mp3',
+    approved: false,
+    v: '73c0a1578a71',
+  },
+  sæt: {
+    file: '89601ce4151091ae.mp3',
+    approved: false,
+    v: 'cca544eb44b3',
+  },
+  beisk: {
+    file: '1aaf026e03cfbb5f.mp3',
+    approved: false,
+    v: 'a484f879fb5a',
+  },
+  strætó: {
+    file: 'e6214f80ceea9c1d.mp3',
+    approved: false,
+    v: '42864d3b2c1b',
+  },
+  hjúkrunarfræðingur: {
+    file: '45afea5a6585eabc.mp3',
+    approved: false,
+    v: 'a99be57e2f2b',
+  },
+  bílstjóri: {
+    file: '95e526b83a3d8fb5.mp3',
+    approved: false,
+    v: '985870b63d91',
+  },
+  'Þessi manneskja er ___ og er þekkt fyrir ___.': {
+    file: 'b8203a7db0e04b6d.mp3',
+    approved: false,
+    v: '41def4a08dba',
+  },
+  'Þetta er kona sem er há. Hún er ung og með gleraugu. Hún vinnur sem læknir.': {
+    file: 'de99a20614501cb8.mp3',
+    approved: false,
+    v: '16f2d4381dde',
+  },
+  heilsugæsla: {
+    file: '920ad427410542a7.mp3',
+    approved: false,
+    v: '9177d2fc0a22',
+  },
+  moska: {
+    file: '662b28624453c67b.mp3',
+    approved: false,
+    v: '779bda5350a1',
+  },
+  býr: {
+    file: 'ca62ccb8dc0c4cf9.mp3',
+    approved: false,
+    v: '74d8366ac8c4',
+  },
+  'hvílir sig': {
+    file: '4209337432e4fc9d.mp3',
+    approved: false,
+    v: '782b5f785b5e',
+  },
+  'stundar íþróttir': {
+    file: 'ebdc72b78ae49aa5.mp3',
+    approved: false,
+    v: 'd5ed9f0e6173',
+  },
+  'skemmtir sér': {
+    file: '6b5ba29ebbfe9cd2.mp3',
+    approved: false,
+    v: '663168b27e80',
+  },
+  '___ fara þangað oftast ___.': {
+    file: '753624c4d6c033d1.mp3',
+    approved: false,
+    v: 'd9aacb70669a',
+  },
+  kjóll: {
+    file: 'de35fc20bbdb3b65.mp3',
+    approved: false,
+    v: 'a64f9cd4d728',
+  },
+  slæða: {
+    file: 'd62838f45f40e0cf.mp3',
+    approved: false,
+    v: 'b15c3de43501',
+  },
+  'með mynstri': {
+    file: '3a268f51065b3115.mp3',
+    approved: false,
+    v: 'a0afa9510c2a',
+  },
+  hlýtt: {
+    file: '11eff71a31d7fb1f.mp3',
+    approved: false,
+    v: 'aed97db3c6d9',
+  },
+  'Ég skil ekki.': {
+    file: 'a980c5aa0afeb2fe.mp3',
+    approved: false,
+    v: '8fa6008692ec',
+  },
+  sportbíll: {
+    file: '31c87105aa428e3a.mp3',
+    approved: false,
+    v: 'bc0d775b2d8a',
+  },
+  'á lestarstöðinni': {
+    file: 'b2fbb840b7aad6a0.mp3',
+    approved: false,
+    v: '0b19bdbdcd0e',
+  },
+  rófu: {
+    file: '1fe3988dbc596581.mp3',
+    approved: false,
+    v: '06d1163e1e08',
+  },
+  tagl: {
+    file: 'c87f466cc19fd586.mp3',
+    approved: false,
+    v: '0722ef1a5e55',
+  },
+  dindil: {
+    file: '169aca563c0eacef.mp3',
+    approved: false,
+    v: 'd29ef75dee97',
+  },
+  sporð: {
+    file: 'ecf763da2a5e9674.mp3',
+    approved: false,
+    v: '75673194eb62',
+  },
+  rófa: {
+    file: '7f5d939e6e1c941c.mp3',
+    approved: false,
+    v: '9d0b8cbe6416',
+  },
+  dindill: {
+    file: 'bed3072eedc53200.mp3',
+    approved: false,
+    v: '4077c1c694c7',
+  },
+  sporður: {
+    file: '504b8e46799c1efb.mp3',
+    approved: false,
+    v: 'bdda753d4902',
+  },
 };

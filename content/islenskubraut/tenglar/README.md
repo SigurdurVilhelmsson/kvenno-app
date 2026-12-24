@@ -25,6 +25,9 @@ Each entry has these fields:
 **Only approved links show.** Add `?drog` to a card page's address, for example
 `/islenskubraut/spjald/dyr?drog`, to see the drafts as well, each marked "(drög)".
 
+All ten links are approved since 2026-12-24. While the site's drafts are live (`DROG_BIRT`), a new
+link shows before it is approved, as every draft does.
+
     pnpm islenskubraut:build             # regenerate apps/islenskubraut/src/data/tenglar.ts
     pnpm islenskubraut:tenglar           # list the links per level, and which are approved
     pnpm islenskubraut:tenglar --online  # also check that every address still answers

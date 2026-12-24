@@ -242,7 +242,7 @@ function Choices({
   labelledBy: string;
   items: string[];
   /** An approved pictogram per item, where there is one. */
-  pictures?: (number | undefined)[];
+  pictures?: ReturnType<typeof pictureFor>[];
   selected: number | null;
   onSelect: (index: number) => void;
   color: string;

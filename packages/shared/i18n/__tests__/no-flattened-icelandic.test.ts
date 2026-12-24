@@ -125,6 +125,15 @@ const FLATTENED: { wrong: RegExp; right: string }[] = [
   { wrong: /\bsulfat\b/i, right: 'súlfat' },
 ];
 
+/**
+ * Files that hold other languages by design, so a word here is not Icelandic to begin with.
+ * Íslenskubraut's glosses are the students' own languages beside each card word, and Vietnamese
+ * `thuôn dài` (oblong) reads as a flattened `þú` to an ASCII word boundary, as its real word
+ * `thu` (autumn) would to any. The YAML they are generated from is checked on load
+ * (`scripts/islenskubraut/glossur.mjs`), and its Icelandic keys are the cards' own chips.
+ */
+const OTHER_LANGUAGES = ['apps/islenskubraut/src/data/glossur.ts'];
+
 const repoRoot = join(__dirname, '..', '..', '..', '..');
 
 function sourceFiles(dir: string): string[] {
@@ -149,8 +158,9 @@ describe('Icelandic keeps its accents', () => {
     const offences: string[] = [];
     for (const root of SCANNED_ROOTS) {
       for (const file of sourceFiles(join(repoRoot, root))) {
-        const text = readFileSync(file, 'utf8');
         const where = file.slice(repoRoot.length + 1);
+        if (OTHER_LANGUAGES.includes(where.split('\\').join('/'))) continue;
+        const text = readFileSync(file, 'utf8');
         text.split('\n').forEach((line, i) => {
           for (const { wrong, right } of FLATTENED) {
             const hit = line.match(wrong);
@@ -172,6 +182,14 @@ describe('Icelandic keeps its accents', () => {
       "Icelandic words must keep their accents; see this file's header for why a list rather than a rule:\n" +
         offences.join('\n')
     ).toEqual([]);
+  });
+
+  it('skips only files that are there, and that hold another language', () => {
+    // An exemption for a file that has moved would hide nothing and say nothing.
+    for (const file of OTHER_LANGUAGES) {
+      const text = readFileSync(join(repoRoot, file), 'utf8');
+      expect(text, file).toMatch(/dir: 'rtl'/);
+    }
   });
 
   it('catches the defect it was written for', () => {

@@ -35,7 +35,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://nybildetema.oslomet.no/is/#/isl/fatnaður',
       skolinn: 'https://nybildetema.oslomet.no/is/#/isl/skoli',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'leikur-ad-ordum',
@@ -52,7 +52,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://vefir.mms.is/lao_is/',
       skolinn: 'https://vefir.mms.is/lao_is/',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'polsk-ordabok',
@@ -69,7 +69,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://polska.arnastofnun.is/',
       skolinn: 'https://polska.arnastofnun.is/',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'icelandic-online',
@@ -86,7 +86,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://icelandiconline.com/',
       skolinn: 'https://icelandiconline.com/',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'iceflash',
@@ -104,7 +104,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://www.hi.is/sites/default/files/ovr/iceflash_4k_instructions_en.pdf',
       skolinn: 'https://www.hi.is/sites/default/files/ovr/iceflash_4k_instructions_en.pdf',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'malid',
@@ -121,7 +121,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://malid.is/',
       skolinn: 'https://malid.is/',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'islex',
@@ -138,7 +138,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://islex.arnastofnun.is/',
       skolinn: 'https://islex.arnastofnun.is/',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'ordasjodur',
@@ -155,7 +155,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://mms.is/namsefni/adventure-island-english-wordsordasjodur',
       skolinn: 'https://mms.is/namsefni/adventure-island-english-wordsordasjodur',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'hvitar-lygar',
@@ -173,7 +173,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://vefir.mms.is/flettibaekur/namsefni/hvitar_lygar_klb/',
       skolinn: 'https://vefir.mms.is/flettibaekur/namsefni/hvitar_lygar_klb/',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'memm-namsefni',
@@ -191,6 +191,6 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://memm.mms.is/menntun/namsefni/',
       skolinn: 'https://memm.mms.is/menntun/namsefni/',
     },
-    approved: false,
+    approved: true,
   },
 ];

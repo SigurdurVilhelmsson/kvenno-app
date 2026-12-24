@@ -60,6 +60,25 @@ export function WordListButton({ categoryId, level, color }: DownloadButtonProps
 }
 
 /**
+ * "Myndaspjöld", the A1 picture cards to cut out (`myndaspjold-*-A1.pdf`): one card per A1 word
+ * that has an approved picture, the picture above a dotted line and the word. The build renders
+ * the file only once at least half of the category's A1 words have an approved picture
+ * (`sheetHasPictures`), and the card page shows this link by the same rule.
+ */
+export function PictureCardsButton({ categoryId, color }: Omit<DownloadButtonProps, 'level'>) {
+  return (
+    <a
+      href={`${import.meta.env.BASE_URL}spjold/myndaspjold-${categoryId}-A1.pdf`}
+      download
+      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold border-2 text-warm-900 hover:bg-warm-100 transition-colors"
+      style={{ borderColor: color }}
+    >
+      Myndaspjöld (PDF)
+    </a>
+  );
+}
+
+/**
  * "Hvað er þetta?", the level's guessing game (`giskaleikur-*.pdf`): cut-out cards describing
  * things in the card's own answer words, and a question sheet for the student who guesses.
  */

@@ -109,3 +109,19 @@ export interface Category {
   guidingQuestions: GuidingQuestion[];
   builder?: Builder[];
 }
+
+/**
+ * Whether a category's printed A1 sheets (word list, picture cards) carry pictures: once at
+ * least half of the answers on its A1 card have an approved one. With fewer, a picture here and
+ * there reads as an unfinished sheet, so the sheet prints none.
+ */
+export function sheetHasPictures(
+  category: Category,
+  approved: Record<string, unknown> | undefined
+): boolean {
+  const words = new Set(
+    category.guidingQuestions.flatMap((q) => q.answers.find((a) => a.level === 'A1')?.options ?? [])
+  );
+  const pictured = [...words].filter((w) => approved?.[w] !== undefined);
+  return pictured.length > 0 && pictured.length * 2 >= words.size;
+}

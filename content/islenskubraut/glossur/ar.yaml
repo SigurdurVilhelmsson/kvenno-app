@@ -1,0 +1,178 @@
+# Á þínu máli — Arabic beside the A1 chips. See README.md beside this file.
+# Drafted by Claude (machine translation) on 2026-12-24; no speaker has checked a word of it.
+# It shows to students while the drafts are live, under `machineNote`, until a speaker of
+# Arabic has read every word and `approved: true` and `approvedBy` are set
+# (docs/REVIEW-QUEUE.md C18, C57). A2 and B1 chips have no gloss yet.
+name: العربية
+dir: rtl
+approved: false
+approvedBy: null
+machineNote: ترجمة آلية، لم يراجعها أحد بعد
+words:
+  gæludýr: حيوان أليف
+  villt dýr: حيوان بري
+  húsdýr: حيوان مزرعة
+  feldur: فرو
+  fjaðrir: ريش
+  hreistur: حراشف
+  rófa: ذيل (الكلب، القط)
+  hali: ذيل (البقرة، الفأر)
+  mjúkt: ناعم
+  hart: صلب
+  hátt: بصوت عالٍ
+  lágt: بصوت منخفض
+  ekkert: لا شيء
+  flýgur: يطير
+  syndir: يسبح
+  hleypur: يركض
+  börn: أطفال
+  fullorðnir: الكبار
+  heima: في البيت
+  úti: في الخارج
+  á bæ: في مزرعة
+  á morgnana: في الصباح
+  á daginn: في النهار
+  á kvöldin: في المساء
+  alltaf: دائمًا
+  á veturna: في الشتاء
+  á sumrin: في الصيف
+  ávöxtur: فاكهة
+  grænmeti: خضار
+  kjöt: لحم
+  kjúklingur: دجاج
+  egg: بيضة
+  hrísgrjón: أرز
+  drykkur: مشروب
+  rautt: أحمر
+  grænt: أخضر
+  gult: أصفر
+  hvítt: أبيض
+  brúnt: بني
+  appelsínugult: برتقالي
+  sætt: حلو
+  salt: مالح
+  súrt: حامض
+  beiskt: مرّ
+  góð: طيبة
+  vond: كريهة
+  engin: بلا رائحة
+  kringlótt: مستدير
+  ferkantað: مربع
+  ílangt: طويل الشكل
+  flatt: مسطح
+  til að borða: للأكل
+  til að drekka: للشرب
+  allir: الجميع
+  í búð: في متجر
+  á veitingastað: في مطعم
+  í morgunmat: على الفطور
+  í hádegismat: على الغداء
+  í kvöldmat: على العشاء
+  sem millimál: كوجبة خفيفة
+  um helgar: في عطلة نهاية الأسبوع
+  bíll: سيارة
+  rúta: حافلة (بين المدن)
+  strætó: حافلة المدينة
+  hjól: دراجة
+  flugvél: طائرة
+  skip: سفينة
+  stórt: كبير
+  lítið: صغير
+  með hjólum: بعجلات
+  án hjóla: بدون عجلات
+  úr málmi: من المعدن
+  úr plasti: من البلاستيك
+  úr tré: من الخشب
+  til að ferðast: للسفر
+  til að flytja: للنقل
+  til að leika sér: للعب
+  á götunni: في الشارع
+  á sjónum: في البحر
+  í loftinu: في الجو
+  á virkum dögum: في أيام العمل
+  barn: طفلة/طفل
+  fullorðin/fullorðinn: بالغة/بالغ
+  gömul/gamall: مسنّة/مسنّ
+  há/hár: طويلة/طويل
+  lág/lágur: قصيرة/قصير
+  ung/ungur: شابة/شاب
+  vinnur: يعمل
+  lærir: يدرس
+  leikur sér: يلعب
+  í vinnunni: في العمل
+  í skólanum: في المدرسة
+  hús: بيت
+  skóli: مدرسة
+  búð: متجر
+  sundlaug: مسبح
+  úr steini: من الحجر
+  býr: يسكن
+  sefur: ينام
+  verslar: يتسوق
+  borðar: يأكل
+  í bænum: في المدينة
+  úti á landi: في الريف
+  við sjóinn: قرب البحر
+  bolur: تي شيرت
+  peysa: كنزة
+  skyrta: قميص
+  buxur: بنطال
+  pils: تنورة
+  kjóll: فستان
+  jakki: جاكيت
+  úlpa: معطف شتوي
+  sokkar: جوارب
+  skór: أحذية
+  húfa: قبعة صوفية
+  slæða: وشاح الرأس (حجاب)
+  blátt: أزرق
+  svart: أسود
+  bleikt: وردي
+  úr ull: من الصوف
+  úr bómull: من القطن
+  úr leðri: من الجلد
+  til að hlýja sér: للتدفئة
+  til að verja sig: للحماية
+  til að líta vel út: للمظهر الجميل
+  inni: في الداخل
+  bók: كتاب
+  penni: قلم حبر
+  blýantur: قلم رصاص
+  tölva: حاسوب
+  íslenska: اللغة الآيسلندية
+  stærðfræði: الرياضيات
+  enska: اللغة الإنجليزية
+  íþróttir: التربية البدنية
+  lestu: اقرأ
+  skrifaðu: اكتب
+  hlustaðu: استمع
+  svaraðu: أجب
+  lesum: نقرأ
+  skrifum: نكتب
+  hlustum: نستمع
+  tölum: نتكلم
+  reiknum: نحسب
+  kennari: معلّمة/معلّم
+  nemandi: طالبة/طالب
+  vinur: صديقة/صديق
+  túlkur: مترجم شفوي
+  í skólastofunni: في غرفة الصف
+  á bókasafninu: في المكتبة
+  í íþróttasalnum: في الصالة الرياضية
+  í frímínútum: في الاستراحة
+  eftir skóla: بعد المدرسة
+categories:
+  stadir:
+    hátt: مرتفع
+    lágt: منخفض
+  matur:
+    mjúkt: طري
+  manneskja:
+    vinnur: تعمل/يعمل
+    lærir: تدرس/يدرس
+    leikur sér: تلعب/يلعب
+questions:
+  farartaeki:
+    Útlit:
+      hátt: مرتفع
+      lágt: منخفض

@@ -81,7 +81,9 @@ pnpm islenskubraut:yfirferd <files> # Read the review files teachers send back (
 pnpm islenskubraut:spjold # Render the 21 teaching-card PDFs, word lists, guessing games, talk-to-write and
                           #   can-do sheets into apps/islenskubraut/public/spjold/ (runs before the app's dev
                           #   and build; fails on a card that is not 3 pages, a game or can-do sheet that is
-                          #   not 2, or a word list or talk-to-write sheet that is not 1)
+                          #   not 2, or a word list or talk-to-write sheet that is not 1), and A1 picture
+                          #   cards for a category with enough approved pictures (an A1 word list with
+                          #   pictures may be 2 pages)
 pnpm build:lab-reports    # Type-check + build in place (apps/lab-reports/dist, base /lab-reports/)
                           #   — NOT the deployable output; `pnpm build` emits the 2-ar and 3-ar copies
 pnpm type-check           # TypeScript check across all packages, and e2e/ (its own tsconfig)
@@ -228,11 +230,14 @@ dist/
     ├── index.html                     # Íslenskubraut SPA
     ├── assets/
     └── spjold/spjald-*.pdf            # The 21 teaching cards, rendered at build time
-        spjold/ordalisti-*.pdf         # The 21 word lists beside them, one page each
+        spjold/ordalisti-*.pdf         # The 21 word lists beside them, one page each (an A1 list
+                                       #   with pictures: one or two)
+        spjold/myndaspjold-*-A1.pdf    # Picture cards to cut out, for a category whose A1 pictures
+                                       #   are approved (all seven since 2026-12-24)
         spjold/giskaleikur-*.pdf       # The 21 guessing games, two pages each
         spjold/texti-*.pdf             # The 21 talk-to-write sheets, one page each
         spjold/egget-*.pdf             # The 21 can-do sheets: student strips, class checklist
-    └── hljod/*.mp3                    # The 524 recordings, played only once approved
+    └── hljod/*.mp3                    # The 567 recordings, played only once approved
 ```
 
 Plus `server/dist/` — the compiled Express backend, emitted outside `dist/` by `pnpm build`
@@ -690,13 +695,15 @@ games were migrated; the design's Outcome section has the before→after per gam
 
 ### Íslenskubraut content
 
-**The drafts are live, 2026-11-12 (Siggi's call, while the site is not in use).**
+**The drafts are live, and stay live when the site goes into use in January 2027 (Siggi's
+ruling, 2026-12-24; his call of 2026-11-12 was for the time before that).**
 `DROG_BIRT = true` in `apps/islenskubraut/src/birting.ts` shows every draft to everyone, unmarked,
-except a recording heard as `rangt`; `useDrog()` in `src/drog.ts` gives a page `show` and
-`marks`, and `?drog` still marks drafts for a reviewer. Every "only approved" or "only once
+except a recording heard as `rangt`; `useDrog()` in `src/drog.ts` gives a page `show`, `marks`
+and `asked`, and `?drog` still marks drafts for a reviewer. Every "only approved" or "only once
 confirmed" rule below describes the site with the switch off, which the tests hold by mocking
 `../birting`; `drog-live.test.tsx` holds it on. Approval is still recorded only in the YAML and on
-`/islenskubraut/yfirferd`. Turn it off before the site goes into use (`docs/REVIEW-QUEUE.md` A).
+`/islenskubraut/yfirferd`. The teachers read during the term, and the switch goes off once A1 is
+approved (`docs/REVIEW-QUEUE.md` A, C57).
 
 **Edit `content/islenskubraut/*.yaml` only.** Those seven files are the source of truth. Both
 TypeScript copies are generated from them and must never be hand-edited. The editing workflow —
@@ -800,7 +807,11 @@ the parser was written before the host was reachable and threw on it until the f
 run fixed four words and left eight unknown, five after three were removed
 (`docs/REVIEW-QUEUE.md` D2, D3), and **it cannot
 catch a real word in the wrong place**: `mjallar` and `súðar` passed as genitives of `mjöll` and
-`súð` in a list of animal sounds. C7 holds the two open rulings.
+`súð` in a list of animal sounds. **CI runs the check since 2026-12-24** (Siggi's ruling, C57), in
+the lint job after the generated-data check and with no network: a word never looked up fails
+it, so a new word needs `--fetch` and its answer committed, or an entry in `ekki-i-bin.yaml`.
+The same day BÍN knew or a person had accepted every word, 1029 of 1029. C7 holds the one open
+ruling.
 **`ordmyndir.json` is CC BY-SA 4.0, not MIT** (licence supplied 2026-10-09): BÍN's terms forbid
 changing the data and require naming it as from Beygingarlýsing íslensks nútímamáls, owned by
 Stofnun Árna Magnússonar í íslenskum fræðum. The file carries that in `_heimild`/`_leyfi`, and
@@ -817,7 +828,8 @@ never from rules: `pnpm islenskubraut:bin --fetch` also saves each needed word's
 table in `content/islenskubraut/bin/beygingar.json` (same CC BY-SA terms as `ordmyndir.json`),
 and `scripts/islenskubraut/smidur.mjs` reads them. **It never guesses:** a word BÍN reads as two
 words of the needed class (`sætt`: `sær` or `sætur`) must be named under `lemmas`, and a missing
-form is an error. `pnpm islenskubraut:smidur` prints every sentence the tags make, for review.
+form is an error. Two nouns spelled alike are named with their gender, `egg: egg (hk)`
+(2026-12-24). `pnpm islenskubraut:smidur` prints every sentence the tags make, for review.
 **The tables were fetched on 2026-10-11 and `smidur.test.ts` builds every sentence from them**, so
 adding a builder word or tag without running `--fetch` fails CI rather than shipping a gap.
 **The student page is `/islenskubraut/smidur/:flokkur` (`SmidurPage.tsx`, lazy-loaded).**
@@ -836,12 +848,35 @@ builder's words) an English search word, the chosen pictogram `id` and `approved
 shared and `categories` overrides a chip that means something else on one card (`hátt` is loud on
 Dýr, tall on Staðir). `pnpm islenskubraut:myndir --fetch` searches ARASAAC, fills `id` with the
 best match, keeps the rest in `frambod.json`, downloads to `apps/islenskubraut/public/myndir/` and
-writes the review sheet `islenskubraut-myndir-yfirlit.html`; ARASAAC is unreachable from a cloud
-session, so it runs locally. **Only `approved: true` pictures reach students**, through the
-generated `apps/islenskubraut/src/data/myndir.ts`, and every page showing one carries ARASAAC's
-credit. **The build fails** on a chip with no entry, an entry for no chip, or an approved picture
-with no file — adding an A1 chip means adding its entry. Workflow and licence:
-`content/islenskubraut/myndir/README.md`. Open items: `docs/REVIEW-QUEUE.md` C10.
+writes the review sheet `islenskubraut-myndir-yfirlit.html`; ARASAAC answers from a cloud session
+whose environment allows the network. **Only `approved: true` pictures reach students** with the
+draft switch off, through the generated `apps/islenskubraut/src/data/myndir.ts`, and every page
+showing one carries ARASAAC's credit. **The build fails** on a chip with no entry, an entry for no
+chip, or an approved picture with no file — adding an A1 chip means adding its entry. **All 166
+entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, print once approved):
+162 have a picture, 155 of them approved (Siggi went through them the same day; the five he
+marked were replaced and wait for his look, as do `rófa` and `hali`, changed with the tail words
+on Dýr), and four say `none: true`, a person's finding that no
+pictogram shows the word, which `--fetch` leaves alone. **An entry may name `skin` and `hair`**, and
+ARASAAC then draws that person; the file's name carries the choice
+(`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
+generated data is a number or such a name (`MyndSkra`). Manneskja's people are drawn in at least
+three skins, which a test holds, with one that fails on a chosen picture with no file. **The
+printed A1 card carries the approved pictures** on its question page, never an unapproved one,
+with ARASAAC's credit, so such a PDF is CC BY-NC-SA too: `cardPictures` and `PICTURE_SIZES` in
+`server/src/lib/islenskubraut-pdf.tsx` (the largest of five sizes that keeps the card on three
+pages), from the generated `server/src/lib/islenskubraut-myndir.ts`, the app's `myndir.ts` under
+another name. A test holds every A1 card to three pages with every chosen picture. Workflow
+and licence: `content/islenskubraut/myndir/README.md`. Open items: `docs/REVIEW-QUEUE.md` C10.
+
+**A code on the printed card (2026-12-24, Siggi's ruling, C57).** The first two pages of every
+card carry a QR code in the header, beside the loudspeaker of the web's play buttons and with no
+words, since a beginner cannot read an instruction. It opens the card's own page at that level
+(`cardAddress` in `server/src/lib/islenskubraut-pdf.tsx`), where the recordings play. `qrCode`
+draws it as one path from `qrcode-generator`'s grid, and the code reaches into the header's
+padding so that no page's layout moved. The tests read every code back with `jsqr` and hold the
+address to the app's base path, route and `stig` parameter. The question page has none: its
+header is too low for a code that scans well, and a taller one would cost the pictures a size.
 
 **Links out from the card pages, "Fleiri úrræði" (2026-10-16).**
 `content/islenskubraut/tenglar/tenglar.yaml` lists resources elsewhere per level and audience
@@ -850,7 +885,8 @@ Icelandic edition, one theme per card, the Icelandic–Polish dictionary and MEM
 `pnpm islenskubraut:build` validates it into `apps/islenskubraut/src/data/tenglar.ts`.
 `FleiriUrraedi.tsx` shows **only `approved: true` links**, and `?drog` on a card page shows the
 drafts too. `pnpm islenskubraut:tenglar --online` checks every address still answers. It is
-not part of the build, so a site being down does not block a deploy. Open items: C11.
+not part of the build, so a site being down does not block a deploy. **All ten links are
+approved since 2026-12-24** (Siggi, C57); a new link starts `approved: false`. Open items: C11.
 
 **Word lists, "Orðalisti" (2026-10-16).** Beside each card, `pnpm islenskubraut:spjold` renders
 `ordalisti-<flokkur>-<stig>.pdf`. It is one A4 page of the words **new** at that level: the
@@ -863,7 +899,27 @@ after another dropped capitals from the page: the cards printed `fniviður` for 
 word list lost the `s` of `syndir` (`docs/REVIEW-QUEUE.md` D3, fixed 2026-10-16). Each document
 alone was whole, which is why it would not reproduce. Do not call `ReactPDF.renderToStream`
 directly; a test counts the glyphs drawn after a card and fails without the reload.
-No pictures yet; printing ARASAAC's waits on C10. The wording is C12.
+The wording is C12.
+
+**Pictures on the A1 word list, and picture cards, "Myndaspjöld" (2026-12-24, Siggi's ruling,
+C57).** Paper prints approved pictures only, and a sheet with a picture here and there reads as
+unfinished. So `sheetHasPictures` (generated into both `types.ts` copies by `renderTypes()`) says
+a category's A1 sheets print pictures only once **at least half of the answers on its A1 card
+have an approved one**; `sheetPictures` in `server/src/lib/islenskubraut-pdf.tsx` is that rule for
+the renderer. All seven categories pass since Siggi approved the pictures on 2026-12-24 (C10);
+a new category prints neither until its own pictures are approved. The A1 word list prints each
+word's picture before the word, with ARASAAC's credit. A list that would need pictures under 16 pt on
+one page runs onto a second, the back of the same sheet, at 24 pt, so the build allows such a
+list two pages and every other list one. `myndaspjold-<flokkur>-A1.pdf`
+(`createMyndaspjoldDocument`) is a card per A1 word that has a picture, twelve to a page: the
+picture above a dotted line and the word, so the word can be cut off and matched again. The
+build fails unless its pages are the cards divided by twelve, rounded up. The card page links
+"Myndaspjöld (PDF)" at A1 by the same rule and from the approved pictures alone, never from the
+pictures the page shows while the drafts are live (`picture-cards.test.tsx`), since the build has
+made no file otherwise. Tests hold every list to two pages and every card sheet to its pages
+with **every chosen picture**, so approving one never breaks the build. In react-pdf a text placed
+below the page's content area (the credit, the footer) must be `fixed`, or it moves to a page of
+its own. The sheet's title and its one line of instruction were drafted by Claude (C57).
 
 **Guessing game, "Hvað er þetta?" (2026-10-16).** An information-gap game per card and level:
 `giskaleikur-<flokkur>-<stig>.pdf`, two A4 pages, cut-out cards that each name a thing in the card's
@@ -873,7 +929,8 @@ each starts at and its chips per question. `scripts/islenskubraut/giskaleikur.mj
 against its card and resolves each level's game in **that level's words only**. **The build fails**
 on a chip the card does not print, a chip that is the answer, fewer than four things, a thing
 described by fewer than three questions, or two things described identically. The render fails on a
-game that is not two pages. The build generates `server/src/lib/islenskubraut-giskaleikur.ts` (the
+game that is not two pages; one of more than ten things prints its cards three abreast (Dýr has
+twelve since 2026-12-24). The build generates `server/src/lib/islenskubraut-giskaleikur.ts` (the
 resolved games) and `apps/islenskubraut/src/data/giskaleikur.ts` (the `confirmed` flags). The card
 page links "Hvað er þetta? (PDF)" **only once a file says `confirmed: true`**, or under `?drog`. The
 items and the rules text were drafted by Claude (C13). Workflow:
@@ -893,7 +950,7 @@ GreynirCorrect on 2026-10-16, run by hand and not part of the build. The card pa
 `content/islenskubraut/texti/README.md`.
 
 **Recordings, "Hlustaðu" (2026-10-16).** Every word, frame and worked example on the card page has a
-play button once its recording is approved. There are 524 MP3s in `apps/islenskubraut/public/hljod/`,
+play button once its recording is approved. There are 567 MP3s in `apps/islenskubraut/public/hljod/`,
 each named by a hash of its text (`clipName` in `scripts/islenskubraut/hljod.mjs`), so an edited text
 needs a new one. They are **synthesised**: Reykjavík University's Talrómur C voice (CC BY 4.0) with
 ice-g2p for pronunciation, by `scripts/islenskubraut/hljod/talgerving.py`. That is a Python 3.10
@@ -912,7 +969,7 @@ sets its clip back to `false`, and **the build fails while the record is out of 
 `approvals`: a `true` carried in by a merge, across a remake or by hand cannot be told from a real
 one, so only a verdict approves), and on an approved clip with no file. A text with no
 clip simply has no button, so editing a card never needs the Python setup. `hlustun.py` transcribes each clip back with RU's wav2vec2 recogniser to sort the
-review pages; it flags eight of 524 over 20 % (C15). It merges into
+review pages; it flags eleven of 567 over 20 % (C15). It merges into
 `content/islenskubraut/hljod/hlustun.json`, which is committed, since the build turns it into
 `src/data/hlustun.ts` for the listening page, with each clip's audio hash (`clipVersion`); each
 reading carries the hash it heard, and one of other audio is dropped. Tiro's TTS
@@ -952,7 +1009,14 @@ The card page's picker (`Mal.tsx`) offers approved languages only, drafts under 
 remembers the choice in `localStorage`. `pl.yaml` is machine-drafted and glosses every chip at every level (A2 and B1
 since 2026-10-18, when most of them showed the dictionary link alone), with Árnastofnun's
 Icelandic–Polish dictionary linked per word (C18). **A new chip needs a Polish gloss in the same
-change**, or `glossur.test.ts` fails; a draft is enough.
+change**, or `glossur.test.ts` fails; a draft is enough. **Six more languages are machine-drafted
+at A1 since 2026-12-24** (`ar`, `es`, `ur`, `uk`, `ru`, `vi`: the students' first languages, 152
+chips each), and Siggi ruled they show at once while the drafts are live. So **a file with
+glosses that no speaker has approved must carry `machineNote`**, its own words for "machine
+translation, not yet checked", which the page shows under the picker when that language is picked
+(`MalNote`), with `(Vélþýðing sem enginn hefur lesið yfir.)` after it for a teacher. **A new A1
+chip needs a gloss in all six too.** Arabic and Urdu verbs say who acts, so under Manneskja's
+`Hún/Hann ___.` their gloss gives both forms. Who reads each language is C18.
 
 **Skólinn, the seventh category (2026-10-16), and draft categories.** `content/islenskubraut/skolinn.yaml`
 is the language of school: things in the bag, subjects, instructions (`lestu`, `berðu saman`,
@@ -965,13 +1029,16 @@ the key through a spreadsheet round trip. **A category file has no comment heade
 `import.test.ts` renders each byte for byte. Drafted by Claude (C19). **Adding a category now also
 means** entries in `myndir/myndir.yaml` for its A1 chips (the build fails without), and, because tests
 expect one per category, a file each in `giskaleikur/`, `texti/` and `egget/`, glosses in every
-glossary language (`pl.yaml`), and Bildetema's address in `tenglar/tenglar.yaml`.
+glossary language (every chip in `pl.yaml`, the A1 chips in the other six), and Bildetema's address
+in `tenglar/tenglar.yaml`.
 
 **Teachers' review pages (2026-10-16).** `/islenskubraut/yfirferd` (`Yfirferd.tsx`) lists every
 card's items (card, word list, guessing game, talk-to-write, can-do, builder, recordings, links,
 glosses) with each one's state, links that open the drafts as students would see them and as they
 print, and a note box. `/islenskubraut/yfirferd/hljod` (`YfirferdHljod.tsx`) plays every recording
-with `Rétt`/`Rangt`, the recogniser's doubts first. **No server holds a review:** it is kept in the
+with `Rétt`/`Rangt`, the recogniser's doubts first, and lists one card or one level alone
+(`?stig=A1`: the recordings a student first meets at that level, `firstLevel`), since the teachers
+read A1 first (2026-12-24, C57). **No server holds a review:** it is kept in the
 teacher's browser (`src/yfirferd/store.ts`, `localStorage`, read back when another tab writes it
 and never written back: only a change made in that tab is written) until they clear it, though
 Safari on iOS drops it after seven days unvisited, which the page says, and sent,
@@ -1069,7 +1136,9 @@ Leiðbeiningar tab — is placeholder wording drafted by Claude and never review
 colleague until Siggi has rewritten it.** The instructions tell a reviewer how to add, delete and
 reorder rows, so misleading wording produces a workbook the importer then refuses. Tracked in the
 plan's "Unfinished — required before the first real review cycle" section, along with the fact that
-nobody has yet opened an exported workbook in real Excel.
+nobody has yet opened an exported workbook in real Excel. **Siggi ruled on 2026-12-24 that
+the teachers' review goes through the review pages only**, so the workbook stays unfinished
+(`docs/REVIEW-QUEUE.md` C57).
 
 ### Deployment
 

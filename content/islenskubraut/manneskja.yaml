@@ -32,11 +32,14 @@ subCategories:
       - nemandi
       - kennari
       - læknir
+      - hjúkrunarfræðingur
       - lögreglumaður
       - kokkur
+      - bílstjóri
       - listamaður
     startsAt:
       stjórnmálamaður: A2
+      hjúkrunarfræðingur: A2
       listamaður: A2
   - id: s4
     name: Aldur

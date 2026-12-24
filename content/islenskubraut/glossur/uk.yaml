@@ -1,0 +1,172 @@
+# Á þínu máli — Ukrainian beside the A1 chips. See README.md beside this file.
+# Drafted by Claude (machine translation) on 2026-12-24; no speaker has checked a word of it.
+# It shows to students while the drafts are live, under `machineNote`, until a speaker of
+# Ukrainian has read every word and `approved: true` and `approvedBy` are set
+# (docs/REVIEW-QUEUE.md C18, C57). A2 and B1 chips have no gloss yet.
+name: Українська
+dir: ltr
+approved: false
+approvedBy: null
+machineNote: Машинний переклад, ще не перевірений
+words:
+  gæludýr: домашній улюбленець
+  villt dýr: дика тварина
+  húsdýr: свійська тварина
+  feldur: хутро
+  fjaðrir: пір’я
+  hreistur: луска
+  rófa: хвіст (собаки, кота)
+  hali: хвіст (корови, миші)
+  mjúkt: м’яке
+  hart: тверде
+  hátt: голосно
+  lágt: тихо
+  ekkert: нічого
+  flýgur: літає
+  syndir: плаває
+  hleypur: бігає
+  börn: діти
+  fullorðnir: дорослі
+  heima: вдома
+  úti: надворі
+  á bæ: на фермі
+  á morgnana: вранці
+  á daginn: вдень
+  á kvöldin: увечері
+  alltaf: завжди
+  á veturna: взимку
+  á sumrin: влітку
+  ávöxtur: фрукт
+  grænmeti: овочі
+  kjöt: м’ясо
+  kjúklingur: курка
+  egg: яйце
+  hrísgrjón: рис
+  drykkur: напій
+  rautt: червоне
+  grænt: зелене
+  gult: жовте
+  hvítt: біле
+  brúnt: коричневе
+  appelsínugult: помаранчеве
+  sætt: солодке
+  salt: солоне
+  súrt: кисле
+  beiskt: гірке
+  góð: хороший
+  vond: поганий
+  engin: ніякий
+  kringlótt: кругле
+  ferkantað: квадратне
+  ílangt: довгасте
+  flatt: плоске
+  til að borða: щоб їсти
+  til að drekka: щоб пити
+  allir: усі
+  í búð: у магазині
+  á veitingastað: у ресторані
+  í morgunmat: на сніданок
+  í hádegismat: на обід
+  í kvöldmat: на вечерю
+  sem millimál: як перекус
+  um helgar: на вихідних
+  bíll: автомобіль
+  rúta: автобус (міжміський)
+  strætó: міський автобус
+  hjól: велосипед
+  flugvél: літак
+  skip: корабель
+  stórt: велике
+  lítið: маленьке
+  með hjólum: з колесами
+  án hjóla: без коліс
+  úr málmi: з металу
+  úr plasti: з пластику
+  úr tré: з дерева
+  til að ferðast: щоб подорожувати
+  til að flytja: щоб перевозити
+  til að leika sér: щоб гратися
+  á götunni: на вулиці
+  á sjónum: на морі
+  í loftinu: у повітрі
+  á virkum dögum: у будні
+  barn: дитина
+  fullorðin/fullorðinn: доросла/дорослий
+  gömul/gamall: стара/старий
+  há/hár: висока/високий
+  lág/lágur: низька/низький
+  ung/ungur: молода/молодий
+  vinnur: працює
+  lærir: вчиться
+  leikur sér: грається
+  í vinnunni: на роботі
+  í skólanum: у школі
+  hús: будинок
+  skóli: школа
+  búð: магазин
+  sundlaug: басейн
+  úr steini: з каменю
+  býr: живе
+  sefur: спить
+  verslar: робить покупки
+  borðar: їсть
+  í bænum: у місті
+  úti á landi: у селі
+  við sjóinn: біля моря
+  bolur: футболка
+  peysa: светр
+  skyrta: сорочка
+  buxur: штани
+  pils: спідниця
+  kjóll: сукня
+  jakki: куртка
+  úlpa: зимова куртка
+  sokkar: шкарпетки
+  skór: взуття
+  húfa: шапка
+  slæða: хустка
+  blátt: синє
+  svart: чорне
+  bleikt: рожеве
+  úr ull: з вовни
+  úr bómull: з бавовни
+  úr leðri: зі шкіри
+  til að hlýja sér: щоб зігрітися
+  til að verja sig: щоб захиститися
+  til að líta vel út: щоб гарно виглядати
+  inni: всередині
+  bók: книга
+  penni: ручка
+  blýantur: олівець
+  tölva: комп’ютер
+  íslenska: ісландська мова
+  stærðfræði: математика
+  enska: англійська мова
+  íþróttir: фізкультура
+  lestu: читай
+  skrifaðu: пиши
+  hlustaðu: слухай
+  svaraðu: відповідай
+  lesum: читаємо
+  skrifum: пишемо
+  hlustum: слухаємо
+  tölum: розмовляємо
+  reiknum: рахуємо
+  kennari: вчителька/вчитель
+  nemandi: учениця/учень
+  vinur: подруга/друг
+  túlkur: усний перекладач
+  í skólastofunni: у класі
+  á bókasafninu: у бібліотеці
+  í íþróttasalnum: у спортзалі
+  í frímínútum: на перерві
+  eftir skóla: після школи
+categories:
+  stadir:
+    hátt: високе
+    lágt: низьке
+questions:
+  farartaeki:
+    Útlit:
+      hátt: високе
+      lágt: низьке

@@ -8,6 +8,7 @@ import {
   DownloadButton,
   EggetButton,
   GameButton,
+  PictureCardsButton,
   TextiButton,
   WordListButton,
 } from '../components/DownloadButton';
@@ -22,8 +23,9 @@ import { SpurningaSpjald } from '../components/SpurningaSpjald';
 import { getCategoryById } from '../data';
 import { egget } from '../data/egget';
 import { giskaleikur } from '../data/giskaleikur';
+import { myndir } from '../data/myndir';
 import { texti } from '../data/texti';
-import { Category, Level } from '../data/types';
+import { Category, Level, sheetHasPictures } from '../data/types';
 import { useDrog } from '../drog';
 
 type ViewTab = 'spurningaspjald' | 'ordafordi' | 'setningarammar';
@@ -55,7 +57,7 @@ export function SpjaldPage() {
       { replace: true }
     );
   // Drafts show while they are live (`DROG_BIRT`) or under `?drog`; only `?drog` marks them.
-  const { show: drafts, marks } = useDrog();
+  const { show: drafts, marks, asked } = useDrog();
   const [mal, setMal] = useMal(drafts);
   const [activeTab, setActiveTab] = useState<ViewTab>(TABS[0].id);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -163,12 +165,16 @@ export function SpjaldPage() {
         </div>
       </div>
 
-      {/* The card and its word list; the guessing game (C13), the talk-to-write sheet (C14), the
-          can-do sheet (C16) and the sentence builder (C9) once a teacher has confirmed them, or
-          while drafts show */}
+      {/* The card and its word list; the A1 picture cards once the build renders them, which is
+          by the approved pictures alone (`sheetHasPictures`), drafts or no; the guessing game
+          (C13), the talk-to-write sheet (C14), the can-do sheet (C16) and the sentence builder
+          (C9) once a teacher has confirmed them, or while drafts show */}
       <div className="mb-10 flex flex-wrap items-center gap-4">
         <DownloadButton categoryId={category.id} level={level} color={category.color} />
         <WordListButton categoryId={category.id} level={level} color={category.color} />
+        {level === 'A1' && sheetHasPictures(category, myndir[category.id]) && (
+          <PictureCardsButton categoryId={category.id} color={category.color} />
+        )}
         {giskaleikur[category.id] && (giskaleikur[category.id].confirmed || drafts) && (
           <GameButton categoryId={category.id} level={level} color={category.color} />
         )}
@@ -235,8 +241,9 @@ export function SpjaldPage() {
         className="max-w-lg mx-auto"
       >
         {/* Recordings play when approved, every one under ?drog, and while the drafts are live
-            every one not heard as wrong (REVIEW-QUEUE C15). */}
-        <DrogContext.Provider value={marks}>
+            every one not heard as wrong (REVIEW-QUEUE C15). `asked`, not `marks`: with the switch
+            off `marks` is true on every page, and every draft would play for students. */}
+        <DrogContext.Provider value={asked}>
           <MalContext.Provider value={mal}>
             {activeTab === 'spurningaspjald' && (
               <SpurningaSpjald category={category} level={level} />

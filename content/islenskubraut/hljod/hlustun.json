@@ -2618,5 +2618,220 @@
     "heard": "í dag lærðum við um breytingar á loftslagi þær skipta máli vegna þess að þær hafa áhrif á alla hvað finnst þér um það",
     "score": 0,
     "v": "daab0dbe68fa"
+  },
+  "Það heyrist ___ í því.": {
+    "heard": "það heyrist í því",
+    "score": 0.0,
+    "v": "08d3704b064c"
+  },
+  "Það ___.": {
+    "heard": "það",
+    "score": 0.0,
+    "v": "2f4ee69caf41"
+  },
+  "Það er ___ viðkomu.": {
+    "heard": "það er viðkomu",
+    "score": 0.0,
+    "v": "5a20cc486637"
+  },
+  "Það sést oftast ___ vegna þess að ___.": {
+    "heard": "það sést oftast vegna þess að",
+    "score": 0.0,
+    "v": "6961c6d8b2ea"
+  },
+  "kjúklingur": {
+    "heard": "kjúklingur",
+    "score": 0.0,
+    "v": "e424b4c6d67f"
+  },
+  "lambakjöt": {
+    "heard": "lambakjöt",
+    "score": 0.0,
+    "v": "2ce8bc69ba00"
+  },
+  "svínakjöt": {
+    "heard": "svínakjöt",
+    "score": 0.0,
+    "v": "ff9c50c71f2b"
+  },
+  "egg": {
+    "heard": "ek",
+    "score": 0.667,
+    "v": "92cc3a6c886b"
+  },
+  "hrísgrjón": {
+    "heard": "hrísk rjón",
+    "score": 0.222,
+    "v": "34131cd4f5fc"
+  },
+  "góð": {
+    "heard": "góð",
+    "score": 0.0,
+    "v": "996f98750564"
+  },
+  "vond": {
+    "heard": "vond",
+    "score": 0.0,
+    "v": "c3d656fa5c22"
+  },
+  "engin": {
+    "heard": "enginn",
+    "score": 0.0,
+    "v": "ba00b80853a5"
+  },
+  "fersk": {
+    "heard": "fersk",
+    "score": 0.0,
+    "v": "47f8baf5eb68"
+  },
+  "sterk": {
+    "heard": "en sterk",
+    "score": 0.0,
+    "v": "d199bdb5d9b1"
+  },
+  "mild": {
+    "heard": "og mild",
+    "score": 0.0,
+    "v": "73c0a1578a71"
+  },
+  "sæt": {
+    "heard": "sæt",
+    "score": 0.0,
+    "v": "cca544eb44b3"
+  },
+  "beisk": {
+    "heard": "ún beisk",
+    "score": 0.0,
+    "v": "a484f879fb5a"
+  },
+  "strætó": {
+    "heard": "strætó",
+    "score": 0.0,
+    "v": "42864d3b2c1b"
+  },
+  "hjúkrunarfræðingur": {
+    "heard": "hjúkrunarfræðingur",
+    "score": 0.0,
+    "v": "a99be57e2f2b"
+  },
+  "bílstjóri": {
+    "heard": "bílstjóri",
+    "score": 0.0,
+    "v": "985870b63d91"
+  },
+  "Þessi manneskja er ___ og er þekkt fyrir ___.": {
+    "heard": "þessi manneskja er og er þekkt fyrir",
+    "score": 0.0,
+    "v": "41def4a08dba"
+  },
+  "Þetta er kona sem er há. Hún er ung og með gleraugu. Hún vinnur sem læknir.": {
+    "heard": "þetta er kona sem er há hún er ung og með gleraugu hún vinnur sem læknir",
+    "score": 0.0,
+    "v": "16f2d4381dde"
+  },
+  "heilsugæsla": {
+    "heard": "heilsugæsla",
+    "score": 0.0,
+    "v": "9177d2fc0a22"
+  },
+  "moska": {
+    "heard": "moska",
+    "score": 0.0,
+    "v": "779bda5350a1"
+  },
+  "býr": {
+    "heard": "hún býr",
+    "score": 0.0,
+    "v": "74d8366ac8c4"
+  },
+  "hvílir sig": {
+    "heard": "hvílir sig",
+    "score": 0.0,
+    "v": "782b5f785b5e"
+  },
+  "stundar íþróttir": {
+    "heard": "stundar íþróttir",
+    "score": 0.0,
+    "v": "d5ed9f0e6173"
+  },
+  "skemmtir sér": {
+    "heard": "skemmtir sér",
+    "score": 0.0,
+    "v": "663168b27e80"
+  },
+  "___ fara þangað oftast ___.": {
+    "heard": "fara þangað oftast",
+    "score": 0.0,
+    "v": "d9aacb70669a"
+  },
+  "kjóll": {
+    "heard": "kjóll",
+    "score": 0.0,
+    "v": "a64f9cd4d728"
+  },
+  "slæða": {
+    "heard": "ég slæða",
+    "score": 0.0,
+    "v": "b15c3de43501"
+  },
+  "með mynstri": {
+    "heard": "með mynstri",
+    "score": 0.0,
+    "v": "a0afa9510c2a"
+  },
+  "hlýtt": {
+    "heard": "hlýtt",
+    "score": 0.0,
+    "v": "aed97db3c6d9"
+  },
+  "Ég skil ekki.": {
+    "heard": "n ég skil ekki",
+    "score": 0.0,
+    "v": "8fa6008692ec"
+  },
+  "sportbíll": {
+    "heard": "sport bíll",
+    "score": 0.111,
+    "v": "bc0d775b2d8a"
+  },
+  "á lestarstöðinni": {
+    "heard": "á lestarstöðinni",
+    "score": 0.0,
+    "v": "0b19bdbdcd0e"
+  },
+  "rófu": {
+    "heard": "rófu",
+    "score": 0.0,
+    "v": "06d1163e1e08"
+  },
+  "tagl": {
+    "heard": "tall",
+    "score": 0.25,
+    "v": "0722ef1a5e55"
+  },
+  "dindil": {
+    "heard": "dindil",
+    "score": 0.0,
+    "v": "d29ef75dee97"
+  },
+  "sporð": {
+    "heard": "ins porð",
+    "score": 0.2,
+    "v": "75673194eb62"
+  },
+  "rófa": {
+    "heard": "rófa",
+    "score": 0.0,
+    "v": "9d0b8cbe6416"
+  },
+  "dindill": {
+    "heard": "dindíll",
+    "score": 0.143,
+    "v": "4077c1c694c7"
+  },
+  "sporður": {
+    "heard": "er sporður",
+    "score": 0.0,
+    "v": "bdda753d4902"
   }
 }

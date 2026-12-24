@@ -12,14 +12,16 @@ and #67 shipped the mobile pass, the vertical-scroll rollout and the jafna-jofnu
 Sections A and B are checks someone has to do by hand. C is rulings for Siggi. D is work that
 needs no ruling, only time.
 
-**Íslenskubraut's drafts are live (2026-11-12, Siggi's call).** While the site is not in use,
+**Íslenskubraut's drafts are live (Siggi's call, 2026-11-12), and stay live when the site goes
+into use in January 2027 (his ruling, 2026-12-24, C57).**
 `DROG_BIRT` in `apps/islenskubraut/src/birting.ts` shows every draft to everyone: Skólinn on the
 grid, the guessing games, talk-to-write and can-do sheets, the sentence builders, every recording
-not heard as wrong, the links, the Polish glosses and every chosen picture with a file. The site
+not heard as wrong, the links, the machine-drafted glosses in seven languages (each under a note
+in the language that a machine wrote it) and every chosen picture with a file. The site
 does not mark them; `?drog` still does. **Nothing below is approved by this.** What a teacher has
 approved is still the YAML flags (`approved`, `confirmed`, `draft`, `hljod.yaml`) and the review
-page's states, and the C items stay open. **Set `DROG_BIRT` to `false` before the site goes into
-use** (below, in A).
+page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 is approved**
+(below, in A).
 
 ---
 
@@ -84,8 +86,11 @@ use** (below, in A).
     download that never reaches the backend points at the live nginx config: check it has the
     `/api/` location from `server/nginx-site.conf`, which `deploy.sh` does not install.
 
-- [ ] **Before Íslenskubraut goes into use, set `DROG_BIRT` to `false`** in
-      `apps/islenskubraut/src/birting.ts`, so students see approved content only again (2026-11-12).
+- [ ] **Once Íslenskubraut's A1 is approved, set `DROG_BIRT` to `false`** in
+      `apps/islenskubraut/src/birting.ts`, so students see approved content only again. Until
+      2026-12-24 this said "before the site goes into use"; Siggi ruled that day that every draft
+      stays visible when term starts in January 2027, while the teachers read (C57). With the
+      switch off, A2 and B1 show only what is approved by then too.
 
 ## B. Device and accessibility checks (never run)
 
@@ -383,11 +388,11 @@ changes how the game teaches or looks rather than correcting a defect.
 
 `pnpm islenskubraut:bin` checks every word in `content/islenskubraut/*.yaml` against
 BÍN-kjarninn. The first live run was 2026-10-09 (D2): 522 words, 514 known, 8 left for a
-person, now 5 (D3). These two need a ruling.
+person, now 5 (D3), and none since 2026-12-24 (C57). One ruling is still open.
 
-- [ ] **Gate CI on it?** The check is offline once `content/islenskubraut/bin/ordmyndir.json`
-      is committed, so CI could run it. The cost is that every new word needs a fetch, or an
-      entry in `bin/ekki-i-bin.yaml`, before its PR goes green.
+- [x] **CI runs it** (Siggi, 2026-12-24, C57): a step in the lint job, offline, from the answers
+      committed in `content/islenskubraut/bin/`. Every new word needs a fetch, or an entry in
+      `bin/ekki-i-bin.yaml`, before its PR goes green.
 - [ ] **Show gender and the needed form on the cards.** The original ask: a frame like
       `Það hefur ___.` needs `feld`, `hala`, `gogg`, while the chips say `feldur`, `hali`,
       `goggur`. BÍN supplies the gender and the forms; it cannot say which case each frame's
@@ -446,11 +451,13 @@ after `hefur`: `feldur` → `feld`).
     appearance or taste answers; the rest as written.
   - `manneskja`: the student picks `hún` or `hann`, since a person's pronoun follows the person,
     not the noun (`kennari` can be `hún`). `Þetta er ___.` takes the job as written.
-- [ ] **Should the builder change the card's `Það` at all?** The cards print `Það er ___.` and
+- [x] **Should the builder change the card's `Það` at all?** The cards print `Það er ___.` and
       `Maður notar það ___.`; for a masculine or feminine subject the builder writes `Hann er
 stór.` and `Maður notar hann …`. That is correct Icelandic, but it means an A1 learner meets
       the gendered pronouns here before C8's A1.2 step would teach them. The other choice is to
-      keep `Það` and agree only the adjective, which is wrong for a gendered noun (`Það er stór`).
+      keep `Það` and agree only the adjective, which is wrong for a gendered noun (`Það er stór`). **Ruled
+      2026-12-24 (Siggi, C57): it does.** `Hann` and `hún` stay, and the page says why each word
+      changed.
 - [ ] **Two readings chosen by Claude.** BÍN reads `hali` as three words (`hal`, `hali`,
       `halur`) and `sætt` as two (`sær`, `sætur`); the builder refuses to guess, so the YAML
       names `hali` and `sætur` under `lemmas`. Confirm both.
@@ -490,15 +497,42 @@ ARASAAC was chosen on 2026-10-11 (CC BY-NC-SA 4.0), and the website's A1 chips f
 student sees at A1 has an entry in `content/islenskubraut/myndir/myndir.yaml` with an English
 search word Claude drafted; the workflow is `content/islenskubraut/myndir/README.md`.
 
-- [ ] **Fetch the pictures.** Run `pnpm islenskubraut:myndir --fetch` on a machine that can reach
-      ARASAAC (this session cannot). It chooses the best match for each chip and downloads it.
-- [ ] **Approve each pairing.** Open `islenskubraut-myndir-yfirlit.html`, check every picture
-      against its word, swap in a better number where one is shown, and set `approved: true`.
-      Nothing is shown to students before that. Abstract chips need the closest look:
-      `til að gæta`, `til að klappa`, `ekkert` (no smell), `án hjóla`, `til að líta vel út`, `gróft`.
-- [ ] **The licence on the cards.** The cards that carry ARASAAC pictures become CC BY-NC-SA:
-      free for the school, not for sale, shared on the same terms. Confirm that is acceptable for
-      the printed cards before the PDF PR adds the pictures there.
+- [x] **Fetch the pictures.** Done 2026-12-24 (PR 279), on Siggi's ruling the same day (C57):
+      fetch, show, print once approved. 161 of the 165 A1 words have a picture; 14 were approved
+      in November.
+- [x] **Approve each pairing (Siggi).** Done 2026-12-24 (PR 279): Siggi went through a review
+      sheet of all 165 words beside their pictures, after Claude's first pass, and marked five.
+      The other 142 were set `approved: true`, 156 of 161 (155 of 162 since `rófa` took
+      `hali`'s picture the same day, C57), so every category passes
+      the half rule, and the printed A1 cards, the A1 word lists and the picture cards print
+      them.
+- [ ] **The five he marked have a new picture that he has not seen.** `rautt`, `grænt`, `hvítt`
+      and `blátt` showed a splash of paint; he asked for red roses, green grass, snow and blue
+      water, and they now show a rose (3151), grass (3113), a snowball (24891) and a wave
+      (4706). `úti` showed a ball beside a square, and he asked for a house in place of the
+      square; ARASAAC has no such picture, so it shows two people walking outside under the sun
+      (38286). The five show on the site and print as bare words until he approves them.
+      `svart` is still a splash of black paint and `inni` a ball inside a square; he left both
+      unmarked.
+- [ ] **Four words have no picture:** `flatt`, `mjög stórt`, `engin` and `án hjóla`. Nothing
+      ARASAAC has shows them; each entry says `none: true`. Say if a picture should be drawn for
+      one, or the word left as text.
+- [ ] **Twelve people are drawn with a chosen skin and hair,** so that Manneskja's people do not
+      all look alike to students from many countries: `barn`, `fullorðin/fullorðinn`,
+      `gömul/gamall`, `nemandi`, `kennari`, `læknir`, `kokkur`, `bílstjóri`, `listamaður`,
+      `íþróttamaður`, `stjórnmálamaður`, and `börn` on Staðir. Claude chose who is drawn how.
+      ARASAAC's stick figures (`há/hár`, `lág/lágur`, `ung/ungur`) have no skin to choose.
+      `slæða` shows a hijab, the one headscarf ARASAAC has, and `lögreglumaður` a police officer
+      (with the note on that word in C57).
+- [x] **The licence on the cards (ruled 2026-12-24, C57):** approved pictures go on the printed
+      cards, which then carry CC BY-NC-SA and ARASAAC's credit: free for the school, not for
+      sale, shared on the same terms. **Built 2026-12-24 (PR 279):** the A1 card's question page
+      prints each approved picture above its word (beside it in a coloured box), as large as
+      the card's three pages allow, with the credit above the footer. Since the pairings above
+      were approved the same day, a card prints every picture but the five that wait for a look.
+- [x] **Pictures on the word lists** (ruled and built 2026-12-24, C57): the A1 list prints each
+      word's approved picture before the word, once at least half of the category's A1 words
+      have one, and a long list then takes two pages. Picture cards to cut out came with it.
 - [ ] **The credit's Icelandic**, drafted by Claude from ARASAAC's English wording: `Myndtáknin
 eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC (https://arasaac.org),
 sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` Also the review sheet's few lines.
@@ -511,14 +545,18 @@ Orðasjóður and Hvítar lygar, and MEMM's materials list. They are in
 `content/islenskubraut/tenglar/tenglar.yaml`. Every address answered on 2026-10-16. Claude drafted
 the names and descriptions.
 
-- [ ] **Open each link with `?drog` on a card page** (e.g. `/islenskubraut/spjald/dyr?drog`), and
-      set `approved: true` on the ones to keep. Nothing shows without `?drog` until then. Points to
-      look at:
+- [x] **Bildetema is approved** (Siggi, 2026-12-24, with the ruling on the students' languages,
+      C57): it has all six of the languages he named among its thirty, with pictures and sound.
+- [x] **The other nine are approved** (Siggi, 2026-12-24, C57), from a list of their names,
+      levels and audiences, all ten addresses having answered that day. Three things about them
+      that the list did not hide and that stay true:
   - **Staðir.** Bildetema has no theme for places in town, so Staðir links to
     "Hús og heimili" (house types and rooms).
   - **IceFlash 4K.** Its hi.is project pages now return 404, so it links to HÍ's English set-up
     PDF.
   - **Orðasjóður and Hvítar lygar.** Both are listed for teachers, not students.
+- [ ] **The names and descriptions on the panel** were drafted by Claude and approved as a list;
+      a teacher reading the card page may still want one worded differently.
 - [ ] **The panel's own Icelandic**: `Fleiri úrræði`, `Fyrir nemendur`, `Fyrir kennara`, and the
       draft note.
 - [ ] **Run `pnpm islenskubraut:tenglar --online` once a term**, from a machine that can reach the
@@ -529,8 +567,9 @@ the names and descriptions.
 One printable page per card and level: the words new at that level, a line for the student's own
 language, and four review boxes. A2 and B1 list only the answers the level below does not print.
 
-- [ ] **Read one list per category** from a card page's "Orðalisti (PDF)" link. Is "new at this
-      level" the right choice, or should A2 and B1 repeat the level below?
+- [x] **"New at this level" stands** (Siggi, 2026-12-24, C57): at A2 and B1 a list prints only
+      the words the level below does not, about 30 rather than 90.
+- [ ] **Read one list per category** from a card page's "Orðalisti (PDF)" link.
 - [ ] **The Icelandic, drafted by Claude:**
   - the title `Orðalisti`
   - the column headings `Orð` and `Á mínu tungumáli`
@@ -538,8 +577,8 @@ language, and four review boxes. A2 and B1 list only the answers the level below
   - the instruction `Orðin á spjaldinu.` / `Ný orð á spjaldinu á stigi A2.` `Skrifaðu hvert orð á
 þínu tungumáli. Rifjaðu orðin upp eftir 1, 3, 7 og 14 daga og merktu við í hvert sinn.`
   - the button `Orðalisti (PDF)`
-- [ ] **The A1 pictograms go on the lists** once C10 has approved them and settled the licence for
-      print, as for the printed cards.
+- [x] **The A1 pictograms go on the lists** (built 2026-12-24, C57), once at least half of a
+      category's A1 words have an approved picture (C10). A list with pictures may be two pages.
 
 ### C13. Guessing game, "Hvað er þetta?" (2026-10-16)
 
@@ -590,7 +629,7 @@ rammanum.`
 
 ### C15. Recordings on the cards, "Hlustaðu" (2026-10-16)
 
-A play button beside every word, frame and worked example on the card page: 524 recordings,
+A play button beside every word, frame and worked example on the card page: 567 recordings,
 synthesised with Reykjavík University's Talrómur C voice (CC BY 4.0). **None plays for students
 until a teacher approves it on the listening page** and `pnpm islenskubraut:yfirferd --apply`
 writes it `true` in `content/islenskubraut/hljod/hljod.yaml`; the build refuses a `true` written by
@@ -603,17 +642,23 @@ hand. Add `?drog` to a card page to hear them. Workflow: `content/islenskubraut/
       value all the verdicts there give it: `true` heard as right and never wrong, `rangt` the
       other way, `false` heard both ways. A recording made again goes back to `false`, and a
       ruling (`--urskurdur "Nafn"`, kept in the record) settles one heard both ways
-      (`content/islenskubraut/hljod/README.md`). The page puts first the eight that a speech recogniser
+      (`content/islenskubraut/hljod/README.md`). The page puts first the ten that a speech recogniser
       heard as something else, over 20 %: `les`, `gogg`, `goggur`, `úr ull`, `reglustika`, `feld`,
-      `húfa`, `oddhvasst`. The research estimated 3–5 hours for all of them, so the work can be
+      `húfa`, `oddhvasst`, and of those made on 2026-12-24 `egg` (heard `ek`) and `hrísgrjón`
+      (heard `hrísk rjón`). The research estimated 3–5 hours for all of them, so the work can be
       split by card.
-- [ ] **Is a synthetic voice acceptable for the cards at all?** If not, the same files can be
+- [x] **Is a synthetic voice acceptable for the cards at all?** If not, the same files can be
       recorded by a person under the same names. Each one then goes back to `false` until it has
-      been heard again, so nothing a person recorded plays to students unheard.
-- [ ] **Record `hlýtt`** (2026-10-18), the one text on the cards without a clip. The clothes card
+      been heard again, so nothing a person recorded plays to students unheard. **Ruled
+      2026-12-24 (Siggi, C57): it stays, and the teachers listen.** A person records over a clip
+      heard as wrong.
+- [x] **Record `hlýtt`** (2026-10-18), the one text on the cards without a clip. The clothes card
       said `heitt` to the touch until a teacher's correction: `heitt` is for food, `hlýtt` for
       clothes. It has no play button until `pnpm islenskubraut:hljod --jobs` and
-      `talgerving.py` have made one, on a machine with the Talrómur setup.
+      `talgerving.py` have made one, on a machine with the Talrómur setup. **Made 2026-12-24
+      (PR 279)** with the 33 other texts that had none, in a cloud session: every one of the 534
+      texts on the cards then had a recording (541 since the tail words on Dýr the same day), and
+      none has been heard by a person.
 - [ ] **The QR codes on the printed cards** wait until some recordings are approved.
 - [ ] **The Icelandic, drafted by Claude:** the button label `Hlusta: <texti>` (read by screen
       readers) and the credit line `Upptökur: <rödd>.`. The listening page's own text is C20's.
@@ -636,9 +681,9 @@ says `confirmed: true`; add `?drog` to see the link anyway.
   - `Hlustaðu á nemanda tala um spjaldið og skrifaðu H (með hjálp) eða S (sjálf/ur) í reitinn.
 Listinn er til að fylgjast með framförum, ekki til einkunnar.`
   - the button `Ég get… (PDF)`
-- [ ] **Label every card "A1 · 1. stig" and so on**, matching MMS's framework, as the research
-      proposes? Not done: it changes the printed cards, and it belongs with C8's question of how
-      the levels are named.
+- [x] **Label every card "A1 · 1. stig" and so on**, matching MMS's framework, as the research
+      proposes? **Ruled 2026-12-24 (Siggi, C57): no.** The levels stay A1, A2 and B1 with no
+      `stig` label.
 - [ ] **Set `confirmed: true`** in each category's file once it is right.
 
 ### C17. Visible grammar on the sentence builder (2026-10-16)
@@ -675,8 +720,9 @@ parts, all read off the builder's tags and BÍN's tables:
 
 A picker on the card page puts a student's own language beside each word on the question card,
 with a link to look the word up. One file per language in `content/islenskubraut/glossur/`. **Only
-an approved language is offered**; `?drog` shows drafts. Workflow:
-`content/islenskubraut/glossur/README.md`.
+an approved language is offered** once the drafts are no longer live; `?drog` shows drafts, and
+while the drafts are live every language shows, an unread one under a note in its own words that a
+machine wrote it (C57, 2026-12-24). Workflow: `content/islenskubraut/glossur/README.md`.
 
 - [ ] **Polish: glosses, the dictionary, or both?** `pl.yaml` glosses every chip at every level,
       **drafted by machine translation (Claude)**: the 103 A1 chips first, then on 2026-10-18 the
@@ -692,13 +738,30 @@ an approved language is offered**; `?drog` shows drafts. Workflow:
   - `námsráðgjafi` → `pedagog szkolny`, the dictionary's `doradca zawodowy i edukacyjny` being too
     long for a chip; `listir` → `sztuka`; `félagsfræði` → `socjologia`; `úlpa` → `kurtka zimowa`,
     since `jakki` is `kurtka`; `í hádeginu` → `w przerwie obiadowej`.
-  - `sportvagn` → `samochód sportowy`, which waits on the word itself (D3: `sportbíll` or `sporvagn`).
+  - `sportbíll` → `samochód sportowy` (the word was `sportvagn` until 2026-12-24, C57), and
+    `á lestarstöðinni` → `na dworcu kolejowym`, drafted the same day.
   - **With a Polish speaker:** they read the glosses, then set `approved: true` and `approvedBy`.
   - **Without one:** delete `words` and `categories` and approve the dictionary link alone. Its
     entries are written by Árnastofnun's editors.
-- [ ] **Which other languages, and who checks them?** The research's cost is 1–2 hours of a
-      speaker's time per language for the A1 chips. Arabic and Farsi are written right to left,
-      which the page already handles.
+- [x] **Which other languages?** Answered 2026-12-24 (C57): the group's first languages are
+      Arabic, Spanish, Urdu, Ukrainian, Russian, Vietnamese and others. The six are drafted at A1
+      (`ar`, `es`, `ur`, `uk`, `ru`, `vi`), 152 chips each. Arabic and Urdu are written right to
+      left, which the page handles, and their glosses are set a little larger.
+- [ ] **Who checks each language?** Nobody on the project reads most of them. The research's cost
+      is 1–2 hours of a speaker's time per language for the A1 chips: a teacher, an older student
+      or an interpreter. They read the file, then `approved: true` and `approvedBy` are set and
+      the machine's note goes. Calls a speaker should look at first:
+  - **Arabic and Urdu verbs say who acts.** Under Manneskja's `Hún/Hann ___.` the gloss gives
+    both forms, in the card's order (`تعمل/يعمل`); elsewhere the masculine alone.
+  - **One Spanish for several countries:** `carro (coche)`, `computadora`, `suéter`, `rosado`,
+    `calcetines (medias)`.
+  - **Smell follows the Polish file's habit**, an adjective agreeing with the word for smell
+    (`хороший`, `طيبة`); Vietnamese says `thơm`, `hôi`.
+  - `slæða` is `وشاح الرأس (حجاب)`, `سر کا اسکارف (حجاب)`, `хустка`, `платок`, `khăn trùm đầu`,
+    `pañuelo (para la cabeza)`; `húsdýr` is a farm animal, `gæludýr` a pet.
+  - A2 and B1 chips have no gloss in the six yet, so a chip there shows nothing under it.
+- [ ] **The note's Icelandic half, drafted by Claude:** after the language's own words the page
+      says `(Vélþýðing sem enginn hefur lesið yfir.)`, for a teacher who cannot read them.
 - [ ] **The Icelandic, drafted by Claude:** the picker's label `Á þínu máli`, its first option
       `Bara íslenska`, and the link name `Orðabók: <orð>` that screen readers say.
 
@@ -721,14 +784,16 @@ are drafts too, under C13–C18.
 
 - [ ] **Read the card at all three levels.** Are these the right things, places and subjects for
       Kvennaskólinn? Is the list of instructions the one teachers actually use?
-- [ ] **Námsorð:** keep the top twelve by frequency, or pick twelve from LÍNO-2 by hand? Words
-      like `meðferð` and `heimild` are frequent across subjects but not obvious at B1. The
-      research suggested 30–50; twelve fit the printed card.
-- [ ] **BÍN does not know** `námsorð`, `verkefnablað` and `LÍNO` (in the B1 teacher note).
+- [x] **Námsorð stay the top twelve by frequency** (Siggi, 2026-12-24, C57), until a teacher
+      reading the card picks others by hand. Words like `meðferð` and `heimild` are frequent
+      across subjects but not obvious at B1, which is the teachers' to judge with the rest of
+      the card. The research suggested 30–50; twelve fit the printed card.
+- [x] **BÍN does not know** `námsorð`, `verkefnablað` and `LÍNO` (in the B1 teacher note).
       `verkefnablað` (a headword in Íslensk nútímamálsorðabók) and `LÍNO` (the list's name) were
       accepted in `content/islenskubraut/bin/ekki-i-bin.yaml` on 2026-10-16. `námsorð` is in no
       dictionary on Málið.is, nor is `námsorðaforði`; it is LÍNO's own word, so keep it or name
-      it otherwise (`orð sem eru notuð í öllum fögum`?).
+      it otherwise (`orð sem eru notuð í öllum fögum`?). **Siggi accepted `námsorð` on
+      2026-12-24 (C57)**, so this item is closed but for a teacher's reading of the card.
 - [ ] **When it is right,** delete `draft: true` from `skolinn.yaml`, and the card joins the grid.
 
 ### C20. The teachers' review pages (2026-10-16)
@@ -1148,6 +1213,181 @@ snertingu.`).
       person does, where and when; a teacher may want more job verbs (`keppir`, `æfir`).
 - [ ] **Dýr's `Hvað gerir það?` has only three verbs at every level.** More (`klifrar`, `hoppar`,
       `skríður`) would need a teacher's level and a BÍN fetch.
+
+### C57. Íslenskubraut read for its students, and everyday words drafted in (2026-12-24)
+
+Siggi asked for a review of Íslenskubraut's open questions, and said who the site is for:
+teenagers learning Icelandic as a second or third language, refugees and immigrants from many
+cultures. Their first languages are Arabic, Spanish, Urdu, Ukrainian, Russian, Vietnamese and
+others. The teachers in Íslenskubraut read and approve the Icelandic, with Siggi's help, and the
+site goes into use in January 2027. Read for that group, the cards asked nothing about a student's
+family, home country or journey, and named no holiday; what was missing was everyday words. Siggi
+ruled that they be drafted in, the teacher setting each word's level. Claude chose every level
+below.
+
+- [ ] **Levels of the new words (teacher's approval needed).** Farartæki: `strætó` at A1, beside
+      `rúta`. Klæðnaður: `kjóll` and `slæða` at A1. Staðir: `heilsugæsla` and `moska` at A2,
+      beside `sjúkrahús` and `kirkja`. Matur: `kjúklingur`, `egg` and `hrísgrjón` at A1,
+      `lambakjöt` at A2, and `svínakjöt` at A1 on the Orðaforði page (a word to recognise in the
+      canteen) but A2 on the question card. Manneskja's Orðaforði: `bílstjóri` at A1,
+      `hjúkrunarfræðingur` at A2. Skólinn: `túlkur` moved from B1 to A1, and the frame
+      `Ég skil ekki.` added at A1 (the A2 frame `Ég skil ekki ___. Getur þú hjálpað mér?` stays).
+- [x] **Each animal's own word for its tail (Siggi, 2026-12-24):** "dogs and cats have `rófa`,
+      horses have `tagl`, cows have `hali` and sheep have `dindill`." The Dýr card said `hali`
+      of every animal. The card's Útlit now offers `rófa` and `hali` at A1 and adds `tagl`,
+      `dindill` and `sporður` at A2; the guessing game gives each animal its own word; the A1
+      text's dog has `feld og rófu`; and the seven new texts have a recording.
+- [ ] **Drafted by Claude around that note, for the teachers:** the levels above; `sporður` for
+      the cod, in the game and in the A2 text (`hreistur og sporð`), which Siggi did not name;
+      `rófa` for `refur`, where `skott` is as common; and `hali` kept for `ljón`, `fíll` and
+      `úlfaldi`. The glosses say whose tail each word is (`cola (de perro, gato)`), since most
+      of the students' languages have one word for all of them.
+- [ ] **Two pictures to look at with them:** `rófa` took the picture `hali` had, an arrow at a
+      dog's tail, and `hali` shows an arrow at a dinosaur's long tail, since ARASAAC has no
+      cow's (C10). Both print as bare words until approved.
+- [ ] **Dýr's guessing game has four animals from outside Iceland:** `ljón`, `fíll`, `úlfaldi`
+      and `slanga`, each described in the card's own chips. `úlfaldi` is a `húsdýr`, and at A1 it
+      differs from `hestur` only in where it is found and how it feels. Read the twelve
+      descriptions. The cards now print three abreast.
+- [ ] **The sentence builder has six new subjects** (`strætó`, `kjóll`, `slæða`, `kjúklingur`,
+      `egg`, `hrísgrjón`) and two new jobs. `hrísgrjón` is a plural, so the builder writes
+      `Þetta eru hrísgrjón.` and `Þau eru sölt.` Read them in `pnpm islenskubraut:smidur`, with C9.
+- [x] **Nine new A1 chips had a picture search word only** (with C10). Fetched and approved
+      with the rest on 2026-12-24. `slæða` shows a hijab, the one picture of a headscarf ARASAAC
+      has; `strætó` shows a city bus.
+- [x] **Thirteen new texts have no recording**, so no play button (with C15). Made 2026-12-24.
+- [ ] **Ten Polish glosses were machine-drafted** for the new chips (with C18).
+- [x] **The card page played every recording once `DROG_BIRT` was off** (found and fixed
+      2026-12-24). `SpjaldPage` handed its recordings `marks`, which is true on every page with
+      the switch off, so a recording no teacher had heard, and one heard as wrong, both played for
+      students. It hands them `?drog` alone now, and `card-recordings.test.tsx` holds it. The
+      switch has been on since November, so no student met it.
+- [x] **What students see when term starts in January (ruled 2026-12-24): everything stays
+      visible.** All drafts stay on the site unmarked, as since November. The teachers read
+      during the term, and the switch goes off once A1 is approved (A). The other choices were
+      to hold back what a student uses alone (recordings, the sentence builder, the glosses) or
+      to show only what is approved.
+- [ ] **The review page's opening sentence was reworded for that ruling**, since it said the
+      drafts show while the site is not in use. It now opens "Á meðan yfirferðin stendur yfir
+      birtist allt efnið á síðunni, drögin líka, nema upptökur sem merktar hafa verið rangar."
+      Drafted by Claude. A draft card's heading there says `(drög)` now; `(drög, ekki á forsíðu)`
+      had been untrue since November, the card being on the home page.
+- [x] **What the teachers read first (ruled 2026-12-24): A1, starting with what students use
+      alone.** Round one is A1 of every card: its recordings and builder sentences first, then
+      levels, wording and sheets. A2 and B1 follow, and the switch goes off after round one (A).
+      The listening page lists one level alone for it (`?stig=A1`, the recordings a student
+      first meets at A1; a text heard at A1 is not listed again at A2). That was 241 recordings
+      when ruled and is 258 since every text got a clip the same day; A2 adds 163 and B1 120.
+- [ ] **New Icelandic on the review pages for that ruling, drafted by Claude.** On the review
+      page: "Fyrsta umferð er stig A1 á öllum spjöldum. Byrjaðu á því sem nemendur nota á eigin
+      spýtur: upptökunum á A1 og setningasmiðunum. Farðu síðan yfir stigin, orðalagið og blöðin á
+      A1. A2 og B1 koma á eftir." On the listening page: the filter `Stig` with `Öll stig`, `A1`,
+      `Nýtt á A2` and `Nýtt á B1`, and a sentence that had said no recording plays before it is
+      approved, untrue since November: "Á meðan yfirferðin stendur yfir heyrast þær allar á
+      spjöldunum, nema þær sem hafa verið merktar rangar."
+- [x] **How the review reaches the teachers (ruled 2026-12-24): the review pages only.** They use
+      the review page and the listening page, set to A1 for round one. The spreadsheet's wording
+      stays unfinished (`PLACEHOLDER ICELANDIC` in `export-xlsx.mjs`), so no export goes to a
+      teacher.
+- [ ] **Siggi reads the review pages' own Icelandic before a teacher opens them.** All of it is in
+      the Claude Doc "Íslenskubraut review pages: the Icelandic to read" (sent 2026-12-24, 81 rows:
+      the review page, the listening page, the sending panel, the copied text, the builder list and
+      the draft notes). He corrects a row there; a row left unchanged counts as read.
+- [ ] **The builder list (`/islenskubraut/smidur`) said drafts are held back,** untrue since
+      November. While the drafts are live it now says "Á meðan yfirferðin stendur yfir sjá nemendur
+      alla setningasmiðina á spjöldunum, drögin líka." and gives a builder's state as `staðfest`
+      or `drög`. Drafted by Claude; rows D02 and D04 of the document above.
+- [x] **Students' first languages (ruled 2026-12-24): glosses now, marked machine-made.** The
+      Bildetema link is approved, and A1 glosses are machine-drafted in Arabic, Spanish, Urdu,
+      Ukrainian, Russian and Vietnamese, the languages Siggi named for the group. They show at
+      once, each marked in its own language as machine translation until a speaker has read it,
+      and Polish gets the same mark. The other choices were to show a language only once read, or
+      links only. Built the same day: six files of 151 A1 chips each in
+      `content/islenskubraut/glossur/`, and a key `machineNote` that a file with glosses must
+      carry until a speaker approves it, shown under the picker when that language is picked.
+      What a speaker should look at first, and the note's Icelandic half, are in C18.
+- [x] **A1 pictures (ruled 2026-12-24): fetch, show, print once approved.** The other 151 are
+      fetched from ARASAAC, Claude checks each beside its word, and they show on the site at once.
+      Siggi approves them on a review sheet, and approved ones also go on the printed cards, which
+      then carry ARASAAC's licence (CC BY-NC-SA) and credit. Fetched and checked the same day
+      (C10 has what was found), and the A1 cards print the approved ones since the same day.
+- [x] **The voice (ruled 2026-12-24): the synthetic voice stays, and the teachers listen.** The
+      500 clips stay, A1's 241 are heard first, and a person records over any clip heard as wrong.
+      The other choices were a person recording all of it, or no sound. The 34 texts without a
+      clip got one the same day, made with the same voice in a cloud session (C15), so every
+      text on the cards has a play button. The recogniser doubts two of the 34, `egg` and
+      `hrísgrjón`.
+- [x] **Four spots that may land badly with some students (ruled 2026-12-24): leave them, and
+      ask the teachers.** Nothing changes now. The other choices were to change the dog text
+      alone, or to leave them without a note.
+- [ ] **The four notes, for the teachers, who know the group.** None is wrong Icelandic, and the
+      students need each word. Manneskja asks whether a person is `á lífi` or `látin/látinn`
+      (it is there for famous people). Manneskja has `lögreglumaður` as an A1 job, and it is in
+      the guessing game; some students have reason to fear police. Farartæki's B1 text ends with
+      a helicopter that saves people `á hálendinu og á sjónum`. Dýr's A1 text, the first a
+      beginner reads, is about a dog that lives at home, and in some homes a dog does not.
+- [x] **Levels (ruled 2026-12-24): A1, A2 and B1 stay, without steps or `stig` labels.** The
+      October research proposed splitting A1 into two or three steps per card, and labelling
+      cards with MMS's `1. stig`. Kvennaskólinn's rules name the brautin's levels
+      `1. og 2. þrep (A1–B1)`, so a `1. stig` label would sit beside a `1. þrep` that means
+      something else. Either can be taken up again after the first term of use. This closes
+      that part of C16.
+- [x] **The builder's pronoun (ruled 2026-12-24): `hann` and `hún` stay.** Where the card prints
+      `Það er ___.`, the builder writes `Hann er svartur.` for `jakki` and underlines the words
+      that changed, as it has since October. The other choices were `það` for every noun, which
+      is wrong Icelandic for a masculine or feminine one, or neuter subjects only at A1, which
+      drops most garments, foods and vehicles. The A1 teacher note already teaches it
+      (`bíll → hann, úlpa → hún, skip → það`). Whether each built sentence reads right is still
+      the teachers' to say (C9).
+- [x] **Links out (ruled 2026-12-24): all nine others approved.** Siggi was shown the nine as a
+      list (name, level, audience) and approved them; with Bildetema that is all ten in
+      `tenglar.yaml`. Every address answered that day. The other choices were to hold back the
+      Icelandic–Polish dictionary and ISLEX, neither of which serves the six languages he named,
+      or to open each first. A search found no Árnastofnun dictionary for any of the six. The
+      panel's own Icelandic is still to read (C11).
+- [x] **Four small choices already built (ruled 2026-12-24): all four stand.** Word lists at A2
+      and B1 print only the words new at that level (C12). A card page opens on Orðaforði,
+      page 1 of the PDF (D3). Klæðnaður and Matur keep the darker `#A6500C` and `#BF3B1A`, which
+      carry white text at 4,5:1 (D3). Skólinn's B1 Námsorð stay the twelve most frequent of
+      LÍNO-2 until a teacher picks others (C19). The other choice was to change one of them.
+- [x] **The words BÍN did not know, and the check in CI (ruled 2026-12-24): accept all.**
+      Farartæki's B1 `á lestarbraut` is `á lestarstöðinni` and its `sportvagn` is `sportbíll`,
+      both known to BÍN; `setningarammi` (the site's own word) and `námsorð` (LÍNO-2's) are
+      accepted in `bin/ekki-i-bin.yaml`; and CI's lint job runs `pnpm islenskubraut:bin`. The
+      other choices were to settle the words without the CI step, or for Siggi to word them.
+      Built the same day: the card, the Farartæki guessing game and the Polish glosses carry the
+      two new words, each has a recording (the recogniser read both back well), and the check
+      passes with 1029 of 1029 words known or accepted.
+- [ ] **The two new words are drafts like the rest of the card**, for the teachers: `á teinum`
+      was the other candidate for where a train is, and `sportbíll` stands at B1 as `sportvagn`
+      did. The old two recordings stay in `hljod.yaml` unused, with 24 older ones.
+- [x] **What to build before term starts (ruled 2026-12-24): a code on the printed cards,
+      pictures on the A1 word lists, and picture cards to cut out.** The other choices were the
+      first two alone, which add no text for a teacher to read, or to hold everything until A1 is
+      read. Not offered, since both add text nobody has read: a teacher's guide sheet, and A2 and
+      B1 glosses in the six languages. This was the last of the fifteen questions.
+  - [x] **A code on every printed card** (built 2026-12-24). The first two pages carry a QR code
+        in the header, beside the loudspeaker of the web's play buttons and with no words. It
+        opens the card's own page at that level, where the recordings play. Every code was read
+        back from the rendered pages, and no page's layout moved. The question page has none:
+        its header is too low for a code that scans well.
+  - [ ] **Scan a printed card with a phone** (hand, paper and not a screen): a printer's 600 dpi
+        is finer than the check here, which read the pages at 110 dpi, so this should pass.
+  - [x] **Pictures on the A1 word lists** (built 2026-12-24). Each word's approved picture
+        stands before the word. A short list keeps one page; a long one (Matur, Farartæki,
+        Staðir, Klæðnaður) takes the back of the sheet too, so its pictures stay readable.
+  - [x] **Picture cards to cut out, `Myndaspjöld`** (built 2026-12-24): a card per A1 word that
+        has a picture, twelve to a page, the picture above a dotted line and the word. The card
+        page links them at A1 as "Myndaspjöld (PDF)". The review page does not list them: they
+        hold no word that is not on the card, and their pictures are approved in C10.
+  - [x] **Both print pictures since 2026-12-24,** when Siggi approved 156 of the 161 (C10).
+        Paper prints approved pictures only, and a sheet with a few pictures among bare words
+        reads as unfinished, so a category's two sheets wait until at least half of its A1
+        words have an approved picture. All seven categories are there.
+  - [ ] **The half rule is Claude's**, told to Siggi on 2026-12-24: say if it should be another.
+  - [ ] **Two lines of Icelandic on the picture cards, drafted by Claude:** the title
+        `Myndaspjöld`, which is also the button `Myndaspjöld (PDF)`, and the instruction below.
+        `Klipptu spjöldin út. Klipptu orðið frá myndinni við punktalínuna og paraðu saman mynd og orð.`
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 
@@ -6049,11 +6289,14 @@ joins the list of probably-right compounds below.
     `þríhyrningslaga` are headwords in Íslensk nútímamálsorðabók and are now accepted. The rest
     are not, and each needs a person:
     - `á lestarbraut` (Farartæki): `lestabraut` is only in Blöndal, while `járnbraut` is in 18
-      sources. `á teinum` or `á járnbraut`?
+      sources. `á teinum` or `á járnbraut`? **Ruled 2026-12-24 (C57): `á lestarstöðinni`**,
+      beside `á flugvellinum` and `í höfninni`; BÍN knows it.
     - `sportvagn` (Farartæki): in no dictionary. `sporvagn` (a tram, 17 sources) or `sportbíll`
-      (16) was probably meant; they are different things.
+      (16) was probably meant; they are different things. **Ruled 2026-12-24 (C57):
+      `sportbíll`.**
     - `setningaramma` (B1 teacher note in six categories): `setningarammi` is in no dictionary,
       though the app's own tab says `Setningarammar`. Keep it, or accept it with a reason.
+      **Accepted 2026-12-24 (C57)**, as the site's own word, in `bin/ekki-i-bin.yaml`.
 - [x] **The shape question is not about shape.** Now shapes only, in all five categories: A1
       `kringlótt`, `ferkantað`, `ílangt`, `flatt`; A2 adds `kúlulaga`, `oddhvasst`, `bogið`,
       `beint`; B1 adds `sporöskjulaga`, `þríhyrningslaga`, `sívalningslaga`, `óreglulegt`. Size
@@ -6149,8 +6392,8 @@ joins the list of probably-right compounds below.
       `preview-matches-pdf.test.tsx` renders all 18 cards both ways and requires every string
       each PDF page prints to appear on its web sheet in the same order; it fails on 18 of 18
       against the old question card.
-  - **Siggi's to confirm:** opening on page 1 rather than on the question card. The order is
-    one line in `SpjaldPage.tsx`, and the PDF's order could change instead.
+  - **Confirmed by Siggi, 2026-12-24 (C57):** the card page opens on page 1, Orðaforði, rather
+    than on the question card.
 
 **Accessibility and UX (`apps/islenskubraut/`)**
 
@@ -6165,8 +6408,8 @@ All five fixed 2026-10-10 (PR for this branch).
       is one shade darker, and the shared header's active track tab is `kvenno-orange-700`.
       `e2e/islenskubraut-a11y.spec.ts` runs axe (WCAG 2.1 AA) on the home page and on every tab of
       every category, with the real header, fonts and colours; it fails on 7 of 7 pages against
-      the old code. **Siggi to confirm the two new category colours**, which also print on the
-      PDFs.
+      the old code. **The two new category colours are confirmed** (Siggi, 2026-12-24, C57);
+      they also print on the PDFs.
 - [x] **Level and tab buttons do not expose their state.** The level buttons are a labelled group
       with `aria-pressed`; the views are a `tablist` of `tab`s with `aria-selected`, one
       `tabpanel`, and arrow keys, Home and End between them.

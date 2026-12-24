@@ -121,11 +121,23 @@ describe('the review page', () => {
         .getAllByRole('link')
         .map((a) => a.getAttribute('href'))
     ).toEqual(['/spjald/dyr?stig=A1&drog', '/spjald/dyr?stig=A2&drog', '/spjald/dyr?stig=B1&drog']);
-    // Skólinn is a draft card with no sentence builder.
+    // Skólinn is a draft card with no sentence builder. The drafts are live (`DROG_BIRT`), so it
+    // is on the home page, and the heading does not say it is not.
     const skolinn = screen.getByRole('heading', { level: 2, name: /Skólinn/ }).closest('section')!;
-    expect(skolinn.textContent).toContain('drög, ekki á forsíðu');
+    expect(skolinn.textContent).toContain('(drög)');
+    expect(skolinn.textContent).not.toContain('ekki á forsíðu');
     expect(within(skolinn).queryByRole('heading', { level: 3, name: 'Setningasmiður' })).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('says what round one is and links to A1’s recordings', () => {
+    // The teachers read A1 first, starting with what a student uses with no teacher beside them
+    // (Siggi's ruling, 2026-12-24, REVIEW-QUEUE C57).
+    renderAt('/yfirferd');
+    expect(screen.getByText(/Fyrsta umferð er stig A1 á öllum spjöldum/)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'upptökunum á A1' }).getAttribute('href')).toBe(
+      '/yfirferd/hljod?stig=A1'
+    );
   });
 
   it('keeps a note in this browser and puts it in the file and the text sent back', () => {

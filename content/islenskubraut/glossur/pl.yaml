@@ -1,11 +1,12 @@
 # Á þínu máli — Polish beside every chip, at every level. See README.md beside this file.
 # The glosses were drafted by Claude (machine translation) and have not been checked by a speaker.
-# Nothing here reaches students until a Polish speaker has read every word and `approved: true`
-# and `approvedBy` are set.
+# They show to students while the drafts are live, under `machineNote`, until a Polish speaker has
+# read every word and `approved: true` and `approvedBy` are set (docs/REVIEW-QUEUE.md C18, C57).
 name: Polski
 dir: ltr
 approved: false
 approvedBy: null
+machineNote: Tłumaczenie maszynowe, jeszcze niesprawdzone
 # Árnastofnun's Icelandic–Polish dictionary, which finds an inflected form under its headword.
 dictionary: https://polska.arnastofnun.is/pl/leit/{word}
 words:
@@ -15,7 +16,8 @@ words:
   feldur: futro
   fjaðrir: pióra
   hreistur: łuski
-  hali: ogon
+  rófa: ogon (psa, kota)
+  hali: ogon (krowy, myszy)
   mjúkt: miękkie
   hart: twarde
   slétt: gładkie
@@ -40,6 +42,11 @@ words:
   ávöxtur: owoc
   grænmeti: warzywa
   kjöt: mięso
+  kjúklingur: kurczak
+  lambakjöt: jagnięcina
+  svínakjöt: wieprzowina
+  egg: jajko
+  hrísgrjón: ryż
   drykkur: napój
   rautt: czerwone
   grænt: zielone
@@ -55,6 +62,7 @@ words:
   á veitingastað: w restauracji
   bíll: samochód
   rúta: autobus
+  strætó: autobus miejski
   hjól: rower
   flugvél: samolot
   skip: statek
@@ -140,7 +148,9 @@ words:
   hanskar: rękawiczki
   hlaupahjól: hulajnoga
   húfa: czapka
+  slæða: chusta
   kirkja: kościół
+  moska: meczet
   krydd: przyprawa
   leikvöllur: plac zabaw
   lest: pociąg
@@ -149,8 +159,10 @@ words:
   mótorhjól: motocykl
   peysa: sweter
   pils: spódnica
+  kjóll: sukienka
   safn: muzeum
   sjúkrahús: szpital
+  heilsugæsla: przychodnia
   skip/bátur: statek/łódź
   skordýr: owad
   skriðdýr: gad
@@ -159,7 +171,7 @@ words:
   sleði: sanki
   sokkar: skarpetki
   spendýr: ssak
-  sportvagn: samochód sportowy
+  sportbíll: samochód sportowy
   sælgæti: słodycze
   sósa: sos
   trefill: szalik
@@ -192,6 +204,9 @@ words:
   fjórir fætur: cztery nogi
   flýgur: lata
   gamalt: stare
+  tagl: ogon (konia)
+  dindill: ogonek (owcy)
+  sporður: ogon (ryby)
   goggur: dziób
   hleypur: biega
   horn: rogi
@@ -336,7 +351,7 @@ words:
   svörum: odpowiadamy
   vinnum saman: pracujemy razem
   á flugvellinum: na lotnisku
-  á lestarbraut: na torach
+  á lestarstöðinni: na dworcu kolejowym
   á þjóðveginum: na drodze krajowej
   í höfninni: w porcie
   á hátíð: na uroczystości

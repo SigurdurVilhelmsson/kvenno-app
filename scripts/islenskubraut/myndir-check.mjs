@@ -10,8 +10,8 @@
  *                                        # the same, but search only for the chips named
  *
  * Both write `islenskubraut-myndir-yfirlit.html` (gitignored), the sheet a person approves from.
- * Exits 1 when the map and the cards disagree or an approved picture is missing its file, and 2
- * when a chip has no picture yet (run with --fetch).
+ * Exits 1 when the map and the cards disagree or a chosen picture is missing its file, and 2
+ * when a chip has no picture yet (run with --fetch; `none: true` marks a chip nothing fits).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,6 +24,7 @@ import {
   allEntries,
   checkCoverage,
   fetchPicture,
+  pictureFile,
   readMyndir,
   reviewSheet,
   searchPictograms,
@@ -65,7 +66,7 @@ if (fetching && process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const picturePath = (id) => resolve(PICTURE_DIR, `${id}.png`);
+const picturePath = (file) => resolve(PICTURE_DIR, `${file}.png`);
 
 // The YAML is edited by hand, so it is rewritten as a document: comments and layout survive.
 const doc = parseDocument(readFileSync(MAP_FILE, 'utf8'));
@@ -86,7 +87,8 @@ if (fetching) {
   let searched = 0;
   let chosen = 0;
   for (const entry of allEntries(myndir)) {
-    if (entry.id !== null || (only && !only.has(entry.word))) continue;
+    // `none: true` is a person's finding that ARASAAC has nothing that fits: not searched again.
+    if (entry.id !== null || entry.none || (only && !only.has(entry.word))) continue;
     if (!candidates[entry.search]) {
       candidates[entry.search] = await searchPictograms(entry.search);
       searched += 1;
@@ -108,9 +110,15 @@ if (fetching) {
 
   mkdirSync(PICTURE_DIR, { recursive: true });
   let downloaded = 0;
-  for (const id of new Set(allEntries(myndir).map((e) => e.id))) {
-    if (id === null || existsSync(picturePath(id))) continue;
-    writeFileSync(picturePath(id), await fetchPicture(id));
+  // One file per picture as drawn: the same number with other skin or hair is another file.
+  const wanted = new Map(
+    allEntries(myndir)
+      .filter((e) => e.id !== null)
+      .map((e) => [pictureFile(e), e])
+  );
+  for (const [file, entry] of wanted) {
+    if (existsSync(picturePath(file))) continue;
+    writeFileSync(picturePath(file), await fetchPicture(entry));
     downloaded += 1;
     await sleep(DELAY_MS);
   }
@@ -123,13 +131,18 @@ if (fetching) {
 const entries = allEntries(myndir);
 writeFileSync(
   SHEET_FILE,
-  reviewSheet(entries, candidates, (id) => `apps/islenskubraut/public/myndir/${id}.png`),
+  reviewSheet(entries, candidates, (file) => `apps/islenskubraut/public/myndir/${file}.png`),
   'utf8'
 );
 
 const { missing, stale } = checkCoverage(myndir, loadCategories());
-const unchosen = entries.filter((e) => e.id === null);
-const noFile = entries.filter((e) => e.approved && !existsSync(picturePath(e.id)));
+const unchosen = entries.filter((e) => e.id === null && !e.none);
+const none = entries.filter((e) => e.none);
+const noFile = entries.filter((e) => e.approved && !existsSync(picturePath(pictureFile(e))));
+// A chosen picture with no file shows nothing while the drafts are live, and says nothing.
+const notSaved = entries.filter(
+  (e) => e.id !== null && !e.approved && !existsSync(picturePath(pictureFile(e)))
+);
 const approved = entries.filter((e) => e.approved).length;
 
 let exit = 0;
@@ -141,15 +154,22 @@ report('Chips with no entry in myndir.yaml', missing);
 report('Entries for no chip on any A1 card', stale);
 report(
   'Approved pictures with no file (run --fetch)',
-  noFile.map((e) => `${e.word}: ${e.id}`)
+  noFile.map((e) => `${e.word}: ${pictureFile(e)}`)
+);
+report(
+  'Chosen pictures not downloaded yet (run --fetch)',
+  notSaved.map((e) => `${e.word}: ${pictureFile(e)}`)
 );
 report(
   'No picture chosen yet (run --fetch, or change the search word)',
   unchosen.map((e) => `${e.word} (leit: ${e.search})`)
 );
-if (missing.length || stale.length || noFile.length) exit = 1;
+if (missing.length || stale.length || noFile.length || notSaved.length) exit = 1;
 else if (unchosen.length) exit = 2;
 
-console.log(`${approved} of ${entries.length} picture(s) approved.`);
+if (none.length) {
+  console.log(`No picture fits, by a person's check: ${none.map((e) => e.word).join(', ')}.`);
+}
+console.log(`${approved} of ${entries.length - none.length} picture(s) approved.`);
 console.log(`Review sheet: ${SHEET_FILE.replace(`${ROOT}/`, '')}`);
 process.exit(exit);

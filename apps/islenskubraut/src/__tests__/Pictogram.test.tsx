@@ -13,7 +13,11 @@ vi.mock('../birting', () => ({ DROG_BIRT: false }));
 
 // As if a teacher had approved two pictures for Föt og klæðnaður and none elsewhere.
 vi.mock('../data/myndir', () => ({
-  myndir: { klaednadur: { buxur: 101, rautt: 102 } },
+  myndir: {
+    klaednadur: { buxur: 101, rautt: 102 },
+    // A person, drawn to order: the file's name carries the skin and hair.
+    manneskja: { barn: '7176-skin-mulatto-hair-darkBrown' },
+  },
   myndirDrog: { klaednadur: { buxur: 101, rautt: 102, peysa: 103 } },
   ARASAAC_CREDIT: 'Myndtáknin eru eign ríkisstjórnar Aragóníu … ARASAAC …',
 }));
@@ -32,6 +36,13 @@ describe('pictograms on the A1 chips', () => {
     const rautt = container.querySelector('img[src="/myndir/102.png"]')!;
     expect(rautt.getAttribute('alt')).toBe('');
     expect(rautt.parentElement?.textContent).toBe('rautt');
+  });
+
+  it('shows a person drawn with a skin and hair of their own from that drawing’s file', () => {
+    const { container } = render(
+      <SpurningaSpjald category={getCategoryById('manneskja')!} level="A1" />
+    );
+    expect(pictures(container)).toEqual(['/myndir/7176-skin-mulatto-hair-darkBrown.png']);
   });
 
   it('shows none on another level, or on a card with no approved pictures', () => {
