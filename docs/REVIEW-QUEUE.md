@@ -1307,6 +1307,18 @@ below.
 - [ ] **The two new words are drafts like the rest of the card**, for the teachers: `á teinum`
       was the other candidate for where a train is, and `sportbíll` stands at B1 as `sportvagn`
       did. The old two recordings stay in `hljod.yaml` unused, with 24 older ones.
+- [x] **What to build before term starts (ruled 2026-12-24): a code on the printed cards,
+      pictures on the A1 word lists, and picture cards to cut out.** The other choices were the
+      first two alone, which add no text for a teacher to read, or to hold everything until A1 is
+      read. Not offered, since both add text nobody has read: a teacher's guide sheet, and A2 and
+      B1 glosses in the six languages. This was the last of the fifteen questions.
+  - [x] **A code on every printed card** (built 2026-12-24). The first two pages carry a QR code
+        in the header, beside the loudspeaker of the web's play buttons and with no words. It
+        opens the card's own page at that level, where the recordings play. Every code was read
+        back from the rendered pages, and no page's layout moved. The question page has none:
+        its header is too low for a code that scans well.
+  - [ ] **Scan a printed card with a phone** (hand, paper and not a screen): a printer's 600 dpi
+        is finer than the check here, which read the pages at 110 dpi, so this should pass.
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

@@ -10,11 +10,14 @@
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { Document, Image, Page, Text } from '@react-pdf/renderer';
+import { Document, Image, Page, Path, Text } from '@react-pdf/renderer';
+import jsQR from 'jsqr';
 import { createElement } from 'react';
 import {
+  CODE_QUIET,
   LEVELS,
   PICTURE_SIZES,
   REVIEW_DAYS,
@@ -34,10 +37,13 @@ import {
   createTextiDocument,
   textiFileName,
   WRITE_LINES,
+  SITE,
+  cardAddress,
   generatePdf,
   newWordsAt,
   ordalistiFileName,
   pdfPageCount as pageCount,
+  qrCode,
   renderPdf,
 } from '../lib/islenskubraut-pdf.js';
 import { categories } from '../lib/islenskubraut-data.js';
@@ -270,6 +276,128 @@ describe('pictograms on the printed A1 card', () => {
       );
     }
   }, 120_000);
+});
+
+/** The `d` of every `Path` a document element tree would draw on each of its pages. */
+function drawnPaths(node: ReactNode): string[][] {
+  const within = (n: ReactNode): string[] => {
+    if (Array.isArray(n)) return n.flatMap(within);
+    if (n && typeof n === 'object' && 'props' in n) {
+      const element = n as ReactElement<{ children?: ReactNode; d?: string }>;
+      if (element.type === Path) return [String(element.props.d)];
+      if (typeof element.type === 'function') {
+        return within((element.type as (props: unknown) => ReactNode)(element.props));
+      }
+      return within(element.props.children);
+    }
+    return [];
+  };
+  const pages = (n: ReactNode): string[][] => {
+    if (Array.isArray(n)) return n.flatMap(pages);
+    if (n && typeof n === 'object' && 'props' in n) {
+      const element = n as ReactElement<{ children?: ReactNode }>;
+      if (element.type === Page) return [within(element.props.children)];
+      return pages(element.props.children);
+    }
+    return [];
+  };
+  return pages(node);
+}
+
+/**
+ * What a phone reads off a code's path: the path's rectangles painted black on white, four
+ * pixels a module and the white edge the card gives it, then decoded.
+ */
+function scan({ size, path }: { size: number; path: string }): string | undefined {
+  const scale = 4;
+  const side = (size + 2 * CODE_QUIET) * scale;
+  const pixels = new Uint8ClampedArray(side * side * 4).fill(255);
+  for (const [, col, row, run] of path.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
+    for (let y = 0; y < scale; y++) {
+      for (let x = 0; x < Number(run) * scale; x++) {
+        const at =
+          ((Number(row) + CODE_QUIET) * scale + y) * side + (Number(col) + CODE_QUIET) * scale + x;
+        pixels[at * 4] = pixels[at * 4 + 1] = pixels[at * 4 + 2] = 0;
+      }
+    }
+  }
+  return jsQR(pixels, side, side)?.data;
+}
+
+// A code on the printed card that opens the card's own page, where every word, frame and
+// example has a play button (Siggi's ruling, 2026-12-24: build what adds no new text). A
+// student who cannot read the card yet scans it and hears it.
+describe("the printed card's code", () => {
+  const app = (file: string) =>
+    readFileSync(
+      fileURLToPath(new URL(`../../../apps/islenskubraut/${file}`, import.meta.url)),
+      'utf8'
+    );
+
+  it("is the address of the card's page at its level, as the app routes it", () => {
+    expect(cardAddress('dyr', 'A2')).toBe('https://kvenno.app/islenskubraut/spjald/dyr?stig=A2');
+    // Each part of the address is the app's own: its base path, its route and its parameter.
+    expect(app('vite.config.ts')).toContain("base: '/islenskubraut/'");
+    expect(app('src/App.tsx')).toContain('path="/spjald/:flokkur"');
+    expect(app('src/pages/SpjaldPage.tsx')).toContain("searchParams.get('stig')");
+    const nginx = readFileSync(
+      fileURLToPath(new URL('../../nginx-site.conf', import.meta.url)),
+      'utf8'
+    );
+    expect(nginx).toMatch(
+      new RegExp(`server_name[^;]*\\b${new URL(SITE).host.replace('.', '\\.')};`)
+    );
+  });
+
+  for (const category of categories) {
+    for (const level of LEVELS) {
+      it(`reads back as ${category.id} ${level}'s address`, () => {
+        expect(scan(qrCode(cardAddress(category.id, level)))).toBe(cardAddress(category.id, level));
+      });
+    }
+  }
+
+  it('stands on the first two pages, and not on the question page', () => {
+    for (const category of categories) {
+      for (const level of LEVELS) {
+        const code = qrCode(cardAddress(category.id, level)).path;
+        const pages = drawnPaths(createSpjaldDocument(category, level));
+        expect(pages).toHaveLength(3);
+        expect(
+          pages[0].filter((d) => d === code),
+          `${category.id} ${level}`
+        ).toHaveLength(1);
+        expect(
+          pages[1].filter((d) => d === code),
+          `${category.id} ${level}`
+        ).toHaveLength(1);
+        // The question page's header is too low for a code that scans well.
+        expect(pages[2]).toEqual([]);
+      }
+    }
+  });
+
+  it('is a code of its own for each card and level', () => {
+    const codes = categories.flatMap((c) => LEVELS.map((l) => qrCode(cardAddress(c.id, l)).path));
+    expect(new Set(codes).size).toBe(categories.length * LEVELS.length);
+  });
+
+  it('covers every dark module once, with nothing outside the grid', () => {
+    const { size, path } = qrCode(cardAddress('farartaeki', 'B1'));
+    // 33 modules a side: the longest address still fits version 4, which the 56 pt box was
+    // sized for. A longer address grows the grid and shrinks each module on paper.
+    expect(size).toBe(33);
+    const seen = new Set<string>();
+    for (const [, col, row, run] of path.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
+      for (let x = Number(col); x < Number(col) + Number(run); x++) {
+        expect(x).toBeLessThan(size);
+        expect(Number(row)).toBeLessThan(size);
+        expect(seen.has(`${x},${row}`)).toBe(false);
+        seen.add(`${x},${row}`);
+      }
+    }
+    expect(path.replace(/M\d+ \d+h\d+v1h-\d+z/g, '')).toBe('');
+  });
 });
 
 // The word list beside each card: the words new at its level, a line for the student's own

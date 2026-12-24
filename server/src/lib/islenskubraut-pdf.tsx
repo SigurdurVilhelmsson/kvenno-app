@@ -4,7 +4,18 @@
  */
 
 import { fileURLToPath } from 'node:url';
-import ReactPDF, { Document, Font, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
+import ReactPDF, {
+  Document,
+  Font,
+  Image,
+  Page,
+  Path,
+  StyleSheet,
+  Svg,
+  Text,
+  View,
+} from '@react-pdf/renderer';
+import qrcode from 'qrcode-generator';
 import type { ReactElement, ReactNode } from 'react';
 import type { Category, GuidingQuestion, Level } from '../types/index.js';
 import { wordsAt } from '../types/islenskubraut.js';
@@ -126,6 +137,49 @@ export function cardPictures(
   };
 }
 
+/** The site the printed cards point back to. */
+export const SITE = 'https://kvenno.app';
+
+/**
+ * The address of a card's own page at a level, where a play button speaks each word, frame and
+ * example. The printed card carries it as a code, so a student holding the paper can hear it.
+ */
+export function cardAddress(categoryId: string, level: Level): string {
+  return `${SITE}/islenskubraut/spjald/${categoryId}?stig=${level}`;
+}
+
+/**
+ * A QR code for `text`: `size` modules a side, and the dark ones as one SVG path on that grid,
+ * each run of dark modules in a row a rectangle. One path, so a viewer fills it in one go and
+ * leaves no hairline between rows. Error correction M: a crease or a thumb may cover 15 %.
+ */
+export function qrCode(text: string): { size: number; path: string } {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const size = qr.getModuleCount();
+  let path = '';
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      if (!qr.isDark(row, col)) continue;
+      let end = col;
+      while (end + 1 < size && qr.isDark(row, end + 1)) end++;
+      const run = end - col + 1;
+      path += `M${col} ${row}h${run}v1h-${run}z`;
+      col = end;
+    }
+  }
+  return { size, path };
+}
+
+/** White around a code, in modules: the standard asks for four. */
+export const CODE_QUIET = 4;
+/** A code's side on paper with its white edge, in points: a little under two centimetres. */
+export const CODE_SIDE = 56;
+/** The loudspeaker of the web page's play buttons (`Hlusta.tsx`), so paper and screen agree. */
+const SPEAKER =
+  'M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.48 4.48 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z';
+
 const styles = StyleSheet.create({
   page: { fontFamily: 'NotoSans', padding: 30, backgroundColor: '#FFFFFF' },
   frontHeader: {
@@ -137,6 +191,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   frontHeaderText: { fontSize: 28, fontWeight: 'bold', color: '#FFFFFF' },
+  headerRight: { flexDirection: 'row', alignItems: 'center' },
+  // The code is taller than the header's line of text, so it reaches 9 pt into the header's
+  // padding above and below. The header keeps its height and nothing under it moves.
+  code: { flexDirection: 'row', alignItems: 'center', marginLeft: 12, marginVertical: -9 },
+  codeBox: { backgroundColor: '#FFFFFF', borderRadius: 4, marginLeft: 4 },
   // White with the level in the category colour: white text on a white wash fell below 4.5:1.
   levelBadge: {
     backgroundColor: '#FFFFFF',
@@ -335,6 +394,31 @@ function LevelBadge({ level, color }: { level: Level; color: string }) {
   );
 }
 
+/**
+ * The card's code, with a loudspeaker beside it in place of words: a beginner cannot read an
+ * instruction yet, and the web page's play buttons carry the same sign.
+ */
+function CardCode({ categoryId, level }: { categoryId: string; level: Level }) {
+  const { size, path } = qrCode(cardAddress(categoryId, level));
+  const span = size + 2 * CODE_QUIET;
+  return (
+    <View style={styles.code}>
+      <Svg width={20} height={20} viewBox="0 0 24 24">
+        <Path d={SPEAKER} fill="#FFFFFF" />
+      </Svg>
+      <View style={styles.codeBox}>
+        <Svg
+          width={CODE_SIDE}
+          height={CODE_SIDE}
+          viewBox={`${-CODE_QUIET} ${-CODE_QUIET} ${span} ${span}`}
+        >
+          <Path d={path} fill="#000000" />
+        </Svg>
+      </View>
+    </View>
+  );
+}
+
 function QuestionBlock({
   question,
   level,
@@ -451,6 +535,14 @@ export function createSpjaldDocument(
   const contextQuestions = category.guidingQuestions.filter((q) => q.context);
   const footerText = `Íslenskubraut — Kvennaskólinn í Reykjavík — ${category.name} ${level}`;
   const footer = <Text style={styles.footer}>{footerText}</Text>;
+  // The first two pages carry the code. The question page's header is too low for one that
+  // scans well, and a taller header there would cost the pictures a size.
+  const headerRight = (
+    <View style={styles.headerRight}>
+      <LevelBadge level={level} color={category.color} />
+      <CardCode categoryId={category.id} level={level} />
+    </View>
+  );
 
   return (
     <Document>
@@ -458,7 +550,7 @@ export function createSpjaldDocument(
       <Page size="A4" style={styles.page}>
         <View style={{ ...styles.frontHeader, backgroundColor: category.color }}>
           <Text style={styles.frontHeaderText}>{category.name.toUpperCase()}</Text>
-          <LevelBadge level={level} color={category.color} />
+          {headerRight}
         </View>
         {/* Each group shows the words up to this level; a group with none yet is left out. */}
         {category.subCategories
@@ -486,7 +578,7 @@ export function createSpjaldDocument(
       <Page size="A4" style={styles.page}>
         <View style={{ ...styles.backHeader, backgroundColor: category.color }}>
           <Text style={styles.frontHeaderText}>{category.name.toUpperCase()}</Text>
-          <LevelBadge level={level} color={category.color} />
+          {headerRight}
         </View>
         <Text style={styles.sentenceTitle}>Setningarammar</Text>
         {sentenceFrame?.frames.map((frame, index) => (

@@ -805,6 +805,15 @@ pages), from the generated `server/src/lib/islenskubraut-myndir.ts`, the app's `
 another name. A test holds every A1 card to three pages with every chosen picture. Workflow
 and licence: `content/islenskubraut/myndir/README.md`. Open items: `docs/REVIEW-QUEUE.md` C10.
 
+**A code on the printed card (2026-12-24, Siggi's ruling, C57).** The first two pages of every
+card carry a QR code in the header, beside the loudspeaker of the web's play buttons and with no
+words, since a beginner cannot read an instruction. It opens the card's own page at that level
+(`cardAddress` in `server/src/lib/islenskubraut-pdf.tsx`), where the recordings play. `qrCode`
+draws it as one path from `qrcode-generator`'s grid, and the code reaches into the header's
+padding so that no page's layout moved. The tests read every code back with `jsqr` and hold the
+address to the app's base path, route and `stig` parameter. The question page has none: its
+header is too low for a code that scans well, and a taller one would cost the pictures a size.
+
 **Links out from the card pages, "Fleiri úrræði" (2026-10-16).**
 `content/islenskubraut/tenglar/tenglar.yaml` lists resources elsewhere per level and audience
 (nemendur, kennarar), with one address for every card or one per category. Examples are Bildetema's
