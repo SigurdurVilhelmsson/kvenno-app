@@ -34,7 +34,11 @@ under the localStorage key `lewis-structures-progress`.
   "3D lögun" switch; that switch is the only place the game mounts the 3D viewer.
 - **Stig 3** (`components/Level3.tsx`, data in `data/level3.ts`) asks each question through an
   `OptionList`, shuffled once per item. Every wrong option carries its own reason (its `explanation`),
-  which is the first verdict. One hint per item, which changes nothing.
+  which is the first verdict. One hint per item. Four of the eight leave no chemistry to do
+  (`hintSettles` in the data: question 2's fills the numbers into the formula, `'sum'`;
+  questions 5, 6 and 8 give the answer in other words, `'answer'`), and a right answer given
+  with one of those open is not counted, which the verdict says (`HINT_SETTLED`). The other
+  four change nothing.
 
 The platform's no-running-score rule took this game as its template: `CLAUDE.md` names it
 (commit `a01736c`) as what a new game copies, `levelNCorrect` / `levelNTotal` beside the old
@@ -127,8 +131,9 @@ atóm)`.
   `15 × hintMultiplier` and shown the cost; Stig 3 paid 15 without its hint and 8 with it, silently;
   Stig 2's walkthrough paid a +5 that replays could earn without limit (decision 66). All three now
   count right answers flat. `__tests__/hint-cost.test.tsx` plays Stig 1 and 3 with and without
-  every hint and requires the same `8 of 8`; `__tests__/stig2-feedback.test.tsx` holds Stig 2's
-  count, including that a molecule solved with "Sýna lausn" open does not count.
+  every hint that leaves the chemistry to do and requires the same `8 of 8`;
+  `__tests__/stig2-feedback.test.tsx` holds Stig 2's count, including that a molecule solved
+  with "Sýna lausn" open does not count.
 
 **One way to draw a Lewis structure (`docs/REVIEW-QUEUE.md` C6, ruled 2026-09-30).**
 
@@ -253,7 +258,8 @@ DOM environment.
 
 - **Rulings and wording for Siggi** from the move onto the one interface are in
   `docs/REVIEW-QUEUE.md` C35, under Lewis-formúlur: the board checked any number of times,
-  Stig 3's hints, the sentences drafted for wrong tries.
+  which of Stig 3's hints settle the answer (Claude's judgement), the sentences drafted for
+  wrong tries.
 - **Kanna and Besta formúlan** wait on Siggi in `docs/REVIEW-QUEUE.md` C48: all their Icelandic,
   where Kanna stands on the menu, and the name `Besta formúlan`. On a phone on its side both
   sections need a scroll to the action, as every Kanna does.
@@ -281,6 +287,14 @@ says `Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.` That ti
 worked solution, except on questions 2 and 7, where the third already gives the answer
 (`revealsAt: 3`, and the line starts `Vísbendingin gaf svarið`). `hint-reveals-answer.test.tsx`
 holds it; `hint-cost.test.tsx` still requires 8 of 8 with the first two tiers open.
+
+**Extended to Stig 3 on 2026-12-24** (Siggi, 2026-12-23, decision card: "After a hint that leaves
+only arithmetic the item is not counted"). Until then Stig 3's hint changed nothing, though
+`FC = 6 − (4 óbundnar + ½ × 4 bundnar)` left one sum to do. The level now reports the answers
+that count (`correctCount − uncounted`), so with every hint open a perfect run ends `4 af 8
+rétt`. Which hints settle the answer was judged by one test, whether any chemistry is left to
+do; `hint-reveals-answer.test.tsx` holds the four flags, both sentences and the count, and
+fails on a hint of the filled-in form that is not flagged `'sum'`.
 
 ## Leftovers
 

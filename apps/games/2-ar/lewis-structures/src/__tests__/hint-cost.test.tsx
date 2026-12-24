@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
 import { openTiers, playLevel1, playLevel3, type Section } from './playthrough';
+import { challenges as level3 } from '../data/level3';
 
 /**
  * Hints are free. Stig 1 used to pay 15 × the HintSystem tier multiplier (0.8
@@ -37,11 +38,16 @@ describe('a hint never changes the result', () => {
     noPoints([...plain.screens.flat(), ...hinted.screens.flat(), hinted.result]);
   });
 
-  it('Stig 3 reports 8 of 8 with or without its hint open', () => {
+  // Four of Stig 3's eight hints leave chemistry to do, and those cost nothing. The other
+  // four settle the answer, and a right answer given with one open is not counted (Siggi,
+  // 2026-12-23): hint-reveals-answer.test.tsx.
+  it('Stig 3 reports 8 of 8 with every hint open that leaves chemistry to do', () => {
     const plain = playLevel3();
     expect([plain.correct, plain.total]).toEqual([8, 8]);
-    const openHint = ({ ui }: Section) =>
-      fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+    const openHint = ({ ui }: Section, index: number) => {
+      if (!level3[index].hintSettles)
+        fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+    };
     const hinted = playLevel3('correct', { before: openHint });
     expect([hinted.correct, hinted.total]).toEqual([8, 8]);
     noPoints([...plain.screens.flat(), ...hinted.screens.flat(), hinted.result]);

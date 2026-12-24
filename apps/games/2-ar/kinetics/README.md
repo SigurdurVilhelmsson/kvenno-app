@@ -80,6 +80,16 @@ every level with mobile-pass decision 1 (b) on 2026-10-03. `__tests__/hint-cost.
 Stig 1 with and without every hint; `__tests__/right-count.test.tsx` plays all three with some
 answers wrong and checks the count and the absence of any running score.
 
+**No hint in Stig 1 states the answer** (Siggi's ruling of 2026-12-23 on what a hint may give
+away: where the hint shown stated the answer, an earlier and weaker one is shown;
+`docs/REVIEW-QUEUE.md` C3, C35). Each question carries four tiers
+(`topic`, `strategy`, `method`, `solution`) and the level shows one, through `shownHint` in
+`data/level1-questions.ts`: `method`, except where a question says `hintTier`. The catalyst,
+surface-area and collision-theory questions say `'strategy'`, since their `method` tier is the
+right option in other words; the collision question's `strategy` gave the answer too and was
+written anew. `__tests__/level1-hints.test.tsx` holds a pattern of what each right option says
+and fails if a shown hint matches it, or if a question carries a `hintTier` it does not need.
+
 **There is no closing screen (2026-12-22).** `Til hamingju! Þú hefur lokið öllum stigum!` used
 to open after Stig 3 whatever else was done, and from 2026-11-02 only once all three were
 complete. A game now has a menu, section screens and a result, nothing else: each level ends on
@@ -307,15 +317,19 @@ open.
 
 Not recorded anywhere else; found while writing this file.
 
-- **Three of Stig 1's hints state the answer** (found 2026-12-22): the `method` tier for the
-  catalyst, surface-area and collision-theory questions is the right option in other words. The
-  level shows only that tier (below). Left as it is: which tier to show, or new hints, is a
-  teacher's call (REVIEW-QUEUE C35).
+- **The demos under Stig 1's questions state three answers** (found 2026-12-24). `Gagnvirk
+hermun` is on screen while the question is open, and its captions say what the right option
+  says on question 3 (`MaxwellBoltzmann.tsx`: more molecules with enough energy when it is
+  hotter), question 4 (`CatalystEffectDemo.tsx`: a catalyst lowers Ea by another path, and by
+  how many kJ/mól) and question 6 (`CollisionDemo.tsx`: enough energy and the right
+  orientation). A demo is neither a hint nor a verdict, so the ruling above does not reach it;
+  whether the captions should wait for the verdict is asked in REVIEW-QUEUE C35. The panel is
+  rebuilt for mobile-pass decision 80 (b), ruled 2026-12-24, which is the time to change it.
 - **Stig 2's `Reikna k` opens `Þú veist nú stig efnahvarfsins`**, though the student still picks
   the orders from the table.
 
-- **Stig 1 shows one hint tier of four.** Each question carries `TieredHints` (`topic`,
-  `strategy`, `method`, `solution`), and the level renders `hints.method` only.
+- **Stig 1 shows one hint tier of four** (`shownHint`, above); the other three are never
+  rendered.
 - **Unused question types:** `KineticsChallenge` allows `'slider'` and `'ordering'` with
   `sliderConfig` and `orderItems`; every question is `'multiple_choice'` and no component reads
   the other two.

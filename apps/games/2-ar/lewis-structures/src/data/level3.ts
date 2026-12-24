@@ -44,8 +44,24 @@ export interface Level3Challenge {
    */
   options: { id: string; text: string; correct: boolean; explanation?: string }[];
   hint: string;
+  /**
+   * Set where the hint leaves no chemistry to do: `sum` where it writes the formula out with
+   * the numbers in, `answer` where it is the right option in other words. A right answer given
+   * with such a hint open is said to be so and is not counted, as in Stig 1 (Siggi,
+   * 2026-12-23: docs/REVIEW-QUEUE.md C3 and C35). A hint that names the rule to use, or
+   * repeats what the screen already shows, leaves this unset and costs nothing.
+   */
+  hintSettles?: HintSettles;
   explanation: string;
 }
+
+export type HintSettles = 'sum' | 'answer';
+
+/** Said beside a right answer that the open hint had settled. */
+export const HINT_SETTLED: Record<HintSettles, string> = {
+  sum: 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.',
+  answer: 'Vísbendingin gaf svarið, svo svarið telst ekki með.',
+};
 
 export const challenges: Level3Challenge[] = [
   {
@@ -126,6 +142,7 @@ export const challenges: Level3Challenge[] = [
       },
     ],
     hint: 'FC = 6 − (4 óbundnar + ½ × 4 bundnar)',
+    hintSettles: 'sum',
     explanation:
       'O í H₂O: FC = 6 − (4 + 2) = 0. Súrefnið hefur enga formlega hleðslu, sem er æskilegt.',
   },
@@ -292,6 +309,7 @@ export const challenges: Level3Challenge[] = [
       },
     ],
     hint: 'Tvítengið getur verið við hvort O-atómið sem er',
+    hintSettles: 'answer',
     explanation:
       'NO₂⁻ hefur tvær vokmyndir, með tvítengið við sitt hvort súrefnisatómið. Raunverulega jónin er vokblendingur beggja.',
   },
@@ -367,6 +385,7 @@ export const challenges: Level3Challenge[] = [
       },
     ],
     hint: 'Tvítengið getur verið við hvaða O-atóm sem er',
+    hintSettles: 'answer',
     explanation:
       'CO₃²⁻ hefur þrjár vokmyndir. Öll þrjú C-O tengin eru jafnlöng, á milli lengdar eintengis og tvítengis.',
   },
@@ -429,6 +448,7 @@ export const challenges: Level3Challenge[] = [
       },
     ],
     hint: 'Stöðugri formúlur hafa lægri formlegar hleðslur',
+    hintSettles: 'answer',
     explanation:
       'Besta Lewis-formúlan hefur: (1) áttund á hverju atómi þar sem það er hægt, (2) sem lægstar formlegar hleðslur, (3) neikvæða hleðslu á rafneikvæðasta atóminu.',
   },

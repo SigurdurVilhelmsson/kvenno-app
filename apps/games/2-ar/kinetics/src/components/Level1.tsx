@@ -16,7 +16,7 @@ import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@s
 import { CatalystEffectDemo } from './CatalystEffectDemo';
 import { CollisionDemo } from './CollisionDemo';
 import { MaxwellBoltzmann } from './MaxwellBoltzmann';
-import { challenges } from '../data/level1-questions';
+import { challenges, shownHint } from '../data/level1-questions';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL1_TITLE = 'Stig 1: Hraðahugtök';
@@ -284,7 +284,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
               >
                 <span className="font-bold text-yellow-800">Vísbending: </span>
-                <span className="text-yellow-900">{challenge.hints.method}</span>
+                <span className="text-yellow-900">{shownHint(challenge)}</span>
               </div>
             )}
 

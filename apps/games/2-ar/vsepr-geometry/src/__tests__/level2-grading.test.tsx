@@ -14,7 +14,8 @@ import {
   typeCount,
   verdict,
 } from './play';
-import { explanationLongEnough, MIN_EXPLANATION_LENGTH, wholeCount } from '../components/Level2';
+import { EXPLANATION_NOTE, wholeCount } from '../components/Level2';
+import { molecules } from '../data/molecules';
 
 /**
  * Two grading slips in Stig 2, found 2026-11-02:
@@ -26,7 +27,8 @@ import { explanationLongEnough, MIN_EXPLANATION_LENGTH, wholeCount } from '../co
  *
  * Since the level moved onto the one interface a count that is not a whole number is asked for
  * again and uses no try, and the explanation has no verdict at all: `Áfram` opens an example
- * to compare it with.
+ * to compare it with. Since 2026-12-24 the box may be left empty (Siggi: "Optional, model answer
+ * after"), so no length is checked any more, and the line under the question says so.
  *
  * Queries are scoped to the rendered container (the repo runs vitest with `retry: 2` and no RTL
  * auto-cleanup), and the level is unmounted afterwards.
@@ -50,14 +52,6 @@ describe('wholeCount', () => {
     for (const text of ['', ' ', '2.5', '2,5', '2e0x', 'tveir']) {
       expect(wholeCount(text), JSON.stringify(text)).toBeNaN();
     }
-  });
-});
-
-describe('explanationLongEnough', () => {
-  it('accepts the length that turns Áfram on, ignoring surrounding spaces', () => {
-    expect(explanationLongEnough('x'.repeat(MIN_EXPLANATION_LENGTH))).toBe(true);
-    expect(explanationLongEnough('x'.repeat(MIN_EXPLANATION_LENGTH - 1))).toBe(false);
-    expect(explanationLongEnough(`   ${'x'.repeat(MIN_EXPLANATION_LENGTH - 1)}   `)).toBe(false);
   });
 });
 
@@ -99,17 +93,73 @@ describe('Stig 2 grading', () => {
 
     const afram = () => ui.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
     const field = container.querySelector('textarea') as HTMLTextAreaElement;
-    expect(afram().disabled).toBe(true);
+    // Any text goes on, however short. An explanation used to end in Rangt.
     fireEvent.change(field, { target: { value: 'Pörin.' } });
-    expect(afram().disabled).toBe(true);
-    // 15 characters: enough to go on, which used to end in Rangt.
-    fireEvent.change(field, { target: { value: 'Pörin hrindast.' } });
     expect(afram().disabled).toBe(false);
     fireEvent.click(afram());
 
     expect(verdict(container)).toBe('');
     expect(container.textContent).not.toContain('Rangt');
     expect(container.textContent).toContain('Dæmi um útskýringu:');
+    // What was written stays beside the example, to compare the two.
+    expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Pörin.');
+    expect((container.querySelector('textarea') as HTMLTextAreaElement).disabled).toBe(true);
     expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  // Siggi, 2026-12-24: the box may be left empty, and the example is shown either way. Until
+  // then Áfram waited for ten characters, though nothing read them.
+  it('lets the written explanation be left empty, and says so by the box', () => {
+    const { ui, container, unmount: u } = startLevel2();
+    unmount = u;
+    toAngleStep(ui, container, 0);
+    answerAngle(ui, container, POOL[0].angle);
+    next(ui);
+
+    const field = container.querySelector('textarea') as HTMLTextAreaElement;
+    expect(field.value).toBe('');
+    expect(container.textContent).toContain(EXPLANATION_NOTE);
+    expect(EXPLANATION_NOTE).toMatch(/^Þú mátt sleppa þessu\./);
+    // The note is read with the field.
+    const note = container.querySelector(`#${field.getAttribute('aria-describedby')}`);
+    expect(note?.textContent).toBe(EXPLANATION_NOTE);
+
+    const afram = ui.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
+    expect(afram.disabled).toBe(false);
+    fireEvent.click(afram);
+
+    expect(verdict(container)).toBe('');
+    expect(container.textContent).toContain('Dæmi um útskýringu:');
+    expect(container.textContent).toContain(molecules[0].explanation);
+    // No empty box is left beside the example, and the note has done its work.
+    expect(container.querySelector('textarea')).toBeNull();
+    expect(container.textContent).not.toContain(EXPLANATION_NOTE);
+    // The question the example answers still stands above it.
+    expect(container.textContent).toContain('Útskýrðu af hverju sameindarlögun');
+    expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+  });
+
+  it('counts the same whether the box is filled or left empty', () => {
+    const play = (write: boolean) => {
+      const { ui, container, onComplete, unmount: done } = startLevel2();
+      toAngleStep(ui, container, 0);
+      answerAngle(ui, container, POOL[0].angle);
+      next(ui);
+      if (write) {
+        fireEvent.change(container.querySelector('textarea')!, {
+          target: { value: 'Stöku pörin ýta tengjunum saman.' },
+        });
+      }
+      fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+      next(ui);
+      // The next molecule's first step: three of thirty are behind, none of them the box.
+      const position = container
+        .querySelector('[aria-label$=" af 30"]')
+        ?.getAttribute('aria-label');
+      done();
+      return [position, onComplete.mock.calls.length];
+    };
+    expect(play(true)).toEqual(['4 af 30', 0]);
+    expect(play(false)).toEqual(['4 af 30', 0]);
   });
 });
