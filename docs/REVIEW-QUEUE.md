@@ -5077,7 +5077,7 @@ Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
 - **Fixed with it:** the menu's reference tiles broke `Þríhyrningslaga flatt` mid-word at
   360 px in CI's font; they have less side padding on a phone now.
 
-### C51. The mark for extras, `Ítarefni`, in three Year 2 games (2026-12-23)
+### C51. The mark for extras, `Ítarefni`, in four Year 2 games (2026-12-23)
 
 Siggi ruled on 2026-12-23 which Year 2 sections go beyond EFNA2EH05. Each stays in its game and
 carries a mark. The mark is the shared `ExtraMark` chip: `extra` on a `MenuCard`, or the chip
@@ -5095,11 +5095,42 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       Hess it stands beside the heading of the two Born-Haber puzzles, and the Stig 2 card
       carries none, since six of its eight puzzles are taught.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [ ] **Still to mark: four kinds of item in Lífræn nafnagift's Stig 3.** Siggi, 2026-12-23: ethers,
-      amines, amides and cis and trans come in the elective course on organic and biochemistry.
-      Their cards and questions get the chip beside their headings, and Stig 3's card none, as
-      in Lögmál Hess. That game's names are in the booklet's form now (PR 272, C53), so this is
-      a small PR of its own: the seven items come last, behind a result of `N af 11 rétt`.
+- [x] **Four kinds of item in Lífræn nafnagift's Stig 3 are marked** (built 2026-12-24,
+      PR LIFRAEN-S3). Siggi, 2026-12-23: "The ethers, amines, amides and cis/trans are added in
+      the elective course on organic and biochemistry." Stig 3 teaches alkóhól, aldehýð, ketón,
+      karboxýlsýra and ester on two pages, asks eleven questions on them and ends
+      `N af 11 rétt`. The result offers the Ítarefni: two marked pages and seven marked
+      questions, numbered `1/7` to `7/7` and never counted. The Stig 3 card carries no chip, as
+      in Lögmál Hess. Measured: the counted questions, the result with its offer and the
+      Ítarefni questions are whole at 360 by 640, 390 by 664, 375 by 548 and on a laptop; the
+      teaching pages scroll, as before (`Eter, amín og amíð` is 1 048 px tall at 360 px wide,
+      `Cis og trans` 727 px); sideways at 740 by 340 `Opna ítarefni` is 13 px under the fold
+      on the result, as in Lögmál Hess.
+- [ ] **Choices Claude made in Lífræn nafnagift's Stig 3**, each small to change:
+  - The Ítarefni's two teaching pages (`Eter, amín og amíð`, `Cis og trans`) come after the
+    result too, so nothing of the elective course is read before the counted questions. In
+    Lögmál Hess only puzzles moved; here teaching moved with them.
+  - The ester has a page of its own, `Ester`, after the page of four groups, where it shared a
+    page with eter, amín and amíð.
+  - Question 14 (`Hvað heitir CH₃COOCH₃?`) offered `metoxýetan`, an ether, as a wrong option.
+    It offers `própansýra` now, the ester's own hverfa, so no counted question shows an
+    Ítarefni name.
+  - The table under the questions (`Virknihópar og nafnhlutar`) lists five groups under the
+    counted questions and all eight under the Ítarefni.
+  - The mark stands beside the page's heading on an Ítarefni page, and beside the small line
+    over the question (`ÞEKKJA VIRKNIHÓP`) on an Ítarefni question.
+- [ ] **A count saved before the change is dropped in this game.** A card that said
+      `16 af 18 rétt` says `Lokið` until the level is run again. Lögmál Hess keeps the old
+      count until the next run (above). This game keeps its best run by share of right
+      answers, so the old count would outlast every later run below `10 af 11`. Say if both
+      games should do the same.
+- [ ] **Wording drafted by Claude for it:** the page heading `Ester`; the heading
+      `Eter, amín og amíð`; the reason under a wrong `própansýra`,
+      `Própansýra er CH₃CH₂COOH: þrjú kolefni, karboxýlsýra.`; and the Stig 3 card, now
+      `Virknihópar` over two sentences, `Fimm virknihópar, nöfn þeirra og formúlur.` and
+      `Eter, amín og amíð fylgja sem ítarefni, ásamt cis og trans.` The card said
+      `Virknihópar, cis og trans` over the sentence C35 still quotes,
+      `Átta virknihópar, nöfn þeirra og formúlur, og cis og trans um tvítengi.`
 - [ ] **The chip says only the word.** Nothing on the menu explains it. Say if a menu with a
       marked card should carry a line on what the word means, and give the line.
 - [x] **Do marked items count?** **Ruled 2026-12-23 (Siggi, PR 277): "No: last in the level,

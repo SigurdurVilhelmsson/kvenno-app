@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { molecules } from '../components/Level2';
-import { LEVEL3_CHALLENGES, LEVEL3_ITEMS } from '../components/Level3';
+import { LEVEL3_CHALLENGES, LEVEL3_EXTRA_ITEMS, LEVEL3_ITEMS } from '../components/Level3';
 import { BUILD_CHALLENGES } from '../components/StructureFromNameChallenge';
 import { PRACTICES } from '../data/naming-practice';
 import { nameMolecule } from '../utils/iupac';
@@ -178,13 +178,16 @@ describe('every name the game asks for is in the one form', () => {
     for (const challenge of LEVEL3_CHALLENGES) {
       expect(broken(challenge.question), challenge.question).toEqual([]);
     }
-    for (const item of LEVEL3_ITEMS) {
+    // The eleven counted questions and the seven of the Ítarefni.
+    const items = [...LEVEL3_ITEMS, ...LEVEL3_EXTRA_ITEMS];
+    expect(items).toHaveLength(LEVEL3_CHALLENGES.length);
+    for (const item of items) {
       for (const option of item.options) {
         expect(broken(option.text), option.text).toEqual([]);
         expect(broken(option.explanation), option.explanation).toEqual([]);
       }
     }
-    const names = LEVEL3_ITEMS.flatMap((item) => item.options.map((o) => o.text));
+    const names = items.flatMap((item) => item.options.map((o) => o.text));
     for (const name of [
       'própan-1-ól',
       'bútan-1-ól',

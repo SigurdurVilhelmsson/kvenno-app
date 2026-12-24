@@ -32,9 +32,10 @@ function App() {
     resetProgress,
   } = useGameProgress<Progress>('organic-nomenclature-progress', DEFAULT_PROGRESS);
 
-  // Byggja sameindir used to be one of two practices behind Stig 2, and its result was saved
-  // as Stig 2's. Such a result is moved to its own card once: read as moved from the first
-  // render, and written back right after it.
+  // Progress saved under an older arrangement of the sections is brought to this one once,
+  // read as moved from the first render and written back right after it: a Stig 2 result
+  // from Byggja sameindir goes to that card, and a Stig 3 result that counted its Ítarefni
+  // questions shows as done, with no count (utils/progress.ts).
   const moved = useMemo(() => movedProgress(saved), [saved]);
   const progress = useMemo(() => (moved ? { ...saved, ...moved } : saved), [saved, moved]);
   useEffect(() => {
@@ -283,8 +284,8 @@ function App() {
               data-level-card="level3"
               onClick={() => open('level3')}
               title={LEVEL3_TITLE}
-              subtitle="Virknihópar, cis og trans"
-              description="Átta virknihópar, nöfn þeirra og formúlur, og cis og trans um tvítengi."
+              subtitle="Virknihópar"
+              description="Fimm virknihópar, nöfn þeirra og formúlur. Eter, amín og amíð fylgja sem ítarefni, ásamt cis og trans."
               result={levelResult(3)}
             />
 

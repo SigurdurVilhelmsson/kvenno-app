@@ -65,15 +65,18 @@ items make the run, which ends `N af M rétt` over them alone, and the result of
 (`useRunWithExtras` for the two runs, `onExtras` on `ResultScreen` for the offer). Opened, they run
 with their own position (`1/2`), marked, never counted, and lead back to the same result.
 
-| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)          |
-| -------------------- | -------------------------------------------------------- |
-| Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)   |
-| Millisameindakraftar | the card Samþynningareiginleikar                         |
-| Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt` |
+| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                   |
+| -------------------- | ----------------------------------------------------------------- |
+| Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)            |
+| Millisameindakraftar | the card Samþynningareiginleikar                                  |
+| Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt`          |
+| Lífræn nafnagift     | eter, amín, amíð and cis and trans, after Stig 3's `N af 11 rétt` |
 
-Each of the three games has a test that holds the mark to those places and off every other card.
-Ruled the same day and still to mark: the ether, amine, amide and cis and trans items of Lífræn
-nafnagift's Stig 3, which the elective course on organic and biochemistry teaches.
+Each of the four games has a test that holds the mark to those places and off every other card.
+Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
+teaching of their own, so their two pages come after the result as well, each marked at its
+heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
+options, not in a reason, and not in the table under it.
 
 ### 2. Section screen
 
@@ -315,7 +318,9 @@ sentence saying that what follows is beyond the course and not in the result, an
 
 A menu keeps a section's best run among runs over the same number of items (`bestCorrect`). A run
 saved over another number of items, as Stig 2's were before its Ítarefni puzzles left the count,
-shows as it was saved and is replaced by the next run.
+shows as it was saved and is replaced by the next run. A game that keeps its best run by share
+clears such a count instead, since a later run might never replace it: Lífræn nafnagift's Stig 3
+card shows `Lokið` for a run saved over eighteen questions, until the next run.
 
 ## The words
 

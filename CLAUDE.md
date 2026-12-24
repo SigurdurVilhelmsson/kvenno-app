@@ -469,10 +469,12 @@ shared parts in `packages/shared/components/Practice/` build them:
   inside a section. A marked card counts as any other. Marked items inside a counted section are
   its last, come after its result and are not counted (Siggi, 2026-12-23): `useRunWithExtras`
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
-  `2-ar/hess-law` ends `N af 6 rétt`. Which sections are extras is Siggi's ruling,
-  and the standard lists them: for EFNA2EH05, Kerspenna in `2-ar/redox-reactions`,
-  Samþynningareiginleikar in `2-ar/intermolecular-forces` and the two Born-Haber puzzles in
-  `2-ar/hess-law` (2026-12-23). Each has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
+  `2-ar/hess-law` ends `N af 6 rétt` and Stig 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
+  Which sections are extras is Siggi's ruling, and the standard lists them: for EFNA2EH05,
+  Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
+  the two Born-Haber puzzles in `2-ar/hess-law` and, in Stig 3 of `2-ar/organic-nomenclature`,
+  eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
+  has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
   Stig 3 of `2-ar/redox-reactions` is taught and carries none.
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
   `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an

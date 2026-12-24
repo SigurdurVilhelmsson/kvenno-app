@@ -1,10 +1,15 @@
-import { PhoneDisclosure } from '@shared/components';
+import { ExtraMark, PhoneDisclosure } from '@shared/components';
 
-import { ChoiceLevel, type ChoiceItem, type LevelProps } from './ChoiceLevel';
+import { ChoiceLevel, type ChoiceExtras, type ChoiceItem, type LevelProps } from './ChoiceLevel';
 
 /**
- * Stig 3: eight functional groups, and cis and trans. Three teaching pages, then eighteen
- * questions on the shared practice loop (docs/game-ux-standard.md). The pages and the loop
+ * Stig 3: the five functional groups the course teaches (alkóhól, aldehýð, ketón,
+ * karboxýlsýra, ester), on two teaching pages and eleven questions on the shared practice
+ * loop (docs/game-ux-standard.md). The level ends there, `N af 11 rétt`.
+ *
+ * Eter, amín, amíð and cis and trans belong to the elective course on organic chemistry
+ * (Siggi, 2026-12-23), so they are `Ítarefni`: two pages and seven questions opened from the
+ * result, each with the mark at its heading, and never counted. The pages and the loop
  * itself are `ChoiceLevel`'s.
  */
 
@@ -19,6 +24,8 @@ interface FunctionalGroup {
   example: string;
   exampleName: string;
   description: string;
+  /** Beyond the course: taught and asked only in the level's Ítarefni. */
+  extra?: true;
 }
 
 const functionalGroups: FunctionalGroup[] = [
@@ -54,10 +61,21 @@ const functionalGroups: FunctionalGroup[] = [
     exampleName: 'etansýra',
     description: 'Karboxýlhópur (sýruhópur)',
   },
-  // The four groups below follow the book's kafli 20.2–20.4 (m68847–m68849): ethers, esters,
-  // amines and amides. The ester's ending is the class booklet's `-at` (Siggi, 2026-12-23);
-  // the other three are named as the book names its own examples.
+  // The ester follows the book's kafli 20.3 (m68848); its ending is the class booklet's `-at`
+  // (Siggi, 2026-12-23). It is the last family the course teaches.
   {
+    nameIcelandic: 'Ester',
+    formula: '-COO-C',
+    suffix: '-at',
+    example: 'CH₃COOCH₃',
+    exampleName: 'metýletanat',
+    description:
+      'Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur fyrst, svo sýran með -at í stað -sýra: etansýra og metanól gefa metýletanat (metýlasetat).',
+  },
+  // Ítarefni: ethers, amines and amides, named as the book names its own examples (kafli
+  // 20.2 and 20.4, m68847 and m68849).
+  {
+    extra: true,
     nameIcelandic: 'Eter',
     formula: 'C–O–C',
     suffix: 'alkoxý-',
@@ -68,15 +86,7 @@ const functionalGroups: FunctionalGroup[] = [
       'Súrefnisatóm milli tveggja kolefnisatóma. Eter hefur ekkert viðskeyti: minni alkýlhópurinn og súrefnið eru nefnd sem alkoxýhópur (metoxý-, etoxý-) framan við lengri keðjuna. Almennt heiti: etýlmetýleter.',
   },
   {
-    nameIcelandic: 'Ester',
-    formula: '-COO-C',
-    suffix: '-at',
-    example: 'CH₃COOCH₃',
-    exampleName: 'metýletanat',
-    description:
-      'Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur fyrst, svo sýran með -at í stað -sýra: etansýra og metanól gefa metýletanat (metýlasetat).',
-  },
-  {
+    extra: true,
     nameIcelandic: 'Amín',
     formula: '-NH₂',
     suffix: '-amín',
@@ -86,6 +96,7 @@ const functionalGroups: FunctionalGroup[] = [
       'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Alkýlhóparnir á nitrinu eru taldir upp: metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammoníak.',
   },
   {
+    extra: true,
     nameIcelandic: 'Amíð',
     formula: '-CONH₂',
     suffix: '-amíð',
@@ -105,6 +116,8 @@ interface Challenge {
   correctAnswer: string;
   options: string[];
   explanation: string;
+  /** Beyond the course: asked in the level's Ítarefni, after its result, and not counted. */
+  extra?: true;
 }
 
 const challenges: Challenge[] = [
@@ -204,10 +217,12 @@ const challenges: Challenge[] = [
       'Própan-1-ól = 3 kolefni + alkóhól á kolefni 1 = CH₃CH₂CH₂OH. Á kolefni 2 væri það própan-2-ól, CH₃CH(OH)CH₃.',
   },
 
-  // The four groups of kafli 20.2–20.4, with the book's names but for the forms ruled on
-  // 2026-12-23: the alcohol's number before `-ól`, and the ester's `-at`.
+  // The groups of kafli 20.2–20.4, with the book's names but for the forms ruled on
+  // 2026-12-23: the alcohol's number before `-ól`, and the ester's `-at`. Only the ester
+  // (14) is course material; the questions on eter, amín and amíð are Ítarefni.
   {
     id: 11,
+    extra: true,
     type: 'identify',
     question: 'Hvaða virknihópur er í CH₃OCH₃?',
     formula: 'CH₃OCH₃',
@@ -218,6 +233,7 @@ const challenges: Challenge[] = [
   },
   {
     id: 12,
+    extra: true,
     type: 'identify',
     question: 'Hvaða virknihópur er í CH₃CONH₂?',
     formula: 'CH₃CONH₂',
@@ -228,6 +244,7 @@ const challenges: Challenge[] = [
   },
   {
     id: 13,
+    extra: true,
     type: 'name',
     question: 'Hvað heitir CH₃CH₂OCH₂CH₃ í IUPAC-kerfinu?',
     formula: 'CH₃CH₂OCH₂CH₃',
@@ -242,12 +259,14 @@ const challenges: Challenge[] = [
     question: 'Hvað heitir CH₃COOCH₃?',
     formula: 'CH₃COOCH₃',
     correctAnswer: 'metýletanat',
-    options: ['metýletanat', 'etýlmetanat', 'etansýra', 'metoxýetan'],
+    // Every option is of a family the course teaches; própansýra is the ester's own hverfa.
+    options: ['metýletanat', 'etýlmetanat', 'etansýra', 'própansýra'],
     explanation:
       'Sýruhlutinn CH₃COO– kemur úr etansýru (etanat) og metýlhópurinn úr metanóli = metýletanat, líka kallað metýlasetat. Etýlmetanat væri HCOOCH₂CH₃, úr metansýru og etanóli.',
   },
   {
     id: 15,
+    extra: true,
     type: 'name',
     question: 'Hvað heitir (CH₃)₂NH?',
     formula: '(CH₃)₂NH',
@@ -257,9 +276,10 @@ const challenges: Challenge[] = [
       'Tveir metýlhópar á nitrinu = dímetýlamín. Etýlamín, CH₃CH₂NH₂, hefur sömu sameindaformúlu, C₂H₇N: amínin tvö eru hverfur.',
   },
 
-  // Cis and trans (kafli 20.1, m68846).
+  // Cis and trans (kafli 20.1, m68846): Ítarefni.
   {
     id: 16,
+    extra: true,
     type: 'isomer',
     question: 'Hvað heitir bút-2-en þegar metýlhóparnir tveir eru sömu megin við tvítengið?',
     correctAnswer: 'cis-bút-2-en',
@@ -269,6 +289,7 @@ const challenges: Challenge[] = [
   },
   {
     id: 17,
+    extra: true,
     type: 'isomer',
     question: 'Hvers vegna eru til tvær hverfur af bút-2-eni en aðeins ein af bútani?',
     correctAnswer: 'Kolefnisatómin geta ekki snúist um tvítengið',
@@ -283,6 +304,7 @@ const challenges: Challenge[] = [
   },
   {
     id: 18,
+    extra: true,
     type: 'isomer',
     question: 'Hvert þessara efna á sér cis- og trans-hverfu?',
     correctAnswer: 'pent-2-en',
@@ -292,7 +314,7 @@ const challenges: Challenge[] = [
   },
 ];
 
-/** The challenges in the order they are asked, for the tests. */
+/** Every challenge, taught and Ítarefni, in the order of the data, for the tests. */
 export const LEVEL3_CHALLENGES: readonly Challenge[] = challenges;
 
 /**
@@ -367,6 +389,7 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
   'própan-1-ól': 'Própan-1-ól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.',
   etanal: 'Etanal er CH₃CHO: tvö kolefni, aldehýð.',
   etansýra: 'Etansýra er CH₃COOH: tvö kolefni, karboxýlsýra.',
+  própansýra: 'Própansýra er CH₃CH₂COOH: þrjú kolefni, karboxýlsýra.',
   metansýra: 'Metansýra er HCOOH: eitt kolefni, karboxýlsýra.',
   própan: 'Própan er CH₃CH₂CH₃: þrjú kolefni og enginn virknihópur.',
   etanon:
@@ -375,7 +398,6 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
   'bútan-1-ól': 'Bútan-1-ól er CH₃CH₂CH₂CH₂OH: alkóhól, með –OH.',
   etýlasetat: 'Etýlasetat er CH₃COOCH₂CH₃: ester, með C=O.',
   etýlmetanat: 'Etýlmetanat er HCOOCH₂CH₃: úr metansýru og etanóli.',
-  metoxýetan: 'Metoxýetan er CH₃OCH₂CH₃: eter, án C=O.',
   metýlamín: 'Metýlamín er CH₃NH₂: einn metýlhópur á nitrinu.',
   trímetýlamín: 'Trímetýlamín er (CH₃)₃N: þrír metýlhópar á nitrinu.',
   etanamíð: 'Etanamíð er CH₃CONH₂: amíð, með C=O.',
@@ -412,8 +434,8 @@ const KIND: Record<Challenge['type'], string> = {
 /** A full stop where the data left one out: a reason is read as a sentence. */
 const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
-/** The eighteen questions, each option with its reason. A wrong option without one throws. */
-export const LEVEL3_ITEMS: readonly ChoiceItem[] = challenges.map((challenge) => ({
+/** A question with each option's reason. A wrong option without one throws. */
+const toItem = (challenge: Challenge): ChoiceItem => ({
   id: challenge.id,
   kind: KIND[challenge.type],
   question: challenge.question,
@@ -424,7 +446,14 @@ export const LEVEL3_ITEMS: readonly ChoiceItem[] = challenges.map((challenge) =>
     if (!explanation) throw new Error(`Stig 3, question ${challenge.id}: no reason for "${text}"`);
     return { text, correct, explanation: sentence(explanation) };
   }),
-}));
+});
+
+/** The eleven questions the level counts: the five families the course teaches. */
+export const LEVEL3_ITEMS: readonly ChoiceItem[] = challenges.filter((c) => !c.extra).map(toItem);
+/** The seven Ítarefni questions, asked after the result and never counted. */
+export const LEVEL3_EXTRA_ITEMS: readonly ChoiceItem[] = challenges
+  .filter((c) => c.extra)
+  .map(toItem);
 
 // ---------------------------------------------------------------------------------------
 // The teaching pages
@@ -461,13 +490,19 @@ function GroupCard({ group }: { group: FunctionalGroup }) {
   );
 }
 
-const groupsPage = (heading: string, groups: readonly FunctionalGroup[]) => (
+/** The mark beside the heading of a page that is Ítarefni. */
+const pageMark = <ExtraMark className="ml-2 align-middle" />;
+
+const groupsPage = (heading: string, groups: readonly FunctionalGroup[], extra = false) => (
   <>
     <div>
-      <h2 className={H2}>{heading}</h2>
+      <h2 className={H2}>
+        {heading}
+        {extra && pageMark}
+      </h2>
       <p className="mt-2 text-warm-700">Virknihópar ákvarða eiginleika og nafn sameindar.</p>
     </div>
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className={`grid gap-3 ${groups.length > 1 ? 'sm:grid-cols-2' : ''}`}>
       {groups.map((group) => (
         <GroupCard key={group.nameIcelandic} group={group} />
       ))}
@@ -477,7 +512,10 @@ const groupsPage = (heading: string, groups: readonly FunctionalGroup[]) => (
 
 const IsomerPage = (
   <>
-    <h2 className={H2}>Cis og trans</h2>
+    <h2 className={H2}>
+      Cis og trans
+      {pageMark}
+    </h2>
     <p className="text-warm-800">
       Kolefnisatóm geta snúist frjálslega um eintengi en ekki um tvítengi: tvítengið er stíft. Því
       eru til tvær <strong>hverfur</strong> af <span className="whitespace-nowrap">bút-2-eni</span>,
@@ -502,23 +540,39 @@ const IsomerPage = (
   </>
 );
 
+const TAUGHT_GROUPS = functionalGroups.filter((group) => !group.extra);
+const EXTRA_GROUPS = functionalGroups.filter((group) => group.extra);
+
+/** Taught before the eleven questions: the four groups of Stig 3's first page, then the ester. */
 const PAGES = [
-  { content: groupsPage('Virknihópar', functionalGroups.slice(0, 4)) },
-  { content: groupsPage('Eter, ester, amín og amíð', functionalGroups.slice(4)) },
+  { content: groupsPage('Virknihópar', TAUGHT_GROUPS.slice(0, 4)) },
+  { content: groupsPage('Ester', TAUGHT_GROUPS.slice(4)) },
+];
+/** Read when the Ítarefni is opened, before its seven questions. */
+const EXTRA_PAGES = [
+  { content: groupsPage('Eter, amín og amíð', EXTRA_GROUPS, true) },
   { content: IsomerPage },
 ];
 
 /** Each group's mark and the part of the name it gives: a table to look things up in. */
-const Reference = (
+const reference = (groups: readonly FunctionalGroup[]) => (
   <PhoneDisclosure
     summary="Virknihópar og nafnhlutar"
     className="mt-6 rounded-xl bg-white p-4 shadow-sm phone:mt-3 phone:p-2"
     buttonClassName="text-warm-700 border-transparent"
   >
     <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Virknihópar og nafnhlutar</h3>
-    <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
-      {functionalGroups.map((fg) => (
-        <div key={fg.nameIcelandic} className="rounded border border-warm-200 bg-warm-50 p-2">
+    <div
+      className={`grid grid-cols-2 gap-2 text-center text-xs ${
+        groups.length === 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'
+      }`}
+    >
+      {groups.map((fg) => (
+        <div
+          key={fg.nameIcelandic}
+          data-reference-group={fg.nameIcelandic}
+          className="rounded border border-warm-200 bg-warm-50 p-2"
+        >
           <div className="whitespace-nowrap font-mono font-bold text-warm-800">{fg.formula}</div>
           <div className="whitespace-nowrap text-warm-700">{fg.suffix}</div>
         </div>
@@ -527,6 +581,14 @@ const Reference = (
   </PhoneDisclosure>
 );
 
+const TAUGHT_REFERENCE = reference(TAUGHT_GROUPS);
+/** Opened from the result: pages, questions and a table that also holds the three groups. */
+const EXTRAS: ChoiceExtras = {
+  pages: EXTRA_PAGES,
+  items: LEVEL3_EXTRA_ITEMS,
+  reference: reference(functionalGroups),
+};
+
 export function Level3(props: LevelProps) {
   return (
     <ChoiceLevel
@@ -534,7 +596,8 @@ export function Level3(props: LevelProps) {
       title={LEVEL3_TITLE}
       pages={PAGES}
       items={LEVEL3_ITEMS}
-      reference={Reference}
+      reference={TAUGHT_REFERENCE}
+      extras={EXTRAS}
     />
   );
 }

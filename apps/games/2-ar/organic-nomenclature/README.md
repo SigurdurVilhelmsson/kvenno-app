@@ -59,7 +59,7 @@ on the families with oxygen after Stig 3. The table is in the menu's order.
 | `Hringir` (Æfing)                   | One prediction                                                                                       | Six line drawings with a ring: mark the ring or the chain, number it, build the name (the same section)                              |
 | `Tvítengi og þrítengi` (Æfing)      | One prediction                                                                                       | Six line drawings with a tvítengi or a þrítengi: mark the chain it is in, number it, build the name (its own section below)          |
 | `Bensen` (Æfing)                    | One prediction                                                                                       | Six line drawings with a benzene ring, as the parent or as `fenýl` (the same section)                                                |
-| `Stig 3: Hagnýtar sameindir`        | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans                       |
+| `Stig 3: Hagnýtar sameindir`        | Four functional groups, then the ester                                                               | 11 counted questions, a choice each, on the five taught families; then, opened from the result, 7 `Ítarefni` questions (below)       |
 | `Alkóhól, aldehýð og ketón` (Æfing) | One prediction                                                                                       | Six line drawings with an OH group or C=O: mark the chain or ring the group is on, number it, build the name (its own section below) |
 | `Karboxýlsýrur og esterar` (Æfing)  | One prediction                                                                                       | Six line drawings of acids and esters, the last two with a second group named `hýdroxý` or `oxó` (the same section)                  |
 
@@ -450,7 +450,7 @@ src/components/Level1.tsx                  Stig 1: its pages, its ten questions 
 src/components/MoleculeBuilder.tsx         Stig 1's Sameindasmiður (up to 8 carbons, methyl branches)
 src/components/Level2.tsx                  Stig 2: the rules page and the 15 molecules
 src/components/StructureFromNameChallenge.tsx  Byggja sameindir (the 10 names)
-src/components/Level3.tsx                  Stig 3: its pages, its 18 questions and their reasons
+src/components/Level3.tsx                  Stig 3: pages, 11 counted and 7 Ítarefni questions
 src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, five items of three steps
 src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
 src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
@@ -499,6 +499,32 @@ puts the number in front (m68846). An ether has no ending, so its card says
 say two compounds share a formula (`etoxýetan` and `bútan-1-ól`, `dímetýlamín` and `etýlamín`);
 `more-groups.test.tsx` counts the atoms. Organic reactions (addition, substitution,
 esterification) are deferred, as Siggi chose. The wording was drafted by Claude.
+
+**Stig 3 counts eleven questions; eter, amín, amíð and cis and trans are `Ítarefni`
+(2026-12-24).** Siggi, 2026-12-23: "The ethers, amines, amides and cis/trans are added in the
+elective course on organic and biochemistry", and marked items come "last in the level, not
+counted". So the level is in two parts, on the shared `useRunWithExtras` and `ResultScreen
+onExtras`, as Stig 2 of `2-ar/hess-law` is:
+
+- **Taught:** two pages (`Virknihópar` with alkóhól, aldehýð, ketón and karboxýlsýra, then
+  `Ester`), then the eleven questions on those five families (ids 1 to 10 and 14), ending
+  `N af 11 rétt`. Nothing of the Ítarefni shows before the result: no option, no reason and no
+  cell of the table under the questions, which lists five groups there. That is why question
+  14's fourth option is `própansýra`, the ester's own hverfa, where it was an ether.
+- **Ítarefni:** the result offers it (`Opna ítarefni`). Two pages, each with the mark at its
+  heading (`Eter, amín og amíð`, `Cis og trans`), then seven questions numbered `1/7` to `7/7`
+  with the mark on the line above the question (ids 11 to 13 and 15 to 18), and the table with
+  all eight groups. They lead back to the same result and record nothing. `Æfa aftur` runs the
+  eleven again with no page to read.
+- **In the data** a group or a challenge says `extra: true`; `LEVEL3_ITEMS` and
+  `LEVEL3_EXTRA_ITEMS` are the two parts, and `ChoiceLevel` takes the second as `extras` (pages,
+  items and its own reference table). Stig 1 passes none and is unchanged.
+- **A count saved over eighteen questions is dropped** (`movedProgress`, `LAYOUT = 3`): the card
+  shows `Lokið` until the level is run again. This game keeps its best run by share (`better` in
+  `App.tsx`), so `16 af 18` would otherwise outlast every later run below `10 af 11`.
+- `extras-marked.test.tsx` holds all of it: which ids are in which part, that no counted
+  question names an Ítarefni family, the marks, the two tables, the result's offer, and that the
+  Ítarefni reports no second result.
 
 ## Open
 

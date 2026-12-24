@@ -1687,7 +1687,8 @@ const ORG_L1_OPEN: ScreenStep[] = [
   ...ORG_BEGIN,
 ];
 const ORG_L2_OPEN: ScreenStep[] = [orgCard('level2'), ...ORG_BEGIN];
-const ORG_L3_OPEN: ScreenStep[] = [orgCard('level3'), ...ORG_PAGE, ...ORG_PAGE, ...ORG_BEGIN];
+// Stig 3 has two taught pages (four groups, then the ester) before its eleven questions.
+const ORG_L3_OPEN: ScreenStep[] = [orgCard('level3'), ...ORG_PAGE, ...ORG_BEGIN];
 const ORG_BUILD_OPEN: ScreenStep[] = [orgCard('build'), ...ORG_BEGIN];
 /** One question answered with its first option, and on to the next. */
 const ORG_CHOICE_ITEM: ScreenStep[] = [
@@ -1705,6 +1706,22 @@ const ORG_L1_PLAYED: ScreenStep[] = [
   { clickRole: ['button', 'Athuga'] },
   { wait: 500 },
   { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** All eleven counted Stig 3 questions answered, through to the result. */
+const ORG_L3_PLAYED: ScreenStep[] = [
+  ...Array.from({ length: 10 }, () => ORG_CHOICE_ITEM).flat(),
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** From Stig 3's result into its Ítarefni: the first of its two pages. */
+const ORG_L3_EXTRAS: ScreenStep[] = [
+  ...ORG_L3_OPEN,
+  ...ORG_L3_PLAYED,
+  // The result's buttons ignore a press within 400 ms of opening.
+  WAIT_GUARD,
+  { clickRole: ['button', 'Opna ítarefni'] },
 ];
 /** A name built from two parts: próp- and -en, wrong for the first molecule (etan). */
 const ORG_L2_WRONG_PARTS: ScreenStep[] = [
@@ -8573,12 +8590,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [orgCard('level3'), SETTLE],
     },
     {
-      name: 'Stig 3 — eter, ester, amín og amíð',
+      name: 'Stig 3 — ester',
       steps: [orgCard('level3'), ...ORG_PAGE, SETTLE],
-    },
-    {
-      name: 'Stig 3 — cis og trans',
-      steps: [orgCard('level3'), ...ORG_PAGE, ...ORG_PAGE, SETTLE],
     },
     {
       name: 'Stig 3 — spurning',
@@ -8614,6 +8627,33 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
+    },
+    // Stig 3 counts its eleven taught questions. Eter, amín, amíð and cis and trans are
+    // Ítarefni (Siggi, 2026-12-23): two pages and seven questions opened from the result.
+    {
+      name: 'Stig 3 — niðurstaða og ítarefni í boði',
+      steps: [...ORG_L3_OPEN, ...ORG_L3_PLAYED, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni: eter, amín og amíð',
+      steps: [...ORG_L3_EXTRAS, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni: cis og trans',
+      steps: [...ORG_L3_EXTRAS, ...ORG_PAGE, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni: spurning',
+      steps: [...ORG_L3_EXTRAS, ...ORG_PAGE, ...ORG_BEGIN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-item-start]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
     },
     // Byggja sameindir, a card of its own since 2026-12-23: a name is given, the chain built.
     {
