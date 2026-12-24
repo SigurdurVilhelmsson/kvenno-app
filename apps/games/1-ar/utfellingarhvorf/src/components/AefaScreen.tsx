@@ -23,9 +23,9 @@ import { DRILL_ITEMS } from '../data/problems';
 import { decidingRules } from '../engine/precipitation';
 
 /**
- * Æfa — the solubility drill: is this compound leysanlegt, and by which rule?
+ * Æfa — the solubility drill: is this compound auðleyst, and by which rule?
  *
- * **Two answers are required, not one**, and that is the design. "Leysanlegt"
+ * **Two answers are required, not one**, and that is the design. "Auðleyst"
  * alone is a coin flip a student can win half the time; naming the rule is what
  * shows they read the anion and checked the exception list. The feedback
  * therefore names the rule whether they got the verdict right or wrong.
@@ -57,8 +57,8 @@ const TITLE = 'Æfa';
 const QUESTIONS = 10;
 
 const SOLUBLE_OPTIONS = [
-  { value: true, label: 'Leysanlegt' },
-  { value: false, label: 'Óleysanlegt' },
+  { value: true, label: 'Auðleyst' },
+  { value: false, label: 'Torleyst' },
 ];
 
 function shuffle<T>(items: T[]): T[] {
@@ -195,7 +195,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   // under it. A first wrong try is told which of the two answers to look at
   // again, never the answer.
   const answerText =
-    `${item.salt.formula} er ${item.verdict.soluble ? 'leysanlegt' : 'óleysanlegt'}.` +
+    `${item.salt.formula} er ${item.verdict.soluble ? 'auðleyst' : 'torleyst'}.` +
     rules.map((r) => ` ${r.text} ${r.exceptionText}`).join('');
   const explanation =
     run.isRight || run.showAnswer
@@ -222,8 +222,8 @@ export function AefaScreen({ onComplete, onBack }: Props) {
       {(run.isRight || run.showAnswer) && item.verdict.byException && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
           Þetta er undantekning. Almenna reglan segir{' '}
-          {item.verdict.rule.soluble ? 'leysanlegt' : 'óleysanlegt'}, en {item.salt.cation.formula}{' '}
-          snýr því við. Undantekningarnar eru ekki aukaatriði — þær eru þar sem dæmin eru samin.
+          {item.verdict.rule.soluble ? 'auðleyst' : 'torleyst'}, en {item.salt.cation.formula} snýr
+          því við. Undantekningarnar eru ekki aukaatriði — þær eru þar sem dæmin eru samin.
         </p>
       )}
     </div>

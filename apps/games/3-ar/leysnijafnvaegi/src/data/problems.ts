@@ -135,7 +135,7 @@ const MIXING_ORDER: Omit<
     cation: { concentration: 2.0e-6, volume: 0.05, source: 'AgNO₃' },
     anion: { concentration: 2.0e-6, volume: 0.05, source: 'NaCl' },
     context:
-      'Sömu efni, hundraðfalt þynnri. Nú gerist ekkert — og það er allur munurinn á „óleysanlegt“ og „fellur út“.',
+      'Sömu efni, hundraðfalt þynnri. Nú gerist ekkert — og það er allur munurinn á „torleyst“ og „fellur út“.',
   },
   {
     formula: 'BaSO₄',

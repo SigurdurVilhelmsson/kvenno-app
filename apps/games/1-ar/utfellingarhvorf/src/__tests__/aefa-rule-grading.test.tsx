@@ -13,7 +13,7 @@ clockPastNextGuard();
  * Æfa asks "Hvaða regla ræður því?" and graded exactly one rule right — the one
  * the engine checks first. For a group-1 salt that is the cation row, so a
  * student who read the anion of NaNO₃ and chose "Öll nítröt (NO₃⁻) eru
- * leysanleg." was told "Rétt svar, en það er önnur regla sem ræður því" — a
+ * auðleyst." was told "Rétt svar, en það er önnur regla sem ræður því" — a
  * false statement, since that row settles NaNO₃ outright, with no exception.
  * The same held for KCl and the halide row, and NaF and the fluoride row.
  *
@@ -78,7 +78,7 @@ describe('decidingRules', () => {
   });
 
   it('accepts only the group-1 row where the anion row settles it by exception (item 50)', () => {
-    // Na₂CO₃, K₂CrO₄, Na₃PO₄ and (NH₄)₂S: the anion row says "óleysanleg" and
+    // Na₂CO₃, K₂CrO₄, Na₃PO₄ and (NH₄)₂S: the anion row says "torleyst" and
     // lists the cation as an exception. Accepting it is option (b), which was not taken.
     for (const id of ['Na⁺-CO₃²⁻', 'K⁺-CrO₄²⁻', 'Na⁺-PO₄³⁻', 'NH₄⁺-S²⁻']) {
       const item = DRILL_ITEMS.find((d) => d.id === id)!;
@@ -124,7 +124,7 @@ describe('Æfa grades every rule that settles the compound as right', () => {
       if (alternate) alternatesTried++;
 
       fireEvent.click(
-        ui.getByRole('radio', { name: item.verdict.soluble ? 'Leysanlegt' : 'Óleysanlegt' })
+        ui.getByRole('radio', { name: item.verdict.soluble ? 'Auðleyst' : 'Torleyst' })
       );
       fireEvent.click(ui.getByRole('radio', { name: rule.text }));
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));

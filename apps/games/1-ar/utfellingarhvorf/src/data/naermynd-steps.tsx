@@ -124,7 +124,7 @@ export const STEPS: Step[] = [
         <p>
           Leysnireglan segir það fyrir: {PRECIPITATE_VERDICT.rule.text}{' '}
           <strong>{PRECIPITATE_VERDICT.rule.exceptionText}</strong> Hitt myndefnið,{' '}
-          {DISSOLVED_PRODUCT.formula}, er leysanlegt: {DISSOLVED_VERDICT.rule.text}
+          {DISSOLVED_PRODUCT.formula}, er auðleyst: {DISSOLVED_VERDICT.rule.text}
         </p>
       </>
     ),

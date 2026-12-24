@@ -3,7 +3,9 @@
  *
  * **The table is transcribed from the school's textbook**, not from the old
  * repo's game — `books/efnafraedi-2e/02-mt-output/ch04/m68710-segments.is.md`,
- * the two-part "Leysanleg jónaefni" / "Óleysanleg jónaefni" table. That matters,
+ * the two-part table of soluble and insoluble ionic compounds. The game's two
+ * words are the glossary's, `auðleyst` and `torleyst` (Siggi, 2026-12-24), where
+ * the book's headings use another adjective. That the table is the book's matters,
  * because the old `jonir-i-lausn` carried a six-rule paraphrase of it that
  * differs in four places, and one of those differences is what made its own
  * Ag₂CrO₄ question unanswerable:
@@ -113,7 +115,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: ['Li⁺', 'Na⁺', 'K⁺', 'Rb⁺', 'Cs⁺'],
     soluble: true,
     exceptions: [],
-    text: 'Öll sölt með NH₄⁺ eða katjón úr flokki 1 (Li⁺, Na⁺, K⁺, Rb⁺, Cs⁺) eru leysanleg.',
+    text: 'Öll sölt með NH₄⁺ eða katjón úr flokki 1 (Li⁺, Na⁺, K⁺, Rb⁺, Cs⁺) eru auðleyst.',
     exceptionText: 'Engar undantekningar.',
   },
   {
@@ -122,7 +124,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: [],
     soluble: true,
     exceptions: [],
-    text: 'Öll nítröt (NO₃⁻) eru leysanleg.',
+    text: 'Öll nítröt (NO₃⁻) eru auðleyst.',
     exceptionText: 'Engar undantekningar.',
   },
   {
@@ -131,7 +133,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: ['Br⁻', 'I⁻'],
     soluble: true,
     exceptions: ['Ag⁺', 'Pb²⁺'],
-    text: 'Klóríð (Cl⁻), brómíð (Br⁻) og joðíð (I⁻) eru leysanleg.',
+    text: 'Klóríð (Cl⁻), brómíð (Br⁻) og joðíð (I⁻) eru auðleyst.',
     exceptionText: 'Nema með Ag⁺, Pb²⁺ og Hg₂²⁺.',
   },
   {
@@ -140,7 +142,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: [],
     soluble: true,
     exceptions: ['Mg²⁺', 'Ca²⁺', 'Sr²⁺', 'Ba²⁺', 'Pb²⁺', 'Fe³⁺'],
-    text: 'Flúoríð (F⁻) eru leysanleg.',
+    text: 'Flúoríð (F⁻) eru auðleyst.',
     exceptionText: 'Nema með katjónum jarðalkalímálma (flokkur 2), Pb²⁺ og Fe³⁺.',
   },
   {
@@ -149,7 +151,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: [],
     soluble: true,
     exceptions: ['Ag⁺', 'Ba²⁺', 'Ca²⁺', 'Pb²⁺', 'Sr²⁺'],
-    text: 'Súlföt (SO₄²⁻) eru leysanleg.',
+    text: 'Súlföt (SO₄²⁻) eru auðleyst.',
     exceptionText: 'Nema með Ag⁺, Ba²⁺, Ca²⁺, Pb²⁺, Sr²⁺ og Hg₂²⁺.',
   },
   {
@@ -158,7 +160,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: ['CrO₄²⁻', 'PO₄³⁻', 'S²⁻'],
     soluble: false,
     exceptions: [...ALWAYS_SOLUBLE_CATIONS],
-    text: 'Karbónöt (CO₃²⁻), krómöt (CrO₄²⁻), fosföt (PO₄³⁻) og súlfíð (S²⁻) eru óleysanleg.',
+    text: 'Karbónöt (CO₃²⁻), krómöt (CrO₄²⁻), fosföt (PO₄³⁻) og súlfíð (S²⁻) eru torleyst.',
     exceptionText: 'Nema með katjónum úr flokki 1 og NH₄⁺.',
   },
   {
@@ -167,7 +169,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     alsoCovers: [],
     soluble: false,
     exceptions: [...ALWAYS_SOLUBLE_CATIONS, 'Ba²⁺'],
-    text: 'Hýdroxíð (OH⁻) eru óleysanleg.',
+    text: 'Hýdroxíð (OH⁻) eru torleyst.',
     exceptionText: 'Nema með katjónum úr flokki 1 og Ba²⁺.',
   },
 ];

@@ -48,7 +48,7 @@ const SOURCES: SaltSource[] = [
     anion: 'Cl⁻',
     colour: 'hvítt',
     context:
-      'Sama efnið og fellur út í klóríðprófinu í Útfellingarhvörfum. Þar var svarið „óleysanlegt“; hér færðu töluna á bak við það orð.',
+      'Sama efnið og fellur út í klóríðprófinu í Útfellingarhvörfum. Þar var svarið „torleyst“; hér færðu töluna á bak við það orð.',
   },
   {
     formula: 'AgBr',
@@ -120,7 +120,7 @@ const SOURCES: SaltSource[] = [
     anion: 'SO₄²⁻',
     colour: 'hvítt',
     context:
-      'Langleysanlegasta silfursaltið hér — Ksp er 10⁻⁵, ekki 10⁻¹⁰. „Silfursölt eru óleysanleg“ er regla með undantekningum.',
+      'Langauðleystasta silfursaltið hér — Ksp er 10⁻⁵, ekki 10⁻¹⁰. „Silfursölt eru torleyst“ er regla með undantekningum.',
   },
   {
     formula: 'CaCO₃',

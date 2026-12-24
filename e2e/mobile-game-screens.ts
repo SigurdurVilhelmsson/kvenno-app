@@ -3516,7 +3516,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The last rule, the only one that reads óleysanleg; its Næsta opens the
+      // The last rule, the only one that reads torleyst; its Næsta opens the
       // table page.
       name: 'Skilja — síðasta reglan',
       steps: [...utfSkiljaPast(4), SETTLE],
@@ -3572,8 +3572,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { clickRole: ['radio', 'Óleysanlegt'] },
-          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Torleyst'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
@@ -3590,15 +3590,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { clickRole: ['radio', 'Óleysanlegt'] },
-          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Torleyst'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            { clickRole: ['radio', 'Óleysanlegt'] },
-            { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+            { clickRole: ['radio', 'Torleyst'] },
+            { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
             { wait: 450 },
             { clickRole: ['button', 'Athuga'] },
             { wait: 450 },
@@ -3612,14 +3612,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Æfa — svarið sýnt eftir tvær tilraunir',
       steps: [
         { clickRole: ['button', 'Æfa'] },
-        { clickRole: ['radio', 'Óleysanlegt'] },
-        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        { clickRole: ['radio', 'Torleyst'] },
+        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
         { clickRole: ['button', 'Reyna aftur'] },
-        { clickRole: ['radio', 'Óleysanlegt'] },
-        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        { clickRole: ['radio', 'Torleyst'] },
+        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
       ],
@@ -3630,8 +3630,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Æfa'] },
         ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
-          { clickRole: ['radio', 'Óleysanlegt'] },
-          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Torleyst'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
           { wait: 450 },
           { clickRole: ['button', 'Athuga'] },
           { wait: 450 },

@@ -227,7 +227,7 @@ export function judge(family: Family, built: BuiltRule): Judgement {
 }
 
 /** The word of a rule, agreeing with `sölt` and with every plural in `SALTS_OF`. */
-export const WORD = { soluble: 'leysanleg', insoluble: 'óleysanleg' } as const;
+export const WORD = { soluble: 'auðleyst', insoluble: 'torleyst' } as const;
 
 /**
  * The rule as a sentence, in the form of the book's rows: what the salts are,

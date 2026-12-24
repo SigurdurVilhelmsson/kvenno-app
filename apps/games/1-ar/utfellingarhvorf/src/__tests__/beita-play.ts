@@ -108,7 +108,7 @@ export function playScenario(
     fireEvent.click(ui.getByRole('radio', { name: other }));
     check(root);
     expect(panelText(root), id).toContain('Rangt');
-    expect(panelText(root), id).toContain(`${other} er leysanlegt.`);
+    expect(panelText(root), id).toContain(`${other} er auðleyst.`);
     expect(ui.queryByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }), id).toBeNull();
     fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
   }

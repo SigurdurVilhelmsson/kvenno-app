@@ -225,7 +225,14 @@ const GOVERNED_TERMS: GovernedTerm[] = [
     correct: 'leysni',
     banned: [/leysiget/i, /leysanleik/i],
     guidance:
-      "Siggi's ruling, 2026-08-27, agreeing with ordabok.md (solubility;leysni) and the textbook corpus (260 hits for leysni, zero for leysigeta). leysni and leysigeta are both feminine and leysni does not decline in the singular oblique cases, so nothing around it moves. The adjective leysanlegur (soluble) is a different word and is not banned.",
+      "Siggi's ruling, 2026-08-27, agreeing with ordabok.md (solubility;leysni) and the textbook corpus (260 hits for leysni, zero for leysigeta). leysni and leysigeta are both feminine and leysni does not decline in the singular oblique cases, so nothing around it moves. The adjective for soluble is a different word and has the row below.",
+  },
+  {
+    english: 'soluble / insoluble',
+    correct: 'auðleystur / torleystur',
+    banned: [/leysanleg/i],
+    guidance:
+      "Siggi's ruling, 2026-12-24: 'Auðleyst is the official translation of soluble, and torleyst is the official translation of insoluble.' It keeps ordabok.md (soluble;auðleystur, insoluble;torleystur) against the textbook's solubility table, which is headed with the other adjective, and against the games, which said that one at 49 sites in 1-ar/utfellingarhvorf, 1-ar/lausnir and 3-ar/leysnijafnvaegi until the same day. Both words decline as participles and agree with what they describe: auðleystur (m), auðleyst (f and n), plural auðleystir / auðleystar / auðleyst, so sölt eru auðleyst, hýdroxíð eru torleyst, AgCl er torleyst, á auðleystu hliðinni; comparative auðleystari, superlative auðleystastur. The ban is the old stem alone, so it also catches the negated word and any compound of it. NOT a string swap everywhere: torleyst says a salt dissolves with difficulty, not that it does not dissolve, so 3-ar/leysnijafnvaegi's sentence that the Year 1 word 'is not quite true' was reworded (Það leysist samt, bara mjög lítið). The noun leysni and the verb leysast upp are untouched.",
   },
   {
     english: 'shell',
