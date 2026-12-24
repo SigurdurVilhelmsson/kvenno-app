@@ -520,7 +520,15 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       (with the note on that word in C57).
 - [x] **The licence on the cards (ruled 2026-12-24, C57):** approved pictures go on the printed
       cards, which then carry CC BY-NC-SA and ARASAAC's credit: free for the school, not for
-      sale, shared on the same terms. Not built yet.
+      sale, shared on the same terms. **Built 2026-12-24 (PR 279):** the A1 card's question page
+      prints each approved picture above its word (beside it in a coloured box), as large as
+      the card's three pages allow, with the credit above the footer. Until the pairings above
+      are approved a card prints only November's fourteen, so some answers have a picture and
+      their neighbours none.
+- [ ] **Pictures on the word lists?** Not ruled and not built. A1's list is the words new at
+      that level with a line for the student's own language; a picture beside each word would
+      tell a student who cannot read yet which word the line is for. The list must stay one
+      page.
 - [ ] **The credit's Icelandic**, drafted by Claude from ARASAAC's English wording: `Myndtáknin
 eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC (https://arasaac.org),
 sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` Also the review sheet's few lines.
@@ -1242,7 +1250,7 @@ below.
       fetched from ARASAAC, Claude checks each beside its word, and they show on the site at once.
       Siggi approves them on a review sheet, and approved ones also go on the printed cards, which
       then carry ARASAAC's licence (CC BY-NC-SA) and credit. Fetched and checked the same day
-      (C10 has what was found); the printed cards are still to build.
+      (C10 has what was found), and the A1 cards print the approved ones since the same day.
 - [x] **The voice (ruled 2026-12-24): the synthetic voice stays, and the teachers listen.** The
       500 clips stay, A1's 241 are heard first, and a person records over any clip heard as wrong.
       The other choices were a person recording all of it, or no sound. The 34 texts without a

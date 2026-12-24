@@ -39,6 +39,14 @@ describe('server copy of the íslenskubraut data', () => {
     const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
     expect(read('../../../../../server/src/types/islenskubraut.ts')).toBe(read('../types.ts'));
   });
+
+  it('prints from the same picture data the site shows', () => {
+    // The server prints the approved pictograms on the A1 cards and cannot import this app.
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    expect(read('../../../../../server/src/lib/islenskubraut-myndir.ts')).toBe(
+      read('../myndir.ts')
+    );
+  });
 });
 
 describe('íslenskubraut Icelandic text', () => {

@@ -4,10 +4,11 @@
  */
 
 import { fileURLToPath } from 'node:url';
-import ReactPDF, { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
+import ReactPDF, { Document, Font, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import type { ReactElement, ReactNode } from 'react';
 import type { Category, GuidingQuestion, Level } from '../types/index.js';
 import { wordsAt } from '../types/islenskubraut.js';
+import { ARASAAC_CREDIT, myndir, type MyndSkra } from './islenskubraut-myndir.js';
 
 /**
  * Noto Sans, bundled in `server/fonts/` (@fontsource/noto-sans 5.3.0 — SIL Open Font
@@ -72,6 +73,59 @@ export function renderPdf(doc: ReactElement): Promise<Buffer> {
   return run;
 }
 
+/**
+ * Pictograms on a printed card: for each answer on the question page that has one, the PNG's
+ * path. They are ARASAAC's (CC BY-NC-SA 4.0), so a card that prints one carries `credit`, and
+ * only pictures a person has approved are printed (`render-spjold.ts`).
+ */
+export interface CardPictures {
+  /** `files[answer]` is the path of that answer's picture. */
+  files: Record<string, string>;
+  /** ARASAAC's credit line, printed on the page that shows its pictures. */
+  credit: string;
+  /**
+   * The side of a picture above a main question's answer, in points. Left out, `generatePdf`
+   * takes the largest of `PICTURE_SIZES` that keeps the card on three pages.
+   */
+  size?: number;
+}
+
+/**
+ * The sizes a card's pictures are tried at, largest first: 30 pt is a little over a centimetre on
+ * paper. A card with many questions takes a smaller one, so its question page stays one page.
+ */
+export const PICTURE_SIZES = [40, 34, 30, 27, 24] as const;
+
+/** A picture beside a context box's answer, from the size above its main answers. */
+const contextSize = (size: number) => Math.round((size * 2) / 3);
+
+/**
+ * The pictograms' folder: the app's `public/myndir/`, three folders up from `src/lib/` and from
+ * `dist/lib/` alike. The cards are rendered where the repository is, at build time.
+ */
+const PICTURE_DIR = fileURLToPath(
+  new URL('../../../apps/islenskubraut/public/myndir/', import.meta.url)
+);
+
+/**
+ * The pictures to print on a category's card at a level. Only the A1 card has any, as on the
+ * web, and by default only approved ones: `pictures` is `myndir` from the generated data, and a
+ * test passes `myndirDrog` to hold the cards to three pages with every chosen picture.
+ */
+export function cardPictures(
+  categoryId: string,
+  level: Level,
+  pictures: Record<string, Record<string, MyndSkra>> = myndir
+): CardPictures | undefined {
+  if (level !== 'A1') return undefined;
+  const chosen = Object.entries(pictures[categoryId] ?? {});
+  if (chosen.length === 0) return undefined;
+  return {
+    files: Object.fromEntries(chosen.map(([chip, file]) => [chip, `${PICTURE_DIR}${file}.png`])),
+    credit: ARASAAC_CREDIT,
+  };
+}
+
 const styles = StyleSheet.create({
   page: { fontFamily: 'NotoSans', padding: 30, backgroundColor: '#FFFFFF' },
   frontHeader: {
@@ -121,6 +175,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   optionText: { fontSize: 10 },
+  // A chip with a pictogram: the picture stands above its word, and words in one row share a
+  // line whether or not they have a picture (`questionBody` aligns the chips at their foot).
+  optionTagPicture: { alignItems: 'center' },
+  optionPicture: { marginBottom: 1 },
   // The vocabulary page is read across a table once laminated, so its words are larger
   // than the question card's, which has to fit nine questions on one page.
   vocabTag: {
@@ -197,6 +255,7 @@ const styles = StyleSheet.create({
     paddingBottom: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'flex-end',
     gap: 3,
   },
   dividerContainer: { flexDirection: 'row', alignItems: 'center', marginVertical: 6 },
@@ -215,8 +274,21 @@ const styles = StyleSheet.create({
   contextCardBody: { paddingHorizontal: 8, paddingVertical: 4 },
   // One wrapping line rather than one answer per line: a column of thirteen time words
   // is what pushed the A2 and B1 question cards onto a fourth page.
-  contextCardOptions: { flexDirection: 'row', flexWrap: 'wrap' },
+  contextCardOptions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   contextCardOption: { fontSize: 9, fontWeight: 'bold', marginRight: 4, lineHeight: 1.5 },
+  // A picture and its word are one box, so a line never breaks between them.
+  contextCardPictured: { flexDirection: 'row', alignItems: 'center' },
+  contextCardPicture: { marginRight: 2, backgroundColor: '#FFFFFF', borderRadius: 2 },
+  // ARASAAC's licence asks for its credit wherever its pictures are shown.
+  pictureCredit: {
+    position: 'absolute',
+    bottom: 32,
+    left: 30,
+    right: 30,
+    textAlign: 'center',
+    fontSize: 6.5,
+    color: '#6B7280',
+  },
   questionPageHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -267,10 +339,14 @@ function QuestionBlock({
   question,
   level,
   categoryColor,
+  pictures,
+  size,
 }: {
   question: GuidingQuestion;
   level: Level;
   categoryColor: string;
+  pictures: Record<string, string>;
+  size: number;
 }) {
   const answers = question.answers.find((a) => a.level === level);
   if (!answers || answers.options.length === 0) return null;
@@ -288,7 +364,13 @@ function QuestionBlock({
       </View>
       <View style={styles.questionBody}>
         {answers.options.map((option, i) => (
-          <View key={i} style={tag}>
+          <View key={i} style={pictures[option] ? { ...tag, ...styles.optionTagPicture } : tag}>
+            {pictures[option] && (
+              <Image
+                src={pictures[option]}
+                style={{ ...styles.optionPicture, width: size, height: size }}
+              />
+            )}
             <Text style={{ ...styles.optionText, color: categoryColor }}>{option}</Text>
           </View>
         ))}
@@ -301,10 +383,14 @@ function ContextCard({
   question,
   level,
   color,
+  pictures,
+  size,
 }: {
   question: GuidingQuestion;
   level: Level;
   color: string;
+  pictures: Record<string, string>;
+  size: number;
 }) {
   const answers = question.answers.find((a) => a.level === level);
   if (!answers || answers.options.length === 0) return null;
@@ -318,18 +404,41 @@ function ContextCard({
         {/* Each answer is its own box, so a line breaks between answers, never inside one,
             and no separator is left dangling at a line's start or end. */}
         <View style={styles.contextCardOptions}>
-          {answers.options.map((option, i) => (
-            <Text key={i} style={{ ...styles.contextCardOption, color }}>
-              {i < answers.options.length - 1 ? `${option} ·` : option}
-            </Text>
-          ))}
+          {answers.options.map((option, i) => {
+            const word = (
+              <Text key={i} style={{ ...styles.contextCardOption, color }}>
+                {i < answers.options.length - 1 ? `${option} ·` : option}
+              </Text>
+            );
+            return pictures[option] ? (
+              <View key={i} style={styles.contextCardPictured}>
+                <Image
+                  src={pictures[option]}
+                  style={{ ...styles.contextCardPicture, width: size, height: size }}
+                />
+                {word}
+              </View>
+            ) : (
+              word
+            );
+          })}
         </View>
       </View>
     </View>
   );
 }
 
-export function createSpjaldDocument(category: Category, level: Level): ReactElement {
+export function createSpjaldDocument(
+  category: Category,
+  level: Level,
+  pictures?: CardPictures
+): ReactElement {
+  const files = pictures?.files ?? {};
+  const size = pictures?.size ?? PICTURE_SIZES[0];
+  // The credit only where a picture is printed: an answer on this card and level that has one.
+  const pictured = category.guidingQuestions.some((q) =>
+    q.answers.find((a) => a.level === level)?.options.some((option) => files[option])
+  );
   const sentenceFrame = category.sentenceFrames.find((sf) => sf.level === level);
   const example = category.examples.find((e) => e.level === level)?.text ?? '';
   const vocabTag = {
@@ -405,7 +514,14 @@ export function createSpjaldDocument(category: Category, level: Level): ReactEle
         </View>
         <Text style={styles.questionPageTitle}>Spurningaspjald</Text>
         {mainQuestions.map((q, i) => (
-          <QuestionBlock key={i} question={q} level={level} categoryColor={category.color} />
+          <QuestionBlock
+            key={i}
+            question={q}
+            level={level}
+            categoryColor={category.color}
+            pictures={files}
+            size={size}
+          />
         ))}
         {contextQuestions.length > 0 && (
           <>
@@ -418,12 +534,20 @@ export function createSpjaldDocument(category: Category, level: Level): ReactEle
               {contextQuestions.map(
                 (q, i) =>
                   q.context && (
-                    <ContextCard key={i} question={q} level={level} color={q.context.color} />
+                    <ContextCard
+                      key={i}
+                      question={q}
+                      level={level}
+                      color={q.context.color}
+                      pictures={files}
+                      size={contextSize(size)}
+                    />
                   )
               )}
             </View>
           </>
         )}
+        {pictured && pictures && <Text style={styles.pictureCredit}>{pictures.credit}</Text>}
         {footer}
       </Page>
     </Document>
@@ -1051,8 +1175,22 @@ export function pdfPageCount(pdf: Buffer): number {
  * Generate a PDF buffer for a teaching card.
  * @param category - The category data
  * @param level - The CEFR level (A1, A2, B1)
+ * @param pictures - The pictograms to print on the question page, if any
  * @returns A Buffer containing the PDF bytes
  */
-export async function generatePdf(category: Category, level: string): Promise<Buffer> {
-  return renderPdf(createSpjaldDocument(category, level as Level));
+export async function generatePdf(
+  category: Category,
+  level: string,
+  pictures?: CardPictures
+): Promise<Buffer> {
+  const render = (p?: CardPictures) => renderPdf(createSpjaldDocument(category, level as Level, p));
+  if (!pictures || pictures.size !== undefined) return render(pictures);
+  // The largest pictures the card's three pages hold. The last size is returned whatever its page
+  // count, so a card that fits at none of them fails the caller's page check, as any other does.
+  let pdf = await render({ ...pictures, size: PICTURE_SIZES[0] });
+  for (const size of PICTURE_SIZES.slice(1)) {
+    if (pdfPageCount(pdf) === 3) break;
+    pdf = await render({ ...pictures, size });
+  }
+  return pdf;
 }

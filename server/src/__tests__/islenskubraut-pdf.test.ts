@@ -10,14 +10,17 @@
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import { existsSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { Document, Page, Text } from '@react-pdf/renderer';
+import { Document, Image, Page, Text } from '@react-pdf/renderer';
 import { createElement } from 'react';
 import {
   LEVELS,
+  PICTURE_SIZES,
   REVIEW_DAYS,
   CHECKLIST_ROWS,
   RATINGS,
+  cardPictures,
   createEggetDocument,
   createGiskaleikurDocument,
   createOrdalistiDocument,
@@ -38,6 +41,7 @@ import {
   renderPdf,
 } from '../lib/islenskubraut-pdf.js';
 import { categories } from '../lib/islenskubraut-data.js';
+import { ARASAAC_CREDIT, myndir, myndirDrog } from '../lib/islenskubraut-myndir.js';
 import { egget } from '../lib/islenskubraut-egget.js';
 import { giskaleikur } from '../lib/islenskubraut-giskaleikur.js';
 import { texti } from '../lib/islenskubraut-texti.js';
@@ -162,6 +166,110 @@ describe('three pages, no more', () => {
       });
     }
   }
+});
+
+/** The pictures a document element tree would draw, in order: each `Image`'s file. */
+function printedPictures(node: ReactNode): string[] {
+  if (Array.isArray(node)) return node.flatMap(printedPictures);
+  if (node && typeof node === 'object' && 'props' in node) {
+    const element = node as ReactElement<{ children?: ReactNode; src?: string }>;
+    if (element.type === Image) return [String(element.props.src)];
+    if (typeof element.type === 'function') {
+      return printedPictures((element.type as (props: unknown) => ReactNode)(element.props));
+    }
+    return printedPictures(element.props.children);
+  }
+  return [];
+}
+
+// ARASAAC's pictograms on the A1 card's question page (Siggi's ruling, 2026-12-24: fetch, show,
+// print once approved). The site shows every chosen picture while the drafts are live; paper
+// prints the approved ones, and the page that prints one carries ARASAAC's credit.
+describe('pictograms on the printed A1 card', () => {
+  const answersOn = (category: (typeof categories)[number]) =>
+    category.guidingQuestions.flatMap(
+      (q) => q.answers.find((a) => a.level === 'A1')?.options ?? []
+    );
+
+  for (const category of categories) {
+    // Every chosen picture, approved or not: approving one must never push a card onto a
+    // fourth page, so the cards are held to three with all of them.
+    it(`fits ${category.id} A1 on three pages with every chosen picture`, async () => {
+      const pictures = cardPictures(category.id, 'A1', myndirDrog);
+      expect(pictures).toBeDefined();
+      for (const file of Object.values(pictures!.files)) expect(existsSync(file), file).toBe(true);
+      expect(pageCount(await generatePdf(category, 'A1', pictures))).toBe(3);
+    }, 120_000);
+
+    it(`draws ${category.id} A1's pictures beside the answers that have one, and no other`, () => {
+      const pictures = cardPictures(category.id, 'A1', myndirDrog)!;
+      const drawn = printedPictures(createSpjaldDocument(category, 'A1', pictures));
+      const expected = answersOn(category)
+        .filter((answer) => pictures.files[answer])
+        .map((answer) => pictures.files[answer]);
+      expect(expected.length).toBeGreaterThan(0);
+      expect(drawn).toEqual(expected);
+    });
+  }
+
+  it('prints only approved pictures unless told otherwise', () => {
+    for (const category of categories) {
+      const approved = Object.keys(myndir[category.id] ?? {});
+      expect(Object.keys(cardPictures(category.id, 'A1')?.files ?? {})).toEqual(approved);
+    }
+  });
+
+  it('has pictures for the A1 card alone', () => {
+    for (const category of categories) {
+      expect(cardPictures(category.id, 'A2', myndirDrog)).toBeUndefined();
+      expect(cardPictures(category.id, 'B1', myndirDrog)).toBeUndefined();
+    }
+  });
+
+  it("carries ARASAAC's credit where a picture is printed, and nowhere else", () => {
+    const category = categories[0];
+    const pictures = cardPictures(category.id, 'A1', myndirDrog)!;
+    expect(printedText(createSpjaldDocument(category, 'A1', pictures))).toContain(ARASAAC_CREDIT);
+    expect(printedText(createSpjaldDocument(category, 'A1'))).not.toContain(ARASAAC_CREDIT);
+    // A picture for a word this card does not print is not a picture on this card.
+    const elsewhere = { files: { 'ekki á spjaldinu': 'x.png' }, credit: ARASAAC_CREDIT };
+    expect(printedPictures(createSpjaldDocument(category, 'A1', elsewhere))).toEqual([]);
+    expect(printedText(createSpjaldDocument(category, 'A1', elsewhere))).not.toContain(
+      ARASAAC_CREDIT
+    );
+  });
+
+  it('holds the picture files in the PDF', async () => {
+    const category = categories[0];
+    const pictures = cardPictures(category.id, 'A1', myndirDrog)!;
+    const drawn = new Set(printedPictures(createSpjaldDocument(category, 'A1', pictures)));
+    const images = (pdf: Buffer) => pdf.toString('latin1').match(/\/Subtype\s*\/Image/g) ?? [];
+    expect(images(await generatePdf(category, 'A1'))).toHaveLength(0);
+    expect(images(await generatePdf(category, 'A1', pictures)).length).toBeGreaterThanOrEqual(
+      drawn.size
+    );
+  }, 120_000);
+
+  it('takes the largest picture size the three pages hold', async () => {
+    // A size named by the caller is used as given; left out, the sizes are tried largest first.
+    const sizes = [...PICTURE_SIZES];
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    for (const category of categories) {
+      const pictures = cardPictures(category.id, 'A1', myndirDrog)!;
+      let largest: Buffer | undefined;
+      for (const size of sizes) {
+        const pdf = await generatePdf(category, 'A1', { ...pictures, size });
+        if (pageCount(pdf) === 3) {
+          largest = pdf;
+          break;
+        }
+      }
+      expect(largest, category.id).toBeDefined();
+      expect((await generatePdf(category, 'A1', pictures)).length, category.id).toBe(
+        largest!.length
+      );
+    }
+  }, 120_000);
 });
 
 // The word list beside each card: the words new at its level, a line for the student's own

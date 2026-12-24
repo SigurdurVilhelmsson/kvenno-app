@@ -793,7 +793,12 @@ pictogram shows the word, which `--fetch` leaves alone. **An entry may name `ski
 ARASAAC then draws that person; the file's name carries the choice
 (`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
 generated data is a number or such a name (`MyndSkra`). Manneskja's people are drawn in at least
-three skins, which a test holds, with one that fails on a chosen picture with no file. Workflow
+three skins, which a test holds, with one that fails on a chosen picture with no file. **The
+printed A1 card carries the approved pictures** on its question page, never an unapproved one,
+with ARASAAC's credit, so such a PDF is CC BY-NC-SA too: `cardPictures` and `PICTURE_SIZES` in
+`server/src/lib/islenskubraut-pdf.tsx` (the largest of five sizes that keeps the card on three
+pages), from the generated `server/src/lib/islenskubraut-myndir.ts`, the app's `myndir.ts` under
+another name. A test holds every A1 card to three pages with every chosen picture. Workflow
 and licence: `content/islenskubraut/myndir/README.md`. Open items: `docs/REVIEW-QUEUE.md` C10.
 
 **Links out from the card pages, "Fleiri úrræði" (2026-10-16).**
@@ -816,7 +821,7 @@ after another dropped capitals from the page: the cards printed `fniviður` for 
 word list lost the `s` of `syndir` (`docs/REVIEW-QUEUE.md` D3, fixed 2026-10-16). Each document
 alone was whole, which is why it would not reproduce. Do not call `ReactPDF.renderToStream`
 directly; a test counts the glyphs drawn after a card and fails without the reload.
-No pictures yet; printing ARASAAC's waits on C10. The wording is C12.
+The lists print no pictures; the A1 cards print the approved ones (above). The wording is C12.
 
 **Guessing game, "Hvað er þetta?" (2026-10-16).** An information-gap game per card and level:
 `giskaleikur-<flokkur>-<stig>.pdf`, two A4 pages, cut-out cards that each name a thing in the card's

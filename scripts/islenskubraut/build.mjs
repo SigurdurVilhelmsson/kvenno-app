@@ -63,6 +63,9 @@ const SERVER_TYPES = resolve(ROOT, 'server/src/types/islenskubraut.ts');
 const SPA_SMIDUR = resolve(ROOT, 'apps/islenskubraut/src/data/smidur.ts');
 const BIN_DIR = resolve(ROOT, 'content/islenskubraut/bin');
 const SPA_MYNDIR = resolve(ROOT, 'apps/islenskubraut/src/data/myndir.ts');
+// The same module for the server, which prints the approved pictures on the A1 cards and must not
+// import the app.
+const SERVER_MYNDIR = resolve(ROOT, 'server/src/lib/islenskubraut-myndir.ts');
 const MYNDIR_FILE = resolve(ROOT, 'content/islenskubraut/myndir/myndir.yaml');
 const PICTURE_DIR = resolve(ROOT, 'apps/islenskubraut/public/myndir');
 const TENGLAR_FILE = resolve(ROOT, 'content/islenskubraut/tenglar/tenglar.yaml');
@@ -286,6 +289,10 @@ if (drift.length > 0) {
   process.exit(1);
 }
 const review = clipsForReview(voiced, hljod, hasClip, heard, version);
+const myndirModule = renderMyndir(
+  approvedPictures(myndir, categories),
+  approvedPictures(myndir, categories, (file) => existsSync(resolve(PICTURE_DIR, `${file}.png`)))
+);
 
 const outputs = [
   ...categories.map((c) => [resolve(SPA_DIR, `${c.id}.ts`), renderSpaCategory(c)]),
@@ -294,15 +301,8 @@ const outputs = [
   [SPA_TYPES, renderTypes()],
   [SERVER_TYPES, renderTypes()],
   [SPA_SMIDUR, renderSmidur(smidur)],
-  [
-    SPA_MYNDIR,
-    renderMyndir(
-      approvedPictures(myndir, categories),
-      approvedPictures(myndir, categories, (file) =>
-        existsSync(resolve(PICTURE_DIR, `${file}.png`))
-      )
-    ),
-  ],
+  [SPA_MYNDIR, myndirModule],
+  [SERVER_MYNDIR, myndirModule],
   [SPA_TENGLAR, renderTenglar(tenglar)],
   [SERVER_GISKA, renderGiskaleikurServer(games)],
   [SPA_GISKA, renderGiskaleikurApp(games)],

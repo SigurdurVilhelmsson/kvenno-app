@@ -22,8 +22,8 @@ for language learners and AAC. `myndir.yaml` holds the pairings.
 4. When the picture matches the word, set `approved: true`. A picture that shows the wrong thing
    teaches the wrong word, and no check can tell. **While the drafts are live** (`DROG_BIRT` in
    `apps/islenskubraut/src/birting.ts`) **every chosen picture with a file shows on the site,
-   approved or not.** With the switch off, only approved pictures do, and only approved pictures
-   will go on the printed cards.
+   approved or not.** With the switch off, only approved pictures do. **Only approved pictures
+   are printed** on the A1 cards (below), whatever the switch says.
 5. Run `--fetch` once more to download any pictures you changed, then commit `myndir.yaml`,
    `frambod.json` and `apps/islenskubraut/public/myndir/`.
 
@@ -67,6 +67,22 @@ names.
 
 `words` is shared by every card. `categories` overrides it where the same chip means something
 else on one card: on Staðir, `hátt` is a tall building, while on Dýr it is a loud sound.
+
+## On the printed cards
+
+`pnpm islenskubraut:spjold` prints each approved picture on its A1 card's question page: above
+the word under a main question, and beside it in a coloured box. A2 and B1 cards print words
+alone, as the site does. An answer with no approved picture prints as before, and the words of
+one row still stand on one line.
+
+A card is three pages with or without pictures. The pictures are as large as that allows: the
+sizes in `PICTURE_SIZES` (`server/src/lib/islenskubraut-pdf.tsx`) are tried from 40 pt down, and
+Matur og drykkur, with six questions, takes 27 pt. A test holds every A1 card to three pages with
+**every chosen picture**, approved or not, so approving one never breaks the build.
+
+The page that prints a picture carries ARASAAC's credit above the footer. **A card with a
+picture is CC BY-NC-SA 4.0**, as the pictures are: free for the school to print and copy, not for
+sale. The word lists and the other sheets print no pictures.
 
 ## Licence
 

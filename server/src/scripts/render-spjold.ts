@@ -14,6 +14,10 @@
  * vocabulary, sentence frames and questions, one sheet each, and a fourth page splits a
  * question card from its answers.
  *
+ * The A1 card's question page prints the pictograms a person has approved
+ * (`content/islenskubraut/myndir/myndir.yaml`), as large as its three pages allow, with ARASAAC's
+ * credit. A card with such a picture is CC BY-NC-SA 4.0, as the pictures are.
+ *
  * Beside each card goes its word list (`ordalisti-*.pdf`), the words new at that level with a
  * column for the student's own language and four review boxes. It must fit on one page.
  *
@@ -31,6 +35,7 @@ import { egget } from '../lib/islenskubraut-egget.js';
 import { texti } from '../lib/islenskubraut-texti.js';
 import {
   LEVELS,
+  cardPictures,
   eggetFileName,
   generateEggetPdf,
   generateGiskaleikurPdf,
@@ -54,10 +59,13 @@ rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const wrong: string[] = [];
+let pictured = 0;
 for (const category of categories) {
   for (const level of LEVELS) {
     const file = spjaldFileName(category.id, level);
-    const pdf = await generatePdf(category, level);
+    const pictures = cardPictures(category.id, level);
+    if (pictures) pictured += Object.keys(pictures.files).length;
+    const pdf = await generatePdf(category, level, pictures);
     const pages = pdfPageCount(pdf);
     if (pages !== 3) wrong.push(`${file}: ${pages} pages`);
     writeFileSync(resolve(outDir, file), pdf);
@@ -106,3 +114,4 @@ if (wrong.length > 0) {
 console.log(
   `Íslenskubraut: ${categories.length * LEVELS.length} cards, word lists, guessing games, talk-to-write and can-do sheets written to ${outDir}`
 );
+console.log(`  The A1 cards print ${pictured} approved picture(s) from ARASAAC.`);
