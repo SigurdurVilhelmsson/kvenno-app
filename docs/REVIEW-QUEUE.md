@@ -1022,7 +1022,9 @@ future work. Each needs his go-ahead and a place before it is built; the process
       Sýrufastinn, never on its own. Probably small: a Skilja step in Sýrufastinn.
 - [ ] **Across the games** (plan's "Across the games"): one shared reset-with-confirmation
       pattern (`buffer-recipe-creator` still uses `window.confirm`), and the Varmafræði hub card
-      still opens with an infinitive ("Læra um …").
+      still opens with an infinitive ("Læra um …"). Checked 2026-12-24: no Year 3 game calls
+      `confirm` any more; four Year 1 menus do (Lotukerfið, Mólhugtakið, Stilla efnajöfnur,
+      Takmarkandi hvarfefni). The hub card is unchanged.
 
 ### C26. Wording drafted for the Year-1 plan (2026-11-15)
 
@@ -1076,14 +1078,23 @@ own section names. Review: Claude Doc "Year-3 game menus: consistency review". S
       Gaslögmál and Varmafræði spámaður name the mode on no menu; Varmafræði's one remaining
       line, the source note of two ΔG° og K problems, was still spelt `Æfingarhamnum` and now
       reads `Æfingahamnum` (C33, its block).
-- [ ] **Námsleiðin chain names against hub titles.** `Hliðrun jafnvægis` / Jafnvægisstjóri,
-      `Varmafræði` / Varmafræði spámaður, `Stuðpúðar` / Stuðpúðasmíði.
+- [x] **Námsleiðin chain names against hub titles.** `Hliðrun jafnvægis` / Jafnvægisstjóri,
+      `Varmafræði` / Varmafræði spámaður, `Stuðpúðar` / Stuðpúðasmíði. Accepted as built
+      (Siggi, 2026-12-24, the walk-through's card on notes on choices already built): the line
+      names the topic and the hub names the game, and
+      `3-ar/syrufastinn/src/__tests__/chain-string.test.ts` maps the three. It can be changed later.
 - [x] **Year-3 hub order against the chain order.** The games hub does not list the games in the
       order the Námsleiðin line gives. Done 2026-12-22: both follow the course's order (C32), and
       `3-ar/syrufastinn/src/__tests__/chain-string.test.ts` holds the hub to the line.
-- [ ] **pH Títrun's Samantekt end screen for the other games.** Only pH shows one after its last level.
-- [ ] **Æfa and Beita show `Lokið`, not a count.** The four-phase games mark a graded phase done
-      rather than `N af M rétt`, as the 2026-10-03 rule asks of a graded level.
+- [x] **pH Títrun's Samantekt end screen for the other games.** Only pH shows one after its last level.
+      Overtaken 2026-12-23: the move to the shared design (C33) took that screen out of pH Títrun,
+      and every section of every game now ends on the shared `ResultScreen`, so there is nothing
+      left to carry over.
+- [x] **Æfa and Beita show `Lokið`, not a count.** The four-phase games mark a graded phase done
+      rather than `N af M rétt`, as the 2026-10-03 rule asks of a graded level. Done with the move
+      to the shared design (C33, C34; on main by 2026-12-23): the menu cards of Æfa and Beita in
+      Sýrufastinn, Jafnvægisfastinn, Leysnijafnvægi and Reynsluformúlur show `N af M rétt`, and
+      `Lokið` only for Kanna and Skilja, which count nothing.
 
 ### C28. Íslenskubraut card wording and word pairings (2026-11-25)
 
