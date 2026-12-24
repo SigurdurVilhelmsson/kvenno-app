@@ -59,7 +59,9 @@ changed, and what to keep:
 - **`Vísbending`** opens the four tiers one at a time in a yellow box (topic, strategy, method,
   answer; `hintTiers` in `utils/hints.ts`). The first three never change the count. The fourth
   states the answer, so a right answer checked with it open is not counted and the verdict says so
-  (Siggi, 2026-10-23). The run still has ten questions; the count is out of ten.
+  (Siggi, 2026-10-23). Its button says that before it opens (Siggi, 2026-12-24):
+  `Sýna svarið (svarið telst þá ekki með)`, the shared `HintButton`'s words (`costs="answer"`),
+  where the first three say `Vísbending`. The run still has ten questions; the count is out of ten.
 - **A counted right answer is a finished problem** (decision 101 (a)), added as it is given, so
   five of them open Keppnishamur whether or not the run is finished.
 - **The run is recorded when its result screen opens**, and the menu keeps the best run as

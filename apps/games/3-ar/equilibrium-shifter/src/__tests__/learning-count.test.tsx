@@ -2,12 +2,15 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import App from '../App';
+import { equilibria } from '../data/equilibria';
+import { getStressDescriptionIs } from '../utils/le-chatelier';
 import {
   advance,
   answer,
   challengeStress,
   chooseStress,
   HINT_GAVE_ANSWER,
+  LAST_HINT,
   LEARNING_KEY,
   openChallenge,
   openLearning,
@@ -17,8 +20,6 @@ import {
   savedProblems,
   seedProblems,
 } from './play';
-import { equilibria } from '../data/equilibria';
-import { getStressDescriptionIs } from '../utils/le-chatelier';
 
 /**
  * Points and streaks belong to Keppnishamur only (mobile-pass decision 1 (b), ruled
@@ -98,8 +99,14 @@ describe('Æfingahamur', () => {
     // 6: right with the fourth hint open, which states the answer. Not counted, and the
     // verdict says why.
     const sixth = chooseStress(0);
-    for (let n = 0; n < 4; n++) press('Vísbending');
+    for (let n = 0; n < 3; n++) press('Vísbending');
+    // The button for the fourth says what it shows and what that costs, before it opens
+    // (Siggi, 2026-12-24).
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(text()).not.toMatch(/Rétt svar:/);
+    press(LAST_HINT);
     expect(text()).toMatch(/Rétt svar:/);
+    expect(screen.queryByRole('button', { name: LAST_HINT })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
     answer(sixth, true);
     expect(text()).toContain(HINT_GAVE_ANSWER);

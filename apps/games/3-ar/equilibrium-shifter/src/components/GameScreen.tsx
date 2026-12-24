@@ -408,7 +408,11 @@ export function GameScreen({
         nextRef={nextRef}
         secondary={
           hintsShown < offered ? (
-            <HintButton onClick={() => setHintsShown((n) => n + 1)} />
+            // The last hint names the direction, so its button says what that costs.
+            <HintButton
+              onClick={() => setHintsShown((n) => n + 1)}
+              costs={hintsShown + 1 >= hints.length ? 'answer' : undefined}
+            />
           ) : undefined
         }
       />

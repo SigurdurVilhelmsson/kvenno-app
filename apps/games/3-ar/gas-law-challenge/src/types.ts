@@ -43,7 +43,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     nameIs: 'Lögmál Boyles',
     formula: 'P₁V₁ = P₂V₂',
     description: 'Þrýstingur og rúmmál eru í andhverfu hlutfalli',
-    constants: 'T og n eru fastar',
+    constants: 'T og n eru föst',
     principleIs:
       'Ef þú minnkar rúmmálið (V↓) án þess að breyta hitastigi eða fjölda agna, þá þéttast agnirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu → hærri þrýstingur. P og V eru því í andhverfu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
   },
@@ -52,7 +52,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     nameIs: 'Lögmál Charles',
     formula: 'V₁/T₁ = V₂/T₂',
     description: 'Rúmmál og hitastig eru í beinu hlutfalli',
-    constants: 'P og n eru fastar',
+    constants: 'P og n eru föst',
     principleIs:
       'Hærra hitastig þýðir meiri meðalhreyfiorku: agnirnar hreyfast hraðar og rekast oftar og fastar á veggina. Til að þrýstingurinn haldist óbreyttur þarf rúmmálið að aukast, svo árekstrarnir dreifist á stærri veggi. V og T eru því í beinu hlutfalli, í kelvinum.',
   },
@@ -61,7 +61,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     nameIs: 'Lögmál Gay-Lussac',
     formula: 'P₁/T₁ = P₂/T₂',
     description: 'Þrýstingur og hitastig eru í beinu hlutfalli',
-    constants: 'V og n eru fastar',
+    constants: 'V og n eru föst',
     principleIs:
       'Í lokuðu íláti (V fast) hreyfast agnirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina. Hærra T → hærri P. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
   },
@@ -79,7 +79,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     nameIs: 'Lögmál Avogadros',
     formula: 'V₁/n₁ = V₂/n₂',
     description: 'Rúmmál og mólfjöldi eru í beinu hlutfalli',
-    constants: 'P og T eru fastar',
+    constants: 'P og T eru föst',
     principleIs:
       'Við sama þrýsting og hitastig þurfa fleiri agnir (n↑) meira pláss, svo hver fermetri veggjarins verði áfram fyrir jafnmörgum árekstrum. Þess vegna hefur 1 mól af hvaða gasi sem er sama rúmmál við sömu aðstæður (22,4 L við STP).',
   },

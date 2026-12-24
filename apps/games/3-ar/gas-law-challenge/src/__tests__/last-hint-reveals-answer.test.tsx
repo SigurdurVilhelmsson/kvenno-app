@@ -2,6 +2,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { hintCostLabel } from '@shared/components';
+
 import App from '../App';
 import { getQuestionsForLevel } from '../data';
 import { questions } from '../data/questions';
@@ -24,12 +26,22 @@ import { givenLabel } from '../utils/given';
  * the law and the rearranged formula, stay free. Keppnishamur, which scores, offers only
  * those two.
  *
+ * **The button says so before the hint is opened (Siggi, 2026-12-24).** Until then the
+ * third and fourth hint stood behind the same `Vísbending` as the two free ones, and a
+ * student learned what they cost from the verdict, after the answer was in. Now the
+ * button for the third reads `Sýna útreikninginn (svarið telst þá ekki með)` and the one
+ * for the fourth `Sýna svarið (svarið telst þá ekki með)`, the shared `HintButton`'s
+ * words, which the Year 1 and Year 2 games with such a hint say too.
+ *
  * Math.random is pinned to 0, so a round plays its level in the level's own order.
  */
 
 const KEY = 'gas-law-challenge-progress';
 const NOT_COUNTED = 'Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.';
 const ARITHMETIC_SHOWN = 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.';
+/** The shared button's words for the two hints that cost the count. */
+const HINT_SHOWS_ARITHMETIC = hintCostLabel('arithmetic');
+const HINT_SHOWS_ANSWER = hintCostLabel('answer');
 
 /** The numbers written in a string, Icelandic decimal comma included. */
 const numbersIn = (text: string): string[] => text.match(/\d+(?:,\d+)?/g) ?? [];
@@ -49,9 +61,22 @@ function skipLaw() {
   }
 }
 
+/** The one hint button on screen, whatever it says, or null once every hint is open. */
+function hintButton(): HTMLElement | null {
+  const found = screen
+    .queryAllByRole('button')
+    .filter((button) =>
+      ['Vísbending', HINT_SHOWS_ARITHMETIC, HINT_SHOWS_ANSWER].includes(
+        (button.textContent ?? '').replace(/\s+/g, ' ').trim()
+      )
+    );
+  expect(found.length).toBeLessThanOrEqual(1);
+  return found[0] ?? null;
+}
+
 function openHints(count: number) {
   for (let i = 0; i < count; i++) {
-    fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
+    fireEvent.click(hintButton()!);
   }
 }
 
@@ -178,6 +203,72 @@ describe('Æfingahamur', () => {
   });
 });
 
+describe('the hint button says what the next hint costs, before it is opened', () => {
+  it('says them in the words every game shares', () => {
+    expect(HINT_SHOWS_ARITHMETIC).toBe('Sýna útreikninginn (svarið telst þá ekki með)');
+    expect(HINT_SHOWS_ANSWER).toBe('Sýna svarið (svarið telst þá ekki með)');
+  });
+
+  it.each([1, 2, 3] as const)(
+    'Stig %i: two free hints, then the arithmetic, then the answer',
+    (level) => {
+      render(<App />);
+      const first = getQuestionsForLevel(level)[0];
+      expect(first.hints).toHaveLength(4);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Stig ${level}: `) }));
+      settle();
+      skipLaw();
+
+      // The law and the rearranged formula cost nothing, and their button says nothing more.
+      expect(screen.getByRole('button', { name: 'Vísbending' })).toBeTruthy();
+      openHints(1);
+      expect(screen.getByRole('button', { name: 'Vísbending' })).toBeTruthy();
+      openHints(1);
+
+      // The third is the substitution. Its button names it and what it costs.
+      expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+      expect(screen.getByRole('button', { name: HINT_SHOWS_ARITHMETIC })).toBeTruthy();
+      expect(document.body.textContent).not.toContain(first.hints[2]);
+      openHints(1);
+      expect(document.body.textContent).toContain(first.hints[2]);
+
+      // The fourth states the answer.
+      expect(screen.queryByRole('button', { name: HINT_SHOWS_ARITHMETIC })).toBeNull();
+      expect(screen.getByRole('button', { name: HINT_SHOWS_ANSWER })).toBeTruthy();
+      expect(document.body.textContent).not.toContain(first.hints[3]);
+      openHints(1);
+      expect(document.body.textContent).toContain(first.hints[3]);
+      expect(hintButton()).toBeNull();
+    }
+  );
+
+  it('agrees with the rule that decides whether the answer counts', () => {
+    // The button and the verdict read one function, so they cannot say different things.
+    render(<App />);
+    const first = getQuestionsForLevel(1)[0];
+    fireEvent.click(screen.getByRole('button', { name: /^Stig 1: / }));
+    settle();
+    const WORDS = { arithmetic: HINT_SHOWS_ARITHMETIC, answer: HINT_SHOWS_ANSWER } as const;
+    for (let shown = 0; shown < first.hints.length; shown++) {
+      const reveals = hintReveal(first, shown + 1);
+      const text = (hintButton()!.textContent ?? '').replace(/\s+/g, ' ').trim();
+      expect(text).toBe(reveals ? WORDS[reveals] : 'Vísbending');
+      openHints(1);
+    }
+  });
+
+  it('says it again on the second try, where the hints carry over', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Stig 1: / }));
+    settle();
+    openHints(2);
+    answer('999999');
+    fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
+    settle();
+    expect(screen.getByRole('button', { name: HINT_SHOWS_ARITHMETIC })).toBeTruthy();
+  });
+});
+
 describe('Keppnishamur', () => {
   // It scores, and offers no worked solution, so its hints stop before the first one that
   // reveals: the substitution, which leaves only arithmetic.
@@ -188,8 +279,10 @@ describe('Keppnishamur', () => {
     settle();
 
     openHints(first.hints.length - 2);
-    // With the last offered hint open the button is gone: nothing is left to ask for.
-    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    // With the last offered hint open the button is gone: nothing is left to ask for, and
+    // no button here ever warns of a cost, since no hint on offer has one.
+    expect(hintButton()).toBeNull();
+    expect(document.body.textContent).not.toContain('telst þá ekki með');
     expect(container.textContent).toContain(first.hints[first.hints.length - 3]);
     expect(container.textContent).not.toContain(first.hints[first.hints.length - 2]);
     expect(container.textContent).not.toContain(first.hints[first.hints.length - 1]);

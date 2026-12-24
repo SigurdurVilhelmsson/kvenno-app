@@ -1364,7 +1364,7 @@ and a question that asks for a word or a ruling.
 - [ ] **Wording to read.** The verdict's reasons: `Svarið er innan vikmarka.` (was `Rétt! Innan
 vikmarka ✓`), `Næstum rétt, en utan vikmarka.`, `Athugaðu útreikninga þína.` and, once the
       answer is printed, `Rétt svar er 3,7 atm.` after it. The law step: `Rétt lögmál. Reiknaðu nú
-svarið.`, and after a wrong pick `Lögmál Boyles gildir þegar T og n eru fastar. Skoðaðu hvaða
+svarið.`, and after a wrong pick `Lögmál Boyles gildir þegar T og n eru föst. Skoðaðu hvaða
 stærðir breytast í verkefninu og hverjar eru fastar.` Gasblöndur: `Farðu aftur yfir gefnu
 stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærmynd: the heading
       `Sameindirnar á bak við PV = nRT` (the bar above it now says `Nærmynd`) and `Fyrra skref`
@@ -1388,10 +1388,13 @@ stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærm
 - [x] **`Sleppa` and `Sýna lausn` keep their words**, in grey, as controls only this game has.
       The letters `(H)` and `(S)` are off the buttons; the keys still work.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **`Fyrra skref` names its object**, against the standard's rule, so it is not read as
+- [x] **`Fyrra skref` names its object**, against the standard's rule, so it is not read as
       `← Til baka`. Say if another word is better.
-- [ ] **Found in passing, not changed.** The law cards say `T og n eru fastar` and Nærmynd says
+      It stays (Siggi, 2026-12-24, his answer on part B of the leftover round).
+- [x] **Found in passing, not changed.** The law cards say `T og n eru fastar` and Nærmynd says
       `T og n eru föst` for the same thing.
+      The four law cards, and the reason a wrong law gets, now say `föst` (Siggi, 2026-12-24,
+      part B of the leftover round; PR #291). `icelandic-text.test.ts` holds it.
 - [ ] **Hand checks.** Play one level, a Keppnishamur run, Gasblöndur and Nærmynd on a phone and
       on a school laptop. In the browser checks the verdict, `Næsta` and the simulator shared one
       screen at 1366 by 768, and the question, the field, the verdict and the action row one screen
@@ -1424,40 +1427,76 @@ game's README. The wording and the choices below are drafts for his read.
       (16), the same two temperatures in 18,
       `… t₁=20 °C. Hún rís þar sem P₂=0,50 atm og t₂=−20 °C. …` (20) and
       `… t₁=27 °C. … Hvert er nýja hitastigið í kelvinum?` (21).
-- [ ] **Which questions give °C: eight of 23.** Questions 1, 6, 9 and 10 on Stig 1, 16 and 18 on
+- [x] **Which questions give °C: eight of 23.** Questions 1, 6, 9 and 10 on Stig 1, 16 and 18 on
       Stig 2, 20 and 21 on Stig 3: those whose kelvin ended in a zero (300, 310, 400, 450 K), where
       the figures cannot be counted, and those whose text spoke in °C already. Questions 17 and 19
       ask for a temperature and keep their kelvin, with the °C in brackets. Say if more, fewer or
       others should.
-- [ ] **`t` is °C and `T` kelvin.** The givens panel prints `t: 37 °C` and the simulator
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+- [x] **`t` is °C and `T` kelvin.** The givens panel prints `t: 37 °C` and the simulator
       `t = 37 °C`, as Gasblöndur og efnahvörf writes it, and neither prints the kelvin until the
       question is answered. The conversion is K = °C + 273, the game's own rule on its menu; the
       book adds 273,15.
-- [ ] **A third figure in the data where a two-figure answer would read badly.** Six answers are
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+- [x] **A third figure in the data where a two-figure answer would read badly.** Six answers are
       rounded: 3,8 L (1), 0,21 mól (2), 3,7 atm (3), 4900 L (6), 35 L (10) and 8,6 L (20). In seven
       the data states a third figure and the answer stands: `1,00 atm`, `5,00 L` and `0,200 mól`
       (4), `2,00 atm` (5), `3,00 L` and `1,50 mól` (8), `0,700 atm` (12), `0,740 atm` and
       `0,350 mól` (13), `8,00 L` and `8,80 L` (17, now 322 K for 322,3), `2,20 atm` and `2,50 atm`
       (19, now 327 K for 327,3). Question 11 has `25,0 L` and `1,00 mól` where `2500 L` and
       `100 mól` stood; the answer, 0,945 atm, is the same.
-- [ ] **`4900 L` and `150 mól`.** Question 6's answer has two figures and is printed `4900 L`, with
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+- [x] **`4900 L` and `150 mól`.** Question 6's answer has two figures and is printed `4900 L`, with
       `4,9 × 10³ L` in the worked solution, since the field takes a plain number. Its 150 mól is the
       one whole number with a trailing zero left in the data; the 1,0 atm beside it has two figures,
       so the answer has two however 150 is read.
-- [ ] **A right answer with too many figures is still right, and nothing says so.** The grader takes
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+- [x] **A right answer with too many figures is still right, and nothing says so.** The grader takes
       the calculator's number (3,816 or 3,82 for 3,8), as the ruling asked, and the figures are
       taught in the worked solution only. Einingagreining's Stig 3 adds a note to such an answer;
       say if Gaslögmál should.
-- [ ] **The third hint makes a right answer uncounted, and Keppnishamur offers two hints.** Every
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+- [x] **The third hint makes a right answer uncounted, and Keppnishamur offers two hints.** Every
       question's third hint is the substitution with each number in its place, which leaves only
       arithmetic (ruling of 2026-12-23), and the fourth states the answer. In Æfingahamur a right
       answer after either is not counted and the verdict says which. Keppnishamur offered three
       hints and now offers the two that reveal nothing, by the reasoning that took its fourth away
       on 2026-10-23. Say if it should keep the third.
-- [ ] **The picture prints each value as the question states it.** The simulator's readouts had a
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+      The button for the third and the fourth now says so before it opens (part D of the same
+      round; PR #291, below).
+- [x] **The picture prints each value as the question states it.** The simulator's readouts had a
       fixed count of decimals, so an answer of 3,7 atm stood beside `P = 3,70 atm` and a temperature
       read `T = 310,00 K`. A given now prints by its label (`V = 2,0 L`) and the answer as the
       worked solution prints it. The gauge's reading follows (`1,00 atm` where it said `1,0 atm`).
+      Accepted 2026-12-24 (Siggi, decision card, part C of the leftover round).
+
+**Gaslögmál and Jafnvægisstjóri: a hint says what it costs before it opens (2026-12-24, PR #291)**
+
+Siggi's answer on part D of the leftover round ("Make all eleven": "A hint warns before it costs
+the count"). The button is the shared `HintButton` with `costs`, written by the thread "Reimagine
+the chemistry games" and applied here unchanged, so the Year 1 and Year 2 games with such a hint
+say the same.
+
+- [ ] **Wording to read.** The button for Gaslögmál's third hint, the substitution:
+      `Sýna útreikninginn (svarið telst þá ekki með)` (the draft Siggi read on the card). The
+      button for its fourth hint, and for Jafnvægisstjóri's fourth, which state the answer:
+      `Sýna svarið (svarið telst þá ekki með)`. The bracket is a second, smaller line in the
+      button. The two free hints before them still say `Vísbending`.
+- [ ] **Gaslögmál's fourth hint warns too, though the third has already cost the count.** By the
+      time its button shows, the substitution is open and the answer will not count either way. It
+      says `Sýna svarið (…)` all the same, so that the button names what opens and the verdict's
+      `Síðasta vísbendingin gaf svarið, …` does not come as news. The shared rule allows `Vísbending`
+      there; say if that reads better.
+- [ ] **Found in passing, not changed: `Sýna lausn` costs the count and carries no warning.** In
+      Gaslögmál's Æfingahamur a right answer checked with the worked solution open is not counted
+      either. Its name says what it shows, and the ruling was about hints, so the button is as it
+      was. Say if it should carry the same bracket.
+- [ ] **Hand check.** On a phone the action row grows with the warning: 104 px for
+      `Sýna útreikninginn` (four lines at 360 px in the wider font the browser checks use) and
+      80 px for `Sýna svarið`, where `Vísbending` is 48. In the browser checks the row stayed on
+      screen at 360 by 640, 390 by 664, 375 by 548 and 740 by 340, and is 64 px on a laptop. Open
+      three hints on a phone and see that `Athuga` and the warning are both easy to read and press.
 
 **Jafnvægisfastinn (2026-12-22)**
 
@@ -1472,9 +1511,12 @@ ekki heima í stæðunni. Gös og uppleyst efni eru í henni, föst efni og hrei
       equation: `Þessi jafna er ekki markjafnan heldur. Réttu aðgerðirnar eru nú valdar hér fyrir
 ofan. Nú fastinn: …`, and `Réttu aðgerðirnar eru valdar hér fyrir ofan.` Kanna's button reads
       `Áfram` (was `Áfram í Skilja`), and Skilja's `Áfram` and `Byrja` (were `Næsta` and `Ljúka`).
-- [ ] **The direction question.** Beita asked `hvora áttina gengur hvarfið?` in its text; the same
+- [x] **The direction question.** Beita asked `hvora áttina gengur hvarfið?` in its text; the same
       words now name the two options there and the three in Æfa, where the third is `Þegar í
 jafnvægi`. Say if Æfa wants a question that does not presuppose two directions.
+      Æfa now asks `Í hvaða átt gengur hvarfið?`; Beita, with two options, keeps
+      `Hvora áttina gengur hvarfið?` (Siggi, 2026-12-24, part B of the leftover round; PR #291).
+      `answer-fields.test.tsx` holds both.
 - [x] **The second try replaces decision 95's way out.** A wrong equation in Tengd jafnvægi used
       to offer `Sýna svarið og halda áfram` at once. Now it has `Reyna aftur`, and a second wrong
       one sets the operations for the student; the item then does not count, and the student still
@@ -1549,7 +1591,8 @@ Hvort hvarfið, fram eða bak, eyðir hluta af því?`), with `Reyna aftur` and 
       does not count. The run is ten questions either way, so such an answer now lowers the result
       by one; it used to be left out of both numbers. Settled: after a hint that leaves nothing
       to work out the item is not counted (Siggi, 2026-12-23, decision card: one rule in every game
-      for what a hint or a first verdict gives away).
+      for what a hint or a first verdict gives away). Its button says so before it opens, in the
+      shared button's words (2026-12-24, PR #291; listed with Gaslögmál's above).
 - [x] **Keppnishamur no longer moves on by itself.** It used to grade on the tap and go to the
       next question six seconds later (three after a timeout). Now the answer is checked with
       `Athuga`, the clock stops while the verdict shows, and `Næsta` moves on. The speed bonus is
@@ -1875,7 +1918,7 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       litvísir and `Setja litvísinn í flöskuna` under the window; picking a litvísir brings the
       button on screen.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **A link to Einingakeðjan's titration chains, under the Stig 3 card (2026-12-23).** The menu
+- [x] **A link to Einingakeðjan's titration chains, under the Stig 3 card (2026-12-23).** The menu
       says `Æfðu útreikninginn skref fyrir skref:` and then the link `Keðjur í títrun`, which is
       that set's own title (C41). It opens `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`
       in the same tab, so the browser's back button returns to this menu; from the set itself
@@ -1884,6 +1927,11 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       belongs under Stig 3 or beside the Lykilformúlur card, and whether a student who came from
       here should get a way back to pH Títrun inside the set (that would be a change in
       Einingakeðjan).
+      The line stays under the Stig 3 card (Siggi, 2026-12-24, decision card, part C of the
+      leftover round). A way back to pH Títrun inside the set was ruled the same day (part D) and
+      is the Reimagine thread's to build in Einingakeðjan.
+- [ ] **Wording to read: the line above that link.** `Æfðu útreikninginn skref fyrir skref:` and
+      then the link `Keðjur í títrun`.
 - [ ] **Hand checks.** Play Stig 1, two titrations of Stig 2 (one with a litvísir that does not
       suit, one stopped past the endpoint) and four Stig 3 problems on a phone, on a phone on its
       side and on a school laptop. In the browser checks at 360 by 640 and 390 by 664, in both

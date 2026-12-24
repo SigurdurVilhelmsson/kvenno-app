@@ -142,8 +142,12 @@ describe('Æfingahamur', () => {
     answer('999999');
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
     settle();
+    // The button changes its words for the two hints that cost the count, so it is found
+    // by what the shared button marks them with and not by one name.
     for (let i = 0; i < level1[0].hints.length; i++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: /^(Vísbending|Sýna útreikninginn|Sýna svarið)/ })
+      );
     }
     answer(answerText(level1[0]));
     expect(verdict()).toContain('Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.');
