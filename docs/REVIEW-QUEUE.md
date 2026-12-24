@@ -6908,6 +6908,189 @@ word.
   A prediction's loop names its item by the question (`signature`), since the five numbered
   glasses stand in the prompt before the answer and under it after.
 
+### C62. Frumefnatilraunin: the class lab Frumefnin og lotukerfið in Lotukerfið (2026-12-24)
+
+A card marked `Tilraun`, last on the game's menu: the class lab _Frumefnin og lotukerfið_
+(EFNA2AT02, autumn). Nine numbered glasses each hold a sample of an element. The student names
+each by picking its cell in the periodic table, which fills the worksheet's table of name,
+symbol, sætistala, flokkur, lota and málmur or málmleysingi. Then come the worksheet's part C,
+five of the nine sorted by lustre and by heft into a small table of four by four, and the
+comparison of that table with the periodic table. Nothing is measured, so nothing is typed.
+Fourteen counted items and one prediction. Claude drafted every word.
+
+**Rulings**
+
+- [x] **`magnesíum`, with the worksheet's `magníum` named once.** **Ruled 2026-12-23 (Siggi,
+      decision card): the games' word, the worksheet's once.** As built: the line under glas 8's
+      answer says `Á verkseðlinum er það skrifað magníum.`
+- [ ] **The name `Frumefnatilraunin` and its place,** last on the menu of Lotukerfið. The name
+      follows the six on the card of 2026-12-24 and was not on it. Say if the lab belongs
+      elsewhere or under another name.
+- [ ] **Which glass holds what, and what is seen and felt, are invented.** Glas 1 kopar
+      (rauðbrúnir bútar), 2 brennisteinn (gult duft), 3 ál (krumpuð þynna), 4 blý (dökkgráir
+      bútar), 5 kolefni (svartir molar, as viðarkol), 6 járn (naglar með ryðblettum, and a
+      segull draws them), 7 joð (dökkir kristallar og fjólublá gufa, in a closed glass),
+      8 magnesíum (strimill), 9 sink (blágrá korn). Say what the class's glasses hold and in
+      which form, above all for kolefni (kol or grafít), járn and joð.
+- [ ] **The glass of joð is closed and its line says `joð á ekki að snerta`.** Say how the
+      class handles joð and blý, so the lines match.
+- [ ] **A glass is named by picking its cell in the periodic table,** which stands for the
+      worksheet's two steps of writing the name in the table and the symbol in an empty
+      periodic table. The table is the game's own, with its 42 elements, so 33 of its cells
+      hold none of the nine. A first wrong pick is told what a handbook says of the element
+      picked, to set beside the glass, and never what the glass holds.
+- [ ] **A glass left after one wrong try is still written on the Mæliblað,** with its name.
+      Items 10 to 14 read the whole table, so a line cannot stay empty. The item counts as
+      wrong and its verdict shows no answer; the name is on the Mæliblað from the next step.
+      Say if the name should instead come only with item 10.
+- [ ] **The list `Frumefnin níu` stands beside every glass,** in the worksheet's order, with
+      the names already placed struck out, so the last glass is one name left. Say if the
+      struck names give too much away.
+- [ ] **The Mæliblað's columns** are the worksheet's, with `Flokkur` and `Lota` for its
+      `Númer flokks` and `Númer lotu`. The last column, `Málmur eða málmleysingi`, stays empty
+      until item 10 is settled, and the table's colours by kind are hidden until then.
+- [ ] **Item 10 asks for every málmleysingi of the nine at once** (brennisteinn, joð and
+      kolefni), where the worksheet asks glass by glass. A first wrong try is told only which
+      way the marks are off. What to look for (málmar gljá, leiða rafmagn og þá má móta) is
+      the item's hint and costs nothing.
+- [ ] **Item 11 is the screen's own:**
+      `Blý er í flokki 14. Hvaða annað frumefni af þessum níu er í sama flokki?` It leads
+      to the worksheet's closing question on blý, kolefni and brennisteinn. Of the nine
+      exactly one pair shares a flokkur, and the data file refuses to load otherwise.
+- [ ] **Part C is marked by rules, not by one order.** By lustre: kopar and ál stand left of
+      kolefni and brennisteinn, and blý nowhere outside them; reitur A and reitur D are both
+      used. By heft: kolefni, brennisteinn and ál stand left of kopar, blý stands in reitur 4,
+      alone or with kopar, and reitur 1 is used. Two or more may share a box, as the worksheet
+      says.
+      The order among the three light ones is not asked, and no eðlismassi is printed as a
+      number. Say if the class is to tell them apart, and whether reitur D must be used.
+- [ ] **A first wrong row is told the first rule it breaks,** in the student's own boxes
+      (`Hjá þér gljáir blý meira en kopar.`). After a second wrong try one right row is
+      printed with `Rétt er til dæmis:`.
+- [ ] **The small table is built from the student's two rows,** lustre as the column and heft
+      as the row. Where a row was left wrong, the right row is used and a line says so.
+- [ ] **The prediction** asks where kolefni and brennisteinn stand in the periodic table set
+      against kopar, after the small table has them above and to the right of it. It is not
+      counted.
+- [ ] **The last item has one right answer:** málmleysingjar are high and to the right, and
+      further down a flokkur the elements are mostly heavier. Its wrong options are that the
+      table is ordered by lustre and heft, and that elements of one flokkur look alike. Say if
+      the class is to draw another conclusion.
+- [ ] **Left to the paper:** part A's six questions in the student's own words and the
+      worksheet's `Já/Nei` line on blý, kolefni and brennisteinn. The result screen says so.
+- [ ] **Each glass has a hint that costs nothing.** It names a use or a property
+      (`Úr þessum málmi er þynnan sem er notuð utan um mat.`), never the element. Say if a
+      hint this near the answer should keep a right answer from counting.
+- [ ] **On a laptop the two tables stand beside the last question; on a phone they open
+      behind the button `Töflurnar tvær`.**
+- **As in the other labs:** the prediction is not counted and the result says so, the menu
+  shows the best run, the card is never marked done, and a first wrong try says what is wrong
+  with the student's own answer and never the answer. `Reyna aftur` keeps the marks and the
+  boxes; a picked cell is cleared, as in the levels.
+- **The levels are untouched.** The lab is new files and one card in `App.tsx`; it uses the
+  levels' `TableFrame` and `PeriodicTable` through the props they had.
+
+**Wording to read**
+
+- [ ] **The card:** its subtitle `Verkleg æfing: Frumefnin og lotukerfið` and its description,
+      `Æfðu þig fyrir tilraunina: þekktu frumefnin í glösunum níu, finndu þau í lotukerfinu og raðaðu fimm þeirra eftir gljáa og eðlismassa.`
+- [ ] **The glass's task:** `Hvaða frumefni er í glasi 1?`, `Veldu reit þess í lotukerfinu.`,
+      the captions `Útlit`, `Í hendi` and `Frumefnin níu`.
+- [ ] **What is seen and felt, eighteen lines,** such as `Rauðbrúnir, gljáandi bútar.`,
+      `Þungir í sér.`, `Krumpuð, silfurgljáandi þynna.`,
+      `Mjög léttir í sér og lita fingurna svarta.`,
+      `Gráir, gljáandi naglar með ryðblettum.`, `Þungir í sér. Segull dregur þá að sér.`,
+      `Dökkir kristallar sem glitrar á, og dauf, fjólublá gufa.` and
+      `Glasið er lokað: joð á ekki að snerta.`
+- [ ] **The nine hints,** such as
+      `Aðeins einn málmanna níu er rauðbrúnn. Úr honum eru rafmagnsvírar.`,
+      `Duftið gljáir ekki, svo þetta er málmleysingi. Þetta frumefni finnst við hveri.`,
+      `Þessi málmur er svo þungur í sér að hann er notaður í sökkur á veiðarfæri.` and
+      `Fjólublá gufa er einkenni þessa frumefnis. Það er eitt af halógenunum.`
+- [ ] **The nine lines under a right answer,** such as `Rauðbrúni liturinn segir til um kopar.`,
+      `Svartir og mattir molar sem lita frá sér eru kol, og kol eru kolefni.` and
+      `Af frumefnunum níu dregst aðeins járn að segli.`, each after the element's place,
+      `Kopar (Cu) hefur sætistöluna 29 og er í lotu 4, flokki 11.`
+- [ ] **The nine handbook lines a wrong pick gets,** such as
+      `Blý er grár málmur sem dökknar í lofti, mjúkur og mjög þungur í sér.`,
+      `Joð myndar dökka kristalla sem glitrar á, og gufan af því er fjólublá.` and
+      `Kolefni er svart fast efni. Sem kol er það matt og mjög létt í sér.`, with
+      `Þú valdir Zn.` before and `Berðu það saman við það sem er í glasinu.` after; and for
+      other picks `Natríum er ekki eitt af frumefnunum níu.` and `Kopar er í glasi 1.`
+- [ ] **The Mæliblað:** `Glas`, `Heiti efnis`, `Tákn`, `Sætistala`, `Flokkur`, `Lota` and
+      `Málmur eða málmleysingi`.
+- [ ] **Item 10:** `Hvaða frumefni af þessum níu eru málmleysingjar?`,
+      `Merktu við öll sem eiga við.`, `Þú merktir við að minnsta kosti einn málm.`,
+      `Það vantar að minnsta kosti einn málmleysingja.`, the hint
+      `Málmar gljá, leiða rafmagn og þá má móta. Málmleysingjar í föstu formi eru oftast mattir og stökkir.`
+      and the answer, which ends `Joðkristallar glitra, en joð er samt málmleysingi.`
+- [ ] **Item 11:** its question, the hint
+      `Flokkur er lóðréttur dálkur í lotukerfinu. Númer flokkanna standa efst.`, the lines
+      `Það er frumefnið sem spurt er út frá. Finndu annað frumefni í sama flokki.` and
+      `Kísill er í flokki 14, en er ekki eitt af frumefnunum níu.`, and the answer, which
+      begins `Kolefni og blý eru í sama lóðrétta dálki lotukerfisins, flokki 14`.
+- [ ] **The two orders:** `Raðaðu efnunum fimm eftir gljáa.`,
+      `Efnið með mestan gljáa fer í reit A og það mattasta í reit D. Tvö efni eða fleiri mega lenda í sama reit.`,
+      `Raðaðu efnunum fimm eftir eðlismassa.`,
+      `Það sem er léttast í sér fer í reit 1 og það þyngsta í reit 4.`, the headings `Áferð`
+      and `Eðlismassi`, the sixteen lines on a broken rule (such as
+      `Hjá þér er kolefni ekki mattara en kopar.`,
+      `Hjá þér er reitur A tómur, en efnið með mestan gljáa á að fara þangað.` and
+      `Hjá þér er blý léttara í sér en kopar.`) and the two answers,
+      `Málmarnir kopar og ál gljá mest, blý hefur daufari gljáa og kolefni og brennisteinn eru mött.`
+      and `Kolefni, brennisteinn og ál eru létt í sér, kopar er þungur í sér og blý þyngst.`
+- [ ] **The small table:** `Litla taflan þín`, `Gljáandi`, `Matt`, `Létt í sér`,
+      `Þungt í sér`, `Töflurnar tvær` and
+      `Þar sem röðun þín var ekki rétt er rétt röðun notuð í töflunni.`
+- [ ] **The prediction:**
+      `Í litlu töflunni eru kolefni og brennisteinn ofar og lengra til hægri en kopar.`,
+      `Hvar eru kolefni og brennisteinn í lotukerfinu, miðað við kopar?`, its options
+      (`Líka ofar og lengra til hægri`, `Neðar og lengra til vinstri`, `Í sömu lotu og kopar`),
+      `Frumefnin fimm, merkt í lotukerfinu.` and its explanation, which ends
+      `Blý er neðst í báðum töflunum.`
+- [ ] **The last item:** `Hvað sýnir samanburðurinn á litlu töflunni og lotukerfinu?`, its
+      three options and their explanations, above all
+      `Frumefnum er raðað í lotukerfið eftir sætistölu. Gljái og eðlismassi fylgja mynstri í því en ráða ekki röðinni.`
+- [ ] **The result:** `Spáin telst ekki með.` and the line that begins
+      `Á verkseðlinum svarar þú líka sex spurningum í A-hluta`.
+- [ ] **Everyday words** chosen without a source: `bútar`, `þynna`, `molar`, `korn`,
+      `strimill`, `ryðblettir`, `sökkur`, `glitrar` and `lita frá sér`. `Gljáandi`, `matt`,
+      `áferð`, `þungt í sér` and `létt í sér` are the worksheet's.
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task,
+      the table or the boxes, `Athuga`, the verdict and the way on should be on screen without
+      more than one scroll, and the table should show the asked-about column at item 11.
+- [ ] **With a screen reader:** each glass is read by what is seen and felt, a cell by its
+      name and sætistala, the struck names as placed, each row of boxes by its element, and
+      focus goes to the verdict after `Athuga`.
+- [ ] **Set beside the class's own glasses** before the lesson: the nine lines of `Útlit` and
+      `Í hendi`.
+
+- **Fit, measured in CI's font with wrong answers first.** At 390 by 664 and 1366 by 657 every
+  step arrives with its task, its control and its way on on screen, but the second order, whose
+  `Athuga` is 22 px under the phone's screen until a box is filled. At 360 by 640 the two
+  orders arrive with `Athuga` 66 px under and show it once the boxes are filled; everything
+  else fits, the tightest 4 px inside. After `Athuga` the verdict and the way on are on screen
+  at every size. On a laptop item 10's verdict moves the page by 73 to 113 px.
+- **Known limits.** At 375 by 548 a glass arrives with `Athuga` 60 to 88 px under the screen
+  (the first 140 px), item 11 79 px, the orders 138 and 158 px, and the prediction's `Áfram`
+  142 px after the reveal; a pick or a verdict brings the way on up, but for the second order,
+  whose `Athuga` is still 6 px under once its boxes are filled. On a phone on its side, 740 by
+  340, item 10, the prediction and the last item arrive with the way on 136 to 199 px under,
+  and marking an option at item 10 can leave `Athuga` 24 px under. No loop lists those two
+  sizes but item 10's and the last item's, which list 375 by 548. The check that a phone on
+  its side stays usable passes on every loop.
+- **Two traps met.** The periodic table is a grid as wide as its scroll box whose columns
+  overflow it, so once the box has scrolled sideways the grid's own box is off screen while
+  its cells are on it: a phone check names the table by its card (`[data-table-card]`). And a
+  first verdict that repeated the hint's line was nine lines tall in the narrow column of a
+  phone on its side and was cut at the bottom, which is why the hint's line left the verdict.
+- **Tests:** `frumefnabekkur.test.ts` (37), `frumefnabekkur-screen.test.tsx` (34) and the
+  lab's block in `e2e/mobile-game-screens.ts` (thirteen screens, seven of them loops, last in
+  the game's list).
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

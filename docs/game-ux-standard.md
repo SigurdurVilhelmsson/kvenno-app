@@ -386,6 +386,10 @@ stored nowhere, and its `Áfram` leads to the first scene. All eleven games with
 since 2026-12-23. The picture of what happened is the view's own drawing at the state asked about,
 at most about 190 px tall, so the sentence under it stays on a phone on its side. Where a game's
 App leaves focus to the screen it opens, the prediction's screen focuses the bar's title itself.
+On a laptop (`useIsWide`) a scene stands in two columns, the view on the left and its text and
+the step row on the right, so a scene shows whole at 1366 by 768 and the page does not jump at
+`Áfram` (Siggi's report of 2026-12-24 on pH Títrun's Nærmynd). Jafnvægisfastinn's one-view
+Nærmynd also carries the orange `Til baka í valmynd` under its controls there.
 
 ### 3. Result
 
@@ -509,7 +513,7 @@ to the count.
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælitilraunin.   |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
-| `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
+| `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3, Frumefnatilraunin (class lab).                 |
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |

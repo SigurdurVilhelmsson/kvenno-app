@@ -4,11 +4,13 @@ import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@sh
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { Frumefnabekkur } from './components/Frumefnabekkur';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { CARD, FRUMEFNABEKKUR_TITLE } from './data/frumefnabekkur';
 
-type AppMode = 'menu' | 'level1' | 'level2' | 'level3';
+type AppMode = 'menu' | 'level1' | 'level2' | 'level3' | 'frumefni';
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -22,6 +24,9 @@ interface Progress {
   level2Total?: number;
   level3Correct?: number;
   level3Total?: number;
+  /** The best run of the lab Frumefnatilraunin; set once it has been finished. */
+  frumefniCorrect?: number;
+  frumefniTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -117,8 +122,25 @@ function App() {
     return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
+  if (mode === 'frumefni') {
+    return (
+      <Frumefnabekkur
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            frumefniCorrect: Math.max(progress.frumefniCorrect ?? 0, correct),
+            frumefniTotal: total,
+          })
+        }
+      />
+    );
+  }
+
   const anyProgress =
-    progress.level1Completed || progress.level2Completed || progress.level3Completed;
+    progress.level1Completed ||
+    progress.level2Completed ||
+    progress.level3Completed ||
+    progress.frumefniTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md).
   return (
@@ -142,6 +164,22 @@ function App() {
               result={levelResult(level)}
             />
           ))}
+          {/* The class lab of the autumn course: after the levels, which teach what it uses. */}
+          <MenuCard
+            tone="tilraun"
+            eyebrow="Tilraun"
+            icon="⚗️"
+            data-level-card="frumefni"
+            onClick={() => setMode('frumefni')}
+            title={FRUMEFNABEKKUR_TITLE}
+            subtitle={CARD.subtitle}
+            description={CARD.description}
+            result={
+              progress.frumefniTotal !== undefined
+                ? resultLabel(progress.frumefniCorrect, progress.frumefniTotal)
+                : null
+            }
+          />
         </div>
 
         {/* Why this matters + curriculum */}

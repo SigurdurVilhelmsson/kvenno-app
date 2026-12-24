@@ -614,10 +614,12 @@ course opens with (magnesíum burnt and in saltsýra), and Blöðrutilraunin, th
 matarsódi in edik, where the CO₂ is counted from the balloon alone (Siggi, 2026-12-23: the air in
 the bottle was there beforehand), both configurations of the shared lab run; on the same run,
 in `3-ar/equilibrium-shifter`, Jafnvægistilraunin, the class's demonstration of one equilibrium
-shifted in five glasses, each glass predicted before it is seen; and
+shifted in five glasses, each glass predicted before it is seen;
 Vetnistilraunin in `1-ar/stilla-efnajofnur`, the class's lab on magnesíum in saltsýra, where
-nothing is measured and the two equations are balanced with the levels' own steppers. The standard's table _Which games follow it_ says what each game
-holds.
+nothing is measured and the two equations are balanced with the levels' own steppers; and
+Frumefnatilraunin in `1-ar/lotukerfid`, the autumn's lab on nine elements in numbered glasses,
+each named by its cell in the levels' own periodic table, and five of them sorted by lustre and
+heft. The standard's table _Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
 

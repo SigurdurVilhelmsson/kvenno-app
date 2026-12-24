@@ -1656,6 +1656,101 @@ const vetniKept = (wrong: ScreenStep, viewports: LoopViewport[]): LoopCheck => (
   },
   viewports,
 });
+/**
+ * Frumefnatilraunin (`1-ar/lotukerfid`, 2026-12-24): the screen for the class lab Frumefnin
+ * og lotukerfið. Nine glasses are named by their cell of the table, then come the
+ * málmleysingjar, the flokkur blý shares, the two orders of five, one prediction and the
+ * last question. The graded items and the prediction are loops; what a loop cannot hold
+ * (an answer printed, the Mæliblað as it fills, the two tables, the result) is a path.
+ */
+const FRUM_OPEN: ScreenStep[] = [{ css: '[data-level-card="frumefni"]' }, { wait: 400 }];
+/** A cell of the table, by the element's name as the cell's accessible name begins. */
+const frumCell = (name: string): ScreenStep => ({ css: `button[aria-label^="${name} ("]` });
+/** What the nine glasses hold, in the order of the worksheet. */
+const FRUM_GLASSES = [
+  'Kopar',
+  'Brennisteinn',
+  'Ál',
+  'Blý',
+  'Kolefni',
+  'Járn',
+  'Joð',
+  'Magnesíum',
+  'Sink',
+];
+/** The first `count` glasses, each named right on the first try. */
+const frumGlasses = (count: number): ScreenStep[] => [
+  ...FRUM_OPEN,
+  ...FRUM_GLASSES.slice(0, count).flatMap((name) => [frumCell(name), ...LAUSN_NEXT]),
+];
+const frumMark = (name: string): ScreenStep => ({ clickRole: ['checkbox', name] });
+/** One box for each of the five: `1` is the first box of the row (A, or 1). */
+const frumBoxes = (boxes: Record<string, number>): ScreenStep[] =>
+  Object.entries(boxes).map(([symbol, box]) => ({
+    css: `[data-box-row="${symbol}"] [role="radio"]:nth-of-type(${box})`,
+  }));
+const FRUM_ALL_FIRST = frumBoxes({ Al: 1, Pb: 1, S: 1, C: 1, Cu: 1 });
+const FRUM_TO_KIND = frumGlasses(9);
+const FRUM_TO_GROUP = [
+  ...FRUM_TO_KIND,
+  frumMark('Brennisteinn'),
+  frumMark('Joð'),
+  frumMark('Kolefni'),
+  ...LAUSN_NEXT,
+];
+const FRUM_TO_LUSTRE = [...FRUM_TO_GROUP, frumCell('Kolefni'), ...LAUSN_NEXT];
+const FRUM_TO_HEFT = [
+  ...FRUM_TO_LUSTRE,
+  ...frumBoxes({ Cu: 1, Al: 1, Pb: 2, C: 4, S: 4 }),
+  ...LAUSN_NEXT,
+];
+const FRUM_TO_PREDICTION = [
+  ...FRUM_TO_HEFT,
+  ...frumBoxes({ C: 1, S: 2, Al: 2, Cu: 3, Pb: 4 }),
+  ...LAUSN_NEXT,
+];
+const FRUM_TO_SEEN: ScreenStep[] = [
+  ...FRUM_TO_PREDICTION,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const FRUM_TO_CONCLUSION: ScreenStep[] = [
+  ...FRUM_TO_SEEN,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** A cell picked wrong, then the right one on the second try. */
+const frumCellLoop = (wrong: string, right: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [frumCell(wrong)],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    // The pick is cleared for the second try.
+    steps: [WAIT_GUARD, frumCell(right), { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: 'Næsta' },
+  },
+  // The question, the table it is answered in and Athuga are on screen at once. The table is
+  // named by its card: the grid inside it scrolls sideways on a phone, and where the screen has
+  // brought the asked-about column into view the grid's own box starts left of the screen.
+  together: [
+    [
+      { css: '[data-item-start]' },
+      { css: '[data-table-card]' },
+      { role: 'button', name: 'Athuga' },
+    ],
+  ],
+});
+/** An order of five with every element in the first box, which no order allows. */
+const FRUM_ROW: LoopCheck = {
+  ...vetniKept(FRUM_ALL_FIRST[0], ['android', 'iphone']),
+  answer: FRUM_ALL_FIRST,
+  // Five rows of four boxes: on the smallest phone Athuga is one short scroll under the
+  // fifth row as the item opens, and on screen once that row has its box.
+  scrollsToAction: 1,
+};
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -2665,6 +2760,125 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
+    },
+    // Frumefnatilraunin (2026-12-24): the screen for the class lab Frumefnin og lotukerfið.
+    {
+      name: 'Frumefnatilraunin — glas 1',
+      steps: [...FRUM_OPEN, SETTLE],
+      // Natríum is none of the nine; kopar is what the glass holds.
+      loop: frumCellLoop('Natríum', 'Kopar'),
+    },
+    {
+      name: 'Frumefnatilraunin — glas 1, svarið eftir aðra tilraun',
+      steps: [
+        ...FRUM_OPEN,
+        frumCell('Natríum'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        frumCell('Sink'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frumefnatilraunin — glas 5, fjórar línur á mæliblaðinu',
+      steps: [...frumGlasses(4), SETTLE],
+    },
+    {
+      name: 'Frumefnatilraunin — málmleysingjarnir',
+      steps: [...FRUM_TO_KIND, SETTLE],
+      // Sink alone: a metal is marked and the three málmleysingjar are missing.
+      loop: vetniKept(frumMark('Sink'), LAUSN_PHONES),
+    },
+    {
+      name: 'Frumefnatilraunin — málmleysingjarnir, rétt svar og síðasti dálkurinn',
+      steps: [
+        ...FRUM_TO_KIND,
+        frumMark('Brennisteinn'),
+        frumMark('Joð'),
+        frumMark('Kolefni'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frumefnatilraunin — sami flokkur og blý',
+      steps: [...FRUM_TO_GROUP, SETTLE],
+      // Kopar is in flokkur 11; kolefni shares flokkur 14 with blý.
+      loop: frumCellLoop('Kopar', 'Kolefni'),
+    },
+    {
+      name: 'Frumefnatilraunin — raðað eftir gljáa',
+      steps: [...FRUM_TO_LUSTRE, SETTLE],
+      loop: FRUM_ROW,
+    },
+    {
+      name: 'Frumefnatilraunin — raðað eftir eðlismassa',
+      steps: [...FRUM_TO_HEFT, SETTLE],
+      loop: FRUM_ROW,
+    },
+    {
+      name: 'Frumefnatilraunin — spáin',
+      steps: [...FRUM_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+        // The small table stands in the prompt before the answer and beside the
+        // lotukerfi after it, so the question's own sentence is what names the item.
+        signature: { css: '[data-prediction-question]' },
+      },
+    },
+    {
+      name: 'Frumefnatilraunin — spáin, töflurnar tvær hlið við hlið',
+      steps: [...FRUM_TO_SEEN, SETTLE],
+    },
+    {
+      name: 'Frumefnatilraunin — hvað sýnir samanburðurinn',
+      steps: [...FRUM_TO_CONCLUSION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The first option is a wrong one, picked on both tries.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            WAIT_GUARD,
+            { css: '[role="radio"]' },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Sjá niðurstöður' },
+        },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      // The two tables are behind a button on a phone alone (`PhoneDisclosure`): `cssAll`
+      // presses it where it is, and on a laptop they stand beside the question.
+      name: 'Frumefnatilraunin — töflurnar tvær við síðustu spurninguna',
+      steps: [
+        ...FRUM_TO_CONCLUSION,
+        { cssAll: 'button[aria-controls]:has-text("Töflurnar tvær")' },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frumefnatilraunin — niðurstöður',
+      steps: [
+        ...FRUM_TO_CONCLUSION,
+        { css: '[role="radio"]:nth-of-type(2)' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
     },
   ],
   '1-ar/nafnakerfid': [

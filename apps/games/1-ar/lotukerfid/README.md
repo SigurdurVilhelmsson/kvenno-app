@@ -8,7 +8,8 @@ an atom.
 ## Structure
 
 Three levels, none gated; any can be opened from the menu. Each opens with a teaching screen and
-then plays a fixed number of generated questions.
+then plays a fixed number of generated questions. A fourth card, marked `Tilraun`, is the class
+lab Frumefnatilraunin (below).
 
 | Stig | Menu name                                    | What it asks                                                                                                                                                                                          |
 | ---- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,6 +51,46 @@ on the menu only), a teaching page ending `Byrja`, the practice loop on `usePrac
 
 `second-try.test.tsx` plays each level through the loop, and `phone-scroll.test.tsx` holds where
 focus and the page go at each step.
+
+## Frumefnatilraunin (2026-12-24)
+
+The class lab _Frumefnin og lotukerfið_ of EFNA2AT02, last on the menu
+(`data-level-card="frumefni"`, best run saved as `frumefniCorrect` and `frumefniTotal`). Fifteen
+steps: fourteen counted items (`N af 14 rétt`) and one prediction.
+
+| Steps  | What the student does                                                                  |
+| ------ | -------------------------------------------------------------------------------------- |
+| 1 to 9 | Names what is in a numbered glass by picking its cell in the periodic table            |
+| 10     | Marks every málmleysingi of the nine, which fills the Mæliblað's last column           |
+| 11     | Picks the other one of the nine that shares a flokkur with blý                         |
+| 12, 13 | Sorts five of them into boxes A to D by lustre and 1 to 4 by heft (the worksheet's C)  |
+| then   | Predicts where kolefni and brennisteinn stand in the periodic table, set against kopar |
+| 14     | Says what the small table and the periodic table show together                         |
+
+- **Files:** `data/frumefnabekkur.ts` holds every word and every rule,
+  `components/Frumefnabekkur.tsx` the screen and `components/FrumefnabekkurViews.tsx` its
+  drawings (the glass, the list of nine, the rows of boxes, the small table). Code names keep
+  `bekkur`; a student reads `tilraun`.
+- **The levels are not touched.** The screen uses `TableFrame` and `PeriodicTable` through the
+  props they had, so a glass is answered as Stig 1 is: a pick on the table, then `Athuga`.
+- **Where an element stands and what kind it is come from `data/elements.ts`,** never from a
+  second list. The pair that shares a flokkur is found, and the file refuses to load unless
+  exactly one pair of the nine does. What is seen and felt in each glass is invented and waits on
+  the teacher (`docs/REVIEW-QUEUE.md` C62).
+- **Part C is marked by rules, not by one order,** since the worksheet lets elements share a
+  box. A first wrong row is told the first rule it breaks, in the student's own boxes; a second
+  wrong try prints one row that is right.
+- **A first wrong pick is told about the element picked,** as a handbook describes it, to set
+  beside the glass. Item 10's first verdict says only which way the marks are off: what to look
+  for is its hint, and a verdict that repeated it was too tall for a phone on its side.
+- **A glass left after one wrong try is still written on the Mæliblað,** because the later
+  items read the whole table.
+- **In a phone check the table is named by its card** (`[data-table-card]`). The table is a grid
+  as wide as its scroll box, so once that box has scrolled sideways the grid's own box is off
+  screen while its cells are on it.
+
+`frumefnabekkur.test.ts` holds the data and the rules, `frumefnabekkur-screen.test.tsx` plays the
+screen, and thirteen states stand last in the game's list in `e2e/mobile-game-screens.ts`.
 
 The tables are drawn by `components/PeriodicTable.tsx`, one shared 18-column table: Stig 1 and Stig
 3's identify-by-particles take the answer as a pick on it, and Stig 2 shows it as a non-interactive
