@@ -405,6 +405,21 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'rófu',
+    file: '1fe3988dbc596581.mp3',
+    v: '06d1163e1e08',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: null,
+        where: 'Útlit',
+      },
+    ],
+    heard: 'rófu',
+    score: 0,
+  },
+  {
     text: 'hala',
     file: '05cb18b8f9090923.mp3',
     v: '4d35e38a8761',
@@ -418,6 +433,61 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'um hala',
     score: 0,
+  },
+  {
+    text: 'tagl',
+    file: 'c87f466cc19fd586.mp3',
+    v: '0722ef1a5e55',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: null,
+        where: 'Útlit',
+      },
+      {
+        category: 'dyr',
+        level: 'A2',
+        where: 'Hvernig lítur það út?',
+      },
+      {
+        category: 'dyr',
+        level: 'B1',
+        where: 'Hvernig lítur það út?',
+      },
+    ],
+    heard: 'tall',
+    score: 0.25,
+  },
+  {
+    text: 'dindil',
+    file: '169aca563c0eacef.mp3',
+    v: 'd29ef75dee97',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: null,
+        where: 'Útlit',
+      },
+    ],
+    heard: 'dindil',
+    score: 0,
+  },
+  {
+    text: 'sporð',
+    file: 'ecf763da2a5e9674.mp3',
+    v: '75673194eb62',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: null,
+        where: 'Útlit',
+      },
+    ],
+    heard: 'ins porð',
+    score: 0.2,
   },
   {
     text: 'gogg',
@@ -873,6 +943,31 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'rófa',
+    file: '7f5d939e6e1c941c.mp3',
+    v: '9d0b8cbe6416',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A1',
+        where: 'Hvernig lítur það út?',
+      },
+      {
+        category: 'dyr',
+        level: 'A2',
+        where: 'Hvernig lítur það út?',
+      },
+      {
+        category: 'dyr',
+        level: 'B1',
+        where: 'Hvernig lítur það út?',
+      },
+    ],
+    heard: 'rófa',
+    score: 0,
+  },
+  {
     text: 'hali',
     file: '0f95cbece950c380.mp3',
     v: '1df04f261688',
@@ -895,6 +990,46 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard: 'um hali',
+    score: 0,
+  },
+  {
+    text: 'dindill',
+    file: 'bed3072eedc53200.mp3',
+    v: '4077c1c694c7',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A2',
+        where: 'Hvernig lítur það út?',
+      },
+      {
+        category: 'dyr',
+        level: 'B1',
+        where: 'Hvernig lítur það út?',
+      },
+    ],
+    heard: 'dindíll',
+    score: 0.143,
+  },
+  {
+    text: 'sporður',
+    file: '504b8e46799c1efb.mp3',
+    v: 'bdda753d4902',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A2',
+        where: 'Hvernig lítur það út?',
+      },
+      {
+        category: 'dyr',
+        level: 'B1',
+        where: 'Hvernig lítur það út?',
+      },
+    ],
+    heard: 'er sporður',
     score: 0,
   },
   {

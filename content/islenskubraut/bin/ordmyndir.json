@@ -1682,6 +1682,30 @@
         }
       ]
     },
+    "dindil": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "dindill",
+          "guid": "70b953dbe71ee3f54c26b018da77d4d8",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["ÞFET"]
+        }
+      ]
+    },
+    "dindill": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "dindill",
+          "guid": "70b953dbe71ee3f54c26b018da77d4d8",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
+        }
+      ]
+    },
     "dragðu": {
       "found": true,
       "lemmas": [
@@ -10623,6 +10647,30 @@
         }
       ]
     },
+    "rófa": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "rófa",
+          "guid": "9038a3757e48abaa6009cc758dc1c03c",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["NFET", "EFFT2"]
+        }
+      ]
+    },
+    "rófu": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "rófa",
+          "guid": "9038a3757e48abaa6009cc758dc1c03c",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["ÞFET", "ÞGFET", "EFET"]
+        }
+      ]
+    },
     "rúta": {
       "found": true,
       "lemmas": [
@@ -12180,6 +12228,30 @@
         }
       ]
     },
+    "sporð": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "sporður",
+          "guid": "9bf8bfc444079b937f2496d80cfe0da4",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["ÞFET"]
+        }
+      ]
+    },
+    "sporður": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "sporður",
+          "guid": "9bf8bfc444079b937f2496d80cfe0da4",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
+        }
+      ]
+    },
     "sportbíll": {
       "found": true,
       "lemmas": [
@@ -13457,6 +13529,18 @@
           "ofl": "no",
           "kyn": "kk",
           "tags": ["NFET"]
+        }
+      ]
+    },
+    "tagl": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "tagl",
+          "guid": "bef7c1ed20ba73a8e0df72faa54cb6f9",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["NFET", "ÞFET"]
         }
       ]
     },

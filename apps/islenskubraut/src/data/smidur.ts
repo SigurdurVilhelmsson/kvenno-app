@@ -182,7 +182,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
         {
           frame: 'Það hefur ___.',
           question: 'Hvernig lítur það út?',
-          options: ['feldur', 'fjaðrir', 'hreistur', 'hali'],
+          options: ['feldur', 'fjaðrir', 'hreistur', 'rófa', 'hali'],
           sentences: [
             [
               [
@@ -233,6 +233,28 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 {
                   word: 'hreistur.',
                   changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'hefur',
+                  changed: false,
+                },
+                {
+                  word: 'rófu.',
+                  changed: true,
+                  why: {
+                    kind: 'þolfall',
+                    from: 'rófa',
+                    to: 'rófu',
+                    verb: 'hefur',
+                  },
+                  lemma: '9038a3757e48abaa6009cc758dc1c03c',
+                  choices: ['rófa', 'rófu'],
                 },
               ],
               [
@@ -395,6 +417,28 @@ export const smidur: Record<string, SmidurLevel[]> = {
             {
               case: 'EF',
               forms: ['hala', 'hala'],
+            },
+          ],
+        },
+        '9038a3757e48abaa6009cc758dc1c03c': {
+          ord: 'rófa',
+          columns: ['eintala', 'fleirtala'],
+          rows: [
+            {
+              case: 'NF',
+              forms: ['rófa', 'rófur'],
+            },
+            {
+              case: 'ÞF',
+              forms: ['rófu', 'rófur'],
+            },
+            {
+              case: 'ÞGF',
+              forms: ['rófu', 'rófum'],
+            },
+            {
+              case: 'EF',
+              forms: ['rófu', 'rófna'],
             },
           ],
         },

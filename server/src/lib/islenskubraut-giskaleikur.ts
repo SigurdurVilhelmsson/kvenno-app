@@ -37,7 +37,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur', 'rófa'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -74,7 +74,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur', 'rófa'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -107,7 +107,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur'],
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
@@ -198,7 +198,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['hreistur', 'hali'],
+              chips: ['hreistur'],
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
@@ -256,7 +256,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur', 'rófa'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -411,7 +411,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -448,7 +448,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -481,7 +481,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'tagl', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -518,7 +518,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'fjórir fætur'],
+              chips: ['feldur', 'dindill', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -584,7 +584,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['hreistur', 'hali'],
+              chips: ['hreistur', 'sporður'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -650,7 +650,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -813,7 +813,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -850,7 +850,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -883,7 +883,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'tagl', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -920,7 +920,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'fjórir fætur'],
+              chips: ['feldur', 'dindill', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -986,7 +986,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['hreistur', 'hali'],
+              chips: ['hreistur', 'sporður'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -1052,7 +1052,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',

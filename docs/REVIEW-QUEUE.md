@@ -502,7 +502,8 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       in November.
 - [x] **Approve each pairing (Siggi).** Done 2026-12-24 (PR 279): Siggi went through a review
       sheet of all 165 words beside their pictures, after Claude's first pass, and marked five.
-      The other 142 are set `approved: true`, so 156 of 161 are approved, every category passes
+      The other 142 were set `approved: true`, 156 of 161 (155 of 162 since `rófa` took
+      `hali`'s picture the same day, C57), so every category passes
       the half rule, and the printed A1 cards, the A1 word lists and the picture cards print
       them.
 - [ ] **The five he marked have a new picture that he has not seen.** `rautt`, `grænt`, `hvítt`
@@ -628,7 +629,7 @@ rammanum.`
 
 ### C15. Recordings on the cards, "Hlustaðu" (2026-10-16)
 
-A play button beside every word, frame and worked example on the card page: 560 recordings,
+A play button beside every word, frame and worked example on the card page: 567 recordings,
 synthesised with Reykjavík University's Talrómur C voice (CC BY 4.0). **None plays for students
 until a teacher approves it on the listening page** and `pnpm islenskubraut:yfirferd --apply`
 writes it `true` in `content/islenskubraut/hljod/hljod.yaml`; the build refuses a `true` written by
@@ -656,7 +657,8 @@ hand. Add `?drog` to a card page to hear them. Workflow: `content/islenskubraut/
       clothes. It has no play button until `pnpm islenskubraut:hljod --jobs` and
       `talgerving.py` have made one, on a machine with the Talrómur setup. **Made 2026-12-24
       (PR 279)** with the 33 other texts that had none, in a cloud session: every one of the 534
-      texts on the cards now has a recording, and none has been heard by a person.
+      texts on the cards then had a recording (541 since the tail words on Dýr the same day), and
+      none has been heard by a person.
 - [ ] **The QR codes on the printed cards** wait until some recordings are approved.
 - [ ] **The Icelandic, drafted by Claude:** the button label `Hlusta: <texti>` (read by screen
       readers) and the credit line `Upptökur: <rödd>.`. The listening page's own text is C20's.
@@ -743,7 +745,7 @@ machine wrote it (C57, 2026-12-24). Workflow: `content/islenskubraut/glossur/REA
     entries are written by Árnastofnun's editors.
 - [x] **Which other languages?** Answered 2026-12-24 (C57): the group's first languages are
       Arabic, Spanish, Urdu, Ukrainian, Russian, Vietnamese and others. The six are drafted at A1
-      (`ar`, `es`, `ur`, `uk`, `ru`, `vi`), 151 chips each. Arabic and Urdu are written right to
+      (`ar`, `es`, `ur`, `uk`, `ru`, `vi`), 152 chips each. Arabic and Urdu are written right to
       left, which the page handles, and their glosses are set a little larger.
 - [ ] **Who checks each language?** Nobody on the project reads most of them. The research's cost
       is 1–2 hours of a speaker's time per language for the A1 chips: a teacher, an older student
@@ -1196,6 +1198,19 @@ below.
       canteen) but A2 on the question card. Manneskja's Orðaforði: `bílstjóri` at A1,
       `hjúkrunarfræðingur` at A2. Skólinn: `túlkur` moved from B1 to A1, and the frame
       `Ég skil ekki.` added at A1 (the A2 frame `Ég skil ekki ___. Getur þú hjálpað mér?` stays).
+- [x] **Each animal's own word for its tail (Siggi, 2026-12-24):** "dogs and cats have `rófa`,
+      horses have `tagl`, cows have `hali` and sheep have `dindill`." The Dýr card said `hali`
+      of every animal. The card's Útlit now offers `rófa` and `hali` at A1 and adds `tagl`,
+      `dindill` and `sporður` at A2; the guessing game gives each animal its own word; the A1
+      text's dog has `feld og rófu`; and the seven new texts have a recording.
+- [ ] **Drafted by Claude around that note, for the teachers:** the levels above; `sporður` for
+      the cod, in the game and in the A2 text (`hreistur og sporð`), which Siggi did not name;
+      `rófa` for `refur`, where `skott` is as common; and `hali` kept for `ljón`, `fíll` and
+      `úlfaldi`. The glosses say whose tail each word is (`cola (de perro, gato)`), since most
+      of the students' languages have one word for all of them.
+- [ ] **Two pictures to look at with them:** `rófa` took the picture `hali` had, an arrow at a
+      dog's tail, and `hali` shows an arrow at a dinosaur's long tail, since ARASAAC has no
+      cow's (C10). Both print as bare words until approved.
 - [ ] **Dýr's guessing game has four animals from outside Iceland:** `ljón`, `fíll`, `úlfaldi`
       and `slanga`, each described in the card's own chips. `úlfaldi` is a `húsdýr`, and at A1 it
       differs from `hestur` only in where it is found and how it feels. Read the twelve
@@ -1228,7 +1243,7 @@ below.
       levels, wording and sheets. A2 and B1 follow, and the switch goes off after round one (A).
       The listening page lists one level alone for it (`?stig=A1`, the recordings a student
       first meets at A1; a text heard at A1 is not listed again at A2). That was 241 recordings
-      when ruled and is 256 since every text got a clip the same day; A2 adds 158 and B1 120.
+      when ruled and is 258 since every text got a clip the same day; A2 adds 163 and B1 120.
 - [ ] **New Icelandic on the review pages for that ruling, drafted by Claude.** On the review
       page: "Fyrsta umferð er stig A1 á öllum spjöldum. Byrjaðu á því sem nemendur nota á eigin
       spýtur: upptökunum á A1 og setningasmiðunum. Farðu síðan yfir stigin, orðalagið og blöðin á

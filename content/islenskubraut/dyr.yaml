@@ -39,12 +39,19 @@ subCategories:
       - feld
       - fjaðrir
       - hreistur
+      - rófu
       - hala
+      - tagl
+      - dindil
+      - sporð
       - gogg
       - horn
       - fjóra fætur
       - tvo fætur
     startsAt:
+      tagl: A2
+      dindil: A2
+      sporð: A2
       gogg: A2
       horn: A2
   - id: s5
@@ -139,12 +146,17 @@ guidingQuestions:
         - feldur
         - fjaðrir
         - hreistur
+        - rófa
         - hali
       A2:
         - feldur
         - fjaðrir
         - hreistur
+        - rófa
         - hali
+        - tagl
+        - dindill
+        - sporður
         - goggur
         - horn
         - fjórir fætur
@@ -153,7 +165,11 @@ guidingQuestions:
         - feldur
         - fjaðrir
         - hreistur
+        - rófa
         - hali
+        - tagl
+        - dindill
+        - sporður
         - goggur
         - horn
         - fjórir fætur

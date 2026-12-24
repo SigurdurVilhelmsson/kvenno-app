@@ -17,7 +17,9 @@
 # Siggi went through every picture beside its word on 2026-12-24 and marked five, which were
 # replaced the same day and wait for his look: `rautt`, `grænt`, `hvítt` and `blátt` (a thing of
 # that colour, as the November ones are, where a splash of paint stood) and `úti` (people
-# outside, where a ball beside a square stood). The other 156 are approved.
+# outside, where a ball beside a square stood). `rófa` and `hali` wait too: `rófa` is new and
+# took the picture `hali` had, a dog's tail, and `hali` shows a dinosaur's. The other 155 are
+# approved.
 #
 # `words` holds one entry per chip, whatever card it is on. `categories` overrides it for a
 # card where the same chip means something else: on Staðir, `hátt` is a tall building, not a
@@ -31,7 +33,8 @@ words:
   feldur: { search: hair, id: 24256, approved: true }
   fjaðrir: { search: feather, id: 5545, approved: true }
   hreistur: { search: fish scales, id: 5456, approved: true }
-  hali: { search: tail, id: 5967, approved: true }
+  rófa: { search: tail, id: 5967 }
+  hali: { search: dinosaur tail, id: 34961 }
   flýgur: { search: fly, id: 6246, approved: true }
   hleypur: { search: run, id: 6465, approved: true }
   á bæ: { search: farm, id: 3337, approved: true }

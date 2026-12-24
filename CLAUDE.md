@@ -237,7 +237,7 @@ dist/
         spjold/giskaleikur-*.pdf       # The 21 guessing games, two pages each
         spjold/texti-*.pdf             # The 21 talk-to-write sheets, one page each
         spjold/egget-*.pdf             # The 21 can-do sheets: student strips, class checklist
-    └── hljod/*.mp3                    # The 560 recordings, played only once approved
+    └── hljod/*.mp3                    # The 567 recordings, played only once approved
 ```
 
 Plus `server/dist/` — the compiled Express backend, emitted outside `dist/` by `pnpm build`
@@ -795,10 +795,11 @@ writes the review sheet `islenskubraut-myndir-yfirlit.html`; ARASAAC answers fro
 whose environment allows the network. **Only `approved: true` pictures reach students** with the
 draft switch off, through the generated `apps/islenskubraut/src/data/myndir.ts`, and every page
 showing one carries ARASAAC's credit. **The build fails** on a chip with no entry, an entry for no
-chip, or an approved picture with no file — adding an A1 chip means adding its entry. **All 165
+chip, or an approved picture with no file — adding an A1 chip means adding its entry. **All 166
 entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, print once approved):
-161 have a picture, 156 of them approved (Siggi went through them the same day and marked five,
-which were replaced and wait for his look), and four say `none: true`, a person's finding that no
+162 have a picture, 155 of them approved (Siggi went through them the same day; the five he
+marked were replaced and wait for his look, as do `rófa` and `hali`, changed with the tail words
+on Dýr), and four say `none: true`, a person's finding that no
 pictogram shows the word, which `--fetch` leaves alone. **An entry may name `skin` and `hair`**, and
 ARASAAC then draws that person; the file's name carries the choice
 (`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
@@ -892,7 +893,7 @@ GreynirCorrect on 2026-10-16, run by hand and not part of the build. The card pa
 `content/islenskubraut/texti/README.md`.
 
 **Recordings, "Hlustaðu" (2026-10-16).** Every word, frame and worked example on the card page has a
-play button once its recording is approved. There are 560 MP3s in `apps/islenskubraut/public/hljod/`,
+play button once its recording is approved. There are 567 MP3s in `apps/islenskubraut/public/hljod/`,
 each named by a hash of its text (`clipName` in `scripts/islenskubraut/hljod.mjs`), so an edited text
 needs a new one. They are **synthesised**: Reykjavík University's Talrómur C voice (CC BY 4.0) with
 ice-g2p for pronunciation, by `scripts/islenskubraut/hljod/talgerving.py`. That is a Python 3.10
@@ -911,7 +912,7 @@ sets its clip back to `false`, and **the build fails while the record is out of 
 `approvals`: a `true` carried in by a merge, across a remake or by hand cannot be told from a real
 one, so only a verdict approves), and on an approved clip with no file. A text with no
 clip simply has no button, so editing a card never needs the Python setup. `hlustun.py` transcribes each clip back with RU's wav2vec2 recogniser to sort the
-review pages; it flags ten of 560 over 20 % (C15). It merges into
+review pages; it flags eleven of 567 over 20 % (C15). It merges into
 `content/islenskubraut/hljod/hlustun.json`, which is committed, since the build turns it into
 `src/data/hlustun.ts` for the listening page, with each clip's audio hash (`clipVersion`); each
 reading carries the hash it heard, and one of other audio is dropped. Tiro's TTS
@@ -952,7 +953,7 @@ remembers the choice in `localStorage`. `pl.yaml` is machine-drafted and glosses
 since 2026-10-18, when most of them showed the dictionary link alone), with Árnastofnun's
 Icelandic–Polish dictionary linked per word (C18). **A new chip needs a Polish gloss in the same
 change**, or `glossur.test.ts` fails; a draft is enough. **Six more languages are machine-drafted
-at A1 since 2026-12-24** (`ar`, `es`, `ur`, `uk`, `ru`, `vi`: the students' first languages, 151
+at A1 since 2026-12-24** (`ar`, `es`, `ur`, `uk`, `ru`, `vi`: the students' first languages, 152
 chips each), and Siggi ruled they show at once while the drafts are live. So **a file with
 glosses that no speaker has approved must carry `machineNote`**, its own words for "machine
 translation, not yet checked", which the page shows under the picker when that language is picked

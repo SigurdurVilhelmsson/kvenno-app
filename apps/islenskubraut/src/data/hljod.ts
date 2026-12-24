@@ -2701,4 +2701,39 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '0b19bdbdcd0e',
   },
+  rófu: {
+    file: '1fe3988dbc596581.mp3',
+    approved: false,
+    v: '06d1163e1e08',
+  },
+  tagl: {
+    file: 'c87f466cc19fd586.mp3',
+    approved: false,
+    v: '0722ef1a5e55',
+  },
+  dindil: {
+    file: '169aca563c0eacef.mp3',
+    approved: false,
+    v: 'd29ef75dee97',
+  },
+  sporð: {
+    file: 'ecf763da2a5e9674.mp3',
+    approved: false,
+    v: '75673194eb62',
+  },
+  rófa: {
+    file: '7f5d939e6e1c941c.mp3',
+    approved: false,
+    v: '9d0b8cbe6416',
+  },
+  dindill: {
+    file: 'bed3072eedc53200.mp3',
+    approved: false,
+    v: '4077c1c694c7',
+  },
+  sporður: {
+    file: '504b8e46799c1efb.mp3',
+    approved: false,
+    v: 'bdda753d4902',
+  },
 };

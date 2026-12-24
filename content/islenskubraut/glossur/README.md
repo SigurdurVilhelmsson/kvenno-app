@@ -84,7 +84,7 @@ publish. Two ways forward, in `docs/REVIEW-QUEUE.md` C18:
 
 `ar.yaml`, `es.yaml`, `ur.yaml`, `uk.yaml`, `ru.yaml` and `vi.yaml`: Arabic, Spanish, Urdu,
 Ukrainian, Russian and Vietnamese, the first languages Siggi named for the group. Each glosses the
-151 chips the cards offer at A1, **drafted by machine translation (Claude), read by no speaker**.
+152 chips the cards offer at A1, **drafted by machine translation (Claude), read by no speaker**.
 A2 and B1 chips have no gloss in them yet, so a chip there shows nothing under it.
 
 **An A1 chip added to a card needs a gloss in all six in the same change**, or CI fails

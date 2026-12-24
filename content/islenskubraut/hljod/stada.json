@@ -279,6 +279,14 @@
     "v": "952a2c0b4dfc",
     "value": false
   },
+  "dindil": {
+    "v": "d29ef75dee97",
+    "value": false
+  },
+  "dindill": {
+    "v": "4077c1c694c7",
+    "value": false
+  },
   "dragðu saman": {
     "v": "c27634431000",
     "value": false
@@ -1047,6 +1055,14 @@
     "v": "b15424f864a4",
     "value": false
   },
+  "rófa": {
+    "v": "9d0b8cbe6416",
+    "value": false
+  },
+  "rófu": {
+    "v": "06d1163e1e08",
+    "value": false
+  },
   "rökstyddu": {
     "v": "5b7aa9a9151a",
     "value": false
@@ -1185,6 +1201,14 @@
   },
   "sportvagn": {
     "v": "9be29d7e341b",
+    "value": false
+  },
+  "sporð": {
+    "v": "75673194eb62",
+    "value": false
+  },
+  "sporður": {
+    "v": "bdda753d4902",
     "value": false
   },
   "sporöskjulaga": {
@@ -1341,6 +1365,10 @@
   },
   "súrt": {
     "v": "ad65d4a82dbd",
+    "value": false
+  },
+  "tagl": {
+    "v": "0722ef1a5e55",
     "value": false
   },
   "taska": {

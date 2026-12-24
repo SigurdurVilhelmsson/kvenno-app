@@ -209,7 +209,8 @@ eight of 524 scored over 20 %, which is where the listening page draws the line:
 
 The 34 recordings made on 2026-12-24 added two: `egg` (heard `ek`) and `hrísgrjón` (heard
 `hrísk rjón`). Two more were made the same day for `sportbíll` and `á lestarstöðinni`, both read
-back well. That makes ten of 560.
+back well, and seven for the tail words on Dýr (`rófa`, `tagl`, `dindill`, `sporður` and the
+forms `rófu`, `dindil`, `sporð`), of which `tagl` is doubted (heard `tall`). That makes eleven of 567.
 
 **If a recording is wrong,** delete its file from `apps/islenskubraut/public/hljod/` and make it
 again (below); `--record` then sets it back to `false`, to be heard afresh.

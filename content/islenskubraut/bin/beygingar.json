@@ -5786,6 +5786,86 @@
         }
       ]
     },
+    "9038a3757e48abaa6009cc758dc1c03c": {
+      "ord": "rófa",
+      "guid": "9038a3757e48abaa6009cc758dc1c03c",
+      "ofl": "no",
+      "kyn": "kvk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "rófa"
+        },
+        {
+          "g": "NFETgr",
+          "b": "rófan"
+        },
+        {
+          "g": "ÞFET",
+          "b": "rófu"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "rófuna"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "rófu"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "rófunni"
+        },
+        {
+          "g": "EFET",
+          "b": "rófu"
+        },
+        {
+          "g": "EFETgr",
+          "b": "rófunnar"
+        },
+        {
+          "g": "NFFT",
+          "b": "rófur"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "rófurnar"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "rófur"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "rófurnar"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "rófum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "rófunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "rófna"
+        },
+        {
+          "g": "EFFT2",
+          "b": "rófa"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "rófnanna"
+        },
+        {
+          "g": "EFFTgr2",
+          "b": "rófanna"
+        }
+      ]
+    },
     "903ef920ef490ac59814e5f2b93725d4": {
       "ord": "brúnn",
       "guid": "903ef920ef490ac59814e5f2b93725d4",

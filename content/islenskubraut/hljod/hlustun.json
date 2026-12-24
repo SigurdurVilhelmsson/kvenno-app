@@ -2798,5 +2798,40 @@
     "heard": "á lestarstöðinni",
     "score": 0.0,
     "v": "0b19bdbdcd0e"
+  },
+  "rófu": {
+    "heard": "rófu",
+    "score": 0.0,
+    "v": "06d1163e1e08"
+  },
+  "tagl": {
+    "heard": "tall",
+    "score": 0.25,
+    "v": "0722ef1a5e55"
+  },
+  "dindil": {
+    "heard": "dindil",
+    "score": 0.0,
+    "v": "d29ef75dee97"
+  },
+  "sporð": {
+    "heard": "ins porð",
+    "score": 0.2,
+    "v": "75673194eb62"
+  },
+  "rófa": {
+    "heard": "rófa",
+    "score": 0.0,
+    "v": "9d0b8cbe6416"
+  },
+  "dindill": {
+    "heard": "dindíll",
+    "score": 0.143,
+    "v": "4077c1c694c7"
+  },
+  "sporður": {
+    "heard": "er sporður",
+    "score": 0.0,
+    "v": "bdda753d4902"
   }
 }

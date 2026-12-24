@@ -66,7 +66,7 @@ export const texti: Record<string, Texti> = {
                 text: ' og ',
               },
               {
-                gap: 'hala',
+                gap: 'rófu',
               },
               {
                 text: '. Feldurinn er ',
@@ -106,7 +106,7 @@ export const texti: Record<string, Texti> = {
             ],
           },
         ],
-        bank: ['á kvöldin', 'á morgnana', 'feld', 'gæludýr', 'hala', 'heima', 'mjúkur'],
+        bank: ['á kvöldin', 'á morgnana', 'feld', 'gæludýr', 'heima', 'mjúkur', 'rófu'],
       },
       A2: {
         genre: 'Lýsing',
@@ -144,7 +144,7 @@ export const texti: Record<string, Texti> = {
                 text: ' og ',
               },
               {
-                gap: 'hala',
+                gap: 'sporð',
               },
               {
                 text: '. Hann er ',
@@ -189,10 +189,10 @@ export const texti: Record<string, Texti> = {
           'á veturna',
           'blautur',
           'fiskur',
-          'hala',
           'hreistur',
           'í sjónum',
           'sléttur',
+          'sporð',
         ],
       },
       B1: {
