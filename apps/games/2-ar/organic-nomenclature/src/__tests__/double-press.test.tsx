@@ -2,6 +2,10 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Level1, LEVEL1_ITEMS } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
+import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
 import {
   begin,
   check,
@@ -14,10 +18,6 @@ import {
   typeName,
   verdictText,
 } from './play';
-import { Level1, LEVEL1_ITEMS } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
-import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
 
 /**
  * The second press of a double press must do nothing. `Næsta` and `Reyna aftur` stand where
@@ -54,19 +54,19 @@ describe('a second press right after `Áfram`', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     const cards = () => container.querySelectorAll('[data-group-card]').length;
-    wait(500);
-    press(ui, 'Áfram');
-    // The second tap of a double tap: the second page of groups stays.
+    expect(cards()).toBe(4);
+    // A press right after the page opened turns nothing.
     wait(100);
     press(ui, 'Áfram');
     expect(cards()).toBe(4);
-    expect(container.textContent).toContain('Eter, ester, amín og amíð');
     wait(400);
     press(ui, 'Áfram');
-    expect(container.textContent).toContain('Cis og trans');
-    // And the same for `Byrja`, which stands where `Áfram` did.
+    // The second tap of a double tap lands on `Byrja`, which stands where `Áfram` did: the
+    // page on the ester stays.
     wait(100);
     press(ui, 'Byrja');
+    expect(cards()).toBe(1);
+    expect(container.querySelector('h2')?.textContent).toBe('Ester');
     expect(container.querySelectorAll('[role="radio"]')).toHaveLength(0);
     wait(400);
     press(ui, 'Byrja');

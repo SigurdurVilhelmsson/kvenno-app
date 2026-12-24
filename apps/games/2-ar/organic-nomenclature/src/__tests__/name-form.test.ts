@@ -4,8 +4,10 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { molecules } from '../components/Level2';
-import { LEVEL3_CHALLENGES, LEVEL3_ITEMS } from '../components/Level3';
+import { LEVEL3_CHALLENGES, LEVEL3_EXTRA_ITEMS, LEVEL3_ITEMS } from '../components/Level3';
 import { BUILD_CHALLENGES } from '../components/StructureFromNameChallenge';
+import { PRACTICES } from '../data/naming-practice';
+import { nameMolecule } from '../utils/iupac';
 import { BOND_ENDINGS, CHAIN_STEMS, nameChain, numbered, type BondType } from '../utils/naming';
 
 /**
@@ -32,8 +34,12 @@ const NUMBER_IN_FRONT = new RegExp(
 );
 /** The textbook's endings for a ketone and an ester. */
 const ACCENTED_ENDING = /(?:an|en)(?:ón|óat)(?![a-záéíóúýþæö])/i;
-/** A side group set off from the chain by a hyphen. */
-const HYPHEN_AFTER_GROUP = /(?:metýl|etýl|própýl)-(?=[a-záéíóúýþæö])/i;
+/**
+ * A side group set off from the chain by a hyphen, or `hring` from the chain it closes.
+ * The booklet's own names have both (`1-etýl-3-metýl-hringpentan`).
+ */
+const HYPHEN_AFTER_GROUP =
+  /(?:metýl|etýl|própýl|bútýl|pentýl|hexýl|fenýl|hring)-(?=[a-záéíóúýþæö])/i;
 
 const RULES: [what: string, pattern: RegExp][] = [
   ['a number in front of the name', NUMBER_IN_FRONT],
@@ -52,7 +58,15 @@ describe('the rules catch the forms the game no longer writes', () => {
     for (const old of ['própanón', 'metýletanóat', 'Etýlmetanóat væri']) {
       expect(broken(old), old).toContain('the ending -ón or -óat');
     }
-    for (const old of ['2-metýl-pentan', '3-etýl-hexan']) {
+    for (const old of [
+      '2-metýl-pentan',
+      '3-etýl-hexan',
+      '1-etýl-3-metýl-hringpentan',
+      '3-hringbútýl-hexan',
+      'hring-hexan',
+      '4-fenýl-heptan',
+      '1,4-dímetýl-bensen',
+    ]) {
       expect(broken(old), old).toContain('a hyphen between a side group and the chain');
     }
   });
@@ -71,6 +85,15 @@ describe('the rules catch the forms the game no longer writes', () => {
       '2-metýlpentan',
       '2,2,4-trímetýlpentan',
       '4-metýlpent-1-en',
+      '4-etýl-2-metýlhexan',
+      '1-etýl-3-metýlhringpentan',
+      '3-hringbútýlhexan',
+      'með hring- fyrir framan',
+      '3-metýlhexa-1,4-díen',
+      'hex-1-en-3-ýn',
+      '3-metýlhringhexen',
+      '1-etýl-3-metýlbensen',
+      '4-fenýl-2-metýlheptan',
       // Not ruled on: the family word, the common names, the carbonyl group.
       'Ketón (C=O)',
       'asetón',
@@ -155,13 +178,16 @@ describe('every name the game asks for is in the one form', () => {
     for (const challenge of LEVEL3_CHALLENGES) {
       expect(broken(challenge.question), challenge.question).toEqual([]);
     }
-    for (const item of LEVEL3_ITEMS) {
+    // The eleven counted questions and the seven of the Ítarefni.
+    const items = [...LEVEL3_ITEMS, ...LEVEL3_EXTRA_ITEMS];
+    expect(items).toHaveLength(LEVEL3_CHALLENGES.length);
+    for (const item of items) {
       for (const option of item.options) {
         expect(broken(option.text), option.text).toEqual([]);
         expect(broken(option.explanation), option.explanation).toEqual([]);
       }
     }
-    const names = LEVEL3_ITEMS.flatMap((item) => item.options.map((o) => o.text));
+    const names = items.flatMap((item) => item.options.map((o) => o.text));
     for (const name of [
       'própan-1-ól',
       'bútan-1-ól',
@@ -176,6 +202,22 @@ describe('every name the game asks for is in the one form', () => {
       'pent-1-en',
     ]) {
       expect(names, name).toContain(name);
+    }
+  });
+});
+
+describe('the names built from a drawing', () => {
+  it('are in the one form, every molecule of every practice', () => {
+    const drawn = Object.values(PRACTICES).flatMap((practice) => [
+      practice.predict,
+      ...practice.molecules,
+    ]);
+    expect(drawn.length).toBeGreaterThanOrEqual(28);
+    for (const mol of drawn) {
+      const { name } = nameMolecule(mol);
+      expect(broken(name), name).toEqual([]);
+      // A hyphen only between a number and a letter, and never two in a row.
+      expect(name, name).not.toMatch(/[a-záéíóúýþæö]-[a-záéíóúýþæö]|--|^-|-$/i);
     }
   });
 });

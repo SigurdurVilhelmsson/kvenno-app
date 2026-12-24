@@ -73,10 +73,21 @@ export function throughLevel1Teaching(ui: Ui, tick: () => void = () => {}) {
   begin(ui);
 }
 
-/** Stig 3's three teaching pages. */
+/** Stig 3's two teaching pages: the four groups, then the ester. */
 export function throughLevel3Teaching(ui: Ui, tick: () => void = () => {}) {
   tick();
   onward(ui);
+  tick();
+  begin(ui);
+}
+
+/**
+ * From Stig 3's result into its Ítarefni: the button on the result, then the two pages
+ * (eter, amín og amíð; cis og trans) that come before the seven uncounted questions.
+ */
+export function openLevel3Extras(ui: Ui, tick: () => void = () => {}) {
+  tick();
+  press(ui, 'Opna ítarefni');
   tick();
   onward(ui);
   tick();
@@ -95,6 +106,15 @@ export function pick(container: HTMLElement, text: string) {
   const option = options(container).find((o) => o.textContent!.trim() === text);
   if (!option) throw new Error(`no option "${text}" among ${optionTexts(container).join(' | ')}`);
   fireEvent.click(option);
+}
+
+/** Answers this many questions with the first option shown, and moves on from each. */
+export function answerThrough(ui: Ui, container: HTMLElement, count: number) {
+  for (let question = 0; question < count; question++) {
+    fireEvent.click(options(container)[0]);
+    check(ui);
+    advance(ui);
+  }
 }
 
 /** The question on screen: the text of the element each new item starts at. */

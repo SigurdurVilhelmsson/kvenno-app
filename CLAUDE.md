@@ -469,10 +469,12 @@ shared parts in `packages/shared/components/Practice/` build them:
   inside a section. A marked card counts as any other. Marked items inside a counted section are
   its last, come after its result and are not counted (Siggi, 2026-12-23): `useRunWithExtras`
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
-  `2-ar/hess-law` ends `N af 6 rétt`. Which sections are extras is Siggi's ruling,
-  and the standard lists them: for EFNA2EH05, Kerspenna in `2-ar/redox-reactions`,
-  Samþynningareiginleikar in `2-ar/intermolecular-forces` and the two Born-Haber puzzles in
-  `2-ar/hess-law` (2026-12-23). Each has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
+  `2-ar/hess-law` ends `N af 6 rétt` and Stig 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
+  Which sections are extras is Siggi's ruling, and the standard lists them: for EFNA2EH05,
+  Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
+  the two Born-Haber puzzles in `2-ar/hess-law` and, in Stig 3 of `2-ar/organic-nomenclature`,
+  eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
+  has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
   Stig 3 of `2-ar/redox-reactions` is taught and carries none.
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
   `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an
@@ -502,8 +504,11 @@ screen of a game not yet in it would join `ALIGNED_FILES`, which is empty. A new
 in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmabekkurinn and Tvær
 leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðabekkurinn,
 the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
-limiting-reactant lab, group by group; the practice Lengsta keðjan in `2-ar/organic-nomenclature`,
-where the student marks and numbers the longest chain; in `2-ar/lewis-structures` Kanna, three
+limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
+where the student marks and numbers the longest chain, and the six practices from the class's
+naming booklet (Ólíkir hliðarhópar, Hringir, Tvítengi og þrítengi, Bensen, Alkóhól, aldehýð og
+ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part; in
+`2-ar/lewis-structures` Kanna, three
 predictions on measured bonds, and the practice Besta formúlan, where the student picks the
 preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond
 angles and on which molecule turns in a field, and the practice Skautuð eða óskautuð?, where the

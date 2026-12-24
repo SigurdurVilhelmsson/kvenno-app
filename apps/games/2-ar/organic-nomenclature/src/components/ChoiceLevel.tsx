@@ -6,19 +6,25 @@
  * A question's options each carry their own reason. A first wrong try is told what is
  * wrong with the option chosen and gets one second try; a second wrong try also prints the
  * answer. A right second try counts. Nothing is coloured right or wrong but the verdict.
+ *
+ * A level may end in items beyond the course (`extras`, Stig 3). They are no part of its
+ * count: the result comes after the taught questions and offers them, they are taught on
+ * pages of their own first, each carries the mark at its heading, and they lead back to the
+ * same result (Siggi, 2026-12-23).
  */
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ActionButton,
+  ExtraMark,
   FeedbackPanel,
   OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
   choiceReason,
-  usePracticeRun,
+  useRunWithExtras,
   type ReasonedOption,
 } from '@shared/components';
 import {
@@ -54,9 +60,17 @@ export interface TeachingPage {
   waiting?: string;
 }
 
+/** The part of a level that goes beyond the course: its own pages, then its own questions. */
+export interface ChoiceExtras {
+  pages: readonly TeachingPage[];
+  items: readonly ChoiceItem[];
+  /** The reference table under these questions, where it differs from the level's. */
+  reference?: ReactNode;
+}
+
 /** What the menu gives every level. */
 export interface LevelProps {
-  /** Called once, when the result opens. A right second try counts. */
+  /** Called once a run, when the result first opens. A right second try counts. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -69,6 +83,8 @@ interface ChoiceLevelProps extends LevelProps {
   items: readonly ChoiceItem[];
   /** A reference table under the questions. It must not hold an answer. */
   reference?: ReactNode;
+  /** Questions beyond the course, opened from the result and never counted. */
+  extras?: ChoiceExtras;
 }
 
 const PAGE =
@@ -79,37 +95,54 @@ export function ChoiceLevel({
   pages,
   items,
   reference,
+  extras,
   onBack,
   onComplete,
 }: ChoiceLevelProps) {
   // The teaching pages come first, forward only; `pages.length` means the questions.
   const [page, setPage] = useState(0);
-  const teaching = page < pages.length;
-  // One item at a time, one second try, then the answer.
-  const run = usePracticeRun(items.length);
-  const { index, answered, done, correctCount, total } = run;
+  // One item at a time, one second try, then the answer. The taught questions are one run
+  // and the Ítarefni questions a second, uncounted one, opened from the result.
+  const parts = useRunWithExtras(items.length, extras?.items.length ?? 0);
+  const { run, showResult, correctCount, total } = parts;
+  const { index, answered } = run;
+  // The Ítarefni has pages of its own, read when it is opened; past the last, its questions.
+  const extraPages = extras?.pages ?? [];
+  const [extraPage, setExtraPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
   const phone = useIsPhone();
   const wide = useIsWide();
 
-  const item = items[index];
+  const shownPage =
+    page < pages.length
+      ? pages[page]
+      : parts.inExtras && extraPage < extraPages.length
+        ? extraPages[extraPage]
+        : null;
+  const lastPage = parts.inExtras ? extraPage === extraPages.length - 1 : page === pages.length - 1;
+  // What is on screen: a page, the result, or one of the two runs. A new run has a new key.
+  const screen =
+    page < pages.length ? `page-${page}` : shownPage ? `extra-page-${extraPage}` : parts.screenKey;
+  const playing = !shownPage && !showResult;
+
+  const asked = parts.inExtras && extras ? extras.items : items;
+  const item = asked[index];
   // The data lists the answer first in most questions, so the options are shuffled once per
   // question and hold still while the student answers. An option's id is its place in the
   // shuffled list; its `correct` flag and its reason travel with it.
   const options = useMemo(
     () =>
-      shuffleArray([...items[index].options]).map((option, i) => ({ ...option, id: String(i) })),
+      shuffleArray([...asked[index].options]).map((option, i) => ({ ...option, id: String(i) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
-    [items, index, round]
+    [asked, index, parts.screenKey]
   );
   const picked = options.find((option) => option.id === selected) ?? null;
 
   // A screen swap (a teaching page, the questions, the result, a new run) starts at the top
   // with the section's name focused. Each new question brings the card's top back and focuses
   // the question; on a phone in one jump, so the reveal below measures the page at rest.
-  useScreenTop(teaching ? `page-${page}` : done ? 'done' : `play-${round}`, { anyWidth: true });
+  useScreenTop(screen, { anyWidth: true });
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
   const questionRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -141,19 +174,21 @@ export function ChoiceLevel({
   // Each question, on a phone: the page moves just far enough to show Athuga with the
   // question over it.
   useEffect(() => {
-    if (!teaching && !done) revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
-  }, [teaching, round, done, index, cardRef]);
+    if (playing) revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
+  }, [playing, screen, index, cardRef]);
 
-  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  // The result is recorded when its screen first opens: there is no button to "finish" a
+  // level. The Ítarefni questions lead back to the same result, which is not recorded twice.
+  const taughtDone = showResult || parts.inExtras;
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (taughtDone) report.current(correctCount, total);
+  }, [taughtDone, correctCount, total]);
 
   // Áfram stands where the next page's button will, so the second tap of a double tap would
   // turn a page nobody has read. A press within 400 ms of a page opening is dropped.
-  const armedPage = useArmedAfter(400, page);
+  const armedPage = useArmedAfter(400, screen);
 
   const handleCheck = () => {
     if (answered || !picked) return;
@@ -175,13 +210,18 @@ export function ChoiceLevel({
   };
   const handleAgain = () => {
     clearItem();
-    setRound((n) => n + 1);
-    run.restart();
+    parts.restart();
   };
+  const handleExtras = () => {
+    clearItem();
+    setExtraPage(0);
+    parts.openExtras();
+  };
+  const turnPage = () => (parts.inExtras ? setExtraPage((n) => n + 1) : setPage((n) => n + 1));
 
   // --- Teaching pages ---
-  if (teaching) {
-    const shown = pages[page];
+  if (shownPage) {
+    const shown = shownPage;
     const waiting = shown.ready === false;
     return (
       <div className={PAGE}>
@@ -196,8 +236,8 @@ export function ChoiceLevel({
             </p>
           ) : (
             <div className="flex">
-              <ActionButton onClick={armedPage(() => setPage((n) => n + 1))}>
-                {page === pages.length - 1 ? 'Byrja' : 'Áfram'}
+              <ActionButton onClick={armedPage(turnPage)}>
+                {lastPage ? 'Byrja' : 'Áfram'}
               </ActionButton>
             </div>
           )}
@@ -207,7 +247,7 @@ export function ChoiceLevel({
   }
 
   // --- Result ---
-  if (done) {
+  if (showResult) {
     return (
       <div className={`${PAGE} flex items-center justify-center`}>
         <div className="w-full">
@@ -217,6 +257,7 @@ export function ChoiceLevel({
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}
+            onExtras={parts.extraCount > 0 ? handleExtras : undefined}
           />
         </div>
       </div>
@@ -230,7 +271,11 @@ export function ChoiceLevel({
   return (
     <div className={PAGE}>
       <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
-        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar
+          title={title}
+          onBack={onBack}
+          position={{ current: index + 1, total: run.total }}
+        />
 
         {/* A laptop, and a phone on its side: the question | the options, the verdict and the
             action row, so the row is on screen with the question. */}
@@ -247,9 +292,12 @@ export function ChoiceLevel({
             data-item-start
             className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 text-center focus:outline-none sm:p-6 phone:p-3"
           >
-            {item.kind && (
+            {(item.kind || parts.inExtras) && (
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-warm-500">
                 {item.kind}
+                {parts.inExtras && (
+                  <ExtraMark className="ml-2 align-middle normal-case tracking-normal" />
+                )}
               </p>
             )}
             <h2 className="text-xl font-bold text-warm-800 md:text-2xl phone:text-lg">
@@ -324,7 +372,7 @@ export function ChoiceLevel({
           </div>
         </div>
 
-        {reference}
+        {parts.inExtras ? (extras?.reference ?? reference) : reference}
       </div>
     </div>
   );

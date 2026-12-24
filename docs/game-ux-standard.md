@@ -40,7 +40,9 @@ Top to bottom, always in this order:
    - the explore step or Nærmynd: `tone="naermynd"` (amber);
    - the sections, in teaching order: `tone={1}` to `{4}` (blue, green, purple, orange). A game
      keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
-   - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`;
+   - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`. A practice stands
+     directly after the section it exercises, not last on the menu (Siggi, 2026-12-24: Lengsta
+     keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught);
    - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
 4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
    (`MoreGamesLink`), to the year's list of games.
@@ -63,15 +65,18 @@ items make the run, which ends `N af M rétt` over them alone, and the result of
 (`useRunWithExtras` for the two runs, `onExtras` on `ResultScreen` for the offer). Opened, they run
 with their own position (`1/2`), marked, never counted, and lead back to the same result.
 
-| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)          |
-| -------------------- | -------------------------------------------------------- |
-| Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)   |
-| Millisameindakraftar | the card Samþynningareiginleikar                         |
-| Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt` |
+| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                   |
+| -------------------- | ----------------------------------------------------------------- |
+| Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)            |
+| Millisameindakraftar | the card Samþynningareiginleikar                                  |
+| Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt`          |
+| Lífræn nafnagift     | eter, amín, amíð and cis and trans, after Stig 3's `N af 11 rétt` |
 
-Each of the three games has a test that holds the mark to those places and off every other card.
-Ruled the same day and still to mark: the ether, amine, amide and cis and trans items of Lífræn
-nafnagift's Stig 3, which the elective course on organic and biochemistry teaches.
+Each of the four games has a test that holds the mark to those places and off every other card.
+Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
+teaching of their own, so their two pages come after the result as well, each marked at its
+heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
+options, not in a reason, and not in the table under it.
 
 ### 2. Section screen
 
@@ -313,7 +318,9 @@ sentence saying that what follows is beyond the course and not in the result, an
 
 A menu keeps a section's best run among runs over the same number of items (`bestCorrect`). A run
 saved over another number of items, as Stig 2's were before its Ítarefni puzzles left the count,
-shows as it was saved and is replaced by the next run.
+shows as it was saved and is replaced by the next run. A game that keeps its best run by share
+clears such a count instead, since a later run might never replace it: Lífræn nafnagift's Stig 3
+card shows `Lokið` for a run saved over eighteen questions, until the next run.
 
 ## The words
 
@@ -401,7 +408,7 @@ to the count.
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
-| `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan.             |
+| `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðabekkurinn (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmabekkurinn (class lab). |

@@ -3,6 +3,14 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { Level1, LEVEL1_ITEMS } from '../components/Level1';
+import { Level2, molecules } from '../components/Level2';
+import { LEVEL3_ITEMS, Level3 } from '../components/Level3';
+import {
+  BUILD_CHALLENGES,
+  StructureFromNameChallenge,
+} from '../components/StructureFromNameChallenge';
+import { LAYOUT } from '../utils/progress';
 import {
   advance,
   begin,
@@ -19,13 +27,6 @@ import {
   verdictText,
   type Ui,
 } from './play';
-import { Level1, LEVEL1_ITEMS } from '../components/Level1';
-import { Level2, molecules } from '../components/Level2';
-import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
-import {
-  BUILD_CHALLENGES,
-  StructureFromNameChallenge,
-} from '../components/StructureFromNameChallenge';
 
 /**
  * No running score (mobile-pass decision 1, ruled (b)). Every level and Byggja showed a
@@ -249,14 +250,15 @@ describe('Byggja sameindir', () => {
 });
 
 describe('Stig 3', () => {
-  it('shows no score on the way and reports right answers of all of them', () => {
+  it('shows no score on the way and reports right answers of its eleven taught questions', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
     throughLevel3Teaching(ui);
-    const right = pickThrough(ui, container, LEVEL3_CHALLENGES.length);
-    expect(onComplete).toHaveBeenCalledWith(right, LEVEL3_CHALLENGES.length);
-    expect(result(container)).toBe(`${right} af ${LEVEL3_CHALLENGES.length} rétt`);
+    const right = pickThrough(ui, container, LEVEL3_ITEMS.length);
+    expect(LEVEL3_ITEMS).toHaveLength(11);
+    expect(onComplete).toHaveBeenCalledWith(right, 11);
+    expect(result(container)).toBe(`${right} af 11 rétt`);
   });
 });
 
@@ -308,19 +310,53 @@ describe('the menu', () => {
         level2Completed: true,
         buildCorrect: 6,
         buildTotal: 10,
-        layout: 2,
+        layout: LAYOUT,
       })
     );
   });
 
-  it('has a card for each of the five sections, the two practices marked Æfing', () => {
+  it('shows a Stig 3 result out of eighteen, saved while its Ítarefni counted, as done', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ level3Completed: true, level3Correct: 16, level3Total: 18, layout: 2 })
+    );
+    const { container } = render(<App />);
+    // Never "16 af 18 rétt" on a level of eleven, from the first render.
+    expect(card(container, 'level3')).toContain('✓ Lokið');
+    expect(card(container, 'level3')).not.toContain('af 18');
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual({
+        level3Completed: true,
+        layout: LAYOUT,
+      })
+    );
+  });
+
+  it('has a card for each of the eleven sections, the eight practices marked Æfing', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((c) =>
       c.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['level1', 'level2', 'level3', 'build', 'chain']);
+    expect(cards).toEqual([
+      'level1',
+      'level2',
+      'build',
+      'chain',
+      'groups',
+      'rings',
+      'bonds',
+      'benzene',
+      'level3',
+      'alcohols',
+      'acids',
+    ]);
     expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
-    expect(card(container, 'chain')).toContain('Æfing');
-    expect(card(container, 'level2')).not.toContain('Æfing');
+    const practices = ['chain', 'groups', 'rings', 'bonds', 'benzene', 'alcohols', 'acids'];
+    for (const practice of practices) {
+      expect(card(container, practice)).toContain('Æfing');
+    }
+    for (const level of ['level1', 'level2', 'level3']) {
+      expect(card(container, level)).not.toContain('Æfing');
+    }
   });
 });

@@ -1,14 +1,18 @@
 /**
  * Ethers, esters, amines, amides and cis/trans in Stig 3 (year-2 plan, Phase 4; Siggi,
  * 2026-11-15). The book teaches each in kafli 20 (m68846–m68849) and the platform named none of
- * them. These tests hold the new items to what the book says and to their own claims: where an
+ * them. These tests hold the items to what the book says and to their own claims: where an
  * explanation says two compounds are isomers, their molecular formulas are counted here.
+ *
+ * Of these the course teaches the ester alone; ethers, amines, amides and cis and trans belong
+ * to the elective course (Siggi, 2026-12-23), so their pages and questions are the level's
+ * Ítarefni, opened from its result. `extras-marked.test.tsx` holds the marks and the count.
  */
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { clockPastGuards } from './play';
-import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
+import { LEVEL3_CHALLENGES, LEVEL3_ITEMS, Level3 } from '../components/Level3';
+import { answerThrough, clockPastGuards } from './play';
 
 /** Atoms in a condensed formula such as CH₃CH₂OCH₂CH₃ or (CH₃)₂NH; one level of brackets. */
 function atoms(formula: string): Record<string, number> {
@@ -80,41 +84,56 @@ describe('the new items', () => {
 });
 
 describe('the teaching pages', () => {
-  /** The three pages' text and their group cards, read on the way to the questions. */
-  function readPages() {
+  interface Page {
+    heading: string;
+    text: string;
+    cards: string[];
+  }
+  /**
+   * The level's four pages, read on the way through it: the two taught ones, then, past the
+   * eleven questions and the result, the two of the Ítarefni.
+   */
+  function readPages(): Page[] {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
-    const pages: { text: string; cards: string[] }[] = [];
-    for (let page = 0; page < 3; page++) {
-      pages.push({
-        text: container.textContent ?? '',
-        cards: [...container.querySelectorAll('[data-group-card]')].map((card) =>
-          card.getAttribute('data-group-card')!
-        ),
-      });
-      if (page === 2) {
-        expect(ui.getByRole('img', { name: /cis-bút-2-en.*trans-bút-2-en/ })).toBeTruthy();
-        expect(ui.getByRole('button', { name: 'Byrja' })).toBeTruthy();
-      } else {
-        fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
-      }
-    }
+    const read = (): Page => ({
+      heading: container.querySelector('h2')?.textContent ?? '',
+      text: container.textContent ?? '',
+      cards: [...container.querySelectorAll('[data-group-card]')].map((card) =>
+        card.getAttribute('data-group-card')!
+      ),
+    });
+    const pages = [read()];
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    pages.push(read());
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    answerThrough(ui, container, LEVEL3_ITEMS.length);
+    fireEvent.click(ui.getByRole('button', { name: 'Opna ítarefni' }));
+    pages.push(read());
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    expect(ui.getByRole('img', { name: /cis-bút-2-en.*trans-bút-2-en/ })).toBeTruthy();
+    expect(ui.getByRole('button', { name: 'Byrja' })).toBeTruthy();
+    pages.push(read());
     return pages;
   }
 
-  it('teach the four new groups and then cis and trans before the questions', () => {
-    const [first, second, third] = readPages();
+  it('teach the four groups and the ester, and the rest as Ítarefni after the result', () => {
+    const [first, ester, extras, isomers] = readPages();
     expect(first.cards).toHaveLength(4);
-    expect(second.cards).toHaveLength(4);
-    for (const [i, name] of ['Eter', 'Ester', 'Amín', 'Amíð'].entries()) {
-      expect(second.cards[i].startsWith(name), name).toBe(true);
+    expect(ester.heading).toBe('Ester');
+    expect(ester.cards).toHaveLength(1);
+    expect(ester.cards[0].startsWith('Ester')).toBe(true);
+    expect(extras.heading).toContain('Eter, amín og amíð');
+    for (const [i, name] of ['Eter', 'Amín', 'Amíð'].entries()) {
+      expect(extras.cards[i].startsWith(name), name).toBe(true);
     }
+    expect(extras.cards).toHaveLength(3);
     // An ether is named with a prefix, where the other groups have a suffix.
-    expect(second.text).toContain('Forskeyti');
-    expect(third.cards).toEqual([]);
-    expect(third.text).toContain('cis-bút-2-en');
-    expect(third.text).toContain('trans-bút-2-en');
-    expect(third.text).toMatch(/ekki um tvítengi/);
+    expect(extras.text).toContain('Forskeyti');
+    expect(isomers.cards).toEqual([]);
+    expect(isomers.text).toContain('cis-bút-2-en');
+    expect(isomers.text).toContain('trans-bút-2-en');
+    expect(isomers.text).toMatch(/ekki um tvítengi/);
   });
 
   it('spell karbónýl as the book does', () => {

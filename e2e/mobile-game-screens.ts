@@ -1022,6 +1022,160 @@ const KEDJA_WRONG_NAME: ScreenStep[] = [
 ];
 
 /**
+ * Ólíkir hliðarhópar and Hringir in the same game: six drawn molecules each, in a fixed
+ * order and never mirrored, so every item can be recorded. A carbon is named by its
+ * number in the drawing's data and a part of the name by its text.
+ */
+interface NafnItem {
+  /** The carbons of the chain or ring the name is built on. */
+  parent: number[];
+  /** The carbon that gets 1, and on a ring the one that gets 2. None where no number is asked. */
+  taps: number[];
+  /** The parts of the right name, left to right. */
+  chips: string[];
+}
+const nafnCarbon = (id: number): ScreenStep => ({ css: `[data-atom="${id}"]` });
+const nafnChip = (label: string): ScreenStep => ({ css: `[data-chip="${label}"]` });
+const NAFN_CHECK: ScreenStep = { clickRole: ['button', 'Athuga'] };
+const NAFN_GROUPS: NafnItem[] = [
+  { parent: [0, 1, 2, 4, 7, 8, 9], taps: [0], chips: ['4', 'etýl', '3', 'metýl', 'hept', 'an'] },
+  { parent: [0, 1, 3, 4, 5, 6, 7], taps: [0], chips: ['5', 'etýl', '2', 'metýl', 'hept', 'an'] },
+  { parent: [0, 1, 2, 4, 5, 6, 7], taps: [7], chips: ['3', 'etýl', '5', 'metýl', 'hept', 'an'] },
+  { parent: [0, 1, 4, 5, 6, 7], taps: [0], chips: ['4', 'etýl', '2,2', 'dímetýl', 'hex', 'an'] },
+  { parent: [0, 1, 3, 4, 6, 7], taps: [0], chips: ['4', 'etýl', '2,4', 'dímetýl', 'hex', 'an'] },
+  { parent: [0, 1, 2, 7, 8, 9], taps: [9], chips: ['4,4', 'díetýl', '2', 'metýl', 'hex', 'an'] },
+];
+const NAFN_RINGS: NafnItem[] = [
+  { parent: [1, 2, 3, 4, 5], taps: [], chips: ['engin tala', 'metýl', 'hringpent', 'an'] },
+  { parent: [1, 2, 3, 4, 5], taps: [1, 5], chips: ['1,2', 'dímetýl', 'hringpent', 'an'] },
+  {
+    parent: [2, 3, 4, 6, 7, 8],
+    taps: [2, 3],
+    chips: ['1', 'etýl', '3', 'metýl', 'hringhex', 'an'],
+  },
+  {
+    parent: [1, 2, 3, 4, 8, 9],
+    taps: [1, 2],
+    chips: ['1', 'metýl', '4', 'própýl', 'hringhex', 'an'],
+  },
+  { parent: [1, 2, 3, 6, 7, 8], taps: [3, 2], chips: ['1,1,3', 'trímetýl', 'hringhex', 'an'] },
+  { parent: [0, 1, 2, 3, 8, 9], taps: [9], chips: ['3', 'hringbútýl', 'hex', 'an'] },
+];
+/**
+ * Tvítengi og þrítengi and Bensen: the same three steps. A tengi's number is a part of its
+ * own, before the ending, and `engin tala` is offered there as anywhere.
+ */
+const NAFN_BONDS: NafnItem[] = [
+  { parent: [0, 1, 2, 3, 4], taps: [0], chips: ['3', 'etýl', 'pent', '1', 'en'] },
+  { parent: [0, 1, 3, 4, 5, 6], taps: [0], chips: ['2', 'metýl', 'hex', '3', 'en'] },
+  { parent: [0, 1, 2, 3, 4], taps: [0], chips: ['4,4', 'dímetýl', 'pent', '2', 'ýn'] },
+  { parent: [0, 1, 2, 4, 5, 6], taps: [0], chips: ['3', 'metýl', 'hexa', '1,4', 'díen'] },
+  { parent: [0, 1, 2, 3, 4, 5], taps: [0], chips: ['hex', '1', 'en', '3', 'ýn'] },
+  {
+    parent: [1, 2, 3, 4, 5, 6],
+    taps: [3, 2],
+    chips: ['3', 'metýl', 'hringhex', 'engin tala', 'en'],
+  },
+];
+const NAFN_BENZENE: NafnItem[] = [
+  { parent: [2, 3, 4, 5, 6, 7], taps: [], chips: ['engin tala', 'etýl', 'bensen'] },
+  { parent: [1, 2, 3, 4, 6, 7], taps: [1, 2], chips: ['1,4', 'dímetýl', 'bensen'] },
+  { parent: [2, 3, 4, 5, 6, 8], taps: [2, 8], chips: ['1', 'etýl', '3', 'metýl', 'bensen'] },
+  { parent: [4, 5, 6, 7, 8, 11], taps: [4, 11], chips: ['1', 'bútýl', '3', 'etýl', 'bensen'] },
+  { parent: [0, 1, 2, 3, 10, 11, 12], taps: [0], chips: ['4', 'fenýl', 'hept', 'an'] },
+  {
+    parent: [0, 1, 3, 4, 11, 12, 13],
+    taps: [0],
+    chips: ['4', 'fenýl', '2', 'metýl', 'hept', 'an'],
+  },
+];
+/**
+ * Alkóhól, aldehýð og ketón and Karboxýlsýrur og esterar: the same three steps again. An
+ * oxygen is a letter in the drawing and no button, so a carbon keeps the number it has in
+ * the drawing's data, which counts the oxygens too. The group the name ends on has a part
+ * for its number, with `engin tala` offered there, and a part for its ending.
+ */
+const NAFN_ALCOHOLS: NafnItem[] = [
+  { parent: [0, 1, 2, 4], taps: [4], chips: ['bút', 'an', '2', 'ól'] },
+  { parent: [0, 1, 3, 4], taps: [4], chips: ['3', 'metýl', 'bút', 'an', '1', 'ól'] },
+  { parent: [1, 2, 4, 5], taps: [1], chips: ['bút', 'an', '1,2', 'díól'] },
+  { parent: [0, 1, 2, 4], taps: [4], chips: ['2', 'metýl', 'bút', 'an', 'engin tala', 'al'] },
+  {
+    parent: [1, 2, 3, 4, 5],
+    taps: [5, 1],
+    chips: ['2', 'metýl', 'hringpent', 'an', 'engin tala', 'on'],
+  },
+  { parent: [0, 1, 3, 4, 6], taps: [6], chips: ['4', 'hýdroxý', 'pent', 'an', '2', 'on'] },
+];
+const NAFN_ACIDS: NafnItem[] = [
+  { parent: [0, 1, 2, 3], taps: [], chips: ['bút', 'an', 'engin tala', 'sýra'] },
+  { parent: [0, 1, 3, 4], taps: [4], chips: ['3', 'metýl', 'bút', 'an', 'engin tala', 'sýra'] },
+  { parent: [0, 1], taps: [], chips: ['etýl', 'et', 'an', 'engin tala', 'at'] },
+  {
+    parent: [0, 1, 3],
+    taps: [3],
+    chips: ['etýl', '2', 'metýl', 'próp', 'an', 'engin tala', 'at'],
+  },
+  { parent: [0, 1, 3, 4], taps: [4], chips: ['3', 'hýdroxý', 'bút', 'an', 'engin tala', 'sýra'] },
+  { parent: [0, 1, 3, 4, 5], taps: [5], chips: ['4', 'oxó', 'pent', 'an', 'engin tala', 'sýra'] },
+];
+type NafnPractice = 'groups' | 'rings' | 'bonds' | 'benzene' | 'alcohols' | 'acids';
+/** Into a practice and past its one prediction, to the first molecule. */
+const nafnOpen = (id: NafnPractice): ScreenStep[] => [
+  { css: `[data-level-card="${id}"]` },
+  ...KEDJA_PREDICT,
+];
+/** The chain or ring marked and checked: the numbering opens, or the name where none is asked. */
+const nafnToNumbering = (item: NafnItem): ScreenStep[] => [
+  ...item.parent.map(nafnCarbon),
+  NAFN_CHECK,
+  SETTLE,
+];
+/** Marked and numbered: the name's parts are open. */
+const nafnToName = (item: NafnItem): ScreenStep[] => [
+  ...nafnToNumbering(item),
+  ...(item.taps.length > 0 ? [...item.taps.map(nafnCarbon), NAFN_CHECK, SETTLE] : []),
+];
+/** One molecule named right at the first try and left with Næsta. */
+const nafnPast = (item: NafnItem): ScreenStep[] => [
+  ...nafnToName(item),
+  ...item.chips.map(nafnChip),
+  NAFN_CHECK,
+  WAIT_GUARD,
+  { css: '[data-practice-actions] button:last-of-type' },
+];
+/** 4-metýl-3-etýlheptan for 4-etýl-3-metýlheptan: the side groups out of alphabetical order. */
+const NAFN_GROUPS_UNORDERED = ['4', 'metýl', '3', 'etýl', 'hept', 'an'].map(nafnChip);
+const NAFN_REYNA_AFTUR: ScreenStep = { clickRole: ['button', 'Reyna aftur'] };
+/**
+ * Steps 1 and 2: the chain, ring or numbering must be right before the next step opens,
+ * so a wrong one has Reyna aftur and no Næsta.
+ */
+const nafnRefused = (answer: ScreenStep[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  together: [[{ css: '[data-line-drawing]' }, { role: 'button', name: 'Athuga' }]],
+});
+/** Step 3: the numbered drawing, the name's parts and Athuga on one screen. */
+const nafnNameLoop = (wrong: string[], next = 'Næsta'): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: wrong.map(nafnChip),
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: next },
+  together: [
+    [
+      { css: '[data-line-drawing]' },
+      { css: '[data-slot="0"]' },
+      { role: 'button', name: 'Athuga' },
+    ],
+  ],
+});
+
+/**
  * Einingagreining (`1-ar/dimensional-analysis`). Stig 3 draws its first
  * challenge at random, so its steps answer whatever kind comes up: a route or a
  * path is chosen where there is one (else the click lands on the explanation
@@ -1533,7 +1687,8 @@ const ORG_L1_OPEN: ScreenStep[] = [
   ...ORG_BEGIN,
 ];
 const ORG_L2_OPEN: ScreenStep[] = [orgCard('level2'), ...ORG_BEGIN];
-const ORG_L3_OPEN: ScreenStep[] = [orgCard('level3'), ...ORG_PAGE, ...ORG_PAGE, ...ORG_BEGIN];
+// Stig 3 has two taught pages (four groups, then the ester) before its eleven questions.
+const ORG_L3_OPEN: ScreenStep[] = [orgCard('level3'), ...ORG_PAGE, ...ORG_BEGIN];
 const ORG_BUILD_OPEN: ScreenStep[] = [orgCard('build'), ...ORG_BEGIN];
 /** One question answered with its first option, and on to the next. */
 const ORG_CHOICE_ITEM: ScreenStep[] = [
@@ -1551,6 +1706,22 @@ const ORG_L1_PLAYED: ScreenStep[] = [
   { clickRole: ['button', 'Athuga'] },
   { wait: 500 },
   { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** All eleven counted Stig 3 questions answered, through to the result. */
+const ORG_L3_PLAYED: ScreenStep[] = [
+  ...Array.from({ length: 10 }, () => ORG_CHOICE_ITEM).flat(),
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/** From Stig 3's result into its Ítarefni: the first of its two pages. */
+const ORG_L3_EXTRAS: ScreenStep[] = [
+  ...ORG_L3_OPEN,
+  ...ORG_L3_PLAYED,
+  // The result's buttons ignore a press within 400 ms of opening.
+  WAIT_GUARD,
+  { clickRole: ['button', 'Opna ítarefni'] },
 ];
 /** A name built from two parts: próp- and -en, wrong for the first molecule (etan). */
 const ORG_L2_WRONG_PARTS: ScreenStep[] = [
@@ -8419,12 +8590,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [orgCard('level3'), SETTLE],
     },
     {
-      name: 'Stig 3 — eter, ester, amín og amíð',
+      name: 'Stig 3 — ester',
       steps: [orgCard('level3'), ...ORG_PAGE, SETTLE],
-    },
-    {
-      name: 'Stig 3 — cis og trans',
-      steps: [orgCard('level3'), ...ORG_PAGE, ...ORG_PAGE, SETTLE],
     },
     {
       name: 'Stig 3 — spurning',
@@ -8460,6 +8627,33 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
+    },
+    // Stig 3 counts its eleven taught questions. Eter, amín, amíð and cis and trans are
+    // Ítarefni (Siggi, 2026-12-23): two pages and seven questions opened from the result.
+    {
+      name: 'Stig 3 — niðurstaða og ítarefni í boði',
+      steps: [...ORG_L3_OPEN, ...ORG_L3_PLAYED, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni: eter, amín og amíð',
+      steps: [...ORG_L3_EXTRAS, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni: cis og trans',
+      steps: [...ORG_L3_EXTRAS, ...ORG_PAGE, SETTLE],
+    },
+    {
+      name: 'Stig 3 — ítarefni: spurning',
+      steps: [...ORG_L3_EXTRAS, ...ORG_PAGE, ...ORG_BEGIN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-item-start]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
     },
     // Byggja sameindir, a card of its own since 2026-12-23: a name is given, the chain built.
     {
@@ -8616,6 +8810,386 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
+    },
+    // Ólíkir hliðarhópar and Hringir (2026-12-23): the same three steps as Lengsta keðjan on
+    // drawn molecules in a fixed order. Each practice opens on one prediction.
+    {
+      name: 'Ólíkir hliðarhópar — spá um nafnið',
+      steps: [{ css: '[data-level-card="groups"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Ólíkir hliðarhópar — keðjan merkt',
+      steps: [...nafnOpen('groups'), SETTLE],
+      // Three carbons in a row: a chain, and far from the longest.
+      loop: nafnRefused([0, 1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — röng keðja reynd aftur',
+      steps: [
+        ...nafnOpen('groups'),
+        ...[0, 1, 2].map(nafnCarbon),
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ólíkir hliðarhópar — númerað frá enda',
+      steps: [...nafnOpen('groups'), ...nafnToNumbering(NAFN_GROUPS[0])],
+      // The other end, which gives the side groups higher numbers.
+      loop: nafnRefused([nafnCarbon(9)]),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — nafnið sett saman',
+      steps: [...nafnOpen('groups'), ...nafnToName(NAFN_GROUPS[0])],
+      loop: nafnNameLoop(['4', 'metýl', '3', 'etýl', 'hept', 'an']),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — rangt nafn reynt aftur',
+      steps: [
+        ...nafnOpen('groups'),
+        ...nafnToName(NAFN_GROUPS[0]),
+        ...NAFN_GROUPS_UNORDERED,
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        SETTLE,
+      ],
+    },
+    {
+      // The parts stay as picked for the second try, so a second Athuga prints the name.
+      name: 'Ólíkir hliðarhópar — nafnið gefið eftir tvær tilraunir',
+      steps: [
+        ...nafnOpen('groups'),
+        ...nafnToName(NAFN_GROUPS[0]),
+        ...NAFN_GROUPS_UNORDERED,
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        WAIT_GUARD,
+        NAFN_CHECK,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ólíkir hliðarhópar — rétt nafn',
+      steps: [
+        ...nafnOpen('groups'),
+        ...nafnToName(NAFN_GROUPS[0]),
+        ...NAFN_GROUPS[0].chips.map(nafnChip),
+        NAFN_CHECK,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ólíkir hliðarhópar — tveir eins hliðarhópar',
+      steps: [
+        ...nafnOpen('groups'),
+        ...NAFN_GROUPS.slice(0, 3).flatMap(nafnPast),
+        ...nafnToName(NAFN_GROUPS[3]),
+      ],
+      // One number for the two methyl groups.
+      loop: nafnNameLoop(['4', 'etýl', '2', 'dímetýl', 'hex', 'an']),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — niðurstaða',
+      steps: [...nafnOpen('groups'), ...NAFN_GROUPS.flatMap(nafnPast), SETTLE],
+    },
+    {
+      name: 'Hringir — spá um nafnið',
+      steps: [{ css: '[data-level-card="rings"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Hringir — hringurinn merktur',
+      steps: [...nafnOpen('rings'), SETTLE],
+      // The ring and its side group marked together.
+      loop: nafnRefused([0, 1, 2, 3, 4, 5].map(nafnCarbon)),
+    },
+    {
+      // One side group alone on a ring: no numbering step, and no number in the name.
+      name: 'Hringir — nafn án tölu',
+      steps: [...nafnOpen('rings'), ...nafnToName(NAFN_RINGS[0])],
+      loop: nafnNameLoop(['1', 'metýl', 'hringpent', 'an']),
+    },
+    {
+      name: 'Hringir — hringurinn númeraður',
+      steps: [...nafnOpen('rings'), ...nafnPast(NAFN_RINGS[0]), ...nafnToNumbering(NAFN_RINGS[1])],
+      // Carbon 2 on the side away from the second methyl group.
+      loop: nafnRefused([1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Hringir — tveir ólíkir hópar á hring',
+      steps: [
+        ...nafnOpen('rings'),
+        ...NAFN_RINGS.slice(0, 2).flatMap(nafnPast),
+        ...nafnToName(NAFN_RINGS[2]),
+      ],
+      loop: nafnNameLoop(['3', 'etýl', '1', 'metýl', 'hringhex', 'an']),
+    },
+    {
+      name: 'Hringir — keðjan lengri en hringurinn',
+      steps: [...nafnOpen('rings'), ...NAFN_RINGS.slice(0, 5).flatMap(nafnPast), SETTLE],
+      // The ring of four marked, where the chain of six gives the name.
+      loop: nafnRefused([4, 5, 6, 7].map(nafnCarbon)),
+    },
+    {
+      name: 'Hringir — niðurstaða',
+      steps: [...nafnOpen('rings'), ...NAFN_RINGS.flatMap(nafnPast), SETTLE],
+    },
+    // Tvítengi og þrítengi and Bensen (2026-12-23): the same steps, with the tengi's number as
+    // a part of the name and the bensen ring as a parent or a side group.
+    {
+      name: 'Tvítengi og þrítengi — spá um nafnið',
+      steps: [{ css: '[data-level-card="bonds"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Tvítengi og þrítengi — keðjan merkt',
+      steps: [...nafnOpen('bonds'), SETTLE],
+      // Five carbons in a row that leave the tvítengi outside the chain.
+      loop: nafnRefused([4, 3, 2, 5, 6].map(nafnCarbon)),
+    },
+    {
+      name: 'Tvítengi og þrítengi — númerað frá enda',
+      steps: [...nafnOpen('bonds'), ...nafnToNumbering(NAFN_BONDS[0])],
+      // The end away from the tvítengi.
+      loop: nafnRefused([nafnCarbon(4)]),
+    },
+    {
+      name: 'Tvítengi og þrítengi — nafnið sett saman',
+      steps: [...nafnOpen('bonds'), ...nafnToName(NAFN_BONDS[0])],
+      // No number for the tvítengi.
+      loop: nafnNameLoop(['3', 'etýl', 'pent', 'engin tala', 'en']),
+    },
+    {
+      name: 'Tvítengi og þrítengi — rangt nafn reynt aftur',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...nafnToName(NAFN_BONDS[0]),
+        ...['3', 'etýl', 'pent', 'engin tala', 'en'].map(nafnChip),
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Tvítengi og þrítengi — rétt nafn',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...nafnToName(NAFN_BONDS[0]),
+        ...NAFN_BONDS[0].chips.map(nafnChip),
+        NAFN_CHECK,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Tvítengi og þrítengi — tvö tvítengi',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...NAFN_BONDS.slice(0, 3).flatMap(nafnPast),
+        ...nafnToName(NAFN_BONDS[3]),
+      ],
+      // One number where the name needs two.
+      loop: nafnNameLoop(['3', 'metýl', 'hexa', '1', 'díen']),
+    },
+    {
+      name: 'Tvítengi og þrítengi — tvítengi og þrítengi í sömu keðju',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...NAFN_BONDS.slice(0, 4).flatMap(nafnPast),
+        ...nafnToName(NAFN_BONDS[4]),
+      ],
+      // The tvítengi's number one too high.
+      loop: nafnNameLoop(['hex', '2', 'en', '3', 'ýn']),
+    },
+    {
+      name: 'Tvítengi og þrítengi — hringur með tvítengi númeraður',
+      steps: [
+        ...nafnOpen('bonds'),
+        ...NAFN_BONDS.slice(0, 5).flatMap(nafnPast),
+        ...nafnToNumbering(NAFN_BONDS[5]),
+      ],
+      // Carbon 1 at the side group: the tvítengi is then not between carbons 1 and 2.
+      loop: nafnRefused([1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Tvítengi og þrítengi — niðurstaða',
+      steps: [...nafnOpen('bonds'), ...NAFN_BONDS.flatMap(nafnPast), SETTLE],
+    },
+    {
+      name: 'Bensen — spá um nafnið',
+      steps: [{ css: '[data-level-card="benzene"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Bensen — hringurinn merktur',
+      steps: [...nafnOpen('benzene'), SETTLE],
+      // The ring and its side group marked together.
+      loop: nafnRefused([0, 1, 2, 3, 4, 5, 6, 7].map(nafnCarbon)),
+    },
+    {
+      // One side group alone on the ring: no numbering step. The ring named as a hring of six.
+      name: 'Bensen — nafn hringsins',
+      steps: [...nafnOpen('benzene'), ...nafnToName(NAFN_BENZENE[0])],
+      loop: nafnNameLoop(['engin tala', 'etýl', 'hringhex']),
+    },
+    {
+      name: 'Bensen — hringurinn númeraður',
+      steps: [
+        ...nafnOpen('benzene'),
+        ...nafnPast(NAFN_BENZENE[0]),
+        ...nafnToNumbering(NAFN_BENZENE[1]),
+      ],
+      // Carbon 2 beside carbon 1, away from the second methyl group.
+      loop: nafnRefused([2, 3].map(nafnCarbon)),
+    },
+    {
+      name: 'Bensen — tveir ólíkir hópar á hringnum',
+      steps: [
+        ...nafnOpen('benzene'),
+        ...NAFN_BENZENE.slice(0, 2).flatMap(nafnPast),
+        ...nafnToName(NAFN_BENZENE[2]),
+      ],
+      loop: nafnNameLoop(['3', 'metýl', '1', 'etýl', 'bensen']),
+    },
+    {
+      name: 'Bensen — keðjan lengri en hringurinn',
+      steps: [...nafnOpen('benzene'), ...NAFN_BENZENE.slice(0, 4).flatMap(nafnPast), SETTLE],
+      // The ring of six marked, where the chain of seven gives the name.
+      loop: nafnRefused([4, 5, 6, 7, 8, 9].map(nafnCarbon)),
+    },
+    {
+      name: 'Bensen — hringurinn sem hliðarhópur',
+      steps: [
+        ...nafnOpen('benzene'),
+        ...NAFN_BENZENE.slice(0, 4).flatMap(nafnPast),
+        ...nafnToName(NAFN_BENZENE[4]),
+      ],
+      // The ring named as a hring of six carbons with single bonds.
+      loop: nafnNameLoop(['4', 'hringhexýl', 'hept', 'an']),
+    },
+    {
+      name: 'Bensen — niðurstaða',
+      steps: [...nafnOpen('benzene'), ...NAFN_BENZENE.flatMap(nafnPast), SETTLE],
+    },
+    // Alkóhól, aldehýð og ketón and Karboxýlsýrur og esterar (2026-12-24): the five families
+    // of the class booklet, on the same three steps. Oxygen is drawn as a letter.
+    {
+      name: 'Alkóhól, aldehýð og ketón — spá um nafnið',
+      steps: [{ css: '[data-level-card="alcohols"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — keðjan merkt',
+      steps: [...nafnOpen('alcohols'), SETTLE],
+      // Three carbons with the OH-hópur on them, where the longest such chain has four.
+      loop: nafnRefused([0, 1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — númerað frá enda',
+      steps: [...nafnOpen('alcohols'), ...nafnToNumbering(NAFN_ALCOHOLS[0])],
+      // The end that gives the OH-hópur the higher number.
+      loop: nafnRefused([nafnCarbon(0)]),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — endingin',
+      steps: [...nafnOpen('alcohols'), ...nafnToName(NAFN_ALCOHOLS[0])],
+      // An aldehýð's ending on an alkóhól: the hint is the whole rule, the tallest there is.
+      loop: nafnNameLoop(['bút', 'an', '2', 'al']),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — tveir OH-hópar',
+      steps: [
+        ...nafnOpen('alcohols'),
+        ...NAFN_ALCOHOLS.slice(0, 2).flatMap(nafnPast),
+        ...nafnToName(NAFN_ALCOHOLS[2]),
+      ],
+      // Both numbers with the ending for one group.
+      loop: nafnNameLoop(['bút', 'an', '1,2', 'ól']),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — aldehýð fær enga tölu',
+      steps: [
+        ...nafnOpen('alcohols'),
+        ...NAFN_ALCOHOLS.slice(0, 3).flatMap(nafnPast),
+        ...nafnToName(NAFN_ALCOHOLS[3]),
+      ],
+      loop: nafnNameLoop(['2', 'metýl', 'bút', 'an', '1', 'al']),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — hringur með C=O númeraður',
+      steps: [
+        ...nafnOpen('alcohols'),
+        ...NAFN_ALCOHOLS.slice(0, 4).flatMap(nafnPast),
+        ...nafnToNumbering(NAFN_ALCOHOLS[4]),
+      ],
+      // Carbon 1 at the side group, where the carbon of C=O is number 1.
+      loop: nafnRefused([1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — OH-hópur sem hliðarhópur',
+      steps: [
+        ...nafnOpen('alcohols'),
+        ...NAFN_ALCOHOLS.slice(0, 5).flatMap(nafnPast),
+        ...nafnToName(NAFN_ALCOHOLS[5]),
+      ],
+      // The two numbers the wrong way round. The card's last molecule leads to its result.
+      loop: nafnNameLoop(['2', 'hýdroxý', 'pent', 'an', '4', 'on'], 'Sjá niðurstöður'),
+    },
+    {
+      name: 'Alkóhól, aldehýð og ketón — niðurstaða',
+      steps: [...nafnOpen('alcohols'), ...NAFN_ALCOHOLS.flatMap(nafnPast), SETTLE],
+    },
+    {
+      name: 'Karboxýlsýrur og esterar — spá um nafnið',
+      steps: [{ css: '[data-level-card="acids"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Karboxýlsýrur og esterar — keðjan merkt',
+      steps: [...nafnOpen('acids'), SETTLE],
+      // The chain without the carbon of COOH.
+      loop: nafnRefused([0, 1, 2].map(nafnCarbon)),
+    },
+    {
+      // The carbon of COOH is number 1 without being asked, so the name follows the chain.
+      name: 'Karboxýlsýrur og esterar — nafn sýrunnar',
+      steps: [...nafnOpen('acids'), ...nafnToName(NAFN_ACIDS[0])],
+      // A number written where the name takes none.
+      loop: nafnNameLoop(['bút', 'an', '1', 'sýra']),
+    },
+    {
+      name: 'Karboxýlsýrur og esterar — keðja yfir súrefnið',
+      steps: [...nafnOpen('acids'), ...NAFN_ACIDS.slice(0, 2).flatMap(nafnPast), SETTLE],
+      // Every carbon of the ester marked as one chain.
+      loop: nafnRefused([0, 1, 4, 5].map(nafnCarbon)),
+    },
+    {
+      name: 'Karboxýlsýrur og esterar — hópurinn fremst í nafni esters',
+      steps: [
+        ...nafnOpen('acids'),
+        ...NAFN_ACIDS.slice(0, 2).flatMap(nafnPast),
+        ...nafnToName(NAFN_ACIDS[2]),
+      ],
+      loop: nafnNameLoop(['própýl', 'et', 'an', 'engin tala', 'at']),
+    },
+    {
+      name: 'Karboxýlsýrur og esterar — C=O sem hliðarhópur',
+      steps: [
+        ...nafnOpen('acids'),
+        ...NAFN_ACIDS.slice(0, 5).flatMap(nafnPast),
+        ...nafnToName(NAFN_ACIDS[5]),
+      ],
+      // The side group named as an OH-hópur. The card's last molecule leads to its result.
+      loop: nafnNameLoop(['4', 'hýdroxý', 'pent', 'an', 'engin tala', 'sýra'], 'Sjá niðurstöður'),
+    },
+    {
+      name: 'Karboxýlsýrur og esterar — niðurstaða',
+      steps: [...nafnOpen('acids'), ...NAFN_ACIDS.flatMap(nafnPast), SETTLE],
     },
   ],
   '2-ar/redox-reactions': [

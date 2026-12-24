@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-import { clockPastGuards } from './play';
-import { Level3 } from '../components/Level3';
+import { LEVEL3_ITEMS, Level3 } from '../components/Level3';
+import { answerThrough, clockPastGuards } from './play';
 
 /**
  * The student-facing Icelandic in this game, held to the textbook and to `ordabok.md`.
@@ -94,16 +94,23 @@ describe('organic-nomenclature: Icelandic text', () => {
     expect(offences, offences.join('\n')).toEqual([]);
   });
 
-  it('shows no English on the Stig 3 teaching pages', () => {
-    const rendered = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const ui = within(rendered.container);
-    // Eight functional groups on two pages, and one page on cis and trans (2026-11-15).
-    for (let page = 0; page < 3; page++) {
-      expect(rendered.container.textContent).not.toMatch(
-        /Functional|Alcohol|Aldehyde|Ketone|Carboxylic|Ether|Amine|Amide/
-      );
-      if (page < 2) fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
-    }
+  it('shows no English on the Stig 3 teaching pages, the Ítarefni ones included', () => {
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const ui = within(container);
+    const ENGLISH = /Functional|Alcohol|Aldehyde|Ketone|Carboxylic|Ether|Amine|Amide/;
+    // Two taught pages: four groups, then the ester.
+    expect(container.textContent).not.toMatch(ENGLISH);
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    expect(container.textContent).not.toMatch(ENGLISH);
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    // The Ítarefni's two pages open from the result: eter, amín og amíð, then cis og trans.
+    answerThrough(ui, container, LEVEL3_ITEMS.length);
+    fireEvent.click(ui.getByRole('button', { name: 'Opna ítarefni' }));
+    expect(container.querySelector('h2')?.textContent).toContain('Eter, amín og amíð');
+    expect(container.textContent).not.toMatch(ENGLISH);
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    expect(container.querySelector('h2')?.textContent).toContain('Cis og trans');
+    expect(container.textContent).not.toMatch(ENGLISH);
     expect(ui.getByRole('button', { name: 'Byrja' })).toBeTruthy();
   });
 });

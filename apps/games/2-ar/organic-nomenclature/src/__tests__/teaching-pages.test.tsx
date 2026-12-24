@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { begin, clockPastGuards, onward, press, questionText } from './play';
 import { Level1 } from '../components/Level1';
 import { Level2, molecules } from '../components/Level2';
 import { Level3 } from '../components/Level3';
@@ -10,6 +9,7 @@ import {
   BUILD_CHALLENGES,
   StructureFromNameChallenge,
 } from '../components/StructureFromNameChallenge';
+import { begin, clockPastGuards, onward, press, questionText } from './play';
 
 /**
  * Teach before test (`docs/game-ux-standard.md`): every section that can be opened from the
@@ -100,14 +100,19 @@ describe('Stig 2', () => {
 });
 
 describe('Stig 3', () => {
-  it('has three pages before its questions', () => {
+  it('has two pages before its questions: four groups, then the ester', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
-    expect(container.querySelectorAll('[data-group-card]')).toHaveLength(4);
+    const cards = () =>
+      [...container.querySelectorAll('[data-group-card]')].map((card) =>
+        card.getAttribute('data-group-card')!
+      );
+    expect(cards()).toHaveLength(4);
     onward(ui);
-    expect(container.querySelectorAll('[data-group-card]')).toHaveLength(4);
-    onward(ui);
-    expect(container.textContent).toContain('Cis og trans');
+    expect(cards()).toHaveLength(1);
+    expect(cards()[0].startsWith('Ester')).toBe(true);
+    // Nothing of the Ítarefni is taught before the counted questions.
+    expect(container.textContent).not.toMatch(/Eter|Amín|Amíð|Cis og trans/);
     begin(ui);
     expect(container.querySelectorAll('[role="radio"]')).toHaveLength(4);
   });
