@@ -189,8 +189,15 @@ not touched; what changed is the frame round them.
 - **`PracticeFrame` moved to `packages/shared/components/Practice/`** with this game, its second
   user. A new item or step comes up whole where it fits: the prompt down to the action row.
 - **On a laptop** (1366 by 768 and 1440 by 900) Kanna, Æfa, Beita and the kinds practice show
-  the verdict and its buttons with nothing scrolled. Nærmynd still scrolls there
-  (`docs/REVIEW-QUEUE.md` C34).
+  the verdict and its buttons with nothing scrolled. **Nærmynd too since 2026-12-24** (Siggi's
+  report on pH Títrun's, the same day): with `useIsWide` a scene is one grid, `[data-scene]`, as
+  tall as the window allows and never shorter, with the beaker and the amounts on the left and
+  the title, equations, slider, text and step row on the right, the row at the column's foot.
+  The table is open and is the key there: each particle's row carries its mark. Each step calls
+  `revealTop(sceneRef.current, { anyWidth: true, always: true })`, and the wrapper does it
+  `instant` after its `useScreenTop` when the scenes open, so `Áfram` stands in one place and
+  nothing needs scrolling. The narrow tree is the old one, piece for piece.
+  `naermynd-laptop.test.tsx` holds the parts to their places (`docs/REVIEW-QUEUE.md` C34).
 
 Wording drafted and choices made on the way: `docs/REVIEW-QUEUE.md` C34.
 

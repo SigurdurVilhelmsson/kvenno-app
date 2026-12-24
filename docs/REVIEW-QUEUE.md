@@ -2349,9 +2349,22 @@ _Hand checks_
       360 by 640 and 390 by 664. On the smallest phone (375 by 548) `Athuga` is 12 px under the
       fold on the one scenario whose equation takes five ions, Ca₃(PO₄)₂.
 - [ ] On a school laptop (1366 by 768): Kanna, Æfa, Beita and Hvers konar hvarf? with nothing
-      scrolled. **Nærmynd still scrolls there**, as before: its picture and its table are taller
-      than the screen, and `Áfram` is under them. Fitting it means moving the table beside the
-      picture and shrinking the picture; say if it should be done.
+      scrolled. **Nærmynd fits there too since PR #PR2NUM** (below): each of its five scenes whole
+      in the window, with `Áfram` in one place from the first scene to the last.
+- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR #PR2NUM), after Siggi's report
+      of 2026-12-24 that pH Títrun's needed scrolling and jumped on `Áfram`; this one did the same
+      (`Áfram` 199 px under the fold in scene 1, a jump of 211 px, 60 px under in scene 3, at 1366
+      by 657). The layout is the one the Year 3 thread gave its six: the beaker on the left with
+      the amounts open under it, the title, equations, slider, text and step row on the right, the
+      row at the foot of its column. Each step puts the top of the grid back under the top of the
+      window. Measured at 1024 by 600, 1280 by 593, 1366 by 560, 1366 by 657, 1440 by 789 and
+      1920 by 950, in both fonts: `Áfram` on screen in every scene and the page does not move
+      between scenes. A phone and a window under 1024 px wide are pixel for pixel as they were.
+      Three things to accept or change. (a) The table of amounts is the key: each particle's row
+      carries its mark, and the separate list of marks is not drawn on a laptop. (b) The section
+      bar, the heading `Blýnítrat og kalíumjoðíð` and the numbered step chips are over the grid,
+      so they are one scroll up while a scene shows. (c) The beaker is drawn 321 px tall at 1366
+      by 768, where it was 344, and 257 px in a window 593 px tall, to leave room for the table.
 - [ ] With a screen reader: in Beita, after `Athuga` on a question that has to be right, focus is
       on the verdict, and after `Reyna aftur` on the options.
 
@@ -2467,8 +2480,19 @@ _Hand checks_
       as before.
 - [ ] On a school laptop (1366 by 768): the four levels with nothing scrolled before the answer is
       known. Under a tall picture in Stig 2 the page moves by up to 61 px to show the verdict; the
-      key idea, the summary and Stig 3's worked solution are read by scrolling. **Nærmynd still
-      scrolls there**, as before, with `Áfram` under its picture.
+      key idea, the summary and Stig 3's worked solution are read by scrolling. **Nærmynd fits
+      there too since PR #PR2NUM** (below): each of its four scenes whole in the window, with
+      `Áfram` in one place.
+- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR #PR2NUM), as Útfellingarhvörf's
+      above and for the same report (`Áfram` 123 px under the fold in scene 1, a jump of 163 px,
+      up to 125 px under in scenes 3 and 4, at 1366 by 657). Scenes 1 to 3: the beaker on the left
+      with its key, its amounts and the note on the exaggerated pair under it, the title, equation,
+      text and step row on the right. Measured at the same six sizes in both fonts, and a phone
+      and a narrow window are pixel for pixel as they were. Two things to accept or change.
+      (a) The last scene keeps its three beakers side by side at the full width, 217 to 262 px
+      tall, with the text under them on the left and the amounts and the step row on the right;
+      beside the text they would be 150 px wide. (b) The section bar, the heading `Jónir í lausn`
+      and the step chips are over the grid, one scroll up while a scene shows.
 - [ ] With a screen reader: in Stig 1, after `Athuga` on a beaker that misses, focus is on the
       verdict and the slider can be reached again; `Kanna leysni` opens a dialog and `Loka` returns
       focus to the button.

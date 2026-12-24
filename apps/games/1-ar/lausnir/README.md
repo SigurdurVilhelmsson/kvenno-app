@@ -340,8 +340,14 @@ test needs the root config's DOM environment.
   rounded to whole numbers, so NaCl is 58,5 here and 58,44 in Mólhugtakið. Every rounded value is
   inside Stig 3's 2 % tolerance. `packages/shared/utils/formula.ts` reads brackets since
   2026-12-23 (`Ca(OH)₂`), so they could be weighed there; Lausnatilraunin already is.
-- **Nærmynd scrolls on a 1366 by 768 laptop**: its picture and table are taller than the screen and
-  `Áfram` is under them (`docs/REVIEW-QUEUE.md` C34).
+- **Nærmynd fits a 1366 by 768 laptop since 2026-12-24** (Siggi's report on pH Títrun's, the same
+  day). With `useIsWide` a scene is one grid, `[data-scene]`, as tall as the window allows and
+  never shorter: the beaker, its key, its amounts and the note on the exaggerated pair on the
+  left, the title, equation, text and step row on the right, the row at the column's foot. The
+  last scene's three beakers keep the full width, over its text and its step row. Each step puts
+  the grid's top back under the window's (`revealTop` with `always`), so `Áfram` stands in one
+  place. The narrow tree is the old one, piece for piece; `naermynd-laptop.test.tsx` holds the
+  parts to their places (`docs/REVIEW-QUEUE.md` C34).
 - **Stig 1 asks the same prediction before each of its three dilution challenges** (C34).
 - **Stig 3's fallback slip for an answer 20 to 50 % off** asks `Athugaðu hvort þú breyttir mL í L`
   only where the problem states a volume in mL (`statesMl` in `utils/validation.ts`; Siggi,
