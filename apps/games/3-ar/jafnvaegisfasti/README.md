@@ -249,6 +249,10 @@ Siggi ruled in November. What changed, and what to keep:
   not give the answer, with `Reyna aftur` and `Næsta`; a right second try counts; a second wrong
   one prints `Rétt svar: …`. Multiple choice is a radio group checked with `Athuga`
   (`OptionList` in `components/practice.tsx`), with no green or red on the options.
+- **The direction question fits its options (Siggi, 2026-12-24).** Æfa's Spá fyrir um stefnu
+  offers three (forward, backward, at equilibrium) and asks `Í hvaða átt gengur hvarfið?`; `hvor`
+  asks which of two, and it said `Hvora áttina` until then. Beita's first step offers two and
+  keeps `Hvora áttina gengur hvarfið?`. `answer-fields.test.tsx` holds both.
 - **Enter does not spend the second try (2026-12-23).** `Reyna aftur` gives the two fields focus
   with the entry still in them. Enter in the number moves to the power of ten and Enter there
   sends the answer, so three quick presses of the key checked the unchanged entry again. Enter is

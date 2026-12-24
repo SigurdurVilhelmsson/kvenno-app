@@ -352,7 +352,7 @@ describe('Æfa', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999999);
   });
 
-  const HYDROXIDE = 'Hýdroxíð (OH⁻) eru óleysanleg.';
+  const HYDROXIDE = 'Hýdroxíð (OH⁻) eru torleyst.';
   const first = () => {
     const formula = document.querySelector('p.text-3xl')!.textContent!;
     return DRILL_ITEMS.find((d) => d.salt.formula === formula)!;
@@ -361,7 +361,7 @@ describe('Æfa', () => {
   const answer = () => {
     expect(first().verdict.soluble).toBe(false);
     expect(first().verdict.rule.id).not.toBe('hydroxid');
-    fireEvent.click(radio('Óleysanlegt'));
+    fireEvent.click(radio('Torleyst'));
     fireEvent.click(radio(HYDROXIDE));
     later();
     press('Athuga');

@@ -219,6 +219,11 @@ export function GameScreen({
   const offered = hintsOffered(question, mode);
   /** What the open hints have given away: the answer, or everything but the arithmetic. */
   const hinted = hintReveal(question, hintsShown);
+  /**
+   * What the next hint would give away. Its button says so before it is opened, since a
+   * right answer after it is not counted.
+   */
+  const nextHint = hintReveal(question, hintsShown + 1);
   // The answer is on screen with the verdict: always in Keppnishamur, and in practice once
   // the answer is right or the second try was wrong too.
   const answerShown = answered && (!practice || verdict.isCorrect || run.showAnswer);
@@ -636,7 +641,11 @@ export function GameScreen({
       onNext={next}
       checkRef={checkRef}
       nextRef={nextRef}
-      secondary={hintsShown < offered ? <HintButton onClick={getHint} /> : undefined}
+      secondary={
+        hintsShown < offered ? (
+          <HintButton onClick={getHint} costs={nextHint ?? undefined} />
+        ) : undefined
+      }
     />
   );
 

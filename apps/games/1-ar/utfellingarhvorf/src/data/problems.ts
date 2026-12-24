@@ -119,7 +119,7 @@ const SOURCES: {
     a: ['Mg²⁺', 'NO₃⁻'],
     b: ['Na⁺', 'Cl⁻'],
     difficulty: 'mid',
-    context: 'Aftur ekkert botnfall: bæði MgCl₂ og NaNO₃ eru leysanleg.',
+    context: 'Aftur ekkert botnfall: bæði MgCl₂ og NaNO₃ eru auðleyst.',
   },
   {
     id: 'bacl2-naoh',
@@ -127,7 +127,7 @@ const SOURCES: {
     b: ['Na⁺', 'OH⁻'],
     difficulty: 'thung',
     context:
-      'Gildran: hýdroxíð eru óleysanleg — nema með flokki 1 og Ba²⁺. Ba(OH)₂ er einmitt undantekningin, svo ekkert fellur út.',
+      'Gildran: hýdroxíð eru torleyst — nema með flokki 1 og Ba²⁺. Ba(OH)₂ er einmitt undantekningin, svo ekkert fellur út.',
   },
   {
     id: 'mgcl2-na2so4',
@@ -143,7 +143,7 @@ const SOURCES: {
     b: ['Na⁺', 'NO₃⁻'],
     difficulty: 'ledd',
     context:
-      'Ammóníum, natríum, nítrat og klóríð — fjórar jónir sem allar eru á leysanlegu hliðinni. Ekkert getur fallið út.',
+      'Ammóníum, natríum, nítrat og klóríð — fjórar jónir sem allar eru á auðleystu hliðinni. Ekkert getur fallið út.',
   },
   {
     id: 'cano3-naf',
@@ -151,7 +151,7 @@ const SOURCES: {
     b: ['Na⁺', 'F⁻'],
     difficulty: 'thung',
     context:
-      'Kalsíumflúoríð er steintegundin flúorít, og hún er líka ástæðan fyrir því að flúor sest í glerung tanna. Flúoríð eru leysanleg — nema með jarðalkalímálmum.',
+      'Kalsíumflúoríð er steintegundin flúorít, og hún er líka ástæðan fyrir því að flúor sest í glerung tanna. Flúoríð eru auðleyst — nema með jarðalkalímálmum.',
   },
   {
     id: 'znso4-na2co3',

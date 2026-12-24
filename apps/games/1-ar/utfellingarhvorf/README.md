@@ -233,7 +233,7 @@ dissolved, since it was a clear solution; each of the two new pairings either pr
 dissolved. That is 40 salts. A salt is listed with every group one of its ions puts it in: Na₂CO₃
 is a group-1 salt and a carbonate, and it is what makes Na⁺ the carbonates' exception.
 
-**A rule is a word and its exceptions**: `leysanleg` or `óleysanleg`, and the partner ions it does
+**A rule is a word and its exceptions**: `auðleyst` or `torleyst`, and the partner ions it does
 not hold with. The right rule is the one that accounts for every salt of the group with the fewest
 exceptions, worked out from the salts and never stored. Five of the book's seven rows come out of
 the bench with one right answer, and they are the book's:
@@ -263,7 +263,8 @@ sentence the student built stands as the rule, and `Næsta` opens the next group
 of the book's rows reach further than the bench did (`bookSaysMore`: bromide, Hg₂²⁺, Ca²⁺ and the
 rest). The two rows the bench leaves open show their salts and why no rule came of them.
 
-The words of a rule are the book's and this game's table's, `leysanleg` and `óleysanleg`. The item
+The words of a rule are the glossary's, `auðleyst` and `torleyst` (Siggi, 2026-12-24); the book's
+table and this game until then said `leysanleg` and `óleysanleg`. The item
 is laid out by the shared `PracticeFrame`, which is why an item is not remounted between groups: the
 frame reveals and focuses a new item only when its key changes on a mounted frame.
 

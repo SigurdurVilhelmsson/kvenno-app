@@ -142,7 +142,7 @@ export function solubility(salt: Salt): Verdict {
  *
  * `solubility()` has to pick one row, and for a group-1 salt it picks the
  * cation row. That is a precedence, not the only right answer: NaNO₃ is settled
- * just as completely by "Öll nítröt eru leysanleg", with no exception involved,
+ * just as completely by "Öll nítröt eru auðleyst", with no exception involved,
  * and a student who read the anion and chose it is right.
  *
  * An anion row that reaches the verdict only through its exception clause —

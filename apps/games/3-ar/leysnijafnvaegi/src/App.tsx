@@ -35,7 +35,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     id: 'kanna',
     number: '1',
     name: 'Kanna',
-    description: '„Óleysanlegt“ er tala — og hún hreyfist þegar þú bætir við samjón.',
+    description: '„Torleyst“ er tala — og hún hreyfist þegar þú bætir við samjón.',
 
     icon: '🔍',
   },
@@ -149,7 +149,7 @@ function App() {
                 seen. */}
             <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:flex phone:flex-col phone:p-3">
               <p className="mb-4 text-warm-600 phone:mb-3">
-                Í fyrsta bekk var svarið „óleysanlegt“. Hér er talan á bak við orðið — og hvenær hún
+                Í fyrsta bekk var svarið „torleyst“. Hér er talan á bak við orðið — og hvenær hún
                 ræður úrslitum
               </p>
               <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:mb-3 phone:text-xl">

@@ -112,7 +112,7 @@ export const CLASSES: Record<
 };
 
 export const KIND_NAMES: Record<SoluteKind, string> = {
-  jonaefni: 'Leysanlegt jónaefni',
+  jonaefni: 'Auðleyst jónaefni',
   'sterk-syra': 'Sterk sýra',
   'sterkur-basi': 'Sterkur basi',
   'veik-syra': 'Veik sýra',
@@ -127,7 +127,7 @@ export const SOLUTES: Solute[] = [
     formula: 'NaCl',
     kind: 'jonaefni',
     observable: 'Borðsalt. Hvítir kristallar sem hverfa fljótt í vatni.',
-    why: 'Jónaefni er þegar byggt úr jónum — vatnið dregur þær bara í sundur. Öll leysanleg jónaefni eru sterkir rafkleyfar.',
+    why: 'Jónaefni er þegar byggt úr jónum — vatnið dregur þær bara í sundur. Öll auðleyst jónaefni eru sterkir rafkleyfar.',
     dissociation: 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)',
   },
   {
@@ -157,7 +157,7 @@ export const SOLUTES: Solute[] = [
     formula: 'KNO₃',
     kind: 'jonaefni',
     observable: 'Saltpétur, notaður í áburð.',
-    why: 'Kalíumsölt eru alltaf leysanleg, og leysanlegt jónaefni klofnar algjörlega.',
+    why: 'Kalíumsölt eru alltaf auðleyst, og auðleyst jónaefni klofnar algjörlega.',
     dissociation: 'KNO₃(s) → K⁺(aq) + NO₃⁻(aq)',
   },
   {

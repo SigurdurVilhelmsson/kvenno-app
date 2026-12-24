@@ -149,11 +149,11 @@ describe('the sheet', () => {
 describe('the sentences', () => {
   it('are the rules as the student ends up writing them', () => {
     expect(SHEET.map((f) => ruleSentence(f, f.answer))).toEqual([
-      'Sölt með Na⁺, K⁺ eða NH₄⁺ eru leysanleg. Engar undantekningar.',
-      'Nítröt eru leysanleg. Engar undantekningar.',
-      'Klóríð og joðíð eru leysanleg. Nema með Ag⁺ og Pb²⁺.',
-      'Súlföt eru leysanleg. Nema með Ba²⁺ og Sr²⁺.',
-      'Karbónöt, krómöt, fosföt og súlfíð eru óleysanleg. Nema með Na⁺ og K⁺.',
+      'Sölt með Na⁺, K⁺ eða NH₄⁺ eru auðleyst. Engar undantekningar.',
+      'Nítröt eru auðleyst. Engar undantekningar.',
+      'Klóríð og joðíð eru auðleyst. Nema með Ag⁺ og Pb²⁺.',
+      'Súlföt eru auðleyst. Nema með Ba²⁺ og Sr²⁺.',
+      'Karbónöt, krómöt, fosföt og súlfíð eru torleyst. Nema með Na⁺ og K⁺.',
     ]);
   });
 
@@ -163,7 +163,7 @@ describe('the sentences', () => {
       'Klóríð og joðíð eru ___. Engar undantekningar.'
     );
     expect(ruleSentence(halides, { soluble: true, exceptions: ['Pb²⁺', 'Ag⁺'] })).toBe(
-      'Klóríð og joðíð eru leysanleg. Nema með Ag⁺ og Pb²⁺.'
+      'Klóríð og joðíð eru auðleyst. Nema með Ag⁺ og Pb²⁺.'
     );
   });
 

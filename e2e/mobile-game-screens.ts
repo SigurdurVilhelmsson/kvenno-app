@@ -3550,7 +3550,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The last rule, the only one that reads óleysanleg; its Næsta opens the
+      // The last rule, the only one that reads torleyst; its Næsta opens the
       // table page.
       name: 'Skilja — síðasta reglan',
       steps: [...utfSkiljaPast(4), SETTLE],
@@ -3606,8 +3606,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { clickRole: ['radio', 'Óleysanlegt'] },
-          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Torleyst'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
@@ -3624,15 +3624,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { clickRole: ['radio', 'Óleysanlegt'] },
-          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Torleyst'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            { clickRole: ['radio', 'Óleysanlegt'] },
-            { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+            { clickRole: ['radio', 'Torleyst'] },
+            { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
             { wait: 450 },
             { clickRole: ['button', 'Athuga'] },
             { wait: 450 },
@@ -3646,14 +3646,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Æfa — svarið sýnt eftir tvær tilraunir',
       steps: [
         { clickRole: ['button', 'Æfa'] },
-        { clickRole: ['radio', 'Óleysanlegt'] },
-        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        { clickRole: ['radio', 'Torleyst'] },
+        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
         { clickRole: ['button', 'Reyna aftur'] },
-        { clickRole: ['radio', 'Óleysanlegt'] },
-        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+        { clickRole: ['radio', 'Torleyst'] },
+        { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
       ],
@@ -3664,8 +3664,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Æfa'] },
         ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
-          { clickRole: ['radio', 'Óleysanlegt'] },
-          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru leysanleg.'] },
+          { clickRole: ['radio', 'Torleyst'] },
+          { clickRole: ['radio', 'Öll nítröt (NO₃⁻) eru auðleyst.'] },
           { wait: 450 },
           { clickRole: ['button', 'Athuga'] },
           { wait: 450 },
@@ -10921,6 +10921,72 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // The third hint is the substitution and the fourth the answer. Each costs the
+      // count, and its button says so before it opens: two lines beside "Athuga" where
+      // "Vísbending" is one (Siggi, 2026-12-24).
+      name: 'Stig 1 — hnappur þriðju vísbendingar varar við',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Kjörgaslögmálið'] },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          wait: 400,
+        },
+      ],
+    },
+    {
+      name: 'Stig 1 — útreikningurinn sýndur, hnappurinn býður svarið',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Kjörgaslögmálið'] },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Sýna útreikninginn (svarið telst þá ekki með)'],
+        },
+        {
+          wait: 400,
+        },
+      ],
+    },
+    {
+      name: 'Stig 1 — allar vísbendingar opnar',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Kjörgaslögmálið'] },
+        {
+          wait: 400,
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Sýna útreikninginn (svarið telst þá ekki með)'],
+        },
+        {
+          clickRole: ['button', 'Sýna svarið (svarið telst þá ekki með)'],
+        },
+        {
+          wait: 400,
+        },
+      ],
+    },
+    {
       name: 'Stig 1 — villuboð um ógilt svar',
       steps: [
         { clickRole: ['button', 'Stig 1: Kjörgaslögmálið'] },
@@ -11953,6 +12019,39 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
         {
           clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        {
+          clickRole: ['button', 'Vísbending'],
+        },
+        // The fourth names the direction, so its button says what it shows and that the
+        // answer will then not count (Siggi, 2026-12-24).
+        {
+          clickRole: ['button', 'Sýna svarið (svarið telst þá ekki með)'],
+        },
+        {
+          wait: 400,
+        },
+      ],
+    },
+    {
+      // The state before that press: the warning stands in the button, two lines beside
+      // "Athuga" where "Vísbending" is one.
+      name: 'Æfingahamur — hnappur síðustu vísbendingar varar við',
+      steps: [
+        {
+          clickRole: ['button', 'Æfingahamur'],
+        },
+        {
+          wait: 600,
+        },
+        {
+          css: '.stress-btn',
+        },
+        {
+          wait: 300,
         },
         {
           clickRole: ['button', 'Vísbending'],

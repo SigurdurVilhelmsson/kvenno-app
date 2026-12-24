@@ -17,8 +17,8 @@ describe('Æfa marks the chosen answers for a screen reader', () => {
     expect(screen.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: 'Hvaða regla ræður því?' })).toBeTruthy();
 
-    const soluble = screen.getByRole('radio', { name: 'Leysanlegt' });
-    const insoluble = screen.getByRole('radio', { name: 'Óleysanlegt' });
+    const soluble = screen.getByRole('radio', { name: 'Auðleyst' });
+    const insoluble = screen.getByRole('radio', { name: 'Torleyst' });
     expect([soluble, insoluble].map((b) => b.getAttribute('aria-checked'))).toEqual([
       'false',
       'false',
@@ -41,7 +41,7 @@ describe('Æfa marks the chosen answers for a screen reader', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     const check = () => screen.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
     expect(check().disabled).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: 'Leysanlegt' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Auðleyst' }));
     expect(check().disabled).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: SOLUBILITY_RULES[0].text }));
     expect(check().disabled).toBe(false);

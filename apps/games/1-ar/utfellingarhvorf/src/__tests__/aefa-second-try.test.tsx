@@ -37,7 +37,7 @@ const itemOn = (root: HTMLElement) => {
   return DRILL_ITEMS.find((d) => d.salt.formula === formula)!;
 };
 const panel = (root: HTMLElement) => root.querySelector('.feedback-panel')?.textContent ?? '';
-const word = (soluble: boolean) => (soluble ? 'Leysanlegt' : 'Óleysanlegt');
+const word = (soluble: boolean) => (soluble ? 'Auðleyst' : 'Torleyst');
 const checked = (root: HTMLElement) =>
   within(root)
     .getAllByRole('radio')
@@ -152,7 +152,7 @@ describe('the second try', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
 
     expect(panel(container)).toContain('Rétt!');
-    expect(panel(container)).toContain(`${item.salt.formula} er óleysanlegt.`);
+    expect(panel(container)).toContain(`${item.salt.formula} er torleyst.`);
     expect(container.textContent).toContain('Þetta er undantekning');
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
@@ -172,7 +172,7 @@ describe('the second try', () => {
     answer(container, !item.verdict.soluble, rule);
 
     expect(panel(container)).toContain('Rangt');
-    expect(panel(container)).toContain(`${item.salt.formula} er óleysanlegt.`);
+    expect(panel(container)).toContain(`${item.salt.formula} er torleyst.`);
     expect(panel(container)).toContain(item.verdict.rule.text);
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));

@@ -1,9 +1,9 @@
 import { cleanup, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { answer, chooseStress, onScreen, openLearning, playSetup, press } from './play';
 import { equilibria } from '../data/equilibria';
 import { calculateShift } from '../utils/le-chatelier';
+import { answer, chooseStress, LAST_HINT, onScreen, openLearning, playSetup, press } from './play';
 
 /**
  * What Æfingahamur shows once a student has answered.
@@ -117,10 +117,15 @@ describe('Æfingahamur feedback', () => {
     chooseStress(0);
     const shown = () => document.querySelectorAll('main p').length;
     const before = shown();
-    for (let n = 1; n <= 4; n++) {
+    for (let n = 1; n <= 3; n++) {
       press('Vísbending');
       expect(shown()).toBe(before + n);
     }
+    // The fourth names the direction, so its button says so and what that costs.
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    press(LAST_HINT);
+    expect(shown()).toBe(before + 4);
+    expect(screen.queryByRole('button', { name: LAST_HINT })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
   });
 

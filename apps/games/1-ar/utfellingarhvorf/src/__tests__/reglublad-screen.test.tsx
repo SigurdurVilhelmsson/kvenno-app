@@ -109,8 +109,8 @@ describe('a rule of the sheet', () => {
     expect(page.getByRole('radiogroup', { name: 'Klóríð og joðíð eru' })).toBeTruthy();
     expect(page.getByRole('group', { name: /^nema með/ })).toBeTruthy();
     expect(page.getAllByRole('radio').map((word) => word.textContent)).toEqual([
-      'leysanlegleysast upp í vatni',
-      'óleysanlegmynda botnfall',
+      'auðleystleysast upp í vatni',
+      'torleystmynda botnfall',
     ]);
   });
 
@@ -157,15 +157,15 @@ describe('a rule of the sheet', () => {
     goTo(container, HALIDES);
 
     writeRule(container, HALIDES, { soluble: true, exceptions: [] });
-    expect(sentence(container)).toBe('Klóríð og joðíð eru leysanleg. Engar undantekningar.');
+    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Engar undantekningar.');
 
     fireEvent.click(chip(container, 'Pb²⁺'));
     fireEvent.click(chip(container, 'Ag⁺'));
     // In the order of the chips, whichever was tapped first.
-    expect(sentence(container)).toBe('Klóríð og joðíð eru leysanleg. Nema með Ag⁺ og Pb²⁺.');
+    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Nema með Ag⁺ og Pb²⁺.');
 
     fireEvent.click(chip(container, 'Pb²⁺'));
-    expect(sentence(container)).toBe('Klóríð og joðíð eru leysanleg. Nema með Ag⁺.');
+    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Nema með Ag⁺.');
   });
 
   it('a miss says how the rule fails, names no salt, and leaves the rule open', () => {
@@ -219,7 +219,7 @@ describe('a rule of the sheet', () => {
     check(container);
     expect(panel(container)!.textContent).toContain('Rangt');
 
-    fireEvent.click(page.getByRole('radio', { name: /^óleysanleg/ }));
+    fireEvent.click(page.getByRole('radio', { name: /^torleyst/ }));
     expect(panel(container)).toBeNull();
     expect(button(page, 'Athuga')).not.toBeNull();
   });
