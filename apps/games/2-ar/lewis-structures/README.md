@@ -29,8 +29,8 @@ under the localStorage key `lewis-structures-progress`.
   then `Athuga`. A wrong check is answered by the rule the drawing breaks
   (`utils/lewisDiagnosis.ts`) and the board stays open, to be changed and checked again as
   often as it takes. After two misses (`MISSES_BEFORE_SOLUTION`) `Sýna lausn` offers the key,
-  and a molecule finished with it open is not counted, which the verdict says
-  (`SOLUTION_WAS_OPEN`). A right drawing shows the structure again, with a "Lewis-formúla" /
+  and a molecule finished with it open is not counted, which the button says before it is
+  pressed (`SOLUTION_COSTS`) and the verdict after (`SOLUTION_WAS_OPEN`). A right drawing shows the structure again, with a "Lewis-formúla" /
   "3D lögun" switch; that switch is the only place the game mounts the 3D viewer.
 - **Stig 3** (`components/Level3.tsx`, data in `data/level3.ts`) asks each question through an
   `OptionList`, shuffled once per item. Every wrong option carries its own reason (its `explanation`),
@@ -295,6 +295,16 @@ that count (`correctCount − uncounted`), so with every hint open a perfect run
 rétt`. Which hints settle the answer was judged by one test, whether any chemistry is left to
 do; `hint-reveals-answer.test.tsx` holds the four flags, both sentences and the count, and
 fails on a hint of the filled-in form that is not flagged `'sum'`.
+
+**The button says so before it opens (2026-12-24)** (Siggi, decision card "Make all eleven": a
+hint that makes the answer uncounted says so on its button). Until then only the verdict said
+it, afterwards. In Stig 3 the four hints' button is the shared `HintButton` with `costs`
+(`HINT_COSTS`): `Sýna útreikninginn` on question 2 and `Sýna svarið` on questions 5, 6 and 8,
+each with `(svarið telst þá ekki með)` under it; the other four still say `Vísbending`. In Stig
+1 the tier that states the answer carries the same line under its name (`costsAtTier` on the
+shared `HintSystem`: the fourth tier, the third on questions 2 and 7), and no other tier does.
+In Stig 2 `Sýna lausn` carries `(sameindin telst þá ekki með)`. `hint-reveals-answer.test.tsx`
+and `stig2-feedback.test.tsx` hold the words to the same data that decides the count.
 
 ## Leftovers
 

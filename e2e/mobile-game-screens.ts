@@ -6579,6 +6579,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // The fourth hint is the worked solution: its button says, under the tier's name, that
+      // the answer will then not count (Siggi, 2026-12-24).
+      name: 'Stig 1 — síðasta vísbendingin segir hvað hún kostar',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending 1/4'] },
+        { clickRole: ['button', 'Vísbending 2/4'] },
+        { clickRole: ['button', 'Vísbending 3/4'] },
+      ],
+    },
+    {
       name: 'Stig 1 — rangt svar, endurgjöf',
       steps: [
         { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
@@ -6724,6 +6736,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // After two wrong drawings: `Sýna lausn`, and under it that the molecule will then
+      // not count.
+      name: 'Stig 2 — lausnin í boði',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { clickRole: ['button', 'Athuga'] },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
       name: 'Stig 2 — lausnin opnuð',
       steps: [
         { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
@@ -6775,6 +6800,33 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Vísbending'] },
         { clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] },
         { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      // Question 2's hint writes the formula out with the numbers in. Its button says
+      // `Sýna útreikninginn` and that the answer will then not count.
+      name: 'Stig 3 — vísbending sem kostar svarið (spurning 2)',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+      ],
+    },
+    {
+      name: 'Stig 3 — útreikningurinn sýndur (spurning 2)',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Sýna útreikninginn'] },
       ],
     },
     {
@@ -7316,6 +7368,26 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // The first hint open, and beside Athuga the button of the second, which states the
+      // angle: `Sýna svarið`, and that the answer will then not count.
+      name: 'Stig 2 — tengihorn, fyrri vísbendingin',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { clickRole: ['button', 'Vísbending'] },
+        { wait: 300 },
+      ],
+    },
+    {
       name: 'Stig 2 — tengihorn, báðar vísbendingar',
       steps: [
         { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
@@ -7330,7 +7402,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { clickRole: ['button', 'Vísbending'] },
-        { clickRole: ['button', 'Vísbending'] },
+        // The second hint states the angle: its button says so, and what that costs.
+        { clickRole: ['button', 'Sýna svarið'] },
         { wait: 300 },
       ],
     },

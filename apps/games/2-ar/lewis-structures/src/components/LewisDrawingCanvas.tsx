@@ -37,6 +37,12 @@ interface LewisDrawingCanvasProps {
   onComplete: (correct: boolean) => void;
   /** The student opened the solution: the molecule is not counted as solved unaided. */
   onSolutionShown?: () => void;
+  /**
+   * Said on the `Sýna lausn` button, under its name: what opening the solution costs. The
+   * level that does not count a molecule finished with the solution open says so here,
+   * before the student presses (Siggi, 2026-12-24).
+   */
+  solutionNote?: string;
   disabled?: boolean;
   /** Beside Athuga where the row has room for it: the level's `Vísbending` button. */
   secondary?: ReactNode;
@@ -88,6 +94,7 @@ export function LewisDrawingCanvas({
   correctStructure,
   onComplete,
   onSolutionShown,
+  solutionNote,
   disabled = false,
   secondary,
   below,
@@ -648,6 +655,12 @@ export function LewisDrawingCanvas({
               className="mt-3 phone:mt-2 w-full rounded-xl bg-warm-200 hover:bg-warm-300 px-3 py-2 font-bold text-warm-800 transition-colors pointer-coarse:min-h-11"
             >
               Sýna lausn
+              {solutionNote && (
+                <>
+                  {' '}
+                  <span className="block text-xs font-normal">{solutionNote}</span>
+                </>
+              )}
             </button>
           )}
         </div>

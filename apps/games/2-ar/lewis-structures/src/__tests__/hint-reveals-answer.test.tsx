@@ -2,6 +2,8 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { HINT_COST_WORDS, hintCostLabel } from '@shared/components';
+
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL3_ANSWERS,
@@ -16,7 +18,8 @@ import {
 } from './playthrough';
 import { HINT_GAVE_ANSWER } from '../components/Level1';
 import { HINT_SETTLED } from '../components/Level3';
-import { challenges as level3 } from '../data/level3';
+import { challenges as level1 } from '../data/level1';
+import { challenges as level3, HINT_COSTS } from '../data/level3';
 
 /**
  * REVIEW-QUEUE C3 (2026-10-23): a hint that states the answer counts as a revealed answer.
@@ -49,6 +52,30 @@ describe('Lewis Stig 1, a hint that gives the answer', () => {
     const run = playLevel1('second', { before: (section) => openTiers(section, 4) });
     expect([run.correct, run.total]).toEqual([0, 8]);
   });
+
+  // Siggi, 2026-12-24: a hint that makes the answer uncounted says so on its button before
+  // it opens. Here that is the button of the tier that states the answer, and no other.
+  it('says on that tier’s button, and on no other, that the answer will not count', () => {
+    const warned: number[][] = [];
+    playLevel1('correct', {
+      before: (section, index) => {
+        warned[index] = [];
+        for (let tier = 1; tier <= 4; tier++) {
+          const button = section.ui.getByRole('button', {
+            name: new RegExp(`Vísbending ${tier}/4`),
+          });
+          if (button.textContent!.includes(HINT_COST_WORDS.answer.warning)) {
+            warned[index].push(tier);
+            expect(button.getAttribute('data-hint-costs')).toBe('answer');
+          } else {
+            expect(button.hasAttribute('data-hint-costs')).toBe(false);
+          }
+          fireEvent.click(button);
+        }
+      },
+    });
+    expect(warned).toEqual(level1.map((challenge) => [challenge.revealsAt ?? 4]));
+  });
 });
 
 /**
@@ -59,8 +86,26 @@ describe('Lewis Stig 1, a hint that gives the answer', () => {
  * repeat what the screen shows, and cost nothing.
  */
 describe('Lewis Stig 3, a hint that leaves no chemistry to do', () => {
-  const openHint = ({ ui }: Section) =>
-    fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+  /** The question's one hint button: `Vísbending`, or the words of a hint that costs. */
+  const hintButton = ({ ui, container }: Section) =>
+    container.querySelector<HTMLElement>('button[data-hint-costs]') ??
+    ui.getByRole('button', { name: 'Vísbending' });
+  const openHint = (section: Section) => fireEvent.click(hintButton(section));
+
+  // Siggi, 2026-12-24: such a hint says so on its button before it opens.
+  it('says on the button of those four, before it opens, that the answer will not count', () => {
+    const labels: string[] = [];
+    playLevel3('correct', {
+      before: (section) => labels.push(hintButton(section).textContent!),
+    });
+    expect(labels).toEqual(
+      level3.map(({ hintSettles }) =>
+        hintSettles ? hintCostLabel(HINT_COSTS[hintSettles]) : 'Vísbending'
+      )
+    );
+    expect(labels[1]).toBe('Sýna útreikninginn (svarið telst þá ekki með)');
+    expect(labels[4]).toBe('Sýna svarið (svarið telst þá ekki með)');
+  });
 
   it('marks those four hints, and no other', () => {
     expect(level3.map((challenge) => challenge.hintSettles ?? null)).toEqual([

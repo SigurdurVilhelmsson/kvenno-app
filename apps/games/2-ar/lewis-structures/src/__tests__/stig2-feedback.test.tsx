@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { advance, check, draw, open, playLevel2, verdictText } from './playthrough';
-import { SOLUTION_WAS_OPEN, challenges } from '../components/Level2';
+import { advance, check, draw, open, playLevel2, solutionButton, verdictText } from './playthrough';
+import { SOLUTION_COSTS, SOLUTION_WAS_OPEN, challenges } from '../components/Level2';
 import { LewisDrawingCanvas } from '../components/LewisDrawingCanvas';
 
 /**
@@ -62,7 +62,7 @@ describe('the drawing board’s feedback', () => {
     );
     // Before: "• O: 0 pör → ætti að vera 2".
     expect(container.textContent).not.toContain('ætti að vera');
-    expect(ui.queryByRole('button', { name: 'Sýna lausn' })).toBeNull();
+    expect(solutionButton(ui)).toBeNull();
     // The board stays open: the drawing is changed and checked again, with no second-try
     // button between, and there is no way on past a molecule not yet drawn.
     expect(ui.getByRole('button', { name: 'Athuga' })).toBeTruthy();
@@ -81,7 +81,9 @@ describe('the drawing board’s feedback', () => {
     const { ui, onSolutionShown } = renderWater();
     check(ui);
     check(ui);
-    fireEvent.click(ui.getByRole('button', { name: 'Sýna lausn' }));
+    // The board alone counts nothing, so its button carries no note of a cost.
+    expect(solutionButton(ui)!.textContent).toBe('Sýna lausn');
+    fireEvent.click(solutionButton(ui)!);
     expect(onSolutionShown).toHaveBeenCalledOnce();
     const solution = ui.getByRole('group', { name: 'Lausn' });
     expect(solution.textContent).toContain('O: 0 pör → ætti að vera 2');
@@ -110,6 +112,17 @@ describe('Stig 2 counts molecules, not points', () => {
     expect(run.result).toContain('7 af 9 rétt');
     const told = run.verdicts.map(([verdict]) => verdict.includes(SOLUTION_WAS_OPEN));
     expect(told).toEqual([true, false, false, false, true, false, false, false, false]);
+  });
+
+  // Siggi, 2026-12-24: what makes an answer uncounted says so on its button before it opens.
+  it('says on Sýna lausn, before it is pressed, that the molecule will not count', () => {
+    const { ui } = open(2);
+    fireEvent.click(ui.getAllByRole('button', { name: /^Tengi 1 af/ })[0]);
+    check(ui);
+    expect(solutionButton(ui)).toBeNull();
+    check(ui);
+    expect(solutionButton(ui)!.textContent).toBe(`Sýna lausn ${SOLUTION_COSTS}`);
+    expect(SOLUTION_COSTS).toBe('(sameindin telst þá ekki með)');
   });
 
   it('leaves a right drawing with Næsta, and the last with Sjá niðurstöður', () => {

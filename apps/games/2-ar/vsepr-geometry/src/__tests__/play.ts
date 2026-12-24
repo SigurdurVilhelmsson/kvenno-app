@@ -24,7 +24,14 @@ export const check = (ui: Ui) => fireEvent.click(ui.getByRole('button', { name: 
 export const next = (ui: Ui) =>
   fireEvent.click(ui.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
 export const retry = (ui: Ui) => fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-export const hint = (ui: Ui) => fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+/** The hint that keeps the answer from counting says so on its button (`HintButton costs`). */
+export const COSTLY_HINT = 'Sýna svarið (svarið telst þá ekki með)';
+/** Opens the next hint: `Vísbending`, or the one whose button says what it costs. */
+export const hint = (ui: Ui) =>
+  fireEvent.click(
+    ui.queryByRole('button', { name: 'Vísbending' }) ??
+      ui.getByRole('button', { name: COSTLY_HINT })
+  );
 
 /** The verdict panel's text: `✓Rétt!…` or `✗Rangt…`, or '' before a check. */
 export const verdict = (container: HTMLElement) =>

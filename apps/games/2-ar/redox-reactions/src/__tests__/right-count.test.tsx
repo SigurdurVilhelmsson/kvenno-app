@@ -8,6 +8,7 @@ import {
   LEVEL2_TOTAL,
   LEVEL3_TOTAL,
   STEPS,
+  hintButton,
   openHint,
   playKerspenna,
   playLevel1,
@@ -94,6 +95,32 @@ describe('a hint', () => {
     const run = playLevel1('second', { before: openHint });
     const stated = numbers.filter((problem) => problem.hintStatesAnswer).length;
     expect(run.correct).toBe(numbers.length - stated);
+  });
+
+  // Siggi, 2026-12-24: a hint that makes the answer uncounted says so on its button before
+  // it opens. The same data decides the button's words and the count.
+  const COSTLY = 'Sýna svarið (svarið telst þá ekki með)';
+
+  it('Stig 1: the button of a hint that states the answer says the answer will not count', () => {
+    const labels: (string | undefined)[] = [];
+    playLevel1('correct', { before: (section) => labels.push(hintButton(section)?.textContent) });
+    expect(labels).toEqual(
+      numbers.map((problem) => (problem.hintStatesAnswer ? COSTLY : 'Vísbending'))
+    );
+  });
+
+  it('Stig 3: the button says so on the steps whose answer the hint states', () => {
+    const labels: (string | undefined)[] = [];
+    playLevel3('correct', { before: (section) => labels.push(hintButton(section)?.textContent) });
+    expect(labels).toEqual(
+      Array.from({ length: LEVEL3_TOTAL }, (_, i) =>
+        balancing[Math.floor(i / STEPS.length)].hintReveals.includes(STEPS[i % STEPS.length])
+          ? COSTLY
+          : 'Vísbending'
+      )
+    );
+    // Both kinds occur, so the comparison above is not one word all the way down.
+    expect(new Set(labels).size).toBe(2);
   });
 
   it('Stig 2: never changes the count', () => {

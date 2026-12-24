@@ -9,6 +9,7 @@ import {
   HINT_MULTIPLIERS,
 } from '../../types/hint.types';
 import { focusTarget } from '../../utils/reveal';
+import { HINT_COST_WORDS } from '../Practice/PracticeActions';
 import { usePresenceExiting } from '../Transition/Transition';
 
 interface HintSystemProps {
@@ -48,6 +49,14 @@ interface HintSystemProps {
    * callback fires for tiers opened this way — they were paid for already.
    */
   startRevealed?: number;
+  /**
+   * The tier whose hint states the answer, where the game does not count a right
+   * answer given after it. That tier's button says so under the tier's name,
+   * before the student opens it, in the words `HintButton costs` uses
+   * (`docs/game-ux-standard.md`). The other tiers' buttons are unchanged: an
+   * earlier tier costs nothing, and after this one there is nothing left to lose.
+   */
+  costsAtTier?: 1 | 2 | 3 | 4;
 }
 
 /**
@@ -79,6 +88,7 @@ export function HintSystem({
   className = '',
   resetKey = 0,
   startRevealed = 0,
+  costsAtTier,
 }: HintSystemProps) {
   const start = Math.max(0, Math.min(HINT_TIER_ORDER.length, Math.floor(startRevealed)));
   const [revealedTiers, setRevealedTiers] = useState<HintTierKey[]>(() =>
@@ -175,10 +185,17 @@ export function HintSystem({
             flex items-center justify-center gap-2
           "
           type="button"
+          data-hint-costs={nextTierNumber === costsAtTier ? 'answer' : undefined}
         >
           <span>💡</span>
           <span>
             Vísbending {nextTierNumber}/4: {HINT_TIER_LABELS[nextTier]}
+            {nextTierNumber === costsAtTier && (
+              <>
+                {' '}
+                <span className="block text-xs font-normal">{HINT_COST_WORDS.answer.warning}</span>
+              </>
+            )}
           </span>
         </button>
       )}

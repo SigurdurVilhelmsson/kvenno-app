@@ -300,6 +300,13 @@ problems, all but identifying the species on the two whose hint names no species
 change nothing. `right-count.test.tsx` plays each level with and without the hints. With the
 second try (2026-12-22) the rule is the same on either try, and the hint closes at each new step.
 
+**The button says so before it opens (2026-12-24)** (Siggi, decision card "Make all eleven").
+Where the hint states the answer its button reads `Sýna svarið` with `(svarið telst þá ekki
+með)` under it (the shared `HintButton` with `costs`), from the same `hintStatesAnswer` and
+`hintReveals` that decide the count. That is three of Stig 1's ten problems and 22 of Stig 3's
+24 steps, so in Stig 3 the plain `Vísbending` is left on two steps only. Whether each step
+should instead get a hint of its own that costs nothing is asked in REVIEW-QUEUE C35.
+
 **Fixed 2026-11-15** (year-2 audit, Phase 1). The galvanic cell's E° values come from the book's
 table in `packages/shared/data/electrode-potentials.ts` (appendix m68870), to two decimals. Iron
 had been typed as −0,44 V where the book says −0,447, so the Fe–Cu cell showed 0,78 V; it is now

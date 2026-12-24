@@ -344,6 +344,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   secondary={
                     showHint ? undefined : (
                       <HintButton
+                        // Where the hint states the oxidation number, its button says the
+                        // answer will not count, before it opens (Siggi, 2026-12-24).
+                        costs={problem.hintStatesAnswer ? 'answer' : undefined}
                         onClick={() => {
                           setShowHint(true);
                           setHintAsked(true);

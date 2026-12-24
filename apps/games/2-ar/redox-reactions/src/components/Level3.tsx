@@ -617,7 +617,17 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 onNext={handleNext}
                 canCheck={filled}
                 checkRef={checkRef}
-                secondary={showHint ? undefined : <HintButton onClick={() => setShowHint(true)} />}
+                secondary={
+                  showHint ? undefined : (
+                    <HintButton
+                      // The problem's one hint states the answer of some of its steps. On
+                      // those its button says the answer will not count, before it opens
+                      // (Siggi, 2026-12-24).
+                      costs={problem.hintReveals.includes(step) ? 'answer' : undefined}
+                      onClick={() => setShowHint(true)}
+                    />
+                  )
+                }
               />
             )}
 
