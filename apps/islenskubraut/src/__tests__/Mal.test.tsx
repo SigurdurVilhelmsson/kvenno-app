@@ -19,6 +19,8 @@ vi.mock('../data/glossur', () => ({
       dir: 'ltr',
       approved: true,
       approvedBy: 'Anna',
+      // Left in the file from before Anna read it: an approved language shows no note.
+      machineNote: 'Tłumaczenie maszynowe',
       dictionary: 'https://polska.arnastofnun.is/pl/leit/{word}',
       words: { dyr: { feldur: 'futro' }, farartaeki: { hátt: 'głośno' } },
       questions: { farartaeki: { Útlit: { hátt: 'wysokie' } } },
@@ -29,6 +31,7 @@ vi.mock('../data/glossur', () => ({
       dir: 'rtl',
       approved: false,
       approvedBy: null,
+      machineNote: 'ترجمة آلية',
       dictionary: null,
       words: { dyr: { feldur: 'فرو' } },
     },
@@ -81,6 +84,23 @@ describe('Á þínu máli', () => {
     questions();
     expect(screen.getByText('فرو').getAttribute('dir')).toBe('rtl');
     expect(within(picker()).getByRole('option', { name: 'العربية (drög)' })).toBeDefined();
+  });
+
+  // Siggi's ruling of 2026-12-24: glosses no speaker has read say so, in the language itself.
+  it('says under the picker that a machine wrote an unread language, and nothing of a read one', () => {
+    page('/spjald/dyr?drog');
+    expect(screen.queryByText(/Vélþýðing/)).toBeNull();
+    fireEvent.change(picker(), { target: { value: 'ar' } });
+    const note = screen.getByText('ترجمة آلية');
+    expect(note.getAttribute('lang')).toBe('ar');
+    expect(note.getAttribute('dir')).toBe('rtl');
+    expect(note.parentElement?.textContent).toBe(
+      'ترجمة آلية (Vélþýðing sem enginn hefur lesið yfir.)'
+    );
+    expect(note.parentElement?.getAttribute('aria-live')).toBe('polite');
+    fireEvent.change(picker(), { target: { value: 'pl' } });
+    expect(screen.queryByText(/Vélþýðing/)).toBeNull();
+    expect(screen.queryByText('Tłumaczenie maszynowe')).toBeNull();
   });
 
   it('ignores a remembered draft outside ?drog', () => {

@@ -1,0 +1,171 @@
+# Á þínu máli — Russian beside the A1 chips. See README.md beside this file.
+# Drafted by Claude (machine translation) on 2026-12-24; no speaker has checked a word of it.
+# It shows to students while the drafts are live, under `machineNote`, until a speaker of
+# Russian has read every word and `approved: true` and `approvedBy` are set
+# (docs/REVIEW-QUEUE.md C18, C57). A2 and B1 chips have no gloss yet.
+name: Русский
+dir: ltr
+approved: false
+approvedBy: null
+machineNote: Машинный перевод, ещё не проверен
+words:
+  gæludýr: домашний питомец
+  villt dýr: дикое животное
+  húsdýr: сельскохозяйственное животное
+  feldur: мех
+  fjaðrir: перья
+  hreistur: чешуя
+  hali: хвост
+  mjúkt: мягкое
+  hart: твёрдое
+  hátt: громко
+  lágt: тихо
+  ekkert: ничего
+  flýgur: летает
+  syndir: плавает
+  hleypur: бегает
+  börn: дети
+  fullorðnir: взрослые
+  heima: дома
+  úti: снаружи
+  á bæ: на ферме
+  á morgnana: утром
+  á daginn: днём
+  á kvöldin: вечером
+  alltaf: всегда
+  á veturna: зимой
+  á sumrin: летом
+  ávöxtur: фрукт
+  grænmeti: овощи
+  kjöt: мясо
+  kjúklingur: курица
+  egg: яйцо
+  hrísgrjón: рис
+  drykkur: напиток
+  rautt: красное
+  grænt: зелёное
+  gult: жёлтое
+  hvítt: белое
+  brúnt: коричневое
+  appelsínugult: оранжевое
+  sætt: сладкое
+  salt: солёное
+  súrt: кислое
+  beiskt: горькое
+  góð: хороший
+  vond: плохой
+  engin: никакой
+  kringlótt: круглое
+  ferkantað: квадратное
+  ílangt: продолговатое
+  flatt: плоское
+  til að borða: чтобы есть
+  til að drekka: чтобы пить
+  allir: все
+  í búð: в магазине
+  á veitingastað: в ресторане
+  í morgunmat: на завтрак
+  í hádegismat: на обед
+  í kvöldmat: на ужин
+  sem millimál: как перекус
+  um helgar: по выходным
+  bíll: автомобиль
+  rúta: автобус (междугородний)
+  strætó: городской автобус
+  hjól: велосипед
+  flugvél: самолёт
+  skip: корабль
+  stórt: большое
+  lítið: маленькое
+  með hjólum: с колёсами
+  án hjóla: без колёс
+  úr málmi: из металла
+  úr plasti: из пластика
+  úr tré: из дерева
+  til að ferðast: чтобы путешествовать
+  til að flytja: чтобы перевозить
+  til að leika sér: чтобы играть
+  á götunni: на улице
+  á sjónum: на море
+  í loftinu: в воздухе
+  á virkum dögum: по будням
+  barn: ребёнок
+  fullorðin/fullorðinn: взрослая/взрослый
+  gömul/gamall: старая/старый
+  há/hár: высокая/высокий
+  lág/lágur: низкая/низкий
+  ung/ungur: молодая/молодой
+  vinnur: работает
+  lærir: учится
+  leikur sér: играет
+  í vinnunni: на работе
+  í skólanum: в школе
+  hús: дом
+  skóli: школа
+  búð: магазин
+  sundlaug: бассейн
+  úr steini: из камня
+  býr: живёт
+  sefur: спит
+  verslar: делает покупки
+  borðar: ест
+  í bænum: в городе
+  úti á landi: в деревне
+  við sjóinn: у моря
+  bolur: футболка
+  peysa: свитер
+  skyrta: рубашка
+  buxur: брюки
+  pils: юбка
+  kjóll: платье
+  jakki: куртка
+  úlpa: зимняя куртка
+  sokkar: носки
+  skór: обувь
+  húfa: шапка
+  slæða: платок
+  blátt: синее
+  svart: чёрное
+  bleikt: розовое
+  úr ull: из шерсти
+  úr bómull: из хлопка
+  úr leðri: из кожи
+  til að hlýja sér: чтобы согреться
+  til að verja sig: чтобы защититься
+  til að líta vel út: чтобы хорошо выглядеть
+  inni: внутри
+  bók: книга
+  penni: ручка
+  blýantur: карандаш
+  tölva: компьютер
+  íslenska: исландский язык
+  stærðfræði: математика
+  enska: английский язык
+  íþróttir: физкультура
+  lestu: читай
+  skrifaðu: пиши
+  hlustaðu: слушай
+  svaraðu: отвечай
+  lesum: читаем
+  skrifum: пишем
+  hlustum: слушаем
+  tölum: разговариваем
+  reiknum: считаем
+  kennari: учительница/учитель
+  nemandi: ученица/ученик
+  vinur: подруга/друг
+  túlkur: устный переводчик
+  í skólastofunni: в классе
+  á bókasafninu: в библиотеке
+  í íþróttasalnum: в спортзале
+  í frímínútum: на перемене
+  eftir skóla: после школы
+categories:
+  stadir:
+    hátt: высокое
+    lágt: низкое
+questions:
+  farartaeki:
+    Útlit:
+      hátt: высокое
+      lágt: низкое

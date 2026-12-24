@@ -899,7 +899,14 @@ The card page's picker (`Mal.tsx`) offers approved languages only, drafts under 
 remembers the choice in `localStorage`. `pl.yaml` is machine-drafted and glosses every chip at every level (A2 and B1
 since 2026-10-18, when most of them showed the dictionary link alone), with Árnastofnun's
 Icelandic–Polish dictionary linked per word (C18). **A new chip needs a Polish gloss in the same
-change**, or `glossur.test.ts` fails; a draft is enough.
+change**, or `glossur.test.ts` fails; a draft is enough. **Six more languages are machine-drafted
+at A1 since 2026-12-24** (`ar`, `es`, `ur`, `uk`, `ru`, `vi`: the students' first languages, 151
+chips each), and Siggi ruled they show at once while the drafts are live. So **a file with
+glosses that no speaker has approved must carry `machineNote`**, its own words for "machine
+translation, not yet checked", which the page shows under the picker when that language is picked
+(`MalNote`), with `(Vélþýðing sem enginn hefur lesið yfir.)` after it for a teacher. **A new A1
+chip needs a gloss in all six too.** Arabic and Urdu verbs say who acts, so under Manneskja's
+`Hún/Hann ___.` their gloss gives both forms. Who reads each language is C18.
 
 **Skólinn, the seventh category (2026-10-16), and draft categories.** `content/islenskubraut/skolinn.yaml`
 is the language of school: things in the bag, subjects, instructions (`lestu`, `berðu saman`,
@@ -912,7 +919,8 @@ the key through a spreadsheet round trip. **A category file has no comment heade
 `import.test.ts` renders each byte for byte. Drafted by Claude (C19). **Adding a category now also
 means** entries in `myndir/myndir.yaml` for its A1 chips (the build fails without), and, because tests
 expect one per category, a file each in `giskaleikur/`, `texti/` and `egget/`, glosses in every
-glossary language (`pl.yaml`), and Bildetema's address in `tenglar/tenglar.yaml`.
+glossary language (every chip in `pl.yaml`, the A1 chips in the other six), and Bildetema's address
+in `tenglar/tenglar.yaml`.
 
 **Teachers' review pages (2026-10-16).** `/islenskubraut/yfirferd` (`Yfirferd.tsx`) lists every
 card's items (card, word list, guessing game, talk-to-write, can-do, builder, recordings, links,

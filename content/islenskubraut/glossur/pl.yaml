@@ -1,11 +1,12 @@
 # Á þínu máli — Polish beside every chip, at every level. See README.md beside this file.
 # The glosses were drafted by Claude (machine translation) and have not been checked by a speaker.
-# Nothing here reaches students until a Polish speaker has read every word and `approved: true`
-# and `approvedBy` are set.
+# They show to students while the drafts are live, under `machineNote`, until a Polish speaker has
+# read every word and `approved: true` and `approvedBy` are set (docs/REVIEW-QUEUE.md C18, C57).
 name: Polski
 dir: ltr
 approved: false
 approvedBy: null
+machineNote: Tłumaczenie maszynowe, jeszcze niesprawdzone
 # Árnastofnun's Icelandic–Polish dictionary, which finds an inflected form under its headword.
 dictionary: https://polska.arnastofnun.is/pl/leit/{word}
 words:

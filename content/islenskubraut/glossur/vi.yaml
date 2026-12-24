@@ -1,0 +1,171 @@
+# Á þínu máli — Vietnamese beside the A1 chips. See README.md beside this file.
+# Drafted by Claude (machine translation) on 2026-12-24; no speaker has checked a word of it.
+# It shows to students while the drafts are live, under `machineNote`, until a speaker of
+# Vietnamese has read every word and `approved: true` and `approvedBy` are set
+# (docs/REVIEW-QUEUE.md C18, C57). A2 and B1 chips have no gloss yet.
+name: Tiếng Việt
+dir: ltr
+approved: false
+approvedBy: null
+machineNote: Bản dịch máy, chưa được kiểm tra
+words:
+  gæludýr: thú cưng
+  villt dýr: động vật hoang dã
+  húsdýr: vật nuôi ở trang trại
+  feldur: lông thú
+  fjaðrir: lông vũ
+  hreistur: vảy
+  hali: đuôi
+  mjúkt: mềm
+  hart: cứng
+  hátt: to
+  lágt: nhỏ
+  ekkert: không có gì
+  flýgur: bay
+  syndir: bơi
+  hleypur: chạy
+  börn: trẻ em
+  fullorðnir: người lớn
+  heima: ở nhà
+  úti: ở ngoài trời
+  á bæ: ở trang trại
+  á morgnana: vào buổi sáng
+  á daginn: vào ban ngày
+  á kvöldin: vào buổi tối
+  alltaf: luôn luôn
+  á veturna: vào mùa đông
+  á sumrin: vào mùa hè
+  ávöxtur: trái cây
+  grænmeti: rau
+  kjöt: thịt
+  kjúklingur: thịt gà
+  egg: trứng
+  hrísgrjón: gạo, cơm
+  drykkur: đồ uống
+  rautt: màu đỏ
+  grænt: màu xanh lá
+  gult: màu vàng
+  hvítt: màu trắng
+  brúnt: màu nâu
+  appelsínugult: màu cam
+  sætt: ngọt
+  salt: mặn
+  súrt: chua
+  beiskt: đắng
+  góð: thơm
+  vond: hôi
+  engin: không có mùi
+  kringlótt: tròn
+  ferkantað: vuông
+  ílangt: thuôn dài
+  flatt: dẹt
+  til að borða: để ăn
+  til að drekka: để uống
+  allir: mọi người
+  í búð: ở cửa hàng
+  á veitingastað: ở nhà hàng
+  í morgunmat: vào bữa sáng
+  í hádegismat: vào bữa trưa
+  í kvöldmat: vào bữa tối
+  sem millimál: làm bữa ăn nhẹ
+  um helgar: vào cuối tuần
+  bíll: ô tô (xe hơi)
+  rúta: xe khách
+  strætó: xe buýt
+  hjól: xe đạp
+  flugvél: máy bay
+  skip: tàu thủy
+  stórt: lớn
+  lítið: nhỏ
+  með hjólum: có bánh xe
+  án hjóla: không có bánh xe
+  úr málmi: bằng kim loại
+  úr plasti: bằng nhựa
+  úr tré: bằng gỗ
+  til að ferðast: để đi lại
+  til að flytja: để vận chuyển
+  til að leika sér: để chơi
+  á götunni: trên đường phố
+  á sjónum: trên biển
+  í loftinu: trên không
+  á virkum dögum: vào ngày thường
+  barn: đứa trẻ
+  fullorðin/fullorðinn: người lớn
+  gömul/gamall: già
+  há/hár: cao
+  lág/lágur: thấp
+  ung/ungur: trẻ
+  vinnur: làm việc
+  lærir: học
+  leikur sér: chơi
+  í vinnunni: ở chỗ làm
+  í skólanum: ở trường
+  hús: ngôi nhà
+  skóli: trường học
+  búð: cửa hàng
+  sundlaug: hồ bơi (bể bơi)
+  úr steini: bằng đá
+  býr: sống
+  sefur: ngủ
+  verslar: mua sắm
+  borðar: ăn
+  í bænum: ở thành phố
+  úti á landi: ở nông thôn
+  við sjóinn: bên bờ biển
+  bolur: áo thun
+  peysa: áo len
+  skyrta: áo sơ mi
+  buxur: quần dài
+  pils: chân váy
+  kjóll: váy liền (đầm)
+  jakki: áo khoác
+  úlpa: áo khoác mùa đông
+  sokkar: tất (vớ)
+  skór: giày
+  húfa: mũ len
+  slæða: khăn trùm đầu
+  blátt: màu xanh dương
+  svart: màu đen
+  bleikt: màu hồng
+  úr ull: bằng len
+  úr bómull: bằng vải bông
+  úr leðri: bằng da
+  til að hlýja sér: để giữ ấm
+  til að verja sig: để bảo vệ bản thân
+  til að líta vel út: để trông đẹp
+  inni: ở trong nhà
+  bók: quyển sách
+  penni: bút bi
+  blýantur: bút chì
+  tölva: máy tính
+  íslenska: tiếng Iceland
+  stærðfræði: toán
+  enska: tiếng Anh
+  íþróttir: thể dục
+  lestu: hãy đọc
+  skrifaðu: hãy viết
+  hlustaðu: hãy nghe
+  svaraðu: hãy trả lời
+  lesum: chúng ta đọc
+  skrifum: chúng ta viết
+  hlustum: chúng ta nghe
+  tölum: chúng ta nói chuyện
+  reiknum: chúng ta tính toán
+  kennari: giáo viên
+  nemandi: học sinh
+  vinur: bạn
+  túlkur: người phiên dịch
+  í skólastofunni: trong lớp học
+  á bókasafninu: ở thư viện
+  í íþróttasalnum: ở phòng thể dục
+  í frímínútum: vào giờ ra chơi
+  eftir skóla: sau giờ học
+categories:
+  stadir:
+    hátt: cao
+    lágt: thấp
+questions:
+  farartaeki:
+    Útlit:
+      hátt: cao
+      lágt: thấp

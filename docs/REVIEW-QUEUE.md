@@ -16,7 +16,8 @@ needs no ruling, only time.
 into use in January 2027 (his ruling, 2026-12-24, C57).**
 `DROG_BIRT` in `apps/islenskubraut/src/birting.ts` shows every draft to everyone: Skólinn on the
 grid, the guessing games, talk-to-write and can-do sheets, the sentence builders, every recording
-not heard as wrong, the links, the Polish glosses and every chosen picture with a file. The site
+not heard as wrong, the links, the machine-drafted glosses in seven languages (each under a note
+in the language that a machine wrote it) and every chosen picture with a file. The site
 does not mark them; `?drog` still does. **Nothing below is approved by this.** What a teacher has
 approved is still the YAML flags (`approved`, `confirmed`, `draft`, `hljod.yaml`) and the review
 page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 is approved**
@@ -515,9 +516,11 @@ Orðasjóður and Hvítar lygar, and MEMM's materials list. They are in
 `content/islenskubraut/tenglar/tenglar.yaml`. Every address answered on 2026-10-16. Claude drafted
 the names and descriptions.
 
-- [ ] **Open each link with `?drog` on a card page** (e.g. `/islenskubraut/spjald/dyr?drog`), and
-      set `approved: true` on the ones to keep. Nothing shows without `?drog` until then. Points to
-      look at:
+- [x] **Bildetema is approved** (Siggi, 2026-12-24, with the ruling on the students' languages,
+      C57): it has all six of the languages he named among its thirty, with pictures and sound.
+- [ ] **Open each of the other nine with `?drog` on a card page** (e.g.
+      `/islenskubraut/spjald/dyr?drog`), and set `approved: true` on the ones to keep. With the
+      drafts no longer live, only approved links show. Points to look at:
   - **Staðir.** Bildetema has no theme for places in town, so Staðir links to
     "Hús og heimili" (house types and rooms).
   - **IceFlash 4K.** Its hi.is project pages now return 404, so it links to HÍ's English set-up
@@ -679,8 +682,9 @@ parts, all read off the builder's tags and BÍN's tables:
 
 A picker on the card page puts a student's own language beside each word on the question card,
 with a link to look the word up. One file per language in `content/islenskubraut/glossur/`. **Only
-an approved language is offered**; `?drog` shows drafts. Workflow:
-`content/islenskubraut/glossur/README.md`.
+an approved language is offered** once the drafts are no longer live; `?drog` shows drafts, and
+while the drafts are live every language shows, an unread one under a note in its own words that a
+machine wrote it (C57, 2026-12-24). Workflow: `content/islenskubraut/glossur/README.md`.
 
 - [ ] **Polish: glosses, the dictionary, or both?** `pl.yaml` glosses every chip at every level,
       **drafted by machine translation (Claude)**: the 103 A1 chips first, then on 2026-10-18 the
@@ -700,9 +704,25 @@ an approved language is offered**; `?drog` shows drafts. Workflow:
   - **With a Polish speaker:** they read the glosses, then set `approved: true` and `approvedBy`.
   - **Without one:** delete `words` and `categories` and approve the dictionary link alone. Its
     entries are written by Árnastofnun's editors.
-- [ ] **Which other languages, and who checks them?** The research's cost is 1–2 hours of a
-      speaker's time per language for the A1 chips. Arabic and Farsi are written right to left,
-      which the page already handles.
+- [x] **Which other languages?** Answered 2026-12-24 (C57): the group's first languages are
+      Arabic, Spanish, Urdu, Ukrainian, Russian, Vietnamese and others. The six are drafted at A1
+      (`ar`, `es`, `ur`, `uk`, `ru`, `vi`), 151 chips each. Arabic and Urdu are written right to
+      left, which the page handles, and their glosses are set a little larger.
+- [ ] **Who checks each language?** Nobody on the project reads most of them. The research's cost
+      is 1–2 hours of a speaker's time per language for the A1 chips: a teacher, an older student
+      or an interpreter. They read the file, then `approved: true` and `approvedBy` are set and
+      the machine's note goes. Calls a speaker should look at first:
+  - **Arabic and Urdu verbs say who acts.** Under Manneskja's `Hún/Hann ___.` the gloss gives
+    both forms, in the card's order (`تعمل/يعمل`); elsewhere the masculine alone.
+  - **One Spanish for several countries:** `carro (coche)`, `computadora`, `suéter`, `rosado`,
+    `calcetines (medias)`.
+  - **Smell follows the Polish file's habit**, an adjective agreeing with the word for smell
+    (`хороший`, `طيبة`); Vietnamese says `thơm`, `hôi`.
+  - `slæða` is `وشاح الرأس (حجاب)`, `سر کا اسکارف (حجاب)`, `хустка`, `платок`, `khăn trùm đầu`,
+    `pañuelo (para la cabeza)`; `húsdýr` is a farm animal, `gæludýr` a pet.
+  - A2 and B1 chips have no gloss in the six yet, so a chip there shows nothing under it.
+- [ ] **The note's Icelandic half, drafted by Claude:** after the language's own words the page
+      says `(Vélþýðing sem enginn hefur lesið yfir.)`, for a teacher who cannot read them.
 - [ ] **The Icelandic, drafted by Claude:** the picker's label `Á þínu máli`, its first option
       `Bara íslenska`, and the link name `Orðabók: <orð>` that screen readers say.
 
@@ -1192,11 +1212,18 @@ below.
       Ukrainian, Russian and Vietnamese, the languages Siggi named for the group. They show at
       once, each marked in its own language as machine translation until a speaker has read it,
       and Polish gets the same mark. The other choices were to show a language only once read, or
-      links only. Still to build.
+      links only. Built the same day: six files of 151 A1 chips each in
+      `content/islenskubraut/glossur/`, and a key `machineNote` that a file with glosses must
+      carry until a speaker approves it, shown under the picker when that language is picked.
+      What a speaker should look at first, and the note's Icelandic half, are in C18.
 - [x] **A1 pictures (ruled 2026-12-24): fetch, show, print once approved.** The other 151 are
       fetched from ARASAAC, Claude checks each beside its word, and they show on the site at once.
       Siggi approves them on a review sheet, and approved ones also go on the printed cards, which
       then carry ARASAAC's licence (CC BY-NC-SA) and credit. Still to build.
+- [x] **The voice (ruled 2026-12-24): the synthetic voice stays, and the teachers listen.** The
+      500 clips stay, A1's 241 are heard first, and a person records over any clip heard as wrong.
+      The other choices were a person recording all of it, or no sound. The 34 texts without a
+      clip still have none (with C15).
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

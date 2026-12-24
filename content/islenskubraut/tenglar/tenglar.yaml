@@ -28,7 +28,9 @@ links:
       stadir: https://nybildetema.oslomet.no/is/#/isl/hus-og-heimili
       klaednadur: https://nybildetema.oslomet.no/is/#/isl/fatnaður
       skolinn: https://nybildetema.oslomet.no/is/#/isl/skoli
-    approved: false
+    # Approved by Siggi on 2026-12-24 (REVIEW-QUEUE C57): it has the students' own languages,
+    # Arabic, Spanish, Urdu, Ukrainian, Russian and Vietnamese among its thirty.
+    approved: true
 
   - id: leikur-ad-ordum
     name: Leikur að íslenskum orðum

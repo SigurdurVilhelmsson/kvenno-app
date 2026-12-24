@@ -209,6 +209,63 @@ for (const fonts of ['web', 'fallback'] as const) {
   }
 }
 
+// The students' first languages (Siggi, 2026-12-24): Arabic, Spanish, Urdu, Ukrainian, Russian and
+// Vietnamese, machine-drafted at A1 and shown under a note in the language that a machine wrote
+// them. Two are written right to left, in a script the page's own fonts do not have.
+const STUDENT_LANGUAGES = ['ar', 'es', 'ru', 'uk', 'ur', 'vi'];
+for (const id of CARDS) {
+  test(`every A1 chip on ${id} has a gloss in the students' six languages and fits 360 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto(`/islenskubraut/spjald/${id}?drog`);
+    const picker = page.getByRole('combobox', { name: 'Á þínu máli' });
+    await page.getByRole('tab', { name: 'Spurningaspjald' }).click();
+    const card = page.getByRole('tabpanel');
+    // Polish glosses every chip, so its count is the card's.
+    await picker.selectOption('pl');
+    await expect(card.locator('span[lang="pl"]').first()).toBeVisible();
+    const chips = await card.locator('span[lang="pl"]').count();
+    for (const code of STUDENT_LANGUAGES) {
+      await picker.selectOption(code);
+      const glosses = card.locator(`span[lang="${code}"]`);
+      await expect(glosses, code).toHaveCount(chips);
+      const dir = code === 'ar' || code === 'ur' ? 'rtl' : 'ltr';
+      const note = page.locator(`p[aria-live] span[lang="${code}"]`);
+      await expect(note, code).toBeVisible();
+      await expect(note, code).toHaveAttribute('dir', dir);
+      await expect(page.getByText('(Vélþýðing sem enginn hefur lesið yfir.)')).toBeVisible();
+      const faults = await glosses.evaluateAll(
+        (spans, expected) =>
+          spans
+            .filter((span) => {
+              const box = (
+                span.closest('.overflow-hidden') ?? document.body
+              ).getBoundingClientRect();
+              const own = span.getBoundingClientRect();
+              return (
+                (span.textContent ?? '').trim() === '' ||
+                span.getAttribute('dir') !== expected ||
+                own.left < box.left - 0.5 ||
+                own.right > box.right + 0.5
+              );
+            })
+            .map((span) => span.parentElement?.textContent?.trim()),
+        dir
+      );
+      expect(
+        faults,
+        `${code}: chips with no gloss, the wrong direction or a gloss cut off`
+      ).toEqual([]);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, code).toBeLessThanOrEqual(0);
+      if (dir === 'rtl' || id === CARDS[0]) await expectNoViolations(page, `${code} ${id}`);
+    }
+  });
+}
+
 // A draft category is on the home page while the drafts are live (`DROG_BIRT` in
 // apps/islenskubraut/src/birting.ts, Siggi 2026-11-12), and under ?drog always (C19). With the
 // switch off it is left out without ?drog, which the unit tests in App.test.tsx hold.

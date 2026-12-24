@@ -477,7 +477,8 @@ export const egget: Record<string, { confirmed: boolean }> = ${literal(flags)};
 
 /**
  * The students' own languages beside the chips. Drafts are included, marked \`approved: false\`, so
- * the card page shows them under \`?drog\`; it offers only approved languages otherwise.
+ * the card page shows them under \`?drog\` and while the drafts are live, each under its
+ * \`machineNote\`; it offers only approved languages otherwise.
  */
 export function renderGlossur(glossur) {
   return `${WARNING}
@@ -489,9 +490,14 @@ export interface Glossur {
   /** The language's name in itself: \`Polski\`. */
   name: string;
   dir: 'ltr' | 'rtl';
-  /** A speaker has read every word; until then only \`?drog\` shows it. */
+  /** A speaker has read every word; until then it shows under \`?drog\` or while drafts are live. */
   approved: boolean;
   approvedBy: string | null;
+  /**
+   * The language's own words for "machine translation, not yet checked". The card page shows it
+   * under the picker while the language is not approved.
+   */
+  machineNote: string | null;
   /** An address with \`{word}\` where the Icelandic word goes. */
   dictionary: string | null;
   /** \`words[categoryId][chip]\`: the gloss of a chip on that card. */

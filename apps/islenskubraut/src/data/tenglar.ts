@@ -35,7 +35,7 @@ export const tenglar: Tengill[] = [
       klaednadur: 'https://nybildetema.oslomet.no/is/#/isl/fatnaður',
       skolinn: 'https://nybildetema.oslomet.no/is/#/isl/skoli',
     },
-    approved: false,
+    approved: true,
   },
   {
     id: 'leikur-ad-ordum',
