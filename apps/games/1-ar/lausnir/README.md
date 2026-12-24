@@ -347,7 +347,8 @@ test needs the root config's DOM environment.
   last scene's three beakers keep the full width, over its text and its step row. Each step puts
   the grid's top back under the window's (`revealTop` with `always`), so `Áfram` stands in one
   place. The narrow tree is the old one, piece for piece; `naermynd-laptop.test.tsx` holds the
-  parts to their places (`docs/REVIEW-QUEUE.md` C34).
+  parts to their places and `e2e/naermynd-laptop.spec.ts` measures the fit in a browser, at
+  1366 by 657 and 1280 by 593 (`docs/REVIEW-QUEUE.md` C34).
 - **Stig 1 asks the same prediction before each of its three dilution challenges** (C34).
 - **Stig 3's fallback slip for an answer 20 to 50 % off** asks `Athugaðu hvort þú breyttir mL í L`
   only where the problem states a volume in mL (`statesMl` in `utils/validation.ts`; Siggi,

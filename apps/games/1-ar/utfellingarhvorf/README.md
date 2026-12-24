@@ -197,7 +197,8 @@ not touched; what changed is the frame round them.
   `revealTop(sceneRef.current, { anyWidth: true, always: true })`, and the wrapper does it
   `instant` after its `useScreenTop` when the scenes open, so `Áfram` stands in one place and
   nothing needs scrolling. The narrow tree is the old one, piece for piece.
-  `naermynd-laptop.test.tsx` holds the parts to their places (`docs/REVIEW-QUEUE.md` C34).
+  `naermynd-laptop.test.tsx` holds the parts to their places and `e2e/naermynd-laptop.spec.ts`
+  measures the fit in a browser, at 1366 by 657 and 1280 by 593 (`docs/REVIEW-QUEUE.md` C34).
 
 Wording drafted and choices made on the way: `docs/REVIEW-QUEUE.md` C34.
 

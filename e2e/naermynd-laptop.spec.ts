@@ -38,6 +38,8 @@ interface SteppedView {
  * scene is a `data-scene` block with the numbered `h3` and the way on inside it.
  */
 const STEPPED: SteppedView[] = [
+  { game: '1-ar/utfellingarhvorf', scenes: 5 },
+  { game: '1-ar/lausnir', scenes: 4, open: '[data-level-card="naermynd"]' },
   { game: '3-ar/ph-titration', scenes: 8 },
   { game: '3-ar/buffer-recipe-creator', scenes: 6 },
   { game: '3-ar/gas-law-challenge', scenes: 4 },

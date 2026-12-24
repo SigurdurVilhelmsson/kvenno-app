@@ -2562,7 +2562,7 @@ _Wording to read_
       `Fyrra svarið er rétt, en það er önnur regla sem ræður því.`, `Reglan er rétt valin, en fyrra
 svarið ekki. Lestu hana aftur með undantekningunum:` with the rule after it, and `Hvorugt
 svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.`
-- [ ] **Æfa, a right second try that is not counted** (PR #PR2NUM), printed over the reason:
+- [ ] **Æfa, a right second try that is not counted** (PR 298), printed over the reason:
       `Fyrri spurningin hefur aðeins tvo kosti, svo önnur tilraun við hana telst ekki með.`
 - [ ] **Beita's opening page:** the heading `Spáðu fyrir um hvarfið` and `Í hverju dæmi er tveimur
 lausnum hellt saman. Þú spáir í þremur skrefum: myndast botnfall, hvort efnið fellur út og hver
@@ -2608,13 +2608,13 @@ _Rulings_
       comes with the verdict. The standard now says this for any step with two options.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [x] **In Æfa the first question, with two options, has one try:** Siggi, decision card,
-      2026-12-24 (PR #PR2NUM). A right second try used to count also when only that answer was
+      2026-12-24 (PR 298). A right second try used to count also when only that answer was
       wrong, though it could only be flipped. Now a compound whose first try had that answer wrong
       is not counted. `Reyna aftur` still stands, as at a two-option step in Beita: the student
       sets the answer right, and the verdict of a right second try says it is not counted. The
       first wrong verdict is as it was and says nothing of the count. A first try with the first
       answer right and the rule wrong is unchanged: its second try counts.
-- [ ] **In Æfa a first try with both answers wrong is not counted either** (PR #PR2NUM). The card
+- [ ] **In Æfa a first try with both answers wrong is not counted either** (PR 298). The card
       named the case where only the first answer was wrong. This follows from the same rule:
       otherwise a compound would stay countable by picking a wrong rule too. Say if a second try
       after both were wrong should count.
@@ -2626,9 +2626,9 @@ _Hand checks_
       360 by 640 and 390 by 664. On the smallest phone (375 by 548) `Athuga` is 12 px under the
       fold on the one scenario whose equation takes five ions, Ca₃(PO₄)₂.
 - [ ] On a school laptop (1366 by 768): Kanna, Æfa, Beita and Hvers konar hvarf? with nothing
-      scrolled. **Nærmynd fits there too since PR #PR2NUM** (below): each of its five scenes whole
+      scrolled. **Nærmynd fits there too since PR 298** (below): each of its five scenes whole
       in the window, with `Áfram` in one place from the first scene to the last.
-- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR #PR2NUM), after Siggi's report
+- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR 298), after Siggi's report
       of 2026-12-24 that pH Títrun's needed scrolling and jumped on `Áfram`; this one did the same
       (`Áfram` 199 px under the fold in scene 1, a jump of 211 px, 60 px under in scene 3, at 1366
       by 657). The layout is the one the Year 3 thread gave its six: the beaker on the left with
@@ -2637,11 +2637,13 @@ _Hand checks_
       window. Measured at 1024 by 600, 1280 by 593, 1366 by 560, 1366 by 657, 1440 by 789 and
       1920 by 950, in both fonts: `Áfram` on screen in every scene and the page does not move
       between scenes. A phone and a window under 1024 px wide are pixel for pixel as they were.
-      Three things to accept or change. (a) The table of amounts is the key: each particle's row
-      carries its mark, and the separate list of marks is not drawn on a laptop. (b) The section
-      bar, the heading `Blýnítrat og kalíumjoðíð` and the numbered step chips are over the grid,
-      so they are one scroll up while a scene shows. (c) The beaker is drawn 321 px tall at 1366
-      by 768, where it was 344, and 257 px in a window 593 px tall, to leave room for the table.
+      `e2e/naermynd-laptop.spec.ts`, the Year 3 thread's check, holds both Year 1 games at
+      1366 by 657 and 1280 by 593. Three things to accept or change. (a) The table of amounts
+      is the key: each particle's row carries its mark, and the separate list of marks is not
+      drawn on a laptop. (b) The section bar, the heading `Blýnítrat og kalíumjoðíð` and the
+      numbered step chips are over the grid, so they are one scroll up while a scene shows.
+      (c) The beaker is drawn 321 px tall at 1366 by 768, where it was 344, and 257 px in a
+      window 593 px tall, to leave room for the table.
 - [ ] With a screen reader: in Beita, after `Athuga` on a question that has to be right, focus is
       on the verdict, and after `Reyna aftur` on the options.
 
@@ -2665,7 +2667,7 @@ við`, `Hálft rúmmál`.
 - [ ] **Stig 3:** the hints are headed `Vísbending 1:` to `3:` (they were `Ábending`), and the slip
       for an answer 20 to 50 % off reads `Athugaðu hvort þú breyttir mL í L` without `Ekki rétt.`
       before it.
-- [ ] **Stig 3, the lines of PR #PR2NUM:** the buttons for the second and the third hint, `Sýna
+- [ ] **Stig 3, the lines of PR 298:** the buttons for the second and the third hint, `Sýna
 útreikninginn (svarið telst þá ekki með)` (as Siggi read it on 2026-12-24) and `Sýna svarið
 (svarið telst þá ekki með)`, which are the shared button's words in every game; and, for an
       answer 20 to 50 % off on a problem that states no mL, `Talsvert frá. Athugaðu einingarnar og
@@ -2727,7 +2729,7 @@ _Rulings_
       fourth, found when the Year 1 levels were held to the rule. The second hint prints the
       calculation with the numbers in and the third the answer, and both used to count. The first
       hint stays free.
-      **The button warns first since PR #PR2NUM** (Siggi, decision card, 2026-12-24: "A hint warns
+      **The button warns first since PR 298** (Siggi, decision card, 2026-12-24: "A hint warns
       before it costs the count"). The first hint's button reads `Vísbending`; the next two say
       what opens and that the answer will not count, on the shared `HintButton costs`, the same
       words as in Lewis-formúlur and Gaslögmál. Once a costly hint is open the item is uncounted
@@ -2736,11 +2738,11 @@ _Rulings_
       the answer and the worked solution come with a right answer or a second wrong one.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [x] **Stig 3's slip for an answer 20 to 50 % off asked about mL and L on problems that have no mL
-      in them.** Siggi, decision card, 2026-12-24 (PR #PR2NUM): the question shows only where the
+      in them.** Siggi, decision card, 2026-12-24 (PR 298): the question shows only where the
       problem states a volume in mL (dilution, mixing, mass from molarity, molarity from mass).
       On the other four kinds the fallback is a general line, listed under wording. Each problem's
       own slips (`wrongRoutes`) are still named first.
-- [ ] **The mL and L question still stands on dilution and mixing problems** (PR #PR2NUM), which
+- [ ] **The mL and L question still stands on dilution and mixing problems** (PR 298), which
       state mL as the ruling's words have it, though no conversion is needed in them: the mL
       cancel. A missed mL to L step also puts an answer off by a factor of 1000, never by 20 to
       50 %, on any problem. Say if the general line should stand on every problem instead.
@@ -2758,9 +2760,9 @@ _Hand checks_
 - [ ] On a school laptop (1366 by 768): the four levels with nothing scrolled before the answer is
       known. Under a tall picture in Stig 2 the page moves by up to 61 px to show the verdict; the
       key idea, the summary and Stig 3's worked solution are read by scrolling. **Nærmynd fits
-      there too since PR #PR2NUM** (below): each of its four scenes whole in the window, with
+      there too since PR 298** (below): each of its four scenes whole in the window, with
       `Áfram` in one place.
-- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR #PR2NUM), as Útfellingarhvörf's
+- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR 298), as Útfellingarhvörf's
       above and for the same report (`Áfram` 123 px under the fold in scene 1, a jump of 163 px,
       up to 125 px under in scenes 3 and 4, at 1366 by 657). Scenes 1 to 3: the beaker on the left
       with its key, its amounts and the note on the exaggerated pair under it, the title, equation,
@@ -2818,7 +2820,7 @@ aftur.`
 - [ ] **Stig 3, a reverse item:** right, `Þessi leið gefur lokagildið.`; wrong, `Með þeirri leið
 verður talan …, en nemandinn endaði með …` with the number the chosen route gives and the
       number the item states, and then `Rétt svar: …`
-- [ ] **Hittni og nákvæmni, a wrong first try** (PR #PR2NUM), the same line whatever was picked:
+- [ ] **Hittni og nákvæmni, a wrong first try** (PR 298), the same line whatever was picked:
       `Hittni er hversu nálægt mælingarnar eru réttu gildi. Nákvæmni er hversu nálægt þær eru hver
 annarri. Skoðaðu hvort tveggja aftur.` The two definitions are the words of the box above
       the item.
@@ -2856,7 +2858,7 @@ _Rulings_
       uncounted.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [x] **Hittni og nákvæmni's first wrong verdict no longer names the half that was misjudged.**
-      Siggi, decision card, 2026-12-24 (PR #PR2NUM): it says what the two words mean and to look at
+      Siggi, decision card, 2026-12-24 (PR 298): it says what the two words mean and to look at
       both again, the same line whatever was picked (listed under wording). The box had asked:
       The rule of 2026-12-23 lets a first verdict show what is wrong with the student's own answer.
       With four options, naming the half that was misjudged leaves one. Say if it should say less.
