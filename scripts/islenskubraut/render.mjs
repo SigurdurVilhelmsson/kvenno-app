@@ -126,6 +126,22 @@ export interface Category {
   guidingQuestions: GuidingQuestion[];
   builder?: Builder[];
 }
+
+/**
+ * Whether a category's printed A1 sheets (word list, picture cards) carry pictures: once at
+ * least half of the answers on its A1 card have an approved one. With fewer, a picture here and
+ * there reads as an unfinished sheet, so the sheet prints none.
+ */
+export function sheetHasPictures(
+  category: Category,
+  approved: Record<string, unknown> | undefined
+): boolean {
+  const words = new Set(
+    category.guidingQuestions.flatMap((q) => q.answers.find((a) => a.level === 'A1')?.options ?? [])
+  );
+  const pictured = [...words].filter((w) => approved?.[w] !== undefined);
+  return pictured.length > 0 && pictured.length * 2 >= words.size;
+}
 `;
 }
 
@@ -279,8 +295,9 @@ export function getSmidur(categoryId: string, level: Level): SmidurLevel | undef
 }
 
 /**
- * The approved pictograms for the A1 chips, per category and chip, as ARASAAC numbers. The
- * pictures themselves are in `apps/islenskubraut/public/myndir/<id>.png`.
+ * The approved pictograms for the A1 chips, per category and chip, as file names without `.png`:
+ * the ARASAAC number, or the number with the skin and hair the person is drawn with
+ * (`pictureFile` in `myndir.mjs`). The pictures are in `apps/islenskubraut/public/myndir/`.
  */
 export function renderMyndir(pictures, chosen = pictures) {
   return `${WARNING}
@@ -288,14 +305,20 @@ export function renderMyndir(pictures, chosen = pictures) {
 // Source of the pictures: ARASAAC (https://arasaac.org), CC BY-NC-SA 4.0. ${'`CREDIT`'} in
 // scripts/islenskubraut/myndir.mjs is the wording any page showing them must carry.
 
-/** \`myndir[categoryId][chip]\` is the ARASAAC number of an approved picture for that chip. */
-export const myndir: Record<string, Record<string, number>> = ${literal(pictures)};
+/**
+ * A picture's file in \`public/myndir/\`, without \`.png\`: its ARASAAC number, or the number with
+ * the skin and hair it is drawn with.
+ */
+export type MyndSkra = number | string;
+
+/** \`myndir[categoryId][chip]\` is the file of an approved picture for that chip. */
+export const myndir: Record<string, Record<string, MyndSkra>> = ${literal(pictures)};
 
 /**
  * Every chosen picture with its file, approved or not, shown while the drafts are live
  * (\`DROG_BIRT\` in \`src/birting.ts\`).
  */
-export const myndirDrog: Record<string, Record<string, number>> = ${literal(chosen)};
+export const myndirDrog: Record<string, Record<string, MyndSkra>> = ${literal(chosen)};
 
 export const ARASAAC_CREDIT = ${JSON.stringify(CREDIT)};
 `;
@@ -477,7 +500,8 @@ export const egget: Record<string, { confirmed: boolean }> = ${literal(flags)};
 
 /**
  * The students' own languages beside the chips. Drafts are included, marked \`approved: false\`, so
- * the card page shows them under \`?drog\`; it offers only approved languages otherwise.
+ * the card page shows them under \`?drog\` and while the drafts are live, each under its
+ * \`machineNote\`; it offers only approved languages otherwise.
  */
 export function renderGlossur(glossur) {
   return `${WARNING}
@@ -489,9 +513,14 @@ export interface Glossur {
   /** The language's name in itself: \`Polski\`. */
   name: string;
   dir: 'ltr' | 'rtl';
-  /** A speaker has read every word; until then only \`?drog\` shows it. */
+  /** A speaker has read every word; until then it shows under \`?drog\` or while drafts are live. */
   approved: boolean;
   approvedBy: string | null;
+  /**
+   * The language's own words for "machine translation, not yet checked". The card page shows it
+   * under the picker while the language is not approved.
+   */
+  machineNote: string | null;
   /** An address with \`{word}\` where the Icelandic word goes. */
   dictionary: string | null;
   /** \`words[categoryId][chip]\`: the gloss of a chip on that card. */
@@ -520,7 +549,7 @@ export function renderHlustun(clips) {
 
 import type { Level } from './types';
 
-/** Where a text is on the cards; \`level\` is null on the vocabulary page, the same at every level. */
+/** Where a text is on the cards; \`level\` is null on the vocabulary page: see \`startsAt\`. */
 export interface HlustunPlace {
   category: string;
   level: Level | null;

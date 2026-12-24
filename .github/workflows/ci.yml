@@ -50,6 +50,13 @@ jobs:
       - name: Check generated Íslenskubraut data
         run: pnpm islenskubraut:build --check
 
+      # Added 2026-12-24 (Siggi's ruling, docs/REVIEW-QUEUE.md C7 and C57). It runs offline, from
+      # the answers saved in content/islenskubraut/bin/. A word not yet looked up fails it: run
+      # `pnpm islenskubraut:bin --fetch` and commit the result, or accept the word with a reason
+      # in bin/ekki-i-bin.yaml.
+      - name: Check Íslenskubraut words against BÍN
+        run: pnpm islenskubraut:bin
+
       - name: Type check
         run: pnpm type-check
 

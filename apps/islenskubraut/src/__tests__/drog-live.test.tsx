@@ -1,18 +1,20 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DROG_BIRT } from '../birting';
 import { Hlusta } from '../components/Hlusta';
 import { categories } from '../data';
+import { glossur } from '../data/glossur';
 import { Home } from '../pages/Home';
 import { SmidurPage } from '../pages/SmidurPage';
 import { SpjaldPage } from '../pages/SpjaldPage';
 
-// While the site is not in use, the drafts are live (Siggi, 2026-11-12): shown to everyone, with
-// nothing on the page saying they are drafts unless `?drog` asks. What is approved is still in
-// the YAML and on the review page. The other tests turn the switch off to hold the gated site.
+// The drafts are live (Siggi, 2026-11-12, and for the site's first term, 2026-12-24): shown to
+// everyone, with nothing on the page saying they are drafts unless `?drog` asks. What is approved
+// is still in the YAML and on the review page. The other tests turn the switch off to hold the
+// gated site.
 vi.mock('../data/giskaleikur', () => ({ giskaleikur: { matur: { confirmed: false } } }));
 vi.mock('../data/texti', () => ({ texti: { matur: { confirmed: false } } }));
 vi.mock('../data/egget', () => ({ egget: { matur: { confirmed: false } } }));
@@ -72,6 +74,39 @@ describe('drafts live', () => {
     expect(screen.getByRole('link', { name: 'Setningasmiður' })).toBeTruthy();
     expect(screen.queryByText(/Drög/)).toBeNull();
     expect(screen.queryByText(/\(drög\)/)).toBeNull();
+  });
+
+  // The students' own languages (Siggi, 2026-12-24): machine-drafted glosses show at once, each
+  // language under a note in its own words until a speaker has read it. The real files.
+  it('offers the students’ languages unmarked, each unread one under its own note', () => {
+    window.localStorage.clear();
+    at('/spjald/dyr');
+    const picker = screen.getByRole('combobox', { name: 'Á þínu máli' });
+    const offered = within(picker)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    for (const name of [
+      'العربية',
+      'Español',
+      'Polski',
+      'Русский',
+      'Українська',
+      'اردو',
+      'Tiếng Việt',
+    ]) {
+      expect(offered, name).toContain(name);
+    }
+    for (const g of glossur.filter((l) => !l.approved)) {
+      fireEvent.change(picker, { target: { value: g.code } });
+      const note = screen.getByText(g.machineNote!);
+      expect(note.getAttribute('lang'), g.code).toBe(g.code);
+      expect(note.getAttribute('dir'), g.code).toBe(g.dir);
+      expect(screen.getByText(/Vélþýðing sem enginn hefur lesið yfir/)).toBeTruthy();
+    }
+    fireEvent.change(picker, { target: { value: 'ar' } });
+    fireEvent.click(screen.getByRole('tab', { name: /Spurningaspjald/ }));
+    expect(screen.getByText('حيوان أليف').getAttribute('dir')).toBe('rtl');
+    window.localStorage.clear();
   });
 
   it('marks drafts under ?drog, for a reviewer', () => {

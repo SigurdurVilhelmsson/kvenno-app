@@ -760,7 +760,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 checkRef={checkRef}
                 secondary={
                   moreHints ? (
-                    <HintButton onClick={() => setHintTier(hintTier === 0 ? 1 : 2)} />
+                    <HintButton
+                      // The angle step's second hint states the angle, so its button says
+                      // the answer will not count, before it opens (Siggi, 2026-12-24).
+                      costs={hintTier === 1 ? 'answer' : undefined}
+                      onClick={() => setHintTier(hintTier === 0 ? 1 : 2)}
+                    />
                   ) : undefined
                 }
               />

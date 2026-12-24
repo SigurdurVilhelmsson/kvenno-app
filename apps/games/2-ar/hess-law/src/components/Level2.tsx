@@ -227,6 +227,12 @@ interface Level2Props {
    */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
+  /**
+   * One puzzle alone, by its number in the level, the Ítarefni puzzles last (`PUZZLE_ORDER`;
+   * 1 is the first): the level opened by an address for a teacher who wants that puzzle on
+   * the board (Siggi, 2026-12-24). Nothing is counted or reported, and the visit ends `Lokið`.
+   */
+  only?: number;
 }
 
 const PAGE =
@@ -241,6 +247,9 @@ const GREY =
  */
 const TAUGHT_PUZZLES = PUZZLES.filter((p) => !p.extra);
 const EXTRA_PUZZLES = PUZZLES.filter((p) => p.extra);
+/** The order an address numbers the puzzles in: the level's own, the Ítarefni ones last. */
+export const PUZZLE_ORDER = [...TAUGHT_PUZZLES, ...EXTRA_PUZZLES];
+const NO_PUZZLES: Puzzle[] = [];
 
 const freshCards = (puzzle: Puzzle): Equation[] =>
   puzzle.availableEquations.map((eq) => ({ ...eq }));
@@ -256,13 +265,20 @@ const freshCards = (puzzle: Puzzle): Equation[] =>
  * The count is over the taught puzzles. The Ítarefni puzzles are opened from the result,
  * each with the mark at its heading, and lead back to the same result uncounted.
  */
-export function Level2({ onComplete, onBack }: Level2Props) {
-  const parts = useRunWithExtras(TAUGHT_PUZZLES.length, EXTRA_PUZZLES.length);
+export function Level2({ onComplete, onBack, only }: Level2Props) {
+  const visit = only !== undefined;
+  // The puzzles of this run: the level's, or the one puzzle an address asked for.
+  const taught = useMemo(
+    () => (only === undefined ? TAUGHT_PUZZLES : [PUZZLE_ORDER[only - 1]]),
+    [only]
+  );
+  const extras = visit ? NO_PUZZLES : EXTRA_PUZZLES;
+  const parts = useRunWithExtras(taught.length, extras.length);
   const { run, showResult, correctCount, total } = parts;
-  const puzzles = parts.inExtras ? EXTRA_PUZZLES : TAUGHT_PUZZLES;
+  const puzzles = parts.inExtras ? extras : taught;
   const { index } = run;
   const solved = run.answered;
-  const [equations, setEquations] = useState<Equation[]>(() => freshCards(TAUGHT_PUZZLES[0]));
+  const [equations, setEquations] = useState<Equation[]>(() => freshCards(taught[0]));
   const [selectedEquations, setSelectedEquations] = useState<string[]>([]);
   // A wrong check of the cards as they stand. Changing a card withdraws it.
   const [missed, setMissed] = useState(false);
@@ -336,7 +352,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // only under a verdict: a sum that follows the cards tells the student the target is
   // reached before they have checked, as the target line on the energy drawing once did
   // (decisions item 76). That line waits for a solved puzzle in every puzzle.
-  const liveSum = !parts.inExtras && index < LIVE_SUM_PUZZLES;
+  // Which puzzles those are goes by the puzzle's place in the level, not by the run's count:
+  // a puzzle opened alone by its address shows its sum as it does in the level.
+  const place = TAUGHT_PUZZLES.indexOf(puzzle);
+  const liveSum = place >= 0 && place < LIVE_SUM_PUZZLES;
   const summed = useMemo(
     () => sumEquations(chosen, puzzle.targetEquation),
     [chosen, puzzle.targetEquation]
@@ -366,11 +385,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     run.next();
   };
   const handleAgain = () => {
-    startPuzzle(TAUGHT_PUZZLES[0]);
+    startPuzzle(taught[0]);
     parts.restart();
   };
   const handleExtras = () => {
-    startPuzzle(EXTRA_PUZZLES[0]);
+    startPuzzle(extras[0]);
     parts.openExtras();
   };
 
@@ -439,9 +458,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const taughtDone = showResult || parts.inExtras;
   const report = useRef(onComplete);
   report.current = onComplete;
+  // A puzzle opened alone by its address is not the level's run: it reports nothing.
   useEffect(() => {
-    if (taughtDone) report.current(correctCount, total);
-  }, [taughtDone, correctCount, total]);
+    if (taughtDone && !visit) report.current(correctCount, total);
+  }, [taughtDone, visit, correctCount, total]);
 
   // Calculate energy pathway steps for the diagram
   const energySteps = useMemo(
@@ -462,8 +482,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         <div className="w-full">
           <ResultScreen
             title={LEVEL2_TITLE}
-            correct={correctCount}
-            total={total}
+            correct={visit ? undefined : correctCount}
+            total={visit ? undefined : total}
             onMenu={onBack}
             onAgain={handleAgain}
             onExtras={parts.extraCount > 0 ? handleExtras : undefined}
@@ -498,7 +518,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         {puzzle.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
       </h2>
       <p className="text-warm-700">{puzzle.description}</p>
-      {!parts.inExtras && index === LIVE_SUM_PUZZLES && (
+      {place === LIVE_SUM_PUZZLES && (
         <p data-sum-now-waits className="mt-2 text-sm text-warm-700 phone:mt-1">
           {SUM_NOW_WAITS}
         </p>
@@ -780,13 +800,17 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     </>
   );
 
+  // The bar shows the puzzle's place among the level's puzzles, or among the Ítarefni ones,
+  // which is also what a puzzle opened alone shows.
+  const placed = puzzle.extra ? EXTRA_PUZZLES : TAUGHT_PUZZLES;
+
   return (
     <div className={PAGE}>
       <div className="max-w-4xl mx-auto lg:max-w-6xl">
         <SectionBar
           title={LEVEL2_TITLE}
           onBack={onBack}
-          position={{ current: index + 1, total: run.total }}
+          position={{ current: placed.indexOf(puzzle) + 1, total: placed.length }}
         />
 
         <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3">

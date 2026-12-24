@@ -183,7 +183,9 @@ Every level showed `{score} stig`, Stig 1 paid 15 × a hint multiplier, and the 
 levels into a total. Now a level counts right answers, a hint changes nothing, and Stig 2 counts
 its three graded steps. The one exception is Stig 2's second angle hint, `horn nálægt …`, which
 states the answer: a right angle after it is not counted and the verdict says
-`Tengihornið er …. Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.`
+`Tengihornið er …. Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.` Since
+2026-12-24 that hint's button says so before it opens (Siggi, decision card "Make all eleven"):
+`Sýna svarið` with `(svarið telst þá ekki með)` under it, the shared `HintButton` with `costs`.
 (`docs/REVIEW-QUEUE.md` C3, 2026-10-23). `__tests__/level-results.test.tsx` holds all of it, and
 that the menu keeps a level's best run. The game once had a completion screen, which followed
 Stig 3 alone and congratulated a student who had played only that; it is gone.

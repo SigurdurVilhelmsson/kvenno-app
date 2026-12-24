@@ -154,9 +154,17 @@ function start(
   return { container, ui, onComplete, onBack, unmount };
 }
 
+/**
+ * The item's hint button, where it is still there: `Vísbending`, or the words of a hint
+ * that keeps the answer from counting (`HintButton costs`).
+ */
+export const hintButton = ({ ui, container }: Section): HTMLElement | null =>
+  container.querySelector<HTMLElement>('button[data-hint-costs]') ??
+  ui.queryByRole('button', { name: 'Vísbending' });
+
 /** Opens the item's hint, where the hint button is still there. */
-export const openHint = ({ ui }: Section) => {
-  const hint = ui.queryByRole('button', { name: 'Vísbending' });
+export const openHint = (section: Section) => {
+  const hint = hintButton(section);
   if (hint) fireEvent.click(hint);
 };
 

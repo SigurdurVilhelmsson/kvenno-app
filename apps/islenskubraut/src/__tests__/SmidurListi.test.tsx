@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { categories } from '../data';
 import { SmidurListi } from '../pages/SmidurListi';
@@ -15,6 +15,17 @@ expect.extend(toHaveNoViolations);
 vi.mock('@kvenno/shared/components', () => ({
   Container: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
+
+// The page says whether students see the drafts, which the switch decides.
+const birting = vi.hoisted(() => ({ on: true }));
+vi.mock('../birting', () => ({
+  get DROG_BIRT() {
+    return birting.on;
+  },
+}));
+afterEach(() => {
+  birting.on = true;
+});
 
 const withBuilder = categories.filter((c) => c.builder?.some((b) => b.level === 'A1'));
 
@@ -38,6 +49,32 @@ describe('the list of sentence builders', () => {
       expect(items[i].textContent).toContain(confirmed ? 'staðfest' : 'drög');
     });
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  // While the drafts are live every builder is on its card, so the page must not say a draft is
+  // held back (it did, from November until the first round of review, REVIEW-QUEUE C57).
+  it('says what students see, with the drafts live and with them held back', () => {
+    const page = () =>
+      render(
+        <MemoryRouter>
+          <SmidurListi />
+        </MemoryRouter>
+      );
+    const live = page();
+    expect(live.container.textContent).toContain(
+      'Á meðan yfirferðin stendur yfir sjá nemendur alla setningasmiðina á spjöldunum, drögin líka.'
+    );
+    expect(live.container.textContent).not.toContain('ekki birt nemendum');
+    expect(live.container.textContent).not.toContain('aðeins þegar kennari');
+    live.unmount();
+
+    birting.on = false;
+    const held = page();
+    expect(held.container.textContent).toContain(
+      'Nemendur sjá setningasmið á spjaldinu aðeins þegar kennari hefur farið yfir setningarnar og staðfest þær.'
+    );
+    expect(held.container.textContent).toContain('drög, ekki birt nemendum');
+    expect(held.container.textContent).not.toContain('Á meðan yfirferðin stendur yfir');
   });
 
   // The list shows drafts a teacher has not checked, so no page a student can reach may link

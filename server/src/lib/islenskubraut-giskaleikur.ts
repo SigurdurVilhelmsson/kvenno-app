@@ -37,7 +37,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur', 'rófa'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -74,7 +74,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur', 'rófa'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -107,7 +107,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur'],
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
@@ -198,7 +198,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['hreistur', 'hali'],
+              chips: ['hreistur'],
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
@@ -256,7 +256,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali'],
+              chips: ['feldur', 'rófa'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -280,6 +280,126 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
           ],
         },
+        {
+          name: 'ljón',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['feldur', 'hali'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['mjúkt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvað gerir það?',
+              chips: ['hleypur'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á kvöldin'],
+            },
+          ],
+        },
+        {
+          name: 'fíll',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['hali'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn'],
+            },
+          ],
+        },
+        {
+          name: 'úlfaldi',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['húsdýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['feldur', 'hali'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['mjúkt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvað gerir það?',
+              chips: ['hleypur'],
+            },
+            {
+              question: 'Hver hugsar um það?',
+              chips: ['fullorðnir'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn'],
+            },
+          ],
+        },
+        {
+          name: 'slanga',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['hreistur'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['lágt'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn', 'á sumrin'],
+            },
+          ],
+        },
       ],
       A2: [
         {
@@ -291,7 +411,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -328,7 +448,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -361,7 +481,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'tagl', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -398,7 +518,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'fjórir fætur'],
+              chips: ['feldur', 'dindill', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -464,7 +584,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['hreistur', 'hali'],
+              chips: ['hreistur', 'sporður'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -530,7 +650,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -554,6 +674,134 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
           ],
         },
+        {
+          name: 'ljón',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr', 'spendýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['feldur', 'hali', 'fjórir fætur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['mjúkt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt', 'öskrar'],
+            },
+            {
+              question: 'Hvað gerir það?',
+              chips: ['hleypur'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum', 'í náttúrunni'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á kvöldin'],
+            },
+          ],
+        },
+        {
+          name: 'fíll',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr', 'spendýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['hali', 'fjórir fætur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['gróft', 'þurrt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum', 'í náttúrunni'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn'],
+            },
+          ],
+        },
+        {
+          name: 'úlfaldi',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['húsdýr', 'spendýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['feldur', 'hali', 'fjórir fætur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['mjúkt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvað gerir það?',
+              chips: ['hleypur'],
+            },
+            {
+              question: 'Hver hugsar um það?',
+              chips: ['fullorðnir', 'bændur'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn'],
+            },
+          ],
+        },
+        {
+          name: 'slanga',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['hreistur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['slétt', 'þurrt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['lágt'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum', 'í náttúrunni'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn', 'á sumrin'],
+            },
+          ],
+        },
       ],
       B1: [
         {
@@ -565,7 +813,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -602,7 +850,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -635,7 +883,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'tagl', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -672,7 +920,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'fjórir fætur'],
+              chips: ['feldur', 'dindill', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -738,7 +986,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['hreistur', 'hali'],
+              chips: ['hreistur', 'sporður'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -804,7 +1052,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvernig lítur það út?',
-              chips: ['feldur', 'hali', 'fjórir fætur'],
+              chips: ['feldur', 'rófa', 'fjórir fætur'],
             },
             {
               question: 'Hvernig er það viðkomu?',
@@ -825,6 +1073,134 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             {
               question: 'Hvenær sést það?',
               chips: ['á kvöldin', 'sjaldan'],
+            },
+          ],
+        },
+        {
+          name: 'ljón',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr', 'spendýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['feldur', 'hali', 'fjórir fætur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['mjúkt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt', 'öskrar'],
+            },
+            {
+              question: 'Hvað gerir það?',
+              chips: ['hleypur'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum', 'í náttúrunni'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á kvöldin'],
+            },
+          ],
+        },
+        {
+          name: 'fíll',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr', 'spendýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['hali', 'fjórir fætur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['gróft', 'þurrt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum', 'í náttúrunni'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn'],
+            },
+          ],
+        },
+        {
+          name: 'úlfaldi',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['húsdýr', 'spendýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['feldur', 'hali', 'fjórir fætur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['mjúkt', 'loðið'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['hátt'],
+            },
+            {
+              question: 'Hvað gerir það?',
+              chips: ['hleypur'],
+            },
+            {
+              question: 'Hver hugsar um það?',
+              chips: ['fullorðnir', 'bændur'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn'],
+            },
+          ],
+        },
+        {
+          name: 'slanga',
+          answers: [
+            {
+              question: 'Hvers konar dýr er þetta?',
+              chips: ['villt dýr', 'skriðdýr'],
+            },
+            {
+              question: 'Hvernig lítur það út?',
+              chips: ['hreistur'],
+            },
+            {
+              question: 'Hvernig er það viðkomu?',
+              chips: ['slétt', 'þurrt'],
+            },
+            {
+              question: 'Hvaða hljóð gefur það frá sér?',
+              chips: ['lágt', 'hvæsir'],
+            },
+            {
+              question: 'Hvar er hægt að finna það?',
+              chips: ['úti', 'í dýragarðinum', 'í náttúrunni', 'í skóginum'],
+            },
+            {
+              question: 'Hvenær sést það?',
+              chips: ['á daginn', 'á sumrin'],
             },
           ],
         },
@@ -2385,7 +2761,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að nota/finna þetta?',
-              chips: ['á lestarbraut'],
+              chips: ['á lestarstöðinni'],
             },
             {
               question: 'Hvenær er þetta notað?',

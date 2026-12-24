@@ -7,6 +7,15 @@ import { parse } from 'yaml';
 import { questionKey, readGlossur } from '../glossur.mjs';
 import { loadCategories } from '../load.mjs';
 
+interface Category {
+  id: string;
+  guidingQuestions: {
+    label?: string;
+    context?: { kind: string };
+    answers: { level: string; options: string[] }[];
+  }[];
+}
+
 // Two cards that share a chip meaning different things, as `hátt` does on Dýr and Staðir.
 const q = (a1: string[], a2: string[] = []) => ({
   question: 'x',
@@ -21,6 +30,7 @@ const cards = [
 ];
 const lang = (over: Record<string, unknown> = {}) => ({
   name: 'Polski',
+  machineNote: 'Tłumaczenie maszynowe',
   words: { hátt: 'głośno', feldur: 'futro', hús: 'dom' },
   categories: { stadir: { hátt: 'wysokie' } },
   ...over,
@@ -43,6 +53,26 @@ describe('a language file', () => {
     expect(() =>
       read({ approved: true, approvedBy: 'Anna', words: { hátt: 'głośno', hús: 'dom' } })
     ).toThrow(/no gloss for dyr: feldur/);
+  });
+
+  // Siggi's ruling of 2026-12-24: machine-drafted glosses show while the drafts are live, each
+  // language marked in its own words until a speaker has read it.
+  it('carries its own words for "machine translation" until a speaker approves it', () => {
+    expect(read().machineNote).toBe('Tłumaczenie maszynowe');
+    expect(() => read({ machineNote: undefined })).toThrow(/need machineNote/);
+    expect(() => read({ machineNote: ' ' })).toThrow(/machineNote must be text/);
+    // A speaker's approval stands in for it, and a dictionary alone was never a machine's work.
+    expect(read({ machineNote: undefined, approved: true, approvedBy: 'Anna' }).machineNote).toBe(
+      null
+    );
+    expect(
+      read({
+        machineNote: undefined,
+        words: {},
+        categories: {},
+        dictionary: 'https://polska.arnastofnun.is/pl/leit/{word}',
+      }).machineNote
+    ).toBe(null);
   });
 
   it('may be a dictionary alone, which covers every word without glosses', () => {
@@ -69,7 +99,12 @@ describe('a language file', () => {
     };
     const own = (questions: unknown) =>
       readGlossur(
-        { name: 'Polski', words: { sterkt: 'mocne', heima: 'w domu' }, questions },
+        {
+          name: 'Polski',
+          machineNote: 'Tłumaczenie maszynowe',
+          words: { sterkt: 'mocne', heima: 'w domu' },
+          questions,
+        },
         'pl',
         [matur]
       );
@@ -119,6 +154,47 @@ describe('the real files', () => {
       );
       if (g.approved) expect(g.approvedBy, f).toBeTruthy();
     }
+  });
+
+  // The students' own languages (Siggi, 2026-12-24): Arabic, Spanish, Urdu, Ukrainian, Russian and
+  // Vietnamese, machine-drafted at A1 and shown under each one's note until a speaker has read it.
+  const a1Places = categories.flatMap((c: Category) =>
+    c.guidingQuestions.flatMap((question) =>
+      (question.answers.find((a) => a.level === 'A1')?.options ?? []).map((chip) => ({
+        id: c.id,
+        key: questionKey(question),
+        chip,
+      }))
+    )
+  );
+  it.each(['ar', 'es', 'ru', 'uk', 'ur', 'vi'])('gloss every A1 chip in %s', (code) => {
+    const g = readGlossur(
+      parse(readFileSync(resolve(dir, `${code}.yaml`), 'utf8')),
+      code,
+      categories
+    );
+    const missing = a1Places
+      .filter(({ id, key, chip }) => !(g.questions[id]?.[key]?.[chip] ?? g.words[id][chip]))
+      .map(({ id, chip }) => `${id}: ${chip}`);
+    expect(missing).toEqual([]);
+    expect(g.dir).toBe(code === 'ar' || code === 'ur' ? 'rtl' : 'ltr');
+    // hátt is loud on Dýr and tall on Staðir, and tall under Útlit on Farartæki.
+    expect(g.words.stadir['hátt']).not.toBe(g.words.dyr['hátt']);
+    expect(g.questions.farartaeki['Útlit']['hátt']).toBe(g.words.stadir['hátt']);
+  });
+
+  it('mark every unread language as a machine’s work, in a note of its own', () => {
+    const notes = files.map((f) => {
+      const g = readGlossur(
+        parse(readFileSync(resolve(dir, f), 'utf8')),
+        f.slice(0, -5),
+        categories
+      );
+      expect(g.approved || g.machineNote, f).toBeTruthy();
+      return g.machineNote;
+    });
+    // Each in its own language: no two files share a note.
+    expect(new Set(notes).size).toBe(notes.length);
   });
 
   it('gloss every A1 chip in Polish, ready for a speaker to check', () => {

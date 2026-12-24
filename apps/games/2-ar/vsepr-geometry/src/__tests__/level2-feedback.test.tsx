@@ -6,6 +6,7 @@ import {
   advanceTo,
   answerAngle,
   answerCount,
+  COSTLY_HINT,
   hint,
   isRight,
   next,
@@ -189,9 +190,16 @@ describe('the angle and explanation steps', () => {
     expect(hintText(container)).toContain('Hvernig breyta stöku pörin þeim?');
     expect(hintText(container)).not.toMatch(/\d/);
 
+    // The second states the angle, so its button says the answer will then not count,
+    // before it is pressed (Siggi, 2026-12-24).
+    expect(ui.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(ui.getByRole('button', { name: COSTLY_HINT }).getAttribute('data-hint-costs')).toBe(
+      'answer'
+    );
     hint(ui);
     expect(hintText(container)).toContain('horn nálægt 107°');
     expect(ui.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(ui.queryByRole('button', { name: COSTLY_HINT })).toBeNull();
 
     answerAngle(ui, container, m.angle);
     expect(isRight(container)).toBe(true);

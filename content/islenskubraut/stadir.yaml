@@ -11,16 +11,20 @@ subCategories:
       - íbúð
       - skóli
       - sjúkrahús
+      - heilsugæsla
       - búð/verslun
       - veitingastaður
       - safn
       - kirkja
+      - moska
       - sundlaug
       - leikvöllur
     startsAt:
       sjúkrahús: A2
+      heilsugæsla: A2
       safn: A2
       kirkja: A2
+      moska: A2
   - id: s2
     name: Staðsetning
     options:
@@ -94,10 +98,12 @@ guidingQuestions:
         - íbúð
         - skóli
         - sjúkrahús
+        - heilsugæsla
         - búð/verslun
         - veitingastaður
         - safn
         - kirkja
+        - moska
         - sundlaug
         - leikvöllur
       B1:
@@ -105,10 +111,12 @@ guidingQuestions:
         - íbúð
         - skóli
         - sjúkrahús
+        - heilsugæsla
         - búð/verslun
         - veitingastaður
         - safn
         - kirkja
+        - moska
         - sundlaug
         - leikvöllur
         - bókasafn

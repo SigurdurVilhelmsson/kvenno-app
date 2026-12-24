@@ -1,7 +1,10 @@
 /**
  * "Á þínu máli": a student's own language beside the card's words (docs/research/
  * islenskubraut-additions/, item 8). The research's best-evidenced item, and the one where a wrong
- * word does the most harm, so **only a language a named speaker has approved reaches students**.
+ * word does the most harm, so **only a language a named speaker has approved reaches students**
+ * once the drafts are no longer live. While they are (`DROG_BIRT`, Siggi's ruling of 2026-12-24),
+ * a machine-drafted language shows too, **under a note in its own words that a machine wrote it
+ * and nobody has read it** (`machineNote`), which a file with glosses must carry until approved.
  *
  * `content/islenskubraut/glossur/<code>.yaml` is one language: its glosses, shared across cards
  * with per-card overrides for a chip that means something else there (`hátt` is loud on Dýr and
@@ -44,9 +47,9 @@ function checkGloss(value, where) {
 
 /**
  * One language's file, checked against the cards. Returns the language with its glosses resolved
- * per category: `{ code, name, dir, approved, approvedBy, dictionary, words: { [categoryId]:
- * { [chip]: gloss } }, questions: { [categoryId]: { [question]: { [chip]: gloss } } } }`. A
- * question's own gloss is read before the card's, and the card's before the shared one.
+ * per category: `{ code, name, dir, approved, approvedBy, machineNote, dictionary, words:
+ * { [categoryId]: { [chip]: gloss } }, questions: { [categoryId]: { [question]: { [chip]: gloss } } } }`.
+ * A question's own gloss is read before the card's, and the card's before the shared one.
  */
 export function readGlossur(raw, code, categories) {
   const where = `${code}.yaml`;
@@ -56,6 +59,7 @@ export function readGlossur(raw, code, categories) {
     dir = 'ltr',
     approved = false,
     approvedBy = null,
+    machineNote = null,
     dictionary = null,
     words = {},
     categories: overrides = {},
@@ -73,6 +77,7 @@ export function readGlossur(raw, code, categories) {
       `${where}: an approved language names who approved it (approvedBy)`
     );
   }
+  if (machineNote !== null) checkGloss(machineNote, `${where}: machineNote`);
   if (dictionary !== null) {
     assert(
       typeof dictionary === 'string' &&
@@ -135,6 +140,12 @@ export function readGlossur(raw, code, categories) {
       Object.keys(byQuestion ?? {}).length >
     0;
   assert(glossed || dictionary, `${where} has neither glosses nor a dictionary`);
+  // Nobody here reads most of these languages, so an unread draft says so itself, to the student,
+  // in the language. A speaker who writes a file approves it and needs no note.
+  assert(
+    approved || !glossed || machineNote !== null,
+    `${where}: glosses no speaker has approved need machineNote, the language's own words for "machine translation, not yet checked"`
+  );
   if (approved && glossed) {
     const missing = categories.flatMap((c) =>
       [...a1Chips(c)].filter((chip) => !(chip in resolved[c.id])).map((chip) => `${c.id}: ${chip}`)
@@ -142,5 +153,15 @@ export function readGlossur(raw, code, categories) {
     assert(missing.length === 0, `${where} is approved but has no gloss for ${missing.join(', ')}`);
   }
 
-  return { code, name, dir, approved, approvedBy, dictionary, words: resolved, questions };
+  return {
+    code,
+    name,
+    dir,
+    approved,
+    approvedBy,
+    machineNote,
+    dictionary,
+    words: resolved,
+    questions,
+  };
 }

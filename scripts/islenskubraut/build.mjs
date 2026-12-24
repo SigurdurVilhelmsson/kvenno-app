@@ -29,7 +29,7 @@ import {
   shallowNote,
   skipWarning,
 } from './mat.mjs';
-import { allEntries, approvedPictures, checkCoverage, readMyndir } from './myndir.mjs';
+import { allEntries, approvedPictures, checkCoverage, pictureFile, readMyndir } from './myndir.mjs';
 import {
   prettify,
   renderEggetApp,
@@ -63,6 +63,9 @@ const SERVER_TYPES = resolve(ROOT, 'server/src/types/islenskubraut.ts');
 const SPA_SMIDUR = resolve(ROOT, 'apps/islenskubraut/src/data/smidur.ts');
 const BIN_DIR = resolve(ROOT, 'content/islenskubraut/bin');
 const SPA_MYNDIR = resolve(ROOT, 'apps/islenskubraut/src/data/myndir.ts');
+// The same module for the server, which prints the approved pictures on the A1 cards and must not
+// import the app.
+const SERVER_MYNDIR = resolve(ROOT, 'server/src/lib/islenskubraut-myndir.ts');
 const MYNDIR_FILE = resolve(ROOT, 'content/islenskubraut/myndir/myndir.yaml');
 const PICTURE_DIR = resolve(ROOT, 'apps/islenskubraut/public/myndir');
 const TENGLAR_FILE = resolve(ROOT, 'content/islenskubraut/tenglar/tenglar.yaml');
@@ -109,14 +112,14 @@ const smidur = categories
 const myndir = readMyndir(parse(readFileSync(MYNDIR_FILE, 'utf8')));
 const coverage = checkCoverage(myndir, categories);
 const noFile = allEntries(myndir).filter(
-  (e) => e.approved && !existsSync(resolve(PICTURE_DIR, `${e.id}.png`))
+  (e) => e.approved && !existsSync(resolve(PICTURE_DIR, `${pictureFile(e)}.png`))
 );
 if (coverage.missing.length || coverage.stale.length || noFile.length) {
   throw new Error(
     'content/islenskubraut/myndir/myndir.yaml does not match the cards. ' +
       `No entry: ${coverage.missing.join('; ') || '-'}. ` +
       `No chip: ${coverage.stale.join('; ') || '-'}. ` +
-      `Approved with no file: ${noFile.map((e) => `${e.word} ${e.id}`).join('; ') || '-'}. ` +
+      `Approved with no file: ${noFile.map((e) => `${e.word} ${pictureFile(e)}`).join('; ') || '-'}. ` +
       'Run: pnpm islenskubraut:myndir'
   );
 }
@@ -286,6 +289,10 @@ if (drift.length > 0) {
   process.exit(1);
 }
 const review = clipsForReview(voiced, hljod, hasClip, heard, version);
+const myndirModule = renderMyndir(
+  approvedPictures(myndir, categories),
+  approvedPictures(myndir, categories, (file) => existsSync(resolve(PICTURE_DIR, `${file}.png`)))
+);
 
 const outputs = [
   ...categories.map((c) => [resolve(SPA_DIR, `${c.id}.ts`), renderSpaCategory(c)]),
@@ -294,13 +301,8 @@ const outputs = [
   [SPA_TYPES, renderTypes()],
   [SERVER_TYPES, renderTypes()],
   [SPA_SMIDUR, renderSmidur(smidur)],
-  [
-    SPA_MYNDIR,
-    renderMyndir(
-      approvedPictures(myndir, categories),
-      approvedPictures(myndir, categories, (id) => existsSync(resolve(PICTURE_DIR, `${id}.png`)))
-    ),
-  ],
+  [SPA_MYNDIR, myndirModule],
+  [SERVER_MYNDIR, myndirModule],
   [SPA_TENGLAR, renderTenglar(tenglar)],
   [SERVER_GISKA, renderGiskaleikurServer(games)],
   [SPA_GISKA, renderGiskaleikurApp(games)],

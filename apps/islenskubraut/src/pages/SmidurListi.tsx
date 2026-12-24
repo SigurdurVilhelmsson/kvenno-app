@@ -2,13 +2,15 @@ import { Link } from 'react-router-dom';
 
 import { Container } from '@kvenno/shared/components';
 
+import { DROG_BIRT } from '../birting';
 import { categories } from '../data';
 
 /**
  * Every category's sentence builder, confirmed or not, for a teacher reviewing the drafts (C9).
  * Nothing on the site links here: a student reaches a builder only from its card, and the card
- * links it only once a teacher has set `confirmed: true`. Reads the categories' tags, not the
- * sentences, so it stays out of the builder's lazy chunk.
+ * links it only once a teacher has set `confirmed: true`, or while the drafts are live
+ * (`DROG_BIRT`), which the page says. Reads the categories' tags, not the sentences, so it stays
+ * out of the builder's lazy chunk.
  */
 export function SmidurListi() {
   const builders = categories.flatMap((category) => {
@@ -22,8 +24,10 @@ export function SmidurListi() {
         Setningasmiðir
       </h1>
       <p className="max-w-2xl text-warm-600 mb-8">
-        Yfirlit fyrir kennara. Engin síða á vefnum vísar hingað. Nemendur sjá setningasmið á
-        spjaldinu aðeins þegar kennari hefur farið yfir setningarnar og staðfest þær.
+        Yfirlit fyrir kennara. Engin síða á vefnum vísar hingað.{' '}
+        {DROG_BIRT
+          ? 'Á meðan yfirferðin stendur yfir sjá nemendur alla setningasmiðina á spjöldunum, drögin líka.'
+          : 'Nemendur sjá setningasmið á spjaldinu aðeins þegar kennari hefur farið yfir setningarnar og staðfest þær.'}
       </p>
 
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">
@@ -41,11 +45,15 @@ export function SmidurListi() {
             </div>
             <p className="text-sm text-warm-800">
               A1:{' '}
-              {confirmed ? (
-                <span className="font-semibold">staðfest, birt á spjaldinu</span>
-              ) : (
-                <span className="font-semibold">drög, ekki birt nemendum</span>
-              )}
+              <span className="font-semibold">
+                {confirmed
+                  ? DROG_BIRT
+                    ? 'staðfest'
+                    : 'staðfest, birt á spjaldinu'
+                  : DROG_BIRT
+                    ? 'drög'
+                    : 'drög, ekki birt nemendum'}
+              </span>
             </p>
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
               <Link

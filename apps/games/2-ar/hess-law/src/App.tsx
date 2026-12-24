@@ -19,6 +19,7 @@ import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { TVAER_LEIDIR_TITLE, TvaerLeidir } from './components/TvaerLeidir';
 import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
 import { VARMI_TITLE, VarmiScreen } from './components/VarmiScreen';
+import { puzzleFromAddress } from './utils/puzzle-address';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
@@ -109,7 +110,14 @@ const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
 
 function App() {
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  // One puzzle opened by its address, for a teacher who wants it on the board: the level
+  // then runs that puzzle alone and records nothing. Read once, when the game opens. The way
+  // back leads to the menu and ends the visit, so a level opened from the menu is the whole
+  // level.
+  const [visit, setVisit] = useState(() => puzzleFromAddress(window.location.search));
+  const [activeLevel, setActiveLevel] = useState<ActiveLevel>(() =>
+    visit ? `level${visit.level}` : 'menu'
+  );
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'hess-law-progress',
     DEFAULT_PROGRESS
@@ -131,7 +139,10 @@ function App() {
         : null,
   });
 
-  const toMenu = () => setActiveLevel('menu');
+  const toMenu = () => {
+    setVisit(null);
+    setActiveLevel('menu');
+  };
 
   /**
    * A level's result is recorded when its result screen opens; the best run is kept, among
@@ -216,10 +227,22 @@ function App() {
   }
 
   if (activeLevel === 'level1') {
-    return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
+    return (
+      <Level1
+        onBack={toMenu}
+        onComplete={(c, n) => recordLevel(1, c, n)}
+        only={visit?.level === 1 ? visit.nr : undefined}
+      />
+    );
   }
   if (activeLevel === 'level2') {
-    return <Level2 onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
+    return (
+      <Level2
+        onBack={toMenu}
+        onComplete={(c, n) => recordLevel(2, c, n)}
+        only={visit?.level === 2 ? visit.nr : undefined}
+      />
+    );
   }
   if (activeLevel === 'level3') {
     return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;

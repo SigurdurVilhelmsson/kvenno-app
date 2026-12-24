@@ -182,7 +182,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
         {
           frame: 'Það hefur ___.',
           question: 'Hvernig lítur það út?',
-          options: ['feldur', 'fjaðrir', 'hreistur', 'hali'],
+          options: ['feldur', 'fjaðrir', 'hreistur', 'rófa', 'hali'],
           sentences: [
             [
               [
@@ -233,6 +233,28 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 {
                   word: 'hreistur.',
                   changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'hefur',
+                  changed: false,
+                },
+                {
+                  word: 'rófu.',
+                  changed: true,
+                  why: {
+                    kind: 'þolfall',
+                    from: 'rófa',
+                    to: 'rófu',
+                    verb: 'hefur',
+                  },
+                  lemma: '9038a3757e48abaa6009cc758dc1c03c',
+                  choices: ['rófa', 'rófu'],
                 },
               ],
               [
@@ -398,6 +420,28 @@ export const smidur: Record<string, SmidurLevel[]> = {
             },
           ],
         },
+        '9038a3757e48abaa6009cc758dc1c03c': {
+          ord: 'rófa',
+          columns: ['eintala', 'fleirtala'],
+          rows: [
+            {
+              case: 'NF',
+              forms: ['rófa', 'rófur'],
+            },
+            {
+              case: 'ÞF',
+              forms: ['rófu', 'rófur'],
+            },
+            {
+              case: 'ÞGF',
+              forms: ['rófu', 'rófum'],
+            },
+            {
+              case: 'EF',
+              forms: ['rófu', 'rófna'],
+            },
+          ],
+        },
         a0111408557ede4ad0eed438d291839c: {
           ord: 'feldur',
           columns: ['eintala', 'fleirtala'],
@@ -445,6 +489,24 @@ export const smidur: Record<string, SmidurLevel[]> = {
           text: 'kjöt',
           gender: 'hk',
           number: 'ET',
+          person: false,
+        },
+        {
+          text: 'kjúklingur',
+          gender: 'kk',
+          number: 'ET',
+          person: false,
+        },
+        {
+          text: 'egg',
+          gender: 'hk',
+          number: 'ET',
+          person: false,
+        },
+        {
+          text: 'hrísgrjón',
+          gender: 'hk',
+          number: 'FT',
           person: false,
         },
         {
@@ -504,6 +566,59 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'kjöt.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'kjúklingur.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'egg.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'eru',
+                  changed: true,
+                  why: {
+                    kind: 'sögn',
+                    from: 'er',
+                    to: 'eru',
+                  },
+                },
+                {
+                  word: 'hrísgrjón.',
                   changed: false,
                 },
               ],
@@ -754,6 +869,304 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 {
                   word: 'beiskt.',
                   changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'sætur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'sætt',
+                    to: 'sætur',
+                  },
+                  lemma: '6f648651fb76e7f8477118a11ed0ed4a',
+                  choices: ['sætur', 'sæt', 'sætt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'saltur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'salt',
+                    to: 'saltur',
+                  },
+                  lemma: 'a26c2ab5ed64671ca9010ee667271846',
+                  choices: ['saltur', 'sölt', 'salt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'súr.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'súrt',
+                    to: 'súr',
+                  },
+                  lemma: 'ecb2f66d4bd6c33711df87ce7e1eea83',
+                  choices: ['súr', 'súrt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'beiskur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'beiskt',
+                    to: 'beiskur',
+                  },
+                  lemma: '970595c1ee8ee4ed435e9c03d1cc9497',
+                  choices: ['beiskur', 'beisk', 'beiskt'],
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'sætt.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'salt.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'súrt.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'beiskt.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'eru',
+                  changed: true,
+                  why: {
+                    kind: 'sögn',
+                    from: 'er',
+                    to: 'eru',
+                  },
+                },
+                {
+                  word: 'sæt.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'sætt',
+                    to: 'sæt',
+                  },
+                  lemma: '6f648651fb76e7f8477118a11ed0ed4a',
+                  choices: ['sætir', 'sætar', 'sæt'],
+                },
+              ],
+              [
+                {
+                  word: 'Þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'eru',
+                  changed: true,
+                  why: {
+                    kind: 'sögn',
+                    from: 'er',
+                    to: 'eru',
+                  },
+                },
+                {
+                  word: 'sölt.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'salt',
+                    to: 'sölt',
+                  },
+                  lemma: 'a26c2ab5ed64671ca9010ee667271846',
+                  choices: ['saltir', 'saltar', 'sölt'],
+                },
+              ],
+              [
+                {
+                  word: 'Þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'eru',
+                  changed: true,
+                  why: {
+                    kind: 'sögn',
+                    from: 'er',
+                    to: 'eru',
+                  },
+                },
+                {
+                  word: 'súr.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'súrt',
+                    to: 'súr',
+                  },
+                  lemma: 'ecb2f66d4bd6c33711df87ce7e1eea83',
+                  choices: ['súrir', 'súrar', 'súr'],
+                },
+              ],
+              [
+                {
+                  word: 'Þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'eru',
+                  changed: true,
+                  why: {
+                    kind: 'sögn',
+                    from: 'er',
+                    to: 'eru',
+                  },
+                },
+                {
+                  word: 'beisk.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'beiskt',
+                    to: 'beisk',
+                  },
+                  lemma: '970595c1ee8ee4ed435e9c03d1cc9497',
+                  choices: ['beiskir', 'beiskar', 'beisk'],
                 },
               ],
             ],
@@ -1392,6 +1805,558 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
               ],
             ],
+            [
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'morgunmat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'hádegismat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'kvöldmat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'sem',
+                  changed: false,
+                },
+                {
+                  word: 'millimál.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'veturna.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'sumrin.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'um',
+                  changed: false,
+                },
+                {
+                  word: 'helgar.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'morgunmat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'hádegismat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'kvöldmat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'sem',
+                  changed: false,
+                },
+                {
+                  word: 'millimál.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'veturna.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'sumrin.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'það',
+                  changed: false,
+                },
+                {
+                  word: 'um',
+                  changed: false,
+                },
+                {
+                  word: 'helgar.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'morgunmat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'hádegismat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'kvöldmat.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'sem',
+                  changed: false,
+                },
+                {
+                  word: 'millimál.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'veturna.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'sumrin.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'borðar',
+                  changed: false,
+                },
+                {
+                  word: 'þau',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'þau',
+                  },
+                },
+                {
+                  word: 'um',
+                  changed: false,
+                },
+                {
+                  word: 'helgar.',
+                  changed: false,
+                },
+              ],
+            ],
             [],
           ],
           except: ['drykkur'],
@@ -1508,6 +2473,12 @@ export const smidur: Record<string, SmidurLevel[]> = {
           person: false,
         },
         {
+          text: 'strætó',
+          gender: 'kk',
+          number: 'ET',
+          person: false,
+        },
+        {
           text: 'hjól',
           gender: 'hk',
           number: 'ET',
@@ -1560,6 +2531,22 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'rúta.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'strætó.',
                   changed: false,
                 },
               ],
@@ -1751,6 +2738,80 @@ export const smidur: Record<string, SmidurLevel[]> = {
                     case: 'NF',
                     from: 'það',
                     to: 'hún',
+                  },
+                },
+                {
+                  word: 'fer',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'loftinu.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'fer',
+                  changed: false,
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'götunni.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'fer',
+                  changed: false,
+                },
+                {
+                  word: 'á',
+                  changed: false,
+                },
+                {
+                  word: 'sjónum.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
                   },
                 },
                 {
@@ -2152,6 +3213,110 @@ export const smidur: Record<string, SmidurLevel[]> = {
                     case: 'NF',
                     from: 'það',
                     to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'án',
+                  changed: false,
+                },
+                {
+                  word: 'hjóla.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'stór.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'stórt',
+                    to: 'stór',
+                  },
+                  lemma: '5cbb66c54ccb1292ac69d8defa33551d',
+                  choices: ['stór', 'stórt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'lítill.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'lítið',
+                    to: 'lítill',
+                  },
+                  lemma: '5d032af5e6222d9b78041a86c2485c33',
+                  choices: ['lítill', 'lítil', 'lítið'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'með',
+                  changed: false,
+                },
+                {
+                  word: 'hjólum.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
                   },
                 },
                 {
@@ -2602,6 +3767,92 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
+                  word: 'honum.',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞGF',
+                    from: 'því',
+                    to: 'honum',
+                  },
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'heyrist',
+                  changed: false,
+                },
+                {
+                  word: 'lágt',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'honum.',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞGF',
+                    from: 'því',
+                    to: 'honum',
+                  },
+                },
+              ],
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'heyrist',
+                  changed: false,
+                },
+                {
+                  word: 'ekkert',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'honum.',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞGF',
+                    from: 'því',
+                    to: 'honum',
+                  },
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Það',
+                  changed: false,
+                },
+                {
+                  word: 'heyrist',
+                  changed: false,
+                },
+                {
+                  word: 'hátt',
+                  changed: false,
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
                   word: 'því.',
                   changed: false,
                 },
@@ -3027,6 +4278,108 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'til',
+                  changed: false,
+                },
+                {
+                  word: 'að',
+                  changed: false,
+                },
+                {
+                  word: 'ferðast.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'til',
+                  changed: false,
+                },
+                {
+                  word: 'að',
+                  changed: false,
+                },
+                {
+                  word: 'flytja.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'til',
+                  changed: false,
+                },
+                {
+                  word: 'að',
+                  changed: false,
+                },
+                {
+                  word: 'leika',
+                  changed: false,
+                },
+                {
+                  word: 'sér.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
                   word: 'það',
                   changed: false,
                 },
@@ -3368,8 +4721,10 @@ export const smidur: Record<string, SmidurLevel[]> = {
             'nemandi',
             'kennari',
             'læknir',
+            'hjúkrunarfræðingur',
             'lögreglumaður',
             'kokkur',
+            'bílstjóri',
             'listamaður',
           ],
           sentences: [
@@ -3482,6 +4837,20 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
+                  word: 'hjúkrunarfræðingur.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
                   word: 'lögreglumaður.',
                   changed: false,
                 },
@@ -3497,6 +4866,20 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'kokkur.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'bílstjóri.',
                   changed: false,
                 },
               ],
@@ -3624,6 +5007,20 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
+                  word: 'hjúkrunarfræðingur.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
                   word: 'lögreglumaður.',
                   changed: false,
                 },
@@ -3639,6 +5036,20 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'kokkur.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'bílstjóri.',
                   changed: false,
                 },
               ],
@@ -4916,6 +6327,12 @@ export const smidur: Record<string, SmidurLevel[]> = {
           person: false,
         },
         {
+          text: 'kjóll',
+          gender: 'kk',
+          number: 'ET',
+          person: false,
+        },
+        {
           text: 'jakki',
           gender: 'kk',
           number: 'ET',
@@ -4941,6 +6358,12 @@ export const smidur: Record<string, SmidurLevel[]> = {
         },
         {
           text: 'húfa',
+          gender: 'kvk',
+          number: 'ET',
+          person: false,
+        },
+        {
+          text: 'slæða',
           gender: 'kvk',
           number: 'ET',
           person: false,
@@ -5048,6 +6471,22 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
+                  word: 'kjóll.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
                   word: 'jakki.',
                   changed: false,
                 },
@@ -5123,6 +6562,22 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'húfa.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Þetta',
+                  changed: false,
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'slæða.',
                   changed: false,
                 },
               ],
@@ -6381,6 +7836,224 @@ export const smidur: Record<string, SmidurLevel[]> = {
             [
               [
                 {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'rauður.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'rautt',
+                    to: 'rauður',
+                  },
+                  lemma: '796fb80ee05b5a2a0a2c2e0cc6268121',
+                  choices: ['rauður', 'rauð', 'rautt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'blár.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'blátt',
+                    to: 'blár',
+                  },
+                  lemma: '31dc39020a2f5c6f0eab32860ce9846d',
+                  choices: ['blár', 'blá', 'blátt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'grænn.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'grænt',
+                    to: 'grænn',
+                  },
+                  lemma: '822554fe7c405d599bd0268af19d3f14',
+                  choices: ['grænn', 'græn', 'grænt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'svartur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'svart',
+                    to: 'svartur',
+                  },
+                  lemma: 'cdea3bfdb358092fcd4dfa49413dfc03',
+                  choices: ['svartur', 'svört', 'svart'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'hvítur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'hvítt',
+                    to: 'hvítur',
+                  },
+                  lemma: 'b6b013d4116e7ea449808e200b9ce564',
+                  choices: ['hvítur', 'hvít', 'hvítt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'gulur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'gult',
+                    to: 'gulur',
+                  },
+                  lemma: '91b371b0819a596df98a81273ac10c9e',
+                  choices: ['gulur', 'gul', 'gult'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'bleikur.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'bleikt',
+                    to: 'bleikur',
+                  },
+                  lemma: '472025748462916539c76cc6dc938cc1',
+                  choices: ['bleikur', 'bleik', 'bleikt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'brúnn.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'brúnt',
+                    to: 'brúnn',
+                  },
+                  lemma: '903ef920ef490ac59814e5f2b93725d4',
+                  choices: ['brúnn', 'brún', 'brúnt'],
+                },
+              ],
+            ],
+            [
+              [
+                {
                   word: 'Hún',
                   changed: true,
                   why: {
@@ -7109,6 +8782,224 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   },
                   lemma: '903ef920ef490ac59814e5f2b93725d4',
                   choices: ['brúnir', 'brúnar', 'brún'],
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'rauð.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'rautt',
+                    to: 'rauð',
+                  },
+                  lemma: '796fb80ee05b5a2a0a2c2e0cc6268121',
+                  choices: ['rauður', 'rauð', 'rautt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'blá.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'blátt',
+                    to: 'blá',
+                  },
+                  lemma: '31dc39020a2f5c6f0eab32860ce9846d',
+                  choices: ['blár', 'blá', 'blátt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'græn.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'grænt',
+                    to: 'græn',
+                  },
+                  lemma: '822554fe7c405d599bd0268af19d3f14',
+                  choices: ['grænn', 'græn', 'grænt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'svört.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'svart',
+                    to: 'svört',
+                  },
+                  lemma: 'cdea3bfdb358092fcd4dfa49413dfc03',
+                  choices: ['svartur', 'svört', 'svart'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'hvít.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'hvítt',
+                    to: 'hvít',
+                  },
+                  lemma: 'b6b013d4116e7ea449808e200b9ce564',
+                  choices: ['hvítur', 'hvít', 'hvítt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'gul.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'gult',
+                    to: 'gul',
+                  },
+                  lemma: '91b371b0819a596df98a81273ac10c9e',
+                  choices: ['gulur', 'gul', 'gult'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'bleik.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'bleikt',
+                    to: 'bleik',
+                  },
+                  lemma: '472025748462916539c76cc6dc938cc1',
+                  choices: ['bleikur', 'bleik', 'bleikt'],
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'NF',
+                    from: 'það',
+                    to: 'hún',
+                  },
+                },
+                {
+                  word: 'er',
+                  changed: false,
+                },
+                {
+                  word: 'brún.',
+                  changed: true,
+                  why: {
+                    kind: 'samræmi',
+                    from: 'brúnt',
+                    to: 'brún',
+                  },
+                  lemma: '903ef920ef490ac59814e5f2b93725d4',
+                  choices: ['brúnn', 'brún', 'brúnt'],
                 },
               ],
             ],
@@ -7798,6 +9689,84 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'inni.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'úti.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hann',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hann',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'skólanum.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
                   word: 'hana',
                   changed: true,
                   why: {
@@ -8009,6 +9978,84 @@ export const smidur: Record<string, SmidurLevel[]> = {
                     case: 'ÞF',
                     from: 'það',
                     to: 'þá',
+                  },
+                },
+                {
+                  word: 'í',
+                  changed: false,
+                },
+                {
+                  word: 'skólanum.',
+                  changed: false,
+                },
+              ],
+            ],
+            [
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hana',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hana',
+                  },
+                },
+                {
+                  word: 'inni.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hana',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hana',
+                  },
+                },
+                {
+                  word: 'úti.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Maður',
+                  changed: false,
+                },
+                {
+                  word: 'notar',
+                  changed: false,
+                },
+                {
+                  word: 'hana',
+                  changed: true,
+                  why: {
+                    kind: 'fornafn',
+                    case: 'ÞF',
+                    from: 'það',
+                    to: 'hana',
                   },
                 },
                 {

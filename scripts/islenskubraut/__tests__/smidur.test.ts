@@ -8,6 +8,7 @@ import {
   allSentences,
   buildSentence,
   buildWords,
+  lemmaOf,
   markChanges,
   pageData,
   paradigmsNeeded,
@@ -172,6 +173,25 @@ describe('nothing is guessed', () => {
     expect(buildSentence(f, kk, 'sætt', lookups, paradigms, { sætt: 'sætur' })).toBe(
       'Hann er sætur.'
     );
+  });
+
+  it('takes a headword with its gender where BÍN has two nouns spelled alike', () => {
+    // BÍN has `egg` twice: the neuter one a hen lays, and a feminine one, the edge of a knife.
+    const two = {
+      egg: {
+        found: true,
+        lemmas: [
+          { guid: 'egg-hk', ord: 'egg', ofl: 'no', kyn: 'hk' },
+          { guid: 'egg-kvk', ord: 'egg', ofl: 'no', kyn: 'kvk' },
+        ],
+      },
+    };
+    expect(() => lemmaOf('egg', 'no', two)).toThrow(/egg \(hk\), egg \(kvk\).*lemmas/);
+    // The headword alone still leaves two, so it is refused rather than guessed.
+    expect(() => lemmaOf('egg', 'no', two, { egg: 'egg' })).toThrow(/2 different/);
+    expect(lemmaOf('egg', 'no', two, { egg: 'egg (hk)' })?.guid).toBe('egg-hk');
+    expect(lemmaOf('egg', 'no', two, { egg: 'egg (kvk)' })?.guid).toBe('egg-kvk');
+    expect(() => lemmaOf('egg', 'no', two, { egg: 'egg (kk)' })).toThrow(/not a form of/);
   });
 
   it('refuses a headword that is not one of BÍN’s readings', () => {

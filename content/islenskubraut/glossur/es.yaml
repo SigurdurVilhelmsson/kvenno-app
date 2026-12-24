@@ -1,0 +1,174 @@
+# Á þínu máli — Spanish beside the A1 chips. See README.md beside this file.
+# Drafted by Claude (machine translation) on 2026-12-24; no speaker has checked a word of it.
+# It shows to students while the drafts are live, under `machineNote`, until a speaker of
+# Spanish has read every word and `approved: true` and `approvedBy` are set
+# (docs/REVIEW-QUEUE.md C18, C57). A2 and B1 chips have no gloss yet.
+name: Español
+dir: ltr
+approved: false
+approvedBy: null
+machineNote: Traducción automática, sin revisar
+words:
+  gæludýr: mascota
+  villt dýr: animal salvaje
+  húsdýr: animal de granja
+  feldur: pelaje
+  fjaðrir: plumas
+  hreistur: escamas
+  rófa: cola (de perro, gato)
+  hali: cola (de vaca, ratón)
+  mjúkt: suave
+  hart: duro
+  hátt: fuerte
+  lágt: bajo
+  ekkert: nada
+  flýgur: vuela
+  syndir: nada
+  hleypur: corre
+  börn: niños
+  fullorðnir: adultos
+  heima: en casa
+  úti: afuera
+  á bæ: en una granja
+  á morgnana: por la mañana
+  á daginn: durante el día
+  á kvöldin: por la noche
+  alltaf: siempre
+  á veturna: en invierno
+  á sumrin: en verano
+  ávöxtur: fruta
+  grænmeti: verdura
+  kjöt: carne
+  kjúklingur: pollo
+  egg: huevo
+  hrísgrjón: arroz
+  drykkur: bebida
+  rautt: rojo
+  grænt: verde
+  gult: amarillo
+  hvítt: blanco
+  brúnt: marrón
+  appelsínugult: naranja
+  sætt: dulce
+  salt: salado
+  súrt: ácido
+  beiskt: amargo
+  góð: bueno
+  vond: malo
+  engin: ninguno
+  kringlótt: redondo
+  ferkantað: cuadrado
+  ílangt: alargado
+  flatt: plano
+  til að borða: para comer
+  til að drekka: para beber
+  allir: todos
+  í búð: en una tienda
+  á veitingastað: en un restaurante
+  í morgunmat: en el desayuno
+  í hádegismat: en el almuerzo
+  í kvöldmat: en la cena
+  sem millimál: como merienda
+  um helgar: los fines de semana
+  bíll: carro (coche)
+  rúta: autobús (interurbano)
+  strætó: autobús urbano
+  hjól: bicicleta
+  flugvél: avión
+  skip: barco
+  stórt: grande
+  lítið: pequeño
+  með hjólum: con ruedas
+  án hjóla: sin ruedas
+  úr málmi: de metal
+  úr plasti: de plástico
+  úr tré: de madera
+  til að ferðast: para viajar
+  til að flytja: para transportar
+  til að leika sér: para jugar
+  á götunni: en la calle
+  á sjónum: en el mar
+  í loftinu: en el aire
+  á virkum dögum: entre semana
+  barn: niña/niño
+  fullorðin/fullorðinn: adulta/adulto
+  gömul/gamall: anciana/anciano
+  há/hár: alta/alto
+  lág/lágur: baja/bajo
+  ung/ungur: joven
+  vinnur: trabaja
+  lærir: estudia
+  leikur sér: juega
+  í vinnunni: en el trabajo
+  í skólanum: en la escuela
+  hús: casa
+  skóli: escuela
+  búð: tienda
+  sundlaug: piscina
+  úr steini: de piedra
+  býr: vive
+  sefur: duerme
+  verslar: hace compras
+  borðar: come
+  í bænum: en la ciudad
+  úti á landi: en el campo
+  við sjóinn: junto al mar
+  bolur: camiseta
+  peysa: suéter
+  skyrta: camisa
+  buxur: pantalones
+  pils: falda
+  kjóll: vestido
+  jakki: chaqueta
+  úlpa: abrigo de invierno
+  sokkar: calcetines (medias)
+  skór: zapatos
+  húfa: gorro
+  slæða: pañuelo (para la cabeza)
+  blátt: azul
+  svart: negro
+  bleikt: rosado
+  úr ull: de lana
+  úr bómull: de algodón
+  úr leðri: de cuero
+  til að hlýja sér: para abrigarse
+  til að verja sig: para protegerse
+  til að líta vel út: para verse bien
+  inni: adentro
+  bók: libro
+  penni: bolígrafo
+  blýantur: lápiz
+  tölva: computadora
+  íslenska: islandés
+  stærðfræði: matemáticas
+  enska: inglés
+  íþróttir: educación física
+  lestu: lee
+  skrifaðu: escribe
+  hlustaðu: escucha
+  svaraðu: responde
+  lesum: leemos
+  skrifum: escribimos
+  hlustum: escuchamos
+  tölum: hablamos
+  reiknum: calculamos
+  kennari: profesora/profesor
+  nemandi: estudiante
+  vinur: amiga/amigo
+  túlkur: intérprete
+  í skólastofunni: en el aula
+  á bókasafninu: en la biblioteca
+  í íþróttasalnum: en el gimnasio
+  í frímínútum: en el recreo
+  eftir skóla: después de la escuela
+categories:
+  stadir:
+    hátt: alto
+    lágt: bajo
+  matur:
+    mjúkt: blando
+questions:
+  farartaeki:
+    Útlit:
+      hátt: alto
+      lágt: bajo

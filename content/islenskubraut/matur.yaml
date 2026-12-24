@@ -10,12 +10,18 @@ subCategories:
       - ávöxtur
       - grænmeti
       - kjöt
+      - kjúklingur
+      - lambakjöt
+      - svínakjöt
       - fiskur
+      - egg
       - mjólkurvara
       - sælgæti
       - brauð/korn
+      - hrísgrjón
       - drykkur
     startsAt:
+      lambakjöt: A2
       mjólkurvara: A2
   - id: s2
     name: Bragð
@@ -114,24 +120,37 @@ guidingQuestions:
         - ávöxtur
         - grænmeti
         - kjöt
+        - kjúklingur
+        - egg
+        - hrísgrjón
         - drykkur
       A2:
         - ávöxtur
         - grænmeti
         - kjöt
+        - kjúklingur
+        - lambakjöt
+        - svínakjöt
         - fiskur
+        - egg
         - mjólkurvara
         - sælgæti
         - brauð/korn
+        - hrísgrjón
         - drykkur
       B1:
         - ávöxtur
         - grænmeti
         - kjöt
+        - kjúklingur
+        - lambakjöt
+        - svínakjöt
         - fiskur
+        - egg
         - mjólkurvara
         - sælgæti
         - brauð/korn
+        - hrísgrjón
         - drykkur
         - krydd
         - sósa
@@ -390,6 +409,8 @@ builder:
   A1:
     subject:
       words: Hvers konar matur er þetta?
+      plural:
+        - hrísgrjón
     frames:
       - frame: Þetta er ___.
         agree:
@@ -409,3 +430,4 @@ builder:
           - drykkur
     lemmas:
       sætt: sætur
+      egg: egg (hk)

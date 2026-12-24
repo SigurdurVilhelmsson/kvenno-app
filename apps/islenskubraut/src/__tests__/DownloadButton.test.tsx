@@ -6,6 +6,7 @@ import {
   DownloadButton,
   EggetButton,
   GameButton,
+  PictureCardsButton,
   TextiButton,
   WordListButton,
 } from '../components/DownloadButton';
@@ -24,6 +25,14 @@ describe('DownloadButton', () => {
     const link = screen.getByRole('link', { name: 'Orðalisti (PDF)' });
     // The same script writes ordalisti-<flokkur>-<stig>.pdf beside each card.
     expect(link.getAttribute('href')).toBe('/spjold/ordalisti-klaednadur-B1.pdf');
+    expect(link.hasAttribute('download')).toBe(true);
+  });
+
+  it('links to the picture cards, which exist at A1 alone', () => {
+    render(<PictureCardsButton categoryId="klaednadur" color="#A6500C" />);
+    const link = screen.getByRole('link', { name: 'Myndaspjöld (PDF)' });
+    // The same script writes myndaspjold-<flokkur>-A1.pdf once enough pictures are approved.
+    expect(link.getAttribute('href')).toBe('/spjold/myndaspjold-klaednadur-A1.pdf');
     expect(link.hasAttribute('download')).toBe(true);
   });
 

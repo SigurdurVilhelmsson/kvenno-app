@@ -1,3 +1,5 @@
+import type { HintCost } from '@shared/components';
+
 import type { LewisDrawing } from '../utils/lewisLayout';
 
 /**
@@ -62,6 +64,12 @@ export const HINT_SETTLED: Record<HintSettles, string> = {
   sum: 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.',
   answer: 'Vísbendingin gaf svarið, svo svarið telst ekki með.',
 };
+
+/**
+ * What the hint button says before such a hint opens (`HintButton costs`): `Sýna
+ * útreikninginn` or `Sýna svarið`, and under it that the answer will then not count.
+ */
+export const HINT_COSTS: Record<HintSettles, HintCost> = { sum: 'arithmetic', answer: 'answer' };
 
 export const challenges: Level3Challenge[] = [
   {

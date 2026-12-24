@@ -34,6 +34,15 @@ function tokens(option) {
 }
 
 /**
+ * A headword as `lemmas` writes it: `sætur`, or `egg (hk)` where BÍN has two nouns spelled alike
+ * and only the gender tells them apart (an egg, and the edge of a knife).
+ */
+function headword(written) {
+  const withGender = /^(.+) \((kk|kvk|hk)\)$/.exec(written);
+  return withGender ? { ord: withGender[1], kyn: withGender[2] } : { ord: written };
+}
+
+/**
  * The one BÍN word of class `ofl` (`no`, `lo`) that `form` is a form of, from the saved
  * lookups. `null` when `form` is a word of no such class, which leaves it as written.
  */
@@ -46,7 +55,8 @@ export function lemmaOf(form, ofl, lookups, chosen = {}) {
     if (!entry.found) continue;
     let matches = entry.lemmas.filter((l) => l.ofl === ofl);
     if (matches.length > 1 && chosen[form]) {
-      matches = matches.filter((l) => l.ord === chosen[form]);
+      const { ord, kyn } = headword(chosen[form]);
+      matches = matches.filter((l) => l.ord === ord && (kyn === undefined || l.kyn === kyn));
       if (matches.length === 0) {
         throw new Error(`"${form}" is not a form of "${chosen[form]}" in BÍN (lemmas)`);
       }
@@ -55,7 +65,8 @@ export function lemmaOf(form, ofl, lookups, chosen = {}) {
     if (matches.length > 1) {
       throw new Error(
         `"${form}" is ${matches.length} different ${ofl} words in BÍN ` +
-          `(${matches.map((l) => l.ord).join(', ')}): name one under lemmas`
+          `(${matches.map((l) => (l.kyn ? `${l.ord} (${l.kyn})` : l.ord)).join(', ')}): ` +
+          `name one under lemmas`
       );
     }
   }
