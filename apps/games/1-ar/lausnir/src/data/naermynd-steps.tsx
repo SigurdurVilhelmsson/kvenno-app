@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import { formatDecimal } from '@shared/utils';
 
-import { CLASSES } from './electrolytes';
 import {
   ACETIC_FRACTION,
   AMOUNT_MMOL,
@@ -13,6 +12,7 @@ import {
   beakerState,
   type NaermyndSolute,
 } from '../utils/naermynd';
+import { CLASSES } from './electrolytes';
 
 /**
  * The scenes of Stig 0's Nærmynd, as data (docs/particle-view-template.md). Every number in
@@ -41,6 +41,27 @@ const ionsMmol = (pairs: number) => (2 * pairs) / (UNITS / AMOUNT_MMOL);
 const ACETIC_IONS_MMOL = 2 * aceticIonised() * VOLUME_ML;
 
 const solution = `${d(VOLUME_ML, 1)} mL af ${d(CONCENTRATION_M, 3)} M lausn`;
+
+/**
+ * The one prediction the Nærmynd opens on, before its first scene: what table salt is in water.
+ * It is asked every time the section opens and is never counted. The slip it is after: that a
+ * dissolved salt is whole units of NaCl spread through the water, as sugar molecules are.
+ */
+export const PREDICTION = {
+  setup: `Matarsalt, NaCl, er leyst upp í vatni: ${solution}. Tvö rafskaut með peru standa ofan í lausninni.`,
+  question: 'Hvað er þá í lausninni, auk vatnssameindanna?',
+  options: [
+    { id: 'einingar', label: 'Heilar NaCl-einingar, dreifðar um vatnið' },
+    { id: 'jonir', label: 'Jónirnar Na⁺ og Cl⁻, lausar hvor frá annarri' },
+    { id: 'atom', label: 'Óhlaðin natríumatóm og klóratóm' },
+  ],
+  outcome: 'jonir',
+  /** The beaker the outcome draws. */
+  beaker: 'nacl' as NaermyndSolute,
+  explanation: `Í lausninni eru ${mmol(
+    ionsMmol(NACL.ionPairs)
+  )} af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli rafskautanna, og þess vegna logar peran. Óhlaðin atóm myndast ekki.`,
+};
 
 export const STEPS: Step[] = [
   {

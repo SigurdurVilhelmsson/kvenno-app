@@ -136,6 +136,12 @@ true ionisation is 0,27 of one, so one pair is drawn with a dashed ring and a no
 value, the template's rule 3. `naermynd.test.tsx` holds the counts and the bulbs. Wording drafted
 by Claude, review item C23.
 
+**It opens on one prediction (2026-12-23),** as Millisameindakraftar's does: table salt is
+dissolved in water with two electrodes and a bulb in it, so what is in the solution besides the
+water molecules? The options are whole NaCl units, the ions Na⁺ and Cl⁻, and uncharged atoms; the
+outcome is the NaCl beaker with its bulb lit. It is the shared `PredictionStep`, asked on every
+opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx` (C54).
+
 ## Lausnabekkurinn (2026-12-23)
 
 The `Tilraun` card, last on the menu, is the class lab _Blöndun lausna og fellingarhvarf_

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { NaermyndScreen } from '../components/NaermyndScreen';
 import {
   check,
   pickLevel2,
@@ -13,7 +14,6 @@ import {
   typeNumber,
   verdictText,
 } from './playthrough';
-import { NaermyndScreen } from '../components/NaermyndScreen';
 
 /**
  * Focus and the double-tap guard (vertical-scroll design, P3). After an answer, focus moves to
@@ -286,6 +286,12 @@ describe('Nærmynd', () => {
     const onBack = vi.fn();
     const { container } = render(<NaermyndScreen onBack={onBack} />);
     const ui = within(container);
+    // The section opens on its prediction; the scenes follow it.
+    fireEvent.click(ui.getAllByRole('radio')[0]);
+    fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    expect(ui.getByLabelText('1 af 5')).toBeTruthy();
     clock += 500;
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     expect(ui.getByLabelText('2 af 5')).toBeTruthy();

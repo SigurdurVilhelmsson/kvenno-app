@@ -9,10 +9,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { ActionButton, SectionBar } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop, useArmedAfter, useIsWide } from '@shared/utils';
+import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import {
+  focusTarget,
+  formatDecimal,
+  revealTop,
+  useArmedAfter,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import {
   PARTICLES,
   T_HALF,
@@ -100,7 +107,52 @@ interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+/**
+ * The section opens on one prediction and shows its scenes after it. Nothing of the prediction
+ * is kept: it is asked again each time the section opens.
+ */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
+      <div className="mx-auto max-w-4xl">
+        <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+        <PredictionStep
+          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          question={PREDICTION.question}
+          options={PREDICTION.options}
+          outcome={PREDICTION.outcome}
+          explanation={PREDICTION.explanation}
+          onDone={() => setPredicted(true)}
+        >
+          <figure>
+            <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
+              {PREDICTION.times.map((t) => {
+                const state = firstOrderAt(t);
+                return (
+                  <Flask
+                    key={t}
+                    state={state}
+                    fill="#0d9488"
+                    name={`Eftir ${h(t)}`}
+                    label={`Eftir ${h(t)}: ${state.count} af ${PARTICLES} ögnum eftir.`}
+                  />
+                );
+              })}
+            </div>
+            <figcaption className="mt-1 text-center text-xs text-warm-600">
+              {PREDICTION.caption}
+            </figcaption>
+          </figure>
+        </PredictionStep>
+      </div>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [freeT, setFreeT] = useState(9);
   const stepTopRef = useRef<HTMLDivElement>(null);

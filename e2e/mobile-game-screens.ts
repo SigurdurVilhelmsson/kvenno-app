@@ -367,6 +367,26 @@ const IMF_PICTURE_PREDICTION_SE: LoopCheck = {
 const IMF_NAERMYND_OPEN: ScreenStep[] = [{ css: '[data-level-card="naermynd"]' }];
 /** Nærmynd's scenes: its opening prediction made and left. */
 const IMF_NAERMYND_SCENES: ScreenStep[] = [...IMF_NAERMYND_OPEN, ...VARMABEKKUR_PREDICT];
+/**
+ * The other games whose Nærmynd opens on one prediction, as Millisameindakraftar's does
+ * (REVIEW-QUEUE C54): Hvarfhraði, Oxun og afoxun, Útfellingarhvörf and Lausnir. Every path
+ * to a scene passes the prediction with its first option and Áfram.
+ */
+const NAERMYND_BY_NAME: ScreenStep[] = [{ clickRole: ['button', 'Nærmynd'] }];
+const naermyndScenes = (open: ScreenStep[]): ScreenStep[] => [...open, ...VARMABEKKUR_PREDICT];
+/** The prediction's own two screens: as it is asked, and with what happens showing. */
+const naermyndPrediction = (open: ScreenStep[], loop: LoopCheck): GameScreen[] => [
+  { name: 'Nærmynd — spá', steps: [...open, { wait: 300 }], loop },
+  {
+    name: 'Nærmynd — spáin, það sem gerist',
+    steps: [
+      ...open,
+      { css: '[role="radio"]' },
+      { clickRole: ['button', 'Sjá hvað gerist'] },
+      { wait: 300 },
+    ],
+  },
+];
 const VT_OPEN: ScreenStep[] = [
   { css: '[data-level-card="vetnistengi"]' },
   { clickRole: ['button', 'Byrja'] },
@@ -3174,15 +3194,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the meðjónir struck
-    // through, the lead used up, and the slider.
+    // through, the lead used up, and the slider. Since 2026-12-23 it opens on one
+    // prediction, what the liquid over the precipitate holds, asked every time and never
+    // counted; the scenes follow its Áfram.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 300 }],
     },
     {
       name: 'Nærmynd — meðjónirnar',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '3. Meðjónirnar'] },
         { wait: 600 },
@@ -3191,7 +3214,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — allt blýið fallið út',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '4. Allt blýið fallið út'] },
         { wait: 600 },
@@ -3200,7 +3223,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '5. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -4333,15 +4356,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Nærmynd, the particle view (2026-11-15), opened from its own menu card: one
-    // beaker, the exaggerated acetic acid pair, and the three side by side.
+    // beaker, the exaggerated acetic acid pair, and the three side by side. Since
+    // 2026-12-23 it opens on one prediction, what table salt is in water, asked every
+    // time and never counted; the scenes follow its Áfram.
+    ...naermyndPrediction(IMF_NAERMYND_OPEN, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd',
-      steps: [{ css: '[data-level-card="naermynd"]' }, { wait: 300 }],
+      steps: [...naermyndScenes(IMF_NAERMYND_OPEN), { wait: 300 }],
     },
     {
       name: 'Nærmynd — ediksýra',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...naermyndScenes(IMF_NAERMYND_OPEN),
         { wait: 300 },
         { clickRole: ['button', '3. Ediksýra'] },
         { wait: 600 },
@@ -4350,7 +4376,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — allar þrjár',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...naermyndScenes(IMF_NAERMYND_OPEN),
         { wait: 300 },
         { clickRole: ['button', '4. Allar þrjár saman'] },
         { wait: 600 },
@@ -5807,15 +5833,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Nærmynd, the particle view (2026-11-15): the two flasks at the start, at two
-    // half-lives where they part, and the slider.
+    // half-lives where they part, and the slider. Since 2026-12-23 it opens on one
+    // prediction, how much is left after a second half-life, asked every time and never
+    // counted; the scenes follow its Áfram.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 300 }],
     },
     {
       name: 'Nærmynd — tveir helmingunartímar',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '3. Tveir helmingunartímar'] },
         { wait: 600 },
@@ -5824,7 +5853,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '5. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -8763,15 +8792,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the electrons moving, the
-    // meðjón struck through, and the slider.
+    // meðjón struck through, and the slider. Since 2026-12-23 it opens on one prediction,
+    // the colour of the solution once the reaction has run out, asked every time and never
+    // counted; the scenes follow its Áfram.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 300 }],
     },
     {
       name: 'Nærmynd — rafeindir flytjast',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         // Áfram ignores a press within 400 ms of a step opening.
         { wait: 500 },
         { clickRole: ['button', 'Áfram'] },
@@ -8781,7 +8813,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — meðjónin',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '3. Meðjónin'] },
         { wait: 600 },
@@ -8790,7 +8822,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '5. Kannaðu sjálf/ur'] },
         { wait: 600 },

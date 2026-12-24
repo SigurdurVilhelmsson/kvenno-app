@@ -76,6 +76,13 @@ draw what those two say.
   notation.
 - **Write the species the class writes.** Nærmynd says H⁺, not H₃O⁺, because Siggi's students do
   (2026-11-14). Ask before choosing.
+- **It may open on one prediction** (2026-12-23; `docs/game-ux-standard.md`, Nærmynd): a question
+  about what the view will show, asked before the first scene with the shared `PredictionStep`.
+  The misconception the scenes target is one of its options, the picture of what happened is the
+  view's own drawing at the state asked about, and every number in it comes from the same engine
+  as the scenes. It is `PREDICTION` beside the scenes in `data/naermynd-steps.tsx`, asked on every
+  opening and stored nowhere. Five games have one: Millisameindakraftar, Hvarfhraði, Oxun og
+  afoxun, Útfellingarhvörf and Lausnir.
 
 ## Platform rules it had to meet
 

@@ -510,7 +510,8 @@ angles and on which molecule turns in a field, and the practice Skautuð eða ó
 student adds a molecule's tengisvægi in its shape; in `2-ar/intermolecular-forces` Kanna, five
 predictions on boiling points that lead to the hydrogen bond, the practice Hvar verkar
 vetnistengið?, where the student marks the two atoms a hydrogen bond acts between, and one
-prediction before Nærmynd's scenes; Kanna in `1-ar/molmassi`, four predictions on
+prediction before Nærmynd's scenes, as the Nærmynd of `2-ar/kinetics`, `2-ar/redox-reactions`,
+`1-ar/utfellingarhvorf` and `1-ar/lausnir` also has; Kanna in `1-ar/molmassi`, four predictions on
 counting by weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab
 action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
 energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule;

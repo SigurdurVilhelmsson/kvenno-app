@@ -4440,6 +4440,68 @@ Icelandic is Claude's draft. Detail: the game's README, "Kanna", "Hvar verkar ve
   Rafeindabygging's do (C42). A prediction laid out in two columns on a phone on its side would cure
   it in every game; it is not built.
 
+### C54. A prediction before the Nærmynd of four more games (2026-12-23)
+
+The Nærmynd of `2-ar/kinetics`, `2-ar/redox-reactions`, `1-ar/utfellingarhvorf` and
+`1-ar/lausnir` now opens on one prediction, as Millisameindakraftar's does (C52): the shared
+`PredictionStep`, then the scenes as before. Each asks about the slip its scenes are after, and
+that slip is one of its options. All the Icelandic is Claude's draft. Each is `PREDICTION` in
+the game's `src/data/naermynd-steps.tsx`, and every number in it comes from the game's own
+functions. Detail: each game's README, "Nærmynd".
+
+- [ ] **Read Hvarfhraði's prediction.** „Vetnisperoxíð brotnar niður: 2H₂O₂ → 2H₂O + O₂.
+      Styrkurinn byrjar í 1,000 M og eftir 6,0 klst. er helmingurinn eftir, 0,500 M.“ „Hve
+      mikið er eftir þegar aðrar 6,0 klst. eru liðnar?“ The options: „Ekkert, hvarfinu er
+      lokið“, „Áttundi hluti af upphafsstyrknum“, „Fjórðungur af upphafsstyrknum“. The
+      explanation: „Fjórðungur er eftir, 0,250 M. Hraði þessa hvarfs er í réttu hlutfalli við
+      styrkinn, svo það hægir á sér eftir því sem efnið eyðist. Á hverjum 6,0 klst. hverfur því
+      helmingur þess sem eftir er, ekki jafnmikið og síðast.“ The outcome draws the first-order
+      flask at 6,0 and at 12,0 klst., 16 and 8 of 32 particles.
+- [ ] **Read Oxun og afoxun's prediction.** „Sinkplötu er stungið ofan í bláa koparsúlfatlausn,
+      CuSO₄(aq), og hún látin standa þar til hvarfinu er lokið. Meira en nóg er af sinki.“
+      „Hvernig er lausnin þá á litinn?“ The options: „Jafnblá og í byrjun“, „Litlaus“, „Dekkri
+      blá“. The explanation: „Lausnin verður litlaus. Það eru koparjónirnar, Cu²⁺, sem gera hana
+      bláa. Hver þeirra tekur við 2 rafeindum frá sinkinu og sest á plötuna sem koparatóm, svo
+      af 5,00 mmól í byrjun eru 0,00 mmól eftir. Í staðinn koma sinkjónir, Zn²⁺, sem eru
+      litlausar eins og súlfatjónirnar.“ The outcome draws the flask at the end.
+- [ ] **Read Útfellingarhvörf's prediction.** „Kalíumjoðíðlausn, KI(aq), er hellt út í 25,0 mL
+      af blýnítratlausn, Pb(NO₃)₂(aq), þar til allt blýið hefur fallið út sem gult botnfall,
+      PbI₂(s).“ „Hvað er þá í vökvanum ofan á botnfallinu, auk vatnsins?“ The options: „Ekkert
+      annað: þetta er hreint vatn“, „Kalíumjónir og nítratjónir, K⁺ og NO₃⁻“, „Blýjónir og
+      joðíðjónir, Pb²⁺ og I⁻“. The explanation: „Í vökvanum eru 5,00 mmól af K⁺ og 5,00 mmól af
+      NO₃⁻. Þær jónir tóku engan þátt í hvarfinu, svo vökvinn er lausn af kalíumnítrati,
+      KNO₃(aq), en ekki hreint vatn. Blýjónirnar og joðíðjónirnar eru bundnar í botnfallinu.“ No
+      option uses the word `meðjón`, which the scenes introduce later.
+- [ ] **Read Lausnir's prediction.** „Matarsalt, NaCl, er leyst upp í vatni: 20,0 mL af 0,100 M
+      lausn. Tvö rafskaut með peru standa ofan í lausninni.“ „Hvað er þá í lausninni, auk
+      vatnssameindanna?“ The options: „Heilar NaCl-einingar, dreifðar um vatnið“, „Jónirnar Na⁺
+      og Cl⁻, lausar hvor frá annarri“, „Óhlaðin natríumatóm og klóratóm“. The explanation: „Í
+      lausninni eru 4,00 mmól af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining
+      losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli
+      rafskautanna, og þess vegna logar peran. Óhlaðin atóm myndast ekki.“ The outcome draws the
+      NaCl beaker with its bulb lit.
+- [ ] **Ruling: the options stand in a fixed order**, the same on every opening, since nothing
+      is counted and the explanation names them. The right one is last in Hvarfhraði and second
+      in the other three. Say if they should be shuffled.
+- [ ] **Ruling: each is asked on every opening** and stores nothing, the same question as C52
+      puts for Millisameindakraftar. One answer there settles all five.
+- [ ] **Ruling: the Nærmynd cards on the menus are unchanged.** Millisameindakraftar's card
+      names its prediction; these four say what the view shows, as before. Say if each card
+      should name the question.
+- [ ] **Hand check on a phone:** open each Nærmynd, predict and tap `Sjá hvað gerist`: the
+      picture, the verdict and `Áfram` should be on screen together, and `Áfram` should lead to
+      the first scene, with the scenes as they were.
+- [ ] **Hand check with a screen reader:** each outcome's drawing is read by its own label
+      (Hvarfhraði's as two flasks, one for each time), and focus goes to the verdict after
+      `Sjá hvað gerist`.
+- **Fit, measured in CI's font with a wrong prediction.** At 360 by 640, 390 by 664 and 375 by
+  548 the prompt and `Sjá hvað gerist` are on screen on arrival, and the picture, the verdict and
+  `Áfram` after the tap. At 1366 by 657 and 1440 by 789 nothing scrolls.
+- **Known limit, a phone on its side.** At 740 by 340 the question and its button do not fit
+  together on arrival, and after the tap the picture and the verdict are on screen while `Áfram`
+  is a short scroll below (its lower edge 25 to 63 px under the screen's). The pictures are 153
+  to 186 px tall there. The two-column prediction named under C52 would cure it in every game.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

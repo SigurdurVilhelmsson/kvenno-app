@@ -12,10 +12,10 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, PhoneDisclosure, SectionBar } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop } from '@shared/utils';
+import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
+import { focusTarget, formatDecimal, revealTop, useScreenTop } from '@shared/utils';
 
-import { STEPS, type Equation } from '../data/naermynd-steps';
+import { PREDICTION, STEPS, type Equation } from '../data/naermynd-steps';
 import {
   IODIDE_MAX,
   LEAD_START,
@@ -219,7 +219,50 @@ interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+export const NAERMYND_TITLE = 'Nærmynd';
+
+/**
+ * The section opens on one prediction and shows its scenes after it. Nothing of the prediction
+ * is kept: it is asked again each time the section opens.
+ */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  const c = countsAt(PREDICTION.iodide);
+  return (
+    <div className="mx-auto max-w-4xl">
+      <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+      <PredictionStep
+        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        question={PREDICTION.question}
+        options={PREDICTION.options}
+        outcome={PREDICTION.outcome}
+        explanation={PREDICTION.explanation}
+        onDone={() => setPredicted(true)}
+      >
+        <figure>
+          <div className="mx-auto max-w-52 phone:max-w-40">
+            <Beaker
+              iodide={PREDICTION.iodide}
+              dim={false}
+              label={
+                `Allt blýið fallið út: ${c.Pb2} Pb²⁺, ${c.I} I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ` +
+                `${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í botnfallinu.`
+              }
+            />
+          </div>
+          <figcaption className="mt-1 text-center text-xs text-warm-600">
+            Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.
+            Vatnssameindirnar eru ekki teiknaðar.
+          </figcaption>
+        </figure>
+      </PredictionStep>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [freeIodide, setFreeIodide] = useState(LEAD_START);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -262,7 +305,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   return (
     <div className="mx-auto max-w-4xl">
       <SectionBar
-        title="Nærmynd"
+        title={NAERMYND_TITLE}
         onBack={onBack}
         position={{ current: stepIndex + 1, total: STEPS.length }}
       />
