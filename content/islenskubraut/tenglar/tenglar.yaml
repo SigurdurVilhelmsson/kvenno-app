@@ -10,7 +10,11 @@
 #   approved:          true once a person has opened the link and agreed with the wording. Only
 #                      approved links show on the card page; `?drog` on its URL shows them all.
 #
-# Every address answered on 2026-10-16. `pnpm islenskubraut:tenglar --online` checks them again.
+# Every address answered on 2026-10-16, and again on 2026-12-24.
+# `pnpm islenskubraut:tenglar --online` checks them again.
+#
+# All ten are approved (Siggi, 2026-12-24, REVIEW-QUEUE C57 and C11): Bildetema with the ruling
+# on the students' languages, the other nine as a list he was shown the same day.
 
 links:
   - id: bildetema
@@ -38,7 +42,7 @@ links:
     audience: nemendur
     levels: [A1]
     url: https://vefir.mms.is/lao_is/
-    approved: false
+    approved: true
 
   - id: polsk-ordabok
     name: Íslensk-pólsk orðabók
@@ -46,7 +50,7 @@ links:
     audience: nemendur
     levels: [A1, A2, B1]
     url: https://polska.arnastofnun.is/
-    approved: false
+    approved: true
 
   - id: icelandic-online
     name: Icelandic Online
@@ -54,7 +58,7 @@ links:
     audience: nemendur
     levels: [A1, A2, B1]
     url: https://icelandiconline.com/
-    approved: false
+    approved: true
 
   - id: iceflash
     name: IceFlash 4K
@@ -64,7 +68,7 @@ links:
     audience: nemendur
     levels: [A2, B1]
     url: https://www.hi.is/sites/default/files/ovr/iceflash_4k_instructions_en.pdf
-    approved: false
+    approved: true
 
   - id: malid
     name: Málið.is
@@ -72,7 +76,7 @@ links:
     audience: nemendur
     levels: [A2, B1]
     url: https://malid.is/
-    approved: false
+    approved: true
 
   - id: islex
     name: ISLEX-orðabókin
@@ -80,7 +84,7 @@ links:
     audience: nemendur
     levels: [B1]
     url: https://islex.arnastofnun.is/
-    approved: false
+    approved: true
 
   - id: ordasjodur
     name: Orðasjóður
@@ -88,7 +92,7 @@ links:
     audience: kennarar
     levels: [A1]
     url: https://mms.is/namsefni/adventure-island-english-wordsordasjodur
-    approved: false
+    approved: true
 
   - id: hvitar-lygar
     name: Hvítar lygar
@@ -98,7 +102,7 @@ links:
     audience: kennarar
     levels: [A2, B1]
     url: https://vefir.mms.is/flettibaekur/namsefni/hvitar_lygar_klb/
-    approved: false
+    approved: true
 
   - id: memm-namsefni
     name: Námsefni á vef MEMM
@@ -108,4 +112,4 @@ links:
     audience: kennarar
     levels: [A1, A2, B1]
     url: https://memm.mms.is/menntun/namsefni/
-    approved: false
+    approved: true

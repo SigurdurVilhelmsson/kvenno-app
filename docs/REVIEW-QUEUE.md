@@ -543,14 +543,16 @@ the names and descriptions.
 
 - [x] **Bildetema is approved** (Siggi, 2026-12-24, with the ruling on the students' languages,
       C57): it has all six of the languages he named among its thirty, with pictures and sound.
-- [ ] **Open each of the other nine with `?drog` on a card page** (e.g.
-      `/islenskubraut/spjald/dyr?drog`), and set `approved: true` on the ones to keep. With the
-      drafts no longer live, only approved links show. Points to look at:
+- [x] **The other nine are approved** (Siggi, 2026-12-24, C57), from a list of their names,
+      levels and audiences, all ten addresses having answered that day. Three things about them
+      that the list did not hide and that stay true:
   - **Staðir.** Bildetema has no theme for places in town, so Staðir links to
     "Hús og heimili" (house types and rooms).
   - **IceFlash 4K.** Its hi.is project pages now return 404, so it links to HÍ's English set-up
     PDF.
   - **Orðasjóður and Hvítar lygar.** Both are listed for teachers, not students.
+- [ ] **The names and descriptions on the panel** were drafted by Claude and approved as a list;
+      a teacher reading the card page may still want one worded differently.
 - [ ] **The panel's own Icelandic**: `Fleiri úrræði`, `Fyrir nemendur`, `Fyrir kennara`, and the
       draft note.
 - [ ] **Run `pnpm islenskubraut:tenglar --online` once a term**, from a machine that can reach the
@@ -1279,6 +1281,12 @@ below.
       drops most garments, foods and vehicles. The A1 teacher note already teaches it
       (`bíll → hann, úlpa → hún, skip → það`). Whether each built sentence reads right is still
       the teachers' to say (C9).
+- [x] **Links out (ruled 2026-12-24): all nine others approved.** Siggi was shown the nine as a
+      list (name, level, audience) and approved them; with Bildetema that is all ten in
+      `tenglar.yaml`. Every address answered that day. The other choices were to hold back the
+      Icelandic–Polish dictionary and ISLEX, neither of which serves the six languages he named,
+      or to open each first. A search found no Árnastofnun dictionary for any of the six. The
+      panel's own Icelandic is still to read (C11).
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

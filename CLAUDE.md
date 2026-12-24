@@ -808,7 +808,8 @@ Icelandic edition, one theme per card, the Icelandic–Polish dictionary and MEM
 `pnpm islenskubraut:build` validates it into `apps/islenskubraut/src/data/tenglar.ts`.
 `FleiriUrraedi.tsx` shows **only `approved: true` links**, and `?drog` on a card page shows the
 drafts too. `pnpm islenskubraut:tenglar --online` checks every address still answers. It is
-not part of the build, so a site being down does not block a deploy. Open items: C11.
+not part of the build, so a site being down does not block a deploy. **All ten links are
+approved since 2026-12-24** (Siggi, C57); a new link starts `approved: false`. Open items: C11.
 
 **Word lists, "Orðalisti" (2026-10-16).** Beside each card, `pnpm islenskubraut:spjold` renders
 `ordalisti-<flokkur>-<stig>.pdf`. It is one A4 page of the words **new** at that level: the
