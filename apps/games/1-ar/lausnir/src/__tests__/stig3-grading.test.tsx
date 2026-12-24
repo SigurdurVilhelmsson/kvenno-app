@@ -326,13 +326,15 @@ describe('Stig 3 screen', () => {
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
-  it('opens up to three hints, one press at a time, under the one word', () => {
-    render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+  it('opens up to three hints, one press at a time, on the one yellow button', () => {
+    const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
+    // The button reads `Vísbending` for the formula and warns before the two
+    // hints that cost the count (`hint-cost.test.tsx` holds the words).
     for (let i = 1; i <= 3; i++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
+      fireEvent.click(container.querySelector('button.bg-yellow-100')!);
       expect(document.body.textContent).toContain(`Vísbending ${i}:`);
     }
-    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(container.querySelector('button.bg-yellow-100')).toBeNull();
   });
 
   it('refuses a number the field cannot take, and says why', () => {

@@ -72,7 +72,10 @@ sleðann.` where the button will stand. Once the slider has moved, `Byrja` marks
   prints the calculation with the numbers in and the third the answer. The first hint stays free.
   The verdict says so over its reason (`HINT_NOT_COUNTED` in `Level3.tsx`), and the item is not
   among the right ones on the result screen or the card. `hint-cost.test.tsx` holds it, and
-  fails when the rule is switched off.
+  fails when the rule is switched off. **The button says so before the hint opens** (Siggi,
+  2026-12-24): the first reads `Vísbending`, the next two `Sýna útreikninginn (svarið telst þá
+ekki með)` and `Sýna svarið (svarið telst þá ekki með)`, on the shared `HintButton costs`
+  (`NEXT_HINT_COSTS`).
 - **On a laptop** the prompt and the verdict are on the left and the control and the action row on
   the right. Stig 1's beaker is drawn 160 px tall there, with what is fixed and the live
   calculation beside it. Stig 2's question stands with its options at every width. Stig 3's
@@ -339,9 +342,12 @@ test needs the root config's DOM environment.
   2026-12-23 (`Ca(OH)₂`), so they could be weighed there; Lausnatilraunin already is.
 - **Nærmynd scrolls on a 1366 by 768 laptop**: its picture and table are taller than the screen and
   `Áfram` is under them (`docs/REVIEW-QUEUE.md` C34).
-- **Stig 1 asks the same prediction before each of its three dilution challenges**, and Stig 3's
-  fallback slip for an answer 20 to 50 % off says `Athugaðu hvort þú breyttir mL í L` on problems
-  that have no mL in them (C34).
+- **Stig 1 asks the same prediction before each of its three dilution challenges** (C34).
+- **Stig 3's fallback slip for an answer 20 to 50 % off** asks `Athugaðu hvort þú breyttir mL í L`
+  only where the problem states a volume in mL (`statesMl` in `utils/validation.ts`; Siggi,
+  2026-12-24), and says `FAR_OFF` elsewhere; `ml-slip.test.tsx` plays runs of the level and holds
+  it. Dilution and mixing problems state mL though the mL cancel in them, and a missed mL to L step
+  is a factor of 1000, not 20 to 50 %, so the question is still a loose one (C34).
 
 **Closed.** The three levels' different points scales went with mobile-pass decision 1 (b),
 PR #85: every level reports `N af M rétt`, or completion where it cannot end wrong. Stig 1's silent

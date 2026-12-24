@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { Accuracy, hint } from '../components/Accuracy';
+import { Accuracy, FIRST_WRONG } from '../components/Accuracy';
 import { ACCURACY_ITEMS, VERDICT_LABEL, explain, verdictOf } from '../data/accuracy';
 
 describe('hittni og nákvæmni, against the book (ch01/m68690)', () => {
@@ -33,10 +33,13 @@ describe('hittni og nákvæmni, against the book (ch01/m68690)', () => {
     for (const item of ACCURACY_ITEMS) expect(explain(item)).not.toMatch(/\d\.\d/);
   });
 
-  it('a hint names the half that was wrong without the verdict', () => {
-    expect(hint('baedi', 'nakvaemni')).toMatch(/Skoðaðu hittnina/);
-    expect(hint('baedi', 'hittni')).toMatch(/Skoðaðu nákvæmnina/);
-    expect(hint('baedi', 'hvorugt')).toMatch(/bæði/);
+  it('the first wrong verdict says what the two words mean, and names neither half as the wrong one', () => {
+    // Siggi, 2026-12-24: naming the half that was misjudged left one option of
+    // four, so the line is the same whatever was picked.
+    expect(FIRST_WRONG).toMatch(/Hittni er hversu nálægt mælingarnar eru réttu gildi/);
+    expect(FIRST_WRONG).toMatch(/Nákvæmni er hversu nálægt þær eru hver annarri/);
+    expect(FIRST_WRONG).not.toMatch(/rétt metin|er rétt|er röng|rangt metin/i);
+    for (const label of Object.values(VERDICT_LABEL)) expect(FIRST_WRONG).not.toContain(label);
   });
 });
 
@@ -53,12 +56,13 @@ describe('the Hittni og nákvæmni practice', () => {
       const right = verdictOf(item);
       expect(container.textContent).toContain(`${i + 1}/${ACCURACY_ITEMS.length}`);
       if (i === 0) {
-        // A wrong first try is told which half to look at again, never the answer.
+        // A wrong first try is told what the two words mean, never the answer
+        // and never which half was misjudged.
         const wrong = right === 'hvorugt' ? 'baedi' : 'hvorugt';
         choose(VERDICT_LABEL[wrong]);
         press('Athuga');
         expect(container.textContent).toContain('Rangt');
-        expect(container.textContent).toContain(hint(wrong, right));
+        expect(container.textContent).toContain(FIRST_WRONG);
         expect(container.textContent).not.toContain('Rétt svar:');
         press('Reyna aftur');
         expect(document.activeElement?.getAttribute('role')).toBe('radiogroup');

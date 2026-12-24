@@ -439,12 +439,7 @@ describe('a right answer that a hint kept from counting', () => {
  * warn yet. A game leaves the list in the change that gives its button `costs`,
  * and a game that starts saying one of the sentences must warn from the start.
  */
-const WARNING_OWED = [
-  '1-ar/lausnir',
-  '2-ar/lewis-structures',
-  '2-ar/redox-reactions',
-  '2-ar/vsepr-geometry',
-];
+const WARNING_OWED = ['2-ar/lewis-structures', '2-ar/redox-reactions', '2-ar/vsepr-geometry'];
 
 describe('a hint that keeps the answer from counting warns on its button', () => {
   const gameOf = (file: string) => relative(gamesRoot, file).split(/[\\/]/).slice(0, 2).join('/');

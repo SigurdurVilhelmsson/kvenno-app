@@ -170,7 +170,12 @@ not touched; what changed is the frame round them.
 - **Æfa is a counted run of ten compounds** on `usePracticeRun` and `PracticeActions`, ending in
   `ResultScreen`. A wrong first try says which of the two answers to look at again and never the
   answer, `Reyna aftur` clears only the wrong one, and a right second try counts. A second wrong
-  try prints the verdict with the rule and its exceptions.
+  try prints the verdict with the rule and its exceptions. **The first question has two options,
+  so it has one try** (Siggi, 2026-12-24): a compound whose first try had that answer wrong is not
+  counted, since the second try at it can only pick the other option. `Reyna aftur` still stands,
+  as at a two-option step in Beita, and a right second try is told it is not counted
+  (`SECOND_TRY_NOT_COUNTED`). A first try with only the rule wrong is unchanged
+  (`aefa-second-try.test.tsx`).
 - **Beita is a counted run of all seventeen scenarios**, each in up to three steps on the shared
   `PracticeFrame`. The two questions with two options (does a precipitate form, which compound)
   have to be right before the next opens: answered wrong, the student is told why and gets
