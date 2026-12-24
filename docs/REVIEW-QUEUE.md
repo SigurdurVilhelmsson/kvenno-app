@@ -1233,7 +1233,8 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælitilraunin`.
       and `ux-standard.test.ts` lists the games whose button still owes the warning
       (`WARNING_OWED`); each leaves the list in the pull request that gives its button `costs`,
       which the threads that own those levels build. Six games owed it when this was built;
-      Gaslögmál and Jafnvægisstjóri left the list with PR 291, so four are on it.
+      Gaslögmál and Jafnvægisstjóri left the list with PR 291, and Lewis-formúlur, Oxun og
+      afoxun and VSEPR-rúmfræði with PR #NEXT, so one is on it (Lausnir).
 
 **Hand checks**
 
