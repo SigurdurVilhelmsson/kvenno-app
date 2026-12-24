@@ -11,6 +11,11 @@ interface MaxwellBoltzmannProps {
   className?: string;
   /** Make the graph fill its container width */
   responsive?: boolean;
+  /**
+   * The sentence under the picture that says what it shows. Stig 1 holds it back while a
+   * question it answers is open (Siggi, 2026-12-24), so it is the caller's to switch off.
+   */
+  captions?: boolean;
 }
 
 // Gas constant in kJ/(mol·K)
@@ -107,6 +112,7 @@ export function MaxwellBoltzmann({
   compareTemperature,
   className = '',
   responsive = true,
+  captions = true,
 }: MaxwellBoltzmannProps) {
   // Generate curve data
   const { mainCurve, compareCurve, maxY } = useMemo(() => {
@@ -472,9 +478,11 @@ export function MaxwellBoltzmann({
       )}
 
       {/* Educational note */}
-      <div className="mt-2 text-xs text-warm-400 text-center">
-        Hærra hitastig → fleiri sameindir með nóga orku
-      </div>
+      {captions && (
+        <div className="mt-2 text-xs text-warm-400 text-center" data-demo-caption>
+          Hærra hitastig → fleiri sameindir með nóga orku
+        </div>
+      )}
     </div>
   );
 }

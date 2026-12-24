@@ -393,6 +393,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   hints={challenge.hints}
                   showPointCost={false}
                   onHintUsed={(tier) => setHintsUsedTier(tier)}
+                  // The tier that states the answer says on its button that the answer
+                  // will then not count (Siggi, 2026-12-24).
+                  costsAtTier={revealTier}
                   disabled={answered}
                   resetKey={index + round * challenges.length}
                 />

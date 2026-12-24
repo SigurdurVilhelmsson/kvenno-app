@@ -40,6 +40,17 @@ interface Level1Props {
 
 const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
 
+/**
+ * The demo whose captions state a question's answer, by the question's id: the energy panel's
+ * `Hærra hitastig → fleiri sameindir með nóga orku` answers question 3, the catalyst demo's
+ * `Hvati lækkar virkjunarorku (Ea)…` question 4 and the collision demo's `Agnir þurfa næga
+ * orku … og rétta stefnu` question 6. Those captions wait for the item's last verdict (Siggi,
+ * 2026-12-24): a demo is neither a hint nor a verdict, and it is on screen throughout. The
+ * pictures, their sliders and their numbers stay.
+ */
+export const CAPTIONS_STATE_ANSWER: Readonly<Record<number, 'energy' | 'catalyst' | 'collision'>> =
+  { 3: 'energy', 4: 'catalyst', 6: 'collision' };
+
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: what a rate is and what changes it.
   const [showIntro, setShowIntro] = useState(true);
@@ -74,6 +85,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   // The rule behind the item is printed after a right answer or a second wrong one, never
   // after the first wrong try: that verdict says what is wrong with the choice made.
   const final = answered && (run.isRight || run.showAnswer);
+  // The demo whose captions would answer the open question, if any.
+  const heldBack = final ? undefined : CAPTIONS_STATE_ANSWER[challenge.id];
 
   // A screen swap (teaching page, practice, result, a new run) starts at the top
   // with the section's name focused. Each new question brings the card's top
@@ -406,11 +419,16 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
           {/* Side-by-side visualizations */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <MaxwellBoltzmann temperature={temperature} activationEnergy={activationEnergy} />
+            <MaxwellBoltzmann
+              temperature={temperature}
+              activationEnergy={activationEnergy}
+              captions={heldBack !== 'energy'}
+            />
             <CollisionDemo
               temperature={temperature}
               activationEnergy={activationEnergy}
               showLabels={true}
+              captions={heldBack !== 'collision'}
             />
           </div>
 
@@ -427,6 +445,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               baseActivationEnergy={activationEnergy}
               catalyzedActivationEnergy={Math.max(20, activationEnergy - 25)}
               interactive={true}
+              captions={heldBack !== 'catalyst'}
             />
           </div>
         </div>

@@ -23,6 +23,7 @@ import { FormalChargeExample } from './FormalChargeExample';
 import { LewisStructure } from './LewisStructure';
 import {
   challenges,
+  HINT_COSTS,
   HINT_SETTLED,
   type AtomCharge,
   type HintSettles,
@@ -421,6 +422,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 secondary={
                   showHint ? undefined : (
                     <HintButton
+                      // A hint that settles the answer says so before it opens
+                      // (Siggi, 2026-12-24): the verdict's sentence used to be the first word
+                      // of it. `HINT_SETTLED` and these two labels name the same two cases.
+                      costs={challenge.hintSettles && HINT_COSTS[challenge.hintSettles]}
                       onClick={() => {
                         setShowHint(true);
                         setHintAsked(true);

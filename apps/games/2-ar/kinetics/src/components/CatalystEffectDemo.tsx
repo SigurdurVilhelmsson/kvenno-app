@@ -19,6 +19,12 @@ interface CatalystEffectDemoProps {
   interactive?: boolean;
   /** Compact display mode */
   compact?: boolean;
+  /**
+   * The sentences that say what the picture shows: the line under the speed-up and the list
+   * `Mikilvægt að vita`. Stig 1 holds them back while the question they answer is open (Siggi,
+   * 2026-12-24), so they are the caller's to switch off. The diagram and its numbers stay.
+   */
+  captions?: boolean;
 }
 
 // Gas constant in kJ/(mol·K)
@@ -52,6 +58,7 @@ export function CatalystEffectDemo({
   catalyzedActivationEnergy = 35,
   interactive = true,
   compact = false,
+  captions = true,
 }: CatalystEffectDemoProps) {
   const temp = temperature;
   const baseEa = baseActivationEnergy;
@@ -520,12 +527,19 @@ export function CatalystEffectDemo({
       <div className="mt-3 bg-warm-700/50 rounded-lg p-3 text-center">
         <div className="text-warm-400 text-xs mb-1">Hvörf hraðar um</div>
         <div className="text-2xl font-bold text-yellow-400">{formatFactor(rates.speedup)} ×</div>
-        <div className="text-warm-500 text-xs mt-1">Hvati lækkar Ea um {baseEa - catEa} kJ/mól</div>
+        {captions && (
+          <div className="text-warm-500 text-xs mt-1" data-demo-caption>
+            Hvati lækkar Ea um {baseEa - catEa} kJ/mól
+          </div>
+        )}
       </div>
 
       {/* Key points */}
-      {!compact && (
-        <div className="mt-3 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+      {!compact && captions && (
+        <div
+          className="mt-3 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3"
+          data-demo-caption
+        >
           <div className="text-blue-400 text-xs font-medium mb-2">Mikilvægt að vita:</div>
           <ul className="text-warm-300 text-xs space-y-1">
             <li className="flex items-start gap-2">

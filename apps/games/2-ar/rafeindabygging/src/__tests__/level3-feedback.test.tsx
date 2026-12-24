@@ -143,3 +143,78 @@ describe('an exception', () => {
     expect(verdict()).toContain(chromium.exceptionExplanation_is);
   });
 });
+
+/**
+ * The card over the question marked chromium and copper `⚠️ Undantekning`, in amber, before
+ * the student had answered: the one thing the item asks them to notice. Siggi ruled on
+ * 2026-12-24 that the mark waits for the verdict. It waits for the last one, since a first
+ * wrong verdict offers a second try.
+ */
+describe('the exception mark over Cr and Cu', () => {
+  const mark = (container: HTMLElement) => container.querySelector('[data-exception-mark]');
+  const amber = (container: HTMLElement) =>
+    container.querySelector('[data-item-start]')!.innerHTML.includes('amber');
+
+  it('waits for the last verdict, on the first try and the second', () => {
+    const { ui, container } = renderLevel();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    const pick = (text: string) =>
+      fireEvent.click(options(container).find((b) => b.textContent === text)!);
+    const check = () => fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    const next = () =>
+      fireEvent.click(
+        ui.queryByRole('button', { name: 'Næsta' }) ??
+          ui.getByRole('button', { name: 'Sjá niðurstöður' })
+      );
+
+    const marked: string[] = [];
+    for (const puzzle of periodicPuzzles) {
+      // The open question: no mark and no amber, whatever the element.
+      expect(mark(container), `${puzzle.element}: open`).toBeNull();
+      expect(amber(container), `${puzzle.element}: open`).toBe(false);
+      expect(container.textContent, `${puzzle.element}: open`).not.toContain('Undantekning');
+
+      // A wrong first try leaves a second one, so the mark still waits.
+      const wrong = options(container).find((b) => b.textContent !== puzzle.fullShorthand)!;
+      fireEvent.click(wrong);
+      check();
+      expect(mark(container), `${puzzle.element}: after a wrong first try`).toBeNull();
+      expect(amber(container), `${puzzle.element}: after a wrong first try`).toBe(false);
+      fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+      expect(mark(container), `${puzzle.element}: on the second try`).toBeNull();
+
+      pick(puzzle.fullShorthand);
+      check();
+      if (mark(container)) {
+        marked.push(puzzle.element);
+        expect(mark(container)!.textContent).toBe('⚠️ Undantekning');
+        expect(amber(container)).toBe(true);
+      }
+      next();
+    }
+    expect(marked).toEqual(['Cr', 'Cu']);
+  });
+
+  it('shows with the answer after a second wrong try', () => {
+    const { ui, container } = renderLevel();
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    for (const puzzle of periodicPuzzles) {
+      if (puzzle.element === 'Cr') break;
+      fireEvent.click(options(container).find((b) => b.textContent === puzzle.fullShorthand)!);
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+    }
+    const chromium = periodicPuzzles.find((p) => p.element === 'Cr')!;
+    const [first, second] = options(container)
+      .map((b) => b.textContent!)
+      .filter((text) => text !== chromium.fullShorthand);
+    fireEvent.click(options(container).find((b) => b.textContent === first)!);
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    expect(mark(container)).toBeNull();
+    fireEvent.click(options(container).find((b) => b.textContent === second)!);
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(container.textContent).toContain(`Rétt svar: ${chromium.fullShorthand}`);
+    expect(mark(container)).not.toBeNull();
+  });
+});

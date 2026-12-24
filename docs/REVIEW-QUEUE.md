@@ -1473,7 +1473,8 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælitilraunin`.
       and `ux-standard.test.ts` lists the games whose button still owes the warning
       (`WARNING_OWED`); each leaves the list in the pull request that gives its button `costs`,
       which the threads that own those levels build. Six games owed it when this was built;
-      Gaslögmál and Jafnvægisstjóri left the list with PR 291, so four are on it.
+      Gaslögmál and Jafnvægisstjóri left the list with PR 291, and Lewis-formúlur, Oxun og
+      afoxun and VSEPR-rúmfræði with PR #292, so one is on it (Lausnir).
 
 **Hand checks**
 
@@ -3219,16 +3220,22 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
       question's second tier gave the answer as well, so it has a new sentence, listed under the
       wording above. `level1-hints.test.tsx` fails if a hint shown says what the right option
       says. A hint still costs nothing.
-- [ ] **The demos under Stig 1's questions state three answers while the question is open**
+- [x] **The demos under Stig 1's questions stated three answers while the question was open**
       (found 2026-12-24). `Gagnvirk hermun` is on screen throughout, and its captions read
       `Hærra hitastig → fleiri sameindir með nóga orku` (question 3),
       `Hvati lækkar virkjunarorku (Ea) með öðrum hvarfgangi` (question 4) and
-      `Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast` (question 6). A demo is
-      neither a hint nor a verdict, so the ruling on hints does not reach it. Say whether the
-      captions should wait for the verdict. The rebuild for decision 80 (PR #288) left
-      them alone: on question 4 the diagram itself shows a lower Ea with the catalyst, caption or
-      no caption, so the question is whether the demos belong beside those three questions at
-      all, or on the teaching page before them.
+      `Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast` (question 6).
+      Ruled (Siggi, 2026-12-24, decision card: "Make all eleven"; PR #292): the captions wait
+      for the verdict. On question 3 that is the energy panel's sentence, on question 6 the
+      collision demo's, and on question 4 the catalyst demo's line `Hvati lækkar Ea um N kJ/mól`
+      and its whole list `Mikilvægt að vita`, whose first line is the sentence above. They come
+      back with the last verdict, so a second try does not see them either. The pictures, sliders
+      and readouts stay, and the two demos a question does not turn on keep their captions.
+      `level1-hints.test.tsx` holds it.
+- [ ] **On question 4 the catalyst demo's diagram still answers the question** (left from the
+      box above): it draws the path with the catalyst under the path without, whatever the
+      captions say. The ruling was for the captions. Say if the demo should leave that question,
+      or stand on the teaching page before it.
 - [ ] **Which of the two shares was renamed** (decision 80 left it open; PR #288). The
       energy panel keeps `% sameinda með E ≥ Ea`, the area under its curve. The catalyst demo
       prints `e^(−Ea/RT)`, which is smaller at the same setting (1,1 × 10⁻⁴ % against
@@ -3320,9 +3327,12 @@ undirhvolf fyrir undirhvolf.`
 - [x] **Ruling out the first wrong choice on the second try** is not wanted, in any game (Siggi,
       2026-12-23, decision card: the four rules on tries stay as the games have them). Every
       option stays for the second try. It was considered here and not built.
-- [ ] **Stig 3 still marks Cr and Cu `⚠️ Undantekning` above the question.** With a second try
-      that mark and the first verdict (`… ein af undantekningunum`) say the same thing. Say whether
-      the mark should wait for the verdict.
+- [x] **Stig 3 marked Cr and Cu `⚠️ Undantekning` above the question.** With a second try
+      that mark and the first verdict (`… ein af undantekningunum`) said the same thing.
+      Ruled (Siggi, 2026-12-24, decision card: "Make all eleven"; PR #292): the mark waits for
+      the verdict. It waits for the last one, since a first wrong verdict leaves a second try,
+      and the card's amber colour waits with it: an amber card among teal ones marked the
+      exception as plainly as the word did. `level3-feedback.test.tsx` holds it.
 - [x] **The orbital diagram in Stig 2 comes only with the answer** (right, or the second wrong
       try). It used to follow every check, drawn from the key.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
@@ -3377,9 +3387,20 @@ vísbendingu`), so it does not share a name with the level's own `Vísbending`, 
 - [ ] **Stig 1's first page** carries what the menu's intro said, `Oxunartala: Ímynduð hleðsla ef
 öll tengi væru jónatengi`, and oxidation numbers are printed with a true minus (`−2`)
       everywhere, the menu's rules included.
+- [ ] **The hint button that says what it costs** (2026-12-24, PR #292): `Sýna svarið` over
+      `(svarið telst þá ekki með)`, the shared button's words, on the three problems of Stig 1
+      whose hint ends in the oxidation number and on the steps of Stig 3 whose answer the
+      problem's hint states.
 
 **Oxun og afoxun: rulings**
 
+- [ ] **In Stig 3 the plain `Vísbending` is left on two steps of 24** (found 2026-12-24, PR
+      #292). Each problem has one hint, and it states the answer of every step, or of all but
+      the first on two problems. By the ruling that such a hint says so on its button, 22 steps
+      now carry `Sýna svarið (svarið telst þá ekki með)` beside `Athuga`. That is the rule
+      applied, but it shows that Stig 3 has almost no hint that helps without costing. Say if
+      each step should get a hint of its own that points at the method and costs nothing, as
+      Hvarfhraði's Stig 1 and Lífræn nafnagift got, with the present hint kept behind it.
 - [x] **Stig 1's first verdict lets the answer be worked out.** It prints the sum the wrong
       answer makes and what the sum has to be, which is the rule applied and one subtraction from
       the answer. Stig 3's charge line does the same for electrons. Both stay (Siggi, 2026-12-23,
@@ -3466,6 +3487,15 @@ alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir same
       said `Hvert súrefni getur haft tvöfalda tengið`, where the game's word is `tvítengi`.
 - [ ] **A second wrong try** prints `Rétt svar: …` before the explanation in Stig 1 and Stig 3,
       and negative charges are written with a true minus (`−1`) everywhere.
+- [ ] **The buttons that say what they cost** (2026-12-24, PR #292). The two labels are the
+      shared hint button's, one wording in every game: `Sýna útreikninginn` over
+      `(svarið telst þá ekki með)` on Stig 3's question 2, and `Sýna svarið` over the same line
+      on questions 5, 6 and 8. On those three the hint gives the answer in other words and does
+      not print it as an answer, so `Sýna svarið` says what the hint does to the count more
+      than what it shows. Stig 1 keeps the tier's name and adds the line under it:
+      `Vísbending 4/4: Lausn` over `(svarið telst þá ekki með)`, and `Vísbending 3/4: Formúla`
+      on questions 2 and 7. Stig 2, Claude's wording: `Sýna lausn` over
+      `(sameindin telst þá ekki með)`, after the verdict's `… svo sameindin telst ekki með.`
 
 **Lewis-formúlur: rulings**
 
@@ -3487,7 +3517,7 @@ alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir same
       leaves only arithmetic the item is not counted"; PR #278): a right answer given with such a
       hint open is not counted, and the verdict says so, as in Stig 1. The level ends `N af 8
 rétt` on the answers that count.
-- [ ] **Which of Stig 3's eight hints settle the answer is Claude's judgement**, by the test
+- [x] **Which of Stig 3's eight hints settle the answer is Claude's judgement**, by the test
       "is any chemistry left to do". Four do. Question 2's fills the numbers into the formula
       and leaves one sum, and the verdict says
       `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` Questions 5, 6 and 8 give
@@ -3497,6 +3527,13 @@ rétt` on the answers that count.
       `Vísbendingin gaf svarið, svo svarið telst ekki með.` The other four name a rule or repeat
       what the screen shows, and count. Say if 5, 6 or 8 should count, or get a weaker hint
       instead. The first sentence is shared with Lausnir's Stig 3 (C34).
+      Accepted 2026-12-24 (Siggi, decision card: "Accept both parts"): the four stand as judged.
+- [x] **A hint that makes the answer uncounted says so on its button before it opens** (Siggi,
+      2026-12-24, decision card: "Make all eleven"; PR #292). Until then only the verdict said
+      it, afterwards. Stig 3: the four hints above. Stig 1: the tier that states the answer,
+      which is the fourth and on questions 2 and 7 the third. Stig 2: `Sýna lausn`, which was
+      not named on the card but costs the molecule in the same way. The words are listed under
+      the wording above. Every other hint still says `Vísbending` and costs nothing.
 - [x] **Stig 3's question with two options has no second try**: a wrong pick prints the answer
       and its reason at once (two options, one try: Siggi, 2026-12-23, decision card).
 - [x] **A typed count that is not a whole number is asked for again and uses no try** (`8,5`).
@@ -3570,6 +3607,9 @@ tvískautsvægin út í beygðri lögun?`, `C=O tengin eru skautuð, en lögunin
       #278):
       `Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu dæmi um útskýringu til samanburðar.`
       It is on screen only while the box is open.
+- [ ] **Stig 2, the angle step's second hint** (2026-12-24, PR #292): its button reads
+      `Sýna svarið` over `(svarið telst þá ekki með)`, the shared button's words, where both
+      hints' buttons said `Vísbending`. The first hint's still does.
 
 **VSEPR-rúmfræði: rulings**
 
@@ -3599,10 +3639,12 @@ vísbendingu`.
 3=sp², 4=sp³`). A hint changes nothing in the count, as before. They stay and still count: the
       list is the rule itself, and counting the regions is left to do (Siggi, 2026-12-23,
       decision card).
-- [ ] **The reference tables stay open beside the questions on a laptop**: Stig 2's
+- [x] **The reference tables stay open beside the questions on a laptop**: Stig 2's
       `Lögunartafla` gives the shape for each count of regions and lone pairs, and Stig 3's
       `Tafla um svigrúmablöndun` the hybridization for each count. Both were there before; on a
       phone they start closed. Say whether a question should hide them.
+      Accepted 2026-12-24 (Siggi, decision card: "Accept both parts"): open on a laptop, closed
+      on a phone.
 - [x] **`Hvað er VSEPR?` moved from the menu to the first page of Stig 1**, and the screen
       `Þú hefur lokið öllum stigum!` is gone. So are the lines under each of Stig 1's verdicts:
       `Tengd efni:` and `Frábært! Þú skilur VSEPR vel. Haltu áfram.` or `Mundu: Teldu svæði
@@ -3705,11 +3747,12 @@ svarið sem tölu í kJ, t.d. 12,5.` (as before).
 - [x] **Stig 3's `Dýpri skilningur` shows once a scenario is settled**, without a button to open
       it; before, it was a link to press after answering.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The solubility tool became the menu card `Leysni`: six fixed predictions, never
+- [x] **The solubility tool became the menu card `Leysni`: six fixed predictions, never
       counted.** It was a free pick among twelve solute and solvent pairs under Stig 2's
       rankings, a verdict in green or red and its own `n/m rétt`. The six are one of each kind:
       salt, oil and ammonia in water; iodine, sugar and ethanol in hexane. The card shows
       `Lokið` once all six are seen. Say if the other six pairs should come back.
+      Accepted 2026-12-24 (Siggi, decision card: "Accept both parts"): six fixed predictions.
 - [x] **`Hvað eru millisameindakraftar (IMF)?` moved from the menu to the first page of Stig
       1**, and the screen `Þú hefur lokið öllum stigum!` is gone. The menu keeps the table
       `Tegundir millisameindakrafta` and `Af hverju millisameindakraftar?`.
@@ -3776,26 +3819,52 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
 
 **Lögmál Hess: rulings**
 
-- [ ] **Stig 2 is a control that stays live, and it has a way past.** Only a combination that
+- [x] **Stig 2 is a control that stays live, and it has a way past.** Only a combination that
       builds the target is committed, so a puzzle may be checked any number of times and a wrong
       check costs nothing. `Sleppa`, grey, appears after the first wrong check and goes to the
       next puzzle; the one passed is not counted right, so the level still ends `N af 8 rétt`
       rather than `Lokið`. Without it a student stuck on puzzle 3 could not reach the Born-Haber
       puzzles, since the numbered row of puzzles is gone. Say if a stuck student should instead
       be shown the solution, or if the level should end `Lokið`.
-- [ ] **The numbered rows are gone from Stig 1 and Stig 2.** Both levels are forward only, as the
-      standard's practice loop is. A teacher who wants one puzzle for the class now reaches
+      Accepted 2026-12-24 (Siggi, decision card: "Accept both parts"): `Sleppa` stays.
+- [x] **The numbered rows are gone from Stig 1 and Stig 2.** Both levels are forward only, as the
+      standard's practice loop is. A teacher who wants one puzzle for the class reached
       puzzle 7 by a wrong check and `Sleppa` six times.
-- [ ] **Stig 2's target line and the green on a card come only once the puzzle is solved.** After
+      Ruled (Siggi, 2026-12-24, decision card: "Make all eleven"; PR #292): an address opens
+      one puzzle of Stig 1 or Stig 2, for a teacher who wants it on the board. The address is
+      the game's own with `?stig=1&nr=3` for the third item of Stig 1, or `?stig=2&nr=7` for
+      the seventh puzzle of Stig 2: `/efnafraedi/2-ar/games/hess-law.html?stig=2&nr=7`. Stig 1
+      has items 1 to 6 and Stig 2 puzzles 1 to 8. `puzzle-address.test.tsx` holds it.
+- [ ] **How a puzzle opened by its address behaves (2026-12-24, PR #292), five choices the
+      card did not ask about.** (1) It is that one puzzle alone, with the tries, hints and
+      verdicts it has in the level, and no teaching page before it. (2) It is not the level's
+      run: nothing is counted or saved, the button after it reads `Sjá niðurstöður` and the
+      screen that follows says `Lokið`, with `Til baka í valmynd` and `Æfa aftur`, which opens
+      the same puzzle again. So no new words. Say if a class should instead go straight on to
+      the next puzzle. (3) Stig 2's two Ítarefni puzzles are numbers 7 and 8, after the six the
+      level counts, and carry their mark. (4) The bar shows the puzzle's place as the level
+      shows it: `3/6`, and `1/2` for puzzle 7. (5) A puzzle of Stig 2 shows its sum as it does
+      in the level: forming with the cards in puzzles 1 and 2, after the check from puzzle 3,
+      and puzzle 3 carries the sentence that says so. `← Til baka` leads to the game's menu,
+      and a level opened there is the whole level. An address that names no puzzle the level
+      has opens the menu. No page links to these addresses.
+- [x] **Stig 2's target line and the green on a card come only once the puzzle is solved.** After
       a wrong check the staircase used to draw the `Markmið` line; now a wrong check shows the
       summed equation and the sentence, and nothing of the target's ΔH that the strip does not
       already print. Siggi ruled on 2026-12-24 (decision card) that puzzles 1 and 2 show the sum
-      as it forms and the later ones only after the check (C31). The thread building the new
-      screens builds that, and this box is settled with its PR.
-- [ ] **Stig 1 keeps its tool on items 2 to 4:** `Snúa við` and `Margfalda með 1, 2, 3` change the
+      as it forms and the later ones only after the check (C31). Built in PR 290 by the thread
+      building the new screens; the target line still waits for a solved puzzle in every
+      puzzle.
+- [x] **Stig 1 keeps its tool on items 2 to 4:** `Snúa við` and `Margfalda með 1, 2, 3` change the
       drawn equation and its ΔH until the answer is out. The item asks what the rule does, so the
       tool can show the answer's number on items 2 and 3. It did before too; say if it should
       wait until the answer is out, which would leave it for after the verdict only.
+      Ruled (Siggi, 2026-12-24, decision card: "Make all eleven"; PR #292): on items 2 and 3
+      the tool opens after the verdict, the last one, so a second try does not have it either.
+      There it is a place to try the rule on the equation just asked about. Item 4 keeps its
+      tool until the item is checked, as before: it needs both rules, no single press prints
+      its answer, and choosing the two is the question. `tool.test.tsx` holds that a tool is
+      live before the try only where one press does not print the right option.
 - [x] **Stig 1's first item has two options,** so it has no second try and a wrong pick prints the
       answer at once, as the standard says (two options, one try: Siggi, 2026-12-23, decision
       card).
@@ -3912,8 +3981,9 @@ eingöngu eintengi.` and the name read out, `próp- stendur fyrir 3 kolefni og -
 eintengi.` (with `Talan 2 segir að þrítengið byrji á kolefni 2.` where the name has a number).
 - [ ] **The menu:** the cards' lines, `Forskeytið segir fjölda kolefna og viðskeytið tegund
 tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum.`, `Nefndu fimmtán teiknaðar
-sameindir: settu nafnið saman úr hlutum eða skrifaðu það.`, `Átta virknihópar, nöfn þeirra og
-formúlur, og cis og trans um tvítengi.`, and for Byggja sameindir `Úr nafni í byggingu` over
+sameindir: settu nafnið saman úr hlutum eða skrifaðu það.`, `Fimm virknihópar, nöfn þeirra og
+formúlur. Eter, amín og amíð fylgja sem ítarefni, ásamt cis og trans.` (Stig 3's line since
+      PR 287), and for Byggja sameindir `Úr nafni í byggingu` over
       `Lestu nafnið og byggðu keðjuna: réttan fjölda kolefna og tví- eða þrítengi á réttum stað.`
 - [ ] **Stig 2's hints are three new sentences** (2026-12-24, PR #288), one for each
       kind of molecule. A plain chain: `Teldu kolefnin í keðjunni: fjöldinn ræður forskeytinu.
@@ -3940,13 +4010,15 @@ Forskeytið segir hve mörg kolefni eru í keðjunni, viðskeytið hvaða tengi 
       item. Stig 1's fourteen cards, one prefix at a time, are three pages (the ten prefixes as a
       table), and Stig 3's nine cards are three pages, four groups to a page.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The `Minnisblað` under Stig 1's questions is gone.** It listed the first six prefixes and
+- [x] **The `Minnisblað` under Stig 1's questions is gone.** It listed the first six prefixes and
       the three endings, which is the answer to six of the ten questions outright. The tables are
       the level's first two pages. Stig 2 keeps `Nafnareglur`, Stig 3 `Virknihópar og
 nafnhlutar` (each group's formula and the part of a name it gives) and Byggja its
       `Minnisblað` of prefixes, under the item and closed on a phone until opened: there the
       table is a tool and the question is reading a drawing, a formula or a name. Say if any of
       them should go as well.
+      Accepted 2026-12-24 (Siggi, decision card: "Accept both parts"): Stig 1's stays gone and
+      the others stay.
 - [x] **Stig 2 no longer says what family a molecule is.** The badge `Alkan`/`Alken`/`Alkýn`, the
       card's colour by family and the legend under it gave the ending away before the question.
       The drawing and the formula are left.
@@ -4096,10 +4168,12 @@ only, which already agreed. Detail: the game's README, "How names are written". 
 - [x] **The reason under a name lists its parts in the order they are written:**
       `bút (4 kolefni) + staðsetningartala 2 + en (tvítengi).` The number came last.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **A name that opens a sentence takes a capital:** `Bút-2-en hefur 4 kolefni og tvítengi á
+- [x] **A name that opens a sentence takes a capital:** `Bút-2-en hefur 4 kolefni og tvítengi á
 stað 2.`, `Própan-1-ól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.`, `Bút-2-ýn hefur þrítengi,
 ekki tvítengi.` Stig 3's question `Hvaða formúlu hefur PRÓPAN-1-ÓL?` keeps the capitals
       its questions already had.
+      Stays (Siggi, 2026-12-24, on the choices of words put to him: "I agree with your
+      recommendations, except for B4", and this was not B4).
 
 **Wording to read** (Claude's draft, where a sentence was written anew and not only its name)
 

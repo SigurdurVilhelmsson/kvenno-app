@@ -263,12 +263,15 @@ export function draw(ui: Ui, index: number) {
   }
 }
 
+/** `Sýna lausn`, whatever stands under its name (Stig 2 says there what it costs). */
+export const solutionButton = (ui: Ui) => ui.queryByRole('button', { name: /^Sýna lausn/ });
+
 /** Two wrong checks of a one-bond drawing, then `Sýna lausn`, then the board cleared. */
 export function openSolution(ui: Ui) {
   fireEvent.click(ui.getAllByRole('button', { name: /^Tengi 1 af/ })[0]);
   check(ui);
   check(ui);
-  fireEvent.click(ui.getByRole('button', { name: 'Sýna lausn' }));
+  fireEvent.click(solutionButton(ui)!);
   fireEvent.click(ui.getByRole('button', { name: 'Hreinsa' }));
 }
 

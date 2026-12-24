@@ -147,13 +147,14 @@ describe('Stig 1: a choice', () => {
     expect(container.querySelector('.feedback-panel')).not.toBeNull();
   });
 
+  // Item 4, the one whose tool is live before the try (`tool.test.tsx` has items 2 and 3).
   it('keeps the equation tool for the second try, and closes it with the verdict', () => {
-    const { ui } = start(1);
+    const { ui } = start(3);
     const turn = () => ui.queryByRole('button', { name: /Snúa við/ });
     expect(turn()).not.toBeNull();
     fireEvent.click(turn()!);
     expect(turn()!.getAttribute('aria-pressed')).toBe('true');
-    answerLevel1(ui, level1Options(1).wrong);
+    answerLevel1(ui, level1Options(3).wrong);
     expect(turn()).toBeNull();
     again(ui);
     // Back, and as the student left it.

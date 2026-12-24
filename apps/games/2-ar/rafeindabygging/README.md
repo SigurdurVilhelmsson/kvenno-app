@@ -27,7 +27,10 @@ eight graded items.
   which strips spaces, commas, semicolons and a caret before an exponent and reads superscripts as
   digits, so `1s2, 2s2`, `1s^2 2s^2` and `1s² 2s²` are one answer. Order is graded: the subshells
   must come in filling order (decision 64 (a), below). There is no decimal and no count field.
-- **Stig 3** grades the option's text, not its position.
+- **Stig 3** grades the option's text, not its position. The card over the question marks Cr
+  and Cu `⚠️ Undantekning`, in amber, only once the last verdict is out (`markedException`;
+  Siggi, 2026-12-24): before, the mark stood there while the question was open, and it is the
+  one thing the item asks the student to notice. `level3-feedback.test.tsx` holds it.
 - A wrong first try gets `Reyna aftur` beside `Næsta`, and a right second try counts (below). Each
   section ends on the shared result screen and reports `N af M rétt` to the menu, which keeps the
   best run, or shows `Lokið` for a level finished under the old points format (`resultLabel` from

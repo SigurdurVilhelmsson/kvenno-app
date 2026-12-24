@@ -1,5 +1,6 @@
-# Dependencies
-node_modules/
+# Dependencies. No trailing slash: a worktree's link to another checkout's node_modules is
+# a file to git, and `node_modules/` would let `git add <folder>` take it along.
+node_modules
 
 # Build output
 dist/

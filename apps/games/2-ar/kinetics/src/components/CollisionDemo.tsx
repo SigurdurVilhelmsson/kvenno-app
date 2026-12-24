@@ -10,6 +10,11 @@ interface CollisionDemoProps {
   className?: string;
   /** Make the simulation fill its container width */
   responsive?: boolean;
+  /**
+   * The sentence under the picture that says what it shows. Stig 1 holds it back while a
+   * question it answers is open (Siggi, 2026-12-24), so it is the caller's to switch off.
+   */
+  captions?: boolean;
 }
 
 /**
@@ -27,6 +32,7 @@ export function CollisionDemo({
   showLabels = true,
   className = '',
   responsive = true,
+  captions = true,
 }: CollisionDemoProps) {
   // `Hvörf` is the product on screen, not a tally kept beside it: the simulation starts
   // over when the temperature or its size changes, and a tally of its own would then count
@@ -204,9 +210,11 @@ export function CollisionDemo({
       </div>
 
       {/* Info text */}
-      <div className="mt-2 text-xs text-warm-400 text-center">
-        Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast
-      </div>
+      {captions && (
+        <div className="mt-2 text-xs text-warm-400 text-center" data-demo-caption>
+          Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast
+        </div>
+      )}
     </div>
   );
 }

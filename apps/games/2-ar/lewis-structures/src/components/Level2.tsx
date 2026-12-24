@@ -44,6 +44,8 @@ export const LEVEL2_TITLE = 'Stig 2: Teikna Lewis-formúlur';
 
 /** Said under `Rétt!` when the drawing was finished with the solution open. */
 export const SOLUTION_WAS_OPEN = 'Lausnin var opnuð, svo sameindin telst ekki með.';
+/** Said on `Sýna lausn` before it is pressed, as a costly hint's button says it. */
+export const SOLUTION_COSTS = '(sameindin telst þá ekki með)';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
@@ -433,6 +435,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 correctStructure={challenge.correctStructure}
                 onComplete={handleDrawingComplete}
                 onSolutionShown={() => setSolutionShown(true)}
+                solutionNote={SOLUTION_COSTS}
                 secondary={wide ? hintButton : undefined}
                 below={wide ? hintList : undefined}
               />

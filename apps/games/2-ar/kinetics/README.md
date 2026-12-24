@@ -381,15 +381,18 @@ open.
 
 Not recorded anywhere else; found while writing this file.
 
-- **The demos under Stig 1's questions state three answers** (found 2026-12-24). `Gagnvirk
-hermun` is on screen while the question is open, and its captions say what the right option
-  says on question 3 (`MaxwellBoltzmann.tsx`: more molecules with enough energy when it is
-  hotter), question 4 (`CatalystEffectDemo.tsx`: a catalyst lowers Ea by another path, and by
-  how many kJ/mól) and question 6 (`CollisionDemo.tsx`: enough energy and the right
-  orientation). A demo is neither a hint nor a verdict, so the ruling above does not reach it;
-  whether the captions should wait for the verdict is asked in REVIEW-QUEUE C35. The rebuild for
-  decision 80 left them as they were: on question 4 the diagram itself shows the answer, with or
-  without its caption, so this is a question about the demos and not about three sentences.
+- **The demos under Stig 1's questions stated three answers, and their captions now wait for
+  the verdict** (found 2026-12-24; ruled by Siggi the same day, decision card "Make all
+  eleven"). `Gagnvirk hermun` is on screen while the question is open, and its captions said
+  what the right option says on question 3 (`MaxwellBoltzmann.tsx`: more molecules with enough
+  energy when it is hotter), question 4 (`CatalystEffectDemo.tsx`: a catalyst lowers Ea by
+  another path, and by how many kJ/mól, with the list `Mikilvægt að vita`) and question 6
+  (`CollisionDemo.tsx`: enough energy and the right orientation). `CAPTIONS_STATE_ANSWER` in
+  `Level1.tsx` names the demo held back on each of the three, each demo takes `captions`, and
+  the sentences come back with the last verdict, a second try included. The pictures, sliders
+  and readouts stay, and the other demos keep their captions. `level1-hints.test.tsx` holds it.
+  **Still true:** on question 4 the diagram itself draws a lower Ea with the catalyst, so the
+  picture answers the question with or without its caption.
 - **Stig 2's `Reikna k` opens `Þú veist nú stig efnahvarfsins`**, though the student still picks
   the orders from the table.
 
