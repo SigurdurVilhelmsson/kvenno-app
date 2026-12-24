@@ -163,6 +163,8 @@ export interface GasLawProgress {
   practice?: Partial<Record<1 | 2 | 3, RoundResult>>;
   /** The best finished round of Gasblöndur og efnahvörf. */
   blondur?: RoundResult;
+  /** Blöðrutilraunin, the bench of Tilraun 3: the best run. */
+  blodrubekkur?: RoundResult;
   /** The best Keppnishamur run on each level, in points. */
   challengeBest?: Partial<Record<1 | 2 | 3, number>>;
   /** The longest run of right answers in any Keppnishamur run. */
