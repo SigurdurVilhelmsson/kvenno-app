@@ -211,6 +211,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     );
   }
 
+  // Cr and Cu are marked as exceptions only once the last verdict is out (Siggi, 2026-12-24).
+  // Above an open question the mark, and the amber card with it, told the student which rule
+  // the answer breaks before the first try, and a first wrong verdict then said it again.
+  const markedException = puzzle.isException && answered && (run.isRight || run.showAnswer);
+
   return (
     <div className={PAGE}>
       <div className="max-w-3xl mx-auto">
@@ -221,23 +226,23 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           <div data-item-start className="text-center mb-6 lg:mb-4 phone:mb-2">
             <div className="inline-flex items-center gap-4">
               <div
-                className={`px-6 py-4 lg:py-2 rounded-xl phone:px-4 phone:py-1.5 ${puzzle.isException ? 'bg-amber-100' : 'bg-teal-100'}`}
+                className={`px-6 py-4 lg:py-2 rounded-xl phone:px-4 phone:py-1.5 ${markedException ? 'bg-amber-100' : 'bg-teal-100'}`}
               >
                 <div
-                  className={`text-4xl font-bold phone:text-3xl ${puzzle.isException ? 'text-amber-800' : 'text-teal-800'}`}
+                  className={`text-4xl font-bold phone:text-3xl ${markedException ? 'text-amber-800' : 'text-teal-800'}`}
                 >
                   {puzzle.element}
                 </div>
-                <div
-                  className={`text-sm ${puzzle.isException ? 'text-amber-600' : 'text-teal-600'}`}
-                >
+                <div className={`text-sm ${markedException ? 'text-amber-600' : 'text-teal-600'}`}>
                   Z = {puzzle.atomicNumber}
                 </div>
               </div>
               <div className="text-left">
                 <div className="text-lg font-semibold text-warm-800">{puzzle.elementName_is}</div>
-                {puzzle.isException && (
-                  <div className="text-xs text-amber-600 font-medium">⚠️ Undantekning</div>
+                {markedException && (
+                  <div className="text-xs text-amber-600 font-medium" data-exception-mark>
+                    ⚠️ Undantekning
+                  </div>
                 )}
               </div>
             </div>
