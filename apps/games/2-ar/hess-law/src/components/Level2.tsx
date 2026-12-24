@@ -39,6 +39,18 @@ import { EnergyPathwayDiagram } from './EnergyPathwayDiagram';
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL2_TITLE = 'Stig 2: Þrautir';
 
+/**
+ * The first puzzles show the summed equation as it forms, so the student sees what turning
+ * and scaling a card does to the sum. From the next puzzle on it is written out only under
+ * a verdict, and the student adds the equations up on paper, as in an exam (Siggi,
+ * 2026-12-24). The Ítarefni puzzles never show it early.
+ */
+export const LIVE_SUM_PUZZLES = 2;
+
+/** On the first puzzle after them: what has changed, said once. */
+export const SUM_NOW_WAITS =
+  'Frá og með þessari þraut sést samanlagða jafnan fyrst þegar þú ýtir á Athuga. Leggðu jöfnurnar saman á blaði á meðan, eins og á prófi.';
+
 /** One side of the summed equation, with the species the verdict points at marked. */
 function SumSide({ terms, flagged, tone }: { terms: Term[]; flagged?: string; tone: string }) {
   return (
@@ -319,10 +331,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // equation itself. Comparing only the summed ΔH accepted a wrong combination on puzzle 5.
   const isCorrect = reachesTarget(chosen, puzzle.targetEquation);
 
-  // What the chosen cards add up to, written out under a verdict. It is not shown while the
-  // student works: a sum that follows the cards live would tell them the target is reached
-  // before they have checked, as the target line on the energy drawing once did (decisions
-  // item 76).
+  // What the chosen cards add up to. In the first two puzzles it follows the cards, as a
+  // worked example of what turning and scaling do to a sum. From the third it is written out
+  // only under a verdict: a sum that follows the cards tells the student the target is
+  // reached before they have checked, as the target line on the energy drawing once did
+  // (decisions item 76). That line waits for a solved puzzle in every puzzle.
+  const liveSum = !parts.inExtras && index < LIVE_SUM_PUZZLES;
   const summed = useMemo(
     () => sumEquations(chosen, puzzle.targetEquation),
     [chosen, puzzle.targetEquation]
@@ -362,6 +376,24 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const currentSum = calculateSum(chosen);
   const verdictShown = solved || missed;
+
+  // Where the sum stands while it follows the cards. On a laptop it is under the target and
+  // stays there when a verdict comes, so nothing in that column moves. Narrower, it is under
+  // the cards while the student works and in the verdict once there is one, which a phone
+  // shows a screen further down.
+  const sumRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const sumFollows = liveSum && chosen.length > 0;
+  const sumUnderCards = sumFollows && !wide && !verdictShown;
+  // On a phone it can open behind the pinned action row: bring it in with the cards above
+  // it, when it first shows and when it comes back after a verdict. A frame later, since the
+  // row grows by its status line with the first card and the pins may let go of a small
+  // screen. Focus stays on the card: this is a value, not a verdict.
+  useRevealAfterCommit(sumUnderCards, () => ({
+    bottom: sumRef.current,
+    tops: [cardsRef.current, sumRef.current],
+    focus: null,
+  }));
 
   // After Athuga: the verdict with the action row under it, and focus on the verdict, never
   // on Næsta (design P3). While the action row is pinned to the bottom of a portrait phone
@@ -466,6 +498,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         {puzzle.extra && <ExtraMark className="ml-2 align-middle" />}
       </h2>
       <p className="text-warm-700">{puzzle.description}</p>
+      {!parts.inExtras && index === LIVE_SUM_PUZZLES && (
+        <p data-sum-now-waits className="mt-2 text-sm text-warm-700 phone:mt-1">
+          {SUM_NOW_WAITS}
+        </p>
+      )}
     </div>
   );
 
@@ -478,7 +515,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   );
 
   const cards = (
-    <div className={wide ? 'mb-4' : 'mb-6 phone:mb-3'}>
+    <div ref={cardsRef} className={wide ? 'mb-4' : 'mb-6 phone:mb-3'}>
       <h3 className="text-sm font-semibold text-warm-700 mb-3 phone:mb-2">
         📦 Tiltækar jöfnur (smelltu til að velja):
       </h3>
@@ -505,9 +542,35 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     </div>
   );
 
+  // The cards added as on paper: what stands on both sides is struck out and what is left is
+  // the equation they make together. It is a value, never a verdict: only under a wrong
+  // check is the term that verdict names underlined. It is drawn in one place at a time.
+  const flagged = missed && !solved ? mismatch?.formula : undefined;
+  const sumBox = (
+    <div
+      ref={sumRef}
+      data-summed-equation
+      className="rounded-lg bg-warm-50 border border-warm-200 px-3 py-2 text-warm-800"
+    >
+      <div className="text-xs font-semibold text-warm-700">Samanlögð jafna:</div>
+      {summed.reactants.length === 0 && summed.products.length === 0 ? (
+        <div className="text-sm">Allt styttist út, svo að ekkert er eftir.</div>
+      ) : (
+        <div className="font-mono text-sm phone:text-xs">
+          <SumSide terms={summed.reactants} flagged={flagged} tone="text-blue-700" />
+          <span className="mx-2">→</span>
+          <SumSide terms={summed.products} flagged={flagged} tone="text-green-700" />
+        </div>
+      )}
+      <div className="mt-0.5 text-xs text-warm-700" data-cancelled>
+        {cancelledText(summed.cancelled)}
+      </div>
+    </div>
+  );
+
   // The verdict: the region focus moves to after Athuga (P3). The panel prints `Rétt!` or
-  // `Rangt` itself. Under it the cards are added as on paper: what stands on both sides is
-  // struck out and what is left is the equation they make together.
+  // `Rangt` itself, and the summed equation stands under it, unless it already stands under
+  // the target on a laptop.
   const verdict = verdictShown && (
     <div
       ref={verdictRef}
@@ -533,32 +596,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           showNextSteps: false,
         }}
       />
-      <div
-        data-summed-equation
-        className="rounded-lg bg-warm-50 border border-warm-200 px-3 py-2 text-warm-800"
-      >
-        <div className="text-xs font-semibold text-warm-700">Samanlögð jafna:</div>
-        {summed.reactants.length === 0 && summed.products.length === 0 ? (
-          <div className="text-sm">Allt styttist út, svo að ekkert er eftir.</div>
-        ) : (
-          <div className="font-mono text-sm phone:text-xs">
-            <SumSide
-              terms={summed.reactants}
-              flagged={solved ? undefined : mismatch?.formula}
-              tone="text-blue-700"
-            />
-            <span className="mx-2">→</span>
-            <SumSide
-              terms={summed.products}
-              flagged={solved ? undefined : mismatch?.formula}
-              tone="text-green-700"
-            />
-          </div>
-        )}
-        <div className="mt-0.5 text-xs text-warm-700" data-cancelled>
-          {cancelledText(summed.cancelled)}
-        </div>
-      </div>
+      {!(sumFollows && wide) && sumBox}
     </div>
   );
 
@@ -634,6 +672,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           </div>
           <div className="mt-1 text-center font-mono text-lg">{targetEquation}</div>
         </div>
+        {sumFollows && sumBox}
         {/* The target's own ΔH is drawn only once the puzzle is solved: under a miss it
             would hand over the number being looked for. */}
         {selectedEquations.length > 0 && (
@@ -682,7 +721,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       {/* Narrower than a laptop everything is one column. The lg: classes are for a wide
           screen at most 500 px tall, which is not `wide`: the equations | the rest. */}
       <div className="contents lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
-        {cards}
+        <div className="contents lg:block">
+          {cards}
+          {sumUnderCards && <div className="mb-6 phone:mb-3">{sumBox}</div>}
+        </div>
 
         {/* A phone on its side: the energy path | the running ΔH and the actions. The
             wrappers are display:contents everywhere else, so on a portrait phone the pinned

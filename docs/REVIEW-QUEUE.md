@@ -1294,16 +1294,41 @@ beginning). Claude drafted every word.
       internal energy; say if they should be added.
 - [ ] **Stig 2's four sentences** that name what differs from the target (`utils/sum-text.ts`), the
       heading `Samanlögð jafna:` and the line `Styttist út:` / `Styttast út:` / `Ekkert styttist út.`
+- [ ] **The sentence on the third puzzle** (`SUM_NOW_WAITS` in `components/Level2.tsx`,
+      2026-12-24), under the puzzle's description:
+      `Frá og með þessari þraut sést samanlagða jafnan fyrst þegar þú ýtir á Athuga.`
+      `Leggðu jöfnurnar saman á blaði á meðan, eins og á prófi.`
 
 **Rulings**
 
-- [ ] **The summed equation shows only after `Athuga lausn`.** The review advised showing it as it
+- [x] **The summed equation shows only after `Athuga lausn`.** The review advised showing it as it
       forms. Decision 76 hid the target line in the energy drawing until the check, so that a
       student cannot steer onto it, and a live sum would say the target is reached before the check
       in the same way. Options: (a) as built, after the check only; (b) live in every puzzle;
       (c) live in the first two puzzles, as a worked example, and after the check from the third.
-      **Ruled 2026-12-24 (Siggi, decision card): (c), live in the first two puzzles. Not built
-      yet;** the box stays open until it is.
+      **Ruled 2026-12-24 (Siggi, decision card): (c), "Puzzles 1 and 2 show the sum forming as the
+      student reverses and multiplies the steps. From puzzle 3 it shows only after Athuga lausn, so
+      the student sums on paper as in an exam." Built in PR RULINGS** (`LIVE_SUM_PUZZLES`).
+- [ ] **How the live sum is built (2026-12-24), five choices the card did not ask about.**
+      (1) It is a value and never a verdict: nothing in it is underlined until a wrong check names
+      a term, and the line that says what styttist út is there from the first card. (2) It is
+      drawn once. On a laptop it stands under the target from the first card on and stays there
+      when the verdict comes. Narrower, it stands under the cards while the student works and
+      inside the verdict once there is one. (3) On a phone choosing, turning or scaling a card
+      brings the cards and the sum on screen together, moving the page by the least that does it,
+      and focus stays on the card. It is not pinned: the target strip and the action bar already
+      take 168 px of the 179 px a 640 px screen allows a pin. (4) The target line in the energy
+      drawing still waits for a solved puzzle in every puzzle (decision 76). (5) The two
+      Born-Haber puzzles never show the sum early, though they are the first and second of the
+      Ítarefni part.
+- [ ] **The third puzzle says once that the sum now waits.** The sentence stands under that
+      puzzle's description for as long as the puzzle is open and on no other puzzle. It is four
+      lines on a 360 px phone (80 px) and two on a laptop. Say if it should also stand on the
+      later puzzles, or go.
+- [ ] **An address that opens one puzzle is not built.** The thread that walked the open questions
+      suggested one (`?thraut=7`), since a teacher reaches puzzle 7 by skipping six. The level
+      runs as one counted run with the Ítarefni part after its result, so a run that starts at
+      puzzle 7 needs an answer first: what it counts, and whether it is saved. Say if you want it.
 - [x] **The feedback names one species, never a card.** A wrong check says which species stands on
       the wrong side, is left over, is missing or has the wrong coefficient, in that order, and
       underlines it. It does not say which card to turn or scale. Say if that is too much or too
@@ -1328,6 +1353,13 @@ beginning). Claude drafted every word.
       every Kanna step fits 1366 by 768 without scrolling, and at 360 by 640 the answer, the
       picture, the explanation and `Áfram` are on screen after each prediction. In Stig 2 the
       verdict, the summed equation and `Næsta þraut` are on screen at both sizes after the check.
+- [ ] Play Stig 2's first two puzzles on a phone and on a school laptop (2026-12-24). In the
+      browser checks, at 360 by 640 and 390 by 664 the target, both cards, the summed equation,
+      the running ΔH and `Athuga` are on screen together once a card is chosen, and the sum
+      changes in place as a card is turned or scaled. At 375 by 548 the pins let go, as before,
+      and the cards and the sum are on screen with `Athuga` below. On a laptop at 1366 by 768
+      nothing moves while the student works; the page scrolls 98 px when the verdict comes, as it
+      does in the later puzzles.
 - [ ] With a screen reader: each picture in Kanna has a spoken description, and the underlined
       species in the summed equation is named in the sentence above it, so nothing rests on the
       underline alone.

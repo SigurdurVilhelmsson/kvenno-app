@@ -5577,6 +5577,26 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Vísbending'] },
       ],
     },
+    // Puzzles 1 and 2 show the sum as it forms (Siggi, 2026-12-24): both cards chosen and
+    // the second turned, which is the target, before any check.
+    {
+      name: 'Stig 2 — samanlögð jafna fylgir spjöldunum',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        ...HESS_PUZZLE1_SOLVED.slice(0, 3),
+        SETTLE,
+      ],
+    },
+    // The third puzzle says that the sum now waits for the check, and shows none before it.
+    {
+      name: 'Stig 2 — þriðja þraut',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        ...hessSkipPuzzles(2),
+        { css: 'button[data-equation-select]' },
+        SETTLE,
+      ],
+    },
     // A wrong check: the verdict names the first difference, and Sleppa joins the row.
     {
       name: 'Stig 2 — endurgjöf',
@@ -5679,11 +5699,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '.feedback-panel' },
         // The game's own way past a puzzle, offered after a wrong check.
         next: { role: 'button', name: 'Sleppa' },
+        // The steps choose a card. In the first two puzzles that brings the cards and
+        // the summed equation on screen together (2026-12-24), so the puzzle's title
+        // is above the screen by then and the pinned target is what arrival holds.
+        midItem: true,
         // The target and the running ΔH on screen together: the target pinned
         // at the top, the running ΔH in the pinned action bar (portrait only).
+        // In the first two puzzles the summed equation follows the cards (2026-12-24)
+        // and stands between the two, under the cards.
         together: [
           [
             { text: 'Markmiðsjafna' },
+            { css: '[data-summed-equation]' },
             { css: '[data-pinned-bottom] > [aria-hidden="true"]' },
             { role: 'button', name: 'Athuga' },
           ],

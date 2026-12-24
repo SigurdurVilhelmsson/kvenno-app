@@ -39,10 +39,20 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
   each side in the target's order), names the first thing that differs (`firstMismatch`: a species
   on the wrong side, one left over, one missing, a wrong coefficient) and underlines it; it never
   says which card to turn or scale. The verdict goes when a card changes, and the row keeps
-  `Athuga`. The sum is not shown before a check, for the reason decision 76 hid the target line in
-  the drawing: a live sum would say the target is reached. A solved puzzle closes its cards, draws
-  the target line in the staircase (`EnergyPathwayDiagram`) and counts, however many checks it
-  took. **Two grey controls are this game's own.** `Hreinsa` puts every card back as it came and
+  `Athuga`. **In puzzles 1 and 2 the sum follows the cards** (`LIVE_SUM_PUZZLES`; Siggi,
+  2026-12-24: "Puzzles 1 and 2 show the sum forming as the student reverses and multiplies the
+  steps. From puzzle 3 it shows only after Athuga lausn, so the student sums on paper as in an
+  exam."). There it is a value and never a verdict: nothing in it is underlined until a wrong
+  check names a term. It is drawn once: on a laptop under the target, where it stays when the
+  verdict comes; narrower, under the cards while the student works and inside the verdict once
+  there is one. On a phone it is brought on screen with the cards above it
+  (`useRevealAfterCommit`, focus left on the card); it is not in a pin, since the two pins use
+  168 px of the 179 px a 640 px screen allows. From puzzle 3 the sum is not shown before a
+  check, for the reason decision 76 hid the target line in the drawing: a live sum would say
+  the target is reached. Puzzle 3 says so once (`SUM_NOW_WAITS`). The two Ítarefni puzzles never
+  show it early, and the target line waits for a solved puzzle in every puzzle. A solved puzzle
+  closes its cards, draws the target line in the staircase (`EnergyPathwayDiagram`) and counts,
+  however many checks it took. **Two grey controls are this game's own.** `Hreinsa` puts every card back as it came and
   changes no count. `Sleppa` appears after the first wrong check of a puzzle and goes on to the
   next one: the passed puzzle is not counted right, so the level ends `N af 6 rétt` with N the
   taught puzzles solved. It ignores a press within 400 ms of the wrong check, so a double tap on
@@ -149,7 +159,9 @@ longer promises an `Útskýrðu rökstuðning` step it does not have (decision 7
 **Laptops.** Stig 2 has a layout of its own from a laptop up (`useIsWide`, 2026-12-23): the
 cards with the action row under them on the left; on the right, in a column that follows the
 page, the target, the staircase with the running ΔH in its title row, and the verdict with the
-summed equation. That column is kept shorter than a 1366 by 768 screen (the drawing takes
+summed equation (in puzzles 1 and 2 the summed equation stands under the target from the first
+card on, and the verdict holds its panel alone). That column is kept shorter than a 1366 by 768
+screen (the drawing takes
 `dense` and a height worked out from the room there is, the cards take `dense` too), so on six
 of the eight puzzles everything is on screen at once and nothing in the left column moves when
 the drawing or the verdict comes and goes. The two Born-Haber puzzles have five cards, which
