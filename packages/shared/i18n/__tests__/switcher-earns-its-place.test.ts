@@ -33,10 +33,12 @@ const STRIPPED = [
   '1-ar/takmarkandi',
   '2-ar/rafeindabygging',
   '2-ar/vsepr-geometry',
+  '2-ar/hess-law',
   '2-ar/intermolecular-forces',
   '2-ar/kinetics',
   '2-ar/lewis-structures',
   '2-ar/organic-nomenclature',
+  '2-ar/redox-reactions',
   '3-ar/buffer-recipe-creator',
   '3-ar/gas-law-challenge',
   '3-ar/ph-titration',
@@ -121,14 +123,5 @@ describe('the language switcher earns its place', () => {
       existsSync(join(game!.dir, 'i18n.ts')),
       `${id} re-added a dead i18n.ts — it was deleted with zero consumers`
     ).toBe(false);
-  });
-
-  it('leaves the translated games alone', () => {
-    // The ruling stripped the games with nothing to translate, not the switcher
-    // itself. If this ever reaches zero, the change went further than the ruling.
-    const withSwitcher = ALL.filter((g) =>
-      g.files.some((f) => /<LanguageSwitcher\b/.test(readFileSync(f, 'utf8')))
-    );
-    expect(withSwitcher.length).toBeGreaterThan(5);
   });
 });

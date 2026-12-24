@@ -11,10 +11,8 @@ import { toggleSign } from '../utils/sign';
 // key beside the field a phone student could not enter them at all. The key is shown on
 // touch screens only (CSS), so jsdom sees it regardless and can drive it.
 
-const t = (key: string, fallback?: string) => fallback ?? key;
-
 function startLevel() {
-  render(<Level3 t={t} onComplete={() => {}} onBack={() => {}} />);
+  render(<Level3 onComplete={() => {}} onBack={() => {}} />);
   fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
 }
 
@@ -35,7 +33,7 @@ describe('hess-law level 3 sign key', () => {
 
   it('lets a negative answer be entered without a minus key, and grades it', () => {
     startLevel();
-    const field = screen.getByPlaceholderText('level3.placeholder') as HTMLInputElement;
+    const field = screen.getByPlaceholderText('Sláðu inn svar...') as HTMLInputElement;
     // Challenge 1's answer is −890,3 kJ/mol; type the digits the keypad has.
     fireEvent.change(field, { target: { value: '890,3' } });
     fireEvent.click(screen.getByRole('button', { name: 'Skipta um formerki' }));
@@ -47,7 +45,7 @@ describe('hess-law level 3 sign key', () => {
 
   it('is disabled with the field once the answer is checked', () => {
     startLevel();
-    fireEvent.change(screen.getByPlaceholderText('level3.placeholder'), {
+    fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar...'), {
       target: { value: '5' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
@@ -58,7 +56,7 @@ describe('hess-law level 3 sign key', () => {
 
   it('is live again for the second try, on what was typed', () => {
     startLevel();
-    const field = screen.getByPlaceholderText('level3.placeholder') as HTMLInputElement;
+    const field = screen.getByPlaceholderText('Sláðu inn svar...') as HTMLInputElement;
     // The sign slip: the digits are right, so the second try is one press of the key.
     fireEvent.change(field, { target: { value: '890,6' } });
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));

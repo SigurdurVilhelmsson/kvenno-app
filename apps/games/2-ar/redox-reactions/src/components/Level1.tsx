@@ -18,8 +18,6 @@ import { signed, sumSlip, sumWorked } from '../utils/slips';
 export { problems } from '../data/oxidation-numbers';
 
 interface Level1Props {
-  /** The game's own strings (`i18n.ts`). The action row's words are the shared parts'. */
-  t: (key: string, fallback?: string) => string;
   /**
    * Called once, when the result opens: how many problems were answered right, out of how
    * many. A right second try counts. A right answer given with a hint open that states it
@@ -38,8 +36,11 @@ function readNumber(text: string): number {
   return Number.isNaN(whole) ? Number(text.trim().replace(',', '.')) : whole;
 }
 
-export function Level1({ t, onComplete, onBack }: Level1Props) {
-  const title = t('levels.level1.name', 'Stig 1: Oxunartölur');
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL1_TITLE = 'Stig 1: Oxunartölur';
+
+export function Level1({ onComplete, onBack }: Level1Props) {
+  const title = LEVEL1_TITLE;
   // Taught before it is asked: what a redox reaction is, then the six rules.
   const [page, setPage] = useState<0 | 1 | 'practice'>(0);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
@@ -181,23 +182,23 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={title} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">
-              {t('intro.title', 'Hvað eru redox-hvörf?')}
-            </h2>
-            <p className="text-warm-700">{t('intro.description')}</p>
+            <h2 className="text-xl font-bold text-warm-800">Hvað eru redox-hvörf?</h2>
+            <p className="text-warm-700">
+              Redox-hvörf fela í sér flutning rafeinda á milli efna. Oxun þýðir að tapa rafeindum,
+              afoxun þýðir að öðlast rafeindir.
+            </p>
             <div className="grid grid-cols-2 gap-4 text-sm phone:gap-3">
               <div className="bg-blue-100 p-3 rounded-lg text-center">
-                <div className="font-bold text-blue-800">{t('concepts.oxidation', 'Oxun')}</div>
-                <div className="text-blue-700">{t('concepts.oxidationSubline')}</div>
+                <div className="font-bold text-blue-800">Oxun</div>
+                <div className="text-blue-700">Tapa e⁻ → ox# ↑</div>
               </div>
               <div className="bg-amber-100 p-3 rounded-lg text-center">
-                <div className="font-bold text-amber-900">{t('concepts.reduction', 'Afoxun')}</div>
-                <div className="text-amber-800">{t('concepts.reductionSubline')}</div>
+                <div className="font-bold text-amber-900">Afoxun</div>
+                <div className="text-amber-800">Öðlast e⁻ → ox# ↓</div>
               </div>
             </div>
             <p className="text-warm-700">
-              <strong>{t('concepts.oxidationNumber', 'Oxunartala')}:</strong>{' '}
-              {t('intro.oxidationNumber')}
+              <strong>Oxunartala:</strong> Ímynduð hleðsla ef öll tengi væru jónatengi
             </p>
           </div>
           <div className="flex">
@@ -215,9 +216,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={title} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">
-              {t('rules.title', 'Reglur um oxunartölur')}
-            </h2>
+            <h2 className="text-xl font-bold text-warm-800">Reglur um oxunartölur</h2>
             <ol className="grid gap-3 md:grid-cols-2">
               {oxidationRules.map((rule) => (
                 <li key={rule.id} className="bg-blue-50 border border-blue-200 rounded-xl p-3">
@@ -317,7 +316,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
                     enterKeyHint="done"
                     disabled={answered}
                     placeholder="Sláðu inn tölu..."
-                    aria-label={t('concepts.oxidationNumber', 'Oxunartala')}
+                    aria-label="Oxunartala"
                     className="text-center text-2xl font-bold w-48 sm:w-40 max-sm:placeholder:text-base max-sm:placeholder:font-normal phone:w-48 phone:placeholder:text-base phone:placeholder:font-normal sm:placeholder:text-base sm:placeholder:font-normal p-3 border-2 border-warm-300 rounded-xl focus:border-kvenno-orange focus:outline-none disabled:bg-warm-100"
                   />
                 </div>
@@ -394,12 +393,12 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
         <div className="mt-4 bg-white/70 p-3 sm:p-4 rounded-xl phone:mt-3">
           <h2 className="font-semibold text-warm-700 mb-2">Muna reglurnar:</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
-            <div className="bg-white p-2 rounded border">{t('rules.rule1', 'Frumefni = 0')}</div>
-            <div className="bg-white p-2 rounded border">{t('rules.rule2', 'Jón = hleðsla')}</div>
-            <div className="bg-white p-2 rounded border">{t('rules.rule4', 'H = +1')}</div>
-            <div className="bg-white p-2 rounded border">{t('rules.rule3', 'O = −2')}</div>
+            <div className="bg-white p-2 rounded border">Frumefni hafa oxunartölu 0</div>
+            <div className="bg-white p-2 rounded border">Einatóma jónir: oxunartala = hleðsla</div>
+            <div className="bg-white p-2 rounded border">Vetni er venjulega +1</div>
+            <div className="bg-white p-2 rounded border">Súrefni er venjulega −2</div>
             <div className="bg-white p-2 rounded border">Halógen = −1</div>
-            <div className="bg-white p-2 rounded border">{t('rules.rule5', 'Summa = hleðsla')}</div>
+            <div className="bg-white p-2 rounded border">Summa oxunartalna = heildarhleðsla</div>
           </div>
         </div>
       </div>

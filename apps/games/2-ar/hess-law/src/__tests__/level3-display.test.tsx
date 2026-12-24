@@ -3,11 +3,10 @@ import { render, fireEvent, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 
 import { CO_COMBUSTION_RXN, Level3 } from '../components/Level3';
-import { gameTranslations } from '../i18n';
 
 /**
- * What Level 3 prints, read through the real Icelandic strings rather than a key stub,
- * since several of the defects lived in the translations: numbers with a decimal point,
+ * What Level 3 prints. Several of the defects lived in its strings, which were a translation
+ * block until the game became Icelandic only on 2026-12-24: numbers with a decimal point,
  * ASCII formulas under a Unicode equation, a wrong-answer line that quoted a ±2 kJ/mol
  * tolerance beside a 2 % grader, and a "find ΔH°f(SO₂)" challenge whose table printed it.
  */
@@ -27,25 +26,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const IS = (gameTranslations as unknown as { is: Record<string, unknown> }).is;
-const SHARED: Record<string, string> = {
-  'common.back': 'Til baka',
-  'common.correct': 'Rétt!',
-  'common.incorrect': 'Rangt',
-};
-
-function t(key: string, fallback?: string): string {
-  const value = key
-    .split('.')
-    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], IS);
-  if (typeof value === 'string') return value;
-  return SHARED[key] ?? fallback ?? key;
-}
-
 const ANSWERS = ['-890,6', '-91,8', '191,6', '-110,5', '-1366,9', '-851,8'];
 
 function start() {
-  const view = render(<Level3 t={t} onComplete={() => {}} onBack={() => {}} />);
+  const view = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
   const page = within(view.container);
   fireEvent.click(page.getByRole('button', { name: 'Byrja' }));
   return { view, page };

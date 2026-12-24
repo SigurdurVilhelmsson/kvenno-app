@@ -11,7 +11,16 @@ half-reactions are scaffolded one step at a time.
 The game follows `docs/game-ux-standard.md` since 2026-12-22: a menu of cards, section screens that
 open with a `SectionBar`, and the shared result screen. Three levels, none gated (Siggi's ruling,
 2026-08-29), a Nærmynd card above them, the practice Kerspenna below and the class lab
-Málmabekkurinn last. The menu names the levels from `i18n.ts`.
+Málmabekkurinn last. The menu names the levels from each level file's `LEVELn_TITLE`.
+
+**Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are
+removed from the nine games that had them). `LanguageSwitcher`, `useGameI18n` and `src/i18n.ts`
+are gone; the text the game read through `t()` stands in `App.tsx`, `Level1.tsx` and `Level2.tsx`
+as the `is` block had it, not as the shorter fallbacks beside the calls (`Frumefni hafa
+oxunartölu 0`, where the fallback said `Frumefni = 0`). A student who once chose English or
+Polish still has `kvenno-language` saved; nothing reads it here, and `icelandic-only.test.tsx`
+holds the menu and Stig 1 to Icelandic with each value in it. The game is in `STRIPPED` in
+`packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
 
 | Card                          | What it asks                                                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -139,7 +148,6 @@ ignoring a press within 400 ms (`useArmedAfter`).
 
 ```
 src/App.tsx                              menu of cards, level routing, progress, reset
-src/i18n.ts                              is/en/pl strings; components also carry Icelandic fallbacks
 src/components/Level1.tsx                Stig 1: two teaching pages and the practice
 src/components/Level2.tsx                Stig 2: teaching page, the practice, the explore panels below
 src/components/Level3.tsx                Stig 3: teaching page and the four-step balancer
@@ -271,9 +279,6 @@ prediction has been shown.
 
 ## Open
 
-- **i18n.** This is one of the nine games that keep a `LanguageSwitcher`, and the most translated
-  (156 `t()` calls in `docs/i18n-coverage.md`). Whether to finish wiring the nine is the
-  platform-wide undecided `useGameI18n` question (`CLAUDE.md`, "Remaining deferred").
 - **Electrolysis and Faraday's laws, batteries and corrosion** are absent (the rest of the
   orphaned `electrochemistry` game's proposal, `apps/games/ORPHANED_GAMES_ASSESSMENT.md`
   recommendation 11). Cell potentials are built: see Kerspenna above.
@@ -301,11 +306,6 @@ Not recorded anywhere else; found while writing this file.
 
 - **`utils/redox-balancing.ts` is dead.** Nothing outside `__tests__/redox-balancing.test.ts`
   imports it; Stig 3 compares against the multipliers stored in `data/half-reactions.ts`.
-- **Translation keys no component reads:** `game.title`, `game.subtitle`, `game.description`,
-  `intro.mnemonic` (an English mnemonic, even in the `is` block), `concepts.halfReaction`,
-  `concepts.electronTransfer` and every level's `levels.*.description` and `details`.
-  `menu.level2Title` and `menu.level3Title` are read only by `icelandic-text.test.ts`.
-- **The shared parts print Icelandic only.** `Athuga`, `Næsta`, `Reyna aftur`, `Rétt!`, the result
-  screen and every sentence from `utils/slips.ts` are fixed Icelandic, so with the switcher on
-  English or Polish a section mixes two languages. That is the platform-wide `useGameI18n`
-  question under Open, now with more Icelandic on one side of it.
+- **The translation keys no component read went with `i18n.ts`** (2026-12-24): `game.*`,
+  `intro.mnemonic`, `concepts.halfReaction`, `concepts.electronTransfer` and every level's
+  `description` and `details`. Nothing on screen came from them.

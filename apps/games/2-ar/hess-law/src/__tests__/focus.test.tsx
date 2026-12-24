@@ -11,7 +11,6 @@ import {
   missPuzzle,
   retry,
   solvePuzzle,
-  tIs,
 } from './level-play';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
@@ -121,7 +120,7 @@ describe('Stig 2', () => {
 
 describe('Stig 3', () => {
   it('focuses the verdict, then the field after `Reyna aftur`', () => {
-    const { container } = render(<Level3 t={tIs} onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
     frame();

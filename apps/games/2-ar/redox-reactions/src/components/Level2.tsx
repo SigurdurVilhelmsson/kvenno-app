@@ -21,8 +21,6 @@ import { answerTo, reactionReason } from '../utils/slips';
 export { reactions } from '../data/redox-reactions';
 
 interface Level2Props {
-  /** The game's own strings (`i18n.ts`). The action row's words are the shared parts'. */
-  t: (key: string, fallback?: string) => string;
   /**
    * Called once, when the result opens: how many questions were answered right, out of how
    * many. A hint never changes it.
@@ -36,8 +34,11 @@ const PAGE =
 
 const TOTAL = reactions.length * questionTypes.length;
 
-export function Level2({ t, onComplete, onBack }: Level2Props) {
-  const title = t('levels.level2.name', 'Stig 2: Greina redox-hvörf');
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL2_TITLE = 'Stig 2: Greina redox-hvörf';
+
+export function Level2({ onComplete, onBack }: Level2Props) {
+  const title = LEVEL2_TITLE;
   // Taught before it is asked: half-reactions, the oxidising and the reducing agent.
   const [showIntro, setShowIntro] = useState(true);
   // One question at a time (docs/game-ux-standard.md). A question here has two options, so
@@ -369,23 +370,19 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
           <h2 className="font-semibold text-warm-700 mb-2">Lykilhugtök:</h2>
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-sm">
             <div className="bg-blue-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-blue-800">{t('concepts.oxidation', 'Oxun')}</div>
+              <div className="font-bold text-blue-800">Oxun</div>
               <div className="text-blue-700">Tapa e⁻ • ox# ↑</div>
             </div>
             <div className="bg-amber-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-amber-900">{t('concepts.reduction', 'Afoxun')}</div>
+              <div className="font-bold text-amber-900">Afoxun</div>
               <div className="text-amber-800">Öðlast e⁻ • ox# ↓</div>
             </div>
             <div className="bg-purple-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-purple-800">
-                {t('concepts.oxidizingAgent', 'Oxari')}
-              </div>
+              <div className="font-bold text-purple-800">Oxari</div>
               <div className="text-purple-700">Veldur oxun • Afoxast sjálft</div>
             </div>
             <div className="bg-teal-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-teal-800">
-                {t('concepts.reducingAgent', 'Afoxari')}
-              </div>
+              <div className="font-bold text-teal-800">Afoxari</div>
               <div className="text-teal-700">Veldur afoxun • Oxast sjálft</div>
             </div>
           </div>

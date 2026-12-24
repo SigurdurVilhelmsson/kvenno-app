@@ -5,7 +5,6 @@ import { EXTRAS_OPEN } from '@shared/components';
 
 import { CHALLENGES } from '../data/challenges';
 import { PUZZLES, type Puzzle } from '../data/puzzles';
-import { gameTranslations } from '../i18n';
 
 /**
  * Plays the levels by their buttons, for the tests that need a whole run. The answers come
@@ -36,20 +35,6 @@ export function clockPastNextGuard(): void {
   });
   afterEach(() => spy?.mockRestore());
 }
-
-/** The game's own Icelandic strings, as `useGameI18n` hands them to Stig 3. */
-export const tIs = (key: string, fallback?: string): string => {
-  const found = key
-    .split('.')
-    .reduce<unknown>(
-      (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-      gameTranslations.is
-    );
-  return typeof found === 'string' ? found : (fallback ?? key);
-};
-
-/** Stig 3's `t` stub: keys stay visible as text. */
-export const t = (key: string, fallback?: string) => fallback ?? key;
 
 export const check = (ui: Ui) => fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
 export const retry = (ui: Ui) => fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));

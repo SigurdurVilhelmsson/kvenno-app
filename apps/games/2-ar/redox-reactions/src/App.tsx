@@ -3,23 +3,21 @@ import { useState } from 'react';
 import {
   ErrorBoundary,
   Header,
-  LanguageSwitcher,
   MenuCard,
   MenuProgress,
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
-import { useGameI18n, useGameProgress } from '@shared/hooks';
+import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { KERSPENNA_TITLE, KerspennaScreen } from './components/KerspennaScreen';
-import { Level1 } from './components/Level1';
-import { Level2 } from './components/Level2';
-import { Level3 } from './components/Level3';
+import { LEVEL1_TITLE, Level1 } from './components/Level1';
+import { LEVEL2_TITLE, Level2 } from './components/Level2';
+import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { Malmabekkur } from './components/Malmabekkur';
 import { NAERMYND_TITLE, NaermyndScreen } from './components/NaermyndScreen';
 import { MALMABEKKUR_TITLE } from './data/malmabekkur';
-import { gameTranslations } from './i18n';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
@@ -60,10 +58,34 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
-const LEVELS: { level: LevelNumber; mode: ActiveLevel; icon: string }[] = [
-  { level: 1, mode: 'level1', icon: '🔢' },
-  { level: 2, mode: 'level2', icon: '🔄' },
-  { level: 3, mode: 'level3', icon: '⚖️' },
+const LEVELS: {
+  level: LevelNumber;
+  mode: ActiveLevel;
+  icon: string;
+  title: string;
+  description: string;
+}[] = [
+  {
+    level: 1,
+    mode: 'level1',
+    icon: '🔢',
+    title: LEVEL1_TITLE,
+    description: 'Lærðu reglurnar og æfðu þig',
+  },
+  {
+    level: 2,
+    mode: 'level2',
+    icon: '🔄',
+    title: LEVEL2_TITLE,
+    description: 'Greindu hvað oxast og afoxast',
+  },
+  {
+    level: 3,
+    mode: 'level3',
+    icon: '⚖️',
+    title: LEVEL3_TITLE,
+    description: 'Notaðu hálfhvarfsaðferðina',
+  },
 ];
 
 /** The best of the stored count and the new one. A count out of another total is replaced. */
@@ -78,7 +100,6 @@ function best(
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'redox-reactions-progress',
     DEFAULT_PROGRESS
@@ -166,13 +187,13 @@ function App() {
     return <NaermyndScreen onBack={toMenu} />;
   }
   if (activeLevel === 'level1') {
-    return <Level1 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
+    return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
   if (activeLevel === 'level2') {
-    return <Level2 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
+    return <Level2 onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
   }
   if (activeLevel === 'level3') {
-    return <Level3 t={t} onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
+    return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
   }
 
   // Main menu
@@ -192,18 +213,11 @@ function App() {
   // used to stand above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/2-ar/games/"
-        gameTitle={t('menu.title')}
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Oxun og afoxun" />
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
-            {t('menu.subtitle')}
+            Lærðu um rafeindaflutning og redox-hvörf
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -218,15 +232,15 @@ function App() {
               description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar og meðjónin stendur í stað."
             />
 
-            {LEVELS.map(({ level, mode, icon }) => (
+            {LEVELS.map(({ level, mode, icon, title, description }) => (
               <MenuCard
                 key={level}
                 tone={level}
                 icon={icon}
                 data-level-card={level}
                 onClick={() => setActiveLevel(mode)}
-                title={t(`levels.level${level}.name`)}
-                description={t(`menu.level${level}Desc`)}
+                title={title}
+                description={description}
                 result={levelResult(level)}
               />
             ))}
@@ -271,12 +285,12 @@ function App() {
           </div>
 
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-2">📋 {t('menu.rulesTitle')}</h2>
+            <h2 className="font-semibold text-warm-700 mb-2">📋 Reglur um oxunartölur</h2>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-sm">
-              <div className="bg-white p-2 rounded border">{t('menu.ruleElement')}</div>
-              <div className="bg-white p-2 rounded border">{t('menu.ruleMonatomic')}</div>
-              <div className="bg-white p-2 rounded border">{t('menu.ruleH')}</div>
-              <div className="bg-white p-2 rounded border">{t('menu.ruleO')}</div>
+              <div className="bg-white p-2 rounded border">Hreint frumefni = 0</div>
+              <div className="bg-white p-2 rounded border">Einatóma jón = hleðsla</div>
+              <div className="bg-white p-2 rounded border">H = +1 (yfirleitt)</div>
+              <div className="bg-white p-2 rounded border">O = −2 (yfirleitt)</div>
             </div>
           </div>
 

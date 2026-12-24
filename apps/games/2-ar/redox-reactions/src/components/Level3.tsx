@@ -16,8 +16,6 @@ import { HINT_GAVE_ANSWER, matchesSpecies, parseWholeNumber } from '../utils/ans
 import { electronSlip, identifySlip, multiplierSlip } from '../utils/slips';
 
 interface Level3Props {
-  /** The game's own strings (`i18n.ts`). The action row's words are the shared parts'. */
-  t: (key: string, fallback?: string) => string;
   /**
    * Called once, when the result opens: how many steps were answered right, out of how many.
    * Four per problem (identify, the two half-reactions, the multipliers). A right second try
@@ -53,8 +51,11 @@ function written(half: HalfReaction): string {
     : `${half.speciesDisplay} + ${half.electrons}e⁻ → ${half.productDisplay}`;
 }
 
-export function Level3({ t, onComplete, onBack }: Level3Props) {
-  const title = t('levels.level3.name', 'Stig 3: Stilla redox-jöfnur');
+/** The section's name, on its menu card, its bar and its result. */
+export const LEVEL3_TITLE = 'Stig 3: Stilla redox-jöfnur';
+
+export function Level3({ onComplete, onBack }: Level3Props) {
+  const title = LEVEL3_TITLE;
   // Taught before it is asked: the half-reaction method, on a worked example.
   const [showIntro, setShowIntro] = useState(true);
   // One step at a time, one second try, then the answer (docs/game-ux-standard.md).

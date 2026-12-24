@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { render, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
@@ -6,7 +9,6 @@ import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
 import { CHALLENGES } from '../data/challenges';
-import { gameTranslations } from '../i18n';
 import {
   advance,
   answerLevel1,
@@ -18,7 +20,6 @@ import {
   readLevel3Answer,
   solvePuzzle,
   TAUGHT,
-  tIs,
 } from './level-play';
 
 // Level 3 used to award 20 points for an unaided correct answer and 10 for one
@@ -58,7 +59,7 @@ function playLevel2(openHints: boolean) {
 
 /** Stig 3's six answers, read off its own last verdict after answering 0 twice. */
 function level3Answers() {
-  const { container, unmount } = render(<Level3 t={tIs} onComplete={vi.fn()} onBack={vi.fn()} />);
+  const { container, unmount } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const ui = within(container);
   begin(ui);
   const answers: string[] = [];
@@ -72,7 +73,7 @@ function level3Answers() {
 
 function playLevel3(answers: string[], openHints: boolean) {
   const onComplete = vi.fn();
-  const { container } = render(<Level3 t={tIs} onComplete={onComplete} onBack={vi.fn()} />);
+  const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
   const ui = within(container);
   begin(ui);
   for (const answer of answers) {
@@ -111,7 +112,7 @@ describe('hess-law hint label', () => {
     const levels = [
       () => render(<Level1 onComplete={() => {}} onBack={() => {}} />),
       () => render(<Level2 onComplete={() => {}} onBack={() => {}} />),
-      () => render(<Level3 t={tIs} onComplete={() => {}} onBack={() => {}} />),
+      () => render(<Level3 onComplete={() => {}} onBack={() => {}} />),
     ];
     for (const open of levels) {
       const ui = within(open().container);
@@ -123,13 +124,15 @@ describe('hess-law hint label', () => {
     }
   });
 
-  it.each(['is', 'en', 'pl'])('the %s strings quote no price for a hint', (locale) => {
-    const level3 = (gameTranslations as unknown as Record<string, { level3: object }>)[locale]
-      .level3;
-    // Covers the three wordings this game shipped: "(-10 stig)", "(-10 points)",
-    // "(-10 punktów)". A digit beside a points or grade word is the shape to catch.
-    expect(JSON.stringify(level3)).not.toMatch(/-\s?\d+\s*(stig|punkt|point)/i);
-    // The hint's own label left the game's strings: the shared button words it.
-    expect(level3).not.toHaveProperty('showHint');
+  it("Stig 3's text quotes no price for a hint", () => {
+    // The game shipped "(-10 stig)", and "(-10 points)" and "(-10 punktów)" in the two
+    // languages that went with the switcher on 2026-12-24. A digit beside a points or grade
+    // word is the shape to catch, in the level's own source now that its text lives there.
+    const source = readFileSync(join(__dirname, '..', 'components', 'Level3.tsx'), 'utf8');
+    // (A word boundary after the word keeps class names such as `-mt-3 pointer-coarse:` out.)
+    expect(source).not.toMatch(/-\s?\d+\s*(stig\b|punkt|points?\b)/i);
+    expect('Sýna vísbendingu (-10 stig)').toMatch(/-\s?\d+\s*(stig\b|punkt|points?\b)/i);
+    // The hint's own label is the shared button's, not a string of the level's.
+    expect(source).not.toMatch(/Sýna vísbendingu/);
   });
 });
