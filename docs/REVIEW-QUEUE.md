@@ -850,11 +850,14 @@ nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedba
       `Allar leiðirnar hér gefa sama svarið`, and Stig 0 teaches that exact factors limit nothing.
       `lengd skiptir ekki máli` (`:452-453`) is untrue too: `scoreExplanation` credits by length.
       Reword, or change the scoring?
-- [ ] **Hints that state the answer still count in Oxun og afoxun and Lewis-formúlur.** The
+- [x] **Hints that state the answer still count in Oxun og afoxun and Lewis-formúlur.** The
       2026-10-23 ruling (C3: such a hint counts as a revealed answer) reached VSEPR, gas-law and
       equilibrium-shifter only. Redox Stig 3's one hint gives the electron counts on all six
       problems and the multiplier on five; Stig 1's hint gives the oxidation number on three of ten;
       Lewis Stig 1's fourth tier is the worked solution. Extend the ruling to them?
+      **Done 2026-11-15 (PR #165):** a right answer under such a hint is not counted in either
+      game (`hint-reveals-answer.test.tsx` in Lewis-formúlur, `right-count.test.tsx` in Oxun og
+      afoxun). Siggi's ruling of 2026-12-23 (decision card: "One rule in every game") keeps it.
 - [x] **VSEPR Stig 3 still explains SF₆'s expanded octet with d-orbitals** (`Level3.tsx:166`);
       decision 7 was applied to Stig 2 only. Same model in Stig 3? **It stays (Siggi, 2026-12-24,
       decision card): Stig 3 keeps sp³d² for SF₆ and the hint that it needs d-svigrúm, since the
