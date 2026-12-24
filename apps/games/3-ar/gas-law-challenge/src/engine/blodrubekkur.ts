@@ -17,12 +17,12 @@
  * temperature the balloon grows by the volume of the gas that was added.
  */
 import { molarMassOf } from '@shared/utils';
+import { rounded } from '@shared/utils/labNumbers';
 
 import { R } from '../types';
 import { KPA_PER_ATM, kelvin } from './blondur';
-import { rounded } from './labNumbers';
 
-export { atomDecimals, atomsOf, rounded, type AtomCount } from './labNumbers';
+export { atomDecimals, atomsOf, rounded, type AtomCount } from '@shared/utils/labNumbers';
 
 /** Matarsódi and the acid of borðedik. The formulas are kept here, and every mass follows. */
 export const SODA = 'NaHCO₃';

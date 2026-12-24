@@ -570,7 +570,10 @@ shared parts in `packages/shared/components/Practice/` build them:
   on a phone, a laptop unchanged. **Every bench asks again, with no try used, for an entry that is
   not a number** (Siggi, 2026-12-23): the function that marks the entry returns `ask`, and the
   bench shows the line in an `EntryAlert` under the fields. `LabField` and `ScientificInput` act
-  once on an Enter key held down.
+  once on an Enter key held down. **A lab that is a procedure and then questions on what was
+  seen is a `LabRunConfig` handed to the shared `LabRun`** (`Practice/LabRun.tsx`, 2026-12-24),
+  with a typed number marked by `judgeTarget` in `@shared/utils/labRun` and a molar mass added up
+  from the class's table by `tableMolarMass` in `@shared/utils/labNumbers`.
 - **The school's lab salts are hydrates** (Siggi, 2026-12-23): a bench weighs `CuCl₂·2H₂O`,
   `BaCl₂·2H₂O` or `Fe(NO₃)₃·9H₂O` and says the jar's salt carries crystal water, while the
   solution and the equation keep the worksheet's formula. A molar mass or a mass worked out
@@ -608,7 +611,9 @@ by pouring; Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and 
 solution, worksheet A or B; in `3-ar/gas-law-challenge` Magnesíumtilraunin, the review lab the
 course opens with (magnesíum burnt and in saltsýra), and Blöðrutilraunin, the class's lab on
 matarsódi in edik, where the CO₂ is counted from the balloon alone (Siggi, 2026-12-23: the air in
-the bottle was there beforehand), both configurations of that game's one lab run; and
+the bottle was there beforehand), both configurations of the shared lab run; on the same run,
+in `3-ar/equilibrium-shifter`, Jafnvægistilraunin, the class's demonstration of one equilibrium
+shifted in five glasses, each glass predicted before it is seen; and
 Vetnistilraunin in `1-ar/stilla-efnajofnur`, the class's lab on magnesíum in saltsýra, where
 nothing is measured and the two equations are balanced with the levels' own steppers. The standard's table _Which games follow it_ says what each game
 holds.

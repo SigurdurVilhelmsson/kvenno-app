@@ -1532,6 +1532,62 @@ const MG_TO_PARTICLES = [...MG_TO_WATER, ...LAUSN_PICK];
 const MG_TO_DILUTION = [...MG_TO_PARTICLES, ...LAUSN_PICK];
 const MG_TO_KIND = [...MG_TO_DILUTION, ...lausnType(MG_STOCK, '83')];
 /**
+ * Jafnvægistilraunin (`3-ar/equilibrium-shifter`, 2026-12-24): the screen for the class lab
+ * Tilraun 2, Jafnvægi í efnahvörfum, the five tilraunaglös. It is the lab run Gaslögmál's two
+ * screens are, now a shared part, so its paths use the same helpers. The acts at the
+ * bikarglas and at the glass kept aside are lab actions, held as paths; the eight graded
+ * items and the four predictions are loops. A path goes on from a choice by its first
+ * option, right or wrong: `Næsta` follows either. The first option is the right one of the
+ * ions and of the last item, so those loops pick the second. The last item has two options
+ * and so one try: a wrong pick prints the answer at once.
+ */
+const JAFN_OPEN: ScreenStep[] = [{ css: '[data-menu-card="jafnvaegisbekkur"]' }, { wait: 400 }];
+const JAFN_KSCN = 'Massi KSCN';
+const JAFN_IRON = 'Massi saltsins';
+/** A prediction made and left: the first option, what happens, and on. */
+const JAFN_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** A prediction as a loop. Whichever option is picked, the line opens on these words. */
+const JAFN_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+  // The five numbered glasses stand in the prompt before the answer and under it after,
+  // so the question's own sentence is what names the item.
+  signature: { css: '[data-prediction-question]' },
+  viewports: LAUSN_PHONES,
+};
+/** The two sums, then the solution made in two acts and the ions in it. */
+const JAFN_TO_IRON = [...JAFN_OPEN, ...lausnType(JAFN_KSCN, '0,019')];
+const JAFN_TO_SOLUTION = [...JAFN_TO_IRON, ...lausnType(JAFN_IRON, '8,08')];
+const JAFN_TO_IONS = lausnActs(JAFN_TO_SOLUTION, 2);
+/** The drops of iron and the five glasses, the red ion, and glasses 2 and 3 predicted. */
+const JAFN_TO_MIX = [...JAFN_TO_IONS, ...LAUSN_PICK];
+const JAFN_TO_RED = lausnActs(JAFN_TO_MIX, 2);
+const JAFN_TO_GLASS2 = [...JAFN_TO_RED, ...LAUSN_PICK];
+const JAFN_TO_GLASS3 = [...JAFN_TO_GLASS2, ...JAFN_PREDICT];
+const JAFN_TO_Q = [...JAFN_TO_GLASS3, ...JAFN_PREDICT];
+/** The glass kept aside, its precipitate, glass 4, glass 5 and the sign of ΔH. */
+const JAFN_TO_KEPT = [...JAFN_TO_Q, ...LAUSN_PICK];
+const JAFN_TO_PRECIPITATE = lausnActs(JAFN_TO_KEPT, 1);
+const JAFN_TO_GLASS4 = [...JAFN_TO_PRECIPITATE, ...LAUSN_PICK];
+const JAFN_TO_SILVER = [...JAFN_TO_GLASS4, ...JAFN_PREDICT];
+const JAFN_TO_GLASS5 = [...JAFN_TO_SILVER, ...LAUSN_PICK];
+const JAFN_TO_HEAT = [...JAFN_TO_GLASS5, ...JAFN_PREDICT];
+const JAFN_TO_RESULT: ScreenStep[] = [
+  ...JAFN_TO_HEAT,
+  { css: '[data-lab-controls] [role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/**
  * Vetnistilraunin (`1-ar/stilla-efnajofnur`, 2026-12-24): the screen for the class lab Verkleg
  * æfing 5, Framleiðsla vetnis. It is built from the parts Lausnatilraunin is, so its paths use
  * that screen's helpers. The acts at the two glasses and the match are lab actions, held as
@@ -12989,6 +13045,145 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           wait: 600,
         },
+      ],
+    },
+    // Jafnvægistilraunin (2026-12-24): the screen for the class lab Tilraun 2. Its states
+    // stand last in the list, so every older state keeps its place and Firefox, which
+    // replays every fourth by place, runs the older ones it ran before. Of these it takes
+    // the second, sixth, tenth, fourteenth, eighteenth and twenty-second: the entry asked
+    // for again, the ions, glass 2 predicted, the glass kept aside, glass 5 predicted and
+    // the menu with the result on the card.
+    {
+      name: 'Jafnvægistilraunin — massi KSCN',
+      steps: [...JAFN_OPEN, SETTLE],
+      // The volume used in mL: the mass comes out a thousand times too large.
+      loop: lausnTyped(JAFN_KSCN, '19,4'),
+    },
+    {
+      // Letters where a number goes: asked for again, and no try is used.
+      name: 'Jafnvægistilraunin — tala sem ekki er hægt að lesa',
+      steps: [
+        ...JAFN_OPEN,
+        { fill: [lausnField(JAFN_KSCN), 'abc'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Jafnvægistilraunin — massi járnsaltsins',
+      steps: [...JAFN_TO_IRON, SETTLE],
+      // The molar mass taken without the crystal water.
+      loop: lausnTyped(JAFN_IRON, '4,84'),
+    },
+    {
+      name: 'Jafnvægistilraunin — tómt bikarglas',
+      steps: [...JAFN_TO_SOLUTION, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — lausnin í bikarglasinu',
+      steps: [...lausnActs(JAFN_TO_SOLUTION, 1), SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — jónirnar í lausninni',
+      steps: [...JAFN_TO_IONS, SETTLE],
+      // The first option is the right one here, so the loop picks the second.
+      loop: lausnChoice(false, 2),
+    },
+    {
+      name: 'Jafnvægistilraunin — fyrir dropana',
+      steps: [...JAFN_TO_MIX, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — lausnin orðin rauð',
+      steps: [...lausnActs(JAFN_TO_MIX, 1), SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — rauði liturinn',
+      steps: [...JAFN_TO_RED, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 2',
+      steps: [...JAFN_TO_GLASS2, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — glas 2 sýnt',
+      steps: [
+        ...JAFN_TO_GLASS2,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 3',
+      steps: [...JAFN_TO_GLASS3, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — Q og K',
+      steps: [...JAFN_TO_Q, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — glasið sem var tekið frá',
+      steps: [...JAFN_TO_KEPT, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — botnfallið',
+      steps: [...JAFN_TO_PRECIPITATE, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 4',
+      steps: [...JAFN_TO_GLASS4, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — hliðrunin í glasi 4',
+      steps: [...JAFN_TO_SILVER, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 5',
+      steps: [...JAFN_TO_GLASS5, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — glas 5 í vatnsbaðinu',
+      steps: [
+        ...JAFN_TO_GLASS5,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Jafnvægistilraunin — útvermið eða innvermið',
+      steps: [...JAFN_TO_HEAT, SETTLE],
+      // Two options, so one try: the second, a wrong one, prints the answer at once and the
+      // way on is the result. It is the last item of the screen.
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[data-lab-controls] [role="radio"]:nth-of-type(2)' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Jafnvægistilraunin — niðurstaða',
+      steps: [...JAFN_TO_RESULT, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — niðurstaðan á valmyndinni',
+      steps: [
+        ...JAFN_TO_RESULT,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 600 },
       ],
     },
   ],

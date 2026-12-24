@@ -342,6 +342,21 @@ Every bench asks again, with no try used, for an entry it cannot read: an empty 
 bench draws it in an `EntryAlert` under the fields and leaves the run alone, and typing takes the
 line away. A number, however wrong, is marked and uses a try.
 
+**A lab that is a procedure and then questions on what was seen** is the shared lab run
+(`LabRun`, `Practice/LabRun.tsx`), and the game writes only a `LabRunConfig`: the items (typed
+fields or options), the acts that lead to an item, the predictions and the item each stands
+before, the lines of the `Mæliblað` and when each is written, what to draw at each stage, and
+how a typed item is marked. The run supplies the bar, the acts, the sheet of facts beside a sum
+(`LabFacts`), the tools' row (`LabToolRow`), the practice loop, the predictions, asking again
+and the result, so three labs in two games read and behave as one: Magnesíumtilraunin and
+Blöðrutilraunin in `3-ar/gas-law-challenge` and Jafnvægistilraunin in `3-ar/equilibrium-shifter`.
+`utils/labRun.ts` marks a typed number one way for all of them (`judgeTarget`: an entry it cannot
+read or one rounded too far is asked for again, a known slip is named, a comma a place off is
+named), and `utils/labNumbers.ts` rounds as on paper and adds up a molar mass from the class's
+table (`tableMolarMass`). An item with two options gets one try. The options are not shuffled: a
+run is short, and the phone paths pick by place. The game's wrapper hands the run the props its
+App gives it, spread (`<LabRun config={CONFIG} {...events} />`).
+
 A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
 `ordabok.md` use different words, the bench uses the glossary's word and names the worksheet's once
 (Siggi, 2026-12-23), and the difference goes to `docs/REVIEW-QUEUE.md`.
@@ -503,7 +518,7 @@ to the count.
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
-| `3-ar/equilibrium-shifter`  | Aligned: menu, Æfingahamur and Keppnishamur, each a run of ten.            |
+| `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
 | `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3.              |

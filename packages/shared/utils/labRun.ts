@@ -1,14 +1,14 @@
 /**
- * What every lab screen of this game is made of: an item, the acts at the bench before it,
- * the numbers beside it, a prediction that is not counted, and the marking of a typed number.
+ * What a lab screen is made of (`LabRun` in the shared Practice parts): an item, the acts at
+ * the bench before it, the numbers beside it, a prediction that is not counted, and the
+ * marking of a typed number. Imported by its own path, not through the utils barrel.
  *
  * A first verdict says what is wrong with the student's own number and never prints the
  * answer; an entry that cannot be read, or one rounded too far to mark, is asked again
  * without spending a try (Siggi, 2026-12-23).
  */
-import { formatDecimal, parseStudentNumber } from '@shared/utils';
-
-import { rounded } from '../engine/labNumbers';
+import { rounded } from './labNumbers';
+import { formatDecimal, parseStudentNumber } from './numbers';
 
 // ------------------------------------------------------------------ printing
 
@@ -89,6 +89,7 @@ export interface FactSheet {
 }
 
 export interface Prediction {
+  id: string;
   /** The item it stands before. */
   before: number;
   setup: string;

@@ -204,13 +204,19 @@ saltsýra` where it says `óþynnt`. `Torleyst` is the sheet's word and the glos
 
 ## One lab run for both lab screens (2026-12-24)
 
-Magnesíumtilraunin and Blöðrutilraunin are the same screen with different contents.
-`components/LabRun.tsx` is that screen: the section bar, the acts at the bench (`LabAction`), the
-item with its fields or options, the numbers beside it (`Facts`), the prediction, the Mæliblað,
-the verdict and the result. `data/labRun.ts` holds what both share: the types of an item, a lab
-and a prediction, the marking of a typed number (`judgeTarget`: unreadable and too coarse are
-asked again, a known slip is named, a comma a place off is named) and the fixed sentences.
-`engine/labNumbers.ts` rounds as on paper and reads a formula's atoms.
+Magnesíumtilraunin and Blöðrutilraunin are the same screen with different contents. That screen
+is `LabRun`: the section bar, the acts at the bench (`LabAction`), the item with its fields or
+options, the numbers beside it (`LabFacts`), the prediction, the Mæliblað, the verdict and the
+result. `labRun.ts` holds what the labs share: the types of an item, a lab and a prediction, the
+marking of a typed number (`judgeTarget`: unreadable and too coarse are asked again, a known slip
+is named, a comma a place off is named) and the fixed sentences. `labNumbers.ts` rounds as on
+paper, reads a formula's atoms and adds up a molar mass from the class's table.
+
+**All three are in `packages/shared` since 2026-12-24**, when Jafnvægistilraunin in
+`3-ar/equilibrium-shifter` became the third lab on the run: `components/Practice/LabRun.tsx`
+(with `LabToolRow` and `LabFacts`), `utils/labRun.ts` and `utils/labNumbers.ts`. They were
+written here that morning and moved whole; this game's two labs kept their words, numbers, tests
+and phone paths.
 
 - **A lab screen of this game is a `LabRunConfig`**: its title, items, labs, prediction, record
   lines, what to draw at each stage and how to mark an item. `Magnesiumbekkur.tsx` and
@@ -221,8 +227,10 @@ asked again, a known slip is named, a comma a place off is named) and the fixed 
 - **Options are not shuffled**, here or in the other labs: a run is short and is played once or
   twice, and the phone paths pick options by their place.
 - **A third lab screen** (the titration, if it comes here) is a new data file, a new engine and
-  a views file. If a second game needs the run, move `LabRun`, `labRun.ts` and `labNumbers.ts`
-  to `packages/shared` rather than copying them.
+  a views file.
+- **A change to the run is a change to three labs in two games.** Run this game's
+  `magnesiumbekkur` and `blodrubekkur` tests, Jafnvægisstjóri's `jafnvaegisbekkur` tests, the
+  shared `lab-run` and `lab-numbers` tests and both games' phone checks.
 
 ## Before touching it
 
@@ -299,10 +307,10 @@ src/components/GameScreen.tsx   one level in either mode: law step, answer, hint
                                 clock, keyboard (Enter / H / S), result
 src/components/BlondurScreen.tsx     Gasblöndur og efnahvörf: teaching page, eight problems
 src/components/NaermyndScreen.tsx    Nærmynd: one cylinder, four scenes
-src/components/LabRun.tsx            the lab screen both labs are configurations of
-src/components/LabViews.tsx          the tools' row and the fact sheet beside an item
-src/data/labRun.ts                   a lab's types, the marking of a typed number, fixed sentences
-src/engine/labNumbers.ts             rounding as on paper, a formula's atoms
+(packages/shared) components/Practice/LabRun.tsx   the lab screen both labs are configurations
+                  of, with the tools' row and the fact sheet beside an item
+(packages/shared) utils/labRun.ts      a lab's types, the marking of a typed number, fixed sentences
+(packages/shared) utils/labNumbers.ts  rounding as on paper, a formula's atoms, a molar mass
 src/components/Magnesiumbekkur.tsx   Magnesíumtilraunin: the configuration for Tilraun 1
 src/components/MagnesiumbekkurViews.tsx  its flame, glasses, ruler and match
 src/engine/magnesiumbekkur.ts        its numbers and equations, from the worksheet's quantities

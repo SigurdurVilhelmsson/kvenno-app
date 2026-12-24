@@ -6729,6 +6729,179 @@ match. Eleven graded items and one prediction. Claude drafted every word.
 - **Tests:** `magnesiumbekkur.test.ts`, `magnesiumbekkur-screen.test.tsx` and the lab's block in
   `e2e/mobile-game-screens.ts` (twenty-two screens, twelve of them loops).
 
+### C61. Jafnvægistilraunin: the class lab Tilraun 2 as a lab screen in Jafnvægisstjóri (2026-12-24)
+
+The first card on the game's menu, marked `Tilraun` and standing before Æfingahamur: the class's
+demonstration _Jafnvægi í efnahvörfum_ (Tilraun 2 of EFNA3JL05). The worksheet opens on three
+sums, the grams of salt in 100 mL of each solution. Then the teacher shifts
+`Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq)` in five tilraunaglös: glass 1 is the reference, solid KSCN
+goes into glass 2, iron solution into glass 3, silver nitrate into glass 4, and glass 5 stands
+in a water bath of 50 °C or more. Eight graded items and four predictions. Claude drafted every
+word.
+
+**Rulings**
+
+- [x] **The five glasses open Jafnvægisstjóri, and the first sum is asked as the worksheet asks
+      it.** **Ruled 2026-12-24 (Siggi, decision card "Accept both"):** "The five-tube opening
+      asks for the grams of KSCN as your worksheet does, 0,019 g, and says the teacher dilutes a
+      stronger solution." As built: the first item's worked answer ends
+      `Svo lítið er ekki hægt að vigta af nákvæmni, svo kennarinn býr til sterkari lausn og þynnir hana.`
+- [x] **The iron salt is weighed as its jar holds it, `Fe(NO₃)₃·9H₂O`**: 404,02 g/mól, so 8,08 g
+      in 100 mL of 0,2 M. **Ruled 2026-12-23 (Siggi, decision card): the school's lab salts are
+      hydrates**, and the worksheet itself tells the class to read the jar. A mass worked out
+      without the water (4,84 g) gets a hint that names the slip.
+- [x] **The games' words, with the worksheet's named once each:** `hliðrun jafnvægis` (the sheet
+      says `breyting á jafnvægisstöðu`) and `kristalvatn` (`kristallavatn`, which the book never
+      writes). **Ruled 2026-12-23 (Siggi, decision card): the games' word, the worksheet's
+      once.** As built. A salt is `auðleyst` or `torleyst` (2026-12-24).
+- [ ] **A card of its own, first on the menu, and not a step inside Æfingahamur.** A card with
+      its own result (`N af 8 rétt`) is how every class lab stands in its game. Its run does not
+      count toward opening Keppnishamur, which still asks for five right answers in Æfingahamur
+      (decision 101). Say if the lab should count there, or lead into Æfingahamur.
+- [ ] **The student does the acts of a demonstration.** In class the teacher pours and the
+      class watches. On the screen the student pours, adds the drops and shares the solution
+      out, five acts in all, and the screen changes glasses 2 to 5 once the student has
+      predicted what each will show.
+- [ ] **Two of the worksheet's three sums are asked.** The third, the silver nitrate, stands in
+      the second one's worked answer (`0,01 mól × 169,88 g/mól = 1,70 g`), since it is the same
+      sum again. Say if it should be an item.
+- [ ] **Both molar masses are given** on the sheet of facts beside their items (`M(KSCN)`,
+      97,18 g/mól, and `M(Fe(NO₃)₃·9H₂O)`, 404,02 g/mól), so each item is the two steps from a
+      volume and a mólstyrkur to grams. Adding up a hydrate's molar mass is asked in
+      Lausnatilraunin (C49). Say if the student should add them up here too.
+- [ ] **What each glass looks like is invented**, since no constant the games may ship gives a
+      colour: the KSCN solution `litlaus`, the iron solution in the dropper `gulbrún`, the
+      mixture and glass 1 `rauðgul`, glasses 2 and 3 `dökkrauð`, glass 4 `nær litlaus` with
+      `hvítt botnfall`, glass 5 `ljósgul`. Say what the class sees, above all in glasses 4 and
+      5, and whether glasses 2 and 3 end alike.
+- [ ] **Which way each glass goes, and the sign of ΔH, are the game's own answers** for this
+      system in Æfingahamur, with the silver salt read as a reactant taken out. That entry's
+      ΔH, −20 kJ/mól, is stored and has no source (the book gives none), so the lab says
+      `Útvermið, ΔH < 0` and prints no number.
+- [ ] **The predictions are not counted**, as on every lab screen, and each offers the same
+      three: `Hann dökknar`, `Hann dofnar` and `Hann breytist ekki`.
+- [ ] **Q against K is asked for glass 3 alone**, just after the drops and before the system
+      has answered them. The worked answers on the silver salt and on the heating say what
+      happens there: `Q > K` in glass 4, and in glass 5 `K` itself changes.
+- [ ] **The last item has two options and so one try** (útvermið or innvermið), by the rule on
+      tries (2026-12-23).
+- [ ] **Tolerance: either mass may be 2 % off**, so `0,0194` g counts beside `0,019`, and `8,1`
+      and a whole `8` g count for 8,08 g. `0,02` g of KSCN is rounded too far to mark and is
+      asked for again with no try used, as on the other lab screens (the half of the rule on
+      tries that is still open in C40).
+- [ ] **Three words the glossary does not have:** the salts' names `kalíumþíósýanat` and
+      `silfurþíósýanat`, built on the book's `þíósýanatjón`, and `dropateljari`, which the book
+      writes twice. `Flókajón` is the glossary's and `vatnsbað` the worksheet's.
+- [ ] **The lab run is now a shared part.** The screen that Gaslögmál's two labs were built on
+      (`LabRun`, C60) moved to `packages/shared` when this game needed it. Magnesíumtilraunin
+      and Blöðrutilraunin keep their words, numbers and order, and their tests and phone checks
+      pass as they were written.
+- [ ] **The game's `Aðgengisval` shows under the lab**, as under the two modes: it belongs to
+      the game's frame and not to one screen.
+- **As on the other lab screens:** the menu shows the best run, the screen is never marked done,
+  the menu's `Endurstilla` clears the lab's result with the modes', and the open question of the
+  mark `Tilraun` beside a name that ends in -tilraunin is C29's.
+
+**Wording to read**
+
+- [ ] **The card's subtitle** `Verkleg æfing: Jafnvægi í efnahvörfum` and its description, which
+      begins `Æfðu þig fyrir tilraunina: járn(III)jónir og þíósýanatjónir í fimm tilraunaglösum.`
+      The name follows Siggi's ruling on the lab screens' names (2026-12-24).
+- [ ] **The five acts:** `Hella 100 mL af KSCN lausninni í bikarglas`,
+      `Taka svolítið af lausninni frá í tilraunaglas`,
+      `Bæta 5 dropum af járn(III)nítratlausn í bikarglasið`,
+      `Skipta lausninni í fimm tilraunaglös` and
+      `Bæta 10 dropum af silfurnítratlausn í glasið sem tekið var frá`; the three task lines,
+      such as
+      `Kennarinn hefur þynnt sterkari lausn niður í 0,002 M. Helltu lausninni í bikarglas og taktu svolítið af henni frá í tilraunaglas.`;
+      and the lines the screen says after each act, such as
+      `Járnlausnin í dropateljaranum er gulbrún. Lausnin í bikarglasinu verður rauðgul.` and
+      `Fimm tilraunaglös standa hlið við hlið og lausnin í þeim öllum er rauðgul. Glas 1 er viðmiðunarglas og við það er ekkert gert.`
+- [ ] **The lines of the Mæliblað:** `KSCN í 100 mL (g)`, `Fe(NO₃)₃·9H₂O í 100 mL (g)`,
+      `KSCN lausn og járnlausn`, `Glas 1, viðmiðunarglas`, `Glas 2, fast KSCN`,
+      `Glas 3, járnlausn`, `KSCN lausn og silfurnítrat`, `Glas 4, silfurnítrat` and
+      `Glas 5, 50 °C vatnsbað`, and what seven of them hold: `Rauðgul`, `Rauðgul, óbreytt`,
+      `Dökkrauð` (twice), `Hvítt botnfall`, `Nær litlaus, hvítt botnfall` and `Ljósgul`.
+- [ ] **The eight task lines**, such as
+      `Í tilraunina þarf 100 mL af 0,002 M lausn af kalíumþíósýanati, KSCN. Hve mörg grömm af KSCN eru í lausninni?`,
+      the one that begins `Það þarf líka 100 mL af 0,2 M lausn af járn(III)nítrati` and names
+      the crystal water in both words, `Hvaða agnir úr saltinu eru í litlausu KSCN lausninni?`,
+      `Lausnin varð rauðgul þegar járnlausnin kom út í. Hvaða ögn gefur henni litinn?`, the one
+      on Q, which ends `rétt á eftir, áður en kerfið bregst við?`,
+      `Hvaða efni er hvíta botnfallið?`,
+      `Ag⁺ kemur hvergi fyrir í jafnvægisjöfnunni. Í hvora átt hliðraðist jafnvægið samt í glasi 4, og hvers vegna?`
+      and the last, which begins `Liturinn dofnaði þegar glas 5 hitnaði.`
+- [ ] **The options** of the six choices, such as `K⁺, S²⁻, C⁴⁺ og N³⁻ jónir`,
+      `Óklofnar KSCN sameindir`, `Flókajónin FeSCN²⁺`, `K⁺ og NO₃⁻ jónirnar`,
+      `Til vinstri, því Ag⁺ tekur SCN⁻ úr lausninni og [SCN⁻] lækkar`,
+      `Það hliðraðist ekki. Droparnir þynntu lausnina og því dofnaði liturinn` and
+      `Útvermið, ΔH < 0`, and the line each wrong one gets, such as
+      `SCN⁻ er fjölatóma jón. Samgildu tengin innan hennar rofna ekki þegar saltið leysist upp í vatni.`,
+      `Skoðaðu hvar [Fe³⁺] stendur í Q. Hækkar brotið eða lækkar þegar sú tala stækkar?`,
+      `Sölt alkalímálma og nítröt eru auðleyst. Hvaða jónir eru þá eftir sem geta myndað torleyst salt?`
+      and the one that begins `Í glas 3 fóru líka dropar af lausn, og þar dökknaði liturinn.`
+- [ ] **The four predictions:** each one's set-up, such as
+      `Í glas 2 fara nokkrir kristallar af föstu KSCN, og glasið er hrist.` and
+      `Glas 5 er sett í vatnsbað sem er að minnsta kosti 50 °C heitt. Engu efni er bætt í það.`,
+      its question (`Hvað verður um litinn í glasi 2?`), the three options, what is seen, such
+      as `Kristallarnir leysast upp og lausnin í glasi 2 verður dökkrauð.` and
+      `Rauði liturinn dofnar þar til lausnin er nær litlaus, og hvítt botnfall myndast.`, and
+      its explanation, such as the one that ends
+      `Það skiptir ekki máli hvoru hvarfefninu er bætt við.`
+- [ ] **The hints for a typed slip**, five:
+      `Rúmmálið var notað í mL. Mólstyrkur er mól í hverjum lítra.`,
+      `Þetta eru mólin af saltinu. Hér er spurt um grömm.`,
+      `Þú deildir með mólmassanum. Skoðaðu einingarnar: hvaða aðgerð á mól og g/mól gefur g?`,
+      `Þetta er massinn í heilum lítra. Lausnin er 100 mL.` and
+      `Þetta er massi Fe(NO₃)₃ án kristalvatnsins. Saltið er vigtað sem Fe(NO₃)₃·9H₂O: notaðu mólmassa þess.`,
+      and the two lines for an answer that fits none of them, which begin
+      `Finndu fyrst mólin af saltinu úr rúmmáli og mólstyrk lausnarinnar`.
+- [ ] **Asking again:** the lines are Blöðrutilraunin's (C58), with what follows
+      `Þetta er of gróft námundað til að meta það.` for each field here:
+      `Skráðu massann með tveimur markverðum stöfum.` and
+      `Skráðu massann með þremur markverðum stöfum.`
+- [ ] **The eight worked answers**, above all the one on the red colour, which ends
+      `K⁺ og NO₃⁻ taka ekki þátt og eru meðjónir.`, the one on Q, which ends with the
+      worksheet's word for the shift, the one on the silver salt, which ends
+      `Jafnvægi hliðrast líka þegar efni er tekið úr því, ekki aðeins þegar efni er bætt við.`,
+      and the last, which ends `Kæling myndi dekkja litinn.`
+- [ ] **The captions beside the items:** `Gögn`, with the rows `Lausnin` and
+      `Saltið í krukkunni`, and `Hvarfstuðullinn`, with the rows `Q` and `Við jafnvægi`.
+- [ ] **The drawings' labels**, read out by a screen reader, such as `Tómt bikarglas.`,
+      `Bikarglas með tærri, litlausri lausn. Við hlið þess er tilraunaglas með svolitlu af sömu lausn.`
+      and `Tilraunaglasið sem tekið var frá. Hvítt botnfall hefur myndast í lausninni.`, and
+      the five glasses', which reads each glass in turn:
+      `Fimm tilraunaglös hlið við hlið. Glas 1: rauðgul lausn.` and so on, with
+      `með hvítu botnfalli` where there is one.
+- [ ] **The result:** `Spárnar fjórar teljast ekki með.`, the line that begins
+      `Meira af hvarfefni hliðraði jafnvæginu til hægri og liturinn dökknaði, í glösum 2 og 3.`
+      and
+      `Í Æfingaham spáir þú fyrir um sömu áhrif í öðrum efnahvörfum, og þar bætast þrýstingur og hvati við.`
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task, the
+      field or options, `Athuga`, the verdict and the way on should be on screen without a
+      scroll, and each act should leave the drawing and the next act on screen.
+- [ ] **With a screen reader:** each drawing is read by its label at each stage, the five
+      glasses one by one, each act's line is announced, and focus goes to the verdict after
+      `Athuga` and to the prediction's result after `Sjá hvað gerist`.
+- [ ] **In high contrast and in the large text size** (the game's `Aðgengisval`): the shades of
+      the five glasses can still be told apart, and the Mæliblað's words say them anyway.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664, 375 by 548
+  and 1366 by 657 every step shows its prompt, its control and its way on without a scroll; the
+  tightest is 8 px inside the screen.
+- **Known limit, a phone on its side.** At 740 by 340 the way on is on screen after every answer,
+  but on arrival a prediction's `Sjá hvað gerist` is 88 to 136 px under the screen and a choice
+  item's task is 40 to 140 px above its options, so no loop lists that size. The check that a
+  phone on its side stays usable passes on every loop.
+- **Tests:** `jafnvaegisbekkur.test.ts`, `jafnvaegisbekkur-screen.test.tsx`,
+  `jafnvaegisbekkur-menu.test.tsx`, the shared `lab-run.test.ts` and `lab-numbers.test.ts`, and
+  the lab's block in `e2e/mobile-game-screens.ts` (twenty-two screens, thirteen of them loops).
+  A prediction's loop names its item by the question (`signature`), since the five numbered
+  glasses stand in the prompt before the answer and under it after.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
