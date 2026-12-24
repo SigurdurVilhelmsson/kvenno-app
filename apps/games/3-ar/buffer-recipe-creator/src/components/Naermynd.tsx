@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
 import {
@@ -12,7 +12,6 @@ import {
   formatDecimal,
   isWide,
   prefersReducedMotion,
-  revealSpan,
   revealTop,
   useIsWide,
   useScreenTop,
@@ -87,7 +86,16 @@ export function Naermynd({ onBack }: NaermyndProps) {
     focusTarget(topRef.current?.querySelector('h1') ?? null);
   }, []);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the screen, where every
+  // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the scenes are painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3">
       <div ref={topRef} className="mx-auto max-w-4xl">
@@ -133,7 +141,10 @@ export function Naermynd({ onBack }: NaermyndProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndProps) {
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [reagent, setReagent] = useState<Reagent>('HCl');
   const [volume, setVolume] = useState(0);
@@ -148,7 +159,6 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
 
   useLayoutEffect(() => {
@@ -232,12 +242,13 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
       firstStep.current = false;
       return;
     }
-    // On a laptop the scene from its title down to the glasses, the curve and (on the last
-    // step) the slider under the curve comes on screen whole, by the least scroll.
-    if (isWide()) revealSpan(sceneRef.current, [stepTopRef.current], { anyWidth: true });
+    // On a laptop the scene goes back to the top of the screen, where it opened, so a page
+    // the student has not scrolled does not move.
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
     else revealTop(stepTopRef.current, { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+    // `sceneRef` is the wrapper's one ref object, so naming it adds no run.
+  }, [stepIndex, sceneRef]);
 
   const glasses = (['buffer', 'water'] as const).map((glass) => {
     const counts = countsAfter(glass, reagent, volume);
@@ -253,6 +264,158 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
       onVolume={setVolume}
     />
   );
+
+  // The scene's title and its equations.
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="text-xl font-bold text-warm-800 mb-2 phone:text-lg">
+        {stepIndex + 1}. {step ? step.title : 'Kannaðu sjálf/ur'}
+      </h3>
+      {step && (
+        <div className="bg-warm-50 border border-warm-200 rounded-xl p-3 space-y-1.5 mb-3 text-center">
+          {step.equations.map((e, i) => (
+            <p key={i} className="font-mono text-sm sm:text-base text-warm-900">
+              {e}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  // The two glasses, side by side at every width: the comparison is the point. On a laptop
+  // each is held to the screen's height, less the curve and the table under them.
+  const glassCards = glasses.map(({ glass, counts, pH, label }) => (
+    <div
+      key={glass}
+      className={`rounded-xl border border-warm-200 p-1.5 sm:p-2 ${
+        wide ? '[&>svg]:max-h-[max(10rem,calc(100dvh-26rem))]' : ''
+      }`}
+    >
+      <div className="flex items-baseline justify-between gap-1 mb-1">
+        <span className="text-sm font-semibold" style={{ color: CURVE_COLOR[glass] }}>
+          {GLASS_NAME[glass]}
+        </span>
+      </div>
+      <ParticleBeaker
+        counts={counts}
+        fill={fillAt(volume)}
+        drip={drip}
+        still={still}
+        dimSpectator
+        label={label}
+        reagent={reagent}
+      />
+      <div
+        className="text-center text-2xl font-bold phone:text-xl"
+        style={{ color: CURVE_COLOR[glass] }}
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {playing ? (
+          <span aria-hidden="true">pH = {formatDecimal(pH, 2)}</span>
+        ) : (
+          <>
+            <span className="sr-only">{GLASS_NAME[glass]}: </span>pH = {formatDecimal(pH, 2)}
+          </>
+        )}
+      </div>
+    </div>
+  ));
+
+  const curveTitle = (
+    <div className="text-sm font-semibold text-warm-700 mb-1">
+      pH á móti viðbættri {reagent === 'HCl' ? 'saltsýru' : 'natríumhýdroxíði'}
+    </div>
+  );
+  const curveNote = (
+    <p className="text-xs text-warm-500 mt-1">
+      Strikalínan sýnir hvar stuðpúðinn þrýtur. pH er reiknað nákvæmlega, út frá K<sub>a</sub> og
+      öllum jónum lausnarinnar.
+    </p>
+  );
+  const scaleNote = (
+    <>
+      Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól, og hvert glas geymir{' '}
+      {V_SAMPLE} mL. Vatnssameindir eru ekki sýndar, og ekki heldur þær H⁺ og OH⁻ sem vatnið og
+      stuðpúðinn eiga sjálf: þær eru langt undir einni ögn.
+    </>
+  );
+  const countsNote = (
+    <>
+      Hver ögn er {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Agnirnar eru reiknaðar af
+      hlutföllum efnahvarfsins og eru heilar tölur, svo ekkert er námundað.
+    </>
+  );
+
+  /** The particles of each glass by count; on a laptop each row carries its particle's glyph. */
+  const countsTable = (withGlyphs: boolean) => (
+    <table className="w-full text-sm">
+      <caption className="sr-only">Fjöldi agna af hverju efni í hvoru glasi</caption>
+      <thead>
+        <tr className="text-left text-warm-600">
+          <th className="font-semibold py-1">Efni</th>
+          <th className="font-semibold py-1 text-right">{GLASS_NAME.buffer}</th>
+          <th className="font-semibold py-1 text-right">{GLASS_NAME.water}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ROWS.map((k) => (
+          <tr key={k} className="border-t border-warm-100">
+            <td className="py-1">
+              {withGlyphs ? (
+                <span className="flex items-center gap-1">
+                  <ParticleGlyph kind={k} />
+                  {PARTICLE_LABEL[k]}
+                  {(k === 'Na' || k === 'Cl') && ' (meðjón)'}
+                </span>
+              ) : (
+                PARTICLE_LABEL[k]
+              )}
+            </td>
+            {glasses.map(({ glass, counts }) => (
+              <td key={glass} className="py-1 text-right tabular-nums">
+                {counts[k] ?? 0}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  // One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to the
+  // next scene, and from the last one back to the menu. The replay is the game's own
+  // control, in grey.
+  const stepRow = (
+    <div className={`flex gap-3 phone:gap-2 ${wide ? '' : 'mb-4'}`}>
+      <button
+        type="button"
+        onClick={() => goTo(stepIndex - 1)}
+        disabled={stepIndex === 0}
+        className={GREY_BUTTON}
+      >
+        Fyrra skref
+      </button>
+      {step?.drip && (
+        <button type="button" onClick={replayStep} className={GREY_BUTTON}>
+          Spila
+        </button>
+      )}
+      {stepIndex < TOTAL - 1 ? (
+        <ActionButton key="on" onClick={() => goTo(stepIndex + 1)}>
+          Áfram
+        </ActionButton>
+      ) : (
+        <ActionButton key="menu" onClick={onBack}>
+          Til baka í valmynd
+        </ActionButton>
+      )}
+    </div>
+  );
+
+  // What the scene means.
+  const text = step ? step.body : <ExploreText reagent={reagent} volume={volume} />;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3 [overflow-anchor:none]">
@@ -302,157 +465,80 @@ function NaermyndScenes({ onBack }: NaermyndProps) {
           </ol>
         </nav>
 
-        {/* The scene's title and its equations. */}
-        <div ref={stepTopRef} className="scroll-mt-4">
-          <h3 tabIndex={-1} className="text-xl font-bold text-warm-800 mb-2 phone:text-lg">
-            {stepIndex + 1}. {step ? step.title : 'Kannaðu sjálf/ur'}
-          </h3>
-          {step && (
-            <div className="bg-warm-50 border border-warm-200 rounded-xl p-3 space-y-1.5 mb-3 text-center">
-              {step.equations.map((e, i) => (
-                <p key={i} className="font-mono text-sm sm:text-base text-warm-900">
-                  {e}
-                </p>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-3 mb-3">
-          {/* The two glasses, side by side at every width: the comparison is the point. The
-              curve sits beside them on a wide screen and below them on a narrow one. */}
-          <div ref={sceneRef} className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {glasses.map(({ glass, counts, pH, label }) => (
-              <div key={glass} className="rounded-xl border border-warm-200 p-1.5 sm:p-2">
-                <div className="flex items-baseline justify-between gap-1 mb-1">
-                  <span className="text-sm font-semibold" style={{ color: CURVE_COLOR[glass] }}>
-                    {GLASS_NAME[glass]}
-                  </span>
-                </div>
-                <ParticleBeaker
-                  counts={counts}
-                  fill={fillAt(volume)}
-                  drip={drip}
-                  still={still}
-                  dimSpectator
-                  label={label}
-                  reagent={reagent}
-                />
-                <div
-                  className="text-center text-2xl font-bold phone:text-xl"
-                  style={{ color: CURVE_COLOR[glass] }}
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  {playing ? (
-                    <span aria-hidden="true">pH = {formatDecimal(pH, 2)}</span>
-                  ) : (
-                    <>
-                      <span className="sr-only">{GLASS_NAME[glass]}: </span>pH ={' '}
-                      {formatDecimal(pH, 2)}
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
-            <div className="col-span-2 lg:col-span-1 rounded-xl border border-warm-200 p-2 flex flex-col">
-              <div className="text-sm font-semibold text-warm-700 mb-1">
-                pH á móti viðbættri {reagent === 'HCl' ? 'saltsýru' : 'natríumhýdroxíði'}
-              </div>
-              <BufferCurve reagent={reagent} volume={volume} />
-              <p className="text-xs text-warm-500 mt-1">
-                Strikalínan sýnir hvar stuðpúðinn þrýtur. pH er reiknað nákvæmlega, út frá K
-                <sub>a</sub> og öllum jónum lausnarinnar.
-              </p>
-              {/* From a laptop up the controls sit under the curve, beside the glasses they
-                  pour into, so the slider, both glasses and the curve are on one screen. */}
-              {stepIndex === EXPLORE && wide && <div className="mt-3">{exploreControls}</div>}
-            </div>
-          </div>
-
-          {/* What each kind of particle is. */}
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-warm-700">
-            {ROWS.map((k) => (
-              <li key={k} className="flex items-center gap-1">
-                <ParticleGlyph kind={k} />
-                {PARTICLE_LABEL[k]}
-                {(k === 'Na' || k === 'Cl') && ' (meðjón)'}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-warm-500">
-            Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól, og hvert glas geymir{' '}
-            {V_SAMPLE} mL. Vatnssameindir eru ekki sýndar, og ekki heldur þær H⁺ og OH⁻ sem vatnið
-            og stuðpúðinn eiga sjálf: þær eru langt undir einni ögn.
-          </p>
-
-          {stepIndex === EXPLORE && !wide && exploreControls}
-        </div>
-
-        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to
-            the next scene, and from the last one back to the menu. The replay is the game's
-            own control, in grey. */}
-        <div className="flex gap-3 mb-4 phone:gap-2">
-          <button
-            type="button"
-            onClick={() => goTo(stepIndex - 1)}
-            disabled={stepIndex === 0}
-            className={GREY_BUTTON}
+        {wide ? (
+          // A laptop: the whole scene on one screen. The glasses stand on the left, with the
+          // curve and the particles' counts under them; the title, the equations, the text
+          // and the way on stand on the right. The scene is as tall as the screen (to a
+          // limit), so the step buttons keep their place from scene to scene, and the screen
+          // opens with the scene at its top (`Naermynd` above), where each step leaves it.
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-6"
           >
-            Fyrra skref
-          </button>
-          {step?.drip && (
-            <button type="button" onClick={replayStep} className={GREY_BUTTON}>
-              Spila
-            </button>
-          )}
-          {stepIndex < TOTAL - 1 ? (
-            <ActionButton key="on" onClick={() => goTo(stepIndex + 1)}>
-              Áfram
-            </ActionButton>
-          ) : (
-            <ActionButton key="menu" onClick={onBack}>
-              Til baka í valmynd
-            </ActionButton>
-          )}
-        </div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">{glassCards}</div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl border border-warm-200 p-2 [&>svg]:mx-auto [&>svg]:max-h-36">
+                  {curveTitle}
+                  <BufferCurve reagent={reagent} volume={volume} />
+                  {curveNote}
+                </div>
+                <div>{countsTable(true)}</div>
+              </div>
+              <p className="text-xs text-warm-500">{scaleNote}</p>
+            </div>
+            <div className="flex flex-col">
+              {heading}
+              {stepIndex === EXPLORE && <div className="mb-3">{exploreControls}</div>}
+              <div className="space-y-3 text-warm-800 leading-relaxed mb-4">{text}</div>
+              <div className="mt-auto">{stepRow}</div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {heading}
 
-        {/* What the scene means, and the particles behind the picture. */}
-        <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-          <div className="space-y-3 text-warm-800 leading-relaxed mb-4">
-            {step ? step.body : <ExploreText reagent={reagent} volume={volume} />}
-          </div>
-          <div>
-            <PhoneDisclosure summary="Agnir í hvoru glasi">
-              <table className="w-full text-sm">
-                <caption className="sr-only">Fjöldi agna af hverju efni í hvoru glasi</caption>
-                <thead>
-                  <tr className="text-left text-warm-600">
-                    <th className="font-semibold py-1">Efni</th>
-                    <th className="font-semibold py-1 text-right">{GLASS_NAME.buffer}</th>
-                    <th className="font-semibold py-1 text-right">{GLASS_NAME.water}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ROWS.map((k) => (
-                    <tr key={k} className="border-t border-warm-100">
-                      <td className="py-1">{PARTICLE_LABEL[k]}</td>
-                      {glasses.map(({ glass, counts }) => (
-                        <td key={glass} className="py-1 text-right tabular-nums">
-                          {counts[k] ?? 0}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="text-xs text-warm-500 mt-2">
-                Hver ögn er {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Agnirnar eru reiknaðar
-                af hlutföllum efnahvarfsins og eru heilar tölur, svo ekkert er námundað.
-              </p>
-            </PhoneDisclosure>
-          </div>
-        </div>
+            <div className="space-y-3 mb-3">
+              {/* The curve sits below the glasses. */}
+              <div ref={sceneRef} className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                {glassCards}
+                <div className="col-span-2 lg:col-span-1 rounded-xl border border-warm-200 p-2 flex flex-col">
+                  {curveTitle}
+                  <BufferCurve reagent={reagent} volume={volume} />
+                  {curveNote}
+                </div>
+              </div>
+
+              {/* What each kind of particle is. */}
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-warm-700">
+                {ROWS.map((k) => (
+                  <li key={k} className="flex items-center gap-1">
+                    <ParticleGlyph kind={k} />
+                    {PARTICLE_LABEL[k]}
+                    {(k === 'Na' || k === 'Cl') && ' (meðjón)'}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-warm-500">{scaleNote}</p>
+
+              {stepIndex === EXPLORE && exploreControls}
+            </div>
+
+            {stepRow}
+
+            {/* What the scene means, and the particles behind the picture. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+              <div className="space-y-3 text-warm-800 leading-relaxed mb-4">{text}</div>
+              <div>
+                <PhoneDisclosure summary="Agnir í hvoru glasi">
+                  {countsTable(false)}
+                  <p className="text-xs text-warm-500 mt-2">{countsNote}</p>
+                </PhoneDisclosure>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -9,8 +9,11 @@ import { KannaScreen } from './components/KannaScreen';
 import { Level } from './components/Level';
 import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from './components/levelConfigs';
 import { REACTION_KINDS_TITLE, ReactionKindsScreen } from './components/ReactionKindsScreen';
+import { Vetnisbekkur } from './components/Vetnisbekkur';
+import { VETNISBEKKUR_TITLE } from './data/vetnisbekkur';
 
-type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'description' | 'kinds';
+type AppMode =
+  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'description' | 'kinds' | 'vetni';
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -32,6 +35,9 @@ interface Progress {
   /** "Tegundir efnahvarfa", the other practice beside the levels. */
   kindsCorrect?: number;
   kindsTotal?: number;
+  /** Vetnistilraunin, the bench for the class lab Framleiðsla vetnis. */
+  vetniCorrect?: number;
+  vetniTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -141,13 +147,28 @@ function App() {
     );
   }
 
+  if (mode === 'vetni') {
+    return (
+      <Vetnisbekkur
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            vetniCorrect: Math.max(progress.vetniCorrect ?? 0, correct),
+            vetniTotal: total,
+          })
+        }
+      />
+    );
+  }
+
   const anyProgress =
     progress.level1Completed ||
     progress.level2Completed ||
     progress.level3Completed ||
     progress.kannaCompleted ||
     progress.descriptionTotal !== undefined ||
-    progress.kindsTotal !== undefined;
+    progress.kindsTotal !== undefined ||
+    progress.vetniTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md):
   // the explore step, the levels, then the practices beside them.
@@ -210,6 +231,24 @@ function App() {
             result={
               progress.kindsTotal !== undefined
                 ? resultLabel(progress.kindsCorrect, progress.kindsTotal)
+                : null
+            }
+          />
+
+          {/* The bench for the class lab Framleiðsla vetnis. Not a level: it is never
+              marked done. */}
+          <MenuCard
+            tone="tilraun"
+            eyebrow="Tilraun"
+            icon="⚗️"
+            data-level-card="vetni"
+            onClick={() => setMode('vetni')}
+            title={VETNISBEKKUR_TITLE}
+            subtitle="Verkleg æfing 5: Framleiðsla vetnis"
+            description="Æfðu þig fyrir tilraunina: magnesíum í saltsýru, vetninu safnað yfir vatni og kveikt í því með eldspýtu."
+            result={
+              progress.vetniTotal !== undefined
+                ? resultLabel(progress.vetniCorrect, progress.vetniTotal)
                 : null
             }
           />

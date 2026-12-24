@@ -386,8 +386,18 @@ Breyting, Nú, which becomes Jafnvægi once the counts stop changing).
   stored and never counted.
   `PREDICTION` is in `data/naermynd-prediction.ts`, a file of its own since this Nærmynd has no
   scenes file; its counts are `countsAt`'s (`docs/REVIEW-QUEUE.md` C55).
+- **On a laptop the view is one screen (2026-12-24).** Its play button stood half under the fold
+  of a 1366 by 768 laptop, with both tables and the text below it. Where `useIsWide` holds, the
+  view is one block marked `data-scene`: the equation, then three columns (each flask over its own
+  table, and the Q graph over the slider, the key and `Til baka í valmynd`), then the text and the
+  note on the scale. The screen opens with that block at its top, which leaves the bar above the
+  screen, so on a laptop the block carries its own way back; the thread that holds the standard
+  agreed to that (2026-12-24). A phone and a tablet are unchanged. At 1280 by 593 in the wider
+  font CI uses, the note on the scale ends at the fold, so the browser check holds every part a
+  student works with to the screen and not that line.
 - Tests: `naermynd.test.ts` (the path, Q monotone toward K from both sides, conservation, the shared
-  end) and `naermynd-screen.test.tsx`; e2e paths `Nærmynd — upphaf` and `Nærmynd — jafnvægi`.
+  end), `naermynd-screen.test.tsx` and `naermynd-laptop.test.tsx` (the laptop's one block); e2e
+  paths `Nærmynd — upphaf` and `Nærmynd — jafnvægi`, and `e2e/naermynd-laptop.spec.ts`.
 
 ## Fixed 2026-11-14: the 1846 % line, and air as molarities
 

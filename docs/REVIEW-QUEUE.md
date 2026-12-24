@@ -1185,6 +1185,50 @@ own section names. Review: Claude Doc "Year-3 game menus: consistency review". S
       Sýrufastinn, Jafnvægisfastinn, Leysnijafnvægi and Reynsluformúlur show `N af M rétt`, and
       `Lokið` only for Kanna and Skilja, which count nothing.
 
+### C64. Lab reports: the criteria as content, read against the marking sheet (2026-12-24)
+
+Siggi asked for a rethink of the lab reports tool, whose TypeScript checklists "became very
+cumbersome", sent the students' guidelines and the marking workbook, and ruled "Yes, build the
+first three steps" of the proposed design. Step 1 is `content/lab-reports/`: the report standard
+(`skyrsla.yaml`) and one sheet per lab, from which the module the server will grade by is
+generated. Steps 2 (the endpoint) and 3 (the student page) follow; until step 3 the app still
+reads the old TypeScript files. The tool stays paused until D4's open boxes are ticked.
+
+- [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
+      a statement a report meets or does not, and every line of the three lab sheets rewords the
+      old checklists and the worksheets. A reading sheet of all of it went to Siggi the same day.
+- [ ] **Where the guidelines and the marking sheet differ, the sheet is followed** (not ruled;
+      Siggi was told and did not object). The guidelines give Tilgangur 5 % and lokaorð 10 to
+      15 %; the sheet gives 4 and 8 points. The sheet marks a signature and the Turnitin hand-in,
+      which the guidelines do not mention, and gives 60 of 100 points for handing in the two
+      drafts, fixing them after feedback and the final hand-in.
+- [ ] **What each row rests on is Claude's reading of the sheet**, each one line to change in
+      `skyrsla.yaml`:
+  - `Uppsetning með upplýsingum framkvæmd, heiti og samstarfsfélaga` rests on four rules: the
+    chapters in order, the date, the lab's name and number, and the author, class and partners.
+  - `Framkvæmd` rests on the citation of the worksheet alone, since its top level is named
+    `Vitnað í vinnuseðil`. The short note on how it went is feedback only, and whether the group
+    departed from the worksheet is the teacher's to judge.
+  - `Greinilega samræmi milli kafla …` rests on two rules: the chapters agree, and the report has
+    been read through with nothing left half written.
+  - `Undirskrift höfundar` rests on one rule, which says the signature is at the end of the report.
+  - `Skila lokaskýrslu` is the teacher's alone: the tool cannot see Turnitin.
+- [ ] **Where the lines between levels go.** A met criterion counts 1 and a partly met one ½.
+      `Töluvert` is suggested from half of a row's criteria and the top level only when all are
+      met; a level between (`Lítið`, `Eitthvað`, `Að hluta`, `Ófullnægjandi`) as soon as anything
+      is. The two `Lagfæra` rows count only what the draft did not meet. These are `lagmark` in
+      the file. The teacher sets the level whatever is suggested.
+- [ ] **Left out, on purpose.** The guidelines' line on tables and graphs has no rule, since it
+      says it does not always apply. "Not in first or second person" is judged and told to the
+      student but counted in no row. Own words, sources and understanding are the teacher's.
+      The old checklists' rules on units and significant figures, which the guidelines do not
+      state, are not carried over. Jafnvægi's concepts leave out the effect of pressure, which
+      the demonstration does not show.
+- [ ] **Whether years 1 and 2 mark by the same sheet.** The copy Siggi sent is from a third-year
+      class. One standard serves every lab until he says otherwise.
+- [ ] **The labs' ids changed** (`orka-2ar` to `orka`, `hlutleysing_syru` to `hlutleysing-syru`).
+      Step 3 has to carry a session saved under an old id.
+
 ### C28. Íslenskubraut card wording and word pairings (2026-11-25)
 
 Siggi asked for a review of the sentences and word combinations on the cards ("hvernig notar
@@ -2298,7 +2342,7 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       `Það efni sem þarf minnstan styrk fellur út fyrst.` The line that prints an answer:
       `Rétt svar: 1,34 × 10⁻⁵ M.`, `Rétt svar: Já, Q > Ksp.`, `Rétt svar: FeCO₃, SrCO₃, CaCO₃.`
       The headings under the bar lost the section's name, which the bar carries:
-      `Hvað þýðir „óleysanlegt“?`, `Frá Ksp að mólarleysni`, `Jónirnar á bak við Ksp`.
+      `Hvað þýðir „torleyst“?`, `Frá Ksp að mólarleysni`, `Jónirnar á bak við Ksp`.
       `Rétt stærðarþrep, en tölurnar stemma ekki.` lost its `Reiknaðu aftur.`, which read oddly
       before a printed answer.
 - [x] **Æfa has a second try.** One check used to be final and printed the answer. Now a wrong
@@ -2467,6 +2511,38 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       `Reyna aftur` it is on the part asked again; the three verdicts are read as a radio group
       named `Sjálfgengi`, a locked one as unavailable; Keppnishamur's clock is a timer that says
       when little time is left.
+
+**Nærmynd on a laptop (2026-12-24, PR #295)**
+
+Siggi, 2026-12-24: "When I open the titration introduction, I have to scroll up and down on my
+laptop to see all the content. When I click the "next" button, the screen jumps a bit." Measured
+on main in a window of 1366 by 657, what a 1366 by 768 laptop leaves a page: pH Títrun's first
+scene opened with `Áfram` 220 px under the screen and the first `Áfram` moved the page 268 px.
+Gaslögmál, Stuðpúðasmíði, Sýrufastinn and Leysnijafnvægi did the same, and Jafnvægisfastinn's
+play button stood half under the fold. All six are rebuilt for a laptop: a scene is one block
+with the drawings on the left and the title, the text and the step row beside them, as tall as
+the window and brought to its top. A phone and a tablet are unchanged. The Year 1 and Year 2
+threads give their five Nærmynd views the same layout (C34, C35). No Icelandic was written.
+
+- [ ] **Hand check on a school laptop.** Open Nærmynd in each of the six games and step through:
+      every scene should show its drawings, its text and `Áfram` with no scrolling, and `Áfram`
+      should stay where it is. In the browser checks at 1366 by 657 and at 1280 by 593 (a 1920
+      by 1080 screen at 150 %), in the local font and the wider one CI uses, every scene was
+      whole on screen and no step moved the page. By measurement the same holds from 1024 by 700
+      to 1920 by 953.
+- [ ] **The bar is above the screen while a scene shows.** The scene is brought to the top of
+      the window, so `Til baka`, the heading and the scene chips are a scroll up, and the last
+      scene's orange button leads to the menu as before. Keeping the bar in view would take 170
+      to 260 px from every scene, and the scenes would not fit a 1366 by 768 laptop.
+- [ ] **Jafnvægisfastinn has `Til baka í valmynd` under its slider on a laptop,** since its one
+      view has no last scene to carry the way back. A phone has the bar alone, as before.
+- [ ] **The particles' key is part of the numbers table on a laptop** in pH Títrun, where the
+      marks head the columns, and in Stuðpúðasmíði, where each row has its mark and the table
+      stands open (a phone folds it under `Agnir í hvoru glasi`).
+- [ ] **Three drawings changed on a laptop.** Sýrufastinn's glasses are drawn taller and its card
+      is wider. Gaslögmál's cylinder is one size in all four scenes; it was taller in the
+      Charles scene, which moved the page. Jafnvægisfastinn's two tables stand under their own
+      flasks.
 
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 
@@ -6229,49 +6305,140 @@ the CO₂ and the prósentuheimtur. Eight graded items and one prediction. Claud
 - **Tests:** `blodrubekkur.test.ts`, `blodrubekkur-screen.test.tsx` and the bench's block in
   `e2e/mobile-game-screens.ts` (seventeen screens, nine of them loops).
 
-### C64. Lab reports: the criteria as content, read against the marking sheet (2026-12-24)
+### C59. Vetnistilraunin: the class lab Framleiðsla vetnis in Stilla efnajöfnur (2026-12-24)
 
-Siggi asked for a rethink of the lab reports tool, whose TypeScript checklists "became very
-cumbersome", sent the students' guidelines and the marking workbook, and ruled "Yes, build the
-first three steps" of the proposed design. Step 1 is `content/lab-reports/`: the report standard
-(`skyrsla.yaml`) and one sheet per lab, from which the module the server will grade by is
-generated. Steps 2 (the endpoint) and 3 (the student page) follow; until step 3 the app still
-reads the old TypeScript files. The tool stays paused until D4's open boxes are ticked.
+A card marked `Tilraun`, last on the game's menu: the class lab _Verkleg æfing 5, Framleiðsla
+vetnis_ (EFNA2MH03, spring). A strip of magnesíum in 2 M saltsýra in glas A, the gas collected
+over water in glas B and lit with a match, then let rise into a dry glas C. Nothing is measured
+in this lab, so nothing is typed: the student reads the row of metals, balances the worksheet's
+two equations with the game's own steppers and answers its questions on what is seen. Eight
+counted items and one prediction. Claude drafted every word.
 
-- [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
-      a statement a report meets or does not, and every line of the three lab sheets rewords the
-      old checklists and the worksheets. A reading sheet of all of it went to Siggi the same day.
-- [ ] **Where the guidelines and the marking sheet differ, the sheet is followed** (not ruled;
-      Siggi was told and did not object). The guidelines give Tilgangur 5 % and lokaorð 10 to
-      15 %; the sheet gives 4 and 8 points. The sheet marks a signature and the Turnitin hand-in,
-      which the guidelines do not mention, and gives 60 of 100 points for handing in the two
-      drafts, fixing them after feedback and the final hand-in.
-- [ ] **What each row rests on is Claude's reading of the sheet**, each one line to change in
-      `skyrsla.yaml`:
-  - `Uppsetning með upplýsingum framkvæmd, heiti og samstarfsfélaga` rests on four rules: the
-    chapters in order, the date, the lab's name and number, and the author, class and partners.
-  - `Framkvæmd` rests on the citation of the worksheet alone, since its top level is named
-    `Vitnað í vinnuseðil`. The short note on how it went is feedback only, and whether the group
-    departed from the worksheet is the teacher's to judge.
-  - `Greinilega samræmi milli kafla …` rests on two rules: the chapters agree, and the report has
-    been read through with nothing left half written.
-  - `Undirskrift höfundar` rests on one rule, which says the signature is at the end of the report.
-  - `Skila lokaskýrslu` is the teacher's alone: the tool cannot see Turnitin.
-- [ ] **Where the lines between levels go.** A met criterion counts 1 and a partly met one ½.
-      `Töluvert` is suggested from half of a row's criteria and the top level only when all are
-      met; a level between (`Lítið`, `Eitthvað`, `Að hluta`, `Ófullnægjandi`) as soon as anything
-      is. The two `Lagfæra` rows count only what the draft did not meet. These are `lagmark` in
-      the file. The teacher sets the level whatever is suggested.
-- [ ] **Left out, on purpose.** The guidelines' line on tables and graphs has no rule, since it
-      says it does not always apply. "Not in first or second person" is judged and told to the
-      student but counted in no row. Own words, sources and understanding are the teacher's.
-      The old checklists' rules on units and significant figures, which the guidelines do not
-      state, are not carried over. Jafnvægi's concepts leave out the effect of pressure, which
-      the demonstration does not show.
-- [ ] **Whether years 1 and 2 mark by the same sheet.** The copy Siggi sent is from a third-year
-      class. One standard serves every lab until he says otherwise.
-- [ ] **The labs' ids changed** (`orka-2ar` to `orka`, `hlutleysing_syru` to `hlutleysing-syru`).
-      Step 3 has to carry a session saved under an old id.
+**Rulings**
+
+- [x] **`Virkniröð málma` and `magnesíum`, with the worksheet's `spennuröð málma` and `magníum`
+      named once each.** **Ruled 2026-12-23 (Siggi, decision card): the games' word, the
+      worksheet's once.** As built.
+- [ ] **The worksheet's `jónefni` is not named.** The glossary's word is `jónaefni`, and the
+      guard on governed words refuses the shorter form anywhere in a game, so the screen says
+      `jónaefni` alone. Say if it should be named once, as the other two are.
+- [ ] **The name `Vetnistilraunin`** follows the six names on the card of 2026-12-24 and Siggi's
+      own `vetnistilraun` of 2026-12-22. It was not on the card.
+- [ ] **Where it sits:** last on the menu of Stilla efnajöfnur, because the lab's written work is
+      two equations to balance and EFNA2MH03 opens on balancing. Say if it belongs in another
+      game.
+- [ ] **What is seen is taken from the worksheet's steps, not from a class:** it fizzes in glas
+      A, the strip shrinks, glas B fills with gas, a `hvellur` is heard at glas B and at glas C,
+      and `móða` sits inside glas C afterwards. Nothing says which pop is the louder. Say what
+      the class sees and hears.
+- [ ] **The four metals of the first item** are kopar, sink, silfur and járn, two on each side
+      of `[H]` in the worksheet's row. Whether each releases vetni is worked out from the book's
+      electrode potentials. Kvikasilfur and platína stand in the row as printed and are never
+      asked about: the shared table of potentials has no row for them.
+- [ ] **The record is called `Mæliblað` although nothing is measured.** Its nine lines hold the
+      metals, both equations, the hvarfefni, the myndefni, the ions, where the magnesíum went
+      and what the match showed at glas B and at glas C. Say if another word fits this lab.
+- [ ] **The acts:** three set the lab up, one waits for glas B to fill and three test the gas.
+      The last of those, `Skrá hvellinn á mæliblaðið`, is the screen's own: it keeps the
+      flame's picture on screen until the student goes on.
+- [ ] **The prediction** asks where the vetni is a few seconds after the two glös are turned
+      with glas C above: in the lower glas, in the upper, or evenly in both. It is not counted.
+      Its explanation says a molecule of H₂ is about 14 times lighter than one of N₂, worked
+      out from the atomic masses.
+- [ ] **Why the vetni rises in glas B** has one right answer, that a gas has a much lower
+      eðlismassi than water. That vetni dissolves little in water is in the explanation and
+      not in the option, which is two lines long so that the item fits the smallest phone.
+- [ ] **The last item** asks what the móða in glas C is and why glas B showed none: water
+      formed in the burning, and glas B was wet already. Its wrong options are water carried
+      over from the bikarglas and magnesíumklóríð carried with the gas. Say if the class is to
+      notice another difference between the two glös.
+- [ ] **Folded together or left out:** the worksheet's questions on whether the strip has
+      changed, how, and the formula of the magnesíum afterwards are one item. Its footnote on
+      2 M (73 g in a litre) is not shown.
+- [ ] **Two parts of the levels gained an option.** `EquationEditor` and `AtomCounter` take
+      `embedded`, which drops the card each draws around itself, so that the equation stands in
+      the lab's own panel. The levels and both practices do not pass it and are unchanged.
+- **As in the other labs:** the prediction is not counted and the result says so, the menu
+  shows the best run, the card is never marked done, and a first wrong try says what is wrong
+  with the student's own answer and never the answer. `Reyna aftur` keeps the marks and the
+  coefficients.
+
+**Wording to read**
+
+- [ ] **The card:** its subtitle `Verkleg æfing 5: Framleiðsla vetnis` and its description,
+      `Æfðu þig fyrir tilraunina: magnesíum í saltsýru, vetninu safnað yfir vatni og kveikt í því með eldspýtu.`
+- [ ] **The row of metals:** its caption `Virkniröð málma (á verkseðlinum: spennuröð málma)` and
+      the rule under it,
+      `Málmar sem standa á undan vetni, [H], hvarfast við saltsýru og vetnisgas myndast. Þeir kallast vetnislosandi málmar.`
+- [ ] **The seven acts:** `Fylla glas B af vatni og hvolfa því í bikarglasið`,
+      `Setja magnesíumstrimilinn í glas A`, `Hella 2 M saltsýru yfir og setja tappann í`,
+      `Bíða þar til glas B er fullt af gasi`, `Lyfta glasi B upp úr vatninu með opið niður`,
+      `Bera logandi eldspýtu að opinu` and `Skrá hvellinn á mæliblaðið`; the three task lines
+      (`Settu tækin upp og komdu efnahvarfinu af stað.`,
+      `Fylgstu með glasi B meðan efnahvarfið gengur.` and `Prófaðu gasið í glasi B.`); and the
+      lines the lab says after each act, such as
+      `Það freyðir í glasi A. Loftbólur koma úr slöngunni og stíga upp í glas B.` and
+      `Hvellur heyrist: vetnið brennur.`
+- [ ] **The eight task lines**, such as
+      `Hverjir þessara málma eru vetnislosandi? Merktu við alla sem eiga við.`,
+      `Í glasi A hvarfast magnesíum (á verkseðlinum: magníum) við saltsýru. Magnesíumklóríð og vetnisgas myndast. Stilltu efnajöfnuna.`,
+      `Magnesíumstrimillinn í glasi A minnkar smám saman. Hvar er magnesíumið eftir efnahvarfið?`,
+      `Hvers vegna stígur vetnið upp í botninn á glasi B og ryður vatninu burt?` and
+      `Eftir brunann var móða innan á glasi C. Hvaða efni er móðan, og hvers vegna sást hún ekki í glasi B?`
+- [ ] **The options**, such as `Í lausninni í glasi A, sem Mg²⁺ jónir.`,
+      `Hvergi: það eyddist í efnahvarfinu.`, `Vetnið er heitt, og heitt gas stígur upp.`,
+      `Vetnisgas hefur miklu lægri eðlismassa en vatn.` and
+      `Vatn sem myndaðist við brunann. Glas B var blautt fyrir, svo að þar sást það ekki.`
+- [ ] **The lines a first wrong try gets:** `Þú merktir við málm sem stendur á eftir vetni í röðinni.`,
+      `Þig vantar málm sem stendur á undan vetni í röðinni.`,
+      `Hvarfefnin eyðast í efnahvarfinu. Hvoru megin við örina standa þau í jöfnunni?`,
+      `Atóm hverfa ekki í efnahvarfi. Hvar stendur Mg hægra megin við örina í jöfnunni?`,
+      `Loftbóla stígur líka upp í köldu vatni. Hvað er ólíkt með gasi og vökva?` and the others
+      of their kind; for an equation, the levels' own line on which atoms do not add up,
+      `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum.` and, once the second try
+      is spent, `Réttir stuðlar eru:` with the equation.
+- [ ] **The six explanations**, above all the one on the ions, which begins
+      `Magnesíum er í flokki 2 og lætur frá sér tvær rafeindir`, the one on the metal, which
+      begins `Magnesíumatómin láta frá sér rafeindir til H⁺ jóna í saltsýrunni`, and the last,
+      which begins `Við brunann myndast vatn`.
+- [ ] **The prediction:** its set-up, which begins
+      `Glas B er fyllt aftur af vetni og tekið upp með opið niður.`, its question
+      `Hvar er vetnið eftir nokkrar sekúndur?`, its options (`Í neðra glasinu, B`,
+      `Í efra glasinu, C`, `Jafnt í báðum glösum`), what is seen
+      (`Neðra glasið er tekið frá og logandi eldspýta borin að glasi C. Hvellur heyrist, og móða sest innan á glerið.`)
+      and its explanation, which begins `Sameind vetnis, H₂, er um 14 sinnum léttari`.
+- [ ] **The lines of the Mæliblað:** `Vetnislosandi af málmunum fjórum`, `Efnajafnan í glasi A`,
+      `Hvarfefni`, `Myndefni`, `Jónir í magnesíumklóríði`, `Magnesíumið eftir hvarfið`,
+      `Eldspýta við glas B` (`Hvellur`), `Efnajafna brunans` and `Eldspýta við glas C`
+      (`Hvellur og móða á glerinu`).
+- [ ] **What the drawings are read out as**, eleven lines such as
+      `Glas B stendur á hvolfi í bikarglasinu, fullt af vatni. Slangan úr glasi A liggur upp í það.`
+      and `Logandi eldspýta við opið á glasi C. Móða er innan á glerinu.`, and the captions
+      `Gögn`, `Tækin` and `Efnajafnan`.
+- [ ] **The result:** `Magnesíum í saltsýru gaf vetnisgas, og þegar vetnið brann varð til vatn.`
+      and `Spáin telst ekki með.`
+- [ ] **Four everyday words** chosen without a source: `magnesíumstrimill` (the worksheet's
+      `strimill`), `hvellur`, `móða` and `freyðir`.
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task, the
+      options or the equation, `Athuga`, the verdict and the way on should be on screen without
+      a scroll, and each act should leave the drawing and the next act on screen.
+- [ ] **With a screen reader:** each drawing is read by its line, each act's line is announced,
+      the steppers say which coefficient they change, and focus goes to the verdict after
+      `Athuga`.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664 and 1366
+  by 657 every step shows its prompt, its control and its way on without a scroll; the tightest
+  is 8 px inside the screen. At 375 by 548 all do but the first equation, whose `Athuga` is
+  68 px under the screen on arrival, so its phone check does not list that size.
+- **Known limit, a phone on its side.** At 740 by 340 no item shows both its prompt and
+  `Athuga` on arrival: `Athuga` is 85 to 116 px under the screen on six of the eight, the prompt
+  is above the screen on the other two, and the prediction's button is 143 px under. No check
+  lists that size.
+- **Tests:** `vetnisbekkur.test.ts`, `vetnisbekkur-screen.test.tsx` and the lab's block in
+  `e2e/mobile-game-screens.ts` (twenty screens, nine of them loops).
 
 ## D. Work that needs no ruling
 

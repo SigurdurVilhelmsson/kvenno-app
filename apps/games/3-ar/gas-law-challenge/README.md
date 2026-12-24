@@ -333,6 +333,14 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
   `PredictionStep`, asked on every opening, never stored and never counted. `PREDICTION` in
   `data/naermynd-steps.tsx`; every number is `stateAt`'s. This game's App leaves focus to the
   screen it opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
+- **On a laptop a Nærmynd scene is one screen (2026-12-24),** on the pattern of pH Títrun's Nærmynd
+  (its README has the rules). Three columns: the cylinder, with the graph to alkul under it in the
+  Charles scene; the scene's control, the gauge, the live readings and the two kinetic bars; and
+  the title, the text and the step row, the row at the foot of a block as tall as the screen,
+  which every step brings to the top. The cylinder is one size in all four scenes there
+  (`Cylinder`'s `fit`), since a scene taller than the others moved the page by 29 px in a window
+  of 1440 by 789. `naermynd-laptop.test.tsx` holds the block and `e2e/naermynd-laptop.spec.ts`
+  measures it.
 - **Gasblöndur og efnahvörf, the Phase 4 gap (Siggi's pick, 2026-11-15).** The game stopped at one
   gas. A menu card now opens `components/BlondurScreen.tsx`: Lögmál Daltons, mólbrot, gas safnað
   yfir vatni and volumes in reactions, then a mixture to explore (three sliders, a stacked bar of

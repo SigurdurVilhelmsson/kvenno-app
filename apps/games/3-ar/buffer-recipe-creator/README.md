@@ -53,8 +53,18 @@ asked on every opening, never stored and never counted. `PREDICTION` in
 `data/naermynd-steps.tsx`; its numbers are the engine's. This game's App leaves focus to the
 screen it opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
 
-Tests: `naermynd.test.ts` (the chemistry) and `naermynd-screen.test.tsx` (every scene played, the
-slider, no decimal point on screen). Wording is drafted by Claude (`docs/REVIEW-QUEUE.md` C23).
+**On a laptop a scene is one screen (2026-12-24),** on the pattern of pH Títrun's Nærmynd (its
+README has the rules). The two glasses stand on the left, and under them the curve beside the
+table of counts, which is open there with each particle's mark in its row; a phone keeps the fold
+`Agnir í hvoru glasi`. The title, the slider of the last scene, the text and the step row stand on
+the right, the row at the foot of a block as tall as the screen, which every step brings to the
+top. Until then the row with `Áfram` ended under a 657 px window from the second scene on, and
+the first `Áfram` moved the page.
+
+Tests: `naermynd.test.ts` (the chemistry), `naermynd-screen.test.tsx` (every scene played, the
+slider, no decimal point on screen) and `naermynd-laptop.test.tsx` (the laptop's one block);
+`e2e/naermynd-laptop.spec.ts` measures it. Wording is drafted by Claude (`docs/REVIEW-QUEUE.md`
+C23).
 
 ## Nothing in Stig 2 or Stig 3 is stored
 
@@ -308,8 +318,5 @@ and choices for Siggi: `docs/REVIEW-QUEUE.md` C33.
 
 ## Open
 
-- **Nærmynd on a 1366 by 768 laptop:** from the second scene on, the row with `Áfram` ends about
-  18 px under a 657 px window, since the scene is revealed from its title down to the glasses and
-  the curve, as it was before 2026-12-22. It fits 1440 by 900.
 - **On the smallest phone after a printed answer** the next step's `Athuga` is under the screen:
   the page stops at the printed working, which is read first.

@@ -15,9 +15,10 @@ browser, and `switcher-earns-its-place.test.ts` keeps the switcher out.
 
 ## Structure
 
-The menu has six cards: `Kanna`, three levels, and the practices `Frá lýsingu til jöfnu` and
-`Tegundir efnahvarfa`. None is gated; any can be opened from the menu. All three are one component,
-`components/Level.tsx`, configured per level in `components/levelConfigs.tsx`. Each plays every
+The menu has seven cards: `Kanna`, three levels, the practices `Frá lýsingu til jöfnu` and
+`Tegundir efnahvarfa`, and the lab `Vetnistilraunin`. None is gated; any can be opened from the
+menu. The three levels are one component, `components/Level.tsx`, configured per level in
+`components/levelConfigs.tsx`. Each plays every
 equation of its tier once, in a shuffled order, from the 20 in `data/reactions.ts`.
 
 | Stig | Menu name                  | What it asks                                                                                                                        |
@@ -85,6 +86,63 @@ try and the coefficients are right. `data/descriptions.ts` writes out each formu
 since some carry brackets, and `from-description.test.tsx` holds them to `parseFormula`, the
 coefficients to the atoms, each state to a word in the description, and plays a run to a perfect
 count. Wording drafted by Claude.
+
+## Vetnistilraunin
+
+The last card on the menu, marked `Tilraun` (2026-12-24): the class lab _Verkleg æfing 5,
+Framleiðsla vetnis_ (EFNA2MH03, spring), whose written work is two equations to balance. A strip
+of magnesíum in 2 M saltsýra in glas A, the gas collected over water in glas B and lit with a
+match, then let rise into a dry glas C. Nothing is measured in this lab, so nothing is typed.
+Nine steps, eight of them counted (`N af 8 rétt`), built on the shared `LabBench`, `LabRecord`,
+`LabAction`, `OptionList`, `PredictionStep`, `usePracticeRun` and `PracticeActions`.
+
+| Step | What it asks                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------- |
+| 1    | Which of kopar, sink, silfur and járn release vetni: every one that applies, with the row on screen |
+| 2    | Balance Mg + HCl → MgCl₂ + H₂                                                                       |
+| 3    | Three acts set the lab up; then which substances are the hvarfefni and which the myndefni           |
+| 4    | The ions in MgCl₂                                                                                   |
+| 5    | Where the magnesíum is after the reaction                                                           |
+| 6    | One act fills glas B; then why the vetni rises to the top of it and pushes the water out            |
+| 7    | Three acts test the gas with a match; then balance H₂ + O₂ → H₂O                                    |
+| 8    | A prediction, not counted: glas C is turned above glas B. Where is the vetni a few seconds later?   |
+| 9    | What the móða inside glas C is, and why glas B showed none                                          |
+
+- **Nothing is typed in as an answer** (`utils/vetnisbekkur.ts`). Whether a metal releases vetni
+  comes from the book's electrode potentials in `@shared/data/electrode-potentials`, and a test
+  holds the worksheet's printed row to them. The coefficients of both equations are found by
+  `balance`, which searches with the game's own `checkBalance`, so the key cannot disagree with
+  the grader, and an equation the steppers (1 to 9) cannot balance throws on import. The salt's
+  ions come from the metal's couple and the formula being neutral. The `14 sinnum léttari` of the
+  prediction's explanation is the molar mass of N₂ over that of H₂. Kvikasilfur and platína stand
+  in the row as the worksheet prints it and are never asked about: the shared table has no row
+  for them.
+- **Every word is in `data/vetnisbekkur.ts`**: the items, the acts, the lines the lab says after
+  each act, the Mæliblað, the labels of the drawings and the verdict lines. The screen is
+  `components/Vetnisbekkur.tsx` and the drawings `components/VetnisbekkurViews.tsx`. Code names
+  keep `bekkur`; a student reads `tilraun` (Siggi, 2026-12-24).
+- **The two balancing steps use the levels' own `EquationEditor` and `AtomCounter`**, each with
+  `embedded`, which drops the card the part draws around itself so that the equation stands in the
+  lab's apparatus panel and the counter beside it on a laptop. The option defaults to off, so the
+  levels and both practices are as they were.
+- **A first wrong try says what is wrong with the student's own answer and never the answer.**
+  Step 1 says which way the marks are off and never which metal; a choice says where to look; an
+  equation says which atoms do not add up (`buildUnbalancedDiagnostic`), and a balanced equation
+  that is not in lowest whole numbers has a line of its own. `Reyna aftur` keeps the marks and the
+  coefficients and clears a single choice.
+- **The worksheet's words are named once** (Siggi, 2026-12-23): `virkniröð málma` beside the
+  sheet's word for the row, and `magnesíum` beside the sheet's shorter spelling. The sheet's word
+  for an ionic compound is a form the glossary guard refuses anywhere in a game, so the screen
+  says `jónaefni` alone and `vetnisbekkur.test.ts` says why.
+- **Fit**, measured in CI's font with wrong answers first: every step shows its prompt, its control
+  and its way on at 360 by 640, 390 by 664 and 1366 by 657. At 375 by 548 all do but step 2, whose
+  `Athuga` is 68 px under the screen on arrival, so its loop does not list that phone. The right
+  option of step 6 is two lines long on purpose: with a third the item no longer fits that phone.
+- **Tests:** `vetnisbekkur.test.ts` (the chemistry and the words) and
+  `vetnisbekkur-screen.test.tsx` (the screen played through), and twenty screens in the game's
+  block of `e2e/mobile-game-screens.ts`, nine of them loops. The best run is saved as
+  `vetniCorrect` and `vetniTotal`, and the card is never marked done.
+- **Open:** `docs/REVIEW-QUEUE.md` C59 lists the choices and every drafted sentence for Siggi.
 
 ## What matters before touching it
 
