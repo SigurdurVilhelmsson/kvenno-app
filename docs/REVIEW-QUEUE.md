@@ -3464,7 +3464,7 @@ items and one prediction. Claude drafted every word.
       formula stands in one place in the code (`WEIGHED_SALT`).
 - [x] **Group 3 with the dihydrate.** With 2,00 g of salt its limiting reactant was the salt, so
       the table no longer gave three groups each limiting reactant. **Ruled 2026-12-24 (Siggi,
-      PR 282): group 3 weighs 2,50 g of the salt.** The ál is its limiting reactant again
+      PR 283): group 3 weighs 2,50 g of the salt.** The ál is its limiting reactant again
       (0,00927 mól of ál against 0,0147 mól of salt). The bench differs from the printed worksheet
       for this one group until the sheet is reprinted.
 - [ ] **At 2,50 g group 3 is nearly in the equation's ratio.** About 5 % of its salt is left
