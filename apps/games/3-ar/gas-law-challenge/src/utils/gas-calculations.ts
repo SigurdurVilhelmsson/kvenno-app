@@ -33,13 +33,33 @@ export function solveGasLaw(
 }
 
 /**
- * How many of a question's hints are on offer. Every question's last hint ends on the answer
- * itself, so Keppnishamur, which scores, stops one short, as it offers no worked solution
- * either; practice offers them all, and a right answer given with the last one open is not
- * counted there (Item 1 as applied, call 3, and the Keppnishamur follow-up, 2026-10-23).
+ * What a question's open hints have given away.
+ *
+ * Every question's hints end the same way: the second-last is the substitution, every
+ * number in its place, which leaves only arithmetic, and the last ends on the answer
+ * itself (`hint-tiers.test.ts` holds the data to that). A right answer given with either
+ * open is not counted, and the verdict says which (Siggi, 2026-10-23 for the last hint and
+ * 2026-12-23 for the one that leaves only arithmetic). The hints before them cost nothing.
+ */
+export type HintReveal = 'answer' | 'arithmetic' | null;
+
+export function hintReveal(question: GasLawQuestion, hintsShown: number): HintReveal {
+  const tiers = question.hints.length;
+  if (tiers === 0) return null;
+  if (hintsShown >= tiers) return 'answer';
+  return tiers >= 2 && hintsShown >= tiers - 1 ? 'arithmetic' : null;
+}
+
+/**
+ * How many of a question's hints are on offer. Practice offers them all and does not count
+ * a right answer given after one that reveals (`hintReveal`). Keppnishamur, which scores
+ * and offers no worked solution either, stops before the first hint that reveals.
  */
 export function hintsOffered(question: GasLawQuestion, mode: GameMode): number {
-  return mode === 'challenge' ? Math.max(0, question.hints.length - 1) : question.hints.length;
+  if (mode !== 'challenge') return question.hints.length;
+  let offered = 0;
+  while (offered < question.hints.length && hintReveal(question, offered + 1) === null) offered++;
+  return offered;
 }
 
 /**

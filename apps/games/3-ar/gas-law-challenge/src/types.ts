@@ -95,7 +95,16 @@ export interface GasValue {
    * the question states (`2,0` L). A JS number drops trailing zeros (decisions item 10).
    */
   label?: string;
+  /**
+   * A temperature the question states in °C (Siggi, 2026-12-24). `value` is still the
+   * kelvin the law needs, by the game's own K = °C + 273; the givens panel, the simulator
+   * and the scenario print this number, and the worked solution opens with the conversion.
+   */
+  celsius?: number;
 }
+
+/** The values a question states for one state of its gas. */
+export type GasState = Partial<Record<Variable, GasValue>>;
 
 export interface GasLawQuestion {
   id: number;
@@ -103,14 +112,17 @@ export interface GasLawQuestion {
   emoji: string;
   difficulty: DifficultyLevel;
   gasLaw: GasLaw; // Which gas law applies to this question
-  given: {
-    P?: GasValue; // Pressure (atm)
-    V?: GasValue; // Volume (L)
-    T?: GasValue; // Temperature (K)
-    n?: GasValue; // Moles (mol)
-  };
+  /** The state the question gives: the only one of an ideal-gas question, else the first. */
+  given: GasState;
+  /**
+   * What a two-state question states about its second state, as its scenario words it.
+   * The givens panel prints the first state only; this is what the answer is derived
+   * from and what a slip is recognised by (`utils/derive.ts`).
+   */
+  second?: GasState;
   find: Variable; // Which variable to solve for
-  answer: number; // Correct answer
+  /** The answer as printed: the derived value rounded to the figures of its data. */
+  answer: number;
   tolerance: number; // ±tolerance for correct answer
   hints: string[]; // Progressive hints
   solution: {

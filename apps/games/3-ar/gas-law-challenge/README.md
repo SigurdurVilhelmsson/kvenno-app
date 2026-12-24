@@ -55,8 +55,8 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 - **The second try replaced the near-miss retry.** Decision 93 (a) gave `Reyna aftur` only after a
   near miss, on a screen that had printed the answer, so it never counted. Now any wrong first try
   has one, the first verdict withholds the answer, and a right second try counts
-  (`second-try.test.tsx`). An answer checked with "Sýna lausn" or the last hint open is still left
-  out of the count, and the verdict says so.
+  (`second-try.test.tsx`). An answer checked with "Sýna lausn" or either of the last two hints open
+  is still left out of the count, and the verdict says so.
 - **Enter does not spend the second try (2026-12-23).** `Reyna aftur` gives the field focus with
   the answer still in it, and Enter in the field, or anywhere outside a control, checked it again
   at once: the second press of a double Enter used the second try on the unchanged answer. Enter
@@ -92,15 +92,23 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 
 - **Points and streaks are Keppnishamur's only** — mobile-pass decision 1 (b), ruled platform-wide.
   A practice answer counts towards `N af M rétt` when it is right, on the first or the second try,
-  unless "Sýna lausn" or the last hint (both print the answer) was open when it was checked. Progress saved
+  unless "Sýna lausn" or the last hint (both print the answer) or the hint before it (the
+  substitution, which leaves only arithmetic) was open when it was checked. Progress saved
   before the change held one score both modes added to; it is not read, so a level shows no result
   until a round of it is played again.
   `points-in-keppnishamur-only.test.tsx` holds all of this.
-- **Hints cost nothing.** Keppnishamur points come from accuracy only — 100 within tolerance, 150
-  within 1 %, plus the time bonus (`finish` in `src/components/GameScreen.tsx`). In practice the earlier
-  hints never change a count; the last one states the answer, so it counts as a revealed answer. A
-  phantom "hints cost points" string lived in the old `i18n.ts` and went with it (see
-  `docs/README.md`).
+- **An ordinary hint costs nothing; one that reveals makes the answer uncounted.** Every question
+  has four hints: the law, the rearranged formula, the substitution with every number in its place,
+  and the answer. The first two never change a count. The last states the answer (Siggi,
+  2026-10-23) and the third leaves only arithmetic (Siggi, 2026-12-23, one rule in every game), so
+  a right practice answer given with either open is not counted and the verdict says which:
+  `Vísbendingin sýndi útreikninginn, …` or `Síðasta vísbendingin gaf svarið, …`. `hintReveal` in
+  `src/utils/gas-calculations.ts` is the rule and `last-hint-reveals-answer.test.tsx` holds it,
+  with the data: the third hint must hold every number the law needs and no earlier one may.
+  **Keppnishamur offers only the two free hints** (it offered three until 2026-12-24); its points
+  come from accuracy only, 100 within tolerance, 150 within 1 %, plus the time bonus (`finish` in
+  `src/components/GameScreen.tsx`). A phantom "hints cost points" string lived in the old
+  `i18n.ts` and went with it (see `docs/README.md`).
 - **The language switcher was stripped on 2026-09-19** — the game had zero `t()` calls, and the
   `i18n.ts` is gone. `switcher-earns-its-place.test.ts` lists this game and fails if it returns.
 - **One name, three places:** the hub card, the `<title>` and the `Header`'s `gameTitle` all say
@@ -183,8 +191,52 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`). No answer 
   measures their mean kinetic energy; heating makes the collisions both more frequent and harder.
   `scenario-physics.test.ts`.
 
-Not yet done, and in the plan: givens in °C to convert, answers to the figures the data has, and
-kPa, torr and mm Hg beside atm.
+## °C to convert, and answers to the figures of their data (2026-12-24)
+
+Siggi ruled both on 2026-12-24, from the audit plan's findings: "°C → K is never practised" and
+six answers stored to three figures from two-figure data. He also ruled that **the levels stay in
+atm**: torr and kPa are in Gasblöndur og efnahvörf.
+
+- **Eight of the 23 questions state their temperature in °C**: 1, 6, 9 and 10 (Stig 1), 16 and 18
+  (Stig 2), 20 and 21 (Stig 3). The data keeps the kelvin the law needs and adds the stated value,
+  `T: { value: 310, unit: 'K', celsius: 37 }`, by the game's own K = °C + 273. The scenario, the
+  givens panel (`t: 37 °C`, `statedGiven` in `src/utils/given.ts`) and the simulator
+  (`t = 37 °C`) print the °C and **nothing prints the kelvin before the answer**; lower-case `t`
+  is °C and `T` kelvin, as in Gasblöndur. One of the two free hints says to convert, without
+  doing it, and the worked solution opens with `T = 37 + 273 = 310 K`. Once the question is
+  answered the simulator shows the kelvin. Questions 17 and 19 ask for a temperature and keep
+  their kelvin with the °C in brackets. `celsius-given.test.tsx`.
+- **Which ones:** those whose kelvin ended in a zero (300, 310, 400, 450 K), where the figures of
+  a whole number cannot be counted, and those whose scenario spoke in °C already. A whole °C plus
+  273 is good to the unit, so 27 °C gives 300 K with three figures.
+- **A first verdict names the slip.** An answer within 5 % of what the question's °C give when
+  they go into the law unconverted gets `Hitastigið var notað í °C. Í gaslögmálunum er T alltaf í
+kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keeps the answer back
+  (`isCelsiusSlip` in `src/utils/derive.ts`). A temperature below zero makes the slip negative;
+  the field takes no negative number, so its size is what is recognised.
+- **Every two-state question carries its second state in the data** (`second`), which the slip
+  and the derivation need. The givens panel still prints the first state only, and
+  `answers-derive.test.ts` holds each second-state value to the scenario's wording.
+- **Every printed answer has the figures of its least precise given.** `deriveAnswer` works the
+  answer from the question's own numbers and the test holds the stored `answer` to that value
+  rounded: 3,8 L, 0,21 mól, 3,7 atm, 4900 L, 35 L and 8,6 L where three figures stood. Where a
+  two-figure answer would read badly (a temperature, a pressure just under 1 atm) the data states
+  a third figure instead and the answer stands: 1,00 atm, 0,200 mól, 25,0 L. The worked solution
+  and the last hint show the calculator's number and then the rounded one with the reason
+  (`V = 3,816 L ≈ 3,8 L`; `Fæstir markverðir stafir í gögnunum eru tveir …`).
+- **The grader still takes the calculator's number.** `tolerance` stays about 2 % of the printed
+  answer, and the test holds that the unrounded value, and it written to three and to four
+  figures, is right on every question, and that nothing, half, double and a tenth off are wrong.
+  "Within 1 %" for the praise and Keppnishamur's 150 points is measured against the nearer of the
+  printed and the unrounded value.
+- **The simulator prints each value as the question states it** (`text` on a known readout in
+  `GasLawSimulator.tsx`): a given by its label and the answer as the worked solution prints it.
+  Until then every readout had a fixed count of decimals, so an answer of 3,7 atm stood beside
+  `P = 3,70 atm` and a temperature read `T = 310,00 K`. `simulator-readouts.test.tsx` holds that
+  no number in the picture is longer than the question's own.
+- **Question 6's 150 mól is the one whole number with a trailing zero left.** Its 1,0 atm has two
+  figures, so the answer has two however 150 is read, and it is printed `4900 L`, with
+  `4,9 × 10³ L` in the worked solution.
 
 ## Open
 
