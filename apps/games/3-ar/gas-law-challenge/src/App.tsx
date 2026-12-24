@@ -4,6 +4,7 @@ import { ErrorBoundary, FadePresence } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
+import { Blodrubekkur } from './components/Blodrubekkur';
 import { BlondurScreen } from './components/BlondurScreen';
 import { GameScreen } from './components/GameScreen';
 import { MenuScreen } from './components/MenuScreen';
@@ -13,10 +14,10 @@ import { GasLawProgress, GameMode } from './types';
 
 const DEFAULT_PROGRESS: GasLawProgress = {};
 
-type Screen = 'menu' | 'game' | 'naermynd' | 'blondur';
+type Screen = 'menu' | 'game' | 'naermynd' | 'blondur' | 'blodrubekkur';
 
 /**
- * Gaslögmál: the menu and the four kinds of section it opens. A level played in either
+ * Gaslögmál: the menu and the five kinds of section it opens. A level played in either
  * mode is one `GameScreen`, which owns its questions, verdicts and result
  * (docs/game-ux-standard.md); this file starts the sections, records what they report
  * and keeps focus and scroll right across each swap of screen.
@@ -48,7 +49,7 @@ function App() {
     setScreen('game');
   };
 
-  const open = (which: 'naermynd' | 'blondur') => {
+  const open = (which: 'naermynd' | 'blondur' | 'blodrubekkur') => {
     setOpener(`[data-menu-card="${which}"]`);
     setScreen(which);
   };
@@ -65,6 +66,13 @@ function App() {
     const best = progress.blondur;
     if (!best || best.total !== total || correct >= best.correct) {
       updateProgress({ blondur: { correct, total } });
+    }
+  };
+
+  const recordBlodrubekkur = (correct: number, total: number) => {
+    const best = progress.blodrubekkur;
+    if (!best || best.total !== total || correct >= best.correct) {
+      updateProgress({ blodrubekkur: { correct, total } });
     }
   };
 
@@ -108,7 +116,7 @@ function App() {
     } else if (which === 'game') {
       focusTarget(root.querySelector<HTMLElement>('[data-item-start]'));
     }
-    // Nærmynd and Gasblöndur focus their own headings on mount.
+    // Nærmynd, Gasblöndur and Blöðrutilraunin focus their own headings on mount.
   };
   const attach = useCallback((which: Screen, el: HTMLDivElement | null) => {
     if (!el) {
@@ -123,9 +131,9 @@ function App() {
   useLayoutEffect(() => {
     const root = roots.current[screen];
     if (root) shownRef.current(screen, root);
-    // Nærmynd and Gasblöndur attach no root; they still count as the screen last shown,
-    // or the menu would not take focus back from them.
-    else if (screen === 'naermynd' || screen === 'blondur') lastShown.current = screen;
+    // Nærmynd, Gasblöndur and Blöðrutilraunin attach no root; they still count as the
+    // screen last shown, or the menu would not take focus back from them.
+    else if (screen !== 'menu' && screen !== 'game') lastShown.current = screen;
   }, [screen]);
 
   const toMenu = () => setScreen('menu');
@@ -139,6 +147,7 @@ function App() {
           onStart={startRun}
           onNaermynd={() => open('naermynd')}
           onBlondur={() => open('blondur')}
+          onBlodrubekkur={() => open('blodrubekkur')}
           rootRef={menuRoot}
         />
       </FadePresence>
@@ -147,6 +156,9 @@ function App() {
       </FadePresence>
       <FadePresence show={screen === 'blondur'} exitDuration={200}>
         <BlondurScreen onBack={toMenu} onComplete={recordBlondur} />
+      </FadePresence>
+      <FadePresence show={screen === 'blodrubekkur'} exitDuration={200}>
+        <Blodrubekkur onBack={toMenu} onComplete={recordBlodrubekkur} />
       </FadePresence>
       <FadePresence show={screen === 'game'} exitDuration={200}>
         <GameScreen
