@@ -44,16 +44,18 @@ applied in every section, and an exception to "the book's form wins":
 ## Structure
 
 On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu holds one
-sentence, five cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
-way to start over. Three levels, none gated, and two practices beside them.
+sentence, seven cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
+way to start over. Three levels, none gated, and four practices beside them.
 
-| Card                         | Teaching pages                                                                                       | What it asks                                                                                                   |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `Stig 1: Grunnreglur`        | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                    |
-| `Stig 2: Nefna sameindir`    | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing   |
-| `Stig 3: Hagnýtar sameindir` | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans |
-| `Byggja sameindir` (Æfing)   | A name read part by part (`hex-2-en`, not one of the ten)                                            | 10 names to build as a chain: the number of carbons and the bond at each place                                 |
-| `Lengsta keðjan` (Æfing)     | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                            |
+| Card                         | Teaching pages                                                                                       | What it asks                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Stig 1: Grunnreglur`        | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                       |
+| `Stig 2: Nefna sameindir`    | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing      |
+| `Stig 3: Hagnýtar sameindir` | Four functional groups; ether, ester, amine and amide; cis and trans                                 | 18 questions, a choice each: 5 identify the group, 7 name the compound, 3 give the formula, 3 on cis and trans    |
+| `Byggja sameindir` (Æfing)   | A name read part by part (`hex-2-en`, not one of the ten)                                            | 10 names to build as a chain: the number of carbons and the bond at each place                                    |
+| `Lengsta keðjan` (Æfing)     | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                               |
+| `Ólíkir hliðarhópar` (Æfing) | One prediction                                                                                       | Six line drawings with two kinds of side group: mark the chain, number it, build the name (its own section below) |
+| `Hringir` (Æfing)            | One prediction                                                                                       | Six line drawings with a ring: mark the ring or the chain, number it, build the name (the same section)           |
 
 - **Every section opens with `SectionBar`** (`← Til baka`, the section's name, `3/10`) and no game
   `Header`, starts at the top of the page at every width, and ends on the shared `ResultScreen`
@@ -145,6 +147,74 @@ straight row, so a student could name all of them without ever having to find th
   The section has no game `Header`: it opens with `SectionBar`, as every section screen does.
 
 The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C37).
+
+## Ólíkir hliðarhópar and Hringir (2026-12-23)
+
+The sixth and seventh menu cards, both `Æfing`, and the first of the topics the class's naming
+booklet teaches and the game lacked (Siggi's ruling, 2026-12-23: "All of it, hydrocarbons first";
+`docs/REVIEW-QUEUE.md` C56, which also lists what the booklet's own examples get wrong). Still to
+come as practices of their own: alkenes, alkynes and dienes with side groups, benzene, and the
+five families with numbers and precedence.
+
+- **The molecule is drawn as the booklet draws it**: a `beinagrindarmynd`, the book's word (ch. 20)
+  for a line drawing. Each corner and each end of a line is a carbon and no hydrogen is drawn; the
+  opening of each practice says so. `LineView.tsx` draws it, and a carbon that can be pressed is a
+  button 44 px across (`data-atom`), with a spoken label that says which carbons it is joined to.
+- **One prediction first, never counted** (`PredictionStep`). Ólíkir hliðarhópar: a numbered chain
+  with a methyl group on carbon 2 and an ethyl group on carbon 4, `2-metýl-4-etýlhexan`,
+  `4-etýl-2-metýlhexan` or both? Hringir: a ring of six with a chain of two on it,
+  `hringhexýletan`, `etýlhringhexan` or `oktan`?
+- **Six molecules in a fixed order, three steps each**, the steps of Lengsta keðjan
+  (`NamePracticeScreen.tsx`). `1. Keðja` (in Hringir `Hringur eða keðja`): mark the carbons the
+  name is built on. `2. Númer`: press the end that gets the number 1; on a ring, carbon 1 and then
+  the carbon beside it that gets 2, since a ring has a direction as well as a start. `3. Nafn`:
+  fill the name's parts from left to right, each from three to five chips (`data-chip`). A step
+  must be right before the next opens. One side group alone on a ring has no numbering step, and
+  its number part offers `engin tala`.
+- **Each practice runs from the plain case to the ones its rule is for.** Ólíkir hliðarhópar: the
+  alphabet (`4-etýl-3-metýlheptan`), two numberings a student must tell apart
+  (`5-etýl-2-metýlheptan`, `3-etýl-5-metýlheptan`), then `dí-`, which the alphabet ignores
+  (`4-etýl-2,2-dímetýlhexan`, `4-etýl-2,4-dímetýlhexan`, `4,4-díetýl-2-metýlhexan`). Hringir: no
+  number (`metýlhringpentan`), the lowest numbers round a ring (`1,2-dímetýlhringpentan`,
+  `1-etýl-3-metýlhringhexan`, `1-metýl-4-própýlhringhexan`, `1,1,3-trímetýlhringhexan`), and last
+  a ring that is itself the side group because the chain has more carbons
+  (`3-hringbútýlhexan`). The order is fixed, so a second run poses the same six.
+- **What counts.** An item counts when the name is right (first or second try), the chain or ring
+  took at most two tries and the numbering one, or two on a ring. The run ends in `N af 6 rétt`
+  and the menu keeps the best run (`naming.groups`, `naming.rings` in the saved progress).
+- **No name is stored.** A molecule is one line of SMILES in `src/data/naming-practice.ts`.
+  `src/utils/molecule.ts` reads a small subset (`C`, brackets, ring digits, `=`, `#`, aromatic
+  `c`) and refuses the rest; `src/utils/iupac.ts` names it (`nameMolecule`: the parent, every
+  numbering that is right, the name's parts); `src/utils/layout.ts` places the carbons;
+  `src/utils/nameSlots.ts` builds the name's parts, the chips offered for each and every sentence
+  of feedback. `naming-practice.test.ts` holds each molecule to a name written out by hand.
+- **The engine's rules.** The parent is the chain with the most multiple bonds, then the longest;
+  a ring is the parent when it has more carbons than the longest chain. Numbers go by the first
+  point of difference, and where two numberings give the same numbers, the group first in the
+  alphabet takes the lower. Side groups are cited in the Icelandic alphabet, `dí-`, `trí-` and
+  `tetra-` not counted. The name is written by the booklet's rules (above): a hyphen only between
+  a number and a letter, and `hring` joined to what it closes (`hringhexan`, `3-hringbútýlhexan`;
+  `name-form.test.ts` fails on `hring-hexan` and on `1-etýl-3-metýl-hringpentan`).
+- **What the engine refuses, so no practice can pose it.** A molecule throws on import where a
+  ring and a chain have the same number of carbons, where two longest chains carry a different
+  number of side groups (`3-etýl-2-metýlpentan`: the rule that picks the chain with more groups is
+  not built), and on a branched side group, a fused ring, an allene or a chain over ten carbons.
+- **A first wrong verdict names the part to look at and never the answer**: the chain is too
+  short, the ring was left out, these numbers are not the lowest, the side groups are not in the
+  alphabet's order, a number is written where every place is the same. The second prints the name
+  with the rule behind each part.
+- **It fits a phone and a laptop.** A drawing is at most 328 px wide with its carbons 44 px apart
+  or more (`naming-practice.test.ts`); in the name step it is drawn at three quarters. At 360 by
+  640 and 390 by 664 every state of both practices is whole on screen, wrong answers included. On
+  a laptop the question stands over the drawing on the left and the answer on the right. The
+  numbers are in C56.
+- **Tests.** `iupac.test.ts` (the booklet's own hydrocarbon names among them), `layout.test.ts`,
+  `naming-practice.test.ts`, `name-slots.test.ts`, `line-view.test.tsx`,
+  `name-practice-screen.test.tsx` (each practice played to `6 af 6 rétt` and through every kind of
+  wrong answer; helpers in `name-play.ts`), `naming-menu.test.tsx`. Seventeen phone screens are
+  recorded in `e2e/mobile-game-screens.ts` (`NAFN_GROUPS`, `NAFN_RINGS`, `nafnPast`).
+
+The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C56).
 
 ## What matters before touching it
 
@@ -252,10 +322,17 @@ src/components/Level3.tsx                  Stig 3: its pages, its 18 questions a
 src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, five items of three steps
 src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
 src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
+src/components/NamePracticeScreen.tsx      Ólíkir hliðarhópar and Hringir: a prediction, six items
+src/components/LineView.tsx                a line drawing as a picture or as pressable carbons
+src/data/naming-practice.ts                the two practices' molecules, one line of SMILES each
 src/utils/nameCheck.ts                     a name read into parts, which parts are wrong, the reasons
 src/utils/progress.ts                      the saved results and the one-time move of Byggja's
 src/utils/skeleton.ts                      longest chain, side groups, numbering and name of a drawing
 src/utils/nameTray.ts                      the chip rows and every sentence of Lengsta keðjan's feedback
+src/utils/molecule.ts                      a line of SMILES read into carbons and bonds
+src/utils/iupac.ts                         the name of a molecule worked out from its structure
+src/utils/layout.ts                        where each carbon of a line drawing stands
+src/utils/nameSlots.ts                     the parts of a name, the chips for each, the feedback
 src/utils/naming.ts                        CHAIN_STEMS, chain naming and numbering, bond rules
 src/utils/organicConverter.ts              Stig 2 molecule → AnimatedMolecule, explicit positions
 src/__tests__/                             teaching-pages, choice-reasons, name-check, focus,
@@ -266,8 +343,10 @@ src/__tests__/                             teaching-pages, choice-reasons, name-
                                            branched-explanation, molecule-drawing, organicConverter,
                                            misconception-diagnosis, menu-explainer, book-stems,
                                            icelandic-text, more-groups, propanol-locant, skeletons,
-                                           name-tray, chain-screen, chain-menu;
-                                           play.ts and chain-play.ts are helpers
+                                           name-tray, chain-screen, chain-menu, name-form, iupac,
+                                           layout, naming-practice, name-slots, line-view,
+                                           name-practice-screen, naming-menu;
+                                           play.ts, chain-play.ts and name-play.ts are helpers
 ```
 
 There are no side files. Run the tests from the repo root

@@ -32,8 +32,11 @@ const NUMBER_IN_FRONT = new RegExp(
 );
 /** The textbook's endings for a ketone and an ester. */
 const ACCENTED_ENDING = /(?:an|en)(?:ón|óat)(?![a-záéíóúýþæö])/i;
-/** A side group set off from the chain by a hyphen. */
-const HYPHEN_AFTER_GROUP = /(?:metýl|etýl|própýl)-(?=[a-záéíóúýþæö])/i;
+/**
+ * A side group set off from the chain by a hyphen, or `hring` from the chain it closes.
+ * The booklet's own names have both (`1-etýl-3-metýl-hringpentan`).
+ */
+const HYPHEN_AFTER_GROUP = /(?:metýl|etýl|própýl|bútýl|pentýl|hring)-(?=[a-záéíóúýþæö])/i;
 
 const RULES: [what: string, pattern: RegExp][] = [
   ['a number in front of the name', NUMBER_IN_FRONT],
@@ -52,7 +55,13 @@ describe('the rules catch the forms the game no longer writes', () => {
     for (const old of ['própanón', 'metýletanóat', 'Etýlmetanóat væri']) {
       expect(broken(old), old).toContain('the ending -ón or -óat');
     }
-    for (const old of ['2-metýl-pentan', '3-etýl-hexan']) {
+    for (const old of [
+      '2-metýl-pentan',
+      '3-etýl-hexan',
+      '1-etýl-3-metýl-hringpentan',
+      '3-hringbútýl-hexan',
+      'hring-hexan',
+    ]) {
       expect(broken(old), old).toContain('a hyphen between a side group and the chain');
     }
   });
@@ -71,6 +80,10 @@ describe('the rules catch the forms the game no longer writes', () => {
       '2-metýlpentan',
       '2,2,4-trímetýlpentan',
       '4-metýlpent-1-en',
+      '4-etýl-2-metýlhexan',
+      '1-etýl-3-metýlhringpentan',
+      '3-hringbútýlhexan',
+      'með hring- fyrir framan',
       // Not ruled on: the family word, the common names, the carbonyl group.
       'Ketón (C=O)',
       'asetón',

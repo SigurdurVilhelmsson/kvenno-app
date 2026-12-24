@@ -3,6 +3,13 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { Level1, LEVEL1_ITEMS } from '../components/Level1';
+import { Level2, molecules } from '../components/Level2';
+import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
+import {
+  BUILD_CHALLENGES,
+  StructureFromNameChallenge,
+} from '../components/StructureFromNameChallenge';
 import {
   advance,
   begin,
@@ -19,13 +26,6 @@ import {
   verdictText,
   type Ui,
 } from './play';
-import { Level1, LEVEL1_ITEMS } from '../components/Level1';
-import { Level2, molecules } from '../components/Level2';
-import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
-import {
-  BUILD_CHALLENGES,
-  StructureFromNameChallenge,
-} from '../components/StructureFromNameChallenge';
 
 /**
  * No running score (mobile-pass decision 1, ruled (b)). Every level and Byggja showed a
@@ -313,14 +313,16 @@ describe('the menu', () => {
     );
   });
 
-  it('has a card for each of the five sections, the two practices marked Æfing', () => {
+  it('has a card for each of the seven sections, the four practices marked Æfing', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((c) =>
       c.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['level1', 'level2', 'level3', 'build', 'chain']);
+    expect(cards).toEqual(['level1', 'level2', 'level3', 'build', 'chain', 'groups', 'rings']);
     expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
-    expect(card(container, 'chain')).toContain('Æfing');
+    for (const practice of ['chain', 'groups', 'rings']) {
+      expect(card(container, practice)).toContain('Æfing');
+    }
     expect(card(container, 'level2')).not.toContain('Æfing');
   });
 });

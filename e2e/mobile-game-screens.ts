@@ -1022,6 +1022,101 @@ const KEDJA_WRONG_NAME: ScreenStep[] = [
 ];
 
 /**
+ * Ólíkir hliðarhópar and Hringir in the same game: six drawn molecules each, in a fixed
+ * order and never mirrored, so every item can be recorded. A carbon is named by its
+ * number in the drawing's data and a part of the name by its text.
+ */
+interface NafnItem {
+  /** The carbons of the chain or ring the name is built on. */
+  parent: number[];
+  /** The carbon that gets 1, and on a ring the one that gets 2. None where no number is asked. */
+  taps: number[];
+  /** The parts of the right name, left to right. */
+  chips: string[];
+}
+const nafnCarbon = (id: number): ScreenStep => ({ css: `[data-atom="${id}"]` });
+const nafnChip = (label: string): ScreenStep => ({ css: `[data-chip="${label}"]` });
+const NAFN_CHECK: ScreenStep = { clickRole: ['button', 'Athuga'] };
+const NAFN_GROUPS: NafnItem[] = [
+  { parent: [0, 1, 2, 4, 7, 8, 9], taps: [0], chips: ['4', 'etýl', '3', 'metýl', 'hept', 'an'] },
+  { parent: [0, 1, 3, 4, 5, 6, 7], taps: [0], chips: ['5', 'etýl', '2', 'metýl', 'hept', 'an'] },
+  { parent: [0, 1, 2, 4, 5, 6, 7], taps: [7], chips: ['3', 'etýl', '5', 'metýl', 'hept', 'an'] },
+  { parent: [0, 1, 4, 5, 6, 7], taps: [0], chips: ['4', 'etýl', '2,2', 'dímetýl', 'hex', 'an'] },
+  { parent: [0, 1, 3, 4, 6, 7], taps: [0], chips: ['4', 'etýl', '2,4', 'dímetýl', 'hex', 'an'] },
+  { parent: [0, 1, 2, 7, 8, 9], taps: [9], chips: ['4,4', 'díetýl', '2', 'metýl', 'hex', 'an'] },
+];
+const NAFN_RINGS: NafnItem[] = [
+  { parent: [1, 2, 3, 4, 5], taps: [], chips: ['engin tala', 'metýl', 'hringpent', 'an'] },
+  { parent: [1, 2, 3, 4, 5], taps: [1, 5], chips: ['1,2', 'dímetýl', 'hringpent', 'an'] },
+  {
+    parent: [2, 3, 4, 6, 7, 8],
+    taps: [2, 3],
+    chips: ['1', 'etýl', '3', 'metýl', 'hringhex', 'an'],
+  },
+  {
+    parent: [1, 2, 3, 4, 8, 9],
+    taps: [1, 2],
+    chips: ['1', 'metýl', '4', 'própýl', 'hringhex', 'an'],
+  },
+  { parent: [1, 2, 3, 6, 7, 8], taps: [3, 2], chips: ['1,1,3', 'trímetýl', 'hringhex', 'an'] },
+  { parent: [0, 1, 2, 3, 8, 9], taps: [9], chips: ['3', 'hringbútýl', 'hex', 'an'] },
+];
+/** Into a practice and past its one prediction, to the first molecule. */
+const nafnOpen = (id: 'groups' | 'rings'): ScreenStep[] => [
+  { css: `[data-level-card="${id}"]` },
+  ...KEDJA_PREDICT,
+];
+/** The chain or ring marked and checked: the numbering opens, or the name where none is asked. */
+const nafnToNumbering = (item: NafnItem): ScreenStep[] => [
+  ...item.parent.map(nafnCarbon),
+  NAFN_CHECK,
+  SETTLE,
+];
+/** Marked and numbered: the name's parts are open. */
+const nafnToName = (item: NafnItem): ScreenStep[] => [
+  ...nafnToNumbering(item),
+  ...(item.taps.length > 0 ? [...item.taps.map(nafnCarbon), NAFN_CHECK, SETTLE] : []),
+];
+/** One molecule named right at the first try and left with Næsta. */
+const nafnPast = (item: NafnItem): ScreenStep[] => [
+  ...nafnToName(item),
+  ...item.chips.map(nafnChip),
+  NAFN_CHECK,
+  WAIT_GUARD,
+  { css: '[data-practice-actions] button:last-of-type' },
+];
+/** 4-metýl-3-etýlheptan for 4-etýl-3-metýlheptan: the side groups out of alphabetical order. */
+const NAFN_GROUPS_UNORDERED = ['4', 'metýl', '3', 'etýl', 'hept', 'an'].map(nafnChip);
+const NAFN_REYNA_AFTUR: ScreenStep = { clickRole: ['button', 'Reyna aftur'] };
+/**
+ * Steps 1 and 2: the chain, ring or numbering must be right before the next step opens,
+ * so a wrong one has Reyna aftur and no Næsta.
+ */
+const nafnRefused = (answer: ScreenStep[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  together: [[{ css: '[data-line-drawing]' }, { role: 'button', name: 'Athuga' }]],
+});
+/** Step 3: the numbered drawing, the name's parts and Athuga on one screen. */
+const nafnNameLoop = (wrong: string[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: wrong.map(nafnChip),
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [
+    [
+      { css: '[data-line-drawing]' },
+      { css: '[data-slot="0"]' },
+      { role: 'button', name: 'Athuga' },
+    ],
+  ],
+});
+
+/**
  * Einingagreining (`1-ar/dimensional-analysis`). Stig 3 draws its first
  * challenge at random, so its steps answer whatever kind comes up: a route or a
  * path is chosen where there is one (else the click lands on the explanation
@@ -8616,6 +8711,134 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
+    },
+    // Ólíkir hliðarhópar and Hringir (2026-12-23): the same three steps as Lengsta keðjan on
+    // drawn molecules in a fixed order. Each practice opens on one prediction.
+    {
+      name: 'Ólíkir hliðarhópar — spá um nafnið',
+      steps: [{ css: '[data-level-card="groups"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Ólíkir hliðarhópar — keðjan merkt',
+      steps: [...nafnOpen('groups'), SETTLE],
+      // Three carbons in a row: a chain, and far from the longest.
+      loop: nafnRefused([0, 1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — röng keðja reynd aftur',
+      steps: [
+        ...nafnOpen('groups'),
+        ...[0, 1, 2].map(nafnCarbon),
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ólíkir hliðarhópar — númerað frá enda',
+      steps: [...nafnOpen('groups'), ...nafnToNumbering(NAFN_GROUPS[0])],
+      // The other end, which gives the side groups higher numbers.
+      loop: nafnRefused([nafnCarbon(9)]),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — nafnið sett saman',
+      steps: [...nafnOpen('groups'), ...nafnToName(NAFN_GROUPS[0])],
+      loop: nafnNameLoop(['4', 'metýl', '3', 'etýl', 'hept', 'an']),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — rangt nafn reynt aftur',
+      steps: [
+        ...nafnOpen('groups'),
+        ...nafnToName(NAFN_GROUPS[0]),
+        ...NAFN_GROUPS_UNORDERED,
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        SETTLE,
+      ],
+    },
+    {
+      // The parts stay as picked for the second try, so a second Athuga prints the name.
+      name: 'Ólíkir hliðarhópar — nafnið gefið eftir tvær tilraunir',
+      steps: [
+        ...nafnOpen('groups'),
+        ...nafnToName(NAFN_GROUPS[0]),
+        ...NAFN_GROUPS_UNORDERED,
+        NAFN_CHECK,
+        WAIT_GUARD,
+        NAFN_REYNA_AFTUR,
+        WAIT_GUARD,
+        NAFN_CHECK,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ólíkir hliðarhópar — rétt nafn',
+      steps: [
+        ...nafnOpen('groups'),
+        ...nafnToName(NAFN_GROUPS[0]),
+        ...NAFN_GROUPS[0].chips.map(nafnChip),
+        NAFN_CHECK,
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ólíkir hliðarhópar — tveir eins hliðarhópar',
+      steps: [
+        ...nafnOpen('groups'),
+        ...NAFN_GROUPS.slice(0, 3).flatMap(nafnPast),
+        ...nafnToName(NAFN_GROUPS[3]),
+      ],
+      // One number for the two methyl groups.
+      loop: nafnNameLoop(['4', 'etýl', '2', 'dímetýl', 'hex', 'an']),
+    },
+    {
+      name: 'Ólíkir hliðarhópar — niðurstaða',
+      steps: [...nafnOpen('groups'), ...NAFN_GROUPS.flatMap(nafnPast), SETTLE],
+    },
+    {
+      name: 'Hringir — spá um nafnið',
+      steps: [{ css: '[data-level-card="rings"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Hringir — hringurinn merktur',
+      steps: [...nafnOpen('rings'), SETTLE],
+      // The ring and its side group marked together.
+      loop: nafnRefused([0, 1, 2, 3, 4, 5].map(nafnCarbon)),
+    },
+    {
+      // One side group alone on a ring: no numbering step, and no number in the name.
+      name: 'Hringir — nafn án tölu',
+      steps: [...nafnOpen('rings'), ...nafnToName(NAFN_RINGS[0])],
+      loop: nafnNameLoop(['1', 'metýl', 'hringpent', 'an']),
+    },
+    {
+      name: 'Hringir — hringurinn númeraður',
+      steps: [...nafnOpen('rings'), ...nafnPast(NAFN_RINGS[0]), ...nafnToNumbering(NAFN_RINGS[1])],
+      // Carbon 2 on the side away from the second methyl group.
+      loop: nafnRefused([1, 2].map(nafnCarbon)),
+    },
+    {
+      name: 'Hringir — tveir ólíkir hópar á hring',
+      steps: [
+        ...nafnOpen('rings'),
+        ...NAFN_RINGS.slice(0, 2).flatMap(nafnPast),
+        ...nafnToName(NAFN_RINGS[2]),
+      ],
+      loop: nafnNameLoop(['3', 'etýl', '1', 'metýl', 'hringhex', 'an']),
+    },
+    {
+      name: 'Hringir — keðjan lengri en hringurinn',
+      steps: [...nafnOpen('rings'), ...NAFN_RINGS.slice(0, 5).flatMap(nafnPast), SETTLE],
+      // The ring of four marked, where the chain of six gives the name.
+      loop: nafnRefused([4, 5, 6, 7].map(nafnCarbon)),
+    },
+    {
+      name: 'Hringir — niðurstaða',
+      steps: [...nafnOpen('rings'), ...NAFN_RINGS.flatMap(nafnPast), SETTLE],
     },
   ],
   '2-ar/redox-reactions': [

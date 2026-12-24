@@ -3578,6 +3578,132 @@ HCOOCH₂CH₃, úr metansýru og etanóli.`
       about stands alone on a line or in an option and does not break. A name inside a verdict's
       explanation can still break. Say if those should be kept whole too.
 
+### C56. Lífræn nafnagift: what the naming booklet teaches and the game lacked (2026-12-23)
+
+Siggi's ruling, 2026-12-23, on the card "Add the booklet's missing topics to Lífræn nafnagift
+before 26 January?": "All of it, hydrocarbons first", as new practices in the booklet's order: two
+different side groups, rings, branched alkenes and dienes, benzene, then the five families with
+numbers and precedence. The IUPAC week is 26 to 30 January. Detail: the game's README,
+"Ólíkir hliðarhópar and Hringir".
+
+- **Built (PR LIFRAEN-A): the first two practices**, `Ólíkir hliðarhópar` and `Hringir`, two
+  `Æfing` cards on the menu. Each opens on one prediction and then poses six line drawings in a
+  fixed order. For each the student marks the chain or ring the name is built on, numbers it and
+  puts the name together part by part. A naming engine works every name, numbering and hint out
+  from the structure, so no name is typed into the data.
+- **Still to build, a PR each:** alkenes, alkynes and dienes with side groups, and benzene; then
+  the five families (alkóhól, aldehýð, keton, karboxýlsýra, ester) with numbers and precedence.
+  The booklet teaches all of it, so none of it carries the Ítarefni mark.
+
+**Examples in the booklet that break its own rules: say how each should read**
+
+Found when the engine named the booklet's examples (`iupac.test.ts`). None is in the two practices
+built. The later practices leave each out until you say.
+
+- [ ] **`2-fenýl-4-pentýl-nonan`** (exercise d under the aromatics) is not named on its longest
+      chain: the pentyl group and the far end of the chain make eleven carbons in a row.
+- [ ] **`1-etýl-4-fenýl-hringpenten`** (exercise i) is named on the ring of five, with the larger
+      ring, bensen, as a side group. The engine names a molecule on its larger ring and refuses
+      this one. Say if the class should meet a name of this kind.
+- [ ] **Two names cite their side groups out of the alphabet's order:**
+      `4-hringhexýl-3-oxó-2-metýl-pentanal` and `3-oxó-4-metýl-hexansýra`, where `metýl` comes
+      before `oxó`.
+- [ ] **`fenýl-etanal`** has no number. The game would write `2-fenýletanal`, a number wherever a
+      chain has more than one carbon a group could sit on.
+- [ ] **Dienes are written two ways:** `pent-1,3-díen` and `okt-2,4-díen`, and
+      `3,3,4 trímetýl-hexa-1,4-díen`. The game will write `penta-1,3-díen`, IUPAC's form, with the
+      `a` the booklet's third example has. Say if it should be `pent-1,3-díen`.
+- [ ] **Spelling that differs inside the booklet:** `hýdroxý` and `hydroxý`, `oxó` and `oxo`. The
+      game will write `hýdroxý` and `oxó`.
+- [ ] **The stem for nine carbons** is `non` there (`Nonan`, `non-3-ýn-1-ól`) and `nón` in the
+      game and the book. No molecule of the two practices has more than eight carbons in its chain,
+      so neither is printed there. C53 has the same question.
+
+**Choices made in building: say if any is wrong**
+
+- [ ] **Numbers by the first point of difference.** The booklet numbers a chain from the end
+      nearer its first side group, and a ring so that the sum of the numbers is lowest. The engine
+      takes the lowest number at the first place two numberings differ, which is IUPAC's rule and
+      agrees with the booklet's for a chain. The twelve molecules were chosen so that the sum rule
+      gives the same numbers (`naming-practice.test.ts`), and the hints say
+      `lægstu mögulegu tölur` and never name a sum.
+- [ ] **Ring or chain: the one with more carbons gives the name.** The booklet shows it by
+      example only (`2-hringbútýl – pentan`). A ring and a chain of equal size are not posed.
+- [ ] **A number on a lone side group of a ring is marked wrong**: `1-metýlhringpentan` for
+      `metýlhringpentan`. The first verdict says
+      `Tala er aðeins skrifuð þegar staðirnir eru ólíkir.` and
+      `Á hring með einn hliðarhóp eru allir staðir eins.`
+- [ ] **A name is built from chips, never typed**, each part from three to five choices. A wrong
+      name keeps its parts for the second try.
+- [ ] **The same six molecules in the same order on every run**, from the plain case to the ones
+      the rule is for. Lengsta keðjan draws five of eight at random.
+- [ ] **What counts:** the name right on the first or second try, the chain or ring found in at
+      most two tries, the numbering in one (two on a ring). The run ends in `N af 6 rétt`.
+- [ ] **One rule is not built, so one kind of molecule cannot be posed:** two chains of the same
+      length where the one with more side groups gives the name (`3-etýl-2-metýlpentan`). Say if
+      the class meets it.
+- [ ] **Drawing a molecule from its name**, the booklet's last kind of exercise, is not built.
+      Byggja sameindir does it for unbranched chains only. Say if it is wanted for these names.
+- [ ] **`hliðarhópur`, where the booklet says `aukahópur`.** By the ruling of 2026-12-23 on
+      worksheet words (the games' word, the worksheet's named once), the first practice's
+      explanation says `Ólíkir hliðarhópar (í heftinu: aukahópar)`. The booklet's `aðalnafn` is
+      not used: the parts of a name are headed `Tölur`, `Hliðarhópur`, `Keðja` (in Hringir
+      `Keðja eða hringur`) and `Ending`.
+- [ ] **`beinagrindarmynd`** for a line drawing, the book's word. `ordabok.md` has no entry for
+      it, nor for a side group or a ring alkane.
+
+**Wording to read** (Claude's draft)
+
+- [ ] **The two cards:** `Ólíkir hliðarhópar`, `Stafrófsröð í nafninu` and a description that
+      ends `teldu hliðarhópana upp í stafrófsröð í nafninu.`; `Hringir`, `Hringur eða keðja?`
+      and a description that begins `Ræður hringurinn eða keðjan nafninu?`
+- [ ] **What a line drawing is, said as each practice opens:**
+      `Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni,` and then
+      `og vetnisatómin eru ekki teiknuð.`
+- [ ] **The first prediction**, `Hvað heitir sameindin?`, with the options `2-metýl-4-etýlhexan`,
+      `4-etýl-2-metýlhexan` and `Bæði nöfnin eru rétt`. Its reason: `Hver sameind á eitt nafn.`,
+      then `Ólíkir hliðarhópar (í heftinu: aukahópar) eru taldir upp í stafrófsröð,` and
+      `ekki í röð talnanna, og hvor hópur heldur sinni tölu.`
+- [ ] **The second prediction**, with the options `hringhexýletan`, `etýlhringhexan` and `oktan`.
+      Its reason: `Nafnið er byggt á því sem hefur fleiri kolefni.`, then that the ring has 6 and
+      the chain 2, so `hringurinn ræður nafninu og keðjan verður hliðarhópur`; then
+      `Hringur heitir eins og keðja með jafnmörg kolefni, með hring- fyrir framan:` and
+      `hexan verður hringhexan. Einn hliðarhópur á hring þarf enga tölu.`
+- [ ] **The first step:** `Merktu öll kolefnin í lengstu keðjunni.`, or in Hringir
+      `Merktu kolefnin sem nafnið er byggt á: hringinn eða lengstu keðjuna.`, with
+      `Ýttu á kolefni til að merkja það. Ýttu aftur til að taka merkið af.`
+- [ ] **The second step:** `Frá hvorum enda er keðjan númeruð?` with
+      `Ýttu á endann sem á að fá töluna 1.`; on a ring `Hvernig er hringurinn númeraður?` with
+      `Ýttu á kolefnið sem fær töluna 1 og svo á kolefnið við hliðina sem fær töluna 2.`
+- [ ] **The third step:** `Hvað heitir sameindin?` with
+      `Veldu hvern hluta nafnsins, frá vinstri til hægri.`
+- [ ] **The hints of a first wrong name**, one for each part that can be wrong
+      (`src/utils/nameSlots.ts`), among them
+      `Keðjan er númeruð þannig að hliðarhóparnir fái lægstu mögulegu tölur.`,
+      `Þegar fyrsta talan er sú sama á báða vegu ræður sú næsta.` and
+      `Forskeyti eins og dí- og trí- ráða ekki röðinni.`
+- [ ] **A name that opens a verdict takes a capital** (`Metýlhringpentan …`), as in C53.
+
+**Fit, measured in the font the checks draw with, every state, wrong answers included**
+
+- 360 by 640 and 390 by 664: every state of both practices is whole on screen, with no sideways
+  scroll, and focus is never lost.
+- 375 by 548: each practice opens with `Sjá hvað gerist` 58 px under the screen. In the name step
+  `Athuga` is 34 and 35 px under on two molecules of Ólíkir hliðarhópar and 60 to 85 px under on
+  four of Hringir, where the drawing is taller. The verdict and `Næsta` are on screen after it.
+- 1366 by 657 and 1440 by 789: every button is on screen in every state. The question stands over
+  the drawing on the left and the answer on the right.
+- A phone on its side scrolls at every step. The phone checks hold it usable.
+
+**Hand checks**
+
+- [ ] On a phone, mark a chain and a ring with a finger. A carbon is a circle 44 px across, and
+      in the name step the drawing is three quarters of that size and is not pressed.
+- [ ] With a screen reader, hear one drawing: each carbon says which carbons it is joined to, and
+      the name's parts say which are still empty.
+- [ ] A name in a verdict is kept on one line. None of these twelve runs past a 360 px screen, the
+      longest being `1-metýl-4-própýlhringhexan`. Names with a family ending will be longer.
+
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
 The fourth card on Lífræn nafnagift's menu, an `Æfing` on the shared standard. Every branched

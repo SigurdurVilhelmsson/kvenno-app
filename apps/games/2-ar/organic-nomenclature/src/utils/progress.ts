@@ -21,6 +21,8 @@ export interface Progress {
   /** The best run of "Lengsta keðjan", the other practice beside the levels. */
   chainCorrect?: number;
   chainTotal?: number;
+  /** The best run of each naming practice from a drawing, by the practice's id. */
+  naming?: Partial<Record<string, { correct: number; total: number }>>;
   /** Which arrangement of sections the saved counts belong to. */
   layout?: number;
 }

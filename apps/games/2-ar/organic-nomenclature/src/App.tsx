@@ -15,11 +15,13 @@ import { CHAIN_TITLE, ChainScreen } from './components/ChainScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
+import { NamePracticeScreen } from './components/NamePracticeScreen';
 import { BUILD_TITLE, StructureFromNameChallenge } from './components/StructureFromNameChallenge';
+import { PRACTICES, type PracticeId } from './data/naming-practice';
 import { DEFAULT_PROGRESS, movedProgress, type Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain';
+type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | PracticeId;
 type ActiveLevel = 'menu' | Section;
 
 function App() {
@@ -50,7 +52,7 @@ function App() {
     anyWidth: activeLevel !== 'menu',
     target: () => {
       if (activeLevel !== 'menu') return null;
-      const practice = cameFrom.current === 'build' || cameFrom.current === 'chain';
+      const practice = cameFrom.current !== null && !cameFrom.current.startsWith('level');
       const card = practice
         ? cameFrom.current
         : nextLevel !== undefined
@@ -93,6 +95,15 @@ function App() {
     if (better(correct, total, progress.chainCorrect, progress.chainTotal))
       updateProgress({ chainCorrect: correct, chainTotal: total });
   };
+  const recordNaming = (id: PracticeId, correct: number, total: number) => {
+    const best = progress.naming?.[id];
+    if (better(correct, total, best?.correct, best?.total))
+      updateProgress({ naming: { ...progress.naming, [id]: { correct, total } } });
+  };
+  const namingResult = (id: PracticeId): string | null => {
+    const best = progress.naming?.[id];
+    return best ? resultLabel(best.correct, best.total) : null;
+  };
 
   /** "6 af 8 rétt", or "Lokið" for a level finished before counts were kept. */
   const levelResult = (level: LevelNumber): string | null => {
@@ -121,6 +132,19 @@ function App() {
     );
   }
 
+  if (activeLevel === 'groups' || activeLevel === 'rings') {
+    const id = activeLevel;
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <NamePracticeScreen
+          practice={PRACTICES[id]}
+          onComplete={(c, n) => recordNaming(id, c, n)}
+          onBack={toMenu}
+        />
+      </main>
+    );
+  }
+
   // Main menu
   const levelsCompleted = [
     progress.level1Completed,
@@ -128,10 +152,13 @@ function App() {
     progress.level3Completed,
   ].filter(Boolean).length;
   const anyProgress =
-    levelsCompleted > 0 || progress.buildTotal !== undefined || progress.chainTotal !== undefined;
+    levelsCompleted > 0 ||
+    progress.buildTotal !== undefined ||
+    progress.chainTotal !== undefined ||
+    Object.keys(progress.naming ?? {}).length > 0;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
-  // the cards (the levels, then the two practices beside them), why it matters and the
+  // the cards (the levels, then the practices beside them), why it matters and the
   // course line, then the way to start over. What a name is made of, which used to stand
   // above the cards with a table of prefixes under them, opens Stig 1 instead.
   // Year 2: Teal/Cyan theme.
@@ -210,6 +237,31 @@ function App() {
                   ? resultLabel(progress.chainCorrect ?? 0, progress.chainTotal)
                   : null
               }
+            />
+
+            {/* Practices on what the class's naming booklet teaches beyond one kind of side
+                group: each molecule is drawn as lines, and its name is built part by part. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🔤"
+              data-level-card="groups"
+              onClick={() => open('groups')}
+              title={PRACTICES.groups.title}
+              subtitle="Stafrófsröð í nafninu"
+              description="Finndu lengstu keðjuna, númeraðu hana og teldu hliðarhópana upp í stafrófsröð í nafninu."
+              result={namingResult('groups')}
+            />
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="⭕"
+              data-level-card="rings"
+              onClick={() => open('rings')}
+              title={PRACTICES.rings.title}
+              subtitle="Hringur eða keðja?"
+              description="Ræður hringurinn eða keðjan nafninu? Merktu kolefnin, númeraðu þau og settu nafnið saman."
+              result={namingResult('rings')}
             />
           </div>
 
