@@ -1230,9 +1230,10 @@ og vigta`, `Lesa af mæliglasinu`), the hints and the name `Mælitilraunin`.
       2026-12-24 (Siggi, decision card "Make all eleven").** The shared `HintButton` takes `costs`
       and then reads `Sýna útreikninginn (svarið telst þá ekki með)` or
       `Sýna svarið (svarið telst þá ekki með)`, the second line smaller. The standard states it
-      and `ux-standard.test.ts` lists the six games whose button still owes the warning
+      and `ux-standard.test.ts` lists the games whose button still owes the warning
       (`WARNING_OWED`); each leaves the list in the pull request that gives its button `costs`,
-      which the threads that own those levels build.
+      which the threads that own those levels build. Six games owed it when this was built;
+      Gaslögmál and Jafnvægisstjóri left the list with PR 291, so four are on it.
 
 **Hand checks**
 

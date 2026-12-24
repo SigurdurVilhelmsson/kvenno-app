@@ -444,8 +444,6 @@ const WARNING_OWED = [
   '2-ar/lewis-structures',
   '2-ar/redox-reactions',
   '2-ar/vsepr-geometry',
-  '3-ar/equilibrium-shifter',
-  '3-ar/gas-law-challenge',
 ];
 
 describe('a hint that keeps the answer from counting warns on its button', () => {
