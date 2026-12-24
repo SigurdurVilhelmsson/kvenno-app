@@ -6,6 +6,13 @@ balancing a chemical equation with coefficients, by the law of conservation of m
 counter: a table of each element's count on each side that updates as the student steps a
 coefficient.
 
+**Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
+switcher). The switcher, `useGameI18n`, `src/i18n.ts` and its English and Polish text are gone. The
+menu's Icelandic is written in `App.tsx`, and each level card's two lines in
+`components/levelConfigs.tsx` (`title`, `menuDescription`), where `wording.test.ts` reads them.
+`icelandic-only.test.tsx` holds the menu to Icelandic whatever `kvenno-language` holds in the
+browser, and `switcher-earns-its-place.test.ts` keeps the switcher out.
+
 ## Structure
 
 The menu has six cards: `Kanna`, three levels, and the practices `Frá lýsingu til jöfnu` and
@@ -142,7 +149,6 @@ press within 400 ms (`phone-scroll.test.tsx`).
 ```
 src/App.tsx                       menu, chain string, progress (stillaEfnajofnurProgress,
                                   legacy key jafnaJofnurProgress)
-src/i18n.ts                       is/en/pl; only game.* and menu.* are read
 src/components/Level.tsx          the one level: equation, atom counter, Athuga, hint, feedback
 src/components/levelConfigs.tsx   per-level title, hint source, Stig 1's intro and banner
 src/components/EquationEditor.tsx coefficient steppers, 1 to 9
@@ -165,20 +171,8 @@ and the sentence now says the atoms `raðast bara saman á nýjan hátt` (year-1
 
 ## Open
 
-- **i18n.** The menu goes through `t()` with `en` and `pl` blocks; the levels are hardcoded
-  Icelandic, so English or Polish reaches the menu only. This is one of the nine games that keep
-  the switcher, inside the platform-wide undecided `useGameI18n` question (`CLAUDE.md`, "Remaining
-  deferred"; `docs/i18n-coverage.md`).
 - **The counter can be chased.** The August review noted the atom counter is never gated, so a
   student can press `+` toward the smaller number until every row turns green without reasoning
   (`apps/games/1-ar/CURRICULUM_REVIEW.md:209`). No ruling.
 - **Phone smoke test** on a real phone, Stilla efnajöfnur among the games named:
   `docs/REVIEW-QUEUE.md`, section A.
-
-## Leftovers
-
-Not recorded anywhere else; found while writing this file.
-
-- **Dead translation blocks.** `i18n.ts` carries `equation`, `results` and `level` blocks in all
-  three languages, but `t()` is called only in `App.tsx`, for `game.*` and `menu.*`. `Level.tsx`
-  writes its own Icelandic, so nothing reads those blocks.

@@ -91,6 +91,7 @@ function Level1Intro() {
 export const LEVEL1_CONFIG: LevelConfig = {
   difficulty: 'easy',
   title: 'Stig 1: Einfaldar jöfnur',
+  menuDescription: 'Stilla einfaldar efnajöfnur með litlum stuðlum',
   bgFrom: 'from-green-50',
   intro: <Level1Intro />,
   instructions:
@@ -103,6 +104,8 @@ export const LEVEL1_CONFIG: LevelConfig = {
 export const LEVEL2_CONFIG: LevelConfig = {
   difficulty: 'medium',
   title: 'Stig 2: Miðlungs jöfnur',
+  menuDescription:
+    'Jöfnur með fleiri frumefnum og stærri stuðlum. Notaðu lægstu heilu tölurnar sem ganga upp.',
   bgFrom: 'from-blue-50',
   hintSource: 'reaction-hint',
 };
@@ -110,6 +113,8 @@ export const LEVEL2_CONFIG: LevelConfig = {
 export const LEVEL3_CONFIG: LevelConfig = {
   difficulty: 'hard',
   title: 'Stig 3: Erfiðar jöfnur',
+  menuDescription:
+    'Brunajöfnur, einföld skiptihvörf og flóknari jöfnur. Notaðu lægstu heilu tölurnar sem ganga upp.',
   bgFrom: 'from-purple-50',
   hintSource: 'dynamic-unbalanced',
 };

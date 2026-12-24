@@ -19,6 +19,12 @@ then plays a fixed number of generated questions.
 The two trend questions in a Stig 2 run come from different trend types (`atómradíus`,
 `jónunarorka`, `rafneikvæðni`), and the two group questions are drawn without repeating.
 
+**Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
+switcher). The switcher, `useGameI18n`, `src/i18n.ts` and its English and Polish text are gone. The
+menu's Icelandic is written in `App.tsx`. `icelandic-only.test.tsx` holds the menu to Icelandic
+whatever `kvenno-language` holds in the browser, and `switcher-earns-its-place.test.ts` keeps the
+switcher out.
+
 **The game is on the one interface for every game (`docs/game-ux-standard.md`, 2026-12-22).** The
 menu is three `MenuCard`s under one sentence; each level opens with `SectionBar` (the site header is
 on the menu only), a teaching page ending `Byrja`, the practice loop on `usePracticeRun` and
@@ -158,7 +164,6 @@ for, as Stig 2 hides them for order-by-mass. `isotopes-ions.test.ts` holds all o
 
 ```
 src/App.tsx                      menu, chain string, best run per level (key lotukerfidProgress)
-src/i18n.ts                      is/en/pl strings for the menu only
 src/components/Level1.tsx        Stig 1: generateQuestions, hint, first-try and feedback text
 src/components/Level2.tsx        Stig 2: the four generators, GROUP_QUESTIONS, masking
 src/components/Level3.tsx        Stig 3: particle questions, typed or picked answers, first-try text
@@ -189,11 +194,6 @@ Run the tests from the repo root: `pnpm exec vitest run apps/games/1-ar/lotukerf
   only, and the fit on a laptop and a small phone.
 - **The options are the game's own `Choices`**, written before a shared option list was on main.
   Move to the shared one when it is there.
-- **i18n.** The menu goes through `t()` with `en` and `pl` blocks; all three levels are hardcoded
-  Icelandic, so a student who picks English or Polish gets the menu only. This is one of the nine
-  games that keep the switcher, inside the platform-wide undecided `useGameI18n` question
-  (`CLAUDE.md`, "Remaining deferred"; `docs/i18n-coverage.md`). Its Polish got its diacritics back
-  on 2026-10-02 (decisions item 4), held by `no-flattened-polish.test.ts`.
 - **Two August review findings with no ruling**, both in `apps/games/1-ar/CURRICULUM_REVIEW.md`:
   the 42-element table has no Sn or Xe, while `1-ar/nafnakerfid`, the next node, asks for SnO₂ and
   XeF₄ (`:221`); and the table is an answer widget or a locator, never something to explore (`:208`,

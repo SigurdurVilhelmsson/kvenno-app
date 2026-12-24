@@ -25,8 +25,6 @@ vi.mock('../utils/nameParts', async (importOriginal) => {
 
 const { Level3 } = await import('../components/Level3');
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
 clockPastNextGuard();
 afterEach(cleanup);
 
@@ -69,7 +67,7 @@ describe('the line under the formula, before the answer', () => {
  */
 function play(formula: string) {
   pool.current = [byFormula(formula)];
-  const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const view = within(container);
   const before = container.textContent ?? '';
   const tray = view.getByRole('group', { name: 'Tiltækir partar:' });
@@ -104,7 +102,7 @@ describe('Stig 3 on screen', () => {
 
   it('teaches, in the rules panel, the four ions Stig 1–2 do not', () => {
     pool.current = [byFormula('NH₄Cl')];
-    const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     fireEvent.click(within(container).getByRole('button', { name: /Nafnareglur/ }));
     const rules = container.querySelector('ul')!.textContent ?? '';
     for (const ion of ['ammóníum (NH₄⁺)', 'fosfat (PO₄³⁻)', 'bíkarbónat (HCO₃⁻)']) {

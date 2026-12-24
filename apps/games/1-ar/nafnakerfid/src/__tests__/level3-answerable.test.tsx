@@ -2,18 +2,7 @@
 import { render, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  addPart,
-  check,
-  formula,
-  nameFor,
-  next,
-  result,
-  setup,
-  t,
-  tray,
-  verdictText,
-} from './play';
+import { addPart, check, formula, nameFor, next, result, setup, tray, verdictText } from './play';
 import { Level3 } from '../components/Level3';
 import { segmentName } from '../data/naming';
 
@@ -38,7 +27,7 @@ setup();
 describe('every question Stig 3 asks can be answered', () => {
   const playOneRun = () => {
     const onComplete = vi.fn();
-    render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+    render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
 
     for (let question = 0; question < 10; question++) {
       const shown = formula();

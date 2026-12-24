@@ -36,8 +36,10 @@ import { nameSlip } from '../utils/nameSlips';
 
 export { challenges, foldLetters, greekPrefixes, nameKey, supportLadder } from '../data/challenges';
 
+/** The level's name, on its menu card and on its own bar. */
+export const LEVEL2_TITLE = 'Stig 2: Æfing með leiðsögn';
+
 interface Level2Props {
-  t: (key: string, fallback?: string) => string;
   /** Called as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -92,8 +94,7 @@ const TYPE_OPTIONS = (Object.keys(typeNames) as CompoundType[]).map((type) => ({
  * A compound counts when its type was right within two tries and its name was
  * right before it was printed.
  */
-export function Level2({ t, onComplete, onBack }: Level2Props) {
-  const title = `${t('levels.level2.name', 'Stig 2')}: ${t('levels.level2.title', 'Æfing með leiðsögn')}`;
+export function Level2({ onComplete, onBack }: Level2Props) {
   // The run is the name step: its tries, its verdict, the count.
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, total } = run;
@@ -185,7 +186,7 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-4 phone:p-2">
         <ResultScreen
-          title={title}
+          title={LEVEL2_TITLE}
           correct={correct}
           total={total}
           onMenu={onBack}
@@ -296,9 +297,7 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
               <div className="space-y-2 rounded-lg bg-white p-4 phone:p-3">
                 {support === 'none' ? (
                   <div className="text-warm-700">
-                    <div className="mb-1 font-bold">
-                      {t('level2.ui.pattern', 'Mynstrið fyrir þessa tegund:')}
-                    </div>
+                    <div className="mb-1 font-bold">Mynstrið fyrir þessa tegund:</div>
                     <div>{TYPE_PATTERNS[challenge.type]}</div>
                   </div>
                 ) : (
@@ -312,16 +311,14 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
                   ))
                 )}
                 <p className="mt-2 border-t pt-2 font-bold text-warm-700">
-                  {t('level2.ui.nowBuildIt', 'Byggðu nafnið upp eftir reglunni.')}
+                  Byggðu nafnið upp eftir reglunni.
                 </p>
               </div>
             </div>
 
             {challenge.type === 'molecular' && (
               <div className="rounded-xl bg-orange-50 p-4 phone:p-3">
-                <div className="mb-2 font-bold text-orange-800">
-                  {t('level2.ui.greekPrefixes', 'Grísk forskeyti:')}
-                </div>
+                <div className="mb-2 font-bold text-orange-800">Grísk forskeyti:</div>
                 <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                   {greekPrefixes.slice(0, 8).map((p) => (
                     <div key={p.count} className="rounded bg-white p-2 text-center">
@@ -377,7 +374,7 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
               value={userAnswer}
               readOnly={answered}
               onChange={(e) => setUserAnswer(e.target.value)}
-              placeholder={t('level2.ui.typeHere', 'Skrifaðu nafnið hér...')}
+              placeholder="Skrifaðu nafnið hér..."
               className="w-full rounded-xl border-2 border-warm-300 p-3 text-center text-lg font-bold focus:border-kvenno-orange focus:outline-none read-only:bg-warm-50 sm:text-xl"
               // Enter checks as `Athuga` does: not a blank field, not while an
               // input method is still composing a word, and not within 400 ms
@@ -445,7 +442,7 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-4 phone:p-2">
       <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>
-        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar title={LEVEL2_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
         <div ref={cardRef} className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
           {frame}
@@ -453,9 +450,7 @@ export function Level2({ t, onComplete, onBack }: Level2Props) {
 
         {/* The four patterns, kept under the buttons so the step comes first. */}
         <div className="mt-4 rounded-xl bg-white/70 p-3 phone:mt-3">
-          <h2 className="mb-2 text-sm font-semibold text-warm-700">
-            {t('level2.ui.quickRef', 'Flýtileiðbeiningar:')}
-          </h2>
+          <h2 className="mb-2 text-sm font-semibold text-warm-700">Flýtileiðbeiningar:</h2>
           <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
             <div className="rounded border border-blue-200 bg-blue-50 p-2">
               <div className="font-bold text-blue-700">Jónaefni</div>

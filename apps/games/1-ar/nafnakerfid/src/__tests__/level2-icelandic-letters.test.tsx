@@ -2,7 +2,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { check, next, result, setup, t, toNameStep, typeName, verdictText } from './play';
+import { check, next, result, setup, toNameStep, typeName, verdictText } from './play';
 import { challenges } from '../components/Level2';
 
 /**
@@ -28,7 +28,7 @@ const SPELLING = 'Skrifaðu það samt með íslensku stöfunum: Kalíumbrómí�
 
 /** Answer KBr with `typed`: the verdict, and whether it counted. */
 function answer(typed: string) {
-  render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
   toNameStep();
   typeName(typed);
   check();

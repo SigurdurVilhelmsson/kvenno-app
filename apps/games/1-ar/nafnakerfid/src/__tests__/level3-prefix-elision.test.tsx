@@ -33,12 +33,10 @@ vi.mock('../utils/nameParts', async (importOriginal) => ({
 
 const { Level3 } = await import('../components/Level3');
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
 /** Build `parts` for N₂O₄, check, finish the one-question run, and report. */
 function build(parts: string[]) {
   const onComplete = vi.fn();
-  const { container } = render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+  const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
   const view = within(container);
   const tray = view.getByRole('group', { name: 'Tiltækir partar:' });
   for (const text of parts) fireEvent.click(within(tray).getByRole('button', { name: text }));

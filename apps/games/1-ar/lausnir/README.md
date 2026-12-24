@@ -8,6 +8,12 @@ solute becomes when it dissolves and whether the solution conducts.
 > "Kvennaskólinn Chemistry Game Template", documented a `create-game.sh` that does not exist in this
 > repository, and said nothing whatever about this game. Nothing was lost by replacing it.
 
+**Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
+switcher). The switcher, `useGameI18n`, `src/i18n.ts` and its English and Polish text are gone. The
+menu's Icelandic is written in `App.tsx`. `icelandic-only.test.tsx` holds the menu to Icelandic
+whatever `kvenno-language` holds in the browser, and `switcher-earns-its-place.test.ts` keeps the
+switcher out.
+
 ## Structure
 
 Six menu cards, none gated: Nærmynd, four levels and the bench Lausnabekkurinn (2026-12-23, its
@@ -122,8 +128,7 @@ worked solutions also stopped printing float noise in M₁ × V₁ products.
 The electrolyte half of February's "both" answer; the precipitation half is `1-ar/utfellingarhvorf`.
 The textbook decides which game gets which: precipitation is ch. 4, electrolytes ch. 11. It is Stig 0
 rather than Stig 4 because there is no Level 4 (Siggi's ruling, 2026-08-29), and it copies
-`1-ar/dimensional-analysis`'s Stig 0 — including **hardcoded Icelandic inside a game that otherwise
-uses `t()`**, since `en`/`pl` blocks would mean coining Polish chemistry terms against no glossary.
+`1-ar/dimensional-analysis`'s Stig 0.
 
 - **The class is derived, not declared.** Each solute in `data/electrolytes.ts` states what kind of
   substance it is (ionic compound, strong or weak acid or base, molecular compound), and `classOf`
@@ -264,8 +269,7 @@ source.
 
 ```
 src/App.tsx                                  menu, level routing, progress (localStorage key lausnirProgress)
-src/i18n.ts                                  is/en/pl strings for the menu: title, level cards, reset
-src/components/Level0Electrolytes.tsx        Stig 0, hardcoded Icelandic
+src/components/Level0Electrolytes.tsx        Stig 0
 src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
 src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
 src/components/Level3.tsx                    Stig 3, 11 problems pre-generated per run
@@ -327,10 +331,6 @@ test needs the root config's DOM environment.
   rounded to whole numbers, so NaCl is 58,5 here and 58,44 in Mólhugtakið. Every rounded value is
   inside Stig 3's 2 % tolerance. `packages/shared/utils/formula.ts` reads brackets since
   2026-12-23 (`Ca(OH)₂`), so they could be weighed there; Lausnabekkurinn already is.
-- **i18n.** The menu uses `t()` with `en` and `pl` blocks while every level is hardcoded
-  Icelandic. That split sits inside the platform-wide undecided `useGameI18n` question (see
-  `CLAUDE.md`) rather than answering it. The strings of the removed menu blocks left `i18n.ts` on
-  2026-12-22.
 - **Nærmynd scrolls on a 1366 by 768 laptop**: its picture and table are taller than the screen and
   `Áfram` is under them (`docs/REVIEW-QUEUE.md` C34).
 - **Stig 1 asks the same prediction before each of its three dilution challenges**, and Stig 3's

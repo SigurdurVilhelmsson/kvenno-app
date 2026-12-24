@@ -23,8 +23,7 @@ import { generateProblem } from '../utils/problem-generator';
  * solution, the "Rétt svar" line, and every molarity the Stig 1 and Stig 2
  * beakers labelled. A student was taught one format and asked for another.
  *
- * Nothing in this game has English data fields; the `en` block of `i18n.ts`
- * carries no decimals.
+ * Nothing in this game has English data fields.
  */
 
 const DECIMAL_POINT = /\d\.\d/;

@@ -2,7 +2,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { nameField, setup, t, toNameStep, typeName, verdict, verdictText } from './play';
+import { nameField, setup, toNameStep, typeName, verdict, verdictText } from './play';
 import { Level2 } from '../components/Level2';
 
 setup();
@@ -15,7 +15,7 @@ setup();
  */
 
 function reachAnswerStep() {
-  render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
   toNameStep();
 }
 

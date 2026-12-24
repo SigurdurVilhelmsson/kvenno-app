@@ -35,16 +35,6 @@ const DEFAULT_PROGRESS: {
 
 let mockProgressRef = { ...DEFAULT_PROGRESS };
 
-vi.mock('@shared/hooks/useGameI18n', () => ({
-  useGameI18n: () => ({
-    t: (key: string) => key,
-    language: 'is' as const,
-    setLanguage: vi.fn(),
-    availableLanguages: ['is', 'en', 'pl'] as const,
-  }),
-  createGameTranslations: (t: unknown) => t,
-}));
-
 vi.mock('@shared/hooks/useGameProgress', () => ({
   useGameProgress: () => ({
     progress: mockProgressRef,
@@ -59,30 +49,26 @@ vi.mock('@shared/components', async (importOriginal) => ({
   Header: ({
     backHref,
     gameTitle,
-    authSlot,
   }: {
     variant?: string;
     backHref?: string;
     backLabel?: string;
     gameTitle?: string;
-    authSlot?: React.ReactNode;
   }) => (
     <header data-testid="game-header">
       <a href={backHref} data-testid="back-link">
         Til baka
       </a>
       <h1>{gameTitle}</h1>
-      <div>{authSlot}</div>
     </header>
-  ),
-  LanguageSwitcher: (props: { language: string }) => (
-    <div data-testid="language-switcher">Lang: {props.language}</div>
   ),
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
 }));
 
+// Each level's module also names the level, for its menu card.
 vi.mock('../components/Level1', () => ({
+  LEVEL1_TITLE: 'Stig 1: Grunnreglur',
   Level1: ({
     onBack,
     onComplete,
@@ -98,6 +84,7 @@ vi.mock('../components/Level1', () => ({
 }));
 
 vi.mock('../components/Level2', () => ({
+  LEVEL2_TITLE: 'Stig 2: Æfing með leiðsögn',
   Level2: ({ onBack }: { onBack: () => void }) => (
     <div data-testid="level2-screen">
       <button onClick={onBack}>back-from-level2</button>
@@ -106,6 +93,7 @@ vi.mock('../components/Level2', () => ({
 }));
 
 vi.mock('../components/Level3', () => ({
+  LEVEL3_TITLE: 'Stig 3: Byggja nöfn',
   Level3: ({ onBack }: { onBack: () => void }) => (
     <div data-testid="level3-screen">
       <button onClick={onBack}>back-from-level3</button>
@@ -126,10 +114,6 @@ vi.mock('../components/NameToFormula', () => ({
       <button onClick={() => onComplete(6, 8)}>finish-formula</button>
     </div>
   ),
-}));
-
-vi.mock('../i18n', () => ({
-  gameTranslations: { is: {}, en: {}, pl: {} },
 }));
 
 import App from '../App';
@@ -155,13 +139,12 @@ describe('Nafnakerfid App', () => {
   afterEach(cleanup);
 
   const card = (name: RegExp) => screen.getByRole('button', { name });
+  const TITLES = ['Stig 1: Grunnreglur', 'Stig 2: Æfing með leiðsögn', 'Stig 3: Byggja nöfn'];
 
   it('renders the menu as three level cards and the practice card', () => {
     render(<App />);
-    for (const level of [1, 2, 3]) {
-      expect(
-        card(new RegExp(`levels\\.level${level}\\.name: levels\\.level${level}\\.title`))
-      ).toBeDefined();
+    for (const title of TITLES) {
+      expect(card(new RegExp(title))).toBeDefined();
     }
     const practice = card(/Frá nafni til formúlu/);
     expect(practice.textContent).toContain('Æfing');
@@ -170,38 +153,41 @@ describe('Nafnakerfid App', () => {
 
   it('all levels are freely accessible (no locks)', () => {
     render(<App />);
-    for (const level of [1, 2, 3]) {
-      expect(card(new RegExp(`levels\\.level${level}\\.title`))).toHaveProperty('disabled', false);
+    for (const title of TITLES) {
+      expect(card(new RegExp(title))).toHaveProperty('disabled', false);
     }
   });
 
-  it('renders the LanguageSwitcher component', () => {
+  // Icelandic only since 2026-12-24 (Siggi): the switcher went with the
+  // English and Polish text.
+  it('offers no language to choose', () => {
     render(<App />);
-    expect(screen.getByTestId('language-switcher')).toBeDefined();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();
   });
 
   // The standard's menu has no progress box: each card carries its own result.
   it('has no progress box, done or not', () => {
     setMockProgress({ level1Completed: true, level1Correct: 15, level1Total: 18 });
     const { container } = render(<App />);
-    expect(container.textContent).not.toContain('menu.progress');
+    expect(container.textContent).not.toContain('Framvinda');
     expect(container.textContent).not.toMatch(/\d\/3/);
   });
 
   it('offers the reset link only once something is done', () => {
     const { unmount } = render(<App />);
-    expect(screen.queryByText('menu.reset')).toBeNull();
+    expect(screen.queryByText('Endurstilla')).toBeNull();
     unmount();
 
     setMockProgress({ level1Completed: true });
     render(<App />);
-    fireEvent.click(screen.getByText('menu.reset'));
+    fireEvent.click(screen.getByText('Endurstilla'));
     expect(mockResetProgress).toHaveBeenCalledTimes(1);
   });
 
   it.each([1, 2, 3])('opens Stig %i from its card', (level) => {
     render(<App />);
-    fireEvent.click(card(new RegExp(`levels\\.level${level}\\.title`)));
+    fireEvent.click(card(new RegExp(TITLES[level - 1])));
     expect(screen.getByTestId(`level${level}-screen`)).toBeDefined();
   });
 
@@ -213,16 +199,16 @@ describe('Nafnakerfid App', () => {
 
   it('navigates back to menu from level screen', () => {
     render(<App />);
-    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(card(/Stig 1: Grunnreglur/));
     fireEvent.click(screen.getByText('back-from-level1'));
-    expect(screen.getByText('game.title')).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Nafnakerfið' })).toBeDefined();
   });
 
   // A result is recorded when the section's result screen opens, and the
   // section stays on screen: the student leaves it with "Til baka í valmynd".
   it('records a level as its result opens, without leaving it', () => {
     render(<App />);
-    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(card(/Stig 1: Grunnreglur/));
     fireEvent.click(screen.getByText('finish-level1'));
     expect(mockUpdateProgress).toHaveBeenCalledWith({
       level1Completed: true,
@@ -235,7 +221,7 @@ describe('Nafnakerfid App', () => {
   it('keeps the best run of a level', () => {
     setMockProgress({ level1Completed: true, level1Correct: 17, level1Total: 18 });
     render(<App />);
-    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(card(/Stig 1: Grunnreglur/));
     fireEvent.click(screen.getByText('finish-level1'));
     expect(mockUpdateProgress).toHaveBeenCalledWith(
       expect.objectContaining({ level1Correct: 17, level1Total: 18 })
@@ -247,7 +233,7 @@ describe('Nafnakerfid App', () => {
   it('does not compare a count out of another total', () => {
     setMockProgress({ level1Completed: true, level1Correct: 10, level1Total: 10 });
     render(<App />);
-    fireEvent.click(card(/levels\.level1\.title/));
+    fireEvent.click(card(/Stig 1: Grunnreglur/));
     fireEvent.click(screen.getByText('finish-level1'));
     expect(mockUpdateProgress).toHaveBeenCalledWith(
       expect.objectContaining({ level1Correct: 15, level1Total: 18 })

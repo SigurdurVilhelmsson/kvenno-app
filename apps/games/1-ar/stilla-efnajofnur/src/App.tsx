@@ -1,14 +1,7 @@
 import { useState } from 'react';
 
-import {
-  LanguageSwitcher,
-  ErrorBoundary,
-  Header,
-  MenuCard,
-  MoreGamesLink,
-  resultLabel,
-} from '@shared/components';
-import { useGameI18n, useGameProgress } from '@shared/hooks';
+import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { FromDescription } from './components/FromDescription';
@@ -16,7 +9,6 @@ import { KannaScreen } from './components/KannaScreen';
 import { Level } from './components/Level';
 import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from './components/levelConfigs';
 import { REACTION_KINDS_TITLE, ReactionKindsScreen } from './components/ReactionKindsScreen';
-import { gameTranslations } from './i18n';
 
 type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'description' | 'kinds';
 type LevelNumber = 1 | 2 | 3;
@@ -72,8 +64,6 @@ function App() {
     DEFAULT_PROGRESS,
     LEGACY_PROGRESS_KEYS
   );
-
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
 
   // Each screen swap starts the new screen at the top of the page, as it always
   // has at every width (`anyWidth`), and focuses its heading: the button that
@@ -163,16 +153,11 @@ function App() {
   // the explore step, the levels, then the practices beside them.
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/1-ar/games/"
-        gameTitle={t('game.title')}
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Stilla efnajöfnur" />
       <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
-        <p className="text-warm-600 text-center mb-8 phone:sr-only">{t('game.subtitle')}</p>
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">
+          Lærðu að stilla efnajöfnur - undirstaða hlutfallaefnafræði
+        </p>
 
         <div className="space-y-4 phone:space-y-3">
           <MenuCard
@@ -186,15 +171,15 @@ function App() {
             result={progress.kannaCompleted ? resultLabel() : null}
           />
 
-          {LEVELS.map(({ level, mode: levelMode, icon }) => (
+          {LEVELS.map(({ level, mode: levelMode, icon, config }) => (
             <MenuCard
               key={level}
               tone={level}
               icon={icon}
               data-level-card={level}
               onClick={() => setMode(levelMode)}
-              title={t(`menu.level${level}.title`)}
-              description={t(`menu.level${level}.description`)}
+              title={config.title}
+              description={config.menuDescription}
               result={levelResult(level)}
             />
           ))}
@@ -251,13 +236,13 @@ function App() {
           <div className="mt-6 text-center">
             <button
               onClick={() => {
-                if (confirm(t('menu.resetConfirm'))) {
+                if (confirm('Ertu viss um að þú viljir endurstilla framvinduna?')) {
                   resetProgress();
                 }
               }}
               className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
             >
-              {t('menu.resetProgress')}
+              Endurstilla framvindu
             </button>
           </div>
         )}

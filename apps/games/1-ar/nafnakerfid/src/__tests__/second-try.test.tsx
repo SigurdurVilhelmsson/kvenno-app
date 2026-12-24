@@ -13,7 +13,6 @@ import {
   retry,
   setup,
   startLevel1,
-  t,
   verdictText,
 } from './play';
 import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
@@ -35,7 +34,7 @@ const button = (name: string) => screen.queryByRole('button', { name });
 
 function start() {
   const onComplete = vi.fn();
-  render(<Level1 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+  render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
   startLevel1();
   return onComplete;
 }

@@ -1,20 +1,12 @@
 import { useState } from 'react';
 
-import {
-  ErrorBoundary,
-  Header,
-  LanguageSwitcher,
-  MenuCard,
-  MoreGamesLink,
-  resultLabel,
-} from '@shared/components';
-import { useGameI18n, useGameProgress } from '@shared/hooks';
+import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
-import { gameTranslations } from './i18n';
 
 type AppMode = 'menu' | 'level1' | 'level2' | 'level3';
 type LevelNumber = 1 | 2 | 3;
@@ -44,10 +36,34 @@ const LEVEL_KEYS: Record<LevelNumber, 'level1Completed' | 'level2Completed' | 'l
   3: 'level3Completed',
 };
 
-const LEVELS: { level: LevelNumber; mode: AppMode; icon: string }[] = [
-  { level: 1, mode: 'level1', icon: '🔍' },
-  { level: 2, mode: 'level2', icon: '📊' },
-  { level: 3, mode: 'level3', icon: '⚛️' },
+const LEVELS: {
+  level: LevelNumber;
+  mode: AppMode;
+  icon: string;
+  title: string;
+  description: string;
+}[] = [
+  {
+    level: 1,
+    mode: 'level1',
+    icon: '🔍',
+    title: 'Stig 1: Þekkja frumefni',
+    description: 'Finndu frumefni í lotukerfinu og þekktu tákn þeirra',
+  },
+  {
+    level: 2,
+    mode: 'level2',
+    icon: '📊',
+    title: 'Stig 2: Flokkar og lotubundnir eiginleikar',
+    description: 'Flokka frumefni og skilja mynstur lotukerfisins',
+  },
+  {
+    level: 3,
+    mode: 'level3',
+    icon: '⚛️',
+    title: 'Stig 3: Atómbygging',
+    description: 'Róteindir, nifteindir og rafeindir frumefna',
+  },
 ];
 
 function App() {
@@ -56,8 +72,6 @@ function App() {
     'lotukerfidProgress',
     DEFAULT_PROGRESS
   );
-
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
 
   // Each screen swap starts the new screen at the top of the page, a level at
   // every width (the menu is taller than a laptop window, and a level opened
@@ -109,27 +123,22 @@ function App() {
   // The menu, in the order every game's menu has (docs/game-ux-standard.md).
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/1-ar/games/"
-        gameTitle={t('game.title')}
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Lotukerfið" />
       <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
-        <p className="text-warm-600 text-center mb-8 phone:sr-only">{t('game.subtitle')}</p>
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">
+          Kynntu þér lotukerfið, frumefni og atómbyggingu
+        </p>
 
         <div className="space-y-4 phone:space-y-3">
-          {LEVELS.map(({ level, mode: levelMode, icon }) => (
+          {LEVELS.map(({ level, mode: levelMode, icon, title, description }) => (
             <MenuCard
               key={level}
               tone={level}
               icon={icon}
               data-level-card={level}
               onClick={() => setMode(levelMode)}
-              title={t(`menu.level${level}.title`)}
-              description={t(`menu.level${level}.description`)}
+              title={title}
+              description={description}
               result={levelResult(level)}
             />
           ))}
@@ -157,13 +166,13 @@ function App() {
           <div className="mt-6 text-center">
             <button
               onClick={() => {
-                if (confirm(t('menu.resetConfirm'))) {
+                if (confirm('Ertu viss um að þú viljir endurstilla framvinduna?')) {
                   resetProgress();
                 }
               }}
               className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
             >
-              {t('menu.resetProgress')}
+              Endurstilla framvindu
             </button>
           </div>
         )}

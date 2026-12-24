@@ -17,7 +17,6 @@ import {
   retry,
   setup,
   startLevel1,
-  t,
   toNameStep,
   typeName,
   verdictText,
@@ -40,7 +39,7 @@ setup();
 describe('Stig 1', () => {
   function play(rightAt: (i: number) => boolean) {
     const onComplete = vi.fn();
-    render(<Level1 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+    render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
     startLevel1();
     for (let i = 0; i < LEVEL1_ITEMS; i++) {
       expect(hasRunningScore()).toBe(false);
@@ -74,7 +73,7 @@ describe('Stig 2', () => {
   /** `types[i]` wrong type picks before the right one; `nameAt(i)` is what is typed. */
   function play(typeMisses: (i: number) => number, nameRight: (i: number) => boolean) {
     const onComplete = vi.fn();
-    render(<Level2 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+    render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
     challenges.forEach((challenge, i) => {
       expect(challenge2()).toBe(challenge);
       expect(hasRunningScore()).toBe(false);
@@ -126,7 +125,7 @@ describe('Stig 2', () => {
   });
 
   it('says so under a right name that does not count', () => {
-    render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const challenge = challenge2();
     for (let miss = 0; miss < 2; miss++) {
       pickType(otherType(challenge.type));
@@ -144,7 +143,7 @@ describe('Stig 2', () => {
 describe('Stig 3', () => {
   it('counts a name built right at the second try, and not one built after it was printed', () => {
     const onComplete = vi.fn();
-    render(<Level3 t={t} onComplete={onComplete} onBack={vi.fn()} />);
+    render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
 
     for (let question = 0; question < 10; question++) {
       expect(hasRunningScore()).toBe(false);

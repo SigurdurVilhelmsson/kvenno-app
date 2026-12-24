@@ -1,22 +1,13 @@
 import { useState } from 'react';
 
-import {
-  ErrorBoundary,
-  Header,
-  LanguageSwitcher,
-  MenuCard,
-  MoreGamesLink,
-  resultLabel,
-} from '@shared/components';
-import { useGameI18n } from '@shared/hooks/useGameI18n';
+import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
 import { useGameProgress } from '@shared/hooks/useGameProgress';
 import { useScreenTop } from '@shared/utils';
 
-import { Level1 } from './components/Level1';
-import { Level2 } from './components/Level2';
-import { Level3 } from './components/Level3';
+import { LEVEL1_TITLE, Level1 } from './components/Level1';
+import { LEVEL2_TITLE, Level2 } from './components/Level2';
+import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NameToFormula } from './components/NameToFormula';
-import { gameTranslations } from './i18n';
 
 type Screen = 'menu' | 'level1' | 'level2' | 'level3' | 'formula';
 type Level = 1 | 2 | 3;
@@ -50,15 +41,33 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
-const LEVELS: { level: Level; screen: Screen; icon: string }[] = [
-  { level: 1, screen: 'level1', icon: '📖' },
-  { level: 2, screen: 'level2', icon: '✏️' },
-  { level: 3, screen: 'level3', icon: '🧩' },
-];
+const LEVELS: { level: Level; screen: Screen; icon: string; title: string; description: string }[] =
+  [
+    {
+      level: 1,
+      screen: 'level1',
+      icon: '📖',
+      title: LEVEL1_TITLE,
+      description: 'Læra reglurnar um nafngiftir efnasambanda',
+    },
+    {
+      level: 2,
+      screen: 'level2',
+      icon: '✏️',
+      title: LEVEL2_TITLE,
+      description: 'Æfðu þig í að nefna efnasambönd skref fyrir skref',
+    },
+    {
+      level: 3,
+      screen: 'level3',
+      icon: '🧩',
+      title: LEVEL3_TITLE,
+      description: 'Byggðu efnanöfn úr pörtum',
+    },
+  ];
 
 function App() {
   const [screen, setScreen] = useState<Screen>('menu');
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'nafnakerfidProgress',
     DEFAULT_PROGRESS
@@ -101,15 +110,15 @@ function App() {
       : null;
 
   if (screen === 'level1') {
-    return <Level1 t={t} onComplete={recordLevel(1)} onBack={toMenu} />;
+    return <Level1 onComplete={recordLevel(1)} onBack={toMenu} />;
   }
 
   if (screen === 'level2') {
-    return <Level2 t={t} onComplete={recordLevel(2)} onBack={toMenu} />;
+    return <Level2 onComplete={recordLevel(2)} onBack={toMenu} />;
   }
 
   if (screen === 'level3') {
-    return <Level3 t={t} onComplete={recordLevel(3)} onBack={toMenu} />;
+    return <Level3 onComplete={recordLevel(3)} onBack={toMenu} />;
   }
 
   if (screen === 'formula') {
@@ -125,29 +134,22 @@ function App() {
   // The menu, in the order every game's menu has (docs/game-ux-standard.md).
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/1-ar/games/"
-        gameTitle={t('game.title')}
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Nafnakerfið" />
       <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
         {/* The tagline restates the game's title: a phone leaves it to screen
             readers, so the cards start at the top of the first screen. */}
-        <p className="text-warm-600 text-center mb-8 phone:sr-only">{t('game.subtitle')}</p>
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">Læra að nefna efnasambönd</p>
 
         <div className="space-y-4 phone:space-y-3">
-          {LEVELS.map(({ level, screen: levelScreen, icon }) => (
+          {LEVELS.map(({ level, screen: levelScreen, icon, title, description }) => (
             <MenuCard
               key={level}
               tone={level}
               icon={icon}
               data-level-card={`level${level}`}
               onClick={() => setScreen(levelScreen)}
-              title={`${t(`levels.level${level}.name`)}: ${t(`levels.level${level}.title`)}`}
-              description={t(`levels.level${level}.description`)}
+              title={title}
+              description={description}
               result={levelResult(level)}
             />
           ))}
@@ -194,7 +196,7 @@ function App() {
               onClick={resetProgress}
               className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
             >
-              {t('menu.reset')}
+              Endurstilla
             </button>
           </div>
         )}

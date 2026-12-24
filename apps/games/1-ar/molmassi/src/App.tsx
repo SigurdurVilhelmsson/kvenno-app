@@ -1,21 +1,13 @@
 import { useState } from 'react';
 
-import {
-  ErrorBoundary,
-  Header,
-  LanguageSwitcher,
-  MenuCard,
-  MoreGamesLink,
-  resultLabel,
-} from '@shared/components';
-import { useGameI18n, useGameProgress } from '@shared/hooks';
+import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
-import { gameTranslations } from './i18n';
 
 type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3';
 
@@ -49,6 +41,18 @@ const DEFAULT_PROGRESS: Progress = {
 type Level = 1 | 2 | 3;
 const LEVELS: Level[] = [1, 2, 3];
 const LEVEL_ICONS: Record<Level, string> = { 1: '⚖️', 2: '🔄', 3: '🧪' };
+/** Each level's menu card. The title is also the name on the level's own bar. */
+const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
+  1: { title: 'Stig 1: Mólmassi', description: 'Reikna mólmassa úr efnaformúlu' },
+  2: {
+    title: 'Stig 2: Mól-umbreytingar',
+    description: 'Umbreyta milli gramma, móla og sameinda',
+  },
+  3: {
+    title: 'Stig 3: Samþætt æfing',
+    description: 'Fjölþrepa verkefni sem sameina alla þætti',
+  },
+};
 
 function App() {
   const [mode, setMode] = useState<AppMode>('menu');
@@ -56,8 +60,6 @@ function App() {
     'molhugtakidProgress',
     DEFAULT_PROGRESS
   );
-
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
 
   // Each screen swap starts the new screen at its top, with its heading
   // focused (the button that caused the swap has unmounted, and focus would
@@ -102,13 +104,13 @@ function App() {
   }
 
   if (mode === 'level1') {
-    return <Level1 title={t('menu.level1.title')} onBack={toMenu} onComplete={recordLevel(1)} />;
+    return <Level1 title={LEVEL_TEXT[1].title} onBack={toMenu} onComplete={recordLevel(1)} />;
   }
 
   if (mode === 'level2') {
     return (
       <Level2
-        title={t('menu.level2.title')}
+        title={LEVEL_TEXT[2].title}
         onBack={toMenu}
         onComplete={recordLevel(2)}
         // A student who has finished the level opens straight on its practice.
@@ -118,7 +120,7 @@ function App() {
   }
 
   if (mode === 'level3') {
-    return <Level3 title={t('menu.level3.title')} onBack={toMenu} onComplete={recordLevel(3)} />;
+    return <Level3 title={LEVEL_TEXT[3].title} onBack={toMenu} onComplete={recordLevel(3)} />;
   }
 
   const anyProgress =
@@ -130,18 +132,13 @@ function App() {
   // The menu, in the order every game's menu has (docs/game-ux-standard.md).
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
-      <Header
-        variant="game"
-        backHref="/efnafraedi/1-ar/games/"
-        gameTitle={t('game.title')}
-        authSlot={
-          <LanguageSwitcher language={language} onLanguageChange={setLanguage} variant="compact" />
-        }
-      />
+      <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Mólhugtakið" />
       <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
         {/* The tagline restates the cards: a phone leaves it to screen readers,
             so the cards start at the top of the first screen. */}
-        <p className="text-warm-600 text-center mb-8 phone:sr-only">{t('game.subtitle')}</p>
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">
+          Lærðu um mólmassa, mól-umbreytingar og tölu Avogadros
+        </p>
 
         <div className="space-y-4 phone:space-y-3">
           {/* Kanna: counting by weighing and the mole, before Stig 1 asks for a molar mass. */}
@@ -163,8 +160,8 @@ function App() {
               icon={LEVEL_ICONS[level]}
               data-level-card={level}
               onClick={() => setMode(`level${level}`)}
-              title={t(`menu.level${level}.title`)}
-              description={t(`menu.level${level}.description`)}
+              title={LEVEL_TEXT[level].title}
+              description={LEVEL_TEXT[level].description}
               result={levelResult(level)}
             />
           ))}
@@ -193,13 +190,13 @@ function App() {
             <button
               type="button"
               onClick={() => {
-                if (confirm(t('menu.resetConfirm'))) {
+                if (confirm('Ertu viss um að þú viljir endurstilla framvinduna?')) {
                   resetProgress();
                 }
               }}
               className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
             >
-              {t('menu.resetProgress')}
+              Endurstilla framvindu
             </button>
           </div>
         )}

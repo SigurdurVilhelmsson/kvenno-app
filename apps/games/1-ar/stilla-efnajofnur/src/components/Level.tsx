@@ -46,6 +46,8 @@ export interface LevelConfig {
   difficulty: Difficulty;
   /** The section's name, as its menu card says it: "Stig 1: Einfaldar jöfnur". */
   title: string;
+  /** The line under that name on the menu card. */
+  menuDescription: string;
   /** Tailwind background class for the page gradient, e.g. "from-green-50" */
   bgFrom: string;
   /** Optional teaching intro shown before the first problem (Level 1 only) */

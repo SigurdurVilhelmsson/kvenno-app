@@ -34,14 +34,12 @@ vi.mock('../utils/nameParts', async (importOriginal) => ({
 const { Level3, alignNames } = await import('../components/Level3');
 const { buildablePool } = await import('../utils/nameParts');
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
 clockPastNextGuard();
 afterEach(cleanup);
 
 /** Build `parts`, check them twice: the near-miss panel comes with the answer. */
 function build(parts: string[]) {
-  const { container } = render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const view = within(container);
   const tray = view.getByRole('group', { name: 'Tiltækir partar:' });
   for (const text of parts) fireEvent.click(within(tray).getByRole('button', { name: text }));

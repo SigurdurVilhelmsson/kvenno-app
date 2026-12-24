@@ -2276,8 +2276,10 @@ _Rulings_
 - [x] **Every counted card keeps the best run**, Mælibekkurinn's included; the two practices showed
       the latest.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The site header is on the menu only**, so a section has no language switcher. Every level
+- [x] **The site header is on the menu only**, so a section has no language switcher. Every level
       was hardcoded Icelandic already.
+      Siggi, decision card, 2026-12-24 (PR 285): the game is in Icelandic only, and the switcher and
+      the English and Polish text are gone. The menu has no switcher either now.
 - [x] **The game keeps its own colours for a fraction**, blue over green, in the factor blocks and
       the unit view, and Stig 1's challenge views keep theirs. The standard keeps green for a
       verdict. Say if they should be recoloured.
@@ -2467,8 +2469,10 @@ _Rulings_
 - [x] **The menu lost its "Framvinda" box**; each card shows its own best run. A Stig 1 result saved
       as `N af 10` stays on its card until the level is played again.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The buttons and verdict words are Icelandic in every language** the game's switcher offers
+- [x] **The buttons and verdict words are Icelandic in every language** the game's switcher offers
       (`Athuga`, `Næsta`, `Rétt!`), as in the other aligned games that keep a switcher.
+      Siggi, decision card, 2026-12-24 (PR 285): the game is in Icelandic only, and the switcher and
+      the English and Polish text are gone.
 - [x] **`hópur` or `flokkur` for a group of the periodic table?** `flokkur`, the book's word:
       Siggi, 2026-12-23 (PR 274). The hints, the `Mundu:` card, one rule's description and one wrong
       option with its reason now say it: `Í flokki 1 (alkalímálmar)`, `(flokkar 1–12, nema vetni)`,
@@ -2577,8 +2581,10 @@ _Rulings_
       menu is one sentence and the cards. The Námsleiðin line, the chapter line and "Af hverju
       mólmassi?" are unchanged.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
-- [ ] **The language switcher stays**, though only the menu is translated: the levels, like the
+- [x] **The language switcher stays**, though only the menu is translated: the levels, like the
       shared buttons and result screen, are Icelandic. That is the open `useGameI18n` question.
+      It went: Siggi, decision card, 2026-12-24 (PR 285): the game is in Icelandic only, and the
+      switcher and the English and Polish text are gone.
 
 _Hand checks_
 

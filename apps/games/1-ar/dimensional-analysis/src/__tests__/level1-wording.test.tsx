@@ -6,8 +6,7 @@
  * `engir útreikningar` (nominative plural) and "visual learning" is `sjónrænn
  * lærdómur`. The level said `Engar útreikninga` — a feminine determiner on a
  * masculine noun, in the accusative — on its intro card and in its old footer, and
- * the menu card said `Sjónræn lærdómur - engar útreikninga`. The English and
- * Polish blocks are untouched.
+ * the menu card said `Sjónræn lærdómur - engar útreikninga`.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -18,7 +17,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { challenges } from '../components/challenges/challengeData';
 import { Level1Conceptual } from '../components/Level1Conceptual';
-import { gameTranslations } from '../i18n';
 
 afterEach(cleanup);
 
@@ -43,11 +41,9 @@ describe('Stig 1 says "no calculations" grammatically', () => {
     expect(ui.getByText(`${challenges.length} áskoranir`)).toBeTruthy();
   });
 
-  it('on the menu card, in the Icelandic block and in the fallback', () => {
-    const levels = gameTranslations.is.levels as { level1: { description: string } };
-    expect(levels.level1.description).toBe(CARD);
+  it('on the menu card', () => {
     const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
-    expect(app).toContain(`t('levels.level1.description', '${CARD}')`);
+    expect(app).toContain(`description="${CARD}"`);
   });
 
   it.each(sourceFiles(SRC).map((f) => [f.slice(SRC.length + 1), f]))(

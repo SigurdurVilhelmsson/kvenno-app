@@ -23,11 +23,6 @@ import { CLASSES, KIND_NAMES, SOLUTES, classOf, type ElectrolyteClass } from '..
  * three-level game — and it is Stig 0 rather than Stig 4 because Siggi ruled
  * on 2026-08-29 that there is no Level 4.
  *
- * Icelandic is hardcoded here, again following that precedent: writing `en`
- * and `pl` blocks would mean inventing Polish chemistry terminology against no
- * glossary, and `useGameI18n`'s `t()` falls back to Icelandic for a missing
- * key anyway.
- *
  * **The bulb never lights before the class is known.** An unlit bulb is the
  * picture for "órafkleyft efni", so the apparatus is drawn with no verdict
  * until the answer is right or has been printed
