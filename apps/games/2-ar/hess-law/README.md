@@ -59,7 +59,8 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
   changes no count. `Sleppa` appears after the first wrong check of a puzzle and goes on to the
   next one: the passed puzzle is not counted right, so the level ends `N af 6 rétt` with N the
   taught puzzles solved. It ignores a press within 400 ms of the wrong check, so a double tap on
-  `Athuga` cannot land on it. The level is forward only. On a portrait phone the target strip and
+  `Athuga` cannot land on it. The level is forward only; one puzzle can be opened by its address
+  (below). On a portrait phone the target strip and
   the action row are `TaskStrip` / `PinnedActions`. `level2-summed-equation.test.tsx`,
   `level2-grading.test.tsx` and `level2-target-line.test.tsx` hold all of it.
   **Puzzles 7 and 8 are the book's Born-Haber cycle for CsF** (kafli 7, m68741; 2026-11-15):
@@ -177,6 +178,36 @@ document the action row still follows the verdict, as focus does.
 (`__tests__/hint-focus.test.tsx`); the Stig 2 card is a group whose select control is a real
 toggle button, not a `role="button"` holding buttons (REVIEW-QUEUE D1, PR #79).
 
+## One puzzle by its address (2026-12-24)
+
+Both levels are forward only, so until this a teacher who wanted puzzle 7 on the board reached
+it by a wrong check and `Sleppa` six times. Siggi ruled on 2026-12-24 that an address opens one
+puzzle of Stig 1 or Stig 2:
+
+```
+/efnafraedi/2-ar/games/hess-law.html?stig=1&nr=3    Stig 1, the third item (1 to 6)
+/efnafraedi/2-ar/games/hess-law.html?stig=2&nr=7    Stig 2, the seventh puzzle (1 to 8)
+```
+
+- `puzzleFromAddress` (`src/utils/puzzle-address.ts`) reads it once, when the game opens. An
+  address that names no puzzle the level has is no visit, and the menu opens as always.
+- Stig 2's numbers follow `PUZZLE_ORDER`: the six puzzles the level counts, then the two
+  Ítarefni ones, so the Born-Haber puzzles are 7 and 8.
+- The level then runs that puzzle alone (`only` on `Level1` and `Level2`): no teaching page,
+  the same tries, hints and verdicts, and the puzzle's own place on the bar (`3/6`, or `1/2`
+  for an Ítarefni puzzle).
+- **It is not the level's run.** Nothing is counted, `onComplete` is not called and the menu
+  card keeps what it had. The button after the puzzle reads `Sjá niðurstöður`, as after any
+  last item, and the result says `Lokið`. `Æfa aftur` opens the same puzzle again.
+- **What a puzzle shows goes by its place in the level, never by the run's count:** in Stig 2
+  the sum forms with the cards in puzzles 1 and 2 and waits for the check from puzzle 3, and
+  puzzle 3 carries the sentence that says so, opened alone or met in the level. A second way
+  to open a puzzle must keep to that.
+- `← Til baka` leads to the game's menu and ends the visit: a level opened from the menu is
+  the whole level. No page links to these addresses.
+
+`puzzle-address.test.tsx` holds all of it, and two phone paths open a puzzle this way.
+
 ## Layout
 
 ```
@@ -200,6 +231,7 @@ src/utils/equation-math.ts           parseSide, netChange, reachesTarget, sumEqu
 src/utils/slips.ts                   what a first wrong number is told in Stig 3 and Varmamælingar
 src/utils/sum-text.ts, kj-label.ts, formula-display.ts   printing: the sum, kJ labels, CO2(g) → CO₂(g)
 src/utils/sign.ts                    toggleSign for the ± key
+src/utils/puzzle-address.ts          the puzzle an address asks for (?stig=2&nr=7)
 src/__tests__/                       level-play.ts is the shared play helper; second-try, focus,
                                      slips, level-results, hint-cost and no-closing-screen hold the
                                      one interface; the rest are named for what they hold

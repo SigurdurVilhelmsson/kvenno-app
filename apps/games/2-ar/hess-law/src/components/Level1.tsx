@@ -256,17 +256,27 @@ interface Level1Props {
    */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
+  /**
+   * One item alone, by its number in the level (1 is the first): the level opened by an
+   * address for a teacher who wants that item on the board (Siggi, 2026-12-24). The teaching
+   * page is skipped, the bar shows the item's own place in the level, and nothing is counted
+   * or reported: the visit ends `Lokið`.
+   */
+  only?: number;
 }
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
-export function Level1({ onComplete, onBack }: Level1Props) {
-  const [showIntro, setShowIntro] = useState(true);
+export function Level1({ onComplete, onBack, only }: Level1Props) {
+  const visit = only !== undefined;
+  // The items of this run: the whole level, or the one item an address asked for.
+  const items = useMemo(() => (only === undefined ? CHALLENGES : [CHALLENGES[only - 1]]), [only]);
+  const [showIntro, setShowIntro] = useState(!visit);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(CHALLENGES.length);
+  const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
-  const [equation, setEquation] = useState<Equation>(CHALLENGES[0].equation);
+  const [equation, setEquation] = useState<Equation>(items[0].equation);
   const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
@@ -276,15 +286,14 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   const phone = useIsPhone();
   const wide = useIsWide();
 
-  const challenge = CHALLENGES[index];
+  const challenge = items[index];
 
   // Shuffled once per item, and again on a new run. Each option's own `correct` flag
   // travels with it; the id is its place in the data, so it survives the shuffle.
   const options = useMemo(
-    () =>
-      shuffleArray(CHALLENGES[index].options.map((option, i) => ({ ...option, id: String(i) }))),
+    () => shuffleArray(items[index].options.map((option, i) => ({ ...option, id: String(i) }))),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
-    [index, round]
+    [items, index, round]
   );
   const picked = options.find((option) => option.id === selected);
   // With two options a wrong first try leaves one, so there is no second try: the answer is
@@ -350,15 +359,15 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
   // Each item starts from the equation as its data gives it.
   useEffect(() => {
-    setEquation({ ...CHALLENGES[index].equation });
-  }, [index, round]);
+    setEquation({ ...items[index].equation });
+  }, [items, index, round]);
 
   // The result is recorded when its screen opens: there is no button to "finish" a level.
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (done && !visit) report.current(correctCount, total);
+  }, [done, visit, correctCount, total]);
 
   const handleCheck = () => {
     if (answered || !picked) return;
@@ -443,8 +452,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         <div className="w-full">
           <ResultScreen
             title={LEVEL1_TITLE}
-            correct={correctCount}
-            total={total}
+            correct={visit ? undefined : correctCount}
+            total={visit ? undefined : total}
             onMenu={onBack}
             onAgain={handleAgain}
           />
@@ -468,7 +477,15 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   return (
     <div className={PAGE}>
       <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
-        <SectionBar title={LEVEL1_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar
+          title={LEVEL1_TITLE}
+          onBack={onBack}
+          position={
+            only === undefined
+              ? { current: index + 1, total }
+              : { current: only, total: CHALLENGES.length }
+          }
+        />
 
         {/* A laptop, and a phone on its side: the idea, the drawing and the equation | the
             question, the options, the verdict and the action row, so the row is on screen

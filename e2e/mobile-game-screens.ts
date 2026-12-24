@@ -5527,11 +5527,29 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Items 2 to 4 hand the student the two rules as a tool: the equation turned round and
-    // doubled, with its ΔH following.
+    // doubled, with its ΔH following. On items 2 and 3 one press printed the answer, so
+    // there the tool opens with the last verdict (Siggi, 2026-12-24): here after a right
+    // answer, with the verdict and Næsta under it.
     {
       name: 'Stig 1 — snúa við og margfalda',
       steps: [
         ...HESS_LEVEL1_SECOND,
+        { clickRole: ['radio', '+286 kJ'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+        { clickRole: ['button', 'Snúa við'] },
+        { clickRole: ['button', 'Margfalda með 2'] },
+        SETTLE,
+      ],
+    },
+    // An address opens one item alone, for a teacher who wants it on the board (Siggi,
+    // 2026-12-24): no menu and no teaching page before it. Item 4 needs both rules, so its
+    // tool is live before the check.
+    {
+      name: 'Stig 1 — fjórða dæmið opnað með slóð',
+      steps: [
+        { query: '?stig=1&nr=4' },
+        { wait: 300 },
         { clickRole: ['button', 'Snúa við'] },
         { clickRole: ['button', 'Margfalda með 2'] },
         SETTLE,
@@ -5645,6 +5663,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 2 — leyst',
       steps: [{ clickRole: ['button', 'Stig 2: Þrautir'] }, ...HESS_PUZZLE1_SOLVED, SETTLE],
+    },
+    // The seventh puzzle, the first Born-Haber one, opened by its address: until 2026-12-24
+    // it was reached by a wrong check and Sleppa six times.
+    {
+      name: 'Stig 2 — sjöunda þrautin opnuð með slóð',
+      steps: [{ query: '?stig=2&nr=7' }, { wait: 300 }],
+    },
+    // A puzzle opened alone is not the level's run: it ends Lokið and nothing is counted.
+    {
+      name: 'Stig 2 — þraut opnuð með slóð, lokið',
+      steps: [
+        { query: '?stig=2&nr=1' },
+        { wait: 300 },
+        ...HESS_PUZZLE1_SOLVED,
+        // Sjá niðurstöður ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
     },
     {
       name: 'Stig 3 — kynning',
