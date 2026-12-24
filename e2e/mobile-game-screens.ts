@@ -5542,19 +5542,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
-    // An address opens one item alone, for a teacher who wants it on the board (Siggi,
-    // 2026-12-24): no menu and no teaching page before it. Item 4 needs both rules, so its
-    // tool is live before the check.
-    {
-      name: 'Stig 1 — fjórða dæmið opnað með slóð',
-      steps: [
-        { query: '?stig=1&nr=4' },
-        { wait: 300 },
-        { clickRole: ['button', 'Snúa við'] },
-        { clickRole: ['button', 'Margfalda með 2'] },
-        SETTLE,
-      ],
-    },
     // The longest verdict of the level: the answer, its reason and the common mistake.
     {
       name: 'Stig 1 — svarið eftir aðra tilraun',
@@ -5663,25 +5650,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 2 — leyst',
       steps: [{ clickRole: ['button', 'Stig 2: Þrautir'] }, ...HESS_PUZZLE1_SOLVED, SETTLE],
-    },
-    // The seventh puzzle, the first Born-Haber one, opened by its address: until 2026-12-24
-    // it was reached by a wrong check and Sleppa six times.
-    {
-      name: 'Stig 2 — sjöunda þrautin opnuð með slóð',
-      steps: [{ query: '?stig=2&nr=7' }, { wait: 300 }],
-    },
-    // A puzzle opened alone is not the level's run: it ends Lokið and nothing is counted.
-    {
-      name: 'Stig 2 — þraut opnuð með slóð, lokið',
-      steps: [
-        { query: '?stig=2&nr=1' },
-        { wait: 300 },
-        ...HESS_PUZZLE1_SOLVED,
-        // Sjá niðurstöður ignores a press within 400 ms of appearing.
-        { wait: 500 },
-        { clickRole: ['button', 'Sjá niðurstöður'] },
-        SETTLE,
-      ],
     },
     {
       name: 'Stig 3 — kynning',
@@ -6054,6 +6022,40 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         typed: true,
         together: [[{ css: '[data-given]' }, { css: varmabekkurField(1) }]],
       },
+    },
+    // Added later, so they stand last: Firefox replays every fourth state of a game, counted
+    // from the top, and a state put in among the others would hand it a different set.
+    // An address opens one item alone, for a teacher who wants it on the board (Siggi,
+    // 2026-12-24): no menu and no teaching page before it. Item 4 needs both rules, so its
+    // tool is live before the check.
+    {
+      name: 'Stig 1 — fjórða dæmið opnað með slóð',
+      steps: [
+        { query: '?stig=1&nr=4' },
+        { wait: 300 },
+        { clickRole: ['button', 'Snúa við'] },
+        { clickRole: ['button', 'Margfalda með 2'] },
+        SETTLE,
+      ],
+    },
+    // The seventh puzzle, the first Born-Haber one, opened by its address: until 2026-12-24
+    // it was reached by a wrong check and Sleppa six times.
+    {
+      name: 'Stig 2 — sjöunda þrautin opnuð með slóð',
+      steps: [{ query: '?stig=2&nr=7' }, { wait: 300 }],
+    },
+    // A puzzle opened alone is not the level's run: it ends Lokið and nothing is counted.
+    {
+      name: 'Stig 2 — þraut opnuð með slóð, lokið',
+      steps: [
+        { query: '?stig=2&nr=1' },
+        { wait: 300 },
+        ...HESS_PUZZLE1_SOLVED,
+        // Sjá niðurstöður ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
     },
   ],
   '2-ar/kinetics': [
@@ -6616,18 +6618,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The fourth hint is the worked solution: its button says, under the tier's name, that
-      // the answer will then not count (Siggi, 2026-12-24).
-      name: 'Stig 1 — síðasta vísbendingin segir hvað hún kostar',
-      steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
-        { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['button', 'Vísbending 1/4'] },
-        { clickRole: ['button', 'Vísbending 2/4'] },
-        { clickRole: ['button', 'Vísbending 3/4'] },
-      ],
-    },
-    {
       name: 'Stig 1 — rangt svar, endurgjöf',
       steps: [
         { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
@@ -6773,19 +6763,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // After two wrong drawings: `Sýna lausn`, and under it that the molecule will then
-      // not count.
-      name: 'Stig 2 — lausnin í boði',
-      steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
-        { clickRole: ['button', 'Sleppa dæminu'] },
-        { css: 'svg g[role=button]:nth-of-type(1)' },
-        { clickRole: ['button', 'Athuga'] },
-        { css: 'svg g[role=button]:nth-of-type(2)' },
-        { clickRole: ['button', 'Athuga'] },
-      ],
-    },
-    {
       name: 'Stig 2 — lausnin opnuð',
       steps: [
         { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
@@ -6837,33 +6814,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Vísbending'] },
         { clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] },
         { clickRole: ['button', 'Athuga'] },
-      ],
-    },
-    {
-      // Question 2's hint writes the formula out with the numbers in. Its button says
-      // `Sýna útreikninginn` and that the answer will then not count.
-      name: 'Stig 3 — vísbending sem kostar svarið (spurning 2)',
-      steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
-        { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { wait: 450 },
-      ],
-    },
-    {
-      name: 'Stig 3 — útreikningurinn sýndur (spurning 2)',
-      steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
-        { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { wait: 450 },
-        { clickRole: ['button', 'Sýna útreikninginn'] },
       ],
     },
     {
@@ -7212,6 +7162,60 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
+    // Added later, so they stand last: Firefox replays every fourth state of a game, counted
+    // from the top, and a state put in among the others would hand it a different set.
+    {
+      // After two wrong drawings: `Sýna lausn`, and under it that the molecule will then
+      // not count.
+      name: 'Stig 2 — lausnin í boði',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', 'Sleppa dæminu'] },
+        { css: 'svg g[role=button]:nth-of-type(1)' },
+        { clickRole: ['button', 'Athuga'] },
+        { css: 'svg g[role=button]:nth-of-type(2)' },
+        { clickRole: ['button', 'Athuga'] },
+      ],
+    },
+    {
+      // The fourth hint is the worked solution: its button says, under the tier's name, that
+      // the answer will then not count (Siggi, 2026-12-24).
+      name: 'Stig 1 — síðasta vísbendingin segir hvað hún kostar',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending 1/4'] },
+        { clickRole: ['button', 'Vísbending 2/4'] },
+        { clickRole: ['button', 'Vísbending 3/4'] },
+      ],
+    },
+    {
+      // Question 2's hint writes the formula out with the numbers in. Its button says
+      // `Sýna útreikninginn` and that the answer will then not count.
+      name: 'Stig 3 — vísbending sem kostar svarið (spurning 2)',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+      ],
+    },
+    {
+      name: 'Stig 3 — útreikningurinn sýndur (spurning 2)',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Sýna útreikninginn'] },
+      ],
+    },
   ],
   '2-ar/vsepr-geometry': [
     {
@@ -7421,26 +7425,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { clickRole: ['button', 'Vísbending'] },
-        { wait: 300 },
-      ],
-    },
-    {
-      name: 'Stig 2 — tengihorn, báðar vísbendingar',
-      steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
-        { fill: ['#count-bonding', '2'] },
-        { fill: ['#count-lone', '2'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { clickRole: ['button', 'Vísbending'] },
-        // The second hint states the angle: its button says so, and what that costs.
-        { clickRole: ['button', 'Sýna svarið'] },
         { wait: 300 },
       ],
     },
@@ -7892,6 +7876,28 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Valmynd eftir æfinguna (N af 8 rétt)',
       steps: [...skautunPast(8), { clickRole: ['button', 'Til baka í valmynd'] }, { wait: 300 }],
+    },
+    // Added later, so they stand last: Firefox replays every fourth state of a game, counted
+    // from the top, and a state put in among the others would hand it a different set.
+    {
+      name: 'Stig 2 — tengihorn, báðar vísbendingar',
+      steps: [
+        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { fill: ['#count-bonding', '2'] },
+        { fill: ['#count-lone', '2'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Næsta'] },
+        { clickRole: ['button', 'Vísbending'] },
+        // The second hint states the angle: its button says so, and what that costs.
+        { clickRole: ['button', 'Sýna svarið'] },
+        { wait: 300 },
+      ],
     },
   ],
   '2-ar/intermolecular-forces': [
