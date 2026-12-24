@@ -905,10 +905,9 @@ pnpm test:e2e             # Run E2E tests (Playwright)
 2. **Use shared components**: Import Header, Breadcrumbs, Footer from `packages/shared/`
 3. **Test navigation**: Make sure links and breadcrumbs work correctly
 4. **Responsive**: Test on mobile sizes
-5. **i18n**: 20 of the 21 games import the `useGameI18n` hook; see `docs/i18n-coverage.md` for
-   actual per-game coverage. Whether to keep it is an open decision — most importers route little
-   or nothing through `t()`. Do not treat "use the hook" as settled guidance for a new game until
-   decision 7 in `docs/plans/2026-08-16-games-roadmap.md` is made.
+5. **Language**: every game is in Icelandic only (Siggi's ruling, 2026-12-24). There is no
+   language switcher and no translation hook; write a game's Icelandic where it is shown. See
+   section 16.
 
 ## 11. Icelandic Language
 
@@ -932,8 +931,6 @@ Authentication is handled by Azure AD (Microsoft Entra ID) via MSAL.js. See Sect
 The `packages/shared/hooks/` directory provides reusable hooks used across all games and apps:
 
 - **`useGameProgress`** - Tracks game state (score, attempts, current question) with localStorage persistence
-- **`useGameI18n`** - Internationalization for games; supports IS/EN/PL via `createGameTranslations()`
-- **`useI18n`** - General-purpose i18n hook for non-game apps
 - **`useAchievements`** - Achievement/badge system for games (unlock conditions, persistent state). _No game imports it as of Aug 2026 — dormant since the April restructure (the only references in `apps/` are `vi.mock` stubs in `1-ar/dimensional-analysis/src/__tests__/a11y.test.tsx`)._
 - **`useAccessibility`** - Accessibility features (reduced motion, font size, high contrast preferences)
 - **`useProgress`** - Generic progress tracking hook
@@ -995,17 +992,24 @@ There is no deploy workflow. `.github/workflows/deploy.yml` was removed 2026-09-
 `ssh-keyscan` step. `./scripts/deploy.sh` is the deploy path, and always was the only one
 used. See `docs/DEPLOYMENT.md` § Automated for what a replacement would have to solve.
 
-## 16. i18n System
+## 16. Language
 
-20 of the 21 chemistry games import the `useGameI18n` hook. The exception is
-`1-ar/einingakedjan` (Aug 2026), which ships hardcoded Icelandic and no `LanguageSwitcher`
-deliberately, so it does not add a case to the undecided i18n question:
+**Every game is in Icelandic only** (Siggi's ruling, 2026-12-24: "Remove it: Icelandic only").
+Until then nine games kept a language switcher with English and Polish text, and before
+2026-09-19 twenty did, most of them translating little or nothing.
 
-- **Languages**: Icelandic (IS, default), English (EN), Polish (PL)
-- **Implementation**: Each game has an `i18n.ts` file with `createGameTranslations()` calls
-- **Coverage tracking**: See `docs/i18n-coverage.md` for per-game status
+- **No switcher and no translation hook.** The shared `LanguageSwitcher`, `useGameI18n` and
+  `useI18n` are removed, with the three translation files that stood in `packages/shared/i18n/`.
+  A game's Icelandic is written where it is shown.
+- **Held by a test.** `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts` reads
+  every game from disk and fails on a switcher, a translation hook, a `src/i18n.ts`, a page that
+  does not declare `lang="is"`, or anything that reads the language a browser saved earlier
+  (`kvenno-language`).
+- **Terms.** `packages/shared/i18n/ordabok.md` governs the chemistry terms.
+- **History.** `docs/i18n-coverage.md` records the translation wiring as it was measured.
 
-The shared i18n files live in `packages/shared/i18n/` (`is.json`, `en.json`, `pl.json`).
+Íslenskubraut's glosses in students' own languages (`Á þínu máli`) are a different thing: content
+of that app, in `content/islenskubraut/glossur/`.
 
 ## 17. Testing Strategy
 

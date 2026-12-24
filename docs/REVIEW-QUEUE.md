@@ -5875,6 +5875,15 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. ‚
   - To do: decide what the unit tests see (one column as before, through a `matchMedia` set up
     for every test, or the laptop layout), loosen the two width comparisons, then take jsdom
     31.3.0 or later. jsdom is a development dependency only; nothing a student loads changes.
+- [x] **The language switcher's shared parts are removed** (Siggi's ruling, 2026-12-24: "Remove
+      it: Icelandic only"; PR I18N, after the games' own strips in PRs 280, 284 and 285). Gone are
+      `LanguageSwitcher` and `useGameI18n`, and with them `useI18n` and the files `is.json`,
+      `en.json` and `pl.json` beside `ordabok.md`: nothing imported the hook, no build copied the
+      files and no address served them. `switcher-earns-its-place.test.ts` keeps its name, since
+      eighteen game READMEs point to it, and now reads every game from disk: no switcher, no
+      translation hook, no `src/i18n.ts`, a page that declares `lang="is"`, and nothing that reads
+      `kvenno-language`. `no-flattened-polish.test.ts` is retired, with no Polish left to check.
+      `game-titles-agree.test.ts` fails on a `gameTitle` that is not written as a string.
 
 ### D3. √çslenskubraut review (2026-10-09)
 
