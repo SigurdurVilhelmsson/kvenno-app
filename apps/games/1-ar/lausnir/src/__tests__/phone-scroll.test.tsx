@@ -148,6 +148,66 @@ describe('the menu', () => {
     expect(focused()?.getAttribute('data-level-card')).toBe('1');
   });
 
+  it('sends a student who has done Stig 1 to Kanna leysni, the page in front of Stig 2', () => {
+    localStorage.setItem(
+      'lausnirProgress',
+      JSON.stringify({ level0Completed: true, level1Completed: true })
+    );
+    const { container } = render(<App />);
+    const ui = within(container);
+    press(button(ui, /Stig 3: Útreikningar/));
+    press(button(ui, /Til baka/));
+    expect(focused()?.getAttribute('data-level-card')).toBe('kannaleysni');
+  });
+
+  it('sends on to Stig 2 once Kanna leysni is done', () => {
+    localStorage.setItem(
+      'lausnirProgress',
+      JSON.stringify({ level0Completed: true, level1Completed: true, kannaLeysniCompleted: true })
+    );
+    const { container } = render(<App />);
+    const ui = within(container);
+    press(button(ui, /Stig 3: Útreikningar/));
+    press(button(ui, /Til baka/));
+    expect(focused()?.getAttribute('data-level-card')).toBe('2');
+  });
+
+  it('does not send a student who finished Stig 2 before the page had a card back to it', () => {
+    localStorage.setItem(
+      'lausnirProgress',
+      JSON.stringify({ level0Completed: true, level1Completed: true, level2Completed: true })
+    );
+    const { container } = render(<App />);
+    const ui = within(container);
+    press(button(ui, /Stig 0: Rafkleyfi/));
+    press(button(ui, /Til baka/));
+    expect(focused()?.getAttribute('data-level-card')).toBe('3');
+  });
+
+  it('opens Kanna leysni at its heading, and Stig 2 at its own after Byrja', () => {
+    phone = false;
+    const { container } = render(<App />);
+    const ui = within(container);
+    press(button(ui, /Kanna leysni/));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Kanna leysni');
+
+    // Moving the slider brings the button; focus stays on the slider.
+    const slider = ui.getByRole('slider', { name: /Hitastig/ });
+    slider.focus();
+    fireEvent.change(slider, { target: { value: '70' } });
+    frame();
+    expect(focused()).toBe(slider);
+
+    scrollTo.mockClear();
+    later();
+    press(button(ui, 'Byrja'));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Stig 2: Rökstuðningur');
+  });
+
   it('shows the site header on the menu only', () => {
     const { container } = render(<App />);
     const ui = within(container);
@@ -376,6 +436,21 @@ describe('Stig 2', () => {
     press(ui.getAllByRole('button', { name: 'Loka' })[1]);
     expect(ui.queryByRole('dialog')).toBeNull();
     expect(focused()).toBe(open);
+  });
+
+  it('opens the explorer where the student left it', () => {
+    const { container } = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    const ui = within(container);
+    press(button(ui, 'Kanna leysni'));
+    fireEvent.change(ui.getByRole('slider', { name: /Hitastig/ }), { target: { value: '80' } });
+    press(button(ui, /CaSO₄/));
+    press(ui.getAllByRole('button', { name: 'Loka' })[1]);
+
+    press(button(ui, 'Kanna leysni'));
+    expect((ui.getByRole('slider', { name: /Hitastig/ }) as HTMLInputElement).value).toBe('80');
+    expect(button(ui, /CaSO₄/).getAttribute('aria-pressed')).toBe('true');
+    // The same page as the menu's card opens, with the same things to take from it.
+    expect(ui.getByRole('heading', { level: 3, name: 'Lykilatriði' })).toBeTruthy();
   });
 });
 

@@ -28,7 +28,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 did not change; what did:
 
 - **The menu** is the site header, one sentence, the `MenuCard`s (five then, six with
-  Lausnabekkurinn), `Af hverju lausnir?`, the
+  Lausnabekkurinn, seven with Kanna leysni), `Af hverju lausnir?`, the
   Námsleiðin and chapter lines, `Fleiri leikir` and the reset link. The "how it works" box, the
   progress tile, the formula list and the closing "Til hamingju" screen are gone. Each card shows
   its own result: `N af M rétt` for Stig 0, 2 and 3 (the best run; a count out of another total is
@@ -50,8 +50,23 @@ did not change; what did:
 - **The readout over the controls in Stig 1 turns yellow and green before `Athuga`.** It is the
   level's instrument, like Stilla efnajöfnur's atom counter, and the one place green shows outside
   a verdict. The "after" boxes of Stig 2's summary, which stand under a verdict, are blue.
-- **`Kanna leysni`** (Stig 2) is the game's own control: a grey button under the card that opens
-  the solubility curves in a dialog, closed with `Loka`. It does nothing to the count.
+- **Kanna leysni has a menu card and a page of its own** (Siggi, 2026-12-24), in front of Stig 2:
+  an amber card like Nærmynd's, never counted. `KannaLeysni.tsx` is a page to try things on: the
+  solubility curves, the substances to pick and the temperature slider, with `Prófaðu að draga
+sleðann.` where the button will stand. Once the slider has moved, `Byrja` marks the card
+  `Lokið` (`kannaLeysniCompleted` in the saved progress) and opens Stig 2. After Stig 1 the menu's
+  focus goes to this card, and to Stig 2 once it is done. On a laptop the chart is on the left and
+  the picker, the key idea and `Byrja` on the right, so the page fits 1366 by 768.
+- **The grey `Kanna leysni` button stays inside Stig 2**, since three of the level's hints send the
+  student to the curve. It opens the same explorer (`SolubilityExplorer.tsx`) in a dialog, closed
+  with `Loka`, and the level holds its state (`useSolubilityExplorer`), so the temperature and the
+  substances picked are still there when it is opened again. It does nothing to the count.
+- **Stig 3: a right answer after the second or third hint is not counted** (Siggi's rule of
+  2026-12-23: after a hint that leaves only arithmetic the item is not counted). The second hint
+  prints the calculation with the numbers in and the third the answer. The first hint stays free.
+  The verdict says so over its reason (`HINT_NOT_COUNTED` in `Level3.tsx`), and the item is not
+  among the right ones on the result screen or the card. `hint-cost.test.tsx` holds it, and
+  fails when the rule is switched off.
 - **On a laptop** the prompt and the verdict are on the left and the control and the action row on
   the right. Stig 1's beaker is drawn 160 px tall there, with what is fixed and the live
   calculation beside it. Stig 2's question stands with its options at every width. Stig 3's
@@ -260,6 +275,8 @@ src/components/LausnabekkurViews.tsx         its neck, pipette, facts box and wo
 src/components/Beaker.tsx                    Stig 1 beaker
 src/components/StoichiometryVisualization.tsx  Stig 2 concentration before/after
 src/components/TemperatureSolubility.tsx     SOLUBILITY_DATA, curves, Stig 2 temperature visuals
+src/components/KannaLeysni.tsx               Kanna leysni, the page behind its menu card
+src/components/SolubilityExplorer.tsx        the curves, picker and slider, for the page and Stig 2's dialog
 src/components/FormulaCard.tsx, StepBySolution.tsx  Stig 3 reference and worked solution
 src/data/chemicals.ts                        20 chemicals: molar mass, form, maxMolarity
 src/data/electrolytes.ts                     Stig 0 solutes and classOf

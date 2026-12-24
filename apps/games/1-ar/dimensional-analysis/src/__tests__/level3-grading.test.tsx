@@ -179,14 +179,15 @@ describe('the submit button asks for what the item grades', () => {
     expect(submitButton().disabled).toBe(false);
   });
 
-  it('every other type needs its number, and every type its explanation', () => {
+  it('every other type needs its number, and no type its explanation', () => {
     const { view, explain, submitButton } = play(byId('L3-4'));
     explain();
     expect(submitButton().disabled).toBe(true);
     fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '0,125' } });
     expect(submitButton().disabled).toBe(false);
+    // The box may be left empty (Siggi, 2026-12-24).
     fireEvent.change(view.getByLabelText(/Útskýring/), { target: { value: '' } });
-    expect(submitButton().disabled).toBe(true);
+    expect(submitButton().disabled).toBe(false);
   });
 });
 
@@ -267,7 +268,7 @@ describe('the explanation tip promises nothing the level does not give', () => {
     // The whole explanation box, found by its heading, so the check does not
     // depend on the tip's current wording.
     const box = view.getByText(/^Útskýring \(hvernig/).parentElement!;
-    expect(box.textContent).toMatch(/umbreyti/);
+    expect(box.textContent).toMatch(/Þú mátt sleppa þessu/);
     expect(box.textContent).not.toMatch(/einkunn/);
   });
 });

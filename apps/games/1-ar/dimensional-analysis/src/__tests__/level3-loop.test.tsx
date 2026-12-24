@@ -19,7 +19,7 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { Level3 } from '../components/Level3';
+import { EXPLANATION_NOTE, INTRO_HELP, Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
 
 clockPastNextGuard();
@@ -283,12 +283,10 @@ describe('the run ends in a result screen', () => {
 });
 
 describe('what Athuga waits for', () => {
-  it('the answer and the explanation, on every try', () => {
-    const { type, explain, button } = renderRun([realWorld(1)]);
+  it('the answer alone: the explanation may be left empty', () => {
+    const { type, button } = renderRun([realWorld(1)]);
     expect(button('Athuga')!.disabled).toBe(true);
     type('4');
-    expect(button('Athuga')!.disabled).toBe(true);
-    explain();
     expect(button('Athuga')!.disabled).toBe(false);
   });
 
@@ -300,5 +298,117 @@ describe('what Athuga waits for', () => {
     answer('4');
     press('Sjá niðurstöður');
     expect(onComplete).toHaveBeenCalledWith(1, 1);
+  });
+});
+
+/**
+ * The written explanation is offered, not asked for (Siggi, 2026-12-24): "the
+ * box may be left empty. After the verdict both show a model explanation to
+ * compare with. Nothing is counted."
+ */
+describe('the explanation is optional', () => {
+  it('the box says it may be skipped, that nobody grades it and what follows', () => {
+    const { view } = renderRun([realWorld(1)]);
+    const box = view.getByLabelText(/Útskýring/) as HTMLTextAreaElement;
+    const note = document.getElementById(box.getAttribute('aria-describedby')!);
+    expect(note?.textContent).toBe(EXPLANATION_NOTE);
+    expect(EXPLANATION_NOTE).toMatch(/sleppa/);
+    expect(EXPLANATION_NOTE).toMatch(/til samanburðar/);
+    expect(EXPLANATION_NOTE).not.toMatch(/einkunn|stig/);
+  });
+
+  it('the intro says the same before the first challenge', () => {
+    run.current = [realWorld(1)];
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+    expect(container.textContent).toContain(INTRO_HELP);
+    expect(INTRO_HELP).toMatch(/Enginn metur hana/);
+  });
+
+  it('a right answer with the box empty counts, and the solution follows it', () => {
+    const { container, type, press, verdict, onComplete } = renderRun([realWorld(1)]);
+    type('4');
+    press('Athuga');
+    expect(verdict()).toContain('Rétt!');
+    expect(container.querySelector('[data-solution]')?.textContent).toContain(
+      '2000 g ÷ 500 g = 4 deig.'
+    );
+    press('Sjá niðurstöður');
+    expect(onComplete).toHaveBeenCalledWith(1, 1);
+  });
+
+  it('what was written stays in the box beside the solution, and changes no count', () => {
+    const { view, answer, press, onComplete } = renderRun([realWorld(1)]);
+    answer('4');
+    const box = view.getByLabelText(/Útskýring/) as HTMLTextAreaElement;
+    expect(box.value).toBe(EXPLANATION);
+    expect(box.readOnly).toBe(true);
+    press('Sjá niðurstöður');
+    expect(onComplete).toHaveBeenCalledWith(1, 1);
+  });
+
+  it('Enter in the answer checks it', () => {
+    const { view, type, verdict } = renderRun([realWorld(1)]);
+    type('4');
+    fireEvent.keyDown(view.getByPlaceholderText('Sláðu inn svar'), { key: 'Enter' });
+    expect(verdict()).toContain('Rétt!');
+  });
+
+  it('Enter in an empty answer checks nothing', () => {
+    const { view, verdict } = renderRun([realWorld(1)]);
+    fireEvent.keyDown(view.getByPlaceholderText('Sláðu inn svar'), { key: 'Enter' });
+    expect(verdict()).toBeNull();
+  });
+});
+
+describe('every kind of item has a solution to hold an explanation against', () => {
+  /** One item of each kind from the pool, answered wrong twice so the solution opens. */
+  const kinds = [
+    'reverse',
+    'error_analysis',
+    'efficiency',
+    'synthesis',
+    'real_world',
+    'derivation',
+  ];
+
+  it.each(kinds)('%s', (kind) => {
+    for (const item of level3Challenges.filter((c) => c.type === kind)) {
+      const { container, view, press, button } = renderRun([item]);
+      const wrong = () => {
+        const radios = view.queryAllByRole('radio');
+        if (item.type === 'reverse') {
+          // A wrong route: the one the data marks wrong, wherever it was dealt.
+          const bad = item.options.find((o) => !o.correct)!.text.replace(/\./g, ',');
+          fireEvent.click(radios.find((r) => r.textContent?.includes(bad))!);
+        } else {
+          if (radios.length > 0) fireEvent.click(radios[0]);
+          const field =
+            view.queryByPlaceholderText('Sláðu inn svar') ?? view.getByLabelText('Þitt svar');
+          fireEvent.change(field, { target: { value: '987654' } });
+        }
+        press('Athuga');
+      };
+      wrong();
+      if (button('Reyna aftur')) {
+        press('Reyna aftur');
+        wrong();
+      }
+      const solution = container.querySelector('[data-solution]');
+      expect(solution, `${item.id} shows no solution`).toBeTruthy();
+      expect(solution!.textContent!.length, `${item.id}'s solution is empty`).toBeGreaterThan(20);
+      cleanup();
+    }
+  });
+
+  it('a reverse item shows the factors of the route that works', () => {
+    const item = byId('L3-7');
+    if (item.type !== 'reverse') throw new Error('L3-7 is not a reverse item');
+    const { container, view, press } = renderRun([item]);
+    const right = item.options.find((o) => o.correct)!;
+    fireEvent.click(view.getAllByRole('radio').find((r) => r.textContent?.includes(right.text))!);
+    press('Athuga');
+    const solution = container.querySelector('[data-solution]')!.textContent!;
+    expect(solution).toContain('Rétt aðferð (stuðlaleiðin):');
+    for (const factor of right.factors) expect(solution).toContain(`× ${factor}`);
   });
 });

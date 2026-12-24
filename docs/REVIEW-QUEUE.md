@@ -2011,19 +2011,24 @@ sameind` and `Brunaefnagreining` (Beita). Each was the second half of a longer h
 
 _Rulings_
 
-- [ ] **Three blocks left the menu**, which in the standard holds one sentence and the cards: the
+- [x] **Three blocks left the menu**, which in the standard holds one sentence and the cards: the
       overview paragraph, the "Þú lærir" list and the "Lykilskref" box. The box's `n = mólmassi /
 massi reynsluformúlu` is on Beita's opening page; its `mól = massi / mólmassi` line is said in
       words in Skilja. Say if any of it should come back, and where.
-- [ ] **A column that must be right prints its values after a second wrong try**, and the compound
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A column that must be right prints its values after a second wrong try**, and the compound
       is then not counted. The standard's rule for a step that must be right is that its answer is
       not printed; a typed number cannot be found by trying, so the standard now names this
       exception.
-- [ ] **`Beint í reynsluformúluna` skips three compounds, and the result is still out of 13.** Say
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **`Beint í reynsluformúluna` skips three compounds, and the result is still out of 13.** Say
       if a run that skipped them should read out of 10.
-- [ ] **Skilja has no `Fyrri súla`.** The line about each opened column stays beside the table.
-- [ ] **Beita opens on its teaching page every time**, since it can be opened before Skilja. Say if
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Skilja has no `Fyrri súla`.** The line about each opened column stays beside the table.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Beita opens on its teaching page every time**, since it can be opened before Skilja. Say if
       a student who has finished Æfa should go straight to the problems.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 _Hand checks_
 
@@ -2061,15 +2066,17 @@ og kalíumjoðíð` (Nærmynd). Each was the second half of a longer heading.
 
 _Rulings_
 
-- [ ] **Three blocks left the menu:** the overview paragraph, the "Þú lærir" list and the
+- [x] **Three blocks left the menu:** the overview paragraph, the "Þú lærir" list and the
       "Lykilskref" box. The box is now on Beita's opening page. Say if the other two should come
       back, and where.
-- [ ] **In Beita the two questions with two options have to be right before the next opens.**
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **In Beita the two questions with two options have to be right before the next opens.**
       Before, a wrong answer at any of the three steps ended the scenario with the answer printed.
       Answered wrong, the student is told why, `Reyna aftur` opens the question again, and the
       scenario is then not counted, since the second try at two options cannot be wrong. Where no
       precipitate forms the first question is the whole scenario, so it has one try and the reason
       comes with the verdict. The standard now says this for any step with two options.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **In Æfa a right second try counts, also when only the first answer (two options) was
       wrong.** The item is the pair, and the rule has seven options. Say if a second try that only
       flips the first answer should not count.
@@ -2107,38 +2114,72 @@ við`, `Hálft rúmmál`.
 - [ ] **Stig 3:** the hints are headed `Vísbending 1:` to `3:` (they were `Ábending`), and the slip
       for an answer 20 to 50 % off reads `Athugaðu hvort þú breyttir mL í L` without `Ekki rétt.`
       before it.
+- [ ] **Stig 3, a right answer after the second or third hint** (PR 281), printed over the reason:
+      `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` and `Síðasta vísbendingin gaf
+svarið, svo svarið telst ekki með.` The Year 2 games use the same two sentences.
+- [ ] **Kanna leysni's card and page** (PR 281): the card's line `Sjáðu hvernig hitastig hefur áhrif
+á leysni fastra efna og lofttegunda.`; on the page, where the button will stand, `Prófaðu að
+draga sleðann.`, and then `Byrja`.
 
 _Rulings_
 
-- [ ] **Four blocks left the menu:** the "how it works" box, the progress tile, the list of
+- [x] **Four blocks left the menu:** the "how it works" box, the progress tile, the list of
       formulas and the "Til hamingju" screen after the last level. The formulas are on Stig 3's
       card. Say if any of it should come back, and where.
-- [ ] **Nærmynd is a menu card**, as in the other games. It was a button on Stig 0's teaching page.
-- [ ] **Stig 0 is choose, then `Athuga`, with a second try.** It was one tap and one try.
-- [ ] **Stig 1's prediction is not a gate and is never counted.** Before, it had to be right before
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Nærmynd is a menu card**, as in the other games. It was a button on Stig 0's teaching page.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 0 is choose, then `Athuga`, with a second try.** It was one tap and one try.
+      The rules on tries stay as built: Siggi, decision card, 2026-12-23. The tap that picks before
+      `Athuga`: accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's prediction is not a gate and is never counted.** Before, it had to be right before
       the beaker opened. It is answered on the challenge's own numbers, in a table.
-- [ ] **Stig 1 asks the same prediction before each of its three dilution challenges** (and one
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1 asks the same prediction before each of its three dilution challenges** (and one
       other twice). It did before. Say if a prediction should be asked once for each kind.
-- [ ] **Stig 1's beaker has no `Reyna aftur`.** A beaker that misses is told which way it is off
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's beaker has no `Reyna aftur`.** A beaker that misses is told which way it is off
       and stays live under `Athuga`; only the right concentration goes on. The level therefore ends
       `Lokið` and has no count.
-- [ ] **Stig 1's readout still turns yellow and green before `Athuga`**, where the standard keeps
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's readout still turns yellow and green before `Athuga`**, where the standard keeps
       green and red for the verdict. It is left as the level's instrument, as Stilla efnajöfnur's
       atom counter is. Say if it should be plain until `Athuga`.
-- [ ] **Stig 1 lost three things:** the chips of related concepts and the "next steps" lines under
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1 lost three things:** the chips of related concepts and the "next steps" lines under
       a right beaker, and the numbered dots that jumped between challenges.
-- [ ] **Stig 2 gives a second try**, and the "after" picture, the key idea and the summary wait
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2 gives a second try**, and the "after" picture, the key idea and the summary wait
       until the answer is right or has been given. The summary's "after" box is blue, not green,
       and its particles are `eindir`, as in Stig 1 (it said `agnir`).
-- [ ] **`Kanna leysni` is a grey button under Stig 2's card.** It is the one explore screen in the
-      game with no card of its own. Say if it should be a menu card.
-- [ ] **Stig 3 gives a second try.** A first wrong answer names the slip and keeps the answer back;
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **`Kanna leysni` has a menu card of its own:** Siggi, decision card, 2026-12-24 (PR 281). It
+      was a grey button under Stig 2's card. The amber card stands in front of Stig 2, the level it
+      sat under, opens a page with the curve, and shows `Lokið` once the page is finished. It is
+      never counted.
+- [ ] **Kanna leysni ends on `Byrja`, which opens Stig 2** (PR 281), as a teaching page with
+      practice after it does. The button comes once the slider has been moved; going back to the
+      menu before that leaves the card undone. After Stig 1 the menu's focus goes to this card, and
+      to Stig 2 once it is done. Say if the page should return to the menu instead.
+- [ ] **The grey `Kanna leysni` button stays inside Stig 2** (PR 281), since three of its hints send
+      the student to the curve (`skoðaðu leysniferilinn`). It opens the same explorer in a dialog,
+      and the temperature and the substances picked are kept while the level is open. Say if it
+      should go, now that the page has a card.
+- [ ] **Stig 3: a right answer after the second or third hint is not counted** (PR 281), under the
+      rule of 2026-12-23 (Siggi, decision card). The card named three levels that change; this is a
+      fourth, found when the Year 1 levels were held to the rule. The second hint prints the
+      calculation with the numbers in and the third the answer, and both used to count. The first
+      hint stays free. Nothing warns before a hint opens: the verdict says it after, and the item is
+      then not among the right ones in `N af M rétt`. Say if a hint should warn first.
+- [x] **Stig 3 gives a second try.** A first wrong answer names the slip and keeps the answer back;
       the answer and the worked solution come with a right answer or a second wrong one.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Stig 3's slip for an answer 20 to 50 % off asks about mL and L on problems that have no mL
       in them.** It did before. Each problem's own slips (`wrongRoutes`) are named first; this is
       the fallback. Say what it should say instead.
-- [ ] **Stig 3 no longer puts the cursor in the answer field** when the level opens or after
+- [x] **Stig 3 no longer puts the cursor in the answer field** when the level opens or after
       `Næsta`: focus is on the heading or the problem, as in the other games.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 _Hand checks_
 
@@ -2179,6 +2220,15 @@ regluna sem Stig 3 dæmir þig á. Mundu tvennt: …`, with `Mundu` where it sai
 - [ ] **Stig 3's teaching page:** `Veldu leiðina með fæstum skrefum. Allar réttar leiðir gefa sama
 svar, en í styttri leið er færra sem getur farið úrskeiðis.` It said that shorter routes give
       more precise results, which the level's own solutions contradict.
+- [ ] **Stig 3, the explanation box** (PR 281). Under it: `Þú mátt sleppa þessu. Enginn metur
+textann, en á eftir sérðu lausnina til samanburðar.` (VSEPR-rúmfræði's Stig 2 says `dæmi um
+útskýringu` where this says `lausnina`, since this level shows a worked solution.) On the
+      teaching page: `Þú getur alltaf beðið um vísbendingu án þess að það hafi áhrif á einkunn. Þú
+mátt líka skrifa stutta útskýringu við hvert dæmi til að æfa þig í að orða aðferðina. Enginn
+metur hana, og á eftir sérðu lausnina til samanburðar.`
+- [ ] **Stig 3, one hint reworded** (PR 281), since it printed the division the item asks for (`10
+km ÷ 50 mín`): `Hraði er vegalengd deilt með tíma. Finndu fyrst hraðann í km/mín og breyttu
+svo mínútunum í klukkustundir.`
 - [ ] **Stig 3, a wrong first try at a number:** `Tölustafirnir eru réttir en talan er ekki af réttri
 stærð. Athugaðu hvort hver stuðull snýr rétt.` where the answer is off by a power of ten,
       `Hér á svarið að vera heil tala.` where a whole number is asked, and otherwise `Farðu aftur
@@ -2193,29 +2243,45 @@ verður talan …, en nemandinn endaði með …` with the number the chosen rou
 
 _Rulings_
 
-- [ ] **Stig 3 still requires a written explanation, and nothing reads it.** It was a fifth of the
-      composite score, by length. With the score gone it is a box that must be filled before
-      `Athuga`. Say whether it stays required, becomes optional or goes.
+- [x] **Stig 3's written explanation is optional:** Siggi, decision card, 2026-12-24 (PR 281). It
+      had to be filled before `Athuga`, and nothing read it. The box stays, `Athuga` needs only the
+      answer, and nothing is counted.
+- [ ] **Enter in Stig 3's answer field checks the answer** (PR 281), as in every other typed level.
+      It moved to the explanation box while that was required. A student who wants to write clicks
+      the box, or presses Tab, before Enter.
+- [ ] **The worked solution is the model to compare with** (PR 281); no explanation in sentences was
+      written for each item. Every kind of item now shows a solution after the last verdict: a
+      reverse item had none and prints the factors of the route that works, under `Rétt aðferð
+(stuðlaleiðin):`. Say if a model written in sentences is wanted beside it.
 - [ ] **A Stig 3 efficiency item counts only with the shortest path chosen and the right number.**
       Before, the number carried most of the item's score and the path a tenth. This is the one
       change to what counts as right.
-- [ ] **Stig 3's composite score and its mastery line are gone**, as the standard has one result,
+- [x] **Stig 3's composite score and its mastery line are gone**, as the standard has one result,
       `N af M rétt`. Stig 2's 80 % mastery sentence went the same way.
-- [ ] **A Stig 3 reverse item has one try**, since it chooses between two routes.
-- [ ] **Stig 0 is one counted run of 16 with a second try.** It was three parts, a `Svara` button
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A Stig 3 reverse item has one try**, since it chooses between two routes.
+      The rules on tries stay as built: Siggi, decision card, 2026-12-23.
+- [x] **Stig 0 is one counted run of 16 with a second try.** It was three parts, a `Svara` button
       and one try, and ended `Stigi 0 lokið`.
-- [ ] **Stig 2 gives a second try**, and the chain stays on screen, locked, under the verdict. The
+      The long runs stay as built: Siggi, decision card, 2026-12-24.
+- [x] **Stig 2 gives a second try**, and the chain stays on screen, locked, under the verdict. The
       chips of related concepts and the "next steps" lines under a right answer are gone.
-- [ ] **Hitastig has no third try.** It let a student go on trying after the answer was shown,
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Hitastig has no third try.** It let a student go on trying after the answer was shown,
       uncounted.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **Hittni og nákvæmni's first wrong verdict is the item's hint** (which half was misjudged).
-- [ ] **Every counted card keeps the best run**, Mælibekkurinn's included; the two practices showed
+      The rule of 2026-12-23 lets a first verdict show what is wrong with the student's own answer.
+      With four options, naming the half that was misjudged leaves one. Say if it should say less.
+- [x] **Every counted card keeps the best run**, Mælibekkurinn's included; the two practices showed
       the latest.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The site header is on the menu only**, so a section has no language switcher. Every level
       was hardcoded Icelandic already.
-- [ ] **The game keeps its own colours for a fraction**, blue over green, in the factor blocks and
+- [x] **The game keeps its own colours for a fraction**, blue over green, in the factor blocks and
       the unit view, and Stig 1's challenge views keep theirs. The standard keeps green for a
       verdict. Say if they should be recoloured.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 _Hand checks_
 
@@ -2265,30 +2331,41 @@ komið fram — reiknaðu hann út frá samsætunum.` They said `þangað til þ
 
 _Rulings_
 
-- [ ] **A tap picks and `Athuga` checks**, in all three levels. Before, a tap on a cell or an
+- [x] **A tap picks and `Athuga` checks**, in all three levels. Before, a tap on a cell or an
       option was the answer, so a slip of the finger on a 46 px cell was a wrong answer.
-- [ ] **Every question has a second try, except Stig 2's trend questions**, which have two options.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Every question has a second try, except Stig 2's trend questions**, which have two options.
       Before, each question was answered once. Under a first wrong try the table stays as it was:
       the colours or masses a question hides stay hidden, and the answer's cell is not marked.
-- [ ] **No cell or option turns green or red.** The pick has an orange ring; once the answer is out
+      The rules on tries stay as built: Siggi, decision card, 2026-12-23.
+- [x] **No cell or option turns green or red.** The pick has an orange ring; once the answer is out
       its cell has a blue ring. Before, the right cell turned green and a wrong pick red.
-- [ ] **Stig 1's element card is printed only in one column** (a phone held upright, a tablet). On
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's element card is printed only in one column** (a phone held upright, a tablet). On
       a laptop the answer is ringed in the table beside the verdict, with its number and mass in
       the cell; the card would push `Næsta` off a 1366 by 768 screen. Its sentence about the
       category is then not shown there. Say if it should be.
-- [ ] **Stig 1's hints are as they were:** the period where the question asks for a place, and the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's hints are as they were:** the period where the question asks for a place, and the
       first letter of the name in the other two. With a second try that is close to the answer. Say
       if they should say less.
-- [ ] **Stig 1's reason for a pick next to the answer says so** (`Þú lentir á næsta frumefni við
+      They stay: Siggi, decision card, 2026-12-23 (the rule on hints and first verdicts, where these
+      were named as staying).
+- [x] **Stig 1's reason for a pick next to the answer says so** (`Þú lentir á næsta frumefni við
 hliðina.`), which leaves little to find on the second try. It fires only across the end of a
       period (neon picked for natríum).
-- [ ] **An opened hint stays on screen until the question is left**, under the verdict too. It used
+      Within the rule of 2026-12-23 (Siggi, decision card): a first verdict may show what is wrong
+      with the student's own answer and never the answer itself. The sentence is still to read.
+- [x] **An opened hint stays on screen until the question is left**, under the verdict too. It used
       to go at the answer, which moved everything under it.
-- [ ] **The menu lost its tag chips and the "Námsleið" box** under the cards; the standard's menu is
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The menu lost its tag chips and the "Námsleið" box** under the cards; the standard's menu is
       one sentence and the cards. The Námsleiðin line and the chapter line are unchanged.
-- [ ] **A phone on its side gets the table beside the question** only when it is narrower than
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **A phone on its side gets the table beside the question** only when it is narrower than
       768 px; a wider one held sideways keeps one column, where the table's columns share the
       width.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 
 _Hand checks_
 
@@ -2358,27 +2435,38 @@ forskeyti.`
 
 _Rulings_
 
-- [ ] **Stig 1 is one counted run of eighteen:** the eight elements (metal or non-metal) and the
+- [x] **Stig 1 is one counted run of eighteen:** the eight elements (metal or non-metal) and the
       ten rule questions. The elements were a warm-up before a quiz of ten. Say if they should not
       be counted; the result would then be `N af 10 rétt` again.
-- [ ] **A tap picks and `Athuga` checks, with a second try**, in Stig 1 and Stig 2. Before, a tap
+      The long runs stay as built: Siggi, decision card, 2026-12-24. The eight elements stay
+      counted.
+- [x] **A tap picks and `Athuga` checks, with a second try**, in Stig 1 and Stig 2. Before, a tap
       on an option was the answer. An element has two options, so it has one try.
-- [ ] **Stig 2's type is asked until it is right**, and a compound counts only when the type came
+      The rules on tries stay as built: Siggi, decision card, 2026-12-23. The tap that picks before
+      `Athuga`: accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2's type is asked until it is right**, and a compound counts only when the type came
       within two tries and the name before it was printed. Before, a wrong type showed the right
       one and the game went on by itself after 1,5 s.
-- [ ] **Stig 2 moves on with `Áfram`**, after the type and after the worked step, which ended in
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 2 moves on with `Áfram`**, after the type and after the worked step, which ended in
       `Ég skil - skrifa nafnið`.
-- [ ] **The name field in Stig 2 no longer takes focus when its step opens**, so a phone's keyboard
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The name field in Stig 2 no longer takes focus when its step opens**, so a phone's keyboard
       does not cover the formula and the type. Focus goes to the top of the step.
-- [ ] **Stig 3 keeps the parts picked through `Reyna aftur`** and no longer prints the name at the
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 3 keeps the parts picked through `Reyna aftur`** and no longer prints the name at the
       first wrong check. `Hreinsa` returns the parts to the tray as they were dealt; it used to
       deal a new tray, which showed which parts were only there to mislead.
-- [ ] **Frá nafni til formúlu no longer prints the formula or the ion at the first wrong check.**
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Frá nafni til formúlu no longer prints the formula or the ion at the first wrong check.**
       The ions and counts set stay for the second try.
-- [ ] **No option turns green or red** in any section. The pick has an orange outline; the verdict
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **No option turns green or red** in any section. The pick has an orange outline; the verdict
       panel alone says right or wrong, and on a phone only the option picked stays under it.
-- [ ] **The menu lost its "Framvinda" box**; each card shows its own best run. A Stig 1 result saved
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The menu lost its "Framvinda" box**; each card shows its own best run. A Stig 1 result saved
       as `N af 10` stays on its card until the level is played again.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The buttons and verdict words are Icelandic in every language** the game's switcher offers
       (`Athuga`, `Næsta`, `Rétt!`), as in the other aligned games that keep a switcher.
 - [x] **`hópur` or `flokkur` for a group of the periodic table?** `flokkur`, the book's word:
@@ -2458,30 +2546,37 @@ margfaldaðu með (22,4 L / 1 mól)`.
 
 _Rulings_
 
-- [ ] **Second tries in all three levels.** Each answer was checked once; a wrong first answer now
+- [x] **Second tries in all three levels.** Each answer was checked once; a wrong first answer now
       gets a reason and `Reyna aftur` beside `Næsta`, and a right second answer counts. The worked
       solution (Stig 1's `Útreikningur`, Stig 2's and Stig 3's steps) states the answer, so it
       shows only after a right answer or a second wrong one.
+      The rules on tries stay as built: Siggi, decision card, 2026-12-23.
 - [ ] **A level is recorded as its result screen opens, at any count, and the menu keeps the best
       run.** This replaces two earlier rulings: Stig 2 was marked done only at six of ten or
       better, and Stig 1 and 3 only when the student pressed `Ljúka stigi` on the summary
       (mobile-pass decision 42 (c)). A level played to 0 of 8 now shows `✓ 0 af 8 rétt` on its
       card. Say if a level should need a count to be ticked.
-- [ ] **`Svara` is `Athuga`**, and `Næsta dæmi` is `Næsta`, the standard's words.
-- [ ] **No answer field takes focus as a question opens.** Stig 1 and 2 put the cursor in the field,
+- [x] **`Svara` is `Athuga`**, and `Næsta dæmi` is `Næsta`, the standard's words.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **No answer field takes focus as a question opens.** Stig 1 and 2 put the cursor in the field,
       which on a phone raises the keyboard over the formula before it is read. On a laptop a
       student now clicks the field, or presses Tab, before typing.
-- [ ] **An entry that is zero or less is asked for again and is not a try**, like one that is no
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **An entry that is zero or less is asked for again and is not a try**, like one that is no
       number. Before, `0` was a wrong answer.
-- [ ] **Stig 1's `Lotukerfið` is a grey button under the field**, in the same place in Stig 3. It
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's `Lotukerfið` is a grey button under the field**, in the same place in Stig 3. It
       was a blue button beside `Vísbending`. The hint stays on screen once opened, under the
       verdict too.
-- [ ] **Stig 1's difficulty chip is grey** (`Erfitt (±2 g/mól)`). It was green, yellow or red, and
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **Stig 1's difficulty chip is grey** (`Erfitt (±2 g/mól)`). It was green, yellow or red, and
       green and red now mean right and wrong only. Stig 3's page background is blue like the
       other sections; it was red.
-- [ ] **The menu lost its tag chips and the box "Námsferillinn"** under the cards; the standard's
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
+- [x] **The menu lost its tag chips and the box "Námsferillinn"** under the cards; the standard's
       menu is one sentence and the cards. The Námsleiðin line, the chapter line and "Af hverju
       mólmassi?" are unchanged.
+      Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [ ] **The language switcher stays**, though only the menu is translated: the levels, like the
       shared buttons and result screen, are Icelandic. That is the open `useGameI18n` question.
 
