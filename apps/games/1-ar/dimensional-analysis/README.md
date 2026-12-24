@@ -18,7 +18,7 @@ source for any level being opened or locked). There is no timed mode.
 | 0    | Markverðir stafir | The four counting rules worked, then 6 counting items (buttons 1–5), 5 roundings typed as digits and an optional power of ten, and 5 arithmetic items (buttons 0–4) on the × and + rules                            |
 | 1    | Hugtök            | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                      |
 | 2    | Beiting           | All 17 problems of `data/problems.ts` in order (5 one-step, then 7 medium and 5 advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
-| 3    | Útreikningar      | 12 items drawn from a pool of 41 (`utils/level3Run.ts`), each with a required written explanation: 15 synthesis, 10 real-world, 6 derivation, 5 efficiency, 3 error analysis, 2 reverse                             |
+| 3    | Útreikningar      | 12 items drawn from a pool of 41 (`utils/level3Run.ts`), each with an optional written explanation: 15 synthesis, 10 real-world, 6 derivation, 5 efficiency, 3 error analysis, 2 reverse                            |
 
 **Grading.** Typed values are `type="text"` with `inputMode="decimal"` (`DECIMAL_INPUT_PROPS`) and
 read with `parseStudentNumber`, re-exported from `src/utils/grading.ts`. Stig 2 and Stig 3 grade on a
@@ -64,8 +64,13 @@ right value did not change, with the one exception named under Stig 3. What did:
   `calculateCompositeScore`: an item is right or it is not. **An efficiency item now counts only
   with the shortest path chosen and the right number**; before, the number alone carried most of
   the score. A reverse item, whose choice is between two routes, has one try. The worked solution
-  opens once the answer is known. The explanation box is still required before `Athuga` and is
-  still read by nobody.
+  opens once the answer is known.
+- **Stig 3's written explanation is optional** (Siggi, 2026-12-24). The box stays, `Athuga` needs
+  only the answer, and Enter in the answer field checks it (it used to move to the box). Nothing
+  reads the words and nothing is counted; the line under the box says so, and that the solution
+  follows to compare with (`EXPLANATION_NOTE` in `Level3.tsx`). Every kind of item shows a worked
+  solution after its last verdict: a reverse item, which had none, prints the factors of the route
+  that works. One hint that printed the item's own division was reworded (L3-SPORT-1).
 - **Hitastig and Hittni og nákvæmni** are counted runs of eight on the same parts.
 - **Colours.** Orange is the next step, yellow is help, green and red are a verdict, blue is
   information. The game keeps its own code for a fraction, blue over green, in the factor blocks
@@ -290,9 +295,6 @@ render tests need the root config's DOM environment.
 - **i18n.** One of the nine games that still render a `LanguageSwitcher`. Its ten `t()` calls are all
   in the menu; every level is hardcoded Icelandic. That sits inside the platform-wide undecided
   `useGameI18n` question (`CLAUDE.md`'s "Remaining deferred"; `docs/i18n-coverage.md`).
-- **Stig 3 requires a written explanation that nothing reads.** It was a fifth of the composite
-  score by length; with the score gone it is a box that must be filled before `Athuga`
-  (`docs/REVIEW-QUEUE.md` C34).
 
 **Closed.** Decisions 22 (Stig 2's prediction wording), 23 (Stig 1 reports completion), 27
 (`Skipta í hnappalista` / `Skipta í keðjusmíð`), 28 (a wrong Stig 2 answer shows the right value)

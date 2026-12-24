@@ -14,6 +14,7 @@ import {
   formatDecimal,
   formatScientific,
   shuffleArray,
+  useArmedSince,
   useIsWide,
   useScreenTop,
   type ScientificEntry,
@@ -137,6 +138,16 @@ const TYPE_HINTS: Record<Level3Challenge['type'], string> = {
     'Skrifaðu mjög stórar eða litlar tölur á staðalformi, eins og 3,00 × 10⁸: tölustafina í fyrri reitinn og veldisvísinn í þann seinni.',
 };
 
+/**
+ * Under the explanation box. The box is offered, not required (Siggi,
+ * 2026-12-24); VSEPR-rúmfræði's Stig 2 says the same of its own.
+ */
+export const EXPLANATION_NOTE =
+  'Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu lausnina til samanburðar.';
+/** The intro's last card: what a hint costs, and what the box is for. */
+export const INTRO_HELP =
+  'Þú getur alltaf beðið um vísbendingu án þess að það hafi áhrif á einkunn. Þú mátt líka skrifa stutta útskýringu við hvert dæmi til að æfa þig í að orða aðferðina. Enginn metur hana, og á eftir sérðu lausnina til samanburðar.';
+
 // What a first wrong try is told. None of these gives the answer.
 /** A typed number that is the right digits at the wrong power of ten. */
 const WRONG_SIZE =
@@ -189,8 +200,11 @@ function Solution({ title, children }: { title: string; children: React.ReactNod
  * as right when what it asks for is right: the route on a reverse item, the
  * number elsewhere, and on an efficiency item the shortest path with it.
  *
- * The written explanation is still asked for before `Athuga`, as practice in
- * putting the method into words. Nothing reads it, and it changes no count.
+ * The written explanation is offered, not asked for (Siggi, 2026-12-24): the
+ * box may be left empty, `Athuga` needs only the answer, and Enter in the
+ * answer checks, as in every other typed level. Nothing reads the words and
+ * they change no count; the worked solution under the last verdict is what a
+ * student holds them against, and every kind of item has one.
  */
 export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer }: Level3Props) {
   const [showIntro, setShowIntro] = useState(true);
@@ -224,9 +238,10 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
   }, [done, correctCount, total]);
 
   const itemRef = useRef<HTMLDivElement>(null);
-  const explanationRef = useRef<HTMLTextAreaElement>(null);
-  // Enter in the answer moves on to the explanation, which is also required.
-  const toExplanation = () => explanationRef.current?.focus();
+  // `Reyna aftur` hands focus back to the answer with the number still in it:
+  // a second Enter within 400 ms would check the same answer and spend the
+  // second try, as a second tap on the button would but for its own guard.
+  const afterRetry = useArmedSince(400);
 
   const problem = items[index];
 
@@ -316,10 +331,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
 
           <div className="rounded-xl bg-yellow-50 p-4 sm:p-5 phone:p-3">
             <h3 className="mb-2 font-bold text-yellow-900">Vísbendingar alltaf í boði</h3>
-            <p className="text-sm text-yellow-900">
-              Þú getur alltaf beðið um vísbendingu án þess að það hafi áhrif á einkunn. Skrifaðu
-              stuttar útskýringar til að æfa hugsunina — lengd skiptir ekki máli, aðeins hugsunin.
-            </p>
+            <p className="text-sm text-yellow-900">{INTRO_HELP}</p>
           </div>
         </div>
         <button type="button" onClick={() => setShowIntro(false)} className={ORANGE}>
@@ -396,7 +408,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
         : wantsScientific
           ? sciEntry.mantissa.trim() !== ''
           : userAnswer.trim() !== '';
-  const canCheck = answerGiven && explanation.trim() !== '';
+  // The explanation is not part of it: the box may be left empty.
+  const canCheck = answerGiven;
 
   const handleCheck = () => {
     if (answered || !canCheck) return;
@@ -484,6 +497,20 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
     </div>
   );
 
+  // The factor steps of the worked solution. A reverse item has no
+  // `correctMethod` of its own: its method is the route that works, the one
+  // picked where that was right, so a student who left the explanation empty
+  // or wrote one has the same thing to hold it against as on the other kinds.
+  const method: string[] | null =
+    'correctMethod' in problem && problem.correctMethod
+      ? problem.correctMethod
+      : problem.type === 'reverse'
+        ? ((choice !== null && options[choice].correct
+            ? options[choice]
+            : options.find((o) => o.correct)
+          )?.factors ?? null)
+        : null;
+
   // The worked solution: opens under the verdict once the answer is known.
   const solution = known ? (
     <div className="mt-4 space-y-4 phone:mt-3 phone:space-y-3" data-solution>
@@ -532,10 +559,10 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
         </Solution>
       )}
 
-      {'correctMethod' in problem && problem.correctMethod && (
+      {method && (
         <Solution title="Rétt aðferð (stuðlaleiðin):">
           <div className="space-y-2">
-            {problem.correctMethod.map((step, idx) => (
+            {method.map((step, idx) => (
               <div key={idx} className="flex items-center gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warm-700 text-xs font-bold text-white">
                   {idx + 1}
@@ -772,8 +799,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                       // Stig 0's row: the digits, × 10 and a power of ten, each
                       // on the decimal keypad, with a sign button for a phone.
                       <WrittenNumberRow
-                        onEnter={toExplanation}
-                        enterKeyHint="next"
+                        onEnter={afterRetry.guard(handleCheck)}
+                        enterKeyHint="done"
                         entry={sciEntry}
                         disabled={answered}
                         onChange={(patch) => {
@@ -794,9 +821,9 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                         onKeyDown={(e) => {
                           if (e.key !== 'Enter') return;
                           e.preventDefault();
-                          toExplanation();
+                          afterRetry.guard(handleCheck)();
                         }}
-                        enterKeyHint="next"
+                        enterKeyHint="done"
                         placeholder="Sláðu inn svar"
                         className="min-w-0 flex-1 rounded-xl border-2 border-warm-300 p-3 font-mono text-lg outline-hidden transition-all focus:border-kvenno-orange focus:ring-2 focus:ring-orange-200"
                       />
@@ -820,7 +847,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                 </div>
               )}
 
-              {/* The explanation: asked for, and read by nobody but the student. */}
+              {/* The explanation: offered, and read by nobody but the student. */}
               <div className="rounded-xl bg-warm-50 p-3 sm:p-4 phone:p-2">
                 <label
                   htmlFor={explanationId}
@@ -829,8 +856,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                   Útskýring (hvernig leystir þú þetta?):
                 </label>
                 <textarea
-                  ref={explanationRef}
                   id={explanationId}
+                  aria-describedby={`${explanationId}-note`}
                   value={explanation}
                   readOnly={answered}
                   onChange={(e) => setExplanation(e.target.value)}
@@ -839,9 +866,10 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                 />
                 {/* This said "… fyrir betri einkunn", and nothing reads the words.
                     A grade the level does not give is a phantom, like the hint
-                    penalty it used to advertise. */}
-                <p className="mt-1 text-xs text-warm-600">
-                  Notaðu orð eins og "umbreyti", "stuðull" og "eining" til að lýsa aðferðinni.
+                    penalty it used to advertise. Now it says the box may be
+                    left empty, and what the words are for. */}
+                <p id={`${explanationId}-note`} className="mt-1 text-xs text-warm-600">
+                  {EXPLANATION_NOTE}
                 </p>
               </div>
             </div>
@@ -879,6 +907,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
               run={oneTry ? { ...run, canRetry: false } : run}
               onCheck={handleCheck}
               onRetry={() => {
+                afterRetry.mark();
                 // A wrong choice is cleared, so the same one cannot be sent
                 // again; a typed number stays, to be corrected.
                 if (choiceRight() === false) setChoice(null);

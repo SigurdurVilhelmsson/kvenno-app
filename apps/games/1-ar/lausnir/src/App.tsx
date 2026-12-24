@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -11,16 +11,19 @@ import {
 import { useGameI18n, useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { KannaLeysni } from './components/KannaLeysni';
 import { Lausnabekkur } from './components/Lausnabekkur';
 import { Level0Electrolytes } from './components/Level0Electrolytes';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { NaermyndElectrolytes } from './components/NaermyndElectrolytes';
+import { KANNA_LEYSNI_TITLE } from './components/SolubilityExplorer';
 import { LAUSNABEKKUR_TITLE } from './data/lausnabekkur';
 import { gameTranslations } from './i18n';
 
-type Screen = 'menu' | 'naermynd' | 'level0' | 'level1' | 'level2' | 'level3' | 'lausnabekkur';
+type Screen =
+  'menu' | 'naermynd' | 'level0' | 'level1' | 'kannaleysni' | 'level2' | 'level3' | 'lausnabekkur';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -34,12 +37,15 @@ type Screen = 'menu' | 'naermynd' | 'level0' | 'level1' | 'level2' | 'level3' | 
  *
  * Lausnabekkurinn is not a level: it keeps the best count of its run and is
  * never marked done, so the menu's way on does not wait for it.
+ *
+ * Kanna leysni, the page in front of Stig 2, counts nothing: it is done or not.
  */
 interface Progress {
   level0Completed: boolean;
   level0Correct?: number;
   level0Total?: number;
   level1Completed: boolean;
+  kannaLeysniCompleted?: boolean;
   level2Completed: boolean;
   level2Correct?: number;
   level2Total?: number;
@@ -78,12 +84,15 @@ function App() {
   // at the top, at every width (`anyWidth`), and its heading takes focus: the
   // button that caused the swap has unmounted. Back on the menu, a phone
   // reveals the first level not yet done (Stig 0 once all are done), and focus
-  // goes to it at every width.
+  // goes to it at every width. Kanna leysni comes before Stig 2 for a student
+  // who has done neither; one who finished Stig 2 before the page had a card
+  // is not sent back to it.
   const nextLevel = LEVELS.find((level) => !progress[`level${level}Completed`]) ?? 0;
+  const nextCard = nextLevel === 2 && !progress.kannaLeysniCompleted ? 'kannaleysni' : nextLevel;
   useScreenTop(screen, {
     anyWidth: true,
     target: () =>
-      screen === 'menu' ? document.querySelector(`[data-level-card="${nextLevel}"]`) : null,
+      screen === 'menu' ? document.querySelector(`[data-level-card="${nextCard}"]`) : null,
   });
 
   const backToMenu = () => setScreen('menu');
@@ -115,6 +124,7 @@ function App() {
 
   const anyProgress =
     LEVELS.some((level) => progress[`level${level}Completed`]) ||
+    !!progress.kannaLeysniCompleted ||
     progress.lausnabekkurTotal !== undefined;
 
   return (
@@ -142,8 +152,9 @@ function App() {
         className={`container mx-auto px-4 py-4 phone:py-3 ${screen === 'menu' ? 'sm:py-8' : ''}`}
       >
         {/* The menu, in the order every game's menu has (docs/game-ux-standard.md):
-            one sentence, Nærmynd, the four levels, the lab's bench, why it
-            matters, where it sits, the reset link. */}
+            one sentence, Nærmynd, the four levels with Kanna leysni in front of
+            Stig 2, the lab's bench, why it matters, where it sits, the reset
+            link. */}
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-warm-600 phone:sr-only">{t('game.subtitle')}</p>
@@ -175,17 +186,33 @@ function App() {
               />
 
               {([1, 2, 3] as const).map((level) => (
-                <MenuCard
-                  key={level}
-                  tone={(level + 1) as 2 | 3 | 4}
-                  icon={LEVEL_ICONS[level]}
-                  data-level-card={level}
-                  onClick={() => setScreen(`level${level}`)}
-                  title={t(`levels.level${level}.name`)}
-                  subtitle={t(`levels.level${level}.description`)}
-                  description={t(`levels.level${level}.details`)}
-                  result={levelResult(level)}
-                />
+                <Fragment key={level}>
+                  {/* Kanna leysni: the solubility curves Stig 2's temperature
+                      questions are read off, as a page to try things on. A card
+                      of its own since 2026-12-24 (Siggi); nothing in it is
+                      graded, so it shows `Lokið`. Hardcoded Icelandic. */}
+                  {level === 2 && (
+                    <MenuCard
+                      tone="naermynd"
+                      icon="🌡️"
+                      data-level-card="kannaleysni"
+                      onClick={() => setScreen('kannaleysni')}
+                      title={KANNA_LEYSNI_TITLE}
+                      subtitle="Sjáðu hvernig hitastig hefur áhrif á leysni fastra efna og lofttegunda."
+                      result={progress.kannaLeysniCompleted ? resultLabel() : null}
+                    />
+                  )}
+                  <MenuCard
+                    tone={(level + 1) as 2 | 3 | 4}
+                    icon={LEVEL_ICONS[level]}
+                    data-level-card={level}
+                    onClick={() => setScreen(`level${level}`)}
+                    title={t(`levels.level${level}.name`)}
+                    subtitle={t(`levels.level${level}.description`)}
+                    description={t(`levels.level${level}.details`)}
+                    result={levelResult(level)}
+                  />
+                </Fragment>
               ))}
 
               {/* The bench for the class lab Blöndun lausna (April). Not a level:
@@ -251,6 +278,18 @@ function App() {
         {screen === 'level1' && (
           <Level1
             onComplete={() => updateProgress({ level1Completed: true })}
+            onBack={backToMenu}
+          />
+        )}
+
+        {/* `Byrja` marks the page done and opens Stig 2, the practice it stands
+            in front of. */}
+        {screen === 'kannaleysni' && (
+          <KannaLeysni
+            onComplete={() => {
+              updateProgress({ kannaLeysniCompleted: true });
+              setScreen('level2');
+            }}
             onBack={backToMenu}
           />
         )}

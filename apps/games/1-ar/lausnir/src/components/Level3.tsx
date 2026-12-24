@@ -28,6 +28,18 @@ import { validateInput, checkAnswer, formatAnswer, diagnoseAnswer } from '../uti
 
 const TITLE = 'Stig 3: Útreikningar';
 
+/**
+ * What a right answer is told when a hint did its work for it (Siggi,
+ * 2026-12-23: after a hint that leaves only arithmetic the item is not
+ * counted; REVIEW-QUEUE C3 for a hint that states the answer). Every problem's
+ * hints run the same way: the formula, then the numbers put into it, then the
+ * answer. The first is an ordinary hint and costs nothing.
+ */
+export const HINT_NOT_COUNTED: Record<2 | 3, string> = {
+  2: 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.',
+  3: 'Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.',
+};
+
 interface Level3Props {
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -65,7 +77,9 @@ function generateAllProblems(): Problem[] {
  * one, and does not give the answer; `Reyna aftur` reopens the field with the
  * number still in it. The answer and the worked solution are shown with a
  * right answer and after a second wrong one. Up to three hints open one at a
- * time above the field, and cost nothing.
+ * time above the field. The first, the formula, costs nothing; a right answer
+ * checked with the second or the third open is not counted, and its verdict
+ * says so (`HINT_NOT_COUNTED`).
  *
  * The formula card is reference: beside the question on a laptop, under it
  * everywhere else.
@@ -77,6 +91,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const [input, setInput] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [hintLevel, setHintLevel] = useState(0);
+  // Right answers a hint had worked out, and which hint did so on this problem.
+  const [uncounted, setUncounted] = useState(0);
+  const [helped, setHelped] = useState<2 | 3 | null>(null);
+  const counted = correctCount - uncounted;
   const [retries, setRetries] = useState(0);
   const fieldRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
@@ -95,8 +113,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (done) report.current(counted, total);
+  }, [done, counted, total]);
 
   // Each hint adds a line above the answer field. A phone keeps the field and
   // Athuga on screen with the new hint. After the third, the button that was
@@ -120,7 +138,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     return (
       <ResultScreen
         title={TITLE}
-        correct={correctCount}
+        correct={counted}
         total={total}
         onMenu={onBack}
         onAgain={() => {
@@ -128,6 +146,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           setInput('');
           setInputError(null);
           setHintLevel(0);
+          setUncounted(0);
+          setHelped(null);
           run.restart();
         }}
       />
@@ -146,7 +166,12 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       return;
     }
     setInputError(null);
-    run.check(checkAnswer(v.value!, problem.answer));
+    const right = checkAnswer(v.value!, problem.answer);
+    if (right && hintLevel >= 2) {
+      setHelped(hintLevel >= 3 ? 3 : 2);
+      setUncounted((n) => n + 1);
+    }
+    run.check(right);
   };
   const retry = () => {
     afterRetry.mark();
@@ -157,6 +182,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     setInput('');
     setInputError(null);
     setHintLevel(0);
+    setHelped(null);
     run.next();
   };
 
@@ -166,6 +192,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     ? diagnoseAnswer(parseStudentNumber(input), problem.answer, problem.wrongRoutes)
     : '';
   const answerLine = `Rétt svar: ${formatAnswer(problem.answer)}${unit}`;
+  const rightLine =
+    run.isRight && helped ? `${HINT_NOT_COUNTED[helped]}\n${answerLine}` : answerLine;
 
   const card = (
     <div
@@ -249,7 +277,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 key={`${index}-${run.attempts}`}
                 feedback={{
                   isCorrect: run.isRight,
-                  explanation: known ? answerLine : slip,
+                  explanation: known ? rightLine : slip,
                   misconception: run.showAnswer ? slip : undefined,
                 }}
                 config={{

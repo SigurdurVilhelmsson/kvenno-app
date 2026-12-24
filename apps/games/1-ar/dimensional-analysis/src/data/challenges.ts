@@ -714,7 +714,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 12,
     scientificNotation: false,
     correctMethod: ['1 / 50 mín', '60 mín / 1 klst'],
-    hint: 'Finndu fyrst hraðann í km/mín (10 km ÷ 50 mín) og margfaldaðu svo með 60 mín/klst.',
+    hint: 'Hraði er vegalengd deilt með tíma. Finndu fyrst hraðann í km/mín og breyttu svo mínútunum í klukkustundir.',
   },
   {
     id: 'L3-SPORT-2',

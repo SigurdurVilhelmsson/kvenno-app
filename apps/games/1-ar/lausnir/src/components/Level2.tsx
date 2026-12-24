@@ -14,18 +14,17 @@ import {
   formatDecimal,
   revealSpan,
   shuffleArray,
-  useIsPhone,
   useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
-import { ConcentrationComparison } from './StoichiometryVisualization';
 import {
-  TemperatureComparison,
-  TemperatureSolubilityCurve,
-  SOLUBILITY_DATA,
-  SolubilityData,
-} from './TemperatureSolubility';
+  KANNA_LEYSNI_TITLE,
+  SolubilityExplorer,
+  useSolubilityExplorer,
+} from './SolubilityExplorer';
+import { ConcentrationComparison } from './StoichiometryVisualization';
+import { TemperatureComparison, SOLUBILITY_DATA, SolubilityData } from './TemperatureSolubility';
 
 // Level 2: Application/Reasoning - "What happens when..." questions
 // Students predict outcomes without calculating
@@ -758,7 +757,8 @@ const GREY =
  * wrong one.
  *
  * `Kanna leysni` is the level's own control, in grey: it opens the solubility
- * curves over the question, to read an answer off rather than recall it.
+ * curves over the question, to read an answer off rather than recall it. The
+ * same curves are a page of their own on the menu (`KannaLeysni.tsx`).
  */
 export function Level2({ onComplete, onBack }: Level2Props) {
   const run = usePracticeRun(SCENARIOS.length);
@@ -769,15 +769,14 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // Counts runs, so `Æfa aftur` deals each question's options afresh.
   const [round, setRound] = useState(0);
   const [showExplorer, setShowExplorer] = useState(false);
-  const [explorerTemp, setExplorerTemp] = useState(25);
-  const [selectedCompounds, setSelectedCompounds] = useState<string[]>(['KNO₃', 'NaCl', 'CO₂']);
+  // Held here, so the dialog opens where the student left it.
+  const explorer = useSolubilityExplorer();
 
   const cardRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
   const explorerButtonRef = useRef<HTMLButtonElement>(null);
   const explorerHeadingRef = useRef<HTMLHeadingElement>(null);
-  const phoneLayout = useIsPhone();
   const wide = useIsWide();
 
   // The practice and its result each replace the screen: it opens at its heading.
@@ -870,42 +869,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       : run.showAnswer
         ? `${chosen.explanation}\nRétt svar: ${right.text}. ${right.explanation}`
         : chosen.explanation;
-
-  // The Kanna modal's compound choice.
-  const compoundPicker = (
-    <div className="mb-4 phone:mb-0">
-      <div className="mb-2 text-sm font-semibold text-warm-700">Veldu efni til að skoða:</div>
-      <div className="flex flex-wrap gap-2">
-        {SOLUBILITY_DATA.map((compound) => (
-          <button
-            key={compound.formula}
-            type="button"
-            aria-pressed={selectedCompounds.includes(compound.formula)}
-            onClick={() => {
-              setSelectedCompounds((prev) =>
-                prev.includes(compound.formula)
-                  ? prev.filter((f) => f !== compound.formula)
-                  : [...prev, compound.formula]
-              );
-            }}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
-              selectedCompounds.includes(compound.formula)
-                ? 'text-white'
-                : 'bg-warm-100 text-warm-700 hover:bg-warm-200'
-            }`}
-            style={{
-              backgroundColor: selectedCompounds.includes(compound.formula)
-                ? compound.color
-                : undefined,
-            }}
-          >
-            {compound.emoji} {compound.formula}
-            {compound.type === 'gas' && ' (gas)'}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 
   return (
     <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-lg'}`}>
@@ -1078,7 +1041,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           onClick={() => setShowExplorer(true)}
           className={GREY}
         >
-          Kanna leysni
+          {KANNA_LEYSNI_TITLE}
         </button>
       </div>
 
@@ -1100,7 +1063,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   tabIndex={-1}
                   className="text-2xl font-bold text-warm-800 outline-none phone:text-xl"
                 >
-                  Kanna leysni
+                  {KANNA_LEYSNI_TITLE}
                 </h2>
                 <button
                   type="button"
@@ -1112,46 +1075,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 </button>
               </div>
 
-              <p className="mb-4 text-warm-600 phone:mb-2 phone:text-sm">
-                Dragðu sleðann til að sjá hvernig hitastig hefur áhrif á leysni mismunandi efna.
-                Taktu eftir muninum á föstum efnum og lofttegundum!
-              </p>
-
-              {!phoneLayout && compoundPicker}
-
-              {/* Solubility curve */}
-              <TemperatureSolubilityCurve
-                selectedCompounds={selectedCompounds}
-                temperature={explorerTemp}
-                onTemperatureChange={setExplorerTemp}
-                interactive={true}
-                showCurve={true}
-              />
-
-              {/* On a phone the chart, its slider and the readouts come first,
-                  and the compound choice follows them. */}
-              {phoneLayout && <div className="mt-3">{compoundPicker}</div>}
-
-              {/* Key insight */}
-              <div className="mt-4 rounded-xl bg-warm-50 p-4 phone:mt-3 phone:p-3">
-                <h3 className="mb-2 font-bold text-warm-800">Lykilatriði</h3>
-                <ul className="space-y-1 text-sm text-warm-800">
-                  <li>
-                    • <strong>Föst efni:</strong> Flest leysast betur við hærra hitastig (KNO₃,
-                    sykur)
-                  </li>
-                  <li>
-                    • <strong>Undantekning:</strong> Sum efni eins og CaSO₄ leysast verr við hærra
-                    hitastig
-                  </li>
-                  <li>
-                    • <strong>Lofttegundir:</strong> Leysast VERR við hærra hitastig (O₂, CO₂)
-                  </li>
-                  <li>
-                    • <strong>NaCl:</strong> Næstum óháð hitastigi (sértilfelli)
-                  </li>
-                </ul>
-              </div>
+              <SolubilityExplorer state={explorer} />
 
               <button
                 type="button"

@@ -4419,6 +4419,31 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
+      // The solubility curves as a page of their own, in front of Stig 2
+      // (Siggi, 2026-12-24). A line stands where the button will.
+      name: 'Kanna leysni — síðan opnuð',
+      steps: [{ css: '[data-level-card="kannaleysni"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Kanna leysni — sleðinn færður',
+      steps: [
+        { css: '[data-level-card="kannaleysni"]' },
+        { fill: ['input[type="range"]', '80'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // Byrja ignores a press within 400 ms of appearing.
+      name: 'Kanna leysni — Byrja opnar Stig 2',
+      steps: [
+        { css: '[data-level-card="kannaleysni"]' },
+        { fill: ['input[type="range"]', '80'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+      ],
+    },
+    {
       // The scenarios keep their order and only the options are dealt anew, so an
       // option is named by its text: this one is wrong.
       name: 'Stig 2 — atburðarás',

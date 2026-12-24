@@ -77,13 +77,13 @@ const OLD_FORMAT_ALL_DONE = {
 
 const card = (name: RegExp) => screen.getByRole('button', { name });
 
-describe('the menu is six cards in the platform order', () => {
-  it('lists Nærmynd, then Stig 0 to Stig 3, then the bench for the class lab', () => {
+describe('the menu is seven cards in the platform order', () => {
+  it('lists Nærmynd, then Stig 0 to Stig 3 with Kanna leysni in front of Stig 2, then the bench', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((el) =>
       el.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['naermynd', '0', '1', '2', '3', 'lausnabekkur']);
+    expect(cards).toEqual(['naermynd', '0', '1', 'kannaleysni', '2', '3', 'lausnabekkur']);
   });
 
   it('has no progress tile, no formula list and no "how it works" box', () => {
@@ -216,6 +216,61 @@ describe('a level is recorded as its result opens, and stays on its result', () 
     expect(Object.keys(saved).some((key) => /lausnabekkurCompleted/.test(key))).toBe(false);
     // Something is saved, so the reset is offered.
     expect(screen.getByRole('button', { name: 'Endurstilla' })).toBeDefined();
+  });
+
+  it('gives Kanna leysni a card of its own: a page to try, then Byrja opens Stig 2', () => {
+    // Siggi, 2026-12-24: the curves had no card, only a grey button inside Stig 2.
+    vi.useFakeTimers();
+    try {
+      render(<App />);
+      expect(card(/Kanna leysni/).textContent).not.toContain('Lokið');
+      fireEvent.click(card(/Kanna leysni/));
+
+      // A section screen: its own bar, no site header, and nothing to check.
+      expect(document.querySelector('header')).toBeNull();
+      expect(screen.getByRole('heading', { level: 1, name: 'Kanna leysni' })).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
+
+      // A line stands where the button will, until the slider has been moved.
+      expect(screen.getByRole('status').textContent).toBe('Prófaðu að draga sleðann.');
+      expect(screen.queryByRole('button', { name: 'Byrja' })).toBeNull();
+      fireEvent.change(screen.getByRole('slider', { name: /Hitastig/ }), {
+        target: { value: '60' },
+      });
+      expect(screen.queryByRole('status')).toBeNull();
+
+      // The button has only just appeared: a tap still on its way to the
+      // slider does not press it.
+      fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
+      expect(screen.getByRole('heading', { level: 1, name: 'Kanna leysni' })).toBeDefined();
+      expect(JSON.parse(localStorage.getItem(KEY) ?? '{}').kannaLeysniCompleted).toBeUndefined();
+
+      vi.advanceTimersByTime(450);
+      fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
+    } finally {
+      vi.useRealTimers();
+    }
+
+    // Stig 2 is open, the practice the page stands in front of.
+    expect(screen.getByRole('heading', { level: 1, name: /Stig 2/ })).toBeDefined();
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    expect(saved.kannaLeysniCompleted).toBe(true);
+    // Nothing is counted, and Stig 2 is not done by it.
+    expect(Object.keys(saved).some((key) => /kannaLeysni(Correct|Total)/.test(key))).toBe(false);
+    expect(saved.level2Completed).toBeFalsy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    expect(card(/Kanna leysni/).textContent).toContain('✓ Lokið');
+    expect(card(/Stig 2: Rökstuðningur/).textContent).not.toContain('Lokið');
+    expect(screen.getByRole('button', { name: 'Endurstilla' })).toBeDefined();
+  });
+
+  it('leaves Kanna leysni undone when the student goes back without trying it', () => {
+    render(<App />);
+    fireEvent.click(card(/Kanna leysni/));
+    fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
+    expect(card(/Kanna leysni/).textContent).not.toContain('Lokið');
+    expect(localStorage.getItem(KEY) ?? '').not.toContain('kannaLeysni');
   });
 
   it('keeps the bench’s best run', () => {
