@@ -11,18 +11,21 @@ Stig 1 can show each molecule in 3D. See [Three.js](#threejs) below before touch
 
 ## Structure
 
-Seven `MenuCard`s, none gated. Every section opens with a `SectionBar`; the five that count end
-on the shared `ResultScreen` (`N af M rétt`) and show their best count on the card. Progress
-lives under the localStorage key `imf-progress`; a level saved in points before counts were kept
-shows `Lokið`.
+Nine `MenuCard`s, none gated, in the order of the standard: the explore step and Nærmynd, the
+sections, then the practices. Every section opens with a `SectionBar`; the six that count end on
+the shared `ResultScreen` (`N af M rétt`) and show their best count on the card. Progress lives
+under the localStorage key `imf-progress`; a level saved in points before counts were kept shows
+`Lokið`.
 
 | Card                             | Kind                  | What it holds                                                                             |
 | -------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| `Nærmynd`                        | explore, never marked | The vapour above five liquids, molecule by molecule (below)                               |
+| `Kanna`                          | predictions           | Five predictions on boiling points that lead to the hydrogen bond (below). `Lokið`        |
+| `Nærmynd`                        | explore, never marked | One prediction, then the vapour above five liquids, molecule by molecule (below)          |
 | `Leysni`                         | predictions           | Six fixed predictions: does this dissolve in water, or in hexane? Marked `Lokið` when run |
 | `Stig 1: Greina IMF tegundir`    | level, 10 molecules   | A teaching page, then: tick every force that acts in the molecule                         |
 | `Stig 2: Raða eftir eiginleikum` | level, 10 rankings    | 7 by boiling point, one each by vapour pressure, viscosity and surface tension            |
 | `Stig 3: Flókin greining`        | level, 10 scenarios   | 3 comparisons, 3 real-world, 2 anomalies, 2 multi-factor, four options each               |
+| `Hvar verkar vetnistengið?`      | `Æfing`, 8 pairs      | Two drawn molecules: mark the two atoms a hydrogen bond acts between, or none (below)     |
 | `Fasabreytingar og fasarit`      | `Æfing`, 10 items     | Heating curves, heats of fusion and vaporisation, the phase diagram (below)               |
 | `Samþynningareiginleikar`        | `Æfing`, 10 items     | Raoult's law, boiling and freezing points, osmosis (below)                                |
 
@@ -40,8 +43,11 @@ shows `Lokið`.
 - **Leysni** (`components/LeysniScreen.tsx`) is the standard's prediction: `Spá`, `Sjá hvað
 gerist`, the beaker, `Spáin stóðst` or `Spáin stóðst ekki`, `Áfram`. Nothing is counted and
   nothing is red.
-- **The two practices** share `components/PracticeSection.tsx`: a teaching page with a
-  `Kannaðu` widget, `Byrja`, then ten items, a number to type or a choice.
+- **The two typed practices** (Fasabreytingar og fasarit, Samþynningareiginleikar) share
+  `components/PracticeSection.tsx`: a teaching page with a `Kannaðu` widget, `Byrja`, then ten
+  items, a number to type or a choice.
+- **Kanna** (`components/KannaScreen.tsx`) and **Hvar verkar vetnistengið?**
+  (`components/VetnistengiScreen.tsx`) came on 2026-12-23 and have sections of their own below.
 
 ## What matters before touching it
 
@@ -208,6 +214,11 @@ src/components/Level1.tsx                Stig 1: teaching page, the 10 molecules
 src/components/Level2.tsx                Stig 2: the 10 ranking problems
 src/components/Level3.tsx                Stig 3: the 10 scenarios
 src/components/LeysniScreen.tsx          Leysni: six predictions, PREDICTIONS
+src/components/KannaScreen.tsx           Kanna: five predictions, data/hydrides.ts
+src/components/HydrideGraph.tsx          Kanna's graph of boiling point against period
+src/components/VetnistengiScreen.tsx     Hvar verkar vetnistengið?: data/vetnistengi.ts,
+                                         engine/vetnistengi.ts
+src/components/PairView.tsx              two drawn molecules, atoms to mark, the dashed bond
 src/components/NaermyndScreen.tsx        Nærmynd, with data/naermynd-steps.tsx, engine/naermynd.ts
 src/components/PracticeSection.tsx       the practice loop the two Æfing cards share
 src/components/FasarScreen.tsx           Fasabreytingar og fasarit: data/fasar.ts, engine/fasar.ts
@@ -223,7 +234,9 @@ src/__tests__/                           second-try, slips, level-results, leysn
                                          water-lighter-per-molecule, book-electrostatic,
                                          icelandic-text, force-strength-layout,
                                          boiling-point-labels, phone-scroll, naermynd, fasar,
-                                         fasar-screen, lausnir, lausnir-screen;
+                                         fasar-screen, lausnir, lausnir-screen, extras-marked,
+                                         hydrides, kanna-screen, vetnistengi-engine,
+                                         vetnistengi-screen;
                                          next-guard-clock.ts is a helper
 ```
 
@@ -248,6 +261,71 @@ built on the template in `docs/particle-view-template.md`. Nothing in it is grad
 - The book spells the term without `-nar-`; the platform's word is `gufunarþrýstingur`
   (decision 18), and the comment in the data file avoids quoting the book's spelling, which the
   term guards would refuse.
+- **It opens on one prediction (2026-12-23):** what is inside the bubbles of boiling water? The
+  options are the elements (H₂ and O₂), air, water vapour and nothing; the outcome is the flask
+  of boiling water with whole molecules in its bubbles, and then the five scenes as before. It
+  is the shared `PredictionStep`, asked on every opening, never stored and never counted, and
+  the card carries no result before or after. `PREDICTION` in `data/naermynd-steps.tsx`.
+
+## Kanna (2026-12-23)
+
+The first card, built for the course's week on millisameindakraftar: five predictions that lead
+from the size trend to the hydrogen bond before Stig 1 asks which forces act. Each is the shared
+`PredictionStep`; nothing is counted, and the card says `Lokið` once all five are made
+(`kannaDone`).
+
+1. **Group 14.** How does the boiling point change from CH₄ to SnH₄? It rises with each: London
+   forces grow with the molecule.
+2. **Water.** The graph shows H₂S, H₂Se and H₂Te and extends their trend to a question mark where
+   H₂O should boil. Does water follow it? It boils far above.
+3. **NH₃ and HF.** The same for groups 15 and 17. Neither follows its trend, and the answer
+   names the hydrogen bond for the first time.
+4. **Ethanol and dimethyl ether.** One formula and one molar mass; which boils higher? Ethanol,
+   since an oxygen atom is not enough: an H must be bound to N, O or F. The two pairs are drawn,
+   one with a dashed hydrogen bond and one without.
+5. **Strength.** A hydrogen bond beside a covalent bond: far weaker, which is why boiling leaves
+   the molecules whole. It hands over to Nærmynd's bubbles.
+
+- **Every number is the book's and is derived on screen** (`data/hydrides.ts`,
+  `hydrides.test.ts`). The book gives the hydrides' boiling points as points on three graphs
+  (ch10/m68761), so the graph draws them as read to about 5 °C and **prints none of them**. What
+  is printed is what the book's text states as a number: NH₃ at −33 °C, HF at 19,5 °C, water at
+  100 °C, the trend values (−120, −80, −110 °C), the two isomers' boiling points from the
+  module's worked example, and the 5 to 10 % of a covalent bond's strength. „Um 180 gráðum ofar“
+  is the difference, rounded to ten.
+- **The graph that poses a question never holds its answer.** Steps 2 and 3 draw the three heavy
+  hydrides and the dashed trend; the lightest is added only in the outcome, and `setup` is the
+  function form of `PredictionStep`'s prop, so one graph stands where two would
+  (`kanna-screen.test.tsx` holds both).
+- **„Hýdríð“ is the book's word** (ten modules use it, ch10/m68761 among them) and is not in
+  `ordabok.md`; the first step says what it means.
+
+## Hvar verkar vetnistengið? (2026-12-23)
+
+A practice after Stig 3 (`tone="aefing"`). Each of eight items draws two molecules as skeletons
+(`PairView`): the student taps the two atoms a hydrogen bond acts between, or `Ekkert
+vetnistengi myndast hér`, then `Athuga`. It is the standard's practice loop (`usePracticeRun`,
+`PracticeActions`), ends `N af 8 rétt`, and the card keeps the best run.
+
+- **The pairs, in a fixed order:** water and water, HF and HF, methane and water (none),
+  ammonia and ammonia, methanol and water, dimethyl ether and itself (none), dimethyl ether and
+  water (the ether can take a bond it cannot give), ammonia and water.
+- **Nothing is stored about where a bond can act.** `engine/vetnistengi.ts` works it out from
+  the atoms and bonds by the book's rule: a giver is an H whose one bond is to N, O or F, and a
+  taker is an N, O or F atom with a lone pair left over (valence electrons less bonds). Every
+  right pair of atoms is accepted, in either order. `assertWhole` throws on import for a drawn
+  molecule whose atoms do not have their usual number of bonds.
+- **A first wrong try names the slip and never the place** (`slipOf`, `SLIP_TEXT`): a bond can
+  form here, the two atoms are bound to each other (a covalent bond), both are in one molecule,
+  neither is an H on N, O or F, both are hydrogens, the H marked is on a carbon, the other atom
+  has no lone pair. The dashed bond is drawn only with the settled verdict, and a right answer
+  whose atoms do not face each other in the drawing gets a line saying the molecules turn.
+- **The drawings show which atom is bound to which, not the shape.** `CH₃` is one cell. Two
+  atoms that are chemically alike (the two hydrogens of a water molecule) share an accessible
+  name, so tests and phone paths select atoms by `data-atom`.
+- **Fit, in CI's font, wrong answers on every item:** at 360×640 and 390×664 the prompt, the
+  drawing, `Athuga`, the verdict and the way on are on screen with no scroll, and so at
+  375×548; a laptop at 1366×657 shows the drawing beside the controls with no scroll.
 
 ## Fasabreytingar og fasarit (2026-11-15)
 
@@ -307,6 +385,14 @@ molality (Siggi's go-ahead on the year-2 Phase 4 recommendations, 2026-11-15).
 
 ## Open
 
+- **Kanna, Hvar verkar vetnistengið? and Nærmynd's prediction are Claude's drafts**
+  (`docs/REVIEW-QUEUE.md` C52): every sentence, whether the graphs may print the readings the
+  book gives only as points, the word `hýdríð`, and whether Nærmynd should ask its prediction
+  every time. On the small 375×548 phone Kanna's first three steps need a scroll of 14 to 92 px to
+  reach `Sjá hvað gerist`; 360×640 and 390×664 fit whole. On a phone on its side the first step's
+  graph (drawn 320 px wide there) and Nærmynd's flask fill the screen once the outcome shows, with
+  `Spáin stóðst` a short scroll below, so the phone checks of those two name the picture as the
+  outcome, as Rafeindabygging's do.
 - **The 3D view's no-WebGL panel wording** is drafted by Claude and waits on Siggi
   (`docs/REVIEW-QUEUE.md` D2, the flaky Firefox item). It is shared with Lewis and VSEPR.
 - **The old repo's `Level4.tsx` for this game was never carried over** (`ORPHANED_GAMES_ASSESSMENT.md`

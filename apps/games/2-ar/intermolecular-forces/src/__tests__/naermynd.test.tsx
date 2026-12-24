@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NaermyndScreen } from '../components/NaermyndScreen';
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { LIQUIDS, WATER_AT_100_KPA } from '../data/vapour-pressure';
 import { PER_KPA, vapourCount } from '../engine/naermynd';
+import { clockPastNextGuard } from './next-guard-clock';
+import { button, passNaermyndPrediction, radios, read } from './playthrough';
 
 describe('Millisameindakraftar Nærmynd data', () => {
   it('carries the book’s vapour pressures at 20 °C', () => {
@@ -25,42 +27,137 @@ describe('Millisameindakraftar Nærmynd data', () => {
   });
 });
 
-describe('Millisameindakraftar Nærmynd screen', () => {
-  const labels = () => screen.getAllByRole('img').map((el) => el.getAttribute('aria-label'));
+clockPastNextGuard();
 
+beforeEach(() => {
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+  Element.prototype.scrollIntoView = vi.fn();
+});
+afterEach(() => cleanup());
+
+const labels = (container: HTMLElement) =>
+  [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
+const step = (container: HTMLElement, name: string) => fireEvent.click(button(container, name));
+/** A scene by its place in the step row, whose buttons are named `3. Alkóhólaröðin`. */
+const scene = (container: HTMLElement, name: string) =>
+  fireEvent.click(within(container).getByRole('button', { name }));
+
+/** Nærmynd at its scenes: the opening prediction made. */
+function scenes() {
+  const { container } = render(<NaermyndScreen onBack={() => {}} />);
+  passNaermyndPrediction(container);
+  return container;
+}
+
+/**
+ * Nærmynd opens on one prediction: what is inside the bubbles of boiling water. The commonest
+ * answers are hydrogen and oxygen, or air; the scenes then show whole molecules leaving the
+ * liquid. It is the shared predict-then-see step, asked on every open and never counted or kept
+ * (docs/game-ux-standard.md, docs/particle-view-template.md).
+ */
+describe('Millisameindakraftar Nærmynd prediction', () => {
+  it('asks what is in the bubbles before any scene, with no flask drawn yet', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
+    expect(read(container)).toContain(PREDICTION.setup);
+    expect(read(container)).toContain(PREDICTION.question);
+    expect(radios(container).map((el) => el.textContent)).toEqual(
+      PREDICTION.options.map((o) => o.label)
+    );
+    expect(labels(container)).toEqual([]);
+    expect(read(container)).not.toContain(PREDICTION.explanation);
+    expect(read(container)).not.toContain(STEPS[0].title);
+    expect((button(container, 'Sjá hvað gerist') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('has its outcome among its options: whole water molecules', () => {
+    const ids = PREDICTION.options.map((o) => o.id);
+    expect(ids).toContain(PREDICTION.outcome);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(PREDICTION.options.find((o) => o.id === PREDICTION.outcome)?.label).toMatch(/H₂O/);
+  });
+
+  it('shows boiling water with whole molecules in the bubbles, and says whether it held', () => {
+    for (const option of PREDICTION.options) {
+      const { container, unmount } = render(<NaermyndScreen onBack={() => {}} />);
+      const shown = passNaermyndPrediction(container, option.id);
+      expect(shown, option.id).toContain(
+        option.id === PREDICTION.outcome ? 'Spáin stóðst' : 'Spáin stóðst ekki'
+      );
+      if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
+      expect(shown, option.id).toContain(PREDICTION.explanation);
+      expect(shown, option.id).toContain(PREDICTION.caption);
+      // After Áfram the scenes open at the first one, whatever was predicted.
+      expect(read(container), option.id).toContain(`1. ${STEPS[0].title}`);
+      unmount();
+    }
+  });
+
+  it('draws the boiling flask as its outcome', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    fireEvent.click(radios(container)[0]);
+    step(container, 'Sjá hvað gerist');
+    expect(labels(container)).toEqual([
+      'vatn við 100 °C: gufubólur með heilum H₂O-sameindum inni í vökvanum.',
+    ]);
+  });
+
+  it('is asked again each time the section opens, and nothing of it is stored', () => {
+    localStorage.clear();
+    const first = render(<NaermyndScreen onBack={() => {}} />);
+    passNaermyndPrediction(first.container, 'loft');
+    first.unmount();
+    const second = render(<NaermyndScreen onBack={() => {}} />);
+    expect(read(second.container)).toContain(PREDICTION.question);
+    expect(
+      radios(second.container).every((el) => el.getAttribute('aria-checked') === 'false')
+    ).toBe(true);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('goes back to the menu from the prediction', () => {
+    const onBack = vi.fn();
+    const { container } = render(<NaermyndScreen onBack={onBack} />);
+    step(container, '← Til baka');
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Millisameindakraftar Nærmynd screen', () => {
   it('opens on water and its vapour', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
-    expect(labels()).toEqual(['vatn við 20 °C: 2 sameindir í gufunni, 2,33 kPa.']);
+    expect(labels(scenes())).toEqual(['vatn við 20 °C: 2 sameindir í gufunni, 2,33 kPa.']);
   });
 
   it('orders the alcohols by their vapour', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: '3. Alkóhólaröðin' }));
-    expect(labels().map((l) => Number(l?.match(/: (\d+) sameind/)?.[1]))).toEqual([12, 6, 3, 1]);
+    const container = scenes();
+    scene(container, '3. Alkóhólaröðin');
+    expect(labels(container).map((l) => Number(l?.match(/: (\d+) sameind/)?.[1]))).toEqual([
+      12, 6, 3, 1,
+    ]);
   });
 
   it('boils water into bubbles of whole molecules', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: '4. Vatn sýður' }));
-    expect(labels()[0]).toMatch(/heilum H₂O-sameindum/);
+    const container = scenes();
+    scene(container, '4. Vatn sýður');
+    expect(labels(container)[0]).toMatch(/heilum H₂O-sameindum/);
   });
 
   it('lets the student choose a liquid beside water', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: '5. Berðu saman sjálf/ur' }));
-    fireEvent.click(screen.getByRole('button', { name: 'bútanól' }));
-    expect(screen.getByRole('button', { name: 'bútanól' }).getAttribute('aria-pressed')).toBe(
-      'true'
-    );
-    expect(labels()[1]).toMatch(/^bútanól við 20 °C: 1 sameind í/);
+    const container = scenes();
+    scene(container, '5. Berðu saman sjálf/ur');
+    step(container, 'bútanól');
+    expect(button(container, 'bútanól').getAttribute('aria-pressed')).toBe('true');
+    expect(labels(container)[1]).toMatch(/^bútanól við 20 °C: 1 sameind í/);
   });
 
   it('prints every number with a decimal comma', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    expect(read(container)).not.toMatch(/\d\.\d/);
+    expect(passNaermyndPrediction(container)).not.toMatch(/\d\.\d/);
     for (let i = 0; i < STEPS.length; i++) {
-      const { container, unmount } = render(<NaermyndScreen onBack={() => {}} />);
-      fireEvent.click(screen.getByRole('button', { name: `${i + 1}. ${STEPS[i].title}` }));
-      expect(container.textContent).not.toMatch(/\d\.\d/);
-      unmount();
+      scene(container, `${i + 1}. ${STEPS[i].title}`);
+      expect(read(container)).not.toMatch(/\d\.\d/);
     }
   });
 });

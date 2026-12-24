@@ -110,6 +110,13 @@ export interface LoopCheck {
    */
   typedTogether?: LocatorSpec[][];
   /**
+   * The element whose text names the item, where the prompt's own text changes at
+   * the commit: a prediction whose set-up picture, inside the prompt, shows what
+   * happened once it is revealed (Millisameindakraftar's Kanna). The anti-skip
+   * check then compares this element's text alone, before and after.
+   */
+  signature?: LocatorSpec;
+  /**
    * The screen's steps leave it part-way through an item: a question asked under
    * what the item has already shown (einingakedjan's repair, under the worked
    * solution). The reveal has brought the question and its row by then and the
@@ -318,6 +325,83 @@ const skautunPast = (molecules: number): ScreenStep[] => [
     WAIT_GUARD,
   ]).flat(),
 ];
+/**
+ * Millisameindakraftar (`2-ar/intermolecular-forces`): Kanna's five predictions on boiling
+ * points, each answered with its first option and left with Áfram; the one prediction that
+ * opens Nærmynd, passed the same way on the way to its scenes; and the practice Hvar verkar
+ * vetnistengið?, eight pairs of molecules in a fixed order, where two atoms are marked on the
+ * drawing. An atom is clicked by its id in the drawing, since two atoms of a kind share a
+ * name. A path passes a pair on „ekkert“ and Næsta, which a first wrong try offers beside
+ * Reyna aftur.
+ */
+const IMF_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const imfKannaPast = (steps: number): ScreenStep[] => [
+  ...IMF_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+/**
+ * The second and third predictions ask about a graph with one bar held back, and
+ * the same graph shows the bar once the answer is revealed. The graph is in the
+ * prompt, so the question's own sentence is what names the item.
+ */
+const IMF_KANNA_GRAPH_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  signature: { css: '[data-prediction-question]' },
+};
+/**
+ * What happens is a picture in two predictions: the whole graph of the first, and the
+ * flask of boiling water before Nærmynd. The picture is what the check names, as in
+ * Rafeindabygging: on an upright phone `Spáin stóðst` stands between the picture and
+ * Áfram, so holding those two on screen holds the sentence too, and on a phone on its
+ * side the picture fills the screen with the sentence a short scroll below it
+ * (REVIEW-QUEUE C52).
+ */
+const IMF_PICTURE_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  verdict: { css: '[data-prediction] [role="group"] figure' },
+};
+const IMF_PICTURE_PREDICTION_SE: LoopCheck = {
+  ...IMF_PICTURE_PREDICTION,
+  viewports: ['android', 'iphone', 'se'],
+};
+const IMF_NAERMYND_OPEN: ScreenStep[] = [{ css: '[data-level-card="naermynd"]' }];
+/** Nærmynd's scenes: its opening prediction made and left. */
+const IMF_NAERMYND_SCENES: ScreenStep[] = [...IMF_NAERMYND_OPEN, ...VARMABEKKUR_PREDICT];
+const VT_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="vetnistengi"]' },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const vtAtom = (id: string): ScreenStep => ({ css: `[data-atom="${id}"]` });
+const VT_NONE: ScreenStep = { css: '[data-none]' };
+const vtPast = (pairs: number): ScreenStep[] => [
+  ...VT_OPEN,
+  ...Array.from({ length: pairs }, (_, i): ScreenStep[] => [
+    VT_NONE,
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 500 },
+    { clickRole: ['button', i === 7 ? 'Sjá niðurstöður' : 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat(),
+];
+/**
+ * A pair answered wrong twice: two atoms of one molecule, a samgilt tengi, which Reyna aftur
+ * leaves marked, so the second try checks them again and the bond is drawn with its reason.
+ */
+const vtWrongTwice = (first: string, second: string, last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [vtAtom(first), vtAtom(second)],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+  together: [[{ css: '[data-pair-view]' }, { role: 'button', name: 'Athuga' }]],
+  viewports: ['android', 'iphone', 'se'],
+});
 const SETTLE: ScreenStep = { wait: 300 };
 /**
  * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi þáttur.
@@ -7372,16 +7456,87 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    // Kanna (2026-12-23): five predictions on the boiling points of the hydrides, of etanól
+    // beside dímetýleter, and on how strong a vetnistengi is. Nothing is counted. The second
+    // and third carry a graph in the question and fit the two phones the loop must fit.
+    {
+      name: 'Kanna — flokkur 14, spá',
+      steps: [...IMF_KANNA_OPEN, { wait: 300 }],
+      loop: IMF_PICTURE_PREDICTION,
+    },
+    {
+      name: 'Kanna — vatn, spá',
+      steps: [...imfKannaPast(1), { wait: 300 }],
+      loop: IMF_KANNA_GRAPH_PREDICTION,
+    },
+    {
+      name: 'Kanna — ammóníak og vetnisflúoríð, spá',
+      steps: [...imfKannaPast(2), { wait: 300 }],
+      loop: IMF_KANNA_GRAPH_PREDICTION,
+    },
+    {
+      name: 'Kanna — etanól og dímetýleter, spá',
+      steps: [...imfKannaPast(3), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — styrkur vetnistengis, spá',
+      steps: [...imfKannaPast(4), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    ...[
+      'flokkur 14',
+      'vatn',
+      'ammóníak og vetnisflúoríð',
+      'etanól og dímetýleter',
+      'styrkur vetnistengis',
+    ].map((name, i): GameScreen => ({
+      name: `Kanna — ${name}, það sem gerist`,
+      steps: [
+        ...imfKannaPast(i),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    })),
+    {
+      name: 'Kanna — lokið',
+      steps: [...imfKannaPast(5), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir Kanna (Lokið)',
+      steps: [
+        ...imfKannaPast(5),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
+      ],
+    },
     // Nærmynd, the particle view (2026-11-15): water's vapour, the alcohol series and
-    // boiling water.
+    // boiling water. Since 2026-12-23 it opens on one prediction, what is in the bubbles of
+    // boiling water, asked every time and never counted; the scenes follow its Áfram.
+    {
+      name: 'Nærmynd — spá um bólurnar',
+      steps: [...IMF_NAERMYND_OPEN, { wait: 300 }],
+      loop: IMF_PICTURE_PREDICTION_SE,
+    },
+    {
+      name: 'Nærmynd — bólurnar, það sem gerist',
+      steps: [
+        ...IMF_NAERMYND_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
     {
       name: 'Nærmynd — vatn',
-      steps: [{ css: '[data-level-card="naermynd"]' }, { wait: 300 }],
+      steps: [...IMF_NAERMYND_SCENES, { wait: 300 }],
     },
     {
       name: 'Nærmynd — alkóhólaröðin',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...IMF_NAERMYND_SCENES,
         { wait: 300 },
         { clickRole: ['button', '3. Alkóhólaröðin'] },
         { wait: 600 },
@@ -7390,7 +7545,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — vatn sýður',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...IMF_NAERMYND_SCENES,
         { wait: 300 },
         { clickRole: ['button', '4. Vatn sýður'] },
         { wait: 600 },
@@ -7844,6 +7999,97 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         typed: true,
         together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
       },
+    },
+    // Hvar verkar vetnistengið? (2026-12-23): eight pairs of molecules. The student marks the
+    // two atoms a vetnistengi acts between, or that none forms. The bond is drawn only with
+    // the last verdict.
+    {
+      name: 'Hvar verkar vetnistengið? — reglurnar á undan',
+      steps: [{ css: '[data-level-card="vetnistengi"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — vatn og vatn',
+      steps: [...VT_OPEN],
+      loop: vtWrongTwice('a-o', 'a-h1'),
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — tvö atóm merkt',
+      steps: [...VT_OPEN, vtAtom('a-h1'), vtAtom('b-o'), { wait: 300 }],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — rangt svar, fyrsta tilraun',
+      steps: [
+        ...VT_OPEN,
+        vtAtom('a-o'),
+        vtAtom('a-h1'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — tengið teiknað eftir aðra tilraun',
+      steps: [
+        ...VT_OPEN,
+        vtAtom('a-o'),
+        vtAtom('a-h1'),
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — rétt í fyrstu tilraun, tengið teiknað',
+      steps: [
+        ...VT_OPEN,
+        vtAtom('a-h1'),
+        vtAtom('b-o'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    // Metan og vatn, the third: no hydrogen bond forms, and saying so is the right answer.
+    {
+      name: 'Hvar verkar vetnistengið? — metan og vatn, ekkert vetnistengi',
+      steps: [...vtPast(2)],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [VT_NONE],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-pair-view]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    // Ammóníak og ammóníak, the fourth: the widest drawing, three rows of atoms.
+    {
+      name: 'Hvar verkar vetnistengið? — ammóníak og ammóníak',
+      steps: [...vtPast(3)],
+      loop: vtWrongTwice('a-h1', 'a-n'),
+    },
+    // Dímetýleter og vatn, the seventh: the molecules stand one over the other, and the
+    // reason is the longest, since the bond can only lie one way.
+    {
+      name: 'Hvar verkar vetnistengið? — dímetýleter og vatn',
+      steps: [...vtPast(6)],
+      loop: vtWrongTwice('a-c1', 'a-o'),
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — ammóníak og vatn, síðasta parið',
+      steps: [...vtPast(7)],
+      loop: vtWrongTwice('a-h1', 'a-n', true),
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — niðurstaða',
+      steps: [...vtPast(8), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir æfinguna (N af 8 rétt)',
+      steps: [...vtPast(8), { clickRole: ['button', 'Til baka í valmynd'] }, { wait: 300 }],
     },
   ],
   '2-ar/organic-nomenclature': [

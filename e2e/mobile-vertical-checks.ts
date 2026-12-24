@@ -251,8 +251,16 @@ async function tapAt(page: Page, p: { x: number; y: number }, touch: boolean): P
   else await page.mouse.click(p.x, p.y);
 }
 
-/** What identifies the current item: the prompt's text and the item heading's. */
+/**
+ * What identifies the current item: the prompt's text and the item heading's, or
+ * the text of the loop's own `signature` element where it names one.
+ */
 function itemSignature(page: Page, loop: LoopCheck): Promise<string> {
+  if (loop.signature) {
+    return locate(page, loop.signature)
+      .evaluate((el) => el.textContent ?? '', undefined, { timeout: SHORT })
+      .catch(() => '(prompt gone)');
+  }
   return locate(page, loop.prompt)
     .evaluate(
       (prompt) => {

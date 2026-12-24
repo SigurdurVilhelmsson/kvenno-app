@@ -8,8 +8,13 @@ import { Level2, problems } from '../components/Level2';
 import { Level3, challenges } from '../components/Level3';
 import { PREDICTIONS } from '../components/LeysniScreen';
 import { type Asked } from '../components/PracticeSection';
+import { VetnistengiScreen } from '../components/VetnistengiScreen';
 import { FASAR_ITEMS } from '../data/fasar';
+import { KANNA_STEPS } from '../data/hydrides';
 import { LAUSNIR_ITEMS } from '../data/lausnir';
+import { PREDICTION } from '../data/naermynd-steps';
+import { PAIR_ITEMS, type PairItem } from '../data/vetnistengi';
+import { nearestBond } from '../engine/vetnistengi';
 import { type ForceId } from '../utils/slips';
 
 /**
@@ -357,3 +362,102 @@ export function playLeysni(container: HTMLElement, yes: (index: number) => boole
   });
   return outcomes;
 }
+
+// --- Kanna: five predictions on boiling points, never counted ---
+
+/**
+ * Predicts every step of Kanna, `pick(index)` giving the option's place in the list, and
+ * returns what was on screen after each `Sjá hvað gerist`.
+ */
+export function playKanna(container: HTMLElement, pick: (index: number) => number) {
+  const outcomes: string[] = [];
+  KANNA_STEPS.forEach((step, index) => {
+    fireEvent.click(radioWith(container, step.options[pick(index)].label));
+    fireEvent.click(button(container, 'Sjá hvað gerist'));
+    outcomes.push(read(container));
+    fireEvent.click(button(container, 'Áfram'));
+  });
+  return outcomes;
+}
+
+/** The place of each step's right option, for a run where every prediction holds. */
+export const kannaRight = (index: number) =>
+  KANNA_STEPS[index].options.findIndex((o) => o.id === KANNA_STEPS[index].outcome);
+
+// --- Nærmynd: one prediction before its scenes, asked on every open ---
+
+/** Makes Nærmynd's opening prediction and goes on to its scenes. */
+export function passNaermyndPrediction(container: HTMLElement, option = PREDICTION.outcome) {
+  const label = PREDICTION.options.find((o) => o.id === option)!.label;
+  fireEvent.click(radioWith(container, label));
+  fireEvent.click(button(container, 'Sjá hvað gerist'));
+  const shown = read(container);
+  fireEvent.click(button(container, 'Áfram'));
+  return shown;
+}
+
+// --- Hvar verkar vetnistengið?: mark the two atoms, or say that none forms ---
+
+export const VETNISTENGI = PAIR_ITEMS;
+
+export const atomButton = (container: HTMLElement, id: string) => {
+  const found = container.querySelector<HTMLElement>(`[data-atom="${id}"]`);
+  if (!found) throw new Error(`no atom ${id}`);
+  return found;
+};
+
+export const noneButton = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('[data-none]')!;
+
+/** The atoms marked now, by id, in the order of the drawing. */
+export const markedAtoms = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLElement>('[data-atom][aria-pressed="true"]')].map(
+    (el) => el.dataset.atom
+  );
+
+/** The hydrogen bond drawn, as the ends of its dashed line; null where none is drawn. */
+export const drawnBond = (container: HTMLElement) =>
+  container.querySelector('[data-hydrogen-bond]');
+
+/**
+ * Enters a right or a wrong answer. Right is the bond the drawing would show, or „ekkert“
+ * where none forms; wrong is two atoms of the first molecule, which no pair accepts.
+ */
+export function markAnswer(container: HTMLElement, item: PairItem, right: boolean) {
+  // A second try opens with the first try's marks kept.
+  const clear = [...container.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === 'Hreinsa'
+  );
+  if (clear && !clear.disabled) fireEvent.click(clear);
+  const bond = nearestBond(item.pair);
+  if (right && !bond) {
+    fireEvent.click(noneButton(container));
+    return;
+  }
+  const [first, second] = right ? bond! : item.pair.molecules[0].atoms.map((a) => a.id);
+  fireEvent.click(atomButton(container, first));
+  fireEvent.click(atomButton(container, second));
+}
+
+export function startVetnistengi(): Section {
+  const onComplete = vi.fn();
+  const { container, unmount } = render(
+    <VetnistengiScreen onComplete={onComplete} onBack={vi.fn()} />
+  );
+  fireEvent.click(button(container, 'Byrja'));
+  return { container, ui: within(container), onComplete, unmount };
+}
+
+/** Plays the practice from its first pair, wherever it is rendered. */
+export function runVetnistengi(section: Section, picks: Picks, options?: PlayOptions): Playthrough {
+  return playItems(
+    section,
+    PAIR_ITEMS.length,
+    picks,
+    (index, right) => markAnswer(section.container, PAIR_ITEMS[index], right),
+    options
+  );
+}
+
+export const playVetnistengi = (picks: Picks, options?: PlayOptions) =>
+  runVetnistengi(startVetnistengi(), picks, options);

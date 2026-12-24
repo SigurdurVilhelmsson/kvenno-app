@@ -294,6 +294,7 @@ homogeneous equilibrium;einsleitt jafnvægi
 hot plate;hitahræra
 Hund's rule;regla Hunds
 hydration;vötnun
+hydride;hýdríð
 hydrocarbon;vetniskolefni
 hydrochloric acid;saltsýra
 hydrocyanic acid;blásýra

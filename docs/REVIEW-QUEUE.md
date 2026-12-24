@@ -4368,6 +4368,78 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
 - [ ] **By hand on a phone:** the three menus at 360 px, where the chip moves under a title too
       long to share its line.
 
+### C52. Millisameindakraftar: Kanna, Hvar verkar vetnistengið? and a prediction before Nærmynd (2026-12-23)
+
+Three additions to `2-ar/intermolecular-forces`, built for the course's week on
+millisameindakraftar. All are on the one interface (`docs/game-ux-standard.md`). All the
+Icelandic is Claude's draft. Detail: the game's README, "Kanna", "Hvar verkar vetnistengið?" and
+"Nærmynd".
+
+- [ ] **Read Kanna's five predictions** (`src/data/hydrides.ts`): the set-up, question, options
+      and explanation of each, and the closing sentence. The outcomes are the book's (kafli 10,
+      m68761): the boiling point rises down group 14; water, ammonia and hydrogen fluoride boil
+      far above their groups' trends; etanól boils at 78,4 °C and dímetýleter at −24,8 °C on
+      one molar mass; and a hydrogen bond has 5 to 10 % of a covalent bond's strength.
+- [ ] **Ruling: the graphs print no reading.** The book gives the hydrides' boiling points only
+      as points on its graphs, so the screens draw them, read to about 5 °C, and print only
+      what the book's text states as a number: NH₃ −33 °C, HF 19,5 °C, water 100 °C and where
+      each trend would put the lightest hydride (−120, −80 and −110 °C). Say if the graph should
+      print each point's value, and from which source.
+- [ ] **Word: `hýdríð`.** The book's word (ten modules use it, m68761 among them). `ordabok.md`
+      had no entry and now carries `hydride;hýdríð`. Kanna's first step says what it means.
+- [ ] **Read the practice's opening page** (`src/data/vetnistengi.ts`, `VETNISTENGI_INTRO`): the
+      two conditions are headed „Vetni sem gefur“ and „Atóm sem tekur við“. Neither the book nor
+      `ordabok.md` has a term for the giver and the taker of a hydrogen bond, so these are
+      descriptions and not terms. Say if the class uses other words.
+- [ ] **Read the seven first-try sentences** (`SLIP_TEXT` in the same file), which say what is
+      wrong with the two atoms marked and never where the bond is, such as „Atómin tvö eru
+      bundin hvort öðru í sömu sameind. Það er samgilt tengi. Vetnistengi verkar á milli tveggja
+      sameinda.“ and „Vetnið sem þú merktir er bundið við kolefni. …“, and the reason printed
+      with each settled verdict.
+- [ ] **Ruling: the eight pairs and their order.** Vatn og vatn, HF og HF, metan og vatn (no
+      bond), ammóníak og ammóníak, metanól og vatn, dímetýleter og dímetýleter (no bond),
+      dímetýleter og vatn, ammóníak og vatn. The order is fixed, from the plainest to the pair
+      where a molecule can take a bond it cannot give. Six of the eight have a bond.
+- [ ] **Ruling: every right pair of atoms counts.** Between ammóníak and vatn the bond can go
+      from an H on N to the O or from an H on O to the N, and either is marked right. A bond is
+      held to need a lone pair on the N, O or F that takes it, as the book's rule has it.
+- [ ] **Ruling: the drawings show which atom is bound to which and not the shape.** The atoms
+      stand on a square grid, so water's two bonds meet at a right angle, ammóníak lies flat and
+      `CH₃` is one cell. The verdict says the molecules turn in the liquid where the two atoms
+      do not face each other in the drawing.
+- [ ] **Read Nærmynd's prediction** (`PREDICTION` in `src/data/naermynd-steps.tsx`): „Vatn sýður
+      í potti við 100 °C. Bólur myndast á botninum og stíga upp í gegnum vatnið.“, „Hvað er inni
+      í bólunum?“, the four options („Vetni og súrefni (H₂ og O₂)“, „Loft“, „Vatnssameindir
+      (H₂O)“, „Ekkert efni, aðeins varmi“) and the explanation.
+- [ ] **Ruling: Nærmynd asks its prediction on every opening** and stores nothing, so a student
+      who comes back for the alcohols answers it again (two taps). Say if once is enough, which
+      means storing that it was made.
+- [ ] **Read the two menu cards** (`src/App.tsx`). Kanna: „Suðumark: hvað heldur sameindum
+      saman?“ and „Fimm spár um suðumark, frá metani til vatns, áður en kraftarnir fá nöfn.“ The
+      practice: „Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda“.
+      Nærmynd's card now ends „og hvað er í bólunum þegar vatn sýður.“
+- [ ] **Ruling: the menu's order.** Kanna, Nærmynd, Leysni, Stig 1 to 3, Hvar verkar
+      vetnistengið?, Fasabreytingar og fasarit, Samþynningareiginleikar. Kanna stands first
+      because it reaches the hydrogen bond before Stig 1 asks for it.
+- [ ] **Hand check on a phone:** play the practice by touch. An atom is a circle of 44 px; the
+      drawing, `Athuga` and the verdict should be on screen together, and the dashed bond should
+      appear only with the last verdict.
+- [ ] **Hand check with a screen reader:** an atom is read as its molecule, formula and what it
+      is bound to („Sameind 1 (H₂O): H bundið við O“), two atoms that are alike read alike, and
+      each of Kanna's graphs is read as a sentence that gives no value before the outcome.
+- **Shared changes:** `PredictionStep`'s `setup` may be a function of whether the outcome shows
+  (`docs/game-ux-standard.md`, A prediction), which Kanna's graphs use; every other prediction
+  passes a node, as before. Its question carries `data-prediction-question`, and a recorded loop may
+  name a `signature` element (`e2e/mobile-game-screens.ts`) for the double-tap check, where the
+  prompt's own text changes at the commit, as it does when a set-up graph gains its bar.
+- **Known limits, both on a stretch size.** At 375 by 548 the first three predictions of Kanna need
+  a scroll of 14, 60 and 92 px to reach `Sjá hvað gerist`; its last two, Nærmynd's prediction and
+  the practice fit there. On a phone on its side the first prediction's graph and Nærmynd's flask
+  fill the screen once the outcome shows, and `Spáin stóðst` is a short scroll below (2 px and 14 px
+  under the edge at 740 by 340), so their phone checks name the picture as the outcome, as
+  Rafeindabygging's do (C42). A prediction laid out in two columns on a phone on its side would cure
+  it in every game; it is not built.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

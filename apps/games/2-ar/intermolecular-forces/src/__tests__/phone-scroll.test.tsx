@@ -25,6 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE_QUERY } from '@shared/utils';
 
 import App from '../App';
+import { LeysniScreen } from '../components/LeysniScreen';
 import {
   button,
   radioWith,
@@ -37,7 +38,6 @@ import {
   startLevel3,
   tickBoxes,
 } from './playthrough';
-import { LeysniScreen } from '../components/LeysniScreen';
 
 /** Where every element's top is, as far as the components can tell. -300 is scrolled past. */
 let top = -300;
@@ -105,11 +105,13 @@ const card = (container: HTMLElement, id: number | string) =>
   container.querySelector(`[data-level-card="${id}"]`) as HTMLElement;
 
 const SECTIONS: [number | string, string][] = [
+  ['kanna', 'Kanna'],
   ['naermynd', 'Nærmynd'],
   ['leysni', 'Leysni'],
   [1, 'Stig 1: Greina IMF tegundir'],
   [2, 'Stig 2: Raða eftir eiginleikum'],
   [3, 'Stig 3: Flókin greining'],
+  ['vetnistengi', 'Hvar verkar vetnistengið?'],
   ['fasar', 'Fasabreytingar og fasarit'],
   ['lausnir', 'Samþynningareiginleikar'],
 ];

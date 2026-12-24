@@ -3,25 +3,31 @@ import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { molecules } from '../components/Level1';
+import { challenges } from '../components/Level3';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   FASAR,
   LAUSNIR,
+  VETNISTENGI,
   button,
+  kannaRight,
+  passNaermyndPrediction,
   playFasar,
+  playKanna,
   playLausnir,
   playLevel1,
   playLevel2,
   playLevel3,
   playLeysni,
+  playVetnistengi,
   runLevel1,
   runLevel3,
   runPractice,
+  runVetnistengi,
   sectionIn,
   type Pick,
 } from './playthrough';
-import { molecules } from '../components/Level1';
-import { challenges } from '../components/Level3';
 
 /**
  * No running score inside a section (mobile-pass decision 1 (b), ruled platform-wide), and one
@@ -73,6 +79,7 @@ describe.each([
   ['Stig 3', playLevel3],
   ['Fasabreytingar og fasarit', playFasar],
   ['Samþynningareiginleikar', playLausnir],
+  ['Hvar verkar vetnistengið?', playVetnistengi],
 ] as const)('%s', (_, play) => {
   it('ends on the shared result screen with its count, reported once, and shows no score', () => {
     const run = play(mixed);
@@ -242,8 +249,68 @@ describe('the cards beside the levels', () => {
     expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ leysniDone: true });
   });
 
-  it('Nærmynd carries no result', () => {
+  it('Nærmynd carries no result, before or after its prediction is made', () => {
     const container = startApp();
     expect(card(container, 'naermynd').textContent).not.toContain('✓');
+    fireEvent.click(card(container, 'naermynd'));
+    passNaermyndPrediction(container, 'loft');
+    fireEvent.click(button(container, '← Til baka'));
+    expect(card(container, 'naermynd').textContent).not.toContain('✓');
+    expect(localStorage.getItem(KEY) ?? '').not.toMatch(/naermynd/i);
+  });
+
+  it('Kanna says "Lokið" once its five predictions are made, whatever was predicted', () => {
+    const container = startApp();
+    expect(card(container, 'kanna').textContent).not.toContain('✓');
+    fireEvent.click(card(container, 'kanna'));
+    // Every prediction the first option: three of the five do not hold.
+    playKanna(container, () => 0);
+    expect(result(container)).toBe('Lokið');
+    fireEvent.click(button(container, 'Til baka í valmynd'));
+    expect(card(container, 'kanna').textContent).toContain('✓ Lokið');
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ kannaDone: true });
+    // A step to explore is not one of the three levels.
+    expect(container.textContent).not.toMatch(/[123] af 3 stigum lokið/);
+  });
+
+  it('Kanna is not done while a prediction is left', () => {
+    const container = startApp();
+    fireEvent.click(card(container, 'kanna'));
+    fireEvent.click(button(container, '← Til baka'));
+    expect(card(container, 'kanna').textContent).not.toContain('✓');
+    expect(kannaRight(0)).toBe(0);
+  });
+
+  it('Hvar verkar vetnistengið? shows its best count on its card', () => {
+    const container = startApp();
+    expect(card(container, 'vetnistengi').textContent).toContain('Æfing');
+    expect(card(container, 'vetnistengi').textContent).not.toContain('✓');
+    const play = (pick: Pick) => {
+      fireEvent.click(card(container, 'vetnistengi'));
+      fireEvent.click(button(container, 'Byrja'));
+      runVetnistengi(sectionIn(container), () => pick);
+      const shown = result(container);
+      fireEvent.click(button(container, 'Til baka í valmynd'));
+      return shown;
+    };
+    const n = VETNISTENGI.length;
+    expect(play('correct')).toBe(`${n} af ${n} rétt`);
+    expect(card(container, 'vetnistengi').textContent).toContain(`✓ ${n} af ${n} rétt`);
+    expect(play('wrong')).toBe(`0 af ${n} rétt`);
+    expect(card(container, 'vetnistengi').textContent).toContain(`✓ ${n} af ${n} rétt`);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({
+      vetnistengiCorrect: n,
+      vetnistengiTotal: n,
+    });
+    expect(container.textContent).not.toMatch(/[123] af 3 stigum lokið/);
+  }, 20_000);
+
+  it('lists the cards in the order of the standard: explore, levels, practice', () => {
+    const container = startApp();
+    expect(
+      [...container.querySelectorAll('[data-level-card]')].map((el) =>
+        el.getAttribute('data-level-card')
+      )
+    ).toEqual(['kanna', 'naermynd', 'leysni', '1', '2', '3', 'vetnistengi', 'fasar', 'lausnir']);
   });
 });

@@ -461,6 +461,37 @@ describe('PredictionStep', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
     expect(onDone).toHaveBeenCalledWith('minna');
   });
+
+  it('lets a set-up give way to an outcome that draws it again', () => {
+    render(
+      <PredictionStep
+        question="Hvar lendir punkturinn?"
+        options={[
+          { id: 'ofar', label: 'Ofar' },
+          { id: 'nedar', label: 'Neðar' },
+        ]}
+        outcome="ofar"
+        explanation="Hann er ofar."
+        onDone={() => {}}
+        setup={(revealed) => (
+          <>
+            <p>Þrjú efni fylgja línu.</p>
+            {!revealed && <p>Graf með spurningarmerki</p>}
+          </>
+        )}
+      >
+        <p>Graf með punktinum</p>
+      </PredictionStep>
+    );
+    expect(screen.getByText('Graf með spurningarmerki')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Ofar' }));
+    expect(screen.getByText('Graf með spurningarmerki')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Sjá hvað gerist' }));
+    // The words of the set-up stay; the picture the outcome redraws is gone.
+    expect(screen.getByText('Þrjú efni fylgja línu.')).toBeTruthy();
+    expect(screen.queryByText('Graf með spurningarmerki')).toBeNull();
+    expect(screen.getByText('Graf með punktinum')).toBeTruthy();
+  });
 });
 
 describe('LabBench', () => {

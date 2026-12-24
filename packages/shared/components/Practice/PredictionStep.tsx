@@ -21,8 +21,12 @@ export interface PredictionStepProps {
   explanation: ReactNode;
   /** Called with the option picked once the student has pressed `Áfram`. */
   onDone: (picked: string) => void;
-  /** Shown above the options before the commit: the set-up the question is about. */
-  setup?: ReactNode;
+  /**
+   * Shown above the options before the commit: the set-up the question is about. A function is
+   * told whether the outcome is showing, for a set-up whose picture the outcome draws again
+   * with the answer in it: one picture then stands where two would.
+   */
+  setup?: ReactNode | ((revealed: boolean) => ReactNode);
 }
 
 /**
@@ -64,14 +68,19 @@ export function PredictionStep({
 
   const held = picked === outcome;
   const wide = useIsWide();
+  const shownSetup = typeof setup === 'function' ? setup(revealed) : setup;
 
   const prompt = (
     <div ref={promptRef} data-item-start>
       <div className="text-xs font-semibold uppercase tracking-wide text-kvenno-orange-700">
         Spá
       </div>
-      {!wide && setup && <div className="mt-2">{setup}</div>}
-      <p id={questionId} className="mt-2 text-base sm:text-lg font-semibold text-warm-800">
+      {!wide && shownSetup && <div className="mt-2">{shownSetup}</div>}
+      <p
+        id={questionId}
+        data-prediction-question
+        className="mt-2 text-base sm:text-lg font-semibold text-warm-800"
+      >
         {question}
       </p>
     </div>
@@ -157,7 +166,7 @@ export function PredictionStep({
         data-prediction
       >
         <div className="space-y-3" data-prediction-view>
-          {setup}
+          {shownSetup}
           {result ??
             (!setup && (
               <p className="rounded-xl border-2 border-dashed border-warm-200 p-6 text-center text-sm text-warm-600">
