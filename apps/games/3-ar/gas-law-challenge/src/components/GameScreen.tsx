@@ -31,8 +31,7 @@ import {
 
 import { getPracticeDeck, getRandomQuestionForLevel, levelTitle, type Level } from '../data';
 import { GasLawQuestion, GameMode, GameStats, GasLaw, GAS_LAW_INFO } from '../types';
-import { FormulaText } from './FormulaText';
-import { GasLawSimulator } from './GasLawSimulator';
+import { deriveAnswer, isCelsiusSlip } from '../utils/derive';
 import {
   answerText,
   answerUnit,
@@ -40,9 +39,12 @@ import {
   checkAnswer,
   formatDifference,
   getVariableNameAccusative,
+  hintReveal,
   hintsOffered,
 } from '../utils/gas-calculations';
-import { givenLabel } from '../utils/given';
+import { statedGiven } from '../utils/given';
+import { FormulaText } from './FormulaText';
+import { GasLawSimulator } from './GasLawSimulator';
 
 interface GameScreenProps {
   mode: GameMode;
@@ -87,6 +89,10 @@ const NEW_RUN: GameStats = {
   hintsUsed: 0,
 };
 
+/** The first verdict on an answer worked with the question's °C in place of kelvin. */
+export const CELSIUS_SLIP =
+  'Hitastigið var notað í °C. Í gaslögmálunum er T alltaf í kelvinum: K = °C + 273.';
+
 /** Seconds on the Keppnishamur clock for each question. */
 const CHALLENGE_SECONDS = 90;
 
@@ -102,7 +108,9 @@ interface Verdict {
   /** Keppnishamur only. */
   points: number;
   /** The game had printed the answer before this check: a right answer is not counted. */
-  revealed: 'solution' | 'hint' | null;
+  revealed: 'solution' | 'hint' | 'arithmetic' | null;
+  /** The answer is what the question's °C give when they are not converted to kelvin. */
+  celsiusSlip: boolean;
 }
 
 /** Why a parsed answer cannot be graded, or null when it can. */
@@ -135,11 +143,13 @@ function Givens({ question, chip }: { question: GasLawQuestion; chip: string }) 
     <>
       {(['P', 'V', 'T', 'n'] as const).map((v) => {
         const given = question.given[v];
-        return given ? (
+        if (!given) return null;
+        const stated = statedGiven(v, given);
+        return (
           <div key={v} className={chip}>
-            <span className="font-semibold">{v}:</span> {givenLabel(given)} {given.unit}
+            <span className="font-semibold">{stated.symbol}:</span> {stated.text}
           </div>
-        ) : null;
+        );
       })}
     </>
   );
@@ -207,8 +217,8 @@ export function GameScreen({
 
   const answered = verdict !== null;
   const offered = hintsOffered(question, mode);
-  /** The last hint tier is open: every question's last hint ends on the answer itself. */
-  const answerHinted = question.hints.length > 0 && hintsShown >= question.hints.length;
+  /** What the open hints have given away: the answer, or everything but the arithmetic. */
+  const hinted = hintReveal(question, hintsShown);
   // The answer is on screen with the verdict: always in Keppnishamur, and in practice once
   // the answer is right or the second try was wrong too.
   const answerShown = answered && (!practice || verdict.isCorrect || run.showAnswer);
@@ -364,7 +374,12 @@ export function GameScreen({
     let points = 0;
     if (userNum !== null) {
       isCorrect = checkAnswer(userNum, question.answer, question.tolerance);
-      const error = calculateError(userNum, question.answer);
+      // The printed answer is rounded to the figures of its data. A student who types
+      // what the calculator shows is as exact as one who types the rounded number.
+      const error = Math.min(
+        calculateError(userNum, question.answer),
+        calculateError(userNum, deriveAnswer(question))
+      );
       exact = isCorrect && error < 1;
       nearMiss = !isCorrect && error < 5;
       if (isCorrect && !practice) {
@@ -372,7 +387,14 @@ export function GameScreen({
         if (timeRemaining > 60) points += 50;
       }
     }
-    const revealed = practice ? (solutionSeen ? 'solution' : answerHinted ? 'hint' : null) : null;
+    const revealed = !practice
+      ? null
+      : solutionSeen
+        ? 'solution'
+        : hinted === 'answer'
+          ? 'hint'
+          : hinted;
+    const celsiusSlip = userNum !== null && !isCorrect && isCelsiusSlip(question, userNum);
     if (practice) {
       run.check(isCorrect);
       if (isCorrect && revealed) setUncounted((n) => n + 1);
@@ -388,7 +410,15 @@ export function GameScreen({
       setStats(next);
       onChallengeAnswer(next.score, next.bestStreak);
     }
-    setVerdict({ isCorrect, nearMiss, exact, userAnswer: userNum, points, revealed });
+    setVerdict({
+      isCorrect,
+      nearMiss,
+      exact,
+      userAnswer: userNum,
+      points,
+      revealed,
+      celsiusSlip,
+    });
     setValidationError(null);
     setShowSolution(false);
   };
@@ -561,9 +591,17 @@ export function GameScreen({
         return `${praise}\nLausnin var opin þegar þú svaraðir, svo svarið telst ekki með.`;
       if (verdict.revealed === 'hint')
         return `${praise}\nSíðasta vísbendingin gaf svarið, svo svarið telst ekki með.`;
+      if (verdict.revealed === 'arithmetic')
+        return `${praise}\nVísbendingin sýndi útreikninginn, svo svarið telst ekki með.`;
       return praise;
     }
-    const what = verdict.nearMiss ? 'Næstum rétt, en utan vikmarka.' : 'Athugaðu útreikninga þína.';
+    // A slip the game can name says what is wrong with the student's own number, never
+    // the answer (Siggi, 2026-12-23).
+    const what = verdict.celsiusSlip
+      ? CELSIUS_SLIP
+      : verdict.nearMiss
+        ? 'Næstum rétt, en utan vikmarka.'
+        : 'Athugaðu útreikninga þína.';
     return answerShown ? `${what} Rétt svar er ${answerText(question)} ${unit}.` : what;
   };
 

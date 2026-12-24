@@ -6,7 +6,8 @@ import { formatDecimal } from '@shared/utils';
 
 import type { GasLawQuestion, Variable } from '../types';
 import { R } from '../types';
-import { unitFor } from '../utils/gas-calculations';
+import { answerText, unitFor } from '../utils/gas-calculations';
+import { celsiusLabel, givenLabel } from '../utils/given';
 import {
   GAUGE_CX,
   GAUGE_CY,
@@ -65,8 +66,14 @@ function molesToParticles(n: number): number {
  *
  * The unknown used to be drawn and printed from the answer key before the student had
  * answered, and unstated variables were invented as P = 0, n = 0 and T = 300 K.
+ *
+ * A known value carries its `text`: the given as the question states it, or the answer as
+ * the worked solution prints it. Every number here used to be printed to a fixed count of
+ * decimals (`T = 310,00 K`, and `P = 3,70 atm` for an answer of 3,7), which claimed
+ * figures the data does not have (Siggi, 2026-12-24).
  */
-type Readout = { kind: 'known'; value: number } | { kind: 'sought' } | { kind: 'unstated' };
+type Readout =
+  { kind: 'known'; value: number; text: string } | { kind: 'sought' } | { kind: 'unstated' };
 
 const VARIABLES: Variable[] = ['P', 'V', 'T', 'n'];
 
@@ -87,10 +94,19 @@ function getReadouts(
       // picture never mixes them.
       readouts[variable] =
         showAnswer && question.gasLaw === 'ideal'
-          ? { kind: 'known', value: correctAnswer }
+          ? {
+              kind: 'known',
+              value: correctAnswer,
+              text:
+                correctAnswer === question.answer
+                  ? answerText(question)
+                  : formatDecimal(correctAnswer),
+            }
           : { kind: 'sought' };
     } else {
-      readouts[variable] = given ? { kind: 'known', value: given.value } : { kind: 'unstated' };
+      readouts[variable] = given
+        ? { kind: 'known', value: given.value, text: givenLabel(given) }
+        : { kind: 'unstated' };
     }
   }
   return readouts;
@@ -103,8 +119,8 @@ function drawn(readouts: Record<Variable, Readout>, variable: Variable): number 
 }
 
 /** The text to print for a variable: its value, `?` if sought, `—` if unstated. */
-function shown(readout: Readout, format: (value: number) => string): string {
-  if (readout.kind === 'known') return format(readout.value);
+function shown(readout: Readout): string {
+  if (readout.kind === 'known') return readout.text;
   return readout.kind === 'sought' ? '?' : '—';
 }
 
@@ -219,7 +235,7 @@ function PressureGauge({
         <circle cx={GAUGE_CX} cy={GAUGE_CY} r={3} fill="#f36b22" />
       </svg>
       <span className="text-xs text-warm-300 font-mono mt-0.5">
-        {readout.kind === 'unstated' ? '—' : `${shown(readout, (p) => formatDecimal(p, 1))} atm`}
+        {readout.kind === 'unstated' ? '—' : `${shown(readout)} atm`}
       </span>
     </div>
   );
@@ -232,11 +248,14 @@ function EquationDisplay({
   findVar,
   showAnswer,
   units,
+  celsius,
 }: {
   readouts: Record<Variable, Readout>;
   findVar: Variable;
   showAnswer: boolean;
   units: Record<Variable, string>;
+  /** The temperature as the question states it, when that is in °C and not yet converted. */
+  celsius?: number;
 }) {
   const highlightClass = 'text-orange-400 font-bold';
   const normalClass = 'text-warm-300';
@@ -248,7 +267,7 @@ function EquationDisplay({
       <span className={isTarget ? answerClass : normalClass}>
         <span className={isTarget ? highlightClass : 'font-semibold'}>{label}</span>
         {' = '}
-        {shown(readouts[variable], (value) => formatDecimal(value, 2))}{' '}
+        {shown(readouts[variable])}{' '}
         <span className="text-[10px] pointer-coarse:text-xs">{unit}</span>
       </span>
     );
@@ -261,7 +280,15 @@ function EquationDisplay({
         {varSpan('P', units.P, 'P')}
         {varSpan('V', units.V, 'V')}
         {varSpan('n', units.n, 'n')}
-        {varSpan('T', units.T, 'T')}
+        {celsius === undefined ? (
+          varSpan('T', units.T, 'T')
+        ) : (
+          <span className={normalClass}>
+            <span className="font-semibold">t</span>
+            {' = '}
+            {celsiusLabel(celsius)} <span className="text-[10px] pointer-coarse:text-xs">°C</span>
+          </span>
+        )}
       </div>
       <div className="text-center text-warm-500 mt-1 text-[10px] pointer-coarse:text-xs">
         R = {formatDecimal(R)} L·atm/(mól·K)
@@ -314,6 +341,10 @@ export function GasLawSimulator({
 
   // Temperature for particle speed
   const temperature = drawn(readouts, 'T');
+  // A temperature the question states in °C is printed as stated until the question is
+  // answered: converting it to kelvin is part of the student's work (Siggi, 2026-12-24).
+  const statedCelsius =
+    !showAnswer && readouts.T.kind === 'known' ? question.given.T?.celsius : undefined;
 
   // Transition duration for animated changes
   const animateTransition = showAnswer;
@@ -351,14 +382,16 @@ export function GasLawSimulator({
           {/* Volume label overlay */}
           {readouts.V.kind !== 'unstated' && (
             <div className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-900/70 px-2 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-300 font-mono pointer-events-none">
-              V = {shown(readouts.V, (v) => formatDecimal(v, 1))} {units.V}
+              V = {shown(readouts.V)} {units.V}
             </div>
           )}
 
           {/* Temperature label overlay */}
           {readouts.T.kind !== 'unstated' && (
             <div className="absolute top-1 right-1 bg-slate-900/70 px-1.5 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-300 font-mono pointer-events-none">
-              T = {shown(readouts.T, (t) => String(Math.round(t)))} K
+              {statedCelsius === undefined
+                ? `T = ${shown(readouts.T)} K`
+                : `t = ${celsiusLabel(statedCelsius)} °C`}
             </div>
           )}
 
@@ -385,6 +418,7 @@ export function GasLawSimulator({
           findVar={question.find}
           showAnswer={showAnswer}
           units={units}
+          celsius={statedCelsius}
         />
       </div>
 

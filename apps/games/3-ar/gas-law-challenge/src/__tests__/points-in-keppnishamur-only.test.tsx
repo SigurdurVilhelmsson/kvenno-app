@@ -15,7 +15,8 @@ import { answerText } from '../utils/gas-calculations';
  * Now a practice round plays every question of its level once and ends in the shared
  * result screen, `N af M rétt` (docs/game-ux-standard.md). A right answer counts unless
  * the worked solution, which prints the answer, was opened before it was checked; hints are
- * free, except the last, which states the answer (`last-hint-reveals-answer.test.tsx`).
+ * free, except the last two, which show the arithmetic and state the answer
+ * (`last-hint-reveals-answer.test.tsx`).
  * Keppnishamur keeps its points and streak, starting each run from 0.
  *
  * Math.random is pinned to 0, so a round plays its level in the level's own order.
@@ -106,11 +107,12 @@ describe('Æfingahamur', () => {
     answer('999999');
     next();
 
-    // 4: right after every hint but the last. Counts: the earlier tiers are free. This
+    // 4: right after the hints that reveal nothing. Counts: those tiers are free. This
     // opened every hint until Siggi ruled on 2026-10-23 that the last, which states the
-    // answer, counts as a revealed answer.
+    // answer, counts as a revealed answer, and every hint but the last until he ruled on
+    // 2026-12-23 that one which leaves only arithmetic does too.
     skipLaw();
-    for (let i = 0; i < level3[3].hints.length - 1; i++) {
+    for (let i = 0; i < level3[3].hints.length - 2; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
     }
     expect(container.textContent).not.toMatch(SCORE_TEXT);

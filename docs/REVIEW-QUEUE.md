@@ -982,14 +982,14 @@ in the game's README.
 The audit is `/mnt/project-files/3-ar-throun/throunaraaetlun-2026-11-14.md`; its Phase 0 fixes
 landed in PR #150. These were left for a follow-up, each needing a ruling or a decision first:
 
-- [ ] **Gaslögmál, significant figures:** several stored answers carry more figures than their
+- [x] **Gaslögmál, significant figures:** several stored answers carry more figures than their
       givens justify (the plan's Gaslögmál section). Round each to the figures its data has?
       **Ruled: yes**, every printed answer is rounded to the figures its data has (Siggi,
-      2026-12-24, decision card of seven older content choices). To
-      be built in the thread "Align year 3 games' design", with the next item.
-- [ ] **Gaslögmál, givens in °C:** every temperature is given in K, so a student never converts.
+      2026-12-24, decision card of seven older content choices). Built 2026-12-24, PR #286; the
+      choices made in building it are in C33 under Gaslögmál.
+- [x] **Gaslögmál, givens in °C:** every temperature is given in K, so a student never converts.
       Give some in °C? **Ruled: yes**, some problems in the levels give the temperature in °C
-      (same card). To be built with the item above.
+      (same card). Built 2026-12-24, PR #286: eight of the 23, listed in C33 under Gaslögmál.
 - [x] **Gaslögmál, units (plan decision 4):** atm only; the book also uses kPa, torr and mm Hg.
       Introduce them? **Ruled: no.** The levels stay in atm; torr and kPa are in Gasblöndur og
       efnahvörf (Siggi, 2026-12-24, decision card of seven older content choices). Nothing to build.
@@ -1336,7 +1336,7 @@ and a question that asks for a word or a ruling.
 
 - [ ] **Wording to read.** The verdict's reasons: `Svarið er innan vikmarka.` (was `Rétt! Innan
 vikmarka ✓`), `Næstum rétt, en utan vikmarka.`, `Athugaðu útreikninga þína.` and, once the
-      answer is printed, `Rétt svar er 3,67 atm.` after it. The law step: `Rétt lögmál. Reiknaðu nú
+      answer is printed, `Rétt svar er 3,7 atm.` after it. The law step: `Rétt lögmál. Reiknaðu nú
 svarið.`, and after a wrong pick `Lögmál Boyles gildir þegar T og n eru fastar. Skoðaðu hvaða
 stærðir breytast í verkefninu og hverjar eru fastar.` Gasblöndur: `Farðu aftur yfir gefnu
 stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærmynd: the heading
@@ -1370,6 +1370,67 @@ stærðirnar, einingarnar og hvað er spurt um.` and the heading `Lausn:`. Nærm
       screen at 1366 by 768, and the question, the field, the verdict and the action row one screen
       at 360 by 640. With a screen reader: after `Athuga` focus is on the verdict, and after
       `Reyna aftur` on the answer card's heading.
+
+**Gaslögmál: °C and figures (2026-12-24, PR #286)**
+
+Built from Siggi's two rulings of 2026-12-24 (C24: some temperatures in °C, every printed answer
+rounded to the figures of its data) and his ruling of 2026-12-23 on hints. The detail is in the
+game's README. The wording and the choices below are drafts for his read.
+
+- [ ] **Wording to read.** The first verdict on an answer worked with °C in place of kelvin:
+      `Hitastigið var notað í °C. Í gaslögmálunum er T alltaf í kelvinum: K = °C + 273.`
+      (Gasblöndur's sentence, with `Í gaslögmálunum` for `Í PV = nRT`). The reminder in the second
+      hint: `Breyttu hitastiginu fyrst í kelvin: K = °C + 273` (questions 1, 6, 9, 10),
+      `Hitastigin þurfa að vera í kelvinum: K = °C + 273` (16, 18, 20) and
+      `T₁ þarf að vera í kelvinum: K = °C + 273` (21). The worked solution's step:
+      `Breyta hitastiginu í kelvin: T = 37 + 273 = 310 K` and
+      `Breyta hitastigunum í kelvin: T₁ = 27 + 273 = 300 K og T₂ = 177 + 273 = 450 K`. The rounding,
+      in the last hint: `Reiknaðu: V = 3,816 L, sem er 3,8 L með tveimur markverðum stöfum`, and in
+      the worked solution:
+      `Fæstir markverðir stafir í gögnunum eru tveir (1,0 atm og 0,15 mól), svo svarið er V = 3,8 L`,
+      `Gögnin hafa þrjá markverða stafi, svo svarið er T₂ = 322 K (um 49 °C, heitur bíll!)` and
+      `… svo svarið er V = 4900 L, eða 4,9 × 10³ L (um 4,9 m³)`. The verdict on a right answer after
+      the third hint: `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` (the sentence
+      the Year 2 games use). The scenarios that changed:
+      `Loftið í loftbelg er hitað í 127 °C við 1,0 atm. …` (6),
+      `Loftbelgur hefur rúmmál 3,0 L við 27 °C. Hann er hitaður upp í 177 °C við fastan þrýsting. …`
+      (16), the same two temperatures in 18,
+      `… t₁=20 °C. Hún rís þar sem P₂=0,50 atm og t₂=−20 °C. …` (20) and
+      `… t₁=27 °C. … Hvert er nýja hitastigið í kelvinum?` (21).
+- [ ] **Which questions give °C: eight of 23.** Questions 1, 6, 9 and 10 on Stig 1, 16 and 18 on
+      Stig 2, 20 and 21 on Stig 3: those whose kelvin ended in a zero (300, 310, 400, 450 K), where
+      the figures cannot be counted, and those whose text spoke in °C already. Questions 17 and 19
+      ask for a temperature and keep their kelvin, with the °C in brackets. Say if more, fewer or
+      others should.
+- [ ] **`t` is °C and `T` kelvin.** The givens panel prints `t: 37 °C` and the simulator
+      `t = 37 °C`, as Gasblöndur og efnahvörf writes it, and neither prints the kelvin until the
+      question is answered. The conversion is K = °C + 273, the game's own rule on its menu; the
+      book adds 273,15.
+- [ ] **A third figure in the data where a two-figure answer would read badly.** Six answers are
+      rounded: 3,8 L (1), 0,21 mól (2), 3,7 atm (3), 4900 L (6), 35 L (10) and 8,6 L (20). In seven
+      the data states a third figure and the answer stands: `1,00 atm`, `5,00 L` and `0,200 mól`
+      (4), `2,00 atm` (5), `3,00 L` and `1,50 mól` (8), `0,700 atm` (12), `0,740 atm` and
+      `0,350 mól` (13), `8,00 L` and `8,80 L` (17, now 322 K for 322,3), `2,20 atm` and `2,50 atm`
+      (19, now 327 K for 327,3). Question 11 has `25,0 L` and `1,00 mól` where `2500 L` and
+      `100 mól` stood; the answer, 0,945 atm, is the same.
+- [ ] **`4900 L` and `150 mól`.** Question 6's answer has two figures and is printed `4900 L`, with
+      `4,9 × 10³ L` in the worked solution, since the field takes a plain number. Its 150 mól is the
+      one whole number with a trailing zero left in the data; the 1,0 atm beside it has two figures,
+      so the answer has two however 150 is read.
+- [ ] **A right answer with too many figures is still right, and nothing says so.** The grader takes
+      the calculator's number (3,816 or 3,82 for 3,8), as the ruling asked, and the figures are
+      taught in the worked solution only. Einingagreining's Stig 3 adds a note to such an answer;
+      say if Gaslögmál should.
+- [ ] **The third hint makes a right answer uncounted, and Keppnishamur offers two hints.** Every
+      question's third hint is the substitution with each number in its place, which leaves only
+      arithmetic (ruling of 2026-12-23), and the fourth states the answer. In Æfingahamur a right
+      answer after either is not counted and the verdict says which. Keppnishamur offered three
+      hints and now offers the two that reveal nothing, by the reasoning that took its fourth away
+      on 2026-10-23. Say if it should keep the third.
+- [ ] **The picture prints each value as the question states it.** The simulator's readouts had a
+      fixed count of decimals, so an answer of 3,7 atm stood beside `P = 3,70 atm` and a temperature
+      read `T = 310,00 K`. A given now prints by its label (`V = 2,0 L`) and the answer as the
+      worked solution prints it. The gauge's reading follows (`1,00 atm` where it said `1,0 atm`).
 
 **Jafnvægisfastinn (2026-12-22)**
 
