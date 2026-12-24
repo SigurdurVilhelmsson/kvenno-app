@@ -32,6 +32,13 @@ The Q vs K and numbers panels show in Æfingahamur once the answer is out, and a
 in Keppnishamur. Hints are free and never change the count, except the fourth, which states the
 answer (below). Points and streaks are Keppnishamur's only (mobile-pass decision 1 (b)).
 
+**How far K moves with temperature is Ítarefni** (Siggi's ruling, 2026-12-23). Which way heating
+or cooling shifts an equilibrium is taught and is what the game asks; the size of the change in K
+(van 't Hoff) goes beyond EFNA3JL05. So the numbers panel carries the shared mark beside its
+heading whenever it puts a number on that change, and on no other stress. A temperature change it
+has no number for (`kUnknown`) shows none and gets no mark. The panel is never counted, so the
+mark is all there is (`numbers-panel.test.tsx`).
+
 ## On the shared design since 2026-12-22
 
 The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in

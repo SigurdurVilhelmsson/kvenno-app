@@ -117,7 +117,7 @@ interface Props {
 }
 
 /**
- * Málmabekkurinn: the class lab Tilraun 3 as a bench. The group makes up
+ * Málmatilraunin: the class lab Tilraun 3 as a bench. The group makes up
  * 100 mL of a 0,1 M solution of the salt it was given, puts magnesium into
  * both salt solutions, and magnesium, zinc and copper into hydrochloric acid.
  * It writes down what it sees and explains it from the worksheet's row of

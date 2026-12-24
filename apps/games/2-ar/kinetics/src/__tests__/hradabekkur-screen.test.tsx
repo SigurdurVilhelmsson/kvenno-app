@@ -1,5 +1,5 @@
 /**
- * Hraðabekkurinn, played through the real buttons.
+ * Hraðatilraunin, played through the real buttons.
  *
  * The data tests hold the numbers. These hold the screen to the shared
  * standard, as the other benches' do, and to what this bench is for: a line's
@@ -119,7 +119,7 @@ function playTo(kind: BenchItem['type']) {
   if (before) predict(labelOf(before));
 }
 
-describe('Hraðabekkurinn on screen', () => {
+describe('Hraðatilraunin on screen', () => {
   it('opens on line 1 with the worksheet’s table given and nothing timed', () => {
     start();
 

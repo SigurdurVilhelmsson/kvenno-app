@@ -27,7 +27,7 @@ type Screen =
  * `levelNScore` in points and no `levelNCorrect`; those levels show as done
  * with no count, rather than reading old points as a number of right answers.
  *
- * Lausnabekkurinn is not a level: it keeps the best count of its run and is
+ * Lausnatilraunin is not a level: it keeps the best count of its run and is
  * never marked done, so the menu's way on does not wait for it.
  *
  * Kanna leysni, the page in front of Stig 2, counts nothing: it is done or not.

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress } from '../GameMenu';
@@ -81,6 +81,32 @@ describe('the mark for material beyond the course', () => {
     expect(chip?.className).not.toContain('green');
     expect(EXTRA_LABEL).toBe('Ítarefni');
   });
+
+  it('after a heading’s words it is read with a comma before it, and draws no more', () => {
+    const { container } = render(
+      <h2>
+        Mohr-títrun
+        <ExtraMark afterWords className="ml-2 align-middle" />
+      </h2>
+    );
+    const heading = container.querySelector('h2')!;
+    // Read aloud as two things, not as one run-together word.
+    expect(heading.textContent).toBe(`Mohr-títrun, ${EXTRA_LABEL}`);
+    // (The test library's name drops the space after the comma; a browser keeps it.)
+    expect(screen.getByRole('heading', { name: /^Mohr-títrun, ?Ítarefni$/ })).toBe(heading);
+    // The comma is for a screen reader alone, and the chip is the chip it was.
+    const comma = heading.querySelector('.sr-only');
+    expect(comma?.textContent).toBe(', ');
+    const chip = heading.querySelector('[data-extra-mark]');
+    expect(chip?.textContent).toBe(EXTRA_LABEL);
+    expect(chip?.className).toContain('ml-2');
+    cleanup();
+
+    // Standing alone, as on a menu card or at the start of a line, it has no comma.
+    const alone = render(<ExtraMark />);
+    expect(alone.container.textContent).toBe(EXTRA_LABEL);
+    expect(alone.container.querySelector('.sr-only')).toBeNull();
+  });
 });
 
 describe('MenuProgress', () => {
@@ -108,12 +134,12 @@ describe('MenuCard kinds beside the sections', () => {
     render(
       <>
         <MenuCard tone="aefing" eyebrow="Æfing" icon="✏️" title="Tegundir efnahvarfa" />
-        <MenuCard tone="tilraun" eyebrow="Tilraun" icon="⚗️" title="Mælibekkurinn" />
+        <MenuCard tone="tilraun" eyebrow="Tilraun" icon="⚗️" title="Mælitilraunin" />
         <MenuCard tone={1} icon="📈" title="Stig 1" />
       </>
     );
     const practice = screen.getByRole('button', { name: /Tegundir efnahvarfa/ });
-    const lab = screen.getByRole('button', { name: /Mælibekkurinn/ });
+    const lab = screen.getByRole('button', { name: /Mælitilraunin/ });
     expect(practice.textContent).toContain('Æfing');
     expect(lab.textContent).toContain('Tilraun');
     expect(practice.className).toContain('border-dashed');

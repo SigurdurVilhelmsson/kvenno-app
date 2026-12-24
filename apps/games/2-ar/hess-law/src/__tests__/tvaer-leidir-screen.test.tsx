@@ -2,7 +2,7 @@
  * Tvær leiðir, played through the real buttons.
  *
  * The data tests hold the numbers. These hold the screen to the shared
- * standard, as Varmabekkurinn's do, and to what this bench is for: hvarf 1
+ * standard, as Varmatilraunin's do, and to what this bench is for: hvarf 1
  * stands on the Mæliblað from the start, the value the law gives for hvarf 3 is
  * asked before hvarf 3 is measured, and nothing prints a number the student is
  * about to be asked for.
@@ -191,6 +191,40 @@ describe('Tvær leiðir on screen', () => {
     expect(verdict().textContent).toContain('Rétt!');
     expect(row('Mæliblað', 'Hvarf 2').textContent).toContain(grams(solutionMass(run2)));
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
+  it('asks again, with no try used, for an entry that is not a number', () => {
+    start();
+
+    measure();
+    type('Massi lausnar', 'abc');
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toContain('Ég gat ekki lesið töluna');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    // Typing takes the line away, and the first try is still to come.
+    type('Massi lausnar', grams(liquidMass(run2)));
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Athuga');
+    expect(verdict().textContent).toContain('Rangt');
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+  });
+
+  it('drops an Enter right after "Reyna aftur", which would spend the second try unchanged', () => {
+    start();
+
+    measure();
+    type('Massi lausnar', '1');
+    press('Athuga');
+    press('Reyna aftur');
+    // The second Enter of a double press lands in the field, which keeps the answer.
+    fireEvent.keyDown(screen.getByLabelText('Massi lausnar'), { key: 'Enter' });
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+
+    settle();
+    fireEvent.keyDown(screen.getByLabelText('Massi lausnar'), { key: 'Enter' });
+    expect(verdict().textContent).toContain('Rangt');
   });
 
   it('a second wrong try prints the worked answer and fills the Mæliblað', () => {

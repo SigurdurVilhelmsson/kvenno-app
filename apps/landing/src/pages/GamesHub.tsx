@@ -14,6 +14,12 @@ interface GameCard {
   description: string;
   /** Filename without .html extension */
   slug: string;
+  /**
+   * The year whose game this is, where a hub carries a card for another year's game. The card
+   * then opens that year's file and tells the game which year's list the student came from
+   * (`?ar=1`), so the game's way back leads there.
+   */
+  year?: YearKey;
 }
 
 /** One course of a year that is taught as two: its games under its own heading. */
@@ -62,6 +68,15 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             title: 'Nafnakerfið',
             description: 'Læra nöfn efnasambanda og nafnareglur',
             slug: 'nafnakerfid',
+          },
+          // The second-year game: EFNA2AT02 ends on rafeindaskipan, without the quantum
+          // numbers, so this card names the sections a first-year uses (Siggi, 2026-12-23).
+          // It is not a node of the Year 1 Námsleiðin line.
+          {
+            title: 'Rafeindabygging',
+            description: 'Rafeindaskipan frumefna og jóna: Stig 2, Stig 3 og Gildisrafeindir',
+            slug: 'rafeindabygging',
+            year: '2-ar',
           },
         ],
       },
@@ -203,6 +218,12 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
   },
 };
 
+/** Where a card leads: its own year's game, or another year's with the hub's year named. */
+function gameHref(hub: YearKey, game: GameCard): string {
+  if (!game.year || game.year === hub) return `/efnafraedi/${hub}/games/${game.slug}.html`;
+  return `/efnafraedi/${game.year}/games/${game.slug}.html?ar=${hub.charAt(0)}`;
+}
+
 function GamesGrid({
   year,
   games,
@@ -217,7 +238,7 @@ function GamesGrid({
       {games.map((game) => (
         <a
           key={game.slug}
-          href={`/efnafraedi/${year}/games/${game.slug}.html`}
+          href={gameHref(year, game)}
           className="bg-surface-raised border-2 border-kvenno-orange rounded-card p-5 md:p-8 no-underline text-warm-800 shadow-md flex flex-col transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-orange"
         >
           <Title className="font-heading text-kvenno-orange text-xl md:text-2xl font-bold mb-2 md:mb-4 wrap-break-word md:wrap-normal">

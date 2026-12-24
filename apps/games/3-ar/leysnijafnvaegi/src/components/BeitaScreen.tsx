@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  ExtraMark,
   FeedbackPanel,
   OptionList,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
   VerdictDetail,
+  type PracticeRun,
 } from '@shared/components';
 import { formatDecimal, revealSpan, useScreenTop } from '@shared/utils';
 
-import { Sci } from './Sci';
 import {
   FRACTIONAL_PROBLEMS,
   MIXING_PROBLEMS,
@@ -21,6 +22,7 @@ import {
 } from '../data/problems';
 import { saltBy } from '../data/salts';
 import { kspExpression } from '../engine/ksp';
+import { Sci } from './Sci';
 
 /**
  * Beita — will it precipitate, and which one first?
@@ -32,11 +34,14 @@ import { kspExpression } from '../engine/ksp';
  * removed the one part of the task students actually get wrong. Here the
  * diluted concentrations appear only once the answer is out.
  *
- * The second half is `hlutfelling`, and its point is the Mohr titration: the
- * salt with the *larger* Ksp precipitates first. A student who has learned
- * "lower Ksp comes down first" gets that one wrong, which is the intention —
- * the old game only ever posed it on pairs where the shortcut happened to
- * work.
+ * **`Hlutfelling` is Ítarefni** (Siggi's ruling, 2026-12-23: the order of
+ * precipitation with the Mohr titration goes beyond the course). So the phase
+ * counts its six mixing problems, `N af 6 rétt`, and the two orders follow the
+ * result, marked and never counted (`useRunWithExtras`). Their point is the Mohr
+ * titration: the salt with the *larger* Ksp precipitates first. A student who
+ * has learned "lower Ksp comes down first" gets that one wrong, which is the
+ * intention — the old game only ever posed it on pairs where the shortcut
+ * happened to work.
  *
  * The loop is the shared one (`docs/game-ux-standard.md`). A tap picks, and
  * `Athuga` checks. **An item with two possible answers has one try**: yes or
@@ -48,7 +53,7 @@ import { kspExpression } from '../engine/ksp';
  */
 
 interface Props {
-  /** Called with the count as the result screen opens. */
+  /** Called with the count of the mixing problems as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
@@ -56,10 +61,13 @@ interface Props {
 type Item =
   { kind: 'mixing'; problem: MixingProblem } | { kind: 'fractional'; problem: FractionalProblem };
 
-const ITEMS: Item[] = [
-  ...MIXING_PROBLEMS.map((problem) => ({ kind: 'mixing' as const, problem })),
-  ...FRACTIONAL_PROBLEMS.map((problem) => ({ kind: 'fractional' as const, problem })),
-];
+/** The problems the phase counts: will it precipitate? */
+const TAUGHT: Item[] = MIXING_PROBLEMS.map((problem) => ({ kind: 'mixing' as const, problem }));
+/** The Ítarefni problems, opened from the result and never counted: which comes down first? */
+const EXTRAS: Item[] = FRACTIONAL_PROBLEMS.map((problem) => ({
+  kind: 'fractional' as const,
+  problem,
+}));
 
 // Each answer is centred on the label itself. The shared option sets its own text to the
 // left, and a centring class handed to it through `optionClassName` loses to that one in
@@ -85,42 +93,53 @@ const orderMethod = (ion: string) =>
   `Reiknaðu fyrir hvert efni hvaða styrk af ${ion} þarf til að Q nái Ksp. Það efni sem þarf minnstan styrk fellur út fyrst.`;
 
 export function BeitaScreen({ onComplete, onBack }: Props) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
-  const total = ITEMS.length;
+  const parts = useRunWithExtras(TAUGHT.length, EXTRAS.length);
+  const { showResult, correctCount, total } = parts;
 
-  // The result opens at its top with its heading focused, and so does a new round.
-  useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
+  // The result opens at its top with its heading focused, and so do a new round and the
+  // Ítarefni problems.
+  useScreenTop(parts.screenKey, { anyWidth: true });
 
-  if (result !== null) {
+  // The count is the mixing problems' and is reported once they are done. The Ítarefni
+  // problems come back to the same result and change nothing.
+  const taughtDone = showResult || parts.inExtras;
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (taughtDone) report.current(correctCount, total);
+  }, [taughtDone, correctCount, total]);
+
+  if (showResult) {
     return (
       <ResultScreen
         title="Beita"
-        correct={result}
+        correct={correctCount}
         total={total}
         onMenu={onBack}
-        onAgain={() => {
-          setResult(null);
-          setRound((n) => n + 1);
-        }}
+        onAgain={parts.restart}
+        onExtras={parts.extraCount > 0 ? parts.openExtras : undefined}
       />
     );
   }
 
   return (
     <BeitaRun
-      key={round}
+      key={parts.screenKey}
+      run={parts.run}
+      items={parts.inExtras ? EXTRAS : TAUGHT}
       onBack={onBack}
-      onDone={(correct) => {
-        setResult(correct);
-        onComplete(correct, total);
-      }}
     />
   );
 }
 
-function BeitaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
-  const run = usePracticeRun(ITEMS.length);
+interface BeitaRunProps {
+  /** The run of the part being played: the counted problems, or the Ítarefni ones. */
+  run: PracticeRun;
+  items: Item[];
+  onBack: () => void;
+}
+
+function BeitaRun({ run, items, onBack }: BeitaRunProps) {
   // The answer to a mixing item: precipitates or not.
   const [guess, setGuess] = useState<boolean | null>(null);
   // The answer to an order: the formulas, in the order they were tapped.
@@ -138,7 +157,7 @@ function BeitaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
     revealSpan(checkRef.current, [prompt]);
   }, []);
 
-  const item = ITEMS[run.index];
+  const item = items[run.index];
   // Two possible answers: the other one is the right one, so there is one try.
   const oneTry = item.kind === 'mixing' || item.problem.candidates.length === 2;
   // The answer is out: right, printed after a second wrong try, or the one try used.
@@ -161,11 +180,8 @@ function BeitaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
     setRetries((n) => n + 1);
   };
 
+  // On the last item this ends the part: the result opens, or comes back.
   const next = () => {
-    if (run.isLast) {
-      onDone(run.correctCount);
-      return;
-    }
     run.next();
     setGuess(null);
     setRanking([]);
@@ -370,6 +386,11 @@ function MixingWorking({ problem }: { problem: MixingProblem }) {
 function FractionalPrompt({ problem }: { problem: FractionalProblem }) {
   return (
     <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
+      {/* The problem's kind, with the mark: it goes beyond the course. */}
+      <h2 className="mb-2 font-semibold text-warm-800 phone:mb-1">
+        Hlutfelling
+        <ExtraMark afterWords className="ml-2 align-middle" />
+      </h2>
       <p className="mb-3 text-warm-800 phone:mb-2">
         {problem.sharedIonName} er bætt hægt út í. Raðaðu efnunum eftir því hvað fellur út fyrst —
         smelltu í réttri röð.

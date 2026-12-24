@@ -136,7 +136,11 @@ describe('Leysnijafnvægi Nærmynd', () => {
       (screen.getByRole('button', { name: 'Fyrra skref' }) as HTMLButtonElement).disabled
     ).toBe(true);
     STEPS.forEach((step, i) => {
-      expect(screen.getByRole('heading', { name: `${i + 1}. ${step.title}` })).toBeTruthy();
+      // A scene beyond the course is named with the mark, read after a comma.
+      const name = step.extra
+        ? new RegExp(`^${i + 1}\\. ${step.title}, ?Ítarefni$`)
+        : `${i + 1}. ${step.title}`;
+      expect(screen.getByRole('heading', { name })).toBeTruthy();
       expect(document.querySelector('[aria-label*=" af "]')?.textContent).toBe(
         `${i + 1}/${STEPS.length}`
       );
@@ -171,7 +175,7 @@ describe('Leysnijafnvægi Nærmynd', () => {
 
   it('turns the Mohr flask red only once the chloride is nearly gone', () => {
     scenes();
-    fireEvent.click(screen.getByRole('button', { name: '4. Mohr-títrun' }));
+    fireEvent.click(screen.getByRole('button', { name: '4. Mohr-títrun, Ítarefni' }));
     const slider = screen.getByRole('slider');
     fireEvent.change(slider, { target: { value: '-6' } });
     expect(screen.getByText(/Hvítt silfurklóríð fellur út; ekkert rautt enn/)).toBeTruthy();
@@ -187,5 +191,17 @@ describe('Leysnijafnvægi Nærmynd', () => {
       'Mohr-títrun',
     ]);
     for (const s of STEPS) expect(s.equations.length).toBeGreaterThan(0);
+  });
+
+  it('marks the Mohr titration as Ítarefni, and no other scene', () => {
+    // Siggi's ruling, 2026-12-23: the order of precipitation with the Mohr titration goes
+    // beyond the course. Nærmynd counts nothing, so the scene only carries the mark.
+    expect(STEPS.filter((s) => s.extra).map((s) => s.title)).toEqual(['Mohr-títrun']);
+    scenes();
+    STEPS.forEach((step, i) => {
+      const mark = document.querySelector('h3 [data-extra-mark]');
+      expect(mark?.textContent ?? null, step.title).toBe(step.extra ? 'Ítarefni' : null);
+      if (i + 1 < STEPS.length) fireEvent.click(screen.getByRole('button', { name: 'Áfram' }));
+    });
   });
 });

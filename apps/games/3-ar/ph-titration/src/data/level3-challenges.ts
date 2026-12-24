@@ -62,6 +62,13 @@ export interface Level3Challenge {
   // Worked solution steps
   solutionStepsIs: string[];
   solutionSteps: string[];
+
+  /**
+   * Beyond the course (`Ítarefni`; Siggi's ruling, 2026-12-23: the two problems on
+   * fjölvirkar sýrur). Such a problem comes after the level's result, marked, and is
+   * never counted (`LEVEL3_EXTRAS`).
+   */
+  extra?: true;
 }
 
 export const LEVEL3_CHALLENGES: Level3Challenge[] = [
@@ -179,6 +186,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
   {
     id: 4,
     type: 'polyprotic',
+    extra: true,
     titleIs: 'Tvívirk sýra: H₂SO₃',
     title: 'Diprotic acid: H₂SO₃',
     descriptionIs:
@@ -215,6 +223,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
   {
     id: 5,
     type: 'polyprotic',
+    extra: true,
     titleIs: 'Þrívirk sýra: H₃PO₄',
     title: 'Triprotic acid: H₃PO₄',
     descriptionIs:
@@ -503,6 +512,12 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     ],
   },
 ];
+
+/** The problems Stig 3 counts, in the order it poses them: `N af 9 rétt`. */
+export const LEVEL3_TAUGHT: Level3Challenge[] = LEVEL3_CHALLENGES.filter((c) => !c.extra);
+
+/** The Ítarefni problems, opened from the level's result and never counted. */
+export const LEVEL3_EXTRAS: Level3Challenge[] = LEVEL3_CHALLENGES.filter((c) => c.extra);
 
 /**
  * Whether an answer is right: within `absoluteTolerance` where a problem sets

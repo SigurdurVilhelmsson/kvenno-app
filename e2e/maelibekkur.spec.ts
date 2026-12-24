@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Mælibekkurinn, the measuring bench in Einingagreining, in a real layout:
+ * Mælitilraunin, the measuring bench in Einingagreining, in a real layout:
  * jsdom measures neither text nor scroll. Found on the built page 2026-12-22.
  */
 
@@ -19,7 +19,7 @@ async function openBench(page: Page) {
   const card = page.locator('[data-level-card="maelibekkur"]');
   await card.scrollIntoViewIfNeeded();
   await card.click();
-  await expect(page.getByRole('heading', { name: 'Mælibekkurinn' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mælitilraunin' })).toBeVisible();
 }
 
 /** Through the first prediction, to reading the measuring cylinder. */
@@ -47,7 +47,7 @@ function titleBelowHeader(page: Page) {
 }
 
 for (const { name, width, height } of SIZES) {
-  test.describe(`Mælibekkurinn, ${name} ${width}×${height}`, () => {
+  test.describe(`Mælitilraunin, ${name} ${width}×${height}`, () => {
     test.use({ viewport: { width, height } });
 
     test('opens with its title clear of the header', async ({ page }) => {

@@ -42,6 +42,11 @@ export interface Step {
   /** Fixed pictures; the mixing and Mohr scenes compute theirs from their control. */
   picture?: Picture;
   body: ReactNode;
+  /**
+   * Beyond the course (`Ítarefni`; Siggi's ruling, 2026-12-23: the order of precipitation
+   * with the Mohr titration). The scene's heading carries the mark. Nothing here is counted.
+   */
+  extra?: true;
 }
 
 const sci = (v: number) => formatScientific(v, 2);
@@ -156,6 +161,7 @@ export const STEPS: Step[] = [
   {
     title: 'Mohr-títrun',
     kind: 'mohr',
+    extra: true,
     equations: ['Ag⁺ + Cl⁻ → AgCl(s), hvítt', '2Ag⁺ + CrO₄²⁻ → Ag₂CrO₄(s), múrsteinsrautt'],
     body: (
       <>

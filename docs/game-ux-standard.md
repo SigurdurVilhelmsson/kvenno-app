@@ -45,7 +45,9 @@ Top to bottom, always in this order:
      keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught);
    - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
 4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
-   (`MoreGamesLink`), to the year's list of games.
+   (`MoreGamesLink`), to the year's list of games. A game that another year's list carries too
+   (`2-ar/rafeindabygging`, opened from Year 1's list with `?ar=1`) leads back to the list the
+   student came from, from both links.
 5. The reset link.
 
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
@@ -54,9 +56,11 @@ cannot end wrong.
 A section that goes beyond the course the game is taught in stays in the game and carries the mark
 `Ítarefni`: `extra` on its `MenuCard` draws the shared `ExtraMark` chip beside the title, grey on
 white so that it is not read as a result. Where only some items of a section go beyond the course,
-each of them carries the same chip beside its heading and the card carries none. The word stands
-in one constant, `EXTRA_LABEL` (`packages/shared/components/GameMenu/ExtraMark.tsx`), and which
-sections are extras is Siggi's ruling, course by course.
+each of them carries the same chip beside its heading and the card carries none. Straight after
+a heading's or a line's words the chip takes `afterWords`, so that a screen reader says a comma
+between them (`Hlutfelling, Ítarefni`) and not the two as one word. The word stands in one
+constant, `EXTRA_LABEL` (`packages/shared/components/GameMenu/ExtraMark.tsx`), and which sections
+are extras is Siggi's ruling, course by course.
 
 A marked card counts as any other card. Marked items inside a counted section are not in its count
 (Siggi, 2026-12-23: "Each level counts its taught items only … The Ítarefni items follow, marked,
@@ -72,11 +76,23 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt`          |
 | Lífræn nafnagift     | eter, amín, amíð and cis and trans, after Stig 3's `N af 11 rétt` |
 
-Each of the four games has a test that holds the mark to those places and off every other card.
+| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                              |
+| ----------------- | ---------------------------------------------------------------------------- |
+| pH Títrun         | the two problems on fjölvirkar sýrur, after Stig 3's `N af 9 rétt`           |
+| Leysnijafnvægi    | the two orders of precipitation, after Beita's `N af 6 rétt`; Nærmynd's Mohr |
+| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel        |
+
+Each of the seven games has a test that holds the mark to those places and off every other.
 Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
 teaching of their own, so their two pages come after the result as well, each marked at its
 heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
 options, not in a reason, and not in the table under it.
+
+A view that is never counted takes the mark and nothing else: a Nærmynd scene beyond the course
+carries it at its heading and at its place in the row of scenes (Mohr-títrun in Leysnijafnvægi),
+and a panel carries it beside its heading while it shows what goes beyond the course (the numbers
+panel of Hliðrun jafnvægis after heating or cooling, where it puts a number on the change in K;
+which way the equilibrium shifts is taught and is not marked).
 
 ### 2. Section screen
 
@@ -134,11 +150,30 @@ is a `max-w-4xl` frame.
 A right answer on the second try counts. One given after the answer was printed does not (mobile-pass
 decision 1 (b)). `usePracticeRun` holds that rule so no game writes it again.
 
+**What a first verdict and a hint may give away** (Siggi, 2026-12-23, for every game: "A first
+verdict may show what is wrong with the student's own answer, never the answer itself. After a hint
+that leaves only arithmetic the item is not counted."). Hold a screen to two tests:
+
+1. _The first wrong verdict._ It may say what the student's own answer comes to or which rule it
+   breaks: the sum their coefficients give, the slip their number fits, how many ticks are wrong.
+   It never prints the answer, and never a value the answer is read straight off.
+2. _A hint._ One that names the method, the formula or the next step costs nothing and changes no
+   count. One that leaves only arithmetic (the item's own numbers set into the formula) or states
+   the answer counts as the answer shown: a right answer after it is still `Rétt!`, is not counted,
+   and the verdict says so in one of the three sentences under [The words](#the-words).
+   The button that opens such a hint says so first (Siggi, 2026-12-24): `HintButton` with
+   `costs="arithmetic"` reads `Sýna útreikninginn (svarið telst þá ekki með)` and with
+   `costs="answer"` `Sýna svarið (svarið telst þá ekki með)`, where an ordinary hint's reads
+   `Vísbending`. Once one such hint is open the item is already uncounted, so a later tier's button
+   may go back to `Vísbending`.
+
 `Athuga` comes back where `Reyna aftur` stood, so `PracticeActions` drops a press on it for 400 ms
 after `Reyna aftur`: the second tap of a double tap would otherwise check the unchanged answer again
 and spend the second try. A row built from `ActionButton` does the same with `useArmedSince`. So
 does Enter in a field that keeps its answer and gets focus back: `mark()` in `onRetry`, and
-`guard(check)` on the key.
+`guard(check)` on the key. A key held down repeats, and the repeats would check an item, go on and
+check the next: `LabField` and `ScientificInput` take the first press only, and a handler a game
+writes for Enter that leaves focus in the field returns on `event.repeat`.
 
 Where the control is a choice it is an `OptionList`: the option picked is marked in orange and can
 be changed until `Athuga`, `Reyna aftur` clears it, and no option is ever coloured right or wrong,
@@ -162,8 +197,17 @@ option: a wrong pick prints `Rétt svar: …` and the reason at once, and the ro
 (`run={{ ...run, canRetry: false }}`). Where a problem is worked in several steps that each have an
 answer (name the species, count the electrons, find the multipliers), every step is an item of the
 one run, so the bar counts steps and the result is `N af M rétt` over all of them; what the steps
-build (the balanced equation) comes under the last step's final verdict. A right answer given with
-a hint open that states it is said to be so in the verdict and is not counted (review queue C3).
+build (the balanced equation) comes under the last step's final verdict. A level whose steps are
+checked one by one counts its steps, however long that makes the run (Siggi, 2026-12-24: Stig 3 of
+Oxun og afoxun ends `N af 24 rétt`, Stig 2 of VSEPR-rúmfræði `N af 30 rétt`, Stig 3 of Takmarkandi
+hvarfefni `N af 15 rétt`).
+
+**A box for the student's own words** (Stig 3 of Einingagreining, Stig 2 of VSEPR-rúmfræði). Where
+a level asks for an explanation nothing can mark, the box is never required and never counted, and
+the line under it says so (`Þú mátt sleppa þessu. Enginn metur textann, …`). The action row is open
+with the box empty. After the verdict the screen shows something to hold the words against, whether
+the box was filled or not: the worked solution in Einingagreining, an explanation written for the
+molecule in VSEPR-rúmfræði (Siggi, 2026-12-24).
 
 The order on the page is always prompt, control, verdict, action row. A control with a view of its
 own (an equation and its atom table) is not put inside the prompt's card, so it has the full width
@@ -290,9 +334,24 @@ cell, with the ones never tried marked as such, and the act leaves the controls.
 the verdict would say at length then stands in the controls' column, so the verdict under the table
 stays on a 1366 by 768 screen.
 
+Every bench asks again, with no try used, for an entry it cannot read: an empty field or letters
+(Siggi, 2026-12-23). The function that marks the entry returns `ask` with the line to show, the
+bench draws it in an `EntryAlert` under the fields and leaves the run alone, and typing takes the
+line away. A number, however wrong, is marked and uses a try.
+
 A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
-`ordabok.md` use different words, the glossary's word is used and the difference goes to
-`docs/REVIEW-QUEUE.md`.
+`ordabok.md` use different words, the bench uses the glossary's word and names the worksheet's once
+(Siggi, 2026-12-23), and the difference goes to `docs/REVIEW-QUEUE.md`.
+
+**What a student reads calls it a `tilraun`, never a `bekkur`** (Siggi, 2026-12-24: in a school
+`bekkur` reads first as a class, and his worksheets call each lab a `Tilraun`). A lab screen named
+for what it measures ends in `-tilraunin`: `Mælitilraunin`, `Varmatilraunin`, `Hraðatilraunin`,
+`Málmatilraunin`, `Lausnatilraunin`. The word is feminine, so a sentence says `í tilrauninni` and
+`Tilraunin fylgir þínum hópi.` A screen with a name of its own keeps it (`Ál og kopar`,
+`Tvær leiðir`, `Mólvogin`). "Bench" stays the English word in this document and in the code
+(`LabBench`, `Varmabekkur.tsx`, `data-level-card="varmabekkur"`), which no student reads. Every lab
+card keeps the eyebrow `Tilraun`, also where its title ends in the same word, so the menu marks
+labs one way.
 
 **Nærmynd** (`docs/particle-view-template.md`). The bar says `Nærmynd` and its position is the
 scene. The numbered scene chips stay under the heading, in neutral grey. The row under the view is
@@ -355,6 +414,26 @@ No label carries an arrow except `← Til baka`. No label names the thing it act
 `Fyrra skref` is one exception, so that it cannot be taken for `← Til baka`. `Opna ítarefni` is the
 other: a result screen has no item on it to say what would open.
 
+A right answer that is not counted because of a hint says so in one of three sentences, word for
+word, beside whatever else the verdict says:
+
+- `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` The hint set the numbers into the
+  formula.
+- `Vísbendingin gaf svarið, svo svarið telst ekki með.` The hint stated the answer.
+- `Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.` The last of several tiers did.
+
+`ux-standard.test.ts` fails on any other sentence in a game that says a hint kept an answer from
+counting.
+
+The button that opens such a hint warns first, in one of two wordings the shared `HintButton`
+carries (`costs`):
+
+- `Sýna útreikninginn (svarið telst þá ekki með)` before a hint that leaves only arithmetic.
+- `Sýna svarið (svarið telst þá ekki með)` before a hint that states the answer.
+
+The guard lists the games that said one of the three sentences before this was ruled and do not
+warn yet (`WARNING_OWED`); a game leaves the list when its button takes `costs`.
+
 A control only one game has keeps that game's word (`Sleppa` past the law step in Gaslögmál, `Sýna
 lausn` under its answer field). It is grey, never orange, and the game's README says what it does
 to the count.
@@ -385,6 +464,10 @@ to the count.
 - [ ] A choice is an `OptionList`, picked first and committed with `Athuga`.
 - [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
       answer.
+- [ ] A hint that leaves only arithmetic, or states the answer, keeps the item from counting, and
+      the verdict says so in one of the three fixed sentences. Its button warns first
+      (`HintButton costs`).
+- [ ] A bench asks again, with no try used, for an entry that is not a number.
 - [ ] A view the student should think about first is behind a `PredictionStep`.
 - [ ] An experiment is a `LabBench` whose `Mæliblað` has the worksheet's columns.
 - [ ] On a 1366 by 768 laptop the view, the verdict and the action row are on screen together.
@@ -401,17 +484,17 @@ to the count.
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
 | `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
-| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnabekkurinn (class lab).          |
-| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
+| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælitilraunin.   |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
 | `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
 | `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
-| `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðabekkurinn (class lab). |
+| `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðatilraunin (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
-| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmabekkurinn (class lab). |
+| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmatilraunin (class lab). |
 | `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |

@@ -29,7 +29,7 @@ import {
 } from '../data/maelibekkur';
 
 /**
- * Mælibekkurinn's data: the class lab Tilraun 1 — Eðlismassi. Every answer is
+ * Mælitilraunin's data: the class lab Tilraun 1 — Eðlismassi. Every answer is
  * derived from the measurements, so these tests pin what the derivation gives
  * and hold the graders to the rule Sýrufastinn set for every graded problem:
  * each must reject 0, double, half and a non-number.
@@ -256,6 +256,58 @@ describe('every graded item rejects 0, double, half and a non-number', () => {
         expect(judgeConversion(conversion, typed).right, `${conversion.id} ${typed}`).toBe(false);
       }
     }
+  });
+});
+
+// Siggi, 2026-12-23: every bench asks again for an entry it cannot read.
+describe('an entry that is not a number is asked for again, with no try used', () => {
+  const NOT_NUMBERS = ['abc', ''];
+
+  it('the reading, before the eye is judged', () => {
+    for (const typed of NOT_NUMBERS) {
+      expect(judgeReading('sama', typed).ask, typed).toBe(true);
+      expect(judgeReading('ofan', typed).ask, typed).toBe(true);
+    }
+    // A number is marked, right or wrong, and so is the eye.
+    expect(judgeReading('sama', '70').ask ?? false).toBe(false);
+    expect(judgeReading('ofan', '62,5').ask ?? false).toBe(false);
+  });
+
+  it('both fields of every tool', () => {
+    for (const tool of TOOLS) {
+      const division = String(tool.division).replace('.', ',');
+      const uncertainty = String(uncertaintyOf(tool)).replace('.', ',');
+      for (const typed of NOT_NUMBERS) {
+        expect(judgeTool(tool, typed, uncertainty).ask, `${tool.id} bil "${typed}"`).toBe(true);
+        expect(judgeTool(tool, division, typed).ask, `${tool.id} óvissa "${typed}"`).toBe(true);
+      }
+      expect(judgeTool(tool, division, division).ask ?? false, tool.id).toBe(false);
+    }
+  });
+
+  it('any of the three fields of a sample, whatever the others hold', () => {
+    for (const sample of SAMPLES) {
+      const right = rightEntry(sample);
+      for (const key of ['mass', 'volume', 'density'] as const) {
+        for (const typed of NOT_NUMBERS) {
+          // Asked for again even beside a field that is wrong.
+          const entry = { ...right, mass: '1', [key]: typed };
+          expect(judgeSample(sample, entry).ask, `${sample.id} ${key} "${typed}"`).toBe(true);
+        }
+      }
+      expect(judgeSample(sample, { ...right, density: '99' }).ask ?? false).toBe(false);
+    }
+  });
+
+  it('the error and both conversions', () => {
+    for (const typed of NOT_NUMBERS) {
+      expect(judgeError(ERROR_SAMPLE, typed).ask, typed).toBe(true);
+      for (const conversion of CONVERSIONS) {
+        expect(judgeConversion(conversion, typed).ask, `${conversion.id} "${typed}"`).toBe(true);
+      }
+    }
+    expect(judgeError(ERROR_SAMPLE, '50').ask ?? false).toBe(false);
+    expect(judgeConversion(CONVERSIONS[0], '5').ask ?? false).toBe(false);
   });
 });
 

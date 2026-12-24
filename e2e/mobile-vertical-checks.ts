@@ -396,15 +396,22 @@ async function checkTogether(page: Page, loop: LoopCheck, where: string): Promis
       expect(await l.count(), `together: ${describeSpec(group[i])} not found — ${where}`).toBe(1);
     }
     const handles = await Promise.all(locs.map((l) => l.elementHandle()));
-    await page.evaluate((els) => {
-      const inFlow = els.filter(
-        (el): el is NonNullable<typeof el> =>
-          !!el && !el.closest('[data-pinned-top],[data-pinned-bottom]')
-      );
-      if (!inFlow.length) return;
-      const top = Math.min(...inFlow.map((el) => el.getBoundingClientRect().top));
-      window.scrollBy({ top: top - window.__vs.usableArea().top - 8, behavior: 'instant' });
-    }, handles);
+    const place = () =>
+      page.evaluate((els) => {
+        const inFlow = els.filter(
+          (el): el is NonNullable<typeof el> =>
+            !!el && !el.closest('[data-pinned-top],[data-pinned-bottom]')
+        );
+        if (!inFlow.length) return;
+        const top = Math.min(...inFlow.map((el) => el.getBoundingClientRect().top));
+        window.scrollBy({ top: top - window.__vs.usableArea().top - 8, behavior: 'instant' });
+      }, handles);
+    await place();
+    await frames(page);
+    // A pinned strip that was still in the flow sticks on the way down and covers what
+    // was just put at the top of the screen. Place the group once more, measured with
+    // the strip stuck; where nothing stuck, this second scroll is by nothing.
+    await place();
     await frames(page);
     const missing: string[] = [];
     for (const [i, l] of locs.entries())

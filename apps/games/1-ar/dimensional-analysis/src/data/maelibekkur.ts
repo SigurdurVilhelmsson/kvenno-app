@@ -1,5 +1,5 @@
 /**
- * Mælibekkurinn: the measuring bench for the class lab "Tilraun 1 — Eðlismassi"
+ * Mælitilraunin: the measuring bench for the class lab "Tilraun 1 — Eðlismassi"
  * (EFNA2MH03, January). The tools, the four substances, the two tables and
  * their column names are the worksheet's own, so the screen and the paper the
  * class fills in say the same thing (`docs/game-ux-standard.md`, lab bench).
@@ -270,22 +270,28 @@ export interface Verdict {
   right: boolean;
   /** Said after a first wrong try: what to look at, never the answer. */
   hint: string;
+  /**
+   * The entry is not a number, so it cannot be marked at all. The bench asks
+   * for it again with `hint` under the fields, and no try is used.
+   */
+  ask?: boolean;
 }
 
 const RIGHT: Verdict = { right: true, hint: '' };
 const wrong = (hint: string): Verdict => ({ right: false, hint });
+const ask = (hint: string): Verdict => ({ right: false, hint, ask: true });
 const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,5.';
 
 /** The reading counts only with the eye level, and within the tool's uncertainty. */
 export function judgeReading(eye: Eye, typed: string): Verdict {
   const tool = toolById('staerra');
+  const value = parseStudentNumber(typed);
+  if (!Number.isFinite(value)) return ask(UNREADABLE);
   if (eye !== 'sama') {
     return wrong(
       'Augað er ekki í sömu hæð og vatnsyfirborðið, svo að aflesturinn skekkist. Færðu augað fyrst.'
     );
   }
-  const value = parseStudentNumber(typed);
-  if (!Number.isFinite(value)) return wrong(UNREADABLE);
   if (Math.abs(value - READING_LEVEL) <= uncertaintyOf(tool) + 1e-9) return RIGHT;
   // Not the size of a division: that is asked for further on.
   return wrong(
@@ -294,7 +300,9 @@ export function judgeReading(eye: Eye, typed: string): Verdict {
 }
 
 export function judgeTool(tool: Tool, division: string, uncertainty: string): Verdict {
-  if (!Number.isFinite(parseStudentNumber(division))) return wrong(UNREADABLE);
+  if (![division, uncertainty].every((typed) => Number.isFinite(parseStudentNumber(typed)))) {
+    return ask(UNREADABLE);
+  }
   if (!sameNumber(division, tool.division)) {
     return wrong(
       tool.id === 'vog'
@@ -320,7 +328,19 @@ export function judgeSample(sample: Sample, entry: SampleEntry): Verdict {
   const massGrade = gradeWritten(entry.mass, num(sample.total) - num(sample.container), {
     decimals: countDecimalPlaces(mass.replace(',', '.')),
   });
-  if (massGrade === 'unreadable') return wrong(UNREADABLE);
+  const exactVolume =
+    sample.volume.kind === 'direct'
+      ? num(sample.volume.reading)
+      : num(sample.volume.after) - num(sample.volume.before);
+  const volumeGrade = gradeWritten(entry.volume, exactVolume, {
+    decimals: countDecimalPlaces(volume.replace(',', '.')),
+  });
+  const densityGrade = gradeWritten(entry.density, num(mass) / num(volume), {
+    figures: sigFigsAfterMultiply([mass, volume]),
+  });
+  // A field that is not a number is asked for again before any other is marked.
+  if ([massGrade, volumeGrade, densityGrade].includes('unreadable')) return ask(UNREADABLE);
+
   if (massGrade === 'value') {
     return wrong('Massi efnis er massi efnis og íláts að frádregnum massa ílátsins.');
   }
@@ -330,14 +350,6 @@ export function judgeSample(sample: Sample, entry: SampleEntry): Verdict {
     );
   }
 
-  const exactVolume =
-    sample.volume.kind === 'direct'
-      ? num(sample.volume.reading)
-      : num(sample.volume.after) - num(sample.volume.before);
-  const volumeGrade = gradeWritten(entry.volume, exactVolume, {
-    decimals: countDecimalPlaces(volume.replace(',', '.')),
-  });
-  if (volumeGrade === 'unreadable') return wrong(UNREADABLE);
   if (volumeGrade === 'value') {
     return wrong(
       sample.volume.kind === 'direct'
@@ -351,10 +363,6 @@ export function judgeSample(sample: Sample, entry: SampleEntry): Verdict {
     );
   }
 
-  const densityGrade = gradeWritten(entry.density, num(mass) / num(volume), {
-    figures: sigFigsAfterMultiply([mass, volume]),
-  });
-  if (densityGrade === 'unreadable') return wrong(UNREADABLE);
   if (densityGrade === 'value') {
     return wrong('Massi og rúmmál eru rétt. Eðlismassi = massi / rúmmál.');
   }
@@ -369,7 +377,7 @@ export function judgeSample(sample: Sample, entry: SampleEntry): Verdict {
 /** Skekkja, either sign, within a tenth of its size: `−0,74`, `0,7` and `-0,7` all pass. */
 export function judgeError(sample: Sample, typed: string): Verdict {
   const value = parseStudentNumber(typed);
-  if (!Number.isFinite(value)) return wrong(UNREADABLE);
+  if (!Number.isFinite(value)) return ask(UNREADABLE);
   const target = Math.abs(errorOf(sample));
   if (Math.abs(Math.abs(value) - target) <= 0.1 * target) return RIGHT;
   return wrong(
@@ -416,7 +424,7 @@ export const CONVERSIONS: Conversion[] = [
 export function judgeConversion(conversion: Conversion, typed: string): Verdict {
   const value = parseStudentNumber(typed);
   if (!Number.isFinite(value)) {
-    return wrong('Ég gat ekki lesið töluna. Skrifaðu hana án veldis, til dæmis 1500.');
+    return ask('Ég gat ekki lesið töluna. Skrifaðu hana án veldis, til dæmis 1500.');
   }
   const near = (candidate: number) =>
     Math.abs(candidate - conversion.answer) <= 0.01 * conversion.answer;

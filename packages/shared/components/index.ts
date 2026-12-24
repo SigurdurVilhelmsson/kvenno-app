@@ -111,10 +111,6 @@ export type {
 // to avoid pulling @react-three into every app's bundle.
 // import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
 
-// LanguageSwitcher - language selection UI
-export { LanguageSwitcher } from './LanguageSwitcher';
-export type { LanguageSwitcherProps } from './LanguageSwitcher';
-
 // AnimatedCounter - animated score displays, popups, and streak indicators
 export { AnimatedCounter, ScorePopup, StreakCounter, useScorePopups } from './AnimatedCounter';
 export type {

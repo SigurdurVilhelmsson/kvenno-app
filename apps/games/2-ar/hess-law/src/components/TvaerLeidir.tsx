@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 
 import {
   BalanceView,
+  EntryAlert,
   FeedbackPanel,
   LabAction,
   LabBench,
@@ -18,13 +19,12 @@ import {
   focusTarget,
   formatDecimal,
   revealSpan,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
 } from '@shared/utils';
 
-import { EquationList, RouteDiagram, WarmingBars, type RouteValues } from './TvaerLeidirViews';
-import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
 import {
   ACID,
   ACID_AMOUNT,
@@ -59,6 +59,8 @@ import {
   type RunId,
 } from '../data/tvaer-leidir';
 import { C_GLASS, C_WATER, degrees, grams, joules, type Verdict } from '../data/varmabekkur';
+import { EquationList, RouteDiagram, WarmingBars, type RouteValues } from './TvaerLeidirViews';
+import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
 
 export const TVAER_LEIDIR_TITLE = 'Tvær leiðir';
 
@@ -98,7 +100,7 @@ const STATIONS: Record<RunId, Station> = {
       { label: 'Mæla hitastig lausnarinnar', gives: 'start' },
     ],
     task: 'Hvarf 2: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar saltsýran er komin út í.',
-    note: `Hvarf 1 var mælt á Varmabekknum. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
+    note: `Hvarf 1 var mælt í Varmatilrauninni. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
     liquidCaption: 'Bikarglas með NaOH-lausn',
     addedCaption: 'Saltsýra',
     addedOnPan: 'water',
@@ -167,9 +169,9 @@ interface Props {
 }
 
 /**
- * "Tvær leiðir": lögmál Hess at the bench. The NaOH of Varmabekkurinn is taken
+ * "Tvær leiðir": lögmál Hess at the bench. The NaOH of Varmatilraunin is taken
  * to the same salt solution by two routes: dissolved and then neutralised
- * (hvarf 1, measured on Varmabekkurinn, and hvarf 2), or put straight into the
+ * (hvarf 1, measured in Varmatilraunin, and hvarf 2), or put straight into the
  * acid (hvarf 3). The student measures hvarf 2, says from the law what hvarf 3
  * must give, measures it, and compares.
  *
@@ -192,13 +194,18 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [measured, setMeasured] = useState(0);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  // An entry that is not a number is asked for again here, and no try is used.
+  const [asking, setAsking] = useState<string | null>(null);
   const field = (key: string) => fields[key] ?? '';
-  const setField = (key: string) => (value: string) =>
+  const setField = (key: string) => (value: string) => {
     setFields((current) => ({ ...current, [key]: value }));
+    setAsking(null);
+  };
   const clearItem = () => {
     setFields({});
     setMeasured(0);
     setVerdict(null);
+    setAsking(null);
   };
 
   const step = index + 1 + PREDICTIONS.filter((p) => predicted[p.id] && p.before <= index).length;
@@ -238,6 +245,12 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
     focusTarget(controlRef.current);
   }, [measuredAll]);
 
+  // The line that asks again must not push Athuga under the screen.
+  useLayoutEffect(() => {
+    if (asking === null) return;
+    revealSpan(checkRef.current, [promptRef.current, controlRef.current]);
+  }, [asking]);
+
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
@@ -271,13 +284,22 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
             ? filled('summa')
             : filled('munur');
 
-  const check = () => {
+  // Typed answers stay for the second try, so an Enter within 400 ms of
+  // "Reyna aftur" is dropped here: it would spend that try on the same answer.
+  const afterRetry = useArmedSince();
+  const check = afterRetry.guard(() => {
     if (answered || !canCheck) return;
     const result = judge();
+    if (result.ask) {
+      setAsking(result.hint);
+      return;
+    }
+    setAsking(null);
     setVerdict(result);
     run.check(result.right);
-  };
+  });
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -480,6 +502,11 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
   const controls = (children: ReactNode) => (
     <div ref={controlRef} tabIndex={-1} className="space-y-3 outline-none phone:space-y-2">
       {children}
+      {asking !== null && !answered && (
+        <div className="[&>div]:mb-0" data-entry-alert>
+          <EntryAlert reason="olaesilegt" empty={asking} unreadable={asking} />
+        </div>
+      )}
     </div>
   );
 

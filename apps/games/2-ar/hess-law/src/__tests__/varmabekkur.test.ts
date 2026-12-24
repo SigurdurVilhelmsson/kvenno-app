@@ -34,10 +34,11 @@ import {
   warms,
   waterMass,
   type Salt,
+  type Verdict,
 } from '../data/varmabekkur';
 
 /**
- * Varmabekkurinn's readings and its grading. The readings are written once and
+ * Varmatilraunin's readings and its grading. The readings are written once and
  * everything else is worked out from them, so what is checked here is that the
  * bench is a lab a student can do: one extreme to find, arithmetic that can be
  * redone from the numbers on screen, and a grader that takes a sensibly rounded
@@ -151,7 +152,7 @@ interface Field {
   /** The bench's own value. */
   value: (salt: Salt) => number;
   /** Judge the item with this field typed as given and the others right. */
-  judge: (salt: Salt, typed: string) => { right: boolean; hint: string };
+  judge: (salt: Salt, typed: string) => Verdict;
 }
 
 const masses = (salt: Salt, over: Partial<Record<'water' | 'solution', string>>) =>
@@ -196,6 +197,17 @@ describe.each(SALTS)('$formula: every graded field', (salt) => {
       const verdict = field.judge(salt, typed);
       expect(verdict.right, `${field.name} = "${typed}"`).toBe(false);
       expect(verdict.hint, `${field.name} = "${typed}"`).not.toBe('');
+    }
+  });
+
+  // Siggi, 2026-12-23: every bench asks again for an entry it cannot read.
+  it.each(FIELDS)('$name asks again for an entry that is not a number', (field) => {
+    for (const typed of ['abc', '']) {
+      expect(field.judge(salt, typed).ask, `${field.name} = "${typed}"`).toBe(true);
+    }
+    // A number, however wrong, is marked: it uses a try.
+    for (const typed of ['0', text(field.value(salt) * 2)]) {
+      expect(field.judge(salt, typed).ask ?? false, `${field.name} = "${typed}"`).toBe(false);
     }
   });
 

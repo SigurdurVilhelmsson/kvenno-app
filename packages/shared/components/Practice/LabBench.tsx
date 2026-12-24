@@ -168,7 +168,8 @@ export function LabField({
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             event.preventDefault();
-            onEnter();
+            // A key held down repeats: it would check, then go on, then check the next item.
+            if (!event.repeat) onEnter();
           }
         }}
         className="w-28 shrink-0 rounded-lg border-2 border-warm-300 bg-white px-3 py-2 text-base text-warm-900 focus:border-kvenno-orange focus:outline-none disabled:bg-warm-100 disabled:text-warm-700"

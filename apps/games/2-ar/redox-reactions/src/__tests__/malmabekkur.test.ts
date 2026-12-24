@@ -41,7 +41,7 @@ import {
 } from '../engine/malmabekkur';
 
 /**
- * Málmabekkurinn's chemistry and its questions. The numbers the tests expect
+ * Málmatilraunin's chemistry and its questions. The numbers the tests expect
  * were worked out apart from the game, from the shared atomic masses and the
  * book's electrode potentials (2026-12-23).
  */

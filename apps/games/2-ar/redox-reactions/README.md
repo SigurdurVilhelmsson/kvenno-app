@@ -11,7 +11,7 @@ half-reactions are scaffolded one step at a time.
 The game follows `docs/game-ux-standard.md` since 2026-12-22: a menu of cards, section screens that
 open with a `SectionBar`, and the shared result screen. Three levels, none gated (Siggi's ruling,
 2026-08-29), a Nærmynd card above them, the practice Kerspenna below and the class lab
-Málmabekkurinn last. The menu names the levels from each level file's `LEVELn_TITLE`.
+Málmatilraunin last. The menu names the levels from each level file's `LEVELn_TITLE`.
 
 **Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are
 removed from the nine games that had them). `LanguageSwitcher`, `useGameI18n` and `src/i18n.ts`
@@ -29,7 +29,7 @@ holds the menu and Stig 1 to Icelandic with each value in it. The game is in `ST
 | `Stig 2: Greina redox-hvörf`  | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
 | `Stig 3: Stilla redox-jöfnur` | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
 | `Kerspenna` (`Æfing`)         | A teaching page with its Kanna, then ten items on cell potentials, ΔG° and half-reactions in acid     |
-| `Málmabekkurinn` (`Tilraun`)  | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
+| `Málmatilraunin` (`Tilraun`)  | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
 
 Every practice runs on `usePracticeRun` and `PracticeActions`, ends on `ResultScreen`, and records
 its best count as the result opens. What a verdict says under `Rangt` is worked out from the answer
@@ -232,7 +232,7 @@ that is not a number is asked for again and uses no try. `Skýring` leads back t
   shared table, and each half-reaction distractor fails it for the reason its feedback gives.
 - F is 96 485 C/mól, the book's `Faraday-fastinn` (m68824).
 
-## Málmabekkurinn (2026-12-23)
+## Málmatilraunin (2026-12-23)
 
 The `Tilraun` card, last on the menu, is the class lab _Tilraun 3: Oxunar-afoxunarhvörf og
 spennuröð málma_ (EFNA2EH05, March) as a bench (`components/Malmabekkur.tsx`, on the shared

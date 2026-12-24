@@ -130,7 +130,7 @@ Game-specific shared components (gamification chrome stripped from all Y2/Y3 gam
 
 Design primitives also exported from the barrel, undocumented above: `Card`, `Button`, `Container`,
 `Badge`, `PageBackground`, `SkipLink`, `BottomNav`, `ErrorBoundary`, `Presence`/`FadePresence`
-(from `./Transition`), `ResponsiveContainer`, `MoleculeViewer` (2D), `LanguageSwitcher`.
+(from `./Transition`), `ResponsiveContainer`, `MoleculeViewer` (2D).
 `MoleculeViewer3D` is imported from `@shared/components/MoleculeViewer3D`, deliberately not the barrel.
 
 **Phone primitives (vertical-scroll pass, Sept 2026)** — all phone-only by construction, so a
@@ -416,8 +416,22 @@ version by hand, `.github/dependabot.yml` ignores it, and
 
 Remaining deferred (all need a decision, not code):
 
-- **`useGameI18n` `t()` — 7 of 20 games are switcher-only.** Those 20 all import the hook and render `LanguageSwitcher`; `1-ar/einingakedjan` (Aug 2026) is the one game that does neither, deliberately — it ships hardcoded Icelandic so it does not add a 21st case to this undecided question. The rest of this entry is unchanged and counts only the original 20: seven have zero `t()` calls of any form and serve hardcoded Icelandic — three Y3 (`gas-law-challenge`, `buffer-recipe-creator`, `thermodynamics-predictor`) and four Y2 (`kinetics`, `lewis-structures`, `organic-nomenclature`, `intermolecular-forces`). Two more are zero in all but name: `ph-titration` and `rafeindabygging` have exactly one call each (`ph-titration`'s is a template literal with a hardcoded Icelandic fallback, `src/components/Level3.tsx:104`, which a `t('` grep misses). `equilibrium-shifter` is partial at 7, so this is not "all of Y3". Per-game counts: `docs/i18n-coverage.md` — the authority; every old-repo game carries the same dead wiring. Conflicts with this file's "Icelandic UI only." **The counts above are history: those seven and `ph-titration` had their switcher and `i18n.ts` removed on 2026-09-19** (`STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`), so none of them renders one now. **Ruled 2026-10-02 (decisions item 4): the three title-only games (`takmarkandi`, `vsepr-geometry`, `rafeindabygging`) were stripped too, leaving nine games with a switcher, and their Polish keeps its diacritics (`no-flattened-polish.test.ts`).** Whether to finish wiring the nine is still open.
-- **Hess Polish i18n block** — teacher sign-off. Same decision as above.
+- **The language switcher — SETTLED 2026-12-24, Siggi's ruling: "Remove it: Icelandic only".**
+  Every game is in Icelandic only. The switcher and the English and Polish text went from the last
+  nine games (PRs 280, 284 and 285), and the shared parts with them once nothing imported them:
+  `LanguageSwitcher`, the hooks `useGameI18n` and `useI18n`, and `is.json`, `en.json` and `pl.json`
+  beside `ordabok.md`, which no build copied and no address served. Write a game's Icelandic where
+  it is shown. `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts` holds every game,
+  read from disk, to it (its `STRIPPED` is now all of them): no switcher, no translation hook, no
+  `src/i18n.ts`, a page that declares `lang="is"`, and nothing that reads the saved choice. **A
+  browser may still hold `kvenno-language` set to `en` or `pl`; nothing reads it**, and each of the
+  nine games has an `icelandic-only.test.tsx` that plays it with each value saved.
+  `game-titles-agree.test.ts` fails on a `gameTitle` passed as anything but a string. This closes
+  the Hess Polish sign-off too. History: all 20 games with translation wiring rendered a switcher
+  until 2026-09-19, when the eight that routed nothing through `t()` were stripped, and the three
+  title-only games followed on 2026-10-02 (decisions item 4); `docs/i18n-coverage.md` has the
+  counts as they stood. Notes below that speak of a game's `t()`, its `pl` block or its switcher
+  are from before.
 - **Kinetics/Redox problem order shuffle** — deliberately skipped (exam-style stability). **Do not generalise this to other games:** several ship an unshuffled array where the answer is positionally predictable, which is a different problem. See `docs/README.md`.
 - **Level 4, and whether levels are gated — SETTLED 2026-08-29, Siggi's ruling: levels are not gated, and there is no Level 4.** The dead gating vocabulary was stripped the same day: 93 strings across 16 files — 84 `locked:` in 14 game `i18n.ts` files (2 levels × 3 languages each), 6 `completeLevel1First`/`completeLevel2First` in `1-ar/nafnakerfid`, and 3 `common.locked` in `packages/shared/hooks/useGameI18n.ts`, which no prior note mentioned. Zero consumers before removal, verified. **The earlier note said the keys sat under `menu.levels.*.locked`; they were at top-level `levels.*.locked`** — grep `locked:` rather than a path if this ever recurs. Level-4 material from the old repo becomes **Apply-phase** content, not a fourth level. **Not covered by this ruling and deliberately left:** `3-ar/equilibrium-shifter/src/App.tsx:419-421` gates _Keppnishamur_, a timed and scored challenge mode, behind 5 completed problems. That is a mode gate, not a level gate, and it is live rather than dead. **Ruled separately: it stays (2026-09-19), and counts right Lærdómshamur answers (2026-10-23, decision 101 (a)).** **The practice mode is `Æfingahamur` since 2026-12-23** (Siggi: one name for it in every Year 3 game, `docs/REVIEW-QUEUE.md` C27); notes that say `Lærdómshamur` are from before.
 
@@ -454,6 +468,14 @@ holds the line to the hub's card order; the Y3 one maps the three nodes whose la
 card's title. Notes below that place a game "between" two others in a chain describe the book's
 order at the time they were written.
 
+**One game stands on two years' lists (2026-12-24).** EFNA2AT02 ends on rafeindaskipan, so the
+Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
+2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
+game then sends both `Fleiri leikir` links to the Year 1 list and names on its menu the sections
+that course uses (`year-1-visit.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
+`games-link-to-hub.test.ts` and Year 1's `chain-string.test.ts` read `year:` off the card, and
+`apps/landing/src/__tests__/games-hub.test.tsx` holds where each card leads.
+
 ## Development Guidelines
 
 ### One interface for every game and lab: `docs/game-ux-standard.md`
@@ -476,9 +498,18 @@ shared parts in `packages/shared/components/Practice/` build them:
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
   Stig 3 of `2-ar/redox-reactions` is taught and carries none.
+  For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in Stig 3 of
+  `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in Beita of
+  `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in
+  `3-ar/equilibrium-shifter` the numbers panel where it puts a number on how far K moves with
+  temperature. After a heading's words the chip takes `afterWords`, which reads a comma before it.
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and
   `Næsta`, a right second try counts, a second wrong try prints the answer. Never write an
   `Athuga`, `Næsta` or `Reyna aftur` button by hand.
+- **Hints and first verdicts, one rule in every game** (Siggi, 2026-12-23): a first wrong verdict
+  may say what is wrong with the student's own answer and never gives the answer; a hint that
+  leaves only arithmetic, or states the answer, keeps a right answer from counting, and the verdict
+  says so in one of three fixed sentences the standard lists (`ux-standard.test.ts` holds them).
 - `OptionList`: the options of a choice (`multiple` for every one that applies). The pick is
   orange, nothing is coloured right or wrong, and `choiceReason` words the reason under the verdict.
   Short answers in columns take `centered` and `large`; a class for alignment, size or weight in
@@ -486,11 +517,17 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
+  **A student reads `tilraun`, never `bekkur`** (Siggi, 2026-12-24): a lab screen named for what it
+  measures ends in `-tilraunin` (`Varmatilraunin`), a sentence says `í tilrauninni`, and "bench"
+  stays the word in English prose and in code names (`LabBench`, `Varmabekkur.tsx`).
   `LabField` is a field row and `BalanceView` the one balance every bench weighs on
   (`Practice/LabTools.tsx`); a tool a second bench needs moves there, as `FlaskView`, the
   mæliflaska, did. `BalanceView` takes a `load`, a drawing of the game's own for the pan (screws,
   a heap of carbon). `LabRecord` takes `dense` for a table of four or more number columns: closer
-  on a phone, a laptop unchanged.
+  on a phone, a laptop unchanged. **Every bench asks again, with no try used, for an entry that is
+  not a number** (Siggi, 2026-12-23): the function that marks the entry returns `ask`, and the
+  bench shows the line in an `EntryAlert` under the fields. `LabField` and `ScientificInput` act
+  once on an Enter key held down.
 - **The school's lab salts are hydrates** (Siggi, 2026-12-23): a bench weighs `CuCl₂·2H₂O`,
   `BaCl₂·2H₂O` or `Fe(NO₃)₃·9H₂O` and says the jar's salt carries crystal water, while the
   solution and the equation keep the worksheet's formula. A molar mass or a mass worked out
@@ -501,8 +538,8 @@ screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` hold
 `ALIGNED` list to the standard, and all 26 games are in it since 2026-12-23, when
 `1-ar/takmarkandi`'s three levels joined its bench. A new game joins the list as it is built; one
 screen of a game not yet in it would join `ALIGNED_FILES`, which is empty. A new screen in a game
-in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmabekkurinn and Tvær
-leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðabekkurinn,
+in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmatilraunin and Tvær
+leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðatilraunin,
 the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
 limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
 where the student marks and numbers the longest chain, and the six practices from the class's
@@ -521,10 +558,10 @@ the six year-3 games that have one); Kanna in `1-ar/molmassi`, four predictions 
 counting by weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab
 action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
 energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule;
-Málmabekkurinn in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
+Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
-by pouring; and Lausnabekkurinn in `1-ar/lausnir`, the class's lab on making up and diluting a
+by pouring; and Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a
 solution, worksheet A or B. The standard's table _Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
@@ -1714,7 +1751,7 @@ percent yield as one continuous calculation in grams. What matters platform-wide
   `elements-agree.test.ts` named a file that has never existed, now corrected.
 - **`packages/shared/utils/formula.ts` parses a formula and weighs it, and refuses rather than
   guesses.** An unknown symbol, a stray character and a zero subscript all throw. **Brackets are
-  read since 2026-12-23** (`Fe(NO₃)₃`, for Lausnabekkurinn in `1-ar/lausnir`): the number after a
+  read since 2026-12-23** (`Fe(NO₃)₃`, for Lausnatilraunin in `1-ar/lausnir`): the number after a
   closing bracket multiplies what is inside. A bracket that does not pair still throws. **The dot
   of a hydrate is read since the same day** (`CuCl₂·2H₂O`; `formulaParts` gives the salt and its
   water apart): the number after the dot is written on the line and counts the whole part.
@@ -1842,8 +1879,9 @@ The current work order for these lives in `docs/plans/2026-08-16-games-roadmap.m
 **Applied 2026-08-26 (roadmap Phase 2) and now enforced by a test.** All eight terms below are
 corrected in the shipped source, and `packages/shared/i18n/__tests__/governed-terms.test.ts` fails
 if a banned form reappears anywhere under `apps/games`, `apps/landing/src`, `apps/islenskubraut/src`
-or `packages/shared/components` — including inside a dead `i18n.ts` block no game currently renders,
-since a wrong term parked there ships the moment someone wires it up.
+or `packages/shared/components` — including in text no screen currently renders, since a wrong term
+parked there ships the moment someone wires it up. (The games' own translation blocks, where most
+such text lived, went on 2026-12-24.)
 
 **It scans `.html` as well as `.tsx?`, since 2026-09-19.** The tsx-only scan had never read a game's
 `index.html`, which holds the browser-tab `<title>` — so `3-ar/buffer-recipe-creator` shipped

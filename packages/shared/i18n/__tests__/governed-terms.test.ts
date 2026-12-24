@@ -17,11 +17,11 @@ import { describe, it, expect } from 'vitest';
  *  - It covers the terms Phase 2 of the games roadmap ruled on, plus later rulings, not the whole
  *    glossary. Adding a row here is cheap; do it when a term is next disputed and
  *    settled.
- *  - It scans source text, so it catches a banned term wherever it appears —
- *    including in an `i18n.ts` block no game currently renders. That is
- *    deliberate: several games carry dead translation wiring, and a wrong term
- *    parked there ships the moment someone wires it up. (Those blocks are far
- *    fewer since the 2026-09-19 i18n strip, but the reasoning is unchanged.)
+ *  - It scans source text, so it catches a banned term wherever it appears,
+ *    in text no screen currently renders too. That is deliberate: a wrong term
+ *    parked in unused data ships the moment someone wires it up. (The games'
+ *    translation blocks, where most such text lived, went on 2026-12-24:
+ *    `switcher-earns-its-place.test.ts`.)
  *  - It scans `.html` as well as `.tsx?`, since 2026-09-19. A game's index.html
  *    holds the browser-tab `<title>`, and the tsx-only scan never saw it — which
  *    is how `buffer-recipe-creator` shipped `Púfferuppskrift` in its tab through
@@ -116,7 +116,8 @@ const GOVERNED_TERMS: GovernedTerm[] = [
     correct: 'vermi',
     // `entalpí` added 2026-09-23: 3-ar/thermodynamics-predictor said Entalpía,
     // the t-spelling of the old enþalpía, which the þ-only ban never matched.
-    // Polish `Entalpia` (no accent on the i) in hess-law's pl block is left alone.
+    // (Polish `Entalpia`, with no accent on the i, passed in hess-law's pl block until that
+    // block went on 2026-12-24.)
     banned: [/skammtavarm/i, /enþalpí/i, /entalpí/i],
     guidance:
       'This row used to say vermi is masculine, like skammtavarmi. The book never treats it that way: its agreement is neuter — gufunarvermið, gufunarverminu, hátt brunavermi, staðlað mólmyndunarvermi, genitive -vermis — apart from stöðluð myndunarvermi, which it sometimes agrees as a feminine (stöðluð myndunarvermi vísar). So write it as a neuter (vermi / vermi / vermi / vermis, plural dative -vermum, genitive -verma) and check the agreement when you swap it in.',

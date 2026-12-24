@@ -1,5 +1,5 @@
 /**
- * Lausnabekkurinn: the class lab "Blöndun lausna og fellingarhvarf" as a bench.
+ * Lausnatilraunin: the class lab "Blöndun lausna og fellingarhvarf" as a bench.
  *
  * The bench follows the worksheet with its salts, tools and words. A group
  * with worksheet A makes up 100 mL of 0,1 M CuCl₂ from the solid (lausn 1) and
@@ -34,7 +34,7 @@ import {
   type SheetId,
 } from '../utils/lausnabekkur';
 
-export const LAUSNABEKKUR_TITLE = 'Lausnabekkurinn';
+export const LAUSNABEKKUR_TITLE = 'Lausnatilraunin';
 
 // ------------------------------------------------------------------ printing
 

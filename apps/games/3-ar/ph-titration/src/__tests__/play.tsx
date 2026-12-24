@@ -7,7 +7,7 @@ import { Level3 } from '../components/Level3';
 import { indicators } from '../data/indicators';
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data/level1-challenges';
 import { formatMolarity, LEVEL2_PUZZLES, type Level2Puzzle } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES, type Level3Challenge } from '../data/level3-challenges';
+import { LEVEL3_EXTRAS, LEVEL3_TAUGHT, type Level3Challenge } from '../data/level3-challenges';
 import { getTitrationById } from '../data/titrations';
 import type { IndicatorType, MonoproticTitration } from '../types';
 
@@ -269,10 +269,46 @@ export function answer3(challenge: Level3Challenge, how: Play = 'right') {
   press('Athuga');
 }
 
-/** Stig 3 from its first problem to its result, each problem played as `how` says. */
+/**
+ * Stig 3 from its first counted problem to its result, each problem played as `how` says.
+ * The two Ítarefni problems come after that result (`openExtras3`).
+ */
 export function playLevel3(how: (index: number, challenge: Level3Challenge) => Play) {
-  LEVEL3_CHALLENGES.forEach((challenge, i) => {
+  LEVEL3_TAUGHT.forEach((challenge, i) => {
     answer3(challenge, how(i, challenge));
     onward();
   });
+}
+
+/** From Stig 3's result into its Ítarefni problems. */
+export const openExtras3 = () => press('Opna ítarefni');
+
+/**
+ * Every Stig 3 problem in the order the level shows it: the counted ones, then, from the
+ * result, the Ítarefni ones. `visit` is handed each problem while it is on screen and must
+ * leave its last verdict up; the walk then goes on, and ends on the result.
+ */
+export function walkLevel3(
+  visit: (challenge: Level3Challenge, index: number, list: Level3Challenge[]) => void
+) {
+  for (const list of [LEVEL3_TAUGHT, LEVEL3_EXTRAS]) {
+    if (list === LEVEL3_EXTRAS) openExtras3();
+    list.forEach((challenge, i) => {
+      visit(challenge, i, list);
+      onward();
+    });
+  }
+}
+
+/** Plays Stig 3 right up to `target`, which is then on screen and unanswered. */
+export function reachLevel3(target: Level3Challenge) {
+  const lists = target.extra ? [LEVEL3_TAUGHT, LEVEL3_EXTRAS] : [LEVEL3_TAUGHT];
+  for (const list of lists) {
+    if (list === LEVEL3_EXTRAS) openExtras3();
+    for (const challenge of list) {
+      if (challenge === target) return;
+      answer3(challenge);
+      onward();
+    }
+  }
 }

@@ -27,7 +27,6 @@ import {
   type InvalidReason,
 } from '@shared/utils';
 
-import { ClockBar, CrossView, LineTable, Statements, type RunState } from './HradabekkurViews';
 import {
   BENCH_ITEMS,
   K_UNIT,
@@ -57,8 +56,9 @@ import {
   type Row,
   type Verdict,
 } from '../data/hradabekkur';
+import { ClockBar, CrossView, LineTable, Statements, type RunState } from './HradabekkurViews';
 
-export const HRADABEKKUR_TITLE = 'Hraðabekkurinn';
+export const HRADABEKKUR_TITLE = 'Hraðatilraunin';
 
 /** The uncounted predictions stand in the sequence too. */
 const STEPS = BENCH_ITEMS.length + PREDICTIONS.length;
@@ -111,7 +111,7 @@ interface Props {
 }
 
 /**
- * "Hraðabekkurinn": the class lab Tilraun 2, Hraði efnahvarfa, as a bench.
+ * "Hraðatilraunin": the class lab Tilraun 2, Hraði efnahvarfa, as a bench.
  * Na₂S₂O₃ and saltsýra are poured together in a beaker standing on a cross,
  * and the clock runs until the sulfur hides the cross. Five lines of the
  * worksheet's table give the order in each reactant, the hraðalögmál and k.

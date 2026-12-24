@@ -1,5 +1,5 @@
 /**
- * Varmabekkurinn, played through the real buttons.
+ * Varmatilraunin, played through the real buttons.
  *
  * The data tests hold the numbers. These hold the screen to the shared
  * standard: the worksheet's order of work, a hint that does not print the
@@ -98,7 +98,7 @@ function playSalt(salt: Salt, last: boolean) {
 
 const [naoh, nh4no3] = SALTS;
 
-describe('Varmabekkurinn on screen', () => {
+describe('Varmatilraunin on screen', () => {
   it('opens on the bench with nothing measured and nothing to type', () => {
     render(<Varmabekkur onBack={() => {}} onComplete={() => {}} />);
 
@@ -192,6 +192,42 @@ describe('Varmabekkurinn on screen', () => {
     expect(screen.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain('Rétt!');
     expect(row('Mæliblað', naoh).textContent).toContain(grams(waterMass(naoh)));
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
+  });
+
+  it('asks again, with no try used, for an entry that is not a number', () => {
+    render(<Varmabekkur onBack={() => {}} onComplete={() => {}} />);
+
+    measure();
+    type('Massi vatns', 'abc');
+    type('Massi lausnar', grams(solutionMass(naoh)));
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toContain('Ég gat ekki lesið töluna');
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    // Typing takes the line away, and the first try is still to come.
+    type('Massi vatns', naoh.withWater);
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Athuga');
+    expect(screen.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain('Rangt');
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+  });
+
+  it('drops an Enter right after "Reyna aftur", which would spend the second try unchanged', () => {
+    render(<Varmabekkur onBack={() => {}} onComplete={() => {}} />);
+
+    measure();
+    type('Massi vatns', '1');
+    type('Massi lausnar', '1');
+    press('Athuga');
+    press('Reyna aftur');
+    // The second Enter of a double press lands in the field, which keeps the answer.
+    fireEvent.keyDown(screen.getByLabelText('Massi vatns'), { key: 'Enter' });
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+
+    settle();
+    fireEvent.keyDown(screen.getByLabelText('Massi vatns'), { key: 'Enter' });
+    expect(screen.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain('Rangt');
   });
 
   it('a second wrong try prints the worked answer and fills the Mæliblað', () => {

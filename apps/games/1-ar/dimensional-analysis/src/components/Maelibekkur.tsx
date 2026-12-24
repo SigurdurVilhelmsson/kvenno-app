@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 
 import {
   BalanceView,
+  EntryAlert,
   FeedbackPanel,
   HintButton,
   LabAction,
@@ -20,12 +21,12 @@ import {
   formatDecimal,
   parseStudentNumber,
   revealSpan,
+  useArmedSince,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
 } from '@shared/utils';
 
-import { CylinderView, RulerView } from './MaelibekkurApparatus';
 import {
   BENCH_ITEMS,
   EYE_LABEL,
@@ -54,8 +55,9 @@ import {
   type Sample,
   type Verdict,
 } from '../data/maelibekkur';
+import { CylinderView, RulerView } from './MaelibekkurApparatus';
 
-export const MAELIBEKKUR_TITLE = 'Mælibekkurinn';
+export const MAELIBEKKUR_TITLE = 'Mælitilraunin';
 
 /** The two uncounted predictions stand in the sequence too. */
 const STEPS = BENCH_ITEMS.length + 2;
@@ -102,7 +104,7 @@ interface Props {
 }
 
 /**
- * "Mælibekkurinn": the class lab Tilraun 1 — Eðlismassi, as a bench. Read a
+ * "Mælitilraunin": the class lab Tilraun 1 — Eðlismassi, as a bench. Read a
  * measuring cylinder, estimate each tool's uncertainty, measure the four
  * substances and work out their density, then the worksheet's two questions of
  * arithmetic. The two tables are the worksheet's, column for column.
@@ -131,15 +133,20 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
   const [measured, setMeasured] = useState(0);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [showHint, setShowHint] = useState(false);
+  // An entry that is not a number is asked for again here, and no try is used.
+  const [asking, setAsking] = useState<string | null>(null);
   const field = (key: string) => fields[key] ?? '';
-  const setField = (key: string) => (value: string) =>
+  const setField = (key: string) => (value: string) => {
     setFields((current) => ({ ...current, [key]: value }));
+    setAsking(null);
+  };
   const clearItem = () => {
     setEye('ofan');
     setFields({});
     setMeasured(0);
     setVerdict(null);
     setShowHint(false);
+    setAsking(null);
   };
 
   const step =
@@ -182,6 +189,12 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
     focusTarget(controlRef.current);
   }, [measuredAll]);
 
+  // The line that asks again must not push Athuga under the screen.
+  useLayoutEffect(() => {
+    if (asking === null) return;
+    revealSpan(checkRef.current, [promptRef.current, controlRef.current]);
+  }, [asking]);
+
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
@@ -222,13 +235,22 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
             ? filled('skekkja')
             : filled('svar');
 
-  const check = () => {
+  // Typed answers stay for the second try, so an Enter within 400 ms of
+  // "Reyna aftur" is dropped here: it would spend that try on the same answer.
+  const afterRetry = useArmedSince();
+  const check = afterRetry.guard(() => {
     if (answered || !canCheck) return;
     const result = judge();
+    if (result.ask) {
+      setAsking(result.hint);
+      return;
+    }
+    setAsking(null);
     setVerdict(result);
     run.check(result.right);
-  };
+  });
   const retry = () => {
+    afterRetry.mark();
     run.retry();
     setRetries((n) => n + 1);
   };
@@ -334,6 +356,12 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
   // The panel prints the verdict itself; this is the reason under it. A first
   // wrong try says what to look at, never the answer.
   const reason = run.isRight || run.showAnswer ? answerText(item) : (verdict?.hint ?? '');
+
+  const asked = asking !== null && !answered && (
+    <div className="[&>div]:mb-0" data-entry-alert>
+      <EntryAlert reason="olaesilegt" empty={asking} unreadable={asking} />
+    </div>
+  );
 
   const feedback = answered && (
     <div ref={feedbackRef} role="group" tabIndex={-1} aria-label="Niðurstaða">
@@ -462,6 +490,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                   onEnter={check}
                   disabled={answered}
                 />
+                {asked}
               </div>
             }
             feedback={feedback}
@@ -509,6 +538,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                   onEnter={check}
                   disabled={answered}
                 />
+                {asked}
               </div>
             }
             feedback={feedback}
@@ -606,6 +636,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                     />
                   </>
                 )}
+                {asked}
               </div>
             }
             feedback={feedback}
@@ -630,7 +661,11 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 Skekkja = (reiknaður eðlismassi − uppgefinn eðlismassi) / uppgefinn eðlismassi × 100
                 %
               </p>
-              <div ref={controlRef} tabIndex={-1} className="outline-none">
+              <div
+                ref={controlRef}
+                tabIndex={-1}
+                className="space-y-3 outline-none phone:space-y-2"
+              >
                 <LabField
                   label="Skekkja"
                   unit="%"
@@ -639,6 +674,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                   onEnter={check}
                   disabled={answered}
                 />
+                {asked}
               </div>
               {feedback}
               {actions}
@@ -658,7 +694,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 'Mundu að nota einingagreiningu.'
               )}
             </div>
-            <div ref={controlRef} tabIndex={-1} className="outline-none">
+            <div ref={controlRef} tabIndex={-1} className="space-y-3 outline-none phone:space-y-2">
               <LabField
                 label="Eðlismassi"
                 unit={conversion.toUnit}
@@ -667,6 +703,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 onEnter={check}
                 disabled={answered}
               />
+              {asked}
             </div>
             {hint}
             {feedback}

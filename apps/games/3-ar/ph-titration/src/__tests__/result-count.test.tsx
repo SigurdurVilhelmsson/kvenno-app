@@ -2,6 +2,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_TAUGHT } from '../data/level3-challenges';
 import {
   answer,
   answer1,
@@ -28,10 +32,6 @@ import {
   titrationOf,
   verdict,
 } from './play';
-import App from '../App';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 /**
  * No running score inside a level, and a count of right answers at its end
@@ -169,14 +169,14 @@ describe('Stig 3 counts right answers', () => {
   it('reports the right answers out of the problems, hint or no hint', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);
-    LEVEL3_CHALLENGES.forEach((challenge, i) => {
+    LEVEL3_TAUGHT.forEach((challenge, i) => {
       expect(openHints()).toBe(1);
       expectNoRunningScore(`Stig 3, problem ${i + 1}`);
       answer3(challenge, i % 2 === 0 ? 'right' : 'twice');
       expectNoRunningScore(`Stig 3, verdict ${i + 1}`);
       onward();
     });
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     expect(onComplete).toHaveBeenCalledWith(Math.ceil(n / 2), n);
   });
 });
@@ -243,7 +243,7 @@ describe('a level ends in its result, and the result leads to the menu', () => {
       })
     );
     render(<App />);
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     finishLevel3((i) => (i === 1 ? 'twice' : 'right'));
 
     // The shared result, for this level alone.
@@ -267,7 +267,7 @@ describe('a level ends in its result, and the result leads to the menu', () => {
     render(<App />);
     finishLevel3(() => 'right');
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     expect(saved.level3Completed).toBe(true);
     expect(saved.level3Correct).toBe(n);
     expect(saved.level3Total).toBe(n);
@@ -277,7 +277,7 @@ describe('a level ends in its result, and the result leads to the menu', () => {
   });
 
   it('keeps the best count of a level when it is played again and goes worse', () => {
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -297,7 +297,7 @@ describe('a level ends in its result, and the result leads to the menu', () => {
   });
 
   it('raises the count of a level played again and better, from "Æfa aftur" too', () => {
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     render(<App />);
     finishLevel3((i) => (i < 2 ? 'right' : 'twice'));
     press('Æfa aftur');

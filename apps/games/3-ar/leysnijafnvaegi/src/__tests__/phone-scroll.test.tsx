@@ -262,11 +262,11 @@ describe('Beita', () => {
     render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     answerNo();
     press('Næsta');
-    expect(position()).toBe('1 af 8');
+    expect(position()).toBe('1 af 6');
 
     later();
     press('Næsta');
-    expect(position()).toBe('2 af 8');
+    expect(position()).toBe('2 af 6');
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
     expect(focused()?.textContent).toMatch(/látið falla út\?/);
   });
@@ -293,13 +293,16 @@ describe('Beita', () => {
 
   it('focuses the first salt again after Reyna aftur on an order of three', () => {
     render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
-    // Through the six mixing items and the order of two, each with its one try.
+    // Through the six mixing items to the result, then into the Ítarefni items and
+    // through the order of two. Each of these has its one try.
     for (let i = 0; i < MIXING_PROBLEMS.length; i++) {
       later();
       answerNo();
       later();
-      press('Næsta');
+      press(/^(Næsta|Sjá niðurstöður)$/);
     }
+    later();
+    press('Opna ítarefni');
     const group = () => screen.getByRole('group', { name: 'Röðin sem efnin falla út í' });
     const tapAll = () => {
       for (const chip of within(group()).getAllByRole('button')) fireEvent.click(chip);
@@ -469,24 +472,41 @@ describe('the menu', () => {
   it('focuses the name of the phase on its result, and the first problem’s bar again on Æfa aftur', () => {
     render(<App />);
     press(/Beita/);
-    for (let i = 0; i < 8; i++) {
-      later();
-      const radio = screen.queryByRole('radio', { name: /^Nei, Q/ });
-      if (radio) fireEvent.click(radio);
-      else {
-        const group = screen.getByRole('group', { name: 'Röðin sem efnin falla út í' });
-        for (const chip of within(group).getAllByRole('button')) fireEvent.click(chip);
+    const playPart = (items: number) => {
+      for (let i = 0; i < items; i++) {
+        later();
+        const radio = screen.queryByRole('radio', { name: /^Nei, Q/ });
+        if (radio) fireEvent.click(radio);
+        else {
+          const group = screen.getByRole('group', { name: 'Röðin sem efnin falla út í' });
+          for (const chip of within(group).getAllByRole('button')) fireEvent.click(chip);
+        }
+        press('Athuga');
+        later();
+        // A wrong order of three has a second try: `Næsta` goes on without it.
+        press(/^(Næsta|Sjá niðurstöður)$/);
       }
-      press('Athuga');
-      later();
-      press(/^(Næsta|Sjá niðurstöður)$/);
-    }
+    };
+    playPart(6);
     expect(document.querySelector('[data-result]')).toBeTruthy();
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe('Beita');
+
+    // The Ítarefni problems open at the top with the bar focused, and come back to the
+    // result the same way.
+    later();
+    press('Opna ítarefni');
+    expect(document.querySelector('[data-result]')).toBeNull();
+    expect(focused()?.tagName).toBe('H1');
+    expect(position()).toBe('1 af 2');
+    playPart(2);
+    expect(document.querySelector('[data-result]')).toBeTruthy();
+    expect(focused()?.tagName).toBe('H1');
+    expect(focused()?.textContent).toBe('Beita');
+
     later();
     press('Æfa aftur');
     expect(focused()?.tagName).toBe('H1');
-    expect(position()).toBe('1 af 8');
+    expect(position()).toBe('1 af 6');
   });
 });

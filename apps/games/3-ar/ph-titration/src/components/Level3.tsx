@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 
 import {
   EntryAlert,
+  ExtraMark,
   FeedbackPanel,
   HintButton,
   PhoneDisclosure,
@@ -9,8 +10,9 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
   VerdictDetail,
+  type PracticeRun,
 } from '@shared/components';
 import {
   DECIMAL_INPUT_PROPS,
@@ -24,7 +26,8 @@ import {
 
 import {
   isAnswerCorrect,
-  LEVEL3_CHALLENGES,
+  LEVEL3_EXTRAS,
+  LEVEL3_TAUGHT,
   type Level3Challenge,
 } from '../data/level3-challenges';
 import { answerText, matchSlip } from '../data/level3-slips';
@@ -56,34 +59,45 @@ interface Level3Props {
 }
 
 /**
- * Stig 3: eleven calculations as one practice loop
- * (`docs/game-ux-standard.md`). A number is typed and checked with `Athuga`. A
- * wrong first try is told which mistake its number is, where it is one the
- * problem knows (`data/level3-slips.ts`), and otherwise how to set the problem
- * up; neither gives the answer. What was typed stays in the field for the
- * second try, a right second try counts, and a second wrong try prints the
- * answer with the worked steps. The level ends in the shared result.
+ * Stig 3: nine calculations as one practice loop (`docs/game-ux-standard.md`). A
+ * number is typed and checked with `Athuga`. A wrong first try is told which
+ * mistake its number is, where it is one the problem knows
+ * (`data/level3-slips.ts`), and otherwise how to set the problem up; neither
+ * gives the answer. What was typed stays in the field for the second try, a
+ * right second try counts, and a second wrong try prints the answer with the
+ * worked steps. The level ends in the shared result.
+ *
+ * The count is over the taught problems. The two on fjölvirkar sýrur are
+ * Ítarefni (Siggi's ruling, 2026-12-23): the result offers them, each carries
+ * the mark at its heading, and they lead back to the same result uncounted.
  */
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
-  const total = LEVEL3_CHALLENGES.length;
+  const parts = useRunWithExtras(LEVEL3_TAUGHT.length, LEVEL3_EXTRAS.length);
+  const { showResult, correctCount, total } = parts;
 
-  // The result opens at its top with its heading focused, and so does a new round.
-  useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
+  // The result opens at its top with its heading focused, and so do a new round
+  // and the Ítarefni problems.
+  useScreenTop(parts.screenKey, { anyWidth: true });
 
-  if (result !== null) {
+  // The result is recorded as its screen opens. It is the taught problems'
+  // result, so coming back from the Ítarefni ones records nothing new.
+  const taughtDone = showResult || parts.inExtras;
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (taughtDone) report.current(correctCount, total);
+  }, [taughtDone, correctCount, total]);
+
+  if (showResult) {
     return (
       <div className={PAGE}>
         <ResultScreen
           title={TITLE}
-          correct={result}
+          correct={correctCount}
           total={total}
           onMenu={onBack}
-          onAgain={() => {
-            setResult(null);
-            setRound((n) => n + 1);
-          }}
+          onAgain={parts.restart}
+          onExtras={parts.extraCount > 0 ? parts.openExtras : undefined}
         />
       </div>
     );
@@ -92,20 +106,24 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   return (
     <div className={PAGE}>
       <Level3Run
-        key={round}
+        key={parts.screenKey}
+        run={parts.run}
+        challenges={parts.inExtras ? LEVEL3_EXTRAS : LEVEL3_TAUGHT}
         onBack={onBack}
-        onDone={(correct) => {
-          setResult(correct);
-          onComplete(correct, total);
-        }}
       />
     </div>
   );
 }
 
-function Level3Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
-  const run = usePracticeRun(LEVEL3_CHALLENGES.length);
-  const challenge = LEVEL3_CHALLENGES[run.index];
+interface Level3RunProps {
+  /** The run on screen: over the taught problems, or over the Ítarefni ones. */
+  run: PracticeRun;
+  challenges: Level3Challenge[];
+  onBack: () => void;
+}
+
+function Level3Run({ run, challenges, onBack }: Level3RunProps) {
+  const challenge = challenges[run.index];
   const [entry, setEntry] = useState('');
   // What the wrong answer was, where it is one of the problem's known mistakes.
   const [slip, setSlip] = useState<string | null>(null);
@@ -173,8 +191,9 @@ function Level3Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
     setRetries((n) => n + 1);
   };
   const next = () => {
+    // After the last problem the run is done and the level shows its result.
     if (run.isLast) {
-      onDone(run.correctCount);
+      run.next();
       return;
     }
     setEntry('');
@@ -215,6 +234,7 @@ function Level3Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
               </p>
               <h2 className="mb-2 text-lg font-bold text-warm-800 phone:mb-1 phone:text-base">
                 {challenge.titleIs}
+                {challenge.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
               </h2>
               <p className="mb-3 text-lg text-warm-900 phone:mb-2 phone:text-base phone:leading-snug">
                 {challenge.descriptionIs}

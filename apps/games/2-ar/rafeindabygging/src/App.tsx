@@ -63,12 +63,28 @@ const LEVELS: {
   },
 ];
 
+/**
+ * EFNA2AT02, the first year's autumn course, ends on rafeindaskipan, so the Year 1 list of games
+ * carries a card for this game too and opens it with `?ar=1` (Siggi, 2026-12-23). The way back
+ * then leads to the list the student came from, and the menu names the sections that course
+ * uses: it teaches no quantum numbers.
+ */
+const OWN_LIST = '/efnafraedi/2-ar/games/';
+const YEAR_1_LIST = '/efnafraedi/1-ar/games/';
+export const YEAR_1_SECTIONS = 'Námsefni EFNA2AT02: Stig 2, Stig 3 og Gildisrafeindir og jónir.';
+
+function openedFromYear1(): boolean {
+  return new URLSearchParams(window.location.search).get('ar') === '1';
+}
+
 /** Kanna and Svigrúmsmyndir bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [fromYear1] = useState(openedFromYear1);
+  const gamesList = fromYear1 ? YEAR_1_LIST : OWN_LIST;
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'rafeindabygging-progress',
     DEFAULT_PROGRESS
@@ -176,12 +192,20 @@ function App() {
   // cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Rafeindabygging" />
+      <Header variant="game" backHref={gamesList} gameTitle="Rafeindabygging" />
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <p className="text-center text-warm-600 mb-8 phone:mb-3">
+          <p className={`text-center text-warm-600 ${fromYear1 ? 'mb-2' : 'mb-8 phone:mb-3'}`}>
             Lærðu um rafeindabyggingu atóma — skammtatölur, svigrúm og rafeindaskipan
           </p>
+          {fromYear1 && (
+            <p
+              data-year-1-sections
+              className="text-center text-sm font-semibold text-teal-800 mb-8 phone:mb-3"
+            >
+              {YEAR_1_SECTIONS}
+            </p>
+          )}
 
           <div className="space-y-4 phone:space-y-3">
             {/* Kanna: what ionisation energies show of shells and subshells, before Stig 1 names
@@ -280,7 +304,7 @@ function App() {
             <u>Rafeindabygging</u> → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
-          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+          <MoreGamesLink href={gamesList} />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (

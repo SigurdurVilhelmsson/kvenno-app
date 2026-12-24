@@ -178,7 +178,7 @@ function RuleItem({
           <h2 className="text-lg font-bold text-warm-800 phone:text-base">Reglublaðið</h2>
           <p className="mt-1 text-sm text-warm-700">
             {opening
-              ? 'Söltin úr glösunum á bekknum, flokkuð eftir jónum. Skrifaðu regluna sem þau fylgja, með sem fæstum undantekningum.'
+              ? 'Söltin úr glösunum í Kanna, flokkuð eftir jónum. Skrifaðu regluna sem þau fylgja, með sem fæstum undantekningum.'
               : 'Skrifaðu regluna sem þessi sölt fylgja, með sem fæstum undantekningum.'}
           </p>
           <h3 className="mt-3 font-semibold text-warm-900 phone:mt-2">{family.name}</h3>
@@ -342,9 +342,9 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
           Reglublaðið þitt og tafla kennslubókarinnar
         </h2>
         <p className="mb-4 text-warm-700 phone:mb-3 phone:text-sm">
-          Reglurnar sem þú skrifaðir eftir glösunum á bekknum eru reglur kennslubókarinnar. Bókin
-          byggir á fleiri söltum en bekkurinn sýndi. Þess vegna telur hún upp fleiri jónir og fleiri
-          undantekningar, og hefur reglur um sölt sem bekkurinn sker ekki úr um.
+          Reglurnar sem þú skrifaðir eftir glösunum í Kanna eru reglur kennslubókarinnar. Bókin
+          byggir á fleiri söltum en glösin sýndu. Þess vegna telur hún upp fleiri jónir og fleiri
+          undantekningar, og hefur reglur um sölt sem glösin skera ekki úr um.
         </p>
 
         <ul className="space-y-3 phone:space-y-2">
@@ -365,7 +365,7 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
                   // As many salts each way: either rule would do, so the sheet
                   // asked for none. The salts say why.
                   <>
-                    <p className="text-xs font-semibold text-warm-600">Bekkurinn sker ekki úr</p>
+                    <p className="text-xs font-semibold text-warm-600">Glösin skera ekki úr</p>
                     <p className="mt-0.5 text-sm text-warm-700">
                       Leystust upp: {formulas(family, true)}. Mynduðu botnfall:{' '}
                       {formulas(family, false)}. Hvor reglan sem er þyrfti jafn margar
@@ -380,7 +380,7 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
                   {family.answer && (
                     <span className="font-normal">
                       {' '}
-                      · {bookSaysMore(family) ? 'nær lengra en bekkurinn' : 'sama reglan'}
+                      · {bookSaysMore(family) ? 'nær lengra en glösin' : 'sama reglan'}
                     </span>
                   )}
                 </p>

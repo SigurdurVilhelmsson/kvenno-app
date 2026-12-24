@@ -22,8 +22,6 @@ shared/
 │   ├── AnimatedCounter/              # Rolling numbers, ScorePopup, StreakCounter
 │   └── index.ts                      # Barrel exports
 ├── hooks/                         # React hooks
-│   ├── useI18n.ts                    # Internationalization
-│   ├── useGameI18n.ts                # Game-specific i18n with custom translations
 │   ├── useProgress.ts                # Progress tracking
 │   ├── useAccessibility.ts           # Accessibility settings
 │   ├── useAchievements.ts            # Achievement tracking
@@ -36,10 +34,9 @@ shared/
 ├── types/                         # TypeScript type definitions
 │   ├── game.types.ts                 # Game-related types
 │   └── index.ts                      # Type exports
-├── i18n/                          # Translation files
-│   ├── is.json                       # Icelandic (primary)
-│   ├── en.json                       # English
-│   └── pl.json                       # Polish
+├── i18n/                          # The glossary, and the guards that read every game
+│   ├── ordabok.md                    # Governed Icelandic chemistry terms
+│   └── __tests__/                    # Terms, titles, the one interface, Icelandic only
 ├── styles/                        # Theme and animation styles
 │   ├── theme.css                     # Tailwind v4 @theme tokens, spring curves, keyframes
 │   ├── game-base.css                 # Microinteraction utility classes
@@ -50,68 +47,6 @@ shared/
 ---
 
 ## 🎣 Hooks
-
-### `useI18n()`
-
-Provides internationalization (i18n) support with automatic translation loading and language switching.
-
-**Features:**
-
-- Dynamic translation loading from JSON files
-- Dot notation for nested translations (`mainMenu.title`)
-- Automatic localStorage persistence of language preference
-- Fallback support
-
-**Usage:**
-
-```typescript
-import { useI18n } from '@shared/hooks';
-
-function MyComponent() {
-  const { t, language, setLanguage, availableLanguages } = useI18n();
-
-  return (
-    <div>
-      <h1>{t('mainMenu.title')}</h1>
-      <p>{t('mainMenu.welcome', 'Welcome!')}</p>
-
-      {/* Language selector */}
-      <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-        {availableLanguages.map(lang => (
-          <option key={lang} value={lang}>{lang}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
-```
-
-**API:**
-
-| Method/Property      | Type                                         | Description                                 |
-| -------------------- | -------------------------------------------- | ------------------------------------------- |
-| `t(key, fallback?)`  | `(key: string, fallback?: string) => string` | Translate a key using dot notation          |
-| `language`           | `'is' \| 'en' \| 'pl'`                       | Current language code                       |
-| `setLanguage`        | `(lang: Language) => void`                   | Change language and persist to localStorage |
-| `availableLanguages` | `Language[]`                                 | Array of supported languages                |
-
-**Translation File Structure:**
-
-```json
-{
-  "mainMenu": {
-    "title": "Efnafræði Leikur",
-    "start": "Byrja",
-    "settings": "Stillingar"
-  },
-  "feedback": {
-    "correct": "Rétt!",
-    "incorrect": "Rangt"
-  }
-}
-```
-
----
 
 ### `useProgress()`
 
@@ -555,40 +490,20 @@ interface ExportData {
 
 ---
 
-## 🌍 Internationalization
+## 🌍 Language
 
-### Supported Languages
+**Every game is in Icelandic only** (Siggi's ruling, 2026-12-24). There is no language switcher
+and no translation hook: `LanguageSwitcher`, `useGameI18n`, `useI18n` and the translation files
+that stood in `i18n/` were removed, and `i18n/__tests__/switcher-earns-its-place.test.ts` fails if
+a game brings any of them back.
 
-| Code | Language             | Status                |
-| ---- | -------------------- | --------------------- |
-| `is` | Íslenska (Icelandic) | ✅ Complete (Primary) |
-| `en` | English              | ✅ Complete           |
-| `pl` | Polski (Polish)      | 🚧 In Progress        |
-
-### Adding a New Language
-
-1. **Create translation file:**
-
-```bash
-# Create new translation file
-cp shared/i18n/en.json shared/i18n/de.json
-```
-
-2. **Translate all strings** in `de.json`
-
-3. **Update type definition** in `useI18n.ts`:
-
-```typescript
-type Language = 'is' | 'en' | 'pl' | 'de';
-```
-
-4. **Add to available languages:**
-
-```typescript
-availableLanguages: ['is', 'en', 'pl', 'de'] as Language[];
-```
-
-All games will automatically support the new language!
+- Write a game's Icelandic where it is shown, as a string in the component or in the game's data.
+- Take chemistry terms from `i18n/ordabok.md`, never by coining one. `governed-terms.test.ts`
+  holds the rulings.
+- The words on the shared buttons, verdicts and result screens are fixed in
+  `components/Practice/`; `docs/game-ux-standard.md` lists them.
+- A browser may still hold a language chosen before the ruling, under `kvenno-language`. Nothing
+  reads it.
 
 ---
 
@@ -652,7 +567,7 @@ export const theme = {
 
 ```typescript
 // src/App.tsx
-import { useI18n, useProgress, useAccessibility } from '@shared/hooks';
+import { useProgress, useAccessibility } from '@shared/hooks';
 import { exportProgressAsJSON } from '@shared/utils/export';
 import type { GameProgress } from '@shared/types';
 ```
@@ -661,7 +576,6 @@ import type { GameProgress } from '@shared/types';
 
 ```typescript
 function App() {
-  const { t } = useI18n();
   const { progress, incrementProblems } = useProgress({
     gameId: 'my-game'
   });
@@ -669,25 +583,18 @@ function App() {
 
   return (
     <div>
-      <h1>{t('game.title')}</h1>
+      <h1>Leikurinn minn</h1>
       {/* Your game content */}
     </div>
   );
 }
 ```
 
-### Step 3: Add Translations
+### Step 3: Write the Icelandic where it is shown
 
-```json
-// shared/i18n/is.json
-{
-  "myGame": {
-    "title": "Mitt Leikur",
-    "start": "Byrja",
-    "instructions": "Leiðbeiningar"
-  }
-}
-```
+There are no translation files. A heading, a question or a hint is an Icelandic string in the
+component or in the game's data, with its chemistry terms taken from `i18n/ordabok.md`. See
+[Language](#-language) above.
 
 ---
 
@@ -707,18 +614,18 @@ const { progress } = useProgress({ gameId: 'molmassi' });
 const progress = JSON.parse(localStorage.getItem('progress'));
 ```
 
-### 2. Use Translation Keys, Not Hard-coded Text
+### 2. Write Icelandic Text Where It Is Shown
 
 ✅ **Good:**
 
 ```typescript
-<button>{t('common.submit')}</button>
+<h2>Mólmassi vatns</h2>
 ```
 
 ❌ **Bad:**
 
 ```typescript
-<button>Staðfesta</button>
+<h2>{t('level1.title')}</h2> /* no game has a translation hook */
 ```
 
 ### 3. Leverage Utility Functions
@@ -755,12 +662,6 @@ When testing games that use the shared library, mock the hooks:
 import { vi } from 'vitest';
 
 vi.mock('@shared/hooks', () => ({
-  useI18n: () => ({
-    t: (key: string) => key,
-    language: 'is',
-    setLanguage: vi.fn(),
-    availableLanguages: ['is', 'en', 'pl'],
-  }),
   useProgress: () => ({
     progress: { currentLevel: 1, problemsCompleted: 0 },
     updateProgress: vi.fn(),

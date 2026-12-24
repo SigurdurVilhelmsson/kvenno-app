@@ -321,7 +321,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
       >
         <p className="font-semibold text-warm-800">Veldu hópinn þinn.</p>
         <p className="text-sm text-warm-600">
-          Hóparnir vigta mismikið, eins og á verkseðlinum. Bekkurinn fylgir þínum hópi.
+          Hóparnir vigta mismikið, eins og á verkseðlinum. Tilraunin fylgir þínum hópi.
         </p>
         <GroupPicker
           headings={GROUP_HEADINGS}

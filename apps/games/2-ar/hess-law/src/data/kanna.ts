@@ -9,7 +9,7 @@ import { C_WATER } from './varmabekkur';
  * after that. The words are the book's (m68724, m68726, m68727).
  *
  * Nothing here is counted. The two steps with numbers are worked out from the
- * worksheet's specific heat for water, so they agree with Varmabekkurinn.
+ * worksheet's specific heat for water, so they agree with Varmatilraunin.
  */
 
 /** Two cups given the same heat: what the thermometer does is not the heat. */

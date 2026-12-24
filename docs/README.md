@@ -238,7 +238,7 @@ The complete ruling — ~30 term corrections, each with its glossary citation an
 | [`DEPLOYMENT.md`](DEPLOYMENT.md)                                        | Build and deploy                                          |
 | [`azure-ad-setup.md`](azure-ad-setup.md)                                | Auth configuration                                        |
 | [`bundle-sizes.md`](bundle-sizes.md)                                    | Measured bundle sizes, incl. the Three.js code-split      |
-| [`i18n-coverage.md`](i18n-coverage.md)                                  | Translation coverage                                      |
+| [`i18n-coverage.md`](i18n-coverage.md)                                  | Translation coverage as measured; history since 2026-12   |
 | [`content/islenskubraut/README.md`](../content/islenskubraut/README.md) | Editing Íslenskubraut content, directly or by spreadsheet |
 
 ## Íslenskubraut content authoring — the design record

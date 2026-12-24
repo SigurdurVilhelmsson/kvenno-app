@@ -193,7 +193,15 @@ November ruling); the buttons, the bar and the result are the shared ones.
   decision 120, or which half of the entry is off) and `Reyna aftur` with the entry kept; a right
   second try counts; a second wrong one prints `Rétt svar: …`. The note on the ratio comes only
   with the answer. An empty or unreadable entry is asked again and uses no try.
-- **Beita** is one run of eight (`N af 8 rétt`). A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
+- **Beita** counts its six mixing problems (`N af 6 rétt`). The two orders of precipitation
+  are Ítarefni (Siggi's rulings, 2026-12-23: hlutfelling with the Mohr titration goes beyond
+  EFNA3JL05, and marked items come last and are not counted). The phase runs on the shared
+  `useRunWithExtras`: six problems, the result, and on it `Opna ítarefni`, which poses the Mohr
+  pair and the order of three as `1/2` and `2/2` under the heading `Hlutfelling` with the mark,
+  nothing counted, and back to the same result (`beita-extras.test.tsx`). The menu card says
+  `Tvö verkefni um hlutfellingu fylgja sem ítarefni.` and carries no mark; of the menu's
+  `Þú lærir` lines the one on hlutfelling does. A count saved over the old eight stays on the
+  card until the phase is run again. A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
   radios, the shared `OptionList` since 2026-12-23 and 44 px tall where they were 52, their words
   centred by a class on the label itself, since one handed to the option loses to the shared
   part's own left alignment; a salt in an
@@ -219,14 +227,18 @@ the window came up to its first line, and `<main>` came back only when its top h
 They are replaced by any-width ones, since the shared frame reveals at every width and a section
 opens at its top. The two-column laptop layout is not rendered in these tests (`useIsWide` is
 false in jsdom); its fit was measured in a browser, below. The recorded phone paths are in
-`e2e/mobile-game-screens.ts`: 35 of them, five with a play loop, and the order of three, the
-tallest item, has a loop of its own.
+`e2e/mobile-game-screens.ts`: 38 of them, six with a play loop, and the order of three, the
+tallest item, has a loop of its own. Beita's result with its offer and the first Ítarefni item
+have paths of their own since 2026-12-24.
 
 **Measured, in the local font and CI's wider one:** at 360 × 640 and 390 × 664 every Æfa problem
 and Beita item shows its prompt through `Athuga` on arrival, and every verdict with its buttons.
 At 375 × 548 the Mohr pair's verdict leaves `Næsta` about 24 px under the screen. At 1366 × 768
 Æfa and Beita show the verdict and `Næsta` without scrolling; the working under the Mohr pair's
-verdict runs 80 to 100 px under the window, which the frame leaves to a scroll.
+verdict runs 80 to 100 px under the window, which the frame leaves to a scroll. Measured again
+on 2026-12-24 with the heading `Hlutfelling` over the two orders (24 px): the same at every size,
+the 24 px at 375 × 548 included. Beita's result with its offer is whole at 360 × 640, 390 × 664,
+375 × 548 and 1366 × 657; sideways at 740 × 340 `Opna ítarefni` is 17 px under the fold.
 
 ## Nærmynd: the ions behind Ksp (2026-11-15)
 
@@ -243,6 +255,8 @@ particle-view template (`docs/particle-view-template.md`). Four scenes, all on s
    each at least a factor of 3 from the line (`naermynd.test.ts`), so neither book's Ksp flips them.
 4. **Mohr-títrun:** a slider over log[Ag⁺]. White AgCl comes down at 1,8 × 10⁻⁸ M and red Ag₂CrO₄
    only at 1,1 × 10⁻⁵ M, from `precipitationOrder`, when 99,8 % of the chloride has precipitated.
+   This scene is Ítarefni (`extra: true` in `data/naermynd-steps.tsx`, 2026-12-24): its heading
+   and its place in the row of scenes carry the mark. Nærmynd counts nothing, so that is all.
 
 **Every picture is exaggerated, which this topic cannot avoid.** The ions carry a dashed ring and
 every scene says so; the counts show which way things go, and the numbers beside them are exact.

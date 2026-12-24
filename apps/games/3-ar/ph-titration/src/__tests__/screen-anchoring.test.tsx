@@ -6,7 +6,7 @@ import App from '../App';
 import { Level1 } from '../components/Level1';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
+import { LEVEL3_TAUGHT } from '../data/level3-challenges';
 import {
   WRONG,
   answer,
@@ -210,7 +210,7 @@ describe('Level 3', () => {
     expect(focused().textContent).toContain('Rangt');
     onward();
     expect(focused().hasAttribute('data-item-start')).toBe(true);
-    expect(focused().textContent).toContain(LEVEL3_CHALLENGES[1].titleIs);
+    expect(focused().textContent).toContain(LEVEL3_TAUGHT[1].titleIs);
   });
 
   it('focuses the field after Reyna aftur, and the name of the level on the result', () => {
@@ -219,9 +219,9 @@ describe('Level 3', () => {
     press('Athuga');
     press('Reyna aftur');
     expect(focused()).toBe(answerField());
-    answer3(LEVEL3_CHALLENGES[0]);
+    answer3(LEVEL3_TAUGHT[0]);
     onward();
-    for (const challenge of LEVEL3_CHALLENGES.slice(1)) {
+    for (const challenge of LEVEL3_TAUGHT.slice(1)) {
       answer3(challenge);
       onward();
     }

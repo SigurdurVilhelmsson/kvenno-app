@@ -88,7 +88,7 @@ right value did not change, with the one exception named under Stig 3. What did:
   A Stig 3 efficiency item has its paths under the question, with each path's steps in a row.
   After `Athuga` the frame moves the page by the least that shows the verdict.
 
-## Mælibekkurinn (2026-12-22)
+## Mælitilraunin (2026-12-22)
 
 The last card on the menu, badged `Tilraun`: a virtual version of the spring course's Tilraun 1,
 Eðlismassi, to do before the lab (`components/Maelibekkur.tsx`, `MaelibekkurApparatus.tsx`,

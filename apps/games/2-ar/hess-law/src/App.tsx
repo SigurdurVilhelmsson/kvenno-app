@@ -51,7 +51,7 @@ interface Progress {
    */
   varmiCorrect?: number;
   varmiTotal?: number;
-  /** Varmabekkurinn, the bench for the class lab. Beside the levels: it completes nothing. */
+  /** Varmatilraunin, the bench for the class lab. Beside the levels: it completes nothing. */
   varmabekkurCorrect?: number;
   varmabekkurTotal?: number;
   /** Tvær leiðir, the law at the bench. Beside the levels too. */
@@ -200,7 +200,7 @@ function App() {
     );
   }
 
-  // The law at the bench: the NaOH of Varmabekkurinn taken to the same solution by two
+  // The law at the bench: the NaOH of Varmatilraunin taken to the same solution by two
   // routes.
   if (activeLevel === 'tvaerleidir') {
     return (
@@ -312,7 +312,7 @@ function App() {
               }
             />
 
-            {/* The law itself at the bench, with the NaOH of Varmabekkurinn. Not on the
+            {/* The law itself at the bench, with the NaOH of Varmatilraunin. Not on the
                 class worksheet: it goes one step past Tilraun 1. */}
             <MenuCard
               tone="tilraun"

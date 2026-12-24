@@ -32,7 +32,7 @@ type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'hradabekkur' | 'level1' | 
  *
  * The practice beside the levels (Heildað hraðalögmál og Arrhenius) keeps its
  * best count too since 2026-12-22. It is not a level, so it is not part of
- * "N af 3 stigum lokið". Nor is Hraðabekkurinn, the bench for the class lab
+ * "N af 3 stigum lokið". Nor is Hraðatilraunin, the bench for the class lab
  * Tilraun 2: it completes nothing, and the menu shows only its best run.
  */
 interface Progress {

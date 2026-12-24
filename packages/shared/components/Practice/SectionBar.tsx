@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export interface SectionBarProps {
-  /** The section's name: "Stig 1: Einfaldar jöfnur", "Kanna", "Mælibekkurinn". */
+  /** The section's name: "Stig 1: Einfaldar jöfnur", "Kanna", "Mælitilraunin". */
   title: ReactNode;
   onBack: () => void;
   /** Where the student is in the section, from 1. Left out on a page with no sequence. */

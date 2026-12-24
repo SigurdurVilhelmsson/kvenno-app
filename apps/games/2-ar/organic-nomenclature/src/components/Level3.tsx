@@ -491,7 +491,7 @@ function GroupCard({ group }: { group: FunctionalGroup }) {
 }
 
 /** The mark beside the heading of a page that is Ítarefni. */
-const pageMark = <ExtraMark className="ml-2 align-middle" />;
+const pageMark = <ExtraMark afterWords className="ml-2 align-middle" />;
 
 const groupsPage = (heading: string, groups: readonly FunctionalGroup[], extra = false) => (
   <>

@@ -216,8 +216,8 @@ function App() {
                   tone={3}
                   icon="📐"
                   title="Stig 3: Útreikningar"
-                  subtitle="Styrkreikningar og fjölvirkar sýrur"
-                  description="Reiknaðu styrk, pH og rúmmál. Leystu verkefni um fjölvirkar sýrur og notaðu Henderson-Hasselbalch jöfnuna."
+                  subtitle="Styrkreikningar og títrunarferill"
+                  description="Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni."
                   result={progress.level3Completed ? resultLabel(3) : null}
                   data-level-card="level3"
                   onClick={() => setActiveLevel('level3')}

@@ -136,7 +136,7 @@ const FLASK_LEVEL: Record<Exclude<FlaskStage, 'tom'>, number> = {
 
 /**
  * The volumetric flask, with its mark on the neck. First drawn for
- * Málmabekkurinn in `2-ar/redox-reactions`; here since Lausnabekkurinn in
+ * Málmatilraunin in `2-ar/redox-reactions`; here since Lausnatilraunin in
  * `1-ar/lausnir` makes up its solutions in the same flask.
  */
 export function FlaskView({

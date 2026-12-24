@@ -15,11 +15,11 @@ three ways at once, then three levels, none gated, each opened from a card on th
 screen is built from the shared parts of `docs/game-ux-standard.md` since 2026-12-22 (see _The
 shared design_ below): each level ends in the shared result screen and there is no closing screen.
 
-| Stig | Menu name              | What it asks                                                                                                                                          |
-| ---- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Skilningur`   | A teaching card ("Títrun — um hvað snýst þetta?"), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features |
-| 2    | `Stig 2: Framkvæmd`    | 6 titrations at the bench: choose a litvísir, titrate a sample of unknown concentration to its colour change, then work the concentration out         |
-| 3    | `Stig 3: Útreikningar` | 11 calculations: 2 concentration, 1 volume, 2 polyprotic, 1 Henderson-Hasselbalch ratio, 1 hálfjafngildispunktur, 4 points on one titration curve     |
+| Stig | Menu name              | What it asks                                                                                                                                                                          |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `Stig 1: Skilningur`   | A teaching card ("Títrun — um hvað snýst þetta?"), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features                                 |
+| 2    | `Stig 2: Framkvæmd`    | 6 titrations at the bench: choose a litvísir, titrate a sample of unknown concentration to its colour change, then work the concentration out                                         |
+| 3    | `Stig 3: Útreikningar` | 9 calculations that count: 2 concentration, 1 volume, 1 Henderson-Hasselbalch ratio, 1 hálfjafngildispunktur, 4 points on one titration curve; then 2 on fjölvirkar sýrur as Ítarefni |
 
 - **Stig 1** (`data/level1-challenges.ts`) shuffles each question's options and re-letters them a,
   b, c… by position. A tap picks an option (a radio) and `Athuga` checks it, with a second try.
@@ -63,6 +63,9 @@ shared design_ below): each level ends in the shared result screen and there is 
   jumping (`getIndicatorColor`), and is colourless before one goes in.
 - **Stig 3** (`data/level3-challenges.ts`) grades at a 2 % **relative** tolerance, and the five pH
   answers (7 to 11) at an absolute ±0,02 (`isAnswerCorrect`, 2026-11-14; ±2 % of a pH was ±0,1).
+  The numbers in this entry are the problems' ids. Ids 4 and 5 are the Ítarefni pair and come
+  after the result (2026-12-24), so on screen id 7 is the fifth of nine and ids 8 to 11 the last
+  four.
   `Gefið` and `Rétt svar` print to the data's significant figures (`answerDecimals`). Problem 7 gives
   Kₐ and a volume, so the student finds the hálfjafngildispunktur and pKₐ; it used to print the
   answer as the pKₐ in the question. The field is `type="text"` +
@@ -120,8 +123,23 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
   concentrations, the litvísir and where on this curve it changes colour. The hint closes when the
   bench moves to its next step.
 - **An entry that is not a number uses no try** (`EntryAlert`), in Stig 2 and Stig 3.
-- **Each level ends in `ResultScreen`** (`N af 7 rétt`, `N af 6 rétt`, `N af 11 rétt`); the count is
+- **Each level ends in `ResultScreen`** (`N af 7 rétt`, `N af 6 rétt`, `N af 9 rétt`); the count is
   recorded as the result opens and the menu keeps the best one. There is no closing screen.
+- **Stig 3's two problems on fjölvirkar sýrur are Ítarefni** (Siggi's rulings, 2026-12-23: the
+  polyprotic pair goes beyond EFNA3JL05, and marked items come last in a level and are not
+  counted). `extra: true` marks them in `data/level3-challenges.ts`; `LEVEL3_TAUGHT` is the nine
+  that count and `LEVEL3_EXTRAS` the two. The level runs on the shared `useRunWithExtras`: nine
+  problems, the result, and on it `Opna ítarefni`, which poses H₂SO₃ and H₃PO₄ as `1/2` and
+  `2/2`, each with the mark beside its title, the same two tries, nothing counted, and back to
+  the same result. No counted problem names a fjölvirk sýra (`level3-extras.test.tsx`). The
+  card says `Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni.` and carries no mark, since
+  the level is taught. A count saved over the old eleven stays on the card until the level is
+  run again, and that run replaces it whatever its number. The reference tables under the
+  problems keep their pKₐ rows for H₂CO₃ and H₃PO₄: they are read for the Henderson-Hasselbalch
+  problems too. Measured in CI's font: the result with its offer is whole at 360 × 640,
+  390 × 664, 375 × 548 and 1366 × 657, and sideways at 740 × 340 `Opna ítarefni` is 17 px under
+  the fold; both Ítarefni problems show their givens, the field and `Athuga` on arrival at the
+  three phone sizes, and the verdict with its buttons after a wrong try at all five.
 - **A bench action ignores a press in its first 400 ms**, so a test or an e2e path waits after the
   bench opens (`openLevel2` in `__tests__/play.tsx`, `WAIT_GUARD` in the mobile paths).
 - **Phones.** On a phone the curve in a Stig 1 question or verdict is 190 px high and the text
@@ -309,7 +327,7 @@ src/components/Level1.tsx         Stig 1: teaching page, 7 questions, TitrationC
                                     question 5's prompt; with the answer on a "which curve"
                                     question; never on 3, 4, 6)
 src/components/Level2.tsx         Stig 2, a LabBench: choose, titrate, calculate
-src/components/Level3.tsx         Stig 3: 11 problems, the Uppflettitöflur panel
+src/components/Level3.tsx         Stig 3: 9 counted problems, 2 as Ítarefni, the Uppflettitöflur panel
 src/components/TitrationApparatus.tsx  Stig 2 bench: stand, búretta, keiluflaska (one SVG)
 src/components/BenchReadings.tsx  Stig 2 readings beside it; phCharacter
 src/components/IndicatorSelector.tsx  Stig 2 list of 5 litvísar, no descriptions

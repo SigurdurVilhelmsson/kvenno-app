@@ -2,6 +2,9 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_TAUGHT } from '../data/level3-challenges';
 import {
   answer1,
   answer3,
@@ -16,9 +19,6 @@ import {
   press,
   stubBrowser,
 } from './play';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 // Level 1 scaled its award by the shared HintSystem's tier multiplier
 // (1.0 / 0.8 / 0.6 / 0.4 / 0.4), so revealing all four tiers cut a correct
@@ -77,13 +77,13 @@ describe('ph-titration hints cost nothing', () => {
   it('Stig 3 counts every right answer with the hint open', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);
-    for (const challenge of LEVEL3_CHALLENGES) {
+    for (const challenge of LEVEL3_TAUGHT) {
       press('Vísbending');
       expect(hintsShown()).toEqual([challenge.hintIs]);
       answer3(challenge);
       onward();
     }
-    const n = LEVEL3_CHALLENGES.length;
+    const n = LEVEL3_TAUGHT.length;
     expect(onComplete).toHaveBeenCalledWith(n, n);
   });
 

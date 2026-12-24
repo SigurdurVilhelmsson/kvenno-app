@@ -58,11 +58,12 @@ import {
   saltById,
   solutionMass as saltSolutionMass,
   waterMass,
+  type Verdict,
 } from '../data/varmabekkur';
 
 /**
  * Tvær leiðir: the two runs with acid and what is made of them. As on
- * Varmabekkurinn the readings are built from table values and everything else
+ * Varmatilraunin the readings are built from table values and everything else
  * is worked out, so what is held here is that the bench is a lab a student can
  * do and that it shows what it is there to show: the two routes end in the
  * same solution, their ΔH agree to a few percent and not to the digit, and the
@@ -79,7 +80,7 @@ const run2 = runById('hvarf2');
 const run3 = runById('hvarf3');
 
 describe('what the bench starts from', () => {
-  it('is the NaOH run of Varmabekkurinn, in the same beaker', () => {
+  it('is the NaOH run of Varmatilraunin, in the same beaker', () => {
     expect(BEAKER).toBe(naoh.beaker);
     expect(FIRST.solutionMass).toBe(saltSolutionMass(naoh));
     expect(FIRST.deltaT).toBe(saltDeltaT(naoh));
@@ -273,7 +274,7 @@ interface Field {
   /** The bench's own value. */
   value: number;
   /** Judge the item with this field typed as given and any other field right. */
-  judge: (typed: string) => { right: boolean; hint: string };
+  judge: (typed: string) => Verdict;
 }
 
 const runFields = (run: Run): Field[] => [
@@ -314,6 +315,17 @@ describe('every graded field', () => {
       const verdict = field.judge(typed);
       expect(verdict.right, `${field.name} = "${typed}"`).toBe(false);
       expect(verdict.hint, `${field.name} = "${typed}"`).not.toBe('');
+    }
+  });
+
+  // Siggi, 2026-12-23: every bench asks again for an entry it cannot read.
+  it.each(FIELDS)('$name asks again for an entry that is not a number', (field) => {
+    for (const typed of ['abc', '']) {
+      expect(field.judge(typed).ask, `${field.name} = "${typed}"`).toBe(true);
+    }
+    // A number, however wrong, is marked: it uses a try.
+    for (const typed of ['0', text(field.value * 2)]) {
+      expect(field.judge(typed).ask ?? false, `${field.name} = "${typed}"`).toBe(false);
     }
   });
 

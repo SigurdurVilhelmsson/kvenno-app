@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import App from '../App';
 import { Maelibekkur } from '../components/Maelibekkur';
 import {
@@ -18,9 +17,10 @@ import {
   volumeOf,
   type BenchItem,
 } from '../data/maelibekkur';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Mælibekkurinn, played through its real buttons and fields: the bench for the
+ * Mælitilraunin, played through its real buttons and fields: the bench for the
  * class lab Tilraun 1 — Eðlismassi. The two predictions come first and are
  * not counted, the reading is refused while the eye is not level, the tables
  * fill in the worksheet's own columns, and every item gives one second try.
@@ -112,7 +112,7 @@ describe('the two predictions', () => {
   it('opens on a prediction about where the eye is, and shows nothing until one is picked', () => {
     openBench();
     expect(screen.getByText('Spá')).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mælibekkurinn');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mælitilraunin');
     expect(screen.getByRole('button', { name: 'Sjá hvað gerist' })).toHaveProperty(
       'disabled',
       true
@@ -179,6 +179,46 @@ describe('reading the measuring cylinder', () => {
     press('Athuga');
     expect(within(result()).getByText('Rétt!')).toBeTruthy();
     expect(result().textContent).toMatch(/Aflesturinn er 62,5 mL/);
+  });
+
+  it('asks again, with no try used, for an entry that is not a number', () => {
+    openBench();
+    predict('Of hár');
+    type('Rúmmál', 'abc');
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toMatch(/Ég gat ekki lesið töluna/);
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    // Typing takes the line away, and the first try is still to come.
+    type('Rúmmál', '62,5');
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Athuga');
+    expect(within(result()).getByText('Rangt')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
+  });
+
+  it('drops an Enter right after "Reyna aftur", which would spend the second try unchanged', () => {
+    openBench();
+    predict('Of hár');
+    fireEvent.click(screen.getByRole('radio', { name: 'Sama hæð' }));
+    type('Rúmmál', '70');
+    press('Athuga');
+    expect(within(result()).getByText('Rangt')).toBeTruthy();
+
+    // The clock stands still from here: the Enter comes in the instant of the press.
+    let now = performance.now() + 500;
+    vi.mocked(performance.now).mockImplementation(() => now);
+    press('Reyna aftur');
+    const field = screen.getByLabelText('Rúmmál');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+
+    now += 450;
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(within(result()).getByText('Rangt')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
   it('takes a decimal comma: the fields are text with a decimal keypad', () => {
@@ -464,7 +504,7 @@ describe('on the menu', () => {
     ]);
     const card = cards[cards.length - 1] as HTMLElement;
     expect(within(card).getByText('Tilraun')).toBeTruthy();
-    expect(within(card).getByText('Mælibekkurinn')).toBeTruthy();
+    expect(within(card).getByText('Mælitilraunin')).toBeTruthy();
     expect(within(card).getByText('Tilraun 1: Eðlismassi')).toBeTruthy();
     expect(card.textContent).not.toMatch(/rétt/);
 
@@ -487,7 +527,7 @@ describe('on the menu', () => {
       'Útreikningar',
       'Hitastig',
       'Hittni og nákvæmni',
-      'Mælibekkurinn',
+      'Mælitilraunin',
     ];
     const cards = [...document.querySelectorAll<HTMLElement>('[data-level-card]')];
     labels.forEach((label, i) => {

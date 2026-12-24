@@ -16,11 +16,20 @@ export const AEFA_RUN = [...SOLUBILITY_PROBLEMS].sort(
   (a, b) => DIFFICULTY[a.difficulty] - DIFFICULTY[b.difficulty]
 );
 
-/** Beita's items in the order it serves them. */
-export const BEITA_RUN = [
-  ...MIXING_PROBLEMS.map((problem) => ({ kind: 'mixing' as const, problem })),
-  ...FRACTIONAL_PROBLEMS.map((problem) => ({ kind: 'fractional' as const, problem })),
-];
+/** The items Beita counts, in the order it serves them: the mixing problems. */
+export const BEITA_TAUGHT = MIXING_PROBLEMS.map((problem) => ({
+  kind: 'mixing' as const,
+  problem,
+}));
+
+/** Beita's Ítarefni items, opened from its result and never counted: the two orders. */
+export const BEITA_EXTRAS = FRACTIONAL_PROBLEMS.map((problem) => ({
+  kind: 'fractional' as const,
+  problem,
+}));
+
+/** Every Beita item: the counted ones, then the Ítarefni ones. */
+export const BEITA_RUN = [...BEITA_TAUGHT, ...BEITA_EXTRAS];
 
 /** A value as the two fields would hold it, to three significant figures. */
 export function asEntry(value: number) {
@@ -105,6 +114,32 @@ export function answerBeita(container: HTMLElement, index: number, right = true)
     rank(container, right ? order : [...order].reverse());
   }
   check(container);
+}
+
+/** `Opna ítarefni`, on Beita's result. */
+export const openExtras = (container: HTMLElement) => press(container, 'Opna ítarefni');
+
+/**
+ * Brings Beita to item `index` of `BEITA_RUN`, every item before it answered right. The
+ * Ítarefni items stand behind the result, so reaching one opens them from it.
+ */
+export function reachBeita(container: HTMLElement, index: number) {
+  for (let i = 0; i < index; i++) {
+    answerBeita(container, i);
+    next(container);
+    if (i === BEITA_TAUGHT.length - 1) openExtras(container);
+  }
+}
+
+/** Plays Beita's counted items to its result; `right(i)` says which are answered right. */
+export function playBeitaTaught(
+  container: HTMLElement,
+  right: (i: number) => boolean = () => true
+) {
+  BEITA_TAUGHT.forEach((_, i) => {
+    answerBeita(container, i, right(i));
+    next(container);
+  });
 }
 
 /** The result screen's count, `N af M rétt`. */

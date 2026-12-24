@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { AefaScreen } from '../components/AefaScreen';
+import { BeitaScreen } from '../components/BeitaScreen';
+import { KannaScreen } from '../components/KannaScreen';
+import { MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../data/problems';
+import { SALTS, SALT_NOTES, saltBy } from '../data/salts';
+import { gradeScientific, molarSolubility } from '../engine/ksp';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   AEFA_RUN,
@@ -11,15 +17,10 @@ import {
   check,
   next,
   pick,
+  reachBeita,
   type,
   verdict,
 } from './play';
-import { AefaScreen } from '../components/AefaScreen';
-import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
-import { MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../data/problems';
-import { SALTS, SALT_NOTES, saltBy } from '../data/salts';
-import { gradeScientific, molarSolubility } from '../engine/ksp';
 
 /**
  * Defects in what the screens show and do, found after the phone pass.
@@ -100,10 +101,8 @@ describe('Beita checks a tapped answer with Athuga', () => {
 
   it('says it on an order of salts', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    MIXING_PROBLEMS.forEach((_, i) => {
-      answerBeita(container, i);
-      next(container);
-    });
+    // The orders are Ítarefni and stand behind the result of the mixing problems.
+    reachBeita(container, MIXING_PROBLEMS.length);
     expect(button(container, 'Athuga').hasAttribute('disabled')).toBe(true);
     answerBeita(container, MIXING_PROBLEMS.length);
     expect(verdict(container)).toMatch(/Rétt!/);

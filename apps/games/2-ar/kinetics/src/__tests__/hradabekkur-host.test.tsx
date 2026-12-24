@@ -7,7 +7,7 @@ import { HRADABEKKUR_TITLE } from '../components/Hradabekkur';
 import { BENCH_ITEMS } from '../data/hradabekkur';
 
 /**
- * Hraðabekkurinn in the game: a card on the menu and a section of its own.
+ * Hraðatilraunin in the game: a card on the menu and a section of its own.
  *
  * A section screen opens with its own bar and carries no game header
  * (`docs/game-ux-standard.md`): the bar's `Til baka` is the one way back, to this
@@ -38,7 +38,7 @@ function open() {
   return view;
 }
 
-describe('Hraðabekkurinn on the menu of Hvarfhraði', () => {
+describe('Hraðatilraunin on the menu of Hvarfhraði', () => {
   it('is the last card, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];
