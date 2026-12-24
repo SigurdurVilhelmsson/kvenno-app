@@ -81,7 +81,9 @@ pnpm islenskubraut:yfirferd <files> # Read the review files teachers send back (
 pnpm islenskubraut:spjold # Render the 21 teaching-card PDFs, word lists, guessing games, talk-to-write and
                           #   can-do sheets into apps/islenskubraut/public/spjold/ (runs before the app's dev
                           #   and build; fails on a card that is not 3 pages, a game or can-do sheet that is
-                          #   not 2, or a word list or talk-to-write sheet that is not 1)
+                          #   not 2, or a word list or talk-to-write sheet that is not 1), and A1 picture
+                          #   cards for a category with enough approved pictures (an A1 word list with
+                          #   pictures may be 2 pages)
 pnpm build:lab-reports    # Type-check + build in place (apps/lab-reports/dist, base /lab-reports/)
                           #   — NOT the deployable output; `pnpm build` emits the 2-ar and 3-ar copies
 pnpm type-check           # TypeScript check across all packages, and e2e/ (its own tsconfig)
@@ -228,7 +230,10 @@ dist/
     ├── index.html                     # Íslenskubraut SPA
     ├── assets/
     └── spjold/spjald-*.pdf            # The 21 teaching cards, rendered at build time
-        spjold/ordalisti-*.pdf         # The 21 word lists beside them, one page each
+        spjold/ordalisti-*.pdf         # The 21 word lists beside them, one page each (an A1 list
+                                       #   with pictures: one or two)
+        spjold/myndaspjold-*-A1.pdf    # Picture cards to cut out, for a category whose A1 pictures
+                                       #   are approved (none yet)
         spjold/giskaleikur-*.pdf       # The 21 guessing games, two pages each
         spjold/texti-*.pdf             # The 21 talk-to-write sheets, one page each
         spjold/egget-*.pdf             # The 21 can-do sheets: student strips, class checklist
@@ -835,7 +840,27 @@ after another dropped capitals from the page: the cards printed `fniviður` for 
 word list lost the `s` of `syndir` (`docs/REVIEW-QUEUE.md` D3, fixed 2026-10-16). Each document
 alone was whole, which is why it would not reproduce. Do not call `ReactPDF.renderToStream`
 directly; a test counts the glyphs drawn after a card and fails without the reload.
-The lists print no pictures; the A1 cards print the approved ones (above). The wording is C12.
+The wording is C12.
+
+**Pictures on the A1 word list, and picture cards, "Myndaspjöld" (2026-12-24, Siggi's ruling,
+C57).** Paper prints approved pictures only, and a sheet with a picture here and there reads as
+unfinished. So `sheetHasPictures` (generated into both `types.ts` copies by `renderTypes()`) says
+a category's A1 sheets print pictures only once **at least half of the answers on its A1 card
+have an approved one**; `sheetPictures` in `server/src/lib/islenskubraut-pdf.tsx` is that rule for
+the renderer. No category passes yet, so nothing prints differently until the pictures in C10 are
+approved, and then both follow with no further change. The A1 word list then prints each word's
+picture before the word, with ARASAAC's credit. A list that would need pictures under 16 pt on
+one page runs onto a second, the back of the same sheet, at 24 pt, so the build allows such a
+list two pages and every other list one. `myndaspjold-<flokkur>-A1.pdf`
+(`createMyndaspjoldDocument`) is a card per A1 word that has a picture, twelve to a page: the
+picture above a dotted line and the word, so the word can be cut off and matched again. The
+build fails unless its pages are the cards divided by twelve, rounded up. The card page links
+"Myndaspjöld (PDF)" at A1 by the same rule and from the approved pictures alone, never from the
+pictures the page shows while the drafts are live (`picture-cards.test.tsx`), since the build has
+made no file otherwise. Tests hold every list to two pages and every card sheet to its pages
+with **every chosen picture**, so approving one never breaks the build. In react-pdf a text placed
+below the page's content area (the credit, the footer) must be `fixed`, or it moves to a page of
+its own. The sheet's title and its one line of instruction were drafted by Claude (C57).
 
 **Guessing game, "Hvað er þetta?" (2026-10-16).** An information-gap game per card and level:
 `giskaleikur-<flokkur>-<stig>.pdf`, two A4 pages, cut-out cards that each name a thing in the card's

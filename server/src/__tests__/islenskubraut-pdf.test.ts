@@ -19,6 +19,9 @@ import { createElement } from 'react';
 import {
   CODE_QUIET,
   LEVELS,
+  PICTURE_CARDS_INSTRUCTIONS,
+  PICTURE_CARDS_PER_PAGE,
+  PICTURE_CARDS_TITLE,
   PICTURE_SIZES,
   REVIEW_DAYS,
   CHECKLIST_ROWS,
@@ -26,11 +29,13 @@ import {
   cardPictures,
   createEggetDocument,
   createGiskaleikurDocument,
+  createMyndaspjoldDocument,
   createOrdalistiDocument,
   createSpjaldDocument,
   eggetFileName,
   generateEggetPdf,
   generateGiskaleikurPdf,
+  generateMyndaspjoldPdf,
   generateOrdalistiPdf,
   generateTextiPdf,
   giskaleikurFileName,
@@ -40,17 +45,21 @@ import {
   SITE,
   cardAddress,
   generatePdf,
+  myndaspjoldFileName,
   newWordsAt,
   ordalistiFileName,
   pdfPageCount as pageCount,
+  pictureCardWords,
   qrCode,
   renderPdf,
+  sheetPictures,
 } from '../lib/islenskubraut-pdf.js';
 import { categories } from '../lib/islenskubraut-data.js';
 import { ARASAAC_CREDIT, myndir, myndirDrog } from '../lib/islenskubraut-myndir.js';
 import { egget } from '../lib/islenskubraut-egget.js';
 import { giskaleikur } from '../lib/islenskubraut-giskaleikur.js';
 import { texti } from '../lib/islenskubraut-texti.js';
+import { sheetHasPictures } from '../types/islenskubraut.js';
 import type { ReactElement, ReactNode } from 'react';
 
 const realFetch = globalThis.fetch;
@@ -453,6 +462,150 @@ describe('word lists', () => {
       });
     }
   }
+});
+
+/** The words on a category's A1 card, each once. */
+function a1Words(category: (typeof categories)[number]): string[] {
+  return [
+    ...new Set(
+      category.guidingQuestions.flatMap(
+        (q) => q.answers.find((a) => a.level === 'A1')?.options ?? []
+      )
+    ),
+  ];
+}
+
+// Pictures on the A1 word list and the picture cards (Siggi's ruling, 2026-12-24: pictures on the
+// A1 word lists, and picture cards to cut out). Paper prints approved pictures only, and a sheet
+// with a picture here and there reads as unfinished, so a category's sheets print none until at
+// least half of its A1 words have an approved one.
+describe('which sheets print pictures', () => {
+  const dyr = categories.find((c) => c.id === 'dyr')!;
+  const words = a1Words(dyr);
+  const approved = (n: number) => Object.fromEntries(words.slice(0, n).map((w, i) => [w, i + 1]));
+
+  it('is none until half of the A1 words have an approved picture', () => {
+    const half = Math.ceil(words.length / 2);
+    expect(sheetHasPictures(dyr, undefined)).toBe(false);
+    expect(sheetHasPictures(dyr, {})).toBe(false);
+    expect(sheetHasPictures(dyr, approved(half - 1))).toBe(false);
+    expect(sheetHasPictures(dyr, approved(half))).toBe(true);
+    expect(sheetHasPictures(dyr, approved(words.length))).toBe(true);
+    // A picture for a word the card does not print counts for nothing.
+    expect(sheetHasPictures(dyr, { 'ekki á spjaldinu': 1, 'ekki heldur': 2 })).toBe(false);
+  });
+
+  it('gives a sheet the approved pictures and no other', () => {
+    const half = Math.ceil(words.length / 2);
+    expect(sheetPictures(dyr, 'A1', { dyr: approved(half - 1) })).toBeUndefined();
+    const pictures = sheetPictures(dyr, 'A1', { dyr: approved(half) });
+    expect(Object.keys(pictures!.files)).toEqual(words.slice(0, half));
+    expect(pictures!.credit).toBe(ARASAAC_CREDIT);
+  });
+
+  it('is the A1 sheets alone', () => {
+    for (const category of categories) {
+      expect(sheetPictures(category, 'A1', myndirDrog)).toBeDefined();
+      expect(sheetPictures(category, 'A2', myndirDrog)).toBeUndefined();
+      expect(sheetPictures(category, 'B1', myndirDrog)).toBeUndefined();
+    }
+  });
+
+  it('goes by the approved pictures unless told otherwise', () => {
+    for (const category of categories) {
+      const pictures = sheetPictures(category, 'A1');
+      expect(pictures !== undefined).toBe(sheetHasPictures(category, myndir[category.id]));
+      if (pictures) {
+        expect(Object.keys(pictures.files)).toEqual(Object.keys(myndir[category.id]));
+      }
+    }
+  });
+});
+
+describe('pictures on the A1 word list', () => {
+  for (const category of categories) {
+    const pictures = sheetPictures(category, 'A1', myndirDrog)!;
+    const listed = newWordsAt(category, 'A1').flatMap((g) => g.words);
+
+    // Every chosen picture, approved or not: approving one must never push a list past the two
+    // sides of its sheet.
+    it(`fits ${category.id}'s list on one sheet with every chosen picture`, async () => {
+      const pdf = await generateOrdalistiPdf(category, 'A1', pictures);
+      expect(pageCount(pdf)).toBeLessThanOrEqual(2);
+      expect([...baseFonts(pdf)].filter((f) => !f.startsWith('NotoSans-'))).toEqual([]);
+    }, 120_000);
+
+    it(`draws ${category.id}'s pictures before the words that have one, and no other`, () => {
+      const document = createOrdalistiDocument(category, 'A1', pictures);
+      const expected = listed.filter((w) => pictures.files[w]).map((w) => pictures.files[w]);
+      expect(expected.length).toBeGreaterThan(0);
+      expect(printedPictures(document)).toEqual(expected);
+      // The list is the same list: every word, with or without a picture.
+      for (const w of listed) expect(printedText(document)).toContain(w);
+    });
+  }
+
+  it("carries ARASAAC's credit where a picture is printed, and nowhere else", () => {
+    const category = categories[0];
+    const pictures = sheetPictures(category, 'A1', myndirDrog)!;
+    expect(printedText(createOrdalistiDocument(category, 'A1', pictures))).toContain(
+      ARASAAC_CREDIT
+    );
+    expect(printedText(createOrdalistiDocument(category, 'A1'))).not.toContain(ARASAAC_CREDIT);
+    expect(printedPictures(createOrdalistiDocument(category, 'A1'))).toEqual([]);
+    // Pictures for words this list does not print leave it the plain list.
+    const elsewhere = { files: { 'ekki á listanum': 'x.png' }, credit: ARASAAC_CREDIT };
+    expect(printedPictures(createOrdalistiDocument(category, 'A1', elsewhere))).toEqual([]);
+    expect(printedText(createOrdalistiDocument(category, 'A1', elsewhere))).not.toContain(
+      ARASAAC_CREDIT
+    );
+  });
+});
+
+// Myndaspjöld: a category's A1 words as cards to cut out, a picture with its word under a dotted
+// line. Twelve to a page, and a word with no picture has no card.
+describe('picture cards', () => {
+  for (const category of categories) {
+    const pictures = sheetPictures(category, 'A1', myndirDrog)!;
+    const words = pictureCardWords(category, pictures);
+
+    it(`prints ${category.id}'s cards twelve to a page`, async () => {
+      const pdf = await generateMyndaspjoldPdf(category, pictures);
+      expect(pageCount(pdf)).toBe(Math.ceil(words.length / PICTURE_CARDS_PER_PAGE));
+      expect([...baseFonts(pdf)].filter((f) => !f.startsWith('NotoSans-'))).toEqual([]);
+    }, 120_000);
+
+    it(`has a card for each of ${category.id}'s A1 words with a picture, in list order`, () => {
+      const listed = newWordsAt(category, 'A1').flatMap((g) => g.words);
+      expect(words).toEqual(listed.filter((w) => pictures.files[w]));
+      expect(words.length).toBeGreaterThan(0);
+      const document = createMyndaspjoldDocument(category, pictures);
+      expect(printedPictures(document)).toEqual(words.map((w) => pictures.files[w]));
+      const text = printedText(document);
+      for (const w of words) expect(text.filter((t) => t === w)).toHaveLength(1);
+      // A word with no picture has no card.
+      for (const w of listed.filter((w) => !pictures.files[w])) expect(text).not.toContain(w);
+    });
+  }
+
+  it("prints the title and the instruction once, and ARASAAC's credit on every page", () => {
+    const category = categories.find((c) => c.id === 'klaednadur')!;
+    const pictures = sheetPictures(category, 'A1', myndirDrog)!;
+    const document = createMyndaspjoldDocument(category, pictures) as ReactElement<{
+      children: ReactNode[];
+    }>;
+    const pages = document.props.children;
+    expect(pages.length).toBeGreaterThan(1);
+    const whole = printedText(document);
+    expect(whole.filter((t) => t === PICTURE_CARDS_TITLE)).toHaveLength(1);
+    expect(whole.filter((t) => t === PICTURE_CARDS_INSTRUCTIONS)).toHaveLength(1);
+    expect(printedText(pages[0])).toContain(PICTURE_CARDS_TITLE);
+    for (const page of pages) expect(printedText(page)).toContain(ARASAAC_CREDIT);
+  });
+
+  it('is saved beside the cards under its own name', () => {
+    expect(myndaspjoldFileName('dyr')).toBe('myndaspjold-dyr-A1.pdf');
+  });
 });
 
 // "Hvað er þetta?": cut-out cards describing things in the card's own words, and a question sheet

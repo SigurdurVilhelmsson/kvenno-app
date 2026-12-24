@@ -525,10 +525,9 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       the card's three pages allow, with the credit above the footer. Until the pairings above
       are approved a card prints only November's fourteen, so some answers have a picture and
       their neighbours none.
-- [ ] **Pictures on the word lists?** Not ruled and not built. A1's list is the words new at
-      that level with a line for the student's own language; a picture beside each word would
-      tell a student who cannot read yet which word the line is for. The list must stay one
-      page.
+- [x] **Pictures on the word lists** (ruled and built 2026-12-24, C57): the A1 list prints each
+      word's approved picture before the word, once at least half of the category's A1 words
+      have one, and a long list then takes two pages. Picture cards to cut out came with it.
 - [ ] **The credit's Icelandic**, drafted by Claude from ARASAAC's English wording: `Myndtáknin
 eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC (https://arasaac.org),
 sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` Also the review sheet's few lines.
@@ -573,8 +572,8 @@ language, and four review boxes. A2 and B1 list only the answers the level below
   - the instruction `Orðin á spjaldinu.` / `Ný orð á spjaldinu á stigi A2.` `Skrifaðu hvert orð á
 þínu tungumáli. Rifjaðu orðin upp eftir 1, 3, 7 og 14 daga og merktu við í hvert sinn.`
   - the button `Orðalisti (PDF)`
-- [ ] **The A1 pictograms go on the lists** once C10 has approved them and settled the licence for
-      print, as for the printed cards.
+- [x] **The A1 pictograms go on the lists** (built 2026-12-24, C57), once at least half of a
+      category's A1 words have an approved picture (C10). A list with pictures may be two pages.
 
 ### C13. Guessing game, "Hvað er þetta?" (2026-10-16)
 
@@ -1319,6 +1318,22 @@ below.
         its header is too low for a code that scans well.
   - [ ] **Scan a printed card with a phone** (hand, paper and not a screen): a printer's 600 dpi
         is finer than the check here, which read the pages at 110 dpi, so this should pass.
+  - [x] **Pictures on the A1 word lists** (built 2026-12-24). Each word's approved picture
+        stands before the word. A short list keeps one page; a long one (Matur, Farartæki,
+        Staðir, Klæðnaður) takes the back of the sheet too, so its pictures stay readable.
+  - [x] **Picture cards to cut out, `Myndaspjöld`** (built 2026-12-24): a card per A1 word that
+        has a picture, twelve to a page, the picture above a dotted line and the word. The card
+        page links them at A1 as "Myndaspjöld (PDF)". The review page does not list them: they
+        hold no word that is not on the card, and their pictures are approved in C10.
+  - [ ] **Neither prints a picture yet.** Paper prints approved pictures only, and a sheet with
+        a few pictures among bare words reads as unfinished, so a category's two sheets wait
+        until at least half of its A1 words have an approved picture (Claude's rule, say if it
+        should be another). Fourteen of 161 are approved, so no category is there. Once the
+        pictures in C10 are approved both follow with no further work. Siggi has a sample of
+        both with every chosen picture.
+  - [ ] **Two lines of Icelandic on the picture cards, drafted by Claude:** the title
+        `Myndaspjöld`, which is also the button `Myndaspjöld (PDF)`, and the instruction below.
+        `Klipptu spjöldin út. Klipptu orðið frá myndinni við punktalínuna og paraðu saman mynd og orð.`
 
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 

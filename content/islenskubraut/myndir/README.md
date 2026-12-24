@@ -82,7 +82,22 @@ Matur og drykkur, with six questions, takes 27 pt. A test holds every A1 card to
 
 The page that prints a picture carries ARASAAC's credit above the footer. **A card with a
 picture is CC BY-NC-SA 4.0**, as the pictures are: free for the school to print and copy, not for
-sale. The word lists and the other sheets print no pictures.
+sale.
+
+**The A1 word list and the picture cards** print pictures only once at least half of the answers
+on the category's A1 card have an approved one (`sheetHasPictures`), since a sheet with a picture
+here and there reads as unfinished. Until then the word list is the plain list and there are no
+picture cards. From then on:
+
+- `ordalisti-<flokkur>-A1.pdf` prints each word's picture before the word. A long list runs onto
+  a second page, the back of the same sheet, so its pictures stay 24 pt; a short one keeps one
+  page with pictures of 16 pt or more.
+- `myndaspjold-<flokkur>-A1.pdf` is new: a card for each A1 word that has a picture, twelve to a
+  page, the picture above a dotted line and the word. The card page links it as
+  "Myndaspjöld (PDF)" at A1.
+
+Both carry ARASAAC's credit on every page and are CC BY-NC-SA 4.0 like the cards. Tests hold
+both to their pages with every chosen picture. The other sheets print no pictures.
 
 ## Licence
 
