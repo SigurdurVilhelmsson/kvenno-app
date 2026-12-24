@@ -6,21 +6,25 @@
  *
  * It has no scenes to step through: one slider is the whole control, with the
  * game's own "Spila" and "Stöðva" beside it, in grey as every game's own
- * control is (`docs/game-ux-standard.md`). The bar is the way back.
+ * control is (`docs/game-ux-standard.md`). The bar is the way back. On a laptop
+ * the view opens at the top of the screen, with the bar above it, so the whole
+ * of it is on one screen, and it carries its own way back under the controls.
  *
  * Before the flasks the screen asks one prediction, what a flask started from
  * the products alone holds at equilibrium (`data/naermynd-prediction.ts`), on
  * every opening. It is never counted and never stored.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { PredictionStep, SectionBar } from '@shared/components';
+import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import { equationOf } from '@shared/engine/equilibrium';
 import {
   formatDecimal,
   formatScientific,
+  isWide,
   prefersReducedMotion,
+  revealTop,
   useIsWide,
   useScreenTop,
 } from '@shared/utils';
@@ -311,7 +315,16 @@ const NAERMYND_TITLE = 'Nærmynd';
 export function NaermyndScreen({ onBack }: Props) {
   const [predicted, setPredicted] = useState(false);
   useScreenTop(predicted ? 'flasks' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndFlasks onBack={onBack} />;
+  // On a laptop the view opens at the top of the screen, so the flasks, the graph, the
+  // slider, the tables and the text are on one screen. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the view is painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndFlasks onBack={onBack} sceneRef={sceneRef} />;
   return (
     <div className="mx-auto max-w-4xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
@@ -347,7 +360,10 @@ export function NaermyndScreen({ onBack }: Props) {
   );
 }
 
-function NaermyndFlasks({ onBack }: Props) {
+function NaermyndFlasks({
+  onBack,
+  sceneRef,
+}: Props & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const [still] = useState(prefersReducedMotion);
   const wide = useIsWide();
   const [t, setT] = useState(0);
@@ -410,6 +426,92 @@ function NaermyndFlasks({ onBack }: Props) {
     </div>
   );
 
+  const equation = (
+    <div className="mb-3 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
+      <p className="font-mono text-sm text-warm-900 sm:text-base">{equationOf(REACTION)}</p>
+      <p className="text-sm text-warm-700">Vatnsgashvarfið við 800 °C, K = {showQ(K)}</p>
+    </div>
+  );
+
+  const flaskCard = (f: (typeof FLASKS)[number]) => {
+    const q = qAt(f.id, t);
+    return (
+      <div
+        key={f.id}
+        className={`rounded-xl border border-warm-200 p-1.5 sm:p-2 ${
+          wide
+            ? '[&>svg]:mx-auto [&>svg]:max-h-[max(8rem,calc(100dvh-29rem))]'
+            : 'lg:[&>svg]:max-h-[max(12rem,calc(100dvh-27rem))]'
+        }`}
+      >
+        <div className="mb-1 text-sm font-semibold" style={{ color: TRACE[f.id] }}>
+          {f.title}
+        </div>
+        <Flask id={f.id} t={t} offset={offset} still={still} />
+        <div className="mt-1 text-center text-lg font-bold text-warm-800 phone:text-base">
+          Q = {showQ(q)}
+        </div>
+        <div className="text-center text-sm text-warm-600">
+          {Math.abs(q - K) / K < 0.005
+            ? 'Q = K'
+            : q < K
+              ? 'Q < K: til hægri'
+              : 'Q > K: til vinstri'}
+        </div>
+      </div>
+    );
+  };
+
+  const controls = (
+    <div
+      className={`flex flex-wrap items-center gap-3 rounded-xl border-2 border-warm-200 bg-warm-50 p-3 ${
+        wide ? '' : 'mb-3'
+      }`}
+    >
+      {/* At the end of the run "Spila" starts it again from the beginning. */}
+      <button
+        type="button"
+        onClick={play}
+        className="min-w-24 rounded-lg border-2 border-warm-300 bg-white px-4 py-2 font-semibold text-warm-800 hover:bg-warm-100 pointer-coarse:min-h-11"
+      >
+        {playing ? 'Stöðva' : 'Spila'}
+      </button>
+      <label
+        className={`flex flex-1 items-center gap-2 text-sm font-semibold text-warm-800 ${
+          wide ? 'min-w-40' : 'min-w-48'
+        }`}
+      >
+        Tími
+        <input
+          type="range"
+          min={0}
+          max={T_MAX}
+          step="0.05"
+          value={t}
+          onChange={(e) => {
+            setPlaying(false);
+            setT(Number(e.target.value));
+          }}
+          className={wide ? 'min-w-0 flex-1' : 'flex-1'}
+        />
+      </label>
+    </div>
+  );
+
+  const stageText = (
+    <div aria-live="polite" className="mb-2 space-y-3 leading-relaxed text-warm-800">
+      {stage}
+    </div>
+  );
+  const scaleNote = (
+    <p className="text-xs text-warm-500">
+      Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M; hver flaska byrjar með{' '}
+      {formatDecimal(C0, 3)} M af hvoru efni. Hvar blandan endar ræðst af K einu. Hversu hratt hún
+      kemst þangað stendur ekki í bókinni: hraðinn er valinn til sýnis og tímaásinn hefur engar
+      einingar.
+    </p>
+  );
+
   return (
     <div className="mx-auto max-w-4xl lg:max-w-6xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
@@ -418,99 +520,59 @@ function NaermyndFlasks({ onBack }: Props) {
           Tvær leiðir að sama jafnvægi
         </h2>
 
-        <div className="mb-3 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
-          <p className="font-mono text-sm text-warm-900 sm:text-base">{equationOf(REACTION)}</p>
-          <p className="text-sm text-warm-700">Vatnsgashvarfið við 800 °C, K = {showQ(K)}</p>
-        </div>
-
-        {/* From a laptop up the Q graph sits beside the two flasks, so the slider below
-            them drives all three on one screen. Narrower it stays under the slider. */}
-        <div
-          className={`mx-auto mb-3 grid gap-2 sm:gap-3 ${wide ? 'grid-cols-3' : 'max-w-2xl grid-cols-2'}`}
-        >
-          {FLASKS.map((f) => {
-            const q = qAt(f.id, t);
-            return (
-              <div
-                key={f.id}
-                className="rounded-xl border border-warm-200 p-1.5 sm:p-2 lg:[&>svg]:max-h-[max(12rem,calc(100dvh-27rem))]"
-              >
-                <div className="mb-1 text-sm font-semibold" style={{ color: TRACE[f.id] }}>
-                  {f.title}
-                </div>
-                <Flask id={f.id} t={t} offset={offset} still={still} />
-                <div className="mt-1 text-center text-lg font-bold text-warm-800 phone:text-base">
-                  Q = {showQ(q)}
-                </div>
-                <div className="text-center text-sm text-warm-600">
-                  {Math.abs(q - K) / K < 0.005
-                    ? 'Q = K'
-                    : q < K
-                      ? 'Q < K: til hægri'
-                      : 'Q > K: til vinstri'}
-                </div>
-              </div>
-            );
-          })}
-          {wide && qGraph}
-        </div>
-
-        <Legend className="mb-3 gap-x-4 gap-y-1 text-sm text-warm-700" />
-
-        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
-          {/* At the end of the run "Spila" starts it again from the beginning. */}
-          <button
-            type="button"
-            onClick={play}
-            className="min-w-24 rounded-lg border-2 border-warm-300 bg-white px-4 py-2 font-semibold text-warm-800 hover:bg-warm-100 pointer-coarse:min-h-11"
-          >
-            {playing ? 'Stöðva' : 'Spila'}
-          </button>
-          <label className="flex min-w-48 flex-1 items-center gap-2 text-sm font-semibold text-warm-800">
-            Tími
-            <input
-              type="range"
-              min={0}
-              max={T_MAX}
-              step="0.05"
-              value={t}
-              onChange={(e) => {
-                setPlaying(false);
-                setT(Number(e.target.value));
-              }}
-              className="flex-1"
-            />
-          </label>
-        </div>
-
         {wide ? (
-          <div className="mb-3 grid grid-cols-2 gap-3">
-            {FLASKS.map((f) => (
-              <div key={f.id} className="rounded-xl border border-warm-200 p-2">
-                <IceTable id={f.id} t={t} />
+          // A laptop: the whole view on one screen. Each flask stands over its own table, and
+          // the Q graph over the slider that drives all three, with the way back under it:
+          // the screen opens with the view at its top and the bar above it (`NaermyndScreen`).
+          <div ref={sceneRef} data-scene className="scroll-mt-3">
+            {equation}
+            <div className="mb-3 grid grid-cols-3 gap-3">
+              {FLASKS.map((f) => (
+                <div key={f.id} className="space-y-3">
+                  {flaskCard(f)}
+                  <div className="rounded-xl border border-warm-200 p-2">
+                    <IceTable id={f.id} t={t} />
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-col gap-3">
+                {qGraph}
+                {controls}
+                <Legend className="gap-x-4 gap-y-1 text-sm text-warm-700" />
+                <div className="mt-auto flex">
+                  <ActionButton onClick={onBack}>Til baka í valmynd</ActionButton>
+                </div>
               </div>
-            ))}
+            </div>
+            {stageText}
+            {scaleNote}
           </div>
         ) : (
-          <div className="mb-3 grid gap-3 md:grid-cols-2">
-            {qGraph}
-            <div className="space-y-3 rounded-xl border border-warm-200 p-2">
-              {FLASKS.map((f) => (
-                <IceTable key={f.id} id={f.id} t={t} />
-              ))}
-            </div>
-          </div>
-        )}
+          <>
+            {equation}
 
-        <div aria-live="polite" className="mb-2 space-y-3 leading-relaxed text-warm-800">
-          {stage}
-        </div>
-        <p className="text-xs text-warm-500">
-          Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M; hver flaska byrjar með{' '}
-          {formatDecimal(C0, 3)} M af hvoru efni. Hvar blandan endar ræðst af K einu. Hversu hratt
-          hún kemst þangað stendur ekki í bókinni: hraðinn er valinn til sýnis og tímaásinn hefur
-          engar einingar.
-        </p>
+            {/* The Q graph stays under the slider. */}
+            <div className="mx-auto mb-3 grid max-w-2xl grid-cols-2 gap-2 sm:gap-3">
+              {FLASKS.map((f) => flaskCard(f))}
+            </div>
+
+            <Legend className="mb-3 gap-x-4 gap-y-1 text-sm text-warm-700" />
+
+            {controls}
+
+            <div className="mb-3 grid gap-3 md:grid-cols-2">
+              {qGraph}
+              <div className="space-y-3 rounded-xl border border-warm-200 p-2">
+                {FLASKS.map((f) => (
+                  <IceTable key={f.id} id={f.id} t={t} />
+                ))}
+              </div>
+            </div>
+
+            {stageText}
+            {scaleNote}
+          </>
+        )}
       </div>
     </div>
   );

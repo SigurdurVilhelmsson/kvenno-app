@@ -13,7 +13,7 @@
  * volume does. Asked on every opening, never counted and stored nowhere.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
@@ -21,8 +21,8 @@ import {
   formatDecimal,
   isWide,
   prefersReducedMotion,
-  revealSpan,
   revealTop,
+  useIsWide,
   useScreenTop,
 } from '@shared/utils';
 
@@ -91,6 +91,7 @@ function Cylinder({
   still,
   label,
   crop = 0,
+  fit = 'lg:max-h-[max(15rem,calc(100dvh-22rem))]',
 }: {
   kind: SceneKind;
   state: GasState;
@@ -98,6 +99,8 @@ function Cylinder({
   label: string;
   /** Height left off the top of the drawing, where a small picture has only empty cylinder. */
   crop?: number;
+  /** The class that holds the drawing to the screen's height. */
+  fit?: string;
 }) {
   const count = particleCount(state.n);
   const dots = useRef<Dot[]>(makeDots(40));
@@ -149,7 +152,7 @@ function Cylinder({
   return (
     <svg
       viewBox={`0 ${crop} ${W} ${H - crop}`}
-      className="mx-auto block h-auto w-full max-w-xs lg:max-h-[max(15rem,calc(100dvh-22rem))] phone:max-w-[11rem]"
+      className={`mx-auto block h-auto w-full max-w-xs ${fit} phone:max-w-[11rem]`}
       role="img"
       aria-label={label}
       data-live
@@ -311,7 +314,7 @@ function KineticBars({ state }: { state: GasState }) {
 }
 
 /** V against t in °C, with the line carried down to absolute zero. */
-function AbsoluteZero({ state }: { state: GasState }) {
+function AbsoluteZero({ state, compact = false }: { state: GasState; compact?: boolean }) {
   const { min, max } = CONTROLS.charles;
   const tMin = -300;
   const tMax = 350;
@@ -326,7 +329,7 @@ function AbsoluteZero({ state }: { state: GasState }) {
       </figcaption>
       <svg
         viewBox="0 0 240 124"
-        className="block w-full"
+        className={`block w-full ${compact ? 'mx-auto max-h-36' : ''}`}
         role="img"
         aria-label={`Bein lína frá alkuli, −273,15 °C og 0 L, upp í ${fmtV(at(max))} L við ${formatDecimal(celsius(max), 0)} °C. Gasið er nú við ${formatDecimal(celsius(state.T), 0)} °C og ${fmtV(state.V)} L.`}
       >
@@ -402,7 +405,16 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     focusTarget(topRef.current?.querySelector('h1') ?? null);
   }, []);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the screen, where every
+  // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the scenes are painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
 
   const drawn = [
     { title: 'Fyrir hitun', state: stateAt('charles', PREDICTION.from) },
@@ -447,7 +459,11 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndScreenProps) {
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
+  const wide = useIsWide();
   const [stepIndex, setStepIndex] = useState(0);
   const [values, setValues] = useState<Record<SceneKind, number>>(() => ({
     boyle: CONTROLS.boyle.start,
@@ -458,7 +474,6 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [still] = useState(prefersReducedMotion);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
-  const cylinderRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
 
   useLayoutEffect(() => {
@@ -470,12 +485,13 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
       firstStep.current = false;
       return;
     }
-    // On a laptop the scene from its title down to the foot of the cylinder comes on
-    // screen whole, by the least scroll; the slider and the graph sit beside the cylinder.
-    if (isWide()) revealSpan(cylinderRef.current, [stepTopRef.current], { anyWidth: true });
+    // On a laptop the scene goes back to the top of the screen, where it opened, so a page
+    // the student has not scrolled does not move.
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
     else revealTop(stepTopRef.current, { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+    // `sceneRef` is the wrapper's one ref object, so naming it adds no run.
+  }, [stepIndex, sceneRef]);
 
   const step = STEPS[stepIndex];
   const control = CONTROLS[step.kind];
@@ -492,6 +508,114 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
       : control.variable === 'T'
         ? `T = ${readout('T', state)}`
         : `n = ${readout('n', state)} (${count} agnir)`;
+
+  // The scene's title and its law.
+  const heading = (
+    <div ref={stepTopRef} className="scroll-mt-4">
+      <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
+        {stepIndex + 1}. {step.title}
+      </h3>
+      <div className="mb-3 space-y-1 rounded-xl border border-purple-200 bg-purple-50 p-3 text-center">
+        {step.equations.map((e) => (
+          <p key={e} className="font-mono text-sm text-purple-900 sm:text-base">
+            {e}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+
+  // On a laptop the cylinder is one size in all four scenes, small enough that Charles's
+  // line fits under it: a scene taller than the others would move the page on `Áfram`.
+  const cylinderCard = (place: string) => (
+    <div className={`rounded-xl border border-warm-200 p-2 ${place}`}>
+      <Cylinder
+        kind={step.kind}
+        state={state}
+        still={still}
+        label={label}
+        fit={wide ? 'max-h-[min(20rem,max(15rem,calc(100dvh-22rem)))]' : undefined}
+      />
+      <p className="mt-1 text-xs text-warm-500">
+        Hver hringur er {formatDecimal(MOL_PER_PARTICLE, 3)} mól, um 3,0 × 10²² sameindir, námundað.
+        Í raun eru sameindirnar óteljandi og ósýnilegar; tölurnar eru réttar.
+      </p>
+    </div>
+  );
+
+  const controlCard = (
+    <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3">
+      <label
+        htmlFor="gas-naermynd-control"
+        className="mb-1 block text-sm font-semibold text-purple-900"
+      >
+        {step.action}: {controlText}
+      </label>
+      <input
+        id="gas-naermynd-control"
+        type="range"
+        min={control.min}
+        max={control.max}
+        step={control.step}
+        value={x}
+        onChange={(e) => setValues((v) => ({ ...v, [step.kind]: Number(e.target.value) }))}
+        aria-valuetext={controlText}
+        className="w-full"
+      />
+    </div>
+  );
+
+  const gaugeCard = (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warm-200 p-3">
+      <Gauge p={state.P} />
+      <dl className="grid min-w-[13rem] flex-1 grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-sm">
+        {(['P', 'V', 'T', 'n'] as GasVariable[]).map((v) => (
+          <div key={v} className="contents">
+            <dt className="text-warm-600">{NAMES[v]}</dt>
+            <dd
+              className="whitespace-nowrap font-semibold tabular-nums text-warm-900"
+              data-readout={v}
+            >
+              {readout(v, state)}
+              {fixed.includes(v) && (
+                <span className="ml-1 text-xs font-normal text-warm-500">fast</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+
+  const liveReadings = (
+    <div aria-live="polite" className="sr-only">
+      {readout('P', state)}, {readout('V', state)}
+    </div>
+  );
+
+  // One orange way on, as on every teaching page (docs/game-ux-standard.md): `Áfram` to the
+  // next scene, and from the last one back to the menu.
+  const stepRow = (
+    <div className="flex gap-3 phone:gap-2">
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className="flex-1 min-w-0 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+          Áfram
+        </ActionButton>
+      ) : (
+        <ActionButton key="menu" onClick={onBack}>
+          Til baka í valmynd
+        </ActionButton>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
@@ -535,113 +659,59 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
             </ol>
           </nav>
 
-          <div ref={stepTopRef} className="scroll-mt-4">
-            <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
-              {stepIndex + 1}. {step.title}
-            </h3>
-            <div className="mb-3 space-y-1 rounded-xl border border-purple-200 bg-purple-50 p-3 text-center">
-              {step.equations.map((e) => (
-                <p key={e} className="font-mono text-sm text-purple-900 sm:text-base">
-                  {e}
-                </p>
-              ))}
-            </div>
-          </div>
-
-          {/* The cylinder, then the control with the readings it moves, then the graph and
-              the text. From a tablet up the cylinder stays beside the rest; from a laptop up
-              the three sit side by side, so the slider, the cylinder, the gauge and Charles's
-              line are on one screen together. */}
-          <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-3">
+          {wide ? (
+            // A laptop: the whole scene on one screen. The cylinder stands on the left (with
+            // Charles's line under it), the slider and the readings it moves in the middle,
+            // and the title, the law, the text and the way on on the right. The scene is as
+            // tall as the screen (to a limit), so the step buttons keep their place, and the
+            // screen opens with the scene at its top (`NaermyndScreen` above).
             <div
-              ref={cylinderRef}
-              className="rounded-xl border border-warm-200 p-2 md:sticky md:top-4 md:self-start"
+              ref={sceneRef}
+              data-scene
+              className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-3 gap-4"
             >
-              <Cylinder kind={step.kind} state={state} still={still} label={label} />
-              <p className="mt-1 text-xs text-warm-500">
-                Hver hringur er {formatDecimal(MOL_PER_PARTICLE, 3)} mól, um 3,0 × 10²² sameindir,
-                námundað. Í raun eru sameindirnar óteljandi og ósýnilegar; tölurnar eru réttar.
-              </p>
-            </div>
-
-            <div className="space-y-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
               <div className="space-y-3">
-                <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3">
-                  <label
-                    htmlFor="gas-naermynd-control"
-                    className="mb-1 block text-sm font-semibold text-purple-900"
-                  >
-                    {step.action}: {controlText}
-                  </label>
-                  <input
-                    id="gas-naermynd-control"
-                    type="range"
-                    min={control.min}
-                    max={control.max}
-                    step={control.step}
-                    value={x}
-                    onChange={(e) =>
-                      setValues((v) => ({ ...v, [step.kind]: Number(e.target.value) }))
-                    }
-                    aria-valuetext={controlText}
-                    className="w-full"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warm-200 p-3">
-                  <Gauge p={state.P} />
-                  <dl className="grid min-w-[13rem] flex-1 grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-sm">
-                    {(['P', 'V', 'T', 'n'] as GasVariable[]).map((v) => (
-                      <div key={v} className="contents">
-                        <dt className="text-warm-600">{NAMES[v]}</dt>
-                        <dd
-                          className="whitespace-nowrap font-semibold tabular-nums text-warm-900"
-                          data-readout={v}
-                        >
-                          {readout(v, state)}
-                          {fixed.includes(v) && (
-                            <span className="ml-1 text-xs font-normal text-warm-500">fast</span>
-                          )}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-
-                <div aria-live="polite" className="sr-only">
-                  {readout('P', state)}, {readout('V', state)}
-                </div>
-
+                {cylinderCard('')}
+                {step.kind === 'charles' && <AbsoluteZero state={state} compact />}
+              </div>
+              <div className="space-y-3">
+                {controlCard}
+                {gaugeCard}
+                {liveReadings}
                 <KineticBars state={state} />
               </div>
-              <div className="space-y-3">
-                {step.kind === 'charles' && <AbsoluteZero state={state} />}
-                <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+              <div className="flex flex-col">
+                {heading}
+                <div className="mb-4 space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+                <div className="mt-auto">{stepRow}</div>
               </div>
             </div>
-          </div>
+          ) : (
+            <>
+              {heading}
 
-          {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
-              `Áfram` to the next scene, and from the last one back to the menu. */}
-          <div className="flex gap-3 phone:gap-2">
-            <button
-              type="button"
-              onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-              disabled={stepIndex === 0}
-              className="flex-1 min-w-0 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Fyrra skref
-            </button>
-            {stepIndex < STEPS.length - 1 ? (
-              <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
-                Áfram
-              </ActionButton>
-            ) : (
-              <ActionButton key="menu" onClick={onBack}>
-                Til baka í valmynd
-              </ActionButton>
-            )}
-          </div>
+              {/* The cylinder, then the control with the readings it moves, then the graph
+                  and the text. From a tablet up the cylinder stays beside the rest. */}
+              <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-3">
+                {cylinderCard('md:sticky md:top-4 md:self-start')}
+
+                <div className="space-y-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+                  <div className="space-y-3">
+                    {controlCard}
+                    {gaugeCard}
+                    {liveReadings}
+                    <KineticBars state={state} />
+                  </div>
+                  <div className="space-y-3">
+                    {step.kind === 'charles' && <AbsoluteZero state={state} />}
+                    <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+                  </div>
+                </div>
+              </div>
+
+              {stepRow}
+            </>
+          )}
         </div>
       </main>
     </div>

@@ -259,7 +259,17 @@ is the shared `PredictionStep`, asked on every opening, never stored and never c
 `PREDICTION` in `data/naermynd-steps.tsx`; its numbers are the engine's (`docs/REVIEW-QUEUE.md`
 C55).
 
-Tests: `naermynd.test.ts` and `naermynd-screen.test.tsx`. Wording is drafted by Claude
+**On a laptop a scene is one screen (2026-12-24),** on the pattern of pH Títrun's Nærmynd (its
+README has the rules). The card is `max-w-7xl` there and the glasses take two thirds of it, with
+the key and the note on the scale under them; the title, the slider and live text of the last
+scene, the text and the step row stand in the last third, the row at the foot of a block as tall
+as the screen, which every step brings to the top. The glasses are drawn taller on a laptop
+(`ParticleBeaker`'s `height` 400 for three glasses and 300 for two, where a phone has 220 and
+260): the drawing's width is fixed, so a taller glass keeps the particles their size and fills
+the column.
+
+Tests: `naermynd.test.ts`, `naermynd-screen.test.tsx` and `naermynd-laptop.test.tsx` (the
+laptop's one block); `e2e/naermynd-laptop.spec.ts` measures it. Wording is drafted by Claude
 (`docs/REVIEW-QUEUE.md` C23).
 
 ## Layout
