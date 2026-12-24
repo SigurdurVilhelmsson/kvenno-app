@@ -67,8 +67,10 @@ function renderDiff(userName: string, correctName: string): ReactNode {
   ));
 }
 
+/** The level's name, on its menu card and on its own bar. */
+export const LEVEL3_TITLE = 'Stig 3: Byggja nöfn';
+
 interface Level3Props {
-  t: (key: string, fallback?: string) => string;
   /** Called as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -127,8 +129,7 @@ function nameOf(parts: NamePart[]): string {
  * `Reyna aftur`. The name, the rule behind it and how close the attempt came
  * are printed once the answer is out: after a right name, or a second wrong one.
  */
-export function Level3({ t, onComplete, onBack }: Level3Props) {
-  const title = `${t('levels.level3.name', 'Stig 3')}: ${t('levels.level3.title', 'Byggja nöfn')}`;
+export function Level3({ onComplete, onBack }: Level3Props) {
   const [compounds, setCompounds] = useState(selectCompounds);
   const run = usePracticeRun(compounds.length);
   const { index, answered, done, total, correctCount } = run;
@@ -202,7 +203,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
         <ResultScreen
-          title={title}
+          title={LEVEL3_TITLE}
           correct={correctCount}
           total={total}
           onMenu={onBack}
@@ -234,7 +235,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
       <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
-        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar title={LEVEL3_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
         <div className="rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
           <PracticeFrame
@@ -260,7 +261,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                 <div>
                   <div className="mb-1 flex items-end justify-between gap-2">
                     <span id="nk-l3-build" className="text-xs text-warm-600">
-                      {t('level3.ui.yourName', 'Þitt nafn:')}
+                      Þitt nafn:
                     </span>
                     {/* The game's own control: it empties the name being built. */}
                     <button
@@ -269,7 +270,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                       disabled={answered || selected.length === 0}
                       className="rounded-lg bg-warm-200 px-3 py-1 text-xs font-bold text-warm-700 transition-colors hover:bg-warm-300 disabled:opacity-50 pointer-coarse:py-2"
                     >
-                      {t('level3.ui.clear', 'Hreinsa')}
+                      Hreinsa
                     </button>
                   </div>
                   <div
@@ -283,9 +284,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                     }`}
                   >
                     {selected.length === 0 ? (
-                      <span className="text-sm text-warm-500">
-                        {t('level3.ui.selectParts', 'Veldu parta hér að neðan...')}
-                      </span>
+                      <span className="text-sm text-warm-500">Veldu parta hér að neðan...</span>
                     ) : (
                       selected.map((part) => (
                         <button
@@ -330,7 +329,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
                     brings it back. */}
                 <div className={answered ? 'phone:hidden' : undefined}>
                   <div id="nk-l3-tray" className="mb-1 text-xs text-warm-600">
-                    {t('level3.ui.availableParts', 'Tiltækir partar:')}
+                    Tiltækir partar:
                   </div>
                   <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-warm-600 pointer-coarse:text-xs">
                     <span className="flex items-center gap-1">
@@ -420,9 +419,7 @@ export function Level3({ t, onComplete, onBack }: Level3Props) {
             aria-expanded={rulesOpen}
             className="flex w-full items-center justify-between p-3 text-left"
           >
-            <span className="font-bold text-blue-800">
-              {t('level3.ui.namingRules', 'Nafnareglur')}
-            </span>
+            <span className="font-bold text-blue-800">Nafnareglur</span>
             <span aria-hidden="true" className="text-blue-600">
               {rulesOpen ? '−' : '+'}
             </span>

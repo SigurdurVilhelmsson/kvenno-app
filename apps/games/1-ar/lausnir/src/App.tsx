@@ -1,14 +1,7 @@
 import { Fragment, useState } from 'react';
 
-import {
-  ErrorBoundary,
-  Header,
-  LanguageSwitcher,
-  MenuCard,
-  MoreGamesLink,
-  resultLabel,
-} from '@shared/components';
-import { useGameI18n, useGameProgress } from '@shared/hooks';
+import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { KannaLeysni } from './components/KannaLeysni';
@@ -20,7 +13,6 @@ import { Level3 } from './components/Level3';
 import { NaermyndElectrolytes } from './components/NaermyndElectrolytes';
 import { KANNA_LEYSNI_TITLE } from './components/SolubilityExplorer';
 import { LAUSNABEKKUR_TITLE } from './data/lausnabekkur';
-import { gameTranslations } from './i18n';
 
 type Screen =
   'menu' | 'naermynd' | 'level0' | 'level1' | 'kannaleysni' | 'level2' | 'level3' | 'lausnabekkur';
@@ -61,6 +53,26 @@ type CountedLevel = 0 | 2 | 3;
 
 const LEVELS: Level[] = [0, 1, 2, 3];
 const LEVEL_ICONS = { 1: '🧪', 2: '🤔', 3: '📐' } as const;
+/** The menu cards of Stig 1 to 3: the name, the line under it and the longer line. */
+const LEVEL_TEXT = {
+  1: {
+    name: 'Stig 1: Hugtök',
+    description: 'Sjónræn meðhöndlun - ENGIR útreikningar',
+    details:
+      'Dragðu, smelltu og sjáðu hvernig styrkur breytist í rauntíma. Byggðu innsæi fyrir M = n/V.',
+  },
+  2: {
+    name: 'Stig 2: Rökstuðningur',
+    description: 'Spáðu fyrir um breytingar - fjölval',
+    details: '"Hvað gerist ef...?" spurningar. Notaðu hugtökin sem þú lærðir.',
+  },
+  3: {
+    name: 'Stig 3: Útreikningar',
+    description: 'Reikna styrk með einingagreiningu',
+    details:
+      'Notaðu umreikningsstuðla og einingagreiningu til að leysa þynningar- og styrkreikningsdæmi.',
+  },
+} as const;
 
 const DEFAULT_PROGRESS: Progress = {
   level0Completed: false,
@@ -75,8 +87,6 @@ function App() {
     'lausnirProgress',
     DEFAULT_PROGRESS
   );
-
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
 
   // Each screen replaces the one before it in place, so the scroll position
   // would carry over: a student who scrolled down the menu to a level card
@@ -134,18 +144,7 @@ function App() {
           window, which is part of what lets a laptop show a verdict and its
           action row without scrolling. */}
       {screen === 'menu' && (
-        <Header
-          variant="game"
-          backHref="/efnafraedi/1-ar/games/"
-          gameTitle={t('game.title')}
-          authSlot={
-            <LanguageSwitcher
-              language={language}
-              onLanguageChange={setLanguage}
-              variant="compact"
-            />
-          }
-        />
+        <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Lausnir" />
       )}
 
       <main
@@ -157,7 +156,9 @@ function App() {
             link. */}
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
-            <p className="mb-8 text-center text-warm-600 phone:sr-only">{t('game.subtitle')}</p>
+            <p className="mb-8 text-center text-warm-600 phone:sr-only">
+              Lærðu um mólstyrk, þynningu og lausnir
+            </p>
 
             <div className="space-y-4 phone:space-y-3">
               {/* Nærmynd: the particles behind Stig 0's three bulbs. Nothing in
@@ -190,7 +191,7 @@ function App() {
                   {/* Kanna leysni: the solubility curves Stig 2's temperature
                       questions are read off, as a page to try things on. A card
                       of its own since 2026-12-24 (Siggi); nothing in it is
-                      graded, so it shows `Lokið`. Hardcoded Icelandic. */}
+                      graded, so it shows `Lokið`. */}
                   {level === 2 && (
                     <MenuCard
                       tone="naermynd"
@@ -207,16 +208,16 @@ function App() {
                     icon={LEVEL_ICONS[level]}
                     data-level-card={level}
                     onClick={() => setScreen(`level${level}`)}
-                    title={t(`levels.level${level}.name`)}
-                    subtitle={t(`levels.level${level}.description`)}
-                    description={t(`levels.level${level}.details`)}
+                    title={LEVEL_TEXT[level].name}
+                    subtitle={LEVEL_TEXT[level].description}
+                    description={LEVEL_TEXT[level].details}
                     result={levelResult(level)}
                   />
                 </Fragment>
               ))}
 
               {/* The bench for the class lab Blöndun lausna (April). Not a level:
-                  it is never marked done. Hardcoded Icelandic, as Stig 0 is. */}
+                  it is never marked done. */}
               <MenuCard
                 tone="tilraun"
                 eyebrow="Tilraun"
@@ -259,7 +260,7 @@ function App() {
                   onClick={resetProgress}
                   className="text-xs text-warm-400 underline hover:text-warm-600 pointer-coarse:-my-3.5 pointer-coarse:py-3.5"
                 >
-                  {t('menu.reset')}
+                  Endurstilla
                 </button>
               </div>
             )}

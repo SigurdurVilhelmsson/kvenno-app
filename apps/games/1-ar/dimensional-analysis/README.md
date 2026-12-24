@@ -8,6 +8,12 @@ and — in its Stig 0 — significant figures, which Stig 3 checks.
 It is **not** `1-ar/einingakedjan` (Einingakeðjan, the last node of the same chain). The names differ
 by four letters; the 2026-09-19 session record once confused them.
 
+**Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
+switcher). The switcher, `useGameI18n`, `src/i18n.ts` and its English and Polish text are gone. The
+menu's Icelandic is written in `App.tsx`. `icelandic-only.test.tsx` holds the menu to Icelandic
+whatever `kvenno-language` holds in the browser, and `switcher-earns-its-place.test.ts` keeps the
+switcher out.
+
 ## Structure
 
 Four levels, none gated (Siggi's ruling, 2026-08-29; `__tests__/no-level-gating.test.ts` scans the
@@ -118,7 +124,7 @@ practices `Hitastig` and `Hittni og nákvæmni` badged `Æfing`, then the bench.
 Added 2026-09-19 on Siggi's ruling that significant figures live **inside Einingagreining**, not in a
 game of their own. The gap was specific: Stig 3 already showed a red panel for a wrong figure count
 and `challenges.ts` asked for "3 markverðum stöfum", while nothing taught the rule. Levels 1 and 2
-do not mention significant figures at all. Its Icelandic is hardcoded, outside `i18n.ts`.
+do not mention significant figures at all.
 
 - **`utils/sigfigs.ts` works on the written string, never on a `number`.** `1200`, `1200,0` and
   `1,200 × 10³` are one quantity written to two, five and four figures; a float cannot tell them
@@ -242,7 +248,6 @@ heading means updating its paths in the same change.
 
 ```
 src/App.tsx                          menu, level routing, progress, Námsleiðin; the only t() calls
-src/i18n.ts                          is/en/pl strings; only the menu reads them
 src/components/Level0SigFigs.tsx     Stig 0; also exports checkWritten and WrittenNumberRow
 src/components/Level1Conceptual.tsx  Stig 1, running the four challenge components
 src/components/challenges/           Equivalence, FactorBuilding, Cancellation, Orientation;
@@ -292,9 +297,8 @@ render tests need the root config's DOM environment.
 
 ## Open
 
-- **i18n.** One of the nine games that still render a `LanguageSwitcher`. Its ten `t()` calls are all
-  in the menu; every level is hardcoded Icelandic. That sits inside the platform-wide undecided
-  `useGameI18n` question (`CLAUDE.md`'s "Remaining deferred"; `docs/i18n-coverage.md`).
+- **The drafted sentences and the choices made on the shared design** await Siggi:
+  `docs/REVIEW-QUEUE.md` C34, Einingagreining.
 
 **Closed.** Decisions 22 (Stig 2's prediction wording), 23 (Stig 1 reports completion), 27
 (`Skipta í hnappalista` / `Skipta í keðjusmíð`), 28 (a wrong Stig 2 answer shows the right value)
@@ -308,10 +312,6 @@ Not recorded anywhere else; found while writing this file.
 - **Dead code.** `components/BalanceScale.tsx` and `components/UnitTile.tsx` have no importers.
   `utils/unitConversion.ts` (from the removed prediction step) and `data/conversionFactors.ts` are
   reachable only through `utils/index.ts` and `data/index.ts`, which nothing imports.
-- **Two menu keys are missing from `i18n.ts`.** `App.tsx` asks for `mainMenu.selectLevel` and
-  `accessibility.skipToContent`; the file has `menu.selectLevel` and no skip key, so English and
-  Polish show the Icelandic fallbacks. Most of `i18n.ts` (`stats`, `level1`–`level3`, `feedback`)
-  is read by nothing.
 - **Stale comments.** `utils/grading.ts` and `thousands-dot.test.tsx` still call
   `dotReadAsDecimalNote` a draft awaiting Siggi's wording, settled 2026-10-23;
   `no-running-score.test.tsx` says Stig 3's count waits on items 30 and 31, both applied;

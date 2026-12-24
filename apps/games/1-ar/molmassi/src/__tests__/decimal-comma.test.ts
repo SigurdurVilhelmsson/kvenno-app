@@ -7,7 +7,6 @@ import { generateProblem, type ConvType } from '../components/Level2';
 import { buildProblem, DESCRIPTORS } from '../components/Level3';
 import { COMPOUNDS } from '../data/compounds';
 import { ELEMENTS } from '../data/elements';
-import { gameTranslations } from '../i18n';
 import { parseScientificAnswer } from '../utils/parseAnswer';
 
 /**
@@ -51,7 +50,6 @@ describe('decimal comma', () => {
   const sources = [
     { what: 'compounds', value: COMPOUNDS },
     { what: 'elements', value: ELEMENTS },
-    { what: 'translations', value: gameTranslations },
     // Stig 2 draws its numbers at random, so every compound and every
     // question type is generated several times over.
     ...COMPOUNDS.flatMap((c) =>

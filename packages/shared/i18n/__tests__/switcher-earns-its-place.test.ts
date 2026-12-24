@@ -30,6 +30,12 @@ const gamesRoot = join(repoRoot, 'apps', 'games');
 
 /** The eight stripped on 2026-09-19 and the three on 2026-10-02, as `year/game`. */
 const STRIPPED = [
+  '1-ar/dimensional-analysis',
+  '1-ar/lausnir',
+  '1-ar/lotukerfid',
+  '1-ar/molmassi',
+  '1-ar/nafnakerfid',
+  '1-ar/stilla-efnajofnur',
   '1-ar/takmarkandi',
   '2-ar/rafeindabygging',
   '2-ar/vsepr-geometry',

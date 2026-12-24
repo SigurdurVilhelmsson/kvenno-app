@@ -13,9 +13,6 @@ import { quizQuestions, warmupQuestions } from '../data/rules';
  * no media query, so every screen is the one-column one.
  */
 
-/** The game's `t`, with no translations loaded: every fallback is the Icelandic. */
-export const t = (_key: string, fallback?: string) => fallback ?? '';
-
 /**
  * Call once at the top of a test file. The guarded buttons never drop a press
  * (each read of the clock is half a second after the last), and each test

@@ -11,7 +11,6 @@ import {
   pickType,
   retry,
   setup,
-  t,
   typeName,
   verdictText,
 } from './play';
@@ -35,7 +34,7 @@ const screenText = () => document.body.textContent ?? '';
 
 describe('Nafnakerfið Stig 2 does not print the name it asks for', () => {
   it('never shows the answer before it is out', () => {
-    render(<Level2 t={t} onComplete={() => {}} onBack={() => {}} />);
+    render(<Level2 onComplete={() => {}} onBack={() => {}} />);
 
     for (const { correctName: name, type } of challenges) {
       // Step 1: a wrong type first. The verdict asks about the type chosen and
@@ -93,7 +92,7 @@ describe('Nafnakerfið Stig 2 does not print the name it asks for', () => {
   });
 
   it('fades all four types across the twelve shipped items', () => {
-    render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
 
     let fullyWorked = 0;
     for (let i = 0; i < challenges.length; i++) {

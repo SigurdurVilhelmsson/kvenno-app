@@ -13,6 +13,12 @@ The name is **Mólhugtakið** on the hub card, the browser tab and the in-game h
 ruling of 2026-09-19, held by `packages/shared/i18n/__tests__/game-titles-agree.test.ts`. The slug
 stays `molmassi`.
 
+**Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
+switcher). The switcher, `useGameI18n`, `src/i18n.ts` and its English and Polish text are gone. The
+menu's Icelandic is written in `App.tsx`. `icelandic-only.test.tsx` holds the menu to Icelandic
+whatever `kvenno-language` holds in the browser, and `switcher-earns-its-place.test.ts` keeps the
+switcher out.
+
 ## Structure
 
 Levels are not gated; any can be opened from the menu. Above them sits **Kanna** (2026-12-22),
@@ -123,7 +129,6 @@ The full history of the Phase 3 harvest is in `HARVEST.md`; the rulings are in t
 ```
 index.html                         <title>Mólhugtakið - Kvennaskólinn</title>
 src/App.tsx                        menu, progress (key `molhugtakidProgress`), chain string
-src/i18n.ts                        menu strings via t(), is/en/pl
 src/components/KannaScreen.tsx     Kanna: four predictions, then Mólvogin (not counted)
 src/components/KannaViews.tsx      what lies on the balance: screws, nuts, heaps; the count table
 src/components/Molvog.tsx          the balance that counts moles, and its Mæliblað
@@ -159,8 +164,6 @@ LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 tha
 - **The levels' drafted sentences and the choices made in moving them to the standard** await
   Siggi: `docs/REVIEW-QUEUE.md` C34, Mólhugtakið.
 - **Percent composition** goes into Reynsluformúlur as an Æfa step (Siggi, 2026-11-15), not here.
-- **i18n.** Menu text uses `t()`; the level components are hardcoded Icelandic. Part of the
-  platform-wide undecided `useGameI18n` question.
 
 **Fixed 2026-12-22 — sucrose's cases.** `nameDative` and `nameGenitive` were `súkrósa/sykri` and
 `súkrósa/sykurs`, so Stig 2 and 3 asked about `… g af súkrósa/sykri`. Both are `súkrósa`, and

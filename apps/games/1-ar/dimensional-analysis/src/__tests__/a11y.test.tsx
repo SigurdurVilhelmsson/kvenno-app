@@ -59,11 +59,6 @@ vi.mock('@shared/hooks', () => ({
     updateSettings: vi.fn(),
     resetSettings: vi.fn(),
   }),
-  useGameI18n: () => ({
-    t: (key: string, fallback?: string) => fallback ?? key,
-    language: 'is' as const,
-    setLanguage: vi.fn(),
-  }),
   useGameProgress: <T,>(_storageKey: string, defaultProgress: T) => ({
     progress: defaultProgress,
     updateProgress: vi.fn(),
@@ -110,21 +105,17 @@ vi.mock('@shared/components', async (importOriginal) => ({
   Header: ({
     backHref,
     gameTitle,
-    authSlot,
   }: {
     variant?: string;
     backHref?: string;
     backLabel?: string;
     gameTitle?: string;
-    authSlot?: React.ReactNode;
   }) => (
     <header data-testid="game-header">
       <a href={backHref}>Til baka</a>
       <h1>{gameTitle}</h1>
-      <div>{authSlot}</div>
     </header>
   ),
-  LanguageSwitcher: () => <div data-testid="lang-switcher">IS</div>,
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
 }));

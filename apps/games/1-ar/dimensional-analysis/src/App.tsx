@@ -1,14 +1,7 @@
 import { useState, useCallback } from 'react';
 
-import {
-  ErrorBoundary,
-  Header,
-  LanguageSwitcher,
-  MenuCard,
-  MoreGamesLink,
-  resultLabel,
-} from '@shared/components';
-import { useGameI18n, useGameProgress } from '@shared/hooks';
+import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 // Import Level components
@@ -19,7 +12,6 @@ import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { MAELIBEKKUR_TITLE, Maelibekkur } from './components/Maelibekkur';
 import { Temperature } from './components/Temperature';
-import { gameTranslations } from './i18n';
 
 interface Progress {
   /** Levels finished before a level reported a count: their cards read `Lokið`. */
@@ -46,7 +38,6 @@ type CountedSection = 'level0' | 'level2' | 'level3' | 'temperature' | 'accuracy
  * Main application component for Dimensional Analysis Game
  */
 function App() {
-  const { t, language, setLanguage } = useGameI18n({ gameTranslations });
   const [screen, setScreen] = useState<
     'menu' | 'level0' | 'level1' | 'level2' | 'level3' | 'temperature' | 'accuracy' | 'maelibekkur'
   >('menu');
@@ -54,9 +45,6 @@ function App() {
     completed: [],
   });
   const completedLevels = progress.completed;
-  const levelWord = t('mainMenu.level', 'Stig');
-  // On one line: `level1-wording.test.tsx` reads this call out of the source.
-  const level1Text = t('levels.level1.description', 'Sjónrænn lærdómur – engir útreikningar');
 
   /** A counted section is recorded as its result screen opens; the best run is kept. */
   const recordCount = (key: CountedSection, correct: number, total: number) => {
@@ -109,23 +97,12 @@ function App() {
           window, which is part of what lets a laptop show a verdict and its
           action row without scrolling. */}
       {screen === 'menu' && (
-        <Header
-          variant="game"
-          backHref="/efnafraedi/1-ar/games/"
-          gameTitle={t('game.title')}
-          authSlot={
-            <LanguageSwitcher
-              language={language}
-              onLanguageChange={setLanguage}
-              variant="compact"
-            />
-          }
-        />
+        <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Einingagreining" />
       )}
       <div className="min-h-screen">
         {/* Accessibility Skip Link */}
         <a href="#main-content" className="skip-link">
-          {t('accessibility.skipToContent', 'Fara beint í efni')}
+          Fara beint í efni
         </a>
 
         {/* Main Content */}
@@ -133,7 +110,7 @@ function App() {
           {/* On the menu only: a section screen opens with its SectionBar. */}
           {screen === 'menu' && (
             <p className="text-lg text-warm-600 text-center mb-4 sm:mb-8 phone:sr-only">
-              {t('game.subtitle')}
+              Kvennaskólinn - Efnafræði 1. ár
             </p>
           )}
 
@@ -150,7 +127,7 @@ function App() {
                   icon="🔢"
                   data-level-card={0}
                   onClick={() => setScreen('level0')}
-                  title={`${levelWord} 0: Markverðir stafir`}
+                  title="Stig 0: Markverðir stafir"
                   description="Hversu nákvæm er mælingin — og hvernig skrifarðu það niður"
                   result={levelResult(0)}
                 />
@@ -159,8 +136,8 @@ function App() {
                   icon="💡"
                   data-level-card={1}
                   onClick={() => setScreen('level1')}
-                  title={`${levelWord} 1: ${t('levels.level1.name', 'Hugtök')}`}
-                  description={level1Text}
+                  title="Stig 1: Hugtök"
+                  description="Sjónrænn lærdómur – engir útreikningar"
                   result={completedLevels.includes(1) ? resultLabel() : null}
                 />
                 <MenuCard
@@ -168,8 +145,8 @@ function App() {
                   icon="🔗"
                   data-level-card={2}
                   onClick={() => setScreen('level2')}
-                  title={`${levelWord} 2: ${t('levels.level2.name', 'Beiting')}`}
-                  description={t('levels.level2.description', 'Byggja umbreytingarkeðjur')}
+                  title="Stig 2: Beiting"
+                  description="Byggja umbreytingarkeðjur"
                   result={levelResult(2)}
                 />
                 <MenuCard
@@ -177,8 +154,8 @@ function App() {
                   icon="🧮"
                   data-level-card={3}
                   onClick={() => setScreen('level3')}
-                  title={`${levelWord} 3: ${t('levels.level3.name', 'Útreikningar')}`}
-                  description={t('levels.level3.description', 'Fullir útreikningar með formúlum')}
+                  title="Stig 3: Útreikningar"
+                  description="Fullir útreikningar með formúlum"
                   result={levelResult(3)}
                 />
 

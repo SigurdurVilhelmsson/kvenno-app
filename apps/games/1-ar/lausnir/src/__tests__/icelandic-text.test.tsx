@@ -61,7 +61,7 @@ describe('the game source does not carry Icelandic it shipped wrong', () => {
 
   it('scans the game source', () => {
     expect(files.length).toBeGreaterThan(10);
-    expect(files.some((f) => f.endsWith('i18n.ts'))).toBe(true);
+    expect(files.some((f) => f.endsWith('App.tsx'))).toBe(true);
   });
 
   it.each(WRONG.map((w) => [w.why, w.pattern] as const))('%s', (_why, pattern) => {

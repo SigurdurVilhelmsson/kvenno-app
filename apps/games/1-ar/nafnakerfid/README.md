@@ -12,6 +12,13 @@ polyatomic ions, and binary molecular compounds with Greek prefixes.
 The name is **Nafnakerfið** on the hub card, the browser tab and the in-game header — Siggi's ruling
 of 2026-09-19, held by `packages/shared/i18n/__tests__/game-titles-agree.test.ts`.
 
+**Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
+switcher). The switcher, `useGameI18n`, `src/i18n.ts` and its English and Polish text are gone. The
+menu's Icelandic is written in `App.tsx`, the labels in the level components, and each level's name
+is a constant its component exports (`LEVEL1_TITLE`), read by the menu card and the level's own bar.
+`icelandic-only.test.tsx` holds the menu to Icelandic whatever `kvenno-language` holds in the
+browser, and `switcher-earns-its-place.test.ts` keeps the switcher out.
+
 ## The shape
 
 Three levels and one practice, none gated (`App.test.tsx` asserts every card is open from the
@@ -110,7 +117,6 @@ is told to weigh it out; here naming it is a paper exercise, so it is kept delib
 
 ```
 src/App.tsx                     menu (MenuCard), best results, Námsleiðin chain string
-src/i18n.ts                     is/en/pl strings for t(): the menu, the level names, the labels
 src/data/compounds.ts           72 compounds: Stig 3's pool and Frá nafni til formúlu's
 src/data/naming.ts              the naming morphemes and segmentName
 src/data/ions.ts                the ions and the formulas they make (Frá nafni til formúlu)
@@ -309,10 +315,6 @@ hvaða tungumáli sem er` (decision 41; `App.test.tsx`).
 
 ## Open
 
-- **The i18n question is undecided platform-wide.** The game keeps its language switcher, but only
-  the menu, the level names and a few labels go through `t()`: the questions, the reasons and every
-  shared part (the buttons, the verdict, the result screen) print Icelandic. The 147 strings no
-  screen read any longer left `i18n.ts` on 2026-12-22. See CLAUDE.md's deferred-work list.
 - **Two endings on one compound are not offered as a slip in Stig 2**: a name with the right metal
   and `-at` for `-íð` is told to look at the non-metal's ending, which is right, but a name that is
   wrong in two places is told only the first.

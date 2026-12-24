@@ -3,9 +3,8 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { LEVEL1_CONFIG } from '../components/levelConfigs';
+import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from '../components/levelConfigs';
 import { REACTIONS } from '../data/reactions';
-import { gameTranslations } from '../i18n';
 
 /**
  * Wording defects the platform-wide guards could not see in this game.
@@ -79,7 +78,7 @@ describe('stilla-efnajofnur wording', () => {
       expect.arrayContaining([
         'index.html',
         'package.json',
-        'src/i18n.ts',
+        'src/App.tsx',
         'src/components/levelConfigs.tsx',
         'src/components/Level.tsx',
         'src/data/reactions.ts',
@@ -101,13 +100,6 @@ describe('stilla-efnajofnur wording', () => {
     }
   );
 });
-
-/** Read a translation by dotted path, e.g. `at('is', 'menu.level3.description')`. */
-function at(lang: 'is' | 'en' | 'pl', path: string): unknown {
-  return path
-    .split('.')
-    .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], gameTranslations[lang]);
-}
 
 describe("the menu's Stig 3 description matches Stig 3", () => {
   // It said double displacement. No Stig 3 equation is one; two are single
@@ -131,12 +123,12 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
   });
 
   it('names them with the governed term', () => {
-    expect(at('is', 'menu.level3.description')).toMatch(/einföld skiptihvörf/);
+    expect(LEVEL3_CONFIG.menuDescription).toMatch(/einföld skiptihvörf/);
   });
 
   // A double displacement swaps partners between two compounds, AB + CD → AD + CB,
-  // so all four species are compounds. No Stig 3 equation has that shape, and no
-  // language may say it does — the Polish block said "wymiana podwójna".
+  // so all four species are compounds. No Stig 3 equation has that shape, and
+  // the card may not say it does.
   const doubleDisplacements = hard.filter(
     (r) =>
       r.reactants.length === 2 &&
@@ -144,11 +136,9 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
       [...r.reactants, ...r.products].every((m) => !isElement(m))
   );
 
-  it('does not claim a double displacement in any language', () => {
+  it('does not claim a double displacement', () => {
     expect(doubleDisplacements).toEqual([]);
-    expect(at('is', 'menu.level3.description')).not.toMatch(/tvöf|tvíb/i);
-    expect(at('en', 'menu.level3.description')).not.toMatch(/double/i);
-    expect(at('pl', 'menu.level3.description')).not.toMatch(/podwójn/i);
+    expect(LEVEL3_CONFIG.menuDescription).not.toMatch(/tvöf|tvíb/i);
   });
 });
 
@@ -163,7 +153,10 @@ describe('Stig 2 and 3 state the lowest-whole-number rule before grading it', ()
     expect(LEVEL1_CONFIG.instructions).toContain(RULE);
   });
 
-  it.each(['level2', 'level3'] as const)('menu.%s.description', (level) => {
-    expect(String(at('is', `menu.${level}.description`))).toContain(RULE);
+  it.each([
+    ['Stig 2', LEVEL2_CONFIG],
+    ['Stig 3', LEVEL3_CONFIG],
+  ] as const)("%s's menu card", (_name, config) => {
+    expect(config.menuDescription).toContain(RULE);
   });
 });

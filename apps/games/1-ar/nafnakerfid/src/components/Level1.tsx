@@ -23,8 +23,10 @@ import { dropEarlyClicks } from '../utils/dropEarlyClicks';
 
 export { quizQuestions } from '../data/rules';
 
+/** The level's name, on its menu card and on its own bar. */
+export const LEVEL1_TITLE = 'Stig 1: Grunnreglur';
+
 interface Level1Props {
-  t: (key: string, fallback?: string) => string;
   /** Called as the result screen opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -104,8 +106,7 @@ const METAL_OPTIONS: Choice[] = [
  * again; the second wrong try prints the answer. An element has two options,
  * so it has one try and its answer comes with the verdict.
  */
-export function Level1({ t, onComplete, onBack }: Level1Props) {
-  const title = `${t('levels.level1.name', 'Stig 1')}: ${t('levels.level1.title', 'Grunnreglur')}`;
+export function Level1({ onComplete, onBack }: Level1Props) {
   const [teaching, setTeaching] = useState(true);
   const [currentRule, setCurrentRule] = useState(0);
   // Counts presses of `Áfram`. A rule chip changes the rule too, but keeps
@@ -145,7 +146,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
         <div className="mx-auto max-w-3xl">
-          <SectionBar title={title} onBack={onBack} />
+          <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
           <div className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
             {/* The four rules: the one open is dark, the others grey. */}
             <div
@@ -190,9 +191,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
               </div>
 
               <div className="mb-4 rounded-xl bg-white p-3 sm:p-4 phone:mb-3">
-                <h3 className="mb-2 font-semibold text-warm-700">
-                  {t('level1.ui.rulesLabel', 'Reglur:')}
-                </h3>
+                <h3 className="mb-2 font-semibold text-warm-700">Reglur:</h3>
                 <ul className="space-y-2">
                   {rule.rules.map((r, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-warm-700">
@@ -204,9 +203,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
               </div>
 
               <div className="rounded-xl bg-white p-3 sm:p-4">
-                <h3 className="mb-3 font-semibold text-warm-700">
-                  {t('level1.ui.examplesLabel', 'Dæmi:')}
-                </h3>
+                <h3 className="mb-3 font-semibold text-warm-700">Dæmi:</h3>
                 <div className="grid gap-3">
                   {rule.examples.map((ex, idx) => (
                     // Phones: formula and arrow on one line, the name under them,
@@ -260,7 +257,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
         <ResultScreen
-          title={title}
+          title={LEVEL1_TITLE}
           correct={correctCount}
           total={total}
           onMenu={onBack}
@@ -308,7 +305,7 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 phone:p-2">
       <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>
-        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar title={LEVEL1_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
 
         <div className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
           <PracticeFrame
@@ -399,53 +396,33 @@ export function Level1({ t, onComplete, onBack }: Level1Props) {
             // Where on the table, not a rule: group 1 holds hydrogen and groups
             // 13–16 mix metals and non-metals (decision 40 (b)).
             <>
-              <h2 className="mb-2 text-sm font-semibold text-warm-700">
-                {t('level1.ui.remember', 'Mundu:')}
-              </h2>
+              <h2 className="mb-2 text-sm font-semibold text-warm-700">Mundu:</h2>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div className="rounded bg-blue-50 p-2">
-                  <span className="font-bold text-blue-700">
-                    {t('level1.ui.metalsGroups', 'Málmar:')}
-                  </span>{' '}
-                  vinstra megin og í miðju (flokkar 1–12, nema vetni)
+                  <span className="font-bold text-blue-700">Málmar:</span> vinstra megin og í miðju
+                  (flokkar 1–12, nema vetni)
                 </div>
                 <div className="rounded bg-orange-50 p-2">
-                  <span className="font-bold text-orange-700">
-                    {t('level1.ui.nonmetalsGroups', 'Málmleysingjar:')}
-                  </span>{' '}
-                  efst til hægri (flokkar 14–18, að hluta)
+                  <span className="font-bold text-orange-700">Málmleysingjar:</span> efst til hægri
+                  (flokkar 14–18, að hluta)
                 </div>
               </div>
             </>
           ) : (
             <>
-              <h2 className="mb-2 text-sm font-semibold text-warm-700">
-                {t('level1.ui.cheatSheet', 'Minnisblað:')}
-              </h2>
+              <h2 className="mb-2 text-sm font-semibold text-warm-700">Minnisblað:</h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="rounded bg-blue-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-blue-700">
-                    {t('level1.ui.refIonic', 'Jónaefni:')}
-                  </span>{' '}
-                  málmur + -íð
+                  <span className="font-bold text-blue-700">Jónaefni:</span> málmur + -íð
                 </div>
                 <div className="rounded bg-purple-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-purple-700">
-                    {t('level1.ui.refVariable', 'Breytileg:')}
-                  </span>{' '}
-                  rómverskar tölur
+                  <span className="font-bold text-purple-700">Breytileg:</span> rómverskar tölur
                 </div>
                 <div className="rounded bg-teal-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-teal-700">
-                    {t('level1.ui.refPolyatomic', 'Fjölatóma:')}
-                  </span>{' '}
-                  sérstök nöfn
+                  <span className="font-bold text-teal-700">Fjölatóma:</span> sérstök nöfn
                 </div>
                 <div className="rounded bg-orange-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-orange-700">
-                    {t('level1.ui.refMolecular', 'Sameindaefni:')}
-                  </span>{' '}
-                  grísk forskeyti
+                  <span className="font-bold text-orange-700">Sameindaefni:</span> grísk forskeyti
                 </div>
               </div>
             </>

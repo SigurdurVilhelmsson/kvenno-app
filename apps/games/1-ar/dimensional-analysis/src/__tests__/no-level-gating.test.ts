@@ -13,8 +13,8 @@ import { describe, it, expect } from 'vitest';
 // This scans source rather than rendering, because one of the two strings sat
 // on a branch a render test cannot reach. It looks for a level being opened or
 // locked, not for the verb alone, so an ordinary "open the menu" stays legal.
-// `i18n.ts` carries English and Polish blocks too, so their words for it are
-// held as well. Game-scoped: `lausnir`'s i18n still carries its own.
+// The English and Polish patterns date from when the game had those blocks;
+// both went with the language switcher on 2026-12-24.
 
 const SRC = join(__dirname, '..');
 

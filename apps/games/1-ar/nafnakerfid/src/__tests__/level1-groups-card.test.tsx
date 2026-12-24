@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { setup, startLevel1, t } from './play';
+import { setup, startLevel1 } from './play';
 import { Level1 } from '../components/Level1';
 
 setup();
@@ -17,7 +17,7 @@ setup();
  */
 
 function card() {
-  render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />);
+  render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
   startLevel1();
   return screen.getByRole('heading', { name: 'Mundu:' }).parentElement as HTMLElement;
 }

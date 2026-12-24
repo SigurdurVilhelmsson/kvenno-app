@@ -107,7 +107,7 @@ describe('Lotukerfið writes its Icelandic as ruled', () => {
   const files = sourceFiles(ROOT);
 
   it('finds the source it scans', () => {
-    // index.html, App, i18n, four components, three data/util modules at least.
+    // index.html, App, four components, three data/util modules at least.
     expect(files.length).toBeGreaterThanOrEqual(10);
   });
 

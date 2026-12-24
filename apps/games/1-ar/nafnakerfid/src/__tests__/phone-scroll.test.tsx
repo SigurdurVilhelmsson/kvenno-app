@@ -33,8 +33,6 @@ import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
 import { warmupQuestions } from '../data/rules';
 
-const t = (_key: string, fallback?: string) => fallback ?? '';
-
 /** Animation frames wait in a queue until `frame()` runs the ones already asked for. */
 let frames = new Map<number, FrameRequestCallback>();
 let lastFrame = 0;
@@ -154,7 +152,7 @@ describe('screen swaps', () => {
   });
 
   it('the questions open at the top after the rules, with the heading focused', () => {
-    const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    const view = within(render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />).container);
     fireEvent.click(view.getByRole('button', { name: /^4\./ }));
     scrollTo.mockClear();
     press(view.getByRole('button', { name: 'Byrja' }));
@@ -169,7 +167,7 @@ describe('Stig 1', () => {
     ['a desktop', false],
   ])('on %s, "Áfram" brings the new rule back where it went above the screen', (_, isPhone) => {
     phone = isPhone;
-    const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    const view = within(render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />).container);
     press(view.getByRole('button', { name: 'Áfram' }));
     expect(scrollBy).toHaveBeenCalledTimes(1);
     expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
@@ -178,13 +176,13 @@ describe('Stig 1', () => {
 
   it('nothing moves when the new rule is already in view', () => {
     top = 40;
-    const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    const view = within(render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />).container);
     press(view.getByRole('button', { name: 'Áfram' }));
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
   it('a rule chip keeps focus on itself', () => {
-    const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    const view = within(render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />).container);
     const chip = view.getByRole('button', { name: /^3\./ });
     chip.focus();
     press(chip);
@@ -194,7 +192,7 @@ describe('Stig 1', () => {
   });
 
   function toQuestions() {
-    const view = within(render(<Level1 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+    const view = within(render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />).container);
     fireEvent.click(view.getByRole('button', { name: /^4\./ }));
     press(view.getByRole('button', { name: 'Byrja' }));
     later();
@@ -298,8 +296,7 @@ describe('Stig 1', () => {
 });
 
 describe('Stig 2', () => {
-  const render2 = () =>
-    within(render(<Level2 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+  const render2 = () => within(render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />).container);
 
   /** KBr: the right type, then the worked step, to the name field. */
   function toName(view: ReturnType<typeof render2>) {
@@ -407,8 +404,7 @@ describe('Stig 2', () => {
 });
 
 describe('Stig 3', () => {
-  const render3 = () =>
-    within(render(<Level3 t={t} onComplete={vi.fn()} onBack={vi.fn()} />).container);
+  const render3 = () => within(render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />).container);
   const tray = (view: ReturnType<typeof render3>) =>
     view.getByRole('group', { name: 'Tiltækir partar:' });
   const formula = (view: ReturnType<typeof render3>) =>
