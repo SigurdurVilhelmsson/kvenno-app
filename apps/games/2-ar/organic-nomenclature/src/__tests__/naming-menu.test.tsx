@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import App from '../App';
 import {
+  ACIDS_RIGHT_NAME,
+  ALCOHOLS_RIGHT_NAME,
   BENZENE_RIGHT_NAME,
   BONDS_RIGHT_NAME,
   GROUPS_RIGHT_NAME,
@@ -22,7 +24,9 @@ import {
 } from './name-play';
 
 /**
- * The naming practices in the game's menu: one practice card each, after Lengsta keðjan.
+ * The naming practices in the game's menu: one practice card each, beside the level it
+ * exercises (Siggi, 2026-12-24). The hydrocarbon practices follow Stig 2 and Lengsta
+ * keðjan, and the two on the families follow Stig 3.
  * A card opens a section screen with no game header, keeps its own best run where the
  * levels keep theirs, and is where `Til baka` returns to.
  */
@@ -35,8 +39,10 @@ const RIGHT: Record<PracticeId, string> = {
   rings: RINGS_RIGHT_NAME,
   bonds: BONDS_RIGHT_NAME,
   benzene: BENZENE_RIGHT_NAME,
+  alcohols: ALCOHOLS_RIGHT_NAME,
+  acids: ACIDS_RIGHT_NAME,
 };
-const IDS: PracticeId[] = ['groups', 'rings', 'bonds', 'benzene'];
+const IDS: PracticeId[] = ['groups', 'rings', 'bonds', 'benzene', 'alcohols', 'acids'];
 
 const card = (id: PracticeId) => document.querySelector<HTMLElement>(`[data-level-card="${id}"]`)!;
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
@@ -53,10 +59,21 @@ function openPractice(id: PracticeId) {
 }
 
 describe('the cards', () => {
-  it('stand after Lengsta keðjan, in the order the booklet teaches', () => {
+  it('stand beside the level they exercise, in the order the booklet teaches', () => {
     render(<App />);
-    expect(cards().slice(-5)).toEqual(['chain', 'groups', 'rings', 'bonds', 'benzene']);
-    expect(cards()).toHaveLength(9);
+    expect(cards()).toEqual([
+      'level1',
+      'level2',
+      'build',
+      'chain',
+      'groups',
+      'rings',
+      'bonds',
+      'benzene',
+      'level3',
+      'alcohols',
+      'acids',
+    ]);
   });
 
   it.each(IDS)('%s: a practice card with its title, and no result before a run', (id) => {

@@ -503,8 +503,9 @@ in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varma
 leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðabekkurinn,
 the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
 limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
-where the student marks and numbers the longest chain, and the practices Ólíkir hliðarhópar,
-Hringir, Tvítengi og þrítengi and Bensen, where a line drawing is named part by part; in
+where the student marks and numbers the longest chain, and the six practices from the class's
+naming booklet (Ólíkir hliðarhópar, Hringir, Tvítengi og þrítengi, Bensen, Alkóhól, aldehýð og
+ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part; in
 `2-ar/lewis-structures` Kanna, three
 predictions on measured bonds, and the practice Besta formúlan, where the student picks the
 preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond

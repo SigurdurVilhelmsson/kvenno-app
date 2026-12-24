@@ -22,7 +22,17 @@ import { parseSmiles, type Molecule } from '../utils/molecule';
  *    bond is counted across;
  *  - benzene: one side group and no number, two alike, two different, a tie the alphabet
  *    settles, and last two chains that have more carbons than the ring, which is then the
- *    side group `fenýl`.
+ *    side group `fenýl`;
+ *  - alcohols, aldehydes and ketones: an OH group and its number, an OH group that takes
+ *    the low number from a side group, two OH groups, an aldehyde, which takes no number,
+ *    a ketone on a ring, and last a ketone with an OH group, which gives way and is named
+ *    as a side group;
+ *  - acids and esters: an acid, whose own carbon is number 1, an acid with a side group,
+ *    an ester in its two parts, an ester with a side group, and last an acid with an OH
+ *    group and one with a second C=O, each named as a side group.
+ *
+ * An oxygen is written in brackets where it stands off the chain, since the drawing
+ * follows the order a structure is written in.
  *
  * In the practice on double and triple bonds every chain the name is built on is also one
  * of the molecule's longest chains. The booklet builds the name on the chain that holds
@@ -32,7 +42,7 @@ import { parseSmiles, type Molecule } from '../utils/molecule';
  * The order is fixed, so a second run poses the same molecules.
  */
 
-export type PracticeId = 'groups' | 'rings' | 'bonds' | 'benzene';
+export type PracticeId = 'groups' | 'rings' | 'bonds' | 'benzene' | 'alcohols' | 'acids';
 
 export interface Practice {
   id: PracticeId;
@@ -102,9 +112,32 @@ export const BENZENE_PRACTICE: Practice = {
   ]),
 };
 
+export const ALCOHOLS_PRACTICE: Practice = {
+  id: 'alcohols',
+  title: 'Alkóhól, aldehýð og ketón',
+  predict: parseSmiles('CC(C)CC(O)C'),
+  molecules: parsed(['CCC(O)C', 'CC(C)CCO', 'OCC(O)CC', 'CCC(C)C=O', 'CC1CCCC1=O', 'CC(O)CC(=O)C']),
+};
+
+export const ACIDS_PRACTICE: Practice = {
+  id: 'acids',
+  title: 'Karboxýlsýrur og esterar',
+  predict: parseSmiles('CCC(=O)OC'),
+  molecules: parsed([
+    'CCCC(=O)O',
+    'CC(C)CC(=O)O',
+    'CC(=O)OCC',
+    'CC(C)C(=O)OCC',
+    'CC(O)CC(=O)O',
+    'CC(=O)CCC(=O)O',
+  ]),
+};
+
 export const PRACTICES: Record<PracticeId, Practice> = {
   groups: GROUPS_PRACTICE,
   rings: RINGS_PRACTICE,
   bonds: BONDS_PRACTICE,
   benzene: BENZENE_PRACTICE,
+  alcohols: ALCOHOLS_PRACTICE,
+  acids: ACIDS_PRACTICE,
 };

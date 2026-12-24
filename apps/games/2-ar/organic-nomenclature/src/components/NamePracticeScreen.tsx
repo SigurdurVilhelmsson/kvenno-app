@@ -20,6 +20,8 @@ import {
 } from '@shared/utils';
 
 import {
+  ACIDS_PRACTICE,
+  ALCOHOLS_PRACTICE,
   BENZENE_PRACTICE,
   BONDS_PRACTICE,
   GROUPS_PRACTICE,
@@ -28,6 +30,8 @@ import {
   type PracticeId,
 } from '../data/naming-practice';
 import {
+  esterAlkylOf,
+  FAMILY_SUFFIX,
   joinParts,
   nameMolecule,
   numberingsOf,
@@ -66,6 +70,7 @@ import {
   type SlotKind,
 } from '../utils/nameSlots';
 import { BOND_ENDINGS, CHAIN_STEMS } from '../utils/naming';
+import { readOxygen } from '../utils/oxygen';
 import { LineView } from './LineView';
 
 /**
@@ -167,8 +172,44 @@ export const BENZENE_PLAIN_RING_NAME = `${CHAIN_STEMS[Z_SIDE]}ýl${Z_PLAIN_RING}
 /** The name that takes the one carbon for the parent and the ring for its side group. */
 export const BENZENE_SIDE_NAME = `${PHENYL}${CHAIN_STEMS[Z_SIDE]}${SINGLE}`;
 
+const A = reading(ALCOHOLS_PRACTICE.predict);
+const A_SIDE = sideGroupsOf(ALCOHOLS_PRACTICE.predict, A.parent)[0].name;
+const A_ENDING = FAMILY_SUFFIX.alcohol;
+
+export const ALCOHOLS_RIGHT_NAME = A.named.name;
+/** The name counted from the other end, where the side group gets the lower number. */
+export const ALCOHOLS_OTHER_END_NAME = joinParts(
+  partsWith(ALCOHOLS_PRACTICE.predict, A.parent, [...A.order].reverse())
+);
+
+const E = reading(ACIDS_PRACTICE.predict);
+/** The carbons of the part the C=O is in, and of the group on the far side of the oxygen. */
+const E_NEAR = E.parent.atoms.length;
+const E_GROUP = esterAlkylOf(ACIDS_PRACTICE.predict);
+const E_FAR = E_GROUP?.atoms.length ?? 0;
+const E_FAR_NAME = E_GROUP?.name ?? '';
+/** The acid with as many carbons as the near part, and what its name becomes in an ester's. */
+const E_ACID = `${CHAIN_STEMS[E_NEAR]}${SINGLE}${FAMILY_SUFFIX.acid}`;
+const E_ACID_PART = `${CHAIN_STEMS[E_NEAR]}${SINGLE}${FAMILY_SUFFIX.ester}`;
+
+export const ACIDS_RIGHT_NAME = E.named.name;
+/** The two parts read the wrong way round, which is the name of another ester. */
+export const ACIDS_SWAPPED_NAME = `${CHAIN_STEMS[E_NEAR]}ýl${CHAIN_STEMS[E_FAR]}${SINGLE}${FAMILY_SUFFIX.ester}`;
+/** The name that counts every carbon as one chain. */
+export const ACIDS_COUNT_NAME = `${CHAIN_STEMS[E_NEAR + E_FAR]}${SINGLE}${FAMILY_SUFFIX.ester}`;
+
 const DRAWING_RULE =
   'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, og vetnisatómin eru ekki teiknuð.';
+
+/** The same for a drawing with oxygen in it, where a letter stands and an OH shows its H. */
+const DRAWING_RULE_OXYGEN =
+  'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, O er súrefni og vetni er aðeins teiknað í OH-hópi.';
+
+/** How many carbons, in the dative: `einu kolefni`, `þremur kolefnum`. */
+const withCarbons = (count: number) =>
+  count === 1
+    ? 'einu kolefni'
+    : `${['', '', 'tveimur', 'þremur', 'fjórum'][count] ?? count} kolefnum`;
 
 /** A name that opens a sentence takes a capital, as elsewhere in the game. */
 const capitalised = (name: string) => `${name[0].toUpperCase()}${name.slice(1)}`;
@@ -353,6 +394,99 @@ const OPENINGS: Record<PracticeId, Opening> = {
       </figure>
     ),
   },
+  alcohols: {
+    setup: (
+      <>
+        <p className="mb-3 text-sm text-warm-700">
+          {DRAWING_RULE_OXYGEN} Sameind með OH-hópi er alkóhól. Hér er OH-hópurinn nær öðrum enda
+          keðjunnar og hliðarhópurinn, {A_SIDE}, nær hinum.
+        </p>
+        <LineView
+          mol={ALCOHOLS_PRACTICE.predict}
+          parent={A.parent.atoms}
+          label={describeMarked(ALCOHOLS_PRACTICE.predict, A.parent)}
+        />
+      </>
+    ),
+    question: 'Hvað heitir sameindin?',
+    options: [
+      { id: 'group', label: ALCOHOLS_OTHER_END_NAME },
+      { id: 'main', label: ALCOHOLS_RIGHT_NAME },
+      { id: 'both', label: 'Bæði nöfnin eru rétt' },
+    ],
+    outcome: 'main',
+    explanation: (
+      <>
+        OH-hópurinn er virknihópur (í heftinu: virki hópurinn). Virknihópurinn sem nafnið endar á er
+        hér kallaður aðalhópur, og hann ræður númeringunni: keðjan er númeruð frá þeim enda sem
+        gefur honum lægri tölu, líka þegar hliðarhópurinn fær þá hærri tölu. Nafn alkóhóls endar á -
+        {A_ENDING} og talan framan við -{A_ENDING} segir á hvaða kolefni OH-hópurinn er. Sameindin
+        heitir því <Name>{ALCOHOLS_RIGHT_NAME}</Name>. Tvítengt súrefni, C=O, er annar virknihópur:
+        á enda keðju gefur það endinguna -{FAMILY_SUFFIX.aldehyde} (aldehýð) og inni í keðju eða
+        hring endinguna -{FAMILY_SUFFIX.ketone} (ketón).
+      </>
+    ),
+    shown: (
+      <figure className="text-center">
+        <LineView
+          compact
+          mol={ALCOHOLS_PRACTICE.predict}
+          parent={A.parent.atoms}
+          numbers={numbersOf(A.order)}
+          label={describeNumbered(ALCOHOLS_PRACTICE.predict, A.parent, A.order)}
+        />
+        <figcaption className="mt-1 text-lg font-semibold text-warm-900">
+          {ALCOHOLS_RIGHT_NAME}
+        </figcaption>
+      </figure>
+    ),
+  },
+  acids: {
+    setup: (
+      <>
+        <p className="mb-3 text-sm text-warm-700">
+          {DRAWING_RULE_OXYGEN} Hér tengir súrefni tvo hluta: keðju með {withCarbons(E_NEAR)}, sem
+          C=O er í, og hóp með {withCarbons(E_FAR)}. Slík sameind er ester.
+        </p>
+        <LineView
+          mol={ACIDS_PRACTICE.predict}
+          label={`Beinagrindarmynd: keðja með ${withCarbons(E_NEAR)}. Við endakolefni hennar er tvítengt súrefni, og annað súrefni tengir það kolefni við hóp með ${withCarbons(E_FAR)}.`}
+        />
+      </>
+    ),
+    question: 'Hvað heitir sameindin?',
+    options: [
+      { id: 'swapped', label: ACIDS_SWAPPED_NAME },
+      { id: 'ester', label: ACIDS_RIGHT_NAME },
+      { id: 'count', label: ACIDS_COUNT_NAME },
+    ],
+    outcome: 'ester',
+    explanation: (
+      <>
+        Karboxýlsýra endar á COOH: kolefni með tvítengt súrefni og OH-hóp. Kolefnið í COOH telst með
+        í keðjunni og er númer 1, og nafnið endar á -{FAMILY_SUFFIX.acid}: {E_ACID}. Í ester er
+        kolefni komið í stað vetnisins í OH-hópnum. Nafn esters er í tveimur hlutum. Seinni hlutinn
+        er keðjan sem C=O er í: nafn sýrunnar, {E_ACID}, verður {E_ACID_PART}. Fremst stendur
+        hópurinn hinum megin við súrefnið, {E_FAR_NAME}, án tölu. Sameindin heitir því{' '}
+        <Name>{ACIDS_RIGHT_NAME}</Name>. <Name>{capitalised(ACIDS_SWAPPED_NAME)}</Name> er önnur
+        sameind, þar sem C=O er í hlutanum með {withCarbons(E_FAR)}.
+      </>
+    ),
+    shown: (
+      <figure className="text-center">
+        <LineView
+          compact
+          mol={ACIDS_PRACTICE.predict}
+          parent={E.parent.atoms}
+          numbers={numbersOf(E.order)}
+          label={describeNumbered(ACIDS_PRACTICE.predict, E.parent, E.order)}
+        />
+        <figcaption className="mt-1 text-lg font-semibold text-warm-900">
+          {ACIDS_RIGHT_NAME}
+        </figcaption>
+      </figure>
+    ),
+  },
 };
 
 // ---------------------------------------------------------------------------------------
@@ -369,6 +503,8 @@ const SLOT_WORD: Record<SlotKind, string> = {
   group: 'Hliðarhópur',
   stem: 'Keðja',
   ending: 'Ending',
+  suffix: 'Aðalhópur',
+  alkyl: 'Hópur við súrefnið',
 };
 
 interface ItemProps {
@@ -385,6 +521,9 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   const bonds = useMemo(() => bondCount(mol), [mol]);
   const bondWord = bondWords(bonds);
   const bondsIn = bondWord ? ` sem ${bondWord.nom} ${bondWord.plural ? 'eru' : 'er'} í` : '';
+  // The group the name ends on, where an oxygen makes one: it decides the chain and the numbers.
+  const oxygen = useMemo(() => readOxygen(mol), [mol]);
+  const main = oxygen.principal;
   // One side group alone on a ring is named without a number: there is nothing to number.
   const numbered = named.parts.some((part) => part.kind === 'locants');
   const steps: { id: Step; label: string }[] = [
@@ -506,7 +645,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
       setMoves((n) => n + 1);
       return;
     }
-    setMessage(parentHint(trace, named.parents[0], tries, bonds));
+    setMessage(parentHint(trace, named.parents[0], tries, bonds, main));
   };
 
   const tapNumber = (id: number) => {
@@ -572,9 +711,11 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   const stepNumber = steps.findIndex((s) => s.id === step) + 1;
   const found = ring
     ? `Rétt: nafnið er byggt á hringnum, sem hefur ${size} kolefni.`
-    : hasRing
-      ? `Rétt: lengsta keðjan hefur ${size} kolefni, fleiri en hringurinn.`
-      : `Rétt: lengsta keðjan${bondsIn} hefur ${size} kolefni.`;
+    : main
+      ? `Rétt: lengsta keðjan sem aðalhópurinn er á hefur ${size} kolefni.`
+      : hasRing
+        ? `Rétt: lengsta keðjan hefur ${size} kolefni, fleiri en hringurinn.`
+        : `Rétt: lengsta keðjan${bondsIn} hefur ${size} kolefni.`;
   const passed =
     step === 'parent'
       ? null
@@ -585,9 +726,13 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
           : 'Rétt: svona er keðjan númeruð.';
   const question =
     step === 'parent'
-      ? hasRing
-        ? 'Merktu kolefnin sem nafnið er byggt á: hringinn eða lengstu keðjuna.'
-        : `Merktu öll kolefnin í lengstu keðjunni${bondsIn}.`
+      ? main
+        ? hasRing
+          ? 'Merktu kolefnin sem nafnið er byggt á: hringinn eða keðjuna sem aðalhópurinn er á.'
+          : 'Merktu öll kolefnin í lengstu keðjunni sem aðalhópurinn er á.'
+        : hasRing
+          ? 'Merktu kolefnin sem nafnið er byggt á: hringinn eða lengstu keðjuna.'
+          : `Merktu öll kolefnin í lengstu keðjunni${bondsIn}.`
       : step === 'number'
         ? ring
           ? 'Hvernig er hringurinn númeraður?'
@@ -634,6 +779,8 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   );
 
   const locked = message !== null;
+  // With an oxygen group the chain is the one the group is on, which need not be the longest.
+  const chainWord = main ? 'Keðjan' : 'Lengsta keðjan';
   const status =
     step === 'parent'
       ? marked.size === 0
@@ -670,10 +817,10 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
             locked
               ? ring
                 ? 'Hringurinn, númeraður eins og þú valdir.'
-                : 'Lengsta keðjan, númeruð frá endanum sem þú valdir.'
+                : `${chainWord}, númeruð frá endanum sem þú valdir.`
               : ring
                 ? 'Hringurinn er merktur. Kolefni hans eru hnappar.'
-                : 'Lengsta keðjan er merkt. Endar hennar eru hnappar.'
+                : `${chainWord} er merkt. Endar hennar eru hnappar.`
           }
           parent={parent.atoms}
           numbers={trial ? numbersOf(trial) : first !== null ? new Map([[first, 1]]) : undefined}
@@ -707,9 +854,13 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
       ? bonds.double > 1 || bonds.triple > 1
         ? 'Tölur tengja'
         : 'Tala tengis'
-      : slot.kind === 'stem' && hasRing
-        ? 'Keðja eða hringur'
-        : SLOT_WORD[slot.kind];
+      : slot.suffix
+        ? oxygen.carriers.length > 1
+          ? 'Tölur aðalhópa'
+          : 'Tala aðalhóps'
+        : slot.kind === 'stem' && hasRing
+          ? 'Keðja eða hringur'
+          : SLOT_WORD[slot.kind];
   const hyphens = hyphensBefore(slots, picks);
 
   // The name as picked so far, one slot for each part, and the chips of the slot that is

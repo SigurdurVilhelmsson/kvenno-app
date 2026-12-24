@@ -313,7 +313,7 @@ describe('the menu', () => {
     );
   });
 
-  it('has a card for each of the nine sections, the six practices marked Æfing', () => {
+  it('has a card for each of the eleven sections, the eight practices marked Æfing', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((c) =>
       c.getAttribute('data-level-card')
@@ -321,18 +321,23 @@ describe('the menu', () => {
     expect(cards).toEqual([
       'level1',
       'level2',
-      'level3',
       'build',
       'chain',
       'groups',
       'rings',
       'bonds',
       'benzene',
+      'level3',
+      'alcohols',
+      'acids',
     ]);
     expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
-    for (const practice of ['chain', 'groups', 'rings', 'bonds', 'benzene']) {
+    const practices = ['chain', 'groups', 'rings', 'bonds', 'benzene', 'alcohols', 'acids'];
+    for (const practice of practices) {
       expect(card(container, practice)).toContain('Æfing');
     }
-    expect(card(container, 'level2')).not.toContain('Æfing');
+    for (const level of ['level1', 'level2', 'level3']) {
+      expect(card(container, level)).not.toContain('Æfing');
+    }
   });
 });

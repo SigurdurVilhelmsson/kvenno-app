@@ -3584,7 +3584,8 @@ Siggi's ruling, 2026-12-23, on the card "Add the booklet's missing topics to Lí
 before 26 January?": "All of it, hydrocarbons first", as new practices in the booklet's order: two
 different side groups, rings, branched alkenes and dienes, benzene, then the five families with
 numbers and precedence. The IUPAC week is 26 to 30 January. Detail: the game's README,
-"Ólíkir hliðarhópar and Hringir" and "Tvítengi og þrítengi and Bensen".
+"Ólíkir hliðarhópar and Hringir", "Tvítengi og þrítengi and Bensen" and "Alkóhól, aldehýð og
+ketón and Karboxýlsýrur og esterar".
 
 - **Built (PR LIFRAEN-A): the first two practices**, `Ólíkir hliðarhópar` and `Hringir`, two
   `Æfing` cards on the menu. Each opens on one prediction and then poses six line drawings in a
@@ -3595,13 +3596,19 @@ numbers and precedence. The IUPAC week is 26 to 30 January. Detail: the game's R
   same screen and steps. The first poses a tvítengi, a þrítengi, two tvítengi, one of each and a
   ring with a tvítengi, each with side groups. The second poses bensen with one and two side
   groups, and then a chain longer than the ring, where the ring is the side group `fenýl`.
-- **Still to build:** the five families (alkóhól, aldehýð, keton, karboxýlsýra, ester) with
-  numbers and precedence. The booklet teaches all of it, so none of it carries the Ítarefni mark.
+- **Built (PR LIFRAEN-C): the last two practices**, `Alkóhól, aldehýð og ketón` and
+  `Karboxýlsýrur og esterar`, two more `Æfing` cards after Stig 3, on the same screen and steps.
+  The first poses an OH group and its number, one that takes the low number from a side group,
+  two OH groups, an aldehýð, a ketón on a ring, and a ketón with an OH group. The second poses two
+  sýrur, two esterar, and a sýra with an OH group and one with a second C=O, each of those named
+  as a side group. The booklet teaches all of it, so none of it carries the Ítarefni mark. With
+  this everything the ruling asked for is built, the menu has eleven cards, and Lengsta keðjan
+  stands beside Stig 2 (C37).
 
 **Examples in the booklet that break its own rules: say how each should read**
 
-Found when the engine named the booklet's examples (`iupac.test.ts`). None is in the four
-practices built. The practice to come leaves each out until you say.
+Found when the engine named the booklet's examples (`iupac.test.ts`). None is in the six
+practices built: each is left out until you say.
 
 - [ ] **`2-fenýl-4-pentýl-nonan`** (exercise d under the aromatics) is not named on its longest
       chain: the pentyl group and the far end of the chain make eleven carbons in a row.
@@ -3613,15 +3620,16 @@ practices built. The practice to come leaves each out until you say.
       before `oxó`.
 - [ ] **`fenýl-etanal`** has no number. The game would write `2-fenýletanal`, a number wherever a
       chain has more than one carbon a group could sit on.
-- [ ] **Dienes are written two ways:** `pent-1,3-díen` and `okt-2,4-díen`, and
-      `3,3,4 trímetýl-hexa-1,4-díen`. The game will write `penta-1,3-díen`, IUPAC's form, with the
-      `a` the booklet's third example has. Say if it should be `pent-1,3-díen`. Until you do, the
-      one diene posed (`3-metýlhexa-1,4-díen`) offers only stems with the `a` (`penta`, `hexa`,
-      `hepta`), so no student is marked on the spelling.
+- [x] **Dienes are written two ways:** `pent-1,3-díen` and `okt-2,4-díen`, and
+      `3,3,4 trímetýl-hexa-1,4-díen`. The game writes `penta-1,3-díen`, IUPAC's form, with the `a`
+      the booklet's third example has. Confirmed 2026-12-24 (Siggi, in the project chat: "Your
+      assumptions are fine", of a list that named `penta-1,3-díen`). The one diene posed
+      (`3-metýlhexa-1,4-díen`) still offers only stems with the `a` (`penta`, `hexa`, `hepta`), so
+      the spelling itself is not asked.
 - [ ] **Spelling that differs inside the booklet:** `hýdroxý` and `hydroxý`, `oxó` and `oxo`. The
-      game will write `hýdroxý` and `oxó`.
+      game writes `hýdroxý` and `oxó`.
 - [ ] **The stem for nine carbons** is `non` there (`Nonan`, `non-3-ýn-1-ól`) and `nón` in the
-      game and the book. No molecule of the two practices has more than eight carbons in its chain,
+      game and the book. No molecule of the six practices has more than eight carbons in its chain,
       so neither is printed there. C53 has the same question.
 
 **Choices made in building: say if any is wrong**
@@ -3685,6 +3693,97 @@ practices built. The practice to come leaves each out until you say.
 - [ ] **The opening of Bensen offers `fenýlmetan`** as the third name, beside `metýlhringhexan`
       and `metýlbensen`. It is not a name anyone writes; it is there so that `fenýl` is met before
       the last two molecules.
+
+**Choices made in the two practices on the families: say if any is wrong**
+
+- [ ] **Which group gives the ending.** The booklet orders the families from the least to the
+      most important: alkóhól, keton, aldehýð, esterar, karboxýlsýrur. The engine follows that
+      order, and where two different groups meet, the hint under a wrong ending states it. Three
+      of the twelve molecules pose it: `4-hýdroxýpentan-2-on`, `3-hýdroxýbútansýra` and
+      `4-oxópentansýra`.
+- [ ] **`aðalhópur` for the group the name ends on**, the booklet's word
+      (`Ef OH hópur er ekki aðalhópur … þá verður hann aukahópur`). Any group with oxygen is a
+      `virknihópur`, the glossary's word, and the booklet's `virki hópurinn` is named once, in the
+      first opening. A group that gives way is a `hliðarhópur`, as every group in front of a name
+      is in this game. The booklet's `karbonýlhópur` is not used: the screens write `C=O`.
+- [ ] **The group's number is a part of the name of its own**, in front of its ending, with
+      `engin tala` among its choices, as a tengi's number is. So `2-metýlbútan-1-al` is a wrong
+      name, with the hint `Hópur sem getur aðeins verið á enda keðju er alltaf á kolefni 1.`
+- [ ] **A ketón in a ring gets no number**: `2-metýlhringpentanon`, as the booklet writes
+      `hringpentanon`. `2-metýlhringpentan-1-on` is marked wrong, with the hint
+      `Í hring er númerað frá kolefninu sem aðalhópurinn er á.` It is the same choice as for a
+      ring's tvítengi above.
+- [ ] **The carbon of C=O or COOH counts in the chain.** In an ester the chain is the part the
+      C=O is in, and carbons marked on both sides of the oxygen are told that it cuts the chain
+      in two.
+- [x] **An ester's name is one word**, the group beyond the oxygen first and without a number:
+      `etýletanat`, `etýl-2-metýlprópanat`, where the hyphen stands only before the number.
+      Confirmed 2026-12-24 (Siggi, in the project chat: "Your assumptions are fine", of a list
+      that named an ester as one word).
+- [ ] **The numbering step is skipped where the name writes no number**: `bútansýra` and
+      `etýletanat` go from the chain straight to the name.
+- [ ] **All five endings are offered, and both `hýdroxý` and `oxó`**, so the choices do not give
+      the family away. A part has five choices at most, so where a molecule has two OH groups the
+      ester's ending makes room for `díól`.
+- [ ] **What is not posed.** No molecule has both oxygen and a tvítengi, a þrítengi or a benzene
+      ring, though the booklet has such names (`hex-4-en-2-ól`, `4-hýdroxý-hex-2-enal`,
+      `Bútýl-4-oxó-pent-2-enat`). Nor is an OH group on a ring (`hringhexan-1,2-díól`) or three OH
+      groups (`hexan-1,2,4-tríól`). Say if the class should meet any of these in the game.
+- [ ] **The menu has eleven cards**: three levels and eight `Æfing` cards, each practice beside
+      the level it exercises. A phone scrolls through them. Say if they should stand under
+      headings, as the Year 1 hub lists its games under its two courses.
+
+**Wording to read in the two practices on the families** (Claude's draft)
+
+- [ ] **The two cards:** `Alkóhól, aldehýð og ketón`, `OH-hópur og C=O` and
+      `Finndu keðjuna sem OH-hópurinn eða C=O er á, númeraðu hana þannig að hópurinn fái lægstu`
+      `tölu og veldu endinguna: -ól, -al eða -on.`; `Karboxýlsýrur og esterar`,
+      `Endingarnar -sýra og -at` and `Kolefnið í COOH er númer 1 og nafnið endar á -sýra.` then
+      `Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at.`
+- [ ] **The drawing's new rule**, said as each of the two opens:
+      `Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, O er súrefni og`
+      `vetni er aðeins teiknað í OH-hópi.`
+- [ ] **The fifth prediction** (Alkóhól, aldehýð og ketón), which opens on
+      `Sameind með OH-hópi er alkóhól.` and has the options `2-metýlpentan-4-ól`,
+      `4-metýlpentan-2-ól` and `Bæði nöfnin eru rétt`. Its reason begins
+      `OH-hópurinn er virknihópur (í heftinu: virki hópurinn).`, goes on
+      `Virknihópurinn sem nafnið endar á er hér kallaður aðalhópur, og hann ræður númeringunni`
+      and ends on C=O: `á enda keðju gefur það endinguna -al (aldehýð) og inni í keðju eða hring`
+      `endinguna -on (ketón).`
+- [ ] **The sixth prediction** (Karboxýlsýrur og esterar), which opens on
+      `Slík sameind er ester.` and has the options `própýlmetanat`, `metýlprópanat` and `bútanat`.
+      Its reason: `Karboxýlsýra endar á COOH: kolefni með tvítengt súrefni og OH-hóp.`,
+      `Í ester er kolefni komið í stað vetnisins í OH-hópnum.`,
+      `Nafn esters er í tveimur hlutum.`, `nafn sýrunnar, própansýra, verður própanat` and
+      `Fremst stendur hópurinn hinum megin við súrefnið, metýl, án tölu.`
+- [ ] **The first step:** `Merktu öll kolefnin í lengstu keðjunni sem aðalhópurinn er á.` A chain
+      that leaves the group out is told
+      `Keðjan sem þú merktir nær ekki yfir kolefnið sem aðalhópurinn er á.` and, for C=O and COOH,
+      `Kolefnið í hópnum sjálfum telst með í keðjunni.` Across an ester's oxygen:
+      `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta.` and
+      `Nafnið er byggt á hlutanum sem C=O er í, og hinn hlutinn er nefndur sér, fremst í nafninu.`
+- [ ] **The numbering's lines:** `Talið frá þessum enda er aðalhópurinn á kolefni 3`,
+      `Í hring er númerað frá kolefninu sem aðalhópurinn er á.` and
+      `Aðalhópurinn fær sömu tölu frá báðum endum, svo að hliðarhóparnir ráða.`
+- [ ] **The headings of the name's new parts:** `Aðalhópur`, `Tala aðalhóps` (`Tölur aðalhópa`
+      for two OH groups) and `Hópur við súrefnið`.
+- [ ] **The hint under a wrong ending** states the rule for all five endings:
+      `-ól fyrir OH-hóp, -al fyrir C=O á enda keðju, -on fyrir C=O inni í keðju eða hring,` then
+      `-sýra fyrir COOH og -at fyrir ester, þar sem alkýlhópur er kominn í stað vetnisins í COOH.`
+      Where two groups meet it adds
+      `Þegar virknihóparnir eru ólíkir ræður sá sem er aftar í þessari röð:` and
+      `alkóhól, ketón, aldehýð, ester, karboxýlsýra.`
+- [ ] **A group that gives way:**
+      `Virknihópur sem víkur fyrir aðalhópnum er nefndur sem hliðarhópur:` and
+      `OH-hópur heitir þá hýdroxý og =O oxó.`
+- [ ] **The other hints:** `Hver OH-hópur fær sína tölu.`,
+      `Tala er aðeins skrifuð þegar staðirnir eru ólíkir.` and, of an ester's first part,
+      `Fremsti hluti nafnsins er hópurinn hinum megin við súrefnið, sá sem C=O er ekki í.`
+- [ ] **What the second verdict says of each part**, among them
+      `Aðalhópurinn er C=O á enda keðjunnar, svo að nafnið endar á -al.` with
+      `Kolefnið í honum er alltaf númer 1 og talan er ekki skrifuð.`, and
+      `Aðalhópurinn er COOH þar sem alkýlhópur er kominn í stað vetnisins, svo að nafnið endar á`
+      `-at.`
 
 **Wording to read in Tvítengi og þrítengi and Bensen** (Claude's draft)
 
@@ -3764,6 +3863,10 @@ practices built. The practice to come leaves each out until you say.
   laptop sizes in every state. At 375 by 548 each opens with `Sjá hvað gerist` 76 and 78 px
   under, and in the name step `Athuga` is 60 px under on the ring with a tvítengi and 18 to 83
   px under on five molecules of Bensen.
+- The two practices on the families, the same sizes: whole at 360 by 640 and 390 by 664 and on
+  both laptop sizes in every state, wrong answers included. At 375 by 548 each opens with
+  `Sjá hvað gerist` 76 px under, and in the name step `Athuga` is 67 px under on the ring with
+  C=O and 84 and 61 px under on the two esterar, whose names have the most parts.
 
 **Hand checks**
 
@@ -3771,11 +3874,15 @@ practices built. The practice to come leaves each out until you say.
       in the name step the drawing is three quarters of that size and is not pressed.
 - [ ] With a screen reader, hear one drawing: each carbon says which carbons it is joined to, and
       the name's parts say which are still empty.
-- [ ] A name in a verdict is kept on one line. None of the twenty-four runs past a 360 px
-      screen, the longest being `1-metýl-4-própýlhringhexan`. Names with a family ending will be
-      longer.
+- [ ] A name in a verdict is kept on one line. None of the thirty-six runs past a 360 px
+      screen, the longest being `1-metýl-4-própýlhringhexan`.
 - [ ] With a screen reader, hear one molecule of Bensen: the ring is read as a ring with a ring
       drawn inside it and is not named, and a tvítengi is read with the two carbons it joins.
+- [ ] On a phone, press an `O` or an `OH` in a drawing: only a carbon is pressed, and the letters
+      can be read at the size of the name step.
+- [ ] With a screen reader, hear one ester: the drawing says a tvítengt súrefni and a second
+      súrefni that joins its carbon to a group, and the name's first part is read as
+      `hópur við súrefnið`.
 
 ### C37. Lengsta keðjan: finding and numbering the longest chain, in Lífræn nafnagift (2026-12-22)
 
@@ -3813,10 +3920,10 @@ lengstu keðjunni.`, `Frá hvorum enda er keðjan númeruð?`, `Hvað heitir sam
 - [x] **The name is put together from chips, not typed**, so a hyphen or a comma is never what
       makes an answer wrong. The typed name stays in Stig 2.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [ ] **Where it sits:** last on the menu, after Stig 3. It belongs with Stig 2's branched
-      alkanes; say if it should sit there instead. **Ruled 2026-12-24 (Siggi, decision card): it
-      moves beside Stig 2. Not built yet;** it moves with the practices from the naming booklet
-      (C56), which re-order the menu.
+- [x] **Where it sits:** it was last on the menu, after Stig 3. Ruled 2026-12-24 (Siggi,
+      decision card): it moves beside Stig 2, where branched alkanes are taught. Built in PR
+      LIFRAEN-C: it is the fourth card, after Byggja sameindir, and the practices from the naming
+      booklet (C56) follow it.
 
 **Hand checks**
 

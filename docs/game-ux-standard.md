@@ -40,7 +40,9 @@ Top to bottom, always in this order:
    - the explore step or Nærmynd: `tone="naermynd"` (amber);
    - the sections, in teaching order: `tone={1}` to `{4}` (blue, green, purple, orange). A game
      keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
-   - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`;
+   - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`. A practice stands
+     directly after the section it exercises, not last on the menu (Siggi, 2026-12-24: Lengsta
+     keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught);
    - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
 4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
    (`MoreGamesLink`), to the year's list of games.
@@ -401,7 +403,7 @@ to the count.
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
-| `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, four drawn naming practices. |
+| `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðabekkurinn (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmabekkurinn (class lab). |

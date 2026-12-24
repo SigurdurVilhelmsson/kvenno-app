@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ACIDS_PRACTICE,
+  ALCOHOLS_PRACTICE,
   BENZENE_PRACTICE,
   BONDS_PRACTICE,
   GROUPS_PRACTICE,
@@ -12,6 +14,7 @@ import { bookletNumberingAgrees, nameMolecule, unsaturation } from '../utils/iup
 import { BOND, closestPair, layoutMolecule } from '../utils/layout';
 import { neighbours, type Molecule } from '../utils/molecule';
 import { trayFor } from '../utils/nameSlots';
+import { readOxygen } from '../utils/oxygen';
 
 /**
  * The practice data holds structures and no names, so nothing here can be checked against
@@ -63,6 +66,28 @@ const NAMES: Record<Practice['id'], { predict: string; molecules: string[] }> = 
       '4-fenýl-2-metýlheptan',
     ],
   },
+  alcohols: {
+    predict: '4-metýlpentan-2-ól',
+    molecules: [
+      'bútan-2-ól',
+      '3-metýlbútan-1-ól',
+      'bútan-1,2-díól',
+      '2-metýlbútanal',
+      '2-metýlhringpentanon',
+      '4-hýdroxýpentan-2-on',
+    ],
+  },
+  acids: {
+    predict: 'metýlprópanat',
+    molecules: [
+      'bútansýra',
+      '3-metýlbútansýra',
+      'etýletanat',
+      'etýl-2-metýlprópanat',
+      '3-hýdroxýbútansýra',
+      '4-oxópentansýra',
+    ],
+  },
 };
 
 /** The most carbons any unbroken chain of the molecule has, whatever bonds it holds. */
@@ -90,16 +115,27 @@ const everyMolecule = all.flatMap((practice) =>
 );
 
 describe('the practices built on the naming booklet', () => {
-  it('are the four on the booklet`s hydrocarbons, in its order', () => {
-    expect(Object.keys(PRACTICES)).toEqual(['groups', 'rings', 'bonds', 'benzene']);
+  it('are the four on the booklet`s hydrocarbons and the two on its families, in its order', () => {
+    expect(Object.keys(PRACTICES)).toEqual([
+      'groups',
+      'rings',
+      'bonds',
+      'benzene',
+      'alcohols',
+      'acids',
+    ]);
     expect(PRACTICES.groups).toBe(GROUPS_PRACTICE);
     expect(PRACTICES.rings).toBe(RINGS_PRACTICE);
     expect(PRACTICES.bonds).toBe(BONDS_PRACTICE);
     expect(PRACTICES.benzene).toBe(BENZENE_PRACTICE);
+    expect(PRACTICES.alcohols).toBe(ALCOHOLS_PRACTICE);
+    expect(PRACTICES.acids).toBe(ACIDS_PRACTICE);
     expect(GROUPS_PRACTICE.title).toBe('Ólíkir hliðarhópar');
     expect(RINGS_PRACTICE.title).toBe('Hringir');
     expect(BONDS_PRACTICE.title).toBe('Tvítengi og þrítengi');
     expect(BENZENE_PRACTICE.title).toBe('Bensen');
+    expect(ALCOHOLS_PRACTICE.title).toBe('Alkóhól, aldehýð og ketón');
+    expect(ACIDS_PRACTICE.title).toBe('Karboxýlsýrur og esterar');
     for (const practice of all) expect(PRACTICES[practice.id].id).toBe(practice.id);
   });
 
@@ -190,6 +226,78 @@ describe('the practices built on the naming booklet', () => {
       const groups = nameMolecule(mol).parts.filter((part) => part.kind === 'group');
       expect(groups.map((part) => part.text)).toContain('fenýl');
     }
+  });
+
+  it('keep oxygen out of the four practices on hydrocarbons', () => {
+    for (const practice of [GROUPS_PRACTICE, RINGS_PRACTICE, BONDS_PRACTICE, BENZENE_PRACTICE]) {
+      for (const mol of [practice.predict, ...practice.molecules]) {
+        expect(readOxygen(mol).principal).toBeNull();
+      }
+    }
+  });
+
+  it('pose the five families in the order the booklet teaches them', () => {
+    const families = (practice: Practice) =>
+      [practice.predict, ...practice.molecules].map((mol) => readOxygen(mol).principal);
+    // An alcohol first, then two OH groups, then C=O at the end of a chain, in a ring and
+    // inside a chain.
+    expect(families(ALCOHOLS_PRACTICE)).toEqual([
+      'alcohol',
+      'alcohol',
+      'alcohol',
+      'alcohol',
+      'aldehyde',
+      'ketone',
+      'ketone',
+    ]);
+    // The prediction is an ester, since what is new there is that the name has two parts.
+    expect(families(ACIDS_PRACTICE)).toEqual([
+      'ester',
+      'acid',
+      'acid',
+      'ester',
+      'ester',
+      'acid',
+      'acid',
+    ]);
+  });
+
+  it('end each of the two on a molecule with a second group that gives way', () => {
+    // Precedence is practised where it shows: the group that gives way is named in front,
+    // as hýdroxý or oxó, and the other decides the ending.
+    const sideGroups = (practice: Practice) =>
+      practice.molecules.map((mol) =>
+        nameMolecule(mol)
+          .parts.filter((part) => part.kind === 'group')
+          .map((part) => part.text)
+          .filter((text) => text === 'hýdroxý' || text === 'oxó')
+      );
+    expect(sideGroups(ALCOHOLS_PRACTICE)).toEqual([[], [], [], [], [], ['hýdroxý']]);
+    expect(sideGroups(ACIDS_PRACTICE)).toEqual([[], [], [], [], ['hýdroxý'], ['oxó']]);
+    for (const practice of [ALCOHOLS_PRACTICE, ACIDS_PRACTICE]) {
+      for (const mol of [practice.predict, ...practice.molecules]) {
+        const reading = readOxygen(mol);
+        // Every group in the molecule is one of the five the booklet teaches, and no name
+        // turns on two groups of one family except the diol.
+        expect(reading.groups.length).toBeLessThanOrEqual(2);
+        expect(mol.bonds.every((bond) => !bond.aromatic && bond.order <= 2)).toBe(true);
+      }
+    }
+    const diols = ALCOHOLS_PRACTICE.molecules.filter((mol) => readOxygen(mol).carriers.length > 1);
+    expect(diols.map((mol) => nameMolecule(mol).name)).toEqual(['bútan-1,2-díól']);
+  });
+
+  it('name a number for the principal group only where the place is not given', () => {
+    // An aldehyde, an acid and an ester sit on carbon 1 by definition, and a ring is
+    // numbered from its C=O, so only an alcohol and a ketone in a chain write a number.
+    const numbered = (practice: Practice) =>
+      [practice.predict, ...practice.molecules].map((mol) => {
+        const parts = nameMolecule(mol).parts;
+        const at = parts.findIndex((part) => part.kind === 'suffix');
+        return at > 0 && parts[at - 1].kind === 'locants';
+      });
+    expect(numbered(ALCOHOLS_PRACTICE)).toEqual([true, true, true, true, false, false, true]);
+    expect(numbered(ACIDS_PRACTICE)).toEqual([false, false, false, false, false, false, false]);
   });
 
   it('keep every parent to eight carbons, where the booklet`s stems and the game`s agree', () => {

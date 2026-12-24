@@ -192,19 +192,10 @@ function App() {
               description="Nefndu fimmtán teiknaðar sameindir: settu nafnið saman úr hlutum eða skrifaðu það."
               result={levelResult(2)}
             />
-            <MenuCard
-              tone={3}
-              icon="🔬"
-              data-level-card="level3"
-              onClick={() => open('level3')}
-              title={LEVEL3_TITLE}
-              subtitle="Virknihópar, cis og trans"
-              description="Átta virknihópar, nöfn þeirra og formúlur, og cis og trans um tvítengi."
-              result={levelResult(3)}
-            />
 
-            {/* Practice beside the levels: the other direction of Stig 2, from a name to the
-                chain. It was one of two practices behind Stig 2 until it got its own card. */}
+            {/* A practice stands beside the level it exercises (Siggi, 2026-12-24), so the
+                hydrocarbon practices follow Stig 2 and the ones on virknihópar follow Stig 3.
+                First the other direction of Stig 2, from a name to the chain. */}
             <MenuCard
               tone="aefing"
               eyebrow="Æfing"
@@ -221,8 +212,8 @@ function App() {
               }
             />
 
-            {/* Practice beside the levels: Stig 2 draws every chain straight, so the
-                longest chain never has to be found. Here it does. */}
+            {/* Stig 2 draws every chain straight, so the longest chain never has to be found.
+                Here it does. */}
             <MenuCard
               tone="aefing"
               eyebrow="Æfing"
@@ -239,7 +230,7 @@ function App() {
               }
             />
 
-            {/* Practices on what the class's naming booklet teaches beyond one kind of side
+            {/* What the class's naming booklet teaches of hydrocarbons beyond one kind of side
                 group: each molecule is drawn as lines, and its name is built part by part. */}
             <MenuCard
               tone="aefing"
@@ -284,6 +275,42 @@ function App() {
               subtitle="Bensen og fenýl"
               description="Hringur með hring teiknuðum inni í er bensenhringur. Nefndu sameindir þar sem hann ræður nafninu og þar sem hann er hliðarhópur."
               result={namingResult('benzene')}
+            />
+
+            <MenuCard
+              tone={3}
+              icon="🔬"
+              data-level-card="level3"
+              onClick={() => open('level3')}
+              title={LEVEL3_TITLE}
+              subtitle="Virknihópar, cis og trans"
+              description="Átta virknihópar, nöfn þeirra og formúlur, og cis og trans um tvítengi."
+              result={levelResult(3)}
+            />
+
+            {/* The booklet's five families with oxygen, drawn and named as the hydrocarbons
+                above: the group the name ends on decides the numbering. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🧪"
+              data-level-card="alcohols"
+              onClick={() => open('alcohols')}
+              title={PRACTICES.alcohols.title}
+              subtitle="OH-hópur og C=O"
+              description="Finndu keðjuna sem OH-hópurinn eða C=O er á, númeraðu hana þannig að hópurinn fái lægstu tölu og veldu endinguna: -ól, -al eða -on."
+              result={namingResult('alcohols')}
+            />
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🍋"
+              data-level-card="acids"
+              onClick={() => open('acids')}
+              title={PRACTICES.acids.title}
+              subtitle="Endingarnar -sýra og -at"
+              description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
+              result={namingResult('acids')}
             />
           </div>
 

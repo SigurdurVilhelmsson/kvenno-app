@@ -1,13 +1,15 @@
 import { useMemo, type Ref } from 'react';
 
 import { BOND, layoutMolecule, MARGIN, type Point } from '../utils/layout';
-import type { Bond, Molecule } from '../utils/molecule';
+import { neighbours, type Bond, type Molecule } from '../utils/molecule';
 import { describeCarbon } from '../utils/nameSlots';
 
 /**
  * A molecule as a line drawing, the way the class's naming booklet draws them: every end
  * and every corner of a line is a carbon, and no hydrogen is drawn. A small dot stands on
- * each carbon, since the carbons are what the student presses. Three uses, one drawing:
+ * each carbon, since the carbons are what the student presses. An oxygen is written as its
+ * letter, with its hydrogen where it has one (`OH`), and is never pressed: a name is built
+ * on carbons. Three uses, one drawing:
  *
  *  - `onTap` with no `choose`: every carbon is a button that marks or unmarks it;
  *  - `onTap` with `choose`: only those carbons are buttons (where the numbering starts);
@@ -75,6 +77,17 @@ export function LineView({
   const onParent = new Set(parent ?? []);
   const picture = onTap === undefined;
 
+  // A line stops short of an oxygen's letter, so the letter stays readable.
+  const lineEnd = (id: number, other: number): Point => {
+    const to = layout.points[id];
+    if (mol.atoms[id].element !== 'O') return to;
+    const from = layout.points[other];
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const cut = (compact ? 9 : 11) / length;
+    return { x: to.x - (to.x - from.x) * cut, y: to.y - (to.y - from.y) * cut };
+  };
+  const letter = compact ? 12 : 14;
+
   return (
     <div
       ref={rootRef}
@@ -96,7 +109,7 @@ export function LineView({
           const bothMarked = !parent && (marked?.has(each.a) ?? false) && marked!.has(each.b);
           const plain = each.order === 1 || each.aromatic;
           const width = inParent ? 5 : bothMarked ? 4 : 3;
-          return strokes(each, layout.points[each.a], layout.points[each.b], plain ? 0 : 6).map(
+          return strokes(each, lineEnd(each.a, each.b), lineEnd(each.b, each.a), plain ? 0 : 6).map(
             ([from, to], index) => (
               <line
                 key={`${each.a}|${each.b}|${index}`}
@@ -131,7 +144,33 @@ export function LineView({
           ) : null
         )}
       </svg>
-      {mol.atoms.map(({ id }) => {
+      {mol.atoms.map(({ id, element }) => {
+        if (element === 'O') {
+          // The letter O stands on the oxygen's own place. An OH group's H stands on the
+          // far side of it from the carbon, as it is written by hand: `OH`, or `HO` where
+          // the carbon is to the right.
+          const next = neighbours(mol, id);
+          const hydroxyl = next.length === 1 && next[0].bond.order === 1;
+          const at = layout.points[id];
+          const carbonToTheRight = hydroxyl && layout.points[next[0].atom].x > at.x + 1;
+          return (
+            <span
+              key={id}
+              aria-hidden="true"
+              data-oxygen={hydroxyl ? 'OH' : 'O'}
+              className="pointer-events-none absolute font-bold leading-none text-warm-900"
+              style={{
+                fontSize: letter,
+                top: at.y - letter / 2,
+                ...(carbonToTheRight
+                  ? { left: at.x + letter * 0.39, transform: 'translateX(-100%)' }
+                  : { left: at.x - letter * 0.39 }),
+              }}
+            >
+              {hydroxyl ? (carbonToTheRight ? 'HO' : 'OH') : 'O'}
+            </span>
+          );
+        }
         const isMarked = !parent && (marked?.has(id) ?? false);
         const inParent = onParent.has(id);
         const number = numbers?.get(id);

@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  ACIDS_RIGHT_NAME,
+  ALCOHOLS_RIGHT_NAME,
   BENZENE_PLAIN_RING_NAME,
   BENZENE_RIGHT_NAME,
   BENZENE_SIDE_NAME,
@@ -54,6 +56,8 @@ const RIGHT: Record<PracticeId, string> = {
   rings: RINGS_RIGHT_NAME,
   bonds: BONDS_RIGHT_NAME,
   benzene: BENZENE_RIGHT_NAME,
+  alcohols: ALCOHOLS_RIGHT_NAME,
+  acids: ACIDS_RIGHT_NAME,
 };
 
 /** Renders a practice and answers its prediction. */
