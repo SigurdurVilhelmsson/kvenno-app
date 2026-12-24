@@ -1469,6 +1469,56 @@ const blodruBalloon = (radius: string, volume: string): ScreenStep[] => [
 const BLODRU_TO_MOLES = [...BLODRU_TO_BALLOON, ...blodruBalloon('6,21', '1,00'), ...LAUSN_NEXT];
 const BLODRU_TO_YIELD = [...BLODRU_TO_MOLES, ...lausnType(BLODRU_MOLES, '0,0410')];
 const BLODRU_TO_UNCERTAINTY = [...BLODRU_TO_YIELD, ...lausnType(BLODRU_YIELD, '82,0')];
+/**
+ * Vetnistilraunin (`1-ar/stilla-efnajofnur`, 2026-12-24): the screen for the class lab Verkleg
+ * æfing 5, Framleiðsla vetnis. It is built from the parts Lausnatilraunin is, so its paths use
+ * that screen's helpers. The acts at the two glasses and the match are lab actions, held as
+ * paths; the eight graded items and the prediction are loops. Nothing is typed: a set of
+ * metals is marked, two equations are set with the game's own coefficient buttons, and the
+ * rest are choices. Marks and coefficients stay after `Reyna aftur`; a choice is made again.
+ * The first option of each choice is a wrong one, but for the last item, where it is right.
+ */
+const VETNI_OPEN: ScreenStep[] = [{ css: '[data-level-card="vetni"]' }, { wait: 400 }];
+/** The four metals asked about stand in the order kopar, sink, silfur, járn. */
+const vetniMetal = (n: number): ScreenStep => ({
+  css: `[data-lab-controls] [role="checkbox"]:nth-of-type(${n})`,
+});
+/** A coefficient's button. `H₂` also begins the name of water's: the first match is H₂'s. */
+const vetniUp = (formula: string): ScreenStep => ({
+  clickRole: ['button', `Hækka stuðul ${formula}`],
+});
+const VETNI_TO_EQUATION = [...VETNI_OPEN, vetniMetal(2), vetniMetal(4), ...LAUSN_NEXT];
+const VETNI_TO_TUBE_A = [...VETNI_TO_EQUATION, vetniUp('HCl'), ...LAUSN_NEXT];
+const VETNI_TO_REACTANTS = lausnActs(VETNI_TO_TUBE_A, 3);
+const VETNI_TO_IONS = [...VETNI_TO_REACTANTS, ...LAUSN_PICK];
+const VETNI_TO_METAL = [...VETNI_TO_IONS, ...LAUSN_PICK];
+const VETNI_TO_COLLECT = [...VETNI_TO_METAL, ...LAUSN_PICK];
+const VETNI_TO_UP = lausnActs(VETNI_TO_COLLECT, 1);
+const VETNI_TO_MATCH = [...VETNI_TO_UP, ...LAUSN_PICK];
+const VETNI_TO_BURNING = lausnActs(VETNI_TO_MATCH, 3);
+const VETNI_TO_PREDICTION = [...VETNI_TO_BURNING, vetniUp('H₂'), vetniUp('H₂O'), ...LAUSN_NEXT];
+const VETNI_TO_DIFFERENCE: ScreenStep[] = [
+  ...VETNI_TO_PREDICTION,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** An item answered wrong whose marks or coefficients stay for the second try. */
+const vetniKept = (wrong: ScreenStep, viewports: LoopViewport[]): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [wrong],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: 'Næsta' },
+  },
+  viewports,
+});
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -4346,6 +4396,156 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 450 },
         { clickRole: ['button', 'Reyna aftur'] },
         { wait: 300 },
+      ],
+    },
+    // Vetnistilraunin (2026-12-24): the screen for the class lab Verkleg æfing 5. The acts at
+    // the glasses and the match are paths; the eight graded items and the prediction are loops.
+    {
+      name: 'Vetnistilraunin — hvaða málmar losa vetni',
+      steps: [...VETNI_OPEN, SETTLE],
+      // Kopar alone: it stands after vetni in the row, and two that release it are missing.
+      loop: {
+        ...vetniKept(vetniMetal(1), LAUSN_PHONES),
+        // The row the answer is read from stands over the four metals.
+        together: [[{ css: '[data-lab-apparatus]' }, { css: '[data-lab-controls]' }]],
+      },
+    },
+    {
+      name: 'Vetnistilraunin — magnesíum og saltsýra, jafnan stillt',
+      steps: [...VETNI_TO_EQUATION, SETTLE],
+      // Two magnesíum where one is needed. On the SE the item opens at its prompt and
+      // Athuga is one short scroll below the count of atoms, so that phone is not listed.
+      loop: {
+        ...vetniKept(vetniUp('Mg'), ['android', 'iphone']),
+        // The equation and the count of its atoms are read together.
+        together: [[{ css: '[data-equation]' }, { css: '[data-lab-controls] table' }]],
+      },
+    },
+    {
+      name: 'Vetnistilraunin — jafnan, svarið eftir aðra tilraun',
+      steps: [
+        ...VETNI_TO_EQUATION,
+        vetniUp('Mg'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Vetnistilraunin — glas A, tómt',
+      steps: [...VETNI_TO_TUBE_A, SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — saltsýran í glasi A',
+      steps: [...lausnActs(VETNI_TO_TUBE_A, 1), SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — magnesíumstrimillinn í sýrunni',
+      steps: [...lausnActs(VETNI_TO_TUBE_A, 2), SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — hvarfefni og myndefni',
+      steps: [...VETNI_TO_REACTANTS, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Vetnistilraunin — jónirnar í saltinu',
+      steps: [...VETNI_TO_IONS, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Vetnistilraunin — hvað varð um málminn',
+      steps: [...VETNI_TO_METAL, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Vetnistilraunin — glas B yfir vatninu',
+      steps: [...VETNI_TO_COLLECT, SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — hvers vegna vetnið stígur upp',
+      steps: [...VETNI_TO_UP, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Vetnistilraunin — eldspýtan, óreynd',
+      steps: [...VETNI_TO_MATCH, SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — kveikt á eldspýtunni',
+      steps: [...lausnActs(VETNI_TO_MATCH, 1), SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — loginn við glas B',
+      steps: [...lausnActs(VETNI_TO_MATCH, 2), SETTLE],
+    },
+    {
+      name: 'Vetnistilraunin — bruni vetnis, jafnan stillt',
+      steps: [...VETNI_TO_BURNING, SETTLE],
+      // Two vetni and one water: the vetni no longer adds up.
+      loop: {
+        ...vetniKept(vetniUp('H₂'), LAUSN_PHONES),
+        together: [[{ css: '[data-equation]' }, { css: '[data-lab-controls] table' }]],
+      },
+    },
+    {
+      // Balanced with every coefficient doubled: the verdict asks for the smallest numbers.
+      name: 'Vetnistilraunin — bruninn, stillt en ekki með minnstu tölum',
+      steps: [
+        ...VETNI_TO_BURNING,
+        vetniUp('H₂'),
+        vetniUp('H₂'),
+        vetniUp('H₂'),
+        vetniUp('O₂'),
+        vetniUp('H₂O'),
+        vetniUp('H₂O'),
+        vetniUp('H₂O'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Vetnistilraunin — spá um glösin tvö',
+      steps: [...VETNI_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+        // The drawing of the two glasses, in the prompt, gives way to the one of what
+        // happened, so the question's own sentence is what names the item.
+        signature: { css: '[data-prediction-question]' },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Vetnistilraunin — spáin sýnd',
+      steps: [
+        ...VETNI_TO_PREDICTION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Vetnistilraunin — munurinn á glösunum',
+      steps: [...VETNI_TO_DIFFERENCE, SETTLE],
+      // The last item, and its first option is the right one, so the loop picks the second.
+      loop: lausnChoice(true, 2),
+    },
+    {
+      name: 'Vetnistilraunin — niðurstaða',
+      steps: [
+        ...VETNI_TO_DIFFERENCE,
+        { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
       ],
     },
   ],

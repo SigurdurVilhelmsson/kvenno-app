@@ -4,6 +4,8 @@ interface AtomCounterProps {
   elements: ElementCount[];
   /** Optionally highlight unbalanced elements (used in Level 1 hints) */
   highlightUnbalanced?: boolean;
+  /** Inside another card, such as a lab's controls: no card of its own. */
+  embedded?: boolean;
 }
 
 /**
@@ -11,11 +13,19 @@ interface AtomCounterProps {
  * Updates in real-time as coefficients change.
  * Green checkmark when balanced, red X when not.
  */
-export function AtomCounter({ elements, highlightUnbalanced = false }: AtomCounterProps) {
+export function AtomCounter({
+  elements,
+  highlightUnbalanced = false,
+  embedded = false,
+}: AtomCounterProps) {
   if (elements.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 phone:px-3 phone:py-2">
+    <div
+      className={
+        embedded ? undefined : 'bg-white rounded-xl shadow-md p-3 sm:p-4 phone:px-3 phone:py-2'
+      }
+    >
       <h3 className="text-sm font-semibold text-warm-600 mb-2 sm:mb-3 phone:mb-1">Fjöldi atóma</h3>
       <table className="w-full text-sm">
         <thead>
