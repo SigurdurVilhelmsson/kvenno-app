@@ -3587,16 +3587,16 @@ numbers and precedence. The IUPAC week is 26 to 30 January. Detail: the game's R
 "Ólíkir hliðarhópar and Hringir", "Tvítengi og þrítengi and Bensen" and "Alkóhól, aldehýð og
 ketón and Karboxýlsýrur og esterar".
 
-- **Built (PR LIFRAEN-A): the first two practices**, `Ólíkir hliðarhópar` and `Hringir`, two
+- **Built (PR 287): the first two practices**, `Ólíkir hliðarhópar` and `Hringir`, two
   `Æfing` cards on the menu. Each opens on one prediction and then poses six line drawings in a
   fixed order. For each the student marks the chain or ring the name is built on, numbers it and
   puts the name together part by part. A naming engine works every name, numbering and hint out
   from the structure, so no name is typed into the data.
-- **Built (PR LIFRAEN-B): the next two practices**, `Tvítengi og þrítengi` and `Bensen`, on the
+- **Built (PR 287): the next two practices**, `Tvítengi og þrítengi` and `Bensen`, on the
   same screen and steps. The first poses a tvítengi, a þrítengi, two tvítengi, one of each and a
   ring with a tvítengi, each with side groups. The second poses bensen with one and two side
   groups, and then a chain longer than the ring, where the ring is the side group `fenýl`.
-- **Built (PR LIFRAEN-C): the last two practices**, `Alkóhól, aldehýð og ketón` and
+- **Built (PR 287): the last two practices**, `Alkóhól, aldehýð og ketón` and
   `Karboxýlsýrur og esterar`, two more `Æfing` cards after Stig 3, on the same screen and steps.
   The first poses an OH group and its number, one that takes the low number from a side group,
   two OH groups, an aldehýð, a ketón on a ring, and a ketón with an OH group. The second poses two
@@ -3922,7 +3922,7 @@ lengstu keðjunni.`, `Frá hvorum enda er keðjan númeruð?`, `Hvað heitir sam
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **Where it sits:** it was last on the menu, after Stig 3. Ruled 2026-12-24 (Siggi,
       decision card): it moves beside Stig 2, where branched alkanes are taught. Built in PR
-      LIFRAEN-C: it is the fourth card, after Byggja sameindir, and the practices from the naming
+      287: it is the fourth card, after Byggja sameindir, and the practices from the naming
       booklet (C56) follow it.
 
 **Hand checks**
@@ -5096,7 +5096,7 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       carries none, since six of its eight puzzles are taught.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **Four kinds of item in Lífræn nafnagift's Stig 3 are marked** (built 2026-12-24,
-      PR LIFRAEN-S3). Siggi, 2026-12-23: "The ethers, amines, amides and cis/trans are added in
+      PR 287). Siggi, 2026-12-23: "The ethers, amines, amides and cis/trans are added in
       the elective course on organic and biochemistry." Stig 3 teaches alkóhól, aldehýð, ketón,
       karboxýlsýra and ester on two pages, asks eleven questions on them and ends
       `N af 11 rétt`. The result offers the Ítarefni: two marked pages and seven marked
