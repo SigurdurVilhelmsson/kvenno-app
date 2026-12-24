@@ -81,6 +81,17 @@ way to start over. Three levels, none gated, and two practices beside them.
   (`nameHint`); the second prints the name and how it is put together (`explainName`). The name
   stays for the second try, as built or as typed. **Typed text that is no name of this kind is
   asked for again and uses no try** (`EntryAlert`). `name-check.test.ts`.
+- **`Vísbending` says where to look, never a part of the name** (2026-12-24, by Siggi's rule of
+  2026-12-23 on hints). Until then each of Stig 2's molecules carried its own hint, and most
+  were the name in two parts (`2 kolefni + eintengi = et + an`); Byggja sameindir's read the name
+  out (`próp = 3 kolefni, an = eintengi`), which is the chain to build. Both sections now take
+  the hint from `hintFor` in their own file: Stig 2 has three sentences (a plain chain, a chain
+  that takes a number, a branched one) and Byggja sameindir two (a name with a number, a name
+  without), each naming the rule and what to count. No item carries a `hint` of its own, so a
+  new one cannot bring a hint that names it. The count is untouched: a hint that leaves the
+  chemistry to do costs nothing. What the old hints said still comes after the verdict
+  (`explainName`), and 2-metýlprópan's remark on sharing bútan's formula moved there
+  (`remark`). `hints.test.tsx` holds every hint to no digit, no name and no part of one.
 - **Byggja sameindir compares the chain** and accepts one built from the other end
   (`isSameUnbranchedChain` in `src/utils/naming.ts`). The first verdict on a wrong chain says which
   of three things does not fit the name (carbons, bonds, the bond's place: `buildSlips`); the

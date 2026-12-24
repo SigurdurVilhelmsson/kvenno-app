@@ -3443,6 +3443,19 @@ tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum.`, `Nefndu fim
 sameindir: settu nafnið saman úr hlutum eða skrifaðu það.`, `Átta virknihópar, nöfn þeirra og
 formúlur, og cis og trans um tvítengi.`, and for Byggja sameindir `Úr nafni í byggingu` over
       `Lestu nafnið og byggðu keðjuna: réttan fjölda kolefna og tví- eða þrítengi á réttum stað.`
+- [ ] **Stig 2's hints are three new sentences** (2026-12-24, PR #PR_HINTS_NUMBER), one for each
+      kind of molecule. A plain chain: `Teldu kolefnin í keðjunni: fjöldinn ræður forskeytinu.
+Skoðaðu svo tengin á milli þeirra: þau ráða viðskeytinu.` A chain that takes a number:
+      `Teldu kolefnin og finndu tvítengið. Keðja með fjögur kolefni eða fleiri þarf
+staðsetningartölu: númeraðu frá þeim enda sem gefur tvítenginu lægri tölu.` (`þrítengið`,
+      `þrítenginu` for a triple bond). A branched one: `Finndu lengstu kolefniskeðjuna: hún ræður
+forskeytinu. Hliðarhópurinn fær tölu kolefnisins sem hann situr á, talið frá þeim enda sem
+gefur lægri tölu.`
+- [ ] **Byggja sameindir's hints are two new sentences** (same PR). A name without a number:
+      `Lestu nafnið í tveimur hlutum. Forskeytið segir hve mörg kolefni eru í keðjunni og
+viðskeytið hvaða tengi eru á milli þeirra.` A name with one: `Lestu nafnið í þremur hlutum.
+Forskeytið segir hve mörg kolefni eru í keðjunni, viðskeytið hvaða tengi er í henni og talan
+á milli þeirra tveggja á hvaða kolefni það tengi byrjar.`
 
 **Lífræn nafnagift: rulings**
 
@@ -3480,13 +3493,24 @@ nafnhlutar` (each group's formula and the part of a name it gives) and Byggja it
       Say if it should say less (that the name is wrong, and nothing more).
       Accepted in bulk 2026-12-24 (Siggi, decision card); it is also what his ruling of 2026-12-23
       on first verdicts asks: what is wrong with the student's own answer, never the answer itself.
-- [ ] **Stig 2's hints state part of the answer** (each molecule's own, as before: the number of
+- [x] **Stig 2's hints state part of the answer** (each molecule's own, as before: the number of
       carbons and the bond). A hint changes nothing in the count, as before (C3). **Not yet held
       to the rule of 2026-12-23** (a right answer after a hint that leaves no chemistry to do is
       not counted): several of Stig 2's hints give the prefix and the ending outright
       (`2 kolefni + eintengi = et + an`), and Byggja sameindir's give the chain to build
       (`próp = 3 kolefni, an = eintengi`). To be built when the game is next changed, and listed
-      here until then.
+      here until then. **Held to the rule on 2026-12-24 (Siggi, decision card of 2026-12-23: "One
+      rule in every game"; PR #PR_HINTS_NUMBER), as Hvarfhraði's Stig 1 was: a weaker hint, and
+      the count left alone.** Both sections' hints now say where to look and which rule applies,
+      and follow from the molecule or the name, so none is typed per item (`hintFor` in each
+      file). `hints.test.tsx` fails on a hint with a digit, a name or a part of one. What the old
+      hints said comes after the verdict, as it already did (`explainName`).
+- [ ] **Which way the rule was applied here** (PR #PR_HINTS_NUMBER). The ruling names two cures: a
+      weaker hint where the hint stated the answer, and an answer not counted after a hint that
+      leaves only arithmetic. These hints stated the answer, so they were weakened. The other
+      reading keeps the old hints and stops counting an answer after one. Say if you want that
+      instead. 2-metýlprópan's hint also said `Sama summuformúla og bútan!`; that sentence now
+      stands under its verdict, since before the answer it reads as a nudge towards bútan.
 - [x] **A typed name is read by its parts, so more spellings are right than before:** `1-búten`
       beside `bút-1-en`, a space or a hyphen after `metýl`. Accents and capitals were already
       ignored. (Since C53 `bút-1-en` is the form the game writes, and `1-búten` the other one it
@@ -3517,6 +3541,12 @@ stigum!`. The menu shows `3 af 3 stigum lokið` and the reset.
       every item of all four had its start and `Athuga` on screen as it opened, and its verdict
       with `Næsta` after each check, at 360 by 640 in both fonts and at 1366 by 657 and 1440 by
       789, but for the one case below.
+- [ ] **Stig 2 by parts on a phone, with the hint open** (2026-12-24, PR #PR_HINTS_NUMBER): the new
+      hints are four or five lines where the old ones were one or two. At 360 by 640 and 390 by
+      664 the hint, the parts and `Athuga` are all on screen (`Athuga` ends 8 px above the lower
+      edge), and the drawing above the hint is scrolled out but for its formula. The hint says to
+      count the carbons, so a student scrolls back up to do it. Open one and say if that is too
+      much; a shorter sentence would bring a row of the drawing back.
 - [ ] **Stig 3 on a phone, the question `Hvers vegna eru til tvær hverfur af bút-2-eni en aðeins
 ein af bútani?`:** after a second wrong try the verdict is taller than the screen, so the
       question is above it and the verdict stands from the top down to `Næsta`.
@@ -3609,9 +3639,11 @@ pent-2-en.`; Byggja sameindir's teaching page, `-2- er staðsetningartalan og st
 viðskeytinu: tvítengið byrjar á kolefni 2, svo að það er milli C2 og C3.`; and Stig 2's
       answer to text it cannot read, `Nafn er forskeyti og viðskeyti, með tölu á undan viðskeytinu
 ef hennar þarf, til dæmis hex-2-en.`
-- [ ] **Byggja sameindir's hints read the name in its own order:** `bút = 4 kolefni, -1-en =
+- [x] **Byggja sameindir's hints read the name in its own order:** `bút = 4 kolefni, -1-en =
 tvítengi á stað 1`, `pent = 5 kolefni, -2-ýn = þrítengi á stað 2`. They had `1- = tvítengi á
-stað 1, bút = 4 kolefni`.
+stað 1, bút = 4 kolefni`. **Gone 2026-12-24 (PR #PR_HINTS_NUMBER):** these hints were the
+      chain to build, so they are replaced by two sentences on how a name is read, listed in
+      C35.
 - [ ] **The ester's card:** `Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur
 fyrst, svo sýran með -at í stað -sýra: etansýra og metanól gefa metýletanat
 (metýlasetat).`, and under its question `Sýruhlutinn CH₃COO– kemur úr etansýru (etanat) og

@@ -55,7 +55,19 @@ export interface BuildChallenge {
   name: string;
   formula: string;
   target: TargetStructure;
-  hint: string;
+}
+
+/**
+ * What `Vísbending` says: how a name is read, never what this name says. Until 2026-12-24
+ * each name carried its own hint, which was the name read out (`próp = 3 kolefni, an =
+ * eintengi`) and so the chain to build; a hint may not give the answer, by Siggi's rule of
+ * 2026-12-23. The hint follows from the name's shape, a number in it or none.
+ */
+export function hintFor(challenge: BuildChallenge): string {
+  const numbered = /\d/.test(challenge.name);
+  return numbered
+    ? 'Lestu nafnið í þremur hlutum. Forskeytið segir hve mörg kolefni eru í keðjunni, viðskeytið hvaða tengi er í henni og talan á milli þeirra tveggja á hvaða kolefni það tengi byrjar.'
+    : 'Lestu nafnið í tveimur hlutum. Forskeytið segir hve mörg kolefni eru í keðjunni og viðskeytið hvaða tengi eru á milli þeirra.';
 }
 
 export const BUILD_CHALLENGES: BuildChallenge[] = [
@@ -65,14 +77,12 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
     name: 'própan',
     formula: 'C₃H₈',
     target: { carbons: 3, bonds: [] }, // all single bonds
-    hint: 'próp = 3 kolefni, an = eintengi',
   },
   {
     id: 2,
     name: 'pentan',
     formula: 'C₅H₁₂',
     target: { carbons: 5, bonds: [] },
-    hint: 'pent = 5 kolefni, an = eintengi',
   },
   // Alkenes
   {
@@ -80,14 +90,12 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
     name: 'eten',
     formula: 'C₂H₄',
     target: { carbons: 2, bonds: [{ position: 1, type: 'double' }] },
-    hint: 'et = 2 kolefni, en = tvítengi',
   },
   {
     id: 4,
     name: 'própen',
     formula: 'C₃H₆',
     target: { carbons: 3, bonds: [{ position: 1, type: 'double' }] },
-    hint: 'próp = 3 kolefni, en = tvítengi',
   },
   // A number before the ending
   {
@@ -95,14 +103,12 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
     name: 'bút-1-en',
     formula: 'C₄H₈',
     target: { carbons: 4, bonds: [{ position: 1, type: 'double' }] },
-    hint: 'bút = 4 kolefni, -1-en = tvítengi á stað 1',
   },
   {
     id: 6,
     name: 'bút-2-en',
     formula: 'C₄H₈',
     target: { carbons: 4, bonds: [{ position: 2, type: 'double' }] },
-    hint: 'bút = 4 kolefni, -2-en = tvítengi á stað 2',
   },
   // Alkynes
   {
@@ -110,14 +116,12 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
     name: 'etýn',
     formula: 'C₂H₂',
     target: { carbons: 2, bonds: [{ position: 1, type: 'triple' }] },
-    hint: 'et = 2 kolefni, ýn = þrítengi',
   },
   {
     id: 8,
     name: 'bút-1-ýn',
     formula: 'C₄H₆',
     target: { carbons: 4, bonds: [{ position: 1, type: 'triple' }] },
-    hint: 'bút = 4 kolefni, -1-ýn = þrítengi á stað 1',
   },
   // Longer chains
   {
@@ -125,14 +129,12 @@ export const BUILD_CHALLENGES: BuildChallenge[] = [
     name: 'pent-2-ýn',
     formula: 'C₅H₈',
     target: { carbons: 5, bonds: [{ position: 2, type: 'triple' }] },
-    hint: 'pent = 5 kolefni, -2-ýn = þrítengi á stað 2',
   },
   {
     id: 10,
     name: 'hex-1-en',
     formula: 'C₆H₁₂',
     target: { carbons: 6, bonds: [{ position: 1, type: 'double' }] },
-    hint: 'hex = 6 kolefni, -1-en = tvítengi á stað 1',
   },
 ];
 
@@ -512,7 +514,7 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                 className="rounded-xl border border-yellow-200 bg-yellow-50 p-3 focus:outline-none"
               >
                 <span className="font-bold text-yellow-800">Vísbending: </span>
-                <span className="text-yellow-900">{challenge.hint}</span>
+                <span className="text-yellow-900">{hintFor(challenge)}</span>
               </div>
             )}
           </div>
