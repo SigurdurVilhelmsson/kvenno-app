@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { check, chip, currentFamily, throughSheet, writeRule } from './reglublad-play';
 import { Reglublad, ReglubladTafla } from '../components/Reglublad';
 import { LADDER_STEPS } from '../components/SkiljaLadder';
 import { SKILJA_PAGES, SkiljaScreen, skiljaBar } from '../components/SkiljaScreen';
 import { FAMILIES, OFF_SHEET, SHEET, missLine, ruleSentence, judge } from '../data/reglublad';
+import { clockPastNextGuard } from './next-guard-clock';
+import { check, chip, currentFamily, throughSheet, writeRule } from './reglublad-play';
 
 /**
  * The rule sheet played through its real buttons. A rule is a control that
@@ -97,9 +97,9 @@ describe('a rule of the sheet', () => {
 
   it('says where the salts come from on the first rule only', () => {
     const { container } = openSheet();
-    expect(container.textContent).toContain('úr glösunum á bekknum');
+    expect(container.textContent).toContain('úr glösunum í Kanna');
     goTo(container, SHEET[1]);
-    expect(container.textContent).not.toContain('úr glösunum á bekknum');
+    expect(container.textContent).not.toContain('úr glösunum í Kanna');
     expect(container.textContent).toContain('Skrifaðu regluna sem þessi sölt fylgja');
   });
 
@@ -382,7 +382,7 @@ describe('the sheet beside the table of the book', () => {
         expect(text).not.toContain('sker ekki úr');
       } else {
         expect(OFF_SHEET).toContain(family);
-        expect(text).toContain('Bekkurinn sker ekki úr');
+        expect(text).toContain('Glösin skera ekki úr');
         expect(text).not.toContain('Þú skrifaðir');
         // Its salts say why: as many each way.
         for (const seen of family.seen) expect(text).toContain(seen.salt.formula);

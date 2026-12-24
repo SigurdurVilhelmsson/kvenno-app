@@ -57,7 +57,7 @@ import {
 } from '../data/maelibekkur';
 import { CylinderView, RulerView } from './MaelibekkurApparatus';
 
-export const MAELIBEKKUR_TITLE = 'Mælibekkurinn';
+export const MAELIBEKKUR_TITLE = 'Mælitilraunin';
 
 /** The two uncounted predictions stand in the sequence too. */
 const STEPS = BENCH_ITEMS.length + 2;
@@ -104,7 +104,7 @@ interface Props {
 }
 
 /**
- * "Mælibekkurinn": the class lab Tilraun 1 — Eðlismassi, as a bench. Read a
+ * "Mælitilraunin": the class lab Tilraun 1 — Eðlismassi, as a bench. Read a
  * measuring cylinder, estimate each tool's uncertainty, measure the four
  * substances and work out their density, then the worksheet's two questions of
  * arithmetic. The two tables are the worksheet's, column for column.

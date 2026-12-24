@@ -517,6 +517,9 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
+  **A student reads `tilraun`, never `bekkur`** (Siggi, 2026-12-24): a lab screen named for what it
+  measures ends in `-tilraunin` (`Varmatilraunin`), a sentence says `í tilrauninni`, and "bench"
+  stays the word in English prose and in code names (`LabBench`, `Varmabekkur.tsx`).
   `LabField` is a field row and `BalanceView` the one balance every bench weighs on
   (`Practice/LabTools.tsx`); a tool a second bench needs moves there, as `FlaskView`, the
   mæliflaska, did. `BalanceView` takes a `load`, a drawing of the game's own for the pan (screws,
@@ -535,8 +538,8 @@ screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` hold
 `ALIGNED` list to the standard, and all 26 games are in it since 2026-12-23, when
 `1-ar/takmarkandi`'s three levels joined its bench. A new game joins the list as it is built; one
 screen of a game not yet in it would join `ALIGNED_FILES`, which is empty. A new screen in a game
-in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmabekkurinn and Tvær
-leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðabekkurinn,
+in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmatilraunin and Tvær
+leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðatilraunin,
 the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
 limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
 where the student marks and numbers the longest chain, and the six practices from the class's
@@ -555,10 +558,10 @@ the six year-3 games that have one); Kanna in `1-ar/molmassi`, four predictions 
 counting by weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab
 action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
 energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule;
-Málmabekkurinn in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
+Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
-by pouring; and Lausnabekkurinn in `1-ar/lausnir`, the class's lab on making up and diluting a
+by pouring; and Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a
 solution, worksheet A or B. The standard's table _Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
@@ -1748,7 +1751,7 @@ percent yield as one continuous calculation in grams. What matters platform-wide
   `elements-agree.test.ts` named a file that has never existed, now corrected.
 - **`packages/shared/utils/formula.ts` parses a formula and weighs it, and refuses rather than
   guesses.** An unknown symbol, a stray character and a zero subscript all throw. **Brackets are
-  read since 2026-12-23** (`Fe(NO₃)₃`, for Lausnabekkurinn in `1-ar/lausnir`): the number after a
+  read since 2026-12-23** (`Fe(NO₃)₃`, for Lausnatilraunin in `1-ar/lausnir`): the number after a
   closing bracket multiplies what is inside. A bracket that does not pair still throws. **The dot
   of a hydrate is read since the same day** (`CuCl₂·2H₂O`; `formulaParts` gives the salt and its
   water apart): the number after the dot is written on the line and counts the whole part.

@@ -1,5 +1,5 @@
 /**
- * Varmabekkurinn: the bench for the class lab "Tilraun 1 — Orka í efnahvörfum"
+ * Varmatilraunin: the bench for the class lab "Tilraun 1 — Orka í efnahvörfum"
  * (EFNA2EH05, January), its second part: NaOH and NH₄NO₃ dissolved in 100 mL of
  * water in a weighed 250 mL beaker. The two salts, the steps, the table's
  * columns, the two specific heats and the two accepted values are the

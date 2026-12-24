@@ -16,7 +16,7 @@ switcher out.
 
 ## Structure
 
-Six menu cards, none gated: Nærmynd, four levels and the bench Lausnabekkurinn (2026-12-23, its
+Six menu cards, none gated: Nærmynd, four levels and the bench Lausnatilraunin (2026-12-23, its
 own section below). Stig 1–3 are the original concept → prediction → calculation progression;
 Stig 0 was added on 2026-09-20.
 
@@ -34,7 +34,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 did not change; what did:
 
 - **The menu** is the site header, one sentence, the `MenuCard`s (five then, six with
-  Lausnabekkurinn, seven with Kanna leysni), `Af hverju lausnir?`, the
+  Lausnatilraunin, seven with Kanna leysni), `Af hverju lausnir?`, the
   Námsleiðin and chapter lines, `Fleiri leikir` and the reset link. The "how it works" box, the
   progress tile, the formula list and the closing "Til hamingju" screen are gone. Each card shows
   its own result: `N af M rétt` for Stig 0, 2 and 3 (the best run; a count out of another total is
@@ -162,7 +162,7 @@ water molecules? The options are whole NaCl units, the ions Na⁺ and Cl⁻, and
 outcome is the NaCl beaker with its bulb lit. It is the shared `PredictionStep`, asked on every
 opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx` (C54).
 
-## Lausnabekkurinn (2026-12-23)
+## Lausnatilraunin (2026-12-23)
 
 The `Tilraun` card, last on the menu, is the class lab _Blöndun lausna og fellingarhvarf_
 (EFNA2MH03, spring) as a bench (`components/Lausnabekkur.tsx`, on the shared `LabBench`). It is
@@ -205,7 +205,7 @@ precipitation of KI with Pb(NO₃)₂.
   line (`look`), and a typed slip is named where it can be told (a small number or a bracket left
   out of the sum, the crystal water left out or counted once, the mass of a whole mól, the comma a
   place off, the two volumes swapped, the salt's molarity given for the ion's).
-- **The flask is the shared `FlaskView`** (`Practice/LabTools.tsx`), which Málmabekkurinn in
+- **The flask is the shared `FlaskView`** (`Practice/LabTools.tsx`), which Málmatilraunin in
   `2-ar/redox-reactions` uses too. Its `hals` stage, the surface in the neck short of the mark,
   is what the question about the mark is asked over. The three necks in that item's options are
   the bench's own (`NeckView`).
@@ -220,7 +220,7 @@ precipitation of KI with Pb(NO₃)₂.
   (`docs/REVIEW-QUEUE.md` C49).
 - **Fit.** Measured in CI's font with wrong answers first, both worksheets: every step shows its
   prompt, its control and its way on without a scroll at 360×640, 390×664, 375×548, 1366×657 and
-  1440×789. The bar's title is set a little closer on a phone, since `Lausnabekkurinn` was 2 px
+  1440×789. The bar's title is set a little closer on a phone, since `Lausnatilraunin` was 2 px
   too wide for one line at 360 px. On a phone on its side the items need a scroll.
 - **Tests:** `lausnabekkur.test.ts` (the numbers, the grading from both sides, the wording's
   rules) and `lausnabekkur-screen.test.tsx` (the run, the acts, focus, asking again, the record).
@@ -280,7 +280,7 @@ src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
 src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
 src/components/Level3.tsx                    Stig 3, 11 problems pre-generated per run
 src/components/NaermyndElectrolytes.tsx      Nærmynd
-src/components/Lausnabekkur.tsx              Lausnabekkurinn, the class lab as a bench
+src/components/Lausnabekkur.tsx              Lausnatilraunin, the class lab as a bench
 src/components/LausnabekkurViews.tsx         its neck, pipette, facts box and worksheet picker
 src/components/Beaker.tsx                    Stig 1 beaker
 src/components/StoichiometryVisualization.tsx  Stig 2 concentration before/after
@@ -336,7 +336,7 @@ test needs the root config's DOM environment.
 - **Molar masses are typed twice** in `data/chemicals.ts` (`molarMass` and `molarMassDisplay`), most
   rounded to whole numbers, so NaCl is 58,5 here and 58,44 in Mólhugtakið. Every rounded value is
   inside Stig 3's 2 % tolerance. `packages/shared/utils/formula.ts` reads brackets since
-  2026-12-23 (`Ca(OH)₂`), so they could be weighed there; Lausnabekkurinn already is.
+  2026-12-23 (`Ca(OH)₂`), so they could be weighed there; Lausnatilraunin already is.
 - **Nærmynd scrolls on a 1366 by 768 laptop**: its picture and table are taller than the screen and
   `Áfram` is under them (`docs/REVIEW-QUEUE.md` C34).
 - **Stig 1 asks the same prediction before each of its three dilution challenges**, and Stig 3's

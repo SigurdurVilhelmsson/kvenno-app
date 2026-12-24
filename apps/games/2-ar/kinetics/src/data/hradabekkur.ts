@@ -1,5 +1,5 @@
 /**
- * Hraðabekkurinn: Tilraun 2 of EFNA2EH05, Hraði efnahvarfa, at the bench.
+ * Hraðatilraunin: Tilraun 2 of EFNA2EH05, Hraði efnahvarfa, at the bench.
  *
  * Þíósúlfat and saltsýra give a precipitate of sulfur. A beaker of Na₂S₂O₃
  * stands on a cross drawn on paper, 20 mL of saltsýra is poured in, and the

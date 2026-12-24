@@ -1,5 +1,5 @@
 /**
- * Málmabekkurinn: the class lab Tilraun 3, "Oxunar-afoxunarhvörf og spennuröð
+ * Málmatilraunin: the class lab Tilraun 3, "Oxunar-afoxunarhvörf og spennuröð
  * málma", as a bench.
  *
  * The bench follows the worksheet's three parts with its substances and tools.
@@ -30,7 +30,7 @@ import {
 } from '../engine/malmabekkur';
 import { parseWholeNumber } from '../utils/answers';
 
-export const MALMABEKKUR_TITLE = 'Málmabekkurinn';
+export const MALMABEKKUR_TITLE = 'Málmatilraunin';
 
 /**
  * The row of metals by name. `ordabok.md` gives this word; the class worksheet

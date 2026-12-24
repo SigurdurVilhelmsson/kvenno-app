@@ -134,12 +134,12 @@ describe('MenuCard kinds beside the sections', () => {
     render(
       <>
         <MenuCard tone="aefing" eyebrow="Æfing" icon="✏️" title="Tegundir efnahvarfa" />
-        <MenuCard tone="tilraun" eyebrow="Tilraun" icon="⚗️" title="Mælibekkurinn" />
+        <MenuCard tone="tilraun" eyebrow="Tilraun" icon="⚗️" title="Mælitilraunin" />
         <MenuCard tone={1} icon="📈" title="Stig 1" />
       </>
     );
     const practice = screen.getByRole('button', { name: /Tegundir efnahvarfa/ });
-    const lab = screen.getByRole('button', { name: /Mælibekkurinn/ });
+    const lab = screen.getByRole('button', { name: /Mælitilraunin/ });
     expect(practice.textContent).toContain('Æfing');
     expect(lab.textContent).toContain('Tilraun');
     expect(practice.className).toContain('border-dashed');

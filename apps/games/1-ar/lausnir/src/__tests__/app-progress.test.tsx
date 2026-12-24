@@ -203,14 +203,14 @@ describe('a level is recorded as its result opens, and stays on its result', () 
 
   it('records the bench with its count, keeps the best run, and never marks it a level done', () => {
     render(<App />);
-    expect(card(/Lausnabekkurinn/).textContent).not.toContain('rétt');
-    fireEvent.click(card(/Lausnabekkurinn/));
+    expect(card(/Lausnatilraunin/).textContent).not.toContain('rétt');
+    fireEvent.click(card(/Lausnatilraunin/));
     // The bench has its own bar: the site header is the menu's alone.
     expect(document.querySelector('header')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
     fireEvent.click(screen.getByRole('button', { name: 'back' }));
 
-    expect(card(/Lausnabekkurinn/).textContent).toContain('✓ 5 af 8 rétt');
+    expect(card(/Lausnatilraunin/).textContent).toContain('✓ 5 af 8 rétt');
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     expect(saved).toMatchObject({ lausnabekkurCorrect: 5, lausnabekkurTotal: 8 });
     expect(Object.keys(saved).some((key) => /lausnabekkurCompleted/.test(key))).toBe(false);
@@ -276,10 +276,10 @@ describe('a level is recorded as its result opens, and stays on its result', () 
   it('keeps the bench’s best run', () => {
     localStorage.setItem(KEY, JSON.stringify({ lausnabekkurCorrect: 7, lausnabekkurTotal: 8 }));
     render(<App />);
-    fireEvent.click(card(/Lausnabekkurinn/));
+    fireEvent.click(card(/Lausnatilraunin/));
     fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
     fireEvent.click(screen.getByRole('button', { name: 'back' }));
-    expect(card(/Lausnabekkurinn/).textContent).toContain('✓ 7 af 8 rétt');
+    expect(card(/Lausnatilraunin/).textContent).toContain('✓ 7 af 8 rétt');
   });
 
   it('offers the reset only once something is done', () => {

@@ -14,7 +14,7 @@ import { C_WATER } from '../data/varmabekkur';
 
 /**
  * Kanna's two steps with numbers are worked out from the worksheet's specific heat for
- * water, not typed in, so the opening and Varmabekkurinn cannot disagree. These hold the
+ * water, not typed in, so the opening and Varmatilraunin cannot disagree. These hold the
  * arithmetic the text prints and that each question's outcome is one of its options.
  */
 

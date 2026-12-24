@@ -1,5 +1,5 @@
 /**
- * Lausnabekkurinn, played through the real buttons.
+ * Lausnatilraunin, played through the real buttons.
  *
  * `lausnabekkur.test.ts` holds the numbers and the judging. These hold the
  * screen to the shared standard, as the other benches' tests do, and to what
@@ -133,7 +133,7 @@ function playTo(sheet: SheetId, id: ItemId) {
   if (target === PREDICTION.before) predict(outcomeLabel);
 }
 
-describe('Lausnabekkurinn on screen', () => {
+describe('Lausnatilraunin on screen', () => {
   it('opens on the two worksheets, and starts with the one picked', () => {
     render(<Lausnabekkur onBack={() => {}} onComplete={() => {}} />);
 

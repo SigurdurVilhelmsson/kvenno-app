@@ -2,7 +2,7 @@
  * Tvær leiðir, played through the real buttons.
  *
  * The data tests hold the numbers. These hold the screen to the shared
- * standard, as Varmabekkurinn's do, and to what this bench is for: hvarf 1
+ * standard, as Varmatilraunin's do, and to what this bench is for: hvarf 1
  * stands on the Mæliblað from the start, the value the law gives for hvarf 3 is
  * asked before hvarf 3 is measured, and nothing prints a number the student is
  * about to be asked for.

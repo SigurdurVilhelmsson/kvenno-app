@@ -133,7 +133,7 @@ export interface GameScreen {
 }
 
 /**
- * Varmabekkurinn (`2-ar/hess-law`): the steps that carry a path past each of
+ * Varmatilraunin (`2-ar/hess-law`): the steps that carry a path past each of
  * its items. Each is answered wrong once and left with Næsta, which a first
  * wrong try offers beside Reyna aftur.
  */
@@ -177,7 +177,7 @@ const VARMABEKKUR_TO_ENTHALPY = [...VARMABEKKUR_TO_HEAT, ...varmabekkurAnswer(3)
 const VARMABEKKUR_TO_OPEN_BEAKER = [...VARMABEKKUR_TO_ENTHALPY, ...varmabekkurAnswer(2)];
 const VARMABEKKUR_TO_DIFFERENCE = [...VARMABEKKUR_TO_OPEN_BEAKER, ...VARMABEKKUR_PREDICT];
 /**
- * Tvær leiðir in the same game: Varmabekkurinn's steps, with three measurements
+ * Tvær leiðir in the same game: Varmatilraunin's steps, with three measurements
  * to a run. Hvarf 2, the value the law gives for hvarf 3, then hvarf 3.
  */
 const TVAER_LEIDIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="tvaerleidir"]' }];
@@ -488,7 +488,7 @@ const alTypedLoop = (labels: string[], last = false): LoopCheck => ({
   together: [[{ css: '[data-data-table]' }, { css: alField(labels[labels.length - 1]) }]],
 });
 /**
- * Hraðabekkurinn (`2-ar/kinetics`), the bench for the class lab Tilraun 2. A pour
+ * Hraðatilraunin (`2-ar/kinetics`), the bench for the class lab Tilraun 2. A pour
  * is a lab action: the clock runs 15 ms to the second, so the longest run (line 1,
  * 138 s) takes about two seconds, and the question opens only when it ends. The
  * waits are for the paths; the loop checks ask for reduced motion, where the
@@ -1252,7 +1252,7 @@ const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
 /**
- * Málmabekkurinn (`2-ar/redox-reactions`), the bench for the class lab Tilraun 3. The group
+ * Málmatilraunin (`2-ar/redox-reactions`), the bench for the class lab Tilraun 3. The group
  * recorded makes up BaCl₂(aq) from the dihydrate in the jar (Siggi, 2026-12-23): 244,26 g/mól
  * and 2,44 g in 100 mL. The three acts at the
  * mæliflaska are lab actions, held as paths; the eleven graded items and the two predictions
@@ -1337,7 +1337,7 @@ const malmaChoice = (option = 1, last = false): LoopCheck => ({
   },
 });
 /**
- * Lausnabekkurinn (`1-ar/lausnir`, 2026-12-23): the bench for the class lab Blöndun lausna,
+ * Lausnatilraunin (`1-ar/lausnir`, 2026-12-23): the bench for the class lab Blöndun lausna,
  * here with verkseðill A (CuCl₂, weighed as the dihydrate in the jar: Siggi, 2026-12-23). The
  * worksheet is picked on the opening page, a page to read. The three acts at each mæliflaska
  * are lab actions, held as paths; the eight graded items and the prediction are loops. An
@@ -2142,7 +2142,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Mælibekkurinn — spá um aflestur',
+      name: 'Mælitilraunin — spá um aflestur',
       steps: [{ css: '[data-level-card="maelibekkur"]' }, { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -2153,7 +2153,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Mælibekkurinn — aflestur af mæliglasi',
+      name: 'Mælitilraunin — aflestur af mæliglasi',
       steps: [
         { css: '[data-level-card="maelibekkur"]' },
         { css: '[role="radio"]' },
@@ -2175,7 +2175,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Mælibekkurinn — mælitæki og óvissa',
+      name: 'Mælitilraunin — mælitæki og óvissa',
       steps: [
         { css: '[data-level-card="maelibekkur"]' },
         { css: '[role="radio"]' },
@@ -2192,7 +2192,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Mælibekkurinn — efni mælt og Mæliblað',
+      name: 'Mælitilraunin — efni mælt og Mæliblað',
       steps: [
         { css: '[data-level-card="maelibekkur"]' },
         { css: '[role="radio"]' },
@@ -4971,22 +4971,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Lausnabekkurinn (2026-12-23): the bench for the class lab Blöndun lausna, verkseðill A.
+    // Lausnatilraunin (2026-12-23): the bench for the class lab Blöndun lausna, verkseðill A.
     // The worksheet is picked on the opening page, a page to read. The acts at the two
     // mæliflöskur are paths; the eight graded items and the prediction are loops.
     {
-      name: 'Lausnabekkurinn — verkseðill valinn',
+      name: 'Lausnatilraunin — verkseðill valinn',
       steps: [{ css: '[data-level-card="lausnabekkur"]' }, SETTLE, { css: '[data-sheet="a"]' }],
     },
     {
-      name: 'Lausnabekkurinn — mólmassi',
+      name: 'Lausnatilraunin — mólmassi',
       steps: [...LAUSN_OPEN, SETTLE],
       // The crystal water left out: wrong, and the hint names the slip.
       loop: lausnTyped(LAUSN_MOLAR, '134,45'),
     },
     {
       // Too few decimals to mark: asked for again under the field, and no try is used.
-      name: 'Lausnabekkurinn — mólmassi, of gróft námundað',
+      name: 'Lausnatilraunin — mólmassi, of gróft námundað',
       steps: [
         ...LAUSN_OPEN,
         { fill: [lausnField(LAUSN_MOLAR), '170'] },
@@ -4995,7 +4995,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lausnabekkurinn — mólmassi, svarið eftir aðra tilraun',
+      name: 'Lausnatilraunin — mólmassi, svarið eftir aðra tilraun',
       steps: [
         ...LAUSN_OPEN,
         { fill: [lausnField(LAUSN_MOLAR), '134,45'] },
@@ -5008,35 +5008,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lausnabekkurinn — massi saltsins',
+      name: 'Lausnatilraunin — massi saltsins',
       steps: [...LAUSN_TO_GRAMS, SETTLE],
       // The right digits with the comma one place off.
       loop: lausnTyped(LAUSN_GRAMS, '17,0'),
     },
     {
-      name: 'Lausnabekkurinn — lausn 1, ekkert vigtað',
+      name: 'Lausnatilraunin — lausn 1, ekkert vigtað',
       steps: [...LAUSN_TO_FLASK, SETTLE],
     },
     {
-      name: 'Lausnabekkurinn — lausn 1, saltið á voginni',
+      name: 'Lausnatilraunin — lausn 1, saltið á voginni',
       steps: [...lausnActs(LAUSN_TO_FLASK, 1), SETTLE],
     },
     {
-      name: 'Lausnabekkurinn — lausn 1, saltið leyst upp',
+      name: 'Lausnatilraunin — lausn 1, saltið leyst upp',
       steps: [...lausnActs(LAUSN_TO_FLASK, 2), SETTLE],
     },
     {
-      name: 'Lausnabekkurinn — strikið',
+      name: 'Lausnatilraunin — strikið',
       steps: [...LAUSN_TO_MARK, SETTLE],
       loop: lausnChoice(),
     },
     {
-      name: 'Lausnabekkurinn — hvers vegna fyllt er að strikinu',
+      name: 'Lausnatilraunin — hvers vegna fyllt er að strikinu',
       steps: [...LAUSN_TO_WATER, SETTLE],
       loop: lausnChoice(),
     },
     {
-      name: 'Lausnabekkurinn — spá um mólfjöldann',
+      name: 'Lausnatilraunin — spá um mólfjöldann',
       steps: [...LAUSN_TO_PREDICTION, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5048,7 +5048,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Lausnabekkurinn — spáin sýnd',
+      name: 'Lausnatilraunin — spáin sýnd',
       steps: [
         ...LAUSN_TO_PREDICTION,
         { css: '[role="radio"]' },
@@ -5057,42 +5057,42 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Lausnabekkurinn — rúmmálið úr lausn 1',
+      name: 'Lausnatilraunin — rúmmálið úr lausn 1',
       steps: [...LAUSN_TO_VOLUME, SETTLE],
       // The two mólstyrkir set against the wrong volumes: more than all of lausn 2.
       loop: lausnTyped(LAUSN_VOLUME, '2500'),
     },
     {
-      name: 'Lausnabekkurinn — tækið sem mælir rúmmálið',
+      name: 'Lausnatilraunin — tækið sem mælir rúmmálið',
       steps: [...LAUSN_TO_TOOL, SETTLE],
       loop: lausnChoice(),
     },
     {
-      name: 'Lausnabekkurinn — lausn 2, ekkert tekið',
+      name: 'Lausnatilraunin — lausn 2, ekkert tekið',
       steps: [...LAUSN_TO_DILUTION, SETTLE],
     },
     {
-      name: 'Lausnabekkurinn — lausn 2, pípettan full',
+      name: 'Lausnatilraunin — lausn 2, pípettan full',
       steps: [...lausnActs(LAUSN_TO_DILUTION, 1), SETTLE],
     },
     {
-      name: 'Lausnabekkurinn — lausn 2, komið í flöskuna',
+      name: 'Lausnatilraunin — lausn 2, komið í flöskuna',
       steps: [...lausnActs(LAUSN_TO_DILUTION, 2), SETTLE],
     },
     {
-      name: 'Lausnabekkurinn — mólstyrkur jónarinnar',
+      name: 'Lausnatilraunin — mólstyrkur jónarinnar',
       steps: [...LAUSN_TO_ION, SETTLE],
       // The salt's own mólstyrkur, with the two jónir of each formúlueining left out.
       loop: lausnTyped(LAUSN_ION, '0,01'),
     },
     {
-      name: 'Lausnabekkurinn — farið yfir strikið',
+      name: 'Lausnatilraunin — farið yfir strikið',
       steps: [...LAUSN_TO_PAST, SETTLE],
       // The last item of the bench.
       loop: lausnChoice(true),
     },
     {
-      name: 'Lausnabekkurinn — niðurstaða',
+      name: 'Lausnatilraunin — niðurstaða',
       steps: [
         ...LAUSN_TO_PAST,
         { css: '[data-lab-controls] [role="radio"]' },
@@ -5772,7 +5772,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — vigtað og mælt',
+      name: 'Varmatilraunin — vigtað og mælt',
       steps: [...VARMABEKKUR_OPEN, ...VARMABEKKUR_MEASURE, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5786,7 +5786,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — spá um hitastig',
+      name: 'Varmatilraunin — spá um hitastig',
       steps: [...VARMABEKKUR_TO_PREDICTION, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5797,7 +5797,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — lokahiti og ΔT',
+      name: 'Varmatilraunin — lokahiti og ΔT',
       steps: [...VARMABEKKUR_TO_READINGS, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5811,7 +5811,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — varmi í lausn og gleri',
+      name: 'Varmatilraunin — varmi í lausn og gleri',
       steps: [...VARMABEKKUR_TO_HEAT, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5828,7 +5828,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — ΔH á hvert mól',
+      name: 'Varmatilraunin — ΔH á hvert mól',
       steps: [...VARMABEKKUR_TO_ENTHALPY, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5845,7 +5845,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — spá um opið bikarglas',
+      name: 'Varmatilraunin — spá um opið bikarglas',
       steps: [...VARMABEKKUR_TO_OPEN_BEAKER, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5856,7 +5856,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — munur í prósentum',
+      name: 'Varmatilraunin — munur í prósentum',
       steps: [...VARMABEKKUR_TO_DIFFERENCE, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -5870,7 +5870,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Varmabekkurinn — seinna saltið, Mæliblað og Úrvinnsla',
+      name: 'Varmatilraunin — seinna saltið, Mæliblað og Úrvinnsla',
       steps: [
         ...VARMABEKKUR_TO_DIFFERENCE,
         ...varmabekkurAnswer(1),
@@ -6408,19 +6408,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'landscape'],
       },
     },
-    // Hraðabekkurinn (2026-12-23): the bench for the class lab Tilraun 2, Hraði efnahvarfa.
+    // Hraðatilraunin (2026-12-23): the bench for the class lab Tilraun 2, Hraði efnahvarfa.
     // A pour is a lab action, held as paths; the seven graded items and the two predictions
     // are loops.
     {
-      name: 'Hraðabekkurinn — lína 1, ekkert mælt',
+      name: 'Hraðatilraunin — lína 1, ekkert mælt',
       steps: [...HRADA_OPEN, SETTLE],
     },
     {
-      name: 'Hraðabekkurinn — klukkan gengur í línu 1',
+      name: 'Hraðatilraunin — klukkan gengur í línu 1',
       steps: [...HRADA_OPEN, WAIT_GUARD, { css: '[data-lab-action]' }, { wait: 700 }],
     },
     {
-      name: 'Hraðabekkurinn — 1/t í línu 1',
+      name: 'Hraðatilraunin — 1/t í línu 1',
       steps: [...HRADA_OPEN, ...hradaPour(138), SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6436,7 +6436,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // No number in it: asked for again under the field, and no try is used.
-      name: 'Hraðabekkurinn — 1/t, svar sem er ekki tala',
+      name: 'Hraðatilraunin — 1/t, svar sem er ekki tala',
       steps: [
         ...HRADA_OPEN,
         ...hradaPour(138),
@@ -6446,16 +6446,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Hraðabekkurinn — spá um tvöfaldan styrk S₂O₃²⁻',
+      name: 'Hraðatilraunin — spá um tvöfaldan styrk S₂O₃²⁻',
       steps: [...HRADA_TO_FIRST_PREDICTION, SETTLE],
       loop: HRADA_PREDICTION,
     },
     {
-      name: 'Hraðabekkurinn — lína 3, ekkert mælt',
+      name: 'Hraðatilraunin — lína 3, ekkert mælt',
       steps: [...HRADA_TO_THIO, SETTLE],
     },
     {
-      name: 'Hraðabekkurinn — stig með tilliti til S₂O₃²⁻',
+      name: 'Hraðatilraunin — stig með tilliti til S₂O₃²⁻',
       steps: [...HRADA_TO_THIO, ...hradaPour(34), SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6469,7 +6469,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hraðabekkurinn — hvaða línur sýna áhrif H⁺',
+      name: 'Hraðatilraunin — hvaða línur sýna áhrif H⁺',
       steps: [...HRADA_TO_ROWS, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6482,12 +6482,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hraðabekkurinn — spá um tvöfaldan styrk sýrunnar',
+      name: 'Hraðatilraunin — spá um tvöfaldan styrk sýrunnar',
       steps: [...HRADA_TO_SECOND_PREDICTION, SETTLE],
       loop: HRADA_PREDICTION,
     },
     {
-      name: 'Hraðabekkurinn — stig með tilliti til H⁺',
+      name: 'Hraðatilraunin — stig með tilliti til H⁺',
       steps: [...HRADA_TO_ACID, ...hradaPour(66), SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6500,7 +6500,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hraðabekkurinn — hraðalögmálið',
+      name: 'Hraðatilraunin — hraðalögmálið',
       steps: [...HRADA_TO_LAW, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6513,7 +6513,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hraðabekkurinn — hraðafastinn í línu 2',
+      name: 'Hraðatilraunin — hraðafastinn í línu 2',
       steps: [...HRADA_TO_CONSTANT, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6527,7 +6527,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hraðabekkurinn — meðaltal k',
+      name: 'Hraðatilraunin — meðaltal k',
       steps: [...HRADA_TO_MEAN, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -6542,7 +6542,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hraðabekkurinn — niðurstaða',
+      name: 'Hraðatilraunin — niðurstaða',
       steps: [
         ...HRADA_TO_MEAN,
         { fill: [HRADA_FIELD, '1'] },
@@ -9325,16 +9325,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Málmabekkurinn (2026-12-23): the bench for the class lab Tilraun 3, Oxunar-afoxunarhvörf
+    // Málmatilraunin (2026-12-23): the bench for the class lab Tilraun 3, Oxunar-afoxunarhvörf
     // og spennuröð málma. The salt is picked on the opening page, a page to read. The three
     // acts at the mæliflaska are paths; the eleven graded items and the two predictions are
     // loops.
     {
-      name: 'Málmabekkurinn — saltið valið',
+      name: 'Málmatilraunin — saltið valið',
       steps: [{ css: '[data-level-card="malmabekkur"]' }, SETTLE, { css: '[data-salt="bacl2"]' }],
     },
     {
-      name: 'Málmabekkurinn — mólmassi',
+      name: 'Málmatilraunin — mólmassi',
       steps: [...MALMA_OPEN, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -9356,7 +9356,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // Too few decimals to mark: asked for again under the field, and no try is used. It is
       // the mass, since every rounding of this salt's molar mass is near enough to be right.
-      name: 'Málmabekkurinn — massi saltsins, of gróft námundað',
+      name: 'Málmatilraunin — massi saltsins, of gróft námundað',
       steps: [
         ...MALMA_TO_GRAMS,
         { fill: [malmaField(MALMA_GRAMS), '2,4'] },
@@ -9365,7 +9365,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Málmabekkurinn — mólmassi, svarið eftir aðra tilraun',
+      name: 'Málmatilraunin — mólmassi, svarið eftir aðra tilraun',
       steps: [
         ...MALMA_OPEN,
         { fill: [malmaField(MALMA_MOLAR), '208,23'] },
@@ -9378,7 +9378,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Málmabekkurinn — massi saltsins',
+      name: 'Málmatilraunin — massi saltsins',
       steps: [...MALMA_TO_GRAMS, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -9396,29 +9396,29 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Málmabekkurinn — mæliflaskan, ekkert vigtað',
+      name: 'Málmatilraunin — mæliflaskan, ekkert vigtað',
       steps: [...MALMA_TO_FLASK, SETTLE],
     },
     {
-      name: 'Málmabekkurinn — saltið vigtað',
+      name: 'Málmatilraunin — saltið vigtað',
       steps: [...malmaActs(1), SETTLE],
     },
     {
-      name: 'Málmabekkurinn — saltið leyst upp',
+      name: 'Málmatilraunin — saltið leyst upp',
       steps: [...malmaActs(2), SETTLE],
     },
     {
-      name: 'Málmabekkurinn — fyllt að strikinu',
+      name: 'Málmatilraunin — fyllt að strikinu',
       steps: [...malmaActs(3), SETTLE],
       loop: malmaChoice(),
     },
     {
-      name: 'Málmabekkurinn — spá um magnesíum í saltlausnunum',
+      name: 'Málmatilraunin — spá um magnesíum í saltlausnunum',
       steps: [...MALMA_TO_SALTS, SETTLE],
       loop: MALMA_PREDICTION,
     },
     {
-      name: 'Málmabekkurinn — spáin um saltlausnirnar sýnd',
+      name: 'Málmatilraunin — spáin um saltlausnirnar sýnd',
       steps: [
         ...MALMA_TO_SALTS,
         { css: '[role="radio"]' },
@@ -9427,22 +9427,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Málmabekkurinn — glösin tvö og virkniröðin',
+      name: 'Málmatilraunin — glösin tvö og virkniröðin',
       steps: [...MALMA_TO_ROW, SETTLE],
       loop: malmaChoice(),
     },
     {
-      name: 'Málmabekkurinn — efnajafnan í glasi 2',
+      name: 'Málmatilraunin — efnajafnan í glasi 2',
       steps: [...MALMA_TO_EQUATION, SETTLE],
       loop: malmaChoice(),
     },
     {
-      name: 'Málmabekkurinn — hvað oxast í glasi 2',
+      name: 'Málmatilraunin — hvað oxast í glasi 2',
       steps: [...MALMA_TO_OXIDISED, SETTLE],
       loop: malmaChoice(),
     },
     {
-      name: 'Málmabekkurinn — oxunartölur',
+      name: 'Málmatilraunin — oxunartölur',
       steps: [...MALMA_TO_NUMBERS, SETTLE],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -9461,34 +9461,34 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Málmabekkurinn — spá um málmana í saltsýru',
+      name: 'Málmatilraunin — spá um málmana í saltsýru',
       steps: [...MALMA_TO_ACID, SETTLE],
       loop: MALMA_PREDICTION,
     },
     {
-      name: 'Málmabekkurinn — glösin þrjú og virkniröðin',
+      name: 'Málmatilraunin — glösin þrjú og virkniröðin',
       steps: [...MALMA_TO_ACID_ROW, SETTLE],
       loop: malmaChoice(),
     },
     {
-      name: 'Málmabekkurinn — efnajafnan í saltsýrunni',
+      name: 'Málmatilraunin — efnajafnan í saltsýrunni',
       steps: [...MALMA_TO_ACID_EQUATION, SETTLE],
       // The first option is the right one here.
       loop: malmaChoice(2),
     },
     {
-      name: 'Málmabekkurinn — hvað oxast í saltsýrunni',
+      name: 'Málmatilraunin — hvað oxast í saltsýrunni',
       steps: [...MALMA_TO_ACID_OXIDISED, SETTLE],
       loop: malmaChoice(),
     },
     {
-      name: 'Málmabekkurinn — járn og kopar í saltlausnum',
+      name: 'Málmatilraunin — járn og kopar í saltlausnum',
       steps: [...MALMA_TO_TRANSFER, SETTLE],
       // The last item of the bench.
       loop: malmaChoice(1, true),
     },
     {
-      name: 'Málmabekkurinn — niðurstaða',
+      name: 'Málmatilraunin — niðurstaða',
       steps: [
         ...MALMA_TO_TRANSFER,
         { css: '[role="radio"]' },

@@ -63,7 +63,7 @@ import {
 
 /**
  * Tvær leiðir: the two runs with acid and what is made of them. As on
- * Varmabekkurinn the readings are built from table values and everything else
+ * Varmatilraunin the readings are built from table values and everything else
  * is worked out, so what is held here is that the bench is a lab a student can
  * do and that it shows what it is there to show: the two routes end in the
  * same solution, their ΔH agree to a few percent and not to the digit, and the
@@ -80,7 +80,7 @@ const run2 = runById('hvarf2');
 const run3 = runById('hvarf3');
 
 describe('what the bench starts from', () => {
-  it('is the NaOH run of Varmabekkurinn, in the same beaker', () => {
+  it('is the NaOH run of Varmatilraunin, in the same beaker', () => {
     expect(BEAKER).toBe(naoh.beaker);
     expect(FIRST.solutionMass).toBe(saltSolutionMass(naoh));
     expect(FIRST.deltaT).toBe(saltDeltaT(naoh));

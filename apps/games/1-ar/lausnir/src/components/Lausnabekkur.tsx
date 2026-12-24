@@ -94,7 +94,7 @@ interface Props {
 }
 
 /**
- * Lausnabekkurinn: the class lab "Blöndun lausna" as a bench. The group makes
+ * Lausnatilraunin: the class lab "Blöndun lausna" as a bench. The group makes
  * up 100 mL of a 0,1 M solution of its salt in a volumetric flask (lausn 1),
  * then dilutes a measured part of it to 250 mL (lausn 2). It works out the
  * mass to weigh and the volume to take, as the worksheet asks, and answers for

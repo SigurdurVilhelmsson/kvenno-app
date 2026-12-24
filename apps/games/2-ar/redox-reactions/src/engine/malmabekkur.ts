@@ -1,5 +1,5 @@
 /**
- * The chemistry behind Málmabekkurinn, the class lab Tilraun 3 as a bench.
+ * The chemistry behind Málmatilraunin, the class lab Tilraun 3 as a bench.
  *
  * Nothing here is typed in as an answer. Whether a metal reacts comes from the
  * book's electrode potentials (`@shared/data/electrode-potentials`), and the

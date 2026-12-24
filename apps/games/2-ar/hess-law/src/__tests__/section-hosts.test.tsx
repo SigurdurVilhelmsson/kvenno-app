@@ -11,7 +11,7 @@ import { VARMABEKKUR_TITLE } from '../components/Varmabekkur';
  * A section screen opens with its own bar and carries no game header
  * (`docs/game-ux-standard.md`): the bar's `Til baka` is the one way back, to this game's
  * menu, and the header's link out to the year's games belongs to the menu alone. Kanna
- * and Varmabekkurinn first shipped inside the header, two bars stacked on a phone.
+ * and Varmatilraunin first shipped inside the header, two bars stacked on a phone.
  */
 
 afterEach(() => {

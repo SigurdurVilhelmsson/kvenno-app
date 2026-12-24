@@ -9,7 +9,7 @@ rate law. The menu credits Kafli 14 of Brown et al.
 ## Structure
 
 The menu is six cards: Nærmynd, three levels (none gated), the practice Heildað hraðalögmál og
-Arrhenius and the class lab [Hraðabekkurinn](#hraðabekkurinn-2026-12-23). Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
+Arrhenius and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23). Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
 [One interface](#one-interface-2026-12-22) below.
 
 | Stig | Menu name             | What it asks                                                                           |
@@ -181,7 +181,7 @@ src/components/ConcentrationTimeGraph.tsx  Stig 2 [A] against t for orders 0, 1,
 src/components/Level3.tsx              Stig 3: teach screen, mechanisms, shuffled options
 src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips and working
 src/components/NaermyndScreen.tsx      Nærmynd: the two flasks, five steps
-src/components/Hradabekkur.tsx         Hraðabekkurinn: the class lab's screen
+src/components/Hradabekkur.tsx         Hraðatilraunin: the class lab's screen
 src/components/HradabekkurViews.tsx    its glass over the cross, clock and small tables
 src/data/hradabekkur.ts                its five times, items, predictions, grading
 src/data/level1-questions.ts           6 questions
@@ -249,7 +249,7 @@ at first order does the half-life stay put). Then ten items in the shared practi
 - **Molecularity** (the rate law of an elementary step) is the one ch. 12 gap the plan listed that
   this does not cover. It is queued as a small follow-up.
 
-## Hraðabekkurinn (2026-12-23)
+## Hraðatilraunin (2026-12-23)
 
 The last card on the menu, marked `Tilraun`, is the class lab Tilraun 2, _Hraði efnahvarfa_
 (EFNA2EH05), as a bench built on `docs/game-ux-standard.md`: thiosulfate and saltsýra are poured
@@ -300,7 +300,7 @@ Files: `components/Hradabekkur.tsx` (the screen), `components/HradabekkurViews.t
 over the cross, the clock, the small tables), `data/hradabekkur.ts`, and the tests
 `hradabekkur.test.ts` (data and grading), `hradabekkur-screen.test.tsx` (the screen played through)
 and `hradabekkur-host.test.tsx` (the card and the section in `App.tsx`). Its phone paths and loops
-are the `Hraðabekkurinn` block in `e2e/mobile-game-screens.ts`.
+are the `Hraðatilraunin` block in `e2e/mobile-game-screens.ts`.
 
 ## Open
 

@@ -60,7 +60,7 @@ import {
 } from '../data/varmabekkur';
 import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
 
-export const VARMABEKKUR_TITLE = 'Varmabekkurinn';
+export const VARMABEKKUR_TITLE = 'Varmatilraunin';
 
 /** The uncounted predictions stand in the sequence too. */
 const STEPS = BENCH_ITEMS.length + PREDICTIONS.length;
@@ -102,7 +102,7 @@ interface Props {
 }
 
 /**
- * "Varmabekkurinn": the class lab Tilraun 1 — Orka í efnahvörfum, 2. hluti, as a
+ * "Varmatilraunin": the class lab Tilraun 1 — Orka í efnahvörfum, 2. hluti, as a
  * bench. Dissolve NaOH and then NH₄NO₃ in 100 mL of water in a weighed beaker,
  * find the temperature change, and work out the heat the solution and the glass
  * took up, the heat per mole and how far it is from the accepted value. The

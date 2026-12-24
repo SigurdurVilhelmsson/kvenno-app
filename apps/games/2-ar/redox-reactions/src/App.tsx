@@ -33,7 +33,7 @@ type ActiveLevel =
  * reading old points as a number of right answers.
  *
  * The practice beside the levels (Kerspenna) keeps its best count too since
- * 2026-12-22, and so does the bench for the class lab (Málmabekkurinn). Neither
+ * 2026-12-22, and so does the bench for the class lab (Málmatilraunin). Neither
  * is a level, so neither is part of "N af 3 stigum lokið".
  */
 interface Progress {

@@ -38,7 +38,7 @@ import {
 } from '../data/varmabekkur';
 
 /**
- * Varmabekkurinn's readings and its grading. The readings are written once and
+ * Varmatilraunin's readings and its grading. The readings are written once and
  * everything else is worked out from them, so what is checked here is that the
  * bench is a lab a student can do: one extreme to find, arithmetic that can be
  * redone from the numbers on screen, and a grader that takes a sensibly rounded

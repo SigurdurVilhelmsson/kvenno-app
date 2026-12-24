@@ -1,5 +1,5 @@
 /**
- * Málmabekkurinn, played through the real buttons.
+ * Málmatilraunin, played through the real buttons.
  *
  * The data tests hold the chemistry and the judging. These hold the screen to
  * the shared standard, as the other benches' do, and to what this bench is
@@ -136,7 +136,7 @@ function playTo(salt: SaltId, id: ItemId) {
   if (prediction) predict(labelOf(prediction));
 }
 
-describe('Málmabekkurinn on screen', () => {
+describe('Málmatilraunin on screen', () => {
   it('opens on the two salts and the worksheet’s row, and starts with the salt picked', () => {
     render(<Malmabekkur onBack={() => {}} onComplete={() => {}} />);
 

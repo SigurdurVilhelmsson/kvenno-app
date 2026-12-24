@@ -1,5 +1,5 @@
 /**
- * Lausnabekkurinn: the numbers and the judging.
+ * Lausnatilraunin: the numbers and the judging.
  *
  * The worksheet gives two formulas, two volumes and two molarities per group.
  * Everything else the bench prints or accepts is worked out from them, and

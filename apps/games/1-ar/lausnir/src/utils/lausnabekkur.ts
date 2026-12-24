@@ -1,5 +1,5 @@
 /**
- * The numbers behind Lausnabekkurinn, the class lab "Blöndun lausna og
+ * The numbers behind Lausnatilraunin, the class lab "Blöndun lausna og
  * fellingarhvarf" as a bench.
  *
  * The worksheet comes in two versions. Group A makes up 100 mL of 0,1 M CuCl₂

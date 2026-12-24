@@ -29,7 +29,7 @@ import {
 } from '../data/maelibekkur';
 
 /**
- * Mælibekkurinn's data: the class lab Tilraun 1 — Eðlismassi. Every answer is
+ * Mælitilraunin's data: the class lab Tilraun 1 — Eðlismassi. Every answer is
  * derived from the measurements, so these tests pin what the derivation gives
  * and hold the graders to the rule Sýrufastinn set for every graded problem:
  * each must reject 0, double, half and a non-number.

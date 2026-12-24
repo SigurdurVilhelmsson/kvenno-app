@@ -1,5 +1,5 @@
 /**
- * Varmabekkurinn, played through the real buttons.
+ * Varmatilraunin, played through the real buttons.
  *
  * The data tests hold the numbers. These hold the screen to the shared
  * standard: the worksheet's order of work, a hint that does not print the
@@ -98,7 +98,7 @@ function playSalt(salt: Salt, last: boolean) {
 
 const [naoh, nh4no3] = SALTS;
 
-describe('Varmabekkurinn on screen', () => {
+describe('Varmatilraunin on screen', () => {
   it('opens on the bench with nothing measured and nothing to type', () => {
     render(<Varmabekkur onBack={() => {}} onComplete={() => {}} />);
 

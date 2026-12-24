@@ -100,7 +100,7 @@ const STATIONS: Record<RunId, Station> = {
       { label: 'Mæla hitastig lausnarinnar', gives: 'start' },
     ],
     task: 'Hvarf 2: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar saltsýran er komin út í.',
-    note: `Hvarf 1 var mælt á Varmabekknum. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
+    note: `Hvarf 1 var mælt í Varmatilrauninni. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
     liquidCaption: 'Bikarglas með NaOH-lausn',
     addedCaption: 'Saltsýra',
     addedOnPan: 'water',
@@ -169,9 +169,9 @@ interface Props {
 }
 
 /**
- * "Tvær leiðir": lögmál Hess at the bench. The NaOH of Varmabekkurinn is taken
+ * "Tvær leiðir": lögmál Hess at the bench. The NaOH of Varmatilraunin is taken
  * to the same salt solution by two routes: dissolved and then neutralised
- * (hvarf 1, measured on Varmabekkurinn, and hvarf 2), or put straight into the
+ * (hvarf 1, measured in Varmatilraunin, and hvarf 2), or put straight into the
  * acid (hvarf 3). The student measures hvarf 2, says from the law what hvarf 3
  * must give, measures it, and compares.
  *

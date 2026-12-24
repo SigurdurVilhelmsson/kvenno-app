@@ -1,9 +1,9 @@
 /**
- * Tvær leiðir: lögmál Hess at the bench, with the NaOH of Varmabekkurinn.
+ * Tvær leiðir: lögmál Hess at the bench, with the NaOH of Varmatilraunin.
  *
  * The same 4,10 g of solid NaOH is taken to the same salt solution by two
  * routes. Leið A has two steps: hvarf 1 dissolves it in 100 mL of water, which
- * is the first salt of Varmabekkurinn and is not measured again here, and
+ * is the first salt of Varmatilraunin and is not measured again here, and
  * hvarf 2 neutralises that solution with 60 mL of 2,0 M saltsýra. Leið B is
  * hvarf 3: the solid goes straight into the same water and acid. The student
  * measures hvarf 2, adds its ΔH to hvarf 1's to say what hvarf 3 must give,
@@ -13,7 +13,7 @@
  * NH₄NO₃ and stops there; the two runs with acid are this game's addition, the
  * usual school experiment for the law (`docs/REVIEW-QUEUE.md` C38).
  *
- * As on Varmabekkurinn nothing here is a typed answer. The bench shows written
+ * As in Varmatilraunin nothing here is a typed answer. The bench shows written
  * readings, and the readings are built from table values: the worksheet's
  * −44,27 kJ/mól for the dissolving and the book's formation enthalpies for
  * H⁺ + OH⁻ → H₂O. Hvarf 3 is built from their sum, since vermi is a state
@@ -52,7 +52,7 @@ const num = parseStudentNumber;
 const round = (value: number, decimals: number) => Number(value.toFixed(decimals));
 const d = formatDecimal;
 
-/** The NaOH run of Varmabekkurinn: hvarf 1 is that run, and its beaker is this bench's. */
+/** The NaOH run of Varmatilraunin: hvarf 1 is that run, and its beaker is this bench's. */
 const NAOH = saltById('naoh');
 
 // ------------------------------------------------------------- what is given
@@ -157,7 +157,7 @@ const [RUN2, RUN3] = RUNS;
 
 // ------------------------------------------------- what the readings give
 
-/** Hvarf 1, as Varmabekkurinn measured it. */
+/** Hvarf 1, as Varmatilraunin measured it. */
 export const FIRST = {
   solutionMass: saltSolutionMass(NAOH),
   startTemp: NAOH.startTemp,

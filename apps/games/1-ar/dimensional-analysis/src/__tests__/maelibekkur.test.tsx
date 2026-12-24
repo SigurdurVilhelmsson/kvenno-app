@@ -20,7 +20,7 @@ import {
 import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Mælibekkurinn, played through its real buttons and fields: the bench for the
+ * Mælitilraunin, played through its real buttons and fields: the bench for the
  * class lab Tilraun 1 — Eðlismassi. The two predictions come first and are
  * not counted, the reading is refused while the eye is not level, the tables
  * fill in the worksheet's own columns, and every item gives one second try.
@@ -112,7 +112,7 @@ describe('the two predictions', () => {
   it('opens on a prediction about where the eye is, and shows nothing until one is picked', () => {
     openBench();
     expect(screen.getByText('Spá')).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mælibekkurinn');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mælitilraunin');
     expect(screen.getByRole('button', { name: 'Sjá hvað gerist' })).toHaveProperty(
       'disabled',
       true
@@ -504,7 +504,7 @@ describe('on the menu', () => {
     ]);
     const card = cards[cards.length - 1] as HTMLElement;
     expect(within(card).getByText('Tilraun')).toBeTruthy();
-    expect(within(card).getByText('Mælibekkurinn')).toBeTruthy();
+    expect(within(card).getByText('Mælitilraunin')).toBeTruthy();
     expect(within(card).getByText('Tilraun 1: Eðlismassi')).toBeTruthy();
     expect(card.textContent).not.toMatch(/rétt/);
 
@@ -527,7 +527,7 @@ describe('on the menu', () => {
       'Útreikningar',
       'Hitastig',
       'Hittni og nákvæmni',
-      'Mælibekkurinn',
+      'Mælitilraunin',
     ];
     const cards = [...document.querySelectorAll<HTMLElement>('[data-level-card]')];
     labels.forEach((label, i) => {

@@ -6,7 +6,7 @@ import App from '../App';
 import { itemsFor, MALMABEKKUR_TITLE } from '../data/malmabekkur';
 
 /**
- * Málmabekkurinn in the game: a card on the menu and a section of its own.
+ * Málmatilraunin in the game: a card on the menu and a section of its own.
  *
  * A section screen opens with its own bar and carries no game header
  * (`docs/game-ux-standard.md`): the bar's `Til baka` is the one way back, to this
@@ -38,7 +38,7 @@ function open() {
   return view;
 }
 
-describe('Málmabekkurinn on the menu of Oxun og afoxun', () => {
+describe('Málmatilraunin on the menu of Oxun og afoxun', () => {
   it('is the last card, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];

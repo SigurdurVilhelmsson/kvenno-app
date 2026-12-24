@@ -95,7 +95,7 @@ export type { FlaskStage };
 
 /**
  * The 100 mL volumetric flask of this lab, coloured by its salt. The drawing is
- * the shared one (`Practice/LabTools.tsx`), which Lausnabekkurinn in
+ * the shared one (`Practice/LabTools.tsx`), which Lausnatilraunin in
  * `1-ar/lausnir` makes its solutions up in too.
  */
 export function FlaskView({

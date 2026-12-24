@@ -343,6 +343,16 @@ A bench built for a class lab uses that lab's substances, tools and amounts. Whe
 `ordabok.md` use different words, the bench uses the glossary's word and names the worksheet's once
 (Siggi, 2026-12-23), and the difference goes to `docs/REVIEW-QUEUE.md`.
 
+**What a student reads calls it a `tilraun`, never a `bekkur`** (Siggi, 2026-12-24: in a school
+`bekkur` reads first as a class, and his worksheets call each lab a `Tilraun`). A lab screen named
+for what it measures ends in `-tilraunin`: `Mælitilraunin`, `Varmatilraunin`, `Hraðatilraunin`,
+`Málmatilraunin`, `Lausnatilraunin`. The word is feminine, so a sentence says `í tilrauninni` and
+`Tilraunin fylgir þínum hópi.` A screen with a name of its own keeps it (`Ál og kopar`,
+`Tvær leiðir`, `Mólvogin`). "Bench" stays the English word in this document and in the code
+(`LabBench`, `Varmabekkur.tsx`, `data-level-card="varmabekkur"`), which no student reads. Every lab
+card keeps the eyebrow `Tilraun`, also where its title ends in the same word, so the menu marks
+labs one way.
+
 **Nærmynd** (`docs/particle-view-template.md`). The bar says `Nærmynd` and its position is the
 scene. The numbered scene chips stay under the heading, in neutral grey. The row under the view is
 a grey `Fyrra skref` and the orange `Áfram`; on the last scene the orange button is `Til baka í
@@ -474,17 +484,17 @@ to the count.
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
 | `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
-| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnabekkurinn (class lab).          |
-| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælibekkurinn.   |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
+| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælitilraunin.   |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
 | `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
 | `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
-| `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðabekkurinn (class lab). |
+| `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðatilraunin (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
-| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmabekkurinn (class lab). |
+| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmatilraunin (class lab). |
 | `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |

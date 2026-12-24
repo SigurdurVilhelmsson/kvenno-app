@@ -1,5 +1,5 @@
 /**
- * Mælibekkurinn: the measuring bench for the class lab "Tilraun 1 — Eðlismassi"
+ * Mælitilraunin: the measuring bench for the class lab "Tilraun 1 — Eðlismassi"
  * (EFNA2MH03, January). The tools, the four substances, the two tables and
  * their column names are the worksheet's own, so the screen and the paper the
  * class fills in say the same thing (`docs/game-ux-standard.md`, lab bench).

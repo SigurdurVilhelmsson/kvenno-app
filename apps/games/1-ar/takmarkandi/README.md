@@ -73,7 +73,7 @@ test still pins it. (That comment cited an `elements-agree.test.ts` which has ne
 test is in `reynsluformulur/src/__tests__/problems.test.ts`. Corrected.)
 
 **The parser refuses rather than guesses.** An unknown symbol, a stray character and a zero
-subscript all throw. Brackets threw too until 2026-12-23, when Lausnabekkurinn in `1-ar/lausnir`
+subscript all throw. Brackets threw too until 2026-12-23, when Lausnatilraunin in `1-ar/lausnir`
 first weighed out `Fe(NO₃)₃`; they are read now, and a bracket that does not pair still throws.
 
 ## The Icelandic was ASCII-flattened, and now there is a guard
