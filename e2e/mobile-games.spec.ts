@@ -47,12 +47,98 @@ function horizontalOverflow(page: Page): Promise<number> {
  * text a student sees, so it catches what a source scan cannot: a raw number
  * dropped into a sentence. All ~290 paths showed none on 2026-11-02 (1 554
  * decimals across 20 games, each with a comma).
+ *
+ * A drawing's labels are read one by one. Chromium's `innerText` gives every
+ * SVG `<text>` a line of its own, but Firefox runs neighbouring labels
+ * together, so `945` over a bar and `1.` under it read `9451.1794` (found
+ * 2026-12-24 in Rafeindabygging's Kanna, when a new state shifted which paths
+ * Firefox replays). So the page is read with the labels taken out, and each
+ * label that is drawn is read by itself.
  */
 function decimalPoints(page: Page): Promise<string[]> {
-  return page.evaluate(() =>
-    [...document.body.innerText.matchAll(/.{0,30}\d\.\d.{0,30}/g)].map((m) => m[0])
-  );
+  return page.evaluate(() => {
+    const decimal = /.{0,30}\d\.\d.{0,30}/g;
+    const labels = [...document.querySelectorAll<SVGElement>('svg text')];
+    const drawn = labels.filter((label) => {
+      const box = label.getBoundingClientRect();
+      return (box.width > 0 || box.height > 0) && getComputedStyle(label).visibility !== 'hidden';
+    });
+    // A label's own words, without a <title> or <desc> inside it, which no browser draws.
+    const own = drawn.map((label) => {
+      const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+      let words = '';
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.parentElement?.closest('title, desc')) words += node.textContent ?? '';
+      }
+      return words;
+    });
+    const before = labels.map((label) => ({
+      value: label.style.getPropertyValue('display'),
+      priority: label.style.getPropertyPriority('display'),
+    }));
+    const readRest = () => {
+      try {
+        for (const label of labels) label.style.setProperty('display', 'none', 'important');
+        return document.body.innerText;
+      } finally {
+        labels.forEach((label, i) => {
+          if (before[i].value) {
+            label.style.setProperty('display', before[i].value, before[i].priority);
+          } else {
+            label.style.removeProperty('display');
+          }
+        });
+      }
+    };
+    const rest = readRest();
+    return [rest, ...own].flatMap((text) => [...text.matchAll(decimal)].map((m) => m[0]));
+  });
 }
+
+test.describe('The decimal-point check', () => {
+  test.use({ viewport: PHONE });
+
+  /** Bars as Rafeindabygging's Kanna draws them: the energy over each bar, its number under it. */
+  const drawing = (labels: string) => `<!doctype html><html lang="is"><body>
+    <p>Jónunarorka í kJ/mól, 2,5 sinnum hærri.</p>
+    <svg viewBox="0 0 240 80" width="240" height="80" role="img" aria-label="Súlurit">
+      <title>Súla 9.9</title>
+      <g><text x="10" y="20">945</text><text x="10" y="60">1.</text></g>
+      <g><text x="70" y="20">1794</text><text x="70" y="60">2.</text></g>
+      <g><text x="130" y="20">2736</text><text x="130" y="60" style="display: inline">3.</text></g>
+      <text x="190" y="20" style="display: none">4.5</text>
+      <text x="190" y="40" visibility="hidden">5.5</text>
+      <text x="190" y="60"><title>Skýring 6.5</title>4837</text>
+      ${labels}
+    </svg>
+    <p>Fyrir neðan myndina.</p>
+  </body></html>`;
+
+  test('reads a drawing label by label, in every browser', async ({ page }) => {
+    await page.setContent(drawing(''));
+    // No label holds a decimal point, though "945" + "1." + "1794" would read as one if joined;
+    // a hidden label and a title are not on screen and are not read.
+    expect(await decimalPoints(page)).toEqual([]);
+    // The check leaves the page as it found it.
+    const display = await page.evaluate(() =>
+      [...document.querySelectorAll<SVGElement>('svg text')].map((label) => label.style.display)
+    );
+    expect(display).toEqual(['', '', '', '', '', 'inline', 'none', '', '']);
+  });
+
+  test('still finds a decimal point in a label and in a sentence', async ({ page }) => {
+    await page.setContent(
+      drawing('<text x="130" y="40">2.5</text>').replace(
+        'Fyrir neðan myndina.',
+        'Massinn er 3.5 g.'
+      )
+    );
+    const found = await decimalPoints(page);
+    expect(found).toHaveLength(2);
+    expect(found.some((text) => text.includes('3.5 g'))).toBe(true);
+    expect(found).toContain('2.5');
+  });
+});
 
 test.describe('Games at phone width', () => {
   test.describe.configure({ mode: 'parallel' });
@@ -86,6 +172,8 @@ test.describe('Games at phone width', () => {
     for (const [i, screen] of screens.entries()) {
       // Firefox replays every FIREFOX_EVERY-th path (and every menu), Chromium
       // all of them: see the firefox project's grepInvert in playwright.config.ts.
+      // The sample goes by a path's place in its game's list, so a path added in
+      // the middle changes which of the later ones Firefox replays.
       const tag = i % FIREFOX_EVERY === 0 ? [] : [CHROMIUM_ONLY];
       test(`${game}: ${screen.name}`, { tag }, async ({ page }) => {
         // A path that plays a whole run to its result screen has a hundred steps or more, and
