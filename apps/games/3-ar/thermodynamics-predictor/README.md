@@ -142,7 +142,9 @@ or a mode this section replaced, this section is the current one.
   the section's name and, in a level and in ΔG° og K's run, where the student is (`3/10`).
   `App.tsx` was 1 600 lines holding every mode; it is a switch now, and each section is a file.
 - **A level is the shared practice loop**, and the mode's old name, Æfingarhamur, is gone from the
-  screen: the bar says `Stig 1: Auðvelt`. The answer has two parts, ΔG° typed and one of three
+  screen: the bar says `Stig 1: Auðvelt`. One line still names the mode, the source note of two
+  ΔG° og K problems, and since 2026-12-23 it says `eins og í Æfingahamnum`, the name Siggi ruled for
+  the practice mode of every Year 3 game (it had kept the old spelling). The answer has two parts, ΔG° typed and one of three
   radios (`Sjálfgengt`, `Jafnvægi`, `Ekki sjálfgengt`) on the shared `OptionList`, each centred by a
   class on its label (one handed to the option loses to the shared part's own left alignment, and
   on a phone the words sat 3 px left of centre until 2026-12-23). A wrong first `Athuga` says which part is

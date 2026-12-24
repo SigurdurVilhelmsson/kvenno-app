@@ -1068,8 +1068,14 @@ Siggi ruled on 2026-11-17 that every Year-3 menu takes pH Títrun's card look an
 (`MenuCard` and `MenuProgress` in `packages/shared/components/GameMenu/`) while each game keeps its
 own section names. Review: Claude Doc "Year-3 game menus: consistency review". Still open:
 
-- [ ] **One word for practice mode.** Gaslögmál and Varmafræði spámaður say `Æfingahamur`,
-      Jafnvægisstjóri says `Lærdómshamur`; `Æfingarhamur` is the third candidate.
+- [x] **One word for practice mode.** Gaslögmál and Varmafræði spámaður say `Æfingahamur`,
+      Jafnvægisstjóri says `Lærdómshamur`; `Æfingarhamur` is the third candidate. Ruled
+      2026-12-23 (Siggi, the walk-through's card of seven word choices): `Æfingahamur` in all
+      three. Done 2026-12-23, PR #276: Jafnvægisstjóri's card and bar say `Æfingahamur` and its
+      lock `í æfingaham` (was `í lærdómshamri`). After the December move to the shared design
+      Gaslögmál and Varmafræði spámaður name the mode on no menu; Varmafræði's one remaining
+      line, the source note of two ΔG° og K problems, was still spelt `Æfingarhamnum` and now
+      reads `Æfingahamnum` (C33, its block).
 - [ ] **Námsleiðin chain names against hub titles.** `Hliðrun jafnvægis` / Jafnvægisstjóri,
       `Varmafræði` / Varmafræði spámaður, `Stuðpúðar` / Stuðpúðasmíði.
 - [x] **Year-3 hub order against the chain order.** The games hub does not list the games in the
@@ -1367,14 +1373,16 @@ jafnvægi`. Say if Æfa wants a question that does not presuppose two directions
 
 **Jafnvægisstjóri (2026-12-22)**
 
-- [ ] **Wording to read.** The Lærdómshamur card now opens `Tíu spurningar.` before `Engin
+- [x] **The practice mode is `Æfingahamur`** (Siggi, 2026-12-23; C27). It was `Lærdómshamur`
+      when the items below were written; they name it as it is now. Done 2026-12-23, PR #276.
+- [ ] **Wording to read.** The Æfingahamur card now opens `Tíu spurningar.` before `Engin
 tímatakmörkun, ítarlegar útskýringar, vísbendingakerfi og útskýrð svör.` Keppnishamur's button
       reads `Byrja` (a screen reader hears `Byrja Keppnishamur`, as before). The hints open under
       the heading `Vísbendingar:`. The printed answer is `Rétt svar: til hægri →.`, `Rétt svar:
 til vinstri ←.` or `Rétt svar: engin hliðrun ⇌.` In Keppnishamur: `🔥 3 í röð` (was `🔥 3
 röð`), `+25 stig` as the verdict's last line (was `+25 stig!`), `Tíminn rann út. Rétt svar: …`
       when the clock runs out, and `Stig: 180 · Besta röð: 4` under the result.
-- [ ] **Lærdómshamur is a run of ten questions with an end**, `N af 10 rétt`, where it used to go
+- [ ] **Æfingahamur is a run of ten questions with an end**, `N af 10 rétt`, where it used to go
       on until the student left. The menu keeps the best run. A run left early records no result,
       though its right answers still count toward opening Keppnishamur. Say if ten is the wrong
       length, or if the mode should stay open-ended.
@@ -1403,11 +1411,11 @@ Hvort hvarfið, fram eða bak, eyðir hluta af því?`), with `Reyna aftur` and 
       indigo and pink once the answer is out. The Q vs K panel's `Q < K` and its `Niðurstaða` box
       were green for a shift to the right and red for one to the left, so a right answer could
       stand over a red box; both are indigo now.
-- [ ] **On a phone, where `Næsta` stands.** In Lærdómshamur the explanation, the Q vs K panel, the
+- [ ] **On a phone, where `Næsta` stands.** In Æfingahamur the explanation, the Q vs K panel, the
       numbers and the reasoning are read before `Næsta`, which is up to three screens below the
       verdict; that order is as it was. In Keppnishamur `Næsta` is right under the verdict and the
-      reading below it. Say if Lærdómshamur should have `Næsta` under the verdict too.
-- [ ] **Hand checks.** Play a Lærdómshamur run and a Keppnishamur round on a phone and on a school
+      reading below it. Say if Æfingahamur should have `Næsta` under the verdict too.
+- [ ] **Hand checks.** Play a Æfingahamur run and a Keppnishamur round on a phone and on a school
       laptop. In the browser checks all 30 equilibria opened with the reaction, the question and
       `Athuga` on one screen at 360 by 640 and 375 by 548, and at 1366 by 768 and 1440 by 900 the
       reaction, the question, the verdict and `Næsta` shared a screen. With a screen reader: the
@@ -1802,6 +1810,10 @@ sýru / 0,5 M, og rúmmál basabirgðar = mól basa / 0,5 M. Þá fæst rúmmál
       not before.
 - [ ] **The name Æfingarhamur is off the screen.** A level's bar says `Stig 1: Auðvelt`, as its
       menu card does. The menu's cards and their texts are unchanged.
+- [ ] **One line still names the mode.** Two ΔG° og K problems (ammonia at 298 K and 700 K) say
+      where their numbers come from: `ΔH° og ΔS° eins og í Æfingahamnum`, spelt as ruled on
+      2026-12-23 (C27, PR #276; it said `Æfingarhamnum`). No menu card carries that name any
+      more, so say if it should read `eins og í Stigi 2` or similar instead.
 - [ ] **No green or red outside the verdict.** The bar that favours a spontaneous reaction is
       teal and the one that opposes it amber (were green and red), the menu's `ΔH (vermi)` and
       `ΔS (óreiða)` headings are amber and violet (were red and purple), and the three verdict

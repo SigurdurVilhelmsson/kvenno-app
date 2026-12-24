@@ -50,9 +50,9 @@ test.describe('Game interaction tests', () => {
     await page.goto('/efnafraedi/3-ar/games/equilibrium-shifter.html');
     await page.waitForLoadState('networkidle');
 
-    // The Lærdómshamur card. Keppnishamur's start button sits below it, disabled until five
+    // The Æfingahamur card. Keppnishamur's start button sits below it, disabled until five
     // right answers, so a loose match on "byrja" would pick that one.
-    const modeButton = page.getByRole('button', { name: /Lærdómshamur/ });
+    const modeButton = page.getByRole('button', { name: /Æfingahamur/ });
     if (
       await modeButton
         .first()

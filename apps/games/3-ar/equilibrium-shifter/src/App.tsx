@@ -22,16 +22,16 @@ import './styles.css';
 /** How long the outgoing screen fades before it unmounts. */
 const SCREEN_FADE_MS = 200;
 
-/** Right answers out of the questions of one Lærdómshamur run. */
+/** Right answers out of the questions of one Æfingahamur run. */
 interface LearningResult {
   correct?: number;
   total?: number;
 }
 
-/** The best Lærdómshamur run, kept apart from the shared progress record. */
+/** The best Æfingahamur run, kept apart from the shared progress record. */
 const LEARNING_KEY = 'equilibrium-shifter-laerdomshamur';
 
-/** Keppnishamur opens after this many counted right answers in Lærdómshamur. */
+/** Keppnishamur opens after this many counted right answers in Æfingahamur. */
 const CHALLENGE_UNLOCK_THRESHOLD = 5;
 
 /**
@@ -60,7 +60,7 @@ function App() {
   /** One more for each start, so a mode opened again is a new run. */
   const [runId, setRunId] = useState(0);
 
-  // Lærdómshamur scores nothing (mobile-pass decision 1 (b)); it counts. A run is ten
+  // Æfingahamur scores nothing (mobile-pass decision 1 (b)); it counts. A run is ten
   // questions and ends in `N af 10 rétt`, and the menu keeps the best one. A run left
   // before its result screen records nothing.
   const {
@@ -195,7 +195,7 @@ function App() {
             ref={learningCardRef}
             tone={1}
             icon="📚"
-            title="Lærdómshamur"
+            title="Æfingahamur"
             subtitle="Taktu þér tíma, notaðu vísbendingar og lærðu á þínum hraða"
             description="Tíu spurningar. Engin tímatakmörkun, ítarlegar útskýringar, vísbendingakerfi og útskýrð svör."
             result={learningResult}
@@ -204,7 +204,7 @@ function App() {
         </div>
 
         {/* Keppnishamur: timed and scored, the one place points live (decision 1 (b)). It
-            opens after five counted right answers in Lærdómshamur (decision 101 (a)). */}
+            opens after five counted right answers in Æfingahamur (decision 101 (a)). */}
         <section
           aria-labelledby="eq-keppni-heading"
           className="mt-6 rounded-xl border-2 border-orange-200 bg-white p-4 phone:p-3"
@@ -215,7 +215,7 @@ function App() {
           <p className="text-sm text-warm-600 mt-1">
             {challengeUnlocked
               ? 'Tíu tímasettar spurningar, 20 sekúndur á hverja, með stigagjöf og hraðbónus.'
-              : `Opnast þegar þú hefur klárað ${CHALLENGE_UNLOCK_THRESHOLD} verkefni í lærdómshamri (${remaining} eftir).`}
+              : `Opnast þegar þú hefur klárað ${CHALLENGE_UNLOCK_THRESHOLD} verkefni í æfingaham (${remaining} eftir).`}
           </p>
           <button
             ref={challengeStartRef}

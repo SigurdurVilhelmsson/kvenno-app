@@ -71,9 +71,9 @@ export interface GameScreenProps {
   /** False once the student has left for the menu, while this screen fades out. */
   active: boolean;
   onBack: () => void;
-  /** Lærdómshamur: a counted right answer, which is a finished problem (decision 101 (a)). */
+  /** Æfingahamur: a counted right answer, which is a finished problem (decision 101 (a)). */
   onSolved: () => void;
-  /** Lærdómshamur: the run's result, as its result screen opens. */
+  /** Æfingahamur: the run's result, as its result screen opens. */
   onComplete: (correct: number, total: number) => void;
   /** Keppnishamur: the round's right answers, as its result screen opens. */
   onChallengeComplete: (correct: number) => void;
@@ -86,7 +86,7 @@ export interface GameScreenProps {
  * a section screen: the bar, the reaction, the stress, the question with its
  * three answers, `Athuga`, the verdict and the action row.
  *
- * - **Lærdómshamur.** The student puts a stress on the equilibrium and says
+ * - **Æfingahamur.** The student puts a stress on the equilibrium and says
  *   which way it shifts. A wrong first try says how to decide and offers
  *   `Reyna aftur` beside `Næsta`; a second wrong try prints the answer. Once
  *   the answer is out the explanation, the Q against K panel, the numbers and
@@ -138,7 +138,7 @@ export function GameScreen({
     [equilibrium, stress]
   );
   const answered = run.answered;
-  // The answer is on screen with the verdict: always in Keppnishamur, and in Lærdómshamur
+  // The answer is on screen with the verdict: always in Keppnishamur, and in Æfingahamur
   // once the answer is right or the second try was wrong too.
   const answerShown = answered && (!learning || run.isRight || run.showAnswer);
   const hints = stress && shift ? hintTiers(equilibrium, stress, shift) : [];
@@ -163,7 +163,7 @@ export function GameScreen({
   const checkRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  // Lærdómshamur, inside one equilibrium: choosing a stress replaces the list with the
+  // Æfingahamur, inside one equilibrium: choosing a stress replaces the list with the
   // question, and "Prófa annað álag" brings the list back. Focus moves to the new heading,
   // since the button pressed has gone. On a phone Athuga comes on screen with as much of
   // the reaction above it as fits, or the card's top comes back for the list.
@@ -343,7 +343,7 @@ export function GameScreen({
     run.restart();
   };
 
-  const title = learning ? 'Lærdómshamur' : 'Keppnishamur';
+  const title = learning ? 'Æfingahamur' : 'Keppnishamur';
 
   // --- Result ---
   if (run.done) {
@@ -428,7 +428,7 @@ export function GameScreen({
   );
 
   // What is read once the answer is on screen. Q against K and the numbers come in
-  // Lærdómshamur and after a wrong answer in Keppnishamur.
+  // Æfingahamur and after a wrong answer in Keppnishamur.
   const withNumbers = learning || !run.isRight;
   const constant = CONSTANTS[equilibrium.id];
   const start = STARTING_MIXTURES[equilibrium.id];
@@ -629,7 +629,7 @@ export function GameScreen({
 
           {/* The task: a plain block, so its margins are its own in every layout. */}
           <div className="phone-land:col-start-2 phone-land:row-start-1 phone-land:row-span-5 lg:col-start-2 lg:row-start-1 lg:row-span-5">
-            {/* Lærdómshamur: the student puts the stress on. */}
+            {/* Æfingahamur: the student puts the stress on. */}
             {learning && !stress && (
               <div>
                 <h2
@@ -702,7 +702,7 @@ export function GameScreen({
                   </div>
                 )}
 
-                {/* In one column Lærdómshamur's explanation is read before Næsta (the
+                {/* In one column Æfingahamur's explanation is read before Næsta (the
                     reading is the point, phone design §5). Beside the reaction, and in
                     Keppnishamur at every width, Næsta stands under the verdict and the
                     reading below it: a round is played at its own pace, and its verdict
