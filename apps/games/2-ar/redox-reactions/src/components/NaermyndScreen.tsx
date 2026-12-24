@@ -10,10 +10,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { ActionButton, PhoneDisclosure, SectionBar } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop, useArmedAfter, useIsWide } from '@shared/utils';
+import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
+import {
+  focusTarget,
+  formatDecimal,
+  revealTop,
+  useArmedAfter,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { CU_START, PER_MMOL, ZINC_ATOMS, amountsAt, blueness, countsAt } from '../engine/naermynd';
 
 const W = 300;
@@ -185,7 +192,52 @@ interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+const mmolShown = (v: number) => `${formatDecimal(v, 2)} mmól`;
+
+/**
+ * The section opens on one prediction and shows its scenes after it. Nothing of the prediction
+ * is kept: it is asked again each time the section opens.
+ */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  const c = countsAt(PREDICTION.xi);
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
+      <div className="mx-auto max-w-4xl">
+        <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+        <PredictionStep
+          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          question={PREDICTION.question}
+          options={PREDICTION.options}
+          outcome={PREDICTION.outcome}
+          explanation={PREDICTION.explanation}
+          onDone={() => setPredicted(true)}
+        >
+          <figure>
+            <div className="mx-auto max-w-56 phone:max-w-44">
+              <Flask
+                xi={PREDICTION.xi}
+                electrons={false}
+                label={
+                  `Hvarfinu lokið: ${c.Cu2} Cu²⁺, ${c.Zn2} Zn²⁺ og ${c.SO4} SO₄²⁻ í lausn; ` +
+                  `${c.Zn} sinkatóm og ${c.Cu} koparatóm á yfirborði plötunnar.`
+                }
+              />
+            </div>
+            <figcaption className="mt-1 text-center text-xs text-warm-600">
+              Hver jón í lausninni stendur fyrir {mmolShown(1 / PER_MMOL)}. Vatnssameindirnar eru
+              ekki teiknaðar.
+            </figcaption>
+          </figure>
+        </PredictionStep>
+      </div>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [freeXi, setFreeXi] = useState(CU_START / 2);
   const stepTopRef = useRef<HTMLDivElement>(null);

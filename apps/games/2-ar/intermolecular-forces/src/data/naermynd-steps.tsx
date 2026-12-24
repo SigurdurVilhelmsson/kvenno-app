@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 import { formatDecimal } from '@shared/utils';
 
-import { ONE_ATM_KPA, WATER_AT_100_KPA, type Liquid } from './vapour-pressure';
 import { liquid, ratio, sameindir, vapourCount } from '../engine/naermynd';
+import { ONE_ATM_KPA, WATER_AT_100_KPA, type Liquid } from './vapour-pressure';
 
 /**
  * The scenes of this game's Nærmynd, as data (docs/particle-view-template.md).
@@ -97,3 +97,23 @@ export const STEPS: Step[] = [
     ),
   },
 ];
+
+/**
+ * The one prediction the Nærmynd opens on, before its first scene: what a bubble in boiling
+ * water holds. It is asked every time the section opens and is never counted. The answer is the
+ * point the scenes then make molecule by molecule, so it is asked before they show it.
+ */
+export const PREDICTION = {
+  setup: 'Vatn sýður í potti við 100 °C. Bólur myndast á botninum og stíga upp í gegnum vatnið.',
+  question: 'Hvað er inni í bólunum?',
+  options: [
+    { id: 'frumefnin', label: 'Vetni og súrefni (H₂ og O₂)' },
+    { id: 'loft', label: 'Loft' },
+    { id: 'vatn', label: 'Vatnssameindir (H₂O)' },
+    { id: 'tom', label: 'Ekkert efni, aðeins varmi' },
+  ],
+  outcome: 'vatn',
+  caption: 'Sjóðandi vatn í nærmynd. Bólurnar eru ekki teiknaðar á kvarða.',
+  explanation:
+    'Í bólunum er vatnsgufa: heilar H₂O-sameindir. Þegar vatn sýður slitna kraftarnir á milli sameindanna en samgildu tengin innan þeirra haldast. Til að kljúfa vatn í vetni og súrefni þarf miklu meiri orku, til dæmis með rafgreiningu.',
+};

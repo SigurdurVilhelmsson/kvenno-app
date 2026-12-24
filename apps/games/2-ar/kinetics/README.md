@@ -216,6 +216,11 @@ The amber card above the levels opens a particle view of half-life, built on the
   order, shrinking at zero order.
 - Scenes are data in `data/naermynd-steps.tsx`. The misconception it targets is that the second
   half takes as long as the first and then the reaction is over.
+- **It opens on one prediction (2026-12-23),** as Millisameindakraftar's does: half of the H₂O₂ is
+  left after 6,0 klst., so how much after another 6,0? The options are nothing, an eighth and a
+  quarter; the outcome is the first-order flask at one and at two half-lives, 16 and 8 of 32. It
+  is the shared `PredictionStep`, asked on every opening, never stored and never counted.
+  `PREDICTION` in `data/naermynd-steps.tsx`; its numbers are `firstOrderAt`'s.
 
 ## Heildað hraðalögmál og Arrhenius (2026-11-15)
 

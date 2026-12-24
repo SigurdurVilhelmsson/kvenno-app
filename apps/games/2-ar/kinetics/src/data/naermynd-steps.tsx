@@ -19,6 +19,32 @@ export interface Step {
 const M = (c: number) => `${formatDecimal(c, 3)} M`;
 const h = (t: number) => `${formatDecimal(t, 1)} klst.`;
 
+/**
+ * The one prediction the Nærmynd opens on, before its first scene: how much is left after a
+ * second half-life. It is asked every time the section opens and is never counted. The slip it
+ * is after is the one the second scene names: that the second half goes as fast as the first.
+ */
+export const PREDICTION = {
+  setup: `Vetnisperoxíð brotnar niður: 2H₂O₂ → 2H₂O + O₂. Styrkurinn byrjar í ${M(
+    firstOrderAt(0).concentration
+  )} og eftir ${h(T_HALF)} er helmingurinn eftir, ${M(firstOrderAt(T_HALF).concentration)}.`,
+  question: `Hve mikið er eftir þegar aðrar ${h(T_HALF)} eru liðnar?`,
+  options: [
+    { id: 'ekkert', label: 'Ekkert, hvarfinu er lokið' },
+    { id: 'attundi', label: 'Áttundi hluti af upphafsstyrknum' },
+    { id: 'fjordungur', label: 'Fjórðungur af upphafsstyrknum' },
+  ],
+  outcome: 'fjordungur',
+  /** The two times the outcome draws, in klst. */
+  times: [T_HALF, 2 * T_HALF],
+  caption: 'Hver ögn stendur fyrir 1/32 af upphafsstyrknum; agnir sem hafa hvarfast eru strikaðar.',
+  explanation: `Fjórðungur er eftir, ${M(
+    firstOrderAt(2 * T_HALF).concentration
+  )}. Hraði þessa hvarfs er í réttu hlutfalli við styrkinn, svo það hægir á sér eftir því sem efnið eyðist. Á hverjum ${h(
+    T_HALF
+  )} hverfur því helmingur þess sem eftir er, ekki jafnmikið og síðast.`,
+};
+
 export const STEPS: Step[] = [
   {
     title: 'Upphaf',

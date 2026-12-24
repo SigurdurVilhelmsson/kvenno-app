@@ -59,6 +59,38 @@ const dissociation = (salt: typeof LEAD_SALT): Equation => ({
 const FIRST = 1;
 const MIDDLE = 3;
 
+const AT_END = amountsAt(IODIDE_EQUIVALENCE);
+
+/**
+ * The one prediction the Nærmynd opens on, before its first scene: what the liquid over the
+ * precipitate holds once all the lead has fallen out. It is asked every time the section opens
+ * and is never counted. The slip it is after: that a reaction which gives a solid leaves water.
+ */
+export const PREDICTION = {
+  setup: `Kalíumjoðíðlausn, ${IODIDE_SALT.formula}(aq), er hellt út í ${d(
+    LEAD_VOLUME_ML,
+    1
+  )} mL af blýnítratlausn, ${LEAD_SALT.formula}(aq), þar til allt blýið hefur fallið út sem gult botnfall, ${PRECIPITATE_FORMULA}(s).`,
+  question: 'Hvað er þá í vökvanum ofan á botnfallinu, auk vatnsins?',
+  options: [
+    { id: 'vatn', label: 'Ekkert annað: þetta er hreint vatn' },
+    {
+      id: 'medjonir',
+      label: `Kalíumjónir og nítratjónir, ${IODIDE_SALT.cation.formula} og ${LEAD_SALT.anion.formula}`,
+    },
+    {
+      id: 'botnfallsjonir',
+      label: `Blýjónir og joðíðjónir, ${LEAD_SALT.cation.formula} og ${IODIDE_SALT.anion.formula}`,
+    },
+  ],
+  outcome: 'medjonir',
+  /** mmól of I⁻ the outcome draws: just enough for all the lead. */
+  iodide: IODIDE_EQUIVALENCE,
+  explanation: `Í vökvanum eru ${mmol(AT_END.K)} af ${IODIDE_SALT.cation.formula} og ${mmol(
+    AT_END.NO3
+  )} af ${LEAD_SALT.anion.formula}. Þær jónir tóku engan þátt í hvarfinu, svo vökvinn er lausn af kalíumnítrati, ${DISSOLVED_PRODUCT.formula}(aq), en ekki hreint vatn. Blýjónirnar og joðíðjónirnar eru bundnar í botnfallinu.`,
+};
+
 export const STEPS: Step[] = [
   {
     title: 'Tvær tærar lausnir',

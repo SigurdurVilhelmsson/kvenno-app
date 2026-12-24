@@ -7,11 +7,15 @@
  * (docs/particle-view-template.md): every number from `engine/naermynd.ts`, the
  * molecules on a fixed scale that the screen states, scenes as data, and a
  * still picture for reduced motion. Decision 94, reopened 2026-11-15.
+ *
+ * It opens on one prediction, before any scene (docs/game-ux-standard.md, Predict, then
+ * see): the gas is heated until its reading in °C has doubled, and the student says what the
+ * volume does. Asked on every opening, never counted and stored nowhere.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionButton, SectionBar } from '@shared/components';
+import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -19,9 +23,10 @@ import {
   prefersReducedMotion,
   revealSpan,
   revealTop,
+  useScreenTop,
 } from '@shared/utils';
 
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import {
   CONTROLS,
   FIXED,
@@ -37,8 +42,12 @@ import {
   type SceneKind,
 } from '../engine/naermynd';
 
+const NAERMYND_TITLE = 'Nærmynd';
+
 const W = 240;
 const H = 280;
+/** What the opening prediction leaves off the top of its two drawings: empty cylinder. */
+const PREDICTION_CROP = 70;
 const WALL_L = 40;
 const WALL_R = 200;
 const FLOOR = 262;
@@ -81,11 +90,14 @@ function Cylinder({
   state,
   still,
   label,
+  crop = 0,
 }: {
   kind: SceneKind;
   state: GasState;
   still: boolean;
   label: string;
+  /** Height left off the top of the drawing, where a small picture has only empty cylinder. */
+  crop?: number;
 }) {
   const count = particleCount(state.n);
   const dots = useRef<Dot[]>(makeDots(40));
@@ -136,7 +148,7 @@ function Cylinder({
 
   return (
     <svg
-      viewBox={`0 0 ${W} ${H}`}
+      viewBox={`0 ${crop} ${W} ${H - crop}`}
       className="mx-auto block h-auto w-full max-w-xs lg:max-h-[max(15rem,calc(100dvh-22rem))] phone:max-w-[11rem]"
       role="img"
       aria-label={label}
@@ -373,11 +385,69 @@ function readout(v: GasVariable, s: GasState): string {
   }
 }
 
+/** What a cylinder's drawing says to a screen reader: the count and the three readings. */
+const cylinderLabel = (title: string, s: GasState) =>
+  `${title}: ${particleCount(s.n)} agnir í strokknum, ${readout('V', s)}, ${readout('T', s)}, ${readout('P', s)}.`;
+
 interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+/** Nærmynd: the opening prediction, then the four scenes. */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  const [predicted, setPredicted] = useState(false);
+  const topRef = useRef<HTMLElement>(null);
+  // This game's App leaves focus to the screen it opens: the bar's title takes it.
+  useLayoutEffect(() => {
+    focusTarget(topRef.current?.querySelector('h1') ?? null);
+  }, []);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+
+  const drawn = [
+    { title: 'Fyrir hitun', state: stateAt('charles', PREDICTION.from) },
+    { title: 'Eftir hitun', state: stateAt('charles', PREDICTION.to) },
+  ];
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
+      <main ref={topRef} className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-6 phone:py-2">
+        <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+        <PredictionStep
+          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          question={PREDICTION.question}
+          options={PREDICTION.options}
+          outcome={PREDICTION.outcome}
+          explanation={PREDICTION.explanation}
+          onDone={() => setPredicted(true)}
+        >
+          <figure>
+            <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
+              {drawn.map((d) => (
+                <div key={d.title}>
+                  <p className="text-center text-xs font-semibold text-warm-700">
+                    {formatDecimal(celsius(d.state.T), 0)} °C · {fmtV(d.state.V)} L
+                  </p>
+                  <Cylinder
+                    kind="charles"
+                    state={d.state}
+                    still
+                    label={cylinderLabel(d.title, d.state)}
+                    crop={PREDICTION_CROP}
+                  />
+                </div>
+              ))}
+            </div>
+            <figcaption className="mt-1 text-center text-xs text-warm-600">
+              {PREDICTION.caption}
+            </figcaption>
+          </figure>
+        </PredictionStep>
+      </main>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [values, setValues] = useState<Record<SceneKind, number>>(() => ({
     boyle: CONTROLS.boyle.start,
@@ -414,7 +484,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const fixed = FIXED[step.kind];
   const count = particleCount(state.n);
 
-  const label = `${step.title}: ${count} agnir í strokknum, ${readout('V', state)}, ${readout('T', state)}, ${readout('P', state)}.`;
+  const label = cylinderLabel(step.title, state);
 
   const controlText =
     control.variable === 'V'
@@ -427,7 +497,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
       <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6 lg:max-w-6xl phone:py-2">
         <SectionBar
-          title="Nærmynd"
+          title={NAERMYND_TITLE}
           onBack={onBack}
           position={{ current: stepIndex + 1, total: STEPS.length }}
         />

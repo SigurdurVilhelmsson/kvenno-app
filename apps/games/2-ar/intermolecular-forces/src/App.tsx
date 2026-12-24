@@ -12,16 +12,28 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { FASAR_TITLE, FasarScreen } from './components/FasarScreen';
+import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LAUSNIR_TITLE, LausnirScreen } from './components/LausnirScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
 import { LEYSNI_TITLE, LeysniScreen } from './components/LeysniScreen';
 import { NAERMYND_TITLE, NaermyndScreen } from './components/NaermyndScreen';
+import { VetnistengiScreen } from './components/VetnistengiScreen';
+import { VETNISTENGI_TITLE } from './data/vetnistengi';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
-  'menu' | 'naermynd' | 'leysni' | 'fasar' | 'lausnir' | 'level1' | 'level2' | 'level3';
+  | 'menu'
+  | 'kanna'
+  | 'naermynd'
+  | 'leysni'
+  | 'vetnistengi'
+  | 'fasar'
+  | 'lausnir'
+  | 'level1'
+  | 'level2'
+  | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -32,8 +44,9 @@ type ActiveLevel =
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
  *
- * The two practices beside the levels keep their best count too, and the solubility
- * predictions, which cannot end wrong, only that they were finished.
+ * The three practices beside the levels keep their best count too, and the two sets of
+ * predictions (Kanna and the solubility ones), which cannot end wrong, only that they were
+ * finished.
  */
 interface Progress {
   level1Completed: boolean;
@@ -45,7 +58,10 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  kannaDone?: boolean;
   leysniDone?: boolean;
+  vetnistengiCorrect?: number;
+  vetnistengiTotal?: number;
   fasarCorrect?: number;
   fasarTotal?: number;
   lausnirCorrect?: number;
@@ -143,8 +159,29 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'kanna') {
+    return <KannaScreen onBack={toMenu} onComplete={() => updateProgress({ kannaDone: true })} />;
+  }
   if (activeLevel === 'naermynd') {
     return <NaermyndScreen onBack={toMenu} />;
+  }
+  if (activeLevel === 'vetnistengi') {
+    return (
+      <VetnistengiScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            vetnistengiCorrect: best(
+              progress.vetnistengiCorrect,
+              progress.vetnistengiTotal,
+              correct,
+              total
+            ),
+            vetnistengiTotal: total,
+          })
+        }
+      />
+    );
   }
   if (activeLevel === 'leysni') {
     return <LeysniScreen onBack={toMenu} onComplete={() => updateProgress({ leysniDone: true })} />;
@@ -193,13 +230,15 @@ function App() {
   ].filter(Boolean).length;
   const anyProgress =
     levelsCompleted > 0 ||
+    !!progress.kannaDone ||
     !!progress.leysniDone ||
+    progress.vetnistengiTotal !== undefined ||
     progress.fasarTotal !== undefined ||
     progress.lausnirTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Nærmynd and the solubility predictions, the levels, the two practices beside them),
-  // the reference, why it matters and the course line, then the way to start over. What the
+  // cards (Kanna, Nærmynd and the solubility predictions, the levels, the three practices beside
+  // them), the reference, why it matters and the course line, then the way to start over. What the
   // forces are, which used to stand above the cards, opens Stig 1 instead.
   // Year 2: Teal/Cyan theme.
   return (
@@ -212,6 +251,19 @@ function App() {
           </p>
 
           <div className="space-y-4 phone:space-y-3">
+            {/* Kanna: five predictions on boiling points, before any force has a name. They
+                cannot end wrong, so the card shows only that they were finished. */}
+            <MenuCard
+              tone="naermynd"
+              icon="📈"
+              data-level-card="kanna"
+              onClick={() => setActiveLevel('kanna')}
+              title={KANNA_TITLE}
+              subtitle="Suðumark: hvað heldur sameindum saman?"
+              description="Fimm spár um suðumark, frá metani til vatns, áður en kraftarnir fá nöfn."
+              result={progress.kannaDone ? resultLabel() : null}
+            />
+
             {/* Nærmynd: the vapour above a liquid, molecule by molecule. Not a level and never
                 marked done; nothing in it is graded. */}
             <MenuCard
@@ -248,9 +300,24 @@ function App() {
               />
             ))}
 
-            {/* Not levels: phase changes, heating curves and phase diagrams (book ch. 10.3 and
-                10.4) and colligative properties (ch. 11.4), each with its own ten questions.
-                A best count shows on the card and counts toward nothing else. */}
+            {/* Not levels: where a hydrogen bond acts between two drawn molecules (book
+                ch. 10.1), phase changes, heating curves and phase diagrams (ch. 10.3 and 10.4)
+                and colligative properties (ch. 11.4), each with its own questions. A best count
+                shows on the card and counts toward nothing else. */}
+            <MenuCard
+              tone="aefing"
+              eyebrow="Æfing"
+              icon="🔗"
+              data-level-card="vetnistengi"
+              onClick={() => setActiveLevel('vetnistengi')}
+              title={VETNISTENGI_TITLE}
+              description="Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda"
+              result={
+                progress.vetnistengiTotal !== undefined
+                  ? resultLabel(progress.vetnistengiCorrect, progress.vetnistengiTotal)
+                  : null
+              }
+            />
             <MenuCard
               tone="aefing"
               eyebrow="Æfing"

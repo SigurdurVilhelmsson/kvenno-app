@@ -1,24 +1,26 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { molarMassOf } from '@shared/utils';
 
 import { NaermyndScreen } from '../components/NaermyndScreen';
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import {
+  amountsAt,
+  countsAt,
   IODIDE_EQUIVALENCE,
   IODIDE_MAX,
   IODIDE_PER_PRECIPITATE,
   LEAD_START,
   NITRATE_START,
   PER_MMOL,
+  PRECIPITATE_FORMULA,
+  precipitateMass,
   REACTION,
   SPECTATORS,
-  amountsAt,
-  countsAt,
-  precipitateMass,
 } from '../engine/naermynd';
 import { renderEquation } from '../engine/precipitation';
+import { clockPastNextGuard } from './next-guard-clock';
 
 describe('Útfellingarhvörf Nærmynd engine', () => {
   it("is the game's own pbno3-ki reaction, with its net ionic equation and meðjónir", () => {
@@ -70,9 +72,121 @@ describe('Útfellingarhvörf Nærmynd engine', () => {
   });
 });
 
+// `Áfram` ignores a press within 400 ms of appearing; these tests press at once.
+clockPastNextGuard();
+
+afterEach(cleanup);
+
+/** The opening prediction answered: an option picked and `Sjá hvað gerist` pressed. */
+function predict(container: HTMLElement, option: string = PREDICTION.outcome) {
+  const ui = within(container);
+  const label = PREDICTION.options.find((o) => o.id === option)!.label;
+  fireEvent.click(ui.getByRole('radio', { name: label }));
+  fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
+}
+
+/** Nærmynd at its scenes: the opening prediction made and left with `Áfram`. */
+function scenes(onBack: () => void = () => {}) {
+  const view = render(<NaermyndScreen onBack={onBack} />);
+  predict(view.container);
+  fireEvent.click(within(view.container).getByRole('button', { name: 'Áfram' }));
+  return view;
+}
+
+/**
+ * Nærmynd opens on one prediction: what the liquid over the precipitate holds once all the lead
+ * has fallen out. The slip it is after is that a reaction which gives a solid leaves water; the
+ * scenes then follow the four ions one portion at a time.
+ * It is the shared predict-then-see step, asked on every opening and never counted or kept
+ * (docs/game-ux-standard.md, docs/particle-view-template.md).
+ */
+describe('Útfellingarhvörf Nærmynd prediction', () => {
+  const text = (container: HTMLElement) => container.textContent ?? '';
+  const pictures = (container: HTMLElement) =>
+    [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
+
+  it('asks before any scene, with no picture drawn yet', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    const ui = within(container);
+    expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
+    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(PREDICTION.question);
+    expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
+      PREDICTION.options.map((o) => o.label)
+    );
+    expect(pictures(container)).toEqual([]);
+    expect(text(container)).not.toContain(PREDICTION.explanation);
+    expect(ui.queryByRole('heading', { name: `1. ${STEPS[0].title}` })).toBeNull();
+    expect(
+      (ui.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+  });
+
+  it('offers the outcome among three options, once each', () => {
+    const ids = PREDICTION.options.map((o) => o.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).toContain(PREDICTION.outcome);
+  });
+
+  it('says whether the prediction held, and shows the picture and the reason either way', () => {
+    for (const option of PREDICTION.options) {
+      const { container, unmount } = render(<NaermyndScreen onBack={() => {}} />);
+      predict(container, option.id);
+      const shown = text(container);
+      expect(shown, option.id).toContain(
+        option.id === PREDICTION.outcome ? 'Spáin stóðst' : 'Spáin stóðst ekki'
+      );
+      if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
+      expect(shown, option.id).toContain(PREDICTION.explanation);
+      expect(pictures(container).length, option.id).toBeGreaterThan(0);
+      expect(shown, option.id).not.toMatch(/\d\.\d/);
+      unmount();
+    }
+  });
+
+  it('names the ions the reaction itself leaves in solution, and draws that beaker', () => {
+    const label = (id: string) => PREDICTION.options.find((o) => o.id === id)!.label;
+    for (const ion of SPECTATORS) expect(label(PREDICTION.outcome)).toContain(ion);
+    for (const ion of SPECTATORS) expect(label('botnfallsjonir')).not.toContain(ion);
+    expect(PREDICTION.iodide).toBe(IODIDE_EQUIVALENCE);
+
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    predict(container);
+    const c = countsAt(IODIDE_EQUIVALENCE);
+    expect(c.Pb2).toBe(0);
+    expect(c.I).toBe(0);
+    expect(pictures(container)).toEqual([
+      `Allt blýið fallið út: 0 Pb²⁺, 0 I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í botnfallinu.`,
+    ]);
+    expect(PREDICTION.explanation).toContain('5,00 mmól af K⁺ og 5,00 mmól af NO₃⁻');
+    expect(PREDICTION.explanation).toContain('KNO₃(aq)');
+  });
+
+  it('leads to the first scene, keeps nothing, and asks again at the next opening', () => {
+    localStorage.clear();
+    const onBack = vi.fn();
+    const first = render(<NaermyndScreen onBack={onBack} />);
+    predict(first.container, PREDICTION.options.find((o) => o.id !== PREDICTION.outcome)!.id);
+    fireEvent.click(within(first.container).getByRole('button', { name: 'Áfram' }));
+    expect(
+      within(first.container).getByRole('heading', { name: `1. ${STEPS[0].title}` })
+    ).toBeTruthy();
+    expect(text(first.container)).not.toContain(PREDICTION.question);
+    expect(onBack).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    first.unmount();
+
+    const second = render(<NaermyndScreen onBack={onBack} />);
+    expect(text(second.container)).toContain(PREDICTION.question);
+    expect(within(second.container).queryByRole('radio', { checked: true })).toBeNull();
+    second.unmount();
+  });
+});
+
 describe('Útfellingarhvörf Nærmynd screen', () => {
   it('opens on the clear lead nitrate solution', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
+    scenes();
     expect(screen.getByRole('heading', { name: '1. Tvær tærar lausnir' })).toBeTruthy();
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
       'Tvær tærar lausnir: 5 Pb²⁺, 0 I⁻, 0 K⁺ og 10 NO₃⁻ í lausn; 0 einingar af PbI₂ í botnfallinu.'
@@ -80,7 +194,7 @@ describe('Útfellingarhvörf Nærmynd screen', () => {
   });
 
   it('strikes the meðjónir through in the complete ionic equation', () => {
-    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    const { container } = scenes();
     fireEvent.click(screen.getByRole('button', { name: '3. Meðjónirnar' }));
     const struck = [...container.querySelectorAll('s')].map((s) => s.textContent);
     expect(struck).toEqual(['2NO₃⁻(aq)', '2K⁺(aq)', '2K⁺(aq)', '2NO₃⁻(aq)']);
@@ -88,7 +202,7 @@ describe('Útfellingarhvörf Nærmynd screen', () => {
   });
 
   it('ends with no lead in solution and 1,15 g of precipitate', () => {
-    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    const { container } = scenes();
     fireEvent.click(screen.getByRole('button', { name: '4. Allt blýið fallið út' }));
     expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(
       /0 Pb²⁺, 0 I⁻, 10 K⁺ og 10 NO₃⁻ í lausn; 5 einingar af PbI₂/
@@ -98,7 +212,7 @@ describe('Útfellingarhvörf Nærmynd screen', () => {
   });
 
   it('moves the beaker with the slider, past the point where the lead runs out', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
+    scenes();
     fireEvent.click(screen.getByRole('button', { name: '5. Kannaðu sjálf/ur' }));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '6' } });
     expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/0 Pb²⁺, 2 I⁻, 12 K⁺/);
@@ -106,7 +220,7 @@ describe('Útfellingarhvörf Nærmynd screen', () => {
 
   it('prints every number with a decimal comma', () => {
     for (let i = 0; i < STEPS.length; i++) {
-      const { container, unmount } = render(<NaermyndScreen onBack={() => {}} />);
+      const { container, unmount } = scenes();
       fireEvent.click(screen.getByRole('button', { name: `${i + 1}. ${STEPS[i].title}` }));
       expect(container.textContent).not.toMatch(/\d\.\d/);
       unmount();

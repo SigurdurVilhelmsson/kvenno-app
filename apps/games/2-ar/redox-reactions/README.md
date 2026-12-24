@@ -186,6 +186,11 @@ amounts sit left and the step's text and buttons right.
 - The five scenes are data in `data/naermynd-steps.tsx`: the blue solution, the two half-reactions
   with electrons moving through the plate, SO₄²⁻ struck out of the full equation as the meðjón,
   the colourless end with E°ker = 1,10 V, and a slider.
+- **It opens on one prediction (2026-12-23),** as Millisameindakraftar's does: a zinc plate
+  stands in blue copper(II) sulfate until the reaction is over, so what colour is the solution?
+  The options are as blue as before, colourless and darker blue; the outcome is the flask at the
+  end, every Cu²⁺ gone. It is the shared `PredictionStep`, asked on every opening, never stored
+  and never counted. `PREDICTION` in `data/naermynd-steps.tsx`; its amounts are `amountsAt`'s.
 - The book's word for the cell potential is `staðalkerspenna`, E°ker (ch17/m68823), and the
   view uses it.
 - Stig 2 said `oxunarefni`/`afoxunarefni` until 2026-11-15. The book's defining module

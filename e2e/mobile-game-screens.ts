@@ -110,6 +110,13 @@ export interface LoopCheck {
    */
   typedTogether?: LocatorSpec[][];
   /**
+   * The element whose text names the item, where the prompt's own text changes at
+   * the commit: a prediction whose set-up picture, inside the prompt, shows what
+   * happened once it is revealed (Millisameindakraftar's Kanna). The anti-skip
+   * check then compares this element's text alone, before and after.
+   */
+  signature?: LocatorSpec;
+  /**
    * The screen's steps leave it part-way through an item: a question asked under
    * what the item has already shown (einingakedjan's repair, under the worked
    * solution). The reveal has brought the question and its row by then and the
@@ -318,6 +325,103 @@ const skautunPast = (molecules: number): ScreenStep[] => [
     WAIT_GUARD,
   ]).flat(),
 ];
+/**
+ * Millisameindakraftar (`2-ar/intermolecular-forces`): Kanna's five predictions on boiling
+ * points, each answered with its first option and left with Áfram; the one prediction that
+ * opens Nærmynd, passed the same way on the way to its scenes; and the practice Hvar verkar
+ * vetnistengið?, eight pairs of molecules in a fixed order, where two atoms are marked on the
+ * drawing. An atom is clicked by its id in the drawing, since two atoms of a kind share a
+ * name. A path passes a pair on „ekkert“ and Næsta, which a first wrong try offers beside
+ * Reyna aftur.
+ */
+const IMF_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
+const imfKannaPast = (steps: number): ScreenStep[] => [
+  ...IMF_KANNA_OPEN,
+  ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
+];
+/**
+ * The second and third predictions ask about a graph with one bar held back, and
+ * the same graph shows the bar once the answer is revealed. The graph is in the
+ * prompt, so the question's own sentence is what names the item.
+ */
+const IMF_KANNA_GRAPH_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  signature: { css: '[data-prediction-question]' },
+};
+/**
+ * What happens is a picture in two predictions: the whole graph of the first, and the
+ * flask of boiling water before Nærmynd. The picture is what the check names, as in
+ * Rafeindabygging: on an upright phone `Spáin stóðst` stands between the picture and
+ * Áfram, so holding those two on screen holds the sentence too, and on a phone on its
+ * side the picture fills the screen with the sentence a short scroll below it
+ * (REVIEW-QUEUE C52).
+ */
+const IMF_PICTURE_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  verdict: { css: '[data-prediction] [role="group"] figure' },
+};
+const IMF_PICTURE_PREDICTION_SE: LoopCheck = {
+  ...IMF_PICTURE_PREDICTION,
+  viewports: ['android', 'iphone', 'se'],
+};
+const IMF_NAERMYND_OPEN: ScreenStep[] = [{ css: '[data-level-card="naermynd"]' }];
+/** Nærmynd's scenes: its opening prediction made and left. */
+const IMF_NAERMYND_SCENES: ScreenStep[] = [...IMF_NAERMYND_OPEN, ...VARMABEKKUR_PREDICT];
+/**
+ * The other games whose Nærmynd opens on one prediction, as Millisameindakraftar's does
+ * (REVIEW-QUEUE C54): Hvarfhraði, Oxun og afoxun, Útfellingarhvörf and Lausnir. Every path
+ * to a scene passes the prediction with its first option and Áfram.
+ */
+const NAERMYND_BY_NAME: ScreenStep[] = [{ clickRole: ['button', 'Nærmynd'] }];
+const naermyndScenes = (open: ScreenStep[]): ScreenStep[] => [...open, ...VARMABEKKUR_PREDICT];
+/** The prediction's own two screens: as it is asked, and with what happens showing. */
+const naermyndPrediction = (open: ScreenStep[], loop: LoopCheck): GameScreen[] => [
+  { name: 'Nærmynd — spá', steps: [...open, { wait: 300 }], loop },
+  {
+    name: 'Nærmynd — spáin, það sem gerist',
+    steps: [
+      ...open,
+      { css: '[role="radio"]' },
+      { clickRole: ['button', 'Sjá hvað gerist'] },
+      { wait: 300 },
+    ],
+  },
+];
+const VT_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="vetnistengi"]' },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const vtAtom = (id: string): ScreenStep => ({ css: `[data-atom="${id}"]` });
+const VT_NONE: ScreenStep = { css: '[data-none]' };
+const vtPast = (pairs: number): ScreenStep[] => [
+  ...VT_OPEN,
+  ...Array.from({ length: pairs }, (_, i): ScreenStep[] => [
+    VT_NONE,
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 500 },
+    { clickRole: ['button', i === 7 ? 'Sjá niðurstöður' : 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat(),
+];
+/**
+ * A pair answered wrong twice: two atoms of one molecule, a samgilt tengi, which Reyna aftur
+ * leaves marked, so the second try checks them again and the bond is drawn with its reason.
+ */
+const vtWrongTwice = (first: string, second: string, last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [vtAtom(first), vtAtom(second)],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+  together: [[{ css: '[data-pair-view]' }, { role: 'button', name: 'Athuga' }]],
+  viewports: ['android', 'iphone', 'se'],
+});
 const SETTLE: ScreenStep = { wait: 300 };
 /**
  * Ál og kopar (`1-ar/takmarkandi`), the bench for the class lab Verkleg æfing: Takmarkandi þáttur.
@@ -3090,15 +3194,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the meðjónir struck
-    // through, the lead used up, and the slider.
+    // through, the lead used up, and the slider. Since 2026-12-23 it opens on one
+    // prediction, what the liquid over the precipitate holds, asked every time and never
+    // counted; the scenes follow its Áfram.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 300 }],
     },
     {
       name: 'Nærmynd — meðjónirnar',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '3. Meðjónirnar'] },
         { wait: 600 },
@@ -3107,7 +3214,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — allt blýið fallið út',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '4. Allt blýið fallið út'] },
         { wait: 600 },
@@ -3116,7 +3223,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '5. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -4249,15 +4356,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Nærmynd, the particle view (2026-11-15), opened from its own menu card: one
-    // beaker, the exaggerated acetic acid pair, and the three side by side.
+    // beaker, the exaggerated acetic acid pair, and the three side by side. Since
+    // 2026-12-23 it opens on one prediction, what table salt is in water, asked every
+    // time and never counted; the scenes follow its Áfram.
+    ...naermyndPrediction(IMF_NAERMYND_OPEN, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd',
-      steps: [{ css: '[data-level-card="naermynd"]' }, { wait: 300 }],
+      steps: [...naermyndScenes(IMF_NAERMYND_OPEN), { wait: 300 }],
     },
     {
       name: 'Nærmynd — ediksýra',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...naermyndScenes(IMF_NAERMYND_OPEN),
         { wait: 300 },
         { clickRole: ['button', '3. Ediksýra'] },
         { wait: 600 },
@@ -4266,7 +4376,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — allar þrjár',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...naermyndScenes(IMF_NAERMYND_OPEN),
         { wait: 300 },
         { clickRole: ['button', '4. Allar þrjár saman'] },
         { wait: 600 },
@@ -5748,15 +5858,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Nærmynd, the particle view (2026-11-15): the two flasks at the start, at two
-    // half-lives where they part, and the slider.
+    // half-lives where they part, and the slider. Since 2026-12-23 it opens on one
+    // prediction, how much is left after a second half-life, asked every time and never
+    // counted; the scenes follow its Áfram.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 300 }],
     },
     {
       name: 'Nærmynd — tveir helmingunartímar',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '3. Tveir helmingunartímar'] },
         { wait: 600 },
@@ -5765,7 +5878,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '5. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -7444,16 +7557,87 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    // Kanna (2026-12-23): five predictions on the boiling points of the hydrides, of etanól
+    // beside dímetýleter, and on how strong a vetnistengi is. Nothing is counted. The second
+    // and third carry a graph in the question and fit the two phones the loop must fit.
+    {
+      name: 'Kanna — flokkur 14, spá',
+      steps: [...IMF_KANNA_OPEN, { wait: 300 }],
+      loop: IMF_PICTURE_PREDICTION,
+    },
+    {
+      name: 'Kanna — vatn, spá',
+      steps: [...imfKannaPast(1), { wait: 300 }],
+      loop: IMF_KANNA_GRAPH_PREDICTION,
+    },
+    {
+      name: 'Kanna — ammóníak og vetnisflúoríð, spá',
+      steps: [...imfKannaPast(2), { wait: 300 }],
+      loop: IMF_KANNA_GRAPH_PREDICTION,
+    },
+    {
+      name: 'Kanna — etanól og dímetýleter, spá',
+      steps: [...imfKannaPast(3), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — styrkur vetnistengis, spá',
+      steps: [...imfKannaPast(4), { wait: 300 }],
+      loop: LEWIS_KANNA_PREDICTION,
+    },
+    ...[
+      'flokkur 14',
+      'vatn',
+      'ammóníak og vetnisflúoríð',
+      'etanól og dímetýleter',
+      'styrkur vetnistengis',
+    ].map((name, i): GameScreen => ({
+      name: `Kanna — ${name}, það sem gerist`,
+      steps: [
+        ...imfKannaPast(i),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    })),
+    {
+      name: 'Kanna — lokið',
+      steps: [...imfKannaPast(5), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir Kanna (Lokið)',
+      steps: [
+        ...imfKannaPast(5),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 300 },
+      ],
+    },
     // Nærmynd, the particle view (2026-11-15): water's vapour, the alcohol series and
-    // boiling water.
+    // boiling water. Since 2026-12-23 it opens on one prediction, what is in the bubbles of
+    // boiling water, asked every time and never counted; the scenes follow its Áfram.
+    {
+      name: 'Nærmynd — spá um bólurnar',
+      steps: [...IMF_NAERMYND_OPEN, { wait: 300 }],
+      loop: IMF_PICTURE_PREDICTION_SE,
+    },
+    {
+      name: 'Nærmynd — bólurnar, það sem gerist',
+      steps: [
+        ...IMF_NAERMYND_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 300 },
+      ],
+    },
     {
       name: 'Nærmynd — vatn',
-      steps: [{ css: '[data-level-card="naermynd"]' }, { wait: 300 }],
+      steps: [...IMF_NAERMYND_SCENES, { wait: 300 }],
     },
     {
       name: 'Nærmynd — alkóhólaröðin',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...IMF_NAERMYND_SCENES,
         { wait: 300 },
         { clickRole: ['button', '3. Alkóhólaröðin'] },
         { wait: 600 },
@@ -7462,7 +7646,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — vatn sýður',
       steps: [
-        { css: '[data-level-card="naermynd"]' },
+        ...IMF_NAERMYND_SCENES,
         { wait: 300 },
         { clickRole: ['button', '4. Vatn sýður'] },
         { wait: 600 },
@@ -7916,6 +8100,97 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         typed: true,
         together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
       },
+    },
+    // Hvar verkar vetnistengið? (2026-12-23): eight pairs of molecules. The student marks the
+    // two atoms a vetnistengi acts between, or that none forms. The bond is drawn only with
+    // the last verdict.
+    {
+      name: 'Hvar verkar vetnistengið? — reglurnar á undan',
+      steps: [{ css: '[data-level-card="vetnistengi"]' }, { wait: 300 }],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — vatn og vatn',
+      steps: [...VT_OPEN],
+      loop: vtWrongTwice('a-o', 'a-h1'),
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — tvö atóm merkt',
+      steps: [...VT_OPEN, vtAtom('a-h1'), vtAtom('b-o'), { wait: 300 }],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — rangt svar, fyrsta tilraun',
+      steps: [
+        ...VT_OPEN,
+        vtAtom('a-o'),
+        vtAtom('a-h1'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — tengið teiknað eftir aðra tilraun',
+      steps: [
+        ...VT_OPEN,
+        vtAtom('a-o'),
+        vtAtom('a-h1'),
+        { clickRole: ['button', 'Athuga'] },
+        // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — rétt í fyrstu tilraun, tengið teiknað',
+      steps: [
+        ...VT_OPEN,
+        vtAtom('a-h1'),
+        vtAtom('b-o'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    // Metan og vatn, the third: no hydrogen bond forms, and saying so is the right answer.
+    {
+      name: 'Hvar verkar vetnistengið? — metan og vatn, ekkert vetnistengi',
+      steps: [...vtPast(2)],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [VT_NONE],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-pair-view]' }, { role: 'button', name: 'Athuga' }]],
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    // Ammóníak og ammóníak, the fourth: the widest drawing, three rows of atoms.
+    {
+      name: 'Hvar verkar vetnistengið? — ammóníak og ammóníak',
+      steps: [...vtPast(3)],
+      loop: vtWrongTwice('a-h1', 'a-n'),
+    },
+    // Dímetýleter og vatn, the seventh: the molecules stand one over the other, and the
+    // reason is the longest, since the bond can only lie one way.
+    {
+      name: 'Hvar verkar vetnistengið? — dímetýleter og vatn',
+      steps: [...vtPast(6)],
+      loop: vtWrongTwice('a-c1', 'a-o'),
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — ammóníak og vatn, síðasta parið',
+      steps: [...vtPast(7)],
+      loop: vtWrongTwice('a-h1', 'a-n', true),
+    },
+    {
+      name: 'Hvar verkar vetnistengið? — niðurstaða',
+      steps: [...vtPast(8), { wait: 300 }],
+    },
+    {
+      name: 'Valmynd eftir æfinguna (N af 8 rétt)',
+      steps: [...vtPast(8), { clickRole: ['button', 'Til baka í valmynd'] }, { wait: 300 }],
     },
   ],
   '2-ar/organic-nomenclature': [
@@ -8589,15 +8864,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     // Nærmynd, the particle view (2026-11-15): its first scene, the electrons moving, the
-    // meðjón struck through, and the slider.
+    // meðjón struck through, and the slider. Since 2026-12-23 it opens on one prediction,
+    // the colour of the solution once the reaction has run out, asked every time and never
+    // counted; the scenes follow its Áfram.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 300 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 300 }],
     },
     {
       name: 'Nærmynd — rafeindir flytjast',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         // Áfram ignores a press within 400 ms of a step opening.
         { wait: 500 },
         { clickRole: ['button', 'Áfram'] },
@@ -8607,7 +8885,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — meðjónin',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '3. Meðjónin'] },
         { wait: 600 },
@@ -8616,7 +8894,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 300 },
         { clickRole: ['button', '5. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -9572,14 +9850,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Nærmynd, the particle view (2026-11-14): its first scene, the scene with the NaOH
     // dissolving above the flask, the equivalence point and the slider.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — NaOH leysist upp',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', 'Áfram'] },
         { wait: 600 },
@@ -9588,7 +9867,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — jafngildispunktur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '6. Jafngildispunktur'] },
         { wait: 600 },
@@ -9597,7 +9876,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '8. Kannaðu sjálf/ur'] },
         { wait: 600 },
@@ -9839,10 +10118,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — lögmál Boyles',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { fill: ['#gas-naermynd-control', '12'] },
         { wait: 400 },
       ],
@@ -9850,7 +10130,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — lögmál Charles og alkul',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { clickRole: ['button', '2. Lögmál Charles'] },
         { fill: ['#gas-naermynd-control', '600'] },
         { wait: 400 },
@@ -9859,7 +10139,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — lögmál Avogadros',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { clickRole: ['button', '4. Lögmál Avogadros'] },
         { fill: ['#gas-naermynd-control', '2'] },
         { wait: 400 },
@@ -9868,7 +10148,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — síðasta skref',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Áfram'] },
@@ -10393,14 +10673,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — upphaf',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — jafnvægi',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { fill: ['input[type="range"]', '10'] },
         { wait: 600 },
@@ -11211,14 +11492,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     // Nærmynd: the three dilutions, strong against weak, and the explore scene.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — þynning',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — sterk og veik',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '3. Sterk sýra og veik'] },
         { wait: 600 },
@@ -11228,7 +11510,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', 'Áfram'] },
         { wait: 450 },
@@ -11795,14 +12077,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Nærmynd, a buffer beside water (2026-11-15): the two glasses, the buffer run out,
     // and the slider with NaOH chosen.
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — tvö glös',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — stuðpúðinn þrýtur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '4. Stuðpúðinn þrýtur'] },
         { wait: 600 },
@@ -11812,7 +12095,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — kannaðu sjálf/ur',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         ...Array.from({ length: 5 }, (): ScreenStep[] => [
           { clickRole: ['button', 'Áfram'] },
@@ -12258,14 +12541,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    ...naermyndPrediction(NAERMYND_BY_NAME, HESS_KANNA_PREDICTION),
     {
       name: 'Nærmynd — mettuð lausn',
-      steps: [{ clickRole: ['button', 'Nærmynd'] }, { wait: 600 }],
+      steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
       name: 'Nærmynd — blöndun',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '3. Tvær lausnir blandaðar'] },
         { wait: 600 },
@@ -12274,7 +12558,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — Mohr-títrun, rautt',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', '4. Mohr-títrun'] },
         { fill: ['#mohr-ag', '-4.5'] },
@@ -12285,7 +12569,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // By "Áfram", as a student goes: the last scene ends "Til baka í valmynd".
       name: 'Nærmynd — síðasta sena með Áfram',
       steps: [
-        { clickRole: ['button', 'Nærmynd'] },
+        ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
         { clickRole: ['button', 'Áfram'] },
         WAIT_GUARD,

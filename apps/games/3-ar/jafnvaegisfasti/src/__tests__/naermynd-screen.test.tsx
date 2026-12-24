@@ -1,12 +1,136 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NaermyndScreen, showQ } from '../components/NaermyndScreen';
-import { T_MAX } from '../engine/naermynd';
+import { PREDICTION } from '../data/naermynd-prediction';
+import { K, SPECIES, T_MAX, countsAt, qAt } from '../engine/naermynd';
+import { clockPastNextGuard } from './next-guard-clock';
+
+clockPastNextGuard();
+afterEach(cleanup);
+
+function predict(container: HTMLElement, option: string = PREDICTION.outcome) {
+  const ui = within(container);
+  const label = PREDICTION.options.find((o) => o.id === option)!.label;
+  fireEvent.click(ui.getByRole('radio', { name: label }));
+  fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
+}
+
+/** Nærmynd at its two flasks: the opening prediction made and left with `Áfram`. */
+function flasks(onBack: () => void = () => {}) {
+  const view = render(<NaermyndScreen onBack={onBack} />);
+  predict(view.container);
+  fireEvent.click(within(view.container).getByRole('button', { name: 'Áfram' }));
+  return view;
+}
+
+/**
+ * Nærmynd opens on one prediction: what a flask started from the products alone holds at
+ * equilibrium. Its slips are that a reaction only runs from left to right, so nothing
+ * happens, and that it runs all the way back. It is the shared predict-then-see step, asked
+ * on every opening and never counted or kept (docs/game-ux-standard.md,
+ * docs/particle-view-template.md).
+ */
+describe('NaermyndScreen: the opening prediction', () => {
+  const text = (container: HTMLElement) => container.textContent ?? '';
+  const pictures = (container: HTMLElement) =>
+    [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
+  const listed = (c: Record<string, number>) => SPECIES.map((s) => `${c[s]} ${s}`).join(', ');
+
+  it('asks before the flasks, with no picture drawn yet', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    const ui = within(container);
+    expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
+    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(PREDICTION.question);
+    expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
+      PREDICTION.options.map((o) => o.label)
+    );
+    expect(pictures(container)).toEqual([]);
+    expect(text(container)).not.toContain(PREDICTION.explanation);
+    expect(ui.queryByRole('heading', { name: 'Tvær leiðir að sama jafnvægi' })).toBeNull();
+    expect(ui.queryByRole('slider')).toBeNull();
+    expect(
+      (ui.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+  });
+
+  it('offers the outcome among three options, once each', () => {
+    const ids = PREDICTION.options.map((o) => o.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).toContain(PREDICTION.outcome);
+  });
+
+  it('says whether the prediction held, and shows the picture and the reason either way', () => {
+    for (const option of PREDICTION.options) {
+      const { container, unmount } = render(<NaermyndScreen onBack={() => {}} />);
+      predict(container, option.id);
+      const shown = text(container);
+      expect(shown, option.id).toContain(
+        option.id === PREDICTION.outcome ? 'Spáin stóðst' : 'Spáin stóðst ekki'
+      );
+      if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
+      expect(shown, option.id).toContain(PREDICTION.explanation);
+      expect(pictures(container), option.id).toHaveLength(2);
+      expect(shown, option.id).not.toMatch(/\d\.\d/);
+      for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
+      unmount();
+    }
+  });
+
+  it('draws both flasks at equilibrium, with the counts the engine gives', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    predict(container);
+    // The setup's flask: the products alone, as much of each.
+    const start = countsAt(PREDICTION.flask, 0);
+    expect(PREDICTION.flask).toBe('myndefni');
+    expect(start.CO).toBe(0);
+    expect(start['H₂O']).toBe(0);
+    expect(start['CO₂']).toBeGreaterThan(0);
+    expect(start['CO₂']).toBe(start['H₂']);
+    // The outcome is what the engine gives: all four are there, in the mixture the flask
+    // started from the reactants also ends in, and Q has reached K.
+    const end = countsAt(PREDICTION.flask, PREDICTION.time);
+    for (const s of SPECIES) expect(end[s], s).toBeGreaterThan(0);
+    expect(PREDICTION.outcome).toBe('oll');
+    expect(end).toEqual(countsAt('hvarfefni', PREDICTION.time));
+    expect(Math.abs(qAt(PREDICTION.flask, PREDICTION.time) - K) / K).toBeLessThan(0.005);
+    expect(pictures(container)).toEqual([
+      `Byrjað á hvarfefnum: ${listed(end)}.`,
+      `Byrjað á myndefnum: ${listed(end)}.`,
+    ]);
+    // The explanation counts by species, so the picture says which colour is which.
+    const legend = [...container.querySelectorAll('figure li')].map((li) => li.textContent);
+    expect(legend).toEqual([...SPECIES]);
+    expect(PREDICTION.explanation).toContain(
+      `${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂`
+    );
+    expect(PREDICTION.explanation).toContain(`Q = K = ${showQ(K)}`);
+  });
+
+  it('leads to the two flasks, keeps nothing, and asks again at the next opening', () => {
+    localStorage.clear();
+    const onBack = vi.fn();
+    const first = flasks(onBack);
+    const ui = within(first.container);
+    expect(ui.getByRole('heading', { name: 'Tvær leiðir að sama jafnvægi' })).toBeTruthy();
+    expect(ui.getByText('Q = 0')).toBeTruthy();
+    expect(text(first.container)).not.toContain(PREDICTION.question);
+    expect(onBack).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    first.unmount();
+
+    const second = render(<NaermyndScreen onBack={onBack} />);
+    expect(text(second.container)).toContain(PREDICTION.question);
+    expect(within(second.container).queryByRole('radio', { checked: true })).toBeNull();
+    second.unmount();
+  });
+});
 
 describe('NaermyndScreen', () => {
   it('opens at time zero with Q = 0 in one flask and ∞ in the other', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
+    flasks();
     expect(screen.getByRole('heading', { level: 1, name: 'Nærmynd' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Tvær leiðir að sama jafnvægi' })).toBeTruthy();
     expect(screen.getByText('Q = 0')).toBeTruthy();
@@ -17,7 +141,7 @@ describe('NaermyndScreen', () => {
   });
 
   it('reads the ICE table off the particles once the slider reaches equilibrium', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
+    flasks();
     fireEvent.change(screen.getByRole('slider', { name: 'Tími' }), {
       target: { value: String(T_MAX) },
     });
@@ -31,7 +155,7 @@ describe('NaermyndScreen', () => {
 
   it('names its play button Spila or Stöðva, and Spila again at the end', () => {
     // The run starts over from "Spila" at its end; the button had a third name there.
-    render(<NaermyndScreen onBack={() => {}} />);
+    flasks();
     expect(screen.getByRole('button', { name: 'Spila' })).toBeTruthy();
     fireEvent.change(screen.getByRole('slider', { name: 'Tími' }), {
       target: { value: String(T_MAX) },

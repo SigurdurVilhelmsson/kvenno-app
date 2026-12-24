@@ -103,8 +103,11 @@ the button once all of it has been tried. Its own controls are grey, and nothing
 4. `Áfram`.
 
 A prediction is never counted and never red. It can be changed until `Sjá hvað gerist` is pressed.
-Where the outcome has a before and an after, both stay on screen, each named. Once the outcome
-shows, a phone keeps only the option that was picked.
+Where the outcome has a before and an after, both stay on screen, each named. Where the outcome is
+the set-up's own picture with the answer drawn in (a graph that gains its last point), `setup` is
+given as a function of whether the outcome shows, so one picture stands where two would, and the
+picture that poses the question never holds the answer. Once the outcome shows, a phone keeps only
+the option that was picked.
 
 On a laptop (`useIsWide`) what happens is shown on the left and the question on the right, as a lab
 bench shows its apparatus beside its controls, so `Áfram` comes where `Sjá hvað gerist` was. The
@@ -291,7 +294,12 @@ scene. The numbered scene chips stay under the heading, in neutral grey. The row
 a grey `Fyrra skref` and the orange `Áfram`; on the last scene the orange button is `Til baka í
 valmynd`. Nothing in a Nærmynd is graded. A Nærmynd that is one view driven by a slider, with no
 scenes, has the bar without a position, and its play button is grey: `Spila`, and `Stöðva` while it
-runs (Jafnvægisfastinn).
+runs (Jafnvægisfastinn). A Nærmynd opens on one prediction (`PredictionStep`) about what its view
+will show, with the misconception it targets among the options: it is asked on every opening,
+stored nowhere, and its `Áfram` leads to the first scene. All eleven games with a Nærmynd have one
+since 2026-12-23. The picture of what happened is the view's own drawing at the state asked about,
+at most about 190 px tall, so the sentence under it stays on a phone on its side. Where a game's
+App leaves focus to the screen it opens, the prediction's screen focuses the bar's title itself.
 
 ### 3. Result
 
@@ -399,7 +407,7 @@ to the count.
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmabekkurinn (class lab). |
 | `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
-| `2-ar/intermolecular-forces` | Aligned: menu, Nærmynd, Leysni, three levels, two practices.               |
+| `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd.        |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Æfingahamur and Keppnishamur, each a run of ten.            |

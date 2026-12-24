@@ -507,7 +507,12 @@ where the student marks and numbers the longest chain; in `2-ar/lewis-structures
 predictions on measured bonds, and the practice Besta formúlan, where the student picks the
 preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond
 angles and on which molecule turns in a field, and the practice Skautuð eða óskautuð?, where the
-student adds a molecule's tengisvægi in its shape; Kanna in `1-ar/molmassi`, four predictions on
+student adds a molecule's tengisvægi in its shape; in `2-ar/intermolecular-forces` Kanna, five
+predictions on boiling points that lead to the hydrogen bond, the practice Hvar verkar
+vetnistengið?, where the student marks the two atoms a hydrogen bond acts between, and one
+prediction before Nærmynd's scenes, as every game's Nærmynd has since 2026-12-23 (the other ten
+are those of `2-ar/kinetics`, `2-ar/redox-reactions`, `1-ar/utfellingarhvorf`, `1-ar/lausnir` and
+the six year-3 games that have one); Kanna in `1-ar/molmassi`, four predictions on
 counting by weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab
 action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
 energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule;

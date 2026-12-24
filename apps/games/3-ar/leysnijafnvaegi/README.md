@@ -248,6 +248,14 @@ particle-view template (`docs/particle-view-template.md`). Four scenes, all on s
 every scene says so; the counts show which way things go, and the numbers beside them are exact.
 The spectators Na⁺ and NO₃⁻ are drawn pale and named `meðjón`.
 
+**It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
+Nærmynd). By the solubility rules AgCl is „óleysanlegt“; 50 mL of 1,0 × 10⁻⁵ M AgNO₃ is poured
+into as much NaCl of the same strength: does AgCl come down? The options are nearly all of it, a
+small part of it, and none. The outcome is none, since Q = 2,5 × 10⁻¹¹ is below Ksp = 1,8 × 10⁻¹⁰,
+and it draws scene 3's glass after mixing, with no solid. It is the shared `PredictionStep`, asked
+on every opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx` takes
+its concentration from the scene's own list and Q from the engine (`docs/REVIEW-QUEUE.md` C55).
+
 ## Fixed 2026-11-14: verdicts that flipped in the Icelandic book
 
 From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`). Beita shows Brown's Ksp

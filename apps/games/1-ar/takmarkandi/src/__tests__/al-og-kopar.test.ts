@@ -141,7 +141,8 @@ describe('molar masses', () => {
  * The six groups' tables, worked out apart from the game, line by line from the
  * printed values with half-way values rounded up: 2,00 g of CuCl₂·2H₂O at
  * 170,48 g/mól is 0,0117 mól, and so on down each column. Group 4's 0,0278 is
- * 0,0185 × 3/2 = 0,02775, which a float holds a hair under.
+ * 0,0185 × 3/2 = 0,02775, which a float holds a hair under. Group 3's 0,0008
+ * is 0,0147 − 0,0139, a difference of two close numbers that keeps one figure.
  *
  * `water` is the crystal water of the salt that reacted (36,03 g for each
  * mole): it was on the balance at the start and stands in no column at the end.
@@ -177,13 +178,13 @@ const TABLE: Record<
     total: { start: '2,50', end: '2,07', water: '0,42' },
   },
   3: {
-    start: ['0,00927', '0,0117'],
-    quotient: ['0,00464', '0,00390'],
-    limiting: 'salt',
-    change: ['0,00780', '0,0117', '0,00780', '0,0117'],
-    left: '0,00147',
-    endMass: { alcl3: '1,04', cu: '0,74', left: '0,04' },
-    total: { start: '2,25', end: '1,82', water: '0,42' },
+    start: ['0,00927', '0,0147'],
+    quotient: ['0,00464', '0,00490'],
+    limiting: 'al',
+    change: ['0,00927', '0,0139', '0,00927', '0,0139'],
+    left: '0,0008',
+    endMass: { alcl3: '1,24', cu: '0,88', left: '0,14' },
+    total: { start: '2,75', end: '2,26', water: '0,50' },
   },
   4: {
     start: ['0,0185', '0,0352'],
@@ -215,18 +216,19 @@ const TABLE: Record<
 };
 
 describe('the six groups', () => {
-  it('carries the masses of the worksheet', () => {
+  it('carries the masses of the worksheet, with 2,50 g of salt for hópur 3', () => {
+    // Siggi, 2026-12-24: hópur 3 weighs 2,50 g of the salt, where the printed sheet says 2,00 g.
     expect(GROUPS.map((g) => `${g.id}: ${g.al} / ${g.salt}`)).toEqual([
       '1: 1,00 / 2,00',
       '2: 0,50 / 2,00',
-      '3: 0,25 / 2,00',
+      '3: 0,25 / 2,50',
       '4: 0,50 / 6,00',
       '5: 1,00 / 5,00',
       '6: 0,25 / 6,00',
     ]);
-    expect(groupLabel(group(3))).toBe('Hópur 3: 0,25 g ál og 2,00 g kopar(II)klóríð díhýdrat');
+    expect(groupLabel(group(3))).toBe('Hópur 3: 0,25 g ál og 2,50 g kopar(II)klóríð díhýdrat');
     expect(GROUP_HEADINGS).toEqual(['Hópur', 'Massi áls', 'Massi CuCl₂·2H₂O']);
-    expect(groupCells(group(3))).toEqual(['Hópur 3', '0,25 g', '2,00 g']);
+    expect(groupCells(group(3))).toEqual(['Hópur 3', '0,25 g', '2,50 g']);
   });
 
   it.each(IDS)('prints the table of hópur %i line by line', (id) => {
@@ -281,12 +283,23 @@ describe('the six groups', () => {
     expect(Math.abs(c.endMass[c.excess].value - exact.excessLeftGrams)).toBeLessThan(0.01);
   });
 
-  it('has both kinds of group, and one where fewer moles do not limit', () => {
-    // With the dihydrate on the balance the salt limits in four groups, hópur 3 among them.
-    expect(IDS.filter((id) => chain(id).limiting === 'al')).toEqual([4, 6]);
-    const three = chain(3);
-    expect(three.start.al.value).toBeLessThan(three.start.salt.value);
-    expect(three.limiting).toBe('salt');
+  it('has three groups of each kind', () => {
+    // What the 2,50 g of hópur 3 are for: with the dihydrate on the balance and
+    // 2,00 g there, the salt ran out first in four groups.
+    expect(IDS.filter((id) => chain(id).limiting === 'al')).toEqual([3, 4, 6]);
+    expect(IDS.filter((id) => chain(id).limiting === 'salt')).toEqual([1, 2, 5]);
+    expect(chainFor({ id: 3, al: '0,25', salt: '2,00' }).limiting).toBe('salt');
+  });
+
+  it('is nearest the ratio of the equation in hópur 3, where a twentieth of the salt is left', () => {
+    const shares = IDS.map((id) => {
+      const c = chain(id);
+      return c.end[c.excess].value / c.start[c.excess].value;
+    });
+    expect(Math.min(...shares)).toBe(shares[2]);
+    expect(shares[2]).toBeGreaterThan(0.05);
+    expect(shares[2]).toBeLessThan(0.06);
+    expect(shares.filter((share) => share < 0.2)).toHaveLength(1);
   });
 });
 
@@ -587,21 +600,78 @@ describe.each(IDS)('grading hópur %i', (id) => {
   });
 });
 
-describe('hópur 3, where little of the ál is left', () => {
-  it('takes the careful answer, and asks again where it is written with two figures', () => {
-    const c = chain(3);
+describe('hópur 3, where little of the salt is left', () => {
+  const c = chain(3);
+  const RIGHT = { right: true, hint: '' };
+
+  it('takes the moles left as the table has them and as a careful student has them', () => {
     const left = item(c, 'left');
-    expect(c.end.al.text).toBe('0,00147');
-    // With every digit carried 0,00144 mól are left, which is right. Written
-    // 0,0014 it is 5 % from the table's value and still what a right answer
-    // rounds to, so it is asked for again and not marked wrong.
-    expect(judge(c, left, { al: '0,00144' })).toEqual({ right: true, hint: '' });
-    expect(judge(c, left, { al: '0,0015' })).toEqual({ right: true, hint: '' });
-    expect(judge(c, left, { al: '0,0014' })).toMatchObject({ right: false, ask: true });
-    // A number no right answer rounds to is marked wrong as before.
-    const far = judge(c, left, { al: '0,003' });
-    expect(far.right).toBe(false);
-    expect(far.ask).toBeUndefined();
+    expect(c.end.salt.text).toBe('0,0008');
+    // 0,0147 − 0,0139 is 0,0008 mól. With every digit carried it is 0,000767,
+    // which is 4 % from that and still the same number to the table's four decimals.
+    for (const typed of ['0,0008', '0,00077', '0,000767', '0,00080']) {
+      expect(judge(c, left, { salt: typed }), typed).toEqual(RIGHT);
+    }
+    // To three decimals it is what a right answer rounds to: asked for again, no try spent.
+    expect(judge(c, left, { salt: '0,001' })).toMatchObject({ right: false, ask: true });
+    // The numbers a right answer does not round to are marked wrong.
+    for (const typed of ['0,0007', '0,0009', '0,003']) {
+      const far = judge(c, left, { salt: typed });
+      expect(far.right, typed).toBe(false);
+      expect(far.ask, typed).toBeUndefined();
+    }
+  });
+
+  it('takes the mass of what is left from either of them', () => {
+    const masses = item(c, 'endMasses');
+    const typed = (salt: string) => ({ alcl3: c.endMass.alcl3.text, cu: c.endMass.cu.text, salt });
+    expect(c.endMass.salt.text).toBe('0,14');
+    // 0,0008 mól × 170,48 g/mól is 0,14 g; the careful 0,000767 mól is 0,13 g,
+    // which is 4 % under and outside the tolerance. Both are the mass of an
+    // amount the line above takes as right.
+    expect(Math.abs(0.13 - c.endMassRaw.salt) / c.endMassRaw.salt).toBeGreaterThan(TOLERANCE);
+    for (const salt of ['0,14', '0,13', '0,136', '0,1307']) {
+      expect(judge(c, masses, typed(salt)), salt).toEqual(RIGHT);
+    }
+    // One step further out is the mass of another amount, and is refused.
+    for (const salt of ['0,12', '0,15']) {
+      const verdict = judge(c, masses, typed(salt));
+      expect(verdict.right, salt).toBe(false);
+      expect(verdict.ask, salt).toBeUndefined();
+    }
+    // So is what is left weighed without its crystal water, which gets its own hint.
+    const dryMolar = atomicMass('Cu').value + 2 * atomicMass('Cl').value;
+    const dry = formatDecimal(c.end.salt.value * dryMolar, 2);
+    expect(dry).toBe('0,11');
+    expect(judge(c, masses, typed(dry)).hint).toContain('eins og það var vigtað');
+  });
+
+  it('widens nothing in a group where plenty is left', () => {
+    // Hópur 6 has 0,0213 mól of salt left, 3,63 g. Half a unit of the fourth
+    // decimal is a quarter of a per cent there, inside the tolerance already.
+    const six = chain(6);
+    const masses = item(six, 'endMasses');
+    const typed = (salt: string) => ({
+      alcl3: six.endMass.alcl3.text,
+      cu: six.endMass.cu.text,
+      salt,
+    });
+    expect(judge(six, masses, typed('3,63'))).toEqual(RIGHT);
+    expect(judge(six, masses, typed('3,90')).right).toBe(false);
+    expect(judge(six, masses, typed('3,40')).right).toBe(false);
+  });
+
+  it('says in the prediction that the colour is faint there, and nowhere else', () => {
+    const faint =
+      /Af því eru þó aðeins um 5 % eftir í lausninni\. Hún er því enn blágræn en mjög ljós/;
+    expect(predictionFor(c).outcome).toBe('blagraen-ekkert-al');
+    expect(predictionFor(c).explanation).toMatch(faint);
+    for (const id of IDS.filter((other) => other !== 3)) {
+      expect(predictionFor(chain(id)).explanation, `hópur ${id}`).not.toMatch(/mjög ljós/);
+    }
+    for (const id of [4, 6] as GroupId[]) {
+      expect(predictionFor(chain(id)).explanation).toContain('ljósari en í byrjun');
+    }
   });
 });
 
@@ -624,7 +694,8 @@ describe('the worked answers of hópur 1 and hópur 4', () => {
 describe('the tolerances', () => {
   it('sit between what rounding moves an answer and the nearest wrong method', () => {
     // The yield worked from the reactant in excess is the nearest wrong
-    // answer of any group: hópur 3, where the two reactants come closest.
+    // answer of any group: hópur 3, where the two reactants are nearly in the
+    // ratio of the equation and that yield is 5,7 % over the right one.
     let nearest = Infinity;
     let widest = 0;
     for (const id of IDS) {
@@ -634,6 +705,10 @@ describe('the tolerances', () => {
       nearest = Math.min(nearest, Math.abs(wrong - c.changeRaw.alcl3) / c.changeRaw.alcl3);
       for (const s of SPECIES) {
         if (c.endMassRaw[s] === 0) continue;
+        // What is left of the salt in hópur 3 is a difference of two close
+        // numbers, 4 % from the careful value. No tolerance should reach that
+        // far: the table's own decimals hold it, as the tests of hópur 3 show.
+        if (id === 3 && s === c.excess) continue;
         widest = Math.max(
           widest,
           Math.abs(exact.endMass[s] - c.endMassRaw[s]) / c.endMassRaw[s],
@@ -641,8 +716,11 @@ describe('the tolerances', () => {
         );
       }
     }
-    expect(widest).toBeLessThan(TOLERANCE);
-    expect(nearest).toBeGreaterThan(2 * TOLERANCE);
+    expect(widest).toBeLessThan(0.01);
+    expect(nearest).toBeGreaterThan(0.057);
+    expect(nearest).toBeGreaterThan(TOLERANCE);
+    // A wrong yield carried as loosely as a right answer is still outside the right one's band.
+    expect((1 + nearest) * (1 - widest)).toBeGreaterThan(1 + TOLERANCE);
     // The two molar masses asked for are told apart, and a sum to one decimal passes.
     const apart = Math.abs(molarMass('salt').value - molarMass('alcl3').value);
     expect(apart / molarMass('salt').value).toBeGreaterThan(2 * MOLAR_TOLERANCE);
@@ -695,13 +773,20 @@ describe('the items', () => {
   });
 
   it('tells the student who picks the reactant with fewer moles what misled them', () => {
-    const three = chain(3);
-    const al = item(three, 'limiting').options!.find((o) => o.text.startsWith('Ál'))!;
+    // No group of the table has fewer moles of the reactant in excess since
+    // hópur 3 weighs 2,50 g of salt. The line of the printed sheet still has.
+    const printed = chainFor({ id: 3, al: '0,25', salt: '2,00' });
+    const al = item(printed, 'limiting').options!.find((o) => o.text.startsWith('Ál'))!;
     expect(al.correct).toBe(false);
     expect(al.explanation).toMatch(/^Færri mól eru af Al/);
     const one = chain(1);
     const picked = item(one, 'limiting').options!.find((o) => o.text.startsWith('Ál'))!;
     expect(picked.explanation).toMatch(/^Minni massi er af Al/);
+    // In hópur 3 the salt has more moles and more grams, so neither comparison misleads.
+    const three = chain(3);
+    const salt = item(three, 'limiting').options!.find((o) => o.text.startsWith('Kopar'))!;
+    expect(salt.correct).toBe(false);
+    expect(salt.explanation).toMatch(/^Efnin hvarfast ekki í hlutföllunum 1 : 1/);
   });
 
   it('gives a first wrong pick its own reason, and the answer only after the second', () => {

@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Naermynd } from '../components/Naermynd';
-import { STEPS } from '../data/naermynd-steps';
-import { countsAfter, pHAfter } from '../engine/naermynd';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
+import { ACID_PARTICLES, BASE_PARTICLES, countsAfter, pHAfter } from '../engine/naermynd';
 
 /**
  * Nærmynd walked through as a student would, with reduced motion so every
- * scene lands at once: both glasses show the pH and particles of the scene's
- * volume, and nothing on screen writes a decimal point.
+ * scene lands at once: it opens on one prediction, then both glasses show the
+ * pH and particles of the scene's volume, and nothing on screen writes a
+ * decimal point.
  */
 
 beforeAll(() => {
@@ -41,9 +42,142 @@ function expectNoDecimalPoint(where: string) {
   }
 }
 
+/** The opening prediction answered: an option picked and `Sjá hvað gerist` pressed. */
+function predict(container: HTMLElement, option: string = PREDICTION.outcome) {
+  const ui = within(container);
+  const label = PREDICTION.options.find((o) => o.id === option)!.label;
+  fireEvent.click(ui.getByRole('radio', { name: label }));
+  fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
+}
+
+/** `Áfram` ignores a press within 400 ms of appearing, so the test's clock moves past it. */
+function leavePrediction(container: HTMLElement) {
+  act(() => vi.advanceTimersByTime(500));
+  fireEvent.click(within(container).getByRole('button', { name: 'Áfram' }));
+}
+
+/** Nærmynd at its scenes: the opening prediction made and left with `Áfram`. */
+function scenes(onBack: () => void = () => {}) {
+  const view = render(<Naermynd onBack={onBack} />);
+  predict(view.container);
+  leavePrediction(view.container);
+  return view;
+}
+
+/**
+ * Nærmynd opens on one prediction: where the H⁺ of the saltsýra went when the buffer's pH
+ * hardly moved. Its slips are that the ions stay free and that the buffer's acid takes them.
+ * It is the shared predict-then-see step, asked on every opening and never counted or kept
+ * (docs/game-ux-standard.md, docs/particle-view-template.md).
+ */
+describe('Nærmynd: the opening prediction', () => {
+  const text = (container: HTMLElement) => container.textContent ?? '';
+  const pictures = (container: HTMLElement) =>
+    [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
+
+  it('asks before any scene, with no picture drawn yet', () => {
+    const { container } = render(<Naermynd onBack={() => {}} />);
+    const ui = within(container);
+    expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
+    // The App leaves focus to the screen it opens, so the bar's title takes it.
+    expect(document.activeElement).toBe(container.querySelector('h1'));
+    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(PREDICTION.question);
+    expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
+      PREDICTION.options.map((o) => o.label)
+    );
+    expect(pictures(container)).toEqual([]);
+    expect(text(container)).not.toContain(PREDICTION.explanation);
+    expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(
+      (ui.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+  });
+
+  it('offers the outcome among three options, once each', () => {
+    const ids = PREDICTION.options.map((o) => o.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).toContain(PREDICTION.outcome);
+  });
+
+  it('says whether the prediction held, and shows the picture and the reason either way', () => {
+    for (const option of PREDICTION.options) {
+      const { container, unmount } = render(<Naermynd onBack={() => {}} />);
+      predict(container, option.id);
+      const shown = text(container);
+      expect(shown, option.id).toContain(
+        option.id === PREDICTION.outcome ? 'Spáin stóðst' : 'Spáin stóðst ekki'
+      );
+      if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
+      expect(shown, option.id).toContain(PREDICTION.explanation);
+      expect(pictures(container), option.id).toHaveLength(2);
+      expect(shown, option.id).not.toMatch(/\d\.\d/);
+      for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
+      unmount();
+    }
+  });
+
+  it('draws the buffer before and after the acid, with the counts and pH from the engine', () => {
+    const { container } = render(<Naermynd onBack={() => {}} />);
+    predict(container);
+    const [before, after] = PREDICTION.volumes;
+    expect(before).toBe(0);
+    const fresh = countsAfter('buffer', 'HCl', before);
+    const spent = countsAfter('buffer', 'HCl', after);
+    // The setup's "as much of each" is the buffer the scenes use.
+    expect(fresh.HA).toBe(ACID_PARTICLES);
+    expect(fresh.A).toBe(BASE_PARTICLES);
+    expect(fresh.HA).toBe(fresh.A);
+    // The outcome is what the engine gives: every H⁺ added has turned one asetatjón into
+    // ediksýra, none is free, and asetat is left over, so the buffer has not run out.
+    const added = spent.Cl ?? 0;
+    expect(added).toBeGreaterThan(0);
+    expect(spent.HA).toBe(fresh.HA + added);
+    expect(spent.A).toBe(fresh.A - added);
+    expect(spent.A).toBeGreaterThan(0);
+    expect(spent.H3O).toBe(0);
+    expect(PREDICTION.outcome).toBe('asetat');
+    const labels = pictures(container);
+    expect(labels[0]).toContain(`${fresh.HA} CH₃COOH, ${fresh.A} CH₃COO⁻`);
+    expect(labels[1]).toContain(`${spent.HA} CH₃COOH, ${spent.A} CH₃COO⁻`);
+    for (const label of labels) expect(label).not.toContain('H⁺');
+    PREDICTION.volumes.forEach((v, i) => {
+      const pH = comma(pHAfter('buffer', 'HCl', v));
+      expect(labels[i]).toContain(`pH ${pH}.`);
+      expect(text(container)).toContain(`pH = ${pH}`);
+      expect(PREDICTION.setup).toContain(pH);
+      expect(PREDICTION.explanation).toContain(comma(pHAfter('water', 'HCl', v)));
+    });
+    expect(PREDICTION.explanation).toContain(
+      `${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${spent.HA} og ${spent.A}`
+    );
+  });
+
+  it('leads to the first scene, keeps nothing, and asks again at the next opening', () => {
+    localStorage.clear();
+    const onBack = vi.fn();
+    const first = render(<Naermynd onBack={onBack} />);
+    predict(first.container, PREDICTION.options.find((o) => o.id !== PREDICTION.outcome)!.id);
+    leavePrediction(first.container);
+    expect(within(first.container).getByRole('heading', { level: 3 }).textContent).toBe(
+      `1. ${STEPS[0].title}`
+    );
+    expect(text(first.container)).not.toContain(PREDICTION.question);
+    expect(onBack).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    first.unmount();
+
+    const second = render(<Naermynd onBack={onBack} />);
+    expect(text(second.container)).toContain(PREDICTION.question);
+    expect(within(second.container).queryByRole('radio', { checked: true })).toBeNull();
+    second.unmount();
+  });
+});
+
 describe('Nærmynd: stuðpúði og vatn', () => {
   it('walks every scene with both glasses at its volume', async () => {
-    render(<Naermynd onBack={() => {}} />);
+    scenes();
     await settle();
     STEPS.forEach((step, i) => {
       expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(`${i + 1}. ${step.title}`);
@@ -67,7 +201,7 @@ describe('Nærmynd: stuðpúði og vatn', () => {
 
   it('has one way on from every scene, and the way back to the menu from the last', async () => {
     const onBack = vi.fn();
-    render(<Naermynd onBack={onBack} />);
+    scenes(onBack);
     await settle();
     STEPS.forEach(() => {
       expect(screen.queryByRole('button', { name: 'Til baka í valmynd' })).toBeNull();
@@ -82,7 +216,7 @@ describe('Nærmynd: stuðpúði og vatn', () => {
   });
 
   it('lets the student choose the reagent and drag the slider', async () => {
-    render(<Naermynd onBack={() => {}} />);
+    scenes();
     await settle();
     fireEvent.click(screen.getByRole('button', { name: `${STEPS.length + 1}. Kannaðu sjálf/ur` }));
     await settle();

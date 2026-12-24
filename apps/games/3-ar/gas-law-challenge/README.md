@@ -199,6 +199,14 @@ kPa, torr and mm Hg beside atm.
   second and the push of each hit, the kinetic model's factors, and `naermynd.test.ts` holds their
   product equal to the gauge. Nothing is graded. The question simulator (`GasLawSimulator.tsx`) is
   unchanged; whether Nærmynd should replace it is left open. The Icelandic was drafted by Claude.
+- **Nærmynd opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
+  Nærmynd): 1,00 mól under a free stimpill at 1,00 atm is heated from 27 °C to 54 °C, so the number
+  on the thermometer doubles; what does the volume do? The options are that it doubles, that it
+  grows by 9 %, and that it does not change. The outcome draws the Charles cylinder before and
+  after, 24,6 L and 26,8 L, with the empty top of the drawing left off. It is the shared
+  `PredictionStep`, asked on every opening, never stored and never counted. `PREDICTION` in
+  `data/naermynd-steps.tsx`; every number is `stateAt`'s. This game's App leaves focus to the
+  screen it opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
 - **Gasblöndur og efnahvörf, the Phase 4 gap (Siggi's pick, 2026-11-15).** The game stopped at one
   gas. A menu card now opens `components/BlondurScreen.tsx`: Lögmál Daltons, mólbrot, gas safnað
   yfir vatni and volumes in reactions, then a mixture to explore (three sliders, a stacked bar of

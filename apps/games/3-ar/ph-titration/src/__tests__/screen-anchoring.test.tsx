@@ -2,6 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { Level1 } from '../components/Level1';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 import {
   WRONG,
   answer,
@@ -30,11 +35,6 @@ import {
   type3,
   wrongIndicator,
 } from './play';
-import App from '../App';
-import { Level1 } from '../components/Level1';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 /**
  * Where focus goes as the screens change (design P3): never to `<body>`, and
@@ -258,8 +258,8 @@ describe('Returning to the menu', () => {
   it('opens Nærmynd and comes back from it', () => {
     render(<App />);
     openCard(/Nærmynd/);
-    // Its own heading under the bar, which says what the scenes show.
-    expect(focused().tagName).toBe('H2');
+    // The bar's title: the screen opens on its one prediction, which has no heading of its own.
+    expect(focused().tagName).toBe('H1');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nærmynd');
     press('← Til baka');
     expect(focused().getAttribute('data-level-card')).toBe('level1');

@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { formatDecimal } from '@shared/utils';
 
 import {
+  C_REAGENT,
   ML_PER_PARTICLE,
+  PARTICLES_PER_MMOL,
   PKA,
   V_CAPACITY_ACID,
   V_SAMPLE,
@@ -36,6 +38,28 @@ const SOME = 6 * ML_PER_PARTICLE;
 const PAST = 12 * ML_PER_PARTICLE;
 
 const some = countsAfter('buffer', 'HCl', SOME);
+const fresh = countsAfter('buffer', 'HCl', 0);
+
+/**
+ * The one prediction Nærmynd opens on, before its scenes
+ * (docs/particle-view-template.md): where the H⁺ of the saltsýra went when the buffer's pH
+ * hardly moved. Its slips are that the ions stay free, and that the buffer's acid is the
+ * partner that takes them. Asked on every opening, never counted, kept nowhere.
+ */
+export const PREDICTION = {
+  setup: `Í ${V_SAMPLE} mL af stuðpúða eru ediksýra, CH₃COOH, og asetatjónir, CH₃COO⁻, jafnmikið af hvoru. ${formatDecimal(SOME, 1)} mL af ${formatDecimal(C_REAGENT, 1)} M saltsýru er dreypt í hann og pH lækkar aðeins úr ${ph('buffer', 'HCl', 0)} í ${ph('buffer', 'HCl', SOME)}.`,
+  question: 'Hvað varð um H⁺ jónirnar úr saltsýrunni?',
+  options: [
+    { id: 'lausar', label: 'Þær eru enn lausar í lausninni' },
+    { id: 'asetat', label: 'Asetatjónir tóku við þeim og urðu að ediksýru' },
+    { id: 'syra', label: 'Ediksýran tók við þeim' },
+  ],
+  outcome: 'asetat',
+  /** mL of saltsýra in the two glasses the outcome draws: the buffer before and after. */
+  volumes: [0, SOME] as number[],
+  caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Na⁺ og Cl⁻ eru meðjónir og vatnssameindir eru ekki sýndar.`,
+  explanation: `Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru ${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${some.HA} og ${some.A}, og engin H⁺ er laus. pH fylgir hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺: sama saltsýra færir pH þar úr ${ph('water', 'HCl', 0)} í ${ph('water', 'HCl', SOME)}. Senurnar á eftir sýna þetta dropa fyrir dropa.`,
+};
 
 export const STEPS: Step[] = [
   {

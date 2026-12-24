@@ -425,6 +425,12 @@ the lead runs out. Nothing is graded or stored.
   rounded amount and the amounts to conservation of lead, iodide and charge.
 - **The meðjónir are drawn faded** from the scene that names them, and struck through in the
   complete ionic equation.
+- **It opens on one prediction (2026-12-23),** as Millisameindakraftar's does: once all the lead
+  has fallen out, what is in the liquid over the precipitate, besides water? The options are
+  nothing, K⁺ and NO₃⁻, and Pb²⁺ and I⁻, none of them naming the meðjónir; the outcome is the
+  beaker at the point where the lead runs out. It is the shared `PredictionStep`, asked on every
+  opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx`; its
+  formulas and amounts are the engine's.
 - **The mass of precipitate** (1,15 g at the end) uses `molarMassOf` from `@shared/utils`.
 - **The precipitate is drawn as PbI₂ units on the floor**; the screen says the solid really forms as
   a yellow cloud that settles. The liquid rises as the KI solution is added (25,0 to 55,0 mL),

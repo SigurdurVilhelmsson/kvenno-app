@@ -10,10 +10,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { ActionButton, SectionBar } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop, useArmedAfter, useIsWide } from '@shared/utils';
+import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import {
+  focusTarget,
+  formatDecimal,
+  revealTop,
+  useArmedAfter,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
-import { STEPS } from '../data/naermynd-steps';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { LIQUIDS, type Liquid } from '../data/vapour-pressure';
 import { LIQUID_MOLECULES, PER_KPA, liquid, sameindir, vapourCount } from '../engine/naermynd';
 
@@ -117,6 +124,10 @@ interface NaermyndScreenProps {
 export const NAERMYND_TITLE = 'Nærmynd';
 
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  // The section opens on one prediction and shows its scenes after it. Nothing of it is kept:
+  // it is asked again each time the section opens.
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   const [stepIndex, setStepIndex] = useState(0);
   const [chosen, setChosen] = useState<Liquid['id']>('etanol');
   const stepTopRef = useRef<HTMLDivElement>(null);
@@ -229,6 +240,33 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       )}
     </div>
   );
+
+  if (!predicted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
+        <div className="mx-auto max-w-4xl">
+          <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+          <PredictionStep
+            setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+            question={PREDICTION.question}
+            options={PREDICTION.options}
+            outcome={PREDICTION.outcome}
+            explanation={PREDICTION.explanation}
+            onDone={() => setPredicted(true)}
+          >
+            <figure>
+              <div className="mx-auto max-w-44 phone:max-w-36">
+                <Flask id="vatn" boil />
+              </div>
+              <figcaption className="mt-1 text-center text-xs text-warm-600">
+                {PREDICTION.caption}
+              </figcaption>
+            </figure>
+          </PredictionStep>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">

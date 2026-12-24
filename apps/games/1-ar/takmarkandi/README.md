@@ -195,9 +195,14 @@ level: never marked done, counted toward nothing, and the menu shows only its be
 
 - **It opens on the worksheet's table of groups** (`GroupPicker`): six groups, each with its mass of
   ál and of the salt, and the student picks their own before `Byrja`. The salt is the limiting
-  reactant for groups 1, 2, 3 and 5 and ál for groups 4 and 6, so a class sees both cases. Group 3
-  is the close one, and the one where fewer moles do not limit: 0,00927 mól of ál against 0,0117 mól
-  of the salt, and 0,00147 mól of ál is left.
+  reactant for groups 1, 2 and 5 and ál for groups 3, 4 and 6, so a class sees both cases three
+  times. **Group 3 weighs 2,50 g of the salt** where the sheet printed before 2026-12-24 says
+  2,00 g (Siggi, 2026-12-24: with the dihydrate, 2,00 g made the salt its limiting reactant). It
+  is the close one: 0,00927 mól of ál against 0,0147 mól of the salt, of which about 5 % is left
+  (0,0147 − 0,0139 = 0,0008 mól). So its prediction's answer says the glass is still blue-green
+  but very light (`predictionFor`, under a tenth of the salt left), and what is left of its salt
+  is right as 0,14 g, the table's line, or as 0,13 g, what a student who carries every digit gets
+  (`judgeEndMasses`: a mass is also right when it is the mass of an amount the line above takes).
 - **The Mæliblað is the worksheet's table**: a column for each of Al, CuCl₂, AlCl₃ and Cu and the
   rows `Massi í byrjun (g)`, `Mólmassi (g/mól)`, `Í byrjun (mól)`, `Breyting (mól)`,
   `Mól í lokin (mól)` and `Massi í lok (g)`. The worksheet writes its units in square brackets;
@@ -223,8 +228,9 @@ level: never marked done, counted toward nothing, and the menu shows only its be
   salt that reacted add up to the masses weighed, and checks that every typed item rejects 0,
   double, half and a word.
 - **Tolerances** (`TOLERANCE`, `MOLAR_TOLERANCE`): a calculated answer may be 3 % off. Carrying
-  every digit through, or rounding each line to two figures, moves an answer by up to 2,8 %, and
-  the nearest wrong method, the yield worked from the reactant in excess, is 6,8 % off. A molar
+  every digit through moves an answer by up to 0,5 % and a line rounded to two figures moves it
+  further, while the nearest wrong method, the yield worked from the reactant in excess, is 5,7 %
+  off, in group 3. What is left of group 3's salt is the one answer outside this (above). A molar
   mass is held to 0,25 %: that takes a sum rounded to one decimal, or made from atomic masses with
   fewer digits, and is far inside the nearest slip, a chlorine atom or a water molecule too few.
 - **A first wrong verdict never gives the answer.** The equation names the elements that do not
@@ -252,9 +258,9 @@ level: never marked done, counted toward nothing, and the menu shows only its be
   kopar(II)klóríð díhýdrat, 170,48 g/mól. The equation and the mole lines keep CuCl₂, as the
   worksheet writes it, and the status line and the note under the Mæliblað say what was on the
   balance. The masses at the end fall short of the masses weighed by the crystal water of the salt
-  that reacted, and the last worked answer says so (`massTotals`). Whether group 3 gets 2,50 g of
-  salt, so that three groups again have each reactant limiting, is asked in `docs/REVIEW-QUEUE.md`
-  C40.
+  that reacted, and the last worked answer says so (`massTotals`). Group 3's 2,50 g of salt (above)
+  followed from it, so that three groups again have each reactant limiting; what that leaves open
+  is in `docs/REVIEW-QUEUE.md` C40.
 - The worksheet's title says `takmarkandi þáttur`. The bench's own text says
   `takmarkandi hvarfefni`, the governed term and the game's name, and keeps the worksheet's title
   only where it names the worksheet.

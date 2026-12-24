@@ -33,6 +33,30 @@ const mmol = (v: number) => `${d(v)} mmól`;
 
 const HALF = CU_START / 2;
 
+/**
+ * The one prediction the Nærmynd opens on, before its first scene: the colour of the solution
+ * once the reaction has run out. It is asked every time the section opens and is never counted.
+ * The slip it is after: that the blue belongs to the solution and stays, whatever the ions do.
+ */
+export const PREDICTION = {
+  setup:
+    'Sinkplötu er stungið ofan í bláa koparsúlfatlausn, CuSO₄(aq), og hún látin standa þar til hvarfinu er lokið. Meira en nóg er af sinki.',
+  question: 'Hvernig er lausnin þá á litinn?',
+  options: [
+    { id: 'bla', label: 'Jafnblá og í byrjun' },
+    { id: 'litlaus', label: 'Litlaus' },
+    { id: 'dekkri', label: 'Dekkri blá' },
+  ],
+  outcome: 'litlaus',
+  /** The extent the outcome draws: every copper ion used up. */
+  xi: CU_START,
+  explanation: `Lausnin verður litlaus. Það eru koparjónirnar, Cu²⁺, sem gera hana bláa. Hver þeirra tekur við ${ELECTRONS} rafeindum frá sinkinu og sest á plötuna sem koparatóm, svo af ${mmol(
+    CU_START
+  )} í byrjun eru ${mmol(
+    amountsAt(CU_START).Cu2
+  )} eftir. Í staðinn koma sinkjónir, Zn²⁺, sem eru litlausar eins og súlfatjónirnar.`,
+};
+
 export const STEPS: Step[] = [
   {
     title: 'Sinkplata í koparsúlfatlausn',

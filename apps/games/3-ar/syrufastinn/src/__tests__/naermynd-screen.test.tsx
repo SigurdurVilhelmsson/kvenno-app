@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { NaermyndScreen } from '../components/NaermyndScreen';
-import { STEPS } from '../data/naermynd-steps';
-import { SCENE_ACID, strongPH, weakCounts, weakPH } from '../engine/naermynd';
+import { PREDICTION, STEPS } from '../data/naermynd-steps';
+import { SCENE_ACID, UNITS, fraction, strongPH, weakCounts, weakPH } from '../engine/naermynd';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Nærmynd walked through with reduced motion: each scene shows the pH and the
- * ions of its glasses, and nothing on screen writes a decimal point.
+ * Nærmynd walked through with reduced motion: it opens on one prediction, then
+ * each scene shows the pH and the ions of its glasses, and nothing on screen
+ * writes a decimal point.
  */
 
 beforeAll(() => {
@@ -35,9 +37,120 @@ function expectNoDecimalPoint(where: string) {
   }
 }
 
+// `Áfram` ignores a press within 400 ms of appearing; these tests press at once.
+clockPastNextGuard();
+
+/** The opening prediction answered: an option picked and `Sjá hvað gerist` pressed. */
+function predict(container: HTMLElement, option: string = PREDICTION.outcome) {
+  const ui = within(container);
+  const label = PREDICTION.options.find((o) => o.id === option)!.label;
+  fireEvent.click(ui.getByRole('radio', { name: label }));
+  fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
+}
+
+/** Nærmynd at its scenes: the opening prediction made and left with `Áfram`. */
+function scenes(onBack: () => void = () => {}) {
+  const view = render(<NaermyndScreen onBack={onBack} />);
+  predict(view.container);
+  fireEvent.click(within(view.container).getByRole('button', { name: 'Áfram' }));
+  return view;
+}
+
+/**
+ * Nærmynd opens on one prediction: what a tenfold dilution does to the share of a weak acid
+ * that has dissociated. The slip it is after is that the share stays put because the acid's
+ * constant does. It is the shared predict-then-see step, asked on every opening and never
+ * counted or kept (docs/game-ux-standard.md, docs/particle-view-template.md).
+ */
+describe('Nærmynd: the opening prediction', () => {
+  const text = (container: HTMLElement) => container.textContent ?? '';
+  const pictures = (container: HTMLElement) =>
+    [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
+  const pct = (c: number) => (fraction(SCENE_ACID, c) * 100).toFixed(1).replace('.', ',');
+
+  it('asks before any scene, with no picture drawn yet', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    const ui = within(container);
+    expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
+    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(PREDICTION.question);
+    expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
+      PREDICTION.options.map((o) => o.label)
+    );
+    expect(pictures(container)).toEqual([]);
+    expect(text(container)).not.toContain(PREDICTION.explanation);
+    expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(
+      (ui.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+  });
+
+  it('offers the outcome among three options, once each', () => {
+    const ids = PREDICTION.options.map((o) => o.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).toContain(PREDICTION.outcome);
+  });
+
+  it('says whether the prediction held, and shows the picture and the reason either way', () => {
+    for (const option of PREDICTION.options) {
+      const { container, unmount } = render(<NaermyndScreen onBack={() => {}} />);
+      predict(container, option.id);
+      const shown = text(container);
+      expect(shown, option.id).toContain(
+        option.id === PREDICTION.outcome ? 'Spáin stóðst' : 'Spáin stóðst ekki'
+      );
+      if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
+      expect(shown, option.id).toContain(PREDICTION.explanation);
+      expect(pictures(container).length, option.id).toBeGreaterThan(0);
+      expect(shown, option.id).not.toMatch(/\d\.\d/);
+      for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
+      unmount();
+    }
+  });
+
+  it('draws the acid before and after the dilution, with the share from the engine', () => {
+    const { container } = render(<NaermyndScreen onBack={() => {}} />);
+    predict(container);
+    const [before, after] = PREDICTION.glasses;
+    expect(after).toBeCloseTo(before / 10, 12);
+    expect(pictures(container)).toHaveLength(2);
+    PREDICTION.glasses.forEach((c, i) => {
+      expect(pictures(container)[i]).toContain(
+        `${weakCounts(SCENE_ACID, c).A} af ${UNITS} sameindum hafa klofnað, ${pct(c)} %`
+      );
+      expect(PREDICTION.explanation).toContain(`${pct(c)} %`);
+    });
+    // The outcome is what the engine gives: a larger share in the thinner solution.
+    expect(fraction(SCENE_ACID, after)).toBeGreaterThan(fraction(SCENE_ACID, before));
+    expect(PREDICTION.outcome).toBe('staerri');
+    expect(weakCounts(SCENE_ACID, after).A).toBeGreaterThan(weakCounts(SCENE_ACID, before).A);
+  });
+
+  it('leads to the first scene, keeps nothing, and asks again at the next opening', () => {
+    localStorage.clear();
+    const onBack = vi.fn();
+    const first = render(<NaermyndScreen onBack={onBack} />);
+    predict(first.container, PREDICTION.options.find((o) => o.id !== PREDICTION.outcome)!.id);
+    fireEvent.click(within(first.container).getByRole('button', { name: 'Áfram' }));
+    expect(within(first.container).getByRole('heading', { level: 3 }).textContent).toBe(
+      `1. ${STEPS[0].title}`
+    );
+    expect(text(first.container)).not.toContain(PREDICTION.question);
+    expect(onBack).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    first.unmount();
+
+    const second = render(<NaermyndScreen onBack={onBack} />);
+    expect(text(second.container)).toContain(PREDICTION.question);
+    expect(within(second.container).queryByRole('radio', { checked: true })).toBeNull();
+    second.unmount();
+  });
+});
+
 describe('Nærmynd: hversu mikið klofnar?', () => {
   it('walks every scene with the pH and ions of its glasses', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
+    scenes();
     STEPS.forEach((step, i) => {
       expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(`${i + 1}. ${step.title}`);
       const images = screen.getAllByRole('img');
@@ -66,7 +179,7 @@ describe('Nærmynd: hversu mikið klofnar?', () => {
 
   it('opens with the section bar, and ends on the way back to the menu', () => {
     const onBack = vi.fn();
-    render(<NaermyndScreen onBack={onBack} />);
+    scenes(onBack);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nærmynd');
     // The first scene has no scene before it.
     expect(
@@ -88,7 +201,7 @@ describe('Nærmynd: hversu mikið klofnar?', () => {
 
   it('keeps green and red out of the scenes', () => {
     // They are the verdict's colours (docs/game-ux-standard.md), and no scene has one.
-    render(<NaermyndScreen onBack={() => {}} />);
+    scenes();
     for (let i = 0; i <= STEPS.length; i += 1) {
       for (const el of document.querySelectorAll('[class]')) {
         expect(el.getAttribute('class'), `scene ${i + 1}`).not.toMatch(
@@ -100,7 +213,7 @@ describe('Nærmynd: hversu mikið klofnar?', () => {
   });
 
   it('lets the student choose an acid and a concentration', () => {
-    render(<NaermyndScreen onBack={() => {}} />);
+    scenes();
     fireEvent.click(screen.getByRole('button', { name: `${STEPS.length + 1}. Kannaðu sjálf/ur` }));
     fireEvent.change(screen.getByLabelText('Veik sýra'), { target: { value: 'ediksyra' } });
     fireEvent.click(screen.getByRole('button', { name: '0,010 M' }));

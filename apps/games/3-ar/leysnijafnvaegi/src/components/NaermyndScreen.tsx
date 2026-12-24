@@ -1,8 +1,10 @@
 /**
  * Nærmynd — the particles behind Ksp. Nothing is graded or stored.
  *
- * Four scenes: a saturated solution, a common ion, two solutions mixed with Q
- * against Ksp, and the Mohr titration. Built on the particle-view template
+ * The section opens on one prediction: whether a salt the solubility rules call
+ * insoluble comes down from two very dilute solutions. Then four scenes: a
+ * saturated solution, a common ion, two solutions mixed with Q against Ksp, and
+ * the Mohr titration. Built on the particle-view template
  * (docs/particle-view-template.md); every number from `engine/naermynd.ts`. The
  * ions are exaggerated in every scene, since the real ones are far too few to
  * draw, and each scene says so.
@@ -10,16 +12,17 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionButton, SectionBar } from '@shared/components';
+import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
   formatScientific,
   prefersReducedMotion,
   revealTop,
+  useScreenTop,
 } from '@shared/utils';
 
-import { STEPS, type IonKind, type Picture } from '../data/naermynd-steps';
+import { PREDICTION, STEPS, type IonKind, type Picture } from '../data/naermynd-steps';
 import {
   AGCL,
   AG_FOR_AG2CRO4,
@@ -222,7 +225,55 @@ interface NaermyndScreenProps {
   onBack: () => void;
 }
 
+const NAERMYND_TITLE = 'Nærmynd';
+
+/** What a beaker holds, in words: its ions by count, and the solid if there is any. */
+function describePicture(title: string, picture: Picture): string {
+  const ions = picture.ions
+    .filter((g) => g.count > 0)
+    .map((g) => `${g.count} ${ION[g.kind].label}`)
+    .join(', ');
+  const solid =
+    picture.solid.white + picture.solid.red > 0
+      ? `; botnfall${picture.solid.white ? `, hvítt silfurklóríð` : ''}${picture.solid.red ? ', rautt silfurkrómat' : ''}`
+      : '; ekkert botnfall';
+  return `${title}: ${ions}${solid}.`;
+}
+
+/**
+ * The section opens on one prediction and shows its scenes after it. Nothing of the prediction
+ * is kept: it is asked again each time the section opens.
+ */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
+  const [predicted, setPredicted] = useState(false);
+  useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
+  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  const picture = mixPicture(PREDICTION.concentration);
+  return (
+    <div className="mx-auto max-w-4xl">
+      <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
+      <PredictionStep
+        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        question={PREDICTION.question}
+        options={PREDICTION.options}
+        outcome={PREDICTION.outcome}
+        explanation={PREDICTION.explanation}
+        onDone={() => setPredicted(true)}
+      >
+        <figure>
+          <div className="mx-auto max-w-[13.5rem]">
+            <Beaker picture={picture} label={describePicture(PREDICTION.title, picture)} still />
+          </div>
+          <figcaption className="mt-1 text-center text-xs text-warm-600">
+            {PREDICTION.caption}
+          </figcaption>
+        </figure>
+      </PredictionStep>
+    </div>
+  );
+}
+
+function NaermyndScenes({ onBack }: NaermyndScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [mixC, setMixC] = useState<number>(MIX_CONCENTRATIONS[1]);
   const [logAg, setLogAg] = useState(MOHR_LOG_MIN);
@@ -254,14 +305,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const mix = mixAt(mixC);
   const mohr = mohrAt(10 ** logAg);
 
-  const label = `${step.title}: ${picture.ions
-    .filter((g) => g.count > 0)
-    .map((g) => `${g.count} ${ION[g.kind].label}`)
-    .join(', ')}${
-    picture.solid.white + picture.solid.red > 0
-      ? `; botnfall${picture.solid.white ? `, hvítt silfurklóríð` : ''}${picture.solid.red ? ', rautt silfurkrómat' : ''}`
-      : '; ekkert botnfall'
-  }.`;
+  const label = describePicture(step.title, picture);
 
   const legend = (['Ag', 'Cl', 'Na', 'NO3', 'CrO4'] as IonKind[]).filter((k) =>
     picture.ions.some((g) => g.kind === k && g.count > 0)
@@ -270,7 +314,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   return (
     <div className="mx-auto max-w-4xl">
       <SectionBar
-        title="Nærmynd"
+        title={NAERMYND_TITLE}
         onBack={onBack}
         position={{ current: stepIndex + 1, total: STEPS.length }}
       />
