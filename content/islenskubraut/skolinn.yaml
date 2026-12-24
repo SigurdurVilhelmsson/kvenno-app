@@ -40,6 +40,7 @@ subCategories:
     options:
       - kennari
       - nemandi
+      - túlkur
       - skólastjóri
       - námsráðgjafi
       - bekkjarfélagi
@@ -83,6 +84,7 @@ sentenceFrames:
       - Ég er ___.
       - Við ___ í tímanum.
       - "Kennarinn segir: ___!"
+      - Ég skil ekki.
   - id: f2
     level: A2
     frames:
@@ -255,10 +257,12 @@ guidingQuestions:
         - kennari
         - nemandi
         - vinur
+        - túlkur
       A2:
         - kennari
         - nemandi
         - vinur
+        - túlkur
         - skólastjóri
         - námsráðgjafi
         - bekkjarfélagi
@@ -266,11 +270,11 @@ guidingQuestions:
         - kennari
         - nemandi
         - vinur
+        - túlkur
         - skólastjóri
         - námsráðgjafi
         - bekkjarfélagi
         - umsjónarkennari
-        - túlkur
   - id: q7
     question: Hvar í skólanum?
     icon: 📍

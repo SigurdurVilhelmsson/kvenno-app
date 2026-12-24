@@ -194,6 +194,78 @@
         }
       ]
     },
+    "0929f64a258ea1b9eeb79f0abd5f630a": {
+      "ord": "egg",
+      "guid": "0929f64a258ea1b9eeb79f0abd5f630a",
+      "ofl": "no",
+      "kyn": "hk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "egg"
+        },
+        {
+          "g": "NFETgr",
+          "b": "eggið"
+        },
+        {
+          "g": "ÞFET",
+          "b": "egg"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "eggið"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "eggi"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "egginu"
+        },
+        {
+          "g": "EFET",
+          "b": "eggs"
+        },
+        {
+          "g": "EFETgr",
+          "b": "eggsins"
+        },
+        {
+          "g": "NFFT",
+          "b": "egg"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "eggin"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "egg"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "eggin"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "eggjum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "eggjunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "eggja"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "eggjanna"
+        }
+      ]
+    },
     "1b1010dce5148a5bf6cf354c36249d4e": {
       "ord": "sokkur",
       "guid": "1b1010dce5148a5bf6cf354c36249d4e",
@@ -2279,6 +2351,78 @@
         {
           "g": "EVB-HK-EFFT",
           "b": "bleikustu"
+        }
+      ]
+    },
+    "507075e00bc3abf838b43bae81b4ad86": {
+      "ord": "kjúklingur",
+      "guid": "507075e00bc3abf838b43bae81b4ad86",
+      "ofl": "no",
+      "kyn": "kk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "kjúklingur"
+        },
+        {
+          "g": "NFETgr",
+          "b": "kjúklingurinn"
+        },
+        {
+          "g": "ÞFET",
+          "b": "kjúkling"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "kjúklinginn"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "kjúklingi"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "kjúklingnum"
+        },
+        {
+          "g": "EFET",
+          "b": "kjúklings"
+        },
+        {
+          "g": "EFETgr",
+          "b": "kjúklingsins"
+        },
+        {
+          "g": "NFFT",
+          "b": "kjúklingar"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "kjúklingarnir"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "kjúklinga"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "kjúklingana"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "kjúklingum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "kjúklingunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "kjúklinga"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "kjúklinganna"
         }
       ]
     },
@@ -7106,6 +7250,86 @@
         }
       ]
     },
+    "931808275b3242e95084582f79e9f767": {
+      "ord": "slæða",
+      "guid": "931808275b3242e95084582f79e9f767",
+      "ofl": "no",
+      "kyn": "kvk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "slæða"
+        },
+        {
+          "g": "NFETgr",
+          "b": "slæðan"
+        },
+        {
+          "g": "ÞFET",
+          "b": "slæðu"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "slæðuna"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "slæðu"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "slæðunni"
+        },
+        {
+          "g": "EFET",
+          "b": "slæðu"
+        },
+        {
+          "g": "EFETgr",
+          "b": "slæðunnar"
+        },
+        {
+          "g": "NFFT",
+          "b": "slæður"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "slæðurnar"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "slæður"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "slæðurnar"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "slæðum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "slæðunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "slæða"
+        },
+        {
+          "g": "EFFT2",
+          "b": "slæðna"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "slæðanna"
+        },
+        {
+          "g": "EFFTgr2",
+          "b": "slæðnanna"
+        }
+      ]
+    },
     "9655bd8a4d0837fef3e4e5e0ee4ab82d": {
       "ord": "meðalstór",
       "guid": "9655bd8a4d0837fef3e4e5e0ee4ab82d",
@@ -11182,6 +11406,82 @@
         }
       ]
     },
+    "ec1e6ac8f21a43fe273bbf4c1ba387aa": {
+      "ord": "strætó",
+      "guid": "ec1e6ac8f21a43fe273bbf4c1ba387aa",
+      "ofl": "no",
+      "kyn": "kk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "strætó"
+        },
+        {
+          "g": "ÞFET",
+          "b": "strætó"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "strætó"
+        },
+        {
+          "g": "EFET",
+          "b": "strætós"
+        },
+        {
+          "g": "EFET2",
+          "b": "strætó"
+        },
+        {
+          "g": "NFETgr",
+          "b": "strætóinn"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "strætóinn"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "strætónum"
+        },
+        {
+          "g": "EFETgr",
+          "b": "strætósins"
+        },
+        {
+          "g": "NFFT",
+          "b": "strætóar"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "strætóa"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "strætóum"
+        },
+        {
+          "g": "EFFT",
+          "b": "strætóa"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "strætóarnir"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "strætóana"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "strætóunum"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "strætóanna"
+        }
+      ]
+    },
     "ecb2f66d4bd6c33711df87ce7e1eea83": {
       "ord": "súr",
       "guid": "ecb2f66d4bd6c33711df87ce7e1eea83",
@@ -11739,6 +12039,150 @@
         {
           "g": "EFFTgr",
           "b": "flugvélanna"
+        }
+      ]
+    },
+    "f383961722e6453781f439dc9b8f510f": {
+      "ord": "kjóll",
+      "guid": "f383961722e6453781f439dc9b8f510f",
+      "ofl": "no",
+      "kyn": "kk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "kjóll"
+        },
+        {
+          "g": "NFETgr",
+          "b": "kjóllinn"
+        },
+        {
+          "g": "ÞFET",
+          "b": "kjól"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "kjólinn"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "kjól"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "kjólnum"
+        },
+        {
+          "g": "EFET",
+          "b": "kjóls"
+        },
+        {
+          "g": "EFETgr",
+          "b": "kjólsins"
+        },
+        {
+          "g": "NFFT",
+          "b": "kjólar"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "kjólarnir"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "kjóla"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "kjólana"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "kjólum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "kjólunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "kjóla"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "kjólanna"
+        }
+      ]
+    },
+    "f8147c2a7d498f2d85c862c32c55c450": {
+      "ord": "hrísgrjón",
+      "guid": "f8147c2a7d498f2d85c862c32c55c450",
+      "ofl": "no",
+      "kyn": "hk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "hrísgrjón"
+        },
+        {
+          "g": "NFETgr",
+          "b": "hrísgrjónið"
+        },
+        {
+          "g": "ÞFET",
+          "b": "hrísgrjón"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "hrísgrjónið"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "hrísgrjóni"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "hrísgrjóninu"
+        },
+        {
+          "g": "EFET",
+          "b": "hrísgrjóns"
+        },
+        {
+          "g": "EFETgr",
+          "b": "hrísgrjónsins"
+        },
+        {
+          "g": "NFFT",
+          "b": "hrísgrjón"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "hrísgrjónin"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "hrísgrjón"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "hrísgrjónin"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "hrísgrjónum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "hrísgrjónunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "hrísgrjóna"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "hrísgrjónanna"
         }
       ]
     },

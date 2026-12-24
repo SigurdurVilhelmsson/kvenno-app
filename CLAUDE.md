@@ -760,7 +760,8 @@ never from rules: `pnpm islenskubraut:bin --fetch` also saves each needed word's
 table in `content/islenskubraut/bin/beygingar.json` (same CC BY-SA terms as `ordmyndir.json`),
 and `scripts/islenskubraut/smidur.mjs` reads them. **It never guesses:** a word BÍN reads as two
 words of the needed class (`sætt`: `sær` or `sætur`) must be named under `lemmas`, and a missing
-form is an error. `pnpm islenskubraut:smidur` prints every sentence the tags make, for review.
+form is an error. Two nouns spelled alike are named with their gender, `egg: egg (hk)`
+(2026-12-24). `pnpm islenskubraut:smidur` prints every sentence the tags make, for review.
 **The tables were fetched on 2026-10-11 and `smidur.test.ts` builds every sentence from them**, so
 adding a builder word or tag without running `--fetch` fails CI rather than shipping a gap.
 **The student page is `/islenskubraut/smidur/:flokkur` (`SmidurPage.tsx`, lazy-loaded).**
@@ -816,7 +817,8 @@ each starts at and its chips per question. `scripts/islenskubraut/giskaleikur.mj
 against its card and resolves each level's game in **that level's words only**. **The build fails**
 on a chip the card does not print, a chip that is the answer, fewer than four things, a thing
 described by fewer than three questions, or two things described identically. The render fails on a
-game that is not two pages. The build generates `server/src/lib/islenskubraut-giskaleikur.ts` (the
+game that is not two pages; one of more than ten things prints its cards three abreast (Dýr has
+twelve since 2026-12-24). The build generates `server/src/lib/islenskubraut-giskaleikur.ts` (the
 resolved games) and `apps/islenskubraut/src/data/giskaleikur.ts` (the `confirmed` flags). The card
 page links "Hvað er þetta? (PDF)" **only once a file says `confirmed: true`**, or under `?drog`. The
 items and the rules text were drafted by Claude (C13). Workflow:

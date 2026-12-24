@@ -1115,6 +1115,36 @@ snertingu.`).
 - [ ] **Dýr's `Hvað gerir það?` has only three verbs at every level.** More (`klifrar`, `hoppar`,
       `skríður`) would need a teacher's level and a BÍN fetch.
 
+### C57. Íslenskubraut read for its students, and everyday words drafted in (2026-12-24)
+
+Siggi asked for a review of Íslenskubraut's open questions, and said who the site is for:
+teenagers learning Icelandic as a second or third language, refugees and immigrants from many
+cultures. Their first languages are Arabic, Spanish, Urdu, Ukrainian, Russian, Vietnamese and
+others. The teachers in Íslenskubraut read and approve the Icelandic, with Siggi's help, and the
+site goes into use in January 2027. Read for that group, the cards asked nothing about a student's
+family, home country or journey, and named no holiday; what was missing was everyday words. Siggi
+ruled that they be drafted in, the teacher setting each word's level. Claude chose every level
+below.
+
+- [ ] **Levels of the new words (teacher's approval needed).** Farartæki: `strætó` at A1, beside
+      `rúta`. Klæðnaður: `kjóll` and `slæða` at A1. Staðir: `heilsugæsla` and `moska` at A2,
+      beside `sjúkrahús` and `kirkja`. Matur: `kjúklingur`, `egg` and `hrísgrjón` at A1,
+      `lambakjöt` at A2, and `svínakjöt` at A1 on the Orðaforði page (a word to recognise in the
+      canteen) but A2 on the question card. Manneskja's Orðaforði: `bílstjóri` at A1,
+      `hjúkrunarfræðingur` at A2. Skólinn: `túlkur` moved from B1 to A1, and the frame
+      `Ég skil ekki.` added at A1 (the A2 frame `Ég skil ekki ___. Getur þú hjálpað mér?` stays).
+- [ ] **Dýr's guessing game has four animals from outside Iceland:** `ljón`, `fíll`, `úlfaldi`
+      and `slanga`, each described in the card's own chips. `úlfaldi` is a `húsdýr`, and at A1 it
+      differs from `hestur` only in where it is found and how it feels. Read the twelve
+      descriptions. The cards now print three abreast.
+- [ ] **The sentence builder has six new subjects** (`strætó`, `kjóll`, `slæða`, `kjúklingur`,
+      `egg`, `hrísgrjón`) and two new jobs. `hrísgrjón` is a plural, so the builder writes
+      `Þetta eru hrísgrjón.` and `Þau eru sölt.` Read them in `pnpm islenskubraut:smidur`, with C9.
+- [ ] **Nine new A1 chips have a picture search word only** (with C10). `slæða` searches ARASAAC
+      for `hijab`, the one picture of a headscarf it has; `strætó` searches `urban bus`.
+- [ ] **Thirteen new texts have no recording**, so no play button (with C15).
+- [ ] **Ten Polish glosses were machine-drafted** for the new chips (with C18).
+
 ### C29. One interface for every game, and the first three screens built on it (2026-12-22)
 
 Siggi asked that all labs and games have one consistent design before more is built

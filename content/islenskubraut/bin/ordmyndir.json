@@ -663,6 +663,18 @@
         }
       ]
     },
+    "bílstjóri": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "bílstjóri",
+          "guid": "0322f1040af8e12b197b1e118ec5ff68",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
+        }
+      ]
+    },
     "bjarga": {
       "found": true,
       "lemmas": [
@@ -1999,6 +2011,23 @@
           "guid": "5aef0aab31b11c9fec5f4768a1bffd0f",
           "ofl": "fs",
           "kyn": ""
+        }
+      ]
+    },
+    "egg": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "egg",
+          "guid": "0929f64a258ea1b9eeb79f0abd5f630a",
+          "ofl": "no",
+          "kyn": "hk"
+        },
+        {
+          "ord": "egg",
+          "guid": "a282bad4ab299d25da8803df4106cda9",
+          "ofl": "no",
+          "kyn": "kvk"
         }
       ]
     },
@@ -4750,6 +4779,18 @@
         }
       ]
     },
+    "heilsugæsla": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "heilsugæsla",
+          "guid": "ed6c484527a8800a57833030726a676a",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["NFET", "EFFT"]
+        }
+      ]
+    },
     "heima": {
       "found": true,
       "lemmas": [
@@ -5181,6 +5222,18 @@
           "guid": "025b050113eeeb63600f7677cc3d9882",
           "ofl": "so",
           "kyn": ""
+        }
+      ]
+    },
+    "hjúkrunarfræðingur": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "hjúkrunarfræðingur",
+          "guid": "f42ba6274437434d7c203e825ef6aa41",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
         }
       ]
     },
@@ -5693,6 +5746,18 @@
           "guid": "736db7a102da0a3d564e0201b028b2a0",
           "ofl": "no",
           "kyn": "kk"
+        }
+      ]
+    },
+    "hrísgrjón": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "hrísgrjón",
+          "guid": "f8147c2a7d498f2d85c862c32c55c450",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["NFET", "ÞFET", "NFFT", "ÞFFT"]
         }
       ]
     },
@@ -6801,6 +6866,30 @@
         }
       ]
     },
+    "kjóll": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "kjóll",
+          "guid": "f383961722e6453781f439dc9b8f510f",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
+        }
+      ]
+    },
+    "kjúklingur": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "kjúklingur",
+          "guid": "507075e00bc3abf838b43bae81b4ad86",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
+        }
+      ]
+    },
     "kjöt": {
       "found": true,
       "lemmas": [
@@ -7223,6 +7312,18 @@
           "ofl": "lo",
           "kyn": "",
           "tags": ["FSB-KVK-NFET", "FSB-HK-NFFT", "FSB-HK-ÞFFT"]
+        }
+      ]
+    },
+    "lambakjöt": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "lambakjöt",
+          "guid": "557e203c450f36776dc896db5eba0eae",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["NFET", "ÞFET"]
         }
       ]
     },
@@ -9210,6 +9311,18 @@
           "ofl": "no",
           "kyn": "kk",
           "tags": ["ÞFET", "ÞGFET"]
+        }
+      ]
+    },
+    "moska": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "moska",
+          "guid": "d69367f26eca064c92ee348fd6a38584",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["NFET"]
         }
       ]
     },
@@ -11848,6 +11961,23 @@
         }
       ]
     },
+    "slæða": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "slæða",
+          "guid": "931808275b3242e95084582f79e9f767",
+          "ofl": "no",
+          "kyn": "kvk"
+        },
+        {
+          "ord": "slæða",
+          "guid": "edf5098a2078220e4590c280ac2f41b4",
+          "ofl": "so",
+          "kyn": ""
+        }
+      ]
+    },
     "smakka": {
       "found": true,
       "lemmas": [
@@ -12546,6 +12676,23 @@
         }
       ]
     },
+    "strætó": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "strætó",
+          "guid": "ec1e6ac8f21a43fe273bbf4c1ba387aa",
+          "ofl": "no",
+          "kyn": "kk"
+        },
+        {
+          "ord": "Strætó",
+          "guid": "96c8e58bd3eb83c40366ea02fd64a7e7",
+          "ofl": "no",
+          "kyn": "kk"
+        }
+      ]
+    },
     "stunda": {
       "found": true,
       "lemmas": [
@@ -12990,6 +13137,18 @@
           "guid": "9caf4218447450862d470c44ac7fd4a3",
           "ofl": "so",
           "kyn": ""
+        }
+      ]
+    },
+    "svínakjöt": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "svínakjöt",
+          "guid": "b0e0369241f8ae013861dd9c01c94f7d",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["NFET", "ÞFET"]
         }
       ]
     },

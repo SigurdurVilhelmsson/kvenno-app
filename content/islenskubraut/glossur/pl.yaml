@@ -40,6 +40,11 @@ words:
   ávöxtur: owoc
   grænmeti: warzywa
   kjöt: mięso
+  kjúklingur: kurczak
+  lambakjöt: jagnięcina
+  svínakjöt: wieprzowina
+  egg: jajko
+  hrísgrjón: ryż
   drykkur: napój
   rautt: czerwone
   grænt: zielone
@@ -55,6 +60,7 @@ words:
   á veitingastað: w restauracji
   bíll: samochód
   rúta: autobus
+  strætó: autobus miejski
   hjól: rower
   flugvél: samolot
   skip: statek
@@ -140,7 +146,9 @@ words:
   hanskar: rękawiczki
   hlaupahjól: hulajnoga
   húfa: czapka
+  slæða: chusta
   kirkja: kościół
+  moska: meczet
   krydd: przyprawa
   leikvöllur: plac zabaw
   lest: pociąg
@@ -149,8 +157,10 @@ words:
   mótorhjól: motocykl
   peysa: sweter
   pils: spódnica
+  kjóll: sukienka
   safn: muzeum
   sjúkrahús: szpital
+  heilsugæsla: przychodnia
   skip/bátur: statek/łódź
   skordýr: owad
   skriðdýr: gad

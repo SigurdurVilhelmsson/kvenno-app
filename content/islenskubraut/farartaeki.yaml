@@ -9,6 +9,7 @@ subCategories:
     options:
       - bíll
       - rúta
+      - strætó
       - hjól/reiðhjól
       - mótorhjól
       - lest
@@ -105,12 +106,14 @@ guidingQuestions:
       A1:
         - bíll
         - rúta
+        - strætó
         - hjól
         - flugvél
         - skip
       A2:
         - bíll
         - rúta
+        - strætó
         - hjól
         - mótorhjól
         - lest
@@ -120,6 +123,7 @@ guidingQuestions:
       B1:
         - bíll
         - rúta
+        - strætó
         - hjól
         - mótorhjól
         - lest
@@ -337,3 +341,5 @@ builder:
         agree:
           það: ÞF
         words: Til hvers er það notað?
+    lemmas:
+      strætó: strætó

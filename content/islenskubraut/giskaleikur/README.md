@@ -64,5 +64,7 @@ prints on one sheet, both sides:
 2. **Spurningablað:** the rules, the card's questions, the things it could be (with a box to cross
    each out) and the level's sentence frames.
 
-The render fails on a game that is not exactly two pages. The rules text on page 2 was drafted by
-Claude and awaits a teacher's reading, like the items (`docs/REVIEW-QUEUE.md` C13).
+The render fails on a game that is not exactly two pages. Up to ten cards are printed two abreast;
+a longer game, as Dýr's twelve, goes three abreast so the cards still fit one page. The rules text
+on page 2 was drafted by Claude and awaits a teacher's reading, like the items
+(`docs/REVIEW-QUEUE.md` C13).

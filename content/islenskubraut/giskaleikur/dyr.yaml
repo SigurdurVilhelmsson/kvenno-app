@@ -84,3 +84,42 @@ items:
       hvar: [úti, í náttúrunni, á hálendinu]
       hvenaer: [á kvöldin, sjaldan]
       notagildi: [hleypur]
+  - name: ljón
+    from: A1
+    answers:
+      Flokkar: [villt dýr, spendýr]
+      Útlit: [feldur, hali, fjórir fætur]
+      Áferð: [mjúkt]
+      Hljóð: [hátt, öskrar]
+      notagildi: [hleypur]
+      hvar: [úti, í dýragarðinum, í náttúrunni]
+      hvenaer: [á kvöldin]
+  - name: fíll
+    from: A1
+    answers:
+      Flokkar: [villt dýr, spendýr]
+      Útlit: [hali, fjórir fætur]
+      Áferð: [gróft, þurrt]
+      Hljóð: [hátt]
+      hvar: [úti, í dýragarðinum, í náttúrunni]
+      hvenaer: [á daginn]
+  - name: úlfaldi
+    from: A1
+    answers:
+      Flokkar: [húsdýr, spendýr]
+      Útlit: [feldur, hali, fjórir fætur]
+      Áferð: [mjúkt, loðið]
+      Hljóð: [hátt]
+      notagildi: [hleypur]
+      hver: [fullorðnir, bændur]
+      hvar: [úti, í dýragarðinum]
+      hvenaer: [á daginn]
+  - name: slanga
+    from: A1
+    answers:
+      Flokkar: [villt dýr, skriðdýr]
+      Útlit: [hreistur]
+      Áferð: [slétt, þurrt]
+      Hljóð: [lágt, hvæsir]
+      hvar: [úti, í dýragarðinum, í náttúrunni, í skóginum]
+      hvenaer: [á daginn, á sumrin]

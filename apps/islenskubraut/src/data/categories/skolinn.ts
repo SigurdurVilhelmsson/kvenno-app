@@ -46,7 +46,7 @@ export const skolinn: Category = {
     },
     {
       name: 'Fólk',
-      options: ['kennari', 'nemandi', 'skólastjóri', 'námsráðgjafi', 'bekkjarfélagi'],
+      options: ['kennari', 'nemandi', 'túlkur', 'skólastjóri', 'námsráðgjafi', 'bekkjarfélagi'],
       startsAt: {
         skólastjóri: 'A2',
         námsráðgjafi: 'A2',
@@ -84,7 +84,13 @@ export const skolinn: Category = {
   sentenceFrames: [
     {
       level: 'A1',
-      frames: ['Þetta er ___.', 'Ég er ___.', 'Við ___ í tímanum.', 'Kennarinn segir: ___!'],
+      frames: [
+        'Þetta er ___.',
+        'Ég er ___.',
+        'Við ___ í tímanum.',
+        'Kennarinn segir: ___!',
+        'Ég skil ekki.',
+      ],
     },
     {
       level: 'A2',
@@ -328,11 +334,19 @@ export const skolinn: Category = {
       answers: [
         {
           level: 'A1',
-          options: ['kennari', 'nemandi', 'vinur'],
+          options: ['kennari', 'nemandi', 'vinur', 'túlkur'],
         },
         {
           level: 'A2',
-          options: ['kennari', 'nemandi', 'vinur', 'skólastjóri', 'námsráðgjafi', 'bekkjarfélagi'],
+          options: [
+            'kennari',
+            'nemandi',
+            'vinur',
+            'túlkur',
+            'skólastjóri',
+            'námsráðgjafi',
+            'bekkjarfélagi',
+          ],
         },
         {
           level: 'B1',
@@ -340,11 +354,11 @@ export const skolinn: Category = {
             'kennari',
             'nemandi',
             'vinur',
+            'túlkur',
             'skólastjóri',
             'námsráðgjafi',
             'bekkjarfélagi',
             'umsjónarkennari',
-            'túlkur',
           ],
         },
       ],

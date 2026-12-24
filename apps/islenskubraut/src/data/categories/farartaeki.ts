@@ -19,6 +19,7 @@ export const farartaeki: Category = {
       options: [
         'bíll',
         'rúta',
+        'strætó',
         'hjól/reiðhjól',
         'mótorhjól',
         'lest',
@@ -132,17 +133,28 @@ export const farartaeki: Category = {
       answers: [
         {
           level: 'A1',
-          options: ['bíll', 'rúta', 'hjól', 'flugvél', 'skip'],
+          options: ['bíll', 'rúta', 'strætó', 'hjól', 'flugvél', 'skip'],
         },
         {
           level: 'A2',
-          options: ['bíll', 'rúta', 'hjól', 'mótorhjól', 'lest', 'flugvél', 'skip/bátur', 'sleði'],
+          options: [
+            'bíll',
+            'rúta',
+            'strætó',
+            'hjól',
+            'mótorhjól',
+            'lest',
+            'flugvél',
+            'skip/bátur',
+            'sleði',
+          ],
         },
         {
           level: 'B1',
           options: [
             'bíll',
             'rúta',
+            'strætó',
             'hjól',
             'mótorhjól',
             'lest',
@@ -385,7 +397,7 @@ export const farartaeki: Category = {
       subject: {
         kind: 'words',
         words: 'Hvers konar farartæki er þetta?',
-        options: ['bíll', 'rúta', 'hjól', 'flugvél', 'skip'],
+        options: ['bíll', 'rúta', 'strætó', 'hjól', 'flugvél', 'skip'],
       },
       frames: [
         {
@@ -461,6 +473,9 @@ export const farartaeki: Category = {
           },
         },
       ],
+      lemmas: {
+        strætó: 'strætó',
+      },
     },
   ],
 };

@@ -12,11 +12,13 @@ subCategories:
       - skyrta
       - buxur
       - pils
+      - kjóll
       - jakki
       - úlpa
       - sokkar
       - skór
       - húfa
+      - slæða
       - hanskar
       - trefill
     startsAt:
@@ -116,33 +118,39 @@ guidingQuestions:
         - skyrta
         - buxur
         - pils
+        - kjóll
         - jakki
         - úlpa
         - sokkar
         - skór
         - húfa
+        - slæða
       A2:
         - bolur
         - peysa
         - skyrta
         - buxur
         - pils
+        - kjóll
         - jakki
         - úlpa
         - sokkar
         - skór
         - húfa
+        - slæða
       B1:
         - bolur
         - peysa
         - skyrta
         - buxur
         - pils
+        - kjóll
         - jakki
         - úlpa
         - sokkar
         - skór
         - húfa
+        - slæða
         - hanskar
         - trefill
   - id: q2

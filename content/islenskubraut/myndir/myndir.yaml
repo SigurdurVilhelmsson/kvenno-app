@@ -59,6 +59,9 @@ words:
   ávöxtur: { search: fruit }
   grænmeti: { search: vegetables }
   kjöt: { search: meat }
+  kjúklingur: { search: chicken }
+  egg: { search: egg }
+  hrísgrjón: { search: rice }
   drykkur: { search: drink }
   sætt: { search: sweet }
   salt: { search: salty }
@@ -82,6 +85,7 @@ words:
   # Farartæki
   bíll: { search: car }
   rúta: { search: bus }
+  strætó: { search: urban bus }
   hjól: { search: bicycle }
   flugvél: { search: airplane }
   skip: { search: ship }
@@ -122,8 +126,10 @@ words:
   nemandi: { search: student }
   kennari: { search: teacher }
   læknir: { search: doctor }
+  hjúkrunarfræðingur: { search: nurse }
   lögreglumaður: { search: police officer }
   kokkur: { search: cook }
+  bílstjóri: { search: driver }
   listamaður: { search: artist }
 
   # Staðir og byggingar
@@ -149,9 +155,11 @@ words:
   peysa: { search: sweater, id: 2436, approved: true }
   skyrta: { search: shirt, id: 13640, approved: true }
   pils: { search: skirt, id: 2391, approved: true }
+  kjóll: { search: dress }
   úlpa: { search: winter coat, id: 27978, approved: true }
   sokkar: { search: socks, id: 2298, approved: true }
   húfa: { search: knitted hat, id: 39395, approved: true }
+  slæða: { search: hijab }
   til að hlýja sér: { search: warm }
   til að verja sig: { search: protect }
   til að líta vel út: { search: elegant }
@@ -192,6 +200,7 @@ words:
   tölum: { search: talk }
   reiknum: { search: calculate }
   vinur: { search: friend }
+  túlkur: { search: interpreter }
   í skólastofunni: { search: classroom }
   á bókasafninu: { search: library }
   í íþróttasalnum: { search: gym }

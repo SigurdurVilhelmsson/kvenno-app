@@ -649,6 +649,9 @@ export function createGiskaleikurDocument(
     .filter((q) => items.some((i) => i.answers.some((a) => a.question === q)));
   const frames = category.sentenceFrames.find((f) => f.level === level)?.frames ?? [];
   const page = { ...styles.page, ...listStyles.page };
+  // Ten cards fit the page two abreast at every level. A longer game goes three abreast, so
+  // the cards to cut out stay on one page (Dýr has twelve since Dec 2026).
+  const cardWidth = items.length > 10 ? '32%' : gameStyles.card.width;
 
   return (
     <Document>
@@ -661,7 +664,7 @@ export function createGiskaleikurDocument(
         </Text>
         <View style={gameStyles.grid}>
           {items.map((item) => (
-            <View key={item.name} style={gameStyles.card} wrap={false}>
+            <View key={item.name} style={{ ...gameStyles.card, width: cardWidth }} wrap={false}>
               <Text style={{ ...gameStyles.name, color: category.color }}>{item.name}</Text>
               {item.answers.map((a) => (
                 <View key={a.question} style={gameStyles.answer}>

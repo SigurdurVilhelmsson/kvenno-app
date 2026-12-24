@@ -10414,6 +10414,36 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'túlkur',
+    file: '1ed4ce5994abe49e.mp3',
+    v: '9571f126634e',
+    approved: false,
+    places: [
+      {
+        category: 'skolinn',
+        level: null,
+        where: 'Fólk',
+      },
+      {
+        category: 'skolinn',
+        level: 'A1',
+        where: 'Hver hjálpar?',
+      },
+      {
+        category: 'skolinn',
+        level: 'A2',
+        where: 'Hver hjálpar?',
+      },
+      {
+        category: 'skolinn',
+        level: 'B1',
+        where: 'Hver hjálpar?',
+      },
+    ],
+    heard: 'túlkur',
+    score: 0,
+  },
+  {
     text: 'skólastjóri',
     file: '1829fbab12ce9bb6.mp3',
     v: '1dec9350ffe5',
@@ -11457,21 +11487,6 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'um sjónarkennari',
     score: 0.067,
-  },
-  {
-    text: 'túlkur',
-    file: '1ed4ce5994abe49e.mp3',
-    v: '9571f126634e',
-    approved: false,
-    places: [
-      {
-        category: 'skolinn',
-        level: 'B1',
-        where: 'Hver hjálpar?',
-      },
-    ],
-    heard: 'túlkur',
-    score: 0,
   },
   {
     text: 'í skólastofunni',
