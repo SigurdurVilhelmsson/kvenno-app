@@ -66,6 +66,39 @@ slider, no decimal point on screen) and `naermynd-laptop.test.tsx` (the laptop's
 `e2e/naermynd-laptop.spec.ts` measures it. Wording is drafted by Claude (`docs/REVIEW-QUEUE.md`
 C23).
 
+## Two practices beside the levels (2026-12-24)
+
+Two cards marked `Æfing`, on one screen (`components/AefingScreen.tsx`), each one run of the shared
+practice loop. The levels teach the ratio and the weighing out; these ask what the levels do not.
+
+| Card                    | Stands             | Asks                                                                                                                                     | Ends          |
+| ----------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `Er þetta stuðpúði?`    | before Stig 1      | eight glasses, each a buffer or not                                                                                                      | `N af 8 rétt` |
+| `Stuðpúði eftir pöntun` | last, after Stig 3 | the pH after an addition (two), which of three buffers holds, and two orders filled in three steps each: the pair, the ratio, the recipe | `N af 9 rétt` |
+
+- **`engine/blanda.ts` works out every reading** from the charge balance of the whole solution, so
+  a glass with one form alone, or with no weak pair at all, has a pH as well. Nærmynd's `pHAfter`
+  now uses the same balance. Whether a glass is a buffer follows from what is left in it once the
+  strong acid or base has reacted (`isBuffer`), so no answer is written down beside the data.
+- **`data/aefingar.ts` holds the items and every word.** An item is its givens; its answer, the
+  values its usual slips make and the recipe that is printed after a second wrong try are derived
+  from them. It throws on import if an addition would use up one of the forms, or if two of an
+  order's three pairs would do.
+- **A glass has two options, so one try,** and its test is shown with the verdict: the pH before,
+  after 1,0 mmól of HCl and after 1,0 mmól of NaOH, beside water's. The second glass is saltsýra
+  thinned to the first glass's pH. At 0,10 M the acid would hardly move in the test and would look
+  like a buffer.
+- **A recipe is tested, not compared.** Many recipes fill an order. `testRecipe` checks the
+  starting pH, the change when the acid or base goes in, and the cap on the substances, on the
+  readings as they are printed. A wrong recipe is told what its own test showed;
+  `Rétt svar, til dæmis: …` prints a model one, which `modelRecipe` finds with room to spare.
+- **They are no stig.** Each saves its best count under `results` (`sort`, `order`) and completes
+  nothing, so `N af 3 stigum lokið` counts the three levels alone. `Endurstilla` clears them too,
+  and the page returns to a practice's card while it has no count.
+
+Tests: `blanda.test.ts`, `aefingar.test.ts`, `aefing-screen.test.tsx`, `aefing-menu.test.tsx`.
+Wording and choices for Siggi: `docs/REVIEW-QUEUE.md` C66.
+
 ## Nothing in Stig 2 or Stig 3 is stored
 
 `engine/buffer.ts` derives the ratio, the moles and the masses from each problem's pKa, target pH,
@@ -142,6 +175,9 @@ src/App.tsx                               menu, progress (best count per level),
 src/engine/buffer.ts                      solveBuffer, solveStockRecipe, bufferRange
 src/engine/slips.ts                       the known mistakes of each step, and what a wrong verdict says
 src/engine/naermynd.ts                     Nærmynd's chemistry: exact pH, particle counts
+src/engine/blanda.ts                      the pH of any mixture, a buffer or not, an order's test
+src/data/aefingar.ts                      the two practices: glasses, orders, slips, every word
+src/components/AefingScreen.tsx           the two practices' screen
 src/data/naermynd-steps.tsx                Nærmynd's five scenes
 src/components/Naermynd.tsx, BufferCurve   Nærmynd's screen and its pH curve
 src/types.ts                              BufferProblem (no stored answers)

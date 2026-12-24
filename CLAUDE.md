@@ -621,9 +621,12 @@ Frumefnatilraunin in `1-ar/lotukerfid`, the autumn's lab on nine elements in num
 each named by its cell in the levels' own periodic table, and five of them sorted by lustre and
 heft; on the lab run again, Ediksýrutilraunin in `3-ar/ph-titration`, the class's titration
 of ediksýra with a litvísir and then with a pH-mælir, where the jafngildispunktur and pKₐ are
-read off the group's own curve; and in `3-ar/syrufastinn` the practice Sýrur, basar og pH, which
+read off the group's own curve; in `3-ar/syrufastinn` the practice Sýrur, basar og pH, which
 stands before the four phases: the chapter's first half (róteindir and samoka pör, Kw, the pH
-scale, strong acids and bases) as seventeen items in four taught parts. The standard's table
+scale, strong acids and bases) as seventeen items in four taught parts; and in
+`3-ar/buffer-recipe-creator` the practices Er þetta stuðpúði?, eight glasses each tested with acid
+and base once the student has said, and Stuðpúði eftir pöntun, where the student's own recipe is
+tested against an order. The standard's table
 _Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.

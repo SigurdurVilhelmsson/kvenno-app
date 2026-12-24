@@ -283,6 +283,11 @@ a line under the field and uses no try (`EntryAlert`). `Verdict`, `VerdictDetail
 `useRetryFocus` in `Practice/StepParts.tsx` are the parts a stepped item is built from, and
 `useColumns` says when the problem stands beside the step being worked.
 
+An item that many answers fill (a recipe for an ordered buffer, in Stuðpúðasmíði) is tested by the
+game and not compared with a stored answer. The first wrong verdict says what the test of the
+student's own answer showed, and the answer printed after a second one is an example:
+`Rétt svar, til dæmis: …`.
+
 An item of several steps counts only when every step was right. It shows one verdict panel at a
 time: once a later step has been checked, the earlier step's reason stays as a plain blue line. On
 a phone a verdict that explains a table stands over the table, so the table is right above the
@@ -543,7 +548,7 @@ to the count.
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |
-| `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
+| `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |
 | `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |

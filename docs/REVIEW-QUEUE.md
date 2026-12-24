@@ -7458,6 +7458,130 @@ Year 3 fit with the course. Claude drafted every word. C64 is left for the lab-r
   `grunnur-menu.test.tsx` (8: the card, its count, the four phases' count, where the menu
   returns). Phone paths: 21 states at the end of the game's list, seven loops.
 
+### C66. Er þetta stuðpúði? and Stuðpúði eftir pöntun: two practices in Stuðpúðasmíði (2026-12-24)
+
+Two cards on Stuðpúðasmíði's menu, each marked `Æfing`. The three stig teach how a buffer's pH
+follows from the ratio of its two forms and how to weigh one out. Three things the chapter also
+asks were practised nowhere: which mixtures are buffers, what the pH becomes when a strong acid or
+base is added, and how much of the two forms an order needs. The first practice asks the first of
+these and the second the other two. It was the advice "sort mixtures into buffers and not, and
+design a buffer to an order that is then tested" in the Year 3 fit with the course. Claude drafted
+every word.
+
+**Rulings**
+
+- [ ] **Two cards and where they stand.** `Er þetta stuðpúði?` is second on the menu, after Nærmynd
+      and before Stig 1, because the levels work with a buffer and this asks what one is.
+      `Stuðpúði eftir pöntun` is last, after Stig 3, because it uses what all three teach. Neither
+      is a stig: `N af 3 stigum lokið` counts the three alone, so with only a practice played the
+      line reads `0 af 3 stigum lokið`, and `Endurstilla` shows with it and clears both.
+- [ ] **A buffer or not, one try a glass.** Eight glasses of 100 mL, `N af 8 rétt`. Two options, so
+      by the standard's rule the answer comes at once, with the glass's own test: its pH before,
+      after 1,0 mmól of HCl and after 1,0 mmól of NaOH, beside water's. The buffers are glasses 1,
+      4, 6 and 8.
+- [ ] **The eight glasses**, 10 mmól of each substance unless another amount is given: 1 ediksýra
+      and natríumasetat; 2 saltsýra thinned to the first glass's pH, 4,74, with NaCl; 3 ediksýra
+      alone; 4 ammóníak and NH₄Cl; 5 natríumasetat alone; 6 ediksýra and 5,0 mmól of NaOH;
+      7 ediksýra and 10 mmól of NaOH; 8 ammóníak and 5,0 mmól of HCl. The second is thin on
+      purpose: 0,10 M saltsýra moves only from 1,00 to 0,96 and 1,05 in this test and would look
+      like a buffer.
+- [ ] **Amounts are in mmól in the glasses and in mól in the orders,** never in grams, which Stig 2
+      practises. Say if the class weighs the order out too.
+- [ ] **What the second practice asks**, `N af 9 rétt`: the pH after 0,010 mól of HCl goes into
+      1,0 L with 0,050 mól of each acetate form (4,56); the pH after 0,020 mól of NaOH goes into
+      0,50 L with 0,10 mól of NH₄⁺ and 0,050 mól of NH₃ (9,20); which of three acetate buffers
+      (0,010, 0,050 and 0,30 mól of each form) moves by 0,10 or less when 0,010 mól of HCl is
+      added; and two orders, each in three counted steps: the pair, the ratio, the recipe.
+- [ ] **The two orders are invented.** Order 1: 1,0 L at pH 5,00, takes 0,010 mól of HCl. Order 2:
+      0,50 L at pH 7,40, takes 0,0050 mól of NaOH. In both the starting pH may be 0,05 off, the
+      addition may move it by at most 0,10, and the substances may total at most 0,50 and 0,25 mól.
+      The cap is there so that a very strong buffer is not an answer to everything.
+- [ ] **The game tests the recipe; it does not compare it with a key.** Any recipe that starts at
+      the right pH, takes the addition and stays under the cap is right. A first wrong one is told
+      what its own test showed. A second prints one that works, as `Rétt svar, til dæmis: …`: 0,10
+      and 0,18 mól for order 1, 0,050 and 0,079 mól for order 2.
+- [ ] **The choice of pair is in this practice and not at the head of Stig 2's puzzles,** which was
+      the other place the advice named. Stig 2 stays as it was.
+- [ ] **The recipe step prints the ratio** (`Hlutfallið [Basi]/[Sýra] á að vera 1,82.`), since the
+      step before asked for it. A student who got the ratio wrong can still fill the order.
+- [ ] **Tolerances.** A pH may be 0,02 off. A ratio may be 3 % off, the same three per cent by which
+      Stig 2 recognises a slip. The recipe's own limits are the order's.
+- [ ] **The pH values in the tests are exact**, worked out from the charge balance of the whole
+      solution, since pH = pKa + log([Basi]/[Sýra]) says nothing of a glass with one form alone.
+      The two typed answers are the equation's, and the two methods agree there to 0,001. One
+      reading may surprise: glass 2 reads 11,99 after the base and water 12,00, because its acid
+      takes a little of it.
+- [ ] **An empty recipe is asked for again.** Two empty fields, or a field with no number, use no
+      try; so does 0 in both fields. 0 in one field alone is a recipe, and is tested.
+- [ ] **The teaching pages show again on `Æfa aftur`.** The first practice has one page, the second
+      two: one before the first item and one before the orders.
+- [ ] **The right option stands first, second and third** in the three choices of the second
+      practice, since nothing is shuffled. In the first practice the two options never change
+      place, and the order of the glasses is what keeps the answer from being read off a pattern.
+- **As on the other practices:** a first wrong try never gives the answer; `Reyna aftur` keeps what
+  was picked or typed; a right second try counts; the menu shows the best run; and the page returns
+  to the practice's card while it has no count.
+
+**Wording to read**
+
+- [ ] **The two cards:** `Er þetta stuðpúði?` with
+      `Átta lausnir, hver í sínu glasi. Hverjar þeirra eru stuðpúðar og hverjar ekki?`, and
+      `Stuðpúði eftir pöntun` with
+      `Reiknaðu pH eftir að sýru eða basa er bætt í stuðpúða og settu svo saman tvo stuðpúða eftir pöntun. Leikurinn prófar uppskriftirnar þínar.`
+- [ ] **The three teaching pages:** `Hvað þarf stuðpúði?`, `Hvað þolir stuðpúði?` and
+      `Stuðpúði eftir pöntun`, with sentences such as
+      `Stuðpúði er lausn sem heldur pH nærri óbreyttu þótt svolitlu af sterkri sýru eða sterkum basa sé bætt út í hana.`,
+      `Jón sterkrar sýru, eins og Cl⁻, tekur ekki við H⁺. Sterk sýra og salt hennar eru því ekki stuðpúði.`,
+      `Þegar annað formið klárast er stuðpúðinn búinn.` and
+      `Sá sem pantar stuðpúða segir hvaða pH hann á að hafa og hvað hann á að þola. Þá þarf að ákveða þrennt:`
+- [ ] **`bæði formin`** for the weak acid and its samoka basi together, and `par` for the two
+      substances that are weighed out. Both are plain words, not terms of the book.
+- [ ] **`stuðpúðageta`** for buffer capacity, as in Stig 2 and Nærmynd.
+- [ ] **The eight reasons**, such as
+      `Lausnin hagar sér eins og hreint vatn.`,
+      `Hún eyðir OH⁻, en samoka basann vantar til að taka við H⁺.`,
+      `Þetta er stuðpúði við basískt pH.` and
+      `Eftir standa aðeins asetatjónir: þetta er sama lausn og í fimmta glasinu.`
+- [ ] **The test's table:** `Prófið`, `Mæling`, `Glasið`, `Hreint vatn` and `pH í byrjun`.
+- [ ] **What a wrong pH is told**, such as
+      `Þetta er pH áður en sýrunni var bætt í.`, `Þetta er pH ef basinn færi í hreint vatn.` and
+      `Aðeins annað formið breyttist í útreikningnum.`
+- [ ] **The three buffers:** `Í hverjum þeirra breytist pH um`, the options `Aðeins í C`, `Í B og C`
+      and `Í öllum þremur`, and the reason, which ends
+      `Í B fer fimmtungur hans. Í C er svo mikið af báðum formum að pH hreyfist varla.`
+- [ ] **The orders:** `Hvaða par hentar í pöntunina?`, `Hvert á hlutfallið [Basi]/[Sýra] að vera?`,
+      `af efnum samtals`, and what a wrong pair is told, which ends
+      `Stuðpúði heldur pH aðeins innan við eina einingu frá pKa.`
+- [ ] **What a recipe is told:** `Það þarf meira af basanum á móti sýrunni.`,
+      `Það þarf minna af basanum á móti sýrunni.`,
+      `Hlutfallið er rétt, en það þarf fleiri mól af báðum efnum.` and the reason
+      `Hlutfallið stillir pH. Magnið ræður því hvað stuðpúðinn þolir: því fleiri mól af báðum formum, því minna hreyfist pH.`
+- [ ] **The lines that ask again:** `Sláðu inn mól af báðum efnum, t.d. 0,12.`,
+      `Þetta les leikurinn ekki sem tvær tölur. Skrifaðu mólin með kommu, t.d. 0,12.` and
+      `Þetta les leikurinn ekki sem tölu. Skrifaðu töluna með kommu, t.d. 4,25.`
+- [ ] **The two closing lines:**
+      `Stuðpúði þarf bæði formin í lausninni: veika sýru og samoka basa hennar. Hvorugt þeirra dugar eitt.`
+      and
+      `Hlutfall formanna stillir pH stuðpúða og magn þeirra ræður stuðpúðagetunni. Hvort tveggja þarf til að fylla pöntun.`
+
+**Hand checks**
+
+- [ ] **A phone:** type a recipe with the keypad up. The order and both fields should stay readable
+      above it, and `Athuga` should be a short scroll away at most.
+- [ ] **A screen reader:** after `Athuga` the verdict is read, then the reason; the test's table is
+      read by its row and column headings.
+- [ ] **200 % zoom on a laptop:** the order and its step fall back to one column and scroll.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664, 375 by 548
+  and 1366 by 657 every item shows its prompt, its control and `Athuga` on arrival, and the verdict
+  with its button after a check (tightest 8 px). A teaching page scrolls on the two smaller phones.
+  On a laptop the test's table and the reason under a verdict run up to 190 px past the fold.
+- **Known limit, a phone on its side.** At 740 by 340 the pair's `Athuga` is 92 px under the screen
+  on arrival, and `Næsta` is 54 to 104 px under after a verdict that carries a table.
+- **Tests:** `blanda.test.ts` (the chemistry), `aefingar.test.ts` (the items, the slips and what
+  each is told), `aefing-screen.test.tsx`, `aefing-menu.test.tsx`, and sixteen screens in
+  `e2e/mobile-game-screens.ts`, seven of them loops.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

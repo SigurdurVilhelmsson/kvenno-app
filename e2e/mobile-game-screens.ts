@@ -1457,6 +1457,99 @@ const lausnChoice = (last = false, wrong = 1): LoopCheck => ({
   viewports: LAUSN_PHONES,
 });
 /**
+ * Stuðpúðasmíði's two practices, `Er þetta stuðpúði?` (eight glasses, one try each) and
+ * `Stuðpúði eftir pöntun` (nine items in two parts). A path passes an item with one answer
+ * and Næsta, which a wrong first try offers beside Reyna aftur; a teaching page's button
+ * ignores a press within 400 ms of the page.
+ */
+const BLANDA_RADIO = '[data-aefing-item] [role="radio"]';
+const BLANDA_FIELD = '[data-aefing-item] input';
+const BLANDA_BASE_FIELD = '[data-aefing-item] label:nth-of-type(2) input';
+const blandaPage = (card: string): ScreenStep[] => [
+  { css: `[data-level-card="${card}"]` },
+  { wait: 400 },
+];
+const BLANDA_CHOICE: ScreenStep[] = [{ css: BLANDA_RADIO }, ...LAUSN_NEXT];
+const BLANDA_TYPED: ScreenStep[] = [{ fill: [BLANDA_FIELD, '99'] }, ...LAUSN_NEXT];
+const BLANDA_RECIPE: ScreenStep[] = [
+  { fill: [BLANDA_FIELD, '0,20'] },
+  { fill: [BLANDA_BASE_FIELD, '0,20'] },
+  ...LAUSN_NEXT,
+];
+/** The glasses: every one is called a buffer. */
+const BLANDA_GLASSES: ScreenStep[] = [
+  ...blandaPage('sort'),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+const blandaGlass = (passed: number): ScreenStep[] => [
+  ...BLANDA_GLASSES,
+  ...Array.from({ length: passed }, () => BLANDA_CHOICE).flat(),
+];
+/** The orders: two typed pH and a choice, the second page, then pair, ratio and recipe twice. */
+const BLANDA_ORDERS: ScreenStep[] = [
+  ...blandaPage('order'),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+const BLANDA_TO_CAPACITY = [...BLANDA_ORDERS, ...BLANDA_TYPED, ...BLANDA_TYPED];
+const BLANDA_TO_PAGE2 = [...BLANDA_TO_CAPACITY, ...BLANDA_CHOICE];
+const BLANDA_TO_PAIR: ScreenStep[] = [
+  ...BLANDA_TO_PAGE2,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const BLANDA_TO_RATIO = [...BLANDA_TO_PAIR, ...BLANDA_CHOICE];
+const BLANDA_TO_RECIPE = [...BLANDA_TO_RATIO, ...BLANDA_TYPED];
+const BLANDA_TO_PAIR2 = [...BLANDA_TO_RECIPE, ...BLANDA_RECIPE];
+const BLANDA_TO_RECIPE2 = [...BLANDA_TO_PAIR2, ...BLANDA_CHOICE, ...BLANDA_TYPED];
+/** A second try with the answer left as it stood: the right one is then shown. */
+const BLANDA_AGAIN: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+/** A buffer called no buffer: one try, so Næsta comes at once. */
+const BLANDA_GLASS_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `${BLANDA_RADIO}:nth-of-type(2)` }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: LAUSN_PHONES,
+};
+/** The way on from a wrong first try: a second one, with the answer left as it stood. */
+const BLANDA_ADVANCE: LoopCheck['advance'] = {
+  // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+  steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+  next: { role: 'button', name: 'Næsta' },
+};
+const blandaChoice = (wrong: number): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `${BLANDA_RADIO}:nth-of-type(${wrong})` }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: BLANDA_ADVANCE,
+  viewports: LAUSN_PHONES,
+});
+/** A typed item, beside the question or the order that its numbers stand in. */
+const blandaTyped = (answer: ScreenStep[], beside: string, field: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: BLANDA_ADVANCE,
+  typed: true,
+  together: [[{ css: beside }, { css: field }]],
+  viewports: LAUSN_PHONES,
+});
+
+/**
  * Blöðrutilraunin (`3-ar/gas-law-challenge`, 2026-12-24): the bench for the class lab
  * Tilraun 3, Hlutleysing sýru með gasmyndun. It is built from the parts Lausnatilraunin is,
  * so its paths use that bench's helpers. The acts at the bottle and the tape are lab
@@ -14937,6 +15030,116 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
+    },
+    // The two practices (2026-12-24), last in the list: Firefox replays every fourth state.
+    {
+      name: 'Er þetta stuðpúði? — hvað þarf stuðpúði',
+      steps: blandaPage('sort'),
+    },
+    {
+      name: 'Er þetta stuðpúði? — fyrsta glasið',
+      steps: BLANDA_GLASSES,
+      loop: BLANDA_GLASS_LOOP,
+    },
+    {
+      name: 'Er þetta stuðpúði? — saltsýra, prófið og skýringin',
+      steps: [
+        ...blandaGlass(1),
+        { css: BLANDA_RADIO },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      // The tallest of the eight explanations.
+      name: 'Er þetta stuðpúði? — hálfhlutleyst ediksýra',
+      steps: blandaGlass(5),
+      loop: BLANDA_GLASS_LOOP,
+    },
+    {
+      name: 'Er þetta stuðpúði? — niðurstaða',
+      steps: [
+        ...blandaGlass(7),
+        { css: BLANDA_RADIO },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — hvað þolir stuðpúði',
+      steps: blandaPage('order'),
+    },
+    {
+      // The two forms the wrong way round: pH rises when an acid is added.
+      name: 'Stuðpúði eftir pöntun — sýru bætt í stuðpúða',
+      steps: BLANDA_ORDERS,
+      loop: blandaTyped([{ fill: [BLANDA_FIELD, '4,92'] }], '[data-item-start]', BLANDA_FIELD),
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — ólæsilegt svar',
+      steps: [
+        ...BLANDA_ORDERS,
+        { fill: [BLANDA_FIELD, 'fimm'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — þrír stuðpúðar',
+      steps: BLANDA_TO_CAPACITY,
+      loop: blandaChoice(2),
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — þrír stuðpúðar, svarið og taflan',
+      steps: [...BLANDA_TO_CAPACITY, { css: `${BLANDA_RADIO}:nth-of-type(3)` }, ...BLANDA_AGAIN],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — hvað þarf að ákveða',
+      steps: BLANDA_TO_PAGE2,
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — parið',
+      steps: BLANDA_TO_PAIR,
+      loop: blandaChoice(1),
+    },
+    {
+      // Upside down.
+      name: 'Stuðpúði eftir pöntun — hlutfallið',
+      steps: BLANDA_TO_RATIO,
+      loop: blandaTyped([{ fill: [BLANDA_FIELD, '0,55'] }], '[data-order-card]', BLANDA_FIELD),
+    },
+    {
+      // The right ratio and too little of both forms.
+      name: 'Stuðpúði eftir pöntun — uppskriftin',
+      steps: BLANDA_TO_RECIPE,
+      loop: blandaTyped(
+        [{ fill: [BLANDA_FIELD, '0,010'] }, { fill: [BLANDA_BASE_FIELD, '0,018'] }],
+        '[data-order-card]',
+        BLANDA_BASE_FIELD
+      ),
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — seinni pöntun, uppskrift gefin upp',
+      steps: [
+        ...BLANDA_TO_RECIPE2,
+        { fill: [BLANDA_FIELD, '0,10'] },
+        { fill: [BLANDA_BASE_FIELD, '0,10'] },
+        ...BLANDA_AGAIN,
+      ],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — niðurstaða',
+      steps: [
+        ...BLANDA_TO_RECIPE2,
+        { fill: [BLANDA_FIELD, '0,10'] },
+        { fill: [BLANDA_BASE_FIELD, '0,10'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
+      ],
     },
   ],
   '3-ar/leysnijafnvaegi': [
