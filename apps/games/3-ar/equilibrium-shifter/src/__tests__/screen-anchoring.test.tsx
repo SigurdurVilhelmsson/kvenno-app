@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LABEL, onScreen, seedProblems } from './play';
 import App from '../App';
 import { calculateShift, getStressDescriptionIs } from '../utils/le-chatelier';
+import { LABEL, LAST_HINT, onScreen, seedProblems } from './play';
 
 /**
  * Where the page and focus go when the game moves on.
@@ -132,7 +132,7 @@ describe('the game keeps its place and its focus', () => {
       // The button is still there and keeps focus where the student put it.
       expect(document.activeElement?.textContent).not.toMatch(/^Vísbendingar:/);
     }
-    press('Vísbending');
+    press(LAST_HINT);
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/^Vísbendingar:/));
   });
 

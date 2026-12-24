@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { gradeScientific } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { checkWay, DIRECTION_LABEL, FORWARD, panelText } from './play';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { COUPLED_PROBLEMS } from '../data/coupled';
 import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
+import { clockPastNextGuard } from './next-guard-clock';
+import { checkWay, DIRECTION_LABEL, FORWARD, panelText } from './play';
 
 /**
  * The example in an answer field must not be an answer.
@@ -196,11 +196,29 @@ describe('every choice says whether it is chosen', () => {
   it('Spá fyrir um stefnu marks the direction chosen, one of a group', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByText('Spá fyrir um stefnu'));
-    const group = screen.getByRole('radiogroup', { name: 'Hvora áttina gengur hvarfið?' });
+    const group = screen.getByRole('radiogroup', { name: 'Í hvaða átt gengur hvarfið?' });
     const radios = within(group).getAllByRole('radio');
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false']);
     fireEvent.click(within(group).getByRole('radio', { name: DIRECTION_LABEL.afturabak }));
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+  });
+
+  // `Hvora` asks which of two. Æfa offers three directions (forward, backward, and no
+  // change at Q = K), so it asks `Í hvaða átt`; Beita offers two and keeps `Hvora áttina`
+  // (Siggi, 2026-12-24).
+  it('the direction question fits the number of options: three in Æfa, two in Beita', () => {
+    const { unmount } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
+    fireEvent.click(screen.getByText('Spá fyrir um stefnu'));
+    const three = screen.getByRole('radiogroup', { name: 'Í hvaða átt gengur hvarfið?' });
+    expect(within(three).getAllByRole('radio')).toHaveLength(3);
+    expect(screen.queryByRole('radiogroup', { name: /^Hvora/ })).toBeNull();
+    expect(document.body.textContent).not.toContain('Hvora áttina');
+    unmount();
+
+    render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
+    const two = screen.getByRole('radiogroup', { name: 'Hvora áttina gengur hvarfið?' });
+    expect(within(two).getAllByRole('radio')).toHaveLength(2);
+    expect(document.body.textContent).not.toContain('Í hvaða átt');
   });
 
   it('Skrifa stæðuna marks the species picked', () => {

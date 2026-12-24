@@ -23,6 +23,12 @@ import { calculateShift, getStressDescriptionIs } from '../utils/le-chatelier';
 export const STORAGE_KEY = 'kvenno-chemistry-equilibrium-shifter';
 export const LEARNING_KEY = 'equilibrium-shifter-laerdomshamur';
 export const HINT_GAVE_ANSWER = 'Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.';
+/**
+ * The button for the fourth hint, which names the direction: it says what opens and that
+ * the answer will then not count, before the student presses it (Siggi, 2026-12-24). The
+ * first three say `Vísbending`. The words are the shared `HintButton`'s.
+ */
+export const LAST_HINT = 'Sýna svarið (svarið telst þá ekki með)';
 
 export const LABEL: Record<ShiftDirection, RegExp> = {
   left: /Til vinstri/,

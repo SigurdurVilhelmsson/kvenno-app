@@ -39,8 +39,6 @@ import {
   type InvalidReason,
 } from '@shared/utils';
 
-import { CHIP, Detail, EntryAlert, OptionList, useRetryFocus, Verdict } from './practice';
-import { ScientificInput } from './ScientificInput';
 import { COUPLED_PROBLEMS } from '../data/coupled';
 import {
   DIRECTION_PROBLEMS,
@@ -49,6 +47,8 @@ import {
   kpSlip,
   type KpSlip,
 } from '../data/problems';
+import { CHIP, Detail, EntryAlert, OptionList, useRetryFocus, Verdict } from './practice';
+import { ScientificInput } from './ScientificInput';
 
 /**
  * Æfa — four skills, in the order the book teaches them, as one counted
@@ -453,7 +453,7 @@ const DIRECTION_LABEL: Record<Direction, string> = {
   jafnvaegi: 'Þegar í jafnvægi',
 };
 
-const DIRECTION_QUESTION = 'Hvora áttina gengur hvarfið?';
+const DIRECTION_QUESTION = 'Í hvaða átt gengur hvarfið?';
 
 /** What the choice would need to be true, without saying which way it is. */
 const DIRECTION_WRONG: Record<Direction, string> = {

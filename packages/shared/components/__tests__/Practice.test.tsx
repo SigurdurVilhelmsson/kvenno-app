@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   BalanceView,
+  HintButton,
+  hintCostLabel,
   LabBench,
   LabRecord,
   OptionList,
@@ -191,6 +193,38 @@ describe('PracticeActions', () => {
     );
     expect((screen.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement).disabled).toBe(
       true
+    );
+  });
+});
+
+describe('HintButton', () => {
+  it('says Vísbending for a hint that costs nothing', () => {
+    const onClick = vi.fn();
+    const { container } = render(<HintButton onClick={onClick} />);
+    const button = container.querySelector('button')!;
+    expect(button.textContent).toBe('Vísbending');
+    expect(button.hasAttribute('data-hint-costs')).toBe(false);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('says what opens, and that the answer will not count, before a hint that costs the count', () => {
+    const onClick = vi.fn();
+    render(<HintButton onClick={onClick} costs="arithmetic" />);
+    const button = screen.getByRole('button', {
+      name: 'Sýna útreikninginn (svarið telst þá ekki með)',
+    });
+    expect(button.getAttribute('data-hint-costs')).toBe('arithmetic');
+    expect(hintCostLabel('arithmetic')).toBe('Sýna útreikninginn (svarið telst þá ekki með)');
+    // Pressing it is still the game's to act on: the button only warns.
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the answer where the hint states it, with the same warning', () => {
+    render(<HintButton onClick={() => {}} costs="answer" />);
+    expect(screen.getByRole('button', { name: hintCostLabel('answer') }).textContent).toBe(
+      'Sýna svarið (svarið telst þá ekki með)'
     );
   });
 });

@@ -53,6 +53,24 @@ describe('gas-law text a student reads', () => {
     expect(strings.length).toBeGreaterThan(questions.length * 8);
   });
 
+  // A quantity named by its letter is neuter, so two of them `eru föst`, as the hints and
+  // Nærmynd say. The four law cards, and the reason a wrong law gets, said `fastar` until
+  // Siggi ruled on 2026-12-24.
+  it('says the quantities a law holds are `föst`, on the law cards as in the hints', () => {
+    for (const { where, text } of strings) {
+      expect(text, where).not.toMatch(/eru fastar/);
+    }
+    const held = Object.values(GAS_LAW_INFO)
+      .map((info) => info.constants)
+      .filter((constants) => constants.includes(' og '));
+    expect(held).toEqual([
+      'T og n eru föst',
+      'P og n eru föst',
+      'V og n eru föst',
+      'P og T eru föst',
+    ]);
+  });
+
   it('carries no English copy of the scenario', () => {
     for (const q of questions) {
       expect(Object.keys(q), `question ${q.id}`).not.toContain('scenario_en');

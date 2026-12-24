@@ -105,6 +105,14 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   `Vísbendingin sýndi útreikninginn, …` or `Síðasta vísbendingin gaf svarið, …`. `hintReveal` in
   `src/utils/gas-calculations.ts` is the rule and `last-hint-reveals-answer.test.tsx` holds it,
   with the data: the third hint must hold every number the law needs and no earlier one may.
+  **The button says so before the hint opens** (Siggi, 2026-12-24): for the third it reads
+  `Sýna útreikninginn (svarið telst þá ekki með)` and for the fourth
+  `Sýna svarið (svarið telst þá ekki með)`, where the two free ones say `Vísbending`. The words
+  are the shared `HintButton`'s (`costs`), fed by the same `hintReveal`, so the button and the
+  verdict cannot disagree. The
+  warning is a second, smaller line in the button: on a phone the row beside `Athuga` grows from
+  48 px to 104 (the third, four lines at 360 px in CI's font) or 80 (the fourth), and stays on
+  screen at 360 by 640, 390 by 664, 375 by 548 and 740 by 340; on a laptop it is 64.
   **Keppnishamur offers only the two free hints** (it offered three until 2026-12-24); its points
   come from accuracy only, 100 within tolerance, 150 within 1 %, plus the time bonus (`finish` in
   `src/components/GameScreen.tsx`). A phantom "hints cost points" string lived in the old
@@ -168,7 +176,8 @@ src/__tests__/points-in-keppnishamur-only.test.tsx   practice counts, Keppnisham
 src/__tests__/second-try.test.tsx                    Reyna aftur in practice, not in Keppnishamur
 src/__tests__/enter-after-retry.test.tsx             Enter just after Reyna aftur checks nothing
 src/__tests__/screen-scroll.test.tsx                 where focus goes after each step
-src/__tests__/last-hint-reveals-answer.test.tsx      the last hint gives the answer: not counted
+src/__tests__/last-hint-reveals-answer.test.tsx      the last two hints are not counted, and their
+                                                     button says so before it opens
 ```
 
 ## Fixed 2026-11-14: scenarios with wrong physics, and the kinetic picture
