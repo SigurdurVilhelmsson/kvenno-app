@@ -48,7 +48,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 
 - **Every section opens with `SectionBar`** and has no game `Header`: the three levels (bar named
   for the level, position `3/13`), Keppnishamur (`Keppnishamur: Stig 1`, no position), Gasblöndur og
-  efnahvörf and Nærmynd (position = the scene).
+  efnahvörf, Nærmynd (position = the scene) and Blöðrutilraunin (the step of nine).
 - **The practice loop is `usePracticeRun` + `PracticeActions` + `FeedbackPanel`**, in the levels
   and in Gasblöndur. No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand; the law step's
   `Athuga`, `Reyna aftur` and `Áfram` are `ActionButton`s, since that step has no `Næsta`.
@@ -87,6 +87,65 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   font (`FONTCONFIG_FILE` pointing at a file that maps `system-ui` to DejaVu Sans). One Stig 2
   question is ten lines long and cannot fit, and the deck is shuffled, so the Stig 2 loop in
   `e2e/mobile-game-screens.ts` leaves that size to Stig 3, which is the same screen.
+
+## Blöðrutilraunin (2026-12-24)
+
+The `Tilraun` card on the menu, after Gasblöndur og efnahvörf, is the class lab _Tilraun 3,
+Hlutleysing sýru með gasmyndun_ (EFNA3JL05) as a bench (`components/Blodrubekkur.tsx`, on the
+shared `LabBench`, built as Lausnatilraunin in `1-ar/lausnir` is). It is for practising before
+the lab, with the worksheet's bottle, edik, matarsódi and balloon. It is not a level, and its card
+keeps the best run (`progress.blodrubekkur`).
+
+Nine steps: eight graded items (`N af 8 rétt`) and one prediction that is not counted.
+
+- **Before the reaction:** the grams in 0,05 mól of NaHCO₃ (4,20 g), three acts at the bench
+  (`Hella edikinu í flöskuna`, `Vigta matarsódann`, `Setja blöðruna á stútinn`), which reactant
+  runs out (the matarsódi: 0,0500 mól against 0,067 mól of ediksýra in 100 mL of 4 % edik), the
+  day's pressure in atm (1003 hPa is 0,990 atm) and the volume the most possible CO₂ would take in
+  the room (1,22 L at 21 °C).
+- **The prediction:** how large the balloon gets, with the 450 mL of air above the edik named
+  in the set-up. It comes out smaller than 1,22 L, and the explanation says the air was in the
+  bottle beforehand.
+- **After it:** one act (`Mæla ummál blöðrunnar`, 39,0 cm), the balloon's radius and volume as
+  a sphere (6,21 cm and 1,00 L), the mól of CO₂ in it (0,0410 mól), the prósentuheimtur (82,0 %)
+  and where the uncertainty is largest (the tape).
+
+**Only the balloon counts** (Siggi, 2026-12-23: the bottle's 450 mL was air before the reaction
+and is left out). The printed worksheet still says to add it, so the item's own line says why
+the bench does not, and adding it is a named slip.
+
+- **Every number is derived** (`engine/blodrubekkur.ts`): the worksheet's figures (`WORKSHEET`),
+  three invented readings (`READINGS`: 39,0 cm, 1003 hPa, 21 °C) and the tools' steps (`STEP`)
+  are all that is typed in. Each step is worked from the steps before it **as the Mæliblað prints
+  them**, so a student who copies the Mæliblað lands on the printed answer. K = °C + 273, the
+  game's own rule, and R is the game's 0,08206.
+- **Grading** (`data/blodrubekkur.ts`, `judge`). The grams and the pressure are right within
+  0,5 %, the radius within 1 %, the volumes and the mól within 1,5 %, and the prósentuheimtur
+  within one percentage point. The unrounded chain and the chain with 273,15 are both right. An
+  entry that is no number, or rounded too far to mark, is asked for again under the field and
+  uses no try (`EntryAlert`). A typed answer stays for the second try, and an Enter within 400 ms
+  of `Reyna aftur` is dropped (`useArmedSince`).
+- **A first wrong try says what to look at**, never the answer: a typed slip is named where it
+  can be told (the molar mass for the mass, hPa or kPa for atm, °C for kelvin, mL or cm³ for
+  litres, the ummál or the þvermál for the radius, the air added, the fraction for the percentage,
+  the comma a place off), and each wrong option has its own line.
+- **The Mæliblað** is one `LabRecord` of eight lines and one column, `Skráð`. A line is written
+  once it is the group's: the mass when the balance has shown it, a typed line when its item is
+  settled, the ummál when the tape has been read.
+- **The words are the games'**, and the worksheet's are named once each (Siggi, 2026-12-23):
+  `kjörgaslögmálið` where the sheet says `gaslíkingin`, `prósentuheimtur` where it says `nýtni`.
+- **Left out:** the worksheet's pH readings before and after, and its questions on the equation
+  and the samoka pair. The result screen says the class does those in the lesson.
+- **The screen must not measure the page on mount.** App swaps screens through `FadePresence`,
+  so the menu is still in the page above the bench for about 200 ms. The bench reveals nothing
+  until an item changes (`shownItem`).
+- **Fit.** Measured in CI's font with wrong answers first: every step shows its prompt, its
+  control and its way on without a scroll at 360×640, 390×664, 375×548 and 1366×657. The bottle's
+  drawing is cropped while the balloon hangs limp, which is what makes the prediction fit the
+  small phone. On a phone on its side the items need a scroll.
+- **Tests:** `blodrubekkur.test.ts` (the numbers worked out a second way, the grading from both
+  sides, every slip, the wording's rules) and `blodrubekkur-screen.test.tsx` (the run, the acts,
+  the Mæliblað, focus, asking again, the prediction).
 
 ## Before touching it
 
@@ -163,6 +222,10 @@ src/components/GameScreen.tsx   one level in either mode: law step, answer, hint
                                 clock, keyboard (Enter / H / S), result
 src/components/BlondurScreen.tsx     Gasblöndur og efnahvörf: teaching page, eight problems
 src/components/NaermyndScreen.tsx    Nærmynd: one cylinder, four scenes
+src/components/Blodrubekkur.tsx      Blöðrutilraunin: the bench of Tilraun 3
+src/components/BlodrubekkurViews.tsx its bottle with the balloon, its tools and fact sheets
+src/engine/blodrubekkur.ts           the bench's numbers, each from the worksheet's figures
+src/data/blodrubekkur.ts             its items, slips, grading and every word
 src/components/GasLawSimulator.tsx   particle view of the question's P, V, T, n
 src/__tests__/gas-calculations.test.ts
 src/__tests__/icelandic-text.test.ts
@@ -178,6 +241,8 @@ src/__tests__/enter-after-retry.test.tsx             Enter just after Reyna aftu
 src/__tests__/screen-scroll.test.tsx                 where focus goes after each step
 src/__tests__/last-hint-reveals-answer.test.tsx      the last two hints are not counted, and their
                                                      button says so before it opens
+src/__tests__/blodrubekkur.test.ts                   the lab's numbers and grading
+src/__tests__/blodrubekkur-screen.test.tsx           the lab played through
 ```
 
 ## Fixed 2026-11-14: scenarios with wrong physics, and the kinetic picture

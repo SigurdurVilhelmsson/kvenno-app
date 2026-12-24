@@ -566,8 +566,11 @@ energies, with the practice Svigrúmsmyndir, where the student fills the boxes b
 Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
-by pouring; and Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a
-solution, worksheet A or B. The standard's table _Which games follow it_ says what each game holds.
+by pouring; Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a
+solution, worksheet A or B; and Blöðrutilraunin in `3-ar/gas-law-challenge`, the class's lab on
+matarsódi in edik, where the CO₂ is counted from the balloon alone (Siggi, 2026-12-23: the air in
+the bottle was there beforehand). The standard's table _Which games follow it_ says what each game
+holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
 
@@ -854,10 +857,11 @@ draft switch off, through the generated `apps/islenskubraut/src/data/myndir.ts`,
 showing one carries ARASAAC's credit. **The build fails** on a chip with no entry, an entry for no
 chip, or an approved picture with no file — adding an A1 chip means adding its entry. **All 166
 entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, print once approved):
-162 have a picture, 155 of them approved (Siggi went through them the same day; the five he
-marked were replaced and wait for his look, as do `rófa` and `hali`, changed with the tail words
-on Dýr), and four say `none: true`, a person's finding that no
-pictogram shows the word, which `--fetch` leaves alone. **An entry may name `skin` and `hair`**, and
+162 have a picture, every one approved (Siggi went through them the same day; the five he
+marked were replaced, `rófa` and `hali` changed with the tail words on Dýr, and he approved
+those seven that afternoon), and four say `none: true`, a person's finding that no
+pictogram shows the word, which `--fetch` leaves alone. A new or replaced picture starts
+unapproved. **An entry may name `skin` and `hair`**, and
 ARASAAC then draws that person; the file's name carries the choice
 (`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
 generated data is a number or such a name (`MyndSkra`). Manneskja's people are drawn in at least
