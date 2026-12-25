@@ -205,10 +205,10 @@ export function correctionPrompt(
 
     // A repair that is not the right one says why it does not work and stops
     // there: the student is asked again, so it must not name the one that does.
-    let addStepExplanation = `Rétt. Þú ert kominn í ${here} og þarft ${missing} í viðbót til að komast í ${goal}.`;
+    let addStepExplanation = `Rétt. Keðjan endar í ${here} og þarf ${missing} í viðbót til að komast í ${goal}.`;
     let removeExplanation = 'Nei. Þá færirðu þig lengra frá markinu, ekki nær því.';
     if (removeIsShorter) {
-      addStepExplanation = `Það gengi upp, en það er lengri leiðin. Þú ert kominn í ${here} og þarft ${missing} í viðbót til að komast í ${goal}.`;
+      addStepExplanation = `Það gengi upp, en það er lengri leiðin. Keðjan endar í ${here} og þarf ${missing} í viðbót til að komast í ${goal}.`;
       removeExplanation = overshot
         ? `Rétt. Keðjan fór einu hlutfalli of langt. Án síðasta hlutfallsins endar hún í ${goal}.`
         : `Rétt. Síðasta hlutfallið leiddi þig frá markinu. Án þess ertu aftur í ${formatSignature(

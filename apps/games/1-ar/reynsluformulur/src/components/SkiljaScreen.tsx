@@ -55,7 +55,7 @@ const COLUMNS = [
   {
     key: 'moles',
     label: 'Mól',
-    caption: 'Deildu massanum með mólmassa frumefnisins. Nú ertu kominn með fjölda, ekki massa.',
+    caption: 'Deildu massanum með mólmassa frumefnisins. Útkoman er fjöldi, ekki massi.',
   },
   {
     key: 'ratio',

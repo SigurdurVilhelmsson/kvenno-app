@@ -98,7 +98,7 @@ export const challenges: NamingChallenge[] = [
       nameParts: ['Natríum (málmur)', 'SO₄²⁻ = súlfat (fjölatóma jón)'],
       finalName: 'Natríum + súlfat = Natríumsúlfat',
     },
-    hint: 'SO₄ er súlfatjónin - fjölatóma jón með fast nafn',
+    hint: 'SO₄ er súlfatjónin, fjölatóma jón með fast nafn',
   },
   {
     id: 6,
@@ -126,7 +126,7 @@ export const challenges: NamingChallenge[] = [
       nameParts: ['C: 1 atóm → (sleppum mónó)', 'O: 2 atóm → dí', 'súrefni → oxíð'],
       finalName: 'Kol + dí + oxíð = Koldíoxíð',
     },
-    hint: 'Bæði C og O eru málmleysingjar - þetta er sameindaefni',
+    hint: 'Bæði C og O eru málmleysingjar, svo þetta er sameindaefni',
   },
   {
     id: 8,

@@ -148,25 +148,25 @@ export const warmupQuestions: WarmupQuestion[] = [
     symbol: 'Na',
     name: 'Natríum',
     isMetal: true,
-    hint: 'Í flokki 1 (alkalímálmar) - alltaf málmur!',
+    hint: 'Í flokki 1 (alkalímálmar): alltaf málmur!',
   },
   {
     symbol: 'Cl',
     name: 'Klór',
     isMetal: false,
-    hint: 'Í flokki 17 (halógenar) - alltaf málmleysingi!',
+    hint: 'Í flokki 17 (halógenar): alltaf málmleysingi!',
   },
   {
     symbol: 'Mg',
     name: 'Magnesíum',
     isMetal: true,
-    hint: 'Í flokki 2 (jarðalkalímálmar) - alltaf málmur!',
+    hint: 'Í flokki 2 (jarðalkalímálmar): alltaf málmur!',
   },
-  { symbol: 'O', name: 'Súrefni', isMetal: false, hint: 'Í flokki 16 - málmleysingi!' },
-  { symbol: 'Fe', name: 'Járn', isMetal: true, hint: 'Hliðarmálmur - einn þekktur málmanna!' },
-  { symbol: 'S', name: 'Brennisteinn', isMetal: false, hint: 'Í flokki 16 - málmleysingi!' },
-  { symbol: 'Ca', name: 'Kalsíum', isMetal: true, hint: 'Í flokki 2 - jarðalkalímálmur!' },
-  { symbol: 'N', name: 'Nitur', isMetal: false, hint: 'Í flokki 15 - málmleysingi!' },
+  { symbol: 'O', name: 'Súrefni', isMetal: false, hint: 'Í flokki 16: málmleysingi!' },
+  { symbol: 'Fe', name: 'Járn', isMetal: true, hint: 'Hliðarmálmur, einn af þekktustu málmunum!' },
+  { symbol: 'S', name: 'Brennisteinn', isMetal: false, hint: 'Í flokki 16: málmleysingi!' },
+  { symbol: 'Ca', name: 'Kalsíum', isMetal: true, hint: 'Í flokki 2: jarðalkalímálmur!' },
+  { symbol: 'N', name: 'Nitur', isMetal: false, hint: 'Í flokki 15: málmleysingi!' },
 ];
 
 export const quizQuestions: QuizQuestion[] = [
@@ -204,7 +204,7 @@ export const quizQuestions: QuizQuestion[] = [
         'Rómversk tala er aðeins höfð með málmum sem geta haft fleiri en eina hleðslu. Magnesíum hefur alltaf sömu hleðslu.',
     },
     hints: {
-      topic: 'Þetta er jónaefni - málmur og málmleysingi.',
+      topic: 'Þetta er jónaefni: málmur og málmleysingi.',
       strategy: 'Mg er í flokki 2 og hefur alltaf sömu hleðslu. Þarf ekki rómverskar tölur.',
       method: 'Nafn málmsins + nafn málmleysingsins með endingu -íð. Súrefni → oxíð.',
       solution: 'Magnesíum + oxíð = Magnesíumoxíð. Ekki þarf grísk forskeyti eða rómverskar tölur.',
@@ -308,7 +308,7 @@ export const quizQuestions: QuizQuestion[] = [
         'Þetta nafn segir eitt nituratóm og tvö súrefnisatóm. Teldu atómin í formúlunni.',
     },
     hints: {
-      topic: 'Þetta er sameindaefni - tveir málmleysingjar.',
+      topic: 'Þetta er sameindaefni: tveir málmleysingjar.',
       strategy: 'Sameindaefni nota grísk forskeyti til að sýna fjölda atóma.',
       method: 'N₂ = 2 nitur → "dí" forskeyti. O₅ = 5 súrefni → "penta" forskeyti + oxíð ending.',
       solution: 'N₂ = dínitur, O₅ = pentaoxíð. Saman: Díniturpentaoxíð.',
@@ -363,7 +363,7 @@ export const quizQuestions: QuizQuestion[] = [
     },
     hints: {
       topic: 'Þetta snýst um greinarmun á jónaefnum og sameindaefnum.',
-      strategy: 'Líttu á hvaða frumefni eru í efnasambandinu - málmar eða málmleysingjar.',
+      strategy: 'Líttu á hvaða frumefni eru í efnasambandinu: málmar eða málmleysingjar.',
       method:
         'Málmar gefa rafeindir, málmleysingjar taka. Ef báðir eru málmleysingjar, deila þeir.',
       solution:

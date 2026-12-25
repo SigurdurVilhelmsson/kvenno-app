@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { ChainBuilder } from '../components/ChainBuilder';
 import { problems, problemsForSet, type Problem } from '../data/problems';
 import { ratioById } from '../data/ratios';
 import { correctionPrompt, solveChain, type ChainSlot } from '../engine/chain';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * The two questions ChainBuilder asks around a run of the chain: which unit
@@ -405,7 +405,7 @@ describe('a chain that stops short is told how many cards it still needs', () =>
       const addStep = prompt?.options.find((o) => o.id === 'addStep');
       const n = fewestToFinish(problem, chain);
       expect(addStep?.explanation, chain.map((c) => c.equivalenceId).join(' → ')).toContain(
-        `þarft ${WORDS[n]} í viðbót`
+        `þarf ${WORDS[n]} í viðbót`
       );
     }
   });
@@ -419,7 +419,9 @@ describe('a chain that stops short is told how many cards it still needs', () =>
 
     const verdict = checkFix(view, 'Bæta við hlutfalli aftast');
     expect(verdict.textContent).toContain('Rétt!');
-    expect(verdict.textContent).toContain('þarft tvö hlutföll í viðbót til að komast í g MgO');
+    expect(verdict.textContent).toContain(
+      'Keðjan endar í mól Mg og þarf tvö hlutföll í viðbót til að komast í g MgO'
+    );
   });
 });
 

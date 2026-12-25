@@ -74,7 +74,7 @@ export const REACTION_ITEMS: ReactionItem[] = [
     id: 'zn-hcl',
     equation: 'Zn(s) + 2 HCl(aq) → ZnCl₂(aq) + H₂(g)',
     type: 'redox',
-    note: 'Sýra kemur við sögu, en sinkið fer úr 0 í +2 og vetnið úr +1 í 0: málmur leysist upp í sýru í einföldu útskiptahvarfi.',
+    note: 'Sýra kemur við sögu, en sinkið fer úr 0 í +2 og vetnið úr +1 í 0: málmur leysist upp í sýru í einföldu skiptihvarfi.',
   },
   {
     id: 'pbi2',

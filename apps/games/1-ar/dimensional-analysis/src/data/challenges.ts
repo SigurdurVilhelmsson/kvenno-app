@@ -251,7 +251,7 @@ export const level3Challenges: Level3Challenge[] = [
     incorrectWork: '250 mL × (1000 mL / 1 L) = 250000 L',
     correctAnswer: 0.25,
     correctUnit: 'L',
-    errorExplanation: 'María notaði stuðulinn öfugan - hún margfaldaði með mL í stað þess að deila',
+    errorExplanation: 'María notaði stuðulinn öfugan: hún margfaldaði með mL í stað þess að deila',
     correctMethod: ['1 L / 1000 mL'],
   },
   {

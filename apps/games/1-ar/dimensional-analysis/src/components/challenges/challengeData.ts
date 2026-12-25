@@ -83,7 +83,7 @@ export const challenges: Challenge[] = [
   {
     id: 'C6',
     type: 'cancellation',
-    title: 'Keðjubreyting - Tími',
+    title: 'Keðjubreyting: tími',
     instruction: 'Byggðu keðjuna til að breyta 1 klukkustund í sekúndur. Veldu rétta stuðla!',
     hints: {
       topic: 'Þetta snýst um keðjubreytingar með tímaeiningum.',
@@ -105,7 +105,7 @@ export const cancellationVariants: Record<string, 'mL-to-L' | 'mg-to-kg' | 'time
 /** Success messages keyed by challenge type */
 export const successMessages: Record<string, string> = {
   equivalence: 'Þú skildir að mismunandi tölur með mismunandi einingum geta táknað sama magn!',
-  factor_building: 'Þú bjóst til stuðul sem jafngildir 1 - lykilhugtak í einingagreiningu!',
+  factor_building: 'Þú bjóst til stuðul sem jafngildir 1, lykilhugtak í einingagreiningu!',
   cancellation: 'Þú sást hvernig einingarnar styttast út þegar þær eru eins!',
   orientation: 'Þú lærðir að einingin sem á að hverfa þarf að vera í nefnara!',
 };

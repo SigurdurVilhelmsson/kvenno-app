@@ -44,7 +44,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'NaCl', elements: { Na: 1, Cl: 1 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'Klór kemur sem Cl₂ - tvö atóm saman.',
+    hint: 'Klór kemur sem Cl₂: tvö atóm saman.',
   },
   {
     id: 3,
@@ -54,7 +54,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'MgO', elements: { Mg: 1, O: 1 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'O₂ hefur 2 súrefnisatóm - þú þarft 2 MgO til að stilla.',
+    hint: 'O₂ hefur 2 súrefnisatóm, svo þú þarft 2 MgO til að stilla.',
   },
   {
     id: 4,
@@ -64,7 +64,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'NH₃', elements: { N: 1, H: 3 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'N₂ gefur 2 nituratóm - þú þarft 2 NH₃.',
+    hint: 'N₂ gefur 2 nituratóm, svo þú þarft 2 NH₃.',
   },
   {
     id: 5,
@@ -125,7 +125,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂', elements: { H: 2 }, coefficient: 3 },
     ],
     difficulty: 'medium',
-    hint: 'AlCl₃ þarf 3 Cl per Al - byrjaðu þar.',
+    hint: 'AlCl₃ þarf 3 Cl per Al: byrjaðu þar.',
   },
   {
     id: 10,
@@ -148,7 +148,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'O₂', elements: { O: 2 }, coefficient: 3 },
     ],
     difficulty: 'medium',
-    hint: 'Stilltu K og Cl fyrst - þau eru auðveldust.',
+    hint: 'Stilltu K og Cl fyrst: þau eru auðveldust.',
   },
   {
     id: 12,
@@ -161,7 +161,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂O', elements: { H: 2, O: 1 }, coefficient: 2 },
     ],
     difficulty: 'medium',
-    hint: 'Na₂SO₄ þarf 2 Na - byrjaðu með 2 NaOH.',
+    hint: 'Na₂SO₄ þarf 2 Na: byrjaðu með 2 NaOH.',
   },
   {
     id: 13,
@@ -184,7 +184,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂', elements: { H: 2 }, coefficient: 1 },
     ],
     difficulty: 'medium',
-    hint: 'ZnCl₂ þarf 2 Cl - svo þarf 2 HCl.',
+    hint: 'ZnCl₂ þarf 2 Cl, svo það þarf 2 HCl.',
   },
 
   // ─── Hard (6 reactions) ───────────────────────────────────────

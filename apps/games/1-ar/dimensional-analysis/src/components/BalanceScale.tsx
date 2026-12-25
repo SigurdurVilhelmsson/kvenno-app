@@ -16,7 +16,7 @@ export function BalanceScale({
   return (
     <div className="flex flex-col items-center p-6">
       <p className="text-lg text-warm-700 mb-4 font-semibold">
-        {balanced ? '⚖️ Jafnvægi - Þessi tvö gildi eru jafn stór!' : '⚖️ Umbreyting'}
+        {balanced ? '⚖️ Jafnvægi: þessi tvö gildi eru jafn stór!' : '⚖️ Umbreyting'}
       </p>
 
       <div className="relative w-full max-w-md">

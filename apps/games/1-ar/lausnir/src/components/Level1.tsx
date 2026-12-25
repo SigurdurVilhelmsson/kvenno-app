@@ -54,7 +54,7 @@ const CHALLENGES: Challenge[] = [
   {
     id: 1,
     type: 'dilution',
-    title: 'Þynning - Skilja vensl',
+    title: 'Þynning: skilja vensl',
     description: 'Bættu við vatni til að ná markmiðsstyrk. Fylgstu með hvernig eindir dreifast.',
     targetConcentration: 2.0,
     tolerance: 5,
@@ -122,7 +122,7 @@ const CHALLENGES: Challenge[] = [
     hints: {
       topic: 'Þetta snýst um þynningu sterkrar lausnar.',
       strategy: 'Eindir haldast óbreyttar. Aðeins rúmmálið breytist!',
-      method: 'Mól = eindir × 0,01, og mólstyrkur = mól / rúmmál í lítrum. Leysðu fyrir rúmmál.',
+      method: 'Mól = eindir × 0,01, og mólstyrkur = mól / rúmmál í lítrum. Einangraðu rúmmálið.',
       solution: '40 × 0,01 = 0,4 mól. 0,4 mól / 0,8 M = 0,5 L = 500 mL',
     },
     conceptMessage: 'Við þynningu: eindir haldast, styrkur minnkar',
@@ -321,7 +321,7 @@ function predictionFor(challenge: Challenge): Prediction {
     return {
       question: 'Ef þú bætir við vatni (eykur rúmmál), hvað gerist við styrkinn?',
       outcome: 'decrease',
-      explanation: 'Þegar þú bætir við vatni, dreifast eindir á stærra svæði og styrkur MINNKAR.',
+      explanation: 'Þegar þú bætir við vatni, dreifast eindir á stærra svæði og styrkur minnkar.',
       rows: [before, { label: 'Tvöfalt rúmmál', molecules, volumeML: volumeML * 2 }],
     };
   }
@@ -329,7 +329,7 @@ function predictionFor(challenge: Challenge): Prediction {
     return {
       question: 'Ef þú bætir við fleiri eindum í sama rúmmáli, hvað gerist við styrkinn?',
       outcome: 'increase',
-      explanation: 'Fleiri eindir í sama rúmmáli þýðir HÆRRI styrk.',
+      explanation: 'Fleiri eindir í sama rúmmáli þýðir hærri styrk.',
       rows: [before, { label: '10 eindum bætt við', molecules: molecules + 10, volumeML }],
     };
   }
@@ -339,7 +339,7 @@ function predictionFor(challenge: Challenge): Prediction {
   return {
     question: 'Ef þú bætir við eindum eða minnkar rúmmálið, hvað gerist við styrkinn?',
     outcome: 'increase',
-    explanation: 'Þú getur bætt við eindum EÐA minnkað rúmmálið til að auka styrk.',
+    explanation: 'Þú getur bætt við eindum eða minnkað rúmmálið til að auka styrk.',
     rows: [
       before,
       { label: '10 eindum bætt við', molecules: molecules + 10, volumeML },
@@ -395,7 +395,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
       <div className="mx-auto max-w-2xl">
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
-          <p className="mb-4 text-warm-700 phone:mb-3">Skildu hugtökin - ENGIR útreikningar!</p>
+          <p className="mb-4 text-warm-700 phone:mb-3">Skildu hugtökin, engir útreikningar!</p>
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 phone:p-3">
             <h2 className="mb-2 font-semibold text-blue-900">Um einingar í þessu verkefni</h2>
             <ul className="space-y-1 text-sm text-blue-900">
@@ -580,7 +580,7 @@ function Bench({
     <>
       {!constraints.canChangeMolecules && (
         <div className="rounded-lg bg-warm-100 p-2 text-center text-sm text-warm-600">
-          Eindir eru fastar við {molecules} (þetta er þynning!)
+          Eindir eru fastar við {molecules} (þetta er þynning)
         </div>
       )}
       {!constraints.canChangeVolume && (

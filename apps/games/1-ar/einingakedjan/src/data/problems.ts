@@ -297,7 +297,7 @@ export const problems: Problem[] = [
     target: signature('g', 'NaCl'),
     poolIds: ['metric-mL-L', 'molstyrkur-NaCl-0100', 'mm-NaCl', 'avo-NaCl', 'molstyrkur-NaOH-0100'],
     hint: 'Þrjú skref. Rúmmálið sem á að búa til er það sem þú ert með: millilítrar → lítrar → mól → grömm.',
-    why: 'Svona er lausn búin til á rannsóknarstofu: fyrst er reiknað hve mikið á að vigta, svo er efnið leyst upp og fyllt að merkinu á mæliflöskunni.',
+    why: 'Svona er lausn búin til á rannsóknarstofu: fyrst er reiknað hve mikið á að vigta, svo er efnið leyst upp og fyllt að strikinu á mæliflöskunni.',
     expectedValue: 1.461,
     expectedSteps: 3,
   },

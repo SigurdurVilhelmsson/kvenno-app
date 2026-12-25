@@ -233,7 +233,7 @@ export const SCENARIOS: Scenario[] = [
         id: 'b',
         text: 'Leysni eykst lítillega',
         isCorrect: true,
-        explanation: 'NaCl fer úr 36 g/100g við 20°C í 38 g/100g við 80°C - bara ~6% aukning!',
+        explanation: 'NaCl fer úr 36 g/100g við 20°C í 38 g/100g við 80°C, bara ~6% aukning!',
       },
       {
         id: 'c',
@@ -266,7 +266,7 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Leysni eykst mikið (meira en tvöfaldast)',
         isCorrect: true,
-        explanation: 'KNO₃ fer úr 32 g/100g við 20°C í 110 g/100g við 60°C - meira en þrefaldast!',
+        explanation: 'KNO₃ fer úr 32 g/100g við 20°C í 110 g/100g við 60°C, meira en þrefaldast!',
       },
       {
         id: 'b',
@@ -327,7 +327,7 @@ export const SCENARIOS: Scenario[] = [
         explanation: 'Kæling hjálpar að halda CO₂ í vatninu.',
       },
     ],
-    concept: 'Lofttegundir (eins og CO₂, O₂) leysast BETUR í köldu vatni - öfugt við föst efni!',
+    concept: 'Lofttegundir (eins og CO₂, O₂) leysast betur í köldu vatni, öfugt við föst efni!',
     compound: getCompound('CO₂'),
     tempBefore: 20,
     tempAfter: 5,
@@ -388,7 +388,7 @@ export const SCENARIOS: Scenario[] = [
         id: 'b',
         text: 'Súrefni í vatninu eykst',
         isCorrect: false,
-        explanation: 'Lofttegundir leysast VERR í heitu vatni, ekki betur.',
+        explanation: 'Lofttegundir leysast verr í heitu vatni, ekki betur.',
       },
       {
         id: 'c',
@@ -458,7 +458,7 @@ export const SCENARIOS: Scenario[] = [
         id: 'a',
         text: 'Já, miklu meira',
         isCorrect: true,
-        explanation: 'Sykur fer úr 204 g/100g við 20°C í 362 g/100g við 80°C - næstum tvöfaldast!',
+        explanation: 'Sykur fer úr 204 g/100g við 20°C í 362 g/100g við 80°C, næstum tvöfaldast!',
       },
       {
         id: 'b',

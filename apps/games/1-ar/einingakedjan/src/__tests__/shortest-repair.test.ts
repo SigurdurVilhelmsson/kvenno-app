@@ -116,7 +116,7 @@ function checkRepair(problem: Problem, chain: ChainSlot[]): void {
     expect(left[best], name).toBe(Math.min(left.addStep, left.remove));
 
     // Adding always works, and says how far it is.
-    expect(option('addStep').explanation, name).toContain(`þarft ${WORDS[left.addStep]} í viðbót`);
+    expect(option('addStep').explanation, name).toContain(`þarf ${WORDS[left.addStep]} í viðbót`);
     const remove = option('remove').explanation;
     const flipText = option('flip').explanation;
     // Turning the last card is never the repair of a clean chain, and why not

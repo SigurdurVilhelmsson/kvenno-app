@@ -3,21 +3,22 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EXTRAS_OPEN } from '@shared/components';
+import { formatDecimal } from '@shared/utils';
 
 import { Level3 } from '../components/Level3';
 import type { Problem } from '../types';
+import { FAR_OFF, ML_SLIP } from '../utils/validation';
 import { clockPastNextGuard } from './next-guard-clock';
-import { FAR_OFF, ML_SLIP, statesMl } from '../utils/validation';
 
 /**
- * Stig 3 asks `Athugaðu hvort þú breyttir mL í L` of an answer 20 to 50 % off
- * only where the problem states a volume in mL (Siggi, 2026-12-24: "the slip
- * shows only on problems that have mL in them"). Until then a mass percentage
- * worked out from grams, and a molarity from moles and litres, were asked the
- * same question, about a step neither has.
+ * Stig 3 tells an answer 20 to 50 % off `Talsvert frá …`, on every problem
+ * (Siggi, 2026-12-25). It used to ask `Athugaðu hvort þú breyttir mL í L`
+ * there, but leaving that step out puts an answer off by a factor of 1000. The
+ * question is asked of that answer now, on the two kinds of problem that have
+ * the step: in a dilution and a mixing the mL cancel.
  *
- * The level is the real component: every problem of a run is answered 30 % low
- * on its first try and the verdict read.
+ * The level is the real component: every problem of a run is answered wrong on
+ * its first try and the verdict read.
  */
 
 const generated: Problem[] = [];
@@ -48,10 +49,12 @@ afterEach(cleanup);
 clockPastNextGuard();
 
 /**
- * Play one run and the Ítarefni problem after it, 30 % low on every first try;
- * what each verdict said, by problem.
+ * Play one run and the Ítarefni problem after it, answering each problem with
+ * `factor` times its answer; what each verdict said, by problem. An answer the
+ * field refuses as too high is no try, so that problem is answered 30 % low and
+ * left out.
  */
-function playRun() {
+function playRun(factor: (problem: Problem) => number) {
   generated.length = 0;
   const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const ui = within(container);
@@ -65,45 +68,66 @@ function playRun() {
     }
     const question = container.querySelector('[data-item-start] p.text-lg')?.textContent;
     const problem = generated.find((p) => p.question === question)!;
-    fireEvent.change(ui.getByRole('textbox'), {
-      target: { value: String(Number((problem.answer * 0.7).toPrecision(6))).replace('.', ',') },
-    });
-    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    seen.push({ problem, verdict: container.querySelector('.feedback-panel')?.textContent ?? '' });
+    const answerWith = (value: number) => {
+      const typed = formatDecimal(Number(value.toPrecision(6)), 12).replace(/,?0+$/, '');
+      fireEvent.change(ui.getByRole('textbox'), { target: { value: typed } });
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      return container.querySelector('.feedback-panel')?.textContent ?? '';
+    };
+    const verdict = answerWith(problem.answer * factor(problem));
+    if (verdict) seen.push({ problem, verdict });
+    else answerWith(problem.answer * 0.7);
     fireEvent.click(ui.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
   }
   cleanup();
   return seen;
 }
 
+/** The step the question is about: one more or one fewer division by 1000. */
+const MISSED_STEP: Partial<Record<Problem['type'], number>> = {
+  molarityFromMass: 1 / 1000,
+  massFromMolarity: 1000,
+};
+
 describe('Stig 3: the mL and L slip', () => {
-  it('is asked only of a problem that states a volume in mL', () => {
-    const withMl = new Set<string>();
-    const without = new Set<string>();
+  it('an answer 30 % off gets the general line on every kind of problem', () => {
+    const met = new Set<string>();
     for (let run = 0; run < 12; run++) {
-      for (const { problem, verdict } of playRun()) {
+      for (const { problem, verdict } of playRun(() => 0.7)) {
         expect(verdict).toContain('Rangt');
+        expect(verdict, problem.question).not.toContain(ML_SLIP);
         // An answer that lands on one of the problem's own wrong routes is told
         // that slip instead; it is not what this test is about.
         if (problem.wrongRoutes?.some((r) => verdict.includes(r.message))) continue;
-        if (statesMl(problem.question)) {
+        expect(verdict, problem.question).toContain(FAR_OFF);
+        met.add(problem.type);
+      }
+    }
+    expect([...met].sort()).toEqual([
+      'dilution',
+      'massFromMolarity',
+      'massPercent',
+      'mixing',
+      'molarity',
+      'molarityFromMass',
+      'moleFraction',
+      'ppm',
+    ]);
+  });
+
+  it('a missed mL to L step is asked about, and only where the problem has one', () => {
+    const asked = new Set<string>();
+    for (let run = 0; run < 12; run++) {
+      for (const { problem, verdict } of playRun((p) => MISSED_STEP[p.type] ?? 1 / 1000)) {
+        if (MISSED_STEP[problem.type]) {
           expect(verdict, problem.question).toContain(ML_SLIP);
-          withMl.add(problem.type);
+          asked.add(problem.type);
         } else {
-          expect(verdict, problem.question).not.toMatch(/mL/);
-          expect(verdict, problem.question).toContain(FAR_OFF);
-          without.add(problem.type);
+          expect(verdict, problem.question).not.toContain(ML_SLIP);
         }
       }
     }
-    // Both kinds were met, and they are the kinds the questions make them.
-    expect([...withMl].sort()).toEqual([
-      'dilution',
-      'massFromMolarity',
-      'mixing',
-      'molarityFromMass',
-    ]);
-    expect([...without].sort()).toEqual(['massPercent', 'molarity', 'moleFraction', 'ppm']);
+    expect(asked).toContain('molarityFromMass');
   });
 
   it('the general line gives away neither the answer nor a number', () => {
