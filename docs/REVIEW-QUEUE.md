@@ -8304,6 +8304,48 @@ word.
 - [ ] With a screen reader: a flask is read as what stands in it, such as
       `af vetni í blöðrunni. Eftir í flöskunni:`, and a row of molecules as how many there are now.
 
+### C79. Reynsluformúlur: Kanna opens on a crucible (2026-12-25)
+
+Kanna was one page on shares of mass and numbers of atoms, both given. Four pages now stand before
+it, where magnesium is burnt and weighed and the formula comes from two weighings. Claude drafted
+every word.
+
+**Rulings**
+
+- [ ] **Its place, inside Kanna and not a card of its own.** The game had a Kanna already, and the
+      page it held is now the fifth. Nothing is counted and it ends `Lokið`. The card on the menu
+      reads as before and says nothing of the crucible.
+- [ ] **The weighings are invented.** The crucible with its lid is 31,482 g and the strip 0,243 g.
+      The balance then shows 31,837, 31,875 and 31,885 g, and stands still from there. The masses
+      of oxygen are worked out for pure MgO.
+- [ ] **Two things a real run has are left out.** Magnesium also takes up a little nitrogen, and
+      some powder leaves as smoke. Neither is on screen, only in the game's README.
+- [ ] **It is no lab of the course.** None of your worksheets burns magnesium in a crucible, so the
+      card carries no `Tilraun`. The third year's Magnesíumtilraunin burns it in the open.
+
+**Wording to read**
+
+- [ ] **The first prediction:** `Hún er hituð með loki á, og magnesíumið brennur að hvítu dufti.`,
+      `Hvað sýnir vogin þegar deiglan er vigtuð aftur?`, `Meiri massa en áður` and
+      `Hér verður myndefnið eftir í deiglunni.`
+- [ ] **The heating:** `Er allt magnesíumið brunnið?`, `Hita aftur`, `Hætta að hita`,
+      `Tóm deigla með loki`, `Massinn hækkaði við síðustu hitun. Er þá allt brunnið?` and
+      `Massinn breytist ekki lengur þótt hitað sé aftur.`
+- [ ] **The longer strip:** `Hve mikið súrefni bætist við?`, the column `Súrefni á hvert`,
+      `Tvöfalt meira magnesíum tekur til sín tvöfalt meira súrefni.` and
+      `Í hreinu efnasambandi eru massahlutföll frumefnanna alltaf þau sömu.`
+- [ ] **The atoms:** `Af hvoru eru fleiri frumeindir í duftinu?`, `Jafn margar af báðum`,
+      `Þess vegna er magnesíum meira en helmingur massans þótt fjöldinn sé sá sami.` and
+      `Það er ein frumeind á móti einni`
+
+**Hand checks**
+
+- [ ] On a phone held sideways the first prediction needs a scroll of about 165 px to its button and
+      the other two about 80 and 50 px. On every other size measured each page's button is on
+      screen.
+- [ ] With a screen reader: each heating reads the new mass in one line, such as
+      `Eftir 2. hitun sýnir vogin`, and the bar is read as its two shares.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

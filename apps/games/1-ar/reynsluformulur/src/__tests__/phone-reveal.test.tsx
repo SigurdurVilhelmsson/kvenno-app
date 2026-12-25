@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY, revealOnDesktop } from '@shared/utils';
 
-import { fillColumn } from './play';
 import App from '../App';
 import { AEFA_ITEMS } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
+import { CompoundsPage } from '../components/CompoundsPage';
 import { SkiljaScreen } from '../components/SkiljaScreen';
+import { fillColumn, playCrucible } from './play';
 
 /**
  * Where the page lands, and where focus goes, after the student acts.
@@ -195,6 +195,9 @@ describe('the menu and the phases', () => {
   it('back on the menu, focuses the next phase not yet done', () => {
     render(<App />);
     fireEvent.click(document.querySelector('[data-phase-card="kanna"]')!);
+    // Time passes between the presses, so no Áfram counts as the second tap of a double tap.
+    vi.spyOn(performance, 'now').mockImplementation(() => (clock += 500));
+    playCrucible(document.body);
     fireEvent.click(button('Áfram'));
     fireEvent.click(button('← Til baka'));
 
@@ -202,12 +205,12 @@ describe('the menu and the phases', () => {
   });
 });
 
-describe('Kanna', () => {
+describe('Kanna: the compounds', () => {
   const note = () => screen.getByText(/hlutann af massanum/).closest('div')!;
 
   it('on a desktop window, brings the table and its sentence into view when they are below', () => {
     stickyHeader();
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<CompoundsPage onDone={() => {}} />);
     rects.set(screen.getByRole('table').parentElement!, box(900, 1100));
     rects.set(note(), box(1124, 1230));
     fireEvent.click(button('Etanól'));
@@ -217,7 +220,7 @@ describe('Kanna', () => {
   });
 
   it('nothing moves when the table is already on screen, and focus goes to the sentence', () => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<CompoundsPage onDone={() => {}} />);
     fireEvent.click(button('Etanól'));
 
     expect(scrollBy).not.toHaveBeenCalled();
@@ -228,7 +231,7 @@ describe('Kanna', () => {
   it('on a phone, shows the list through the sentence, so the next compound needs no scroll', () => {
     phone = true;
     stickyHeader();
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<CompoundsPage onDone={() => {}} />);
     const chips = button('Etanól').parentElement!;
     const reading = screen.getByRole('table').parentElement!.parentElement!;
     rects.set(chips, box(300, 500));
@@ -242,7 +245,7 @@ describe('Kanna', () => {
   it('on a phone, falls back to the table and the sentence when the list does not fit too', () => {
     phone = true;
     stickyHeader();
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<CompoundsPage onDone={() => {}} />);
     const chips = button('Etanól').parentElement!;
     const table = screen.getByRole('table').parentElement!;
     rects.set(chips, box(100, 600));

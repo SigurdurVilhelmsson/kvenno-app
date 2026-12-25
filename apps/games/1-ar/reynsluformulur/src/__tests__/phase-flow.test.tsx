@@ -1,11 +1,11 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { answerBeita, playBeita, playTable, playTables, press } from './play';
 import App from '../App';
 import { AEFA_ITEMS } from '../components/aefaItems';
 import { BEITA_ITEMS } from '../components/beitaItems';
+import { clockPastNextGuard } from './next-guard-clock';
+import { answerBeita, playBeita, playCrucible, playTable, playTables, press } from './play';
 
 /**
  * The game on the platform's one interface (`docs/game-ux-standard.md`): a
@@ -40,6 +40,8 @@ describe('the teaching phases lead on to the next phase', () => {
 
     open(container, 'kanna');
     expect(ui.getByRole('heading', { level: 1, name: 'Kanna' })).toBeTruthy();
+    playCrucible(container);
+    expect(ui.getByLabelText('5 af 5')).toBeTruthy();
     press(container, 'Áfram');
 
     expect(ui.getByRole('heading', { level: 1, name: 'Skilja' })).toBeTruthy();

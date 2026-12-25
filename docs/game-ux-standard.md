@@ -540,7 +540,7 @@ to the count.
 | Game                        | State on 2026-12-22                                                        |
 | --------------------------- | -------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, Jafna og mynd, both later practices, Vetnistilraunin (class lab). |
-| `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
+| `1-ar/reynsluformulur`      | Aligned: menu, Kanna (a crucible, then the compounds), Skilja, Æfa, Beita. |
 | `1-ar/takmarkandi`          | Aligned: menu, Kanna (Þrjár blöðrur), three levels (Stig 3 as one run of 15 steps), Ál og kopar. |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |

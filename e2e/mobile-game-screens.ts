@@ -2546,6 +2546,34 @@ const BLODRUR_GRAMS: ScreenStep[] = [
   SETTLE,
 ];
 /**
+ * Kanna in Reynsluformúlur (`1-ar/reynsluformulur`): magnesium burnt in a crucible. A prediction,
+ * the crucible heated until its mass stands still, two more predictions, and then the compounds.
+ */
+const DEIGLA_OPEN: ScreenStep[] = [{ css: '[data-phase-card="kanna"]' }, SETTLE];
+const DEIGLA_WEIGHED: ScreenStep[] = [...DEIGLA_OPEN, ...ATOM_PREDICT];
+/** `Hætta að hita` while the mass is still rising. */
+const DEIGLA_TOO_SOON: ScreenStep[] = [
+  ...DEIGLA_WEIGHED,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Hætta að hita'] },
+  SETTLE,
+];
+/** Heated three times more, so the last heating changed nothing. */
+const DEIGLA_CONSTANT: ScreenStep[] = [
+  ...DEIGLA_WEIGHED,
+  WAIT_GUARD,
+  ...Array.from({ length: 3 }, (): ScreenStep => ({ clickRole: ['button', 'Hita aftur'] })),
+  SETTLE,
+];
+const DEIGLA_LONGER: ScreenStep[] = [
+  ...DEIGLA_CONSTANT,
+  { clickRole: ['button', 'Hætta að hita'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const DEIGLA_ATOMS: ScreenStep[] = [...DEIGLA_LONGER, ...ATOM_PREDICT];
+const DEIGLA_COMPOUNDS: ScreenStep[] = [...DEIGLA_ATOMS, ...ATOM_PREDICT];
+/**
  * Stærri eða minni tala? in Einingagreining: the number that can be right, picked before anything
  * is worked out. The items and their options stand in a fixed order, so a path answers them right
  * from this list of places.
@@ -4359,7 +4387,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — tafla',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      steps: DEIGLA_COMPOUNDS,
       loop: {
         prompt: { css: 'main h2' },
         // The last compound in the list; the table and its sentence open under it.
@@ -4374,12 +4402,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — Magnesíumfosfat valið',
-      steps: [{ clickRole: ['button', 'Kanna'] }, { clickRole: ['button', 'Magnesíumfosfat'] }],
+      steps: [...DEIGLA_COMPOUNDS, { clickRole: ['button', 'Magnesíumfosfat'] }],
     },
     {
       name: 'Valmynd eftir Kanna (Lokið)',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...DEIGLA_COMPOUNDS,
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Til baka'] },
       ],
@@ -4799,6 +4827,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Til baka í valmynd'] },
       ],
     },
+    { name: 'Kanna — spá um vogina', steps: DEIGLA_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Kanna — deiglan, hætt of snemma', steps: DEIGLA_TOO_SOON },
+    {
+      name: 'Kanna — deiglan, massinn stendur í stað',
+      steps: DEIGLA_CONSTANT,
+      // The two buttons give way to what was found, so focus goes there with it.
+      loop: { ...exploreFind({ role: 'button', name: 'Hætta að hita' }), focusStays: false },
+    },
+    { name: 'Kanna — spá um lengri bút', steps: DEIGLA_LONGER, loop: EXPLORE_PREDICTION },
+    { name: 'Kanna — spá um frumeindir', steps: DEIGLA_ATOMS, loop: EXPLORE_PREDICTION },
   ],
   '1-ar/utfellingarhvorf': [
     {

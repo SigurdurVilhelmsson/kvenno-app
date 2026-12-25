@@ -1,6 +1,6 @@
 # Reynsluformúlur
 
-**Status: complete and registered.** Four phases, 146 tests of its own, in `build-games.mjs`, on the
+**Status: complete and registered.** Four phases, 171 tests of its own, in `build-games.mjs`, on the
 hub, and in the Y1 `Námsleiðin` chain. On the platform's one interface since 2026-12-22
 (`docs/game-ux-standard.md`); see "One interface" below.
 
@@ -27,6 +27,35 @@ rounding error, it is a halving: the answer is to double everything. Five of the
 need a multiplier, and Skilja teaches the method on Járn(III)oxíð precisely because its ratios come
 out 1 : 1,5. Teaching it on a compound where every ratio is already whole would hide the only hard
 part.
+
+## Kanna opens on a crucible (2026-12-25)
+
+Kanna was one page, `Massi er ekki fjöldi`: a list of compounds with the share of the mass and the
+number of atoms. It showed that the two differ and took both as given. Four pages now stand before
+it, so a student first sees where such numbers come from. Nothing is counted, and it ends `Lokið`.
+
+1. **A prediction:** magnesium ribbon burns to a white powder in a crucible. Does the crucible weigh
+   less, the same or more afterwards? The book asks this too (`ch01/m68667`).
+2. **`Er allt magnesíumið brunnið?`** The student heats and weighs again, and decides when to stop.
+   The lid hides what is left, so only a mass that no longer changes can tell. Stopping while it
+   still rises gets a question back, not a verdict, also after the third heating, when all of it has
+   burnt but one weighing cannot show that. Then two subtractions give the mass of each element.
+3. **A prediction** on a strip twice as long. The wrong answers are the same mass of oxygen and the
+   same difference in mass. A third strip and the column `Súrefni á hvert g af Mg` follow, 0,66 g
+   for all three, and the name `lögmálið um föst massahlutföll` (`ch02/m68685`).
+4. **A prediction** on the number of atoms in a powder that is 60 % magnesium. The bar is then cut
+   into ten atoms of each, and the student's own two masses become 0,0100 mól and 0,0100 mól.
+
+Then the page with the compounds, as it was (`CompoundsPage.tsx`).
+
+`src/data/deigla.ts` holds the numbers. The crucible (31,482 g), the strip (0,243 g) and how much
+burns in each heating (70 %, 94 %, all of it) are invented; every other number is worked out from
+the atomic masses, and the formula comes from the function Æfa uses. Two things are simpler than in
+a lab: magnesium also takes up a little nitrogen, which a real run drives off with water, and here
+nothing is lost as smoke. Neither is said on screen.
+
+The buttons under the weighings are lab actions. `Hita aftur` is `aria-disabled` after five
+heatings, not `disabled`, so the keyboard keeps its place.
 
 ## One interface (2026-12-22)
 
@@ -172,13 +201,16 @@ src/engine/empirical.ts       the four columns; no React, no Icelandic
 src/data/elements.ts          atomic masses, re-exported from @shared/data/elements
 src/data/problems.ts          compounds as formulas; percentages and keys derived
 src/data/percent.ts           percent composition, the book's three compounds
+src/data/deigla.ts            the crucible: weighings, strips and Kanna's three predictions
 src/data/combustion.ts        combustion analysis, the book's three hydrocarbons
 src/components/               KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen
+src/components/DeiglaViews    the crucible on its balance, the strips and the powder as a bar
+src/components/CompoundsPage  Kanna's last page, the list of compounds
 src/components/aefaItems.ts   Æfa's 13 tables as data: columns, prompts, hints, what was found
 src/components/beitaItems.ts  Beita's 7 problems, how each is judged and what its feedback says
 src/components/FormulaFields  the C and H count fields of a combustion answer
 src/__tests__/play.ts         how the tests play Æfa and Beita, through the fields and buttons
-src/__tests__/                146 tests in ten files
+src/__tests__/                171 tests in 13 files
 ```
 
 ## Open
@@ -216,6 +248,9 @@ at 360 × 640 and 390 × 664, with every change behind `phone:` or `phone-land:`
 
 - **The menu shows all four phases on the first screen.** Back from a phase, the next one not yet
   done is focused, and on a phone brought into view.
+- **Kanna's crucible pages show their button on arrival** at 360 × 640, 390 × 664, 375 × 548 and
+  1366 × 657. On a phone on its side the first prediction needs a scroll of about 165 px and the
+  other two about 80 and 50 px.
 - **Kanna: choosing a compound shows the list, the table and its sentence together**, so the next
   compound is a tap away with no scroll. On the SE only the table and the sentence fit, and the
   list's first rows are one scroll up. On a phone on its side the table and the sentence sit side

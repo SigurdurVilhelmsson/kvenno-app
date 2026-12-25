@@ -1,14 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { fillColumn, playBeita, press } from './play';
 import { AEFA_ITEMS } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
+import { CompoundsPage } from '../components/CompoundsPage';
 import { ATOMIC_MASSES, type ElementSymbol } from '../data/elements';
 import { COMPOUNDS, MOLECULAR_PROBLEMS } from '../data/problems';
+import { clockPastNextGuard } from './next-guard-clock';
+import { fillColumn, playBeita, press } from './play';
 
 /**
  * What the game says about a student's answer, and about the compound on
@@ -151,7 +151,7 @@ describe('Beita: the line about the student’s own n', () => {
 
 describe('Kanna: which element has the most atoms', () => {
   it.each(COMPOUNDS.map((c) => [c.name, c] as const))('%s', (name, compound) => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<CompoundsPage onDone={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name }));
     const note = screen.getByText(
       /Prósentan segir þér ekki fjöldann|Hér fer það saman/
@@ -171,7 +171,7 @@ describe('Kanna: which element has the most atoms', () => {
   });
 
   it('the compound it opens on, H₂O₂, ties H and O', () => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<CompoundsPage onDone={() => {}} />);
     expect(screen.getByText(/Prósentan segir/).textContent).toContain(
       'en H og O eiga jafnmargar frumeindir.'
     );
