@@ -99,9 +99,9 @@ describe('the powder', () => {
     expect(ATOMS.explanation.map(plain).slice(1)).toEqual([
       'Magnesíum: 0,243 g / 24,31 g/mól = 0,0100 mól',
       'Súrefni: 0,160 g / 16,00 g/mól = 0,0100 mól',
-      'Það er ein frumeind á móti einni, MgO.',
+      'Það er eitt atóm á móti einu, MgO.',
     ]);
-    expect(labelOf(ATOMS.options, ATOMS.outcome)).toBe('Jafn margar af báðum');
+    expect(labelOf(ATOMS.options, ATOMS.outcome)).toBe('Jafn mörg af báðum');
   });
 
   it('is drawn with pieces as wide as the atoms are heavy', () => {

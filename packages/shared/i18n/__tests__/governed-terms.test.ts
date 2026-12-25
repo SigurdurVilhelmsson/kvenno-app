@@ -576,6 +576,13 @@ const GOVERNED_TERMS: GovernedTerm[] = [
       "Siggi's ruling, 2026-11-15, keeping ordabok.md's bond energy;tengjaorka although the book writes tengisorka (about 45 hits). Feminine weak: tengjaorka, tengjaorku, def. tengjaorkan. First used in 2-ar/hess-law's Varmamælingar og tengjaorka.",
   },
   {
+    english: 'atom',
+    correct: 'atóm',
+    banned: [/frumeind(?!a(?:svigrúm|líkan|tákn))/i],
+    guidance:
+      "Siggi's ruling, 2026-12-25, correcting ordabok.md, which said frumeind: the book says atóm 3957 times to 393, and so do the other games. 1-ar/reynsluformulur and one tool in 2-ar/redox-reactions said frumeind. Feminine to NEUTER, so the words around it move: flestar frumeindir -> flest atóm, jafnmargar -> jafnmörg, tvær vetnisfrumeindir -> tvö vetnisatóm, hálfa frumeind -> hálft atóm, ein á móti einni -> eitt á móti einu. Declension: atóm / atóm / atómi / atóms, plural atóm / atóm / atómum / atóma, def. atómið, atómin. The lookahead exempts the glossary's compounds frumeindasvigrúm, frumeindalíkan and frumeindatákn, which he was not asked about.",
+  },
+  {
     english: 'polyatomic ion / monoatomic ion',
     correct: 'fjölatóma jón / einatóma jón',
     banned: [/fjölfrumeinda/i, /einfrumeinda/i],
@@ -857,6 +864,15 @@ describe('the letter-lookaround bans', () => {
     }
     for (const right of ['Ammóníumstuðpúði', 'ammóníumstuðpúða', 'ammóníumklóríð', 'stuðpúði']) {
       expect(hits('buffer / ammonium buffer', right), right).toBe(false);
+    }
+  });
+
+  it("atom: frumeind in any case and at the end of a compound, never the glossary's compounds", () => {
+    for (const wrong of ['frumeind', 'Frumeindir', 'fjöldi frumeinda', 'vetnisfrumeindir']) {
+      expect(hits('atom', wrong), wrong).toBe(true);
+    }
+    for (const right of ['atóm', 'vetnisatóm', 'frumeindasvigrúm', 'frumefni']) {
+      expect(hits('atom', right), right).toBe(false);
     }
   });
 

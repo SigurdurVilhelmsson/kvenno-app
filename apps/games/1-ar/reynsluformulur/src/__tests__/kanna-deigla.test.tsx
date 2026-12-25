@@ -155,7 +155,7 @@ describe('the atoms in the powder', () => {
     expect(page()).not.toContain('MgO');
     predict(ATOMS);
     expect([pieces('Mg'), pieces('O')]).toEqual([10, 10]);
-    expect(page()).toContain('Það er ein frumeind á móti einni, MgO.');
+    expect(page()).toContain('Það er eitt atóm á móti einu, MgO.');
   });
 
   it('leads on to the compounds, the last page, and then out', () => {

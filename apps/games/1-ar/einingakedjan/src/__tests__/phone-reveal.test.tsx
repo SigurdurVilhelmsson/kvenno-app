@@ -335,7 +335,7 @@ describe('a new problem and a new screen', () => {
     expect(document.querySelector('[data-item-start]')?.textContent).toContain('magnesíumborða');
   });
 
-  it('goes from Kanna to Skilja on Áfram, and from Skilja to Leiðakortið', () => {
+  it('goes from Kanna to Skilja on Áfram, and from Skilja to Flæðiritið', () => {
     render(<App />);
     openCard('kanna');
     tryAllThree();
@@ -347,7 +347,7 @@ describe('a new problem and a new screen', () => {
     expect(focused()?.textContent).toBe('Skilja');
 
     press('Áfram');
-    expect(focused()?.textContent).toBe('Leiðakortið');
+    expect(focused()?.textContent).toBe('Flæðiritið');
   });
 
   it('back on the menu, focuses the next card not yet done', () => {

@@ -168,7 +168,7 @@ export function PowderBar({ cut }: { cut: boolean }) {
   const pieces = cut ? ATOMS_DRAWN : 1;
   const label = BAR.map(({ element, name }) =>
     cut
-      ? `${ATOMS_DRAWN} frumeindir af ${name.toLowerCase()}`
+      ? `${ATOMS_DRAWN} atóm af ${name.toLowerCase()}`
       : `${name.toLowerCase()} ${percentText(element)}`
   ).join(', ');
   return (
@@ -190,8 +190,8 @@ export function PowderBar({ cut }: { cut: boolean }) {
             </p>
             {cut && (
               <p className="text-center text-xs text-warm-700">
-                {ATOMS_DRAWN} frumeindir,{' '}
-                <span className="whitespace-nowrap">{atomText(atomic)} hver</span>
+                {ATOMS_DRAWN} atóm,{' '}
+                <span className="whitespace-nowrap">{atomText(atomic)} hvert</span>
               </p>
             )}
           </div>

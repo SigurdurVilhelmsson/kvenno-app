@@ -225,7 +225,7 @@ describe('Kanna: the compounds', () => {
 
     expect(scrollBy).not.toHaveBeenCalled();
     expect(focused()).toBe(note());
-    expect(focused()?.textContent).toMatch(/á flestar frumeindirnar/);
+    expect(focused()?.textContent).toMatch(/á flest atómin/);
   });
 
   it('on a phone, shows the list through the sentence, so the next compound needs no scroll', () => {

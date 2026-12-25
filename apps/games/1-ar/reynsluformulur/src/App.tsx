@@ -28,7 +28,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     id: 'kanna',
     number: '1',
     name: 'Kanna',
-    description: 'Massahlutfall og fjöldi frumeinda eru ekki sami hluturinn.',
+    description: 'Massahlutfall og fjöldi atóma eru ekki sami hluturinn.',
     icon: '🔍',
   },
   {

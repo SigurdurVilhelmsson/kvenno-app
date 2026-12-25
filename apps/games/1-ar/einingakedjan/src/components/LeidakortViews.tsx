@@ -117,7 +117,7 @@ export function RouteMap({ journey, route, onVisit }: RouteMapProps) {
   return (
     <div
       role="group"
-      aria-label="Leiðakort"
+      aria-label="Flæðirit"
       className="mx-auto grid max-w-md grid-cols-[1fr_5.75rem_1fr] items-stretch"
       data-route-map
     >

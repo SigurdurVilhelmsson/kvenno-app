@@ -22,7 +22,7 @@ import {
 import { MassPair, RouteMap } from './LeidakortViews';
 
 /**
- * Leiðakortið: which ratios lead from one unit to another, before any number is set in. Two
+ * Flæðiritið: which ratios lead from one unit to another, before any number is set in. Two
  * predictions on what an equation says about mass, and four routes to find on a map of units.
  * Nothing is counted, so it ends `Lokið`.
  */

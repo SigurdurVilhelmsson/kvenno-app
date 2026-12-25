@@ -2,8 +2,6 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { answerBeita, playBeita, press } from './play';
 import {
   BEITA_ITEMS,
   COMBUSTION_MESSAGES,
@@ -12,6 +10,8 @@ import {
 } from '../components/beitaItems';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { COMBUSTION_PROBLEMS, formulaText, solveCombustion } from '../data/combustion';
+import { clockPastNextGuard } from './next-guard-clock';
+import { answerBeita, playBeita, press } from './play';
 
 clockPastNextGuard();
 beforeEach(() => {
@@ -93,7 +93,7 @@ describe('the combustion problems in Beita', () => {
     // Forgetting the two H per water halves the hydrogen: CH for CH₂.
     answerBeita(container, BEITA_ITEMS[FIRST], { c: 1, h: 1 });
     expect(ui.getByText('Rangt')).toBeTruthy();
-    expect(container.textContent).toContain('tvær vetnisfrumeindir');
+    expect(container.textContent).toContain('tvö vetnisatóm');
     expect(container.textContent).not.toContain('Massi C =');
 
     // Reyna aftur returns focus to the first field.

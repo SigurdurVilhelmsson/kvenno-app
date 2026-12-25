@@ -230,7 +230,7 @@ describe('Skilja', () => {
     expect(screen.queryByRole('group', { name: 'Mólstyrkur' })).toBeNull();
 
     press('Áfram');
-    expect(heading()).toBe('Leiðakortið');
+    expect(heading()).toBe('Flæðiritið');
   });
 });
 
