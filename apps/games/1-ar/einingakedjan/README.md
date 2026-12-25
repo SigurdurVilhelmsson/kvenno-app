@@ -31,7 +31,13 @@ reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
   B8 (gravimetric, no molarity) is last in the set because the course teaches it with solutions.
 - **`Keðjur í títrun` has no card on this menu.** Titration is third-year material, so the two
   titration problems open only at `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`, the
-  address a third-year game links to. `← Til baka` there goes to this game's menu.
+  address pH Títrun links to under its Stig 3 card. **The set's way back leads to pH Títrun**
+  (Siggi, 2026-12-24): `← Til baka`, Escape at the board and the result's `Til baka í valmynd`
+  all open `/efnafraedi/3-ar/games/ph-titration.html`, since a student reaches the set from that
+  menu alone and this game's menu does not show it. The address is `TITRATION_GAME_HREF` in
+  `src/leave.ts`, beside `leaveFor`, the one place the game leaves its page from code; a test in
+  `sets.test.tsx` stands in for it, since jsdom does not navigate, and holds the address to a
+  game the build emits.
 - **Kanna's `Áfram` waits for three things to be tried** (a ratio turned over, the wrong molar
   mass placed first, two ratios in a row), listed on the page and ticked as each is done. Until
   2026-12-22 the button was live from the start, so the phase could be passed unread.

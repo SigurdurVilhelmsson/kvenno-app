@@ -1,10 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import App from '../App';
 import { ExploreScreen } from '../components/ExploreScreen';
 import { SETS } from '../data/problems';
+import { leaveFor, TITRATION_GAME_HREF } from '../leave';
+import { clockPastNextGuard } from './next-guard-clock';
+
+// jsdom does not navigate, so the way out of the game is a stand-in here.
+vi.mock('../leave', async (original) => ({
+  ...(await original<typeof import('../leave')>()),
+  leaveFor: vi.fn(),
+}));
 
 /**
  * The menu and what each of its cards opens (`docs/game-ux-standard.md`).
@@ -20,6 +30,7 @@ clockPastNextGuard();
 
 beforeEach(() => {
   localStorage.clear();
+  vi.mocked(leaveFor).mockClear();
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
 });
@@ -94,15 +105,47 @@ describe('the menu', () => {
 });
 
 describe('the titration set', () => {
-  it('opens at its address, and leads back to the first-year menu', () => {
+  it('opens at its address', () => {
     window.history.replaceState({}, '', '/?sett=titrun');
     render(<App />);
 
     expect(heading()).toBe('Keðjur í títrun');
     expect(screen.getByText(`1/${SETS.titrun.length}`)).toBeTruthy();
     expect(document.querySelector('[data-item-start]')?.textContent).toContain('Títrun');
+  });
+
+  // Only pH Títrun links to the set, so that is where its way back leads, and
+  // not to a first-year menu the student never saw (Siggi, 2026-12-24).
+  it('leads back to pH Títrun, by the bar and by Escape, and never to the first-year menu', () => {
+    window.history.replaceState({}, '', '/?sett=titrun');
+    render(<App />);
 
     press('← Til baka');
+    expect(vi.mocked(leaveFor).mock.calls).toEqual([[TITRATION_GAME_HREF]]);
+    // The set stays on screen while the browser leaves: no menu of this game opens.
+    expect(heading()).toBe('Keðjur í títrun');
+    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(0);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(vi.mocked(leaveFor).mock.calls).toEqual([[TITRATION_GAME_HREF], [TITRATION_GAME_HREF]]);
+  });
+
+  it('names an address that the build emits a game at', () => {
+    const [, year, slug] = /^\/efnafraedi\/([^/]+)\/games\/([^/.]+)\.html$/.exec(
+      TITRATION_GAME_HREF
+    )!;
+    const build = readFileSync(
+      join(__dirname, '../../../../../../scripts/build-games.mjs'),
+      'utf8'
+    );
+    expect(build).toContain(`['${year}', '${slug}', '${slug}']`);
+  });
+
+  it('leaves the other sets with their way back to this menu', () => {
+    render(<App />);
+    fireEvent.click(card('aefa'));
+    press('← Til baka');
+    expect(vi.mocked(leaveFor)).not.toHaveBeenCalled();
     expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(5);
   });
 

@@ -476,6 +476,13 @@ const AL_TO_USED = [...AL_TO_PREDICTION, ...AL_PREDICT];
 const AL_TO_FORMED = [...AL_TO_USED, ...alType(...AL_USED)];
 const AL_TO_LEFT = [...AL_TO_FORMED, ...alType(...AL_FORMED)];
 const AL_TO_END = [...AL_TO_LEFT, ...alType(...AL_LEFT)];
+/**
+ * The same steps for hópur 3, where the salt is left and its two terms are close: an amount left
+ * that was rounded before the subtraction is asked for again there (Siggi, 2026-12-24).
+ */
+const AL3_TO_LEFT: ScreenStep[] = AL_TO_LEFT.map((step) =>
+  step === AL_OPEN[1] ? { clickRole: ['radio', 'Hópur 3:'] } : step
+);
 /** A typed item of the bench: every field filled wrong, the last one named beside the data. */
 const alTypedLoop = (labels: string[], last = false): LoopCheck => ({
   prompt: { css: '[data-item-start]' },
@@ -4789,6 +4796,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
+    },
+    // Last in the list, though it belongs with the other Ál og kopar states: Firefox replays
+    // every fourth state by its place here, so a state added higher up would change which of the
+    // older ones it replays.
+    {
+      name: 'Ál og kopar — hópur 3, námundað áður en dregið var frá',
+      // 0,0147 − 0,014: asked for again under the field, and no verdict.
+      steps: [
+        ...AL3_TO_LEFT,
+        ...alFill('0,0007', 'CuCl₂ í lokin'),
+        { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
     },

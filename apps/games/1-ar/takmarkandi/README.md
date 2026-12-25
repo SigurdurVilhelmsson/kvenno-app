@@ -243,6 +243,18 @@ level: never marked done, counted toward nothing, and the menu shows only its be
 - **An entry that cannot be marked is asked for again and uses no try** (`EntryAlert`,
   `role="alert"`): text that is not a number, and a number rounded too far to tell right from
   wrong (`COARSE_MOLES`, `COARSE_GRAMS`, `COARSE_MOLAR`).
+- **So is an amount left over that was rounded a line too soon** (`ROUNDED_EARLY`; Siggi,
+  2026-12-24). Where the amount at the start and the amount used are close, rounding either to
+  two figures before subtracting moves the answer far outside the tolerance: hópur 3 has
+  0,0147 − 0,0139 = 0,0008 mól, and with the amount used taken as 0,014 it is 0,0007. That is
+  the right method, so `roundedEarly` in `judgeLeft` asks for it again with a line that names the
+  rounding and never the answer. It is general, not a list: any group's difference with one or
+  both terms at two figures, matched to half the last printed digit. It names 0,0112 in hópur 2,
+  0,0007, 0,0011 and 0,0010 in hópur 3, 0,0070 in hópur 4 and 0,0170 in hópur 5; in hópur 1 and
+  6 such an answer is inside the tolerance and simply right. The named slips (the start, the
+  amount used, their sum, the other reactant's amount) are checked first and keep their hints.
+  Only the amount is treated so: the mass under it already takes the mass of any amount the
+  line above took as right.
 - **The glass never names the solid before the student has.** `BeakerView` shows the blue-green
   solution and a red-brown solid on the ál, and its text says what is seen. The prediction shows
   two glasses, `Núna` and `Í næstu kennslustund`, the second only once the student has chosen.

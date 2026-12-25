@@ -18,6 +18,7 @@ import {
   LAB_ACTIONS,
   LAB_STEPS,
   SPECIES,
+  ROUNDED_EARLY,
   UNREADABLE,
   answerText,
   chainFor,
@@ -406,6 +407,25 @@ describe('Ál og kopar on screen', () => {
     press('Athuga');
     expect(within(verdict()).getByText('Rétt!')).toBeTruthy();
     expect(cells('Mólmassi (g/mól)')).toEqual(['26,98', '170,48', '133,33', '63,55']);
+  });
+
+  it('asks again, with both tries left, for an amount rounded before the subtraction', () => {
+    const three = chainFor(groupById(3));
+    start(3);
+    playTo(three, 'left');
+
+    // 0,0147 − 0,014: the amount used was rounded to two figures first.
+    type('CuCl₂ í lokin', '0,0007');
+    press('Athuga');
+    expect(screen.getByRole('alert').textContent).toBe(ROUNDED_EARLY);
+    expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
+    expect(page()).not.toContain(three.end.salt.text);
+
+    // Still the first try: the table's own number is right and counts.
+    type('CuCl₂ í lokin', three.end.salt.text);
+    expect(screen.queryByRole('alert')).toBeNull();
+    press('Athuga');
+    expect(within(verdict()).getByText('Rétt!')).toBeTruthy();
   });
 
   it('weighs the salt with its crystal water, and says so where its molar mass is asked', () => {

@@ -698,9 +698,10 @@ export interface Verdict {
   /** Said after a first wrong try: what to look at, never the answer. */
   hint: string;
   /**
-   * The answer cannot be marked as it stands: it is not a number, or it is
-   * rounded too far to tell right from wrong. The bench asks for it again and
-   * no try is used.
+   * The answer cannot be marked as it stands: it is not a number, it is
+   * rounded too far to tell right from wrong, or it is a difference of numbers
+   * rounded before they were subtracted. The bench asks for it again and no try
+   * is used.
    */
   ask?: boolean;
 }
@@ -776,6 +777,29 @@ const COARSE_GRAMS =
   'Þetta er of gróft námundað til að meta það. Skráðu massann með tveimur aukastöfum.';
 const COARSE_MOLAR =
   'Þetta er of gróft námundað til að meta það. Skráðu mólmassann með tveimur aukastöfum, eins og atómmassarnir eru gefnir.';
+
+/**
+ * What is left when a term of the difference was rounded to two figures before
+ * the subtraction. Where the two terms are close the answer then moves by far
+ * more than the tolerance: hópur 3 has 0,0147 − 0,0139 = 0,0008 mól, and with
+ * the amount used rounded to 0,014 it is 0,0007. Such an answer is the right
+ * method with the rounding done a line too soon, so it is asked for again and
+ * no try is used (Siggi, 2026-12-24, `docs/REVIEW-QUEUE.md` C40).
+ */
+function roundedEarly(value: number, chain: Chain): boolean {
+  const { excess, start, startRaw, change, changeRaw, end } = chain;
+  const twoFigures = (...values: number[]) => values.map((each) => significant(each, 2).value);
+  const starts = [start[excess].value, ...twoFigures(start[excess].value, startRaw[excess])];
+  const changes = [change[excess].value, ...twoFigures(change[excess].value, changeRaw[excess])];
+  const decimals = end[excess].decimals;
+  // The first of each list is the term as printed: that pair is the table's own line.
+  return starts.some((from, i) =>
+    changes.some((used, j) => (i > 0 || j > 0) && from > used && same(value, from - used, decimals))
+  );
+}
+
+export const ROUNDED_EARLY =
+  'Hér var námundað áður en dregið var frá, og þá skekkist svarið. Dragðu frá með tölunum eins og mæliblaðið sýnir þær, með þremur markverðum stöfum.';
 
 /** The typed answers of an item, by field key. */
 export type Typed = Record<string, string>;
@@ -1027,6 +1051,7 @@ export function judgeLeft(chain: Chain, item: BenchItem, typed: Typed): Verdict 
     );
   }
   if (coarse(typed[excess], value, endRaw[excess], end[excess])) return ask(COARSE_MOLES);
+  if (roundedEarly(value, chain)) return ask(ROUNDED_EARLY);
   if (shifted(value, endRaw[excess])) return wrong(MISPLACED);
   return wrong(`Mól í lokin eru mól í byrjun að frádregnu því sem eyddist af ${formula}.`);
 }
