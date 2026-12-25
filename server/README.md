@@ -39,7 +39,7 @@ Server runs on http://127.0.0.1:8000 (the process binds loopback only — `serve
 
 ### Prerequisites
 
-1. **Node.js 22+** installed (`package.json` declares `"engines": { "node": ">=22.0.0" }`; production runs 22.x — see `docs/DEPLOYMENT.md` § Server runtime)
+1. **Node.js 22+** installed (`package.json` declares `"engines": { "node": ">=22.0.0" }`; production runs 26.x — see `docs/DEPLOYMENT.md` § Server runtime)
 2. **nginx** installed
 3. **pandoc** installed (`sudo apt install pandoc`)
 4. **systemd** for process management (built into Ubuntu)
