@@ -7,9 +7,10 @@ an atom.
 
 ## Structure
 
-Three levels, none gated; any can be opened from the menu. Each opens with a teaching screen and
-then plays a fixed number of generated questions. A fourth card, marked `Tilraun`, is the class
-lab Frumefnatilraunin (below).
+The menu opens on Atómsmiðjan and the practice Smíðað eftir pöntun (below). Then come three levels,
+none gated; any can be opened from the menu. Each opens with a teaching screen and then plays a
+fixed number of generated questions. The last card, marked `Tilraun`, is the class lab
+Frumefnatilraunin (below).
 
 | Stig | Menu name                                    | What it asks                                                                                                                                                                                          |
 | ---- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,7 +28,7 @@ whatever `kvenno-language` holds in the browser, and `switcher-earns-its-place.t
 switcher out.
 
 **The game is on the one interface for every game (`docs/game-ux-standard.md`, 2026-12-22).** The
-menu is three `MenuCard`s under one sentence; each level opens with `SectionBar` (the site header is
+menu is `MenuCard`s under one sentence; each level opens with `SectionBar` (the site header is
 on the menu only), a teaching page ending `Byrja`, the practice loop on `usePracticeRun` and
 `PracticeActions`, and the shared `ResultScreen`.
 
@@ -51,6 +52,38 @@ on the menu only), a teaching page ending `Byrja`, the practice loop on `usePrac
 
 `second-try.test.tsx` plays each level through the loop, and `phone-scroll.test.tsx` holds where
 focus and the page go at each step.
+
+## Atómsmiðjan and Smíðað eftir pöntun (2026-12-25)
+
+Stig 3 asks for the protons, neutrons and electrons of an atom, and nothing in the game let a
+student change them. These two sections stand first on the menu.
+
+**Atómsmiðjan** (`data-level-card="atom"`, never counted, ends `Lokið`). Three predictions add one
+particle each to kolefni-12: a proton (another element), a neutron (only the mass number), an
+electron (only the charge). Then the student has the plus and minus buttons and looks for four
+things on a list: another element, an isotope of carbon, a cation and an anion. The way on comes
+once all four are found.
+
+**Smíðað eftir pöntun** (`data-level-card="pontun"`, `N af 8 rétt`). An order in words and an atom to
+start from, usually the wrong one: `Smíðaðu jón með 10 rafeindir, hleðsluna 3+ og massatöluna 27.`
+The readouts of Atómsmiðjan are not shown, since they would answer the order. Two tries; the
+student's atom stays as it was after `Reyna aftur`.
+
+- **An atom is its three counts** (`utils/atom.ts`), and everything on screen is worked out from
+  them: element, atomic number, mass number, charge, symbol and shells. Nothing is stored twice.
+- **The first twenty elements only,** which is where the shells fill 2, 8, 8, 2.
+- **An order lists what it asks for** (`asks` in `data/atomsmidja.ts`), and a test tries every atom
+  the buttons can make to hold that exactly one fits. A first wrong try is told about the first of
+  the asks it misses, in the counts of the atom the student made, never the one ordered.
+- **The hint is the three definitions,** which leave the work to do, so it costs nothing.
+- **Counts take the singular again at 21** (`21 nifteind`), which the neutrons can reach. `countOf`
+  and `countAgainst` write every count.
+- **A line on the list becomes a new node when it is met** (its `key`). Under reduced motion the
+  bold of a reused one comes a frame late, and the line it wraps onto pushed `Áfram` off a phone
+  held sideways.
+
+`atomsmidja.test.ts` holds the arithmetic, the wording and the orders;
+`atomsmidja-screen.test.tsx` plays both sections through the menu.
 
 ## Frumefnatilraunin (2026-12-24)
 
@@ -212,14 +245,23 @@ src/components/TableFrame.tsx    one practice item: one column or two, reveals a
 src/components/TeachingPage.tsx  a level's teaching page: SectionBar, card, Byrja
 src/components/Choices.tsx       the options as a radiogroup
 src/components/PeriodicTable.tsx the shared table, legend, sideways scroll on a phone
+src/components/AtomsmidjaScreen.tsx  Atómsmiðjan: three predictions, then the workshop
+src/components/PontunScreen.tsx  Smíðað eftir pöntun: the eight orders
+src/components/AtomViews.tsx     the atom drawn, its symbol and numbers, the steppers
+src/components/Frumefnabekkur.tsx, FrumefnabekkurViews.tsx  Frumefnatilraunin, the class's lab
 src/data/elements.ts             42 elements with massNumber, categories, labels, nameInSentence
 src/data/trends.ts               TREND_INFO and the 12 TREND_QUESTIONS
 src/data/ions.ts                 the 12 ions Stig 3 asks about
 src/data/isotopes.ts             the book's five isotope samples and averageMass
+src/data/atomsmidja.ts           wording, predictions, finds and orders of the two atom sections
+src/data/frumefnabekkur.ts       the lab's samples and wording
+src/utils/atom.ts                an atom as three counts: element, mass number, charge, shells
 src/utils/misconceptions.ts      the misconception text for all three levels, level2FirstTry
 src/utils/tableLayout.ts         usePhoneOnSide: a phone on its side gets two columns
-src/__tests__/                   answer-marking, data-integrity, decimal-comma, first-try,
-                                 icelandic-text, isotopes-ions, level2-no-answer-leak,
+src/__tests__/                   answer-marking, atomsmidja, atomsmidja-screen, data-integrity,
+                                 decimal-comma, first-try, frumefnabekkur,
+                                 frumefnabekkur-screen, icelandic-only, icelandic-text,
+                                 isotopes-ions, level2-no-answer-leak,
                                  level2-options, level3-answers, misconceptions,
                                  names-in-sentences, phone-scroll, second-try, table-reading,
                                  trends; next-guard-clock.ts and play.ts are helpers

@@ -644,9 +644,11 @@ pressure gauge at settings of their own and a rule opens only on two readings be
 quantity alone doubled; and the opening Gerist það af sjálfu sér? in
 `3-ar/thermodynamics-predictor`, six pages from processes that happen by themselves, by way of four
 particles in two boxes, to the total entropy and then ΔG, and the practice Formerki ΔS, twelve
-equations whose sign of ΔS is read from the moles of gas and checked against the book's S°. The
-standard's table _Which games follow it_ says what each game holds. A timed Keppnishamur and a
-Nærmynd take the same bar and buttons, and the standard says what each keeps.
+equations whose sign of ΔS is read from the moles of gas and checked against the book's S°; and in
+`1-ar/lotukerfid` the opening Atómsmiðjan, where one particle at a time is added to kolefni-12 and
+the student sees what changes, and the practice Smíðað eftir pöntun, eight atoms and ions built to
+an order. The standard's table _Which games follow it_ says what each game holds. A timed
+Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

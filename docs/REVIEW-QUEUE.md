@@ -8019,6 +8019,57 @@ levels. Counted, two tries. Claude drafted every word.
 - [ ] With a screen reader: both rows of options say their question, and the hint is read out when
       it opens.
 
+### C73. Atómsmiðjan and Smíðað eftir pöntun in Lotukerfið (2026-12-25)
+
+Stig 3 asks what an atom is made of, and nothing let the student change one. Atómsmiðjan adds one
+particle at a time to kolefni-12, three times after a prediction and then freely. Smíðað eftir
+pöntun gives eight orders in words. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **They stand first on the menu, before Stig 1.** EFNA2AT02 takes the atom (2.3) before the
+      periodic table (2.5), and Stig 3 is where the counts are asked for. They could also stand
+      before Stig 3.
+- [ ] **Isotopes and ions stand together here.** The course reaches ions later (2.7). `Samsæta`,
+      `katjón` and `anjón` are each named with what they mean, and four of the eight orders are
+      ions. Say if the ions should wait.
+- [ ] **Any atom can be built,** also ones that do not exist, such as carbon with no neutrons. The
+      page says at the end that few of them are stable.
+- [ ] **Every order must be met whole to count:** element, neutrons or mass number, and charge.
+- [ ] **The last three orders go backwards,** from numbers to the atom, and the last two are both
+      ions with ten electrons, O²⁻ and Al³⁺.
+
+**Wording to read**
+
+- [ ] **The names:** `Atómsmiðjan` and `Smíðað eftir pöntun`. The first is not a word in the book.
+- [ ] **The menu cards:**
+      `Bættu róteind, nifteind eða rafeind við atóm og sjáðu hvað breytist og hvað stendur í stað.`
+      and `Smíðaðu atóm og jónir eftir lýsingu: samsætu, jón eða atóm með gefna massatölu.`
+- [ ] **The three questions:** `Einni róteind er bætt í kjarnann. Hvað verður um atómið?`,
+      `Nú er einni nifteind bætt í kjarnann. Hvað breytist?` and
+      `Nú er einni rafeind bætt við utan kjarnans. Hvað breytist?`, each with three answers.
+- [ ] **What is said after each,** from `Kolefnið er orðið að nitri.` to
+      `Atóm með hleðslu kallast jón.`
+- [ ] **The list:** `Annað frumefni en kolefni`, `Önnur samsæta kolefnis`,
+      `Katjón, með jákvæða hleðslu` and `Anjón, með neikvæða hleðslu`.
+- [ ] **What the workshop comes to:** `Róteindirnar segja hvert frumefnið er.` and the sentence
+      after it, and
+      `Smiðjan leyfir hvaða samsetningu sem er, en í náttúrunni eru fæstar þeirra stöðugar.`
+- [ ] **The note on the drawing:** `Myndin er einfölduð: kjarninn er í raun miklu minni.`
+- [ ] **The eight orders,** such as
+      `Smíðaðu hlutlaust atóm af þeirri samsætu klórs sem hefur 20 nifteindir.`
+- [ ] **What a first wrong try says:** `Þú smíðaðir` and the atom's symbol, then one sentence such
+      as `Fjöldi róteinda segir hvert frumefnið er.`
+- [ ] **The result:** `Fyrst róteindirnar, þá er frumefnið komið.` and the sentence after it.
+
+**Hand checks**
+
+- [ ] On a small phone (an iPhone SE): the first prediction's button is 80 px under the screen and
+      the first order's `Athuga` 26 px. The rest are on screen.
+- [ ] On a phone held sideways: the predictions need a scroll to their button (217 to 313 px).
+- [ ] With a screen reader: each plus and minus button says what it adds or takes, and the new
+      count is read out.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

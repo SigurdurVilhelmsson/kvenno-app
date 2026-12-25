@@ -2438,6 +2438,63 @@ const formerkiLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): Loop
   ...more,
 });
 /**
+ * Atómsmiðjan and Smíðað eftir pöntun in Lotukerfið (`1-ar/lotukerfid`): an atom changed one
+ * particle at a time. The plus and minus buttons are named by what they do, so a step reads
+ * `Bæta við nifteind`. Smíðað eftir pöntun takes an order, and `ATOM_ORDERS` is the presses
+ * that build each of the eight from the atom it starts with.
+ */
+const atomAdd = (particle: string, times = 1): ScreenStep[] =>
+  Array.from({ length: times }, () => ({ clickRole: ['button', `Bæta við ${particle}`] }));
+const atomTake = (particle: string, times = 1): ScreenStep[] =>
+  Array.from({ length: times }, () => ({ clickRole: ['button', `Taka burt ${particle}`] }));
+const ATOM_OPEN: ScreenStep[] = [{ css: '[data-level-card="atom"]' }, SETTLE];
+const ATOM_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const ATOM_SECOND: ScreenStep[] = [...ATOM_OPEN, ...ATOM_PREDICT];
+const ATOM_THIRD: ScreenStep[] = [...ATOM_SECOND, ...ATOM_PREDICT];
+const ATOM_WORKSHOP: ScreenStep[] = [...ATOM_THIRD, ...ATOM_PREDICT];
+/** Three of the four found: samsæta, anjón and katjón. One more róteind makes nitur. */
+const ATOM_THREE_FOUND: ScreenStep[] = [
+  ...ATOM_WORKSHOP,
+  ...atomAdd('nifteind'),
+  ...atomAdd('rafeind'),
+  ...atomTake('rafeind', 2),
+];
+const PONTUN_OPEN: ScreenStep[] = [{ css: '[data-level-card="pontun"]' }, SETTLE];
+const ATOM_ORDERS: ScreenStep[][] = [
+  atomAdd('nifteind', 2),
+  atomTake('rafeind'),
+  [...atomAdd('róteind'), ...atomAdd('nifteind'), ...atomAdd('rafeind')],
+  atomAdd('rafeind'),
+  atomAdd('nifteind', 2),
+  [...atomAdd('róteind', 2), ...atomAdd('nifteind', 3), ...atomAdd('rafeind', 2)],
+  [...atomTake('róteind', 2), ...atomTake('nifteind', 2)],
+  [...atomAdd('róteind', 3), ...atomAdd('nifteind', 4)],
+];
+const pontunPast = (count: number): ScreenStep[] => [
+  ...PONTUN_OPEN,
+  ...ATOM_ORDERS.slice(0, count).flatMap((presses, i): ScreenStep[] => [
+    ...presses,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === ATOM_ORDERS.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const pontunLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-order-text]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  ...more,
+});
+/**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
@@ -3411,6 +3468,99 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Atómsmiðjan — fyrsta spáin, einni róteind bætt við',
+      steps: ATOM_OPEN,
+      // The page opens on the atom itself: the button is 80 px under the smallest phone's screen
+      // and two short scrolls away on a phone held sideways.
+      loop: {
+        ...EXPLORE_PREDICTION,
+        viewports: ['android', 'iphone', 'landscape'],
+        landscapeScrollsToAction: 2,
+      },
+    },
+    {
+      name: 'Atómsmiðjan — önnur spáin, einni nifteind bætt við',
+      steps: ATOM_SECOND,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Atómsmiðjan — þriðja spáin, einni rafeind bætt við',
+      steps: ATOM_THIRD,
+      loop: EXPLORE_PREDICTION,
+    },
+    { name: 'Atómsmiðjan — smiðjan', steps: ATOM_WORKSHOP },
+    {
+      name: 'Atómsmiðjan — samsæta kolefnis fundin',
+      steps: [...ATOM_WORKSHOP, ...atomAdd('nifteind'), SETTLE],
+    },
+    {
+      name: 'Atómsmiðjan — það síðasta á listanum fundið',
+      steps: ATOM_THREE_FOUND,
+      loop: exploreFind({ role: 'button', name: 'Bæta við róteind' }),
+    },
+    {
+      name: 'Atómsmiðjan — stærsta atómið sem kemst í smiðjuna',
+      steps: [
+        ...ATOM_WORKSHOP,
+        ...atomAdd('róteind', 14),
+        ...atomAdd('nifteind', 22),
+        ...atomAdd('rafeind', 14),
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Atómsmiðjan — valmynd, Lokið',
+      steps: [...ATOM_THREE_FOUND, ...atomAdd('róteind'), ...EXPLORE_ONWARD, SETTLE],
+    },
+    {
+      name: 'Smíðað eftir pöntun — fyrsta pöntunin',
+      steps: PONTUN_OPEN,
+      loop: pontunLoop(ATOM_ORDERS[0], { viewports: ['android', 'iphone', 'landscape'] }),
+    },
+    {
+      name: 'Smíðað eftir pöntun — vísbending opin',
+      steps: [...PONTUN_OPEN, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Smíðað eftir pöntun — fyrra rangt svar',
+      steps: [...PONTUN_OPEN, ...atomAdd('róteind'), { clickRole: ['button', 'Athuga'] }, SETTLE],
+    },
+    {
+      name: 'Smíðað eftir pöntun — Reyna aftur',
+      steps: [
+        ...PONTUN_OPEN,
+        ...atomAdd('róteind'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Smíðað eftir pöntun — svarið sýnt eftir seinna ranga svarið',
+      steps: [
+        ...PONTUN_OPEN,
+        ...atomAdd('róteind'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Smíðað eftir pöntun — sætistala og massatala gefnar',
+      steps: pontunPast(5),
+      loop: pontunLoop(ATOM_ORDERS[5]),
+    },
+    {
+      name: 'Smíðað eftir pöntun — lýsing á jón',
+      steps: pontunPast(6),
+      loop: pontunLoop(ATOM_ORDERS[6]),
+    },
+    { name: 'Smíðað eftir pöntun — niðurstöður', steps: pontunPast(8) },
   ],
   '1-ar/nafnakerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },

@@ -310,7 +310,7 @@ function arrivalState(page: Page) {
     }
     const active = document.activeElement;
     // A section whose last button leads back to the menu arrives at its own card, focused.
-    const card = active?.closest('[data-mode-start]') ?? null;
+    const card = active?.closest('[data-mode-start], [data-level-card]') ?? null;
     return {
       startVisible: (start ?? card) ? window.__vs.visible((start ?? card) as Element) : false,
       headingVisible: heading ? window.__vs.visible(heading) : false,

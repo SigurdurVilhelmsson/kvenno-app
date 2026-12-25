@@ -4,13 +4,16 @@ import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@sh
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { AtomsmidjaScreen } from './components/AtomsmidjaScreen';
 import { Frumefnabekkur } from './components/Frumefnabekkur';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { PontunScreen } from './components/PontunScreen';
+import { ATOMSMIDJA_TITLE, CARDS, PONTUN_TITLE } from './data/atomsmidja';
 import { CARD, FRUMEFNABEKKUR_TITLE } from './data/frumefnabekkur';
 
-type AppMode = 'menu' | 'level1' | 'level2' | 'level3' | 'frumefni';
+type AppMode = 'menu' | 'atom' | 'pontun' | 'level1' | 'level2' | 'level3' | 'frumefni';
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -24,6 +27,11 @@ interface Progress {
   level2Total?: number;
   level3Correct?: number;
   level3Total?: number;
+  /** Atómsmiðjan has been played to its end; nothing in it is counted. */
+  atomCompleted?: boolean;
+  /** The best run of Smíðað eftir pöntun; set once it has been finished. */
+  pontunCorrect?: number;
+  pontunTotal?: number;
   /** The best run of the lab Frumefnatilraunin; set once it has been finished. */
   frumefniCorrect?: number;
   frumefniTotal?: number;
@@ -83,12 +91,14 @@ function App() {
   // from its last card would start with its bar above the window), and focuses
   // its heading: the button that caused the swap has unmounted, and focus would
   // otherwise fall to <body>. Back on the menu, a phone reveals the first level
-  // not yet done (Stig 1 once all are done), and focus goes to it at every width.
+  // not yet done (Stig 1 once all are done), and focus goes to it at every width. A student who
+  // has finished neither Atómsmiðjan nor a level starts at Atómsmiðjan, the first card.
   const nextLevel = ([1, 2, 3] as const).find((level) => !progress[LEVEL_KEYS[level]]) ?? 1;
+  const nextCard = !progress.atomCompleted && !progress.level1Completed ? 'atom' : nextLevel;
   useScreenTop(mode, {
     anyWidth: true,
     target: () =>
-      mode === 'menu' ? document.querySelector(`[data-level-card="${nextLevel}"]`) : null,
+      mode === 'menu' ? document.querySelector(`[data-level-card="${nextCard}"]`) : null,
   });
 
   const toMenu = () => setMode('menu');
@@ -109,6 +119,32 @@ function App() {
     if (!progress[LEVEL_KEYS[level]]) return null;
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
+
+  if (mode === 'atom') {
+    return (
+      <AtomsmidjaScreen
+        onBack={toMenu}
+        onComplete={() => {
+          updateProgress({ atomCompleted: true });
+          toMenu();
+        }}
+      />
+    );
+  }
+
+  if (mode === 'pontun') {
+    return (
+      <PontunScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            pontunCorrect: Math.max(progress.pontunCorrect ?? 0, correct),
+            pontunTotal: total,
+          })
+        }
+      />
+    );
+  }
 
   if (mode === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
@@ -137,6 +173,8 @@ function App() {
   }
 
   const anyProgress =
+    progress.atomCompleted ||
+    progress.pontunTotal !== undefined ||
     progress.level1Completed ||
     progress.level2Completed ||
     progress.level3Completed ||
@@ -152,6 +190,31 @@ function App() {
         </p>
 
         <div className="space-y-4 phone:space-y-3">
+          {/* What an atom's three counts do, before the table that is ordered by one of them. */}
+          <MenuCard
+            tone="naermynd"
+            eyebrow={CARDS.atomsmidja.eyebrow}
+            icon="⚛️"
+            data-level-card="atom"
+            onClick={() => setMode('atom')}
+            title={ATOMSMIDJA_TITLE}
+            description={CARDS.atomsmidja.description}
+            result={progress.atomCompleted ? resultLabel() : null}
+          />
+          <MenuCard
+            tone="aefing"
+            eyebrow={CARDS.pontun.eyebrow}
+            icon="🧩"
+            data-level-card="pontun"
+            onClick={() => setMode('pontun')}
+            title={PONTUN_TITLE}
+            description={CARDS.pontun.description}
+            result={
+              progress.pontunTotal !== undefined
+                ? resultLabel(progress.pontunCorrect, progress.pontunTotal)
+                : null
+            }
+          />
           {LEVELS.map(({ level, mode: levelMode, icon, title, description }) => (
             <MenuCard
               key={level}
