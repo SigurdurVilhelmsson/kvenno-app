@@ -2,10 +2,10 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { CAPTIONS_STATE_ANSWER, CATALYST_DEMO_WAITS, Level1 } from '../components/Level1';
+import { challenges, shownHint } from '../data/level1-questions';
 import { clockPastNextGuard } from './next-guard-clock';
 import { advance, clickOption } from './playthrough';
-import { CAPTIONS_STATE_ANSWER, Level1 } from '../components/Level1';
-import { challenges, shownHint } from '../data/level1-questions';
 
 // Næsta ignores a press within 400 ms of appearing; this test presses it at once.
 clockPastNextGuard();
@@ -79,7 +79,8 @@ describe('Stig 1: the hint points the way and never states the answer', () => {
  * what its picture shows. Three of those sentences are the answer to a question in other
  * words (found 2026-12-24): the energy panel's on question 3, the catalyst demo's on
  * question 4 and the collision demo's on question 6. Siggi ruled the same day that they wait
- * for the verdict. A demo is neither a hint nor a verdict, so the rule on hints did not
+ * for the verdict, and the next day that the whole catalyst demo does, since its diagram
+ * draws the answer. A demo is neither a hint nor a verdict, so the rule on hints did not
  * reach it; the test is the same one: nothing on screen may say the answer while the
  * question is open, the second try included.
  */
@@ -154,6 +155,34 @@ describe('Stig 1: a demo caption that states the answer waits for the last verdi
       );
       clickOption(container, challenge.options!.find((option) => option.correct)!.text);
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      advance(ui);
+    }
+  });
+
+  it('opens the whole catalyst demo with question 4\u2019s last verdict, not before', () => {
+    // Its diagram draws the lower Ea the question asks about, caption or no caption
+    // (Siggi, 2026-12-25).
+    const { container, ui } = start();
+    const opened = () => ({
+      demo: container.querySelectorAll('[aria-label^="Orkurit: Án hvata"]').length,
+      line: ui.queryAllByText(CATALYST_DEMO_WAITS).length,
+    });
+    const open = { demo: 1, line: 0 };
+    const shut = { demo: 0, line: 1 };
+    for (const challenge of challenges) {
+      const until = CAPTIONS_STATE_ANSWER[challenge.id] === 'catalyst' ? shut : open;
+      const right = challenge.options!.find((option) => option.correct)!;
+      const wrong = challenge.options!.find((option) => !option.correct)!;
+
+      expect(opened(), `${challenge.title}: open`).toEqual(until);
+      clickOption(container, wrong.text);
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      expect(opened(), `${challenge.title}: after a wrong first try`).toEqual(until);
+      fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+      expect(opened(), `${challenge.title}: on the second try`).toEqual(until);
+      clickOption(container, right.text);
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+      expect(opened(), `${challenge.title}: after the verdict`).toEqual(open);
       advance(ui);
     }
   });

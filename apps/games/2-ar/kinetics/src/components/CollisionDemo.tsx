@@ -3,6 +3,8 @@ import { useState, useMemo, useRef, useCallback } from 'react';
 import { ParticleSimulation, PHYSICS_PRESETS, useResponsiveSize } from '@shared/components';
 import type { ParticleType, ReactionConfig } from '@shared/components';
 
+import { COLLISION_SCALE_NOTE, RIGHTLY_TURNED, simulationEnergy } from '../utils/collision-scale';
+
 interface CollisionDemoProps {
   temperature?: number;
   activationEnergy?: number;
@@ -23,7 +25,8 @@ interface CollisionDemoProps {
  * Shows:
  * - Particles moving at speeds based on temperature
  * - Collisions with energy tracking
- * - Successful reactions when energy >= activation energy
+ * - Successful reactions when energy >= activation energy, on a scale that shows a few a
+ *   minute where Stig 1 starts (`utils/collision-scale.ts`)
  * - Color-coded particles (reactants vs products)
  */
 export function CollisionDemo({
@@ -100,8 +103,8 @@ export function CollisionDemo({
       {
         reactants: ['A', 'B'],
         products: ['AB'],
-        activationEnergy: activationEnergy,
-        probability: 0.7,
+        activationEnergy: simulationEnergy(activationEnergy),
+        probability: RIGHTLY_TURNED,
       },
     ],
     [activationEnergy]
@@ -161,7 +164,12 @@ export function CollisionDemo({
           )}
         </div>
 
+        {/* Both sliders start the particles over, so every setting is seen from fifteen of
+            each. The simulation does that itself for the temperature; for Ea the key does.
+            Without it a student who had let everything react at a low Ea would raise it and
+            watch a box with nothing left to react. */}
         <ParticleSimulation
+          key={activationEnergy}
           container={{
             width: containerWidth,
             height: containerHeight,
@@ -178,7 +186,7 @@ export function CollisionDemo({
             ...PHYSICS_PRESETS.kinetics,
             speedMultiplier: 1.2,
             enableCollisions: true,
-            activationEnergy: activationEnergy,
+            activationEnergy: simulationEnergy(activationEnergy),
           }}
           reactions={reactions}
           temperature={temperature}
@@ -215,6 +223,7 @@ export function CollisionDemo({
           Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast
         </div>
       )}
+      <div className="mt-2 text-xs text-warm-400 text-center">{COLLISION_SCALE_NOTE}</div>
     </div>
   );
 }

@@ -2,18 +2,20 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ParticleSimulation, reactionProducts } from '../ParticleSimulation';
+import { holdTemperature, ParticleSimulation, reactionProducts } from '../ParticleSimulation';
 import type { Particle, ParticleType } from '../ParticleSimulation';
 
 /**
- * Two faults of the shared simulation, both found on 2026-12-24 in the collision demo of
- * `2-ar/kinetics`, and neither visible while the other was there:
+ * Three faults of the shared simulation, found in the collision demo of `2-ar/kinetics`, two
+ * on 2026-12-24 and the third on 2026-12-25, each hidden by the one before it:
  *
  * 1. It spawned its particles again whenever it was handed a new `particles` array. A list
  *    written in the JSX is a new array at every render, and the demo renders once a second
  *    for its collision rate, so the particles started over every second.
  * 2. A reaction removed both reactants and put nothing in their place. `products` was
  *    declared on every reaction and never read.
+ * 3. Each reaction took a fast pair's energy with it, so the particles cooled and slowed
+ *    under a temperature slider that had not moved.
  *
  * jsdom has no canvas, so the frame loop never runs here. The first is held through the
  * spawn itself, which draws three random numbers a particle; the second through the pure
@@ -166,5 +168,49 @@ describe('reactionProducts', () => {
   it('gives a product a trail only where trails are drawn', () => {
     expect(reactionProducts(a, b, ['AB'], typeMap, ids())[0].trail).toBeUndefined();
     expect(reactionProducts(a, b, ['AB'], typeMap, ids(), true)[0].trail).toEqual([]);
+  });
+});
+
+describe('holdTemperature', () => {
+  const typeMap = new Map(TYPES.map((t) => [t.id, t]));
+  const particle = (id: string, vx: number, vy: number, typeId = 'A', mass = 1): Particle => ({
+    id,
+    typeId,
+    x: 0,
+    y: 0,
+    vx,
+    vy,
+    radius: 6,
+    color: '#f97316',
+    mass,
+  });
+  const mean = (ps: Particle[]) =>
+    ps.reduce((sum, p) => sum + 0.5 * p.mass * (p.vx * p.vx + p.vy * p.vy), 0) / ps.length;
+
+  it('gives what is left the mean energy the particles had before the reaction', () => {
+    // A head-on pair, the kind that reacts: its product stands still and its energy is gone.
+    const pair = [particle('p-0', 4, 0), particle('p-1', -4, 0, 'B')];
+    const rest = [particle('p-2', 1, 1), particle('p-3', 0, -2, 'B')];
+    const before = [...pair, ...rest];
+    const goal = mean(before);
+    const made = reactionProducts(pair[0], pair[1], ['AB'], typeMap, () => 'r-0');
+    const after = [...rest, ...made];
+    expect(mean(after)).toBeLessThan(goal);
+
+    holdTemperature(before, after);
+    expect(mean(after)).toBeCloseTo(goal);
+    // One factor for all: nothing changes direction.
+    expect(rest[0].vx).toBeCloseTo(rest[0].vy);
+    expect(rest[0].vx).toBeGreaterThan(1);
+    expect(rest[1].vx).toBeCloseTo(0);
+    expect(rest[1].vy).toBeLessThan(-2);
+    expect(rest[1].energy).toBeCloseTo(0.5 * rest[1].vy * rest[1].vy);
+  });
+
+  it('leaves particles that stand still as they are', () => {
+    const still = [particle('p-0', 0, 0)];
+    holdTemperature([particle('p-1', 3, 0)], still);
+    expect(still[0]).toMatchObject({ vx: 0, vy: 0 });
+    expect(() => holdTemperature([], [])).not.toThrow();
   });
 });

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 
-import { reactionProducts } from './reaction';
+import { canvasPixelRatio } from '../ResponsiveContainer/ResponsiveContainer';
+import { holdTemperature, reactionProducts } from './reaction';
 import type {
   ParticleSimulationProps,
   Particle,
@@ -10,7 +11,6 @@ import type {
   CollisionFlash,
   EnhancedRenderingConfig,
 } from './types';
-import { canvasPixelRatio } from '../ResponsiveContainer/ResponsiveContainer';
 
 const DEFAULT_PHYSICS: PhysicsConfig = {
   speedMultiplier: 1,
@@ -377,9 +377,11 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
 
         onCollisionCount?.(frameCollisions);
 
-        // The reactants go and what they made takes their place
+        // The reactants go and what they made takes their place, at the same temperature
         if (toRemove.size > 0) {
-          particlesRef.current = particles.filter((p) => !toRemove.has(p.id)).concat(toAdd);
+          const left = particles.filter((p) => !toRemove.has(p.id)).concat(toAdd);
+          holdTemperature(particles, left);
+          particlesRef.current = left;
           updateParticleCounts();
         }
       }

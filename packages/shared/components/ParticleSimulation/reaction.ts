@@ -86,3 +86,33 @@ export function reactionProducts(
 
   return made.filter((p): p is Particle => p !== null);
 }
+
+/** The mean kinetic energy of a particle, which is what the simulation's temperature is. */
+function meanEnergy(particles: readonly Particle[]): number {
+  if (particles.length === 0) return 0;
+  const total = particles.reduce((sum, p) => sum + 0.5 * p.mass * (p.vx * p.vx + p.vy * p.vy), 0);
+  return total / particles.length;
+}
+
+/**
+ * Brings the particles left after a reaction back to the temperature they had before it, by
+ * one factor on every speed.
+ *
+ * A single product keeps the pair's momentum and not the energy they met with, and only a
+ * hard collision reacts, so each reaction took out the energy of a fast pair and cooled
+ * everything else. Under a slider that says 350 K the particles slowed down on screen, and
+ * the reactions all but stopped after the first half minute (found 2026-12-25, running
+ * `2-ar/kinetics`' collision demo by itself for three minutes at a time). The container is
+ * held at its temperature, as a flask in a water bath is.
+ */
+export function holdTemperature(before: readonly Particle[], after: Particle[]): void {
+  const goal = meanEnergy(before);
+  const now = meanEnergy(after);
+  if (goal === 0 || now === 0) return;
+  const factor = Math.sqrt(goal / now);
+  for (const particle of after) {
+    particle.vx *= factor;
+    particle.vy *= factor;
+    particle.energy = 0.5 * particle.mass * (particle.vx * particle.vx + particle.vy * particle.vy);
+  }
+}
