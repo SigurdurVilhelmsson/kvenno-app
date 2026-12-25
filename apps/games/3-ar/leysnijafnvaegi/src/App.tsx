@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -14,12 +14,14 @@ import { useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BotnfallScreen } from './components/BotnfallScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
+import { TITLE as BOTNFALL_TITLE } from './data/botnfall';
 import './styles.css';
 
-type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+type Screen = 'menu' | 'botnfall' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
 
 /** The two phases that end in a count. */
 type Counted = 'aefa' | 'beita';
@@ -28,6 +30,11 @@ interface Progress {
   completed: Screen[];
   /** The best count of each counted phase. Absent in progress saved before the counts were. */
   results?: Partial<Record<Counted, { correct: number; total: number }>>;
+  /**
+   * The opening search has been played to its end. Kept apart from `completed`, which counts
+   * the four phases.
+   */
+  botnfall?: boolean;
 }
 
 const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
@@ -110,6 +117,20 @@ function App() {
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
 
+  // Left before its end, the opening search gets the focus back on the menu; otherwise the
+  // next phase does.
+  const cameFromSearch = useRef(false);
+  const openSearch = useCallback(() => {
+    cameFromSearch.current = true;
+    setScreen('botnfall');
+  }, []);
+  // Its last page leads into the common-ion effect, which is what Kanna opens on.
+  const finishSearch = useCallback(() => {
+    cameFromSearch.current = false;
+    updateProgress({ botnfall: true });
+    setScreen('kanna');
+  }, [updateProgress]);
+
   // Each screen swap starts the new screen at its top with its heading focused:
   // the page would otherwise stay at the old offset, and focus would fall to
   // <body> with the button that caused the swap. At every width, since a
@@ -119,10 +140,12 @@ function App() {
   const nextPhase = PHASES.find((phase) => !completed.includes(phase.id))?.id;
   useScreenTop(screen, {
     anyWidth: true,
-    target: () =>
-      screen === 'menu' && nextPhase
-        ? document.querySelector(`[data-phase-card="${nextPhase}"]`)
-        : null,
+    target: () => {
+      if (screen !== 'menu') return null;
+      const card = cameFromSearch.current ? 'botnfall' : nextPhase;
+      cameFromSearch.current = false;
+      return card ? document.querySelector(`[data-phase-card="${card}"]`) : null;
+    },
   });
 
   return (
@@ -162,6 +185,21 @@ function App() {
                 lausnirnar voru sem þú blandaðir.
               </p>
 
+              {/* The opening search: which number decides, and how large it is. First, because
+                  Nærmynd and every phase print Ksp. None of the four phases, and nothing in
+                  it is counted, so it ends `Lokið`. */}
+              <MenuCard
+                tone="aefing"
+                icon="🧪"
+                eyebrow="Æfing"
+                title={BOTNFALL_TITLE}
+                subtitle="Blandaðu sextán glös og finndu töluna sem ræður hvort botnfall myndast."
+                result={progress.botnfall ? 'Lokið' : null}
+                className="mb-4 phone:mb-3"
+                data-phase-card="botnfall"
+                onClick={openSearch}
+              />
+
               {/* Nærmynd: the ions behind Ksp. Not one of the four phases and never
                   marked done; nothing in it is graded. */}
               <MenuCard
@@ -188,7 +226,7 @@ function App() {
                 ))}
               </div>
 
-              {completed.length > 0 && (
+              {(completed.length > 0 || progress.botnfall) && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
                   {completed.length} af 4 áföngum lokið
                 </MenuProgress>
@@ -274,6 +312,8 @@ function App() {
             </div>
           </div>
         )}
+
+        {screen === 'botnfall' && <BotnfallScreen onComplete={finishSearch} onBack={backToMenu} />}
 
         {screen === 'naermynd' && <NaermyndScreen onBack={backToMenu} />}
 

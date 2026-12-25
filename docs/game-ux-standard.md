@@ -557,7 +557,7 @@ to the count.
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
-| `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |
+| `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Nærmynd, Kanna, Skilja, Æfa, Beita. |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards

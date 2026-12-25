@@ -124,6 +124,13 @@ export interface LoopCheck {
    * screen, with focus off <body>, in place of the item's start.
    */
   midItem?: boolean;
+  /**
+   * The action is a control of a page to try things on: nothing is graded, and
+   * the student may press it, or its neighbour, again. So focus stays on the
+   * control where a graded commit would move it to the verdict. What the press
+   * found and the way on must still come on screen.
+   */
+  focusStays?: boolean;
 }
 
 export interface GameScreen {
@@ -2179,6 +2186,68 @@ const LEYSNI_THREE_WRONG: ScreenStep[] = [
   WAIT_GUARD,
   { clickRole: ['button', 'Athuga'] },
 ];
+/**
+ * `Hvenær myndast botnfall?` (2026-12-25), the opening search: a prediction, sixteen glasses,
+ * four of them mixed one at a time and the rest at once, the sixteen sorted by one number
+ * after another, the border closed in on, and a last prediction. Nothing is graded, so a loop
+ * here is the press that finishes a page: what the page came to and `Áfram` must be on screen
+ * after it. The glasses' names change as they are mixed, so they are taken by their place.
+ */
+const BOTNFALL_OPEN: ScreenStep[] = [{ css: '[data-phase-card="botnfall"]' }, { wait: 400 }];
+const BOTNFALL_ONWARD: ScreenStep[] = [
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  { wait: 400 },
+];
+const botnfallGlass = (place: number): ScreenStep => ({
+  css: `:nth-match([data-glass-grid] button, ${place})`,
+});
+const botnfallStep = (place: number): ScreenStep => ({
+  css: `[data-search-steps] button:nth-child(${place})`,
+});
+const BOTNFALL_GRID: ScreenStep[] = [
+  ...BOTNFALL_OPEN,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  ...BOTNFALL_ONWARD,
+];
+const BOTNFALL_FOUR: ScreenStep[] = [
+  ...BOTNFALL_GRID,
+  ...[2, 3, 4, 7].map(botnfallGlass),
+  WAIT_GUARD,
+];
+const BOTNFALL_ALL: ScreenStep[] = [
+  ...BOTNFALL_FOUR,
+  { clickRole: ['button', 'Blanda hin glösin'] },
+];
+const BOTNFALL_SORT: ScreenStep[] = [...BOTNFALL_ALL, ...BOTNFALL_ONWARD];
+const BOTNFALL_PRODUCT: ScreenStep[] = [
+  ...BOTNFALL_SORT,
+  { clickRole: ['button', '[Ag⁺] · [Cl⁻]'] },
+];
+const BOTNFALL_SEARCH: ScreenStep[] = [...BOTNFALL_PRODUCT, ...BOTNFALL_ONWARD];
+/** 1,6 × 10⁻⁵ M is the last value that stays clear; 2,0, beside it, closes the search. */
+const BOTNFALL_NEARLY: ScreenStep[] = [...BOTNFALL_SEARCH, botnfallStep(4)];
+const BOTNFALL_LAST: ScreenStep[] = [...BOTNFALL_NEARLY, botnfallStep(5), ...BOTNFALL_ONWARD];
+const BOTNFALL_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  // The two glasses of the first page change inside the prompt when the answer shows.
+  signature: { css: '[data-prediction-question]' },
+  viewports: ['android', 'iphone', 'se'],
+};
+const botnfallLoop = (action: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: action },
+  answer: [],
+  verdict: { css: '[data-found]' },
+  next: { role: 'button', name: 'Áfram' },
+  viewports: ['android', 'iphone'],
+});
+/** The sorting page and the search: their controls stay live beside what was found. */
+const botnfallLiveLoop = (action: string): LoopCheck => ({
+  ...botnfallLoop(action),
+  focusStays: true,
+});
 /**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
@@ -15600,6 +15669,66 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // The last Ítarefni item: the way on is back to the result.
         next: { role: 'button', name: 'Sjá niðurstöður' },
       },
+    },
+    {
+      name: 'Hvenær myndast botnfall? — spá um botnfall',
+      steps: BOTNFALL_OPEN,
+      loop: BOTNFALL_PREDICTION,
+    },
+    {
+      name: 'Hvenær myndast botnfall? — eftir spána',
+      steps: [
+        ...BOTNFALL_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    { name: 'Hvenær myndast botnfall? — glösin sextán', steps: BOTNFALL_GRID },
+    {
+      name: 'Hvenær myndast botnfall? — fjögur glös blönduð',
+      steps: BOTNFALL_FOUR,
+      loop: botnfallLoop('Blanda hin glösin'),
+    },
+    {
+      name: 'Hvenær myndast botnfall? — öll glösin blönduð',
+      steps: [...BOTNFALL_ALL, SETTLE],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — raðað eftir summu',
+      steps: [...BOTNFALL_SORT, { clickRole: ['button', '[Ag⁺] + [Cl⁻]'] }],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — raðað eftir margfeldi',
+      steps: BOTNFALL_SORT,
+      loop: botnfallLiveLoop('[Ag⁺] · [Cl⁻]'),
+    },
+    {
+      name: 'Hvenær myndast botnfall? — margfeldið ræður',
+      steps: [...BOTNFALL_PRODUCT, SETTLE],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — leit að mörkunum',
+      steps: BOTNFALL_NEARLY,
+      loop: botnfallLiveLoop('2,0'),
+    },
+    {
+      name: 'Hvenær myndast botnfall? — mörkin fundin',
+      steps: [...BOTNFALL_NEARLY, botnfallStep(5), SETTLE],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — spá um meira silfur',
+      steps: BOTNFALL_LAST,
+      loop: { ...BOTNFALL_PREDICTION, viewports: ['android', 'iphone'] },
+    },
+    {
+      name: 'Hvenær myndast botnfall? — hundrað sinnum meira silfur',
+      steps: [
+        ...BOTNFALL_LAST,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
     },
   ],
 };

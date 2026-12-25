@@ -628,7 +628,9 @@ scale, strong acids and bases) as seventeen items in four taught parts; and in
 and base once the student has said, and Stuðpúði eftir pöntun, where the student's own recipe is
 tested against an order; and in `3-ar/ph-titration` the practice Teiknaðu ferilinn, where two
 titration curves are sketched before they are seen and eight items ask what is in the flask at
-four places and which equation gives its pH. The standard's table
+four places and which equation gives its pH; and in `3-ar/leysnijafnvaegi` the opening search
+Hvenær myndast botnfall?, sixteen mixed glasses sorted by one number after another until the
+product parts them, and the border closed in on before Ksp is named. The standard's table
 _Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.

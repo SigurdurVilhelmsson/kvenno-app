@@ -7650,6 +7650,69 @@ equation gives its pH" in the Year 3 review. Claude drafted every word.
       reader reads its name (`pH eftir 20 mL af NaOH`) and its pH.
 - [ ] On the school laptop: the graph, the words and the button are on screen together.
 
+### C68. Hvenær myndast botnfall?: a search before Ksp in Leysnijafnvægi (2026-12-25)
+
+A card on Leysnijafnvægi's menu, marked `Æfing`. The game's other pages all start from the law and
+print Ksp. Here the student finds the law first: that it is the product of the two concentrations
+that decides whether AgCl comes down, and where the border lies. It was the advice "a grid of
+mixtures sorted by one number after another" in the Year 3 review, with one change, named under the
+grid below. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **The card and where it stands.** It is first on the menu, before Nærmynd, whose first scene
+      prints Ksp. It is none of the four phases (`N af 4 áföngum lokið` leaves it out), nothing in it
+      is counted, and it ends `Lokið` and goes straight on to Kanna, whose subject its last page
+      opens.
+- [ ] **The grid is 10⁻², 10⁻⁴, 10⁻⁶ and 10⁻⁸ M of each ion.** The review said 10⁻³ to 10⁻⁶ M. With
+      those sixteen glasses the sum of the concentrations also parts cloudy from clear, so a student
+      could settle on it with every glass in agreement. Two powers of ten apart only the product
+      does.
+- [ ] **Four glasses by hand, then the rest at once** (`Blanda hin glösin`). The two glasses of the
+      first prediction are already in the grid and are not among the four.
+- [ ] **Every cloudy glass is drawn alike,** and the page says so: with 10⁻² M of one ion and 10⁻⁶ M
+      of the other the precipitate would hardly be seen.
+- [ ] **Four numbers to sort by:** the sum, [Ag⁺] alone, the product and the ratio, in that order.
+      [Cl⁻] alone is left out, since it behaves as [Ag⁺] does.
+- [ ] **The border is searched for with [Ag⁺] at 1,0 × 10⁻⁵ M** and twelve values of [Cl⁻]. The
+      search ends when 1,6 and 2,0 × 10⁻⁵ M are both tested, and only then is Ksp named and its
+      value given.
+- [ ] **The value is Brown's, 1,8 × 10⁻¹⁰,** as in the rest of the game. The Icelandic book has
+      1,6 × 10⁻¹⁰, which is still inside the same gap, so no glass changes.
+- [ ] **Separating two ions is left out,** though the review named it: the order of precipitation is
+      Ítarefni by your ruling of 23 December, and Beita holds it.
+
+**Wording to read**
+
+- [ ] **The card:** `Hvenær myndast botnfall?`, with
+      `Blandaðu sextán glös og finndu töluna sem ræður hvort botnfall myndast.`
+- [ ] **`skýjað` and `tært`** for the two looks of a glass, as in Útfellingarhvörf.
+- [ ] **The first prediction:** `Myndast alltaf botnfall?` with
+      `Já, AgCl er torleyst og fellur alltaf út`, `Aðeins ef jafnmikið er af Ag⁺ og Cl⁻` and
+      `Aðeins ef nógu mikið er af jónunum`, and what it shows, starting
+      `Í báðum glösum er jafnmikið af Ag⁺ og Cl⁻, en botnfall myndast aðeins í öðru þeirra.`
+- [ ] **The grid:** `Blandaðu glösin`,
+      `Við hvert glas stendur styrkur jónanna í blöndunni, áður en nokkuð fellur út.`,
+      `glasið verður skýjað`, `glasið helst tært` and
+      `Botnfallið er teiknað eins í öllum skýjuðu glösunum. Í raun sæist það varla þar sem minnst er af jónunum.`
+- [ ] **The sorting:** `Hvaða tala ræður?`,
+      `Talan ræður ef skýjað og tært glas lenda aldrei í sama dálki.`,
+      `Finndu töluna sem skilur skýjuðu glösin frá þeim tæru.` and
+      `Enginn dálkur er blandaður. Margfeldið ræður:`
+- [ ] **The search:** `Hvar eru mörkin?`, `þrengdu bilið þar til ekkert gildi er eftir á milli`,
+      `Talan heitir leysnimargfeldi silfurklóríðs, Ksp.` and
+      `Botnfall myndast þegar [Ag⁺] · [Cl⁻] fer yfir hana.`
+- [ ] **The last prediction:** `Við hvaða [Cl⁻] byrjar AgCl að falla út núna?` and its reason,
+      `Þegar hundrað sinnum meira er af annarri jóninni þarf hundrað sinnum minna af hinni. Þess vegna leysist AgCl verr í lausn sem á aðra jónina fyrir.`
+
+**Hand checks**
+
+- [ ] On a phone: tap the glasses one after another with a thumb. None should be missed or hit by
+      mistake.
+- [ ] With a screen reader: a glass says its two concentrations and whether it is mixed, and what
+      came of it is read when it is.
+- [ ] On the school laptop: the grid and the words beside it are on screen together.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

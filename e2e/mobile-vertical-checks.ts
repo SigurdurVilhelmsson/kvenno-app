@@ -425,7 +425,8 @@ async function checkTogether(page: Page, loop: LoopCheck, where: string): Promis
 
 /**
  * §6.2.4: after a raw tap on the action, the verdict and Næsta are on screen,
- * focus is in the feedback, 'Af hverju?' is open and the misconception shows.
+ * focus is in the feedback, 'Af hverju?' is open and the misconception shows. On a
+ * page to try things on (`focusStays`) focus is still on the control instead.
  */
 async function checkAfterCommit(
   page: Page,
@@ -434,6 +435,10 @@ async function checkAfterCommit(
   where: string
 ): Promise<void> {
   for (const step of loop.answer) await stepChecked(page, step, where);
+  // The element itself: a press may change the control's name.
+  const control = loop.focusStays
+    ? await locate(page, loop.action).elementHandle({ timeout: SHORT })
+    : null;
   await tapAt(page, await centreOf(page, locate(page, loop.action)), touch);
   await frames(page);
   await noSideways(page, 'commit', where);
@@ -445,8 +450,16 @@ async function checkAfterCommit(
     `After commit the verdict ${describeSpec(loop.verdict)} is not on screen — ${where}`
   ).toBe(true);
 
+  if (control) {
+    const what = await page.evaluate(
+      (el) => (document.activeElement === el ? null : window.__vs.describe(document.activeElement)),
+      control
+    );
+    expect(what, `Focus left the control for ${what} — ${where}`).toBeNull();
+  }
+
   // Focus is moved in a frame (or after an exit animation): poll for it.
-  let focus = { ok: false, what: '' };
+  let focus = { ok: !!control, what: '' };
   const until = Date.now() + 3000;
   while (!focus.ok && Date.now() < until) {
     focus = await verdict.evaluate(
