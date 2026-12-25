@@ -8,7 +8,7 @@ import type {
   RegionConfig,
   VerticalLineConfig,
 } from '@shared/components';
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import type { Problem, Spontaneity } from '../types';
 import { formatRounded } from '../utils/format';
@@ -58,7 +58,7 @@ export const VERDICT_WORD: Record<Spontaneity, string> = {
 };
 
 /** A given as the cards print it: a plus on what is positive. */
-export const signed = (value: number) => `${value > 0 ? '+' : ''}${formatDecimal(value)}`;
+export const signed = (value: number) => `${value > 0 ? '+' : ''}${printDecimal(value)}`;
 
 /** The umbreytingarhitastig where the slider can reach it, else null. */
 export function crossoverInRange(problem: Problem): number | null {
@@ -159,7 +159,7 @@ export function TemperatureControl({
     <div className="flex items-baseline justify-between gap-3">
       <h3 className="font-bold text-warm-900">🌡️ Hitastig</h3>
       <span className="whitespace-nowrap text-xl font-bold text-kvenno-orange-700 phone:text-lg">
-        {temperature} K ({temperature - 273}°C)
+        {temperature} K ({printDecimal(temperature - 273)}°C)
       </span>
     </div>
   );
@@ -180,7 +180,7 @@ export function TemperatureControl({
           aria-describedby="thermo-temp-note"
           className="min-w-0 flex-1 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Hitastig í Kelvinum"
-          aria-valuetext={`${temperature} Kelvin (${temperature - 273} gráður á Celsíus)`}
+          aria-valuetext={`${temperature} Kelvin (${printDecimal(temperature - 273)} gráður á Celsíus)`}
         />
         <span className="whitespace-nowrap">{T_RANGE.max} K</span>
       </div>
@@ -351,6 +351,7 @@ export function GraphCard({
           max: graph.yHalf,
           label: 'ΔG (kJ/mól)',
           tickInterval: graph.yHalf / 5,
+          tickFormat: (value) => printDecimal(value),
         }}
         regions={graph.regions}
         markers={graph.markers}
@@ -395,7 +396,7 @@ export function Solution({ problem, temperature }: { problem: Problem; temperatu
   const deltaG = calculateDeltaG(problem.deltaH, problem.deltaS, temperature);
   const verdict = getSpontaneity(deltaG, problem.deltaH);
   const cross = crossoverTemperature(problem.deltaH, problem.deltaS);
-  const sKJ = formatDecimal(problem.deltaS / 1000);
+  const sKJ = printDecimal(problem.deltaS / 1000);
   return (
     <div className="rounded-xl border-2 border-warm-200 bg-white p-4 sm:p-6 phone:p-3">
       <h3 className="mb-3 text-lg font-bold text-warm-900 phone:mb-2">📝 Lausn:</h3>
@@ -403,18 +404,18 @@ export function Solution({ problem, temperature }: { problem: Problem; temperatu
         <div>
           <strong>Skref 1:</strong> Umbreyta ΔS° í kJ/(mól·K)
           <br />
-          ΔS° = {formatDecimal(problem.deltaS)} J/(mól·K) × (1 kJ / 1000 J) = {sKJ} kJ/(mól·K)
+          ΔS° = {printDecimal(problem.deltaS)} J/(mól·K) × (1 kJ / 1000 J) = {sKJ} kJ/(mól·K)
         </div>
         <div>
           <strong>Skref 2:</strong> Beita Gibbs jöfnunni
           <br />
           ΔG° = ΔH° − TΔS°
           <br />
-          ΔG° = ({formatDecimal(problem.deltaH)}) − ({temperature})({sKJ})
+          ΔG° = ({printDecimal(problem.deltaH)}) − ({temperature})({sKJ})
           <br />
           {/* TΔS in brackets, as on the line above: bare, a negative TΔS printed two
               minus signs in a row. */}
-          ΔG° = ({formatDecimal(problem.deltaH)}) − (
+          ΔG° = ({printDecimal(problem.deltaH)}) − (
           {formatRounded((temperature * problem.deltaS) / 1000, 1)})
           <br />
           <strong>ΔG° = {formatRounded(deltaG, 1)} kJ/mól</strong>
@@ -435,7 +436,7 @@ export function Solution({ problem, temperature }: { problem: Problem; temperatu
               Þegar ΔG° = 0: ΔH° = TΔS°
               <br />
               T = ΔH° / ΔS°
-              <br />T = {formatDecimal(problem.deltaH)} / {sKJ}
+              <br />T = {printDecimal(problem.deltaH)} / {sKJ}
               <br />
               <strong>
                 T = {formatRounded(cross, 0)} K ({formatRounded(cross - 273, 0)}°C)

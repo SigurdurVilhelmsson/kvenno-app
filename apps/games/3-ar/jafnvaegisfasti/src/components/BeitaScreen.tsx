@@ -16,9 +16,9 @@ import {
   type InvalidReason,
 } from '@shared/utils';
 
+import { BEITA_PROBLEMS } from '../data/problems';
 import { Detail, EntryAlert, OptionList, useColumns, useRetryFocus, Verdict } from './practice';
 import { ScientificInput } from './ScientificInput';
-import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
  * Beita — the ICE table, filled in one column at a time.
@@ -561,7 +561,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                     onMantissaChange={setMantissa}
                     onExponentChange={setExponent}
                     mantissaPlaceholder="2,6"
-                    exponentPlaceholder="-2"
+                    exponentPlaceholder="−2"
                     className="mb-4 phone:mb-3"
                     disabled={extent !== null}
                     onSubmit={afterRetry.guard(checkExtent)}

@@ -7,7 +7,7 @@
  * the system shifts to relieve that stress.
  */
 
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import { Equilibrium, Stress, ShiftResult, ShiftDirection } from '../types';
 
@@ -28,7 +28,7 @@ export const calculateShift = (equilibrium: Equilibrium, stress: Stress): ShiftR
   const { type, target } = stress;
   const { thermodynamics, gasMoles } = equilibrium;
   // Decimal comma and the Icelandic unit, as the numbers panel prints it.
-  const deltaHIs = `ΔH = ${formatDecimal(thermodynamics.deltaH)} kJ/mól`;
+  const deltaHIs = `ΔH = ${printDecimal(thermodynamics.deltaH)} kJ/mól`;
 
   let direction: ShiftDirection = 'none';
   let explanation = '';

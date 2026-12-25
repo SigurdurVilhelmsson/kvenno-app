@@ -1,6 +1,10 @@
 import { cleanup, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PROBLEMS } from '../data';
+import { formatRounded } from '../utils/format';
+import { METHOD_TEXT, SIGN_RULE, SLIP_TEXT, slipValues, sumSlip } from '../utils/slips';
+import { calculateDeltaG } from '../utils/thermo-calculations';
 import {
   ALL_PROBLEMS,
   answer,
@@ -27,10 +31,6 @@ import {
   type,
   wrongVerdict,
 } from './play';
-import { PROBLEMS } from '../data';
-import { formatRounded } from '../utils/format';
-import { METHOD_TEXT, SIGN_RULE, SLIP_TEXT, slipValues, sumSlip } from '../utils/slips';
-import { calculateDeltaG } from '../utils/thermo-calculations';
 
 /**
  * The two tries of a level's problem (`docs/game-ux-standard.md`).
@@ -233,7 +233,7 @@ describe('the second try', () => {
     answer(container, '54321', 'non-spontaneous');
     expect(isRight(container)).toBe(false);
     expect(said(container)).toMatch(
-      /^Hvorki ΔG° né sjálfgengið er rétt\. Rétt svar: ΔG° = -233,6 kJ\/mól, sjálfgengt\. ΔH er neikvætt/
+      /^Hvorki ΔG° né sjálfgengið er rétt\. Rétt svar: ΔG° = −233,6 kJ\/mól, sjálfgengt\. ΔH er neikvætt/
     );
     expect(has(container, 'Reyna aftur')).toBe(false);
     expect(within(container).getByText('📝 Lausn:')).toBeTruthy();

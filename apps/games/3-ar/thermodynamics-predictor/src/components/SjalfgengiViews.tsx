@@ -1,5 +1,5 @@
 import { Unbroken } from '@shared/components';
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import { BOX_WORDS, CROWD_SIZE, CROWD_WORDS, ENERGY_WORDS } from '../data/sjalfgengi';
 import {
@@ -15,9 +15,9 @@ import { PARTICLES, withLeft, type Arrangement, type Particle } from '../utils/t
 
 /** `+22,0`, `−22,8`, `0,0`: a change, with its sign and a true minus. */
 export function signed(value: number, decimals: number): string {
-  const text = formatDecimal(value, decimals);
+  const text = printDecimal(value, decimals);
   if (/^0(,0+)?$/.test(text)) return text;
-  return value > 0 ? `+${text}` : text.replace('-', '−');
+  return value > 0 ? `+${text}` : text;
 }
 
 /** The colours the game gives to what favours a process and what opposes it. */

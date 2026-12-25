@@ -26,6 +26,7 @@ import {
   formatScientific,
   gradeScientific,
   isPhone,
+  printDecimal,
   revealSpan,
   revealTop,
   useArmedAfter,
@@ -615,7 +616,7 @@ const KP_SLIP: Record<KpSlip, string> = {
     'Þetta er það sem fæst með hitastigið í °C. Í R·T fer hitastigið í kelvin: T = t + 273,15.',
 };
 
-const KP_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi, t.d. 2,8 og -3.';
+const KP_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi, t.d. 2,8 og −3.';
 
 function KpTask({ closes, onItem, onDone }: TaskProps) {
   const run = usePracticeRun(KP_PROBLEMS.length);
@@ -746,7 +747,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
               onMantissaChange={setMantissa}
               onExponentChange={setExponent}
               mantissaPlaceholder="2,8"
-              exponentPlaceholder="-3"
+              exponentPlaceholder="−3"
               disabled={run.answered}
               onSubmit={afterRetry.guard(check)}
             />
@@ -769,7 +770,8 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
                 {revealed && (
                   <Detail>
                     <p className="font-mono">
-                      <span className="whitespace-nowrap">Δn = {problem.deltaN}</span> ·{' '}
+                      <span className="whitespace-nowrap">Δn = {printDecimal(problem.deltaN)}</span>{' '}
+                      ·{' '}
                       <span className="whitespace-nowrap">
                         T = {problem.temperatureC} + 273,15 K
                       </span>{' '}

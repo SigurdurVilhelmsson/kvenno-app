@@ -47,8 +47,7 @@ export const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
               <div className="flex-1">
                 <p className="font-bold text-sm text-warm-900">{indicator.name}</p>
                 <p className="text-xs text-warm-600">
-                  pH {formatDecimal(indicator.pHRange[0], 1)} -{' '}
-                  {formatDecimal(indicator.pHRange[1], 1)}
+                  pH {indicator.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')}
                 </p>
               </div>
               <div className="flex gap-1 sm:gap-2 ml-2">

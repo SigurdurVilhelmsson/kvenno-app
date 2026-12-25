@@ -311,7 +311,7 @@ function App() {
                   <p>
                     <strong>Hlutfall:</strong> [A⁻]/[HA] = 10
                     <sup>
-                      (pH - pK<sub>a</sub>)
+                      (pH − pK<sub>a</sub>)
                     </sup>
                   </p>
                   <p>

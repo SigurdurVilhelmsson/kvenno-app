@@ -85,6 +85,19 @@ describe('the Q vs K panel under a pressure change', () => {
     expect(screen.getByText('Q er óbreytt')).toBeTruthy();
   });
 
+  it('writes a negative change in moles of gas with a real minus, both times', () => {
+    for (const eq of withPressure) {
+      const change = deltaN(eq.gasMoles);
+      if (change === 0) continue;
+      const written = change > 0 ? `+${change}` : `−${-change}`;
+      panelFor(eq, increase);
+      const reason = screen.getByText(/^Δn = /).textContent ?? '';
+      expect(reason, eq.equation).toContain(`Δn = ${written}, svo`);
+      expect(reason, eq.equation).toContain(`í veldinu ${written} `);
+      cleanup();
+    }
+  });
+
   it('never contradicts its own bars, on any equilibrium in the pool', () => {
     // This is the property the defect violated. The bars show Q < K when the
     // system shifts right and Q > K when it shifts left; the sentence must say

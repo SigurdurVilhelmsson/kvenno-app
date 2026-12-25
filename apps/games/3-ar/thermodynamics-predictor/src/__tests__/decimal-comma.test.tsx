@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { GIBBS_K_PROBLEMS } from '../data/gibbs-k';
 import {
   ALL_PROBLEMS,
   answerRight,
@@ -15,8 +17,6 @@ import {
   press,
   stubBrowser,
 } from './play';
-import App from '../App';
-import { GIBBS_K_PROBLEMS } from '../data/gibbs-k';
 
 /**
  * Every number a student reads in this game is written with the Icelandic decimal comma.
@@ -28,6 +28,9 @@ import { GIBBS_K_PROBLEMS } from '../data/gibbs-k';
  * solution printed a negative TΔS bare, as `-283 - -25.9`. And ΔS° = 3,3 J/(mol·K) was
  * converted to `0.003` kJ/(mol·K), a figure short, so the steps did not add up to their own
  * total.
+ *
+ * A negative number is written with a real minus, `−91,8`, as the sentences around it have
+ * (Siggi, 2026-12-25); it used to be the keyboard's hyphen. The field reads both.
  *
  * Every problem is played to its worked solution and the whole screen is read.
  */
@@ -46,8 +49,10 @@ afterEach(() => {
 
 /** A digit, a full stop, a digit: a number printed with a decimal point. */
 const DECIMAL_POINT = /\d\.\d/;
-/** `-0` or `-0,0` standing alone: a rounded negative zero. */
-const NEGATIVE_ZERO = /(^|[^\d,])-0(,0+)?(?![\d,])/;
+/** `−0` or `−0,0` standing alone: a rounded negative zero. */
+const NEGATIVE_ZERO = /(^|[^\d,])[-−]0(,0+)?(?![\d,])/;
+/** A hyphen where a negative number's minus belongs. */
+const HYPHEN_MINUS = /(^|[\s(=→≈,×/])-\s?\d/;
 /** A minus sign straight after a binary minus. */
 const DOUBLE_MINUS = /[-−]\s*[-−]/;
 
@@ -57,9 +62,11 @@ function readScreen(container: HTMLElement, where: string) {
     DECIMAL_POINT
   );
   expect(text, `${where}: negative zero`).not.toMatch(NEGATIVE_ZERO);
+  expect(text, `${where}: a hyphen for a minus`).not.toMatch(HYPHEN_MINUS);
   expect(text, `${where}: double minus`).not.toMatch(DOUBLE_MINUS);
   for (const input of container.querySelectorAll('input[placeholder]')) {
     expect(input.getAttribute('placeholder'), where).not.toMatch(DECIMAL_POINT);
+    expect(input.getAttribute('placeholder'), where).not.toMatch(HYPHEN_MINUS);
   }
 }
 
@@ -96,7 +103,7 @@ describe('decimal comma on screen', () => {
 
   it('prints the stored ΔH° and ΔS° with a comma', () => {
     const { container } = openProblem(15);
-    expect(within(container).getByText(/-1,9 kJ\/mól/)).toBeTruthy();
+    expect(within(container).getByText(/−1,9 kJ\/mól/)).toBeTruthy();
     expect(within(container).getByText(/3,3 J\/\(mól·K\)/)).toBeTruthy();
   });
 
@@ -104,7 +111,7 @@ describe('decimal comma on screen', () => {
     const { container } = openProblem(15);
     // In the line above the field, and in the worked solution.
     expect(container.querySelector('[data-thermo-setup]')!.textContent).toBe(
-      'ΔG° = (-1,9) − (298)(0,0033)'
+      'ΔG° = (−1,9) − (298)(0,0033)'
     );
     failTwice(container);
     expect(within(container).getByText(/× \(1 kJ \/ 1000 J\) = 0,0033 kJ/)).toBeTruthy();
@@ -114,13 +121,13 @@ describe('decimal comma on screen', () => {
     // Id 10, CO + ½O₂: TΔS = 298 × (−0,087) = −25,9 at 298 K.
     const { container } = openProblem(10);
     failTwice(container);
-    expect(container.textContent).toContain('ΔG° = (-283) − (-25,9)');
+    expect(container.textContent).toContain('ΔG° = (−283) − (−25,9)');
   });
 
   it('prints the crossover for freezing water as 0 °C, not -0 °C', () => {
     const { container } = openProblem(2);
     expect(container.textContent).toContain('273 K (0°C)');
-    expect(container.textContent).not.toContain('-0°C');
+    expect(container.textContent).not.toMatch(/[-−]0°C/);
   });
 
   it('in Könnun', () => {
@@ -135,6 +142,8 @@ describe('decimal comma on screen', () => {
   it('in ΔG° og K: the teaching page, each problem and its worked solution', () => {
     const { container } = render(<App />);
     press(container, /ΔG° og K/);
+    // The slider's end stands beside its other end, so the reader above cannot see its sign.
+    expect(within(container).getByText('−60 kJ/mól')).toBeTruthy();
     for (const value of ['-60', '-7', '0', '6', '60']) {
       fireEvent.change(within(container).getByLabelText(/^ΔG° = /), { target: { value } });
       readScreen(container, `ΔG° og K, slider at ${value}`);

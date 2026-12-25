@@ -37,7 +37,7 @@ describe('TugOfWar', () => {
   it('describes the values with a decimal comma', () => {
     render(<TugOfWar deltaH={-91.8} deltaS={-199} temperature={500} />);
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
-      'Við 500 K: ΔH° = -91,8 kJ/mól, −TΔS° = 99,5 kJ/mól, samtals ΔG° = 7,7 kJ/mól.'
+      'Við 500 K: ΔH° = −91,8 kJ/mól, −TΔS° = 99,5 kJ/mól, samtals ΔG° = 7,7 kJ/mól.'
     );
   });
 });

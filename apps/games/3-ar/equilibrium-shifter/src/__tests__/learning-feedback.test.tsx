@@ -132,7 +132,7 @@ describe('Æfingahamur feedback', () => {
   it('prints ΔH with a decimal comma and kJ/mól', () => {
     const haber = equilibria.findIndex((e) => e.thermodynamics.deltaH === -91.8);
     openLearningOn(haber);
-    expect(screen.getByText(/ΔH = -91,8 kJ\/mól \(Útvermið\)$/)).toBeTruthy();
+    expect(screen.getByText(/ΔH = −91,8 kJ\/mól \(Útvermið\)$/)).toBeTruthy();
   });
 
   it('does not call a ΔH of zero útvermið', () => {

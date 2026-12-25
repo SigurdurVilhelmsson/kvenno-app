@@ -14,7 +14,7 @@ import {
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
-  formatDecimal,
+  printDecimal,
   formatScientific,
   gradeScientific,
   parseStudentNumber,
@@ -75,7 +75,7 @@ export function formatK(k: number): string {
   if (k >= 0.01 && k < 1000) {
     const rounded = Number(k.toPrecision(2));
     const decimals = Math.max(0, 1 - Math.floor(Math.log10(rounded)));
-    return formatDecimal(rounded, decimals);
+    return printDecimal(rounded, decimals);
   }
   return formatScientific(k, 2);
 }
@@ -147,14 +147,14 @@ function Solution({ p }: { p: GibbsKProblem }) {
     return (
       <ol className="list-decimal space-y-1 pl-5 text-sm">
         <li>
-          ln {p.symbol} = ln {formatK(p.k)} = {formatDecimal(Math.log(p.k), 3)}
+          ln {p.symbol} = ln {formatK(p.k)} = {printDecimal(Math.log(p.k), 3)}
         </li>
         <li>
-          RT = 8,314 × {p.temp} = {formatDecimal(RT, 0)} J/mól
+          RT = 8,314 × {p.temp} = {printDecimal(RT, 0)} J/mól
         </li>
         <li>
-          ΔG° = −RT ln {p.symbol} = −{formatDecimal(RT, 0)} × ({formatDecimal(Math.log(p.k), 3)}) ={' '}
-          {formatDecimal(answer * 1000, 0)} J/mól ={' '}
+          ΔG° = −RT ln {p.symbol} = −{printDecimal(RT, 0)} × ({printDecimal(Math.log(p.k), 3)}) ={' '}
+          {printDecimal(answer * 1000, 0)} J/mól ={' '}
           <strong className="whitespace-nowrap">{formatRounded(answer, 1)} kJ/mól</strong>
         </li>
       </ol>
@@ -166,17 +166,17 @@ function Solution({ p }: { p: GibbsKProblem }) {
     <ol className="list-decimal space-y-1 pl-5 text-sm">
       {p.kind === 'K-fra-HS' && (
         <li>
-          ΔG° = ΔH° − TΔS° = {formatDecimal(p.deltaH)} − {p.temp} × (
-          {formatDecimal(p.deltaS / 1000, 3)}) ={' '}
+          ΔG° = ΔH° − TΔS° = {printDecimal(p.deltaH)} − {p.temp} × (
+          {printDecimal(p.deltaS / 1000, 3)}) ={' '}
           <span className="whitespace-nowrap">{formatRounded(deltaG, 1)} kJ/mól</span>
         </li>
       )}
       <li>
-        −ΔG°/RT = −({formatDecimal(deltaG * 1000, 0)} J/mól) / (8,314 × {p.temp} J/mól) ={' '}
-        {formatDecimal(exponent, 2)}
+        −ΔG°/RT = −({printDecimal(deltaG * 1000, 0)} J/mól) / (8,314 × {p.temp} J/mól) ={' '}
+        {printDecimal(exponent, 2)}
       </li>
       <li>
-        {p.symbol} = e<sup>{formatDecimal(exponent, 2)}</sup> ={' '}
+        {p.symbol} = e<sup>{printDecimal(exponent, 2)}</sup> ={' '}
         <strong className="whitespace-nowrap">{formatK(kFromDeltaG(deltaG, p.temp))}</strong>
       </li>
     </ol>
@@ -371,7 +371,7 @@ function Teach({
                 aria-valuetext={`${formatRounded(slider, 0)} kílójúl á mól`}
               />
               <div className="flex justify-between text-xs text-warm-600">
-                <span>{SLIDER.min} kJ/mól</span>
+                <span>{printDecimal(SLIDER.min)} kJ/mól</span>
                 <span>+{SLIDER.max} kJ/mól</span>
               </div>
               <div
@@ -404,7 +404,7 @@ function Teach({
               </div>
               <p className="text-sm text-warm-700">
                 K breytist ekki línulega með ΔG°: við {EXPLORE_T} K tífaldast K fyrir hverja{' '}
-                <strong className="whitespace-nowrap">{formatDecimal(decade, 1)} kJ/mól</strong> sem
+                <strong className="whitespace-nowrap">{printDecimal(decade, 1)} kJ/mól</strong> sem
                 ΔG° lækkar (RT ln 10). Hvarf með ΔG° = −60 kJ/mól hefur K um 10¹⁰.
               </p>
             </section>
@@ -559,8 +559,8 @@ function Run({
                 )}
                 {problem.kind === 'K-fra-HS' && (
                   <>
-                    <li>ΔH° = {formatDecimal(problem.deltaH)} kJ/mól</li>
-                    <li>ΔS° = {formatDecimal(problem.deltaS)} J/(mól·K)</li>
+                    <li>ΔH° = {printDecimal(problem.deltaH)} kJ/mól</li>
+                    <li>ΔS° = {printDecimal(problem.deltaS)} J/(mól·K)</li>
                   </>
                 )}
                 {problem.kind === 'G-fra-K' && (
@@ -587,7 +587,7 @@ function Run({
                     onMantissaChange={setMantissa}
                     onExponentChange={setExponent}
                     mantissaPlaceholder="3,2"
-                    exponentPlaceholder="-1"
+                    exponentPlaceholder="−1"
                     disabled={run.answered}
                     onSubmit={() => checkRef.current?.click()}
                   />

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { SectionBar } from '@shared/components';
-import { formatDecimal, revealSpan, useArmedAfter, useIsWide } from '@shared/utils';
+import { printDecimal, revealSpan, useArmedAfter, useIsWide } from '@shared/utils';
 
-import { TugOfWar } from './TugOfWar';
 import { formatRounded } from '../utils/format';
 import { getSpontaneity } from '../utils/thermo-calculations';
+import { TugOfWar } from './TugOfWar';
 
 /**
  * Könnun — the warm-up before any level. Nothing in it is graded.
@@ -90,12 +90,16 @@ export function KonnunScreen({ onStart, onBack }: Props) {
     <div className="grid grid-cols-2 gap-3 text-center phone:gap-2">
       <div className="min-w-0 rounded-lg border border-amber-200 bg-amber-50 p-3 phone:p-2">
         <div className="text-xs font-semibold text-warm-700">ΔH° (vermibreyting)</div>
-        <div className="text-xl font-bold text-warm-900 phone:text-lg">{DEMO.deltaH} kJ/mól</div>
+        <div className="text-xl font-bold text-warm-900 phone:text-lg">
+          {printDecimal(DEMO.deltaH)} kJ/mól
+        </div>
         <div className="mt-1 text-xs text-warm-700">Losun varma → styður sjálfgengi</div>
       </div>
       <div className="min-w-0 rounded-lg border border-violet-200 bg-violet-50 p-3 phone:p-2">
         <div className="text-xs font-semibold text-warm-700">ΔS° (óreiðubreyting)</div>
-        <div className="text-xl font-bold text-warm-900 phone:text-lg">{DEMO.deltaS} J/(mól·K)</div>
+        <div className="text-xl font-bold text-warm-900 phone:text-lg">
+          {printDecimal(DEMO.deltaS)} J/(mól·K)
+        </div>
         <div className="mt-1 text-xs text-warm-700">Minni óreiða → andmælir</div>
       </div>
     </div>
@@ -104,7 +108,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
   const slider = (
     <div className="rounded-xl border-2 border-warm-200 bg-white p-4 phone:p-3">
       <label htmlFor="thermo-discover-temp" className="mb-2 block font-semibold phone:mb-1">
-        🌡️ Hitastig: {temperature} K ({temperature - 273}°C)
+        🌡️ Hitastig: {temperature} K ({printDecimal(temperature - 273)}°C)
       </label>
       <input
         ref={sliderRef}
@@ -130,9 +134,9 @@ export function KonnunScreen({ onStart, onBack }: Props) {
       className="rounded-lg border-2 border-blue-200 bg-blue-50 p-4 text-blue-900 phone:p-3"
     >
       <div className="text-sm font-bold">
-        ΔG° = ΔH° − TΔS° = {DEMO.deltaH}{' '}
+        ΔG° = ΔH° − TΔS° = {printDecimal(DEMO.deltaH)}{' '}
         <span className="whitespace-nowrap">
-          − ({temperature})({formatDecimal(DEMO.deltaS / 1000)})
+          − ({temperature})({printDecimal(DEMO.deltaS / 1000)})
         </span>{' '}
         ={' '}
         <span className="whitespace-nowrap text-xl" data-konnun-value>

@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Two things a Year 2 game does not print (Siggi, 2026-12-25).
+ * Two things a Year 2 game does not print, the first of them in Year 3 either (Siggi, 2026-12-25).
  *
  * **A hyphen where a minus belongs.** Lögmál Hess wrote `ΔH = -286 kJ` on its cards and
  * `−286 kJ` in the sentences beside them, and three other games mixed the two the same way. A
@@ -22,11 +22,12 @@ import { describe, expect, it } from 'vitest';
 
 const repoRoot = join(__dirname, '..', '..', '..', '..');
 const YEAR_2 = join(repoRoot, 'apps/games/2-ar');
+const YEAR_3 = join(repoRoot, 'apps/games/3-ar');
 
 /** Attributes that hold classes, geometry or a value never read as text. */
 const NOT_TEXT = /^(className|d|points|viewBox|transform|style|id|key|value|x|y|x1|y1|x2|y2)$/;
 /** English text kept in a data file, which no screen has read since the games became Icelandic only. */
-const NOT_SHOWN = /_en$/;
+const NOT_SHOWN = /_en$|^solutionSteps$/;
 /** An SVG or CSS transform written as a string in a variable. */
 const GEOMETRY = /\b(rotate|translate|scale)[XYZ3d]*\(|^M ?-?\d/;
 
@@ -74,8 +75,8 @@ function texts(name: string, source: string): { text: string; line: number }[] {
   return found;
 }
 
-function hits(pattern: RegExp): string[] {
-  return sourceFiles(YEAR_2).flatMap((path) => {
+function hits(pattern: RegExp, year: string): string[] {
+  return sourceFiles(year).flatMap((path) => {
     const name = relative(repoRoot, path);
     return texts(name, readFileSync(path, 'utf8'))
       .filter(({ text }) => pattern.test(text) && !GEOMETRY.test(text))
@@ -84,13 +85,17 @@ function hits(pattern: RegExp): string[] {
   });
 }
 
-describe('the numbers and sources a Year 2 game prints', () => {
-  it('writes a minus as − and not as a hyphen', () => {
-    expect(hits(HYPHEN_MINUS)).toEqual([]);
+describe('the numbers and sources a Year 2 or Year 3 game prints', () => {
+  it.each([
+    ['Year 2', YEAR_2],
+    ['Year 3', YEAR_3],
+  ])('writes a minus as − and not as a hyphen in %s', (_, year) => {
+    expect(hits(HYPHEN_MINUS, year)).toEqual([]);
   });
 
-  it("does not print the book's module ids", () => {
-    expect(hits(MODULE_ID)).toEqual([]);
+  // Year 3's data names the module a constant comes from, in fields no screen reads.
+  it("does not print the book's module ids in Year 2", () => {
+    expect(hits(MODULE_ID, YEAR_2)).toEqual([]);
   });
 
   it('catches the forms that shipped, and leaves the ones beside them alone', () => {

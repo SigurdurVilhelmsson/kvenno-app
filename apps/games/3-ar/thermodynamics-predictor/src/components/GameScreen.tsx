@@ -13,7 +13,7 @@ import {
 } from '@shared/components';
 import {
   focusTarget,
-  formatDecimal,
+  printDecimal,
   parseStudentNumber,
   revealSpan,
   useIsWide,
@@ -395,8 +395,8 @@ function Play({
             before the answer (mobile-pass decision 109 (c)). The sum is the student's, and the
             field under it finishes the line. */}
         <p data-thermo-setup className="font-mono text-sm text-warm-800">
-          ΔG° = ({formatDecimal(problem.deltaH)}) − ({askedTemp})(
-          {formatDecimal(problem.deltaS / 1000)})
+          ΔG° = ({printDecimal(problem.deltaH)}) − ({askedTemp})(
+          {printDecimal(problem.deltaS / 1000)})
         </p>
         {chips}
       </div>
@@ -425,7 +425,7 @@ function Play({
               checkRef.current?.click();
             }}
             className="w-full min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 focus:border-orange-500 focus:outline-none disabled:bg-warm-100"
-            placeholder="t.d. -33,5"
+            placeholder="t.d. −33,5"
           />
           <span className="whitespace-nowrap text-sm text-warm-700">kJ/mól</span>
           {/* The decimal keypad has no minus key on an iPhone, and most ΔG° answers here

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { printDecimal } from '@shared/utils';
+
 import type { GasMoles, ShiftDirection, Stress } from '../types';
 
 interface QKComparisonProps {
@@ -125,12 +127,13 @@ export function QKComparison({
       // expanding one that makes less.
       const makesMoreGas = deltaN > 0;
       const qRises = squeezing === makesMoreGas;
+      const change = `${makesMoreGas ? '+' : ''}${printDecimal(deltaN)}`;
       return {
         qEffect: qRises ? 'Q eykst' : 'Q minnkar',
         kEffect: 'K er óbreytt',
-        reason: `Δn = ${deltaN > 0 ? '+' : ''}${deltaN}, svo ${
+        reason: `Δn = ${change}, svo ${
           squeezing ? 'þjöppun' : 'þensla'
-        } margfaldar Q með stuðli í veldinu ${deltaN > 0 ? '+' : ''}${deltaN} — K breytist ekki við þrýsting`,
+        } margfaldar Q með stuðli í veldinu ${change} — K breytist ekki við þrýsting`,
       };
     }
 

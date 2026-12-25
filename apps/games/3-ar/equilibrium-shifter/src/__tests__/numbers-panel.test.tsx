@@ -52,6 +52,22 @@ describe('the numbers panel', () => {
     expect(screen.getAllByText('óbreytt').length).toBe(Object.keys(out.before).length);
   });
 
+  it('writes a temperature under zero, and an exothermic ΔH°, with a real minus', () => {
+    let below = 0;
+    for (const e of equilibria) {
+      if (!CONSTANTS[e.id] || !STARTING_MIXTURES[e.id]) continue;
+      const out = draw(e.id, { type: 'decrease-temp', target: null });
+      const text = document.body.textContent!;
+      expect(text, e.nameIs).not.toMatch(/(^|[\s(=])-\d/);
+      if (out.temperatureAfterC !== null && out.temperatureAfterC < 0) {
+        expect(text, e.nameIs).toContain(`við −${Math.abs(out.temperatureAfterC)} °C.`);
+        below += 1;
+      }
+      cleanup();
+    }
+    expect(below).toBeGreaterThan(0);
+  });
+
   it('marks the panel as Ítarefni only where it puts a number on how far K moved', () => {
     // Siggi's ruling, 2026-12-23: which way heating or cooling shifts an equilibrium is
     // taught; how much K changes is beyond the course.

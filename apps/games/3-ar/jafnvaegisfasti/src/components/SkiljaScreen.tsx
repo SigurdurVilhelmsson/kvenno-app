@@ -16,13 +16,14 @@ import {
   focusTarget,
   formatDecimal,
   formatScientific,
+  printDecimal,
   revealSpan,
   useArmedAfter,
   useRevealTopOnDesktop,
 } from '@shared/utils';
 
-import { CHIP } from './practice';
 import { reactionBy } from '../data/reactions';
+import { CHIP } from './practice';
 
 /**
  * Skilja — the four things that make K more than a formula.
@@ -215,7 +216,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
               <p className="mb-2 font-mono text-warm-800">{equationOf(ammoniak)}</p>
               <p className="mb-1 font-mono text-sm text-warm-700">{kpExpression(ammoniak)}</p>
               <p className="font-mono text-sm text-warm-700">
-                Δn = 2 − (1 + 3) = {deltaNGas(ammoniak)}
+                Δn = 2 − (1 + 3) = {printDecimal(deltaNGas(ammoniak))}
               </p>
               <p className="mt-2 font-mono text-sm font-semibold text-kvenno-orange-700">
                 Kc = 0,50 við 400 °C → Kp ={' '}

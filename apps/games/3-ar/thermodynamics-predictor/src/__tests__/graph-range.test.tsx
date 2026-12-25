@@ -66,5 +66,6 @@ describe('the ΔG° graph', () => {
     openProblem(11); // Haber: −52,2 … +146,8 kJ/mol over 200–1200 K
     const graph = drawn.at(-1)!;
     expect([graph.yAxis.min, graph.yAxis.max, graph.yAxis.tickInterval]).toEqual([-500, 500, 100]);
+    expect(graph.yAxis.tickFormat!(-300)).toBe('−300');
   });
 });

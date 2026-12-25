@@ -70,7 +70,7 @@ describe('no answer field shows an answer as its example', () => {
     // The message for an empty check gives an example too.
     fireEvent.click(screen.getByText('Athuga'));
     const message = screen.getByText(/Fylltu í báða reitina/).textContent ?? '';
-    const example = message.match(/t\.d\. ([\d,]+) og (-?\d+)/);
+    const example = message.match(/t\.d\. ([\d,]+) og (−?\d+)/);
     expect(example, 'the empty-check message no longer gives an example').not.toBeNull();
     expectNotAnAnswer(
       'Kc→Kp empty-check message',

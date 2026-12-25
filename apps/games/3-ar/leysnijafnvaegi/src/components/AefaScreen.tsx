@@ -12,8 +12,6 @@ import {
 } from '@shared/components';
 import { focusTarget, revealSpan, useScreenTop, type InvalidReason } from '@shared/utils';
 
-import { Sci } from './Sci';
-import { ScientificInput } from './ScientificInput';
 import { SOLUBILITY_PROBLEMS } from '../data/problems';
 import { saltBy } from '../data/salts';
 import {
@@ -26,6 +24,8 @@ import {
   type GradeOutcome,
   type SolubilitySlip,
 } from '../engine/ksp';
+import { Sci } from './Sci';
+import { ScientificInput } from './ScientificInput';
 
 /**
  * Æfa — compute the molar solubility from Ksp, and the reverse.
@@ -78,9 +78,9 @@ const RUN = [...SOLUBILITY_PROBLEMS].sort((a, b) => ORDER[a.difficulty] - ORDER[
  * so the answer to it sat in the field before the student typed anything. A
  * test holds this example against every problem's answer.
  */
-const EXAMPLE = { mantissa: '2,5', exponent: '-7' } as const;
+const EXAMPLE = { mantissa: '2,5', exponent: '−7' } as const;
 
-const EMPTY = `Fylltu í báða reitina — tölu og veldisvísi, t.d. ${EXAMPLE.mantissa} og ${EXAMPLE.exponent.replace('-', '−')}.`;
+const EMPTY = `Fylltu í báða reitina — tölu og veldisvísi, t.d. ${EXAMPLE.mantissa} og ${EXAMPLE.exponent}.`;
 
 /**
  * What a wrong answer's two fields show, under the panel's own `Rangt`. Each
