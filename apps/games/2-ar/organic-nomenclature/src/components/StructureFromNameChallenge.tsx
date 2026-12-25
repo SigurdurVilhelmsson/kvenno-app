@@ -22,7 +22,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import type { LevelProps } from './ChoiceLevel';
 import {
   BOND_ENDINGS,
   CHAIN_STEMS,
@@ -32,6 +31,8 @@ import {
   type BondType,
 } from '../utils/naming';
 import { organicToMolecule } from '../utils/organicConverter';
+import type { LevelProps } from './ChoiceLevel';
+import { WholeNames } from './WholeNames';
 
 /**
  * Byggja sameindir: the other direction of Stig 2. A name is given and the chain is built:
@@ -682,6 +683,7 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
               >
                 <FeedbackPanel
                   feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  explanationView={<WholeNames>{reason()}</WholeNames>}
                   config={{
                     showExplanation: true,
                     showMisconceptions: false,

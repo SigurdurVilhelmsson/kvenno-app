@@ -250,6 +250,31 @@ const RAF_KANNA_PREDICTION_SE: LoopCheck = {
   ...RAF_KANNA_PREDICTION,
   viewports: ['android', 'iphone', 'se'],
 };
+/**
+ * Stig 3 opened from the Year 1 list (2026-12-25): six elements that follow the rule are
+ * counted, and Cr and Cu come after the result as Ítarefni, taught on a page of their own.
+ * The first option may be right or wrong; either way Næsta leads on.
+ */
+const RAF_YEAR1_STIG3_PLAYED: ScreenStep[] = [
+  { query: '?ar=1' },
+  { wait: 300 },
+  { css: '[data-level-card="3"]' },
+  { wait: 300 },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+  ...Array.from({ length: 6 }, (_, i): ScreenStep[] => [
+    { css: '[role="radio"]' },
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 500 },
+    { clickRole: ['button', i === 5 ? 'Sjá niðurstöður' : 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat(),
+];
+const RAF_YEAR1_STIG3_EXTRAS: ScreenStep[] = [
+  ...RAF_YEAR1_STIG3_PLAYED,
+  { clickRole: ['button', 'Opna ítarefni'] },
+  WAIT_GUARD,
+];
 const svigrumBox = (subshell: string, box = 1): ScreenStep => ({
   css: `[data-orbital-diagram] [data-subshell="${subshell}"] button:nth-child(${box})`,
 });
@@ -12439,6 +12464,38 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { clickRole: ['button', i === 5 ? 'Sjá niðurstöður' : 'Næsta'] },
           WAIT_GUARD,
         ]).flat(),
+        SETTLE,
+      ],
+    },
+    // Stig 3 as a first-year meets it: the result that offers the Ítarefni, its page, and Cr.
+    {
+      name: 'Stig 3 af lista 1. árs — niðurstaða með ítarefni í boði',
+      steps: [...RAF_YEAR1_STIG3_PLAYED, SETTLE],
+    },
+    {
+      name: 'Stig 3 af lista 1. árs — ítarefni, kennsla',
+      steps: [...RAF_YEAR1_STIG3_EXTRAS, SETTLE],
+    },
+    {
+      name: 'Stig 3 af lista 1. árs — ítarefni, króm',
+      steps: [...RAF_YEAR1_STIG3_EXTRAS, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Stig 3 af lista 1. árs — ítarefni, svar',
+      steps: [
+        ...RAF_YEAR1_STIG3_EXTRAS,
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
     },

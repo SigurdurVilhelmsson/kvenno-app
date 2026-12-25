@@ -19,7 +19,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { SkeletonView } from './SkeletonView';
 import { PREDICT_CHAIN, PREDICT_NUMBERING, drawChainRun } from '../data/skeletons';
 import {
   BRANCH_CHOICES,
@@ -48,6 +47,8 @@ import {
   traceChain,
   type Skeleton,
 } from '../utils/skeleton';
+import { SkeletonView } from './SkeletonView';
+import { WholeNames } from './WholeNames';
 
 /**
  * "Lengsta keðjan": find the longest chain of a branched alkane, number it and name it.
@@ -453,16 +454,15 @@ function ChainItem({ skeleton, isLast, wide, onNext }: ItemProps) {
       />
     );
   } else if (answered && named) {
+    const reason = nameRight
+      ? `${named.name}. ${explainName(named, otherLocants)}`
+      : namePrinted
+        ? `Rétt nafn er ${named.name}. ${explainName(named, otherLocants)}`
+        : `Nafnið ${pickedName(pick)} á ekki við þessa sameind. ${nameHint(named, pick)}`;
     verdict = (
       <FeedbackPanel
-        feedback={{
-          isCorrect: nameRight,
-          explanation: nameRight
-            ? `${named.name}. ${explainName(named, otherLocants)}`
-            : namePrinted
-              ? `Rétt nafn er ${named.name}. ${explainName(named, otherLocants)}`
-              : `Nafnið ${pickedName(pick)} á ekki við þessa sameind. ${nameHint(named, pick)}`,
-        }}
+        feedback={{ isCorrect: nameRight, explanation: reason }}
+        explanationView={<WholeNames>{reason}</WholeNames>}
         config={{ showExplanation: true }}
       />
     );
@@ -663,7 +663,8 @@ export function ChainScreen({ onComplete, onBack }: Props) {
             explanation={
               <>
                 Hver sameind á eitt nafn. Keðjan er númeruð frá þeim enda sem gefur hliðarhópnum
-                lægri tölu, svo að sameindin heitir {NAME_FROM_RIGHT_END}.
+                lægri tölu, svo að sameindin heitir{' '}
+                <WholeNames>{`${NAME_FROM_RIGHT_END}.`}</WholeNames>
               </>
             }
             onDone={() => setPlace(PREDICTIONS)}

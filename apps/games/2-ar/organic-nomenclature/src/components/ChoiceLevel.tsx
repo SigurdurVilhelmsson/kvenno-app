@@ -38,6 +38,8 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { WholeNames } from './WholeNames';
+
 /** One question of a level. */
 export interface ChoiceItem {
   id: number;
@@ -350,6 +352,9 @@ export function ChoiceLevel({
                     isCorrect: run.isRight,
                     explanation: choiceReason(picked, options, run.showAnswer),
                   }}
+                  explanationView={
+                    <WholeNames>{choiceReason(picked, options, run.showAnswer)}</WholeNames>
+                  }
                   config={{
                     showExplanation: true,
                     showMisconceptions: false,

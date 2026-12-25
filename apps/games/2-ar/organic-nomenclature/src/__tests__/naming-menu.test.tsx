@@ -76,6 +76,25 @@ describe('the cards', () => {
     ]);
   });
 
+  // Siggi, 2026-12-25: "The eleven cards stand under two headings: vetniskolefni for the first
+  // eight, virknihópar for the last three."
+  it('stand under two headings, eight on hydrocarbons and three on functional groups', () => {
+    render(<App />);
+    const parts = [...document.querySelectorAll('section')].filter((section) =>
+      section.querySelector('[data-level-card]')
+    );
+    const read = parts.map((section) => {
+      const heading = document.getElementById(section.getAttribute('aria-labelledby') ?? '');
+      expect(heading?.tagName).toBe('H2');
+      expect(section.contains(heading)).toBe(true);
+      return [heading?.textContent, section.querySelectorAll('[data-level-card]').length];
+    });
+    expect(read).toEqual([
+      ['Vetniskolefni', 8],
+      ['Virknihópar', 3],
+    ]);
+  });
+
   it.each(IDS)('%s: a practice card with its title, and no result before a run', (id) => {
     render(<App />);
     expect(card(id).tagName).toBe('BUTTON');
@@ -135,6 +154,18 @@ describe('the result of a run', () => {
     press('Til baka í valmynd');
     expect(card('groups').textContent).toContain('6 af 6 rétt');
     expect(card('rings').textContent).toContain('5 af 6 rétt');
+  });
+
+  it.each(IDS)('%s: a drawing is read out with its carbons counted in words', (id) => {
+    render(<App />);
+    const labels = () =>
+      [...document.querySelectorAll('[aria-label]')].map((el) => el.getAttribute('aria-label')!);
+    press(new RegExp(PRACTICES[id].title));
+    const before = labels();
+    predict(RIGHT[id]);
+    const drawings = [...before, ...labels()].filter((label) => /kolefn/.test(label));
+    // The marked chain's own count is a figure (`5 kolefni.`); what hangs on it is in words.
+    for (const label of drawings) expect(label).not.toMatch(/með \d+ kolefn/);
   });
 
   it('does not finish a level or touch Lengsta keðjan`s result', () => {

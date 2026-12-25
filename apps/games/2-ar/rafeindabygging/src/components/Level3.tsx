@@ -2,43 +2,91 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ActionButton,
+  ExtraMark,
   FeedbackPanel,
   OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
 } from '@shared/components';
-import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
+import {
+  shuffleArray,
+  useArmedAfter,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+} from '@shared/utils';
 
-import { periodicPuzzles } from '../data/periodic-configs';
+import { type PeriodicConfigPuzzle, periodicPuzzles } from '../data/periodic-configs';
 import { valenceOf } from '../utils/electrons';
 import { shorthandSlip } from '../utils/slips';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL3_TITLE = 'Stig 3: Lotukerfi og rafeindir';
 
+/**
+ * The order for a first-year: the six elements that follow the rule are counted, then Cr and Cu,
+ * the two that break it, as Ítarefni. The first-year course leaves the exceptions out (Siggi,
+ * 2026-12-25), so nothing before the result names them.
+ */
+const REGULAR = periodicPuzzles.filter((puzzle) => !puzzle.isException);
+const EXCEPTIONS = periodicPuzzles.filter((puzzle) => puzzle.isException);
+const NONE: PeriodicConfigPuzzle[] = [];
+
 interface Level3Props {
   /** Called once, when the result opens, with the run's count. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
+  /** Opened from the Year 1 list: Cr and Cu come after the result, marked and not counted. */
+  exceptionsAsExtras?: boolean;
 }
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
-export function Level3({ onComplete, onBack }: Level3Props) {
-  // Taught before it is asked: the noble-gas shorthand and its two exceptions.
+/** The two exceptions, taught before they are asked: on the opening page, or on their own. */
+function ExceptionsBox({ extra = false }: { extra?: boolean }) {
+  const Heading = extra ? 'h2' : 'h3';
+  return (
+    <div className="bg-amber-50 border-2 border-amber-200 p-4 rounded-lg">
+      <Heading className="font-bold text-amber-800 mb-2">
+        ⚠️ Undantekningar
+        {extra && <ExtraMark afterWords className="ml-2 align-middle" />}
+      </Heading>
+      <p className="text-sm text-amber-700 mb-2">
+        Sumir d-blokkarmálmar hafa óvænta rafeindaskipan vegna stöðugleika hálf- eða fullfyllts
+        d-undirhvolfs:
+      </p>
+      <div className="text-sm text-amber-700 font-mono space-y-1">
+        <p>
+          <strong>Cr (Z=24):</strong> [Ar] 4s¹ 3d⁵ (EKKI 4s² 3d⁴) — hálffyllt d
+        </p>
+        <p>
+          <strong>Cu (Z=29):</strong> [Ar] 4s¹ 3d¹⁰ (EKKI 4s² 3d⁹) — fullfyllt d
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level3Props) {
+  const taught = exceptionsAsExtras ? REGULAR : periodicPuzzles;
+  const extras = exceptionsAsExtras ? EXCEPTIONS : NONE;
+  // Taught before it is asked: the noble-gas shorthand, and its two exceptions with it or, for
+  // a first-year, on a page of their own once the Ítarefni is opened from the result.
   const [showIntro, setShowIntro] = useState(true);
+  const [showExtraPage, setShowExtraPage] = useState(false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(periodicPuzzles.length);
-  const { index, answered, done, correctCount, total } = run;
+  const parts = useRunWithExtras(taught.length, extras.length);
+  const { run, inExtras, showResult, correctCount, total } = parts;
+  const { index, answered } = run;
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
-  // A new run shuffles the options again.
-  const [round, setRound] = useState(0);
+  const onExtraPage = inExtras && showExtraPage;
+  const screen = showIntro ? 'intro' : onExtraPage ? 'extra-page' : parts.screenKey;
 
-  const puzzle = periodicPuzzles[index];
+  const puzzle = (inExtras ? extras : taught)[index];
   // Derived, not stored: the stored line called bromine's full 3d¹⁰ valence.
   const valence = valenceOf(puzzle.fullShorthand);
 
@@ -50,13 +98,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const displayedOptions = useMemo(
     () => shuffleArray(puzzle.options),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the question or the run changes
-    [puzzle, round]
+    [puzzle, parts.screenKey]
   );
 
   // A screen swap (the teaching page, the questions, the result, a new run) starts at the top
   // with the section's name focused. Each new element brings the card's top back and focuses
   // the element.
-  useScreenTop(showIntro ? 'intro' : done ? 'done' : `play-${round}`, { anyWidth: true });
+  useScreenTop(screen, { anyWidth: true });
+  // Byrja stands near where Opna ítarefni was, so a second tap of a double tap is dropped.
+  const armedPage = useArmedAfter(400, screen);
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
   const questionRef = useRef<HTMLHeadingElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -94,12 +144,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     { anyWidth: true }
   );
 
-  // The result is recorded when its screen opens: there is no button to "finish" a level.
+  // The result is recorded when its screen opens: there is no button to "finish" a level. The
+  // Ítarefni leads back to the same result, which is not recorded twice.
+  const taughtDone = showResult || inExtras;
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (taughtDone) report.current(correctCount, total);
+  }, [taughtDone, correctCount, total]);
 
   const handleCheck = () => {
     if (selectedOption !== null) run.check(selectedOption === puzzle.fullShorthand);
@@ -119,8 +171,12 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   };
   const handleAgain = () => {
     clearItem();
-    setRound((n) => n + 1);
-    run.restart();
+    parts.restart();
+  };
+  const handleExtras = () => {
+    clearItem();
+    setShowExtraPage(true);
+    parts.openExtras();
   };
 
   /**
@@ -170,21 +226,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               </div>
             </div>
 
-            <div className="bg-amber-50 border-2 border-amber-200 p-4 rounded-lg">
-              <h3 className="font-bold text-amber-800 mb-2">⚠️ Undantekningar</h3>
-              <p className="text-sm text-amber-700 mb-2">
-                Sumir d-blokkarmálmar hafa óvænta rafeindaskipan vegna stöðugleika hálf- eða
-                fullfyllts d-undirhvolfs:
-              </p>
-              <div className="text-sm text-amber-700 font-mono space-y-1">
-                <p>
-                  <strong>Cr (Z=24):</strong> [Ar] 4s¹ 3d⁵ (EKKI 4s² 3d⁴) — hálffyllt d
-                </p>
-                <p>
-                  <strong>Cu (Z=29):</strong> [Ar] 4s¹ 3d¹⁰ (EKKI 4s² 3d⁹) — fullfyllt d
-                </p>
-              </div>
-            </div>
+            {!exceptionsAsExtras && <ExceptionsBox />}
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -194,8 +236,25 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     );
   }
 
+  // --- The Ítarefni's own page, read when it is opened from the result ---
+  if (onExtraPage) {
+    return (
+      <div className={PAGE}>
+        <div className="max-w-3xl mx-auto">
+          <SectionBar title={LEVEL3_TITLE} onBack={onBack} />
+          <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3">
+            <ExceptionsBox extra />
+          </div>
+          <div className="flex">
+            <ActionButton onClick={armedPage(() => setShowExtraPage(false))}>Byrja</ActionButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // --- Result ---
-  if (done) {
+  if (showResult) {
     return (
       <div className={`${PAGE} flex items-center justify-center`}>
         <div className="w-full">
@@ -205,6 +264,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}
+            onExtras={parts.extraCount > 0 ? handleExtras : undefined}
           />
         </div>
       </div>
@@ -219,7 +279,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   return (
     <div className={PAGE}>
       <div className="max-w-3xl mx-auto">
-        <SectionBar title={LEVEL3_TITLE} onBack={onBack} position={{ current: index + 1, total }} />
+        <SectionBar
+          title={LEVEL3_TITLE}
+          onBack={onBack}
+          position={{ current: index + 1, total: run.total }}
+        />
 
         <div ref={cardRef} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 phone:p-3">
           {/* Element display */}
@@ -238,7 +302,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 </div>
               </div>
               <div className="text-left">
-                <div className="text-lg font-semibold text-warm-800">{puzzle.elementName_is}</div>
+                <div className="text-lg font-semibold text-warm-800">
+                  {puzzle.elementName_is}
+                  {inExtras && <ExtraMark afterWords className="ml-2 align-middle" />}
+                </div>
                 {markedException && (
                   <div className="text-xs text-amber-600 font-medium" data-exception-mark>
                     ⚠️ Undantekning

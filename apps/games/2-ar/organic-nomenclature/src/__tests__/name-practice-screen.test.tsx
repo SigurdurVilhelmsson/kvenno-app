@@ -647,13 +647,30 @@ describe('double and triple bonds', () => {
     );
     press('Reyna aftur');
     numberIt(ring);
-    pickName(ring, { 3: '1' });
-    expect(nameNow()).toBe('3-metýlhringhex-1-en');
-    expect(said()).toContain('Tvítengi í hring er alltaf á milli kolefna 1 og 2.');
+    const other = ring.offered[3].find((chip) => chip !== 'engin tala' && chip !== '1')!;
+    pickName(ring, { 3: other });
+    expect(said()).toContain('Í hring er það alltaf á milli kolefna 1 og 2.');
     press('Reyna aftur');
     repick(3, 'engin tala');
     press('Athuga');
     expect(said()).toContain('3-metýlhringhexen. Nafnið er byggt á hringnum, sem hefur 6 kolefni');
+    expect(said()).not.toContain('Líka má skrifa');
+  });
+});
+
+describe('a ring`s name with the 1 written out', () => {
+  it('is right on the first try, with the booklet`s form printed and the 1 allowed', () => {
+    const { run } = open('bonds');
+    const ring = playTo(run, 5);
+    markParent(ring);
+    numberIt(ring);
+    pickName(ring, { 3: '1' });
+    expect(nameNow()).toBe('3-metýlhringhex-1-en');
+    expect(said()).toContain('Rétt');
+    expect(said()).toContain(
+      '3-metýlhringhexen. Líka má skrifa töluna 1, eins og þú gerðir: 3-metýlhringhex-1-en. Nafnið er byggt á hringnum'
+    );
+    expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 });
 

@@ -6,6 +6,7 @@ import {
   MenuCard,
   MenuProgress,
   MoreGamesLink,
+  bestCorrect,
   resultLabel,
 } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
@@ -77,6 +78,9 @@ function openedFromYear1(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '1';
 }
 
+/** Stig 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
+export const YEAR_1_LEVEL3 = 'Þekktu eðalgasstyttinguna.';
+
 /** Kanna and Svigrúmsmyndir bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
@@ -108,7 +112,8 @@ function App() {
   const toMenu = () => setActiveLevel('menu');
 
   /**
-   * A level's result is recorded when its result screen opens; the best run is kept. Levels are
+   * A level's result is recorded when its result screen opens; the best run is kept, among runs
+   * over the same items (Stig 3 counts six for a first-year and eight otherwise). Levels are
    * not gated (ruling 2026-08-29), so they can be finished in any order, and a finished level
    * leads back to the menu from its own result screen. There is no screen for having finished
    * all three: a game has a menu, section screens and a result, nothing else
@@ -118,7 +123,12 @@ function App() {
     const key = `level${level}` as const;
     updateProgress({
       [`${key}Completed`]: true,
-      [`${key}Correct`]: Math.max(progress[`${key}Correct`] ?? 0, correct),
+      [`${key}Correct`]: bestCorrect(
+        progress[`${key}Correct`],
+        progress[`${key}Total`],
+        correct,
+        total
+      ),
       [`${key}Total`]: total,
     } as Partial<Progress>);
   };
@@ -171,7 +181,13 @@ function App() {
     return <Level2 onBack={toMenu} onComplete={(c, t) => recordLevel(2, c, t)} />;
   }
   if (activeLevel === 'level3') {
-    return <Level3 onBack={toMenu} onComplete={(c, t) => recordLevel(3, c, t)} />;
+    return (
+      <Level3
+        onBack={toMenu}
+        onComplete={(c, t) => recordLevel(3, c, t)}
+        exceptionsAsExtras={fromYear1}
+      />
+    );
   }
 
   // Main menu
@@ -230,7 +246,7 @@ function App() {
                   onClick={() => setActiveLevel(mode)}
                   title={title}
                   subtitle={subtitle}
-                  description={description}
+                  description={fromYear1 && level === 3 ? YEAR_1_LEVEL3 : description}
                   result={levelResult(level)}
                 />
                 {/* Not a level: Hund's rule done by hand, once Stig 2 has taught the order of

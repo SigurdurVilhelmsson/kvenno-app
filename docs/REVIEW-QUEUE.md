@@ -1846,8 +1846,13 @@ moved on the same reasoning, from their course plans, without a ruling of their 
 - [x] **The Year 1 `Námsleiðin` line does not name the game**, since the ruling was about the
       hub. The game's own line and chapter are Year 2's for a first-year too.
       **Accepted 2026-12-25 (Siggi, decision card).**
-- [ ] **Cr and Cu in Stig 3**, which the first-year course leaves out, are still asked of a
+- [x] **Cr and Cu in Stig 3**, which the first-year course leaves out, are still asked of a
       first-year: Stig 3 is one run, the same for everybody.
+      **Changed 2026-12-25, PR @@ (Siggi, decision card): for a first-year they come last, marked
+      `Ítarefni` and not counted.** Stig 3 ends `N af 6 rétt`, and the page on the exceptions
+      comes after the result too. Opened from the Year 2 list nothing changes. Gildisrafeindir og
+      jónir still asks a first-year for Cu²⁺, `[Ar] 3d⁹`: that answer does not need the
+      exception, though the reason under one wrong option names it.
 - [x] **The chapter under each line is still the Icelandic book's** (Siggi, 2026-11-15), so the
       numbers do not run in order through years 1 and 2 (Year 3's do: 9, 13, 13, 14, 14, 14, 15,
       16), and the course plans cite Brown's numbers. Left as ruled.
@@ -1862,6 +1867,8 @@ moved on the same reasoning, from their course plans, without a ruling of their 
       `Rafeindaskipan frumefna og jóna: Stig 2, Stig 3 og Gildisrafeindir og jónir`.
 - [ ] The line on the game's menu for a first-year:
       `Námsefni EFNA2AT02: Stig 2, Stig 3 og Gildisrafeindir og jónir.`
+- [ ] Stig 3's card on the menu for a first-year, without the exceptions (drafted 2026-12-25,
+      PR @@): `Þekktu eðalgasstyttinguna.`
 
 **Hand checks**
 
@@ -1871,6 +1878,8 @@ moved on the same reasoning, from their course plans, without a ruling of their 
       sections, and both the header's arrow and `Fleiri leikir` lead back to the Year 1 list.
       Opened from the Year 2 list, they lead to Year 2's. Checked 2026-12-25 on the live site
       (`ebd8c3e`).
+- [ ] After the deploy, play Stig 3 of Rafeindabygging from the Year 1 list: it ends
+      `N af 6 rétt`, and `Opna ítarefni` leads to the exceptions, Cr and Cu.
 
 ### C33. Year-3 games on the shared design (2026-12-22)
 
@@ -4498,12 +4507,14 @@ HCOOCH₂CH₃, úr metansýru og etanóli.`
 
 **Hand check**
 
-- [ ] On a phone a name written with hyphens can break at one where a line of running text ends
+- [x] On a phone a name written with hyphens can break at one where a line of running text ends
       (`própan-2-` and `ól` on the next line). The names on the teaching pages are kept on one
       line (the three that close Stig 2's worked examples, where `pent-2-en` broke at 360 px,
       Stig 3's cis and trans page and Byggja sameindir's page), and a name a student is asked
       about stands alone on a line or in an option and does not break. A name inside a verdict's
       explanation can still break. Say if those should be kept whole too.
+      **Changed 2026-12-25, PR @@ (Siggi, decision card): every verdict's explanation keeps a
+      numbered name whole**, in all three levels, Byggja sameindir and the eight practices.
 
 ### C56. Lífræn nafnagift: what the naming booklet teaches and the game lacked (2026-12-23)
 
@@ -4615,9 +4626,10 @@ practices built: each is left out until you say.
       `engin tala` is among its choices. So `3-etýlpenten` is a wrong name, with the hint
       `Tvítengi eða þrítengi í keðju fær tölu í nafninu`.
       **Accepted 2026-12-25 (Siggi, decision card).**
-- [ ] **A tvítengi in a ring gets no number**: `3-metýlhringhexen`, as the booklet writes
-      `hringpenten`. `3-metýlhringhex-1-en` is marked wrong, with the hint
-      `Tvítengi í hring er alltaf á milli kolefna 1 og 2.` Say if that name should count.
+- [x] **A tvítengi in a ring gets no number**: `3-metýlhringhexen`, as the booklet writes
+      `hringpenten`. `3-metýlhringhex-1-en` was marked wrong until 2026-12-25.
+      **Changed 2026-12-25, PR @@ (Siggi, decision card): both names count.** The game goes on
+      printing the booklet's form, and tells a student who wrote the 1 that it may stand there.
 - [x] **A ring with a tvítengi is numbered across it**: the two carbons of the tvítengi are 1 and
       2, and the side group then gets the lowest number. A wrong start is told
       `Í hring með tvítengi er talið yfir tvítengið: kolefnin tvö við það eru númer 1 og 2.`
@@ -4657,10 +4669,11 @@ practices built: each is left out until you say.
       `engin tala` among its choices, as a tengi's number is. So `2-metýlbútan-1-al` is a wrong
       name, with the hint `Hópur sem getur aðeins verið á enda keðju er alltaf á kolefni 1.`
       **Accepted 2026-12-25 (Siggi, decision card).**
-- [ ] **A ketón in a ring gets no number**: `2-metýlhringpentanon`, as the booklet writes
-      `hringpentanon`. `2-metýlhringpentan-1-on` is marked wrong, with the hint
-      `Í hring er númerað frá kolefninu sem aðalhópurinn er á.` It is the same choice as for a
-      ring's tvítengi above.
+- [x] **A ketón in a ring gets no number**: `2-metýlhringpentanon`, as the booklet writes
+      `hringpentanon`. `2-metýlhringpentan-1-on` was marked wrong until 2026-12-25. It is the
+      same choice as for a ring's tvítengi above.
+      **Changed 2026-12-25, PR @@ (Siggi, decision card): both names count.** A ring with one
+      side group and nothing else (`metýlhringpentan`) still gets no number.
 - [x] **The carbon of C=O or COOH counts in the chain.** In an ester the chain is the part the
       C=O is in, and carbons marked on both sides of the oxygen are told that it cuts the chain
       in two.
@@ -4681,9 +4694,27 @@ practices built: each is left out until you say.
       `Bútýl-4-oxó-pent-2-enat`). Nor is an OH group on a ring (`hringhexan-1,2-díól`) or three OH
       groups (`hexan-1,2,4-tríól`). Say if the class should meet any of these in the game.
       **Accepted 2026-12-25 (Siggi, decision card).**
-- [ ] **The menu has eleven cards**: three levels and eight `Æfing` cards, each practice beside
+- [x] **The menu has eleven cards**: three levels and eight `Æfing` cards, each practice beside
       the level it exercises. A phone scrolls through them. Say if they should stand under
       headings, as the Year 1 hub lists its games under its two courses.
+      **Changed 2026-12-25, PR @@ (Siggi, decision card): two headings**, `Vetniskolefni` over
+      the first eight cards and `Virknihópar` over the last three. The order is unchanged.
+
+**Wording to read in the changes of 2026-12-25** (Claude's draft, PR @@)
+
+- [ ] **The menu's two headings:** `Vetniskolefni` and `Virknihópar`. The second is also the line
+      under Stig 3's title.
+- [ ] **When a student writes the 1 in a ring's name**, after the name as the booklet has it:
+      `Líka má skrifa töluna 1, eins og þú gerðir: 3-metýlhringhex-1-en.`
+- [ ] **The hints on any other number in a ring:**
+      `Talan framan við endinguna segir hvar tvítengið er.` then
+      `Í hring er það alltaf á milli kolefna 1 og 2.`, and
+      `Talan aftast í nafninu segir á hvaða kolefni aðalhópurinn er.` then
+      `Í hring er númerað frá kolefninu sem hann er á.`
+- [ ] **The two explanations** end on `talan er óþörf` for a ring, where they said that it is not
+      written: `Í hring er númerað frá kolefninu sem hann er á, svo að talan er óþörf.`
+- [ ] **The drawings of the predictions on Hringir and Bensen**, read out by a screen reader, now
+      give their counts in words, as the other drawings do.
 
 **Wording to read in the two practices on the families** (Claude's draft)
 

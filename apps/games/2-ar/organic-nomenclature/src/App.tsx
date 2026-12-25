@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -23,6 +23,21 @@ import { DEFAULT_PROGRESS, movedProgress, type Progress } from './utils/progress
 type LevelNumber = 1 | 2 | 3;
 type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | PracticeId;
 type ActiveLevel = 'menu' | Section;
+
+/** One part of the menu: a heading and the cards under it. */
+function MenuPart({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="mt-8 space-y-4 first-of-type:mt-0 phone:mt-4 phone:space-y-3"
+    >
+      <h2 id={id} className="text-xl font-bold text-warm-800 phone:text-lg">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
@@ -172,7 +187,9 @@ function App() {
             Lærðu IUPAC nafnakerfið fyrir lífrænar sameindir
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
+          {/* Eleven cards are too many to read as one list, so they stand under two headings
+              (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group. */}
+          <MenuPart id="vetniskolefni" title="Vetniskolefni">
             <MenuCard
               tone={1}
               icon="📚"
@@ -277,7 +294,9 @@ function App() {
               description="Hringur með hring teiknuðum inni í er bensenhringur. Nefndu sameindir þar sem hann ræður nafninu og þar sem hann er hliðarhópur."
               result={namingResult('benzene')}
             />
+          </MenuPart>
 
+          <MenuPart id="virknihopar" title="Virknihópar">
             <MenuCard
               tone={3}
               icon="🔬"
@@ -313,7 +332,7 @@ function App() {
               description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
               result={namingResult('acids')}
             />
-          </div>
+          </MenuPart>
 
           {/* Why this matters + curriculum */}
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200 phone:mt-4">

@@ -52,6 +52,7 @@ import {
   firstEmpty,
   hyphensBefore,
   isComplete,
+  isRightName,
   isRightOrder,
   listed,
   nameHint,
@@ -62,16 +63,19 @@ import {
   parentHint,
   PHENYL,
   pickedName,
+  ringOneNote,
   secondsOf,
   startsOf,
   traceParent,
   trayFor,
   type Slot,
   type SlotKind,
+  withCarbons,
 } from '../utils/nameSlots';
 import { BOND_ENDINGS, CHAIN_STEMS } from '../utils/naming';
 import { readOxygen } from '../utils/oxygen';
 import { LineView } from './LineView';
+import { WholeNames } from './WholeNames';
 
 /**
  * A practice on naming from a drawing, for what the class's naming booklet teaches beyond
@@ -205,12 +209,6 @@ const DRAWING_RULE =
 const DRAWING_RULE_OXYGEN =
   'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, O er súrefni og vetni er aðeins teiknað í OH-hópi.';
 
-/** How many carbons, in the dative: `einu kolefni`, `þremur kolefnum`. */
-const withCarbons = (count: number) =>
-  count === 1
-    ? 'einu kolefni'
-    : `${['', '', 'tveimur', 'þremur', 'fjórum'][count] ?? count} kolefnum`;
-
 /** A name that opens a sentence takes a capital, as elsewhere in the game. */
 const capitalised = (name: string) => `${name[0].toUpperCase()}${name.slice(1)}`;
 
@@ -277,7 +275,7 @@ const OPENINGS: Record<PracticeId, Opening> = {
         </p>
         <LineView
           mol={RINGS_PRACTICE.predict}
-          label={`Beinagrindarmynd: hringur með ${R_RING} kolefnum. Við eitt kolefni hans er tengd keðja með ${R_SIDE} kolefnum.`}
+          label={`Beinagrindarmynd: hringur með ${withCarbons(R_RING)}. Við eitt kolefni hans er tengd keðja með ${withCarbons(R_SIDE)}.`}
         />
       </>
     ),
@@ -360,7 +358,7 @@ const OPENINGS: Record<PracticeId, Opening> = {
         </p>
         <LineView
           mol={BENZENE_PRACTICE.predict}
-          label={`Beinagrindarmynd: hringur með ${Z_RING} kolefnum og hring teiknuðum inni í honum. Við eitt kolefni hans er tengdur hliðarhópur með ${Z_SIDE} kolefni.`}
+          label={`Beinagrindarmynd: hringur með ${withCarbons(Z_RING)} og hring teiknuðum inni í honum. Við eitt kolefni hans er tengdur hliðarhópur með ${withCarbons(Z_SIDE)}.`}
         />
       </>
     ),
@@ -561,7 +559,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   );
   const slots = tray?.slots ?? [];
   const active = answered ? -1 : (opened ?? firstEmpty(picks));
-  const nameRight = slots.length > 0 && slots.every((slot, index) => picks[index] === slot.right);
+  const nameRight = isRightName(slots, picks);
   const canRetryName = answered && !nameRight && nameTries === 1;
   const namePrinted = answered && !nameRight && nameTries >= 2;
   const counted = nameRight && parentTries <= 2 && numberTries <= (parent?.kind === 'ring' ? 2 : 1);
@@ -969,25 +967,17 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
       />
     );
   } else if (answered && parent && parts) {
+    const reason = nameRight
+      ? [`${capitalised(named.name)}.`, ringOneNote(slots, picks), explainName(mol, parent, parts)]
+          .filter(Boolean)
+          .join(' ')
+      : namePrinted
+        ? `Rétt nafn er ${named.name}. ${explainName(mol, parent, parts)}`
+        : `Nafnið ${pickedName(slots, picks)} á ekki við þessa sameind. ${nameHint(parent, slots, picks)}`;
     verdict = (
       <FeedbackPanel
-        feedback={{
-          isCorrect: nameRight,
-          explanation: nameRight ? (
-            <>
-              <Name>{capitalised(named.name)}</Name>. {explainName(mol, parent, parts)}
-            </>
-          ) : namePrinted ? (
-            <>
-              Rétt nafn er <Name>{named.name}</Name>. {explainName(mol, parent, parts)}
-            </>
-          ) : (
-            <>
-              Nafnið <Name>{pickedName(slots, picks)}</Name> á ekki við þessa sameind.{' '}
-              {nameHint(parent, slots, picks)}
-            </>
-          ),
-        }}
+        feedback={{ isCorrect: nameRight, explanation: reason }}
+        explanationView={<WholeNames>{reason}</WholeNames>}
         config={{ showExplanation: true }}
       />
     );
