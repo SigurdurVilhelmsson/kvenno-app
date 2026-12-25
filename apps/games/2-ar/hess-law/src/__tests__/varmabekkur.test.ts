@@ -355,7 +355,7 @@ describe('what a student types is read as written', () => {
 describe.each(SALTS)('$formula: the worked answers', (salt) => {
   it('put a negative number after an operator in brackets', () => {
     for (const item of BENCH_ITEMS.filter((entry) => entry.salt === salt)) {
-      expect(answerText(item), item.id).not.toMatch(/[×+/−] ?−\d/);
+      expect(answerText(item), item.type).not.toMatch(/[×+/−] ?−\d/);
     }
   });
 });
