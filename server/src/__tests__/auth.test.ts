@@ -71,8 +71,8 @@ describe('verifyIdToken', () => {
   });
 });
 
-describe('the Claude endpoints', () => {
-  const endpoints = ['/api/lab-reports/assess', '/api/process-document'];
+describe('the Claude endpoint', () => {
+  const endpoints = ['/api/lab-reports/assess'];
   const savedTenant = process.env.AZURE_TENANT_ID;
   const savedNodeEnv = process.env.NODE_ENV;
 

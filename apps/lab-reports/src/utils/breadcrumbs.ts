@@ -3,6 +3,9 @@ interface BreadcrumbItem {
   href?: string;
 }
 
+/** The page's name, as the year hubs' cards have it. */
+export const PAGE_TITLE = 'Tilraunaskýrslur';
+
 // Helper function to generate breadcrumbs based on current path
 export const getBreadcrumbsForPath = (basePath: string): BreadcrumbItem[] => {
   const items: BreadcrumbItem[] = [{ label: 'Heim', href: '/' }];
@@ -22,7 +25,7 @@ export const getBreadcrumbsForPath = (basePath: string): BreadcrumbItem[] => {
   }
 
   // Add current page
-  items.push({ label: 'Tilraunarskýrslur' });
+  items.push({ label: PAGE_TITLE });
 
   return items;
 };

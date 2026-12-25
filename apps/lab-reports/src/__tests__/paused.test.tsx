@@ -30,7 +30,7 @@ describe('Lab reports while paused', () => {
   ])('under %s says so and links back to %s', (basePath, back) => {
     vi.stubEnv('VITE_BASE_PATH', basePath);
     render(<Paused />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Tilraunarskýrslur' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tilraunaskýrslur' })).toBeDefined();
     expect(screen.getByText(/Verkfærið er í hléi/)).toBeDefined();
     expect(screen.getByRole('link', { name: 'Til baka' }).getAttribute('href')).toBe(back);
   });

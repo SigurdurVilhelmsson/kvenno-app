@@ -94,7 +94,7 @@ describe('compressed request bodies', () => {
   it('refuses a compressed JSON or urlencoded body too, on any path', async () => {
     for (const [path, type] of [
       ['/api/lab-reports/assess', 'application/json'],
-      ['/api/process-document', 'application/x-www-form-urlencoded'],
+      ['/api/lab-reports/assess', 'application/x-www-form-urlencoded'],
       ['/health', 'application/json'],
     ]) {
       const res = await request(app)
@@ -131,36 +131,7 @@ describe('document converters', () => {
     calls.length = 0;
   });
 
-  it('run without the API key in their environment, and pandoc has a timeout', async () => {
-    const res = await request(app)
-      .post('/api/process-document')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .attach('file', Buffer.from('not really a docx'), { filename: 'skyrsla.docx' });
-
-    expect(res.status).toBe(200);
-    expect(res.body.type).toBe('converted-pdf');
-
-    const converters = calls.filter((c) => c.file === 'libreoffice' || c.file === 'pandoc');
-    expect(converters.map((c) => c.file).sort()).toEqual([
-      'libreoffice',
-      'libreoffice',
-      'pandoc',
-      'pandoc',
-    ]);
-    for (const call of converters) {
-      expect(call.options.env).toBeDefined();
-      expect(call.options.env).not.toHaveProperty('CLAUDE_API_KEY');
-      expect(call.options.env).not.toHaveProperty('ANTHROPIC_API_KEY');
-      expect(call.options.env?.PATH).toBe(process.env.PATH);
-    }
-    const pandocConvert = converters.find(
-      (c) => c.file === 'pandoc' && c.args.includes('--from=docx')
-    );
-    expect(pandocConvert?.options.timeout).toBeGreaterThan(0);
-  });
-
-  it('run the same way for a Word report handed in to the lab reports endpoint', async () => {
+  it('run without the API key in their environment, with a timeout, on a Word report handed in', async () => {
     const res = await request(app)
       .post('/api/lab-reports/assess')
       .set('Authorization', bearer())

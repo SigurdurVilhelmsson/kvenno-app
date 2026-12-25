@@ -81,12 +81,14 @@ cp server/.env.example server/.env
 
 Then edit `server/.env`:
 
-| Variable         | Required | Description                                                                    |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `CLAUDE_API_KEY` | Yes      | Anthropic API key from [console.anthropic.com](https://console.anthropic.com/) |
-| `PORT`           | No       | Server port (default: `8000`)                                                  |
-| `NODE_ENV`       | No       | `production` or `development` (default: `development`)                         |
-| `FRONTEND_URL`   | No       | Allowed CORS origin (default: `https://kvenno.app`)                            |
+| Variable                             | Required | Description                                                                                     |
+| ------------------------------------ | -------- | ----------------------------------------------------------------------------------------------- |
+| `CLAUDE_API_KEY`                     | Yes      | Anthropic API key from [console.anthropic.com](https://console.anthropic.com/)                  |
+| `PORT`                               | No       | Server port (default: `8000`)                                                                   |
+| `NODE_ENV`                           | No       | `production` or `development` (default: `development`)                                          |
+| `FRONTEND_URL`                       | No       | Allowed CORS origin (default: `https://kvenno.app`)                                             |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` | Yes      | The school's Microsoft tenant and app; lab reports answer 503 without them                      |
+| `LAB_REPORTS_TEACHERS`               | No       | Sign-in names or object ids of the teachers, separated by commas (empty: everyone is a student) |
 
 **Lab reports** (`apps/lab-reports/.env`):
 
@@ -94,9 +96,12 @@ Then edit `server/.env`:
 cp apps/lab-reports/.env.example apps/lab-reports/.env
 ```
 
-| Variable              | Required | Description                                      |
-| --------------------- | -------- | ------------------------------------------------ |
-| `VITE_TEACHER_EMAILS` | No       | Comma-separated teacher emails for role-based UI |
+| Variable                                       | Required | Description                                            |
+| ---------------------------------------------- | -------- | ------------------------------------------------------ |
+| `VITE_AZURE_CLIENT_ID`, `VITE_AZURE_TENANT_ID` | Yes      | The school's Microsoft app and tenant, for the sign-in |
+| `VITE_BYPASS_AUTH`                             | No       | `true` skips the sign-in in development                |
+
+The page holds no list of teachers: the server decides who is one (`LAB_REPORTS_TEACHERS`).
 
 ### 3. Run (development)
 
@@ -185,7 +190,6 @@ It runs as `www-data` from `/opt/kvenno-server` via `/usr/bin/node dist/index.js
 | ------ | ------------------------- | ----------------------------------------------------------------- |
 | `GET`  | `/health`                 | Health check                                                      |
 | `POST` | `/api/lab-reports/assess` | One hand-in of one lab, read against that lab's criteria (Claude) |
-| `POST` | `/api/process-document`   | DOCX upload, converts to PDF via LibreOffice (old page only)      |
 
 `/api/lab-reports/assess` takes a form (lab id, hand-in id, the report's file) and no prompt; see
 `server/README.md`.

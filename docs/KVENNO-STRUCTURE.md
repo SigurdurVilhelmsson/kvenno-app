@@ -121,9 +121,8 @@ The kvenno.app site uses a mixed access model:
 
 ```typescript
 // Environment variables required (.env)
-VITE_AZURE_CLIENT_ID=your-client-id
-VITE_AZURE_TENANT_ID=your-tenant-id
-VITE_TEACHER_EMAILS=teacher1@kvenno.is,teacher2@kvenno.is
+VITE_AZURE_CLIENT_ID = your - client - id;
+VITE_AZURE_TENANT_ID = your - tenant - id;
 ```
 
 **Deployment Considerations:**
@@ -137,10 +136,10 @@ VITE_TEACHER_EMAILS=teacher1@kvenno.is,teacher2@kvenno.is
 
 ⚠️ **Important Security Considerations:**
 
-1. **Client-side role checks are for UX only**
-   - Current implementation hides/shows features based on role
-   - For critical operations, validate roles server-side (future enhancement)
-   - Never trust client-side checks for authorization
+1. **Who is a teacher is decided on the server** (since 2026-12-24)
+   - The lab-reports page holds no list of teachers and makes no role check
+   - The server reads the signed-in user's ID token and `LAB_REPORTS_TEACHERS` in `server/.env`
+   - A student's answer holds no level, point or reference, so there is nothing for the page to hide
 
 2. **Credentials management**
    - All Azure AD credentials stored in `.env` files
@@ -159,14 +158,16 @@ VITE_TEACHER_EMAILS=teacher1@kvenno.is,teacher2@kvenno.is
 
 ### Adding New Teachers
 
-Teacher emails are managed via the `VITE_TEACHER_EMAILS` environment variable (comma-separated):
+Teachers are listed in `LAB_REPORTS_TEACHERS` in `server/.env` on the server, by sign-in name or
+account object id, separated by commas:
 
 ```bash
-# In .env file for lab-reports
-VITE_TEACHER_EMAILS=existing.teacher@kvenno.is,new.teacher@kvenno.is
+# In server/.env
+LAB_REPORTS_TEACHERS=existing.teacher@kvenno.is,new.teacher@kvenno.is
 ```
 
-After updating, rebuild and redeploy the lab-reports app. See `apps/lab-reports/src/utils/roles.ts` for implementation details.
+After updating, restart the backend. The page needs no rebuild. See
+`server/src/lab-reports/roles.ts` and `docs/azure-ad-setup.md`.
 
 ### Future Authentication Enhancements
 
@@ -877,12 +878,14 @@ dist/
 # Frontend (.env in repo root)
 VITE_AZURE_CLIENT_ID=your-client-id
 VITE_AZURE_TENANT_ID=your-tenant-id
-VITE_TEACHER_EMAILS=teacher1@kvenno.is,teacher2@kvenno.is
 
 # Backend (server/.env on server only)
 CLAUDE_API_KEY=sk-ant-api-key-here
 PORT=8000
 NODE_ENV=production
+AZURE_TENANT_ID=your-tenant-id
+AZURE_CLIENT_ID=your-client-id
+LAB_REPORTS_TEACHERS=teacher1@kvenno.is,teacher2@kvenno.is
 ```
 
 ## 10. Development Workflow
@@ -924,9 +927,9 @@ All user-facing text must be in Icelandic:
 
 Authentication is handled by Azure AD (Microsoft Entra ID) via MSAL.js. See Section 2 above for full details and `docs/azure-ad-setup.md` for implementation guide.
 
-**Protected apps**: Lab Reports (teacher grading interface)
+**Protected apps**: Lab Reports
 **Authentication method**: Azure AD redirect flow with @kvenno.is school accounts
-**Role system**: Teacher emails configured via `VITE_TEACHER_EMAILS` environment variable
+**Role system**: decided on the server, from `LAB_REPORTS_TEACHERS` in `server/.env`
 
 ## 13. Shared Hooks
 
