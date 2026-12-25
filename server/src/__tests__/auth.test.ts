@@ -72,7 +72,7 @@ describe('verifyIdToken', () => {
 });
 
 describe('the Claude endpoints', () => {
-  const endpoints = ['/api/analyze', '/api/analyze-2ar', '/api/process-document'];
+  const endpoints = ['/api/lab-reports/assess', '/api/process-document'];
   const savedTenant = process.env.AZURE_TENANT_ID;
   const savedNodeEnv = process.env.NODE_ENV;
 
@@ -100,9 +100,9 @@ describe('the Claude endpoints', () => {
   });
 
   it('lets a signed-in request through to the endpoint itself', async () => {
-    // An empty body passes the login check and is refused by the endpoint's own validation.
+    // A body that is no form passes the login check and is refused by the endpoint itself.
     const res = await request(app)
-      .post('/api/analyze-2ar')
+      .post('/api/lab-reports/assess')
       .set('Origin', 'https://kvenno.app')
       .set('Authorization', bearer())
       .send({});
@@ -112,7 +112,7 @@ describe('the Claude endpoints', () => {
   it('fails closed when the tenant is not configured (503)', async () => {
     delete process.env.AZURE_TENANT_ID;
     const res = await request(app)
-      .post('/api/analyze-2ar')
+      .post('/api/lab-reports/assess')
       .set('Origin', 'https://kvenno.app')
       .set('Authorization', bearer())
       .send({});
@@ -123,7 +123,7 @@ describe('the Claude endpoints', () => {
     process.env.AUTH_DISABLED = 'true';
     process.env.NODE_ENV = 'production';
     const res = await request(app)
-      .post('/api/analyze-2ar')
+      .post('/api/lab-reports/assess')
       .set('Origin', 'https://kvenno.app')
       .send({});
     expect(res.status).toBe(401);
@@ -133,7 +133,7 @@ describe('the Claude endpoints', () => {
     process.env.AUTH_DISABLED = 'true';
     process.env.NODE_ENV = 'development';
     const res = await request(app)
-      .post('/api/analyze-2ar')
+      .post('/api/lab-reports/assess')
       .set('Origin', 'https://kvenno.app')
       .send({});
     expect(res.status).toBe(400);

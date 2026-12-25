@@ -65,8 +65,9 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
       covers a backend left on an unpatched Node.
   - Install `server/nginx-site.conf` as above: its `/api/` location now answers a request
     carrying a `Content-Encoding` other than `identity` with 415.
-  - Check: `printf '{}' | gzip | curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://kvenno.app' -H 'Content-Type: application/json' -H 'Content-Encoding: gzip' --data-binary @- https://kvenno.app/api/analyze-2ar`
-    should print 415. It printed 400 before (the body was decoded and read).
+  - Check: `printf '{}' | gzip | curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://kvenno.app' -H 'Content-Type: application/json' -H 'Content-Encoding: gzip' --data-binary @- https://kvenno.app/api/lab-reports/assess`
+    should print 415. (The address was `/api/analyze-2ar` until 2026-12-24, when that endpoint
+    was removed; there it printed 400 before the hardening, the body being decoded and read.)
 - [ ] **Play a recording on the review pages on a phone and on a laptop**, the one part of the item
       above a request cannot show: a PDF link opens in the browser's viewer and a recording on
       `/islenskubraut/yfirferd/hljod` is heard.
@@ -1191,8 +1192,11 @@ Siggi asked for a rethink of the lab reports tool, whose TypeScript checklists "
 cumbersome", sent the students' guidelines and the marking workbook, and ruled "Yes, build the
 first three steps" of the proposed design. Step 1 is `content/lab-reports/`: the report standard
 (`skyrsla.yaml`) and one sheet per lab, from which the module the server will grade by is
-generated. Steps 2 (the endpoint) and 3 (the student page) follow; until step 3 the app still
-reads the old TypeScript files. The tool stays paused until D4's open boxes are ticked.
+generated. Step 2 is the endpoint that reads a report against them,
+`POST /api/lab-reports/assess` (`server/src/lab-reports/`), which replaced the two endpoints that
+took a prompt from the browser. Step 3 (the student page) follows; until then the paused app
+still holds the old TypeScript files and calls the two removed endpoints, so **it cannot be
+unpaused before step 3**. The tool stays paused until D4's open boxes are ticked.
 
 - [ ] **The Icelandic is Claude's draft.** Every rule of `skyrsla.yaml` rewords the guidelines as
       a statement a report meets or does not, and every line of the three lab sheets rewords the
@@ -1228,6 +1232,40 @@ reads the old TypeScript files. The tool stays paused until D4's open boxes are 
       class. One standard serves every lab until he says otherwise.
 - [ ] **The labs' ids changed** (`orka-2ar` to `orka`, `hlutleysing_syru` to `hlutleysing-syru`).
       Step 3 has to carry a session saved under an old id.
+
+From step 2, the endpoint:
+
+- [ ] **Nothing here has met a real report.** The tests stand in for the Anthropic API, and no
+      report of a student's is in the repository. After the first deploy with a key, hand in one
+      real draft as a teacher and read the answer beside the report: how many verdicts came back
+      `unmarked` because their passage was not found (the teacher's answer lists each, with what
+      the model claimed), how the sentences to the student read in Icelandic, whether any gives
+      an answer away, and how long it took. The model has 240 s, and the server logs the
+      seconds and the token counts of each read in a line that starts `[lab-reports] Reply`.
+- [ ] **Siggi: the model and data retention.** The call uses Claude Opus 5.6, which needs 30-day
+      data retention on the Anthropic account, and a student's report is personal data. If the
+      account is on zero data retention, or should be, set `LAB_REPORTS_MODEL=claude-opus-5-5`
+      in `server/.env`. The server-side fallback is on: a report the model's safety check
+      refuses is read by another model instead of failing.
+- [ ] **Siggi: who is a teacher.** `LAB_REPORTS_TEACHERS` in `server/.env` lists the teachers'
+      sign-in names (or the object ids of their accounts). With it empty everyone gets the
+      student's answer. A teacher can ask for the student's answer (`view=student`).
+- [ ] **The limits are guesses**, each one constant in `server/src/lab-reports/route.ts`: 6
+      reports a minute and 30 a day for a student, 30 and 600 for a teacher; four reports read
+      at once and forty waiting; 10 MB and 40 pages a hand-in; effort `medium`. A class of
+      thirty handing in at the same minute waits in line rather than being refused.
+- [ ] **The messages a student may read from the endpoint are Claude's draft** (twelve new, rows
+      X10 to X21 of the reading sheet; five are the old endpoints' own). For a file too large, of
+      the wrong kind, with no text layer (a scan) or too long; for the day's limit; and
+      `Ekki tókst að fara yfir þessa skýrslu. Láttu kennarann þinn vita.` where the model
+      refuses a report.
+- [ ] **What a student is told when the tool cannot say** (`unmarked`) is step 3's wording: the
+      endpoint sends the status and no sentence.
+- [ ] **A scan is refused**, since the passages are checked against the report's text. A student
+      who photographs a hand-written report has to type it. Not ruled.
+- [ ] **After the deploy, install `server/nginx-site.conf`** (as in A): its `/api/` location takes
+      12 MB in place of 10, so that a file that is too large gets the server's message and not
+      nginx's page. Nothing breaks without it.
 
 ### C28. Íslenskubraut card wording and word pairings (2026-11-25)
 
@@ -7045,10 +7083,13 @@ endurgert. Það verður tekið aftur í notkun á næstu önn.`, and `Í hléi`
         `AZURE_TENANT_ID=` and `AZURE_CLIENT_ID=`, the same values as `VITE_AZURE_TENANT_ID` and
         `VITE_AZURE_CLIENT_ID` in `apps/lab-reports/.env`. Without them the server fails closed:
         lab reports answer 503 for everyone (logged at startup as `[auth] AZURE_TENANT_ID …`).
-  - [ ] **After deploying it**, sign in on `/efnafraedi/2-ar/lab-reports/` and analyse one report
-        (and one `.docx`, which goes through `/api/process-document`). Then
-        `curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://kvenno.app' -H 'Content-Type: application/json' -d '{}' https://kvenno.app/api/analyze-2ar`
-        should print 401 (it printed 400 before).
+        Since 2026-12-24 also `LAB_REPORTS_TEACHERS=`, the teachers' sign-in names: without it
+        everyone is a student (C64).
+  - [ ] **After deploying it**, sign in on `/efnafraedi/2-ar/lab-reports/` and hand in one report
+        as a PDF and one as a `.docx`. Then
+        `curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://kvenno.app' -F lab=orka -F handIn=lokaskyrsla https://kvenno.app/api/lab-reports/assess`
+        should print 401. (Until 2026-12-24 this check named `/api/analyze-2ar`, which is
+        removed and now answers 404.)
   - [ ] **The two error messages a student may see** were drafted by Claude
         (`apps/lab-reports/src/utils/authToken.ts`): `Innskráning fannst ekki. Endurhlaðið síðuna
 og skráið ykkur inn.` and `Innskráningin er útrunnin. Skráið ykkur inn aftur.`; the

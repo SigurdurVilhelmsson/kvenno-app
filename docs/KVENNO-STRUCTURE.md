@@ -209,7 +209,7 @@ Both LabReports and AI Tutor need to call the Claude API, but **API keys must NO
 
 **Flow:**
 
-1. React app sends request to `/api/analyze` (your backend)
+1. React app sends request to the backend (`/api/lab-reports/assess` since 2026-12-24)
 2. Backend validates request (can check authentication)
 3. Backend calls Claude API with secure key
 4. Backend returns response to React app
@@ -232,9 +232,12 @@ Both LabReports and AI Tutor need to call the Claude API, but **API keys must NO
 >   hand-write one. It runs as `www-data` from `/opt/kvenno-server` via `node dist/index.js`, with
 >   sandboxing (`ProtectSystem=strict`, `PrivateTmp`, …). The unit printed further down this section
 >   is the dead one.
-> - Claude calls are raw `fetch` to `https://api.anthropic.com/v1/messages` (not the SDK) —
->   `server/src/index.ts:473,596` — and the model id is not the one in the sample below.
-> - JSON body limit is `15mb` (`server/src/index.ts:109`), not the `10mb` shown below.
+> - Since 2026-12-24 there is one Claude endpoint, `POST /api/lab-reports/assess`
+>   (`server/src/lab-reports/`). It takes a form with a lab id, a hand-in id and the report's
+>   file, builds the prompt on the server and calls Claude through `@anthropic-ai/sdk`. The
+>   `/api/analyze` and `/api/chat` samples below, and the `analyzeReport` helper under "Frontend
+>   Configuration", show endpoints that take a prompt from the browser; the server has none.
+> - The server takes no JSON body. An upload may be 10 MB in all.
 >
 > **Still accurate further down this section:** the `systemctl` / `journalctl` commands under
 > "Backend Management Commands" (the service name `kvenno-backend` is unchanged) and the
@@ -574,10 +577,9 @@ sudo journalctl -u kvenno-backend -n 100
 ssh siggi@kvenno.app \
   "curl -s -H 'Origin: https://kvenno.app' http://127.0.0.1:8000/health"
 
-# Test from your local machine during development
-curl -X POST http://localhost:8000/api/analyze \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "Hello, test message"}'
+# Test from your local machine during development (AUTH_DISABLED=true in server/.env)
+curl -N -X POST http://localhost:8000/api/lab-reports/assess \
+  -F lab=orka -F handIn=drog-fraedikafla -F report=@skyrsla.pdf
 ```
 
 ### Troubleshooting

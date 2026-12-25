@@ -5,7 +5,8 @@
  * who sent `Origin: https://kvenno.app`, a header any script can set, so the Claude key behind them
  * was an open proxy limited only by the rate limiter (`docs/REVIEW-QUEUE.md` D4). The lab-reports
  * front end already signs every user in with MSAL before it shows anything; it now sends that
- * sign-in's ID token, and this checks it.
+ * sign-in's ID token, and this checks it. (The first two were replaced in December 2026 by
+ * `/api/lab-reports/assess`, which is behind the same check.)
  *
  * The check is the standard one for an ID token from the Microsoft identity platform (v2.0):
  * - the signature, RS256 only, against the keys the tenant publishes at its JWKS address;

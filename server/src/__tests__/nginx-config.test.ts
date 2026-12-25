@@ -1,5 +1,5 @@
 /**
- * Two lines of `server/nginx-site.conf` that nothing else would notice going missing.
+ * Lines of `server/nginx-site.conf` that nothing else would notice going missing.
  *
  * - `server_tokens off`, so the Server header and error pages do not name nginx's version.
  * - The `/api/` location drops the backend's copies of the security headers nginx sets at
@@ -51,5 +51,17 @@ describe('server/nginx-site.conf', () => {
     for (const name of headers.filter((h) => h !== 'Permissions-Policy')) {
       expect(hidden, name).toContain(name);
     }
+  });
+
+  it('passes the lab-report stream on as it is written, and lets the backend refuse a large file', () => {
+    const api = block('location /api/');
+    // Buffered, the lines the backend writes while the model reads would arrive all at once.
+    expect(api).toMatch(/^\s*proxy_buffering off;/m);
+    // The backend writes a line at least every 15 s; nginx must wait longer than that for one.
+    const wait = Number(/proxy_read_timeout (\d+)s;/.exec(api)?.[1]);
+    expect(wait).toBeGreaterThan(15 * 2);
+    // Above the backend's 10 MB, so its own message is what a student reads.
+    const size = Number(/client_max_body_size (\d+)M;/.exec(api)?.[1]);
+    expect(size).toBeGreaterThan(10);
   });
 });

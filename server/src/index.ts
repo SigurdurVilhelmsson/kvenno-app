@@ -1,6 +1,6 @@
 /**
  * Express.js backend server for kvenno.app
- * Handles API endpoints for lab reports, PDF generation, and Íslenskubraut
+ * Handles the API endpoints for lab reports
  * Compatible with Ubuntu 24.04 + nginx
  */
 
@@ -14,10 +14,9 @@ import path from 'path';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { requireLogin } from './lib/auth.js';
+import { converterEnv, convertDocxToPdf, isLibreOfficeAvailable } from './lib/convert.js';
+import { labReportsRouter } from './lab-reports/route.js';
 import type {
-  AnalyzeRequestBody,
-  Analyze2arRequestBody,
-  AnthropicResponse,
   HealthResponse,
   ErrorResponse,
   PandocResult,
@@ -27,17 +26,6 @@ import type {
 const execFileAsync = promisify(execFile);
 const app: ReturnType<typeof express> = express();
 
-// LibreOffice and pandoc read files anyone can upload. They get only the
-// environment they need, not the server's: the Claude API key lives there, and
-// a converter exploited by a crafted document should not find it.
-const CONVERTER_ENV_KEYS = ['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL'];
-function converterEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
-  for (const key of CONVERTER_ENV_KEYS) {
-    if (process.env[key] !== undefined) env[key] = process.env[key];
-  }
-  return env;
-}
 const PORT = Number(process.env.PORT) || 8000;
 
 // The server listens on 127.0.0.1 only (see app.listen below), so every request
@@ -111,15 +99,7 @@ app.use(
   })
 );
 
-// Rate limiters
-const analyzeLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Of margar beiðnir - reyndu aftur eftir smástund' },
-});
-
+// Rate limiter for the document conversion. The lab-report endpoint has its own, per user.
 const documentLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 20,
@@ -133,8 +113,7 @@ const documentLimiter = rateLimit({
 // internet, and that decoder had an out-of-bounds write (CVE-2026-111497,
 // "Node2Shell", fixed in Node 22.23.4 / 24.22.1 / 26.12.1) that Express 5's body
 // parsers reach through `Content-Encoding: br`. So a compressed body is refused
-// before anything reads it, and the parsers below are told not to inflate one
-// either, in case this check is ever moved.
+// before anything reads it.
 app.use((req: Request, res: Response<ErrorResponse>, next: NextFunction) => {
   const encoding = req.headers['content-encoding'];
   if (encoding && encoding.trim().toLowerCase() !== 'identity') {
@@ -143,9 +122,9 @@ app.use((req: Request, res: Response<ErrorResponse>, next: NextFunction) => {
   next();
 });
 
-// 15MB limit covers multi-page PDFs with images while preventing abuse
-app.use(express.json({ limit: '15mb', inflate: false }));
-app.use(express.urlencoded({ extended: true, limit: '15mb', inflate: false }));
+// No JSON or URL-encoded body parser: since December 2026 every endpoint that takes a body takes
+// a form with a file, which the endpoint reads itself. Until then two endpoints took prompts as
+// JSON, and their parser read up to 15 MB from anyone before the sign-in was checked.
 
 // Health check endpoint
 app.get('/health', (_req: Request, res: Response<HealthResponse>) => {
@@ -161,95 +140,6 @@ async function isPandocAvailable(): Promise<boolean> {
     return true;
   } catch {
     return false;
-  }
-}
-
-/**
- * Check if LibreOffice is available
- */
-async function isLibreOfficeAvailable(): Promise<boolean> {
-  try {
-    await execFileAsync('libreoffice', ['--version'], { env: converterEnv() });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Convert .docx to PDF using LibreOffice (headless mode)
- */
-async function convertDocxToPdf(docxPath: string): Promise<string> {
-  const outputDir = path.dirname(docxPath);
-  const baseName = path.basename(docxPath, '.docx');
-
-  // LibreOffice may handle filenames with multiple dots differently
-  // Expected output, but LibreOffice might create a different filename
-  const expectedPdfPath = path.join(outputDir, `${baseName}.pdf`);
-
-  console.log('[LibreOffice] Converting DOCX to PDF:', {
-    input: docxPath,
-    expectedOutput: expectedPdfPath,
-    baseName,
-  });
-
-  try {
-    const { stderr } = await execFileAsync(
-      'libreoffice',
-      ['--headless', '--convert-to', 'pdf', '--outdir', outputDir, docxPath],
-      { timeout: 30000, env: converterEnv() }
-    );
-
-    if (stderr && !stderr.includes('Warning')) {
-      console.error('LibreOffice stderr:', stderr);
-    }
-
-    // Check if expected PDF exists
-    try {
-      await readFile(expectedPdfPath);
-      console.log('[LibreOffice] Conversion complete (expected path):', expectedPdfPath);
-      return expectedPdfPath;
-    } catch {
-      // Expected path doesn't exist - LibreOffice might have created a different filename
-      // This can happen with filenames containing dots (e.g., "file.25.docx" -> "file.pdf")
-      console.warn('[LibreOffice] Expected PDF not found, searching for created file...');
-
-      // Try to find the PDF by looking for recently created PDF files
-      // LibreOffice might strip dots from filename: "file.25.docx" -> "file.pdf"
-      const { readdirSync } = await import('fs');
-      const files = readdirSync(outputDir);
-
-      // Look for PDF files that match the base name pattern
-      // Try multiple patterns to handle LibreOffice's filename handling
-      const baseNameFirstPart = baseName.split('.')[0];
-      const possibleNames = [
-        `${baseName}.pdf`, // Full name with dots
-        `${baseNameFirstPart}.pdf`, // First part only (dots stripped)
-      ];
-
-      console.log('[LibreOffice] Searching for PDF in:', outputDir);
-      console.log('[LibreOffice] Possible names:', possibleNames);
-      console.log(
-        '[LibreOffice] Found files:',
-        files.filter((f: string) => f.endsWith('.pdf'))
-      );
-
-      for (const possibleName of possibleNames) {
-        if (files.includes(possibleName)) {
-          const actualPdfPath = path.join(outputDir, possibleName);
-          console.log('[LibreOffice] Found PDF:', actualPdfPath);
-          return actualPdfPath;
-        }
-      }
-
-      throw new Error(
-        `PDF not found after conversion. Expected one of: ${possibleNames.join(', ')}`
-      );
-    }
-  } catch (error: unknown) {
-    console.error('LibreOffice conversion error:', error);
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    throw new Error(`Failed to convert DOCX to PDF: ${message}`, { cause: error });
   }
 }
 
@@ -448,264 +338,10 @@ app.post(
   }
 );
 
-/**
- * API endpoint: Analyze with Claude
- */
-app.post(
-  '/api/analyze',
-  analyzeLimiter,
-  requireLogin,
-  async (
-    req: Request<unknown, unknown, AnalyzeRequestBody>,
-    res: Response<AnthropicResponse | ErrorResponse>
-  ) => {
-    try {
-      const { content, systemPrompt, mode } = req.body;
-
-      // Validate request
-      if (!content || !systemPrompt || !mode) {
-        return res.status(400).json({ error: 'Missing required fields' });
-      }
-
-      if (mode !== 'teacher' && mode !== 'student') {
-        return res.status(400).json({ error: 'Invalid mode' });
-      }
-
-      if (typeof systemPrompt !== 'string' || systemPrompt.length > 30000) {
-        return res.status(400).json({ error: 'Invalid systemPrompt' });
-      }
-
-      // Runtime validation: content must be a string or an array of objects with `type`
-      if (typeof content !== 'string') {
-        if (
-          !Array.isArray(content) ||
-          !content.every(
-            (block: unknown) =>
-              typeof block === 'object' &&
-              block !== null &&
-              'type' in block &&
-              typeof (block as Record<string, unknown>).type === 'string'
-          )
-        ) {
-          return res.status(400).json({
-            error: 'Invalid content: must be a string or an array of objects with a "type" field',
-          });
-        }
-      }
-
-      // Validate content field length (max ~5MB as JSON string)
-      const contentStr = typeof content === 'string' ? content : JSON.stringify(content);
-      if (contentStr.length > 5 * 1024 * 1024) {
-        return res.status(400).json({ error: 'Content too large' });
-      }
-
-      // Get API key
-      const apiKey = process.env.CLAUDE_API_KEY || process.env.ANTHROPIC_API_KEY;
-      if (!apiKey) {
-        console.error('API credentials not configured');
-        return res.status(500).json({ error: 'Internal server error' });
-      }
-
-      // Call Anthropic API with timeout (85s, leaving 5s buffer for 90s limit)
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 85000);
-
-      try {
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: 'claude-opus-4-6',
-            // Increased from 2000 -> 8192 to prevent response truncation (Nov 2025)
-            // Complex reports (8+ pages) with detailed feedback require more output tokens
-            // Applies to both teacher and student modes
-            max_tokens: 8192,
-            // System prompt sent as content block with cache_control for prompt caching.
-            // The system prompt (~4-5K tokens) is identical across reports in a batch,
-            // so caching reduces input cost from $5/MTok to $0.50/MTok on cache hits.
-            system: [
-              {
-                type: 'text',
-                text: systemPrompt,
-                cache_control: { type: 'ephemeral' },
-              },
-            ],
-            messages: [
-              {
-                role: 'user',
-                content: content,
-              },
-            ],
-          }),
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeoutId);
-
-        if (!response.ok) {
-          let errorData: unknown;
-          try {
-            errorData = await response.json();
-          } catch {
-            errorData = null;
-          }
-          console.error('Anthropic API error:', errorData);
-          // Map upstream status to generic codes — never forward Anthropic's status/message to clients
-          const clientStatus = response.status === 429 ? 503 : 502;
-          return res.status(clientStatus).json({
-            error: 'Villa við greiningu — reyndu aftur síðar',
-          });
-        }
-
-        const data = (await response.json()) as AnthropicResponse;
-
-        // Enhanced debug logging for troubleshooting response issues
-        // Helps identify: truncation, timeout problems, token usage patterns
-        // To view logs: sudo journalctl -u kvenno-backend -n 100
-        // To filter: sudo journalctl -u kvenno-backend | grep "\[Analysis\]"
-        const textContent = data.content?.find((c) => c.type === 'text')?.text || '';
-        console.log('[Analysis] Response received:', {
-          stopReason: data.stop_reason, // Why generation stopped ("end_turn" = complete, "max_tokens" = hit limit)
-          textLength: textContent.length, // Total response length in characters
-          textPreview: textContent.substring(0, 200), // First 200 chars for quick inspection
-          textEnd: textContent.substring(textContent.length - 200), // Last 200 chars (useful for truncation detection)
-          usage: data.usage, // Token usage stats (input_tokens, output_tokens)
-          cacheCreated: data.usage?.cache_creation_input_tokens || 0, // Tokens written to cache (first request)
-          cacheHit: data.usage?.cache_read_input_tokens || 0, // Tokens read from cache (subsequent requests)
-        });
-
-        return res.json(data);
-      } catch (fetchError: unknown) {
-        clearTimeout(timeoutId);
-
-        if (fetchError instanceof Error && fetchError.name === 'AbortError') {
-          console.error('Request timeout');
-          return res.status(504).json({
-            error: 'Greining tók of langan tíma',
-          });
-        }
-        throw fetchError;
-      }
-    } catch (error: unknown) {
-      console.error('Server error:', error);
-      return res.status(500).json({ error: 'Internal server error' });
-    }
-  }
-);
-
-/**
- * API endpoint: 2nd year simplified checklist analysis
- * Receives system prompt and user prompt (with optional draft comparison),
- * sends to Claude, and returns checklist results.
- */
-app.post(
-  '/api/analyze-2ar',
-  analyzeLimiter,
-  requireLogin,
-  async (
-    req: Request<unknown, unknown, Analyze2arRequestBody>,
-    res: Response<AnthropicResponse | ErrorResponse>
-  ) => {
-    try {
-      const { systemPrompt, userPrompt } = req.body;
-
-      if (!systemPrompt || !userPrompt) {
-        return res.status(400).json({ error: 'Missing required fields: systemPrompt, userPrompt' });
-      }
-
-      if (typeof systemPrompt !== 'string' || systemPrompt.length > 30000) {
-        return res.status(400).json({ error: 'Invalid systemPrompt' });
-      }
-
-      if (typeof userPrompt !== 'string' || userPrompt.length > 100000) {
-        return res.status(400).json({ error: 'Invalid userPrompt' });
-      }
-
-      const apiKey = process.env.CLAUDE_API_KEY || process.env.ANTHROPIC_API_KEY;
-      if (!apiKey) {
-        console.error('API credentials not configured');
-        return res.status(500).json({ error: 'Internal server error' });
-      }
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 85000);
-
-      try {
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: 'claude-opus-4-6',
-            max_tokens: 8192,
-            system: [
-              {
-                type: 'text',
-                text: systemPrompt,
-                cache_control: { type: 'ephemeral' },
-              },
-            ],
-            messages: [
-              {
-                role: 'user',
-                content: userPrompt,
-              },
-            ],
-          }),
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeoutId);
-
-        if (!response.ok) {
-          let errorData: unknown;
-          try {
-            errorData = await response.json();
-          } catch {
-            errorData = null;
-          }
-          console.error('Anthropic API error (2ar):', errorData);
-          // Map upstream status to generic codes — never forward Anthropic's status/message to clients
-          const clientStatus = response.status === 429 ? 503 : 502;
-          return res.status(clientStatus).json({
-            error: 'Villa við greiningu — reyndu aftur síðar',
-          });
-        }
-
-        const data = (await response.json()) as AnthropicResponse;
-
-        const textContent = data.content?.find((c) => c.type === 'text')?.text || '';
-        console.log('[Analysis-2ar] Response received:', {
-          stopReason: data.stop_reason,
-          textLength: textContent.length,
-          usage: data.usage,
-        });
-
-        return res.json(data);
-      } catch (fetchError: unknown) {
-        clearTimeout(timeoutId);
-
-        if (fetchError instanceof Error && fetchError.name === 'AbortError') {
-          console.error('Request timeout (2ar)');
-          return res.status(504).json({
-            error: 'Greining tók of langan tíma',
-          });
-        }
-        throw fetchError;
-      }
-    } catch (error: unknown) {
-      console.error('Server error (2ar):', error);
-      return res.status(500).json({ error: 'Internal server error' });
-    }
-  }
-);
+// One hand-in of one lab, read against that lab's criteria (see lab-reports/route.ts). It
+// replaced /api/analyze and /api/analyze-2ar in December 2026. Those took the whole prompt from
+// the browser, so any signed-in user could put the server's Claude key to any use.
+app.use('/api/lab-reports', labReportsRouter());
 
 // Error handler
 app.use((err: Error, _req: Request, res: Response<ErrorResponse>, _next: NextFunction) => {

@@ -45,7 +45,7 @@ vi.mock('child_process', async (importOriginal) => {
 });
 
 process.env.CLAUDE_API_KEY = 'sk-ant-test-must-not-reach-converters';
-// The Claude endpoints take a signed-in teacher's ID token (src/lib/auth.ts).
+// The Claude endpoints take a signed-in user's ID token (src/lib/auth.ts).
 useTestKeys();
 const { app } = await import('../index.js');
 
@@ -54,57 +54,74 @@ const { app } = await import('../index.js');
 const asIs = (body: unknown) => body as string;
 
 describe('compressed request bodies', () => {
-  // Decoded and parsed, this body fails validation with a 400 that names the
-  // field, which is how the test tells "refused" from "decoded".
-  const json = Buffer.from(JSON.stringify({ systemPrompt: 5, userPrompt: 'x' }));
+  // Decoded and read, this form is refused with a 400 that names what is wrong with it, which is
+  // how the test tells "refused" from "decoded".
+  const boundary = 'x-kvenno-test';
+  const form = Buffer.from(
+    [
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="lab"',
+      '',
+      'gullgerd',
+      `--${boundary}--`,
+      '',
+    ].join('\r\n')
+  );
+  const formType = `multipart/form-data; boundary=${boundary}`;
   const cases: Array<[string, Buffer]> = [
-    ['br', brotliCompressSync(json)],
-    ['BR', brotliCompressSync(json)],
-    ['gzip', gzipSync(json)],
-    ['deflate', deflateSync(json)],
+    ['br', brotliCompressSync(form)],
+    ['BR', brotliCompressSync(form)],
+    ['gzip', gzipSync(form)],
+    ['deflate', deflateSync(form)],
   ];
 
   for (const [encoding, body] of cases) {
     it(`refuses Content-Encoding: ${encoding} with 415, without decoding it`, async () => {
       const res = await request(app)
-        .post('/api/analyze-2ar')
+        .post('/api/lab-reports/assess')
         .set('Authorization', bearer())
         .set('Origin', 'https://kvenno.app')
-        .set('Content-Type', 'application/json')
+        .set('Content-Type', formType)
         .set('Content-Encoding', encoding)
         .serialize(asIs)
         .send(body);
 
       expect(res.status).toBe(415);
-      expect(res.body.error).not.toMatch(/systemPrompt/);
+      expect(res.body.error).not.toMatch(/tilraun/);
     });
   }
 
-  it('refuses a compressed urlencoded body too', async () => {
-    const res = await request(app)
-      .post('/api/analyze-2ar')
-      .set('Authorization', bearer())
-      .set('Origin', 'https://kvenno.app')
-      .set('Content-Type', 'application/x-www-form-urlencoded')
-      .set('Content-Encoding', 'br')
-      .serialize(asIs)
-      .send(brotliCompressSync(Buffer.from('systemPrompt=a')));
+  it('refuses a compressed JSON or urlencoded body too, on any path', async () => {
+    for (const [path, type] of [
+      ['/api/lab-reports/assess', 'application/json'],
+      ['/api/process-document', 'application/x-www-form-urlencoded'],
+      ['/health', 'application/json'],
+    ]) {
+      const res = await request(app)
+        .post(path)
+        .set('Authorization', bearer())
+        .set('Origin', 'https://kvenno.app')
+        .set('Content-Type', type)
+        .set('Content-Encoding', 'br')
+        .serialize(asIs)
+        .send(brotliCompressSync(Buffer.from('systemPrompt=a')));
 
-    expect(res.status).toBe(415);
+      expect(res.status, path).toBe(415);
+    }
   });
 
   it('still reads an uncompressed body, with or without Content-Encoding: identity', async () => {
     for (const encoding of [undefined, 'identity']) {
       const req = request(app)
-        .post('/api/analyze-2ar')
+        .post('/api/lab-reports/assess')
         .set('Authorization', bearer())
         .set('Origin', 'https://kvenno.app')
-        .set('Content-Type', 'application/json');
+        .set('Content-Type', formType);
       if (encoding) req.set('Content-Encoding', encoding);
-      const res = await req.serialize(asIs).send(json);
+      const res = await req.serialize(asIs).send(form);
 
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe('Invalid systemPrompt');
+      expect(res.body.error).toBe('Óþekkt tilraun');
     }
   });
 });
@@ -141,5 +158,34 @@ describe('document converters', () => {
       (c) => c.file === 'pandoc' && c.args.includes('--from=docx')
     );
     expect(pandocConvert?.options.timeout).toBeGreaterThan(0);
+  });
+
+  it('run the same way for a Word report handed in to the lab reports endpoint', async () => {
+    const res = await request(app)
+      .post('/api/lab-reports/assess')
+      .set('Authorization', bearer())
+      .set('Origin', 'https://kvenno.app')
+      .field('lab', 'orka')
+      .field('handIn', 'drog-fraedikafla')
+      .attach('report', Buffer.from('not really a docx'), { filename: 'Jóna Jónsdóttir.docx' });
+
+    // The stand-in converter writes a file that is no report, so the endpoint refuses it. What
+    // matters here is how the converters were run on the way.
+    expect(res.status).toBe(422);
+
+    const converters = calls.filter((c) => c.file === 'libreoffice' || c.file === 'pandoc');
+    expect(converters.map((c) => c.file).sort()).toEqual(['libreoffice', 'pandoc']);
+    for (const call of converters) {
+      expect(call.options.env).toBeDefined();
+      expect(call.options.env).not.toHaveProperty('CLAUDE_API_KEY');
+      expect(call.options.env).not.toHaveProperty('ANTHROPIC_API_KEY');
+      expect(call.options.env?.PATH).toBe(process.env.PATH);
+      expect(call.options.timeout).toBeGreaterThan(0);
+      // The file is passed under a random name, never the one it was uploaded with.
+      expect(call.args.join(' ')).not.toContain('Jóna');
+    }
+    // Each conversion has a LibreOffice profile of its own, so two at once do not collide.
+    const convert = converters.find((c) => c.file === 'libreoffice')!;
+    expect(convert.args[0]).toMatch(/^-env:UserInstallation=file:\/\//);
   });
 });
