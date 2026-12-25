@@ -6544,6 +6544,153 @@ counted items and one prediction. Claude drafted every word.
 - **Tests:** `vetnisbekkur.test.ts`, `vetnisbekkur-screen.test.tsx` and the lab's block in
   `e2e/mobile-game-screens.ts` (twenty screens, nine of them loops).
 
+### C60. Magnesíumtilraunin: the class lab Tilraun 1 as a lab screen in Gaslögmál (2026-12-24)
+
+The first card marked `Tilraun` on the game's menu, after Gasblöndur og efnahvörf and before
+Blöðrutilraunin: the class lab _Tilraun 1, Upprifjun með athugunum_ (EFNA3JL05), the review the
+course opens with. The group burns about 2 cm of magnesíumborði, puts the ash in water, then puts
+a measured piece of the ribbon in 5,0 mL of 2,0 M saltsýra, collects the gas and tests it with a
+match. Eleven graded items and one prediction. Claude drafted every word.
+
+**Rulings**
+
+- [x] **The review set is a card in Gaslögmál, marked `Tilraun`, and not on the hub.** **Ruled
+      2026-12-24 (Siggi, decision card "Accept both"):** "The review set for Tilraun 1 becomes a
+      card in Gaslögmál." As built.
+- [x] **The games' words, with the worksheet's named once each:** `magnesíum` (the sheet says
+      `magníum`; the book writes `magnesíum` 168 times and the other never), `vermibreyting`
+      (`hvarfavarmi`) and `megn saltsýra` (`óþynnt`). **Ruled 2026-12-23 (Siggi, decision card):
+      the games' word, the worksheet's once.** As built. `Torleyst` is the sheet's own word.
+- [ ] **The piece the group cuts is invented: 2,1 cm**, so 0,0336 g and 0,00138 mól, and
+      [Mg²⁺] comes to 0,28 M. The most the acid can take is 0,122 g, a piece of 7,6 cm. Say if
+      the class's pieces are another length.
+- [ ] **The solution is taken to be 5,0 mL still** after the piece has dissolved, and the worked
+      answer says `rúmmál lausnarinnar er enn um 5,0 mL`.
+- [ ] **Left out of the count:** the worksheet's questions that are answered in free words. What
+      is seen in the acid, why the charge is 2+, what M stands for and whether magnesíum is a
+      vetnislosandi málmur stand in the worked answers; how the acid is neutralised, which ions
+      mark acidic and basic solutions and whether magnesíum is hvarfgjarn are left to the lesson,
+      and the result screen says so. Say if any should be an item.
+- [ ] **The ash in water is the prediction**, not a counted item: the worksheet asks whether the
+      product is auðleyst or torleyst and to describe its leysni in words. The explanation adds
+      that the little that dissolves forms `Mg(OH)₂`, so the water turns slightly basic, which
+      the worksheet does not ask.
+- [ ] **The coefficients are typed into four fields**, with `1` written where the coefficient is
+      one. A field that is no whole number of 1 or more is asked for again and uses no try. A
+      balanced equation that is not in lowest whole numbers (`2, 4, 2, 2`) is wrong and uses a
+      try, with a line that says the atoms add up and the coefficients can be divided.
+- [ ] **Tolerances:** the grams, the length, the mól and the mólstyrkur may be 2 % off and the
+      dilution 1 %, so `84` mL is right beside `83`. An answer worked out without rounding on the
+      way is right.
+- [ ] **An entry rounded too far to mark is asked for again and uses no try** (`0,1` g, `8` cm,
+      `0,001` mól, `0,3` M), as in Blöðrutilraunin (C58). This half of the rule on tries is
+      still open in C40.
+- [ ] **The flame is `gaslogi`, the worksheet's word, and the tool in the drawing's label is
+      `Bunsen brennari`**, the glossary's. Say if the class calls the burner something else.
+- [ ] **The piece is `bútur`, the worksheet's word**, where the Year 1 lab Vetnistilraunin (C59)
+      says `magnesíumstrimill`, its own worksheet's word. The roll is `magnesíumborði` in both.
+- [ ] **`Sýru-basa hvarf` in two words**, as the worksheet and the book write it (22 to 5), in
+      the last item's option and its line.
+- [ ] **The worked answer on the dilution adds a safety line** the worksheet does not have:
+      `Sýran er sett út í vatn, aldrei vatn út í megna sýru`.
+- [ ] **The two wrong ways to test the gas** are a glowing splint that flares up (súrefni) and a
+      flame that goes out without a sound (koldíoxíð). Say if the class is taught other tests.
+- [ ] **A long name gets its own line in the bar on a narrow phone.** `Magnesíumtilraunin` does
+      not fit between `Til baka` and the position at 360 px and broke in the middle, so the
+      shared `SectionBar` now puts a name with a word of 17 letters or more under the other two.
+      The bar of Samþynningareiginleikar in Millisameindakraftar changes the same way; no other
+      section's name in the games has such a word today.
+- [ ] **Blöðrutilraunin now runs on the same screen** (`LabRun`), with its words, numbers and
+      order unchanged; its tests and phone checks pass as they were written.
+- **As on the other lab screens:** the prediction is not counted and the result says so, the
+  menu shows the best run, the screen is never marked done, and the open question of the mark
+  `Tilraun` beside a name that ends in -tilraunin is C29's.
+
+**Wording to read**
+
+- [ ] **The card's subtitle** `Verkleg æfing: Upprifjun með athugunum` and its description, which
+      begins `Æfðu þig fyrir tilraunina: magnesíum brennt í gasloga og leyst í saltsýru.` The
+      name follows Siggi's ruling on the lab screens' names (2026-12-24).
+- [ ] **The nine acts:** `Klippa um 2 cm af borðanum`, `Halda bútnum í logann`,
+      `Láta öskuna á úrgler`, `Mæla 5,0 mL af saltsýru í mæliglasi`,
+      `Hella sýrunni í tilraunaglas`, `Mæla bútinn með reglustiku`, `Setja bútinn í sýruna`,
+      `Halda öðru tilraunaglasi á hvolfi yfir` and `Bera logandi eldspýtu að opi glassins`; the
+      four task lines, such as
+      `Brenndu um 2 cm af magnesíumborða (á verkseðlinum: magníumborði) í gasloga. Haltu á bútnum með töng.`;
+      and the lines the screen says after each act, such as
+      `Búturinn brennur með mjög skæru, hvítu ljósi. Horfðu ekki beint í logann.` and
+      `Það heyrist hvellur og móða sest innan á glasið.`
+- [ ] **The lines of the Mæliblað:** `Magnesíum í loga`, `Askan í vatni`,
+      `Saltsýra í glasinu (mL)`, `Lengsti bútur sem leysist (cm)`, `Búturinn okkar (cm)`,
+      `Magnesíum í saltsýru`, `[Mg²⁺] í lausninni (M)`, `Logandi eldspýta við gasið` and
+      `Megn sýra í 500 mL (mL)`, and what four of them hold: `Skært hvítt ljós, hvít aska`,
+      `Að mestu óuppleyst`, `Freyðir, búturinn hverfur` and `Hvellur og móða`.
+- [ ] **The eleven task lines**, such as `Hvaða efnajafna lýsir því sem gerðist í loganum?`,
+      `ΔH er vermibreyting hvarfsins (á verkseðlinum: hvarfavarmi). Hvert er formerki hennar í brunanum?`,
+      the one that begins `Nú fer magnesíum í saltsýru. Stilltu efnajöfnuna`,
+      `Hvernig má sannreyna að gasið í glasinu sé vetni?`,
+      `Móðan í glasinu er efnið sem myndast þegar vetni brennur. Hvaða efnajafna lýsir brunanum?`
+      and `Hvers konar hvarf er hvarf magnesíums og saltsýru?`
+- [ ] **The options** of the seven choices, such as
+      `ΔH > 0, því það þurfti loga til að kveikja í magnesíuminu`,
+      `Magnesíum oxast en ekkert afoxast`, `Logandi eldspýta við opið gefur hvell`,
+      `H⁺ og Cl⁻ jónir, því HCl jónast að fullu í vatni` and
+      `Oxunar-afoxunarhvarf, því rafeindir flytjast frá Mg til H⁺`, and the line each wrong one
+      gets, such as
+      `Loginn kom hvarfinu af stað. Hvað gerðist eftir að kviknaði í bútnum: tók hann til sín orku eða gaf hann hana frá sér?`,
+      `Sýra klofnar ekki í frumefnin sín í vatni. Hvað einkennir allar súrar lausnir?` and
+      `Í útfellingarhvarfi myndast torleyst fast efni úr jónum í lausn. Varð lausnin gruggug?`
+- [ ] **The prediction:** its set-up
+      (`Hvíta askan, magnesíumoxíð, liggur á úrglerinu. Nú eru settir nokkrir dropar af vatni á hana.`),
+      its question `Hvað verður um öskuna í vatninu?`, its three options, what is seen
+      (`Askan liggur áfram í dropunum sem hvítt grugg.`) and its explanation.
+- [ ] **The lines on the coefficients:**
+      `Stuðlar eru heilar tölur, 1 eða hærri. Skrifaðu heila tölu í hvern reit.`,
+      `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum. Þú getur deilt þeim öllum með sömu tölu.`
+      and `Atómin standast ekki á.` with the count that follows it, such as
+      `Vetni: 1 vinstra megin en 2 hægra megin.`
+- [ ] **The hints for a typed slip**, about twenty, such as
+      `Þú reiknaðir eins og hvert Mg-atóm þyrfti eitt HCl. Skoðaðu stuðlana í efnajöfnunni.`,
+      `Rúmmálið var notað í mL. Mólstyrkur er mól í hverjum lítra.`,
+      `Þú deildir í öfuga átt. Skoðaðu einingarnar: hvaða aðgerð á g og g/cm gefur cm?`,
+      `Þetta eru mólin sem sýran gæti mest leyst upp. Búturinn ykkar er styttri en það.`,
+      `Hvert Mg-atóm verður að einni Mg²⁺ jón, svo mólin eru jafn mörg.` and
+      `Þetta er vatnið sem bætist við. Hér er spurt um megnu sýruna.`, and the five lines for an
+      answer that fits none of them, such as `Deildu massanum með massa hvers cm af borðanum.`
+- [ ] **Asking again:** the lines are Blöðrutilraunin's (C58), with what follows
+      `Þetta er of gróft námundað til að meta það.` for each field here, such as
+      `Skráðu lengdina með einum aukastaf.` and `Skráðu rúmmálið í heilum mL.`
+- [ ] **The eleven worked answers**, above all the one on the burning, which ends
+      `Hvíta askan er magnesíumoxíð.`, the one on ΔH, the one on the particles in the acid, which
+      also says what M stands for, and the last, which ends
+      `Magnesíum stendur á undan vetni í virkniröð málma, svo það er vetnislosandi málmur.`
+- [ ] **The captions beside the items:** `Atóm í hverri formúlu`, `Gögn`, `Saltsýran`,
+      `Þynning, M₁V₁ = M₂V₂` and `Efnisagnirnar`, with rows such as `Magnesíumborðinn`,
+      `Megn sýra, M₁`, `Fyrir hvarfið` and `Eftir hvarfið`.
+- [ ] **The drawings' labels**, read out by a screen reader, such as
+      `Rúlla af magnesíumborða, töng og Bunsen brennari.`, `Hvít aska á úrgleri.` and
+      `Logandi eldspýta við opið á glasinu sem gasið safnaðist í. Móða er innan á glerinu.`
+- [ ] **The result:** the line that begins `Búturinn, 2,1 cm, leystist allur upp í 5,0 mL`,
+      `Spáin telst ekki með.` and
+      `Í tímanum ræðið þið líka hvernig saltsýra er hlutleyst og hvaða jónir einkenna súrar og basískar lausnir.`
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task, the
+      fields or options, `Athuga`, the verdict and the way on should be on screen without a
+      scroll, and each act should leave the drawing and the next act on screen.
+- [ ] **With a screen reader:** each drawing is read by its label at each stage, each act's line
+      is announced, the four coefficient fields are read by the substance each belongs to, and
+      focus goes to the verdict after `Athuga`.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664, 375 by 548
+  and 1366 by 657 every step shows its prompt, its control and its way on without a scroll; the
+  tightest is 8 px inside the screen.
+- **Known limit, a phone on its side.** At 740 by 340 the items do not show their prompt and
+  `Athuga` together on arrival, so no check lists that size.
+- **Tests:** `magnesiumbekkur.test.ts`, `magnesiumbekkur-screen.test.tsx` and the lab's block in
+  `e2e/mobile-game-screens.ts` (twenty-two screens, twelve of them loops).
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

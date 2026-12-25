@@ -16,11 +16,13 @@
  * was in the bottle before the reaction and is there after it, so at the same pressure and
  * temperature the balloon grows by the volume of the gas that was added.
  */
-import { ATOMIC_MASSES, type ElementSymbol } from '@shared/data/elements';
-import { molarMassOf, parseFormula } from '@shared/utils';
+import { molarMassOf } from '@shared/utils';
 
 import { R } from '../types';
 import { KPA_PER_ATM, kelvin } from './blondur';
+import { rounded } from './labNumbers';
+
+export { atomDecimals, atomsOf, rounded, type AtomCount } from './labNumbers';
 
 /** Matarsódi and the acid of borðedik. The formulas are kept here, and every mass follows. */
 export const SODA = 'NaHCO₃';
@@ -59,12 +61,6 @@ export const STEP = {
 /** hPa per atm, from the book's 101,325 kPa. */
 export const HPA_PER_ATM = KPA_PER_ATM * 10;
 
-/** Half-way values round up, as on paper; a float holds them a hair under. */
-const NUDGE = 1 + 1e-12;
-/** A value rounded to a number of decimals, half up. */
-export const rounded = (value: number, decimals: number): number =>
-  Number((value * NUDGE).toFixed(decimals));
-
 /** The decimals each quantity is recorded with on the Mæliblað. */
 export const DECIMALS = {
   molarMass: 2,
@@ -78,24 +74,6 @@ export const DECIMALS = {
 } as const;
 
 // ------------------------------------------------------------- the molar mass
-
-/** An atomic mass as the class's table prints it: two decimals, three under 10 g/mól. */
-export const atomDecimals = (mass: number): number => (mass < 10 ? 3 : 2);
-
-export interface AtomCount {
-  symbol: ElementSymbol;
-  count: number;
-  /** The atomic mass as the table prints it. */
-  mass: number;
-}
-
-/** The atoms of a formula, each with its count and its mass from the table. */
-export function atomsOf(formula: string): AtomCount[] {
-  return parseFormula(formula).map(({ symbol, count }) => {
-    const mass = ATOMIC_MASSES[symbol];
-    return { symbol, count, mass: rounded(mass, atomDecimals(mass)) };
-  });
-}
 
 /** Matarsódi's molar mass, in g/mól, as recorded. */
 export const sodaMolarMass = (): number => rounded(molarMassOf(SODA), DECIMALS.molarMass);

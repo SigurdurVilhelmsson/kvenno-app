@@ -13,7 +13,7 @@
  * Left out, and listed for Siggi in the review queue: the worksheet's pH readings before and
  * after the reaction, and its questions on the conjugate pair.
  */
-import { formatDecimal, molarMassOf, parseStudentNumber } from '@shared/utils';
+import { formatDecimal, molarMassOf } from '@shared/utils';
 
 import {
   ACID,
@@ -43,7 +43,6 @@ import {
   radiusCmRaw,
   relativeStep,
   roomKelvin,
-  rounded,
   sodaGrams,
   sodaGramsRaw,
   sodaMolarMass,
@@ -54,22 +53,40 @@ import {
   yieldPercentRaw,
 } from '../engine/blodrubekkur';
 import { R } from '../types';
+import {
+  COARSE,
+  fixed,
+  judgeAll,
+  judgeTarget,
+  share,
+  type FactSheet,
+  type Lab,
+  type Prediction,
+  type RunItem,
+  type Target,
+  type Typed,
+  type Verdict,
+} from './labRun';
+
+export {
+  COMMA,
+  UNREADABLE,
+  choiceReason,
+  type FactSheet,
+  type Field,
+  type Lab,
+  type Option,
+  type Prediction,
+  type Printed,
+  type Slip,
+  type Typed,
+  type Verdict,
+} from './labRun';
 
 export const BLODRUBEKKUR_TITLE = 'Blöðrutilraunin';
 
 // ------------------------------------------------------------------ printing
 
-/** A number as the bench prints it: the value, its decimals and the text. */
-export interface Printed {
-  value: number;
-  decimals: number;
-  text: string;
-}
-const fixed = (value: number, decimals: number): Printed => ({
-  value,
-  decimals,
-  text: formatDecimal(value, decimals),
-});
 const d = formatDecimal;
 
 /** Everything the bench prints, each worked out once. */
@@ -103,55 +120,7 @@ export type LabId = 'undirbua' | 'maela';
 /** The lines of the Mæliblað. */
 export type LineId = 'm' | 'mest' | 'P' | 't' | 'C' | 'Vb' | 'n' | 'pct';
 
-export interface Lab {
-  /** The button's words, one per act, in order. */
-  actions: string[];
-  /** What the group is doing, shown where the question will stand. */
-  task: string;
-  /** What the bench reports after so many acts; nothing before the first. */
-  status: (string | null)[];
-}
-
-export interface Field {
-  key: string;
-  label: string;
-  unit: string;
-}
-
-export interface Option {
-  id: string;
-  text: string;
-  correct: boolean;
-  /** What to look at after a first wrong try with this option. */
-  look?: string;
-}
-
-export interface BenchItem {
-  id: ItemId;
-  prompt: string;
-  fields?: Field[];
-  options?: Option[];
-  /** What to look at after a first wrong choice, where the option has no line of its own. */
-  look?: string;
-  /** The worked answer, shown once the item is settled. */
-  answer: string;
-  /** The acts that come before the question. */
-  lab?: LabId;
-  /** The line of the Mæliblað the item is about. */
-  line: LineId;
-}
-
-export type Typed = Record<string, string>;
-
-export interface Verdict {
-  right: boolean;
-  hint: string;
-  /** Asked again without a try: the entry could not be read, or was rounded too far. */
-  ask?: boolean;
-}
-const RIGHT: Verdict = { right: true, hint: '' };
-const wrong = (hint: string): Verdict => ({ right: false, hint });
-const ask = (hint: string): Verdict => ({ right: false, hint, ask: true });
+export type BenchItem = RunItem<ItemId, LabId, LineId>;
 
 // ---------------------------------------------------------------------- labs
 
@@ -286,14 +255,6 @@ export const AT = Object.fromEntries(items.map((item, i) => [item.id, i])) as Re
 
 // --------------------------------------------------------- what stands beside
 
-/** The numbers an item is worked out from: a caption and its rows. */
-export interface FactSheet {
-  caption: string;
-  rows: [string, string][];
-  /** A line under the rows, such as the equation. */
-  note?: string;
-}
-
 export const FACTS: Partial<Record<ItemId, FactSheet>> = {
   grom: {
     caption: 'Atómmassar (g/mól)',
@@ -382,18 +343,6 @@ export const RECORD: { key: LineId; label: string; value: string }[] = [
 
 // ---------------------------------------------------------------- prediction
 
-export interface Prediction {
-  /** The item it stands before. */
-  before: number;
-  setup: string;
-  question: string;
-  options: { id: string; label: string }[];
-  outcome: string;
-  /** What is seen when the matarsódi goes in. */
-  seen: string;
-  explanation: string;
-}
-
 /** The volume a student who adds the bottle's air would expect, in L. */
 export const withAirLitres = mostLitres() + WORKSHEET.airMl / 1000;
 
@@ -416,13 +365,9 @@ export const STEPS = items.length + 1;
 
 // -------------------------------------------------------------------- judges
 
-export const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.';
-export const COMMA = 'Tölustafirnir eru réttir en komman er ekki á réttum stað.';
 export const TEMP_SLIP =
   'Hitastigið var notað í °C. Í PV = nRT er T alltaf í kelvinum: K = °C + 273.';
 export const PRESSURE_SLIP = `Þrýstingurinn var notaður í hPa. Með R = ${R_TEXT} á hann að vera í atm.`;
-const COARSE = 'Þetta er of gróft námundað til að meta það.';
-
 /** How far from the worked value a typed number may be, as a share of it. */
 export const TOLERANCE = {
   grams: 0.005,
@@ -433,53 +378,6 @@ export const TOLERANCE = {
 } as const;
 /** Prósentuheimtur are marked to the percentage point. */
 export const PERCENT_POINTS = 1;
-/** A slip is recognised within half a percent of the value it gives. */
-const SLIP_TOLERANCE = 0.005;
-
-const near = (value: number, target: number, tolerance: number): boolean =>
-  Number.isFinite(value) && Math.abs(value - target) <= Math.abs(target) * tolerance;
-const same = (value: number, printed: Printed): boolean =>
-  Number.isFinite(value) && Math.abs(value - printed.value) <= 0.5 * 10 ** -printed.decimals + 1e-9;
-const shifted = (value: number, target: number, tolerance: number): boolean =>
-  [-2, -1, 1, 2].some((power) => near(value * 10 ** power, target, tolerance));
-
-/** The decimals of a plain number as typed, or null where it is written another way. */
-function typedDecimals(typed: string): number | null {
-  const match = typed.trim().match(/^[-+−]?\d+(?:[.,](\d+))?$/);
-  return match ? (match[1] ?? '').length : null;
-}
-/** A right value rounded further than the bench can mark. */
-function coarse(typed: string, value: number, raw: number, printed: Printed): boolean {
-  const decimals = typedDecimals(typed);
-  if (decimals === null || decimals >= printed.decimals) return false;
-  return value !== 0 && rounded(raw, decimals) === value;
-}
-
-export interface Slip {
-  /** The value a student who made this mistake would get. */
-  value: number;
-  /** What the student's number is, said without the answer. */
-  text: string;
-}
-
-interface Target {
-  /** The worked value before it is rounded for the Mæliblað. */
-  raw: number;
-  printed: Printed;
-  /** Whether a typed value is the worked value. */
-  accepts: (value: number) => boolean;
-  /** Asked again with this when the value is right but rounded too far. */
-  coarse: string;
-  slips: Slip[];
-  /** The hint when the bench cannot say what went wrong. */
-  general: string;
-}
-
-const share =
-  (raw: number, printed: Printed, tolerance: number) =>
-  (value: number): boolean =>
-    near(value, raw, tolerance) || same(value, printed);
-
 const atomOnce = atomsOf(SODA).reduce((sum, atom) => sum + atom.mass, 0);
 
 export const TARGETS = {
@@ -652,41 +550,15 @@ export const TARGETS = {
 export type FieldKey = keyof typeof TARGETS;
 
 /** The verdict on one typed number. */
-export function judgeField(key: FieldKey, entry: string): Verdict {
-  const target: Target = TARGETS[key];
-  const value = parseStudentNumber(entry);
-  if (!Number.isFinite(value)) return ask(UNREADABLE);
-  if (target.accepts(value)) return RIGHT;
-  if (coarse(entry, value, target.raw, target.printed)) return ask(target.coarse);
-  const slip = target.slips.find((candidate) => near(value, candidate.value, SLIP_TOLERANCE));
-  if (slip) return wrong(slip.text);
-  if (shifted(value, target.raw, SLIP_TOLERANCE)) return wrong(COMMA);
-  return wrong(target.general);
-}
+export const judgeField = (key: FieldKey, entry: string): Verdict =>
+  judgeTarget(TARGETS[key], entry);
 
-/**
- * The verdict on a typed item. An item of two fields is right when both are; the first field
- * that is not right gives the verdict, and where one of them is asked again nothing is spent.
- */
+/** The verdict on a typed item: right when every field is. */
 export function judge(item: BenchItem, typed: Typed): Verdict {
   if (!item.fields) throw new Error(`${item.id} is not a typed item`);
-  const verdicts = item.fields.map((field) =>
-    judgeField(field.key as FieldKey, typed[field.key] ?? '')
+  return judgeAll(
+    item.fields.map((field) => judgeField(field.key as FieldKey, typed[field.key] ?? ''))
   );
-  const asked = verdicts.find((verdict) => verdict.ask);
-  if (asked) return asked;
-  return verdicts.find((verdict) => !verdict.right) ?? RIGHT;
-}
-
-/**
- * The reason under a choice item's verdict. A first wrong try says what to look at; a right
- * answer, or the second wrong try, gets the explanation.
- */
-export function choiceReason(item: BenchItem, picked: string, showAnswer: boolean): string {
-  const option = item.options?.find((candidate) => candidate.id === picked);
-  if (!option) return '';
-  if (option.correct || showAnswer) return item.answer;
-  return option.look ?? item.look ?? '';
 }
 
 // ---------------------------------------------------------------- the result

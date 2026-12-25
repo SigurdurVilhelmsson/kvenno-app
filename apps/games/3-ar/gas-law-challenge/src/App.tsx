@@ -7,6 +7,7 @@ import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 import { Blodrubekkur } from './components/Blodrubekkur';
 import { BlondurScreen } from './components/BlondurScreen';
 import { GameScreen } from './components/GameScreen';
+import { Magnesiumbekkur } from './components/Magnesiumbekkur';
 import { MenuScreen } from './components/MenuScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import type { Level } from './data';
@@ -14,7 +15,8 @@ import { GasLawProgress, GameMode } from './types';
 
 const DEFAULT_PROGRESS: GasLawProgress = {};
 
-type Screen = 'menu' | 'game' | 'naermynd' | 'blondur' | 'blodrubekkur';
+type Section = 'naermynd' | 'blondur' | 'magnesiumbekkur' | 'blodrubekkur';
+type Screen = 'menu' | 'game' | Section;
 
 /**
  * Gaslögmál: the menu and the five kinds of section it opens. A level played in either
@@ -49,7 +51,7 @@ function App() {
     setScreen('game');
   };
 
-  const open = (which: 'naermynd' | 'blondur' | 'blodrubekkur') => {
+  const open = (which: Section) => {
     setOpener(`[data-menu-card="${which}"]`);
     setScreen(which);
   };
@@ -66,6 +68,13 @@ function App() {
     const best = progress.blondur;
     if (!best || best.total !== total || correct >= best.correct) {
       updateProgress({ blondur: { correct, total } });
+    }
+  };
+
+  const recordMagnesiumbekkur = (correct: number, total: number) => {
+    const best = progress.magnesiumbekkur;
+    if (!best || best.total !== total || correct >= best.correct) {
+      updateProgress({ magnesiumbekkur: { correct, total } });
     }
   };
 
@@ -147,6 +156,7 @@ function App() {
           onStart={startRun}
           onNaermynd={() => open('naermynd')}
           onBlondur={() => open('blondur')}
+          onMagnesiumbekkur={() => open('magnesiumbekkur')}
           onBlodrubekkur={() => open('blodrubekkur')}
           rootRef={menuRoot}
         />
@@ -156,6 +166,9 @@ function App() {
       </FadePresence>
       <FadePresence show={screen === 'blondur'} exitDuration={200}>
         <BlondurScreen onBack={toMenu} onComplete={recordBlondur} />
+      </FadePresence>
+      <FadePresence show={screen === 'magnesiumbekkur'} exitDuration={200}>
+        <Magnesiumbekkur onBack={toMenu} onComplete={recordMagnesiumbekkur} />
       </FadePresence>
       <FadePresence show={screen === 'blodrubekkur'} exitDuration={200}>
         <Blodrubekkur onBack={toMenu} onComplete={recordBlodrubekkur} />

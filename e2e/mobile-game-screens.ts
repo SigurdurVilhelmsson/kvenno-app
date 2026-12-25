@@ -1477,6 +1477,61 @@ const BLODRU_TO_MOLES = [...BLODRU_TO_BALLOON, ...blodruBalloon('6,21', '1,00'),
 const BLODRU_TO_YIELD = [...BLODRU_TO_MOLES, ...lausnType(BLODRU_MOLES, '0,0410')];
 const BLODRU_TO_UNCERTAINTY = [...BLODRU_TO_YIELD, ...lausnType(BLODRU_YIELD, '82,0')];
 /**
+ * Magnesíumtilraunin (`3-ar/gas-law-challenge`, 2026-12-24): the screen for the class lab
+ * Tilraun 1, Upprifjun með athugunum. It is the same lab run as Blöðrutilraunin, so its paths
+ * use the same helpers. The acts at the flame, the glass and the match are lab actions, held
+ * as paths; the eleven graded items and the prediction are loops. A path goes on from a
+ * choice by its first option, right or wrong: `Næsta` follows either. The first option is the
+ * right one in two choices (what is oxidised, the water formed), so those loops pick the
+ * second.
+ */
+const MG_OPEN: ScreenStep[] = [{ css: '[data-menu-card="magnesiumbekkur"]' }, { wait: 400 }];
+const MG_COEFFICIENTS = ['Stuðull Mg', 'Stuðull HCl', 'Stuðull MgCl₂', 'Stuðull H₂'];
+const MG_MOST = 'Magnesíum mest';
+const MG_LONGEST = 'Lengsti bútur';
+const MG_MOLES = 'Magnesíum í bútnum';
+const MG_MOLAR = '[Mg²⁺]';
+const MG_STOCK = 'Megn saltsýra';
+const mgFill = (labels: string[], values: string[]): ScreenStep[] =>
+  labels.map((label, i) => ({ fill: [lausnField(label), values[i]] }));
+/** The burning: three acts at the flame, its equation, the sign of ΔH and the prediction. */
+const MG_TO_BURN = lausnActs(MG_OPEN, 3);
+const MG_TO_HEAT = [...MG_TO_BURN, ...LAUSN_PICK];
+const MG_TO_PREDICTION = [...MG_TO_HEAT, ...LAUSN_PICK];
+const MG_TO_OXIDISED: ScreenStep[] = [
+  ...MG_TO_PREDICTION,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** The acid: the coefficients, two acts at the glass and the longest piece it dissolves. */
+const MG_TO_EQUATION = [...MG_TO_OXIDISED, ...LAUSN_PICK];
+const MG_TO_ACID = [
+  ...MG_TO_EQUATION,
+  ...mgFill(MG_COEFFICIENTS, ['1', '2', '1', '1']),
+  ...LAUSN_NEXT,
+];
+const MG_TO_LONGEST = lausnActs(MG_TO_ACID, 2);
+const MG_TO_STRIP = [
+  ...MG_TO_LONGEST,
+  ...mgFill([MG_MOST, MG_LONGEST], ['0,122', '7,6']),
+  ...LAUSN_NEXT,
+];
+/** The piece in the acid: three acts, its moles and [Mg²⁺], the gas, the match, the water. */
+const MG_TO_MOLAR = lausnActs(MG_TO_STRIP, 3);
+const MG_TO_GAS = [
+  ...MG_TO_MOLAR,
+  ...mgFill([MG_MOLES, MG_MOLAR], ['0,00138', '0,28']),
+  ...LAUSN_NEXT,
+];
+const MG_TO_MATCH = [...MG_TO_GAS, ...LAUSN_PICK];
+const MG_TO_WATER = lausnActs(MG_TO_MATCH, 1);
+/** The last three: the particles in the solution, the dilution and the kind of reaction. */
+const MG_TO_PARTICLES = [...MG_TO_WATER, ...LAUSN_PICK];
+const MG_TO_DILUTION = [...MG_TO_PARTICLES, ...LAUSN_PICK];
+const MG_TO_KIND = [...MG_TO_DILUTION, ...lausnType(MG_STOCK, '83')];
+/**
  * Vetnistilraunin (`1-ar/stilla-efnajofnur`, 2026-12-24): the screen for the class lab Verkleg
  * æfing 5, Framleiðsla vetnis. It is built from the parts Lausnatilraunin is, so its paths use
  * that screen's helpers. The acts at the two glasses and the match are lab actions, held as
@@ -11932,6 +11987,152 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Blöðrutilraunin — niðurstaða',
       steps: [
         ...BLODRU_TO_UNCERTAINTY,
+        { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
+    },
+    // Magnesíumtilraunin (2026-12-24): the screen for the class lab Tilraun 1. They stand
+    // after Blöðrutilraunin's, last in the list, for the reason given there. Firefox replays
+    // the fourth, eighth, twelfth, sixteenth and twentieth of them: the sign of ΔH, the
+    // coefficients, the longest piece, the gas and the dilution.
+    {
+      name: 'Magnesíumtilraunin — borðinn óklipptur',
+      steps: [...MG_OPEN, SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — búturinn í loganum',
+      steps: [...lausnActs(MG_OPEN, 2), SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — jafna brunans',
+      steps: [...MG_TO_BURN, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Magnesíumtilraunin — formerki ΔH',
+      steps: [...MG_TO_HEAT, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Magnesíumtilraunin — spá um öskuna í vatni',
+      steps: [...MG_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        // The first option is a wrong one, and the line then says so: either line fits.
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Magnesíumtilraunin — spáin sýnd',
+      steps: [
+        ...MG_TO_PREDICTION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Magnesíumtilraunin — hvað oxast',
+      steps: [...MG_TO_OXIDISED, SETTLE],
+      // The first option is the right one here, so the loop picks the second.
+      loop: lausnChoice(false, 2),
+    },
+    {
+      name: 'Magnesíumtilraunin — stuðlar jöfnunnar',
+      steps: [...MG_TO_EQUATION, SETTLE],
+      // Four fields in one item: every coefficient left at 1, which does not balance.
+      loop: {
+        ...lausnTyped(MG_COEFFICIENTS[0], '1'),
+        answer: mgFill(MG_COEFFICIENTS, ['1', '1', '1', '1']),
+      },
+    },
+    {
+      // A coefficient that is no whole number: asked for again, and no try is used.
+      name: 'Magnesíumtilraunin — stuðull sem er ekki heil tala',
+      steps: [
+        ...MG_TO_EQUATION,
+        ...mgFill(MG_COEFFICIENTS, ['1', '1,5', '1', '1']),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Magnesíumtilraunin — tómt mæliglas',
+      steps: [...MG_TO_ACID, SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — sýran mæld',
+      steps: [...lausnActs(MG_TO_ACID, 1), SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — lengsti búturinn',
+      steps: [...MG_TO_LONGEST, SETTLE],
+      // Two fields in one item: one HCl taken for each Mg, so both come out doubled.
+      loop: {
+        ...lausnTyped(MG_MOST, '0,243'),
+        answer: mgFill([MG_MOST, MG_LONGEST], ['0,243', '15,2']),
+      },
+    },
+    {
+      name: 'Magnesíumtilraunin — búturinn ómældur',
+      steps: [...MG_TO_STRIP, SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — búturinn í sýrunni',
+      steps: [...lausnActs(MG_TO_STRIP, 2), SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — mól og mólstyrkur',
+      steps: [...MG_TO_MOLAR, SETTLE],
+      // The grams typed as the moles, and the moles divided by mL.
+      loop: {
+        ...lausnTyped(MG_MOLES, '0,0336'),
+        answer: mgFill([MG_MOLES, MG_MOLAR], ['0,0336', '6,7']),
+      },
+    },
+    {
+      name: 'Magnesíumtilraunin — gasið við logann',
+      steps: [...MG_TO_GAS, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Magnesíumtilraunin — eldspýtan ókveikt',
+      steps: [...MG_TO_MATCH, SETTLE],
+    },
+    {
+      name: 'Magnesíumtilraunin — vatnið sem myndast',
+      steps: [...MG_TO_WATER, SETTLE],
+      // The first option is the right one here, so the loop picks the second.
+      loop: lausnChoice(false, 2),
+    },
+    {
+      name: 'Magnesíumtilraunin — agnirnar í lausninni',
+      steps: [...MG_TO_PARTICLES, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Magnesíumtilraunin — þynning úr megnri sýru',
+      steps: [...MG_TO_DILUTION, SETTLE],
+      // The volumes multiplied where they are to be divided.
+      loop: lausnTyped(MG_STOCK, '3000'),
+    },
+    {
+      name: 'Magnesíumtilraunin — gerð hvarfsins',
+      steps: [...MG_TO_KIND, SETTLE],
+      // The last item of the screen.
+      loop: lausnChoice(true),
+    },
+    {
+      name: 'Magnesíumtilraunin — niðurstaða',
+      steps: [
+        ...MG_TO_KIND,
         { css: '[data-lab-controls] [role="radio"]' },
         { clickRole: ['button', 'Athuga'] },
         WAIT_GUARD,

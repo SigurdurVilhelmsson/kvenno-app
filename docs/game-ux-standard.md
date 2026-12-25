@@ -100,7 +100,10 @@ Every section screen starts with `SectionBar`: `← Til baka` on the left, the s
 middle, the position `3/7` on the right and a thin progress line under them. The back control is
 always in that place and always says `Til baka`. A screen with no position to show (a teaching
 page, a timed run) leaves the position and the line out. A section screen carries no game `Header`:
-the bar is the one way back, and the menu holds `Fleiri leikir`.
+the bar is the one way back, and the menu holds `Fleiri leikir`. On a narrow phone a name with a
+word of 17 letters or more (`Magnesíumtilraunin`, `Samþynningareiginleikar`) takes a line of its own
+under the other two, so that no word breaks in the middle; the bar is as tall as it was with the
+word broken.
 
 A section opens at the top of the page at every width. A menu is often taller than a laptop screen,
 and a section opened from its lower cards would keep the menu's scroll and start with its bar above
@@ -498,7 +501,7 @@ to the count.
 | `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
-| `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Blöðrutilraunin (class lab). |
+| `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Æfingahamur and Keppnishamur, each a run of ten.            |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
