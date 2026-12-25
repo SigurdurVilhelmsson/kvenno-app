@@ -1,4 +1,10 @@
-import { BalanceView } from '@shared/components';
+import {
+  BalanceView,
+  LabRun,
+  LabToolRow,
+  type LabRunConfig,
+  type LabRunEvents,
+} from '@shared/components';
 
 import {
   AT,
@@ -20,16 +26,18 @@ import {
 } from '../data/blodrubekkur';
 import { predictedRadiusRatio } from '../engine/blodrubekkur';
 import { BottleView } from './BlodrubekkurViews';
-import { LabRun, type LabRunConfig, type LabRunEvents } from './LabRun';
-import { Tools } from './LabViews';
+
+/** The page behind every section of this game. */
+const SECTION_PAGE = 'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100';
 
 const CONFIG: LabRunConfig<ItemId, LabId, LineId> = {
   title: BLODRUBEKKUR_TITLE,
+  page: SECTION_PAGE,
   items,
   labs: LABS,
   facts: FACTS,
   record: RECORD,
-  prediction: PREDICTION,
+  predictions: [PREDICTION],
   judge,
   // What is read off a tool is written when it is read, what is worked out when it is right.
   written: ({ index, labDone, resolved }) => ({
@@ -47,7 +55,7 @@ const CONFIG: LabRunConfig<ItemId, LabId, LineId> = {
   apparatus: ({ item, inLab, acts, sheet }) => {
     if (item.lab === 'undirbua' && inLab) {
       return (
-        <Tools>
+        <LabToolRow>
           <BottleView
             vinegar={acts >= 1}
             balloon="none"
@@ -57,20 +65,20 @@ const CONFIG: LabRunConfig<ItemId, LabId, LineId> = {
             shown={acts >= 2 ? SHOWN.grams.text : null}
             onPan={acts >= 2 ? 'powder' : 'none'}
           />
-        </Tools>
+        </LabToolRow>
       );
     }
     if (item.lab === 'maela') {
       return (
         <div className="space-y-3 phone:space-y-2">
-          <Tools>
+          <LabToolRow>
             <BottleView
               vinegar
               balloon="full"
               tape={!inLab}
               label={inLab ? PICTURE.full : PICTURE.tape}
             />
-          </Tools>
+          </LabToolRow>
           {!inLab && sheet}
         </div>
       );
@@ -78,20 +86,19 @@ const CONFIG: LabRunConfig<ItemId, LabId, LineId> = {
     return sheet;
   },
   usesTools: ({ item, inLab }) => inLab || item.lab === 'maela',
-  predictionBefore: (
-    <Tools>
-      <BottleView vinegar balloon="limp" label={PICTURE.limp} />
-    </Tools>
-  ),
-  predictionAfter: (
-    <Tools>
-      <BottleView
-        vinegar
-        balloon="full"
-        predicted={predictedRadiusRatio()}
-        label={PICTURE.predicted}
-      />
-    </Tools>
+  predictionView: (_id, revealed) => (
+    <LabToolRow>
+      {revealed ? (
+        <BottleView
+          vinegar
+          balloon="full"
+          predicted={predictedRadiusRatio()}
+          label={PICTURE.predicted}
+        />
+      ) : (
+        <BottleView vinegar balloon="limp" label={PICTURE.limp} />
+      )}
+    </LabToolRow>
   ),
   result: (
     <>

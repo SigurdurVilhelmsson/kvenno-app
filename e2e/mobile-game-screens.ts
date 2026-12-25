@@ -1396,6 +1396,25 @@ const LAUSN_TO_TOOL = [...LAUSN_TO_VOLUME, ...lausnType(LAUSN_VOLUME, '25')];
 const LAUSN_TO_DILUTION = [...LAUSN_TO_TOOL, ...LAUSN_PICK];
 const LAUSN_TO_ION = lausnActs(LAUSN_TO_DILUTION, 3);
 const LAUSN_TO_PAST = [...LAUSN_TO_ION, ...lausnType(LAUSN_ION, '0,02')];
+/** Stig 3 of `1-ar/lausnir`: its ten counted problems, each answered wrong once. */
+const LAUSN_L3_RESULT: ScreenStep[] = [
+  { css: '[data-level-card="3"]' },
+  ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
+    { fill: ['#lausnir-l3-answer', '999'] },
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i < 9 ? 'Næsta' : 'Sjá niðurstöður'] },
+    { wait: 150 },
+  ]).flat(),
+  SETTLE,
+];
+/** The problem in ppm or ppb, opened from that result. */
+const LAUSN_L3_EXTRA: ScreenStep[] = [
+  ...LAUSN_L3_RESULT,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Opna ítarefni'] },
+  SETTLE,
+];
 /** The three portrait phones: every item of the bench fits each of them whole. */
 const LAUSN_PHONES: LoopViewport[] = ['android', 'iphone', 'se'];
 /** A typed item, answered with a number the bench marks wrong and names the slip of. */
@@ -1532,6 +1551,62 @@ const MG_TO_PARTICLES = [...MG_TO_WATER, ...LAUSN_PICK];
 const MG_TO_DILUTION = [...MG_TO_PARTICLES, ...LAUSN_PICK];
 const MG_TO_KIND = [...MG_TO_DILUTION, ...lausnType(MG_STOCK, '83')];
 /**
+ * Jafnvægistilraunin (`3-ar/equilibrium-shifter`, 2026-12-24): the screen for the class lab
+ * Tilraun 2, Jafnvægi í efnahvörfum, the five tilraunaglös. It is the lab run Gaslögmál's two
+ * screens are, now a shared part, so its paths use the same helpers. The acts at the
+ * bikarglas and at the glass kept aside are lab actions, held as paths; the eight graded
+ * items and the four predictions are loops. A path goes on from a choice by its first
+ * option, right or wrong: `Næsta` follows either. The first option is the right one of the
+ * ions and of the last item, so those loops pick the second. The last item has two options
+ * and so one try: a wrong pick prints the answer at once.
+ */
+const JAFN_OPEN: ScreenStep[] = [{ css: '[data-menu-card="jafnvaegisbekkur"]' }, { wait: 400 }];
+const JAFN_KSCN = 'Massi KSCN';
+const JAFN_IRON = 'Massi saltsins';
+/** A prediction made and left: the first option, what happens, and on. */
+const JAFN_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** A prediction as a loop. Whichever option is picked, the line opens on these words. */
+const JAFN_PREDICTION: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ css: '[role="radio"]' }],
+  verdict: { text: 'Spáin stóð' },
+  next: { role: 'button', name: 'Áfram' },
+  // The five numbered glasses stand in the prompt before the answer and under it after,
+  // so the question's own sentence is what names the item.
+  signature: { css: '[data-prediction-question]' },
+  viewports: LAUSN_PHONES,
+};
+/** The two sums, then the solution made in two acts and the ions in it. */
+const JAFN_TO_IRON = [...JAFN_OPEN, ...lausnType(JAFN_KSCN, '0,019')];
+const JAFN_TO_SOLUTION = [...JAFN_TO_IRON, ...lausnType(JAFN_IRON, '8,08')];
+const JAFN_TO_IONS = lausnActs(JAFN_TO_SOLUTION, 2);
+/** The drops of iron and the five glasses, the red ion, and glasses 2 and 3 predicted. */
+const JAFN_TO_MIX = [...JAFN_TO_IONS, ...LAUSN_PICK];
+const JAFN_TO_RED = lausnActs(JAFN_TO_MIX, 2);
+const JAFN_TO_GLASS2 = [...JAFN_TO_RED, ...LAUSN_PICK];
+const JAFN_TO_GLASS3 = [...JAFN_TO_GLASS2, ...JAFN_PREDICT];
+const JAFN_TO_Q = [...JAFN_TO_GLASS3, ...JAFN_PREDICT];
+/** The glass kept aside, its precipitate, glass 4, glass 5 and the sign of ΔH. */
+const JAFN_TO_KEPT = [...JAFN_TO_Q, ...LAUSN_PICK];
+const JAFN_TO_PRECIPITATE = lausnActs(JAFN_TO_KEPT, 1);
+const JAFN_TO_GLASS4 = [...JAFN_TO_PRECIPITATE, ...LAUSN_PICK];
+const JAFN_TO_SILVER = [...JAFN_TO_GLASS4, ...JAFN_PREDICT];
+const JAFN_TO_GLASS5 = [...JAFN_TO_SILVER, ...LAUSN_PICK];
+const JAFN_TO_HEAT = [...JAFN_TO_GLASS5, ...JAFN_PREDICT];
+const JAFN_TO_RESULT: ScreenStep[] = [
+  ...JAFN_TO_HEAT,
+  { css: '[data-lab-controls] [role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+/**
  * Vetnistilraunin (`1-ar/stilla-efnajofnur`, 2026-12-24): the screen for the class lab Verkleg
  * æfing 5, Framleiðsla vetnis. It is built from the parts Lausnatilraunin is, so its paths use
  * that screen's helpers. The acts at the two glasses and the match are lab actions, held as
@@ -1580,6 +1655,142 @@ const vetniKept = (wrong: ScreenStep, viewports: LoopViewport[]): LoopCheck => (
     next: { role: 'button', name: 'Næsta' },
   },
   viewports,
+});
+/**
+ * Frumefnatilraunin (`1-ar/lotukerfid`, 2026-12-24): the screen for the class lab Frumefnin
+ * og lotukerfið. Nine glasses are named by their cell of the table, then come the
+ * málmleysingjar, the flokkur blý shares, the two orders of five, one prediction and the
+ * last question. The graded items and the prediction are loops; what a loop cannot hold
+ * (an answer printed, the Mæliblað as it fills, the two tables, the result) is a path.
+ */
+const FRUM_OPEN: ScreenStep[] = [{ css: '[data-level-card="frumefni"]' }, { wait: 400 }];
+/** A cell of the table, by the element's name as the cell's accessible name begins. */
+const frumCell = (name: string): ScreenStep => ({ css: `button[aria-label^="${name} ("]` });
+/** What the nine glasses hold, in the order of the worksheet. */
+const FRUM_GLASSES = [
+  'Kopar',
+  'Brennisteinn',
+  'Ál',
+  'Blý',
+  'Kolefni',
+  'Járn',
+  'Joð',
+  'Magnesíum',
+  'Sink',
+];
+/** The first `count` glasses, each named right on the first try. */
+const frumGlasses = (count: number): ScreenStep[] => [
+  ...FRUM_OPEN,
+  ...FRUM_GLASSES.slice(0, count).flatMap((name) => [frumCell(name), ...LAUSN_NEXT]),
+];
+const frumMark = (name: string): ScreenStep => ({ clickRole: ['checkbox', name] });
+/** One box for each of the five: `1` is the first box of the row (A, or 1). */
+const frumBoxes = (boxes: Record<string, number>): ScreenStep[] =>
+  Object.entries(boxes).map(([symbol, box]) => ({
+    css: `[data-box-row="${symbol}"] [role="radio"]:nth-of-type(${box})`,
+  }));
+const FRUM_ALL_FIRST = frumBoxes({ Al: 1, Pb: 1, S: 1, C: 1, Cu: 1 });
+const FRUM_TO_KIND = frumGlasses(9);
+const FRUM_TO_GROUP = [
+  ...FRUM_TO_KIND,
+  frumMark('Brennisteinn'),
+  frumMark('Joð'),
+  frumMark('Kolefni'),
+  ...LAUSN_NEXT,
+];
+const FRUM_TO_LUSTRE = [...FRUM_TO_GROUP, frumCell('Kolefni'), ...LAUSN_NEXT];
+const FRUM_TO_HEFT = [
+  ...FRUM_TO_LUSTRE,
+  ...frumBoxes({ Cu: 1, Al: 1, Pb: 2, C: 4, S: 4 }),
+  ...LAUSN_NEXT,
+];
+const FRUM_TO_PREDICTION = [
+  ...FRUM_TO_HEFT,
+  ...frumBoxes({ C: 1, S: 2, Al: 2, Cu: 3, Pb: 4 }),
+  ...LAUSN_NEXT,
+];
+const FRUM_TO_SEEN: ScreenStep[] = [
+  ...FRUM_TO_PREDICTION,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const FRUM_TO_CONCLUSION: ScreenStep[] = [
+  ...FRUM_TO_SEEN,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+/** A cell picked wrong, then the right one on the second try. */
+const frumCellLoop = (wrong: string, right: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [frumCell(wrong)],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    // The pick is cleared for the second try.
+    steps: [WAIT_GUARD, frumCell(right), { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: 'Næsta' },
+  },
+  // The question, the table it is answered in and Athuga are on screen at once. The table is
+  // named by its card: the grid inside it scrolls sideways on a phone, and where the screen has
+  // brought the asked-about column into view the grid's own box starts left of the screen.
+  together: [
+    [
+      { css: '[data-item-start]' },
+      { css: '[data-table-card]' },
+      { role: 'button', name: 'Athuga' },
+    ],
+  ],
+});
+/** An order of five with every element in the first box, which no order allows. */
+const FRUM_ROW: LoopCheck = {
+  ...vetniKept(FRUM_ALL_FIRST[0], ['android', 'iphone']),
+  answer: FRUM_ALL_FIRST,
+  // Five rows of four boxes: on the smallest phone Athuga is one short scroll under the
+  // fifth row as the item opens, and on screen once that row has its box.
+  scrollsToAction: 1,
+};
+/**
+ * Ediksýrutilraunin (`3-ar/ph-titration`, 2026-12-24): the screen for the class lab Tilraun 4,
+ * Títrun ediksýru með NaOH. It is the shared lab run, so its paths use Lausnatilraunin's
+ * helpers and the sister lab's prediction steps. The acts at the balance, the búretta and the
+ * pH meter are lab actions, held as paths; the eleven graded items and the prediction are
+ * loops. An entry the screen cannot mark is asked for again and uses no try, so the loops type
+ * values it marks wrong: a known slip each. The right option stands third, second and first
+ * in the three choices, so the first is a wrong one but for the last item.
+ */
+const EDIK_OPEN: ScreenStep[] = [{ css: '[data-level-card="tilraun"]' }, { wait: 400 }];
+const EDIK_GRAMS = 'Massi NaOH';
+const EDIK_BASE = 'Styrkur NaOH';
+const EDIK_USED = 'Notað NaOH';
+const EDIK_ACID = '[CH₃COOH]';
+const EDIK_VOLUME = 'Rúmmál NaOH';
+const EDIK_APART = 'Frávik';
+const EDIK_PH = 'pH við 10,6 mL';
+/** The NaOH solution: the mass, two acts at the balance and the flask, its exact strength. */
+const EDIK_TO_WEIGH = [...EDIK_OPEN, ...lausnType(EDIK_GRAMS, '1,00')];
+const EDIK_TO_BASE = lausnActs(EDIK_TO_WEIGH, 2);
+/** The titration with the litvísir: three acts, the volume used, the acid's strength. */
+const EDIK_TO_BURETTE = [...EDIK_TO_BASE, ...lausnType(EDIK_BASE, '0,102')];
+const EDIK_TO_USED = lausnActs(EDIK_TO_BURETTE, 3);
+const EDIK_TO_ACID = [...EDIK_TO_USED, ...lausnType(EDIK_USED, '21,35')];
+/** The pH meter: a new sample in two acts, what is in the glass, and the prediction. */
+const EDIK_TO_METER = [...EDIK_TO_ACID, ...lausnType(EDIK_ACID, '0,0871')];
+const EDIK_TO_START = lausnActs(EDIK_TO_METER, 2);
+const EDIK_TO_PREDICTION = [...EDIK_TO_START, ...LAUSN_PICK];
+/** The curve: two acts through the jump, then what is read off it and worked out from it. */
+const EDIK_TO_JUMP = [...EDIK_TO_PREDICTION, ...JAFN_PREDICT];
+const EDIK_TO_EQUIVALENCE = lausnActs(EDIK_TO_JUMP, 2);
+const EDIK_TO_SECOND = [...EDIK_TO_EQUIVALENCE, ...lausnType(EDIK_VOLUME, '21,25')];
+const EDIK_TO_APART = [...EDIK_TO_SECOND, ...lausnType(EDIK_ACID, '0,0867')];
+const EDIK_TO_HALF = [...EDIK_TO_APART, ...lausnType(EDIK_APART, '0,5')];
+const EDIK_TO_PKA = [...EDIK_TO_HALF, ...LAUSN_PICK];
+const EDIK_TO_BASIC = [...EDIK_TO_PKA, ...lausnType(EDIK_PH, '4,74')];
+/** A typed item with no sheet of data: what it is worked out from stands in `beside`. */
+const edikTyped = (label: string, wrong: string, beside: string): LoopCheck => ({
+  ...lausnTyped(label, wrong),
+  together: [[{ css: beside }, { css: lausnField(label) }]],
 });
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
@@ -2590,6 +2801,125 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
+    },
+    // Frumefnatilraunin (2026-12-24): the screen for the class lab Frumefnin og lotukerfið.
+    {
+      name: 'Frumefnatilraunin — glas 1',
+      steps: [...FRUM_OPEN, SETTLE],
+      // Natríum is none of the nine; kopar is what the glass holds.
+      loop: frumCellLoop('Natríum', 'Kopar'),
+    },
+    {
+      name: 'Frumefnatilraunin — glas 1, svarið eftir aðra tilraun',
+      steps: [
+        ...FRUM_OPEN,
+        frumCell('Natríum'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        frumCell('Sink'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frumefnatilraunin — glas 5, fjórar línur á mæliblaðinu',
+      steps: [...frumGlasses(4), SETTLE],
+    },
+    {
+      name: 'Frumefnatilraunin — málmleysingjarnir',
+      steps: [...FRUM_TO_KIND, SETTLE],
+      // Sink alone: a metal is marked and the three málmleysingjar are missing.
+      loop: vetniKept(frumMark('Sink'), LAUSN_PHONES),
+    },
+    {
+      name: 'Frumefnatilraunin — málmleysingjarnir, rétt svar og síðasti dálkurinn',
+      steps: [
+        ...FRUM_TO_KIND,
+        frumMark('Brennisteinn'),
+        frumMark('Joð'),
+        frumMark('Kolefni'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frumefnatilraunin — sami flokkur og blý',
+      steps: [...FRUM_TO_GROUP, SETTLE],
+      // Kopar is in flokkur 11; kolefni shares flokkur 14 with blý.
+      loop: frumCellLoop('Kopar', 'Kolefni'),
+    },
+    {
+      name: 'Frumefnatilraunin — raðað eftir gljáa',
+      steps: [...FRUM_TO_LUSTRE, SETTLE],
+      loop: FRUM_ROW,
+    },
+    {
+      name: 'Frumefnatilraunin — raðað eftir eðlismassa',
+      steps: [...FRUM_TO_HEFT, SETTLE],
+      loop: FRUM_ROW,
+    },
+    {
+      name: 'Frumefnatilraunin — spáin',
+      steps: [...FRUM_TO_PREDICTION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Sjá hvað gerist' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { text: 'Spáin stóð' },
+        next: { role: 'button', name: 'Áfram' },
+        // The small table stands in the prompt before the answer and beside the
+        // lotukerfi after it, so the question's own sentence is what names the item.
+        signature: { css: '[data-prediction-question]' },
+      },
+    },
+    {
+      name: 'Frumefnatilraunin — spáin, töflurnar tvær hlið við hlið',
+      steps: [...FRUM_TO_SEEN, SETTLE],
+    },
+    {
+      name: 'Frumefnatilraunin — hvað sýnir samanburðurinn',
+      steps: [...FRUM_TO_CONCLUSION, SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // The first option is a wrong one, picked on both tries.
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            WAIT_GUARD,
+            { css: '[role="radio"]' },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Sjá niðurstöður' },
+        },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      // The two tables are behind a button on a phone alone (`PhoneDisclosure`): `cssAll`
+      // presses it where it is, and on a laptop they stand beside the question.
+      name: 'Frumefnatilraunin — töflurnar tvær við síðustu spurninguna',
+      steps: [
+        ...FRUM_TO_CONCLUSION,
+        { cssAll: 'button[aria-controls]:has-text("Töflurnar tvær")' },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frumefnatilraunin — niðurstöður',
+      steps: [
+        ...FRUM_TO_CONCLUSION,
+        { css: '[role="radio"]:nth-of-type(2)' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
     },
   ],
   '1-ar/nafnakerfid': [
@@ -5288,7 +5618,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The ninth problem is the first in another unit (massaprósenta, ppm or
+      // The ninth problem is the first in another unit (massaprósenta or
       // mólhlutfall), answered wrong twice so its worked solution shows.
       name: 'Stig 3 — önnur styrkeining, svarið sýnt',
       steps: [
@@ -5440,6 +5770,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         WAIT_GUARD,
         { clickRole: ['button', 'Sjá niðurstöður'] },
         SETTLE,
+      ],
+    },
+    // The problem in ppm or ppb, Ítarefni since 2026-12-25: it comes after the
+    // ten counted ones, from the result.
+    {
+      name: 'Stig 3 — niðurstaða með ítarefni í boði',
+      steps: LAUSN_L3_RESULT,
+    },
+    {
+      name: 'Stig 3 — ítarefni, ppm eða ppb',
+      steps: LAUSN_L3_EXTRA,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#lausnir-l3-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The one problem's `Sjá niðurstöður` leads back to the level's result.
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 450 }],
+          next: { role: 'button', name: 'Sjá niðurstöður' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: '#lausnir-l3-answer' }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Stig 3 — ítarefni, svarið sýnt',
+      steps: [
+        ...LAUSN_L3_EXTRA,
+        { fill: ['#lausnir-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
   ],
@@ -11243,6 +11611,165 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
       ],
     },
+    // Ediksýrutilraunin, the class lab Tilraun 4: last on the menu, and last in this list.
+    {
+      name: 'Ediksýrutilraunin — massi NaOH',
+      steps: [...EDIK_OPEN, SETTLE],
+      // The mól typed where grams are asked for.
+      loop: lausnTyped(EDIK_GRAMS, '0,025'),
+    },
+    {
+      name: 'Ediksýrutilraunin — massinn, tala sem ekki verður lesin',
+      steps: [
+        ...EDIK_OPEN,
+        { fill: [lausnField(EDIK_GRAMS), 'eitt gramm'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — massinn, svarið eftir aðra tilraun',
+      steps: [
+        ...EDIK_OPEN,
+        { fill: [lausnField(EDIK_GRAMS), '0,025'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — vogin og mæliflaskan',
+      steps: [...EDIK_TO_WEIGH, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — NaOH vigtað',
+      steps: [...lausnActs(EDIK_TO_WEIGH, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — nákvæmur styrkur NaOH',
+      steps: [...EDIK_TO_BASE, SETTLE],
+      // The mass on the balance typed as the strength.
+      loop: lausnTyped(EDIK_BASE, '1,02'),
+    },
+    {
+      name: 'Ediksýrutilraunin — styrkurinn, of gróft námundað',
+      steps: [
+        ...EDIK_TO_BASE,
+        { fill: [lausnField(EDIK_BASE), '0,1'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — búrettan tóm',
+      steps: [...EDIK_TO_BURETTE, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — búrettan fyllt',
+      steps: [...lausnActs(EDIK_TO_BURETTE, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — sýnið í keiluflöskunni',
+      steps: [...lausnActs(EDIK_TO_BURETTE, 2), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — notað NaOH',
+      steps: [...EDIK_TO_USED, SETTLE],
+      // The last reading typed as the volume used. Both readings stand in the question.
+      loop: edikTyped(EDIK_USED, '21,85', '[data-item-start]'),
+    },
+    {
+      name: 'Ediksýrutilraunin — styrkur sýrunnar með litvísi',
+      steps: [...EDIK_TO_ACID, SETTLE],
+      // The mól divided by the volume of NaOH.
+      loop: lausnTyped(EDIK_ACID, '0,119'),
+    },
+    {
+      name: 'Ediksýrutilraunin — tómt bikarglas og pH-mælir',
+      steps: [...EDIK_TO_METER, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — nýtt sýni í bikarglasi',
+      steps: [...lausnActs(EDIK_TO_METER, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — agnirnar í upphafi',
+      steps: [...EDIK_TO_START, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Ediksýrutilraunin — spá um ferilinn',
+      steps: [...EDIK_TO_PREDICTION, SETTLE],
+      // The curve's axis labels are text in the drawing above the question, so the
+      // question's own sentence is what names the item.
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Ediksýrutilraunin — spáin sýnd',
+      steps: [
+        ...EDIK_TO_PREDICTION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ediksýrutilraunin — ferillinn að 16 mL',
+      steps: [...EDIK_TO_JUMP, SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — stökkið mælt',
+      steps: [...lausnActs(EDIK_TO_JUMP, 1), SETTLE],
+    },
+    {
+      name: 'Ediksýrutilraunin — jafngildispunktur lesinn af ferlinum',
+      steps: [...EDIK_TO_EQUIVALENCE, SETTLE],
+      // A volume on the flat stretch. The group's readings stand with the field.
+      loop: edikTyped(EDIK_VOLUME, '20,0', '[data-reading-strip]'),
+    },
+    {
+      name: 'Ediksýrutilraunin — styrkur sýrunnar með pH-mæli',
+      steps: [...EDIK_TO_SECOND, SETTLE],
+      // The first titration's answer typed again.
+      loop: lausnTyped(EDIK_ACID, '0,0871'),
+    },
+    {
+      name: 'Ediksýrutilraunin — frávik milli aðferða',
+      steps: [...EDIK_TO_APART, SETTLE],
+      // The share typed as a fraction.
+      loop: lausnTyped(EDIK_APART, '0,005'),
+    },
+    {
+      name: 'Ediksýrutilraunin — hálfjafngildispunkturinn',
+      steps: [...EDIK_TO_HALF, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Ediksýrutilraunin — pH lesið í hálfjafngildispunkti',
+      steps: [...EDIK_TO_PKA, SETTLE],
+      // The volume typed where the pH is asked for.
+      loop: edikTyped(EDIK_PH, '10,6', '[data-reading-strip]'),
+    },
+    {
+      name: 'Ediksýrutilraunin — basísk í jafngildispunkti',
+      steps: [...EDIK_TO_BASIC, SETTLE],
+      // The last item, and the first option is the right one here: the loop picks the second.
+      loop: lausnChoice(true, 2),
+    },
+    {
+      name: 'Ediksýrutilraunin — niðurstaða',
+      steps: [
+        ...EDIK_TO_BASIC,
+        { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
+    },
   ],
   '3-ar/gas-law-challenge': [
     {
@@ -12989,6 +13516,145 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           wait: 600,
         },
+      ],
+    },
+    // Jafnvægistilraunin (2026-12-24): the screen for the class lab Tilraun 2. Its states
+    // stand last in the list, so every older state keeps its place and Firefox, which
+    // replays every fourth by place, runs the older ones it ran before. Of these it takes
+    // the second, sixth, tenth, fourteenth, eighteenth and twenty-second: the entry asked
+    // for again, the ions, glass 2 predicted, the glass kept aside, glass 5 predicted and
+    // the menu with the result on the card.
+    {
+      name: 'Jafnvægistilraunin — massi KSCN',
+      steps: [...JAFN_OPEN, SETTLE],
+      // The volume used in mL: the mass comes out a thousand times too large.
+      loop: lausnTyped(JAFN_KSCN, '19,4'),
+    },
+    {
+      // Letters where a number goes: asked for again, and no try is used.
+      name: 'Jafnvægistilraunin — tala sem ekki er hægt að lesa',
+      steps: [
+        ...JAFN_OPEN,
+        { fill: [lausnField(JAFN_KSCN), 'abc'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Jafnvægistilraunin — massi járnsaltsins',
+      steps: [...JAFN_TO_IRON, SETTLE],
+      // The molar mass taken without the crystal water.
+      loop: lausnTyped(JAFN_IRON, '4,84'),
+    },
+    {
+      name: 'Jafnvægistilraunin — tómt bikarglas',
+      steps: [...JAFN_TO_SOLUTION, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — lausnin í bikarglasinu',
+      steps: [...lausnActs(JAFN_TO_SOLUTION, 1), SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — jónirnar í lausninni',
+      steps: [...JAFN_TO_IONS, SETTLE],
+      // The first option is the right one here, so the loop picks the second.
+      loop: lausnChoice(false, 2),
+    },
+    {
+      name: 'Jafnvægistilraunin — fyrir dropana',
+      steps: [...JAFN_TO_MIX, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — lausnin orðin rauð',
+      steps: [...lausnActs(JAFN_TO_MIX, 1), SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — rauði liturinn',
+      steps: [...JAFN_TO_RED, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 2',
+      steps: [...JAFN_TO_GLASS2, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — glas 2 sýnt',
+      steps: [
+        ...JAFN_TO_GLASS2,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 3',
+      steps: [...JAFN_TO_GLASS3, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — Q og K',
+      steps: [...JAFN_TO_Q, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — glasið sem var tekið frá',
+      steps: [...JAFN_TO_KEPT, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — botnfallið',
+      steps: [...JAFN_TO_PRECIPITATE, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 4',
+      steps: [...JAFN_TO_GLASS4, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — hliðrunin í glasi 4',
+      steps: [...JAFN_TO_SILVER, SETTLE],
+      loop: lausnChoice(),
+    },
+    {
+      name: 'Jafnvægistilraunin — spá um glas 5',
+      steps: [...JAFN_TO_GLASS5, SETTLE],
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Jafnvægistilraunin — glas 5 í vatnsbaðinu',
+      steps: [
+        ...JAFN_TO_GLASS5,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Jafnvægistilraunin — útvermið eða innvermið',
+      steps: [...JAFN_TO_HEAT, SETTLE],
+      // Two options, so one try: the second, a wrong one, prints the answer at once and the
+      // way on is the result. It is the last item of the screen.
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[data-lab-controls] [role="radio"]:nth-of-type(2)' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Jafnvægistilraunin — niðurstaða',
+      steps: [...JAFN_TO_RESULT, SETTLE],
+    },
+    {
+      name: 'Jafnvægistilraunin — niðurstaðan á valmyndinni',
+      steps: [
+        ...JAFN_TO_RESULT,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 600 },
       ],
     },
   ],

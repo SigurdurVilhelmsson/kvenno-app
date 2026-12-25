@@ -17,6 +17,24 @@
  * are short.
  */
 import { formatDecimal, parseFormula, parseStudentNumber } from '@shared/utils';
+import {
+  COARSE,
+  RIGHT,
+  ask,
+  fixed,
+  judgeAll,
+  judgeTarget,
+  share,
+  wrong,
+  type FactSheet,
+  type Field,
+  type Lab,
+  type Prediction,
+  type RunItem,
+  type Target,
+  type Typed,
+  type Verdict,
+} from '@shared/utils/labRun';
 
 import {
   ACID,
@@ -52,24 +70,6 @@ import {
   withCoefficients,
   written,
 } from '../engine/magnesiumbekkur';
-import {
-  COARSE,
-  RIGHT,
-  ask,
-  fixed,
-  judgeAll,
-  judgeTarget,
-  share,
-  wrong,
-  type FactSheet,
-  type Field,
-  type Lab,
-  type Prediction,
-  type RunItem,
-  type Target,
-  type Typed,
-  type Verdict,
-} from './labRun';
 
 export {
   COMMA,
@@ -84,7 +84,7 @@ export {
   type Slip,
   type Typed,
   type Verdict,
-} from './labRun';
+} from '@shared/utils/labRun';
 
 export const MAGNESIUMBEKKUR_TITLE = 'Magnesíumtilraunin';
 
@@ -497,6 +497,7 @@ export const RECORD: { key: LineId; label: string; value: string }[] = [
 // ---------------------------------------------------------------- prediction
 
 export const PREDICTION: Prediction = {
+  id: 'aska',
   before: AT.oxun,
   setup:
     'Hvíta askan, magnesíumoxíð, liggur á úrglerinu. Nú eru settir nokkrir dropar af vatni á hana.',

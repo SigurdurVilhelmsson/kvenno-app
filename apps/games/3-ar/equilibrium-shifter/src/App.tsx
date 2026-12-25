@@ -13,6 +13,8 @@ import { useProgress, useAccessibility, useGameProgress } from '@shared/hooks';
 import { focusTarget, isPhone, revealTop, revealSpan } from '@shared/utils';
 
 import { GameScreen } from './components/GameScreen';
+import { Jafnvaegisbekkur } from './components/Jafnvaegisbekkur';
+import { JAFNVAEGISBEKKUR_TITLE, items as labItems } from './data/jafnvaegisbekkur';
 import type { GameMode } from './types';
 import { RUN_LENGTH } from './utils/run';
 import './styles.css';
@@ -29,14 +31,24 @@ interface LearningResult {
 /** The best Æfingahamur run, kept apart from the shared progress record. */
 const LEARNING_KEY = 'equilibrium-shifter-laerdomshamur';
 
+/** The best run of Jafnvægistilraunin, kept apart for the same reason. */
+const LAB_KEY = 'equilibrium-shifter-tilraun';
+
+/** A screen of the game: the menu, a run in one of the two modes, or the class's lab. */
+type Screen = 'menu' | 'game' | 'tilraun';
+
+/** What opened the screen that is being left, so focus can return to it on the menu. */
+type Opener = 'learning' | 'challenge' | 'tilraun';
+
 /** Keppnishamur opens after this many counted right answers in Æfingahamur. */
 const CHALLENGE_UNLOCK_THRESHOLD = 5;
 
 /**
- * Jafnvægisstjóri: the menu and the two modes it opens. A run in either mode is one
- * `GameScreen`, which owns its questions, verdicts and result
- * (docs/game-ux-standard.md); this file starts the runs, records what they report and
- * keeps focus and scroll right across each swap of screen.
+ * Jafnvægisstjóri: the menu, the two modes it opens and the class's lab. A run in either
+ * mode is one `GameScreen`, which owns its questions, verdicts and result
+ * (docs/game-ux-standard.md), and Jafnvægistilraunin is one lab run; this file starts
+ * them, records what they report and keeps focus and scroll right across each swap of
+ * screen.
  */
 function App() {
   const { progress, updateProgress, incrementProblems, resetProgress } = useProgress({
@@ -52,7 +64,7 @@ function App() {
 
   const { settings, toggleHighContrast, setTextSize } = useAccessibility();
 
-  const [screen, setScreen] = useState<'menu' | 'game'>('menu');
+  const [screen, setScreen] = useState<Screen>('menu');
   const [gameMode, setGameMode] = useState<GameMode>('learning');
   /** One more for each start, so a mode opened again is a new run. */
   const [runId, setRunId] = useState(0);
@@ -76,6 +88,21 @@ function App() {
     }
   };
 
+  // Jafnvægistilraunin counts its own questions and keeps its best run. It is the class's
+  // lab and no practice of the modes, so it adds nothing to the problems that open
+  // Keppnishamur.
+  const {
+    progress: bestLab,
+    updateProgress: saveLab,
+    resetProgress: resetLab,
+  } = useGameProgress<LearningResult>(LAB_KEY, {});
+
+  const recordLab = (correct: number, total: number) => {
+    if (bestLab.total !== total || bestLab.correct === undefined || correct >= bestLab.correct) {
+      saveLab({ correct, total });
+    }
+  };
+
   // A Keppnishamur round adds its right answers to the finished problems, as it always has.
   const recordChallenge = (correct: number) => {
     updateProgress({ problemsCompleted: progress.problemsCompleted + correct });
@@ -87,8 +114,11 @@ function App() {
   const pageTopRef = useRef<HTMLDivElement | null>(null);
   const menuTopRef = useRef<HTMLDivElement | null>(null);
   const gameTopRef = useRef<HTMLDivElement | null>(null);
+  const labTopRef = useRef<HTMLDivElement | null>(null);
   const learningCardRef = useRef<HTMLButtonElement | null>(null);
   const challengeStartRef = useRef<HTMLButtonElement | null>(null);
+  const labCardRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<Opener>('learning');
 
   // Each screen swap. The screens fade (FadePresence), which mounts the new screen a
   // render after `screen` changes, so `useScreenTop`'s layout effect would run before
@@ -97,17 +127,21 @@ function App() {
   // of the page, or back on the menu with the control that opened the run revealed; at
   // every width focus moves to the equation or to that control, since the button that
   // caused the swap has unmounted. No state is set here, so the swap costs no extra
-  // render.
+  // render. Jafnvægistilraunin focuses its own name as it mounts.
   const lastShownRef = useRef<string>(screen);
-  const screenShown = (which: 'menu' | 'game') => {
+  const screenShown = (which: Screen) => {
     if (lastShownRef.current === which) return;
     lastShownRef.current = which;
     if (isPhone()) revealTop(pageTopRef.current, { always: true, gap: 0, instant: true });
     if (which === 'menu') {
-      const opener = gameMode === 'challenge' ? challengeStartRef.current : learningCardRef.current;
+      const opener = {
+        learning: learningCardRef.current,
+        challenge: challengeStartRef.current,
+        tilraun: labCardRef.current,
+      }[openerRef.current];
       revealSpan(opener);
       focusTarget(opener);
-    } else {
+    } else if (which === 'game') {
       focusTarget(gameTopRef.current?.querySelector<HTMLElement>('[data-item-start]'));
     }
   };
@@ -120,6 +154,10 @@ function App() {
   const gameRoot = useCallback((el: HTMLDivElement | null) => {
     gameTopRef.current = el;
     if (el) screenShownRef.current('game');
+  }, []);
+  const labRoot = useCallback((el: HTMLDivElement | null) => {
+    labTopRef.current = el;
+    if (el) screenShownRef.current('tilraun');
   }, []);
 
   // Off a phone the page moves on a screen swap exactly as it always did: after the old
@@ -138,7 +176,8 @@ function App() {
         if (top < 0)
           revealTop(pageTopRef.current, { anyWidth: true, always: true, gap: 0, instant });
       } else {
-        revealTop(gameTopRef.current, { anyWidth: true, instant });
+        const top = screen === 'game' ? gameTopRef.current : labTopRef.current;
+        revealTop(top, { anyWidth: true, instant });
       }
     }, SCREEN_FADE_MS + 20);
     return () => window.clearTimeout(id);
@@ -146,9 +185,16 @@ function App() {
   }, [screen]);
 
   const startGame = (mode: GameMode) => {
+    openerRef.current = mode;
     setGameMode(mode);
     setRunId((n) => n + 1);
     setScreen('game');
+  };
+
+  const startLab = () => {
+    openerRef.current = 'tilraun';
+    setRunId((n) => n + 1);
+    setScreen('tilraun');
   };
 
   const goToMenu = () => setScreen('menu');
@@ -160,6 +206,13 @@ function App() {
     bestLearning.total === RUN_LENGTH && bestLearning.correct !== undefined
       ? `${bestLearning.correct} af ${bestLearning.total} rétt`
       : bestLearning.total !== undefined
+        ? 'Lokið'
+        : null;
+  // The lab's count is of its own questions; a run saved under another count shows as done.
+  const labResult =
+    bestLab.total === labItems.length && bestLab.correct !== undefined
+      ? `${bestLab.correct} af ${bestLab.total} rétt`
+      : bestLab.total !== undefined
         ? 'Lokið'
         : null;
 
@@ -188,6 +241,19 @@ function App() {
         </div>
 
         <div className="space-y-4 phone:space-y-3">
+          {/* The class sees the shifts in its own lab before it is asked to predict them. */}
+          <MenuCard
+            ref={labCardRef}
+            tone="tilraun"
+            eyebrow="Tilraun"
+            icon="🧪"
+            title={JAFNVAEGISBEKKUR_TITLE}
+            subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
+            description="Æfðu þig fyrir tilraunina: járn(III)jónir og þíósýanatjónir í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
+            result={labResult}
+            data-menu-card="jafnvaegisbekkur"
+            onClick={startLab}
+          />
           <MenuCard
             ref={learningCardRef}
             tone={1}
@@ -228,11 +294,14 @@ function App() {
         </section>
 
         {/* Progress: problems done, and the way to start over. */}
-        {(progress.problemsCompleted > 0 || bestLearning.total !== undefined) && (
+        {(progress.problemsCompleted > 0 ||
+          bestLearning.total !== undefined ||
+          bestLab.total !== undefined) && (
           <MenuProgress
             onReset={() => {
               resetProgress();
               resetLearning();
+              resetLab();
             }}
             className="mt-6"
           >
@@ -308,6 +377,11 @@ function App() {
               onChallengeComplete={recordChallenge}
               rootRef={gameRoot}
             />
+          </FadePresence>
+          <FadePresence show={screen === 'tilraun'} exitDuration={SCREEN_FADE_MS}>
+            <div ref={labRoot}>
+              <Jafnvaegisbekkur key={runId} onBack={goToMenu} onComplete={recordLab} />
+            </div>
           </FadePresence>
 
           {/* Accessibility Menu: settings, not part of the game, so it sits below it and on a

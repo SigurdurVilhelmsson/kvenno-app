@@ -70,7 +70,7 @@ const LEVEL_TEXT = {
     name: 'Stig 3: Útreikningar',
     description: 'Reikna styrk með einingagreiningu',
     details:
-      'Notaðu umreikningsstuðla og einingagreiningu til að leysa þynningar- og styrkreikningsdæmi.',
+      'Notaðu umreikningsstuðla og einingagreiningu til að leysa þynningar- og styrkreikningsdæmi. Eitt dæmi í ppm eða ppb fylgir sem ítarefni.',
   },
 } as const;
 

@@ -25,7 +25,7 @@ Stig 0 was added on 2026-09-20.
 | 0    | Rafkleyfi     | Teaching page, then classify 15 solutes as sterkur rafkleyfi, veikur or órafkleyft efni   |
 | 1    | Hugtök        | Teaching page, then 6 challenges: a prediction, then a beaker set to a concentration      |
 | 2    | Rökstuðningur | 12 "what happens if…?" multiple-choice scenarios, 5 on concentration and 7 on temperature |
-| 3    | Útreikningar  | 11 generated calculations — 4 easy, 4 medium, then one each in the other units            |
+| 3    | Útreikningar  | 10 generated calculations: 4 easy, 4 medium, massaprósenta, mólhlutfall; ppm as Ítarefni  |
 
 ## The one interface (2026-12-22)
 
@@ -76,6 +76,12 @@ sleðann.` where the button will stand. Once the slider has moved, `Byrja` marks
   2026-12-24): the first reads `Vísbending`, the next two `Sýna útreikninginn (svarið telst þá
 ekki með)` and `Sýna svarið (svarið telst þá ekki með)`, on the shared `HintButton costs`
   (`NEXT_HINT_COSTS`).
+- **Stig 3 counts ten problems, and the one in ppm or ppb is Ítarefni** (Siggi, 2026-12-24). The run
+  ends `N af 10 rétt`, which is what the menu keeps. The result offers the problem (`Opna ítarefni`),
+  marked beside its small heading and never counted, and it leads back to the same result
+  (`useRunWithExtras`). None of its hints costs anything, so no button warns, and the formula card
+  shows the ppm and ppb lines there alone. A count saved over eleven stays on the card until the
+  next run. `extras-marked.test.tsx` holds all of it.
 - **On a laptop** the prompt and the verdict are on the left and the control and the action row on
   the right. Stig 1's beaker is drawn 160 px tall there, with what is fixed and the live
   calculation beside it. Stig 2's question stands with its options at every width. Stig 3's
@@ -95,9 +101,9 @@ Stig 3 grades at a 2 % relative tolerance (`utils/validation.ts`), and its input
 read through `parseStudentNumber`, so the Icelandic decimal comma works.
 
 **The other concentration units came from the book, 2026-11-15** (year-1 plan item 15). After its
-eight molarity problems Stig 3 poses one each of massaprósenta, ppm or ppb, and mólhlutfall, from
-`utils/concentration-units.ts`. The first two are the book's ch03/m68704 (_Aðrar einingar fyrir
-styrk lausna_), mole fraction its ch11/m68783. The formula card carries the four definitions, and
+eight molarity problems Stig 3 poses one each of massaprósenta and mólhlutfall, and one in ppm or
+ppb as Ítarefni, from `utils/concentration-units.ts`. The first two are the book's ch03/m68704 (_Aðrar einingar fyrir
+styrk lausna_), mole fraction its ch11/m68783. The formula card carries the definitions (ppm and ppb only beside their own problem), and
 each problem has its own worked solution (`steps`, which `StepBySolution` renders for any type
 without a layout of its own). Each problem also lists its likely slips (`wrongRoutes`): dividing
 by the water instead of the solution, grams for moles, dividing by the water's moles alone, a
@@ -281,7 +287,7 @@ src/App.tsx                                  menu, level routing, progress (loca
 src/components/Level0Electrolytes.tsx        Stig 0
 src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
 src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
-src/components/Level3.tsx                    Stig 3, 11 problems pre-generated per run
+src/components/Level3.tsx                    Stig 3, 10 counted problems and one Ítarefni per set
 src/components/NaermyndElectrolytes.tsx      Nærmynd
 src/components/Lausnabekkur.tsx              Lausnatilraunin, the class lab as a bench
 src/components/LausnabekkurViews.tsx         its neck, pipette, facts box and worksheet picker

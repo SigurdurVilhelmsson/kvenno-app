@@ -464,11 +464,11 @@ describe('Stig 3', () => {
 
     const next = button(ui, 'Næsta');
     press(next);
-    expect(ui.getByLabelText('1 af 11')).toBeTruthy();
+    expect(ui.getByLabelText('1 af 10')).toBeTruthy();
 
     later();
     press(next);
-    expect(ui.getByLabelText('2 af 11')).toBeTruthy();
+    expect(ui.getByLabelText('2 af 10')).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
     expect((ui.getByPlaceholderText('0,000') as HTMLInputElement).value).toBe('');
   });

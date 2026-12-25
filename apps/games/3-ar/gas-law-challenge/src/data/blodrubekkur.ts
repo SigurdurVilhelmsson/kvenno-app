@@ -14,6 +14,20 @@
  * after the reaction, and its questions on the conjugate pair.
  */
 import { formatDecimal, molarMassOf } from '@shared/utils';
+import {
+  COARSE,
+  fixed,
+  judgeAll,
+  judgeTarget,
+  share,
+  type FactSheet,
+  type Lab,
+  type Prediction,
+  type RunItem,
+  type Target,
+  type Typed,
+  type Verdict,
+} from '@shared/utils/labRun';
 
 import {
   ACID,
@@ -53,20 +67,6 @@ import {
   yieldPercentRaw,
 } from '../engine/blodrubekkur';
 import { R } from '../types';
-import {
-  COARSE,
-  fixed,
-  judgeAll,
-  judgeTarget,
-  share,
-  type FactSheet,
-  type Lab,
-  type Prediction,
-  type RunItem,
-  type Target,
-  type Typed,
-  type Verdict,
-} from './labRun';
 
 export {
   COMMA,
@@ -81,7 +81,7 @@ export {
   type Slip,
   type Typed,
   type Verdict,
-} from './labRun';
+} from '@shared/utils/labRun';
 
 export const BLODRUBEKKUR_TITLE = 'Blöðrutilraunin';
 
@@ -347,6 +347,7 @@ export const RECORD: { key: LineId; label: string; value: string }[] = [
 export const withAirLitres = mostLitres() + WORKSHEET.airMl / 1000;
 
 export const PREDICTION: Prediction = {
+  id: 'blodran',
   before: AT.blodran,
   setup: `Blaðran er á stútnum og matarsódinn enn í henni. Yfir edikinu í flöskunni eru um ${WORKSHEET.airMl} mL af lofti.`,
   question: `Mest geta myndast ${SHOWN.mostLitres.text} L af CO₂. Hve stór verður blaðran þegar matarsódinn fer ofan í edikið?`,

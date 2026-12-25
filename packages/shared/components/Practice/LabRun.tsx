@@ -1,29 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-import {
-  EntryAlert,
-  FeedbackPanel,
-  LabAction,
-  LabBench,
-  LabField,
-  LabRecord,
-  OptionList,
-  PracticeActions,
-  PredictionStep,
-  ResultScreen,
-  SectionBar,
-  usePracticeRun,
-  type LabRecordRow,
-} from '@shared/components';
-import {
-  focusTarget,
-  revealSpan,
-  useArmedSince,
-  useItemTop,
-  useRevealAfterCommit,
-  useScreenTop,
-} from '@shared/utils';
-
+import { useArmedSince } from '../../utils/armed';
 import {
   choiceReason,
   type FactSheet,
@@ -32,11 +9,50 @@ import {
   type RunItem,
   type Typed,
   type Verdict,
-} from '../data/labRun';
-import { Facts } from './LabViews';
+} from '../../utils/labRun';
+import {
+  focusTarget,
+  revealSpan,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+} from '../../utils/reveal';
+import { FeedbackPanel } from '../FeedbackPanel';
+import { LabAction, LabBench, LabField, LabRecord, type LabRecordRow } from './LabBench';
+import { OptionList } from './OptionList';
+import { PracticeActions } from './PracticeActions';
+import { PredictionStep } from './PredictionStep';
+import { ResultScreen } from './ResultScreen';
+import { SectionBar } from './SectionBar';
+import { EntryAlert } from './StepParts';
+import { usePracticeRun } from './usePracticeRun';
 
-/** The page behind every section of this game. */
-const PAGE = 'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100';
+/** The tools of a lab side by side, standing on one line. */
+export function LabToolRow({ children }: { children: ReactNode }) {
+  return <div className="flex items-end justify-center gap-4 phone:gap-2">{children}</div>;
+}
+
+/** A few numbers set beside the field they are needed for, with a line under them where one is given. */
+export function LabFacts({ caption, rows, note }: FactSheet) {
+  return (
+    <div data-facts>
+      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-warm-600">{caption}</p>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+        {rows.map(([name, value]) => (
+          <div key={name} className="contents">
+            <dt className="font-semibold text-warm-700">{name}</dt>
+            <dd className="text-right tabular-nums text-warm-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {note && (
+        <p className="mt-2 text-sm text-warm-900" data-facts-note>
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /** Where the group has got to, for the parts a lab screen draws itself. */
 export interface LabRunState<Id extends string, LabId extends string, LineId extends string> {
@@ -49,8 +65,8 @@ export interface LabRunState<Id extends string, LabId extends string, LineId ext
   inLab: boolean;
   /** Whether an item is behind the group, or settled now. */
   resolved: (id: Id) => boolean;
-  /** Whether the prediction has been made and seen. */
-  predicted: boolean;
+  /** Whether a prediction has been made and seen. */
+  predicted: (id: string) => boolean;
   /** The numbers the item is worked out from, ready to place; null where it has none. */
   sheet: ReactNode;
 }
@@ -58,12 +74,18 @@ export interface LabRunState<Id extends string, LabId extends string, LineId ext
 /** One lab screen: its words and numbers from its data file, and the parts it draws. */
 export interface LabRunConfig<Id extends string, LabId extends string, LineId extends string> {
   title: string;
+  /**
+   * The page behind the screen, where the game's sections each bring their own. Left out
+   * where the game frames its screens itself: the screen then stands in that frame.
+   */
+  page?: string;
   items: RunItem<Id, LabId, LineId>[];
   labs: Record<LabId, Lab>;
   facts: Partial<Record<Id, FactSheet>>;
   /** The lines of the Mæliblað, each with what it holds once written. */
   record: { key: LineId; label: string; value: string }[];
-  prediction: Prediction;
+  /** Predictions, not counted, each before the item it names and in this order. */
+  predictions: Prediction[];
   judge: (item: RunItem<Id, LabId, LineId>, typed: Typed) => Verdict;
   /** Which lines of the Mæliblað are written by now. */
   written: (state: LabRunState<Id, LabId, LineId>) => Record<LineId, boolean>;
@@ -71,9 +93,8 @@ export interface LabRunConfig<Id extends string, LabId extends string, LineId ex
   apparatus: (state: LabRunState<Id, LabId, LineId>) => ReactNode;
   /** Whether that is the tools (`Tækin`) and not numbers (`Gögn`). */
   usesTools: (state: LabRunState<Id, LabId, LineId>) => boolean;
-  /** The picture under the prediction's words until it is revealed, and what it reveals. */
-  predictionBefore: ReactNode;
-  predictionAfter: ReactNode;
+  /** The picture under a prediction's words until it is revealed, and what it reveals. */
+  predictionView: (id: string, revealed: boolean) => ReactNode;
   /** The lines of the result screen. */
   result: ReactNode;
 }
@@ -94,28 +115,33 @@ interface Props<
 }
 
 /**
- * A class lab as a run of counted items with one prediction that is not counted: the acts
- * at the bench, the question that follows them, the Mæliblað filling in beside it, and the
- * result. Blöðrutilraunin and Magnesíumtilraunin are both this, each with its own data
- * file and drawings.
+ * A class lab as a run of counted items with predictions that are not counted: the acts at
+ * the bench, the question that follows them, the Mæliblað filling in beside it, and the
+ * result. A lab screen is this with its own data file, engine and drawings: Blöðrutilraunin
+ * and Magnesíumtilraunin in Gaslögmál, Jafnvægistilraunin in Jafnvægisstjóri.
+ *
+ * A question with two options has one try, as the standard sets it: the other option is
+ * the answer, so a wrong pick prints the worked answer at once.
  */
 export function LabRun<Id extends string, LabId extends string, LineId extends string>({
   config,
   onBack,
   onComplete,
 }: Props<Id, LabId, LineId>) {
-  const { items, labs, prediction } = config;
+  const { items, labs, predictions, page } = config;
   const noActs = () =>
     Object.fromEntries(Object.keys(labs).map((key) => [key, 0])) as Record<LabId, number>;
   const at = (id: Id) => items.findIndex((candidate) => candidate.id === id);
-  const steps = items.length + 1;
+  const steps = items.length + predictions.length;
 
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [predicted, setPredicted] = useState(false);
-  const predicting = !predicted && index === prediction.before;
+  const [seen, setSeen] = useState<readonly string[]>([]);
+  const prediction =
+    predictions.find((candidate) => candidate.before === index && !seen.includes(candidate.id)) ??
+    null;
 
   const [labDone, setLabDone] = useState<Record<LabId, number>>(noActs);
   const [picked, setPicked] = useState<string | null>(null);
@@ -131,13 +157,13 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
     setAsking(null);
   };
 
-  const step = index + 1 + (predicted ? 1 : 0);
+  const step = index + 1 + seen.length;
 
   // A phone jumps to a new item's top, so the reveal below measures the page
   // where it has come to rest.
-  const itemKey = `${index}:${predicting ? 'spa' : 'item'}`;
+  const itemKey = `${index}:${prediction ? prediction.id : 'item'}`;
   const cardRef = useItemTop<HTMLDivElement>(itemKey, { gap: 0, instant: true });
-  // The result opens at its top at any width, as every page of this game's sections does.
+  // The result opens at its top at any width, as every section's page does.
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
   // The card that opened the screen has gone with the menu, so its name takes focus.
   const boxRef = useRef<HTMLDivElement>(null);
@@ -156,8 +182,8 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
   }));
   // An item taller than a phone, or one that opens on a page too short to
   // move, still shows Athuga with as much of the item above it as fits. Not on
-  // mount: the menu is still fading out above the bench then, so the page would
-  // be measured with the menu in it, and the bench opens at its top anyway.
+  // mount: a game's menu may still be fading out above the screen then, so the page
+  // would be measured with the menu in it, and the screen opens at its top anyway.
   const shownItem = useRef(itemKey);
   useLayoutEffect(() => {
     if (shownItem.current === itemKey) return;
@@ -199,6 +225,8 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
   }, [done, correctCount, total]);
 
   const fields = item.fields ?? [];
+  // Of two options the other one is the answer, so there is no second try.
+  const oneTry = item.options?.length === 2;
   const canCheck = item.options
     ? !inLab && picked !== null
     : !inLab && fields.every((field) => (typed[field.key] ?? '').trim() !== '');
@@ -233,61 +261,74 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
     run.next();
   };
 
-  // Each section of this game brings its own page: there is no game header over it.
-  const frame = (body: ReactNode, position?: { current: number; total: number }) => (
-    <div className={PAGE}>
-      <main ref={boxRef} className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-6 phone:py-2">
-        <SectionBar title={config.title} onBack={onBack} position={position} />
-        <div ref={cardRef}>{body}</div>
-      </main>
-    </div>
-  );
-
-  if (done) {
-    return (
-      <div className={`${PAGE} flex items-center justify-center px-3 py-4`}>
-        <div ref={boxRef} className="w-full">
-          <ResultScreen
-            title={config.title}
-            correct={correctCount}
-            total={total}
-            onMenu={onBack}
-            onAgain={() => {
-              clearItem();
-              setPredicted(false);
-              setLabDone(noActs());
-              run.restart();
-            }}
-          >
-            {config.result}
-          </ResultScreen>
+  // A section has no game header over it. Where the game's sections each bring their own
+  // page, this one does too; otherwise it stands in the frame the game gives its screens.
+  const frame = (body: ReactNode, position?: { current: number; total: number }) => {
+    const bar = <SectionBar title={config.title} onBack={onBack} position={position} />;
+    if (page === undefined) {
+      return (
+        <div ref={boxRef} className="mx-auto max-w-4xl">
+          {bar}
+          <div ref={cardRef}>{body}</div>
         </div>
+      );
+    }
+    return (
+      <div className={page}>
+        <main ref={boxRef} className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-6 phone:py-2">
+          {bar}
+          <div ref={cardRef}>{body}</div>
+        </main>
       </div>
     );
+  };
+
+  if (done) {
+    const result = (
+      <div ref={boxRef} className="w-full">
+        <ResultScreen
+          title={config.title}
+          correct={correctCount}
+          total={total}
+          onMenu={onBack}
+          onAgain={() => {
+            clearItem();
+            setSeen([]);
+            setLabDone(noActs());
+            run.restart();
+          }}
+        >
+          {config.result}
+        </ResultScreen>
+      </div>
+    );
+    if (page === undefined) return result;
+    return <div className={`${page} flex items-center justify-center px-3 py-4`}>{result}</div>;
   }
 
   const position = { current: step, total: steps };
 
-  if (predicting) {
+  if (prediction) {
+    const { id } = prediction;
     return frame(
       <div>
         <PredictionStep
-          key="spa"
+          key={id}
           // The picture of before gives way to the picture of after: one drawing
           // stands where two would.
           setup={(revealed) => (
             <div className="space-y-2">
               <p className="text-sm text-warm-700">{prediction.setup}</p>
-              {!revealed && config.predictionBefore}
+              {!revealed && config.predictionView(id, false)}
             </div>
           )}
           question={prediction.question}
           options={prediction.options}
           outcome={prediction.outcome}
           explanation={prediction.explanation}
-          onDone={() => setPredicted(true)}
+          onDone={() => setSeen((was) => [...was, id])}
         >
-          {config.predictionAfter}
+          {config.predictionView(id, true)}
           <p className="mt-2 text-sm text-warm-700">{prediction.seen}</p>
         </PredictionStep>
       </div>,
@@ -297,10 +338,10 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
 
   // The panel prints the verdict itself; this is the reason under it. A first
   // wrong try says what to look at, never the answer.
-  const settled = answered && (run.isRight || run.showAnswer);
+  const settled = answered && (run.isRight || run.showAnswer || oneTry);
   const reason = item.options
     ? picked
-      ? choiceReason(item, picked, run.showAnswer)
+      ? choiceReason(item, picked, run.showAnswer || oneTry)
       : ''
     : settled
       ? item.answer
@@ -317,7 +358,7 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
 
   const actions = (
     <PracticeActions
-      run={run}
+      run={oneTry ? { ...run, canRetry: false } : run}
       onCheck={check}
       onRetry={retry}
       onNext={next}
@@ -330,9 +371,7 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
   const resolved = (id: Id) => index > at(id) || (index === at(id) && settled);
 
   const facts = config.facts[item.id];
-  const sheet = facts ? (
-    <Facts caption={facts.caption} rows={facts.rows} note={facts.note} />
-  ) : null;
+  const sheet = facts ? <LabFacts {...facts} /> : null;
   const state: LabRunState<Id, LabId, LineId> = {
     item,
     index,
@@ -340,7 +379,7 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
     acts,
     inLab,
     resolved,
-    predicted,
+    predicted: (id) => seen.includes(id),
     sheet,
   };
 

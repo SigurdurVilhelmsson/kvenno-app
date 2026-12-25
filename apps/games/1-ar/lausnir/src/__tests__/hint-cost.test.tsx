@@ -56,7 +56,7 @@ vi.mock('../utils/concentration-units', async (importOriginal) => {
 afterEach(cleanup);
 clockPastNextGuard();
 
-const TOTAL = 11;
+const TOTAL = 10;
 /** What the hint button reads before the first, second and third hint. */
 const HINT_BUTTONS = ['Vísbending', hintCostLabel('arithmetic'), hintCostLabel('answer')];
 const NOT_COUNTED = /telst ekki með/;

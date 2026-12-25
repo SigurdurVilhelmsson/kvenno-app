@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { LabRun, LabToolRow, type LabRunConfig, type LabRunEvents } from '@shared/components';
+
 import {
   FACTS,
   LABS,
@@ -17,9 +19,10 @@ import {
   type LabId,
   type LineId,
 } from '../data/magnesiumbekkur';
-import { LabRun, type LabRunConfig, type LabRunEvents } from './LabRun';
-import { Tools } from './LabViews';
 import { BurnView, TubeView, type BurnStage, type TubeStage } from './MagnesiumbekkurViews';
+
+/** The page behind every section of this game. */
+const SECTION_PAGE = 'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100';
 
 /** The words read out in place of each drawing. */
 const BURN_LABEL: Record<BurnStage, string> = {
@@ -40,14 +43,14 @@ const TUBE_LABEL: Record<TubeStage, string> = {
 };
 
 const burn = (stage: BurnStage) => (
-  <Tools>
+  <LabToolRow>
     <BurnView stage={stage} label={BURN_LABEL[stage]} />
-  </Tools>
+  </LabToolRow>
 );
 const tube = (stage: TubeStage) => (
-  <Tools>
+  <LabToolRow>
     <TubeView stage={stage} strip={SHOWN_STRIP} label={TUBE_LABEL[stage]} />
-  </Tools>
+  </LabToolRow>
 );
 
 /** What the tools show after so many acts at each station. */
@@ -64,16 +67,17 @@ const SEEN: Partial<Record<ItemId, ReactNode>> = {
 
 const CONFIG: LabRunConfig<ItemId, LabId, LineId> = {
   title: MAGNESIUMBEKKUR_TITLE,
+  page: SECTION_PAGE,
   items,
   labs: LABS,
   facts: FACTS,
   record: RECORD,
-  prediction: PREDICTION,
+  predictions: [PREDICTION],
   judge,
   // What is seen or read off a tool is written when it is, what is worked out when it is right.
   written: ({ labDone, resolved, predicted }) => ({
     logi: labDone.brenna >= LABS.brenna.actions.length,
-    aska: predicted,
+    aska: predicted(PREDICTION.id),
     syra: labDone.syra >= 1,
     lengst: resolved('lengd'),
     butur: labDone.butur >= 1,
@@ -93,8 +97,7 @@ const CONFIG: LabRunConfig<ItemId, LabId, LineId> = {
   },
   usesTools: ({ item, inLab }) =>
     inLab || item.id === 'bruni' || item.id === 'vatn' || item.id in SEEN,
-  predictionBefore: burn('ash'),
-  predictionAfter: burn('ashWater'),
+  predictionView: (_id, revealed) => burn(revealed ? 'ashWater' : 'ash'),
   result: (
     <>
       <p>{RESULT_NOTE}</p>

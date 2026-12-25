@@ -11,15 +11,17 @@ import {
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
+import { Ediksyrubekkur } from './components/Ediksyrubekkur';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { Naermynd } from './components/Naermynd';
+import { EDIKSYRUBEKKUR_TITLE } from './data/ediksyrubekkur';
 
 /** Exit duration of each screen's FadePresence. */
 const SCREEN_FADE_MS = 200;
 
-type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3';
+type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | 'tilraun';
 
 /**
  * Einingakeðjan's set of titration chains. It is third-year material inside a
@@ -39,6 +41,9 @@ const TITRATION_CHAINS_HREF = '/efnafraedi/1-ar/games/einingakedjan.html?sett=ti
  * A level ends on its own result screen (`docs/game-ux-standard.md`), and its
  * result is recorded as that screen opens. The game has no closing screen of
  * its own since 2026-12-22: the menu's cards carry each level's best count.
+ *
+ * Ediksýrutilraunin, the class's lab, keeps its best run beside them. It is not
+ * a level, so it is not one of the three the menu counts as done.
  */
 interface Progress {
   level1Completed: boolean;
@@ -50,6 +55,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  tilraunCorrect?: number;
+  tilraunTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -72,6 +79,7 @@ function App() {
   const pageTopRef = useRef<HTMLDivElement>(null);
   const firstScreen = useRef(true);
   const returningToMenu = useRef(false);
+  const leftRef = useRef<ActiveLevel>('menu');
   useEffect(() => {
     if (firstScreen.current) {
       firstScreen.current = false;
@@ -79,6 +87,7 @@ function App() {
     }
     revealTop(pageTopRef.current, { anyWidth: true, always: true, gap: 0, instant: true });
     returningToMenu.current = activeLevel === 'menu';
+    if (activeLevel !== 'menu') leftRef.current = activeLevel;
   }, [activeLevel]);
 
   // Back on the menu, focus the next level not yet done (the button that was
@@ -87,7 +96,8 @@ function App() {
   // after `activeLevel` changes, so an effect here would find no card yet. The
   // level that was left still fades out above the menu for SCREEN_FADE_MS, so
   // the card is measured once it has gone. The levels focus their own heading
-  // as they mount.
+  // as they mount. The lab is no level and stands last: a student who leaves it
+  // comes back to its own card, where its result is.
   const nextLevelRef = useRef<string>('level1');
   nextLevelRef.current = !progress.level1Completed
     ? 'level1'
@@ -100,7 +110,8 @@ function App() {
     // The first load is not a return: focus stays where the browser put it.
     if (!el || !returningToMenu.current) return;
     returningToMenu.current = false;
-    const card = el.querySelector<HTMLElement>(`[data-level-card="${nextLevelRef.current}"]`);
+    const target = leftRef.current === 'tilraun' ? 'tilraun' : nextLevelRef.current;
+    const card = el.querySelector<HTMLElement>(`[data-level-card="${target}"]`);
     revealSpan(card, [], { afterExit: SCREEN_FADE_MS + 20 });
     focusTarget(card);
   }, []);
@@ -123,6 +134,18 @@ function App() {
     const total = progress[`level${level}Total`];
     return correct === undefined || total === undefined ? 'Lokið' : `${correct} af ${total} rétt`;
   };
+
+  /** The lab's best run, kept as a level's is. */
+  const recordLab = (correct: number, total: number) =>
+    updateProgress({
+      tilraunCorrect:
+        progress.tilraunTotal === total ? Math.max(progress.tilraunCorrect ?? 0, correct) : correct,
+      tilraunTotal: total,
+    });
+  const labResult =
+    progress.tilraunCorrect === undefined || progress.tilraunTotal === undefined
+      ? null
+      : `${progress.tilraunCorrect} af ${progress.tilraunTotal} rétt`;
 
   const toMenu = () => setActiveLevel('menu');
 
@@ -149,6 +172,10 @@ function App() {
 
       <FadePresence show={activeLevel === 'level3'} exitDuration={SCREEN_FADE_MS}>
         <Level3 onComplete={(correct, total) => recordResult(3, correct, total)} onBack={toMenu} />
+      </FadePresence>
+
+      <FadePresence show={activeLevel === 'tilraun'} exitDuration={SCREEN_FADE_MS}>
+        <Ediksyrubekkur onComplete={recordLab} onBack={toMenu} />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'menu'} exitDuration={SCREEN_FADE_MS}>
@@ -234,10 +261,22 @@ function App() {
                     Keðjur í títrun
                   </a>
                 </p>
+                {/* The class's lab, Tilraun 4: last, since it uses what the levels teach. */}
+                <MenuCard
+                  tone="tilraun"
+                  eyebrow="Tilraun"
+                  icon="⚗️"
+                  title={EDIKSYRUBEKKUR_TITLE}
+                  subtitle="Verkleg æfing: Títrun ediksýru með NaOH"
+                  description="Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum."
+                  result={labResult}
+                  data-level-card="tilraun"
+                  onClick={() => setActiveLevel('tilraun')}
+                />
               </div>
 
               {/* Progress: which levels are done, and the way to start over. */}
-              {levelsCompleted > 0 && (
+              {(levelsCompleted > 0 || labResult !== null) && (
                 <MenuProgress onReset={resetProgress}>
                   {levelsCompleted} af 3 stigum lokið
                 </MenuProgress>

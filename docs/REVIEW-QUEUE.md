@@ -5957,7 +5957,7 @@ Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
 - **Fixed with it:** the menu's reference tiles broke `Þríhyrningslaga flatt` mid-word at
   360 px in CI's font; they have less side padding on a phone now.
 
-### C51. The mark for extras, `Ítarefni`, in four Year 2 and three Year 3 games (2026-12-23)
+### C51. The mark for extras, `Ítarefni`, in one Year 1, four Year 2 and three Year 3 games (2026-12-23)
 
 Siggi ruled on 2026-12-23 which Year 2 sections go beyond EFNA2EH05, and which Year 3 ones go
 beyond EFNA3JL05. Each stays in its game and carries a mark. The mark is the shared `ExtraMark` chip: `extra` on a `MenuCard`, or the chip
@@ -6045,12 +6045,18 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       fold on the result; the two buttons above it are on screen. At 360 by 640, 390 by 664,
       375 by 548 and on a laptop the whole result is on screen.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [ ] **Not marked, waiting on a ruling:** ppm and ppb in Lausnir's Stig 3 (Siggi, 2026-12-22:
+- [x] **ppm and ppb in Lausnir's Stig 3** (Siggi, 2026-12-22:
       ppm might come in, as an extra), where they are drawn in one set with mass percent and
       mole fraction.
       **Ruled 2026-12-24 (Siggi, decision card "Make all eleven"): the ppm or ppb item gets the mark
-      and comes last, so the level ends `N af 10 rétt`; massaprósenta and mólhlutfall stay counted.
-      To be built in its own PR, after the Year 1 thread's changes to that level.**
+      and comes last, so the level ends `N af 10 rétt`; massaprósenta and mólhlutfall stay
+      counted.** Built 2026-12-25 (PR 306). The result offers the problem as the other games' do.
+      It is one problem, drawn anew with each set, in ppm or in ppb. The two lines
+      `ppm = …` and `ppb = …` on the formula card show beside it alone. Its hints cost nothing.
+      A count saved over eleven (`9 af 11 rétt`) stays on the card until the next run, as in
+      Lögmál Hess.
+- [ ] **Wording drafted by Claude for it:** Stig 3's card in Lausnir gains the sentence
+      `Eitt dæmi í ppm eða ppb fylgir sem ítarefni.`
 - [x] **Year 3's Ítarefni** (built 2026-12-24, PR 290). **Ruled 2026-12-23 (Siggi):
       "Three: add polyprotic and Mohr".** Marked: in Hliðrun jafnvægis the numbers on how much
       K moves when the mixture is heated or cooled (which way it shifts is taught); in pH
@@ -6728,6 +6734,556 @@ match. Eleven graded items and one prediction. Claude drafted every word.
   `Athuga` together on arrival, so no check lists that size.
 - **Tests:** `magnesiumbekkur.test.ts`, `magnesiumbekkur-screen.test.tsx` and the lab's block in
   `e2e/mobile-game-screens.ts` (twenty-two screens, twelve of them loops).
+
+### C61. Jafnvægistilraunin: the class lab Tilraun 2 as a lab screen in Jafnvægisstjóri (2026-12-24)
+
+The first card on the game's menu, marked `Tilraun` and standing before Æfingahamur: the class's
+demonstration _Jafnvægi í efnahvörfum_ (Tilraun 2 of EFNA3JL05). The worksheet opens on three
+sums, the grams of salt in 100 mL of each solution. Then the teacher shifts
+`Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq)` in five tilraunaglös: glass 1 is the reference, solid KSCN
+goes into glass 2, iron solution into glass 3, silver nitrate into glass 4, and glass 5 stands
+in a water bath of 50 °C or more. Eight graded items and four predictions. Claude drafted every
+word.
+
+**Rulings**
+
+- [x] **The five glasses open Jafnvægisstjóri, and the first sum is asked as the worksheet asks
+      it.** **Ruled 2026-12-24 (Siggi, decision card "Accept both"):** "The five-tube opening
+      asks for the grams of KSCN as your worksheet does, 0,019 g, and says the teacher dilutes a
+      stronger solution." As built: the first item's worked answer ends
+      `Svo lítið er ekki hægt að vigta af nákvæmni, svo kennarinn býr til sterkari lausn og þynnir hana.`
+- [x] **The iron salt is weighed as its jar holds it, `Fe(NO₃)₃·9H₂O`**: 404,02 g/mól, so 8,08 g
+      in 100 mL of 0,2 M. **Ruled 2026-12-23 (Siggi, decision card): the school's lab salts are
+      hydrates**, and the worksheet itself tells the class to read the jar. A mass worked out
+      without the water (4,84 g) gets a hint that names the slip.
+- [x] **The games' words, with the worksheet's named once each:** `hliðrun jafnvægis` (the sheet
+      says `breyting á jafnvægisstöðu`) and `kristalvatn` (`kristallavatn`, which the book never
+      writes). **Ruled 2026-12-23 (Siggi, decision card): the games' word, the worksheet's
+      once.** As built. A salt is `auðleyst` or `torleyst` (2026-12-24).
+- [ ] **A card of its own, first on the menu, and not a step inside Æfingahamur.** A card with
+      its own result (`N af 8 rétt`) is how every class lab stands in its game. Its run does not
+      count toward opening Keppnishamur, which still asks for five right answers in Æfingahamur
+      (decision 101). Say if the lab should count there, or lead into Æfingahamur.
+- [ ] **The student does the acts of a demonstration.** In class the teacher pours and the
+      class watches. On the screen the student pours, adds the drops and shares the solution
+      out, five acts in all, and the screen changes glasses 2 to 5 once the student has
+      predicted what each will show.
+- [ ] **Two of the worksheet's three sums are asked.** The third, the silver nitrate, stands in
+      the second one's worked answer (`0,01 mól × 169,88 g/mól = 1,70 g`), since it is the same
+      sum again. Say if it should be an item.
+- [ ] **Both molar masses are given** on the sheet of facts beside their items (`M(KSCN)`,
+      97,18 g/mól, and `M(Fe(NO₃)₃·9H₂O)`, 404,02 g/mól), so each item is the two steps from a
+      volume and a mólstyrkur to grams. Adding up a hydrate's molar mass is asked in
+      Lausnatilraunin (C49). Say if the student should add them up here too.
+- [ ] **What each glass looks like is invented**, since no constant the games may ship gives a
+      colour: the KSCN solution `litlaus`, the iron solution in the dropper `gulbrún`, the
+      mixture and glass 1 `rauðgul`, glasses 2 and 3 `dökkrauð`, glass 4 `nær litlaus` with
+      `hvítt botnfall`, glass 5 `ljósgul`. Say what the class sees, above all in glasses 4 and
+      5, and whether glasses 2 and 3 end alike.
+- [ ] **Which way each glass goes, and the sign of ΔH, are the game's own answers** for this
+      system in Æfingahamur, with the silver salt read as a reactant taken out. That entry's
+      ΔH, −20 kJ/mól, is stored and has no source (the book gives none), so the lab says
+      `Útvermið, ΔH < 0` and prints no number.
+- [ ] **The predictions are not counted**, as on every lab screen, and each offers the same
+      three: `Hann dökknar`, `Hann dofnar` and `Hann breytist ekki`.
+- [ ] **Q against K is asked for glass 3 alone**, just after the drops and before the system
+      has answered them. The worked answers on the silver salt and on the heating say what
+      happens there: `Q > K` in glass 4, and in glass 5 `K` itself changes.
+- [ ] **The last item has two options and so one try** (útvermið or innvermið), by the rule on
+      tries (2026-12-23).
+- [ ] **Tolerance: either mass may be 2 % off**, so `0,0194` g counts beside `0,019`, and `8,1`
+      and a whole `8` g count for 8,08 g. `0,02` g of KSCN is rounded too far to mark and is
+      asked for again with no try used, as on the other lab screens (the half of the rule on
+      tries that is still open in C40).
+- [ ] **Three words the glossary does not have:** the salts' names `kalíumþíósýanat` and
+      `silfurþíósýanat`, built on the book's `þíósýanatjón`, and `dropateljari`, which the book
+      writes twice. `Flókajón` is the glossary's and `vatnsbað` the worksheet's.
+- [ ] **The lab run is now a shared part.** The screen that Gaslögmál's two labs were built on
+      (`LabRun`, C60) moved to `packages/shared` when this game needed it. Magnesíumtilraunin
+      and Blöðrutilraunin keep their words, numbers and order, and their tests and phone checks
+      pass as they were written.
+- [ ] **The game's `Aðgengisval` shows under the lab**, as under the two modes: it belongs to
+      the game's frame and not to one screen.
+- **As on the other lab screens:** the menu shows the best run, the screen is never marked done,
+  the menu's `Endurstilla` clears the lab's result with the modes', and the open question of the
+  mark `Tilraun` beside a name that ends in -tilraunin is C29's.
+
+**Wording to read**
+
+- [ ] **The card's subtitle** `Verkleg æfing: Jafnvægi í efnahvörfum` and its description, which
+      begins `Æfðu þig fyrir tilraunina: járn(III)jónir og þíósýanatjónir í fimm tilraunaglösum.`
+      The name follows Siggi's ruling on the lab screens' names (2026-12-24).
+- [ ] **The five acts:** `Hella 100 mL af KSCN lausninni í bikarglas`,
+      `Taka svolítið af lausninni frá í tilraunaglas`,
+      `Bæta 5 dropum af járn(III)nítratlausn í bikarglasið`,
+      `Skipta lausninni í fimm tilraunaglös` and
+      `Bæta 10 dropum af silfurnítratlausn í glasið sem tekið var frá`; the three task lines,
+      such as
+      `Kennarinn hefur þynnt sterkari lausn niður í 0,002 M. Helltu lausninni í bikarglas og taktu svolítið af henni frá í tilraunaglas.`;
+      and the lines the screen says after each act, such as
+      `Járnlausnin í dropateljaranum er gulbrún. Lausnin í bikarglasinu verður rauðgul.` and
+      `Fimm tilraunaglös standa hlið við hlið og lausnin í þeim öllum er rauðgul. Glas 1 er viðmiðunarglas og við það er ekkert gert.`
+- [ ] **The lines of the Mæliblað:** `KSCN í 100 mL (g)`, `Fe(NO₃)₃·9H₂O í 100 mL (g)`,
+      `KSCN lausn og járnlausn`, `Glas 1, viðmiðunarglas`, `Glas 2, fast KSCN`,
+      `Glas 3, járnlausn`, `KSCN lausn og silfurnítrat`, `Glas 4, silfurnítrat` and
+      `Glas 5, 50 °C vatnsbað`, and what seven of them hold: `Rauðgul`, `Rauðgul, óbreytt`,
+      `Dökkrauð` (twice), `Hvítt botnfall`, `Nær litlaus, hvítt botnfall` and `Ljósgul`.
+- [ ] **The eight task lines**, such as
+      `Í tilraunina þarf 100 mL af 0,002 M lausn af kalíumþíósýanati, KSCN. Hve mörg grömm af KSCN eru í lausninni?`,
+      the one that begins `Það þarf líka 100 mL af 0,2 M lausn af járn(III)nítrati` and names
+      the crystal water in both words, `Hvaða agnir úr saltinu eru í litlausu KSCN lausninni?`,
+      `Lausnin varð rauðgul þegar járnlausnin kom út í. Hvaða ögn gefur henni litinn?`, the one
+      on Q, which ends `rétt á eftir, áður en kerfið bregst við?`,
+      `Hvaða efni er hvíta botnfallið?`,
+      `Ag⁺ kemur hvergi fyrir í jafnvægisjöfnunni. Í hvora átt hliðraðist jafnvægið samt í glasi 4, og hvers vegna?`
+      and the last, which begins `Liturinn dofnaði þegar glas 5 hitnaði.`
+- [ ] **The options** of the six choices, such as `K⁺, S²⁻, C⁴⁺ og N³⁻ jónir`,
+      `Óklofnar KSCN sameindir`, `Flókajónin FeSCN²⁺`, `K⁺ og NO₃⁻ jónirnar`,
+      `Til vinstri, því Ag⁺ tekur SCN⁻ úr lausninni og [SCN⁻] lækkar`,
+      `Það hliðraðist ekki. Droparnir þynntu lausnina og því dofnaði liturinn` and
+      `Útvermið, ΔH < 0`, and the line each wrong one gets, such as
+      `SCN⁻ er fjölatóma jón. Samgildu tengin innan hennar rofna ekki þegar saltið leysist upp í vatni.`,
+      `Skoðaðu hvar [Fe³⁺] stendur í Q. Hækkar brotið eða lækkar þegar sú tala stækkar?`,
+      `Sölt alkalímálma og nítröt eru auðleyst. Hvaða jónir eru þá eftir sem geta myndað torleyst salt?`
+      and the one that begins `Í glas 3 fóru líka dropar af lausn, og þar dökknaði liturinn.`
+- [ ] **The four predictions:** each one's set-up, such as
+      `Í glas 2 fara nokkrir kristallar af föstu KSCN, og glasið er hrist.` and
+      `Glas 5 er sett í vatnsbað sem er að minnsta kosti 50 °C heitt. Engu efni er bætt í það.`,
+      its question (`Hvað verður um litinn í glasi 2?`), the three options, what is seen, such
+      as `Kristallarnir leysast upp og lausnin í glasi 2 verður dökkrauð.` and
+      `Rauði liturinn dofnar þar til lausnin er nær litlaus, og hvítt botnfall myndast.`, and
+      its explanation, such as the one that ends
+      `Það skiptir ekki máli hvoru hvarfefninu er bætt við.`
+- [ ] **The hints for a typed slip**, five:
+      `Rúmmálið var notað í mL. Mólstyrkur er mól í hverjum lítra.`,
+      `Þetta eru mólin af saltinu. Hér er spurt um grömm.`,
+      `Þú deildir með mólmassanum. Skoðaðu einingarnar: hvaða aðgerð á mól og g/mól gefur g?`,
+      `Þetta er massinn í heilum lítra. Lausnin er 100 mL.` and
+      `Þetta er massi Fe(NO₃)₃ án kristalvatnsins. Saltið er vigtað sem Fe(NO₃)₃·9H₂O: notaðu mólmassa þess.`,
+      and the two lines for an answer that fits none of them, which begin
+      `Finndu fyrst mólin af saltinu úr rúmmáli og mólstyrk lausnarinnar`.
+- [ ] **Asking again:** the lines are Blöðrutilraunin's (C58), with what follows
+      `Þetta er of gróft námundað til að meta það.` for each field here:
+      `Skráðu massann með tveimur markverðum stöfum.` and
+      `Skráðu massann með þremur markverðum stöfum.`
+- [ ] **The eight worked answers**, above all the one on the red colour, which ends
+      `K⁺ og NO₃⁻ taka ekki þátt og eru meðjónir.`, the one on Q, which ends with the
+      worksheet's word for the shift, the one on the silver salt, which ends
+      `Jafnvægi hliðrast líka þegar efni er tekið úr því, ekki aðeins þegar efni er bætt við.`,
+      and the last, which ends `Kæling myndi dekkja litinn.`
+- [ ] **The captions beside the items:** `Gögn`, with the rows `Lausnin` and
+      `Saltið í krukkunni`, and `Hvarfstuðullinn`, with the rows `Q` and `Við jafnvægi`.
+- [ ] **The drawings' labels**, read out by a screen reader, such as `Tómt bikarglas.`,
+      `Bikarglas með tærri, litlausri lausn. Við hlið þess er tilraunaglas með svolitlu af sömu lausn.`
+      and `Tilraunaglasið sem tekið var frá. Hvítt botnfall hefur myndast í lausninni.`, and
+      the five glasses', which reads each glass in turn:
+      `Fimm tilraunaglös hlið við hlið. Glas 1: rauðgul lausn.` and so on, with
+      `með hvítu botnfalli` where there is one.
+- [ ] **The result:** `Spárnar fjórar teljast ekki með.`, the line that begins
+      `Meira af hvarfefni hliðraði jafnvæginu til hægri og liturinn dökknaði, í glösum 2 og 3.`
+      and
+      `Í Æfingaham spáir þú fyrir um sömu áhrif í öðrum efnahvörfum, og þar bætast þrýstingur og hvati við.`
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task, the
+      field or options, `Athuga`, the verdict and the way on should be on screen without a
+      scroll, and each act should leave the drawing and the next act on screen.
+- [ ] **With a screen reader:** each drawing is read by its label at each stage, the five
+      glasses one by one, each act's line is announced, and focus goes to the verdict after
+      `Athuga` and to the prediction's result after `Sjá hvað gerist`.
+- [ ] **In high contrast and in the large text size** (the game's `Aðgengisval`): the shades of
+      the five glasses can still be told apart, and the Mæliblað's words say them anyway.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664, 375 by 548
+  and 1366 by 657 every step shows its prompt, its control and its way on without a scroll; the
+  tightest is 8 px inside the screen.
+- **Known limit, a phone on its side.** At 740 by 340 the way on is on screen after every answer,
+  but on arrival a prediction's `Sjá hvað gerist` is 88 to 136 px under the screen and a choice
+  item's task is 40 to 140 px above its options, so no loop lists that size. The check that a
+  phone on its side stays usable passes on every loop.
+- **Tests:** `jafnvaegisbekkur.test.ts`, `jafnvaegisbekkur-screen.test.tsx`,
+  `jafnvaegisbekkur-menu.test.tsx`, the shared `lab-run.test.ts` and `lab-numbers.test.ts`, and
+  the lab's block in `e2e/mobile-game-screens.ts` (twenty-two screens, thirteen of them loops).
+  A prediction's loop names its item by the question (`signature`), since the five numbered
+  glasses stand in the prompt before the answer and under it after.
+
+### C62. Frumefnatilraunin: the class lab Frumefnin og lotukerfið in Lotukerfið (2026-12-24)
+
+A card marked `Tilraun`, last on the game's menu: the class lab _Frumefnin og lotukerfið_
+(EFNA2AT02, autumn). Nine numbered glasses each hold a sample of an element. The student names
+each by picking its cell in the periodic table, which fills the worksheet's table of name,
+symbol, sætistala, flokkur, lota and málmur or málmleysingi. Then come the worksheet's part C,
+five of the nine sorted by lustre and by heft into a small table of four by four, and the
+comparison of that table with the periodic table. Nothing is measured, so nothing is typed.
+Fourteen counted items and one prediction. Claude drafted every word.
+
+**Rulings**
+
+- [x] **`magnesíum`, with the worksheet's `magníum` named once.** **Ruled 2026-12-23 (Siggi,
+      decision card): the games' word, the worksheet's once.** As built: the line under glas 8's
+      answer says `Á verkseðlinum er það skrifað magníum.`
+- [ ] **The name `Frumefnatilraunin` and its place,** last on the menu of Lotukerfið. The name
+      follows the six on the card of 2026-12-24 and was not on it. Say if the lab belongs
+      elsewhere or under another name.
+- [ ] **Which glass holds what, and what is seen and felt, are invented.** Glas 1 kopar
+      (rauðbrúnir bútar), 2 brennisteinn (gult duft), 3 ál (krumpuð þynna), 4 blý (dökkgráir
+      bútar), 5 kolefni (svartir molar, as viðarkol), 6 járn (naglar með ryðblettum, and a
+      segull draws them), 7 joð (dökkir kristallar og fjólublá gufa, in a closed glass),
+      8 magnesíum (strimill), 9 sink (blágrá korn). Say what the class's glasses hold and in
+      which form, above all for kolefni (kol or grafít), járn and joð.
+- [ ] **The glass of joð is closed and its line says `joð á ekki að snerta`.** Say how the
+      class handles joð and blý, so the lines match.
+- [ ] **A glass is named by picking its cell in the periodic table,** which stands for the
+      worksheet's two steps of writing the name in the table and the symbol in an empty
+      periodic table. The table is the game's own, with its 42 elements, so 33 of its cells
+      hold none of the nine. A first wrong pick is told what a handbook says of the element
+      picked, to set beside the glass, and never what the glass holds.
+- [ ] **A glass left after one wrong try is still written on the Mæliblað,** with its name.
+      Items 10 to 14 read the whole table, so a line cannot stay empty. The item counts as
+      wrong and its verdict shows no answer; the name is on the Mæliblað from the next step.
+      Say if the name should instead come only with item 10.
+- [ ] **The list `Frumefnin níu` stands beside every glass,** in the worksheet's order, with
+      the names already placed struck out, so the last glass is one name left. Say if the
+      struck names give too much away.
+- [ ] **The Mæliblað's columns** are the worksheet's, with `Flokkur` and `Lota` for its
+      `Númer flokks` and `Númer lotu`. The last column, `Málmur eða málmleysingi`, stays empty
+      until item 10 is settled, and the table's colours by kind are hidden until then.
+- [ ] **Item 10 asks for every málmleysingi of the nine at once** (brennisteinn, joð and
+      kolefni), where the worksheet asks glass by glass. A first wrong try is told only which
+      way the marks are off. What to look for (málmar gljá, leiða rafmagn og þá má móta) is
+      the item's hint and costs nothing.
+- [ ] **Item 11 is the screen's own:**
+      `Blý er í flokki 14. Hvaða annað frumefni af þessum níu er í sama flokki?` It leads
+      to the worksheet's closing question on blý, kolefni and brennisteinn. Of the nine
+      exactly one pair shares a flokkur, and the data file refuses to load otherwise.
+- [ ] **Part C is marked by rules, not by one order.** By lustre: kopar and ál stand left of
+      kolefni and brennisteinn, and blý nowhere outside them; reitur A and reitur D are both
+      used. By heft: kolefni, brennisteinn and ál stand left of kopar, blý stands in reitur 4,
+      alone or with kopar, and reitur 1 is used. Two or more may share a box, as the worksheet
+      says.
+      The order among the three light ones is not asked, and no eðlismassi is printed as a
+      number. Say if the class is to tell them apart, and whether reitur D must be used.
+- [ ] **A first wrong row is told the first rule it breaks,** in the student's own boxes
+      (`Hjá þér gljáir blý meira en kopar.`). After a second wrong try one right row is
+      printed with `Rétt er til dæmis:`.
+- [ ] **The small table is built from the student's two rows,** lustre as the column and heft
+      as the row. Where a row was left wrong, the right row is used and a line says so.
+- [ ] **The prediction** asks where kolefni and brennisteinn stand in the periodic table set
+      against kopar, after the small table has them above and to the right of it. It is not
+      counted.
+- [ ] **The last item has one right answer:** málmleysingjar are high and to the right, and
+      further down a flokkur the elements are mostly heavier. Its wrong options are that the
+      table is ordered by lustre and heft, and that elements of one flokkur look alike. Say if
+      the class is to draw another conclusion.
+- [ ] **Left to the paper:** part A's six questions in the student's own words and the
+      worksheet's `Já/Nei` line on blý, kolefni and brennisteinn. The result screen says so.
+- [ ] **Each glass has a hint that costs nothing.** It names a use or a property
+      (`Úr þessum málmi er þynnan sem er notuð utan um mat.`), never the element. Say if a
+      hint this near the answer should keep a right answer from counting.
+- [ ] **On a laptop the two tables stand beside the last question; on a phone they open
+      behind the button `Töflurnar tvær`.**
+- **As in the other labs:** the prediction is not counted and the result says so, the menu
+  shows the best run, the card is never marked done, and a first wrong try says what is wrong
+  with the student's own answer and never the answer. `Reyna aftur` keeps the marks and the
+  boxes; a picked cell is cleared, as in the levels.
+- **The levels are untouched.** The lab is new files and one card in `App.tsx`; it uses the
+  levels' `TableFrame` and `PeriodicTable` through the props they had.
+
+**Wording to read**
+
+- [ ] **The card:** its subtitle `Verkleg æfing: Frumefnin og lotukerfið` and its description,
+      `Æfðu þig fyrir tilraunina: þekktu frumefnin í glösunum níu, finndu þau í lotukerfinu og raðaðu fimm þeirra eftir gljáa og eðlismassa.`
+- [ ] **The glass's task:** `Hvaða frumefni er í glasi 1?`, `Veldu reit þess í lotukerfinu.`,
+      the captions `Útlit`, `Í hendi` and `Frumefnin níu`.
+- [ ] **What is seen and felt, eighteen lines,** such as `Rauðbrúnir, gljáandi bútar.`,
+      `Þungir í sér.`, `Krumpuð, silfurgljáandi þynna.`,
+      `Mjög léttir í sér og lita fingurna svarta.`,
+      `Gráir, gljáandi naglar með ryðblettum.`, `Þungir í sér. Segull dregur þá að sér.`,
+      `Dökkir kristallar sem glitrar á, og dauf, fjólublá gufa.` and
+      `Glasið er lokað: joð á ekki að snerta.`
+- [ ] **The nine hints,** such as
+      `Aðeins einn málmanna níu er rauðbrúnn. Úr honum eru rafmagnsvírar.`,
+      `Duftið gljáir ekki, svo þetta er málmleysingi. Þetta frumefni finnst við hveri.`,
+      `Þessi málmur er svo þungur í sér að hann er notaður í sökkur á veiðarfæri.` and
+      `Fjólublá gufa er einkenni þessa frumefnis. Það er eitt af halógenunum.`
+- [ ] **The nine lines under a right answer,** such as `Rauðbrúni liturinn segir til um kopar.`,
+      `Svartir og mattir molar sem lita frá sér eru kol, og kol eru kolefni.` and
+      `Af frumefnunum níu dregst aðeins járn að segli.`, each after the element's place,
+      `Kopar (Cu) hefur sætistöluna 29 og er í lotu 4, flokki 11.`
+- [ ] **The nine handbook lines a wrong pick gets,** such as
+      `Blý er grár málmur sem dökknar í lofti, mjúkur og mjög þungur í sér.`,
+      `Joð myndar dökka kristalla sem glitrar á, og gufan af því er fjólublá.` and
+      `Kolefni er svart fast efni. Sem kol er það matt og mjög létt í sér.`, with
+      `Þú valdir Zn.` before and `Berðu það saman við það sem er í glasinu.` after; and for
+      other picks `Natríum er ekki eitt af frumefnunum níu.` and `Kopar er í glasi 1.`
+- [ ] **The Mæliblað:** `Glas`, `Heiti efnis`, `Tákn`, `Sætistala`, `Flokkur`, `Lota` and
+      `Málmur eða málmleysingi`.
+- [ ] **Item 10:** `Hvaða frumefni af þessum níu eru málmleysingjar?`,
+      `Merktu við öll sem eiga við.`, `Þú merktir við að minnsta kosti einn málm.`,
+      `Það vantar að minnsta kosti einn málmleysingja.`, the hint
+      `Málmar gljá, leiða rafmagn og þá má móta. Málmleysingjar í föstu formi eru oftast mattir og stökkir.`
+      and the answer, which ends `Joðkristallar glitra, en joð er samt málmleysingi.`
+- [ ] **Item 11:** its question, the hint
+      `Flokkur er lóðréttur dálkur í lotukerfinu. Númer flokkanna standa efst.`, the lines
+      `Það er frumefnið sem spurt er út frá. Finndu annað frumefni í sama flokki.` and
+      `Kísill er í flokki 14, en er ekki eitt af frumefnunum níu.`, and the answer, which
+      begins `Kolefni og blý eru í sama lóðrétta dálki lotukerfisins, flokki 14`.
+- [ ] **The two orders:** `Raðaðu efnunum fimm eftir gljáa.`,
+      `Efnið með mestan gljáa fer í reit A og það mattasta í reit D. Tvö efni eða fleiri mega lenda í sama reit.`,
+      `Raðaðu efnunum fimm eftir eðlismassa.`,
+      `Það sem er léttast í sér fer í reit 1 og það þyngsta í reit 4.`, the headings `Áferð`
+      and `Eðlismassi`, the sixteen lines on a broken rule (such as
+      `Hjá þér er kolefni ekki mattara en kopar.`,
+      `Hjá þér er reitur A tómur, en efnið með mestan gljáa á að fara þangað.` and
+      `Hjá þér er blý léttara í sér en kopar.`) and the two answers,
+      `Málmarnir kopar og ál gljá mest, blý hefur daufari gljáa og kolefni og brennisteinn eru mött.`
+      and `Kolefni, brennisteinn og ál eru létt í sér, kopar er þungur í sér og blý þyngst.`
+- [ ] **The small table:** `Litla taflan þín`, `Gljáandi`, `Matt`, `Létt í sér`,
+      `Þungt í sér`, `Töflurnar tvær` and
+      `Þar sem röðun þín var ekki rétt er rétt röðun notuð í töflunni.`
+- [ ] **The prediction:**
+      `Í litlu töflunni eru kolefni og brennisteinn ofar og lengra til hægri en kopar.`,
+      `Hvar eru kolefni og brennisteinn í lotukerfinu, miðað við kopar?`, its options
+      (`Líka ofar og lengra til hægri`, `Neðar og lengra til vinstri`, `Í sömu lotu og kopar`),
+      `Frumefnin fimm, merkt í lotukerfinu.` and its explanation, which ends
+      `Blý er neðst í báðum töflunum.`
+- [ ] **The last item:** `Hvað sýnir samanburðurinn á litlu töflunni og lotukerfinu?`, its
+      three options and their explanations, above all
+      `Frumefnum er raðað í lotukerfið eftir sætistölu. Gljái og eðlismassi fylgja mynstri í því en ráða ekki röðinni.`
+- [ ] **The result:** `Spáin telst ekki með.` and the line that begins
+      `Á verkseðlinum svarar þú líka sex spurningum í A-hluta`.
+- [ ] **Everyday words** chosen without a source: `bútar`, `þynna`, `molar`, `korn`,
+      `strimill`, `ryðblettir`, `sökkur`, `glitrar` and `lita frá sér`. `Gljáandi`, `matt`,
+      `áferð`, `þungt í sér` and `létt í sér` are the worksheet's.
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task,
+      the table or the boxes, `Athuga`, the verdict and the way on should be on screen without
+      more than one scroll, and the table should show the asked-about column at item 11.
+- [ ] **With a screen reader:** each glass is read by what is seen and felt, a cell by its
+      name and sætistala, the struck names as placed, each row of boxes by its element, and
+      focus goes to the verdict after `Athuga`.
+- [ ] **Set beside the class's own glasses** before the lesson: the nine lines of `Útlit` and
+      `Í hendi`.
+
+- **Fit, measured in CI's font with wrong answers first.** At 390 by 664 and 1366 by 657 every
+  step arrives with its task, its control and its way on on screen, but the second order, whose
+  `Athuga` is 22 px under the phone's screen until a box is filled. At 360 by 640 the two
+  orders arrive with `Athuga` 66 px under and show it once the boxes are filled; everything
+  else fits, the tightest 4 px inside. After `Athuga` the verdict and the way on are on screen
+  at every size. On a laptop item 10's verdict moves the page by 73 to 113 px.
+- **Known limits.** At 375 by 548 a glass arrives with `Athuga` 60 to 88 px under the screen
+  (the first 140 px), item 11 79 px, the orders 138 and 158 px, and the prediction's `Áfram`
+  142 px after the reveal; a pick or a verdict brings the way on up, but for the second order,
+  whose `Athuga` is still 6 px under once its boxes are filled. On a phone on its side, 740 by
+  340, item 10, the prediction and the last item arrive with the way on 136 to 199 px under,
+  and marking an option at item 10 can leave `Athuga` 24 px under. No loop lists those two
+  sizes but item 10's and the last item's, which list 375 by 548. The check that a phone on
+  its side stays usable passes on every loop.
+- **Two traps met.** The periodic table is a grid as wide as its scroll box whose columns
+  overflow it, so once the box has scrolled sideways the grid's own box is off screen while
+  its cells are on it: a phone check names the table by its card (`[data-table-card]`). And a
+  first verdict that repeated the hint's line was nine lines tall in the narrow column of a
+  phone on its side and was cut at the bottom, which is why the hint's line left the verdict.
+- **Tests:** `frumefnabekkur.test.ts` (37), `frumefnabekkur-screen.test.tsx` (34) and the
+  lab's block in `e2e/mobile-game-screens.ts` (thirteen screens, seven of them loops, last in
+  the game's list).
+
+### C63. Ediksýrutilraunin: the class lab Tilraun 4 as a lab screen in pH Títrun (2026-12-24)
+
+The last card on the game's menu, marked `Tilraun`: the class's lab _Títrun ediksýru með NaOH_
+(Tilraun 4 of EFNA3JL05). The group makes 250 mL of about 0,10 M NaOH and works out its exact
+strength, titrates 25,00 mL of an ediksýrulausn of unknown strength with fenólftalín, titrates a
+second sample with a pH-mælir, and reads the jafngildispunktur and pKₐ off its own curve. Eleven
+graded items and one prediction, in the worksheet's order. Claude drafted every word.
+
+**Rulings**
+
+- [x] **The games' words, with the worksheet's named once each:** `að strikinu` (the sheet says
+      `að marki`), `fenólftalín` (`fenólþalein`), `stuðpúði` (`buffersvæði`) and `samoka basi`
+      (`tilsvarandi basi`). **Ruled 2026-12-23 (Siggi, decision cards): the games' word, the
+      worksheet's once, and the mark on a mæliflaska is `strikið` on every lab screen.** As
+      built. The búretta is read `af botni skálarinnar`, the worksheet's own word (C49).
+- [x] **`H⁺`, not `H₃O⁺`**, in every line a student reads (ruled 2026-11-14).
+- [ ] **The name `Ediksýrutilraunin`.** It follows Siggi's ruling on the lab screens' names
+      (2026-12-24, "Rename to -tilraunin") and was not on that card. `Títrunartilraunin` would
+      name the method and not the sample.
+- [ ] **A card of its own, last on the menu**, after Stig 3 and the line `Keðjur í títrun`,
+      since the lab uses all three levels: the curve's shape, the litvísir and the sums. Its
+      best run stands on its card (`N af 11 rétt`) and is not one of the three levels, so with
+      only the lab played the menu's line reads `Framvinda: 0 af 3 stigum lokið`, and
+      `Endurstilla` clears the lab's result with the levels'. Say if the lab should stand
+      elsewhere, or first.
+- [ ] **Three quantities are invented**, since the worksheet leaves them to the day: the
+      ediksýra on the shelf is 0,0870 M, the balance shows 1,02 g of NaOH where 1,00 g is
+      aimed at, and the búretta stands at 0,50 mL when the titration starts. Say what strength
+      the class's ediksýra usually has, and whether the screen should ever draw other numbers.
+- [ ] **Every pH on the screen is the game's own model** (`calculateWeakStrongPH`, which draws
+      the levels' curves too), with no error added for the meter. So the group's table is
+      smoother than a real one, and the pH read at the hálfjafngildispunktur lands on the
+      table's pKₐ, 4,74. Say if the meter should read a little off, so that the class's own
+      value differs from the table's.
+- [ ] **Where the litvísir turns.** The endpoint is the first 0,05 mL at which the model's pH
+      has passed 8,3, where the game's data starts fenólftalín's range. That is 21,35 mL used
+      and pH 9,8 in the flask, against 21,25 mL read off the curve. So the two methods give
+      0,0871 M and 0,0867 M, 0,5 % apart, and both within half a percent of the shelf's value.
+- [ ] **The group's table**: 1,0 mL at a time to 16,0 mL, then 0,5 mL at a time to 26,5 mL, as
+      the worksheet says (0,5 mL from 5 mL before the first endpoint, and 5 mL past it). The
+      student does two acts for it and does not type the readings.
+- [ ] **A value read off the curve is right anywhere between the two readings that bracket
+      it**: 21,0 to 21,5 mL for the jafngildispunktur, 4,69 to 4,77 for the pH at 10,6 mL
+      (`4,7` too). The Mæliblað then records the middle of the steepest stretch, 21,25 mL, and
+      the steps after it say so and work from that number.
+- [ ] **The curve is drawn only as far as the group has measured**: to 2 mL when the prediction
+      is asked, to 16 mL when it is shown, to 22 mL after the first act of the fine steps and
+      whole after the second. A dashed line stands at 10,6 mL where the pH is read
+      and at 21,25 mL on the last item; none is drawn where the student is asked where the
+      hálfjafngildispunktur is. Beside the curve stand the rows of the group's table around the
+      value to be read.
+- [ ] **Tolerances.** The mass may be 2 % off and the NaOH's strength 0,5 %. Both ediksýra
+      strengths must be right in the third figure (0,2 %), since the two methods differ only
+      there: `0,087` is asked for again with no try used, and `0,0870` is marked wrong with a
+      line on the third figure. The percentage counts over either strength (`0,46` and `0,5`).
+- [ ] **The prediction is not counted**, as on every lab screen: where the pH stands after
+      16,0 mL, with the options `Undir 6`, `Á milli 6 og 8` and `Yfir 8`.
+- [ ] **What stays on paper.** The worksheet's questions on why no litvísir is needed with a
+      pH-mælir, and on the particles between the points and after the jafngildispunktur (its
+      point D), are not asked; the result screen names them. Points A, B and C are named in the
+      worked answers. The Excel graph is the screen's own curve. Say if one of them should be an
+      item.
+- [ ] **The result screen gives the shelf's strength**, 0,0870 M, which the class never learns
+      on the day, so that the student sees how near each method came.
+- [ ] **The screen has its own small drawings** (mæliflaska, búretta over a keiluflaska,
+      bikarglas with the pH-mælir, the curve) and not Stig 2's apparatus, which is built for a
+      titration the student steers drop by drop.
+- [ ] **The right option stands third, second and first** in the three choices, since the lab
+      run does not shuffle.
+- [ ] **Back from the lab, focus goes to the lab's own card**, where the menu otherwise sends
+      it to the next unfinished level.
+- **As on the other lab screens:** the menu shows the best run, an entry the screen cannot read
+  or one rounded too far to mark is asked for again with no try used, a first wrong verdict
+  names the slip and never prints the answer, and the open question of the mark `Tilraun`
+  beside a name that ends in -tilraunin is C29's.
+
+**Wording to read**
+
+- [ ] **The card's subtitle** `Verkleg æfing: Títrun ediksýru með NaOH` and its description,
+      `Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum.`
+- [ ] **The four task lines of the acts**, such as
+      `Búðu til NaOH-lausnina: vigtaðu NaOH á plastbakka, leystu það upp í 250 mL mæliflösku og fylltu að strikinu (á verkseðlinum: að marki) með afjónuðu vatni.`
+      and
+      `Nú nálgast rúmmálið úr fyrri títruninni. Bættu við 0,5 mL í einu og haltu síðan áfram 5 mL fram yfir jafngildispunktinn.`;
+      **the nine acts:** `Vigta NaOH á plastbakka`, `Leysa NaOH upp og fylla að strikinu`,
+      `Skola og fylla búrettuna`, `Mæla sýruna með belgpípettu`,
+      `Títra þar til liturinn helst`, `Mæla nýtt sýni í bikarglas`,
+      `Setja pH-mælinn í lausnina`, `Bæta við 0,5 mL í einu` and
+      `Títra 5 mL fram yfir stökkið`; and the line the screen says after each, such as
+      `Vogin sýnir 1,02 g af NaOH. Það er ekki nákvæmlega 1,00 g.`,
+      `Búrettan er skoluð með NaOH-lausninni og fyllt. Lesið er af botni skálarinnar á vökvanum: 0,50 mL.`,
+      `Bleikur litur helst í lausninni þótt flöskunni sé snúið. Búrettan sýnir 21,85 mL.` and
+      `Á einum stað tekur pH stökk. Eftir það hækkar það hægt á ný.`
+- [ ] **The lines of the Mæliblað:** `NaOH sem þarf (g)`, `NaOH vigtað (g)`,
+      `Nákvæmur styrkur NaOH (M)`, `Búretta í upphafi (mL)`, `Búretta í lokin (mL)`,
+      `Notað NaOH (mL)`, `[CH₃COOH] með litvísi (M)`, `pH við 0 mL af NaOH`,
+      `Jafngildispunktur af ferli (mL)`, `[CH₃COOH] með pH-mæli (M)`,
+      `Frávik milli aðferða (%)` and `pKₐ af ferli`.
+- [ ] **The eleven task lines**, such as
+      `Í tilraunina þarf 250 mL af 0,10 M NaOH-lausn. Hve mörg grömm af NaOH þarf að vigta?`,
+      `Bleiki liturinn hélst þegar búrettan sýndi 21,85 mL. Hún byrjaði í 0,50 mL. Hve mikið af NaOH-lausninni var notað?`,
+      `pH-mælirinn sýnir 2,90 áður en nokkru NaOH er bætt við. Hvaða agnir úr sýrunni eru í lausninni?`,
+      `Lestu af ferlinum og töflunni: við hvaða rúmmál af NaOH er jafngildispunkturinn?`,
+      `Aðferðirnar tvær gáfu 0,0871 M og 0,0867 M. Hve miklu munar á þeim, í prósentum af styrknum?`,
+      `Hvar á ferlinum er jafn mikið af CH₃COOH og CH₃COO⁻ í lausninni?` and
+      `Mitt í stökkinu er pH um 8,6, ekki 7. Hvers vegna er lausnin basísk í jafngildispunktinum?`,
+      and the field labels `Massi NaOH`, `Styrkur NaOH`, `Notað NaOH`, `[CH₃COOH]`,
+      `Rúmmál NaOH`, `Frávik` and `pH við 10,6 mL`.
+- [ ] **The options** of the three choices, such as
+      `Mest CH₃COOH sameindir og svolítið af H⁺ og CH₃COO⁻`,
+      `Þegar helmingurinn af NaOH að jafngildispunkti er kominn í`,
+      `Asetatjónin, CH₃COO⁻, er veikur basi og tekur H⁺ frá vatni` and
+      `NaOH er sterkur basi, svo svolítið af því er eftir í lausninni`, and the line each wrong
+      one gets, such as
+      `Ef hver einasta sameind hefði gefið frá sér H⁺ væri pH um 1,1. Mælirinn sýnir 2,90.`,
+      `Í jafngildispunktinum hefur NaOH hvarfast við alla sýruna. Hve mikið er þá eftir af CH₃COOH?`
+      and the one that begins `Í seinni títruninni var enginn litvísir í lausninni`.
+- [ ] **The prediction:** its set-up,
+      `NaOH er bætt við, 1,0 mL í einu. Fyrsti millilítrinn færir pH úr 2,90 í 3,47 og sá næsti í 3,77.`,
+      its question, `Hvar spáir þú að pH verði þegar 16,0 mL eru komnir í?`, what is seen,
+      `Eftir 16,0 mL sýnir mælirinn 5,22. Ferillinn er nærri flatur.`, and its explanation,
+      which names the worksheet's word once and ends
+      `Þetta er kafli B á ferlinum á verkseðlinum.`
+- [ ] **The hints for a typed slip**, about twenty, such as
+      `Þetta er massinn í heilum lítra. Lausnin er 250 mL.`,
+      `Þetta er massinn á voginni. Hér er spurt um mólstyrk lausnarinnar.`,
+      `Þetta er aflesturinn í lokin. Búrettan stóð ekki í 0,00 mL þegar títrunin hófst.`,
+      `Þú notaðir 0,10 M. Nákvæmur styrkur NaOH-lausnarinnar er á mæliblaðinu.`,
+      `Þú deildir með rúmmáli NaOH-lausnarinnar. Í hvaða rúmmáli voru mólin af sýrunni?`,
+      `Þetta er styrkurinn úr fyrri títruninni. Notaðu rúmmálið sem var lesið af ferlinum.`,
+      `Þetta lítur út eins og pH-gildi. Hér er spurt um rúmmálið á lárétta ásnum.`,
+      `Þetta er rúmmálið. Hér er spurt um pH-gildið á lóðrétta ásnum við það rúmmál.` and
+      `Þetta er hlutfallið sem tugabrot. Prósent eru hundraðshlutar.`; the line on the third
+      figure,
+      `Þetta er nærri lagi, en þriðji markverði stafurinn er ekki réttur. Reiknaðu með öllum stöfunum og námundaðu aðeins í lokin.`;
+      and the lines for an answer that fits none of them, such as
+      `Jafngildispunkturinn er þar sem ferillinn er brattastur. Finndu þær tvær mælingar í röð þar sem pH hækkar mest.`
+- [ ] **Asking again:** the lines are Blöðrutilraunin's (C58), with what follows
+      `Þetta er of gróft námundað til að meta það.` for each field here, such as
+      `Búrettan er lesin með tveimur aukastöfum.` and
+      `Aðferðirnar tvær eru bornar saman á eftir, svo skráðu styrkinn með þremur markverðum stöfum.`
+- [ ] **The eleven worked answers**, above all the first, which ends
+      `Sjaldnast tekst að vigta nákvæmlega þann massa, og þess vegna er styrkurinn næst reiknaður út frá því sem vogin sýnir.`,
+      the one on the particles at the start, which ends
+      `Þetta er punktur A á ferlinum á verkseðlinum.`, the one on the percentage, which ends
+      `svo jafngildispunkturinn af ferlinum er óvissari.`, the one on the pH at 10,6 mL, which
+      ends `og taflan yfir sýrufasta gefur sama gildi.`, and the last, which names the
+      worksheet's `tilsvarandi basi` once and writes the asetatjón's reaction with water.
+- [ ] **The captions:** `Gögn` on the sheets of facts, with rows such as `Mæliflaska`,
+      `Styrkur sem stefnt er að`, `NaOH á voginni`, `NaOH-lausnin`, `Sýnið`, `Með litvísi` and
+      `Með pH-mæli`; `Úr töflu hópsins` over the rows beside the curve; and the chart's axes,
+      `mL af NaOH` and `pH`.
+- [ ] **The drawings' labels**, read out by a screen reader, such as
+      `Tóm 250 mL mæliflaska.`,
+      `Búrettan er full af NaOH-lausn og sýnir 0,50 mL. Keiluflaskan undir henni er tóm.`,
+      `Bikarglas með litlausri lausn. pH-mælirinn í henni sýnir 2,90.` and the curve's, which
+      begins `Títrunarferill: pH á lóðrétta ásnum og mL af NaOH á þeim lárétta.` and says how
+      far the readings reach.
+- [ ] **The result:** `Spáin telst ekki með.`, the line that begins
+      `Ediksýrulausnin á hillunni var 0,0870 M.` and the one that begins
+      `Á verkseðlinum er líka spurt hvers vegna ekki þarf litvísi þegar pH-mælir er notaður`.
+
+**Hand checks**
+
+- [ ] **On a phone:** play the lab through with a wrong answer first on each item. The task, the
+      field or options, `Athuga`, the verdict and the way on should be on screen without a
+      scroll, each act should leave the drawing and the next act on screen, and the curve's
+      axis numbers and the rows beside it should be readable.
+- [ ] **With a screen reader:** each drawing is read by its label at each stage, the curve by
+      how far it reaches, each act's line is announced, and focus goes to the verdict after
+      `Athuga` and to the prediction's result after `Sjá hvað gerist`.
+- [ ] **With the page zoomed to 200 % on a laptop:** the curve, its dashed line and the pink of
+      the turned litvísir can still be told from their backgrounds, and the Mæliblað's twelve
+      lines stay readable. The game has no `Aðgengisval` of its own.
+
+- **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664 and 375 by
+  548 each of the run's 57 states has its task, its control, its verdict and its way on on
+  screen with no scroll by hand, the tightest 8 px inside. At 1366 by 657 the same holds, the
+  tightest 22 px inside; the group's readings stand beside the curve there, so that the verdict
+  fits under it.
+- **Known limit.** On a phone on its side, 740 by 340, the first item arrives with `Athuga`
+  30 px under the screen, and the prediction arrives with `Sjá hvað gerist` 173 px under and
+  shows `Áfram` 52 px under. During three acts `Athuga`, which waits for the act, is 4 to
+  24 px under while the act's own button is on screen. No loop lists that size. The check
+  that a phone on its side stays usable passes on every loop.
+- **One trap met.** With the búretta drawn 96 px wide on a phone, the item on the volume used
+  measured 360 px from its task to its field at 360 by 640, over the 352 px a keyboard leaves.
+  The drawing is 80 px wide on a phone, and nothing on it is text.
+- **Tests:** `ediksyrubekkur.test.ts` (24), `ediksyrubekkur-run.test.ts` (46),
+  `ediksyrubekkur-screen.test.tsx` (25), `ediksyrubekkur-menu.test.tsx` (8) and the lab's
+  block in `e2e/mobile-game-screens.ts` (twenty-six screens, twelve of them loops, last in
+  the game's list). The prediction's loop names its question by `signature`, since the curve's
+  axis numbers are drawn text.
 
 ## D. Work that needs no ruling
 

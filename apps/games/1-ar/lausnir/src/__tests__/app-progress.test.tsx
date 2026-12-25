@@ -43,7 +43,7 @@ vi.mock('../components/Level3', () => ({
     onBack: () => void;
   }) => (
     <>
-      <button onClick={() => onComplete(3, 11)}>result opens</button>
+      <button onClick={() => onComplete(3, 10)}>result opens</button>
       <button onClick={onBack}>back</button>
     </>
   ),
@@ -146,34 +146,34 @@ describe('a level is recorded as its result opens, and stays on its result', () 
     fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
     fireEvent.click(screen.getByRole('button', { name: 'back' }));
 
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 3 af 11 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 3 af 10 rétt');
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    expect(saved).toMatchObject({ level3Completed: true, level3Correct: 3, level3Total: 11 });
+    expect(saved).toMatchObject({ level3Completed: true, level3Correct: 3, level3Total: 10 });
   });
 
   it('keeps the best run', () => {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ level3Completed: true, level3Correct: 9, level3Total: 11 })
+      JSON.stringify({ level3Completed: true, level3Correct: 9, level3Total: 10 })
     );
     render(<App />);
     fireEvent.click(card(/Stig 3: Útreikningar/));
     fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
     fireEvent.click(screen.getByRole('button', { name: 'back' }));
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 9 af 11 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 9 af 10 rétt');
   });
 
   it('does not compare with a count out of another total', () => {
-    // Stig 3 was eight problems until the other concentration units joined it.
+    // Stig 3 counted eleven problems until the one in ppm or ppb became Ítarefni.
     localStorage.setItem(
       KEY,
-      JSON.stringify({ level3Completed: true, level3Correct: 8, level3Total: 8 })
+      JSON.stringify({ level3Completed: true, level3Correct: 11, level3Total: 11 })
     );
     render(<App />);
     fireEvent.click(card(/Stig 3: Útreikningar/));
     fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
     fireEvent.click(screen.getByRole('button', { name: 'back' }));
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 3 af 11 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('✓ 3 af 10 rétt');
   });
 
   it('has no closing screen: the menu is where every level ends', () => {
@@ -198,7 +198,7 @@ describe('a level is recorded as its result opens, and stays on its result', () 
     expect(container.textContent).not.toContain('Þú hefur lokið öllum stigum!');
     expect(card(/Stig 0: Rafkleyfi/).textContent).toContain('12 af 15 rétt');
     expect(card(/Stig 2: Rökstuðningur/).textContent).toContain('10 af 12 rétt');
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain('3 af 11 rétt');
+    expect(card(/Stig 3: Útreikningar/).textContent).toContain('3 af 10 rétt');
   });
 
   it('records the bench with its count, keeps the best run, and never marks it a level done', () => {

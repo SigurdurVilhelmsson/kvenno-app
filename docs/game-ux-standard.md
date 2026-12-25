@@ -69,6 +69,10 @@ items make the run, which ends `N af M rétt` over them alone, and the result of
 (`useRunWithExtras` for the two runs, `onExtras` on `ResultScreen` for the offer). Opened, they run
 with their own position (`1/2`), marked, never counted, and lead back to the same result.
 
+| Game    | Marked `Ítarefni` (ruled 2026-12-24, EFNA2MH03)          |
+| ------- | -------------------------------------------------------- |
+| Lausnir | the problem in ppm or ppb, after Stig 3's `N af 10 rétt` |
+
 | Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                   |
 | -------------------- | ----------------------------------------------------------------- |
 | Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)            |
@@ -82,7 +86,7 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Leysnijafnvægi    | the two orders of precipitation, after Beita's `N af 6 rétt`; Nærmynd's Mohr |
 | Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel        |
 
-Each of the seven games has a test that holds the mark to those places and off every other.
+Each of the eight games has a test that holds the mark to those places and off every other.
 Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
 teaching of their own, so their two pages come after the result as well, each marked at its
 heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
@@ -342,6 +346,22 @@ Every bench asks again, with no try used, for an entry it cannot read: an empty 
 bench draws it in an `EntryAlert` under the fields and leaves the run alone, and typing takes the
 line away. A number, however wrong, is marked and uses a try.
 
+**A lab that is a procedure and then questions on what was seen** is the shared lab run
+(`LabRun`, `Practice/LabRun.tsx`), and the game writes only a `LabRunConfig`: the items (typed
+fields or options), the acts that lead to an item, the predictions and the item each stands
+before, the lines of the `Mæliblað` and when each is written, what to draw at each stage, and
+how a typed item is marked. The run supplies the bar, the acts, the sheet of facts beside a sum
+(`LabFacts`), the tools' row (`LabToolRow`), the practice loop, the predictions, asking again
+and the result, so four labs in three games read and behave as one: Magnesíumtilraunin and
+Blöðrutilraunin in `3-ar/gas-law-challenge`, Jafnvægistilraunin in `3-ar/equilibrium-shifter` and
+Ediksýrutilraunin in `3-ar/ph-titration`.
+`utils/labRun.ts` marks a typed number one way for all of them (`judgeTarget`: an entry it cannot
+read or one rounded too far is asked for again, a known slip is named, a comma a place off is
+named), and `utils/labNumbers.ts` rounds as on paper and adds up a molar mass from the class's
+table (`tableMolarMass`). An item with two options gets one try. The options are not shuffled: a
+run is short, and the phone paths pick by place. The game's wrapper hands the run the props its
+App gives it, spread (`<LabRun config={CONFIG} {...events} />`).
+
 A bench built for a class lab uses that lab's substances, tools and amounts. Where the worksheet and
 `ordabok.md` use different words, the bench uses the glossary's word and names the worksheet's once
 (Siggi, 2026-12-23), and the difference goes to `docs/REVIEW-QUEUE.md`.
@@ -367,6 +387,10 @@ stored nowhere, and its `Áfram` leads to the first scene. All eleven games with
 since 2026-12-23. The picture of what happened is the view's own drawing at the state asked about,
 at most about 190 px tall, so the sentence under it stays on a phone on its side. Where a game's
 App leaves focus to the screen it opens, the prediction's screen focuses the bar's title itself.
+On a laptop (`useIsWide`) a scene stands in two columns, the view on the left and its text and
+the step row on the right, so a scene shows whole at 1366 by 768 and the page does not jump at
+`Áfram` (Siggi's report of 2026-12-24 on pH Títrun's Nærmynd). Jafnvægisfastinn's one-view
+Nærmynd also carries the orange `Til baka í valmynd` under its controls there.
 
 ### 3. Result
 
@@ -490,7 +514,7 @@ to the count.
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
 | `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælitilraunin.   |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
-| `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3.                                                |
+| `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3, Frumefnatilraunin (class lab).                 |
 | `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
@@ -503,10 +527,10 @@ to the count.
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
-| `3-ar/equilibrium-shifter`  | Aligned: menu, Æfingahamur and Keppnishamur, each a run of ten.            |
+| `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd.            |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps. |
-| `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3.              |
+| `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |
 

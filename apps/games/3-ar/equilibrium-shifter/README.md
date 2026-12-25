@@ -18,6 +18,9 @@ intermediate, 8 advanced); the tag only sets the points a correct answer is wort
 one screen, `components/GameScreen.tsx`, and a run of ten questions (`RUN_LENGTH` in
 `utils/run.ts`). A question is one stress on one equilibrium.
 
+**The menu's first card is a lab since 2026-12-24**: Jafnvægistilraunin, the class's five glasses
+(its own section below). It is not a mode and asks nothing from the pool.
+
 | Mode             | What it asks                                                                                                                                                                          |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Æfingahamur**  | The student puts a stress on the equilibrium, picks left / none / right and checks it. Two tries, four hints, then the explanation, the Q vs K panel, the numbers and the reasoning   |
@@ -104,6 +107,68 @@ changed, and what to keep:
   answers, which no recorded path can promise) and the result screens (ten questions away). The
   equilibrium is random, so a recorded step never depends on which answer is right.
 
+## Jafnvægistilraunin: the class lab Tilraun 2 (2026-12-24)
+
+The first card on the menu, marked `Tilraun`: the class's demonstration _Jafnvægi í efnahvörfum_
+(Tilraun 2 of EFNA3JL05), in which the teacher shifts `Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq)` in five
+tilraunaglös. Siggi ruled it the game's opening on 2026-12-24. It is no mode: it draws nothing
+from the pool, keeps its own result and does not count toward Keppnishamur's gate. Its open
+choices and its wording are `docs/REVIEW-QUEUE.md` C61.
+
+- **Twelve steps: eight counted items and four predictions**, in the worksheet's order, ending
+  `N af 8 rétt`. First the grams of KSCN in 100 mL of 0,002 M (0,019 g; the worked answer says so
+  little cannot be weighed, so the teacher dilutes a stronger solution, as Siggi ruled) and the
+  grams of the iron salt as its jar holds it, `Fe(NO₃)₃·9H₂O` (8,08 g; the worksheet tells the
+  class to read the jar). Then the particles in the KSCN solution, the particle that gives the
+  red colour, Q against K just after glass 3's drops, the white precipitate in the glass kept
+  aside, why glass 4 shifted though `Ag⁺` is not in the equation, and the sign of ΔH read off
+  glass 5. What happens in each of glasses 2 to 5 is predicted before it is seen, and no
+  prediction is counted. The worksheet's third sum, the silver salt, stands in the second one's
+  worked answer (1,70 g).
+- **Five acts in three labs**, each a `LabAction`: the KSCN solution poured and a little kept
+  aside, the drops of iron solution and the five glasses, silver nitrate into the glass kept
+  aside. The student does what the teacher does in the lesson.
+- **Every number is derived** in `engine/jafnvaegisbekkur.ts`: the mól from the worksheet's
+  volume and mólstyrkur, the molar masses from the class's table through the shared
+  `tableMolarMass` (404,02 g/mól for the iron salt, the value Lausnatilraunin prints), and the
+  grams from the two.
+- **Which way a glass goes is asked of the game's own function**: `calculateShift` on the entry
+  of `data/equilibria.ts` that has the lab's equation, with the silver salt as a reactant taken
+  out. So the lab and Æfingahamur cannot answer differently about one flask, and the sign of ΔH
+  is that entry's too. Its −20 kJ/mól is stored and unsourced, so the lab uses the sign and
+  prints no number.
+- **How a glass looks is not worked out.** No constant the platform may ship gives a colour
+  (AgSCN has no row in Appendix D, and the book gives no ΔH for the reaction), so the glasses
+  are drawn in fixed shades and the Mæliblað writes their words: `rauðgul` for the reference,
+  `dökkrauð`, `ljósgul`, and `nær litlaus` with a white precipitate. The shades are invented and
+  wait on Siggi.
+- **Words.** The governed word with the worksheet's once: `hliðrun jafnvægis`
+  (`breyting á jafnvægisstöðu`) and `kristalvatn` (`kristallavatn`). The salts the book does
+  not name are `kalíumþíósýanat` and `silfurþíósýanat`, on its `þíósýanatjón`. A salt is
+  `auðleyst` or `torleyst`.
+- **Marking** is the shared `judgeTarget`: either mass may be 2 % off (so a whole `8` g counts
+  for the iron salt), an entry it cannot read or one rounded too far (`0,02` g of KSCN) is asked
+  for again with no try used, a known slip is named (the crystal water left out, the volume in
+  mL, mól given for grams, a whole litre, a division by the molar mass) and so is a comma a
+  place off. The last item has two options and so one try.
+- **The best run is saved apart**, under `equilibrium-shifter-tilraun` (`LAB_KEY` in `App.tsx`).
+  The card shows it, the menu's `Endurstilla` clears it, and a run saved under another count of
+  items shows as `Lokið`.
+- **The screen is the shared lab run.** `Jafnvaegisbekkur.tsx` builds a `LabRunConfig` and hands
+  it to `LabRun` from `@shared/components` with the props App gives it, spread, so the wrapper
+  names neither `onBack` nor the counted `onComplete` (`ux-standard.test.ts` reads files one by
+  one). The run was written for Gaslögmál's two labs and moved to `packages/shared` when this
+  game needed it, with `utils/labRun.ts` (the marking) and `utils/labNumbers.ts` (rounding as on
+  paper, the table's molar masses). The game frames its own screens, so the run takes no `page`.
+- **Fit.** Measured in CI's font with wrong answers first: every step shows its prompt, its
+  control and its way on without a scroll at 360×640, 390×664, 375×548 and 1366×657. On a phone
+  on its side the items need a scroll, so its loops leave that size out.
+- **Tests:** `jafnvaegisbekkur.test.ts` (the sums worked out a second way, the glasses against
+  the game's own function, the run's order, the wording's rules, the marking from both sides),
+  `jafnvaegisbekkur-screen.test.tsx` (the run, the acts, the Mæliblað, focus, asking again, the
+  predictions) and `jafnvaegisbekkur-menu.test.tsx` (the card, the saved result, the reset, the
+  gate left alone). `playLab.tsx` holds the helpers the last two share.
+
 ## What matters before touching it
 
 **Two engines, and the split is deliberate.** `src/utils/le-chatelier.ts` gives the direction and
@@ -173,11 +238,16 @@ src/components/QKComparison.tsx   the Q vs K bars, drawn from the shift directio
 src/components/NumbersPanel.tsx   the same comparison in computed numbers
 src/engine/mixture.ts             particle counts per frame, from applyStress, on one scale
 src/components/MixtureView.tsx    the mixture's particles, three frames
+src/components/Jafnvaegisbekkur.tsx       Jafnvægistilraunin: the configuration for Tilraun 2
+src/components/JafnvaegisbekkurViews.tsx  its beaker, the glass kept aside and the five glasses
+src/engine/jafnvaegisbekkur.ts    its sums, and each glass by the game's own function
+src/data/jafnvaegisbekkur.ts      its items, predictions, slips, marking and every word
 src/types.ts, src/styles.css, src/main.tsx
 src/__tests__/                    le-chatelier, numbers, numbers-panel, qk-pressure,
                                   screen-anchoring, bar-labels, learning-count, challenge-round,
                                   second-try, learning-feedback, hints, ruled-names, mixture,
-                                  mixture-view, high-contrast, icelandic-text; play.tsx is the helper
+                                  mixture-view, high-contrast, icelandic-text; play.tsx is the
+                                  helper; jafnvaegisbekkur, -screen and -menu, with playLab.tsx
 ```
 
 **On a phone (2026-09-23).** Everything below `sm` is a phone layout and `sm:`/`md:` restore the

@@ -15,10 +15,9 @@
  * numbers.
  */
 import { molarMassOf, parseFormula } from '@shared/utils';
+import { rounded } from '@shared/utils/labNumbers';
 
-import { rounded } from './labNumbers';
-
-export { atomsOf, rounded, type AtomCount } from './labNumbers';
+export { atomsOf, rounded, type AtomCount } from '@shared/utils/labNumbers';
 
 /** The metal, its oxide, the acid and the salt. Every mass follows from the formulas. */
 export const METAL = 'Mg';
