@@ -1,5 +1,5 @@
 /**
- * Leiðakortið, played through the menu: a map that names the ratio of each step or says why there
+ * Flæðiritið, played through the menu: a map that names the ratio of each step or says why there
  * is none, a way on that comes with the end of the route and stays, and no picture that gives a
  * prediction's answer away.
  */
@@ -150,7 +150,7 @@ describe('the map', () => {
   it('gives a screen reader the substance of each station, and where the student is', () => {
     to('al');
     visit('0-2');
-    const map = screen.getByRole('group', { name: 'Leiðakort' });
+    const map = screen.getByRole('group', { name: 'Flæðirit' });
     expect(within(map).getByRole('button', { name: /^mól af Al$/ })).toBe(station('0-2'));
     expect(station('0-2').getAttribute('aria-current')).toBe('step');
     expect(station('0-1').getAttribute('aria-current')).toBeNull();

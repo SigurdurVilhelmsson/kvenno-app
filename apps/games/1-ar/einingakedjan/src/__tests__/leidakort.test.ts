@@ -1,5 +1,5 @@
 /**
- * Leiðakortið's data: which stations one ratio joins, that every journey can be made in as many
+ * Flæðiritið's data: which stations one ratio joins, that every journey can be made in as many
  * steps as its page says, and that the masses are what a calculator gives.
  */
 import { describe, expect, it } from 'vitest';

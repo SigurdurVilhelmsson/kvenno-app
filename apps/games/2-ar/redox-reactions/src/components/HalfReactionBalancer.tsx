@@ -39,7 +39,7 @@ const HALF_REACTIONS: HalfReaction[] = [
         hint: 'Byrjaðu með hvarfefnið og myndefnið',
       },
       {
-        instruction: '2. Stilltu aðrar frumeindir (ekki O eða H)',
+        instruction: '2. Stilltu önnur atóm (ekki O eða H)',
         result: 'Fe → Fe³⁺',
         hint: 'Fe er þegar stillt (1 á báðum hliðum)',
       },
@@ -74,7 +74,7 @@ const HALF_REACTIONS: HalfReaction[] = [
         hint: 'Permanganatjónin afoxast í manganjón',
       },
       {
-        instruction: '2. Stilltu aðrar frumeindir (ekki O eða H)',
+        instruction: '2. Stilltu önnur atóm (ekki O eða H)',
         result: 'MnO₄⁻ → Mn²⁺',
         hint: 'Mn er þegar stillt (1 á báðum hliðum)',
       },
@@ -112,7 +112,7 @@ const HALF_REACTIONS: HalfReaction[] = [
         hint: 'Króm oxast í Cr³⁺ jón',
       },
       {
-        instruction: '2. Stilltu aðrar frumeindir',
+        instruction: '2. Stilltu önnur atóm',
         result: 'Cr → Cr³⁺',
         hint: 'Cr er þegar stillt',
       },
@@ -147,7 +147,7 @@ const HALF_REACTIONS: HalfReaction[] = [
         hint: 'Koparjón afoxast í koparmálm',
       },
       {
-        instruction: '2. Stilltu aðrar frumeindir',
+        instruction: '2. Stilltu önnur atóm',
         result: 'Cu²⁺ → Cu',
         hint: 'Cu er þegar stillt',
       },
@@ -174,7 +174,7 @@ const HALF_REACTIONS: HalfReaction[] = [
 
 const BALANCING_RULES = [
   { step: 1, title: 'Óstillt hvarf', description: 'Skrifaðu hvarfefni og myndefni' },
-  { step: 2, title: 'Stilla frumeindir', description: 'Stilltu aðrar frumeindir en O og H' },
+  { step: 2, title: 'Stilla atóm', description: 'Stilltu önnur atóm en O og H' },
   { step: 3, title: 'Stilla súrefni', description: 'Bættu við H₂O til að stilla O' },
   { step: 4, title: 'Stilla vetni', description: 'Bættu við H⁺ til að stilla H' },
   { step: 5, title: 'Stilla hleðslu', description: 'Bættu við e⁻ til að stilla hleðslu' },

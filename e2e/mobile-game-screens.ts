@@ -2611,7 +2611,7 @@ const sizeLoop = (place: number): LoopCheck => ({
   landscapeScrollsToAction: 1,
 });
 /**
- * Leiðakortið in Einingakeðjan (`1-ar/einingakedjan`): two predictions on what an equation says
+ * Flæðiritið in Einingakeðjan (`1-ar/einingakedjan`): two predictions on what an equation says
  * about mass and four routes on a map of units. A station is named by its column and its row, and
  * each list below is the shortest way through one map.
  */
@@ -4888,7 +4888,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: { ...exploreFind({ role: 'button', name: 'Hætta að hita' }), focusStays: false },
     },
     { name: 'Kanna — spá um lengri bút', steps: DEIGLA_LONGER, loop: EXPLORE_PREDICTION },
-    { name: 'Kanna — spá um frumeindir', steps: DEIGLA_ATOMS, loop: EXPLORE_PREDICTION },
+    { name: 'Kanna — spá um atómin', steps: DEIGLA_ATOMS, loop: EXPLORE_PREDICTION },
   ],
   '1-ar/utfellingarhvorf': [
     {
@@ -6951,7 +6951,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Skilja lokið — Leiðakortið tekur við',
+      name: 'Skilja lokið — Flæðiritið tekur við',
       steps: [
         ...ekOpen('skilja'),
         {
@@ -7200,33 +7200,33 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
-    { name: 'Leiðakortið — spá um koldíoxíðið', steps: LEID_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Flæðiritið — spá um koldíoxíðið', steps: LEID_OPEN, loop: EXPLORE_PREDICTION },
     {
-      name: 'Leiðakortið — bensín, leiðin fundin',
+      name: 'Flæðiritið — bensín, leiðin fundin',
       steps: [...LEID_PETROL, ...leidStations('0-1', '0-2', '1-2')],
       loop: exploreFind({ css: '[data-station="1-1"]' }),
     },
     {
-      name: 'Leiðakortið — ekkert hlutfall frá g í g',
+      name: 'Flæðiritið — ekkert hlutfall frá g í g',
       steps: [...LEID_ALUMINIUM, ...leidStations('1-1'), SETTLE],
     },
     {
-      name: 'Leiðakortið — ál, leiðin fundin',
+      name: 'Flæðiritið — ál, leiðin fundin',
       steps: [...LEID_ALUMINIUM, ...leidStations('0-2', '1-2')],
       loop: exploreFind({ css: '[data-station="1-1"]' }),
     },
     {
-      name: 'Leiðakortið — spá um stuðlana',
+      name: 'Flæðiritið — spá um stuðlana',
       steps: LEID_COEFFICIENTS,
       loop: EXPLORE_PREDICTION,
     },
     {
-      name: 'Leiðakortið — vatn, leiðin fundin',
+      name: 'Flæðiritið — vatn, leiðin fundin',
       steps: [...LEID_WATER, ...leidStations('0-2', '1-2', '1-1')],
       loop: exploreFind({ css: '[data-station="1-0"]' }),
     },
     {
-      name: 'Leiðakortið lokið — Æfa tekur við',
+      name: 'Flæðiritið lokið — Æfa tekur við',
       steps: [
         ...LEID_WATER,
         ...leidStations('0-2', '1-2', '1-1', '1-0'),

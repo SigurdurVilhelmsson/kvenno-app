@@ -82,8 +82,8 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
 
         <p className="mb-6 text-warm-700 phone:mb-3">
           Veldu efni og skoðaðu hvað efnagreining myndi mæla: hversu stór hluti massans kemur frá
-          hverju frumefni. Taktu eftir hvort frumefnið sem á stærsta hlutann er líka það sem á
-          flestar frumeindir.
+          hverju frumefni. Taktu eftir hvort frumefnið sem á stærsta hlutann er líka það sem á flest
+          atóm.
         </p>
 
         <div
@@ -132,7 +132,7 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
                     Hlutfall massa
                   </th>
                   <th className="px-1.5 py-3 text-right sm:p-3 phone:px-1.5 phone:py-2">
-                    Fjöldi frumeinda
+                    Fjöldi atóma
                   </th>
                 </tr>
               </thead>
@@ -187,11 +187,11 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
                         <strong>{c.element}</strong>
                       </Fragment>
                     ))}{' '}
-                    eiga jafnmargar frumeindir.
+                    eiga jafnmörg atóm.
                   </>
                 ) : (
                   <>
-                    <strong>{mostAtoms[0].element}</strong> á flestar frumeindirnar ({mostCount}).
+                    <strong>{mostAtoms[0].element}</strong> á flest atómin ({mostCount}).
                   </>
                 )}{' '}
                 Prósentan segir þér ekki fjöldann — til þess þarf að deila með mólmassanum.
@@ -199,7 +199,7 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
             ) : (
               <p>
                 Hér fer það saman: <strong>{heaviestShare.element}</strong> á bæði stærsta hlutann
-                af massanum og flestar frumeindirnar. Prófaðu efni þar sem það gerir það ekki.
+                af massanum og flest atómin. Prófaðu efni þar sem það gerir það ekki.
               </p>
             )}
           </div>

@@ -61,7 +61,7 @@ reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
 Two sections beside the chains (`docs/REVIEW-QUEUE.md` C80). A chain asks the student to plan and to
 calculate at once; these take one of the two at a time.
 
-**Leiðakortið** (`LeidakortScreen`, `data/leidakort.ts`) stands between Skilja and Æfa. Nothing is
+**Flæðiritið** (`LeidakortScreen`, `data/leidakort.ts`) stands between Skilja and Æfa. Nothing is
 counted and it ends `Lokið`. Six pages:
 
 1. A prediction: 1,00 L of petrol weighs 0,69 kg. What does the carbon dioxide from it weigh?
@@ -82,8 +82,8 @@ counted and it ends `Lokið`. Six pages:
   molecules, since the map shows both.
 - **The amounts are worked out** from the molar masses and from isooctane's density, 0,692 g/mL,
   which is the book's stand-in for petrol (`ch05/m68727`). The page says so.
-- **The name is not the book's.** Its word for a chart of the steps in a calculation is `flæðirit`
-  (`ch04/m68713`). `Leiðakortið` was chosen because the student walks it.
+- **The name is the book's word** for a chart of the steps in a calculation (`ch04/m68713`), Siggi's
+  ruling of 2026-12-25. The files keep the name it was built under, `leidakort`.
 
 **Getur svarið staðist?** (`StenstScreen`, `data/stenst.ts`) stands after Beita and is counted,
 `N af 8 rétt`. The student gets a question and an answer someone else worked out, and says what

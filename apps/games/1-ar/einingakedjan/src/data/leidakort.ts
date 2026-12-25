@@ -1,5 +1,5 @@
 /**
- * Leiðakortið: the route before the numbers. A station is a unit of one substance and a leg is one
+ * Flæðiritið: the route before the numbers. A station is a unit of one substance and a leg is one
  * ratio. The equation's ratio joins the two substances mole to mole, or particle to particle, since
  * a coefficient counts both, and never gram to gram.
  *
@@ -14,7 +14,7 @@ import type { RatioKind } from '../engine/units';
 import { KIND_LABELS } from './ratios';
 
 /** The section's name, on its menu card and in its bar. */
-export const LEIDAKORT_TITLE = 'Leiðakortið';
+export const LEIDAKORT_TITLE = 'Flæðiritið';
 
 /** The rows of the map, top to bottom. */
 export const ROWS = ['mL', 'g', 'mól', 'eindir'] as const;
@@ -205,7 +205,7 @@ export const JOURNEYS: readonly Journey[] = [
     legsShown: false,
     found: [
       'Stysta leiðin er þrjú hlutföll: tala Avogadros, hlutfallið úr jöfnunni og mólmassi metans. Tvö þau fyrstu mega skipta um sæti.',
-      'Kortið gildir í báðar áttir, því hverju hlutfalli má snúa við.',
+      'Flæðiritið gildir í báðar áttir, því hverju hlutfalli má snúa við.',
     ],
   },
   {

@@ -106,7 +106,7 @@ export const COMBUSTION_MESSAGES: Record<Exclude<CombustionVerdict, 'right'>, st
   empirical:
     'Þetta er reynsluformúlan. Mólmassinn er gefinn: deildu honum með massa reynsluformúlunnar til að fá n.',
   'half-h':
-    'Hver vatnssameind, H₂O, ber tvær vetnisfrumeindir, svo mól af vetni eru tvöföld mól af vatni.',
+    'Hver vatnssameind, H₂O, ber tvö vetnisatóm, svo mól af vetni eru tvöföld mól af vatni.',
   swapped: 'Þú víxlaðir tölunum. Kolefnið kemur úr CO₂ og vetnið úr H₂O.',
   wrong: 'Farðu skref fyrir skref: massi C og H, síðan mól, síðan hlutfall.',
 };

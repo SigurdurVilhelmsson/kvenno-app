@@ -660,7 +660,7 @@ molecules that fits an equation, or the equation that fits a picture; and in `1-
 opening Þrjár blöðrur, where more magnesium blows a balloon no larger once the acid is used up, and
 neither the count of molecules nor the grams tells what runs out; and in `1-ar/reynsluformulur`
 Kanna's first four pages, where magnesium is burnt in a crucible until its mass stands still and
-two weighings give the formula; and in `1-ar/einingakedjan` Leiðakortið, a map of units and
+two weighings give the formula; and in `1-ar/einingakedjan` Flæðiritið, a map of units and
 substances where the student finds the route before any number, and the practice Getur svarið
 staðist?, where an answer is judged by its unit, its substance and its size. The standard's table
 _Which games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the
@@ -2149,6 +2149,8 @@ that let this file's own Y3 chain line say `Púfferar` until September.
 | noble gas | `eðalgas` | `eðallofttegund` | **2026-09-23, rule 1**: `ordabok.md` (`noble gas;eðalgas`) and the book's own glossary headword (`ch02/m68695`) agree; its paragraphs say `eðallofttegund` 38 to 19 and its inline term marker is `eðallofttegundir` — the book disagreeing with itself, settled as `prósentuheimtur` was. **Confirmed by Siggi 2026-10-23.** `lotukerfid` said both (`Eðalgös` in Stig 1, `eðallofttegundir` in Stig 2) and `molmassi`'s legend the second. **Feminine to NEUTER:** plural `eðalgös`, def. `eðalgösin`, dat. `eðalgösum` — `eðalgösin eru óvirk`. `P-málmar` became `tregir málmar` on 2026-10-02 (decisions item 21) |
 | ammonium buffer | `ammóníumstuðpúði` | `ammóníustuðpúði` | **Mobile-pass decision 117 (a), 2026-10-23.** Every `ammóníum-` word in the book keeps the `-m` (57 hits, no `ammóníu-` stem); `buffer-recipe-creator` said `ammóníustuðpúð-` at nine sites. Masculine like `stuðpúði`, so it is spelling only and no ending moves |
 | bond energy | `tengjaorka` | `tengisorka`, `tengiorka` | **Siggi's ruling, 2026-11-15**, keeping `ordabok.md`'s word although the book writes `tengisorka` (about 45 hits): an explicit exception to his rule that the book wins. Feminine weak: `tengjaorka`, `tengjaorku`, def. `tengjaorkan`. First used in `2-ar/hess-law`'s Varmamælingar og tengjaorka |
+| atom | `atóm` | `frumeind` | **Siggi's ruling, 2026-12-25**, correcting `ordabok.md`, which said `frumeind`; the corpus is 3957 to 393. **Feminine to NEUTER:** `flest atóm`, `jafnmörg atóm`, `tvö vetnisatóm`, `hálft atóm`, `eitt atóm á móti einu`. The glossary's compounds `frumeindasvigrúm`, `frumeindalíkan` and `frumeindatákn` were not ruled on, and the ban leaves them alone |
+| expression (mathematics) | `stæða` | — | **Siggi's ruling, 2026-12-25**, against the book, which writes `segð`: "Segð is the translation for expression in computer science. In mathematics, the translation for expression is stæða." So K's fraction is a `stæða` in `3-ar/jafnvaegisfasti` and `3-ar/gas-law-challenge`. No banned form: no game says `segð` |
 
 **Also given platform rows on 2026-09-23, none a new ruling** — each was already in `ordabok.md` and
 had been fixed inside one game only: `rafeindapar` (the misspelling `rafeindarapar`), `samoka` (it

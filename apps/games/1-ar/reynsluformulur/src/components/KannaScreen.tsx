@@ -105,7 +105,7 @@ function PredictionPicture({
       return <BurningView revealed={revealed} />;
     case 'lengri':
       return <StripTable revealed={revealed} />;
-    case 'frumeindir':
+    case 'fjoldi':
       return <PowderBar cut={revealed} />;
   }
 }

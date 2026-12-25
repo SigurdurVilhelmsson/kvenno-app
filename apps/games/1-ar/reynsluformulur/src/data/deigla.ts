@@ -118,7 +118,7 @@ export const perGram = ({ magnesium, oxygen }: Strip) => formatDecimal(oxygen / 
 // --- The predictions --------------------------------------------------------------------------
 
 export interface CruciblePrediction {
-  id: 'bruni' | 'lengri' | 'frumeindir';
+  id: 'bruni' | 'lengri' | 'fjoldi';
   setup: string;
   question: string;
   options: readonly { id: string; label: string }[];
@@ -183,19 +183,19 @@ export const BAR = [
 export const atomText = (atomic: number) => `${atomicText(atomic)} amu`;
 
 export const ATOMS: CruciblePrediction = {
-  id: 'frumeindir',
+  id: 'fjoldi',
   setup: `Hvíta duftið er magnesíumoxíð. Magnesíum er {${percentText('Mg')}} af massa þess og súrefni {${percentText('O')}}.`,
-  question: 'Af hvoru eru fleiri frumeindir í duftinu?',
+  question: 'Af hvoru eru fleiri atóm í duftinu?',
   options: [
     { id: 'magnesium', label: 'Af magnesíum' },
-    { id: 'jafnt', label: 'Jafn margar af báðum' },
+    { id: 'jafnt', label: 'Jafn mörg af báðum' },
     { id: 'surefni', label: 'Af súrefni' },
   ],
   outcome: 'jafnt',
   explanation: [
-    'Hver magnesíumfrumeind er þyngri en súrefnisfrumeind. Þess vegna er magnesíum meira en helmingur massans þótt fjöldinn sé sá sami.',
+    'Hvert magnesíumatóm er þyngra en súrefnisatóm. Þess vegna er magnesíum meira en helmingur massans þótt fjöldinn sé sá sami.',
     `Magnesíum: ${molesText(SHORT.magnesium, MG)}`,
     `Súrefni: ${molesText(SHORT.oxygen, O)}`,
-    `Það er ein frumeind á móti einni, {${FORMULA}}.`,
+    `Það er eitt atóm á móti einu, {${FORMULA}}.`,
   ],
 };

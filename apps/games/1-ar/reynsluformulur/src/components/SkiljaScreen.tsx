@@ -247,7 +247,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
               <p className="mb-1 font-semibold">Hér tapa flestir dæminu</p>
               <p>
                 Hlutfallið fyrir O er <strong>1,50</strong>. Það er ekki 2 sem búið er að mæla
-                ónákvæmt — það er nákvæmlega helmingur. Formúla getur ekki haft hálfa frumeind, svo
+                ónákvæmt — það er nákvæmlega helmingur. Formúla getur ekki haft hálft atóm, svo
                 svarið er að <strong>margfalda allt með 2</strong>, ekki að námunda.
               </p>
             </div>

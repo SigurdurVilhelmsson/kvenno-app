@@ -160,12 +160,12 @@ describe('Kanna: which element has the most atoms', () => {
     const most = Math.max(...compound.counts.map((c) => c.subscript));
     const leaders = compound.counts.filter((c) => c.subscript === most).map((c) => c.element);
 
-    const claimed = note.match(/(?:en|: )\s*([A-Z][a-z]?) á (?:bæði .* og )?flestar frumeindirnar/);
+    const claimed = note.match(/(?:en|: )\s*([A-Z][a-z]?) á (?:bæði .* og )?flest atómin/);
     if (claimed) {
       expect(leaders, `${name}: "${note}"`).toEqual([claimed[1]]);
     }
     if (leaders.length > 1) {
-      expect(note, name).toContain('jafnmargar frumeindir');
+      expect(note, name).toContain('jafnmörg atóm');
       for (const element of leaders) expect(note, name).toContain(element);
     }
   });
@@ -173,7 +173,7 @@ describe('Kanna: which element has the most atoms', () => {
   it('the compound it opens on, H₂O₂, ties H and O', () => {
     render(<CompoundsPage onDone={() => {}} />);
     expect(screen.getByText(/Prósentan segir/).textContent).toContain(
-      'en H og O eiga jafnmargar frumeindir.'
+      'en H og O eiga jafnmörg atóm.'
     );
   });
 });

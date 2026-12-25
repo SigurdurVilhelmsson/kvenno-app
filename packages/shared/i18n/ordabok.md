@@ -37,7 +37,7 @@ anion;anjón
 anode;anóða
 antibonding;andbindandi
 approximation;nálgun
-atom;frumeind
+atom;atóm
 atomic mass;atómmassi
 atomic mass unit;atómmassaeining
 atomic model;frumeindalíkan
@@ -245,6 +245,7 @@ excess;umfram-
 excited state;örvað ástand
 exothermic;útvermið
 experiment;tilraun
+expression;stæða
 face-centered cubic;hliðarsetinn teningur
 face-centered cubic;hliðlæg teningslaga
 filter paper;síupappír
