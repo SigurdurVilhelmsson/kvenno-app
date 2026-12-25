@@ -2514,6 +2514,38 @@ const KVARD_FACTOR: ScreenStep[] = [
 ];
 const KVARD_WARM: ScreenStep[] = [...KVARD_FACTOR, ...ATOM_PREDICT];
 /**
+ * Þrjár blöðrur, the opening of Takmarkandi hvarfefni (`1-ar/takmarkandi`): three predictions with
+ * a flask to set and a table to fill between them. More magnesium than in flask C makes no larger
+ * balloon, so the page is held one press short of its way on, which more acid gives.
+ */
+const BLODRUR_OPEN: ScreenStep[] = [{ css: '[data-level-card="blodrur"]' }, SETTLE];
+const BLODRUR_FLASK: ScreenStep[] = [...BLODRUR_OPEN, ...ATOM_PREDICT];
+const BLODRUR_MORE_STRIPS: ScreenStep[] = [
+  ...BLODRUR_FLASK,
+  { css: 'button:text-is("8")' },
+  { css: 'button:text-is("4")' },
+  SETTLE,
+];
+const BLODRUR_MOLECULES: ScreenStep[] = [
+  ...BLODRUR_MORE_STRIPS,
+  { css: 'button:text-is("100")' },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/** Asked to run three times, which there is not enough N₂ for. */
+const BLODRUR_TOO_MANY: ScreenStep[] = [
+  ...BLODRUR_MOLECULES,
+  ...ATOM_PREDICT,
+  { css: 'button:text-is("3")' },
+  SETTLE,
+];
+const BLODRUR_GRAMS: ScreenStep[] = [
+  ...BLODRUR_TOO_MANY,
+  { css: 'button:text-is("2")' },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/**
  * Stærri eða minni tala? in Einingagreining: the number that can be right, picked before anything
  * is worked out. The items and their options stand in a fixed order, so a path answers them right
  * from this list of places.
@@ -6134,6 +6166,24 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    { name: 'Þrjár blöðrur — spá um blöðrurnar', steps: BLODRUR_OPEN, loop: EXPLORE_PREDICTION },
+    {
+      name: 'Þrjár blöðrur — meira magnesíum breytir engu',
+      steps: BLODRUR_MORE_STRIPS,
+      loop: exploreFind({ css: 'button:text-is("100")' }),
+    },
+    {
+      name: 'Þrjár blöðrur — spá um sameindir',
+      steps: BLODRUR_MOLECULES,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Þrjár blöðrur — taflan, of oft',
+      steps: BLODRUR_TOO_MANY,
+      loop: exploreFind({ css: 'button:text-is("2")' }),
+    },
+    { name: 'Þrjár blöðrur — spá um grömm', steps: BLODRUR_GRAMS, loop: EXPLORE_PREDICTION },
+    { name: 'Þrjár blöðrur — valmynd, Lokið', steps: [...BLODRUR_GRAMS, ...ATOM_PREDICT] },
   ],
   '1-ar/lausnir': [
     {

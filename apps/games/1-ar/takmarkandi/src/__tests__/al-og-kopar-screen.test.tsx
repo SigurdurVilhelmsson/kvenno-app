@@ -257,10 +257,14 @@ describe('Ál og kopar on screen', () => {
     fireEvent.keyDown(al, { key: 'ArrowDown' });
     fireEvent.keyDown(al, { key: 'ArrowDown' });
     expect(al.getAttribute('aria-valuenow')).toBe('1');
-    expect(screen.getByRole('button', { name: 'Lækka stuðul Al' })).toHaveProperty(
-      'disabled',
-      true
-    );
+    // At its limit the button is marked and does nothing, and keeps the focus it has.
+    const lower = screen.getByRole<HTMLButtonElement>('button', { name: 'Lækka stuðul Al' });
+    expect(lower.getAttribute('aria-disabled')).toBe('true');
+    expect(lower.disabled).toBe(false);
+    lower.focus();
+    fireEvent.click(lower);
+    expect(al.getAttribute('aria-valuenow')).toBe('1');
+    expect(document.activeElement).toBe(lower);
     expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
   });
 

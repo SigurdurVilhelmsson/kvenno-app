@@ -137,9 +137,12 @@ export function AtomTable({ counts }: { counts: AtomCount[] }) {
 }
 
 const STEP_BUTTON =
-  'flex h-11 w-11 items-center justify-center rounded-lg bg-blue-100 text-lg font-bold text-blue-700 outline-none hover:bg-blue-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-30';
+  'flex h-11 w-11 items-center justify-center rounded-lg bg-blue-100 text-lg font-bold text-blue-700 outline-none hover:bg-blue-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-30 aria-disabled:cursor-not-allowed aria-disabled:opacity-30';
 
-/** One coefficient: the formula it stands before, and a stepper from 1 to 9. */
+/**
+ * One coefficient: the formula it stands before, and a stepper from 1 to 9. At a limit a button is
+ * only marked (`aria-disabled`): `disabled` under the finger would drop focus to the page.
+ */
 function Coefficient({
   species,
   value,
@@ -172,7 +175,8 @@ function Coefficient({
       <button
         type="button"
         onClick={() => set(value + 1)}
-        disabled={disabled || value >= MAX_COEFFICIENT}
+        disabled={disabled}
+        aria-disabled={value >= MAX_COEFFICIENT || undefined}
         aria-label={`Hækka stuðul ${formula}`}
         className={STEP_BUTTON}
       >
@@ -194,7 +198,8 @@ function Coefficient({
       <button
         type="button"
         onClick={() => set(value - 1)}
-        disabled={disabled || value <= 1}
+        disabled={disabled}
+        aria-disabled={value <= 1 || undefined}
         aria-label={`Lækka stuðul ${formula}`}
         className={STEP_BUTTON}
       >

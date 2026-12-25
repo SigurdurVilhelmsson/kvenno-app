@@ -8257,6 +8257,53 @@ drafted every word.
 - [ ] With a screen reader: a picture is read as its frames and atoms, such as
       `Mynd: 3 rammar, hver með 2 H.`, and says nothing of the formula.
 
+### C78. Þrjár blöðrur, the opening of Takmarkandi hvarfefni (2026-12-25)
+
+Stig 1 states the rule for what runs out and then asks for it. This opening lets a student predict
+and try first, on three flasks with the same acid and more magnesium in each. Claude drafted every
+word.
+
+**Rulings**
+
+- [ ] **Its place, first on the menu.** Nothing in it is counted and it ends `Lokið`. It names
+      `takmarkandi hvarfefni` and `umframmagni` before Stig 1 does.
+- [ ] **The two numbers behind the flasks are chosen, not measured.** A strip of magnesium is 0,24 g
+      and the acid 1,2 M, so 50 mL use up three strips and make 720 mL of gas. Neither is on screen.
+- [ ] **The colour of the liquid is a sign, not the real look.** It is yellow while acid is left and
+      blue once it is used up. In a real flask it is colourless both times.
+- [ ] **The last page weighs before moles are taught here.** It says that `10 g` of hydrogen are
+      `5,0 mól` and of oxygen `0,31 mól`, which Stig 3 then works with.
+- [ ] **In Ál og kopar the buttons for a coefficient no longer switch off at 1 and 9.** They only
+      look off, so that a keyboard keeps its place. Nothing else changes there.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Þrjár blöðrur` and `Hvað ræður því hve mikið myndast?`
+- [ ] **The first prediction:** `detta í sýruna, vetni myndast og blöðrurnar blásast upp.`,
+      `Hvernig verða blöðrurnar?`, `B og C verða jafnstórar` and
+      `Í A kláraðist magnesíumið. Í B og C kláraðist sýran, og þá hætti vetni að myndast`
+- [ ] **The flask to set:** `Stærri blaðra en í C`, `Breyttu henni og fáðu stærri blöðru.`,
+      `Flöskurnar eru eins.`, `Jafnstór blaðra og í C.`, `Prófaðu fleiri stillingar.` and the labels
+      `Bútar` and `Sýra (mL)`
+- [ ] **What the flask shows:**
+      `Þess vegna stækkar blaðran með meiri sýru en ekki með meira magnesíum.` and
+      `Efnið sem klárast ræður því hve mikið myndast.`
+- [ ] **The molecules:** `Hvort hvarfefnið klárast fyrst?`, `Bæði klárast samtímis` and
+      `Fjöldinn einn ræður ekki, stuðlarnir í jöfnunni skipta líka máli.`
+- [ ] **The table:** `Hvenær stöðvast hvarfið?`, `Láttu hvarfið gerast eins oft og hægt er.`,
+      `Fjöldi skipta`, the rows `Í byrjun`, `Breyting` and `Í lokin`, `Ekki hægt:`,
+      `Bæði hvarfefnin eru enn til.` and
+      `Breytingin er alltaf stuðullinn margfaldaður með fjölda skipta.`
+- [ ] **The grams:** `því sameindir súrefnis eru miklu þyngri.` and
+      `Grömmin segja ekki til um hvað klárast. Til þess þarf mólin og stuðlana í jöfnunni.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways the first prediction needs a scroll of about 210 px to its button and
+      the other two about 80 px. On every other size measured each page's button is on screen.
+- [ ] With a screen reader: a flask is read as what stands in it, such as
+      `af vetni í blöðrunni. Eftir í flöskunni:`, and a row of molecules as how many there are now.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

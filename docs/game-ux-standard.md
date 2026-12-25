@@ -541,7 +541,7 @@ to the count.
 | --------------------------- | -------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, Jafna og mynd, both later practices, Vetnistilraunin (class lab). |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
-| `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
+| `1-ar/takmarkandi`          | Aligned: menu, Kanna (Þrjár blöðrur), three levels (Stig 3 as one run of 15 steps), Ál og kopar. |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
 | `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), Stig 0 to 3, Stærri eða minni tala?, Hitastig, Hittni og nákvæmni, Mælitilraunin. |

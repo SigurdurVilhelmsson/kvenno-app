@@ -5,13 +5,15 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AL_OG_KOPAR_TITLE, AlOgKopar } from './components/AlOgKopar';
+import { BlodrurScreen } from './components/BlodrurScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { BLODRUR_CARD, BLODRUR_TITLE } from './data/blodrur';
 
 import './styles.css';
 
-type Screen = 'menu' | 'level1' | 'level2' | 'level3' | 'alOgKopar';
+type Screen = 'menu' | 'blodrur' | 'level1' | 'level2' | 'level3' | 'alOgKopar';
 
 type Level = 1 | 2 | 3;
 
@@ -43,6 +45,8 @@ const LEVEL_ICONS: Record<Level, string> = { 1: '🔍', 2: '🧮', 3: '⚖️' }
  * number of right answers.
  */
 interface Progress {
+  /** The opening ends `Lokið`: nothing in it is counted. */
+  blodrurCompleted?: boolean;
   level1Completed: boolean;
   level1Correct?: number;
   level1Total?: number;
@@ -88,13 +92,17 @@ function App() {
   // Each screen swap starts the new screen at its top. Back on the menu, the
   // first level not yet done is revealed and focused instead, or Stig 1 once
   // all are done: the button that caused the swap has unmounted, and focus
-  // would otherwise fall to <body>.
-  const nextLevel = LEVELS.find((level) => !done[level]) ?? 1;
+  // would otherwise fall to <body>. The opening comes before them, but not for
+  // a student who has a level behind them.
+  const nextCard =
+    !progress.blodrurCompleted && !LEVELS.some((level) => done[level])
+      ? 'blodrur'
+      : (LEVELS.find((level) => !done[level]) ?? 1);
   useScreenTop(screen, {
     // At every width, as this game's menu and levels always opened.
     anyWidth: true,
     target: () =>
-      screen === 'menu' ? document.querySelector(`[data-level-card="${nextLevel}"]`) : null,
+      screen === 'menu' ? document.querySelector(`[data-level-card="${nextCard}"]`) : null,
   });
 
   const toMenu = () => setScreen('menu');
@@ -115,6 +123,20 @@ function App() {
     done[level]
       ? resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`])
       : null;
+
+  if (screen === 'blodrur') {
+    return (
+      <main className="min-h-screen bg-gradient-to-b from-orange-50 to-white px-3 py-4 sm:p-4 phone:pt-2">
+        <BlodrurScreen
+          onComplete={() => {
+            updateProgress({ blodrurCompleted: true });
+            toMenu();
+          }}
+          onBack={toMenu}
+        />
+      </main>
+    );
+  }
 
   if (screen === 'level1') {
     return <Level1 title={LEVEL_TITLES[1]} onComplete={recordLevel(1)} onBack={toMenu} />;
@@ -145,7 +167,10 @@ function App() {
     );
   }
 
-  const anyProgress = LEVELS.some((level) => done[level]) || progress.alOgKoparTotal !== undefined;
+  const anyProgress =
+    Boolean(progress.blodrurCompleted) ||
+    LEVELS.some((level) => done[level]) ||
+    progress.alOgKoparTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md).
   return (
@@ -159,6 +184,18 @@ function App() {
         </p>
 
         <div className="space-y-4 phone:space-y-3">
+          {/* What stops a reaction, seen before Stig 1 states the rule. Nothing is counted. */}
+          <MenuCard
+            tone="naermynd"
+            eyebrow="Kanna"
+            icon="🎈"
+            data-level-card="blodrur"
+            onClick={() => setScreen('blodrur')}
+            title={BLODRUR_TITLE}
+            description={BLODRUR_CARD}
+            result={progress.blodrurCompleted ? resultLabel() : null}
+          />
+
           {LEVELS.map((level) => (
             <MenuCard
               key={level}
