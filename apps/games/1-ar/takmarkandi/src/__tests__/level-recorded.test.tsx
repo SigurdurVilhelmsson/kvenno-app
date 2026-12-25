@@ -70,6 +70,7 @@ describe('the menu', () => {
     render(<App />);
     const cards = [...document.querySelectorAll('[data-level-card]')];
     expect(cards.map((c) => c.getAttribute('data-level-card'))).toEqual([
+      'blodrur',
       '1',
       '2',
       '3',

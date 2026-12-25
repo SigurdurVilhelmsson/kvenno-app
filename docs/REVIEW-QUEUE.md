@@ -5236,7 +5236,8 @@ as before: each set ends `Lokið`. Claude drafted every new word.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The phone checks gained two things** (`e2e/`): a recorded path may load the game again
       with a query string, and a loop may start part-way through an item (`midItem`). The interface
-      guard lists this game under `NOTHING_COUNTED`, since no screen of it reports a count.
+      guard had a list for a game with no counted screen, and this one was alone on it. That list
+      went on 2026-12-25, when the game got a counted practice (C80).
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
@@ -8018,6 +8019,380 @@ levels. Counted, two tries. Claude drafted every word.
       `Athuga`, because of the drawing.
 - [ ] With a screen reader: both rows of options say their question, and the hint is read out when
       it opens.
+
+### C73. Atómsmiðjan and Smíðað eftir pöntun in Lotukerfið (2026-12-25)
+
+Stig 3 asks what an atom is made of, and nothing let the student change one. Atómsmiðjan adds one
+particle at a time to kolefni-12, three times after a prediction and then freely. Smíðað eftir
+pöntun gives eight orders in words. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **They stand first on the menu, before Stig 1.** EFNA2AT02 takes the atom (2.3) before the
+      periodic table (2.5), and Stig 3 is where the counts are asked for. They could also stand
+      before Stig 3.
+- [ ] **Isotopes and ions stand together here.** The course reaches ions later (2.7). `Samsæta`,
+      `katjón` and `anjón` are each named with what they mean, and four of the eight orders are
+      ions. Say if the ions should wait.
+- [ ] **Any atom can be built,** also ones that do not exist, such as carbon with no neutrons. The
+      page says at the end that few of them are stable.
+- [ ] **Every order must be met whole to count:** element, neutrons or mass number, and charge.
+- [ ] **The last three orders go backwards,** from numbers to the atom, and the last two are both
+      ions with ten electrons, O²⁻ and Al³⁺.
+
+**Wording to read**
+
+- [ ] **The names:** `Atómsmiðjan` and `Smíðað eftir pöntun`. The first is not a word in the book.
+- [ ] **The menu cards:**
+      `Bættu róteind, nifteind eða rafeind við atóm og sjáðu hvað breytist og hvað stendur í stað.`
+      and `Smíðaðu atóm og jónir eftir lýsingu: samsætu, jón eða atóm með gefna massatölu.`
+- [ ] **The three questions:** `Einni róteind er bætt í kjarnann. Hvað verður um atómið?`,
+      `Nú er einni nifteind bætt í kjarnann. Hvað breytist?` and
+      `Nú er einni rafeind bætt við utan kjarnans. Hvað breytist?`, each with three answers.
+- [ ] **What is said after each,** from `Kolefnið er orðið að nitri.` to
+      `Atóm með hleðslu kallast jón.`
+- [ ] **The list:** `Annað frumefni en kolefni`, `Önnur samsæta kolefnis`,
+      `Katjón, með jákvæða hleðslu` and `Anjón, með neikvæða hleðslu`.
+- [ ] **What the workshop comes to:** `Róteindirnar segja hvert frumefnið er.` and the sentence
+      after it, and
+      `Smiðjan leyfir hvaða samsetningu sem er, en í náttúrunni eru fæstar þeirra stöðugar.`
+- [ ] **The note on the drawing:** `Myndin er einfölduð: kjarninn er í raun miklu minni.`
+- [ ] **The eight orders,** such as
+      `Smíðaðu hlutlaust atóm af þeirri samsætu klórs sem hefur 20 nifteindir.`
+- [ ] **What a first wrong try says:** `Þú smíðaðir` and the atom's symbol, then one sentence such
+      as `Fjöldi róteinda segir hvert frumefnið er.`
+- [ ] **The result:** `Fyrst róteindirnar, þá er frumefnið komið.` and the sentence after it.
+
+**Hand checks**
+
+- [ ] On a small phone (an iPhone SE): the first prediction's button is 80 px under the screen and
+      the first order's `Athuga` 26 px. The rest are on screen.
+- [ ] On a phone held sideways: the predictions need a scroll to their button (217 to 313 px).
+- [ ] With a screen reader: each plus and minus button says what it adds or takes, and the new
+      count is read out.
+
+### C74. Mynstrið in Lotukerfið (2026-12-25)
+
+The levels ask a student to read the periodic table, and nothing said why it has that shape. In
+Mynstrið the student lays sixteen elements out by mass, finds that rows of seven put those that
+behave alike in one column, leaves gaps as Mendeleev did, and says what belongs in them. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **It stands third on the menu, after the two atom sections and before Stig 1,** since its
+      last page speaks of electrons in the outer shell, and Stig 1 reads the finished table.
+- [ ] **How an element behaves is one number here:** how many hydrogen atoms one atom binds. It is
+      the simplest thing that repeats. EFNA2AT02 has not come to bonds yet, so the page only
+      counts them, with CH₄ as the example.
+- [ ] **The history is short:** the year 1869, that Mendeleev left gaps and predicted what would
+      fill them, and the years gallíum (1875) and germaníum (1886) were found.
+- [ ] **The ten hliðarmálmar are said to wait,** and never come into the table.
+- [ ] **The last page says why a column agrees,** by the electrons of the outer shell. Your course
+      takes `rafeindaskipan` last. Say if this page should wait.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Mynstrið`, and
+      `Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki, og spáðu fyrir um frumefni sem vantar.`
+- [ ] **The first page:** `Sextán frumefni eftir atómmassa` and the two sentences under it, from
+      `Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist` on.
+- [ ] **What each choice is answered with,** such as `í röð passar enginn dálkur.` and
+      `Með tveimur eyðum passa öll þrjú.`
+- [ ] **The word** `eyða` for an empty place in the table, which is the book's.
+- [ ] **What was found:** `Mynstrið endurtekur sig á sjö frumefna fresti.` and
+      `Litíum, natríum og kalíum lentu saman: allt glansandi málmar sem leiða vel hita og rafmagn.`
+- [ ] **The second page:**
+      `Á eftir kalsíum koma tíu hliðarmálmar, sem bíða. Þar á eftir þekktu menn árið 1869 næst arsen, selen og bróm.`
+      and the question after it.
+- [ ] **The three questions:** `Hvernig ætti frumefnið sem vantar þar að vera?`,
+      `Hvar í töflunni á argon heima?` and `Hve margar rafeindir eru á ysta hvolfi kalíums?`, each
+      with three answers.
+- [ ] **What is said after each,** from `Dálkurinn segir til um vetnisatómin og röðin um massann.`
+      to `Dálkarnir heita flokkar og raðirnar lotur.`
+
+**Hand checks**
+
+- [ ] On a small phone (an iPhone SE): the line under the first page's buttons is 22 px under the
+      screen, and the predictions' button 9 to 57 px. The rest are on screen.
+- [ ] On a phone held sideways: the predictions need a scroll to their button (153 to 197 px).
+- [ ] With a screen reader: each cell reads its element, both numbers and what they are, and a
+      column that agrees says `dálkurinn passar`.
+
+### C75. Jónapúsl in Nafnakerfið (2026-12-25)
+
+The levels give the rules for a name. In Jónapúsl the student first fits ions together until their
+charges cancel, and then sees why some names need a Roman numeral and others a prefix. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **It is the first card on the menu,** before Stig 1. A student who has not started meets it
+      first; one who has done Stig 1 does not.
+- [ ] **The ions are puzzle pieces:** a peg for each positive charge and a hole for each negative
+      one. It is a picture of the bookkeeping and not of a crystal, which no page says.
+- [ ] **The six compounds use flúoríð and not klóríð,** since your book gives álklóríð as a metal
+      with a non-metal that is not an ionic compound.
+- [ ] **The Roman numeral is taught on kopar's two oxides,** where it cannot be mistaken for a
+      number of ions. With járn's two chlorides it is also the number of chloride ions.
+- [ ] **CO and CO₂ close it,** so a student meets the prefixes before the four rule pages of
+      Stig 1.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Jónapúsl`, and
+      `Raðaðu jónum saman þar til hleðslurnar jafnast út og sjáðu hvað nafnið þarf að segja.`
+- [ ] **The words** `tappi` for a positive charge and `gat` for a negative one, in
+      `Hér er tappi fyrir hverja jákvæða hleðslu og gat fyrir hverja neikvæða.`
+- [ ] **The second page:** `Búðu til efnin sex` and
+      `Veldu tvær jónir og finndu hve margar af hvorri þarf svo að allt passi. Hver tappi þarf eitt gat.`
+- [ ] **The line under the pieces:** `1 tappi stendur út af.`, `4 göt eru opin.` and
+      `Allt passar, en sama hlutfall fæst með færri jónum.`
+- [ ] **What is learnt there:** `Hleðslurnar einar ráða hlutfalli jónanna.` and the two sentences
+      after it, to `Fjöldann má alltaf reikna.`
+- [ ] **The four questions:** `Hve margar klóríðjónir þarf á móti einni kalsíumjón?`,
+      `Hvernig er formúla kalsíumnítrats skrifuð?`, `Hvað táknar rómverska talan í nafninu?` and
+      `Hvað þarf nafnið þá að segja?`, each with three answers.
+- [ ] **What is said before and after each,** from
+      `Tveir tappar þurfa tvö göt. Þá jafnast hleðslurnar út og efnið er rafhlutlaust.` on.
+- [ ] **The three ways of naming:** `Málmurinn myndar aðeins eina jón: nöfn jónanna duga.`,
+      `Málmurinn myndar fleiri en eina jón: hleðslan stendur í sviga.` and
+      `Tveir málmleysingjar: forskeyti telja atómin.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways: three of the four predictions need a scroll to their button (up to
+      182 px). Everything else is on screen on every phone size measured.
+- [ ] With a screen reader: the picture says which ions lie there and how many charges are left
+      over, and a counter at its limit is said to be off while keeping focus.
+
+### C76. Tveir kvarðar and Stærri eða minni tala? in Einingagreining (2026-12-25)
+
+The levels teach what to do with a conversion factor. In Tveir kvarðar the student first finds one
+by measuring, and Stærri eða minni tala? asks for the size of an answer before any sum. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **Tveir kvarðar is the first card on the menu,** before Stig 0. A student who has not started
+      meets it first; one who has done a level does not.
+- [ ] **The factor is found with tommur and cm,** 2,54, and not with a power of ten. Between cm and
+      mm a student knows the answer beforehand; here it has to be found by measuring.
+- [ ] **It closes on °C and K,** where the difference is constant and no factor exists. Hitastig is
+      the practice for that and stands later on the menu.
+- [ ] **Stærri eða minni tala? stands between Stig 1 and Stig 2** and is counted, `N af 8 rétt`. It
+      has no number of its own in the row of levels.
+- [ ] **A first wrong answer is told which half to look at again:** the direction or the size. It
+      is never told whether the number should grow.
+
+**Wording to read**
+
+- [ ] **The names and the menu cards:** `Tveir kvarðar`, `Hvaðan kemur umreikningsstuðull?`,
+      `Stærri eða minni tala?` and `Hvaða svar getur staðist, áður en þú reiknar?`
+- [ ] **The ruler page:** `Hvað er alltaf eins?`, the text that begins
+      `Reglustikan er með tvo kvarða, cm ofan við og tommur neðan við.`, and the lines under the
+      table, such as `Mældu tvo borða í viðbót.` and `Ekki sama talan fyrir alla borðana.`
+- [ ] **What a factor is:** `eru því tvö nöfn á sömu lengd. Hlutfall þeirra heitir umreikningsstuðull`
+- [ ] **The three questions:** `Sama vatn er nú mælt í dL. Hvernig verður talan?`,
+      `Hvað verður um lengd borðans?` and `Hvað stendur á K-kvarðanum við`, each with three answers.
+- [ ] **What is said after each,** from `Stærri eining gefur minni tölu.` to
+      `Æfingin Hitastig er um þennan umreikning.`
+- [ ] **The two rules of the practice:** `Hvor einingin er stærri?` and `Hversu miklu munar?`, with
+      their answers, the reason above them and the example of the table below.
+- [ ] **The verdicts:** `Á talan þá að stækka eða minnka?`,
+      `Áttin er rétt en stærðin passar ekki.` and `svo talan breytist ekki.`
+- [ ] **The eight measurements,** from `Egg er soðið í` to `að rúmmáli.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways: the three predictions need a scroll to their button (up to 211 px),
+      and so does the page of rules. Everything else is on screen on every phone size measured.
+- [ ] With a screen reader: the ruler's picture says each strip's length on both scales, and the
+      table reads out the sum chosen for each strip.
+
+### C77. Jafna og mynd in Stilla efnajöfnur (2026-12-25)
+
+A student can balance an equation by counting and still read 3 H₂ as six atoms in one piece. This
+practice asks which picture of molecules fits an equation, and which equation fits a picture. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **Its place, between Stig 1 and Stig 2.** Stig 1 draws the molecules under every equation and
+      Stig 2 does not. It is counted, `N af 8 rétt`, and has no number of its own.
+- [ ] **A molecule is drawn as Stig 1 draws it:** its atoms as dots with their symbols in one frame,
+      not as a ball model. The practice says `rammi` for the frame.
+- [ ] **The first page calls the two numbers** `Stóra talan og litla talan` before it names them
+      `Stuðull` and `Lágstafur`.
+- [ ] **A balanced but wrong equation is among the options,** such as `H₄O₄ → H₄O₂ + O₂`, whose
+      substances do not exist. The verdict says that the coefficient was read as a subscript.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Jafna og mynd` and
+      `Hvaða mynd af sameindum á við jöfnuna, og hvaða jafna á við myndina?`
+- [ ] **The first page,** from `Efnajafna er stutt lýsing á sameindum.` to
+      `eru þrjár sameindir og í hverri eru`, with the two rules `telur sameindir. Hver sameind á sinn ramma.`
+      and `telur atóm í einni sameind.`
+- [ ] **The three questions:** `Hvaða mynd sýnir`, `Hvaða mynd á við jöfnuna?` and
+      `Hvaða jafna á við myndina?`
+- [ ] **What a wrong picture is answered with:** `Allt sem er saman í ramma er ein sameind.`,
+      `Atóm sem er eitt í ramma er stakt.`,
+      `Stóra talan telur ramma, litla talan telur atóm í ramma.`,
+      `Stuðull á við alla sameindina, ekki aðeins fyrsta frumefnið.`,
+      `Berðu fjölda ramma saman við stuðlana.` and
+      `Jafna nefnir aðeins það sem hvarfast og það sem myndast.`
+- [ ] **What a wrong equation is answered with:**
+      `Lágstafur telur atóm í einni sameind. Hann telur ekki sameindir.`,
+      `Efnatákn án lágstafs er eitt stakt atóm.`, `Berðu stuðlana saman við fjölda ramma.` and
+      `Jafnan sem þú valdir á við þessa mynd:`
+- [ ] **What a right answer is answered with:**
+      `Stuðullinn telur sameindirnar og lágstafurinn atómin í hverri.` and
+      `Hver sameind á sinn ramma. Atómin eru jafn mörg beggja megin:`
+
+**Hand checks**
+
+- [ ] On a phone held sideways the first page needs a scroll to `Byrja` (174 px). Every item is on
+      screen whole on every phone size measured, but for the item on ammonia and the one on methane
+      held sideways, where the page moves to the question first.
+- [ ] With a screen reader: a picture is read as its frames and atoms, such as
+      `Mynd: 3 rammar, hver með 2 H.`, and says nothing of the formula.
+
+### C78. Þrjár blöðrur, the opening of Takmarkandi hvarfefni (2026-12-25)
+
+Stig 1 states the rule for what runs out and then asks for it. This opening lets a student predict
+and try first, on three flasks with the same acid and more magnesium in each. Claude drafted every
+word.
+
+**Rulings**
+
+- [ ] **Its place, first on the menu.** Nothing in it is counted and it ends `Lokið`. It names
+      `takmarkandi hvarfefni` and `umframmagni` before Stig 1 does.
+- [ ] **The two numbers behind the flasks are chosen, not measured.** A strip of magnesium is 0,24 g
+      and the acid 1,2 M, so 50 mL use up three strips and make 720 mL of gas. Neither is on screen.
+- [ ] **The colour of the liquid is a sign, not the real look.** It is yellow while acid is left and
+      blue once it is used up. In a real flask it is colourless both times.
+- [ ] **The last page weighs before moles are taught here.** It says that `10 g` of hydrogen are
+      `5,0 mól` and of oxygen `0,31 mól`, which Stig 3 then works with.
+- [ ] **In Ál og kopar the buttons for a coefficient no longer switch off at 1 and 9.** They only
+      look off, so that a keyboard keeps its place. Nothing else changes there.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Þrjár blöðrur` and `Hvað ræður því hve mikið myndast?`
+- [ ] **The first prediction:** `detta í sýruna, vetni myndast og blöðrurnar blásast upp.`,
+      `Hvernig verða blöðrurnar?`, `B og C verða jafnstórar` and
+      `Í A kláraðist magnesíumið. Í B og C kláraðist sýran, og þá hætti vetni að myndast`
+- [ ] **The flask to set:** `Stærri blaðra en í C`, `Breyttu henni og fáðu stærri blöðru.`,
+      `Flöskurnar eru eins.`, `Jafnstór blaðra og í C.`, `Prófaðu fleiri stillingar.` and the labels
+      `Bútar` and `Sýra (mL)`
+- [ ] **What the flask shows:**
+      `Þess vegna stækkar blaðran með meiri sýru en ekki með meira magnesíum.` and
+      `Efnið sem klárast ræður því hve mikið myndast.`
+- [ ] **The molecules:** `Hvort hvarfefnið klárast fyrst?`, `Bæði klárast samtímis` and
+      `Fjöldinn einn ræður ekki, stuðlarnir í jöfnunni skipta líka máli.`
+- [ ] **The table:** `Hvenær stöðvast hvarfið?`, `Láttu hvarfið gerast eins oft og hægt er.`,
+      `Fjöldi skipta`, the rows `Í byrjun`, `Breyting` and `Í lokin`, `Ekki hægt:`,
+      `Bæði hvarfefnin eru enn til.` and
+      `Breytingin er alltaf stuðullinn margfaldaður með fjölda skipta.`
+- [ ] **The grams:** `því sameindir súrefnis eru miklu þyngri.` and
+      `Grömmin segja ekki til um hvað klárast. Til þess þarf mólin og stuðlana í jöfnunni.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways the first prediction needs a scroll of about 210 px to its button and
+      the other two about 80 px. On every other size measured each page's button is on screen.
+- [ ] With a screen reader: a flask is read as what stands in it, such as
+      `af vetni í blöðrunni. Eftir í flöskunni:`, and a row of molecules as how many there are now.
+
+### C79. Reynsluformúlur: Kanna opens on a crucible (2026-12-25)
+
+Kanna was one page on shares of mass and numbers of atoms, both given. Four pages now stand before
+it, where magnesium is burnt and weighed and the formula comes from two weighings. Claude drafted
+every word.
+
+**Rulings**
+
+- [ ] **Its place, inside Kanna and not a card of its own.** The game had a Kanna already, and the
+      page it held is now the fifth. Nothing is counted and it ends `Lokið`. The card on the menu
+      reads as before and says nothing of the crucible.
+- [ ] **The weighings are invented.** The crucible with its lid is 31,482 g and the strip 0,243 g.
+      The balance then shows 31,837, 31,875 and 31,885 g, and stands still from there. The masses
+      of oxygen are worked out for pure MgO.
+- [ ] **Two things a real run has are left out.** Magnesium also takes up a little nitrogen, and
+      some powder leaves as smoke. Neither is on screen, only in the game's README.
+- [ ] **It is no lab of the course.** None of your worksheets burns magnesium in a crucible, so the
+      card carries no `Tilraun`. The third year's Magnesíumtilraunin burns it in the open.
+
+**Wording to read**
+
+- [ ] **The first prediction:** `Hún er hituð með loki á, og magnesíumið brennur að hvítu dufti.`,
+      `Hvað sýnir vogin þegar deiglan er vigtuð aftur?`, `Meiri massa en áður` and
+      `Hér verður myndefnið eftir í deiglunni.`
+- [ ] **The heating:** `Er allt magnesíumið brunnið?`, `Hita aftur`, `Hætta að hita`,
+      `Tóm deigla með loki`, `Massinn hækkaði við síðustu hitun. Er þá allt brunnið?` and
+      `Massinn breytist ekki lengur þótt hitað sé aftur.`
+- [ ] **The longer strip:** `Hve mikið súrefni bætist við?`, the column `Súrefni á hvert`,
+      `Tvöfalt meira magnesíum tekur til sín tvöfalt meira súrefni.` and
+      `Í hreinu efnasambandi eru massahlutföll frumefnanna alltaf þau sömu.`
+- [ ] **The atoms:** `Af hvoru eru fleiri frumeindir í duftinu?`, `Jafn margar af báðum`,
+      `Þess vegna er magnesíum meira en helmingur massans þótt fjöldinn sé sá sami.` and
+      `Það er ein frumeind á móti einni`
+
+**Hand checks**
+
+- [ ] On a phone held sideways the first prediction needs a scroll of about 165 px to its button and
+      the other two about 80 and 50 px. On every other size measured each page's button is on
+      screen.
+- [ ] With a screen reader: each heating reads the new mass in one line, such as
+      `Eftir 2. hitun sýnir vogin`, and the bar is read as its two shares.
+
+### C80. Einingakeðjan: Leiðakortið and Getur svarið staðist? (2026-12-25)
+
+Two sections beside the chains. Leiðakortið stands between Skilja and Æfa: a map of units and
+substances where the student finds the route before any number. Getur svarið staðist? stands after
+Beita: eight answers someone else worked out, each judged by its unit, its substance and its size.
+Claude drafted every word.
+
+**Rulings**
+
+- [ ] **The name Leiðakortið.** Your book calls a chart of the steps in a calculation `flæðirit`
+      (ch. 4). The game's word is new, chosen because the student walks the route. If you would
+      rather have the book's word, it stands in one constant.
+- [ ] **One counted section in a game that counts nothing else.** The chains end `Lokið` as before.
+      The practice ends `N af 8 rétt`, since a judgement of an answer can be right or wrong.
+- [ ] **Petrol is taken as isooctane,** 0,692 g/mL, as your book does (ch. 5). A litre then gives
+      2,13 kg of carbon dioxide. Petrol from a pump is heavier and is usually put at
+      about 2,3 kg.
+- [ ] **A sentence in Skilja changed.** Its last box said the ratio from an equation holds only
+      between moles. It now says moles or molecules, since the map shows both. Skilja's button is
+      `Áfram` and leads to the map.
+- [ ] **Two of the eight answers hold.** Both look wrong at first. Of one the game says
+      `Talan er risastór en það er fjöldi atóma líka.`
+
+**Wording to read**
+
+- [ ] **The two predictions:** `Hvað vegur koldíoxíðið sem myndast við brunann?` and
+      `Hvað vegur áloxíðið sem verður til?`, with
+      `Stuðlarnir segja að 4 mól af áli verði að 2 mólum af áloxíði. Þeir segja ekkert um grömm.`
+- [ ] **The map:** `Hver reitur er stöð: eining af öðru hvoru efninu.`,
+      `Strik milli stöðva er hlutfall sem breytir annarri í hina.`, `Það er stöð á milli.`,
+      `Stuðlarnir í jöfnunni telja mól og eindir, hvorki grömm né millilítra.` and
+      `Svona má byrja á hverju dæmi: finna leiðina fyrst og setja tölurnar inn á eftir.`
+- [ ] **The four judgements:** `Einingin er röng`, `Efnið er rangt`, `Stærðin er röng` and
+      `Svarið getur staðist`, under `Hvað á við um svarið?`
+- [ ] **The page before them:** `Þrjár spurningar` and
+      `Reiknivélin lætur ekki vita þegar deilt er þar sem átti að margfalda.`
+- [ ] **After a first wrong try:** `Svarið er í þeirri einingu sem spurt var um.`,
+      `Svarið er um efnið sem spurt var um.`, `Eitthvað bregst á undan stærðinni.` and
+      `Eitt af atriðunum þremur bregst.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways, and on the smallest phone, the page before the eight answers needs
+      a short scroll to its button (24 and 76 px). On every other size measured it is on screen.
+- [ ] With a screen reader: each station reads its unit and its substance, and each step reads one
+      sentence that says which ratio was used or why none leads there.
 
 ## D. Work that needs no ruling
 

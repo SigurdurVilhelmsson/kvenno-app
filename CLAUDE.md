@@ -644,16 +644,33 @@ pressure gauge at settings of their own and a rule opens only on two readings be
 quantity alone doubled; and the opening Gerist það af sjálfu sér? in
 `3-ar/thermodynamics-predictor`, six pages from processes that happen by themselves, by way of four
 particles in two boxes, to the total entropy and then ΔG, and the practice Formerki ΔS, twelve
-equations whose sign of ΔS is read from the moles of gas and checked against the book's S°. The
-standard's table _Which games follow it_ says what each game holds. A timed Keppnishamur and a
-Nærmynd take the same bar and buttons, and the standard says what each keeps.
+equations whose sign of ΔS is read from the moles of gas and checked against the book's S°; and in
+`1-ar/lotukerfid` the opening Atómsmiðjan, where one particle at a time is added to kolefni-12 and
+the student sees what changes, the practice Smíðað eftir pöntun, eight atoms and ions built to an
+order, and Mynstrið, where the student lays the elements out by mass until those that behave alike
+share a column; and in `1-ar/nafnakerfid` the opening Jónapúsl, where ions fit together only when
+their charges cancel, and the student works out what a name has to say; and in
+`1-ar/dimensional-analysis` the opening Tveir kvarðar, where the student measures strips in cm and
+in inches until one sum is the same for all of them, which is the conversion factor, and the
+practice Stærri eða minni tala?, where the size of an answer is judged before it is worked out;
+and in `1-ar/stilla-efnajofnur` the practice Jafna og mynd, where the student picks the picture of
+molecules that fits an equation, or the equation that fits a picture; and in `1-ar/takmarkandi` the
+opening Þrjár blöðrur, where more magnesium blows a balloon no larger once the acid is used up, and
+neither the count of molecules nor the grams tells what runs out; and in `1-ar/reynsluformulur`
+Kanna's first four pages, where magnesium is burnt in a crucible until its mass stands still and
+two weighings give the formula; and in `1-ar/einingakedjan` Leiðakortið, a map of units and
+substances where the student finds the route before any number, and the practice Getur svarið
+staðist?, where an answer is judged by its unit, its substance and its size. The standard's table
+_Which games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the
+same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
 solutions, and the two titration chains only at `?sett=titrun`, the address a third-year game
 links to (titration is third-year material; Siggi, 2026-12-22). That set's `Til baka` leads back
 to pH Títrun, the one game that links to it (2026-12-24). No set is counted, so each ends
-`Lokið` and the guard lists the game under `NOTHING_COUNTED`. Its README has the table.
+`Lokið`; the one counted section is the practice `Getur svarið staðist?`. Its README has the
+table.
 
 ### Adding a new game
 

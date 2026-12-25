@@ -11,13 +11,16 @@ function atomsOf(molecule: Molecule): string[] {
   );
 }
 
-/** One unit of a substance: its atoms as labelled dots inside one frame. */
+/**
+ * One unit of a substance: its atoms as labelled dots inside one frame. The corners are half a
+ * row high, so that a frame whose atoms take two rows keeps every atom inside it.
+ */
 export function MoleculeUnit({ molecule, small = false }: { molecule: Molecule; small?: boolean }) {
   const dot = small ? 'w-4 h-4 text-[9px]' : 'w-[18px] h-[18px] text-[10px]';
   return (
     <span
       data-unit={molecule.formula}
-      className="inline-flex flex-wrap items-center gap-px rounded-full border border-warm-400 bg-warm-50 p-0.5 max-w-full"
+      className="inline-flex flex-wrap items-center gap-px rounded-xl border border-warm-400 bg-warm-50 p-0.5 max-w-full"
     >
       {atomsOf(molecule).map((element, i) => {
         const visual = ELEMENT_VISUALS[element];

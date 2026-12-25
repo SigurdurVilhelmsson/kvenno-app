@@ -314,7 +314,8 @@ describe('Stig 3', () => {
 });
 
 describe('the menu', () => {
-  const card = (level: number) => document.querySelector(`[data-level-card="${level}"]`)!;
+  const card = (level: number | 'blodrur') =>
+    document.querySelector(`[data-level-card="${level}"]`)!;
 
   it('opens a level at the top with its heading focused', () => {
     for (const level of [1, 2, 3] as const) {
@@ -328,12 +329,20 @@ describe('the menu', () => {
     }
   });
 
-  it('back from a level, focuses the first level not yet done', () => {
+  it('back from a level, focuses the opening for a student who has done nothing', () => {
     render(<App />);
     press(card(3));
     scrollTo.mockClear();
     press(named(/Til baka/));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(focused()).toBe(card('blodrur'));
+  });
+
+  it('once the opening is done, focuses Stig 1', () => {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ blodrurCompleted: true }));
+    render(<App />);
+    press(card(3));
+    press(named(/Til baka/));
     expect(focused()).toBe(card(1));
   });
 
@@ -371,6 +380,6 @@ describe('the menu', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     // Only a phone brings the level card into view.
     expect(scrollBy).not.toHaveBeenCalled();
-    expect(focused()).toBe(card(1));
+    expect(focused()).toBe(card('blodrur'));
   });
 });

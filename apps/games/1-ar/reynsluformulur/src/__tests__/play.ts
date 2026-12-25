@@ -3,6 +3,7 @@ import { fireEvent, within } from '@testing-library/react';
 import { AEFA_ITEMS, type TableItem } from '../components/aefaItems';
 import { BEITA_ITEMS, type BeitaItem } from '../components/beitaItems';
 import { solveCombustion } from '../data/combustion';
+import { ATOMS, BURNING, CRUCIBLE_PAGE, LONGER } from '../data/deigla';
 
 /**
  * How the tests play Æfa and Beita: through the fields and buttons a student
@@ -13,6 +14,22 @@ const comma = (n: number, decimals: number) => n.toFixed(decimals).replace('.', 
 
 export const press = (container: HTMLElement, name: string) =>
   fireEvent.click(within(container).getByRole('button', { name }));
+
+/** Kanna's first four pages, each prediction right, up to the page with the compounds. */
+export function playCrucible(container: HTMLElement) {
+  const predict = ({ options, outcome }: typeof BURNING) => {
+    const { label } = options.find(({ id }) => id === outcome)!;
+    fireEvent.click(within(container).getByRole('radio', { name: label }));
+    press(container, 'Sjá hvað gerist');
+    press(container, 'Áfram');
+  };
+  predict(BURNING);
+  for (let i = 0; i < 3; i++) press(container, CRUCIBLE_PAGE.heat);
+  press(container, CRUCIBLE_PAGE.stop);
+  press(container, 'Áfram');
+  predict(LONGER);
+  predict(ATOMS);
+}
 
 /** Types into every field of the column on screen: the right values, or `value` in each. */
 export function fillColumn(

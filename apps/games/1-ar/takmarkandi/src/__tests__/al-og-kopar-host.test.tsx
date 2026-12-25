@@ -42,7 +42,7 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
   it('is the last card, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(5);
     expect(cards[cards.length - 1]).toBe(card(container));
     expect(card(container).textContent).toContain('Tilraun');
     expect(card(container).textContent).toContain(AL_OG_KOPAR_TITLE);
@@ -97,11 +97,11 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
   });
 
-  it('goes back to the menu with nothing saved and the next level in focus', () => {
+  it('goes back to the menu with nothing saved and the next card in focus', () => {
     const { container } = open();
     fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(card(container)).not.toBeNull();
-    expect(document.activeElement).toBe(container.querySelector('[data-level-card="1"]'));
+    expect(document.activeElement).toBe(container.querySelector('[data-level-card="blodrur"]'));
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     expect(saved.alOgKoparTotal).toBeUndefined();
     expect(saved.level1Completed ?? false).toBe(false);

@@ -7,26 +7,40 @@ import { useScreenTop } from '@shared/utils';
 
 import { ChainBuilder } from './components/ChainBuilder';
 import { ExploreScreen } from './components/ExploreScreen';
+import { LeidakortScreen } from './components/LeidakortScreen';
 import { SOLUTIONS_TITLE, SolutionsSet } from './components/SolutionsSet';
+import { StenstScreen } from './components/StenstScreen';
 import { UnderstandScreen } from './components/UnderstandScreen';
+import { LEIDAKORT_TITLE } from './data/leidakort';
 import { problemsForSet, SETS } from './data/problems';
+import { STENST_ITEMS, STENST_TITLE } from './data/stenst';
 import { leaveFor, TITRATION_GAME_HREF } from './leave';
 
-type Screen = 'menu' | 'kanna' | 'skilja' | 'aefa' | 'beita' | 'lausnir' | 'titrun';
+type Screen =
+  'menu' | 'kanna' | 'skilja' | 'leidakort' | 'aefa' | 'beita' | 'stenst' | 'lausnir' | 'titrun';
 
 interface Progress {
   completed: Screen[];
+  /** The best run of the one counted practice, `Getur svarið staðist?`. */
+  stenstCorrect?: number;
 }
 
 /** A number as the menu writes it at the start of a sentence. */
-const COUNT_WORDS: Record<number, string> = { 2: 'Tvö', 3: 'Þrjú', 4: 'Fjögur', 5: 'Fimm' };
+const COUNT_WORDS: Record<number, string> = {
+  2: 'Tvö',
+  3: 'Þrjú',
+  4: 'Fjögur',
+  5: 'Fimm',
+  8: 'Átta',
+};
 const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 
 /**
  * The menu's cards, in the order every game's menu has
- * (`docs/game-ux-standard.md`): the four phases, then the practice that stands
- * beside them. A set says how many problems it holds from the data, so the
- * sentence cannot fall out of step with the set.
+ * (`docs/game-ux-standard.md`): the four phases with the route map between
+ * Skilja and Æfa, then the practices that stand beside them. A set says how
+ * many problems it holds from the data, so the sentence cannot fall out of
+ * step with the set.
  */
 const CARDS: {
   id: Screen;
@@ -51,6 +65,14 @@ const CARDS: {
     description: 'Mólmassi og eðlismassi — hvor um sig tvö brot.',
   },
   {
+    id: 'leidakort',
+    tone: 'naermynd',
+    icon: '🗺️',
+    eyebrow: 'Kanna',
+    title: LEIDAKORT_TITLE,
+    description: 'Finndu leiðina milli eininga og efna áður en þú setur tölurnar inn.',
+  },
+  {
     id: 'aefa',
     tone: 3,
     icon: '✏️',
@@ -63,6 +85,14 @@ const CARDS: {
     icon: '🎯',
     title: '4. Beita',
     description: `${countWord(SETS.beita.length)} dæmi í þremur til fjórum skrefum, með efnajöfnum og fleiri hlutföllum.`,
+  },
+  {
+    id: 'stenst',
+    tone: 'aefing',
+    icon: '🔎',
+    eyebrow: 'Æfing',
+    title: STENST_TITLE,
+    description: `${countWord(STENST_ITEMS.length)} svör sem einhver reiknaði. Er einingin rétt, efnið og stærðin?`,
   },
   {
     id: 'lausnir',
@@ -99,8 +129,8 @@ function App() {
   // markCompleted callback below is not rebuilt every time.
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna ends on Áfram and Skilja on Byrja, and each goes on to the phase that
-  // follows it. A set of chains is recorded as its result opens and stays where
+  // Kanna, Skilja and the route map end on Áfram, and each goes on to the section
+  // that follows it. A set of chains is recorded as its result opens and stays where
   // it is: its result screen holds the way back.
   const markCompleted = useCallback(
     (phase: Screen, next?: Screen) => {
@@ -111,6 +141,22 @@ function App() {
     },
     [completed, updateProgress]
   );
+
+  const recordStenst = useCallback(
+    (correct: number) =>
+      updateProgress({
+        completed: completed.includes('stenst') ? completed : [...completed, 'stenst'],
+        stenstCorrect: Math.max(progress.stenstCorrect ?? 0, correct),
+      }),
+    [completed, progress.stenstCorrect, updateProgress]
+  );
+
+  const resultOf = (id: Screen) => {
+    if (!completed.includes(id)) return null;
+    return id === 'stenst'
+      ? resultLabel(progress.stenstCorrect, STENST_ITEMS.length)
+      : resultLabel();
+  };
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
   const backToTitration = useCallback(() => leaveFor(TITRATION_GAME_HREF), []);
@@ -167,7 +213,7 @@ function App() {
                   title={card.title}
                   eyebrow={card.eyebrow}
                   subtitle={card.description}
-                  result={completed.includes(card.id) ? resultLabel() : null}
+                  result={resultOf(card.id)}
                   data-phase-card={card.id}
                   onClick={() => setScreen(card.id)}
                 />
@@ -200,7 +246,14 @@ function App() {
 
         {screen === 'skilja' && (
           <UnderstandScreen
-            onComplete={() => markCompleted('skilja', 'aefa')}
+            onComplete={() => markCompleted('skilja', 'leidakort')}
+            onBack={backToMenu}
+          />
+        )}
+
+        {screen === 'leidakort' && (
+          <LeidakortScreen
+            onComplete={() => markCompleted('leidakort', 'aefa')}
             onBack={backToMenu}
           />
         )}
@@ -224,6 +277,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'stenst' && <StenstScreen onComplete={recordStenst} onBack={backToMenu} />}
 
         {screen === 'lausnir' && (
           <SolutionsSet onComplete={() => markCompleted('lausnir')} onBack={backToMenu} />

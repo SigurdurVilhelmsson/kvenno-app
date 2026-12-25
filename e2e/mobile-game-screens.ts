@@ -2438,6 +2438,351 @@ const formerkiLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): Loop
   ...more,
 });
 /**
+ * Atómsmiðjan and Smíðað eftir pöntun in Lotukerfið (`1-ar/lotukerfid`): an atom changed one
+ * particle at a time. The plus and minus buttons are named by what they do, so a step reads
+ * `Bæta við nifteind`. Smíðað eftir pöntun takes an order, and `ATOM_ORDERS` is the presses
+ * that build each of the eight from the atom it starts with.
+ */
+const atomAdd = (particle: string, times = 1): ScreenStep[] =>
+  Array.from({ length: times }, () => ({ clickRole: ['button', `Bæta við ${particle}`] }));
+const atomTake = (particle: string, times = 1): ScreenStep[] =>
+  Array.from({ length: times }, () => ({ clickRole: ['button', `Taka burt ${particle}`] }));
+const ATOM_OPEN: ScreenStep[] = [{ css: '[data-level-card="atom"]' }, SETTLE];
+const ATOM_PREDICT: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const ATOM_SECOND: ScreenStep[] = [...ATOM_OPEN, ...ATOM_PREDICT];
+const ATOM_THIRD: ScreenStep[] = [...ATOM_SECOND, ...ATOM_PREDICT];
+const ATOM_WORKSHOP: ScreenStep[] = [...ATOM_THIRD, ...ATOM_PREDICT];
+/** Three of the four found: samsæta, anjón and katjón. One more róteind makes nitur. */
+const ATOM_THREE_FOUND: ScreenStep[] = [
+  ...ATOM_WORKSHOP,
+  ...atomAdd('nifteind'),
+  ...atomAdd('rafeind'),
+  ...atomTake('rafeind', 2),
+];
+const PONTUN_OPEN: ScreenStep[] = [{ css: '[data-level-card="pontun"]' }, SETTLE];
+/**
+ * Mynstrið in Lotukerfið: the row length and then the number of empty places are set with a row
+ * of buttons named by their number, and three predictions on the table follow.
+ */
+const MYNSTUR_OPEN: ScreenStep[] = [{ css: '[data-level-card="mynstur"]' }, SETTLE];
+const MYNSTUR_GAPS: ScreenStep[] = [
+  ...MYNSTUR_OPEN,
+  { clickRole: ['button', '7'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const MYNSTUR_PREDICT: ScreenStep[] = [
+  ...MYNSTUR_GAPS,
+  { clickRole: ['button', '2'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const MYNSTUR_ARGON: ScreenStep[] = [...MYNSTUR_PREDICT, ...ATOM_PREDICT];
+const MYNSTUR_OUTER: ScreenStep[] = [...MYNSTUR_ARGON, ...ATOM_PREDICT];
+/** The button is up to 200 px under the screen of a phone held sideways, two short scrolls. */
+const MYNSTUR_PREDICTION: LoopCheck = {
+  ...EXPLORE_PREDICTION,
+  viewports: ['android', 'iphone', 'landscape'],
+  landscapeScrollsToAction: 2,
+};
+/**
+ * Einingagreining's opening Tveir kvarðar: a prediction, strips measured on a ruler with two
+ * scales, and two predictions. The way on comes with the third strip read and the sum that is the
+ * same for all of them.
+ */
+const KVARD_OPEN: ScreenStep[] = [{ css: '[data-level-card="kvardar"]' }, SETTLE];
+const KVARD_RULER: ScreenStep[] = [...KVARD_OPEN, ...ATOM_PREDICT];
+const kvardStrip = (name: string): ScreenStep => ({ css: `button:text-is("${name}")` });
+/** Three strips read and a sum that is not the same for them. */
+const KVARD_WRONG_SUM: ScreenStep[] = [
+  ...KVARD_RULER,
+  kvardStrip('B'),
+  kvardStrip('C'),
+  { clickRole: ['button', 'cm × tommur'] },
+  SETTLE,
+];
+const KVARD_FACTOR: ScreenStep[] = [
+  ...KVARD_WRONG_SUM,
+  { clickRole: ['button', 'cm / tommur'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const KVARD_WARM: ScreenStep[] = [...KVARD_FACTOR, ...ATOM_PREDICT];
+/**
+ * Þrjár blöðrur, the opening of Takmarkandi hvarfefni (`1-ar/takmarkandi`): three predictions with
+ * a flask to set and a table to fill between them. More magnesium than in flask C makes no larger
+ * balloon, so the page is held one press short of its way on, which more acid gives.
+ */
+const BLODRUR_OPEN: ScreenStep[] = [{ css: '[data-level-card="blodrur"]' }, SETTLE];
+const BLODRUR_FLASK: ScreenStep[] = [...BLODRUR_OPEN, ...ATOM_PREDICT];
+const BLODRUR_MORE_STRIPS: ScreenStep[] = [
+  ...BLODRUR_FLASK,
+  { css: 'button:text-is("8")' },
+  { css: 'button:text-is("4")' },
+  SETTLE,
+];
+const BLODRUR_MOLECULES: ScreenStep[] = [
+  ...BLODRUR_MORE_STRIPS,
+  { css: 'button:text-is("100")' },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/** Asked to run three times, which there is not enough N₂ for. */
+const BLODRUR_TOO_MANY: ScreenStep[] = [
+  ...BLODRUR_MOLECULES,
+  ...ATOM_PREDICT,
+  { css: 'button:text-is("3")' },
+  SETTLE,
+];
+const BLODRUR_GRAMS: ScreenStep[] = [
+  ...BLODRUR_TOO_MANY,
+  { css: 'button:text-is("2")' },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/**
+ * Kanna in Reynsluformúlur (`1-ar/reynsluformulur`): magnesium burnt in a crucible. A prediction,
+ * the crucible heated until its mass stands still, two more predictions, and then the compounds.
+ */
+const DEIGLA_OPEN: ScreenStep[] = [{ css: '[data-phase-card="kanna"]' }, SETTLE];
+const DEIGLA_WEIGHED: ScreenStep[] = [...DEIGLA_OPEN, ...ATOM_PREDICT];
+/** `Hætta að hita` while the mass is still rising. */
+const DEIGLA_TOO_SOON: ScreenStep[] = [
+  ...DEIGLA_WEIGHED,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Hætta að hita'] },
+  SETTLE,
+];
+/** Heated three times more, so the last heating changed nothing. */
+const DEIGLA_CONSTANT: ScreenStep[] = [
+  ...DEIGLA_WEIGHED,
+  WAIT_GUARD,
+  ...Array.from({ length: 3 }, (): ScreenStep => ({ clickRole: ['button', 'Hita aftur'] })),
+  SETTLE,
+];
+const DEIGLA_LONGER: ScreenStep[] = [
+  ...DEIGLA_CONSTANT,
+  { clickRole: ['button', 'Hætta að hita'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const DEIGLA_ATOMS: ScreenStep[] = [...DEIGLA_LONGER, ...ATOM_PREDICT];
+const DEIGLA_COMPOUNDS: ScreenStep[] = [...DEIGLA_ATOMS, ...ATOM_PREDICT];
+/**
+ * Stærri eða minni tala? in Einingagreining: the number that can be right, picked before anything
+ * is worked out. The items and their options stand in a fixed order, so a path answers them right
+ * from this list of places.
+ */
+const SIZE_BYRJA: ScreenStep[] = [
+  { css: '[data-level-card="staerd"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const SIZE_RIGHT = [4, 1, 3, 4, 1, 2, 2, 2];
+const sizePick = (place: number): ScreenStep => ({
+  css: `[role="radiogroup"] > [role="radio"]:nth-child(${place})`,
+});
+/** The first `count` items answered right, and on to the next, or to the result. */
+const sizePast = (count: number): ScreenStep[] => [
+  ...SIZE_BYRJA,
+  ...SIZE_RIGHT.slice(0, count).flatMap((place, i): ScreenStep[] => [
+    sizePick(place),
+    // Athuga takes no press within 400 ms of Næsta, and Næsta none within 400 ms of appearing.
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === SIZE_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const sizeLoop = (place: number): LoopCheck => ({
+  prompt: { css: '[data-size-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [sizePick(place)],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+});
+/**
+ * Leiðakortið in Einingakeðjan (`1-ar/einingakedjan`): two predictions on what an equation says
+ * about mass and four routes on a map of units. A station is named by its column and its row, and
+ * each list below is the shortest way through one map.
+ */
+const LEID_OPEN: ScreenStep[] = [...ekOpen('leidakort'), SETTLE];
+const leidStations = (...stations: string[]): ScreenStep[] =>
+  stations.map((at) => ({ css: `[data-station="${at}"]` }));
+const LEID_PETROL: ScreenStep[] = [...LEID_OPEN, ...ATOM_PREDICT];
+const LEID_ALUMINIUM: ScreenStep[] = [
+  ...LEID_PETROL,
+  ...leidStations('0-1', '0-2', '1-2', '1-1'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/** Straight from grams to grams first, which no one ratio does, and then the way round. */
+const LEID_COEFFICIENTS: ScreenStep[] = [
+  ...LEID_ALUMINIUM,
+  ...leidStations('1-1', '0-2', '1-2', '1-1'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const LEID_METHANE: ScreenStep[] = [...LEID_COEFFICIENTS, ...ATOM_PREDICT];
+const LEID_WATER: ScreenStep[] = [
+  ...LEID_METHANE,
+  ...leidStations('0-2', '1-2', '1-1'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/** Getur svarið staðist?: four fixed verdicts, and the place of the right one for each item. */
+const STENST_BYRJA: ScreenStep[] = [
+  ...ekOpen('stenst'),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const STENST_RIGHT = [1, 4, 3, 2, 4, 1, 3, 2];
+const stenstPast = (count: number): ScreenStep[] => [
+  ...STENST_BYRJA,
+  ...STENST_RIGHT.slice(0, count).flatMap((place, i): ScreenStep[] => [
+    sizePick(place),
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === STENST_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const stenstLoop = (place: number): LoopCheck => ({
+  ...sizeLoop(place),
+  prompt: { css: '[data-stenst-item]' },
+});
+/**
+ * Jafna og mynd in Stilla efnajöfnur: the picture of molecules that fits an equation, or the
+ * equation that fits a picture. The options are shuffled each round, so a path picks by what the
+ * option says: an equation as it is written, or enough of a picture's label to tell it apart.
+ */
+const MYND_BYRJA: ScreenStep[] = [
+  { css: '[data-level-card="mynd"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const MYND_RIGHT = [
+  '3 rammar, hver með 2 H.',
+  '2 rammar, hver með 2 H og 1 O.',
+  '1 rammi með 2 N; 3 rammar',
+  'H₂ + Cl₂ → 2 HCl',
+  '1 rammi með 2 O. Hægra megin: 2 rammar',
+  '2 H₂O₂ → 2 H₂O + O₂',
+  '; 2 rammar, hver með 2 O. Hægra',
+  'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O',
+];
+const myndPick = (name: string): ScreenStep => ({ clickRole: ['radio', name] });
+/** The first `count` items answered right, and on to the next, or to the result. */
+const myndPast = (count: number): ScreenStep[] => [
+  ...MYND_BYRJA,
+  ...MYND_RIGHT.slice(0, count).flatMap((name, i): ScreenStep[] => [
+    myndPick(name),
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === MYND_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const myndLoop = (name: string): LoopCheck => ({
+  prompt: { css: '[data-mynd-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [myndPick(name)],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+});
+/** Wrong twice, so that the answer is printed. */
+const myndTwice = (past: number, name: string): ScreenStep[] => [
+  ...myndPast(past),
+  myndPick(name),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  SETTLE,
+];
+/**
+ * Jónapúsl in Nafnakerfið: a prediction, six compounds laid down ion by ion, and three predictions.
+ * The page opens on one Na⁺ and one O²⁻, and the last press of all makes NaF. An ion's own button is
+ * found by its whole text, since `F⁻` stands in the names of the two buttons that count it too.
+ */
+const puslCount = (more: 'Fleiri' | 'Færri', ion: string): ScreenStep => ({
+  clickRole: ['button', `${more} ${ion}`],
+});
+const puslIon = (ion: string): ScreenStep => ({ css: `button:text-is("${ion}")` });
+const PUSL_OPEN: ScreenStep[] = [{ css: '[data-level-card="pusl"]' }, SETTLE];
+const PUSL_PAGE: ScreenStep[] = [...PUSL_OPEN, ...ATOM_PREDICT];
+/** Five made, and one Na⁺ against two F⁻ on the table. */
+const PUSL_FIVE: ScreenStep[] = [
+  ...PUSL_PAGE,
+  puslCount('Fleiri', 'Na⁺'),
+  puslIon('Mg²⁺'),
+  puslCount('Færri', 'Mg²⁺'),
+  puslIon('Al³⁺'),
+  puslCount('Fleiri', 'Al³⁺'),
+  puslCount('Fleiri', 'O²⁻'),
+  puslCount('Fleiri', 'O²⁻'),
+  puslIon('F⁻'),
+  puslCount('Færri', 'Al³⁺'),
+  puslIon('Mg²⁺'),
+  puslCount('Færri', 'F⁻'),
+  puslIon('Na⁺'),
+  SETTLE,
+];
+const PUSL_BRACKETS: ScreenStep[] = [
+  ...PUSL_FIVE,
+  puslCount('Færri', 'F⁻'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const PUSL_COPPER: ScreenStep[] = [...PUSL_BRACKETS, ...ATOM_PREDICT];
+const PUSL_MOLECULE: ScreenStep[] = [...PUSL_COPPER, ...ATOM_PREDICT];
+const ATOM_ORDERS: ScreenStep[][] = [
+  atomAdd('nifteind', 2),
+  atomTake('rafeind'),
+  [...atomAdd('róteind'), ...atomAdd('nifteind'), ...atomAdd('rafeind')],
+  atomAdd('rafeind'),
+  atomAdd('nifteind', 2),
+  [...atomAdd('róteind', 2), ...atomAdd('nifteind', 3), ...atomAdd('rafeind', 2)],
+  [...atomTake('róteind', 2), ...atomTake('nifteind', 2)],
+  [...atomAdd('róteind', 3), ...atomAdd('nifteind', 4)],
+];
+const pontunPast = (count: number): ScreenStep[] => [
+  ...PONTUN_OPEN,
+  ...ATOM_ORDERS.slice(0, count).flatMap((presses, i): ScreenStep[] => [
+    ...presses,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === ATOM_ORDERS.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const pontunLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-order-text]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  ...more,
+});
+/**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
@@ -3113,6 +3458,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         together: [[{ css: '[data-balance] svg' }, { css: '[data-lab-controls] input' }]],
       },
     },
+    { name: 'Tveir kvarðar — spá um mL og dL', steps: KVARD_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Tveir kvarðar — fyrsti borðinn mældur', steps: KVARD_RULER },
+    {
+      name: 'Tveir kvarðar — þrír borðar og reikningur sem helst ekki',
+      steps: KVARD_WRONG_SUM,
+      loop: exploreFind({ role: 'button', name: 'cm / tommur' }),
+    },
+    { name: 'Tveir kvarðar — spá um lengdina', steps: KVARD_FACTOR, loop: EXPLORE_PREDICTION },
+    { name: 'Tveir kvarðar — spá um kelvin', steps: KVARD_WARM, loop: EXPLORE_PREDICTION },
+    { name: 'Tveir kvarðar — valmynd, Lokið', steps: [...KVARD_WARM, ...ATOM_PREDICT] },
+    {
+      name: 'Stærri eða minni tala? — reglurnar',
+      steps: [{ css: '[data-level-card="staerd"]' }, SETTLE],
+    },
+    { name: 'Stærri eða minni tala? — rétt svar', steps: SIZE_BYRJA, loop: sizeLoop(4) },
+    { name: 'Stærri eða minni tala? — röng átt', steps: SIZE_BYRJA, loop: sizeLoop(1) },
+    {
+      name: 'Stærri eða minni tala? — vísbending opin',
+      steps: [...SIZE_BYRJA, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Stærri eða minni tala? — seinna rangt svar, svarið og útreikningurinn',
+      steps: [
+        ...SIZE_BYRJA,
+        sizePick(3),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    { name: 'Stærri eða minni tala? — stórar tölur', steps: sizePast(1), loop: sizeLoop(1) },
+    { name: 'Stærri eða minni tala? — tommur', steps: sizePast(6), loop: sizeLoop(2) },
+    { name: 'Stærri eða minni tala? — sama talan', steps: sizePast(7) },
+    { name: 'Stærri eða minni tala? — niðurstöður', steps: sizePast(8) },
   ],
   '1-ar/lotukerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },
@@ -3411,6 +3794,125 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Atómsmiðjan — fyrsta spáin, einni róteind bætt við',
+      steps: ATOM_OPEN,
+      // The page opens on the atom itself: the button is 80 px under the smallest phone's screen
+      // and two short scrolls away on a phone held sideways.
+      loop: {
+        ...EXPLORE_PREDICTION,
+        viewports: ['android', 'iphone', 'landscape'],
+        landscapeScrollsToAction: 2,
+      },
+    },
+    {
+      name: 'Atómsmiðjan — önnur spáin, einni nifteind bætt við',
+      steps: ATOM_SECOND,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Atómsmiðjan — þriðja spáin, einni rafeind bætt við',
+      steps: ATOM_THIRD,
+      loop: EXPLORE_PREDICTION,
+    },
+    { name: 'Atómsmiðjan — smiðjan', steps: ATOM_WORKSHOP },
+    {
+      name: 'Atómsmiðjan — samsæta kolefnis fundin',
+      steps: [...ATOM_WORKSHOP, ...atomAdd('nifteind'), SETTLE],
+    },
+    {
+      name: 'Atómsmiðjan — það síðasta á listanum fundið',
+      steps: ATOM_THREE_FOUND,
+      loop: exploreFind({ role: 'button', name: 'Bæta við róteind' }),
+    },
+    {
+      name: 'Atómsmiðjan — stærsta atómið sem kemst í smiðjuna',
+      steps: [
+        ...ATOM_WORKSHOP,
+        ...atomAdd('róteind', 14),
+        ...atomAdd('nifteind', 22),
+        ...atomAdd('rafeind', 14),
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Atómsmiðjan — valmynd, Lokið',
+      steps: [...ATOM_THREE_FOUND, ...atomAdd('róteind'), ...EXPLORE_ONWARD, SETTLE],
+    },
+    {
+      name: 'Smíðað eftir pöntun — fyrsta pöntunin',
+      steps: PONTUN_OPEN,
+      loop: pontunLoop(ATOM_ORDERS[0], { viewports: ['android', 'iphone', 'landscape'] }),
+    },
+    {
+      name: 'Smíðað eftir pöntun — vísbending opin',
+      steps: [...PONTUN_OPEN, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Smíðað eftir pöntun — fyrra rangt svar',
+      steps: [...PONTUN_OPEN, ...atomAdd('róteind'), { clickRole: ['button', 'Athuga'] }, SETTLE],
+    },
+    {
+      name: 'Smíðað eftir pöntun — Reyna aftur',
+      steps: [
+        ...PONTUN_OPEN,
+        ...atomAdd('róteind'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Smíðað eftir pöntun — svarið sýnt eftir seinna ranga svarið',
+      steps: [
+        ...PONTUN_OPEN,
+        ...atomAdd('róteind'),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Smíðað eftir pöntun — sætistala og massatala gefnar',
+      steps: pontunPast(5),
+      loop: pontunLoop(ATOM_ORDERS[5]),
+    },
+    {
+      name: 'Smíðað eftir pöntun — lýsing á jón',
+      steps: pontunPast(6),
+      loop: pontunLoop(ATOM_ORDERS[6]),
+    },
+    { name: 'Smíðað eftir pöntun — niðurstöður', steps: pontunPast(8) },
+    {
+      name: 'Mynstrið — sextán frumefni, sjö í röð',
+      steps: MYNSTUR_OPEN,
+      loop: exploreFind({ role: 'button', name: '7' }),
+    },
+    {
+      name: 'Mynstrið — átta í röð',
+      steps: [...MYNSTUR_OPEN, { clickRole: ['button', '8'] }, SETTLE],
+    },
+    {
+      name: 'Mynstrið — þrjú til viðbótar, tvær eyður',
+      steps: MYNSTUR_GAPS,
+      loop: exploreFind({ role: 'button', name: '2' }),
+    },
+    {
+      name: 'Mynstrið — spá um frumefnið undir kísli',
+      steps: MYNSTUR_PREDICT,
+      loop: MYNSTUR_PREDICTION,
+    },
+    { name: 'Mynstrið — spá um argon', steps: MYNSTUR_ARGON, loop: MYNSTUR_PREDICTION },
+    {
+      name: 'Mynstrið — spá um ysta hvolf kalíums',
+      steps: MYNSTUR_OUTER,
+      loop: MYNSTUR_PREDICTION,
+    },
+    { name: 'Mynstrið — valmynd, Lokið', steps: [...MYNSTUR_OUTER, ...ATOM_PREDICT] },
   ],
   '1-ar/nafnakerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },
@@ -3719,6 +4221,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
+    { name: 'Jónapúsl — spá um kalsíumklóríð', steps: PUSL_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — eitt gat opið', steps: PUSL_PAGE },
+    {
+      name: 'Jónapúsl — fimm efni af sex',
+      steps: PUSL_FIVE,
+      loop: exploreFind({ role: 'button', name: 'Færri F⁻' }),
+    },
+    { name: 'Jónapúsl — spá um sviga', steps: PUSL_BRACKETS, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — spá um rómverska tölu', steps: PUSL_COPPER, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — spá um sameindir', steps: PUSL_MOLECULE, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — valmynd, Lokið', steps: [...PUSL_MOLECULE, ...ATOM_PREDICT] },
   ],
   '1-ar/molmassi': [
     {
@@ -3926,7 +4439,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — tafla',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      steps: DEIGLA_COMPOUNDS,
       loop: {
         prompt: { css: 'main h2' },
         // The last compound in the list; the table and its sentence open under it.
@@ -3941,12 +4454,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — Magnesíumfosfat valið',
-      steps: [{ clickRole: ['button', 'Kanna'] }, { clickRole: ['button', 'Magnesíumfosfat'] }],
+      steps: [...DEIGLA_COMPOUNDS, { clickRole: ['button', 'Magnesíumfosfat'] }],
     },
     {
       name: 'Valmynd eftir Kanna (Lokið)',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...DEIGLA_COMPOUNDS,
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Til baka'] },
       ],
@@ -4366,6 +4879,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Til baka í valmynd'] },
       ],
     },
+    { name: 'Kanna — spá um vogina', steps: DEIGLA_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Kanna — deiglan, hætt of snemma', steps: DEIGLA_TOO_SOON },
+    {
+      name: 'Kanna — deiglan, massinn stendur í stað',
+      steps: DEIGLA_CONSTANT,
+      // The two buttons give way to what was found, so focus goes there with it.
+      loop: { ...exploreFind({ role: 'button', name: 'Hætta að hita' }), focusStays: false },
+    },
+    { name: 'Kanna — spá um lengri bút', steps: DEIGLA_LONGER, loop: EXPLORE_PREDICTION },
+    { name: 'Kanna — spá um frumeindir', steps: DEIGLA_ATOMS, loop: EXPLORE_PREDICTION },
   ],
   '1-ar/utfellingarhvorf': [
     {
@@ -5430,6 +5953,52 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Jafna og mynd — reglurnar',
+      steps: [{ css: '[data-level-card="mynd"]' }, SETTLE],
+    },
+    { name: 'Jafna og mynd — rétt svar', steps: MYND_BYRJA, loop: myndLoop(MYND_RIGHT[0]) },
+    {
+      name: 'Jafna og mynd — stök atóm valin',
+      steps: MYND_BYRJA,
+      loop: myndLoop('6 rammar, hver með 1 H'),
+    },
+    {
+      name: 'Jafna og mynd — vísbending opin',
+      steps: [...myndPast(2), { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Jafna og mynd — ammóníak, einni sameind of mikið',
+      steps: myndPast(2),
+      loop: myndLoop('4 rammar, hver með 2 H'),
+    },
+    {
+      name: 'Jafna og mynd — ammóníak, seinna rangt svar og myndin',
+      steps: myndTwice(2, '4 rammar, hver með 2 H'),
+    },
+    {
+      name: 'Jafna og mynd — jafna af mynd',
+      steps: myndPast(3),
+      loop: myndLoop('H₂ + Cl₂ → H₂Cl₂'),
+    },
+    {
+      name: 'Jafna og mynd — vetnisperoxíð, seinna rangt svar og jafnan',
+      steps: myndTwice(5, 'H₄O₄ → H₄O₂ + O₂'),
+    },
+    {
+      name: 'Jafna og mynd — metan',
+      steps: myndPast(6),
+      loop: myndLoop('3 rammar, hver með 2 O'),
+    },
+    {
+      name: 'Jafna og mynd — eten',
+      steps: myndPast(7),
+      loop: {
+        ...myndLoop('C₂H₄ + 6 O → 2 CO₂ + 2 H₂O'),
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+      },
+    },
+    { name: 'Jafna og mynd — niðurstöður', steps: myndPast(8) },
   ],
   '1-ar/takmarkandi': [
     {
@@ -5687,6 +6256,24 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    { name: 'Þrjár blöðrur — spá um blöðrurnar', steps: BLODRUR_OPEN, loop: EXPLORE_PREDICTION },
+    {
+      name: 'Þrjár blöðrur — meira magnesíum breytir engu',
+      steps: BLODRUR_MORE_STRIPS,
+      loop: exploreFind({ css: 'button:text-is("100")' }),
+    },
+    {
+      name: 'Þrjár blöðrur — spá um sameindir',
+      steps: BLODRUR_MOLECULES,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Þrjár blöðrur — taflan, of oft',
+      steps: BLODRUR_TOO_MANY,
+      loop: exploreFind({ css: 'button:text-is("2")' }),
+    },
+    { name: 'Þrjár blöðrur — spá um grömm', steps: BLODRUR_GRAMS, loop: EXPLORE_PREDICTION },
+    { name: 'Þrjár blöðrur — valmynd, Lokið', steps: [...BLODRUR_GRAMS, ...ATOM_PREDICT] },
   ],
   '1-ar/lausnir': [
     {
@@ -6364,11 +6951,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Skilja lokið — Æfa tekur við',
+      name: 'Skilja lokið — Leiðakortið tekur við',
       steps: [
         ...ekOpen('skilja'),
         {
-          clickRole: ['button', 'Byrja'],
+          clickRole: ['button', 'Áfram'],
         },
         {
           wait: 300,
@@ -6613,6 +7200,64 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
+    { name: 'Leiðakortið — spá um koldíoxíðið', steps: LEID_OPEN, loop: EXPLORE_PREDICTION },
+    {
+      name: 'Leiðakortið — bensín, leiðin fundin',
+      steps: [...LEID_PETROL, ...leidStations('0-1', '0-2', '1-2')],
+      loop: exploreFind({ css: '[data-station="1-1"]' }),
+    },
+    {
+      name: 'Leiðakortið — ekkert hlutfall frá g í g',
+      steps: [...LEID_ALUMINIUM, ...leidStations('1-1'), SETTLE],
+    },
+    {
+      name: 'Leiðakortið — ál, leiðin fundin',
+      steps: [...LEID_ALUMINIUM, ...leidStations('0-2', '1-2')],
+      loop: exploreFind({ css: '[data-station="1-1"]' }),
+    },
+    {
+      name: 'Leiðakortið — spá um stuðlana',
+      steps: LEID_COEFFICIENTS,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Leiðakortið — vatn, leiðin fundin',
+      steps: [...LEID_WATER, ...leidStations('0-2', '1-2', '1-1')],
+      loop: exploreFind({ css: '[data-station="1-0"]' }),
+    },
+    {
+      name: 'Leiðakortið lokið — Æfa tekur við',
+      steps: [
+        ...LEID_WATER,
+        ...leidStations('0-2', '1-2', '1-1', '1-0'),
+        ...EXPLORE_ONWARD,
+        SETTLE,
+      ],
+    },
+    { name: 'Getur svarið staðist? — þrjár spurningar', steps: [...ekOpen('stenst'), SETTLE] },
+    { name: 'Getur svarið staðist? — rétt svar', steps: STENST_BYRJA, loop: stenstLoop(1) },
+    { name: 'Getur svarið staðist? — rangt svar', steps: STENST_BYRJA, loop: stenstLoop(4) },
+    {
+      name: 'Getur svarið staðist? — vísbending opin',
+      steps: [...STENST_BYRJA, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Getur svarið staðist? — seinna rangt svar og svarið',
+      steps: [
+        ...STENST_BYRJA,
+        sizePick(3),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    { name: 'Getur svarið staðist? — efni sem hvarf', steps: stenstPast(3), loop: stenstLoop(2) },
+    { name: 'Getur svarið staðist? — ein sameind', steps: stenstPast(6), loop: stenstLoop(3) },
+    { name: 'Getur svarið staðist? — niðurstaða', steps: stenstPast(8) },
   ],
   '2-ar/hess-law': [
     {

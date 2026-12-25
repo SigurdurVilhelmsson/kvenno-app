@@ -158,6 +158,23 @@ describe('the menu', () => {
     press(button(/Til baka/));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');
   });
+
+  it('sends someone new to the opening, and past it once it is done', () => {
+    const { unmount } = render(<App />);
+    press(button(/Stig 3: Útreikningar/));
+    press(button(/Til baka/));
+    expect(focused()?.getAttribute('data-level-card')).toBe('kvardar');
+    unmount();
+
+    localStorage.setItem(
+      'dimensional-analysis-progress',
+      JSON.stringify({ completed: [], kvardarCompleted: true })
+    );
+    render(<App />);
+    press(button(/Stig 3: Útreikningar/));
+    press(button(/Til baka/));
+    expect(focused()?.getAttribute('data-level-card')).toBe('0');
+  });
 });
 
 describe('Stig 2', () => {

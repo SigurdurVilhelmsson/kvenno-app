@@ -539,15 +539,15 @@ to the count.
 <!-- prettier-ignore -->
 | Game                        | State on 2026-12-22                                                        |
 | --------------------------- | -------------------------------------------------------------------------- |
-| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, both practices, Vetnistilraunin (class lab). |
-| `1-ar/reynsluformulur`      | Aligned: menu, Kanna, Skilja, Æfa, Beita.                                  |
-| `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
+| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, Jafna og mynd, both later practices, Vetnistilraunin (class lab). |
+| `1-ar/reynsluformulur`      | Aligned: menu, Kanna (a crucible, then the compounds), Skilja, Æfa, Beita. |
+| `1-ar/takmarkandi`          | Aligned: menu, Kanna (Þrjár blöðrur), three levels (Stig 3 as one run of 15 steps), Ál og kopar. |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
-| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælitilraunin.   |
-| `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
-| `1-ar/lotukerfid`           | Aligned: menu, Stig 1 to 3, Frumefnatilraunin (class lab).                 |
-| `1-ar/nafnakerfid`          | Aligned: menu, Stig 1 to 3, Frá nafni til formúlu.                         |
+| `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), Stig 0 to 3, Stærri eða minni tala?, Hitastig, Hittni og nákvæmni, Mælitilraunin. |
+| `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, Leiðakortið (the route from unit to unit before the numbers), three sets and one opened by its address, Getur svarið staðist?. |
+| `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), Stig 1 to 3, Frumefnatilraunin (class lab). |
+| `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), Stig 1 to 3, Frá nafni til formúlu. |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
 | `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |

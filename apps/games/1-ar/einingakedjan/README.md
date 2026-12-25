@@ -14,8 +14,9 @@ sits at the end of the year, after every one of those has been taught.
 ## Sets, on the one interface (2026-12-22)
 
 The game follows `docs/game-ux-standard.md`: a menu of `MenuCard`s, a `SectionBar` on every
-section, the fixed words on every button, and a `ResultScreen` that reads `Lokið`, since nothing
-here is counted. The problems are in sets (`SETS` in `data/problems.ts`), because the course
+section, the fixed words on every button, and a `ResultScreen`. A set of chains is not counted, so
+it reads `Lokið`; the one counted section is `Getur svarið staðist?`, below. The problems are in
+sets (`SETS` in `data/problems.ts`), because the course
 reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
 
 | Set                   | Opens from                   | Problems           | When the course reaches it       |
@@ -54,6 +55,51 @@ reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
 - **What left the menu:** the heading `Fjórir áfangar`, the paragraph on what the student will be
   doing and the `Þú lærir` list. The sentence under the header, `Af hverju einingakeðjur?`, the
   Námsleiðin line and the chapter line stay.
+
+## The route before the numbers (2026-12-25)
+
+Two sections beside the chains (`docs/REVIEW-QUEUE.md` C80). A chain asks the student to plan and to
+calculate at once; these take one of the two at a time.
+
+**Leiðakortið** (`LeidakortScreen`, `data/leidakort.ts`) stands between Skilja and Æfa. Nothing is
+counted and it ends `Lokið`. Six pages:
+
+1. A prediction: 1,00 L of petrol weighs 0,69 kg. What does the carbon dioxide from it weigh?
+   2,13 kg, since its 0,58 kg of carbon takes up 1,55 kg of oxygen from the air.
+2. The map itself, from mL of C₈H₁₈ to g of CO₂. A station is one unit of one substance: two
+   columns, one for each substance, and four rows, mL, g, mól and particles. A leg between two
+   stations is a ratio. Here every leg is drawn and each station shows its amount once reached.
+3. A second prediction: aluminium has the coefficient 4 and its oxide 2. Does 4,0 g of aluminium
+   give 2,0 g of oxide?
+4. to 6. Three maps with no legs drawn: grams to grams, molecules of a product back to grams of a
+   reactant, and grams to millilitres. A leg shows when the student takes it.
+
+- **Any route that gets there is a route.** A longer one, through the particles on both sides, is
+  accepted, and the page then names the shortest. A tap on a station that no single ratio reaches
+  moves nothing and says why.
+- **The legs between the substances run from mól to mól and from particles to particles, never from
+  gram to gram.** Skilja's last box used to say `aðeins á milli móla`; it now says moles or
+  molecules, since the map shows both.
+- **The amounts are worked out** from the molar masses and from isooctane's density, 0,692 g/mL,
+  which is the book's stand-in for petrol (`ch05/m68727`). The page says so.
+- **The name is not the book's.** Its word for a chart of the steps in a calculation is `flæðirit`
+  (`ch04/m68713`). `Leiðakortið` was chosen because the student walks it.
+
+**Getur svarið staðist?** (`StenstScreen`, `data/stenst.ts`) stands after Beita and is counted,
+`N af 8 rétt`. The student gets a question and an answer someone else worked out, and says what
+holds: `Einingin er röng`, `Efnið er rangt`, `Stærðin er röng` or `Svarið getur staðist`. A page
+before the items teaches the three checks in that order on one example.
+
+- **Two answers in eight hold**, and both look wrong at first: a huge number of iron atoms in one
+  milligram, and more oxygen than hydrogen by weight. Without them a student could take every odd
+  number for an error.
+- **The options keep their order**, the order the checks are made in. The right place moves
+  between items, and a test holds that each is right twice and never twice in a row.
+- **A first wrong try says what holds** in the check the student picked, such as
+  `Svarið er í þeirri einingu sem spurt var um.`, never which check fails. The second wrong try
+  prints it.
+- The wrong answers are worked out from the slip that makes them, such as dividing by Avogadro's
+  number instead of multiplying.
 
 ## What it fills
 
@@ -143,11 +189,14 @@ src/
 ├── engine/chain.ts    # solveChain, correctionPrompt, predictionOptions
 ├── data/ratios.ts     # the equivalence pool, grouped by kind
 ├── data/problems.ts   # 15 problems and SETS, which says which set poses each
+├── data/leidakort.ts  # The map's journeys, legs, amounts and its two predictions
+├── data/stenst.ts     # The eight answers to judge, and what is said after a wrong try
 └── components/        # The menu lives in App.tsx; ExploreScreen, UnderstandScreen,
-                       # SolutionsSet (the molarity page, then its set) and ChainBuilder are
-                       # the screens; Lesson is one ratio taught both ways up; UnitText holds
-                       # a unit and its substance on one line inside prose; ChainRow is the
-                       # chain as built, one sideways-scrolling row on a phone
+                       # LeidakortScreen (with LeidakortViews), StenstScreen, SolutionsSet
+                       # (the molarity page, then its set) and ChainBuilder are the screens;
+                       # Lesson is one ratio taught both ways up; UnitText holds a unit and its
+                       # substance on one line inside prose; ChainRow is the chain as built, one
+                       # sideways-scrolling row on a phone
 ```
 
 ## On a phone

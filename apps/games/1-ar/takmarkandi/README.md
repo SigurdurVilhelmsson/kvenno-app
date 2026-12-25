@@ -132,6 +132,33 @@ platform-wide — the same treatment `brunaefnahvarf` and `niðurbrot` got.
 question, same shape, as `nettójónajafna` against `nettó jónajafna`. The glossary's own form was
 taken.
 
+## Þrjár blöðrur, the opening (2026-12-25)
+
+The menu's first card, before Stig 1. Stig 1 states the rule and then asks for it; nothing asked a
+student first what happens when there is more of one reactant. Five pages, nothing counted, so it
+ends `Lokið`:
+
+1. **Predict three flasks.** 50 mL of acid in each, 1, 4 and 6 strips of magnesium. B and C blow
+   their balloons up equally: the acid ran out in both.
+2. **A flask to set beside C.** More strips change nothing, more acid gives a larger balloon. The
+   way on opens when a larger balloon has been seen and three settings tried, so a lucky first press
+   does not end the page. Then the two terms: `takmarkandi hvarfefni` and `umframmagn`.
+3. **Predict 6 H₂ and 4 O₂.** H₂ runs out first, though there are more of it.
+4. **The table** `Í byrjun`, `Breyting`, `Í lokin` for N₂ + 3 H₂ → 2 NH₃ from 2 N₂ and 9 H₂. The
+   student sets how many times it runs. Three times leaves `−1` N₂, which is drawn as missing. Here
+   N₂ runs out, of which there are fewer, so no rule about the count alone survives both pages.
+5. **Predict 10 g of each,** hydrogen and oxygen. The grams do not tell either: the oxygen runs out
+   and 8,7 g of the hydrogen are left.
+
+**What is derived.** The molecules come from `calculateCorrectAnswer`, the grams from
+`solveMassYield`, the functions Stig 1 to 3 use. The balloon is the gas at 20 °C and 1 atm from
+R = 0,08206 (ch09/m68751). A strip is 0,010 mol of magnesium and the acid 1,2 M, so 50 mL use up
+three strips; both numbers are chosen for the page and neither is on screen, since molarity comes
+later in the course. `src/__tests__/blodrur.test.ts` holds all twelve settings to sums done by hand.
+
+**The colour of the liquid says one thing:** yellow while there is acid left, blue once it is used
+up. The line under each flask says the same in words.
+
 ## On the one interface (2026-12-23)
 
 Stig 1 to 3 and the menu follow `docs/game-ux-standard.md`, so the game is in `ALIGNED`
@@ -295,11 +322,12 @@ src/data/reactions.ts               20 reactions
 src/data/yieldProblems.ts           5 mass problems; only the givens are written down
 src/utils/slips.ts                  what each wrong answer is told, per step
 src/data/alOgKopar.ts               the class lab: six groups' masses, items, grading
+src/data/blodrur.ts                 the opening: flasks, the setting, the table, 10 g of each
 src/components/                     Level1, Level2, Level3, AnswerField, Molecule, AlOgKopar,
-                                    AlOgKoparViews
+                                    AlOgKoparViews, BlodrurScreen, BlodrurViews
 src/__tests__/                      data-integrity, yield, slips, level1, level2, level3,
                                     level-recorded, phone-scroll, icelandic-text, particle-word,
-                                    reactions-balanced, al-og-kopar (three files)
+                                    reactions-balanced, al-og-kopar (three files), blodrur (two)
 ```
 
 ## Fixed 2026-11-15

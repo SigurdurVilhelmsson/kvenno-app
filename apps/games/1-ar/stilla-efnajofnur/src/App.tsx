@@ -1,19 +1,21 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { FromDescription } from './components/FromDescription';
+import { JafnaMyndScreen } from './components/JafnaMyndScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { Level } from './components/Level';
 import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from './components/levelConfigs';
 import { REACTION_KINDS_TITLE, ReactionKindsScreen } from './components/ReactionKindsScreen';
 import { Vetnisbekkur } from './components/Vetnisbekkur';
+import { JAFNA_MYND_TITLE } from './data/jafna-mynd';
 import { VETNISBEKKUR_TITLE } from './data/vetnisbekkur';
 
 type AppMode =
-  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'description' | 'kinds' | 'vetni';
+  'menu' | 'kanna' | 'level1' | 'mynd' | 'level2' | 'level3' | 'description' | 'kinds' | 'vetni';
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -29,6 +31,9 @@ interface Progress {
   level3Total?: number;
   /** Kanna has been played through. It cannot end wrong, so its card says "Lokið". */
   kannaCompleted?: boolean;
+  /** "Jafna og mynd", a practice between Stig 1 and Stig 2. */
+  myndCorrect?: number;
+  myndTotal?: number;
   /** "Frá lýsingu til jöfnu", a practice beside the levels, not a fourth one. */
   descriptionCorrect?: number;
   descriptionTotal?: number;
@@ -119,6 +124,20 @@ function App() {
     );
   }
 
+  if (mode === 'mynd') {
+    return (
+      <JafnaMyndScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            myndCorrect: Math.max(progress.myndCorrect ?? 0, correct),
+            myndTotal: total,
+          })
+        }
+      />
+    );
+  }
+
   if (mode === 'description') {
     return (
       <FromDescription
@@ -166,6 +185,7 @@ function App() {
     progress.level2Completed ||
     progress.level3Completed ||
     progress.kannaCompleted ||
+    progress.myndTotal !== undefined ||
     progress.descriptionTotal !== undefined ||
     progress.kindsTotal !== undefined ||
     progress.vetniTotal !== undefined;
@@ -193,16 +213,34 @@ function App() {
           />
 
           {LEVELS.map(({ level, mode: levelMode, icon, config }) => (
-            <MenuCard
-              key={level}
-              tone={level}
-              icon={icon}
-              data-level-card={level}
-              onClick={() => setMode(levelMode)}
-              title={config.title}
-              description={config.menuDescription}
-              result={levelResult(level)}
-            />
+            <Fragment key={level}>
+              <MenuCard
+                tone={level}
+                icon={icon}
+                data-level-card={level}
+                onClick={() => setMode(levelMode)}
+                title={config.title}
+                description={config.menuDescription}
+                result={levelResult(level)}
+              />
+              {/* Beside Stig 1, whose equations stand over the same drawing of molecules. */}
+              {level === 1 && (
+                <MenuCard
+                  tone="aefing"
+                  eyebrow="Æfing"
+                  icon="🖼️"
+                  data-level-card="mynd"
+                  onClick={() => setMode('mynd')}
+                  title={JAFNA_MYND_TITLE}
+                  description="Hvaða mynd af sameindum á við jöfnuna, og hvaða jafna á við myndina?"
+                  result={
+                    progress.myndTotal !== undefined
+                      ? resultLabel(progress.myndCorrect, progress.myndTotal)
+                      : null
+                  }
+                />
+              )}
+            </Fragment>
           ))}
 
           <MenuCard

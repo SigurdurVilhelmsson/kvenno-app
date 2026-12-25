@@ -16,7 +16,7 @@ switcher out.
 
 ## Structure
 
-Four levels, none gated (Siggi's ruling, 2026-08-29; `__tests__/no-level-gating.test.ts` scans the
+An opening, four levels and four other sections, none gated (Siggi's ruling, 2026-08-29; `__tests__/no-level-gating.test.ts` scans the
 source for any level being opened or locked). There is no timed mode.
 
 | Stig | Menu name         | What it asks                                                                                                                                                                                                        |
@@ -39,8 +39,8 @@ two-field row (`WrittenNumberRow`, read strictly by `readWritten`), not one text
 and the menu card keeps the best run (`recordCount` in `App.tsx`; a count out of another total is
 not compared). Stig 1 cannot end wrong and ends `Lokið`. Progress is under the localStorage key
 `dimensional-analysis-progress` (`useGameProgress` in `App.tsx`): `completed` for Stig 1 and for
-levels finished before counts were kept, whose cards read `Lokið`, and a `…Correct`/`…Total` pair
-for Stig 0, 2 and 3, the two practices and the bench.
+levels finished before counts were kept, whose cards read `Lokið`, `kvardarCompleted` for the
+opening, and a `…Correct`/`…Total` pair for Stig 0, 2 and 3, the three practices and the bench.
 
 ## The one interface (2026-12-22)
 
@@ -88,6 +88,41 @@ right value did not change, with the one exception named under Stig 3. What did:
   A Stig 3 efficiency item has its paths under the question, with each path's steps in a row.
   After `Athuga` the frame moves the page by the least that shows the verdict.
 
+## Tveir kvarðar and Stærri eða minni tala? (2026-12-25)
+
+The levels say that a conversion factor is a fraction equal to 1 and that the unit to be removed
+stands below the line. Two sections come before that and beside it. Their choices, all of their
+Icelandic and the hand checks are in `docs/REVIEW-QUEUE.md` C76.
+
+**Tveir kvarðar** is the opening, first on the menu (`components/KvardarScreen.tsx`,
+`KvardarViews.tsx`, `data/kvardar.ts`). Nothing is counted and it ends `Lokið`. Four pages:
+
+1. a prediction: 250 mL of water read in dL, is the number larger or smaller;
+2. four strips on a ruler with centimetres above and inches below. The student reads at least three
+   and tries `cm − tommur`, `cm × tommur` and `cm / tommur`; only the last is the same number for
+   all of them, and that number is the factor (`holds` in the data file decides);
+3. a prediction: the length is multiplied by the factor, does the strip get longer. The units
+   cancel in the sum shown after it;
+4. a prediction on a thermometer with °C and K, where the **difference** is constant and the ratio
+   is not, so there is no factor. A student who has just learnt to look for one meets the case
+   where there is none, and `Hitastig` is named as its practice.
+
+The factor is printed nowhere before the student has found it, in words or in a picture's label
+(`kvardar.test.ts`, `kvardar-screen.test.tsx`).
+
+**Stærri eða minni tala?** is a practice between Stig 1 and Stig 2 (`components/SizeFirst.tsx`,
+`data/staerd.ts`): eight measurements and up to four answers each, of which one can be right. The
+student says which **without working it out**, from two questions taught first: which unit is
+larger, and by how much. It ends `N af 8 rétt`.
+
+- The wrong answers are worked out from the factor, not stored: the factor the wrong way up, and a
+  misremembered factor both ways. So the first verdict knows which question to ask again
+  (`slipText`), and it never says whether the number grows.
+- The options stand from the smallest to the largest. The right one is on every place across the
+  run and nowhere in more than half of the items (`staerd.test.ts`).
+- The hint is the two questions again. They do not leave only arithmetic, so the answer counts.
+- In the last item cm³ and mL are one volume, so the number does not change.
+
 ## Mælitilraunin (2026-12-22)
 
 The last card on the menu, badged `Tilraun`: a virtual version of the spring course's Tilraun 1,
@@ -116,8 +151,9 @@ every practice on the standard. The drawings take their scale lines from the sam
 and `maelibekkur.test.tsx` hold it, the second by playing the bench through its buttons. The
 readings are invented to be plausible and the wording is Claude's (`docs/REVIEW-QUEUE.md` C29).
 
-**The menu is `MenuCard`s since the same day**, in the standard's order: the four levels, the
-practices `Hitastig` and `Hittni og nákvæmni` badged `Æfing`, then the bench.
+**The menu is `MenuCard`s since the same day**, in the standard's order: `Tveir kvarðar` badged
+`Kanna`, the four levels with `Stærri eða minni tala?` after Stig 1, the practices `Hitastig` and
+`Hittni og nákvæmni` badged `Æfing`, then the bench.
 
 ## Stig 0 — Markverðir stafir
 

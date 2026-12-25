@@ -49,14 +49,16 @@ const card = (id: string) => document.querySelector<HTMLElement>(`[data-phase-ca
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
 
 describe('the menu', () => {
-  it('offers the four phases and then the set with solutions, and no titration', () => {
+  it('offers the phases in order, the map before Æfa and the answers after Beita, and no titration', () => {
     render(<App />);
     const cards = Array.from(document.querySelectorAll('[data-phase-card]'));
     expect(cards.map((c) => c.getAttribute('data-phase-card'))).toEqual([
       'kanna',
       'skilja',
+      'leidakort',
       'aefa',
       'beita',
+      'stenst',
       'lausnir',
     ]);
     expect(card('lausnir').textContent).toContain('Æfing');
@@ -83,17 +85,16 @@ describe('the menu', () => {
     render(<App />);
     expect(card('kanna').textContent).toContain('✓ Lokið');
     expect(card('aefa').textContent).toContain('✓ Lokið');
-    for (const id of ['skilja', 'beita', 'lausnir']) {
+    for (const id of ['skilja', 'leidakort', 'beita', 'stenst', 'lausnir']) {
       expect(card(id).textContent, id).not.toContain('Lokið');
     }
-    // No section of this game can end wrong, so none shows a count.
     expect(document.body.textContent).not.toMatch(/\d af \d rétt/);
   });
 
   it('keeps the site header on the menu and off every section', () => {
     render(<App />);
     expect(document.querySelector('header')).not.toBeNull();
-    for (const id of ['kanna', 'skilja', 'aefa', 'beita', 'lausnir']) {
+    for (const id of ['kanna', 'skilja', 'leidakort', 'aefa', 'beita', 'stenst', 'lausnir']) {
       fireEvent.click(card(id));
       expect(document.querySelector('header'), id).toBeNull();
       // One bar, and so one way back.
@@ -146,13 +147,13 @@ describe('the titration set', () => {
     fireEvent.click(card('aefa'));
     press('← Til baka');
     expect(vi.mocked(leaveFor)).not.toHaveBeenCalled();
-    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(5);
+    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(7);
   });
 
   it('does not open at any other address', () => {
     window.history.replaceState({}, '', '/?sett=annad');
     render(<App />);
-    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(5);
+    expect(document.querySelectorAll('[data-phase-card]')).toHaveLength(7);
   });
 });
 
@@ -218,7 +219,7 @@ describe('Kanna', () => {
 });
 
 describe('Skilja', () => {
-  it('teaches the two ratios Æfa and Beita use, and ends on Byrja', () => {
+  it('teaches the two ratios Æfa and Beita use, and goes on to the map', () => {
     render(<App />);
     fireEvent.click(card('skilja'));
 
@@ -228,9 +229,8 @@ describe('Skilja', () => {
     // Molarity is taught where it is first needed, on the page of its own set.
     expect(screen.queryByRole('group', { name: 'Mólstyrkur' })).toBeNull();
 
-    press('Byrja');
-    expect(heading()).toBe('Æfa');
-    expect(screen.getByText(`1/${SETS.aefa.length}`)).toBeTruthy();
+    press('Áfram');
+    expect(heading()).toBe('Leiðakortið');
   });
 });
 
