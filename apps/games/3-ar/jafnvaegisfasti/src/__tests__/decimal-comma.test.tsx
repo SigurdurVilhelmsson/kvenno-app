@@ -11,7 +11,9 @@ import {
   checkWay,
   onward,
   openAefa,
+  OTHER_MIXTURES,
   playAefaRight,
+  playKannaToMixtures,
   RULE_YES,
   wayOf,
 } from './play';
@@ -74,7 +76,8 @@ describe('the decimal comma on screen', () => {
     cleanup();
 
     render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
-    for (const preset of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
+    playKannaToMixtures(() => expectCommaOnly('Kanna, before the mixtures'));
+    for (const preset of OTHER_MIXTURES) {
       fireEvent.click(screen.getByText(preset));
       expectCommaOnly(`Kanna, ${preset}`);
     }

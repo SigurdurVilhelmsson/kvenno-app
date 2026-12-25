@@ -2249,6 +2249,30 @@ const botnfallLiveLoop = (action: string): LoopCheck => ({
   focusStays: true,
 });
 /**
+ * Jafnvægisfastinn's Kanna (`3-ar/jafnvaegisfasti`): a prediction, the search for the
+ * combination that is the same in five flasks, a second prediction and the four mixtures.
+ * The way on of the search comes with the constant and with nothing else.
+ */
+const FASTI_KANNA_OPEN: ScreenStep[] = [{ css: '[data-phase-card="kanna"]' }];
+const FASTI_CONSTANT = '[N₂O₄] / [NO₂]²';
+const FASTI_KANNA_SEARCH: ScreenStep[] = [...FASTI_KANNA_OPEN, ...VARMABEKKUR_PREDICT];
+const FASTI_KANNA_FOUND: ScreenStep[] = [
+  ...FASTI_KANNA_SEARCH,
+  { clickRole: ['button', FASTI_CONSTANT] },
+];
+const FASTI_KANNA_LAST: ScreenStep[] = [
+  ...FASTI_KANNA_FOUND,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const FASTI_KANNA_MIXTURES: ScreenStep[] = [...FASTI_KANNA_LAST, ...VARMABEKKUR_PREDICT];
+const FASTI_KANNA_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  // The flasks of the first page change inside the prompt when the answer shows.
+  signature: { css: '[data-prediction-question]' },
+  viewports: ['android', 'iphone'],
+};
+/**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
@@ -13050,12 +13074,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 600 },
       ],
     },
-    // Kanna says how many mixtures are left until all four are tried, and only then
-    // shows "Áfram".
+    // Kanna's last page says how many mixtures are left until all four are tried, and only
+    // then shows "Áfram".
     {
       name: 'Kanna — tvær blöndur af fjórum',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...FASTI_KANNA_MIXTURES,
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { wait: 300 },
@@ -13064,7 +13088,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — allar fjórar blöndur',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...FASTI_KANNA_MIXTURES,
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { clickRole: ['button', 'Mikið af myndefnum'] },
@@ -13076,7 +13100,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Skilja — beint eftir Kanna',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...FASTI_KANNA_MIXTURES,
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { clickRole: ['button', 'Mikið af myndefnum'] },
@@ -13341,7 +13365,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — blanda valin',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      steps: FASTI_KANNA_MIXTURES,
       loop: {
         prompt: { css: 'main h1' },
         // Picking a mixture brings its result on screen with the mixtures, and
@@ -13544,6 +13568,43 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // the SE is the stretch target).
         viewports: ['android', 'iphone', 'landscape'],
       },
+    },
+    // The new pages of Kanna (2026-12-25), last in the list so no other state moves.
+    { name: 'Kanna — spá um flöskurnar tvær', steps: FASTI_KANNA_OPEN },
+    { name: 'Kanna — leitin að fastanum', steps: FASTI_KANNA_SEARCH },
+    {
+      name: 'Kanna — stæða sem er ekki fastinn',
+      steps: [...FASTI_KANNA_SEARCH, { clickRole: ['button', '[N₂O₄] / (2·[NO₂])'] }],
+    },
+    { name: 'Kanna — fastinn fundinn', steps: FASTI_KANNA_FOUND },
+    { name: 'Kanna — spá um HI', steps: FASTI_KANNA_LAST },
+    {
+      name: 'Kanna — stæðurnar fjórar í flöskunum þremur',
+      steps: [...FASTI_KANNA_LAST, ...VARMABEKKUR_PREDICT.slice(0, 2)],
+    },
+    {
+      name: 'Kanna — flöskurnar tvær, spáin sýnd',
+      steps: FASTI_KANNA_OPEN,
+      loop: FASTI_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — leitin, fastinn valinn',
+      steps: FASTI_KANNA_SEARCH,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: FASTI_CONSTANT },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        // The combinations stay live beside what was found.
+        focusStays: true,
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Kanna — HI, spáin sýnd',
+      steps: FASTI_KANNA_LAST,
+      loop: { ...FASTI_KANNA_PREDICTION, viewports: ['android', 'iphone', 'se'] },
     },
   ],
   '3-ar/equilibrium-shifter': [

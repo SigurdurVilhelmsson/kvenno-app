@@ -7753,6 +7753,66 @@ grid below. Claude drafted every word.
       came of it is read when it is.
 - [ ] On the school laptop: the grid and the words beside it are on screen together.
 
+### C69. Kanna in Jafnvægisfastinn: the constant is found before it is named (2026-12-25)
+
+Kanna used to print Q and K from the first screen, so the student watched a number that had already
+been explained. Now they find it: five flasks end in five different mixtures, and one combination of
+the concentrations gives the same number in all of them. Only then is it called K. It was the
+review's advice for this game. The old Kanna, the four mixtures of the water-gas reaction, is the
+last of its four pages. Claude drafted every new word.
+
+**Rulings**
+
+- [ ] **Four pages where there was one.** A prediction, the search, a prediction on a second
+      reaction, and the four mixtures. Nothing is counted, and Kanna still ends `Lokið` and opens
+      Skilja.
+- [ ] **The five flasks are 2 NO₂ ⇌ N₂O₄,** with the constant the game already has. The amounts are
+      Claude's, chosen so that no two flasks end alike and every wrong combination misses by enough
+      to see.
+- [ ] **Five combinations to try,** in this order: the plain fraction, the product, the fraction
+      with the 2 as a factor, the constant, and the fraction with the 2 on the wrong side. The
+      fraction upside down is left out, since it is constant too.
+- [ ] **The way on comes with the constant,** and the other combinations may be tried after it.
+- [ ] **The second prediction asks the same of H₂ + I₂ ⇌ 2HI** at 400 °C, with four fractions to
+      choose from. Its answer is the rule that Skilja then states: the coefficient becomes a power.
+- [ ] **The last page no longer introduces K.** It said what K is in a purple box; that is now said
+      on the second page, and here only that Q always ends at this reaction's K.
+- [ ] **A product below the line has brackets** wherever the game prints an expression, as in
+      `Kc = [NH₃]² / ([N₂]·[H₂]³)`. Without them the line read as something else. Skilja, Æfa and
+      Beita show it too.
+
+**Wording to read**
+
+- [ ] **The first prediction:** `Í hvorri flöskunni er meira af N₂O₄ þegar jafnvægi hefur náðst?`
+      with `Flösku 1, sem byrjaði með NO₂`, `Jafnmikið í báðum` and
+      `Flösku 2, sem byrjaði með N₂O₄`.
+- [ ] **Its set-up,** starting `Tvær lokaðar flöskur við`, with
+      `Í flösku 1 er aðeins NO₂, sem er brúnt, og í flösku 2 aðeins N₂O₄, sem er litlaust.` and
+      `Jafnmörg N- og O-atóm eru í báðum.`
+- [ ] **Its reason:** `Hvarfið gengur í báðar áttir.` and
+      `Í flösku 1 myndast N₂O₄ úr NO₂ og í flösku 2 klofnar N₂O₄ í NO₂. Báðar enda eins:`
+- [ ] **The search:** `Hvaða stæða gefur alltaf sömu töluna?`, `Þær enda ekki eins.`,
+      `Veldu stæðu og sjáðu hvað hún gefur í hverri flösku.` and
+      `Finndu stæðuna sem gefur sömu töluna í öllum fimm.`
+- [ ] **`stæða`** for an expression of concentrations, which the game's Æfa already says, and
+      `Útkoma` for the number it gives.
+- [ ] **When it misses:** `Ekki sama talan: sú stærsta er` and `stærri en sú minnsta.`
+- [ ] **When it is found:** `Hún heitir {jafnvægisfasti, K}.` and
+      `Styrkur myndefnisins er uppi, styrkur hvarfefnisins niðri, og stuðullinn 2 í jöfnunni verður veldisvísir.`
+- [ ] **The second prediction:** `Hvaða stæða gefur sömu töluna í öllum þremur?` and its reason,
+      `Stuðullinn 2 við HI verður veldisvísir, og styrkir hvarfefnanna tveggja margfaldast saman.`
+      and `Hvert hvarf á sér sitt K.`
+- [ ] **The last page:** `Q endar alltaf á` and
+      `fer eftir hvarfinu og hitastiginu, ekki eftir því hvað þú settir í flöskuna.`
+
+**Hand checks**
+
+- [ ] On a phone: tap the five combinations one after another. The table and the sentence under it
+      should stay in sight, and the page should not move until the constant is found.
+- [ ] With a screen reader: after a tap on a combination, the sentence says by how much the numbers
+      differ, and the table can be read row by row.
+- [ ] On the school laptop: the table and the combinations are on screen together.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

@@ -48,8 +48,14 @@ describe('what appears in K', () => {
 
   it('writes the book’s homogeneous expressions', () => {
     expect(kcExpression(reactionBy('ozon'))).toBe('Kc = [O₃]² / [O₂]³');
-    expect(kcExpression(ammoniak)).toBe('Kc = [NH₃]² / [N₂]·[H₂]³');
-    expect(kcExpression(reactionBy('ammoniakbruni'))).toBe('Kc = [NO₂]⁴·[H₂O]⁶ / [NH₃]⁴·[O₂]⁷');
+    expect(kcExpression(ammoniak)).toBe('Kc = [NH₃]² / ([N₂]·[H₂]³)');
+    expect(kcExpression(reactionBy('ammoniakbruni'))).toBe('Kc = [NO₂]⁴·[H₂O]⁶ / ([NH₃]⁴·[O₂]⁷)');
+  });
+
+  it('puts brackets round a product below the line in Kp as in Kc', () => {
+    expect(kpExpression(ammoniak)).toBe('Kp = P(NH₃)² / (P(N₂)·P(H₂)³)');
+    // One factor below the line, or a product above it, needs none.
+    expect(kpExpression(reactionBy('ozon'))).toBe('Kp = P(O₃)² / P(O₂)³');
   });
 
   it('refuses a Kp expression where a dissolved species is in K', () => {

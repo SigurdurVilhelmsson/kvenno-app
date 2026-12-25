@@ -133,6 +133,10 @@ stands in two columns where that shows it whole with its button. A page whose po
 things (Kanna) shows a line where the button will stand, saying what is left to try
 (`Prófaðu allar fjórar blöndurnar (2/4)`), and the button once all of it has been tried. Its own
 controls are grey, and nothing on it is graded.
+Where the student searches for something, the way on comes with the find and then stays while they
+look at the rest. What was found is said in the neutral blue panel, and a name or a symbol for it
+(a constant, a law) is given there and not before. Focus stays on the control that was pressed.
+`ExplorePage` lays such a page out and `ExploreOnward` is the panel with its `Áfram`.
 
 **A prediction** (`PredictionStep`). The student is asked what will happen before seeing it:
 
@@ -552,7 +556,7 @@ to the count.
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
 | `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
-| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna, Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
+| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna (a search for the constant), Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |

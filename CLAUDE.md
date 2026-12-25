@@ -561,6 +561,9 @@ shared parts in `packages/shared/components/Practice/` build them:
   Short answers in columns take `centered` and `large`; a class for alignment, size or weight in
   `optionClassName` loses to the option's own (Tailwind's rule order), and the guard fails on one.
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
+- `ExplorePage`, `ExploreOnward` and `useExploreOnward`: a page to try things on, where the student
+  searches for a rule and it is named only once found. `Unbroken` keeps the part of a sentence in
+  braces on one line (`{0,0162 M}`).
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
   **A student reads `tilraun`, never `bekkur`** (Siggi, 2026-12-24): a lab screen named for what it
@@ -632,8 +635,10 @@ tested against an order; and in `3-ar/ph-titration` the practice Teiknaðu feril
 titration curves are sketched before they are seen and eight items ask what is in the flask at
 four places and which equation gives its pH; and in `3-ar/leysnijafnvaegi` the opening search
 Hvenær myndast botnfall?, sixteen mixed glasses sorted by one number after another until the
-product parts them, and the border closed in on before Ksp is named. The standard's table
-_Which games follow it_ says what each game holds.
+product parts them, and the border closed in on before Ksp is named; and Kanna in
+`3-ar/jafnvaegisfasti`, where the student finds the one fraction that gives the same number in
+five flasks before it is called K. The standard's table _Which games follow it_ says what each game
+holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
 

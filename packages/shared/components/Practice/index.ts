@@ -13,6 +13,8 @@ export { ResultScreen, resultLabel, bestCorrect, EXTRAS_NOTE, EXTRAS_OPEN } from
 export type { ResultScreenProps } from './ResultScreen';
 export { PredictionStep } from './PredictionStep';
 export type { PredictionStepProps, PredictionOption } from './PredictionStep';
+export { ExplorePage, ExploreOnward, Unbroken, useExploreOnward } from './ExplorePage';
+export type { ExplorePageProps, ExploreOnwardProps } from './ExplorePage';
 export { LabBench, LabRecord, LabAction, LabField } from './LabBench';
 export type {
   LabBenchProps,

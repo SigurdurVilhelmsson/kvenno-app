@@ -33,14 +33,16 @@ import {
   choose,
   DIRECTION_LABEL,
   FORWARD,
+  OTHER_MIXTURES,
   playBeitaProblem,
+  playKannaToMixtures,
   RULE_NO,
   typeScientific,
 } from './play';
 import App from '../App';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
+import { KannaMixtures } from '../components/KannaMixtures';
 import { SkiljaScreen } from '../components/SkiljaScreen';
 import { BEITA_PROBLEMS, DIRECTION_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 
@@ -126,9 +128,8 @@ describe('the menu', () => {
     expect(focused()?.textContent).toBe('Kanna');
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
 
-    for (const name of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
-      fireEvent.click(button(name));
-    }
+    playKannaToMixtures(later);
+    for (const name of OTHER_MIXTURES) fireEvent.click(button(name));
     later();
     fireEvent.click(button('Áfram'));
     expect(focused()?.tagName).toBe('H1');
@@ -139,9 +140,9 @@ describe('the menu', () => {
   });
 });
 
-describe('Kanna', () => {
+describe('Kanna, the last page', () => {
   it('moves focus to the settled mixture after a pick', () => {
-    render(<KannaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    render(<KannaMixtures onDone={vi.fn()} />);
     fireEvent.click(button('Bara myndefni'));
     expect(focused()?.getAttribute('role')).toBe('group');
     expect(groupName(focused())).toBe('Í jafnvægi');
@@ -149,15 +150,15 @@ describe('Kanna', () => {
 
   it('on a phone, brings a result that ends below the screen into view', () => {
     top = 600;
-    render(<KannaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    render(<KannaMixtures onDone={vi.fn()} />);
     fireEvent.click(button('Bara myndefni'));
     expect(scrollBy).toHaveBeenCalled();
   });
 
   it('ignores "Áfram" pressed at once after the fourth mixture', () => {
     const onComplete = vi.fn();
-    render(<KannaScreen onComplete={onComplete} onBack={vi.fn()} />);
-    for (const name of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
+    render(<KannaMixtures onDone={onComplete} />);
+    for (const name of OTHER_MIXTURES) {
       fireEvent.click(button(name));
     }
     fireEvent.click(button('Áfram'));

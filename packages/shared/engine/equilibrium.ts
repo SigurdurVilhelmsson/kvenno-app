@@ -179,10 +179,15 @@ function joinTerms(terms: string[]): string {
   return terms.join('·');
 }
 
+/** Below the line a product needs its brackets: `a / b·c` reads as `(a / b)·c`. */
+function joinBelow(terms: string[]): string {
+  return terms.length > 1 ? `(${joinTerms(terms)})` : joinTerms(terms);
+}
+
 /** `Kc = [NH₃]² / ([N₂]·[H₂]³)`, with solids and pure liquids left out. */
 export function kcExpression(reaction: Reaction): string {
   const top = joinTerms(activeProducts(reaction).map(bracketTerm));
-  const bottom = joinTerms(activeReactants(reaction).map(bracketTerm));
+  const bottom = joinBelow(activeReactants(reaction).map(bracketTerm));
   return `Kc = ${top} / ${bottom}`;
 }
 
@@ -197,7 +202,7 @@ export function kpExpression(reaction: Reaction): string | null {
   const active = [...activeReactants(reaction), ...activeProducts(reaction)];
   if (active.length === 0 || active.some((s) => s.phase !== 'g')) return null;
   const top = joinTerms(activeProducts(reaction).map(pressureTerm));
-  const bottom = joinTerms(activeReactants(reaction).map(pressureTerm));
+  const bottom = joinBelow(activeReactants(reaction).map(pressureTerm));
   return `Kp = ${top} / ${bottom}`;
 }
 

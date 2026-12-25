@@ -19,8 +19,10 @@ import {
   checkWay,
   FORWARD,
   onward,
+  OTHER_MIXTURES,
   playAefaRight,
   playBeitaProblem,
+  playKannaToMixtures,
   press,
   wayOf,
 } from './play';
@@ -128,7 +130,8 @@ describe('the menu', () => {
   it('marks Kanna and Skilja done as the student goes on from each', () => {
     render(<App />);
     open('kanna');
-    for (const name of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) press(name);
+    playKannaToMixtures();
+    for (const name of OTHER_MIXTURES) press(name);
     press('Áfram');
     // Straight on to Skilja, as the button says.
     expect(screen.getByRole('heading', { level: 1, name: 'Skilja' })).toBeTruthy();

@@ -18,23 +18,6 @@ import { AGCL } from '../engine/naermynd';
 
 /** What `Hvenær myndast botnfall?` draws. */
 
-/** A sentence from the data, with each number in braces kept on one line. */
-export function Num({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/\{([^}]*)\}/).map((part, index) =>
-        index % 2 === 0 ? (
-          part
-        ) : (
-          <span key={index} className="whitespace-nowrap">
-            {part}
-          </span>
-        )
-      )}
-    </>
-  );
-}
-
 export type GlassState = 'empty' | 'clear' | 'cloudy';
 export const stateOf = (cloudy: boolean): GlassState => (cloudy ? 'cloudy' : 'clear');
 
