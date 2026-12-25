@@ -643,9 +643,10 @@ five flasks before it is called K; and Kanna in `3-ar/gas-law-challenge`, where 
 pressure gauge at settings of their own and a rule opens only on two readings between which one
 quantity alone doubled; and the opening Gerist það af sjálfu sér? in
 `3-ar/thermodynamics-predictor`, six pages from processes that happen by themselves, by way of four
-particles in two boxes, to the total entropy and then ΔG. The standard's table _Which games follow
-it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the same bar and buttons, and
-the standard says what each keeps.
+particles in two boxes, to the total entropy and then ΔG, and the practice Formerki ΔS, twelve
+equations whose sign of ΔS is read from the moles of gas and checked against the book's S°. The
+standard's table _Which games follow it_ says what each game holds. A timed Keppnishamur and a
+Nærmynd take the same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

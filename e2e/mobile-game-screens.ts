@@ -2384,6 +2384,60 @@ const sjalfgengiRule = (name: string): LoopCheck => ({
   midItem: true,
 });
 /**
+ * Formerki ΔS in Varmafræði spámaður (`3-ar/thermodynamics-predictor`): the change read from the
+ * equation and the sign of ΔS, checked together. The twelve equations and both rows of options
+ * stand in a fixed order, so a path answers them right from this list.
+ */
+const FORMERKI_OPEN: ScreenStep[] = [{ css: '[data-mode-start="formerki"]' }];
+const FORMERKI_BYRJA: ScreenStep[] = [
+  ...FORMERKI_OPEN,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+const formerkiPick = (change: string, sign: string): ScreenStep[] => [
+  { clickRole: ['radio', change] },
+  { clickRole: ['radio', sign] },
+];
+const FORMERKI_UP = formerkiPick('Mólum af gasi fjölgar', 'ΔS > 0');
+const FORMERKI_DOWN = formerkiPick('Mólum af gasi fækkar', 'ΔS < 0');
+const FORMERKI_SOLID_GOES = formerkiPick('Fast efni bráðnar eða leysist upp', 'ΔS > 0');
+const FORMERKI_SOLID_FORMS = formerkiPick('Fast efni myndast', 'ΔS < 0');
+const FORMERKI_EVEN = formerkiPick('Jafn mörg mól af gasi', 'Erfitt að spá');
+const FORMERKI_RIGHT: ScreenStep[][] = [
+  FORMERKI_UP,
+  FORMERKI_SOLID_GOES,
+  FORMERKI_DOWN,
+  FORMERKI_EVEN,
+  FORMERKI_SOLID_GOES,
+  FORMERKI_SOLID_FORMS,
+  FORMERKI_UP,
+  FORMERKI_EVEN,
+  FORMERKI_DOWN,
+  FORMERKI_EVEN,
+  FORMERKI_DOWN,
+  FORMERKI_UP,
+];
+/** The first `count` equations answered right, and on to the next, or to the result. */
+const formerkiPast = (count: number): ScreenStep[] => [
+  ...FORMERKI_BYRJA,
+  ...FORMERKI_RIGHT.slice(0, count).flatMap((picks, i): ScreenStep[] => [
+    ...picks,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === FORMERKI_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+];
+const formerkiLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-item-equation]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+  ...more,
+});
+/**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
@@ -15020,6 +15074,75 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Gerist það af sjálfu sér? — valmynd, Lokið',
       steps: [...SJALFGENGI_FIVE, { clickRole: ['button', 'Mínus'] }, ...EXPLORE_ONWARD, SETTLE],
+    },
+    { name: 'Formerki ΔS — skýring', steps: FORMERKI_OPEN },
+    {
+      name: 'Formerki ΔS — fyrsta jafnan, með myndinni',
+      steps: FORMERKI_BYRJA,
+      // The picture pushes Athuga under the smallest phone's screen: 90 px here, 16 on the fourth.
+      loop: formerkiLoop(FORMERKI_DOWN, { viewports: ['android', 'iphone', 'landscape'] }),
+    },
+    {
+      name: 'Formerki ΔS — vísbending opin',
+      steps: [...FORMERKI_BYRJA, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Formerki ΔS — fyrra rangt svar, annar helmingurinn réttur',
+      steps: [
+        ...FORMERKI_BYRJA,
+        ...formerkiPick('Mólum af gasi fjölgar', 'ΔS < 0'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Formerki ΔS — Reyna aftur',
+      steps: [
+        ...FORMERKI_BYRJA,
+        ...FORMERKI_DOWN,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Formerki ΔS — seinna rangt svar, svarið og útreikningurinn',
+      steps: [
+        ...FORMERKI_BYRJA,
+        ...FORMERKI_DOWN,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Formerki ΔS — jafn mörg mól af gasi',
+      steps: formerkiPast(3),
+      loop: formerkiLoop(FORMERKI_EVEN, { viewports: ['android', 'iphone', 'landscape'] }),
+    },
+    {
+      name: 'Formerki ΔS — jafna án myndar',
+      steps: formerkiPast(4),
+      loop: formerkiLoop(FORMERKI_SOLID_GOES),
+    },
+    {
+      name: 'Formerki ΔS — lengsta jafnan',
+      steps: formerkiPast(10),
+      loop: formerkiLoop(FORMERKI_UP),
+    },
+    { name: 'Formerki ΔS — niðurstaða', steps: [...formerkiPast(12), SETTLE] },
+    {
+      name: 'Formerki ΔS — valmynd með árangri',
+      steps: [
+        ...formerkiPast(12),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        SETTLE,
+      ],
     },
   ],
   '3-ar/buffer-recipe-creator': [

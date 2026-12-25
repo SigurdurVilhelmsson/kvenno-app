@@ -156,9 +156,10 @@ export const FORMATION_ENTHALPY: Record<string, number> = {
  * Standard molar entropies S°, in J/(mol·K) at 298 K, from the same appendix (`m68865`,
  * its last column). Transcribed 2026-11-14 for the species
  * `3-ar/thermodynamics-predictor` writes, so its ΔS° can be checked against the book as its
- * ΔH° is. Its opening page takes ΔS° from here (`reactionEntropy`), which brought ammonium
- * nitrate and its two ions. Keyed as `FORMATION_ENTHALPY` is. Species in water are on the same convention,
- * S°(H⁺, aq) = 0, which is why an ion can be negative.
+ * ΔH° is. Its opening page and its practice Formerki ΔS take ΔS° from here
+ * (`reactionEntropy`), which brought ammonium nitrate and its two ions, then silver chloride,
+ * the silver ion and benzene. Keyed as `FORMATION_ENTHALPY` is. Species in water are on the
+ * same convention, S°(H⁺, aq) = 0, which is why an ion can be negative.
  *
  * **Left out: CaCO₃(s).** The book's row (ΔHf° −1220,0, ΔGf° −1081,4, S° 110,0) does not
  * agree with itself: for CaCO₃ → CaO + CO₂ its ΔG° is 83,7 kJ/mol where its ΔH° − TΔS° is
@@ -166,10 +167,12 @@ export const FORMATION_ENTHALPY: Record<string, number> = {
  * from that row; the game keeps its own ΔS° there.
  */
 export const STANDARD_ENTROPY: Record<string, number> = {
+  'AgCl(s)': 96.3,
   'Br₂(g)': 245.5,
   'Br₂(l)': 152.23,
   'C(s)': 5.74,
   'C(s, demantur)': 2.38,
+  'C₆H₆(l)': 173.4,
   'CaO(s)': 38.1,
   'CH₄(g)': 186.3,
   'Cl₂(g)': 223.1,
@@ -198,6 +201,7 @@ export const STANDARD_ENTROPY: Record<string, number> = {
   'SO₂(g)': 248.2,
   'SO₃(g)': 256.76,
   'Zn(s)': 41.6,
+  'Ag⁺(aq)': 72.68,
   'Cl⁻(aq)': 56.5,
   'Cu²⁺(aq)': -99.6,
   'Na⁺(aq)': 59.0,

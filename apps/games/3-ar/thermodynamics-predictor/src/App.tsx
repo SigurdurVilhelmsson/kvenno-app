@@ -4,6 +4,7 @@ import { ErrorBoundary, Header } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { FormerkiScreen } from './components/FormerkiScreen';
 import { GameScreen } from './components/GameScreen';
 import { GibbsKScreen } from './components/GibbsKScreen';
 import { KonnunScreen } from './components/KonnunScreen';
@@ -16,8 +17,8 @@ import type { Difficulty } from './types';
  * Varmafræði spámaður: ΔG° = ΔH° − TΔS°, and whether a reaction is spontaneous.
  *
  * The game is a menu and its sections (`docs/game-ux-standard.md`): "Gerist það af sjálfu sér?",
- * Könnun, the three levels, ΔG° og K, and a timed Keppnishamur on each level. The game's header is the menu's; every
- * section opens with its own bar and at the top of its page.
+ * Könnun, Formerki ΔS, the three levels, ΔG° og K, and a timed Keppnishamur on each level. The
+ * game's header is the menu's; every section opens with its own bar and at the top of its page.
  */
 
 type Screen = { name: 'menu' } | MenuTarget;
@@ -46,6 +47,14 @@ function App() {
     updateProgress({ sjalfgengi: true });
     backToMenu();
   }, [backToMenu, updateProgress]);
+
+  const recordEntropySign = useCallback(
+    (correct: number, total: number) => {
+      const next = { correct, total };
+      if (isBetter(progress.entropySign, next)) updateProgress({ entropySign: next });
+    },
+    [progress.entropySign, updateProgress]
+  );
 
   // A level ends in its own result screen, which stays up: the count is recorded as it opens,
   // and the best one is kept for the menu.
@@ -120,6 +129,10 @@ function App() {
             onStart={() => setScreen({ name: 'learning', level: 'beginner' })}
             onBack={backToMenu}
           />
+        )}
+
+        {screen.name === 'formerki' && (
+          <FormerkiScreen onComplete={recordEntropySign} onBack={backToMenu} />
         )}
 
         {screen.name === 'gibbsK' && <GibbsKScreen onComplete={recordGibbsK} onBack={backToMenu} />}

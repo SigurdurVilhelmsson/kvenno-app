@@ -7943,6 +7943,54 @@ the levels begin. It was the review's advice for this game. Claude drafted every
       read out as new or as already in the table.
 - [ ] On the school laptop: the table and its question are on screen together on every page.
 
+### C72. Formerki ΔS, a practice in Varmafræði spámaður (2026-12-25)
+
+The levels give ΔS° as a number and nothing asked where its sign comes from. The book teaches it
+from the state symbols, so this is twelve equations on that reading, after Könnun and before the
+levels. Counted, two tries. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **It stands after Könnun and before Stig 1,** with the mark of a practice. The game already
+      had two openings, so it could also stand after the levels.
+- [ ] **Equal moles of gas is answered `Erfitt að spá`,** as the book puts it, and not by the
+      table's sign. The value comes with the answer: +24,8, +20,0 and −5,3 in the three equations
+      of that kind.
+- [ ] **Both halves must be right for an equation to count:** what changes, and the sign.
+- [ ] **Two things are left out:** heating a substance, since no equation shows it, and
+      C + O₂ → CO₂, whose +2,9 makes two of the answers arguable.
+- [ ] **Salts with ions of charge one only.** A salt with more highly charged ions can lose entropy
+      as it dissolves, against the rule on the page. The page therefore says `oftast` there.
+- [ ] **Three rows were added to the shared table of S°,** all from the book's appendix: AgCl(s)
+      96,3, C₆H₆(l) 173,4 and Ag⁺(aq) 72,68 J/(mól·K).
+
+**Wording to read**
+
+- [ ] **The menu card:** `Lestu óreiðubreytinguna úr jöfnunni` and
+      `Teldu mólin af gasi og spáðu. Stutt skýring og 12 jöfnur.`
+- [ ] **The teaching page:** `Gasið vegur þyngst`, `Þrjár spurningar, í þessari röð`,
+      `Breytist fjöldi móla af gasi?`, `Eru mólin af gasi jafn mörg fyrir og eftir?` and
+      `Er ekkert gas í jöfnunni?`, each with its answer.
+- [ ] **The five changes:** `Mólum af gasi fjölgar`, `Mólum af gasi fækkar`,
+      `Fast efni bráðnar eða leysist upp`, `Fast efni myndast`, `Jafn mörg mól af gasi`.
+- [ ] **The names of the equations,** such as `Kolefni brennur í of litlu súrefni`,
+      `Metan brennur og vatnið þéttist` and `Silfurklóríð fellur út úr lausn`.
+- [ ] **What a first wrong try says:**
+      `Fast efni kemur við sögu, en gasið vegur þyngra. Teldu mólin sem eru merkt (g).`,
+      `Þú virðist hafa talið öll mólin. Teldu aðeins þau sem eru merkt (g).`,
+      `Jafnan er lesin frá vinstri til hægri. Hvorum megin við örina er fasta efnið?` and
+      `Þú last breytinguna rétt. Hvað segir hún þá um formerkið?`
+- [ ] **What comes with the answer:** `Ekkert gas er í jöfnunni, svo fasta efnið ræður.` and
+      `Breytingin er lítil og getur verið ýmist jákvæð eða neikvæð.`
+- [ ] **The result:** `Þess vegna er gasið talið fyrst.` and the two sentences before it.
+
+**Hand checks**
+
+- [ ] On a small phone (an iPhone SE): the first, third and fourth equations need a short scroll to
+      `Athuga`, because of the drawing.
+- [ ] With a screen reader: both rows of options say their question, and the hint is read out when
+      it opens.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

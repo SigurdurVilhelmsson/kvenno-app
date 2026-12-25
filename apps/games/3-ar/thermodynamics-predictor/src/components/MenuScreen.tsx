@@ -1,22 +1,24 @@
 import { MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 
+import { ITEMS as SIGN_ITEMS, TITLE as SIGN_TITLE } from '../data/formerki';
 import { TITLE } from '../data/sjalfgengi';
 import { DIFFICULTIES, LEVEL, levelTitle, type ThermoProgress } from '../levels';
 import type { Difficulty } from '../types';
 
 /**
  * The menu: what the game is for, then the cards in teaching order ("Gerist það af sjálfu sér?",
- * Könnun, the three levels, ΔG° og K), Keppnishamur with a button per level, and the reading
- * under them, which opens with what ΔG = ΔH − TΔS says: the first card is where it is found. A
- * level's card starts its round and shows the best count; Keppnishamur shows its best run, the one
- * place points live (mobile-pass decision 1 (b)).
+ * Könnun, Formerki ΔS, the three levels, ΔG° og K), Keppnishamur with a button per level, and the
+ * reading under them, which opens with what ΔG = ΔH − TΔS says: the first card is where it is
+ * found. A level's card starts its round and shows the best count; Keppnishamur shows its best
+ * run, the one place points live (mobile-pass decision 1 (b)).
  */
 
 /** Where a card or a Keppnishamur button leads. */
 export type MenuTarget =
   | { name: 'sjalfgengi' }
   | { name: 'discover' }
+  | { name: 'formerki' }
   | { name: 'gibbsK' }
   | { name: 'learning' | 'challenge'; level: Difficulty };
 
@@ -38,6 +40,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
   const hasProgress =
     levelsDone > 0 ||
     progress.sjalfgengi === true ||
+    progress.entropySign !== undefined ||
     progress.gibbsK !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0;
 
@@ -72,6 +75,17 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             description="Stillanlegur hita-sleði og rauntíma-útreikningur. Ekkert er metið."
             data-mode-start="discover"
             onClick={() => onOpen({ name: 'discover' })}
+          />
+          {/* The sign of ΔS from the equation, before the levels give ΔS° as a number. */}
+          <MenuCard
+            tone="aefing"
+            icon="💨"
+            title={SIGN_TITLE}
+            subtitle="Lestu óreiðubreytinguna úr jöfnunni"
+            description={`Teldu mólin af gasi og spáðu. Stutt skýring og ${SIGN_ITEMS.length} jöfnur.`}
+            result={count(progress.entropySign)}
+            data-mode-start="formerki"
+            onClick={() => onOpen({ name: 'formerki' })}
           />
           {DIFFICULTIES.map((level) => (
             <MenuCard
