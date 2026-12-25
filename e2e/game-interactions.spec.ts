@@ -67,6 +67,43 @@ test.describe('Game interaction tests', () => {
     }
   });
 
+  // Beside the graph on a laptop the three verdicts share a row with the ΔG° field. They were
+  // wider than the room it left them, so `Ekki sjálfgengt` stood outside its card, and in a
+  // narrow window the page scrolled sideways (found 2026-12-25). The sizes are what a browser
+  // leaves of a 1366×768 laptop, and the narrowest window that gets the laptop layout.
+  for (const size of [
+    { width: 1366, height: 657 },
+    { width: 1024, height: 690 },
+  ]) {
+    test(
+      `thermodynamics-predictor — the answer stays inside its card at ${size.width}×${size.height}`,
+      { tag: '@chromium-only' },
+      async ({ page }) => {
+        await page.setViewportSize(size);
+        await page.goto('/efnafraedi/3-ar/games/thermodynamics-predictor.html');
+        await page
+          .getByRole('button', { name: /Stig 1: Auðvelt/ })
+          .first()
+          .click();
+
+        const verdicts = page.getByRole('radiogroup', { name: 'Sjálfgengi' });
+        await expect(verdicts).toBeVisible();
+        const spill = await verdicts.evaluate((group) => {
+          const card = group.closest('.rounded-xl')!.getBoundingClientRect();
+          const rights = Array.from(group.querySelectorAll('[role="radio"]')).map(
+            (option) => option.getBoundingClientRect().right
+          );
+          return Math.max(...rights) - card.right;
+        });
+        expect(spill, 'the last verdict past the edge of its card, px').toBeLessThanOrEqual(0);
+        const sideways = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(sideways, 'sideways scroll, px').toBeLessThanOrEqual(0);
+      }
+    );
+  }
+
   test('games have no console errors on load', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {

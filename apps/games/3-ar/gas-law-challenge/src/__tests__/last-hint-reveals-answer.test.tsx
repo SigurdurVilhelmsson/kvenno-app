@@ -42,6 +42,8 @@ const ARITHMETIC_SHOWN = 'Vísbendingin sýndi útreikninginn, svo svarið telst
 /** The shared button's words for the two hints that cost the count. */
 const HINT_SHOWS_ARITHMETIC = hintCostLabel('arithmetic');
 const HINT_SHOWS_ANSWER = hintCostLabel('answer');
+/** The button above the worked solution, while it is closed. */
+const SHOW_SOLUTION = 'Sýna lausn (svarið telst þá ekki með)';
 
 /** The numbers written in a string, Icelandic decimal comma included. */
 const numbersIn = (text: string): string[] => text.match(/\d+(?:,\d+)?/g) ?? [];
@@ -266,6 +268,32 @@ describe('the hint button says what the next hint costs, before it is opened', (
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
     settle();
     expect(screen.getByRole('button', { name: HINT_SHOWS_ARITHMETIC })).toBeTruthy();
+  });
+});
+
+/**
+ * Opening the worked solution costs the count as the last hint does, and its button said
+ * nothing of it until 2026-12-25 (Siggi, "Make all ten").
+ */
+describe('Sýna lausn says that the answer will not count, before it is opened', () => {
+  it.each([1, 2, 3] as const)('Stig %i', (level) => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Stig ${level}: `) }));
+    settle();
+    skipLaw();
+
+    // Said while the solution is closed, not on the button that closes it.
+    fireEvent.click(screen.getByRole('button', { name: SHOW_SOLUTION }));
+    expect(screen.getByRole('button', { name: 'Fela lausn' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: SHOW_SOLUTION })).toBeNull();
+
+    // Closing it again changes nothing: the solution has been seen.
+    fireEvent.click(screen.getByRole('button', { name: 'Fela lausn' }));
+    expect(screen.getByRole('button', { name: SHOW_SOLUTION })).toBeTruthy();
+    answer(answerText(getQuestionsForLevel(level)[0]));
+    expect(document.getElementById('gas-law-verdict')?.textContent).toContain(
+      'Lausnin var opin þegar þú svaraðir, svo svarið telst ekki með.'
+    );
   });
 });
 

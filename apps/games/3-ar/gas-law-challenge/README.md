@@ -292,6 +292,10 @@ and phone paths.
   warning is a second, smaller line in the button: on a phone the row beside `Athuga` grows from
   48 px to 104 (the third, four lines at 360 px in CI's font) or 80 (the fourth), and stays on
   screen at 360 by 640, 390 by 664, 375 by 548 and 740 by 340; on a laptop it is 64.
+  **`Sýna lausn` carries the same warning** (Siggi, 2026-12-25), since a right answer checked with
+  the worked solution open is not counted either: `Sýna lausn (svarið telst þá ekki með)`, from the
+  shared `HINT_COST_WORDS`, each time it is closed, and `Fela lausn` alone while it is open. The
+  button is 52 px high on a phone.
   **Keppnishamur offers only the two free hints** (it offered three until 2026-12-24); its points
   come from accuracy only, 100 within tolerance, 150 within 1 %, plus the time bonus (`finish` in
   `src/components/GameScreen.tsx`). A phantom "hints cost points" string lived in the old

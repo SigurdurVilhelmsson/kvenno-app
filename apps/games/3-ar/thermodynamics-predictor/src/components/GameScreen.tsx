@@ -97,6 +97,16 @@ const RADIO_OPTIONS = RADIOS.map(({ id, label }) => ({
   label: <span className="block text-center">{label}</span>,
 }));
 
+/**
+ * The same three beside the field on a laptop, each no wider than its longest word: at the
+ * full size they were wider than the room the field left them, and `Ekki sjálfgengt` stood
+ * outside its card.
+ */
+const RADIO_OPTIONS_BESIDE = RADIOS.map(({ id, label }) => ({
+  id,
+  label: <span className="mx-auto block w-min text-center text-sm">{label}</span>,
+}));
+
 /** Asked again, with no try used, when what is in the ΔG° field is not a number. */
 const UNREADABLE = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.';
 
@@ -391,8 +401,10 @@ function Play({
         {chips}
       </div>
 
-      <div className={wide ? 'grid grid-cols-[14rem_1fr] items-center gap-4' : 'space-y-2'}>
-        <div className="flex items-center gap-2">
+      {/* On a laptop the field and the three words share a row where the card has room for
+          both, and stand one above the other in a narrow window. */}
+      <div className={wide ? 'flex flex-wrap items-center gap-x-4 gap-y-2' : 'space-y-2'}>
+        <div className={`flex items-center gap-2 ${wide ? 'flex-[999_1_10rem]' : ''}`}>
           <span aria-hidden="true" className="font-mono text-sm text-warm-800">
             =
           </span>
@@ -434,11 +446,11 @@ function Play({
         <OptionList
           groupRef={radiosRef}
           label="Sjálfgengi"
-          options={RADIO_OPTIONS}
+          options={wide ? RADIO_OPTIONS_BESIDE : RADIO_OPTIONS}
           selected={pick === '' ? null : pick}
           onSelect={(id) => setPick(id as Spontaneity)}
           disabled={radiosLocked}
-          className="grid-cols-[auto_auto_auto] phone:gap-1.5"
+          className={`grid-cols-[auto_auto_auto] phone:gap-1.5 ${wide ? 'flex-[1_0_auto]' : ''}`}
           optionClassName="game-btn leading-tight phone:px-1 phone:text-[13px]"
         />
       </div>

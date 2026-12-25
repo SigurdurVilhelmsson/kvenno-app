@@ -10,6 +10,7 @@ import {
 import {
   ActionButton,
   FeedbackPanel,
+  HINT_COST_WORDS,
   HintButton,
   PracticeActions,
   ResultScreen,
@@ -1018,6 +1019,8 @@ export function GameScreen({
                     <div className="mb-4 phone:mb-0">{actions}</div>
                     {!phoneLayout && hints}
 
+                    {/* Opening the solution keeps the answer from counting, so the button says
+                        so first, in a costly hint's words (Siggi, 2026-12-25). */}
                     {practice && (
                       <div className="bg-warm-50 p-4 rounded-lg border border-warm-200 phone:p-3">
                         <button
@@ -1026,7 +1029,16 @@ export function GameScreen({
                           aria-expanded={showSolution}
                           className="w-full px-3 py-2 bg-warm-200 text-warm-800 rounded-lg hover:bg-warm-300 transition font-bold text-sm pointer-coarse:min-h-11"
                         >
-                          {showSolution ? 'Fela lausn' : 'Sýna lausn'}
+                          {showSolution ? (
+                            'Fela lausn'
+                          ) : (
+                            <>
+                              Sýna lausn{' '}
+                              <span className="block text-xs font-normal">
+                                {HINT_COST_WORDS.answer.warning}
+                              </span>
+                            </>
+                          )}
                         </button>
                         {showSolution && (
                           <div className="mt-3 space-y-2 text-sm">

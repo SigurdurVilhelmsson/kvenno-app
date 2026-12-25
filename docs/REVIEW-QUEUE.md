@@ -2010,15 +2010,18 @@ say the same.
       button for its fourth hint, and for Jafnvægisstjóri's fourth, which state the answer:
       `Sýna svarið (svarið telst þá ekki með)`. The bracket is a second, smaller line in the
       button. The two free hints before them still say `Vísbending`.
-- [ ] **Gaslögmál's fourth hint warns too, though the third has already cost the count.** By the
+- [x] **Gaslögmál's fourth hint warns too, though the third has already cost the count.** By the
       time its button shows, the substitution is open and the answer will not count either way. It
       says `Sýna svarið (…)` all the same, so that the button names what opens and the verdict's
       `Síðasta vísbendingin gaf svarið, …` does not come as news. The shared rule allows `Vísbending`
       there; say if that reads better.
-- [ ] **Found in passing, not changed: `Sýna lausn` costs the count and carries no warning.** In
+      It goes on warning. Accepted 2026-12-25 (Siggi, decision card, part C of the last round).
+- [x] **Found in passing, not changed: `Sýna lausn` costs the count and carries no warning.** In
       Gaslögmál's Æfingahamur a right answer checked with the worked solution open is not counted
       either. Its name says what it shows, and the ruling was about hints, so the button is as it
       was. Say if it should carry the same bracket.
+      It carries it now (Siggi, 2026-12-25, decision card, part D of the last round; PR #320,
+      below).
 - [ ] **Hand check.** On a phone the action row grows with the warning: 104 px for
       `Sýna útreikninginn` (four lines at 360 px in the wider font the browser checks use) and
       80 px for `Sýna svarið`, where `Vísbending` is 48. In the browser checks the row stayed on
@@ -2456,7 +2459,7 @@ lit löngu fyrir þann kafla, eða löngu eftir hann?` Question 7's hints are as
       Einingakeðjan).
       The line stays under the Stig 3 card (Siggi, 2026-12-24, decision card, part C of the
       leftover round). A way back to pH Títrun inside the set was ruled the same day (part D) and
-      is the Reimagine thread's to build in Einingakeðjan.
+      built in PR #300: the set's `Til baka` leads here, to pH Títrun's menu.
 - [ ] **Wording to read: the line above that link.** `Æfðu útreikninginn skref fyrir skref:` and
       then the link `Keðjur í títrun`.
 - [ ] **Hand checks.** Play Stig 1, two titrations of Stig 2 (one with a litvísir that does not
@@ -2666,19 +2669,49 @@ threads give their five Nærmynd views the same layout (C34, C35). No Icelandic 
       by 1080 screen at 150 %), in the local font and the wider one CI uses, every scene was
       whole on screen and no step moved the page. By measurement the same holds from 1024 by 700
       to 1920 by 953.
-- [ ] **The bar is above the screen while a scene shows.** The scene is brought to the top of
+- [x] **The bar is above the screen while a scene shows.** The scene is brought to the top of
       the window, so `Til baka`, the heading and the scene chips are a scroll up, and the last
       scene's orange button leads to the menu as before. Keeping the bar in view would take 170
       to 260 px from every scene, and the scenes would not fit a 1366 by 768 laptop.
-- [ ] **Jafnvægisfastinn has `Til baka í valmynd` under its slider on a laptop,** since its one
+      Accepted 2026-12-25 (Siggi, decision card, part C of the last round).
+- [x] **Jafnvægisfastinn has `Til baka í valmynd` under its slider on a laptop,** since its one
       view has no last scene to carry the way back. A phone has the bar alone, as before.
-- [ ] **The particles' key is part of the numbers table on a laptop** in pH Títrun, where the
+      Accepted 2026-12-25 (Siggi, decision card, part C of the last round).
+- [x] **The particles' key is part of the numbers table on a laptop** in pH Títrun, where the
       marks head the columns, and in Stuðpúðasmíði, where each row has its mark and the table
       stands open (a phone folds it under `Agnir í hvoru glasi`).
-- [ ] **Three drawings changed on a laptop.** Sýrufastinn's glasses are drawn taller and its card
+      Accepted 2026-12-25 (Siggi, decision card, part C of the last round).
+- [x] **Three drawings changed on a laptop.** Sýrufastinn's glasses are drawn taller and its card
       is wider. Gaslögmál's cylinder is one size in all four scenes; it was taller in the
       Charles scene, which moved the page. Jafnvægisfastinn's two tables stand under their own
       flasks.
+      Accepted 2026-12-25 (Siggi, decision card, part C of the last round).
+
+**Gaslögmál and Varmafræði spámaður: the last round's repairs (2026-12-25, PR #320)**
+
+Siggi's answer on part D of the last round ("Make all ten"): Gaslögmál's `Sýna lausn` warns, and
+Varmafræði spámaður's graph and formulas lose an English subscript and the word `Y-skurður`. The
+rows he read gave the button's words and the legend's `Skurðpunktur við y-ás`; the rest is
+Claude's draft.
+
+- [ ] **Wording to read.** Gaslögmál's button in Æfingahamur:
+      `Sýna lausn (svarið telst þá ekki með)`, the bracket on a second, smaller line as on the
+      hints; it says `Fela lausn` while the solution is open. In Varmafræði spámaður the graph's
+      legend says `Skurðpunktur við y-ás: ΔH°` (was `Y-skurður: ΔH°`) and
+      `Umbreytingarhitastig (ΔG° = 0)`, the menu and the formula card
+      `Umbreytingarhitastig: T = ΔH° / ΔS°`, the box beside the problem
+      `🎯 Umbreytingarhitastig: 461 K (188°C)`, and the worked steps
+      `Skref 4: Reikna umbreytingarhitastig`. The line that comes with the answer was
+      `Núverandi hitastig (500 K) er yfir` and the symbol; it is now
+      `📍 500 K er yfir umbreytingarhitastiginu`, or `undir umbreytingarhitastiginu`, or
+      `við umbreytingarhitastigið (jafnvægi)`. On the graph, where there is no room for the word,
+      the dashed line says `T = 461 K` and the legend names it.
+- [ ] **Found in passing and fixed: an answer stood outside its card on a laptop.** In Varmafræði
+      spámaður's levels `Ekki sjálfgengt` reached 22 px past the card's edge on a 1366 by 768
+      laptop, and in a window of 1024 to 1180 px the page scrolled sideways. The three verdicts now
+      take the room their words need, `Ekki sjálfgengt` on two lines, and in a narrow window they
+      stand under the ΔG° field. On a laptop screen `Athuga` and `Næsta` stand where they did. Say
+      if the row should look otherwise.
 
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 

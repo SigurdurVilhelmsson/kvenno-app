@@ -71,14 +71,6 @@ input[type='range']::-moz-range-thumb {
     width: 28px;
     height: 28px;
   }
-
-  /*
-   * The T_cross subscripts sit in 12 and 14 px text, and the default 75 % made them 9 and
-   * 10,5 px. On touch screens they get a 12 px floor.
-   */
-  sub {
-    font-size: max(12px, 0.75em);
-  }
 }
 
 /*
