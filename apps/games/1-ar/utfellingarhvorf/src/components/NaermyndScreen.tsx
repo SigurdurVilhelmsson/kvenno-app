@@ -10,10 +10,17 @@
  * yellow PbI₂ on the floor; the K⁺ and NO₃⁻, the meðjónir, stay in solution.
  */
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop, useScreenTop } from '@shared/utils';
+import {
+  focusTarget,
+  formatDecimal,
+  isWide,
+  revealTop,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
 import { PREDICTION, STEPS, type Equation } from '../data/naermynd-steps';
 import {
@@ -215,6 +222,32 @@ function EquationLine({ eq }: { eq: Equation }) {
 
 const mmol = (v: number) => `${formatDecimal(v, 2)} mmól`;
 
+type KeyKind = Kind | 'PbI2';
+
+/** The mark a particle is drawn with, small: in the key, and in the laptop's table of amounts. */
+function KeyGlyph({ kind }: { kind: KeyKind }) {
+  if (kind === 'PbI2')
+    return (
+      <svg width="14" height="12" aria-hidden="true" className="shrink-0">
+        <rect
+          x="1"
+          y="2"
+          width="12"
+          height="8"
+          rx="3"
+          fill="#facc15"
+          stroke="#a16207"
+          strokeWidth={0.5}
+        />
+      </svg>
+    );
+  return (
+    <svg width="12" height="12" aria-hidden="true" className="shrink-0">
+      <circle cx="6" cy="6" r="5" fill={ION[kind].fill} stroke="#78716c" strokeWidth={0.5} />
+    </svg>
+  );
+}
+
 interface NaermyndScreenProps {
   onBack: () => void;
 }
@@ -227,8 +260,17 @@ export const NAERMYND_TITLE = 'Nærmynd';
  */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const [predicted, setPredicted] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the window, so its picture,
+  // text and step row are on screen at once (Siggi, 2026-12-24). Declared after `useScreenTop`,
+  // which has just put the page at its top.
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
   const c = countsAt(PREDICTION.iodide);
   return (
     <div className="mx-auto max-w-4xl">
@@ -262,11 +304,27 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndScreenProps) {
+/** The step row and every other grey button here. */
+const GREY_BUTTON =
+  'min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40';
+
+/**
+ * The scenes. On a phone and in a narrow window they stand in one column, as they always have.
+ * On a laptop (`useIsWide`) a scene is one grid that fits the window: the beaker and its amounts
+ * on the left, the title, equations, text and step row on the right, with the row at the
+ * column's foot. The grid has one height in every scene and each step puts its top back under
+ * the window's, so `Áfram` never moves and nothing needs scrolling (Siggi, 2026-12-24).
+ */
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
+  const wide = useIsWide();
   const [stepIndex, setStepIndex] = useState(0);
   const [freeIodide, setFreeIodide] = useState(LEAD_START);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
 
   useLayoutEffect(() => {
@@ -278,9 +336,10 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
       firstStep.current = false;
       return;
     }
-    revealTop(stepTopRef.current, { anyWidth: true });
-    focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
+    else revealTop(stepTopRef.current, { anyWidth: true });
+    focusTarget(titleRef.current);
+  }, [stepIndex, sceneRef]);
 
   const step = STEPS[stepIndex];
   const iodide = step.iodide ?? freeIodide;
@@ -291,19 +350,106 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
     `${step.title}: ${c.Pb2} Pb²⁺, ${c.I} I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ` +
     `${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í botnfallinu.`;
 
-  const rows: [string, string][] = [
+  const rows: [string, string, KeyKind?][] = [
     ['Kalíumjoðíðlausn bætt við', `${formatDecimal(a.addedMl, 1)} mL`],
     ['Rúmmál lausnar', `${formatDecimal(volumeAt(iodide), 1)} mL`],
-    ['Pb²⁺(aq)', mmol(a.Pb2)],
-    ['I⁻(aq)', mmol(a.I)],
-    ['K⁺(aq), meðjón', mmol(a.K)],
-    ['NO₃⁻(aq), meðjón', mmol(a.NO3)],
-    [`${PRECIPITATE_FORMULA}(s), botnfall`, mmol(a.PbI2)],
+    ['Pb²⁺(aq)', mmol(a.Pb2), 'Pb2'],
+    ['I⁻(aq)', mmol(a.I), 'I'],
+    ['K⁺(aq), meðjón', mmol(a.K), 'K'],
+    ['NO₃⁻(aq), meðjón', mmol(a.NO3), 'NO3'],
+    [`${PRECIPITATE_FORMULA}(s), botnfall`, mmol(a.PbI2), 'PbI2'],
     [`${PRECIPITATE_FORMULA}(s), massi`, `${formatDecimal(precipitateMass(iodide), 2)} g`],
   ];
 
+  const title = (
+    <h3 ref={titleRef} tabIndex={-1} className="mb-2 text-lg font-bold text-warm-800 sm:text-xl">
+      {stepIndex + 1}. {step.title}
+    </h3>
+  );
+  const equations = (
+    <div className="mb-3 space-y-1 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
+      {step.equations.map((eq, i) => (
+        <EquationLine key={i} eq={eq} />
+      ))}
+    </div>
+  );
+  const beaker = <Beaker iodide={iodide} dim={!!step.dimSpectators} label={label} />;
+  const scaleNote = (
+    <p className="mt-1 text-xs text-warm-500">
+      Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.
+      Botnfallið myndast í raun sem gult ský sem sest á botninn.
+    </p>
+  );
+  const slider = step.iodide === null && (
+    <div className="rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
+      <label htmlFor="naermynd-iodide" className="mb-1 block text-sm font-semibold text-teal-900">
+        Joðíð sem hefur bæst við: {mmol(iodide)}
+      </label>
+      <input
+        id="naermynd-iodide"
+        type="range"
+        min={0}
+        max={IODIDE_MAX}
+        step={1}
+        value={freeIodide}
+        onChange={(e) => setFreeIodide(Number(e.target.value))}
+        aria-valuetext={`${mmol(iodide)} af joðíði bætt við`}
+        className="w-full"
+      />
+    </div>
+  );
+  const body = <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>;
+  /** The amounts. On a laptop each particle's row carries its mark, so the table is the key too. */
+  const table = (marks: boolean) => (
+    <table className="w-full text-sm" aria-live="polite">
+      <caption className="sr-only">Efnamagn í bikarnum</caption>
+      <tbody>
+        {rows.map(([name, v, kind]) => (
+          <tr key={name} className="border-b border-warm-100 last:border-0">
+            <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
+              {marks ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="flex w-3.5 shrink-0 justify-center">
+                    {kind && <KeyGlyph kind={kind} />}
+                  </span>
+                  {name}
+                </span>
+              ) : (
+                name
+              )}
+            </th>
+            <td className="py-1 text-right font-mono text-warm-900">{v}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  /* One orange way on, as on every teaching page (docs/game-ux-standard.md):
+     `Áfram` to the next scene, and from the last one back to the menu. */
+  const stepRow = (
+    <>
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className={GREY_BUTTON}
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+          Áfram
+        </ActionButton>
+      ) : (
+        <ActionButton key="menu" onClick={onBack}>
+          Til baka í valmynd
+        </ActionButton>
+      )}
+    </>
+  );
+
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-4xl'}`}>
       <SectionBar
         title={NAERMYND_TITLE}
         onBack={onBack}
@@ -343,121 +489,63 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        <div ref={stepTopRef} className="scroll-mt-4 [overflow-anchor:none]">
-          <h3 tabIndex={-1} className="mb-2 text-lg font-bold text-warm-800 sm:text-xl">
-            {stepIndex + 1}. {step.title}
-          </h3>
-          <div className="mb-3 space-y-1 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
-            {step.equations.map((eq, i) => (
-              <EquationLine key={i} eq={eq} />
-            ))}
-          </div>
-        </div>
-
-        <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="mx-auto w-full max-w-sm rounded-xl border border-warm-200 p-2">
-            <Beaker iodide={iodide} dim={!!step.dimSpectators} label={label} />
-            <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
-              {(['Pb2', 'I', 'K', 'NO3'] as const).map((k) => (
-                <li key={k} className="flex items-center gap-1">
-                  <svg width="12" height="12" aria-hidden="true">
-                    <circle
-                      cx="6"
-                      cy="6"
-                      r="5"
-                      fill={ION[k].fill}
-                      stroke="#78716c"
-                      strokeWidth={0.5}
-                    />
-                  </svg>
-                  {ION[k].label}
-                  {SPECTATOR_KINDS.includes(k) && ' (meðjón)'}
-                </li>
-              ))}
-              <li className="flex items-center gap-1">
-                <svg width="14" height="12" aria-hidden="true">
-                  <rect
-                    x="1"
-                    y="2"
-                    width="12"
-                    height="8"
-                    rx="3"
-                    fill="#facc15"
-                    stroke="#a16207"
-                    strokeWidth={0.5}
-                  />
-                </svg>
-                {PRECIPITATE_FORMULA}(s)
-              </li>
-            </ul>
-            <p className="mt-1 text-xs text-warm-500">
-              Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.
-              Botnfallið myndast í raun sem gult ský sem sest á botninn.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {step.iodide === null && (
-              <div className="rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
-                <label
-                  htmlFor="naermynd-iodide"
-                  className="mb-1 block text-sm font-semibold text-teal-900"
-                >
-                  Joðíð sem hefur bæst við: {mmol(iodide)}
-                </label>
-                <input
-                  id="naermynd-iodide"
-                  type="range"
-                  min={0}
-                  max={IODIDE_MAX}
-                  step={1}
-                  value={freeIodide}
-                  onChange={(e) => setFreeIodide(Number(e.target.value))}
-                  aria-valuetext={`${mmol(iodide)} af joðíði bætt við`}
-                  className="w-full"
-                />
-              </div>
-            )}
-            <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
-            <PhoneDisclosure summary="Efnamagn í bikarnum">
-              <table className="w-full text-sm" aria-live="polite">
-                <caption className="sr-only">Efnamagn í bikarnum</caption>
-                <tbody>
-                  {rows.map(([name, v]) => (
-                    <tr key={name} className="border-b border-warm-100 last:border-0">
-                      <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
-                        {name}
-                      </th>
-                      <td className="py-1 text-right font-mono text-warm-900">{v}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </PhoneDisclosure>
-          </div>
-        </div>
-
-        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
-            `Áfram` to the next scene, and from the last one back to the menu. */}
-        <div className="flex gap-3 phone:gap-2">
-          <button
-            type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            disabled={stepIndex === 0}
-            className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+        {wide ? (
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-2 gap-x-6 [overflow-anchor:none]"
           >
-            Fyrra skref
-          </button>
-          {stepIndex < STEPS.length - 1 ? (
-            <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
-              Áfram
-            </ActionButton>
-          ) : (
-            <ActionButton key="menu" onClick={onBack}>
-              Til baka í valmynd
-            </ActionButton>
-          )}
-        </div>
+            <div className="min-w-0 self-start rounded-xl border border-warm-200 p-2">
+              <div className="[&>svg]:max-h-[max(11rem,calc(100dvh-21rem))]">{beaker}</div>
+              <div className="mt-2">{table(true)}</div>
+              {scaleNote}
+            </div>
+            <div className="flex min-w-0 flex-col">
+              {title}
+              {equations}
+              <div className="space-y-3">
+                {slider}
+                {body}
+              </div>
+              <div className="mt-auto flex gap-3 pt-3">{stepRow}</div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div ref={stepTopRef} className="scroll-mt-4 [overflow-anchor:none]">
+              {title}
+              {equations}
+            </div>
+
+            <div className="mb-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="mx-auto w-full max-w-sm rounded-xl border border-warm-200 p-2">
+                {beaker}
+                <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
+                  {(['Pb2', 'I', 'K', 'NO3'] as const).map((k) => (
+                    <li key={k} className="flex items-center gap-1">
+                      <KeyGlyph kind={k} />
+                      {ION[k].label}
+                      {SPECTATOR_KINDS.includes(k) && ' (meðjón)'}
+                    </li>
+                  ))}
+                  <li className="flex items-center gap-1">
+                    <KeyGlyph kind="PbI2" />
+                    {PRECIPITATE_FORMULA}(s)
+                  </li>
+                </ul>
+                {scaleNote}
+              </div>
+
+              <div className="space-y-3">
+                {slider}
+                {body}
+                <PhoneDisclosure summary="Efnamagn í bikarnum">{table(false)}</PhoneDisclosure>
+              </div>
+            </div>
+
+            <div className="flex gap-3 phone:gap-2">{stepRow}</div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { hintCostLabel } from '@shared/components';
+
 import { HINT_NOT_COUNTED, Level3 } from '../components/Level3';
 import type { Problem } from '../types';
 import { clockPastNextGuard } from './next-guard-clock';
@@ -17,6 +19,10 @@ import { clockPastNextGuard } from './next-guard-clock';
  * nothing. A right answer checked with the second or the third open is told so
  * and is not counted. Until this test the level counted the item after all
  * three, the last of which is the answer itself.
+ *
+ * The button says so before it opens (Siggi, 2026-12-24: "A hint warns before
+ * it costs the count"): the first reads `Vísbending`, and the two that would do
+ * the problem's work say what opens and that the answer will not count.
  *
  * The level is the real component, played through its buttons.
  */
@@ -51,6 +57,8 @@ afterEach(cleanup);
 clockPastNextGuard();
 
 const TOTAL = 11;
+/** What the hint button reads before the first, second and third hint. */
+const HINT_BUTTONS = ['Vísbending', hintCostLabel('arithmetic'), hintCostLabel('answer')];
 const NOT_COUNTED = /telst ekki með/;
 
 function start() {
@@ -68,8 +76,11 @@ function start() {
       target: { value: String(value).replace('.', ',') },
     });
   const hints = (n: number) => {
-    for (let i = 0; i < n; i++) press('Vísbending');
+    for (let i = 0; i < n; i++) press(HINT_BUTTONS[i]);
   };
+  /** The yellow button's whole text, or null once every hint is open. */
+  const hintButton = () =>
+    container.querySelector('button.bg-yellow-100')?.textContent?.replace(/\s+/g, ' ') ?? null;
   /** Answer the problem on screen right, with `n` hints opened first. */
   const right = (n = 0) => {
     hints(n);
@@ -85,7 +96,20 @@ function start() {
     }
     return container.querySelector('[data-result]')!.textContent;
   };
-  return { container, ui, press, problem, type, hints, right, verdict, next, finish, onComplete };
+  return {
+    container,
+    ui,
+    press,
+    problem,
+    type,
+    hints,
+    hintButton,
+    right,
+    verdict,
+    next,
+    finish,
+    onComplete,
+  };
 }
 
 describe('Stig 3: what a hint costs', () => {
@@ -97,6 +121,44 @@ describe('Stig 3: what a hint costs', () => {
       .filter((t) => /^Vísbending \d:/.test(t));
     expect(shown).toHaveLength(3);
     expect(shown[2]).toContain(problem().hints[2]);
+  });
+
+  it('the button warns before a hint that costs the count, and only then', () => {
+    const { press, hintButton, container } = start();
+    const costs = () =>
+      container.querySelector('[data-hint-costs]')?.getAttribute('data-hint-costs') ?? null;
+
+    // The formula costs nothing, and its button says no more than its name.
+    expect(hintButton()).toBe('Vísbending');
+    expect(costs()).toBeNull();
+
+    // The next hint puts the numbers in: the button says so before it opens.
+    press('Vísbending');
+    expect(hintButton()).toBe('Sýna útreikninginn (svarið telst þá ekki með)');
+    expect(costs()).toBe('arithmetic');
+
+    // The last states the answer.
+    press(HINT_BUTTONS[1]);
+    expect(hintButton()).toBe('Sýna svarið (svarið telst þá ekki með)');
+    expect(costs()).toBe('answer');
+
+    press(HINT_BUTTONS[2]);
+    expect(hintButton()).toBeNull();
+  });
+
+  it('the warning and the verdict agree: what the button said would not count is not counted', () => {
+    for (const open of [2, 3] as const) {
+      const { hints, hintButton, press, type, problem, verdict } = start();
+      hints(open - 1);
+      // The button for the hint about to open carries the warning…
+      expect(hintButton()).toMatch(/\(svarið telst þá ekki með\)$/);
+      press(HINT_BUTTONS[open - 1]);
+      type(problem().answer);
+      press('Athuga');
+      // …and the verdict after it says the same of the answer.
+      expect(verdict()).toContain(HINT_NOT_COUNTED[open]);
+      cleanup();
+    }
   });
 
   it('no hint: a right answer counts and is told nothing about hints', () => {

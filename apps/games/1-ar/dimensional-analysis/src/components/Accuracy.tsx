@@ -83,8 +83,9 @@ function SetTable({ item }: { item: AccuracyItem & { kind: 'set' } }) {
  * the student says whether it shows accuracy, precision, both or neither.
  *
  * One practice loop on the shared parts (`docs/game-ux-standard.md`): choose,
- * `Athuga`, and a wrong first try is told which half to look at again, never
- * the verdict. A right second try counts; a second wrong try prints the answer.
+ * `Athuga`, and a wrong first try is told what the two words mean, never the
+ * verdict and never which half was misjudged (`FIRST_WRONG`). A right second
+ * try counts; a second wrong try prints the answer.
  */
 export function Accuracy({ onComplete, onBack }: Props) {
   const items = ACCURACY_ITEMS;
@@ -142,9 +143,7 @@ export function Accuracy({ onComplete, onBack }: Props) {
     ? explain(item)
     : run.showAnswer
       ? `Rétt svar: ${VERDICT_LABEL[right]}. ${explain(item)}`
-      : picked
-        ? hint(picked, right)
-        : '';
+      : FIRST_WRONG;
 
   return (
     <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
@@ -232,16 +231,11 @@ export function Accuracy({ onComplete, onBack }: Props) {
   );
 }
 
-const hasHittni = (v: AccuracyVerdict) => v === 'baedi' || v === 'hittni';
-const hasNakvaemni = (v: AccuracyVerdict) => v === 'baedi' || v === 'nakvaemni';
-
-/** Which half the student got wrong, without giving the verdict away. */
-export function hint(picked: AccuracyVerdict, right: AccuracyVerdict): string {
-  const h = hasHittni(picked) !== hasHittni(right);
-  const n = hasNakvaemni(picked) !== hasNakvaemni(right);
-  if (h && n)
-    return 'Skoðaðu bæði hvar mælingarnar lenda miðað við rétta gildið og hve þétt þær liggja.';
-  if (h)
-    return 'Nákvæmnin er rétt metin. Skoðaðu hittnina: hve nálægt réttu gildi lenda mælingarnar?';
-  return 'Hittnin er rétt metin. Skoðaðu nákvæmnina: hve nálægt liggja mælingarnar hver annarri?';
-}
+/**
+ * Under `Rangt` after a first wrong try: what the two words mean, in the words
+ * of the box above the item, and that both are to be looked at again. It does not say which half was misjudged (Siggi,
+ * 2026-12-24): with four options made of two yes-or-no halves, naming the half
+ * left one option, so the second try was the answer handed over.
+ */
+export const FIRST_WRONG =
+  'Hittni er hversu nálægt mælingarnar eru réttu gildi. Nákvæmni er hversu nálægt þær eru hver annarri. Skoðaðu hvort tveggja aftur.';

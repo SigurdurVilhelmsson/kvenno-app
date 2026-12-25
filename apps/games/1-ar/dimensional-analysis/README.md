@@ -223,7 +223,9 @@ measurements are to one another), now in `ordabok.md`. Book ch01/m68690 uses oth
 ruling was needed. Eight items, all the book's: archers W, X and Y, the three cough-syrup dispensers
 and two end-of-section sets (`src/data/accuracy.ts`, `src/components/Accuracy.tsx`). A set's verdict
 is derived from its mean against the true value and its spread against a stated limit, and the
-feedback prints both; a wrong answer says which half was misjudged (`hint`) without the verdict.
+feedback prints both. A first wrong answer is told what the two words mean and to look at both
+again (`FIRST_WRONG`); until 2026-12-24 it named the half that was misjudged, which left one option
+of four (Siggi's ruling that day).
 
 **Stig 2's chain is one chain.** Drag mode and the button list keep one record, a factor sent back
 to the pool leaves the graded path, and the next problem starts clean in one render

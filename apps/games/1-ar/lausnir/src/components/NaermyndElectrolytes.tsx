@@ -7,10 +7,17 @@
  * every particle has a fixed place, so a scene always draws the same picture.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
-import { focusTarget, formatDecimal, revealTop, useScreenTop } from '@shared/utils';
+import {
+  focusTarget,
+  formatDecimal,
+  isWide,
+  revealTop,
+  useIsWide,
+  useScreenTop,
+} from '@shared/utils';
 
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { PER_MMOL, beakerState, type NaermyndSolute } from '../utils/naermynd';
@@ -203,8 +210,17 @@ export const NAERMYND_TITLE = 'Nærmynd';
  */
 export function NaermyndElectrolytes({ onBack }: NaermyndElectrolytesProps) {
   const [predicted, setPredicted] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the window, so its picture,
+  // text and step row are on screen at once (Siggi, 2026-12-24). Declared after `useScreenTop`,
+  // which has just put the page at its top.
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
   return (
     <div className="mx-auto max-w-4xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
@@ -229,10 +245,27 @@ export function NaermyndElectrolytes({ onBack }: NaermyndElectrolytesProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndElectrolytesProps) {
+/** The step row's grey button. */
+const GREY_BUTTON =
+  'min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40';
+
+/**
+ * The scenes. On a phone and in a narrow window they stand in one column, as they always have.
+ * On a laptop (`useIsWide`) a scene is one grid that fits the window: the beaker, its key and
+ * its amounts on the left, the title, equation, text and step row on the right, with the row at
+ * the column's foot. The last scene's three beakers keep the full width, over its text and its
+ * step row. The grid has one height in every scene and each step puts its top back under the
+ * window's, so `Áfram` never moves and nothing needs scrolling (Siggi, 2026-12-24).
+ */
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndElectrolytesProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
+  const wide = useIsWide();
   const [stepIndex, setStepIndex] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
 
   useLayoutEffect(() => {
@@ -244,16 +277,131 @@ function NaermyndScenes({ onBack }: NaermyndElectrolytesProps) {
       firstStep.current = false;
       return;
     }
-    revealTop(stepTopRef.current, { anyWidth: true });
-    focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
+    else revealTop(stepTopRef.current, { anyWidth: true });
+    focusTarget(titleRef.current);
+  }, [stepIndex, sceneRef]);
 
   const step = STEPS[stepIndex];
   const several = step.beakers.length > 1;
   const glyphs = [...new Set(step.beakers.flatMap((id) => LEGEND[id]))];
 
+  const title = (
+    <h3 ref={titleRef} tabIndex={-1} className="mb-2 text-lg font-bold text-warm-800 sm:text-xl">
+      {stepIndex + 1}. {step.title}
+    </h3>
+  );
+  const equations = step.equations.length > 0 && (
+    <div className="mb-3 space-y-1 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
+      {step.equations.map((e) => {
+        const [left, right] = e.split(/ (→|⇌) /).filter((_, i) => i !== 1);
+        const arrow = e.includes('⇌') ? '⇌' : '→';
+        return (
+          <p key={e} className="font-mono text-sm text-teal-900 sm:text-base">
+            <span className="whitespace-nowrap">{left}</span> {arrow}{' '}
+            <span className="whitespace-nowrap">{right}</span>
+          </p>
+        );
+      })}
+    </div>
+  );
+  const beakers = step.beakers.map((id) => (
+    <figure key={id}>
+      <Beaker id={id} title={beakerState(id).solute.name} />
+      {several && (
+        <figcaption className="text-center text-sm font-semibold text-warm-700">
+          {beakerState(id).solute.name}
+        </figcaption>
+      )}
+    </figure>
+  ));
+  const legend = (
+    <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
+      {glyphs.map((g) => (
+        <li key={g} className="flex items-center gap-1">
+          <svg width="12" height="12" aria-hidden="true">
+            <circle cx="6" cy="6" r="5" fill={GLYPH[g].fill} stroke="#78716c" strokeWidth={0.5} />
+          </svg>
+          {g}
+        </li>
+      ))}
+    </ul>
+  );
+  const scaleNote = (
+    <p className="mt-1 text-xs text-warm-500">
+      Hver ögn stendur fyrir {mmol(1 / PER_MMOL)}. Vatnssameindirnar eru ekki teiknaðar.
+    </p>
+  );
+  const exaggeration = step.note && (
+    <p
+      className="mt-2 rounded-lg border border-dashed border-amber-500 bg-amber-50 p-2 text-sm text-amber-900"
+      data-testid="exaggeration-note"
+    >
+      {step.note}
+    </p>
+  );
+  const table = (
+    <table className="w-full text-sm">
+      <caption className="sr-only">Efnamagn í bikurunum</caption>
+      <thead>
+        <tr className="border-b border-warm-200 text-left text-warm-600">
+          <th scope="col" className="py-1 pr-2 font-normal">
+            Efni
+          </th>
+          <th scope="col" className="py-1 pr-2 text-right font-normal">
+            Heilar einingar
+          </th>
+          <th scope="col" className="py-1 text-right font-normal">
+            Jónir
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {step.beakers.map((id) => {
+          const s = beakerState(id);
+          const units = s.molecules + s.ionPairs;
+          return (
+            <tr key={id} className="border-b border-warm-100 last:border-0">
+              <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
+                {s.solute.name}
+              </th>
+              <td className="py-1 pr-2 text-right font-mono text-warm-900">
+                {mmol((units - s.trueIonPairs) / PER_MMOL)}
+              </td>
+              <td className="py-1 text-right font-mono text-warm-900">
+                {mmol((2 * s.trueIonPairs) / PER_MMOL)}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+  /* One orange way on, as on every teaching page (docs/game-ux-standard.md):
+     `Áfram` to the next scene, and from the last one back to the menu. */
+  const stepRow = (
+    <>
+      <button
+        type="button"
+        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+        disabled={stepIndex === 0}
+        className={GREY_BUTTON}
+      >
+        Fyrra skref
+      </button>
+      {stepIndex < STEPS.length - 1 ? (
+        <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
+          Áfram
+        </ActionButton>
+      ) : (
+        <ActionButton key="menu" onClick={onBack}>
+          Til baka í valmynd
+        </ActionButton>
+      )}
+    </>
+  );
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-4xl'}`}>
       <SectionBar
         title={NAERMYND_TITLE}
         onBack={onBack}
@@ -293,133 +441,77 @@ function NaermyndScenes({ onBack }: NaermyndElectrolytesProps) {
           </ol>
         </nav>
 
-        <div ref={stepTopRef} className="scroll-mt-4 [overflow-anchor:none]">
-          <h3 tabIndex={-1} className="mb-2 text-lg font-bold text-warm-800 sm:text-xl">
-            {stepIndex + 1}. {step.title}
-          </h3>
-          {step.equations.length > 0 && (
-            <div className="mb-3 space-y-1 rounded-xl border border-teal-200 bg-teal-50 p-3 text-center">
-              {step.equations.map((e) => {
-                const [left, right] = e.split(/ (→|⇌) /).filter((_, i) => i !== 1);
-                const arrow = e.includes('⇌') ? '⇌' : '→';
-                return (
-                  <p key={e} className="font-mono text-sm text-teal-900 sm:text-base">
-                    <span className="whitespace-nowrap">{left}</span> {arrow}{' '}
-                    <span className="whitespace-nowrap">{right}</span>
-                  </p>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        <div className={`mb-3 grid gap-3 ${several ? '' : 'md:grid-cols-2'}`}>
-          <div className="rounded-xl border border-warm-200 p-2">
-            <div className={several ? 'grid gap-2 sm:grid-cols-3' : 'mx-auto max-w-sm'}>
-              {step.beakers.map((id) => (
-                <figure key={id}>
-                  <Beaker id={id} title={beakerState(id).solute.name} />
-                  {several && (
-                    <figcaption className="text-center text-sm font-semibold text-warm-700">
-                      {beakerState(id).solute.name}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
-            <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
-              {glyphs.map((g) => (
-                <li key={g} className="flex items-center gap-1">
-                  <svg width="12" height="12" aria-hidden="true">
-                    <circle
-                      cx="6"
-                      cy="6"
-                      r="5"
-                      fill={GLYPH[g].fill}
-                      stroke="#78716c"
-                      strokeWidth={0.5}
-                    />
-                  </svg>
-                  {g}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-1 text-xs text-warm-500">
-              Hver ögn stendur fyrir {mmol(1 / PER_MMOL)}. Vatnssameindirnar eru ekki teiknaðar.
-            </p>
-            {step.note && (
-              <p
-                className="mt-2 rounded-lg border border-dashed border-amber-500 bg-amber-50 p-2 text-sm text-amber-900"
-                data-testid="exaggeration-note"
-              >
-                {step.note}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-3 leading-relaxed text-warm-800">
-            {step.body}
-            <PhoneDisclosure summary="Efnamagn í bikurunum">
-              <table className="w-full text-sm">
-                <caption className="sr-only">Efnamagn í bikurunum</caption>
-                <thead>
-                  <tr className="border-b border-warm-200 text-left text-warm-600">
-                    <th scope="col" className="py-1 pr-2 font-normal">
-                      Efni
-                    </th>
-                    <th scope="col" className="py-1 pr-2 text-right font-normal">
-                      Heilar einingar
-                    </th>
-                    <th scope="col" className="py-1 text-right font-normal">
-                      Jónir
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {step.beakers.map((id) => {
-                    const s = beakerState(id);
-                    const units = s.molecules + s.ionPairs;
-                    return (
-                      <tr key={id} className="border-b border-warm-100 last:border-0">
-                        <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
-                          {s.solute.name}
-                        </th>
-                        <td className="py-1 pr-2 text-right font-mono text-warm-900">
-                          {mmol((units - s.trueIonPairs) / PER_MMOL)}
-                        </td>
-                        <td className="py-1 text-right font-mono text-warm-900">
-                          {mmol((2 * s.trueIonPairs) / PER_MMOL)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </PhoneDisclosure>
-          </div>
-        </div>
-
-        {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
-            `Áfram` to the next scene, and from the last one back to the menu. */}
-        <div className="flex gap-3 phone:gap-2">
-          <button
-            type="button"
-            onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            disabled={stepIndex === 0}
-            className="min-w-0 flex-1 rounded-xl bg-warm-200 px-3 py-3 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40"
+        {wide && several ? (
+          // A scene on a laptop is two columns, as tall as the window allows and never shorter,
+          // so the step row at the right column's foot stands in one place in every scene.
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-2 grid-rows-[auto_1fr] gap-x-6 [overflow-anchor:none]"
           >
-            Fyrra skref
-          </button>
-          {stepIndex < STEPS.length - 1 ? (
-            <ActionButton key="on" onClick={() => setStepIndex((i) => i + 1)}>
-              Áfram
-            </ActionButton>
-          ) : (
-            <ActionButton key="menu" onClick={onBack}>
-              Til baka í valmynd
-            </ActionButton>
-          )}
-        </div>
+            <div className="col-span-2 mb-3 min-w-0">
+              {title}
+              <div className="rounded-xl border border-warm-200 p-2">
+                <div className="grid grid-cols-3 gap-2 [&_svg]:max-h-[max(9rem,calc(100dvh-25.5rem))]">
+                  {beakers}
+                </div>
+                {legend}
+                {scaleNote}
+                {exaggeration}
+              </div>
+            </div>
+            <div className="min-w-0 space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+            <div className="flex min-w-0 flex-col">
+              {table}
+              <div className="mt-auto flex gap-3 pt-3">{stepRow}</div>
+            </div>
+          </div>
+        ) : wide ? (
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-2 gap-x-6 [overflow-anchor:none]"
+          >
+            <div className="min-w-0 self-start rounded-xl border border-warm-200 p-2">
+              <div className="[&_svg]:max-h-[max(11rem,calc(100dvh-21rem))]">{beakers}</div>
+              {legend}
+              <div className="mt-2">{table}</div>
+              {scaleNote}
+              {exaggeration}
+            </div>
+            <div className="flex min-w-0 flex-col">
+              {title}
+              {equations}
+              <div className="space-y-3 leading-relaxed text-warm-800">{step.body}</div>
+              <div className="mt-auto flex gap-3 pt-3">{stepRow}</div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div ref={stepTopRef} className="scroll-mt-4 [overflow-anchor:none]">
+              {title}
+              {equations}
+            </div>
+
+            <div className={`mb-3 grid gap-3 ${several ? '' : 'md:grid-cols-2'}`}>
+              <div className="rounded-xl border border-warm-200 p-2">
+                <div className={several ? 'grid gap-2 sm:grid-cols-3' : 'mx-auto max-w-sm'}>
+                  {beakers}
+                </div>
+                {legend}
+                {scaleNote}
+                {exaggeration}
+              </div>
+
+              <div className="space-y-3 leading-relaxed text-warm-800">
+                {step.body}
+                <PhoneDisclosure summary="Efnamagn í bikurunum">{table}</PhoneDisclosure>
+              </div>
+            </div>
+
+            <div className="flex gap-3 phone:gap-2">{stepRow}</div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -45,7 +45,20 @@ import { decidingRules } from '../engine/precipitation';
  * first try gets `Reyna aftur` and `Næsta` and is told which of the two
  * answers to look at again, a right second try counts, and a second wrong try
  * prints the answer. The run ends in the shared result screen.
+ *
+ * **The first question has two options, so it has one try** (Siggi,
+ * 2026-12-24, by his rule for every game): a second try at it can only pick
+ * the other option. So a compound whose first try had that answer wrong is not
+ * counted. `Reyna aftur` still stands, as it does at a two-option step in
+ * Beita: the student sets the answer right, and a right second try is told
+ * that it is not counted. A first try that had the first answer right and the
+ * rule wrong is unchanged: the rule has seven options, and its second try
+ * counts.
  */
+
+/** Over the reason of a right second try whose first try had the two-option answer wrong. */
+export const SECOND_TRY_NOT_COUNTED =
+  'Fyrri spurningin hefur aðeins tvo kosti, svo önnur tilraun við hana telst ekki með.';
 
 interface Props {
   /** Called once per run, as the result opens. */
@@ -93,6 +106,10 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [ruleId, setRuleId] = useState<string | null>(null);
   const [retries, setRetries] = useState(0);
+  // The first try had the two-option answer wrong: the compound is not counted.
+  const [missedFirst, setMissedFirst] = useState(false);
+  const [uncounted, setUncounted] = useState(0);
+  const counted = correctCount - uncounted;
 
   const item = items[index];
   const rules = useMemo(() => decidingRules(item.salt), [item]);
@@ -142,8 +159,8 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (done) report.current(counted, total);
+  }, [done, counted, total]);
 
   // `Athuga` takes no press within 400 ms of `Reyna aftur` or `Næsta`, whose
   // place it takes: the second tap of a double tap would spend the second try,
@@ -154,7 +171,10 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
   const check = () => {
     if (answer === null || ruleId === null) return;
-    run.check(verdictRight && ruleRight);
+    const right = verdictRight && ruleRight;
+    if (run.attempts === 0 && !verdictRight) setMissedFirst(true);
+    if (right && missedFirst) setUncounted((n) => n + 1);
+    run.check(right);
   };
 
   const retry = () => {
@@ -172,6 +192,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
   const next = () => {
     clear();
+    setMissedFirst(false);
     run.next();
   };
 
@@ -179,12 +200,14 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     return (
       <ResultScreen
         title={TITLE}
-        correct={correctCount}
+        correct={counted}
         total={total}
         onMenu={onBack}
         onAgain={() => {
           setItems(draw());
           clear();
+          setMissedFirst(false);
+          setUncounted(0);
           run.restart();
         }}
       />
@@ -198,13 +221,15 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     `${item.salt.formula} er ${item.verdict.soluble ? 'auðleyst' : 'torleyst'}.` +
     rules.map((r) => ` ${r.text} ${r.exceptionText}`).join('');
   const explanation =
-    run.isRight || run.showAnswer
-      ? answerText
-      : verdictRight
-        ? 'Fyrra svarið er rétt, en það er önnur regla sem ræður því.'
-        : ruleRight && picked
-          ? `Reglan er rétt valin, en fyrra svarið ekki. Lestu hana aftur með undantekningunum: ${picked.text} ${picked.exceptionText}`
-          : 'Hvorugt svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.';
+    run.isRight && missedFirst
+      ? `${SECOND_TRY_NOT_COUNTED}\n${answerText}`
+      : run.isRight || run.showAnswer
+        ? answerText
+        : verdictRight
+          ? 'Fyrra svarið er rétt, en það er önnur regla sem ræður því.'
+          : ruleRight && picked
+            ? `Reglan er rétt valin, en fyrra svarið ekki. Lestu hana aftur með undantekningunum: ${picked.text} ${picked.exceptionText}`
+            : 'Hvorugt svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.';
 
   const verdict = answered ? (
     <div

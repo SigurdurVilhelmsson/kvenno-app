@@ -5122,14 +5122,37 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // The first hint is the formula. The next two would do the problem's
+      // work, so their buttons say what opens and that the answer will not
+      // count (`HintButton costs`, Siggi 2026-12-24).
       name: 'Stig 3 — dæmi og vísbendingar',
       steps: [
         { css: '[data-level-card="3"]' },
         { clickRole: ['button', 'Vísbending'] },
-        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Sýna útreikninginn (svarið telst þá ekki með)'] },
+        { clickRole: ['button', 'Sýna svarið (svarið telst þá ekki með)'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      // The button that warns is two lines tall: the loop is measured with it
+      // beside Athuga.
+      name: 'Stig 3 — dæmi, hnappurinn sem varar við',
+      steps: [
+        { css: '[data-level-card="3"]' },
         { clickRole: ['button', 'Vísbending'] },
         { wait: 300 },
       ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#lausnir-l3-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Næsta' },
+        together: [[{ css: '[data-item-start]' }, { css: '#lausnir-l3-answer' }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
     },
     {
       // The problems are generated; no answer reaches 999, the most the field takes.

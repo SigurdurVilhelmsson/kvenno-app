@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   FeedbackPanel,
+  type HintCost,
   HintButton,
   PracticeActions,
   PracticeFrame,
@@ -24,7 +25,13 @@ import { FormulaCard } from './FormulaCard';
 import { StepBySolution } from './StepBySolution';
 import { generateUnitProblem, type UnitProblemType } from '../utils/concentration-units';
 import { generateProblem } from '../utils/problem-generator';
-import { validateInput, checkAnswer, formatAnswer, diagnoseAnswer } from '../utils/validation';
+import {
+  validateInput,
+  checkAnswer,
+  formatAnswer,
+  diagnoseAnswer,
+  statesMl,
+} from '../utils/validation';
 
 const TITLE = 'Stig 3: Útreikningar';
 
@@ -39,6 +46,13 @@ export const HINT_NOT_COUNTED: Record<2 | 3, string> = {
   2: 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.',
   3: 'Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.',
 };
+
+/**
+ * What the button for the next hint says, by how many are open (Siggi,
+ * 2026-12-24: a hint that keeps the answer from counting says so on its
+ * button before it opens). The first hint is the formula and costs nothing.
+ */
+const NEXT_HINT_COSTS: (HintCost | undefined)[] = [undefined, 'arithmetic', 'answer'];
 
 interface Level3Props {
   onComplete: (correct: number, total: number) => void;
@@ -189,7 +203,12 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // The panel prints the verdict itself, `Rétt!` or `Rangt`. A first wrong try
   // is told which slip its number came from, never the answer.
   const slip = answered
-    ? diagnoseAnswer(parseStudentNumber(input), problem.answer, problem.wrongRoutes)
+    ? diagnoseAnswer(
+        parseStudentNumber(input),
+        problem.answer,
+        problem.wrongRoutes,
+        statesMl(problem.question)
+      )
     : '';
   const answerLine = `Rétt svar: ${formatAnswer(problem.answer)}${unit}`;
   const rightLine =
@@ -304,7 +323,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             canCheck={input.trim() !== ''}
             secondary={
               hintLevel < 3 ? (
-                <HintButton onClick={() => setHintLevel((h) => Math.min(3, h + 1))} />
+                <HintButton
+                  onClick={() => setHintLevel((h) => Math.min(3, h + 1))}
+                  costs={NEXT_HINT_COSTS[hintLevel]}
+                />
               ) : undefined
             }
           />

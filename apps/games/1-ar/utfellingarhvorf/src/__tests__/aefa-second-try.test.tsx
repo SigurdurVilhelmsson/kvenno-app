@@ -2,7 +2,7 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { AefaScreen } from '../components/AefaScreen';
+import { AefaScreen, SECOND_TRY_NOT_COUNTED } from '../components/AefaScreen';
 import { SOLUBILITY_RULES } from '../data/ions';
 import { DRILL_ITEMS } from '../data/problems';
 
@@ -16,6 +16,12 @@ clockPastNextGuard();
  * try is told which of the two answers to look at again and is not given the
  * answer, `Reyna aftur` clears only what was wrong, a right second try counts,
  * a second wrong try prints the answer, and the run ends in `N af M rétt`.
+ *
+ * The first question has two options, so it has one try (Siggi, 2026-12-24:
+ * "When only the first answer, with two options, was wrong, a second try can
+ * only flip it. That item is no longer counted, by your rule of two options,
+ * one try."). `Reyna aftur` still stands, and a right second try after a first
+ * try with that answer wrong is told it is not counted.
  *
  * Queries are scoped to the rendered container: vitest runs with `retry: 2`
  * and no RTL auto-cleanup, so a failed attempt leaves its DOM behind.
@@ -162,6 +168,64 @@ describe('the second try', () => {
     expect(onComplete).toHaveBeenCalledWith(10, 10);
     unmount();
   }, 30_000);
+
+  it('does not count when only the two-option answer was wrong, and says so', () => {
+    const { container, ui, onComplete, unmount } = mount();
+    const item = itemOn(container);
+    answer(container, !item.verdict.soluble, item.verdict.rule.id);
+    // The first verdict is as before: no answer, and nothing about the count.
+    expect(panel(container)).toContain('Reglan er rétt valin, en fyrra svarið ekki.');
+    expect(panel(container)).not.toContain(SECOND_TRY_NOT_COUNTED);
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    // The second try can only pick the other option.
+    fireEvent.click(ui.getByRole('radio', { name: word(item.verdict.soluble) }));
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+
+    expect(panel(container)).toContain('Rétt!');
+    expect(panel(container)).toContain(SECOND_TRY_NOT_COUNTED);
+    expect(panel(container)).toContain(`${item.salt.formula} er torleyst.`);
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+
+    // The note is about that compound only: the next one counts, and says nothing.
+    const second = itemOn(container);
+    answer(container, second.verdict.soluble, second.verdict.rule.id);
+    expect(panel(container)).toContain('Rétt!');
+    expect(panel(container)).not.toContain(SECOND_TRY_NOT_COUNTED);
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+
+    for (let n = 2; n < 10; n++) right(container);
+    expect(container.textContent).toContain('9 af 10 rétt');
+    expect(onComplete).toHaveBeenCalledWith(9, 10);
+
+    // A new run starts its count again.
+    fireEvent.click(ui.getByRole('button', { name: 'Æfa aftur' }));
+    for (let n = 0; n < 10; n++) right(container);
+    expect(container.textContent).toContain('10 af 10 rétt');
+    unmount();
+  }, 30_000);
+
+  it('does not count either when the rule was wrong too on the first try', () => {
+    const { container, ui, onComplete, unmount } = mount();
+    const item = itemOn(container);
+    answer(container, !item.verdict.soluble, wrongRule(container));
+    expect(panel(container)).toContain('Hvorugt svarið er rétt.');
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    answer(container, item.verdict.soluble, item.verdict.rule.id);
+
+    expect(panel(container)).toContain('Rétt!');
+    expect(panel(container)).toContain(SECOND_TRY_NOT_COUNTED);
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+
+    for (let n = 1; n < 10; n++) right(container);
+    expect(container.textContent).toContain('9 af 10 rétt');
+    expect(onComplete).toHaveBeenCalledWith(9, 10);
+    unmount();
+  }, 30_000);
+
+  it("the line names no penalty and ends as the other games' lines do", () => {
+    expect(SECOND_TRY_NOT_COUNTED).toMatch(/telst ekki með\.$/);
+    expect(SECOND_TRY_NOT_COUNTED).not.toMatch(/stig|kostar|refs/i);
+  });
 
   it('prints the answer when it is wrong too, and the compound is not counted', () => {
     const { container, ui, onComplete, unmount } = mount();

@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 
 import { generateProblem } from '../utils/problem-generator';
-import { validateInput, checkAnswer, getContextualFeedback } from '../utils/validation';
+import {
+  validateInput,
+  checkAnswer,
+  getContextualFeedback,
+  statesMl,
+  ML_SLIP,
+  FAR_OFF,
+} from '../utils/validation';
 
 // ---------------------------------------------------------------------------
 // utils/validation.ts
@@ -109,9 +116,27 @@ describe('getContextualFeedback', () => {
     expect(feedback).toContain('Mjög langt frá');
   });
 
-  it('returns unit-conversion hint for 20-50% error', () => {
-    const feedback = getContextualFeedback(70, 100);
-    expect(feedback).toContain('mL í L');
+  it('asks about mL and L for a 20-50% error where the problem states mL', () => {
+    expect(getContextualFeedback(70, 100, true)).toBe(ML_SLIP);
+    expect(ML_SLIP).toContain('mL í L');
+  });
+
+  it('says nothing of mL for a 20-50% error where the problem has none', () => {
+    // Siggi, 2026-12-24: the slip shows only on problems that have mL in them.
+    for (const feedback of [
+      getContextualFeedback(70, 100),
+      getContextualFeedback(70, 100, false),
+    ]) {
+      expect(feedback).toBe(FAR_OFF);
+      expect(feedback).not.toMatch(/mL/);
+    }
+  });
+
+  it('reads mL off the question, as a unit and not as part of a word', () => {
+    expect(statesMl('Þú ert með 250 mL af 0,5 M NaCl lausn.')).toBe(true);
+    expect(statesMl('í 500 mL af lausn. Hver er mólstyrkurinn?')).toBe(true);
+    expect(statesMl('Þú leysir 0,5 mól af NaCl í 2 L af lausn.')).toBe(false);
+    expect(statesMl('Þú leysir 12 g af NaCl í 88 g af vatni.')).toBe(false);
   });
 
   it('returns "close" message for 5-20% error', () => {
