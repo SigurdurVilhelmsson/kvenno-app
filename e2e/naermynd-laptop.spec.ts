@@ -43,6 +43,9 @@ const STEPPED: SteppedView[] = [
   { game: '3-ar/gas-law-challenge', scenes: 4 },
   { game: '3-ar/syrufastinn', scenes: 4 },
   { game: '3-ar/leysnijafnvaegi', scenes: 4 },
+  { game: '2-ar/kinetics', scenes: 5 },
+  { game: '2-ar/redox-reactions', scenes: 5 },
+  { game: '2-ar/intermolecular-forces', scenes: 5, open: '[data-level-card="naermynd"]' },
 ];
 
 /** Jafnvægisfastinn's Nærmynd is one view with a slider, not a row of scenes. */

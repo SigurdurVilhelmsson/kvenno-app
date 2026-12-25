@@ -225,6 +225,21 @@ The amber card above the levels opens a particle view of half-life, built on the
   is the shared `PredictionStep`, asked on every opening, never stored and never counted.
   `PREDICTION` in `data/naermynd-steps.tsx`; its numbers are `firstOrderAt`'s.
 
+- **On a laptop each scene fills the screen and stays put (2026-12-24).** Siggi found pH Títrun's
+  Nærmynd needing a scroll on his laptop, with the page jumping on `Áfram`. This view showed its
+  flasks whole at 1366 by 657, but `Áfram` stood up to 88 px higher or lower from one step to the
+  next, with the length of the step's text.
+  It follows the pattern the Year 3 views took that day: the two columns are one grid marked
+  `data-scene`, at least as tall as the screen (`min-h-[min(calc(100dvh-1.5rem),40rem)]`), with
+  the step row at its foot (`mt-auto`). The scene is brought to the top of the screen as the
+  prediction is left and again on each step (`revealTop` with `always`, in `NaermyndScreen.tsx`),
+  so the bar, the heading and the step chips scroll off above it and focus goes to the step's
+  heading. The card is `max-w-6xl` on a laptop. A phone is unchanged.
+  `__tests__/naermynd-laptop.test.tsx` holds the structure and `e2e/naermynd-laptop.spec.ts`
+  measures the fit in a browser at 1366 by 657 and 1280 by 593, as for the Year 3 views.
+  Measured in Chromium from 1024 by 600 to 1920 by 969, in the default font and in CI's: every
+  scene whole on screen, the page still and `Áfram` at one place on all five steps.
+
 ## Heildað hraðalögmál og Arrhenius (2026-11-15)
 
 The second amber card opens the integrated rate laws, half-lives and the two-point Arrhenius

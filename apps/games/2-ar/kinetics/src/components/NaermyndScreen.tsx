@@ -7,12 +7,13 @@
  * the same picture, and the particles that have reacted are left as faint outlines.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
+  isWide,
   revealTop,
   useArmedAfter,
   useIsWide,
@@ -114,7 +115,16 @@ interface NaermyndScreenProps {
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   const [predicted, setPredicted] = useState(false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
-  if (predicted) return <NaermyndScenes onBack={onBack} />;
+  // On a laptop the scenes open with the scene itself at the top of the screen, where every
+  // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
+  // puts the page at its top first; both run before the scenes are painted.
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (predicted && isWide()) {
+      revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
+    }
+  }, [predicted]);
+  if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
       <div className="mx-auto max-w-4xl">
@@ -152,7 +162,10 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   );
 }
 
-function NaermyndScenes({ onBack }: NaermyndScreenProps) {
+function NaermyndScenes({
+  onBack,
+  sceneRef,
+}: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [freeT, setFreeT] = useState(9);
   const stepTopRef = useRef<HTMLDivElement>(null);
@@ -167,9 +180,12 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
       firstStep.current = false;
       return;
     }
-    revealTop(stepTopRef.current, { anyWidth: true });
+    // On a laptop the scene goes back to the top of the screen, where it opened, so a page
+    // the student has not scrolled does not move.
+    if (isWide()) revealTop(sceneRef.current, { anyWidth: true, always: true });
+    else revealTop(stepTopRef.current, { anyWidth: true });
     focusTarget(stepTopRef.current?.querySelector('h3') ?? null);
-  }, [stepIndex]);
+  }, [stepIndex, sceneRef]);
 
   const step = STEPS[stepIndex];
   const t = step.t ?? freeT;
@@ -267,16 +283,21 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
     </div>
   );
 
+  // On a laptop the page is as wide as every game's Nærmynd is there, wider than the rest of
+  // this game, so the flasks and the text each get the room of half a screen.
+  const pageWidth = wide ? 'max-w-6xl' : 'max-w-4xl';
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
-      <div className="mx-auto max-w-4xl">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3 [overflow-anchor:none]">
+      <div className={`mx-auto ${pageWidth}`}>
         <SectionBar
           title={NAERMYND_TITLE}
           onBack={onBack}
           position={{ current: stepIndex + 1, total: STEPS.length }}
         />
       </div>
-      <div className="mx-auto max-w-4xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
+      <div
+        className={`mx-auto ${pageWidth} rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3`}
+      >
         <h2 className="mb-3 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-lg">
           Helmingunartími
         </h2>
@@ -305,20 +326,26 @@ function NaermyndScenes({ onBack }: NaermyndScreenProps) {
           </ol>
         </nav>
 
-        {/* On a laptop the flasks sit beside the step's text and its way on, so the drawing,
-            the reading and Áfram are on one screen at 1366 by 768. A phone keeps the order it
-            had: heading, slider, flasks, text, step row. */}
+        {/* A laptop: the whole scene on one screen, the flasks on the left and the step's
+            title, text and way on on the right. The scene is as tall as the screen (to a
+            limit), so the step buttons keep their place from scene to scene, and the screen
+            opens with the scene at its top (`NaermyndScreen` above). A phone keeps the order
+            it had: heading, slider, flasks, text, step row. */}
         {wide ? (
-          <div className="grid grid-cols-2 items-start gap-6">
+          <div
+            ref={sceneRef}
+            data-scene
+            className="grid min-h-[min(calc(100dvh-1.5rem),40rem)] scroll-mt-3 grid-cols-2 gap-6"
+          >
             <div>
               {flaskRow}
               {scaleNote}
             </div>
-            <div>
+            <div className="flex flex-col">
               {heading}
               {slider}
               {body}
-              {stepRow}
+              <div className="mt-auto">{stepRow}</div>
             </div>
           </div>
         ) : (

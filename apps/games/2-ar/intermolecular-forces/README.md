@@ -267,6 +267,24 @@ built on the template in `docs/particle-view-template.md`. Nothing in it is grad
   is the shared `PredictionStep`, asked on every opening, never stored and never counted, and
   the card carries no result before or after. `PREDICTION` in `data/naermynd-steps.tsx`.
 
+- **On a laptop each scene fills the screen and stays put (2026-12-24).** Siggi found pH Títrun's
+  Nærmynd needing a scroll on his laptop, with the page jumping on `Áfram`. Here step 3's four
+  alcohols stood two by two with the lower pair under the fold at 1366 by 657, and `Áfram` stood
+  up to 116 px higher or lower from one step to the next.
+  It follows the pattern the Year 3 views took that day: the two columns are one grid marked
+  `data-scene`, at least as tall as the screen (`min-h-[min(calc(100dvh-1.5rem),40rem)]`), with
+  the step row at its foot (`mt-auto`). The scene is brought to the top of the screen as the
+  prediction is left and again on each step (`revealTop` with `always`, in `NaermyndScreen.tsx`),
+  so the bar, the heading and the step chips scroll off above it and focus goes to the step's
+  heading. The card is `max-w-6xl` on a laptop. A phone is unchanged.
+  `__tests__/naermynd-laptop.test.tsx` holds the structure and `e2e/naermynd-laptop.spec.ts`
+  measures the fit in a browser at 1366 by 657 and 1280 by 593, as for the Year 3 views.
+  The four alcohols stand in one row from 1280 px wide (`xl`), where the view takes three fifths
+  of the card, so the series reads left to right; on a narrower laptop they stay two by two and
+  each flask is held to half the screen's height. Measured in Chromium from 1024 by 600 to 1920
+  by 969, in the default font and in CI's: every scene whole, the page still and `Áfram` at one
+  place on all five steps.
+
 ## Kanna (2026-12-23)
 
 The first card, built for the course's week on millisameindakraftar: five predictions that lead
