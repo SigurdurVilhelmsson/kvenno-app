@@ -141,6 +141,8 @@ export function NameToFormula({ onComplete, onBack }: Props) {
   );
 
   // Before an ion is picked the two rows are told apart by their kind.
+  // At its limit a button is `aria-disabled`, not `disabled`: a button that
+  // switches itself off under the finger drops keyboard focus to the page.
   const stepper = (
     ion: Ion | null,
     kind: 'katjónir' | 'anjónir',
@@ -151,9 +153,10 @@ export function NameToFormula({ onComplete, onBack }: Props) {
       <button
         type="button"
         aria-label={`Færri ${ion ? ionLabel(ion) : kind}`}
-        disabled={answered || !ion || count <= 1}
-        onClick={() => set(count - 1)}
-        className="h-11 w-11 rounded-lg bg-warm-100 text-xl font-bold text-warm-700 disabled:opacity-40"
+        disabled={answered || !ion}
+        aria-disabled={count <= 1}
+        onClick={() => set(Math.max(1, count - 1))}
+        className="h-11 w-11 rounded-lg bg-warm-100 text-xl font-bold text-warm-700 disabled:opacity-40 aria-disabled:opacity-40"
       >
         −
       </button>
@@ -163,9 +166,10 @@ export function NameToFormula({ onComplete, onBack }: Props) {
       <button
         type="button"
         aria-label={`Fleiri ${ion ? ionLabel(ion) : kind}`}
-        disabled={answered || !ion || count >= MAX_COUNT}
-        onClick={() => set(count + 1)}
-        className="h-11 w-11 rounded-lg bg-warm-100 text-xl font-bold text-warm-700 disabled:opacity-40"
+        disabled={answered || !ion}
+        aria-disabled={count >= MAX_COUNT}
+        onClick={() => set(Math.min(MAX_COUNT, count + 1))}
+        className="h-11 w-11 rounded-lg bg-warm-100 text-xl font-bold text-warm-700 disabled:opacity-40 aria-disabled:opacity-40"
       >
         +
       </button>
@@ -250,8 +254,9 @@ export function NameToFormula({ onComplete, onBack }: Props) {
                     <button
                       type="button"
                       onClick={clear}
-                      disabled={answered || (!cation && !anion)}
-                      className="rounded-lg bg-warm-200 px-3 py-1 text-xs font-bold text-warm-700 transition-colors hover:bg-warm-300 disabled:opacity-50 pointer-coarse:min-h-11"
+                      disabled={answered}
+                      aria-disabled={!cation && !anion}
+                      className="rounded-lg bg-warm-200 px-3 py-1 text-xs font-bold text-warm-700 transition-colors hover:bg-warm-300 disabled:opacity-50 aria-disabled:opacity-50 pointer-coarse:min-h-11"
                     >
                       Hreinsa
                     </button>

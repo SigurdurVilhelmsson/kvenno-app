@@ -350,8 +350,10 @@ function predictionFor(challenge: Challenge): Prediction {
 
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+/* At its limit a button is `aria-disabled`, not `disabled`: a button that switches
+   itself off under the finger drops keyboard focus to the page. */
 const STEP =
-  'rounded-lg bg-warm-200 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40';
+  'rounded-lg bg-warm-200 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
 
 /**
  * Stig 1 — six beakers to bring to a target concentration, with no
@@ -657,7 +659,8 @@ function Bench({
                     <button
                       type="button"
                       onClick={() => changeMolecules(-10)}
-                      disabled={solved || molecules <= constraints.minMolecules}
+                      disabled={solved}
+                      aria-disabled={molecules <= constraints.minMolecules}
                       className={`h-11 w-12 ${STEP}`}
                     >
                       -10
@@ -665,7 +668,8 @@ function Bench({
                     <button
                       type="button"
                       onClick={() => changeMolecules(-1)}
-                      disabled={solved || molecules <= constraints.minMolecules}
+                      disabled={solved}
+                      aria-disabled={molecules <= constraints.minMolecules}
                       className={`h-11 w-11 ${STEP}`}
                     >
                       -1
@@ -676,7 +680,8 @@ function Bench({
                     <button
                       type="button"
                       onClick={() => changeMolecules(1)}
-                      disabled={solved || molecules >= constraints.maxMolecules}
+                      disabled={solved}
+                      aria-disabled={molecules >= constraints.maxMolecules}
                       className={`h-11 w-11 ${STEP}`}
                     >
                       +1
@@ -684,7 +689,8 @@ function Bench({
                     <button
                       type="button"
                       onClick={() => changeMolecules(10)}
-                      disabled={solved || molecules >= constraints.maxMolecules}
+                      disabled={solved}
+                      aria-disabled={molecules >= constraints.maxMolecules}
                       className={`h-11 w-12 ${STEP}`}
                     >
                       +10

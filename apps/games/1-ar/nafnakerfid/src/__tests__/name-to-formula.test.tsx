@@ -196,4 +196,38 @@ describe('the screen', () => {
     expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
   });
+
+  // A button that disables itself under the finger drops keyboard focus to the
+  // page (seen in Chromium), so at its limit it only says it is off.
+  it('a count at its limit keeps its button and the focus', () => {
+    render(<NameToFormula onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { cation, anion } = byName(name());
+    pickIons(cation, anion);
+    for (const [label, limit] of [
+      [`Fleiri ${ionLabel(cation)}`, '4'],
+      [`Færri ${ionLabel(cation)}`, '1'],
+    ]) {
+      const step = screen.getByRole<HTMLButtonElement>('button', { name: label });
+      const count = () => step.parentElement!.querySelector('[aria-live]')!.textContent;
+      step.focus();
+      expect(step.getAttribute('aria-disabled')).toBe('false');
+      for (let i = 0; i < 6; i++) fireEvent.click(step);
+      expect(count()).toBe(limit);
+      expect(step.getAttribute('aria-disabled')).toBe('true');
+      expect(step.disabled).toBe(false);
+      expect(document.activeElement).toBe(step);
+    }
+  });
+
+  it('Hreinsa keeps the focus once there is nothing left to empty', () => {
+    render(<NameToFormula onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { cation, anion } = byName(name());
+    pickIons(cation, anion);
+    const empty = screen.getByRole<HTMLButtonElement>('button', { name: 'Hreinsa' });
+    empty.focus();
+    fireEvent.click(empty);
+    expect(empty.getAttribute('aria-disabled')).toBe('true');
+    expect(empty.disabled).toBe(false);
+    expect(document.activeElement).toBe(empty);
+  });
 });

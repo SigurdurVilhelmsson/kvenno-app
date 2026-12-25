@@ -197,6 +197,37 @@ describe('Stig 1 reports completion, not a count', () => {
     expect(ui.queryByRole('button', { name: /^(Næsta|Sjá niðurstöður|Reyna aftur)$/ })).toBeNull();
     expect(button(ui, 'Athuga')).toBeTruthy();
   });
+
+  // A button that disables itself under the finger drops keyboard focus to the
+  // page (seen in Chromium), so at its limit it only says it is off.
+  it('the particle buttons keep the focus at their limits', () => {
+    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const ui = within(container);
+    fireEvent.click(button(ui, 'Byrja'));
+    const predict = () => {
+      fireEvent.click(radio(ui, 'Óbreytt'));
+      fireEvent.click(button(ui, 'Sjá hvað gerist'));
+      fireEvent.click(button(ui, 'Áfram'));
+    };
+    // The second beaker is the first whose particles can be changed.
+    predict();
+    STIG1_MOVES[0](ui);
+    fireEvent.click(button(ui, 'Athuga'));
+    next(ui);
+    predict();
+
+    for (const name of ['-1', '-10', '+1', '+10']) {
+      const step = button(ui, name) as HTMLButtonElement;
+      step.focus();
+      expect(step.getAttribute('aria-disabled'), name).toBe(name === '-10' ? 'true' : 'false');
+      for (let i = 0; i < 120; i++) fireEvent.click(step);
+      expect(step.getAttribute('aria-disabled'), name).toBe('true');
+      expect(step.disabled, name).toBe(false);
+      expect(document.activeElement, name).toBe(step);
+      // Back from the top, so `+10` has somewhere to go.
+      if (name === '+1') for (let i = 0; i < 3; i++) fireEvent.click(button(ui, '-10'));
+    }
+  });
 });
 
 describe('Stig 2 shows no running score and reports a count', () => {
