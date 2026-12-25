@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { reactionQuotient } from '@shared/engine/equilibrium';
 
-import { KannaScreen } from '../components/KannaScreen';
+import { KannaMixtures } from '../components/KannaMixtures';
 import { SkiljaScreen } from '../components/SkiljaScreen';
 import { reactionBy } from '../data/reactions';
 
@@ -37,7 +37,7 @@ describe("Kanna's counter", () => {
     // The first mixture opens selected, with its result showing. The counter
     // used to read 0/4 beside it, and a student who tried the other three was
     // held at 3/4 until they tapped the one already chosen.
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<KannaMixtures onDone={() => {}} />);
     expect(screen.getByRole('status').textContent).toBe('Prófaðu allar fjórar blöndurnar (1/4)');
     // No button stands there that cannot be pressed: the line is in its place.
     expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
@@ -48,6 +48,8 @@ describe("Kanna's counter", () => {
     const done = screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
     expect(done.disabled).toBe(false);
     expect(screen.queryByRole('status')).toBeNull();
-    expect(screen.getByText('Tókstu eftir þessu?')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain(
+      'Q endar alltaf á 0,64.'
+    );
   });
 });

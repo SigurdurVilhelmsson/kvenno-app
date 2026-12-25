@@ -1,7 +1,15 @@
-import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { LabAction, PredictionStep, SectionBar } from '@shared/components';
-import { useArmedAfter, useIsWide, useItemTop, useRevealAfterCommit } from '@shared/utils';
+import {
+  ExploreOnward,
+  ExplorePage,
+  LabAction,
+  PredictionStep,
+  SectionBar,
+  Unbroken,
+  useExploreOnward,
+} from '@shared/components';
+import { useItemTop } from '@shared/utils';
 
 import {
   BY_HAND,
@@ -35,7 +43,6 @@ import {
   GlassGrid,
   GlassKey,
   GlassMark,
-  Num,
   ProductRuler,
   stateOf,
   stepLabel,
@@ -58,106 +65,6 @@ import { Sci } from './Sci';
 
 const PAGES = 5;
 
-/**
- * A page to try things on: the picture on the left of a laptop screen and what goes with it on
- * the right, one under the other on anything narrower.
- */
-function Page({
-  heading,
-  body,
-  view,
-  children,
-}: {
-  heading: string;
-  body: string;
-  view: ReactNode;
-  children: ReactNode;
-}) {
-  const wide = useIsWide();
-  // One order in the page and for the keyboard, words, picture, what follows; where there is
-  // room beside the picture the first and the last stand there.
-  const beside = wide
-    ? {
-        page: 'grid grid-cols-[3fr_2fr] grid-rows-[auto_1fr] gap-x-6 p-6',
-        words: 'col-start-2 row-start-1',
-        view: 'col-start-1 row-span-2 row-start-1',
-        rest: 'col-start-2 row-start-2',
-      }
-    : {
-        page: 'mx-auto max-w-lg p-4 sm:p-6 phone:p-3 phone-land:grid phone-land:max-w-none phone-land:grid-cols-[3fr_2fr] phone-land:grid-rows-[auto_1fr] phone-land:gap-x-4',
-        words: 'phone-land:col-start-2 phone-land:row-start-1',
-        view: 'mt-3 phone:mt-2 phone-land:col-start-1 phone-land:row-span-2 phone-land:row-start-1 phone-land:mt-0',
-        rest: 'phone-land:col-start-2 phone-land:row-start-2',
-      };
-  return (
-    <div className={`rounded-xl bg-white shadow-lg ${beside.page}`}>
-      <div className={beside.words}>
-        <h2
-          data-item-start
-          className="text-lg font-bold text-warm-800 outline-none phone:text-base phone:leading-tight"
-        >
-          {heading}
-        </h2>
-        <p className="mt-1 text-sm text-warm-700">
-          <Num text={body} />
-        </p>
-      </div>
-      <div className={beside.view}>{view}</div>
-      <div className={beside.rest}>{children}</div>
-    </div>
-  );
-}
-
-/** What the page came to, and the way on. It appears once everything asked for is done. */
-function Onward({
-  boxRef,
-  buttonRef,
-  children,
-  onNext,
-}: {
-  boxRef: RefObject<HTMLDivElement | null>;
-  buttonRef: RefObject<HTMLButtonElement | null>;
-  children: ReactNode;
-  onNext: () => void;
-}) {
-  const armed = useArmedAfter(400, true);
-  return (
-    <>
-      <div
-        ref={boxRef}
-        role="group"
-        tabIndex={-1}
-        aria-label="Niðurstaða"
-        className="mt-3 rounded-xl border-2 border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 outline-none phone:mt-2 phone:p-2"
-        data-found
-      >
-        {children}
-      </div>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={armed(onNext)}
-        className="mt-3 w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600 phone:mt-2"
-      >
-        Áfram
-      </button>
-    </>
-  );
-}
-
-/** Brings the way on into view when it appears; `focus` moves to what was found, or stays. */
-function useOnward(done: boolean, moveFocus: boolean) {
-  const viewRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(done, () => ({
-    bottom: buttonRef.current,
-    tops: [viewRef.current, boxRef.current],
-    focus: moveFocus ? boxRef.current : null,
-  }));
-  return { viewRef, boxRef, buttonRef };
-}
-
 const lookLine = (glass: Glass) =>
   `[Ag⁺] ${power(glass.agExponent)} M og [Cl⁻] ${power(glass.clExponent)} M: glasið ${
     glass.cloudy ? 'verður skýjað' : 'helst tært'
@@ -171,7 +78,7 @@ function GridPage({ onNext }: { onNext: () => void }) {
   // The two glasses of the prediction are already there, so they are not the student's own.
   const own = mixed.size - 2;
   const done = mixed.size === GLASSES.length;
-  const { viewRef, boxRef, buttonRef } = useOnward(done, true);
+  const { viewRef, boxRef, buttonRef } = useExploreOnward(done, true);
 
   const mix = (id: string) => {
     setMixed((before) => (before.has(id) ? before : new Set([...before, id])));
@@ -183,7 +90,7 @@ function GridPage({ onNext }: { onNext: () => void }) {
   };
 
   return (
-    <Page
+    <ExplorePage
       heading={GRID_WORDS.heading}
       body={GRID_WORDS.body}
       view={
@@ -206,7 +113,7 @@ function GridPage({ onNext }: { onNext: () => void }) {
           </LabAction>
         ))}
       {done && (
-        <Onward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
+        <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
           <p>
             {GRID_WORDS.done(
               GLASSES.filter((g) => g.cloudy).length,
@@ -214,9 +121,9 @@ function GridPage({ onNext }: { onNext: () => void }) {
             )}
           </p>
           <p className="mt-1 text-xs">{GRID_WORDS.drawn}</p>
-        </Onward>
+        </ExploreOnward>
       )}
-    </Page>
+    </ExplorePage>
   );
 }
 
@@ -224,7 +131,7 @@ function SortPage({ onNext }: { onNext: () => void }) {
   const [quantity, setQuantity] = useState<QuantityId | null>(null);
   // Once the product has been tried the way on stays, whatever is looked at after it.
   const [found, setFound] = useState(false);
-  const { viewRef, boxRef, buttonRef } = useOnward(found, false);
+  const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const label = QUANTITIES.find((q) => q.id === quantity)?.label ?? '';
   const isProduct = quantity === 'margfeldi';
 
@@ -234,13 +141,13 @@ function SortPage({ onNext }: { onNext: () => void }) {
   };
 
   const line = quantity ? (
-    <Num text={isProduct ? SORT_WORDS.found : SORT_WORDS.mixed(mixedColumns(quantity))} />
+    <Unbroken text={isProduct ? SORT_WORDS.found : SORT_WORDS.mixed(mixedColumns(quantity))} />
   ) : (
     SORT_WORDS.goal
   );
 
   return (
-    <Page
+    <ExplorePage
       heading={SORT_WORDS.heading}
       body={SORT_WORDS.body}
       view={
@@ -280,15 +187,15 @@ function SortPage({ onNext }: { onNext: () => void }) {
       }
     >
       {found ? (
-        <Onward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
+        <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
           <p role="status">{line}</p>
-        </Onward>
+        </ExploreOnward>
       ) : (
         <p role="status" className="mt-3 text-sm font-semibold text-warm-800 phone:mt-2">
           {line}
         </p>
       )}
-    </Page>
+    </ExplorePage>
   );
 }
 
@@ -300,7 +207,7 @@ function SearchPage({ onNext }: { onNext: () => void }) {
   ]);
   const [last, setLast] = useState<SearchStep | null>(null);
   const { clear, cloudy, closed } = bracketOf(tested);
-  const { viewRef, boxRef, buttonRef } = useOnward(closed, false);
+  const { viewRef, boxRef, buttonRef } = useExploreOnward(closed, false);
 
   const test = (step: SearchStep) => {
     setTested((before) => (before.includes(step) ? before : [...before, step]));
@@ -313,7 +220,7 @@ function SearchPage({ onNext }: { onNext: () => void }) {
   );
 
   return (
-    <Page
+    <ExplorePage
       heading={SEARCH_WORDS.heading}
       body={SEARCH_WORDS.body}
       view={
@@ -368,28 +275,28 @@ function SearchPage({ onNext }: { onNext: () => void }) {
       <div role="status" className="mt-2 text-sm text-warm-800">
         <p className="min-h-5 font-semibold">
           {last !== null && (
-            <Num text={SEARCH_WORDS.tested(searchProduct(last), searchCloudy(last))} />
+            <Unbroken text={SEARCH_WORDS.tested(searchProduct(last), searchCloudy(last))} />
           )}
         </p>
         {!closed && (
           <p>
-            <Num text={between} />
+            <Unbroken text={between} />
           </p>
         )}
       </div>
       {closed && (
-        <Onward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
+        <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
           <p>
-            <Num text={`${between} ${SEARCH_WORDS.named}`} />
+            <Unbroken text={`${between} ${SEARCH_WORDS.named}`} />
           </p>
-        </Onward>
+        </ExploreOnward>
       )}
-    </Page>
+    </ExplorePage>
   );
 }
 
 const optionsOf = (options: { id: string; label: string }[]) =>
-  options.map((option) => ({ id: option.id, label: <Num text={option.label} /> }));
+  options.map((option) => ({ id: option.id, label: <Unbroken text={option.label} /> }));
 
 function OpeningGlasses({ revealed }: { revealed: boolean }) {
   if (!revealed) {
@@ -455,7 +362,7 @@ export function BotnfallScreen({
             key="last"
             setup={
               <p className="text-sm text-warm-700">
-                <Num text={LAST_WORDS.setup} />
+                <Unbroken text={LAST_WORDS.setup} />
               </p>
             }
             question={LAST_WORDS.question}

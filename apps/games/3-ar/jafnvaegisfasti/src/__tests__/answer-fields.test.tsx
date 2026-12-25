@@ -5,7 +5,7 @@ import { gradeScientific } from '@shared/utils';
 
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
+import { KannaMixtures } from '../components/KannaMixtures';
 import { COUPLED_PROBLEMS } from '../data/coupled';
 import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
@@ -183,7 +183,7 @@ describe('every choice says whether it is chosen', () => {
   const pressed = (el: HTMLElement) => el.getAttribute('aria-pressed');
 
   it('Kanna marks the mixture on show', () => {
-    render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
+    render(<KannaMixtures onDone={() => {}} />);
     const first = screen.getByRole('button', { name: /Bara hvarfefni/ });
     const second = screen.getByRole('button', { name: /Bara myndefni/ });
     expect(pressed(first)).toBe('true');

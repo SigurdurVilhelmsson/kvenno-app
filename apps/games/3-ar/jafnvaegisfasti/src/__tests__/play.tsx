@@ -56,6 +56,30 @@ export function typeScientific(value: number, digits = 3) {
   });
 }
 
+// ---------------------------------------------------------------- Kanna
+
+/** The three mixtures the last page of Kanna does not open on. */
+export const OTHER_MIXTURES = ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra'];
+
+/**
+ * Kanna from its first prediction to its last page, the four mixtures. `wait` lets the 400 ms
+ * guard on each `Áfram` pass, in a test that holds the clock itself.
+ */
+export function playKannaToMixtures(wait: () => void = () => {}) {
+  const goOn = () => {
+    wait();
+    press('Áfram');
+  };
+  choose('Jafnmikið í báðum');
+  press('Sjá hvað gerist');
+  goOn();
+  press('[N₂O₄] / [NO₂]²');
+  goOn();
+  choose('[HI]² / ([H₂]·[I₂])');
+  press('Sjá hvað gerist');
+  goOn();
+}
+
 // ---------------------------------------------------------------- Beita
 
 export const wayOf = (problem: BeitaProblem) =>

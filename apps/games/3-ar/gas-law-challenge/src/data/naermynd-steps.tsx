@@ -64,7 +64,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           Helmingaðu rúmmálið og árekstrunum fjölgar tvöfalt, og þrýstingurinn tvöfaldast. P og V
-          eru í andhverfu hlutfalli.
+          eru í öfugu hlutfalli.
         </p>
       </>
     ),

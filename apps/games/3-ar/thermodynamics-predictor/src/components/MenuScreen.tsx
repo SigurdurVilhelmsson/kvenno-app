@@ -1,19 +1,26 @@
 import { MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 
+import { ITEMS as SIGN_ITEMS, TITLE as SIGN_TITLE } from '../data/formerki';
+import { TITLE } from '../data/sjalfgengi';
 import { DIFFICULTIES, LEVEL, levelTitle, type ThermoProgress } from '../levels';
 import type { Difficulty } from '../types';
 
 /**
- * The menu: what the game is for, what ΔG = ΔH − TΔS says, then the cards in teaching order
- * (Könnun, the three levels, ΔG° og K), Keppnishamur with a button per level, and the reading
- * under them. A level's card starts its round and shows the best count; Keppnishamur shows its
- * best run, the one place points live (mobile-pass decision 1 (b)).
+ * The menu: what the game is for, then the cards in teaching order ("Gerist það af sjálfu sér?",
+ * Könnun, Formerki ΔS, the three levels, ΔG° og K), Keppnishamur with a button per level, and the
+ * reading under them, which opens with what ΔG = ΔH − TΔS says: the first card is where it is
+ * found. A level's card starts its round and shows the best count; Keppnishamur shows its best
+ * run, the one place points live (mobile-pass decision 1 (b)).
  */
 
 /** Where a card or a Keppnishamur button leads. */
 export type MenuTarget =
-  { name: 'discover' } | { name: 'gibbsK' } | { name: 'learning' | 'challenge'; level: Difficulty };
+  | { name: 'sjalfgengi' }
+  | { name: 'discover' }
+  | { name: 'formerki' }
+  | { name: 'gibbsK' }
+  | { name: 'learning' | 'challenge'; level: Difficulty };
 
 /** The mark on the card or button that opens a screen, which the way back focuses. */
 export const startKey = (target: MenuTarget): string =>
@@ -32,6 +39,8 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
   const levelsDone = DIFFICULTIES.filter((level) => progress.practice?.[level]).length;
   const hasProgress =
     levelsDone > 0 ||
+    progress.sjalfgengi === true ||
+    progress.entropySign !== undefined ||
     progress.gibbsK !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0;
 
@@ -45,70 +54,38 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           Lærðu um Gibbs frjálsa orku og sjálfgengi efnahvarfa
         </p>
 
-        <div className="mb-8 space-y-4 rounded-lg bg-blue-50 p-4 sm:p-6 phone:mb-4 phone:space-y-3 phone:p-3">
-          <h2 className="text-xl font-bold text-blue-800">
-            Hvað segir <span className="whitespace-nowrap">ΔG = ΔH − TΔS?</span>
-          </h2>
-
-          <p className="text-sm text-blue-700">
-            Til að spá fyrir um hvort hvörf gerist sjálfkrafa (sjálfgengt) þurfum við að skoða{' '}
-            <strong>tvo drifkrafta</strong>:
-          </p>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-lg bg-white p-3">
-              <strong className="text-amber-800">ΔH (vermi)</strong>
-              <p className="mt-1 text-sm text-warm-700">
-                Efni vilja losa orku → ΔH &lt; 0 er hagstætt.
-                <br />
-                (Eins og bolti sem vill rúlla niður hæð)
-              </p>
-            </div>
-            <div className="rounded-lg bg-white p-3">
-              <strong className="text-violet-800">ΔS (óreiða)</strong>
-              <p className="mt-1 text-sm text-warm-700">
-                Náttúran stefnir í meiri óreiðu → ΔS &gt; 0 er hagstætt.
-                <br />
-                (Eins og herbergi sem verður alltaf ósnyrtilegra)
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-blue-200 bg-white p-4">
-            <p className="mb-2 text-sm text-blue-800">
-              <strong>Gibbs</strong> sameinaði hvort tveggja í eina jöfnu:
-            </p>
-            <p className="text-center font-mono text-lg text-blue-900">ΔG = ΔH − TΔS</p>
-            <div className="mt-2 space-y-1 text-xs text-blue-700">
-              <p>
-                • Ef ΔG &lt; 0 → hvörfin eru <strong>sjálfgeng</strong> (geta gerst sjálfkrafa)
-              </p>
-              <p>
-                • Ef ΔG &gt; 0 → hvörfin eru <strong>ekki sjálfgeng</strong>
-              </p>
-              <p>
-                • Ef ΔG = 0 → kerfið er í <strong>jafnvægi</strong>
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            <strong>Hlutverk hitastigs:</strong> T margfaldar ΔS. Við hátt hitastig ráða óreiðuáhrif
-            meiru (TΔS stórt). Við lágt hitastig ráða orkuáhrifin (ΔH). Þess vegna geta sum hvörf
-            verið sjálfgeng aðeins við ákveðið hitastig.
-          </div>
-        </div>
-
         <div className="space-y-4 phone:space-y-3">
-          {/* Könnun: the explore step, before any level. Nothing in it is graded. */}
+          {/* Where ΔG comes from, before the formula is used. Nothing in it is graded. */}
+          <MenuCard
+            tone="naermynd"
+            icon="🧊"
+            title={TITLE}
+            subtitle="Finndu regluna á bak við ΔG"
+            description="Byrjaðu hér: sex ferli, fjórar agnir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið."
+            result={progress.sjalfgengi ? 'Lokið' : null}
+            data-mode-start="sjalfgengi"
+            onClick={() => onOpen({ name: 'sjalfgengi' })}
+          />
+          {/* Könnun: the temperature on a slider, before any level. Nothing in it is graded. */}
           <MenuCard
             tone="naermynd"
             icon="🔬"
             title="Könnun"
             subtitle="Sjáðu hvernig ΔG breytist með hitastigi"
-            description="Byrjaðu hér: stillanlegur hita-sleði og rauntíma-útreikningur. Ekkert er metið."
+            description="Stillanlegur hita-sleði og rauntíma-útreikningur. Ekkert er metið."
             data-mode-start="discover"
             onClick={() => onOpen({ name: 'discover' })}
+          />
+          {/* The sign of ΔS from the equation, before the levels give ΔS° as a number. */}
+          <MenuCard
+            tone="aefing"
+            icon="💨"
+            title={SIGN_TITLE}
+            subtitle="Lestu óreiðubreytinguna úr jöfnunni"
+            description={`Teldu mólin af gasi og spáðu. Stutt skýring og ${SIGN_ITEMS.length} jöfnur.`}
+            result={count(progress.entropySign)}
+            data-mode-start="formerki"
+            onClick={() => onOpen({ name: 'formerki' })}
           />
           {DIFFICULTIES.map((level) => (
             <MenuCard
@@ -177,6 +154,58 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             {levelsDone} af 3 stigum lokið
           </MenuProgress>
         )}
+
+        <div className="mt-6 space-y-4 rounded-lg bg-blue-50 p-4 sm:p-6 phone:space-y-3 phone:p-3">
+          <h2 className="text-xl font-bold text-blue-800">
+            Hvað segir <span className="whitespace-nowrap">ΔG = ΔH − TΔS?</span>
+          </h2>
+
+          <p className="text-sm text-blue-700">
+            Til að spá fyrir um hvort hvörf gerist sjálfkrafa (sjálfgengt) þurfum við að skoða{' '}
+            <strong>tvo drifkrafta</strong>:
+          </p>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="rounded-lg bg-white p-3">
+              <strong className="text-amber-800">ΔH (vermi)</strong>
+              <p className="mt-1 text-sm text-warm-700">
+                Varminn sem hvarfið losar eykur óreiðu umhverfisins → ΔH &lt; 0 er hagstætt.
+              </p>
+            </div>
+            <div className="rounded-lg bg-white p-3">
+              <strong className="text-violet-800">ΔS (óreiða)</strong>
+              <p className="mt-1 text-sm text-warm-700">
+                Náttúran stefnir í meiri óreiðu → ΔS &gt; 0 er hagstætt.
+                <br />
+                (Eins og herbergi sem verður alltaf ósnyrtilegra)
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-blue-200 bg-white p-4">
+            <p className="mb-2 text-sm text-blue-800">
+              <strong>Gibbs</strong> sameinaði hvort tveggja í eina jöfnu:
+            </p>
+            <p className="text-center font-mono text-lg text-blue-900">ΔG = ΔH − TΔS</p>
+            <div className="mt-2 space-y-1 text-xs text-blue-700">
+              <p>
+                • Ef ΔG &lt; 0 → hvörfin eru <strong>sjálfgeng</strong> (geta gerst sjálfkrafa)
+              </p>
+              <p>
+                • Ef ΔG &gt; 0 → hvörfin eru <strong>ekki sjálfgeng</strong>
+              </p>
+              <p>
+                • Ef ΔG = 0 → kerfið er í <strong>jafnvægi</strong>
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            <strong>Hlutverk hitastigs:</strong> T margfaldar ΔS. Við hátt hitastig ráða óreiðuáhrif
+            meiru (TΔS stórt). Við lágt hitastig ráða orkuáhrifin (ΔH). Þess vegna geta sum hvörf
+            verið sjálfgeng aðeins við ákveðið hitastig.
+          </div>
+        </div>
 
         <div className="mt-6 rounded-xl bg-warm-50 p-4">
           <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>

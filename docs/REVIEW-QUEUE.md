@@ -7781,6 +7781,244 @@ grid below. Claude drafted every word.
       came of it is read when it is.
 - [ ] On the school laptop: the grid and the words beside it are on screen together.
 
+### C69. Kanna in Jafnvægisfastinn: the constant is found before it is named (2026-12-25)
+
+Kanna used to print Q and K from the first screen, so the student watched a number that had already
+been explained. Now they find it: five flasks end in five different mixtures, and one combination of
+the concentrations gives the same number in all of them. Only then is it called K. It was the
+review's advice for this game. The old Kanna, the four mixtures of the water-gas reaction, is the
+last of its four pages. Claude drafted every new word.
+
+**Rulings**
+
+- [ ] **Four pages where there was one.** A prediction, the search, a prediction on a second
+      reaction, and the four mixtures. Nothing is counted, and Kanna still ends `Lokið` and opens
+      Skilja.
+- [ ] **The five flasks are 2 NO₂ ⇌ N₂O₄,** with the constant the game already has. The amounts are
+      Claude's, chosen so that no two flasks end alike and every wrong combination misses by enough
+      to see.
+- [ ] **Five combinations to try,** in this order: the plain fraction, the product, the fraction
+      with the 2 as a factor, the constant, and the fraction with the 2 on the wrong side. The
+      fraction upside down is left out, since it is constant too.
+- [ ] **The way on comes with the constant,** and the other combinations may be tried after it.
+- [ ] **The second prediction asks the same of H₂ + I₂ ⇌ 2HI** at 400 °C, with four fractions to
+      choose from. Its answer is the rule that Skilja then states: the coefficient becomes a power.
+- [ ] **The last page no longer introduces K.** It said what K is in a purple box; that is now said
+      on the second page, and here only that Q always ends at this reaction's K.
+- [ ] **A product below the line has brackets** wherever the game prints an expression, as in
+      `Kc = [NH₃]² / ([N₂]·[H₂]³)`. Without them the line read as something else. Skilja, Æfa and
+      Beita show it too.
+
+**Wording to read**
+
+- [ ] **The first prediction:** `Í hvorri flöskunni er meira af N₂O₄ þegar jafnvægi hefur náðst?`
+      with `Flösku 1, sem byrjaði með NO₂`, `Jafnmikið í báðum` and
+      `Flösku 2, sem byrjaði með N₂O₄`.
+- [ ] **Its set-up,** starting `Tvær lokaðar flöskur við`, with
+      `Í flösku 1 er aðeins NO₂, sem er brúnt, og í flösku 2 aðeins N₂O₄, sem er litlaust.` and
+      `Jafnmörg N- og O-atóm eru í báðum.`
+- [ ] **Its reason:** `Hvarfið gengur í báðar áttir.` and
+      `Í flösku 1 myndast N₂O₄ úr NO₂ og í flösku 2 klofnar N₂O₄ í NO₂. Báðar enda eins:`
+- [ ] **The search:** `Hvaða stæða gefur alltaf sömu töluna?`, `Þær enda ekki eins.`,
+      `Veldu stæðu og sjáðu hvað hún gefur í hverri flösku.` and
+      `Finndu stæðuna sem gefur sömu töluna í öllum fimm.`
+- [ ] **`stæða`** for an expression of concentrations, which the game's Æfa already says, and
+      `Útkoma` for the number it gives.
+- [ ] **When it misses:** `Ekki sama talan: sú stærsta er` and `stærri en sú minnsta.`
+- [ ] **When it is found:** `Hún heitir {jafnvægisfasti, K}.` and
+      `Styrkur myndefnisins er uppi, styrkur hvarfefnisins niðri, og stuðullinn 2 í jöfnunni verður veldisvísir.`
+- [ ] **The second prediction:** `Hvaða stæða gefur sömu töluna í öllum þremur?` and its reason,
+      `Stuðullinn 2 við HI verður veldisvísir, og styrkir hvarfefnanna tveggja margfaldast saman.`
+      and `Hvert hvarf á sér sitt K.`
+- [ ] **The last page:** `Q endar alltaf á` and
+      `fer eftir hvarfinu og hitastiginu, ekki eftir því hvað þú settir í flöskuna.`
+
+**Hand checks**
+
+- [ ] On a phone: tap the five combinations one after another. The table and the sentence under it
+      should stay in sight, and the page should not move until the constant is found.
+- [ ] With a screen reader: after a tap on a combination, the sentence says by how much the numbers
+      differ, and the table can be read row by row.
+- [ ] On the school laptop: the table and the combinations are on screen together.
+
+### C70. Kanna in Gaslögmál: the laws from the student's own measurements (2026-12-25)
+
+The game gave PV = nRT on its menu and asked for it from the first question. Kanna is now the first
+card and the law is its last line: the student sets a cylinder, reads its pressure gauge and finds
+each rule in their own readings. It was the review's advice for this game. Claude drafted every
+word.
+
+**Rulings**
+
+- [ ] **Six pages:** a prediction on a syringe, the search for the two rules with V and n, the
+      temperature, a prediction on where its line meets zero, a prediction on the expression, and a
+      page where everything may be changed. Nothing is counted and the card says `Lokið`.
+- [ ] **A rule opens only on two readings between which one quantity alone doubled.** A student who
+      changes both at once is told that such a reading does not show which of them decided.
+- [ ] **Boyle is named, the other laws are not.** Charles, Gay-Lussac and Avogadro come with the
+      levels and Nærmynd, as before.
+- [ ] **The line is drawn on to −273 °C, dashed,** with a sentence that a real gas condenses before
+      that. The game's levels convert with 273, so Kanna does too.
+- [ ] **The last page has three gases,** helíum, nitur and koltvíoxíð, and one line says that a real
+      gas differs a little from the law.
+- [ ] **The box `Hvað segir PV = nRT?` moved below the cards on the menu,** so that a student who
+      starts with Kanna does not read the answer first.
+- [ ] **`í öfugu hlutfalli` for an inverse proportion,** the book's words, 24 times. The game said
+      `í andhverfu hlutfalli`, which the book never does: twice on Boyle's law and once in Nærmynd.
+- [ ] **`stæða` or `segð` for an expression?** The book writes `segð` 18 times and `stæða` 3 times.
+      Jafnvægisfastinn, its Kanna (C69) and this page say `stæða`. If the book's word is to rule,
+      all of them change together.
+
+**Wording to read**
+
+- [ ] **The menu card:** `Finndu gaslögmálin í eigin mælingum` and
+      `Breyttu rúmmáli, mólfjölda og hitastigi, lestu af þrýstimælinum og finndu reglurnar. Ekkert er metið.`
+- [ ] **The syringe:** `Loft er lokað inni í sprautu með þrýstimæli.`, `Hvað verður um þrýstinginn?`
+      and `Sama loft er nú í hálfu rúmmálinu og mælirinn sýnir tvöfaldan þrýsting,`
+- [ ] **The search:** `Hvað ræður þrýstingnum?`,
+      `Stilltu rúmmál og mólfjölda, lestu af mælinum og finndu báðar reglurnar úr mælingunum.` and
+      `V tvöfaldast. Hvað gerir P?`
+- [ ] **What it answers:** `Já, mælingar 1 og 2 sýna það.`,
+      `Nei, mælingar 1 og 2 segja annað: P fór úr 1,23 í 0,615 atm.` and
+      `Rúmmál og mólfjöldi breyttust bæði, svo ekki sést hvort réð. Breyttu öðru í einu.`
+- [ ] **What it finds:** `P og V eru í öfugu hlutfalli.`, `P og n eru í beinu hlutfalli.` and
+      `Mælingarnar liggja á beinni línu: þrýstingurinn hækkar jafnt með hitastiginu.`
+- [ ] **The line to zero:** `Framlengdu línuna í huganum til vinstri, í meiri kulda en þú mældir.`,
+      `Við hvaða hitastig verður þrýstingurinn enginn?` and
+      `Gasið verður reyndar að vökva áður, svo síðasti hluti línunnar er framlengdur en ekki mældur.`
+- [ ] **The expression:** `Hvaða stæða gefur þá sömu töluna í öllum mælingum?` and its reason,
+      starting `Þegar V tvöfaldast helmingast P og margfeldið P·V stendur í stað.`
+- [ ] **The last page:** `Getur þú breytt tölunni?`,
+      `sama hvert gasið er og hvernig strokkurinn er stilltur.`,
+      `Reglurnar þrjár eru þá ein jafna:` and
+      `Raunverulegt gas víkur aðeins frá henni, helst við háan þrýsting og lágt hitastig.`
+- [ ] **On the sheet:** `Lesa af þrýstimælinum`, and
+      `Þessi mæling er þegar á blaðinu. Breyttu stillingunni fyrst.`
+
+**Hand checks**
+
+- [ ] On a phone: take a reading that opens a rule. The rule should come on screen under the log,
+      and the button just pressed should still be easy to find again.
+- [ ] On a phone held sideways: the three predictions need one scroll to their button.
+- [ ] With a screen reader: after a reading the pressure is read out with what changed since the
+      last one, and the graph's label gives the points.
+- [ ] On the school laptop: the cylinder, its settings, the log and the two rules are on screen
+      together.
+
+### C71. Varmafræði spámaður's opening, Gerist það af sjálfu sér? (2026-12-25)
+
+The game asked for ΔG from its first card and never said why ΔG decides. This opening is now the
+first card: six pages from everyday processes to entropy, the second law and then ΔG, which is where
+the levels begin. It was the review's advice for this game. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **Six pages:** six processes sorted by whether they happen, four particles moved between two
+      boxes, a prediction on a hundred particles, one mole of ice in three rooms, a prediction on
+      the cold pack, and the same account times −T for five processes. Nothing is counted and the
+      card says `Lokið`.
+- [ ] **It stands before Könnun,** which keeps its name and place in the order.
+- [ ] **Entropy is counted before it is a number in J/K.** The student sees one arrangement with all
+      four on the left against six even ones, and entropy is said to be larger the more
+      arrangements there are. The formula with the logarithm is not shown.
+- [ ] **The word `örástand` is used** for one arrangement, as the book does. If your lessons leave
+      it out, `uppsetning` alone would do.
+- [ ] **22,0 J/K for the ice, where the book prints 22,1.** 6,00 kJ over 273,15 K is 21,97. With
+      22,1 the total at 0 °C is +0,1 and not zero, on the page that says ice and water are in
+      equilibrium.
+- [ ] **The box with the derivation of ΔG = ΔH − TΔS moved below the cards on the menu,** so that it
+      does not come before the opening.
+- [ ] **One line in that box was reworded.** It said `Efni vilja losa orku`, which the first page
+      shows is not the rule (ice melts and takes heat). It now says
+      `Varminn sem hvarfið losar eykur óreiðu umhverfisins → ΔH < 0 er hagstætt.`
+
+**Wording to read**
+
+- [ ] **The menu card:** `Finndu regluna á bak við ΔG` and
+      `Byrjaðu hér: sex ferli, fjórar agnir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið.`
+- [ ] **The sorting:** `Hvað gerist ef við bíðum?`,
+      `Merktu við þau ferli sem þú heldur að gerist af sjálfu sér, án þess að nokkur hjálpi til.`
+      and `Hvað eiga ferlin fjögur sem gerast sameiginlegt?`
+- [ ] **The six outcomes,** such as `Gerist ekki. Það myndi losa varma.` and
+      `Gerist án þess að varmi flytjist.`
+- [ ] **What it finds:** `Ferli sem gerist af sjálfu sér heitir sjálfgengt.` and
+      `Varminn einn sker ekki úr um hvað er sjálfgengt.`
+- [ ] **The boxes:** `Fjórar agnir, tveir kassar`,
+      `Finndu allar uppsetningar með tvær agnir í hvorum kassa.`,
+      `Agnir á hreyfingu lenda jafn oft í hverju örástandi.` and
+      `Óreiða, S, mælir þetta: hún er meiri eftir því sem örástöndin eru fleiri.`
+- [ ] **A hundred particles:** `Hversu oft lenda allar 100 vinstra megin?` and
+      `Dreifðu örástöndin eru svo miklu fleiri að gasið er alltaf í einhverju þeirra.`
+- [ ] **The ice:** `Ísinn og herbergið`, `Hvenær bráðnar ísinn af sjálfu sér?`,
+      `Þetta er annað lögmál varmafræðinnar: ferli er sjálfgengt ef óreiða kerfis og umhverfis vex samtals.`
+      and `Þess vegna vegur sami varmi þyngra í köldu herbergi.`
+- [ ] **The cold pack:**
+      `Saltið leysist samt upp af sjálfu sér. Hvað gildir þá um óreiðu kerfisins?` and
+      `Jónirnar sátu fastar í kristallinum og dreifast nú um allt vatnið.`
+- [ ] **The last page:** `Ein tala um kerfið`,
+      `Ef reikningurinn er margfaldaður með {−T} verður hann allur um kerfið.`,
+      `Hvaða formerki hefur ΔG þegar ferlið er sjálfgengt?` and
+      `ΔH er hlutur umhverfisins í reikningnum og {−TΔS} er hlutur kerfisins.`
+- [ ] **Short names on the last page's buttons:** `Kælipoki`, `Ryð` and `Klofnun` (of water).
+
+**Hand checks**
+
+- [ ] On a phone: move particles quickly from box to box. Each press should move one, and the page
+      should not zoom.
+- [ ] On a phone held sideways: the boxes, the hundred particles and the cold pack need one scroll
+      to their button.
+- [ ] With a screen reader: a particle's button says which box it is in, and a new arrangement is
+      read out as new or as already in the table.
+- [ ] On the school laptop: the table and its question are on screen together on every page.
+
+### C72. Formerki ΔS, a practice in Varmafræði spámaður (2026-12-25)
+
+The levels give ΔS° as a number and nothing asked where its sign comes from. The book teaches it
+from the state symbols, so this is twelve equations on that reading, after Könnun and before the
+levels. Counted, two tries. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **It stands after Könnun and before Stig 1,** with the mark of a practice. The game already
+      had two openings, so it could also stand after the levels.
+- [ ] **Equal moles of gas is answered `Erfitt að spá`,** as the book puts it, and not by the
+      table's sign. The value comes with the answer: +24,8, +20,0 and −5,3 in the three equations
+      of that kind.
+- [ ] **Both halves must be right for an equation to count:** what changes, and the sign.
+- [ ] **Two things are left out:** heating a substance, since no equation shows it, and
+      C + O₂ → CO₂, whose +2,9 makes two of the answers arguable.
+- [ ] **Salts with ions of charge one only.** A salt with more highly charged ions can lose entropy
+      as it dissolves, against the rule on the page. The page therefore says `oftast` there.
+- [ ] **Three rows were added to the shared table of S°,** all from the book's appendix: AgCl(s)
+      96,3, C₆H₆(l) 173,4 and Ag⁺(aq) 72,68 J/(mól·K).
+
+**Wording to read**
+
+- [ ] **The menu card:** `Lestu óreiðubreytinguna úr jöfnunni` and
+      `Teldu mólin af gasi og spáðu. Stutt skýring og 12 jöfnur.`
+- [ ] **The teaching page:** `Gasið vegur þyngst`, `Þrjár spurningar, í þessari röð`,
+      `Breytist fjöldi móla af gasi?`, `Eru mólin af gasi jafn mörg fyrir og eftir?` and
+      `Er ekkert gas í jöfnunni?`, each with its answer.
+- [ ] **The five changes:** `Mólum af gasi fjölgar`, `Mólum af gasi fækkar`,
+      `Fast efni bráðnar eða leysist upp`, `Fast efni myndast`, `Jafn mörg mól af gasi`.
+- [ ] **The names of the equations,** such as `Kolefni brennur í of litlu súrefni`,
+      `Metan brennur og vatnið þéttist` and `Silfurklóríð fellur út úr lausn`.
+- [ ] **What a first wrong try says:**
+      `Fast efni kemur við sögu, en gasið vegur þyngra. Teldu mólin sem eru merkt (g).`,
+      `Þú virðist hafa talið öll mólin. Teldu aðeins þau sem eru merkt (g).`,
+      `Jafnan er lesin frá vinstri til hægri. Hvorum megin við örina er fasta efnið?` and
+      `Þú last breytinguna rétt. Hvað segir hún þá um formerkið?`
+- [ ] **What comes with the answer:** `Ekkert gas er í jöfnunni, svo fasta efnið ræður.` and
+      `Breytingin er lítil og getur verið ýmist jákvæð eða neikvæð.`
+- [ ] **The result:** `Þess vegna er gasið talið fyrst.` and the two sentences before it.
+
+**Hand checks**
+
+- [ ] On a small phone (an iPhone SE): the first, third and fourth equations need a short scroll to
+      `Athuga`, because of the drawing.
+- [ ] With a screen reader: both rows of options say their question, and the hint is read out when
+      it opens.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

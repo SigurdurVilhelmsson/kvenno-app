@@ -235,6 +235,17 @@ describe('revealSpan', () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
+  it('with nothing fitting and `whole` set, moves a cut-off panel up, and only a cut-off one', () => {
+    const { question, verdict, next } = loop(-300, 200, 2000);
+    rect(verdict, 200, 700);
+    revealSpan(next, [question, verdict], { whole: true });
+    expect(scrollBy).toHaveBeenCalledWith({ top: 192, behavior: 'smooth' });
+    scrollBy.mockClear();
+    rect(verdict, 200, 40);
+    revealSpan(next, [question, verdict], { whole: true });
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
   it('subtracts the sticky header', () => {
     stickyHeader();
     // lo = 64: the verdict at 40 is under the header; verdict 40 → Næsta 400 fits.

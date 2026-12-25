@@ -42,10 +42,10 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     id: 'boyles',
     nameIs: 'Lögmál Boyles',
     formula: 'P₁V₁ = P₂V₂',
-    description: 'Þrýstingur og rúmmál eru í andhverfu hlutfalli',
+    description: 'Þrýstingur og rúmmál eru í öfugu hlutfalli',
     constants: 'T og n eru föst',
     principleIs:
-      'Ef þú minnkar rúmmálið (V↓) án þess að breyta hitastigi eða fjölda agna, þá þéttast agnirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu → hærri þrýstingur. P og V eru því í andhverfu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
+      'Ef þú minnkar rúmmálið (V↓) án þess að breyta hitastigi eða fjölda agna, þá þéttast agnirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu → hærri þrýstingur. P og V eru því í öfugu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
   },
   charles: {
     id: 'charles',
@@ -159,6 +159,8 @@ export interface RoundResult {
  * a level shows no result until a round of it is played again.
  */
 export interface GasLawProgress {
+  /** Kanna, the search for the laws, has been gone through. Nothing in it is counted. */
+  kanna?: boolean;
   /** The best finished practice round of each level. */
   practice?: Partial<Record<1 | 2 | 3, RoundResult>>;
   /** The best finished round of Gasblöndur og efnahvörf. */

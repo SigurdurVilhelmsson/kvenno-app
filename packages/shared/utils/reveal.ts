@@ -217,6 +217,13 @@ export interface RevealSpanOptions extends RevealOptions {
    * `anyWidth` passes 0, so a desktop page lands exactly where it did.
    */
   gap?: number;
+  /**
+   * With nothing fitting: bring the last candidate to the top also when its first
+   * line is already on screen, if its foot is not. For a panel that opens beside
+   * the control that was pressed and keeps no focus, whose cut-off foot nothing
+   * else would show.
+   */
+  whole?: boolean;
 }
 
 /**
@@ -230,7 +237,7 @@ export interface RevealSpanOptions extends RevealOptions {
  * verdict) is aligned to the top of the usable area and the student reads down
  * to the button; the button is never shown alone, which would leave the verdict
  * above the screen. A verdict already in the upper half of the usable area is
- * left where it is — the student is reading it.
+ * left where it is — the student is reading it — unless `whole` is set and it is cut off.
  *
  * With no `tops`, `bottom` itself is the span: shown whole if it fits, from its
  * top edge if not.
@@ -256,9 +263,10 @@ export function revealSpan(bottom: Target, tops: Target[] = [], opts?: RevealSpa
       return;
     }
 
-    const verdictTop = candidates[candidates.length - 1].getBoundingClientRect().top;
-    if (verdictTop >= lo && verdictTop <= lo + (hi - lo) / 2) return;
-    scrollByY(verdictTop - lo);
+    const verdict = candidates[candidates.length - 1].getBoundingClientRect();
+    const cut = !!opts?.whole && verdict.bottom > hi;
+    if (!cut && verdict.top >= lo && verdict.top <= lo + (hi - lo) / 2) return;
+    scrollByY(verdict.top - lo);
   }, opts?.afterExit);
 }
 
@@ -517,7 +525,7 @@ export function useRevealAfterCommit(
     const run = () => {
       const { get: read, opts: o } = latest.current;
       const t = read();
-      revealSpan(t.bottom, t.tops, { anyWidth: o?.anyWidth, gap: o?.gap });
+      revealSpan(t.bottom, t.tops, { anyWidth: o?.anyWidth, gap: o?.gap, whole: o?.whole });
       focusTarget(t.focus);
     };
     const wait = latest.current.opts?.afterExit;

@@ -213,20 +213,13 @@ New in `ordabok.md`: `ICE table;ICE-tafla` (the book's own form, used verbatim),
 | forward / reverse  | `framhvarf` / `bakhvarf` | the book's own glossary definitions in ch13/m68797, teaching prose across six chapters, 20 to 15   |
 | reciprocal         | `umhverfa`               | the book's word in the sentence that states rule 1                                                 |
 
-**`andhverfa` was the live defect here, and it is now banned for the reaction sense only.**
+**`andhverfa` was the live defect here, and it is now banned.**
 `equilibrium-shifter` said `bakhvarf` in `App.tsx` and `QKComparison.tsx` and `Andhverfa af …` in
 `NumbersPanel.tsx`, so one game named the same thing two ways; two more occurrences sat in its
 equilibria data, one of them carrying **English** (`Andhverfa Water Gas Shift hvarfsins`) in an
-Icelandic string. All four are fixed. The ban is the whole word with a single carve-out for a
-following form of `hlutfall`, because `andhverfu hlutfalli` in `3-ar/gas-law-challenge` is a
-different and correct sense — Boyle's law really is an inverse proportion. `handhverfa`
-(enantiomer, ch19) is excluded by the leading word boundary.
-
-**One legitimate string was reworded rather than exempted.** `gas-law-challenge` also said
-`P og V eru því andhverf` predicatively, with no noun to key a carve-out on, two lines below its own
-`í andhverfu hlutfalli`. Normalising it to that phrasing keeps one carve-out instead of a growing
-exemption list — and an exemption wider than intended stops enforcing a ruling silently, which is
-the lesson the `saltpetur(?!ssyrlingur)` row was written after.
+Icelandic string. All four are fixed. The ban is the whole word; `handhverfa` (enantiomer, ch19)
+is excluded by the leading word boundary. It had a carve-out for Boyle's inverse proportion in
+`3-ar/gas-law-challenge` until 2026-12-25, when that game took the book's `í öfugu hlutfalli`.
 
 **Not settled, and deliberately left:** `umhverfa` has exactly **one** corpus hit, in rule 1's own
 sentence. That is the book's word in the place that matters, and `andhverfa` is taken by the
@@ -239,7 +232,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 Siggi ruled in November. What changed, and what to keep:
 
 - **Every section opens with `SectionBar`** and has no game `Header`, which is on the menu only:
-  Kanna, Skilja (position = the step), Æfa and Beita (position = the item) and Nærmynd (no
+  Kanna (position = the page), Skilja (the step), Æfa and Beita (the item) and Nærmynd (no
   position: it is one view driven by a slider).
 - **Æfa is one counted section of 26 items over its four tasks**, with one result, `N af 26 rétt`.
   The task chips are grey and open a task out of order. A task's last item reads `Næsta` and opens
@@ -279,9 +272,10 @@ Siggi ruled in November. What changed, and what to keep:
   right, the verdict at its top. A reveal there measures from the step's own column: a span taken
   from the problem cut the verdict off. On a phone on its side `Næsta` stands directly under the
   last verdict, and the worked numbers below it.
-- **Kanna ends in `Áfram`**, which opens Skilja. Until all four mixtures have been tried a status
-  line stands where the button will be (`Prófaðu allar fjórar blöndurnar (2/4)`). **Skilja ends in
-  `Áfram` four times and then `Byrja`**, which opens Æfa.
+- **Kanna ends in `Áfram`**, which opens Skilja. On its last page a status line stands where the
+  button will be until all four mixtures have been tried
+  (`Prófaðu allar fjórar blöndurnar (2/4)`). **Skilja ends in `Áfram` four times and then
+  `Byrja`**, which opens Æfa.
 - **Nærmynd's play button is grey**: `Spila`, and `Stöðva` while it runs.
 - **The menu shows each counted section's result**, `N af M rétt`, and keeps the best count. A
   section finished before this change shows `Lokið`, as do Kanna and Skilja. A result is recorded
@@ -296,6 +290,37 @@ Siggi ruled in November. What changed, and what to keep:
   on `Áfram`, so what identifies the item must be the same on every step; what it then holds is
   that the second step is still standing.
 
+## Kanna: the constant is found, not given (2026-12-25)
+
+Kanna used to open on Q and K already printed. It is now four pages, and K is named on the second,
+once the student has found it:
+
+1. **A prediction.** Two flasks with the same atoms, one filled with NO₂ and one with N₂O₄. They end
+   alike, because the reaction runs both ways.
+2. **The search.** Five flasks that end in five different mixtures, and five combinations of the two
+   concentrations. One gives the same number in every flask, and `Áfram` comes with it.
+3. **A prediction on another reaction,** H₂ + I₂ ⇌ 2HI: which of four fractions holds this time. It
+   asks whether the coefficient became a power by chance or by rule.
+4. **The four mixtures** of the water-gas reaction, which were the whole of Kanna before.
+
+- **Exactly one combination on each page is constant,** held by `kanna.test.ts`. A power of a
+  constant, or the fraction upside down, is constant too, so neither is offered.
+- **The others miss by enough to see:** 2,9-fold for the plain fraction and up to 70-fold.
+- **A student who works from the printed concentrations gets the printed constant.** They stand to
+  four decimals for that reason; with three, some flasks give another second figure.
+- **No constant is new.** Both come from `reactions.ts` with their citations, and every
+  concentration from the shared solver.
+- **The page parts are shared** with Leysnijafnvægi's Hvenær myndast botnfall?: `ExplorePage`,
+  `ExploreOnward`, `useExploreOnward` and `Unbroken` in `packages/shared/components/Practice/`.
+- **A product below the line now has brackets** wherever the game prints an expression:
+  `Kc = [NH₃]² / ([N₂]·[H₂]³)`. It read `[NH₃]² / [N₂]·[H₂]³`, which says something else, and beside
+  Kanna's own fractions the two forms would have disagreed. `kcExpression` and `kpExpression` in the
+  shared engine do it, so Skilja, Æfa and Beita changed with it.
+- **Fit, in CI's font:** at 360×640 and 390×664 every page opens with its button on screen. At
+  375×548 the first prediction's `Sjá hvað gerist` is 70 px under. At 740×340 it is 254 px under
+  and the second prediction's 175 px, while the search and the four mixtures are on screen. On a
+  1366×768 laptop every page is whole.
+
 ## Layout
 
 ```
@@ -305,10 +330,13 @@ src/data/reactions.ts       24 reactions, every constant cited to a module
 src/data/problems.ts        7 expression · 6 direction · 8 Kc→Kp · 7 ICE (M) · 4 ICE (atm)
 src/data/coupled.ts         5 coupled: 3 single-rule, then the book's 2 combinations
 src/engine/naermynd.ts       Nærmynd's two flasks: path, counts and Q at each moment
-src/components/             NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
+src/engine/kanna.ts         Kanna's flasks, and what each combination gives in them
+src/data/kanna.ts           Kanna's sentences, with the numbers put in from the engine
+src/components/             NaermyndScreen, KannaScreen (with KannaViews and KannaMixtures),
+                            SkiljaScreen, AefaScreen, BeitaScreen,
                             ScientificInput (the `× 10` answer row, with a ± sign button on touch),
                             practice (the option list, the verdict group, the blue line)
-src/__tests__/              240 tests, and play.tsx, the helpers they play through
+src/__tests__/              the tests, and play.tsx, the helpers they play through
 ```
 
 ## Phones
@@ -323,7 +351,7 @@ It shows only on touch screens (`pointer-coarse`); a desktop keyboard has a minu
 desktop row is unchanged. `phone-play.test.tsx` plays an answer through it.
 
 The rest is layout, each piece restoring the desktop look at `sm`: phase cards and boxes lose
-padding below `sm`; Kanna keeps its start and equilibrium panels side by side so a preset's result
+padding below `sm`; Kanna's mixtures keep start and equilibrium side by side so a preset's result
 lands in view; Skilja names only the current step in its progress chips (below `md`, so a phone
 held sideways gets one row of chips rather than three); the ICE table's cells do not wrap (so
 `0,5 − 2x` never splits) and drop to 13 px below 360 px; and, until the vertical-scroll pass

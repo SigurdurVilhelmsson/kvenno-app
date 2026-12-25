@@ -152,7 +152,8 @@ read it before using any of these. Design: `docs/plans/2026-09-23-vertical-scrol
   non-focusable blocks.
 - **Reveal and focus** in `@shared/utils` (`utils/reveal.ts`): `usableArea()` (the visual viewport
   minus the sticky header and any stuck pin — never read `innerHeight`), `revealSpan(bottom, tops)`
-  (the most context from `tops` down to `bottom` that fits, else the verdict at the top),
+  (the most context from `tops` down to `bottom` that fits, else the verdict at the top; `whole`
+  also brings up a verdict whose head shows and whose foot is cut off, as `useExploreOnward` asks),
   `revealTop`, `revealInline` (sideways), `focusTarget`, and the hooks `useScreenTop` (screen
   swap), `useItemTop` (Næsta, to `[data-item-start]`) and `useRevealAfterCommit`. Scrolling is
   phone-only unless `{ anyWidth: true }`, which is for a call replacing an old any-width helper, so
@@ -561,6 +562,10 @@ shared parts in `packages/shared/components/Practice/` build them:
   Short answers in columns take `centered` and `large`; a class for alignment, size or weight in
   `optionClassName` loses to the option's own (Tailwind's rule order), and the guard fails on one.
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
+- `ExplorePage`, `ExploreOnward` and `useExploreOnward`: a page to try things on, where the student
+  searches for a rule and it is named only once found. `Unbroken` keeps the part of a sentence in
+  braces on one line (`{0,0162 M}`). `Segments` is the row or column of buttons such a page is set
+  with (a volume, a room's temperature, the rule the student settles on).
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
   **A student reads `tilraun`, never `bekkur`** (Siggi, 2026-12-24): a lab screen named for what it
@@ -632,10 +637,16 @@ tested against an order; and in `3-ar/ph-titration` the practice Teiknaðu feril
 titration curves are sketched before they are seen and eight items ask what is in the flask at
 four places and which equation gives its pH; and in `3-ar/leysnijafnvaegi` the opening search
 Hvenær myndast botnfall?, sixteen mixed glasses sorted by one number after another until the
-product parts them, and the border closed in on before Ksp is named. The standard's table
-_Which games follow it_ says what each game holds.
-A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
-keeps.
+product parts them, and the border closed in on before Ksp is named; and Kanna in
+`3-ar/jafnvaegisfasti`, where the student finds the one fraction that gives the same number in
+five flasks before it is called K; and Kanna in `3-ar/gas-law-challenge`, where the student reads a
+pressure gauge at settings of their own and a rule opens only on two readings between which one
+quantity alone doubled; and the opening Gerist það af sjálfu sér? in
+`3-ar/thermodynamics-predictor`, six pages from processes that happen by themselves, by way of four
+particles in two boxes, to the total entropy and then ΔG, and the practice Formerki ΔS, twelve
+equations whose sign of ΔS is read from the moles of gas and checked against the book's S°. The
+standard's table _Which games follow it_ says what each game holds. A timed Keppnishamur and a
+Nærmynd take the same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
@@ -1906,13 +1917,10 @@ platform-wide:
 - **`andhverfa` was a live one-game-two-words defect, at four sites.** `equilibrium-shifter` said
   `bakhvarf` in two files and `Andhverfa af …` in a third, and its equilibria data carried two more
   — one of them **English inside an Icelandic string**, `Andhverfa Water Gas Shift hvarfsins`. All
-  four fixed. The ban is the whole word with one carve-out for a following form of `hlutfall`,
-  because `andhverfu hlutfalli` in `3-ar/gas-law-challenge` is a different and correct sense: Boyle's
-  law really is an inverse proportion. `handhverfa` (enantiomer) is excluded by the leading word
-  boundary. **One legitimate string was reworded rather than exempted** — the same file also said
-  `P og V eru því andhverf` predicatively, with no noun to key a carve-out on, two lines below its
-  own `í andhverfu hlutfalli`; normalising it keeps one carve-out instead of a growing exemption
-  list.
+  four fixed. The ban is the whole word, and `handhverfa` (enantiomer) is excluded by the leading
+  word boundary. It had a carve-out for `andhverfu hlutfalli` in `3-ar/gas-law-challenge` until
+  2026-12-25, when that game took the book's words for Boyle's law: an inverse proportion is
+  `í öfugu hlutfalli` there, 24 times to 0.
 - **Ruled 2026-10-02 (decisions item 19):** the water-gas reaction is the compound
   `vatnsgashvarf`, which `equilibrium-shifter` had been harmonised to from `jafnvaegisfasti` because
   a genitive compound cannot be split; the corpus has neither form. A `governed-terms` row bans the
@@ -2113,7 +2121,7 @@ that let this file's own Y3 chain line say `Púfferar` until September.
 | precipitation reaction | `útfellingarhvarf` | — | **2026-09-20**, resolving a split the corpus itself carries: `útfellingarhvarf` 9, `botnfallshvarf` 7. `ordabok.md`'s existing pair decides it — `precipitation;útfelling` names the **process** and `precipitate;botnfall` names the **solid**, so the reaction is built on the first. Neuter, like `efnahvarf`: nom/acc `útfellingarhvarf`, dat `útfellingarhvarfi`, gen `útfellingarhvarfs`, pl. `útfellingarhvörf`. Nothing shipped used either word, so no banned form and no test row — but **do not shorten it to `botnfallshvarf`**, which is the form the old repo's game used |
 | product | `myndefni` | **`afurð`** (bare) | **2026-09-20, and nothing was newly ruled** — `ordabok.md` has said `product;myndefni` all along and the corpus agrees **324 to 92**, but the platform shipped `afurð` at **68 sites across five games** (`equilibrium-shifter` 33, `hess-law` 18, `kinetics` 8, `takmarkandi` 8, `einingakedjan` 1) and `myndefni` at 3. **Feminine to NEUTER, so this is not a string swap** — nom/acc/dat `myndefni`, gen `myndefnis`, pl. `myndefni`/`myndefni`/`myndefnum`/`myndefna`, def. sg. `myndefnið`. Three agreements moved with the noun: `hversu mikil afurð` → `hversu mikið myndefni`, `Kerfið eyðir henni` → `Kerfið eyðir því` (a pronoun standing for the noun), `Afurð fjarlægð` → `Myndefni fjarlægt`. **The ban starts at a word boundary on purpose:** the book's own `lokaafurð`, `aukaafurð`, `brunaafurðir` and `klofnunarafurðir` are correct and still pass — it reserves bare `afurð` for by-products and for produce in the everyday sense. `lokafurð` (missing an `a`, 0 corpus hits against 5) was corrected to `lokaafurð` at the same time |
 | reaction quotient | `hvarfstuðull` | `hvarfkvóti` | **2026-09-20**, and also already governed: `ordabok.md` carried `reaction quotient;hvarfstuðull` while `equilibrium-shifter`'s `QKComparison.tsx` said `hvarfkvóti`. Corpus **48 to 5** — and note _where_ the 5 are: the book uses `hvarfstuðull` throughout its teaching sections (`ch13/m68798`, `ch13/m68801`, including the glossary definition of `jafnvægisfasti`) and slips into `hvarfkvóti` only in its Le Chatelier section, so it disagrees with itself exactly as it does over `nettójónajafna`. Running prose in the section that defines the term wins. **This does not conflict with the `sýrufasti` row's `-fasti` against `-stuðull` argument** — Q is precisely the quantity that is _not_ constant, so the split is what makes the pair legible: `jafnvægisfasti` for K, `hvarfstuðull` for Q. Masculine: `hvarfstuðull` / `hvarfstuðul` / `hvarfstuðli` / `hvarfstuðuls`, def. `hvarfstuðullinn`. The `ordabok.md` headword was `reaction Quotient` with a stray capital and is now lowercase, matching every other entry |
-| reverse reaction | `bakhvarf` (og `framhvarf`) | **`andhverfa`** um efnahvarf | **Taken from the textbook, 2026-09-20**; `ordabok.md` was silent and now carries `forward reaction;framhvarf` and `reverse reaction;bakhvarf`. The pair is the book's own **glossary definition** wording (`ch13/m68797` defines `jafnvægi` and `afturkræft efnahvarf` with it) and its teaching prose across six chapters, **20 hits to 15**; `andhverft hvarf` appears 4 times, all inside end-of-chapter problems in one module. The pair also reads as a pair: `fram-` against `bak-`. Neuter, like `efnahvarf`: `bakhvarf` / `bakhvarf` / `bakhvarfi` / `bakhvarfs`. **This was live, not a precaution** — `3-ar/equilibrium-shifter` said `bakhvarf` in `App.tsx` and `QKComparison.tsx` and `Andhverfa af …` in `NumbersPanel.tsx`, plus two more in its equilibria data, one carrying **English** (`Andhverfa Water Gas Shift hvarfsins`) inside an Icelandic string. **Read the regex before narrowing it:** the ban is the whole word with a single carve-out for a following form of `hlutfall`, because `andhverfu hlutfalli` in `3-ar/gas-law-challenge` is a **different and correct sense** — Boyle's law really is an inverse proportion — and `handhverfa` (enantiomer, ch19) is excluded by the leading word boundary. A first draft matched only `andhverf-` followed by a reaction or `af`, and it missed two of the four shipped sites. **Unrelated and separate:** `umhverfa` is the reciprocal of a **number**, which is what a reversed reaction's K is, and is the book's word in the sentence that states that rule |
+| reverse reaction | `bakhvarf` (og `framhvarf`) | **`andhverfa`** um efnahvarf | **Taken from the textbook, 2026-09-20**; `ordabok.md` was silent and now carries `forward reaction;framhvarf` and `reverse reaction;bakhvarf`. The pair is the book's own **glossary definition** wording (`ch13/m68797` defines `jafnvægi` and `afturkræft efnahvarf` with it) and its teaching prose across six chapters, **20 hits to 15**; `andhverft hvarf` appears 4 times, all inside end-of-chapter problems in one module. The pair also reads as a pair: `fram-` against `bak-`. Neuter, like `efnahvarf`: `bakhvarf` / `bakhvarf` / `bakhvarfi` / `bakhvarfs`. **This was live, not a precaution** — `3-ar/equilibrium-shifter` said `bakhvarf` in `App.tsx` and `QKComparison.tsx` and `Andhverfa af …` in `NumbersPanel.tsx`, plus two more in its equilibria data, one carrying **English** (`Andhverfa Water Gas Shift hvarfsins`) inside an Icelandic string. **Read the regex before narrowing it:** the ban is the whole word, and `handhverfa` (enantiomer, ch19) is excluded by the leading word boundary. **An inverse proportion is `öfugt hlutfall`** (`í öfugu hlutfalli`, the book 24 to 0); `3-ar/gas-law-challenge` said `andhverfu hlutfalli` behind a carve-out until 2026-12-25. A first draft matched only `andhverf-` followed by a reaction or `af`, and it missed two of the four shipped sites. **Unrelated and separate:** `umhverfa` is the reciprocal of a **number**, which is what a reversed reaction's K is, and is the book's word in the sentence that states that rule |
 | ideal gas law | `kjörgaslögmálið` | `lofttegundalögmál` (as in `Tilvalin lofttegundalögmál`) | **2026-09-22, not a new ruling** — `ordabok.md` has carried `ideal gas law;kjörgaslögmálið` and `ideal gas;kjörgas` all along, and `3-ar/jafnvaegisfasti` already wrote `kjörgas-`, while `3-ar/gas-law-challenge` said `Tilvalin lofttegundalögmál` at four sites including its Stig 1 heading. Neuter and definite: nom/acc `kjörgaslögmálið`, dat `kjörgaslögmálinu`, gen `kjörgaslögmálsins`. The ban is on the compound, not on `tilvalin`, which is an ordinary adjective |
 | tetrahedron | `ferflötungur` / `ferflötungslaga` | `fjórflötungur` | **2026-09-23, rule 1**: `ordabok.md` gives both (`tetrahedral;ferflötungur`, `tetrahedral;ferflötungslaga`), and so does the book's own glossary — the headword in `ch07/m68742`, the VSEPR module, is `ferflötungur`, whose paragraphs write `fer-` 19 times to 8. **Confirmed by Siggi 2026-10-23**, though the corpus overall is 84 `fjór-` to 57 `fer-`, and that module's one inline term marker is `fjórflötunga`. Masculine either way, so the sweep of `vsepr-geometry` and `intermolecular-forces` was a prefix swap |
 | lone pair | `stakt rafeindapar`, `stök pör` | `einstætt par`, `einstæð pör` | **2026-09-23, from the textbook.** `ordabok.md` gives only the head noun (`lone pair;rafeindapar`); the book defines `[[term:stök rafeindapör]]`, its glossary headword is `stakt rafeindapar`, and before `(rafeinda)par` it writes `stak-` 109 times, `einmana` 23, `einstæð-` never. **The adjective moves every case:** `stakt par`, `stök pör`, `stöku pari`, `stökum pörum`, `stakra para`, `staka parið`. About 130 sites swept in Lewis, VSEPR and IMF, including four button `aria-label`s |

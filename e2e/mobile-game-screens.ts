@@ -2249,6 +2249,195 @@ const botnfallLiveLoop = (action: string): LoopCheck => ({
   focusStays: true,
 });
 /**
+ * Jafnvægisfastinn's Kanna (`3-ar/jafnvaegisfasti`): a prediction, the search for the
+ * combination that is the same in five flasks, a second prediction and the four mixtures.
+ * The way on of the search comes with the constant and with nothing else.
+ */
+const FASTI_KANNA_OPEN: ScreenStep[] = [{ css: '[data-phase-card="kanna"]' }];
+const FASTI_CONSTANT = '[N₂O₄] / [NO₂]²';
+const FASTI_KANNA_SEARCH: ScreenStep[] = [...FASTI_KANNA_OPEN, ...VARMABEKKUR_PREDICT];
+const FASTI_KANNA_FOUND: ScreenStep[] = [
+  ...FASTI_KANNA_SEARCH,
+  { clickRole: ['button', FASTI_CONSTANT] },
+];
+const FASTI_KANNA_LAST: ScreenStep[] = [
+  ...FASTI_KANNA_FOUND,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const FASTI_KANNA_MIXTURES: ScreenStep[] = [...FASTI_KANNA_LAST, ...VARMABEKKUR_PREDICT];
+const FASTI_KANNA_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  // The flasks of the first page change inside the prompt when the answer shows.
+  signature: { css: '[data-prediction-question]' },
+  viewports: ['android', 'iphone'],
+};
+/**
+ * Gaslögmál's Kanna (`3-ar/gas-law-challenge`): the syringe predicted, a chamber read at the
+ * student's own settings, the line of pressure against temperature, where it meets zero, the
+ * expression that is always the same, and every setting free. The readings below are the
+ * fewest that open each rule.
+ */
+const GAS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-menu-card="kanna"]' }];
+const GAS_KANNA_READ = 'Lesa af þrýstimælinum';
+const gasKannaReading = (...settings: string[]): ScreenStep[] => [
+  ...settings.map((name): ScreenStep => ({ clickRole: ['button', name] })),
+  { clickRole: ['button', GAS_KANNA_READ] },
+];
+const EXPLORE_ONWARD: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
+const GAS_KANNA_RULES: ScreenStep[] = [...GAS_KANNA_OPEN, ...VARMABEKKUR_PREDICT];
+/** Both rules open, the one for the volume chosen. */
+const GAS_KANNA_ONE_RULE: ScreenStep[] = [
+  ...GAS_KANNA_RULES,
+  ...gasKannaReading('40 L'),
+  ...gasKannaReading('2 mól'),
+  { css: '[data-rule="V"] [data-effect="helmingast"]' },
+];
+const GAS_KANNA_HEAT: ScreenStep[] = [
+  ...GAS_KANNA_ONE_RULE,
+  { css: '[data-rule="n"] [data-effect="tvofaldast"]' },
+  ...EXPLORE_ONWARD,
+];
+/** Two of the three temperatures read, and the chamber set to the third. */
+const GAS_KANNA_LAST_HEAT: ScreenStep[] = [
+  ...GAS_KANNA_HEAT,
+  ...gasKannaReading('−73'),
+  ...gasKannaReading('227'),
+  { clickRole: ['button', '327'] },
+];
+const GAS_KANNA_ZERO: ScreenStep[] = [
+  ...GAS_KANNA_LAST_HEAT,
+  ...gasKannaReading(),
+  ...EXPLORE_ONWARD,
+];
+const GAS_KANNA_COMBINE: ScreenStep[] = [...GAS_KANNA_ZERO, ...VARMABEKKUR_PREDICT];
+const GAS_KANNA_FREE: ScreenStep[] = [...GAS_KANNA_COMBINE, ...VARMABEKKUR_PREDICT];
+const EXPLORE_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  // The set-up picture, inside the prompt, shows what happened once it is revealed.
+  signature: { css: '[data-prediction-question]' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+};
+/** The control that completes a page: focus stays on it, beside what was found. */
+const exploreFind = (action: LoopCheck['action']): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action,
+  answer: [],
+  verdict: { css: '[data-found]' },
+  next: { role: 'button', name: 'Áfram' },
+  focusStays: true,
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+});
+/**
+ * Varmafræði spámaður's opening (`3-ar/thermodynamics-predictor`): six processes sorted by
+ * whether they happen, four particles moved until all six even splits stand in the table, a
+ * hundred particles predicted, the ice in three rooms, the cold pack predicted, and the same
+ * account times −T for five processes.
+ */
+const SJALFGENGI_OPEN: ScreenStep[] = [{ css: '[data-mode-start="sjalfgengi"]' }];
+const SJALFGENGI_SORTED: ScreenStep[] = [
+  ...SJALFGENGI_OPEN,
+  WAIT_GUARD, // the action is a LabAction, which ignores its first 400 ms
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const SJALFGENGI_BOXES: ScreenStep[] = [
+  ...SJALFGENGI_SORTED,
+  { clickRole: ['button', 'Hvorugt á við um þau öll'] },
+  ...EXPLORE_ONWARD,
+];
+const sjalfgengiMoves = (letters: string): ScreenStep[] =>
+  [...letters].map((letter) => ({ css: `[data-particle="${letter}"]` }));
+/** The shortest way through the six even splits: two on the left after every second move. */
+const SJALFGENGI_SPLITS = 'CDBCCDABDCB';
+const SJALFGENGI_LAST = 'D';
+const SJALFGENGI_CROWD: ScreenStep[] = [
+  ...SJALFGENGI_BOXES,
+  ...sjalfgengiMoves(SJALFGENGI_SPLITS + SJALFGENGI_LAST),
+  ...EXPLORE_ONWARD,
+];
+const SJALFGENGI_ICE: ScreenStep[] = [...SJALFGENGI_CROWD, ...VARMABEKKUR_PREDICT];
+const SJALFGENGI_ROOMS: ScreenStep[] = [
+  ...SJALFGENGI_ICE,
+  // By place: the name 0 °C is also the end of −10 °C.
+  { css: '[aria-label="Hiti í herberginu"] button:nth-child(2)' },
+  { clickRole: ['button', '+10 °C'] },
+];
+const SJALFGENGI_PACK: ScreenStep[] = [
+  ...SJALFGENGI_ROOMS,
+  { clickRole: ['button', 'Þegar óreiðan vex samtals'] },
+  ...EXPLORE_ONWARD,
+];
+const SJALFGENGI_ENERGY: ScreenStep[] = [...SJALFGENGI_PACK, ...VARMABEKKUR_PREDICT];
+const SJALFGENGI_FIVE: ScreenStep[] = [
+  ...SJALFGENGI_ENERGY,
+  ...['Ís, +10 °C', 'Kælipoki', 'Ryð', 'Klofnun'].map((name): ScreenStep => ({
+    clickRole: ['button', name],
+  })),
+];
+/** The rule chosen among those a page offers, which stand under what they are read from. */
+const sjalfgengiRule = (name: string): LoopCheck => ({
+  ...exploreFind({ role: 'button', name }),
+  prompt: { css: '[data-question]' },
+  // The question's own words: its box also holds the line that answers a choice.
+  signature: { css: '[data-question] [role="group"] > span' },
+  midItem: true,
+});
+/**
+ * Formerki ΔS in Varmafræði spámaður (`3-ar/thermodynamics-predictor`): the change read from the
+ * equation and the sign of ΔS, checked together. The twelve equations and both rows of options
+ * stand in a fixed order, so a path answers them right from this list.
+ */
+const FORMERKI_OPEN: ScreenStep[] = [{ css: '[data-mode-start="formerki"]' }];
+const FORMERKI_BYRJA: ScreenStep[] = [
+  ...FORMERKI_OPEN,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+const formerkiPick = (change: string, sign: string): ScreenStep[] => [
+  { clickRole: ['radio', change] },
+  { clickRole: ['radio', sign] },
+];
+const FORMERKI_UP = formerkiPick('Mólum af gasi fjölgar', 'ΔS > 0');
+const FORMERKI_DOWN = formerkiPick('Mólum af gasi fækkar', 'ΔS < 0');
+const FORMERKI_SOLID_GOES = formerkiPick('Fast efni bráðnar eða leysist upp', 'ΔS > 0');
+const FORMERKI_SOLID_FORMS = formerkiPick('Fast efni myndast', 'ΔS < 0');
+const FORMERKI_EVEN = formerkiPick('Jafn mörg mól af gasi', 'Erfitt að spá');
+const FORMERKI_RIGHT: ScreenStep[][] = [
+  FORMERKI_UP,
+  FORMERKI_SOLID_GOES,
+  FORMERKI_DOWN,
+  FORMERKI_EVEN,
+  FORMERKI_SOLID_GOES,
+  FORMERKI_SOLID_FORMS,
+  FORMERKI_UP,
+  FORMERKI_EVEN,
+  FORMERKI_DOWN,
+  FORMERKI_EVEN,
+  FORMERKI_DOWN,
+  FORMERKI_UP,
+];
+/** The first `count` equations answered right, and on to the next, or to the result. */
+const formerkiPast = (count: number): ScreenStep[] => [
+  ...FORMERKI_BYRJA,
+  ...FORMERKI_RIGHT.slice(0, count).flatMap((picks, i): ScreenStep[] => [
+    ...picks,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === FORMERKI_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+];
+const formerkiLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-item-equation]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+  ...more,
+});
+/**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
@@ -13030,6 +13219,62 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Kanna — sprautan, spáin sýnd',
+      steps: GAS_KANNA_OPEN,
+      loop: EXPLORE_PREDICTION,
+    },
+    { name: 'Kanna — rúmmál og mólfjöldi', steps: GAS_KANNA_RULES },
+    {
+      // Volume and amount changed together: the reading opens no rule.
+      name: 'Kanna — bæði breyttust',
+      steps: [...GAS_KANNA_RULES, ...gasKannaReading('40 L', '2 mól')],
+    },
+    {
+      name: 'Kanna — ranga reglan, mælingarnar segja annað',
+      steps: [
+        ...GAS_KANNA_RULES,
+        ...gasKannaReading('40 L'),
+        { css: '[data-rule="V"] [data-effect="tvofaldast"]' },
+      ],
+    },
+    {
+      name: 'Kanna — seinni reglan valin',
+      steps: GAS_KANNA_ONE_RULE,
+      loop: {
+        ...exploreFind({ css: '[data-rule="n"] [data-effect="tvofaldast"]' }),
+        prompt: { css: '[data-rule="n"]' },
+        // The rule's own box also holds the line that answers the choice.
+        signature: { css: '[data-rule="n"] > p' },
+        midItem: true,
+      },
+    },
+    { name: 'Kanna — hitastigið', steps: GAS_KANNA_HEAT },
+    {
+      name: 'Kanna — síðasta hitastigið lesið',
+      steps: GAS_KANNA_LAST_HEAT,
+      loop: exploreFind({ role: 'button', name: GAS_KANNA_READ }),
+    },
+    {
+      name: 'Kanna — línan að núlli, spáin sýnd',
+      steps: GAS_KANNA_ZERO,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Kanna — stæðan, spáin sýnd',
+      steps: GAS_KANNA_COMBINE,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Kanna — allt laust, öllu breytt',
+      steps: [
+        ...GAS_KANNA_FREE,
+        ...['He', '10 L', '2 mól', '600 K'].map((name): ScreenStep => ({
+          clickRole: ['button', name],
+        })),
+      ],
+      loop: exploreFind({ role: 'button', name: GAS_KANNA_READ }),
+    },
   ],
   '3-ar/jafnvaegisfasti': [
     {
@@ -13050,12 +13295,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 600 },
       ],
     },
-    // Kanna says how many mixtures are left until all four are tried, and only then
-    // shows "Áfram".
+    // Kanna's last page says how many mixtures are left until all four are tried, and only
+    // then shows "Áfram".
     {
       name: 'Kanna — tvær blöndur af fjórum',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...FASTI_KANNA_MIXTURES,
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { wait: 300 },
@@ -13064,7 +13309,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — allar fjórar blöndur',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...FASTI_KANNA_MIXTURES,
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { clickRole: ['button', 'Mikið af myndefnum'] },
@@ -13076,7 +13321,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Skilja — beint eftir Kanna',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        ...FASTI_KANNA_MIXTURES,
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { clickRole: ['button', 'Mikið af myndefnum'] },
@@ -13341,7 +13586,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — blanda valin',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      steps: FASTI_KANNA_MIXTURES,
       loop: {
         prompt: { css: 'main h1' },
         // Picking a mixture brings its result on screen with the mixtures, and
@@ -13544,6 +13789,43 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // the SE is the stretch target).
         viewports: ['android', 'iphone', 'landscape'],
       },
+    },
+    // The new pages of Kanna (2026-12-25), last in the list so no other state moves.
+    { name: 'Kanna — spá um flöskurnar tvær', steps: FASTI_KANNA_OPEN },
+    { name: 'Kanna — leitin að fastanum', steps: FASTI_KANNA_SEARCH },
+    {
+      name: 'Kanna — stæða sem er ekki fastinn',
+      steps: [...FASTI_KANNA_SEARCH, { clickRole: ['button', '[N₂O₄] / (2·[NO₂])'] }],
+    },
+    { name: 'Kanna — fastinn fundinn', steps: FASTI_KANNA_FOUND },
+    { name: 'Kanna — spá um HI', steps: FASTI_KANNA_LAST },
+    {
+      name: 'Kanna — stæðurnar fjórar í flöskunum þremur',
+      steps: [...FASTI_KANNA_LAST, ...VARMABEKKUR_PREDICT.slice(0, 2)],
+    },
+    {
+      name: 'Kanna — flöskurnar tvær, spáin sýnd',
+      steps: FASTI_KANNA_OPEN,
+      loop: FASTI_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — leitin, fastinn valinn',
+      steps: FASTI_KANNA_SEARCH,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: FASTI_CONSTANT },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        // The combinations stay live beside what was found.
+        focusStays: true,
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Kanna — HI, spáin sýnd',
+      steps: FASTI_KANNA_LAST,
+      loop: { ...FASTI_KANNA_PREDICTION, viewports: ['android', 'iphone', 'se'] },
     },
   ],
   '3-ar/equilibrium-shifter': [
@@ -14740,6 +15022,126 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { css: '[data-mode-start="challenge-intermediate"]' },
         ...varmaPast(1),
         { wait: 300 },
+      ],
+    },
+    { name: 'Gerist það af sjálfu sér? — ferlin sex', steps: SJALFGENGI_OPEN },
+    {
+      name: 'Gerist það af sjálfu sér? — röng regla um varmann',
+      steps: [...SJALFGENGI_SORTED, { clickRole: ['button', 'Þau losa öll varma'] }],
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — hvorug reglan',
+      steps: SJALFGENGI_SORTED,
+      loop: sjalfgengiRule('Hvorugt á við um þau öll'),
+    },
+    { name: 'Gerist það af sjálfu sér? — agnirnar fjórar', steps: SJALFGENGI_BOXES },
+    {
+      name: 'Gerist það af sjálfu sér? — síðasta jafna uppsetningin',
+      steps: [...SJALFGENGI_BOXES, ...sjalfgengiMoves(SJALFGENGI_SPLITS)],
+      // Held sideways, the panel that explains the count is taller than the space beside the boxes.
+      loop: {
+        ...exploreFind({ css: `[data-particle="${SJALFGENGI_LAST}"]` }),
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — hundrað agnir, spáin sýnd',
+      steps: SJALFGENGI_CROWD,
+      // Held sideways, `Áfram` is 85 px under the verdict.
+      loop: { ...EXPLORE_PREDICTION, viewports: ['android', 'iphone', 'se'] },
+    },
+    { name: 'Gerist það af sjálfu sér? — ísinn og herbergið', steps: SJALFGENGI_ICE },
+    {
+      name: 'Gerist það af sjálfu sér? — óreiða íssins ein sér',
+      steps: [...SJALFGENGI_ROOMS, { clickRole: ['button', 'Þegar óreiða íssins vex'] }],
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — annað lögmálið',
+      steps: SJALFGENGI_ROOMS,
+      loop: sjalfgengiRule('Þegar óreiðan vex samtals'),
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — kælipokinn, spáin sýnd',
+      steps: SJALFGENGI_PACK,
+      loop: EXPLORE_PREDICTION,
+    },
+    { name: 'Gerist það af sjálfu sér? — ein tala um kerfið', steps: SJALFGENGI_ENERGY },
+    {
+      name: 'Gerist það af sjálfu sér? — formerkið á ΔG',
+      steps: SJALFGENGI_FIVE,
+      loop: sjalfgengiRule('Mínus'),
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — valmynd, Lokið',
+      steps: [...SJALFGENGI_FIVE, { clickRole: ['button', 'Mínus'] }, ...EXPLORE_ONWARD, SETTLE],
+    },
+    { name: 'Formerki ΔS — skýring', steps: FORMERKI_OPEN },
+    {
+      name: 'Formerki ΔS — fyrsta jafnan, með myndinni',
+      steps: FORMERKI_BYRJA,
+      // The picture pushes Athuga under the smallest phone's screen: 90 px here, 16 on the fourth.
+      loop: formerkiLoop(FORMERKI_DOWN, { viewports: ['android', 'iphone', 'landscape'] }),
+    },
+    {
+      name: 'Formerki ΔS — vísbending opin',
+      steps: [...FORMERKI_BYRJA, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Formerki ΔS — fyrra rangt svar, annar helmingurinn réttur',
+      steps: [
+        ...FORMERKI_BYRJA,
+        ...formerkiPick('Mólum af gasi fjölgar', 'ΔS < 0'),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Formerki ΔS — Reyna aftur',
+      steps: [
+        ...FORMERKI_BYRJA,
+        ...FORMERKI_DOWN,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Formerki ΔS — seinna rangt svar, svarið og útreikningurinn',
+      steps: [
+        ...FORMERKI_BYRJA,
+        ...FORMERKI_DOWN,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Formerki ΔS — jafn mörg mól af gasi',
+      steps: formerkiPast(3),
+      loop: formerkiLoop(FORMERKI_EVEN, { viewports: ['android', 'iphone', 'landscape'] }),
+    },
+    {
+      name: 'Formerki ΔS — jafna án myndar',
+      steps: formerkiPast(4),
+      loop: formerkiLoop(FORMERKI_SOLID_GOES),
+    },
+    {
+      name: 'Formerki ΔS — lengsta jafnan',
+      steps: formerkiPast(10),
+      loop: formerkiLoop(FORMERKI_UP),
+    },
+    { name: 'Formerki ΔS — niðurstaða', steps: [...formerkiPast(12), SETTLE] },
+    {
+      name: 'Formerki ΔS — valmynd með árangri',
+      steps: [
+        ...formerkiPast(12),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        SETTLE,
       ],
     },
   ],

@@ -309,10 +309,12 @@ function arrivalState(page: Page) {
       }
     }
     const active = document.activeElement;
+    // A section whose last button leads back to the menu arrives at its own card, focused.
+    const card = active?.closest('[data-mode-start]') ?? null;
     return {
-      startVisible: start ? window.__vs.visible(start) : false,
+      startVisible: (start ?? card) ? window.__vs.visible((start ?? card) as Element) : false,
       headingVisible: heading ? window.__vs.visible(heading) : false,
-      what: window.__vs.describe(start ?? heading),
+      what: window.__vs.describe(start ?? card ?? heading),
       active: window.__vs.describe(active),
       onBody: !active || active === document.body,
     };
