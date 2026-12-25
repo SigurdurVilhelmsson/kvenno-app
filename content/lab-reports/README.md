@@ -134,7 +134,9 @@ kennari:
   but `framkvaemd` and `heild`.
 - `kennari.vidmid` holds accepted values, common slips and rulings. The tool reads it when it
   judges. It is left out of the students' checklist and of everything the student's page receives.
-- Use the worksheet's own words. If the worksheet says `nýtni`, so does the sheet.
+- Use the worksheet's own words. If the worksheet says `nýtni`, so does the sheet. This binds the
+  sheet and not the student: the tool is told that another accepted term, another order or another
+  correct calculation meets a line just as well.
 - An entry may carry a line of explanation: write `- texti: …` with `skyring: …` under it.
 
 ### Adding a lab
