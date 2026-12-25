@@ -375,12 +375,28 @@ above and fixed with it (PR #288). Neither came from that change.
   collision has enough energy.
 - The shared hook `useParticleSimulation` is used by no app and was left alone.
 
-**Still open (REVIEW-QUEUE C35): a reaction is rare on the demo's own scale.** A collision reacts
-when the pair's kinetic energy, in the simulation's units, reaches the number on the Ea slider,
-and seven times in ten then. Watched for a minute at each setting: two reactions at 500 K with
-Ea = 20, none at 350 K with Ea = 40 (where Stig 1 starts), none at 500 K with Ea = 80 and none at
-250 K with Ea = 20. So `Hvörf` stays at 0 unless the student pushes both sliders to the corner.
-The scale is the demo's design and was not changed here.
+**The scale was drawn again on 2026-12-25** (Siggi, decision card "Make all ten"; PR #319). A
+collision reacted when the pair's energy, in the simulation's units, reached the number on the Ea
+slider itself, so `Hvörf` stayed at 0 unless a student pushed both sliders to the corner.
+`utils/collision-scale.ts` now holds the two numbers that decide it: how many simulation units one
+kJ/mól is (`ENERGY_PER_KJ`) and the share of collisions turned the right way (`RIGHTLY_TURNED`). Its
+comment has the measured table; in the first minute on a laptop, a mean of 40 runs:
+
+| T     | Ea = 20 | 40  | 60  | 80  |
+| ----- | ------- | --- | --- | --- |
+| 250 K | 8,8     | 0,8 | 0,0 | 0,0 |
+| 350 K | 11,3    | 4,8 | 0,7 | 0,0 |
+| 500 K | 12,9    | 9,3 | 4,3 | 1,2 |
+
+- **It is a picture and not a calculation**, and the demo says so on screen
+  (`COLLISION_SCALE_NOTE`): in a gas at 350 K a far smaller share of collisions reacts, which the
+  energy panel beside it prints.
+- **The box keeps its temperature.** A reaction is a merge of two particles into one, which takes
+  energy out of the box, so the gas cooled and the reactions stopped. `holdTemperature` in the
+  shared `ParticleSimulation/reaction.ts` gives it back to the particles that are left.
+- **A new Ea starts the demo over**, so the count belongs to the setting on screen.
+- `__tests__/collision-scale.test.tsx` plays the real component with seeded draws and holds the
+  order: more when it is hotter, fewer with a higher Ea, a few at the starting setting.
 
 **Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 1 said a collision must have the energy to
 `rjúfa tengsl`; a bond is `tengi`. Stig 2's bromate challenge holds [H⁺] fixed, and its
@@ -406,8 +422,10 @@ Not recorded anywhere else; found while writing this file.
   `Level1.tsx` names the demo held back on each of the three, each demo takes `captions`, and
   the sentences come back with the last verdict, a second try included. The pictures, sliders
   and readouts stay, and the other demos keep their captions. `level1-hints.test.tsx` holds it.
-  **Still true:** on question 4 the diagram itself draws a lower Ea with the catalyst, so the
-  picture answers the question with or without its caption.
+  **On question 4 the whole demo waits since 2026-12-25** (Siggi, "Make all ten"; PR #319): its
+  diagram draws a lower Ea with the catalyst, which answers the question with no caption at all.
+  A card with the demo's heading says that it opens after the answer (`CATALYST_DEMO_WAITS`), and
+  `CatalystEffectDemo` no longer takes `captions`.
 - **Stig 2's `Reikna k` opens `Þú veist nú stig efnahvarfsins`**, though the student still picks
   the orders from the table.
 
