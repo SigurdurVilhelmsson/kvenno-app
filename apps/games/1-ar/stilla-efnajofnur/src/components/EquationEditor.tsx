@@ -96,14 +96,17 @@ function CoefficientControl({
     }
   };
 
+  // At its limit a button is `aria-disabled`, not `disabled`: a button that
+  // switches itself off under the finger drops keyboard focus to the page.
   const buttonClass =
-    'coeff-btn w-11 h-11 rounded-lg bg-blue-100 hover:bg-blue-200 disabled:opacity-30 disabled:cursor-not-allowed text-blue-700 font-bold text-lg flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1';
+    'coeff-btn w-11 h-11 rounded-lg bg-blue-100 hover:bg-blue-200 disabled:opacity-30 disabled:cursor-not-allowed aria-disabled:opacity-30 aria-disabled:cursor-not-allowed text-blue-700 font-bold text-lg flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1';
 
   return (
     <div className="flex flex-col items-center gap-1 phone:gap-0.5">
       <button
         onClick={increment}
-        disabled={disabled || value >= 9}
+        disabled={disabled}
+        aria-disabled={value >= 9}
         className={buttonClass}
         aria-label={`Hækka stuðul ${formula}`}
       >
@@ -123,7 +126,8 @@ function CoefficientControl({
       </div>
       <button
         onClick={decrement}
-        disabled={disabled || value <= 1}
+        disabled={disabled}
+        aria-disabled={value <= 1}
         className={buttonClass}
         aria-label={`Lækka stuðul ${formula}`}
       >
