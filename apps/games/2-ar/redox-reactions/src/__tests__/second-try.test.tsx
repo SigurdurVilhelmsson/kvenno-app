@@ -2,11 +2,24 @@
 import { fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { answerOf, numberSlip, volts, working } from '../components/KerspennaScreen';
+import { problems as balancing, STEPS } from '../data/half-reactions';
+import { KER_ITEMS } from '../data/kerspenna';
+import { problems as numbers } from '../data/oxidation-numbers';
+import { questionTypes, reactions } from '../data/redox-reactions';
+import {
+  electronSlip,
+  identifySlip,
+  multiplierSlip,
+  reactionReason,
+  signed,
+  sumSlip,
+  sumWorked,
+} from '../utils/slips';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL2_TOTAL,
   LEVEL3_TOTAL,
-  STEPS,
   answerKerspenna,
   check,
   hasSecondTry,
@@ -25,20 +38,6 @@ import {
   type Pick,
   type Playthrough,
 } from './playthrough';
-import { answerOf, numberSlip, volts, working } from '../components/KerspennaScreen';
-import { problems as balancing } from '../data/half-reactions';
-import { KER_ITEMS } from '../data/kerspenna';
-import { problems as numbers } from '../data/oxidation-numbers';
-import { questionTypes, reactions } from '../data/redox-reactions';
-import {
-  electronSlip,
-  identifySlip,
-  multiplierSlip,
-  reactionReason,
-  signed,
-  sumSlip,
-  sumWorked,
-} from '../utils/slips';
 
 /**
  * The practice loop every game shares (docs/game-ux-standard.md, 2026-12-22), held in this

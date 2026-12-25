@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { problems } from '../data/half-reactions';
+import { METHOD_HINTS, problems, STEPS } from '../data/half-reactions';
 
 describe('half-reactions data integrity', () => {
   it('has 6 problems', () => {
@@ -45,6 +45,21 @@ describe('half-reactions data integrity', () => {
       const totalRedElectrons = p.multiplierRed * p.reductionHalf.electrons;
       expect(totalOxElectrons).toBe(totalRedElectrons);
     });
+  });
+
+  // The free hint of each step says how it is worked out, on any reaction (Siggi, 2026-12-25).
+  it('no method hint names a species, a count of electrons or a multiplier', () => {
+    for (const step of STEPS) {
+      const hint = METHOD_HINTS[step];
+      for (const { oxidationHalf, reductionHalf } of problems) {
+        for (const half of [oxidationHalf, reductionHalf]) {
+          expect(hint, step).not.toContain(half.speciesDisplay);
+          expect(hint, step).not.toContain(half.productDisplay);
+        }
+      }
+      // The electron's own charge is the one number in them.
+      expect(hint.replace('−1', ''), step).not.toMatch(/\d/);
+    }
   });
 
   it('all electron counts are positive', () => {

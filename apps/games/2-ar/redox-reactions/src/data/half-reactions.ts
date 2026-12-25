@@ -21,15 +21,37 @@ export interface RedoxProblem {
   multiplierRed: number;
   finalEquation: string;
   finalDisplay: string;
+  /** What `Sýna svarið` opens, behind the step's own free hint (`METHOD_HINTS`). */
   hint: string;
   /**
    * The steps whose answer the hint states: which species gives and which takes electrons
    * (`identify`), each half's electrons (`write-ox`, `write-red`) and the multipliers
    * (`balance`). A right answer to one of them with the hint open is not counted
-   * (REVIEW-QUEUE C3, extended to this level 2026-11-15).
+   * (REVIEW-QUEUE C3, extended to this level 2026-11-15). On a step it does not state, it is
+   * not offered: it says nothing about that step and gives away the ones after it.
    */
-  hintReveals: ('identify' | 'write-ox' | 'write-red' | 'balance')[];
+  hintReveals: HalfReactionStep[];
 }
+
+/** The steps a student answers in each problem, in order. */
+export const STEPS = ['identify', 'write-ox', 'write-red', 'balance'] as const;
+export type HalfReactionStep = (typeof STEPS)[number];
+
+/**
+ * The first hint of each step: how it is worked out, on any reaction. It costs nothing
+ * (Siggi, 2026-12-25). Until then 22 of the 24 steps had only the hint that states the answer.
+ * It names no species and no number of electrons, so it says the same in all six problems.
+ */
+export const METHOD_HINTS: Readonly<Record<HalfReactionStep, string>> = {
+  identify:
+    'Berðu saman oxunartölu hvers frumefnis vinstra og hægra megin við örina. Hún hækkar þegar efnið oxast og lækkar þegar það afoxast.',
+  'write-ox':
+    'Berðu saman hleðsluna vinstra og hægra megin við örina. Hver rafeind er −1, og með rafeindunum á hleðslan að vera sú sama báðum megin.',
+  'write-red':
+    'Berðu saman hleðsluna vinstra og hægra megin við örina. Rafeindirnar bætast við vinstra megin og hver þeirra er −1. Þá á hleðslan að vera sú sama báðum megin.',
+  balance:
+    'Finndu minnsta sameiginlega margfeldi rafeindatalnanna tveggja. Svo margar rafeindir á hvort hálfhvarf að flytja.',
+};
 
 export const problems: RedoxProblem[] = [
   {

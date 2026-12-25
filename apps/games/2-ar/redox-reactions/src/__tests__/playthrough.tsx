@@ -5,7 +5,7 @@ import { KerspennaScreen, answerOf } from '../components/KerspennaScreen';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
-import { problems as balancing } from '../data/half-reactions';
+import { problems as balancing, STEPS } from '../data/half-reactions';
 import { KER_ITEMS, type KerItem } from '../data/kerspenna';
 import { problems as numbers } from '../data/oxidation-numbers';
 import { questionTypes, reactions } from '../data/redox-reactions';
@@ -168,6 +168,11 @@ export const openHint = (section: Section) => {
   if (hint) fireEvent.click(hint);
 };
 
+/** Opens every hint the item has: the free one, then the one behind it. */
+export const openEveryHint = (section: Section) => {
+  while (hintButton(section)) openHint(section);
+};
+
 // --- Stig 1: ten oxidation numbers, typed ---
 
 export const startLevel1 = (): Section =>
@@ -229,7 +234,6 @@ export function playLevel2(picks: Picks, options?: Options): Playthrough {
 
 // --- Stig 3: four steps for each of six equations ---
 
-export const STEPS = ['identify', 'write-ox', 'write-red', 'balance'] as const;
 export const LEVEL3_TOTAL = balancing.length * STEPS.length;
 
 export const startLevel3 = (): Section =>
