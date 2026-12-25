@@ -985,7 +985,8 @@ Zero external animation libraries — all motion is CSS keyframes and Canvas 2D.
 2. **Unit Tests** - Vitest with coverage reporting (967 tests across 55 files, measured 2026-08-17)
 3. **Server Tests** - Vitest for Express backend (46 tests across 2 files, measured 2026-08-17)
 4. **Build** - Full production build to `dist/`
-5. **E2E Tests** - Playwright (chromium + firefox), runs after build
+5. **E2E Tests** - Playwright (chromium + firefox), runs after build, split over six machines
+   (`E2E Tests, part 1 of 6` and on); the job named `E2E Tests` is green only when all six are
 
 ### Deployment
 
