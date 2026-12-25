@@ -646,8 +646,9 @@ quantity alone doubled; and the opening Gerist það af sjálfu sér? in
 particles in two boxes, to the total entropy and then ΔG, and the practice Formerki ΔS, twelve
 equations whose sign of ΔS is read from the moles of gas and checked against the book's S°; and in
 `1-ar/lotukerfid` the opening Atómsmiðjan, where one particle at a time is added to kolefni-12 and
-the student sees what changes, and the practice Smíðað eftir pöntun, eight atoms and ions built to
-an order. The standard's table _Which games follow it_ says what each game holds. A timed
+the student sees what changes, the practice Smíðað eftir pöntun, eight atoms and ions built to an
+order, and Mynstrið, where the student lays the elements out by mass until those that behave alike
+share a column. The standard's table _Which games follow it_ says what each game holds. A timed
 Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at

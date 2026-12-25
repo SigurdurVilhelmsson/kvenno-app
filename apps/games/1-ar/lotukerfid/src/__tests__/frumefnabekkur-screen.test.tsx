@@ -592,7 +592,7 @@ describe('the menu card', () => {
     const cards = [...document.querySelectorAll('[data-level-card]')].map((el) =>
       el.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['atom', 'pontun', '1', '2', '3', 'frumefni']);
+    expect(cards).toEqual(['atom', 'pontun', 'mynstur', '1', '2', '3', 'frumefni']);
     expect(card().textContent).toContain('Tilraun');
     expect(card().textContent).toContain(FRUMEFNABEKKUR_TITLE);
     expect(card().textContent).toContain(CARD.subtitle);

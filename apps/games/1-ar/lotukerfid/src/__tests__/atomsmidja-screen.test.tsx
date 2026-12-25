@@ -80,7 +80,7 @@ describe('Atómsmiðjan', () => {
     const cards = [...document.querySelectorAll('[data-level-card]')].map((e) =>
       e.getAttribute('data-level-card')
     );
-    expect(cards.slice(0, 3)).toEqual(['atom', 'pontun', '1']);
+    expect(cards.slice(0, 4)).toEqual(['atom', 'pontun', 'mynstur', '1']);
   });
 
   it('shows the atom before the prediction, and the change only after it', () => {

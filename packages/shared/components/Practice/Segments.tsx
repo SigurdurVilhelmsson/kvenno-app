@@ -9,10 +9,16 @@ export interface SegmentsProps<T extends string | number> {
   /** The label over its buttons and not beside them, for a row of four or more. */
   stacked?: boolean;
   /** Buttons in a row. Without it three, or five when there are more than three. */
-  columns?: 1 | 2 | 3 | 5;
+  columns?: 1 | 2 | 3 | 4 | 5;
 }
 
-const COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 5: 'grid-cols-5' };
+const COLUMNS = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+};
 
 /**
  * One setting of a page to try things on (`docs/game-ux-standard.md`): a row of buttons, the

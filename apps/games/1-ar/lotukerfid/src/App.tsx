@@ -9,11 +9,13 @@ import { Frumefnabekkur } from './components/Frumefnabekkur';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { MynstridScreen } from './components/MynstridScreen';
 import { PontunScreen } from './components/PontunScreen';
 import { ATOMSMIDJA_TITLE, CARDS, PONTUN_TITLE } from './data/atomsmidja';
 import { CARD, FRUMEFNABEKKUR_TITLE } from './data/frumefnabekkur';
+import { CARD as MYNSTRID_CARD, MYNSTRID_TITLE } from './data/mynstrid';
 
-type AppMode = 'menu' | 'atom' | 'pontun' | 'level1' | 'level2' | 'level3' | 'frumefni';
+type AppMode = 'menu' | 'atom' | 'pontun' | 'mynstur' | 'level1' | 'level2' | 'level3' | 'frumefni';
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -32,6 +34,8 @@ interface Progress {
   /** The best run of Smíðað eftir pöntun; set once it has been finished. */
   pontunCorrect?: number;
   pontunTotal?: number;
+  /** Mynstrið has been played to its end; nothing in it is counted. */
+  mynsturCompleted?: boolean;
   /** The best run of the lab Frumefnatilraunin; set once it has been finished. */
   frumefniCorrect?: number;
   frumefniTotal?: number;
@@ -146,6 +150,18 @@ function App() {
     );
   }
 
+  if (mode === 'mynstur') {
+    return (
+      <MynstridScreen
+        onBack={toMenu}
+        onComplete={() => {
+          updateProgress({ mynsturCompleted: true });
+          toMenu();
+        }}
+      />
+    );
+  }
+
   if (mode === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
@@ -175,6 +191,7 @@ function App() {
   const anyProgress =
     progress.atomCompleted ||
     progress.pontunTotal !== undefined ||
+    progress.mynsturCompleted ||
     progress.level1Completed ||
     progress.level2Completed ||
     progress.level3Completed ||
@@ -214,6 +231,17 @@ function App() {
                 ? resultLabel(progress.pontunCorrect, progress.pontunTotal)
                 : null
             }
+          />
+          {/* How the table came to have its shape, before the levels that read it. */}
+          <MenuCard
+            tone="naermynd"
+            eyebrow={MYNSTRID_CARD.eyebrow}
+            icon="🗂️"
+            data-level-card="mynstur"
+            onClick={() => setMode('mynstur')}
+            title={MYNSTRID_TITLE}
+            description={MYNSTRID_CARD.description}
+            result={progress.mynsturCompleted ? resultLabel() : null}
           />
           {LEVELS.map(({ level, mode: levelMode, icon, title, description }) => (
             <MenuCard

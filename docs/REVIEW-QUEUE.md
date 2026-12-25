@@ -8070,6 +8070,54 @@ pöntun gives eight orders in words. Claude drafted every word.
 - [ ] With a screen reader: each plus and minus button says what it adds or takes, and the new
       count is read out.
 
+### C74. Mynstrið in Lotukerfið (2026-12-25)
+
+The levels ask a student to read the periodic table, and nothing said why it has that shape. In
+Mynstrið the student lays sixteen elements out by mass, finds that rows of seven put those that
+behave alike in one column, leaves gaps as Mendeleev did, and says what belongs in them. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **It stands third on the menu, after the two atom sections and before Stig 1,** since its
+      last page speaks of electrons in the outer shell, and Stig 1 reads the finished table.
+- [ ] **How an element behaves is one number here:** how many hydrogen atoms one atom binds. It is
+      the simplest thing that repeats. EFNA2AT02 has not come to bonds yet, so the page only
+      counts them, with CH₄ as the example.
+- [ ] **The history is short:** the year 1869, that Mendeleev left gaps and predicted what would
+      fill them, and the years gallíum (1875) and germaníum (1886) were found.
+- [ ] **The ten hliðarmálmar are said to wait,** and never come into the table.
+- [ ] **The last page says why a column agrees,** by the electrons of the outer shell. Your course
+      takes `rafeindaskipan` last. Say if this page should wait.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Mynstrið`, and
+      `Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki, og spáðu fyrir um frumefni sem vantar.`
+- [ ] **The first page:** `Sextán frumefni eftir atómmassa` and the two sentences under it, from
+      `Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist` on.
+- [ ] **What each choice is answered with,** such as `í röð passar enginn dálkur.` and
+      `Með tveimur eyðum passa öll þrjú.`
+- [ ] **The word** `eyða` for an empty place in the table, which is the book's.
+- [ ] **What was found:** `Mynstrið endurtekur sig á sjö frumefna fresti.` and
+      `Litíum, natríum og kalíum lentu saman: allt glansandi málmar sem leiða vel hita og rafmagn.`
+- [ ] **The second page:**
+      `Á eftir kalsíum koma tíu hliðarmálmar, sem bíða. Þar á eftir þekktu menn árið 1869 næst arsen, selen og bróm.`
+      and the question after it.
+- [ ] **The three questions:** `Hvernig ætti frumefnið sem vantar þar að vera?`,
+      `Hvar í töflunni á argon heima?` and `Hve margar rafeindir eru á ysta hvolfi kalíums?`, each
+      with three answers.
+- [ ] **What is said after each,** from `Dálkurinn segir til um vetnisatómin og röðin um massann.`
+      to `Dálkarnir heita flokkar og raðirnar lotur.`
+
+**Hand checks**
+
+- [ ] On a small phone (an iPhone SE): the line under the first page's buttons is 22 px under the
+      screen, and the predictions' button 9 to 57 px. The rest are on screen.
+- [ ] On a phone held sideways: the predictions need a scroll to their button (153 to 197 px).
+- [ ] With a screen reader: each cell reads its element, both numbers and what they are, and a
+      column that agrees says `dálkurinn passar`.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

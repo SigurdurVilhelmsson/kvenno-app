@@ -2465,6 +2465,31 @@ const ATOM_THREE_FOUND: ScreenStep[] = [
   ...atomTake('rafeind', 2),
 ];
 const PONTUN_OPEN: ScreenStep[] = [{ css: '[data-level-card="pontun"]' }, SETTLE];
+/**
+ * Mynstrið in Lotukerfið: the row length and then the number of empty places are set with a row
+ * of buttons named by their number, and three predictions on the table follow.
+ */
+const MYNSTUR_OPEN: ScreenStep[] = [{ css: '[data-level-card="mynstur"]' }, SETTLE];
+const MYNSTUR_GAPS: ScreenStep[] = [
+  ...MYNSTUR_OPEN,
+  { clickRole: ['button', '7'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const MYNSTUR_PREDICT: ScreenStep[] = [
+  ...MYNSTUR_GAPS,
+  { clickRole: ['button', '2'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const MYNSTUR_ARGON: ScreenStep[] = [...MYNSTUR_PREDICT, ...ATOM_PREDICT];
+const MYNSTUR_OUTER: ScreenStep[] = [...MYNSTUR_ARGON, ...ATOM_PREDICT];
+/** The button is up to 200 px under the screen of a phone held sideways, two short scrolls. */
+const MYNSTUR_PREDICTION: LoopCheck = {
+  ...EXPLORE_PREDICTION,
+  viewports: ['android', 'iphone', 'landscape'],
+  landscapeScrollsToAction: 2,
+};
 const ATOM_ORDERS: ScreenStep[][] = [
   atomAdd('nifteind', 2),
   atomTake('rafeind'),
@@ -3561,6 +3586,32 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: pontunLoop(ATOM_ORDERS[6]),
     },
     { name: 'Smíðað eftir pöntun — niðurstöður', steps: pontunPast(8) },
+    {
+      name: 'Mynstrið — sextán frumefni, sjö í röð',
+      steps: MYNSTUR_OPEN,
+      loop: exploreFind({ role: 'button', name: '7' }),
+    },
+    {
+      name: 'Mynstrið — átta í röð',
+      steps: [...MYNSTUR_OPEN, { clickRole: ['button', '8'] }, SETTLE],
+    },
+    {
+      name: 'Mynstrið — þrjú til viðbótar, tvær eyður',
+      steps: MYNSTUR_GAPS,
+      loop: exploreFind({ role: 'button', name: '2' }),
+    },
+    {
+      name: 'Mynstrið — spá um frumefnið undir kísli',
+      steps: MYNSTUR_PREDICT,
+      loop: MYNSTUR_PREDICTION,
+    },
+    { name: 'Mynstrið — spá um argon', steps: MYNSTUR_ARGON, loop: MYNSTUR_PREDICTION },
+    {
+      name: 'Mynstrið — spá um ysta hvolf kalíums',
+      steps: MYNSTUR_OUTER,
+      loop: MYNSTUR_PREDICTION,
+    },
+    { name: 'Mynstrið — valmynd, Lokið', steps: [...MYNSTUR_OUTER, ...ATOM_PREDICT] },
   ],
   '1-ar/nafnakerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },
