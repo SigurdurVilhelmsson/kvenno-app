@@ -1848,7 +1848,7 @@ moved on the same reasoning, from their course plans, without a ruling of their 
       **Accepted 2026-12-25 (Siggi, decision card).**
 - [x] **Cr and Cu in Stig 3**, which the first-year course leaves out, are still asked of a
       first-year: Stig 3 is one run, the same for everybody.
-      **Changed 2026-12-25, PR @@ (Siggi, decision card): for a first-year they come last, marked
+      **Changed 2026-12-25, PR 321 (Siggi, decision card): for a first-year they come last, marked
       `Ítarefni` and not counted.** Stig 3 ends `N af 6 rétt`, and the page on the exceptions
       comes after the result too. Opened from the Year 2 list nothing changes. Gildisrafeindir og
       jónir still asks a first-year for Cu²⁺, `[Ar] 3d⁹`: that answer does not need the
@@ -1868,7 +1868,7 @@ moved on the same reasoning, from their course plans, without a ruling of their 
 - [ ] The line on the game's menu for a first-year:
       `Námsefni EFNA2AT02: Stig 2, Stig 3 og Gildisrafeindir og jónir.`
 - [ ] Stig 3's card on the menu for a first-year, without the exceptions (drafted 2026-12-25,
-      PR @@): `Þekktu eðalgasstyttinguna.`
+      PR 321): `Þekktu eðalgasstyttinguna.`
 
 **Hand checks**
 
@@ -4513,7 +4513,7 @@ HCOOCH₂CH₃, úr metansýru og etanóli.`
       Stig 3's cis and trans page and Byggja sameindir's page), and a name a student is asked
       about stands alone on a line or in an option and does not break. A name inside a verdict's
       explanation can still break. Say if those should be kept whole too.
-      **Changed 2026-12-25, PR @@ (Siggi, decision card): every verdict's explanation keeps a
+      **Changed 2026-12-25, PR 321 (Siggi, decision card): every verdict's explanation keeps a
       numbered name whole**, in all three levels, Byggja sameindir and the eight practices.
 
 ### C56. Lífræn nafnagift: what the naming booklet teaches and the game lacked (2026-12-23)
@@ -4628,7 +4628,7 @@ practices built: each is left out until you say.
       **Accepted 2026-12-25 (Siggi, decision card).**
 - [x] **A tvítengi in a ring gets no number**: `3-metýlhringhexen`, as the booklet writes
       `hringpenten`. `3-metýlhringhex-1-en` was marked wrong until 2026-12-25.
-      **Changed 2026-12-25, PR @@ (Siggi, decision card): both names count.** The game goes on
+      **Changed 2026-12-25, PR 321 (Siggi, decision card): both names count.** The game goes on
       printing the booklet's form, and tells a student who wrote the 1 that it may stand there.
 - [x] **A ring with a tvítengi is numbered across it**: the two carbons of the tvítengi are 1 and
       2, and the side group then gets the lowest number. A wrong start is told
@@ -4672,7 +4672,7 @@ practices built: each is left out until you say.
 - [x] **A ketón in a ring gets no number**: `2-metýlhringpentanon`, as the booklet writes
       `hringpentanon`. `2-metýlhringpentan-1-on` was marked wrong until 2026-12-25. It is the
       same choice as for a ring's tvítengi above.
-      **Changed 2026-12-25, PR @@ (Siggi, decision card): both names count.** A ring with one
+      **Changed 2026-12-25, PR 321 (Siggi, decision card): both names count.** A ring with one
       side group and nothing else (`metýlhringpentan`) still gets no number.
 - [x] **The carbon of C=O or COOH counts in the chain.** In an ester the chain is the part the
       C=O is in, and carbons marked on both sides of the oxygen are told that it cuts the chain
@@ -4697,10 +4697,10 @@ practices built: each is left out until you say.
 - [x] **The menu has eleven cards**: three levels and eight `Æfing` cards, each practice beside
       the level it exercises. A phone scrolls through them. Say if they should stand under
       headings, as the Year 1 hub lists its games under its two courses.
-      **Changed 2026-12-25, PR @@ (Siggi, decision card): two headings**, `Vetniskolefni` over
+      **Changed 2026-12-25, PR 321 (Siggi, decision card): two headings**, `Vetniskolefni` over
       the first eight cards and `Virknihópar` over the last three. The order is unchanged.
 
-**Wording to read in the changes of 2026-12-25** (Claude's draft, PR @@)
+**Wording to read in the changes of 2026-12-25** (Claude's draft, PR 321)
 
 - [ ] **The menu's two headings:** `Vetniskolefni` and `Virknihópar`. The second is also the line
       under Stig 3's title.
