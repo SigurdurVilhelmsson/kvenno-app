@@ -26,6 +26,7 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import {
@@ -522,7 +523,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return;
+                  if (!isEnterPress(e)) return;
                   e.preventDefault();
                   handleCheck();
                 }}

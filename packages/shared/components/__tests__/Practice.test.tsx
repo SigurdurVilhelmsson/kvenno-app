@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PHONE_LAND_QUERY } from '../../utils/reveal';
 import {
   BalanceView,
   HintButton,
@@ -22,6 +23,7 @@ import {
   Verdict,
 } from '../Practice';
 import { ScientificInput } from '../ScientificInput';
+import { stubPhoneMedia } from './phoneMedia';
 
 /** Næsta and its neighbours drop a press within 400 ms of appearing; step past it. */
 function pastGuard() {
@@ -543,6 +545,55 @@ describe('PredictionStep', () => {
     expect(screen.getByText('Þrjú efni fylgja línu.')).toBeTruthy();
     expect(screen.queryByText('Graf með spurningarmerki')).toBeNull();
     expect(screen.getByText('Graf með punktinum')).toBeTruthy();
+  });
+
+  describe('on a phone held sideways', () => {
+    const column = (el: Element) =>
+      [...document.querySelector('[data-prediction]')!.children].findIndex((c) => c.contains(el));
+
+    it('stands the options and the button beside the question', () => {
+      const media = stubPhoneMedia(true, PHONE_LAND_QUERY);
+      try {
+        render(<Step />);
+        expect(column(screen.getByText('Hvað sýnir vogin á eftir?'))).toBe(0);
+        expect(column(screen.getByRole('radio', { name: 'Minna' }))).toBe(1);
+        expect(column(screen.getByRole('button', { name: 'Sjá hvað gerist' }))).toBe(1);
+      } finally {
+        media.restore();
+      }
+    });
+
+    it('shows what happened under the question and keeps Áfram beside it', () => {
+      const media = stubPhoneMedia(true, PHONE_LAND_QUERY);
+      try {
+        render(<Step />);
+        fireEvent.click(screen.getByRole('radio', { name: 'Minna' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Sjá hvað gerist' }));
+        const happened = screen.getByRole('group');
+        expect(column(happened)).toBe(0);
+        expect(happened.textContent).toContain('Spáin stóðst ekki');
+        expect(column(screen.getByRole('button', { name: 'Áfram' }))).toBe(1);
+        pastGuard();
+        expect(document.activeElement).toBe(happened);
+      } finally {
+        media.restore();
+      }
+    });
+
+    it('keeps the pick when the phone is turned', () => {
+      const media = stubPhoneMedia(false, PHONE_LAND_QUERY);
+      try {
+        render(<Step />);
+        fireEvent.click(screen.getByRole('radio', { name: 'Minna' }));
+        media.set(true);
+        expect(column(screen.getByRole('radio', { name: 'Minna' }))).toBe(1);
+        expect(screen.getByRole('radio', { name: 'Minna' }).getAttribute('aria-checked')).toBe(
+          'true'
+        );
+      } finally {
+        media.restore();
+      }
+    });
   });
 });
 

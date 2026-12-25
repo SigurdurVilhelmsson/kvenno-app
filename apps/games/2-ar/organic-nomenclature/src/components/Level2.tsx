@@ -23,9 +23,9 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
-import type { LevelProps } from './ChoiceLevel';
 import {
   explainName,
   nameHint,
@@ -41,6 +41,7 @@ import {
   type OrganicBranch,
   type OrganicMolecule,
 } from '../utils/organicConverter';
+import type { LevelProps } from './ChoiceLevel';
 
 /**
  * Stig 2: naming a drawn molecule. A teaching page with the three rules, then fifteen
@@ -766,7 +767,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                     // Enter presses Athuga itself: an empty field checks nothing, as the
                     // disabled button does, and the check is guarded after "Reyna aftur".
                     onKeyDown={(e) => {
-                      if (e.key !== 'Enter') return;
+                      if (!isEnterPress(e)) return;
                       e.preventDefault();
                       checkRef.current?.click();
                     }}

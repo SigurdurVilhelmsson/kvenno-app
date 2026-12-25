@@ -14,3 +14,4 @@ export * from './reveal';
 export * from './columns';
 export * from './desktopReveal';
 export * from './armed';
+export * from './keys';

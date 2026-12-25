@@ -24,6 +24,7 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 interface AskedBase {
@@ -276,7 +277,7 @@ export function PracticeSection({ title, items, children, summary, onBack, onCom
                 // Enter presses Athuga itself: an empty field checks nothing, as the disabled
                 // button does, and the check is guarded after "Reyna aftur" either way.
                 onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return;
+                  if (!isEnterPress(e)) return;
                   e.preventDefault();
                   checkRef.current?.click();
                 }}

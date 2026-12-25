@@ -239,7 +239,7 @@ export function DraggableItem({
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        onActivate?.(item.id);
+        if (!e.repeat) onActivate?.(item.id);
       }
     },
     [item.id, item.disabled, onActivate]

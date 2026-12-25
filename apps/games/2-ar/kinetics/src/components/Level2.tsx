@@ -16,11 +16,12 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
-import { ConcentrationTimeGraph } from './ConcentrationTimeGraph';
 import { challenges, rateConstantMatches, rateConstantOf } from '../data/level2-questions';
 import { formatSignificant } from '../utils/format';
+import { ConcentrationTimeGraph } from './ConcentrationTimeGraph';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL2_TITLE = 'Stig 2: Hraðalögmál';
@@ -379,7 +380,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                     disabled={answered}
                     onChange={(e) => setKAnswer(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && answerComplete && !answered) {
+                      if (isEnterPress(e) && answerComplete && !answered) {
                         e.preventDefault();
                         handleCheck();
                       }

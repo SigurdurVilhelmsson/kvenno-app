@@ -22,6 +22,7 @@ import {
   useIsWide,
   useScreenTop,
   type InvalidReason,
+  isEnterPress,
 } from '@shared/utils';
 
 import { GIBBS_K_PROBLEMS, problemDeltaG, type GibbsKProblem } from '../data/gibbs-k';
@@ -599,7 +600,7 @@ function Run({
                       value={typedG}
                       onChange={(e) => setTypedG(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return;
+                        if (!isEnterPress(e)) return;
                         e.preventDefault();
                         checkRef.current?.click();
                       }}

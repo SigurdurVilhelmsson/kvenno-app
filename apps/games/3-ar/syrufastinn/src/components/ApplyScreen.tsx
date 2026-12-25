@@ -41,13 +41,14 @@ import {
   useItemTop,
   useScreenTop,
   type InvalidReason,
+  isEnterPress,
 } from '@shared/utils';
 
-import { KlofnunBar } from './KlofnunBar';
-import { ScientificKeys } from './ScientificKeys';
 import { APPLY_PROBLEMS, gradeApply } from '../data/problems';
 import { percentDissociation } from '../engine/grade';
 import { matchSlip } from '../engine/slips';
+import { KlofnunBar } from './KlofnunBar';
+import { ScientificKeys } from './ScientificKeys';
 
 const fmt = formatDecimal;
 
@@ -245,7 +246,7 @@ function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
           value={entry}
           onChange={(e) => setEntry(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !run.answered) checkRef.current?.click();
+            if (isEnterPress(e) && !run.answered) checkRef.current?.click();
           }}
           enterKeyHint="done"
           disabled={run.answered}

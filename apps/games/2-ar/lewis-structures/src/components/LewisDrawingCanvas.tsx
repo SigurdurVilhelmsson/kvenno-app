@@ -250,7 +250,7 @@ export function LewisDrawingCanvas({
     if (!canInteract) return;
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      cycleBond(i);
+      if (!e.repeat) cycleBond(i);
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
       focusBond((i + 1) % n);

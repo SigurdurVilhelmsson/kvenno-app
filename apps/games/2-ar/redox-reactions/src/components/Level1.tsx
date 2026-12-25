@@ -9,7 +9,13 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
-import { useArmedSince, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
+import {
+  useArmedSince,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+  isEnterPress,
+} from '@shared/utils';
 
 import { isIon, oxidationRules, problems } from '../data/oxidation-numbers';
 import { HINT_GAVE_ANSWER, parseWholeNumber } from '../utils/answers';
@@ -309,7 +315,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                     value={userAnswer}
                     onChange={(e) => setUserAnswer(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key !== 'Enter') return;
+                      if (!isEnterPress(e)) return;
                       e.preventDefault();
                       handleCheck();
                     }}

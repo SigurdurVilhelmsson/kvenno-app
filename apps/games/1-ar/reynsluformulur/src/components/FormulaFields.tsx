@@ -1,5 +1,7 @@
 import type { Ref } from 'react';
 
+import { isEnterPress } from '@shared/utils';
+
 interface Props {
   /** `Reynsluformúla:` or `Sameindaformúla:`, what the two counts make. */
   label: string;
@@ -33,7 +35,7 @@ export function FormulaFields({ label, c, h, locked, onC, onH, onEnter, firstRef
         value={value}
         readOnly={locked}
         onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && onEnter()}
+        onKeyDown={(e) => isEnterPress(e) && onEnter()}
         className="w-16 rounded-lg border-2 border-warm-300 px-2 py-1 text-center"
       />
     </>

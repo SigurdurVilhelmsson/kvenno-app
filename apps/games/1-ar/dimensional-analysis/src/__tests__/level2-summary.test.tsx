@@ -11,7 +11,7 @@
  * set is cut to five.
  */
 
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import { formatDecimal } from '@shared/utils';
@@ -100,5 +100,16 @@ describe('Level 2 ends in the result screen', () => {
     expect(screen.getByRole('button', { name: 'Athuga' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'Vísbending' })).toBeTruthy();
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Level 2 keeps the keyboard’s place', () => {
+  it('gives the focus to the hint when its button goes', async () => {
+    render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
+    const hint = screen.getByRole('group', { name: 'Vísbending' });
+    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(hint));
   });
 });

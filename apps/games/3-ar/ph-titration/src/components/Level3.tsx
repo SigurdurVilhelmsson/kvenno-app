@@ -22,6 +22,7 @@ import {
   parseStudentNumber,
   revealSpan,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import {
@@ -309,7 +310,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                     setUnreadable(false);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !run.answered) checkRef.current?.click();
+                    if (isEnterPress(e) && !run.answered) checkRef.current?.click();
                   }}
                   enterKeyHint="done"
                   disabled={run.answered}

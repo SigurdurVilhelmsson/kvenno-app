@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useRef, useState } from 'react';
 
 import { useArmedAfter } from '../../utils/armed';
+import { useColumns } from '../../utils/columns';
 import { useIsWide, useRevealAfterCommit } from '../../utils/reveal';
 
 export interface PredictionOption {
@@ -58,16 +59,22 @@ export function PredictionStep({
   const doneRef = useRef<HTMLButtonElement>(null);
 
   // After the commit focus moves to what happened, not to Áfram, and on a phone
-  // the page shows Áfram with as much above it as fits.
-  useRevealAfterCommit(revealed, () => ({
-    bottom: doneRef.current,
-    tops: [promptRef.current, resultRef.current],
-    focus: resultRef.current,
-  }));
+  // the page shows Áfram with as much above it as fits. Where what happened is
+  // taller than the screen it starts at the top of it (whole).
+  useRevealAfterCommit(
+    revealed,
+    () => ({
+      bottom: doneRef.current,
+      tops: [promptRef.current, resultRef.current],
+      focus: resultRef.current,
+    }),
+    { whole: true }
+  );
   const armed = useArmedAfter(400, revealed);
 
   const held = picked === outcome;
   const wide = useIsWide();
+  const { land } = useColumns();
   const shownSetup = typeof setup === 'function' ? setup(revealed) : setup;
 
   const prompt = (
@@ -87,7 +94,11 @@ export function PredictionStep({
   );
 
   const choices = (
-    <div role="radiogroup" aria-labelledby={questionId} className="mt-3 grid gap-2 phone:mt-2">
+    <div
+      role="radiogroup"
+      aria-labelledby={questionId}
+      className="mt-3 grid gap-2 phone:mt-2 phone-land:mt-0"
+    >
       {options.map((option) => {
         const chosen = picked === option.id;
         return (
@@ -176,6 +187,33 @@ export function PredictionStep({
         </div>
         <div>
           {prompt}
+          {choices}
+          {action}
+        </div>
+      </div>
+    );
+  }
+
+  // On a phone on its side the options and the button stand beside the question, so the button
+  // is on screen when the question is. What happened comes under the question, in the wider
+  // column that is left once only the option picked is shown, and Áfram stands level with its end,
+  // where the page is scrolled to. `transition-none`: under reduced motion every property has a
+  // transition of 0.01 ms, so the new columns would come a frame after the reveal has measured.
+  if (land) {
+    return (
+      <div
+        className={`grid gap-4 rounded-xl bg-white p-3 shadow-lg transition-none ${
+          revealed
+            ? 'grid-cols-[1fr_11rem] items-end'
+            : `items-start ${shownSetup ? 'grid-cols-[3fr_2fr]' : 'grid-cols-2'}`
+        }`}
+        data-prediction
+      >
+        <div>
+          {prompt}
+          {result}
+        </div>
+        <div>
           {choices}
           {action}
         </div>

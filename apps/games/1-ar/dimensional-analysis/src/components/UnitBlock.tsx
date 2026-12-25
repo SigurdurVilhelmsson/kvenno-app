@@ -120,7 +120,7 @@ export function UnitBlock({
           onKeyDown={(e) => {
             if (onClick && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
-              onClick();
+              if (!e.repeat) onClick();
             }
           }}
         >
@@ -144,7 +144,7 @@ export function UnitBlock({
       onKeyDown={(e) => {
         if (onClick && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          onClick();
+          if (!e.repeat) onClick();
         }
       }}
     >

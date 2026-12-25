@@ -18,8 +18,17 @@ import {
   revealSpan,
   useIsWide,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
+import { PROBLEMS } from '../data';
+import { LEVEL, levelTitle } from '../levels';
+import type { Difficulty, Problem, Spontaneity } from '../types';
+import { practiceDeck } from '../utils/deck';
+import { formatRounded } from '../utils/format';
+import { toggleSign } from '../utils/sign';
+import { sumSlip, METHOD_TEXT, SIGN_RULE, SLIP_TEXT, type SumSlip } from '../utils/slips';
+import { calculateDeltaG, getSpontaneity, isDeltaGCorrect } from '../utils/thermo-calculations';
 import {
   CrossoverNote,
   CrossoverPlace,
@@ -32,14 +41,6 @@ import {
   VERDICT_WORD,
 } from './ProblemParts';
 import { TugOfWar } from './TugOfWar';
-import { PROBLEMS } from '../data';
-import { LEVEL, levelTitle } from '../levels';
-import type { Difficulty, Problem, Spontaneity } from '../types';
-import { practiceDeck } from '../utils/deck';
-import { formatRounded } from '../utils/format';
-import { toggleSign } from '../utils/sign';
-import { sumSlip, METHOD_TEXT, SIGN_RULE, SLIP_TEXT, type SumSlip } from '../utils/slips';
-import { calculateDeltaG, getSpontaneity, isDeltaGCorrect } from '../utils/thermo-calculations';
 
 /**
  * A level, or a Keppnishamur run on it.
@@ -407,7 +408,7 @@ function Play({
             disabled={fieldLocked}
             onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key !== 'Enter') return;
+              if (!isEnterPress(e)) return;
               e.preventDefault();
               checkRef.current?.click();
             }}

@@ -55,10 +55,9 @@ import {
   useItemTop,
   useScreenTop,
   type InvalidReason,
+  isEnterPress,
 } from '@shared/utils';
 
-import { KlofnunBar, formatPercent } from './KlofnunBar';
-import { ScientificKeys } from './ScientificKeys';
 import { PRACTICE_PROBLEMS } from '../data/problems';
 import { PH_TOLERANCE, isRelativelyClose, isAbsolutelyClose } from '../engine/grade';
 import { solveWeakAcid } from '../engine/ka';
@@ -72,6 +71,8 @@ import {
   type PHSlip,
   type XSlip,
 } from '../engine/slips';
+import { KlofnunBar, formatPercent } from './KlofnunBar';
+import { ScientificKeys } from './ScientificKeys';
 
 const fmt = formatDecimal;
 /** Ka at its source's two figures, x at three, the figures the x step is graded to (decision 108). */
@@ -416,7 +417,7 @@ function PracticeRun({
           value={xEntry}
           onChange={(e) => setXEntry(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && xState === 'open') afterRetry.guard(checkX)();
+            if (isEnterPress(e) && xState === 'open') afterRetry.guard(checkX)();
           }}
           enterKeyHint="done"
           disabled={xState !== 'open'}
@@ -507,7 +508,7 @@ function PracticeRun({
           value={phEntry}
           onChange={(e) => setPhEntry(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !run.answered) checkRef.current?.click();
+            if (isEnterPress(e) && !run.answered) checkRef.current?.click();
           }}
           enterKeyHint="done"
           disabled={run.answered}

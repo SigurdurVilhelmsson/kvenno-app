@@ -17,9 +17,9 @@ import {
   useIsWide,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
-import { Choices } from './Choices';
 import {
   TYPE_PATTERNS,
   challenges,
@@ -33,6 +33,7 @@ import {
 } from '../data/challenges';
 import { dropEarlyClicks } from '../utils/dropEarlyClicks';
 import { nameSlip } from '../utils/nameSlips';
+import { Choices } from './Choices';
 
 export { challenges, foldLetters, greekPrefixes, nameKey, supportLadder } from '../data/challenges';
 
@@ -380,7 +381,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               // input method is still composing a word, and not within 400 ms
               // of `Reyna aftur`, which hands focus back to this field.
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) afterRetry.guard(checkName)();
+                if (isEnterPress(e)) afterRetry.guard(checkName)();
               }}
               enterKeyHint="done"
               // A phone keyboard would otherwise "correct" a compound name it

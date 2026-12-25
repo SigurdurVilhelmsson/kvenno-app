@@ -140,7 +140,7 @@ export function DropZone({
       if (!isTarget || e.target !== e.currentTarget) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        onActivate?.();
+        if (!e.repeat) onActivate?.();
       }
     },
     [isTarget, onActivate]

@@ -39,6 +39,7 @@ import {
   useArmedAfter,
   useScreenTop,
   type InvalidReason,
+  isEnterPress,
 } from '@shared/utils';
 
 import {
@@ -477,7 +478,7 @@ function NumberField({
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={(event) => {
         // One press acts once: a key held down repeats, and the repeats are not presses.
-        if (event.key !== 'Enter' || event.repeat) return;
+        if (!isEnterPress(event)) return;
         event.preventDefault();
         onEnter();
       }}

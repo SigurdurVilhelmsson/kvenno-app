@@ -487,6 +487,9 @@ describe('Stig 3', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(container.querySelector('.feedback-panel')).toBeNull();
     later();
+    // A key still held down from before says nothing new either.
+    fireEvent.keyDown(field, { key: 'Enter', repeat: true });
+    expect(container.querySelector('.feedback-panel')).toBeNull();
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(container.querySelector('.feedback-panel')).not.toBeNull();
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();

@@ -16,15 +16,17 @@ import {
   shuffleArray,
   useArmedSince,
   useIsWide,
+  useRevealAfterCommit,
   useScreenTop,
   type ScientificEntry,
+  isEnterPress,
 } from '@shared/utils';
 
-import { WRITTEN_NUMBER_HELP, WRITTEN_NUMBER_UNREADABLE, WrittenNumberRow } from './Level0SigFigs';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
 import { applyFactorPath, isAnswerCorrect, parseStudentNumber } from '../utils/grading';
 import { buildLevel3Run } from '../utils/level3Run';
 import { countSigFigs, readWritten, roundToSigFigs } from '../utils/sigfigs';
+import { WRITTEN_NUMBER_HELP, WRITTEN_NUMBER_UNREADABLE, WrittenNumberRow } from './Level0SigFigs';
 
 const TITLE = 'Stig 3: Útreikningar';
 
@@ -238,6 +240,16 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
   }, [done, correctCount, total]);
 
   const itemRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+
+  // The hint button goes when it is pressed: focus moves to the hint, and a phone keeps the
+  // hint and `Athuga` on screen. Keyed on the hint alone, so a new try does not run it again.
+  useRevealAfterCommit(hintOpen, () => ({
+    bottom: checkRef.current,
+    tops: [hintRef.current],
+    focus: hintRef.current,
+  }));
   // `Reyna aftur` hands focus back to the answer with the number still in it:
   // a second Enter within 400 ms would check the same answer and spend the
   // second try, as a second tap on the button would but for its own guard.
@@ -767,7 +779,10 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
 
               {hintOpen && (
                 <div
-                  role="status"
+                  ref={hintRef}
+                  role="group"
+                  aria-label="Vísbending"
+                  tabIndex={-1}
                   className="rounded-xl border-2 border-yellow-300 bg-yellow-50 p-4 text-yellow-900 phone:p-3"
                 >
                   {/* An item may override the type hint: the derivation hint talks
@@ -819,7 +834,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                         readOnly={answered}
                         onChange={(e) => setUserAnswer(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key !== 'Enter') return;
+                          if (!isEnterPress(e)) return;
                           e.preventDefault();
                           afterRetry.guard(handleCheck)();
                         }}
@@ -919,6 +934,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                 run.next();
               }}
               canCheck={canCheck}
+              checkRef={checkRef}
               secondary={hintOpen ? null : <HintButton onClick={() => setHintOpen(true)} />}
             />
           }

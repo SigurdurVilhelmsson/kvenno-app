@@ -16,6 +16,7 @@ import {
   useArmedSince,
   useIsWide,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { AEFA_ITEMS, PERCENT_TABLES } from './aefaItems';
@@ -241,7 +242,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
                 setFlagged(flagged.filter((x) => x !== el));
               }}
               onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
+                if (!isEnterPress(e)) return;
                 e.preventDefault();
                 onEnter(i);
               }}

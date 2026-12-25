@@ -17,11 +17,9 @@ import {
   useArmedSince,
   useIsWide,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
-import { PeriodicTable } from './PeriodicTable';
-import { TableFrame } from './TableFrame';
-import { TeachingPage } from './TeachingPage';
 import { ELEMENTS, nameInSentence, type Element } from '../data/elements';
 import { chargeText, ionFormula, IONS, type Ion } from '../data/ions';
 import {
@@ -36,6 +34,9 @@ import {
   particleMisconception,
 } from '../utils/misconceptions';
 import { usePhoneOnSide } from '../utils/tableLayout';
+import { PeriodicTable } from './PeriodicTable';
+import { TableFrame } from './TableFrame';
+import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
 const TITLE = 'Stig 3: Atómbygging';
@@ -489,7 +490,7 @@ export function Level3({ onBack, onComplete }: Level3Props) {
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
       // `Reyna aftur` returns focus here with the answer still in the field, so
       // a second Enter on it would check the same answer and spend the second try.
-      if (e.key === 'Enter') afterRetry.guard(check)();
+      if (isEnterPress(e)) afterRetry.guard(check)();
     },
     className:
       'min-w-0 flex-1 px-4 py-3 border-2 border-warm-300 rounded-xl focus:border-kvenno-orange focus:outline-none text-lg font-mono read-only:bg-warm-50 read-only:text-warm-700 phone:px-3 phone:py-2',

@@ -21,10 +21,9 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
-import { AngleDiagram } from './AngleDiagram';
-import { ElectronRepulsionAnimation } from './ElectronRepulsionAnimation';
 import {
   ANIMATED_GEOMETRIES,
   bondingDomainsPhrase,
@@ -40,6 +39,8 @@ import {
 import { gradeBondAngle, parseAngles } from '../utils/bondAngles';
 import { angleSlip, countSlip, shapeSlip } from '../utils/slips';
 import { vseprToMolecule } from '../utils/vseprConverter';
+import { AngleDiagram } from './AngleDiagram';
+import { ElectronRepulsionAnimation } from './ElectronRepulsionAnimation';
 
 export { wholeCount } from '../data/molecules';
 
@@ -304,7 +305,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   };
   // Enter in an answer field checks it, as the button would.
   const checkOnEnter = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter' || answered) return;
+    if (!isEnterPress(e) || answered) return;
     e.preventDefault();
     handleCheck();
   };
