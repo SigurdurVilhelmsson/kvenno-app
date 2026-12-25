@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { EXTRAS_OPEN } from '@shared/components';
+
 import { Level3 } from '../components/Level3';
 import type { Problem } from '../types';
 import { clockPastNextGuard } from './next-guard-clock';
@@ -45,13 +47,22 @@ vi.mock('../utils/concentration-units', async (importOriginal) => {
 afterEach(cleanup);
 clockPastNextGuard();
 
-/** Play one run, 30 % low on every first try; what each verdict said, by problem. */
+/**
+ * Play one run and the Ítarefni problem after it, 30 % low on every first try;
+ * what each verdict said, by problem.
+ */
 function playRun() {
   generated.length = 0;
   const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const ui = within(container);
   const seen: { problem: Problem; verdict: string }[] = [];
-  while (!container.querySelector('[data-result]')) {
+  let extras = false;
+  for (;;) {
+    if (container.querySelector('[data-result]')) {
+      if (extras) break;
+      extras = true;
+      fireEvent.click(ui.getByRole('button', { name: EXTRAS_OPEN }));
+    }
     const question = container.querySelector('[data-item-start] p.text-lg')?.textContent;
     const problem = generated.find((p) => p.question === question)!;
     fireEvent.change(ui.getByRole('textbox'), {

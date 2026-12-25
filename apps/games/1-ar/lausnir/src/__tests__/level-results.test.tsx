@@ -241,7 +241,7 @@ describe('Stig 3 counts right answers and never gates completion', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 10; i++) {
       expectNoRunningScore(container);
       const question = container.querySelector('[data-item-start] p.text-lg')?.textContent;
       const problem = generated.find((p) => p.question === question)!;
@@ -256,16 +256,16 @@ describe('Stig 3 counts right answers and never gates completion', () => {
     return { onComplete, container, ui };
   }
 
-  it('reports 3 of 11 when three are right', () => {
+  it('reports 3 of 10 when three are right', () => {
     const { onComplete, container } = play((i) => i < 3);
-    expect(container.querySelector('[data-result]')?.textContent).toBe('3 af 11 rétt');
-    expect(onComplete).toHaveBeenCalledWith(3, 11);
+    expect(container.querySelector('[data-result]')?.textContent).toBe('3 af 10 rétt');
+    expect(onComplete).toHaveBeenCalledWith(3, 10);
   });
 
-  it('ends at 0 of 11 too, where it once needed 5 to finish', () => {
+  it('ends at 0 of 10 too, where it once needed 5 to finish', () => {
     const { onComplete, container, ui } = play(() => false);
-    expect(container.querySelector('[data-result]')?.textContent).toBe('0 af 11 rétt');
-    expect(onComplete).toHaveBeenCalledWith(0, 11);
+    expect(container.querySelector('[data-result]')?.textContent).toBe('0 af 10 rétt');
+    expect(onComplete).toHaveBeenCalledWith(0, 10);
     expect(button(ui, 'Til baka í valmynd')).toBeTruthy();
   });
 });

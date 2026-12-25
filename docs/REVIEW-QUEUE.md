@@ -5957,7 +5957,7 @@ Detail: the game's README, "Kanna and Skautuð eða óskautuð?".
 - **Fixed with it:** the menu's reference tiles broke `Þríhyrningslaga flatt` mid-word at
   360 px in CI's font; they have less side padding on a phone now.
 
-### C51. The mark for extras, `Ítarefni`, in four Year 2 and three Year 3 games (2026-12-23)
+### C51. The mark for extras, `Ítarefni`, in one Year 1, four Year 2 and three Year 3 games (2026-12-23)
 
 Siggi ruled on 2026-12-23 which Year 2 sections go beyond EFNA2EH05, and which Year 3 ones go
 beyond EFNA3JL05. Each stays in its game and carries a mark. The mark is the shared `ExtraMark` chip: `extra` on a `MenuCard`, or the chip
@@ -6045,12 +6045,18 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       fold on the result; the two buttons above it are on screen. At 360 by 640, 390 by 664,
       375 by 548 and on a laptop the whole result is on screen.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [ ] **Not marked, waiting on a ruling:** ppm and ppb in Lausnir's Stig 3 (Siggi, 2026-12-22:
+- [x] **ppm and ppb in Lausnir's Stig 3** (Siggi, 2026-12-22:
       ppm might come in, as an extra), where they are drawn in one set with mass percent and
       mole fraction.
       **Ruled 2026-12-24 (Siggi, decision card "Make all eleven"): the ppm or ppb item gets the mark
-      and comes last, so the level ends `N af 10 rétt`; massaprósenta and mólhlutfall stay counted.
-      To be built in its own PR, after the Year 1 thread's changes to that level.**
+      and comes last, so the level ends `N af 10 rétt`; massaprósenta and mólhlutfall stay
+      counted.** Built 2026-12-25 (PR 303). The result offers the problem as the other games' do.
+      It is one problem, drawn anew with each set, in ppm or in ppb. The two lines
+      `ppm = …` and `ppb = …` on the formula card show beside it alone. Its hints cost nothing.
+      A count saved over eleven (`9 af 11 rétt`) stays on the card until the next run, as in
+      Lögmál Hess.
+- [ ] **Wording drafted by Claude for it:** Stig 3's card in Lausnir gains the sentence
+      `Eitt dæmi í ppm eða ppb fylgir sem ítarefni.`
 - [x] **Year 3's Ítarefni** (built 2026-12-24, PR 290). **Ruled 2026-12-23 (Siggi):
       "Three: add polyprotic and Mohr".** Marked: in Hliðrun jafnvægis the numbers on how much
       K moves when the mixture is heated or cooled (which way it shifts is taught); in pH

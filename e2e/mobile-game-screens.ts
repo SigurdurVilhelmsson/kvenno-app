@@ -1396,6 +1396,25 @@ const LAUSN_TO_TOOL = [...LAUSN_TO_VOLUME, ...lausnType(LAUSN_VOLUME, '25')];
 const LAUSN_TO_DILUTION = [...LAUSN_TO_TOOL, ...LAUSN_PICK];
 const LAUSN_TO_ION = lausnActs(LAUSN_TO_DILUTION, 3);
 const LAUSN_TO_PAST = [...LAUSN_TO_ION, ...lausnType(LAUSN_ION, '0,02')];
+/** Stig 3 of `1-ar/lausnir`: its ten counted problems, each answered wrong once. */
+const LAUSN_L3_RESULT: ScreenStep[] = [
+  { css: '[data-level-card="3"]' },
+  ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
+    { fill: ['#lausnir-l3-answer', '999'] },
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i < 9 ? 'Næsta' : 'Sjá niðurstöður'] },
+    { wait: 150 },
+  ]).flat(),
+  SETTLE,
+];
+/** The problem in ppm or ppb, opened from that result. */
+const LAUSN_L3_EXTRA: ScreenStep[] = [
+  ...LAUSN_L3_RESULT,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Opna ítarefni'] },
+  SETTLE,
+];
 /** The three portrait phones: every item of the bench fits each of them whole. */
 const LAUSN_PHONES: LoopViewport[] = ['android', 'iphone', 'se'];
 /** A typed item, answered with a number the bench marks wrong and names the slip of. */
@@ -5344,7 +5363,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The ninth problem is the first in another unit (massaprósenta, ppm or
+      // The ninth problem is the first in another unit (massaprósenta or
       // mólhlutfall), answered wrong twice so its worked solution shows.
       name: 'Stig 3 — önnur styrkeining, svarið sýnt',
       steps: [
@@ -5496,6 +5515,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         WAIT_GUARD,
         { clickRole: ['button', 'Sjá niðurstöður'] },
         SETTLE,
+      ],
+    },
+    // The problem in ppm or ppb, Ítarefni since 2026-12-25: it comes after the
+    // ten counted ones, from the result.
+    {
+      name: 'Stig 3 — niðurstaða með ítarefni í boði',
+      steps: LAUSN_L3_RESULT,
+    },
+    {
+      name: 'Stig 3 — ítarefni, ppm eða ppb',
+      steps: LAUSN_L3_EXTRA,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['#lausnir-l3-answer', '999'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The one problem's `Sjá niðurstöður` leads back to the level's result.
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 450 }],
+          next: { role: 'button', name: 'Sjá niðurstöður' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: '#lausnir-l3-answer' }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Stig 3 — ítarefni, svarið sýnt',
+      steps: [
+        ...LAUSN_L3_EXTRA,
+        { fill: ['#lausnir-l3-answer', '999'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
       ],
     },
   ],

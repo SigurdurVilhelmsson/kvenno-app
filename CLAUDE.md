@@ -535,7 +535,8 @@ shared parts in `packages/shared/components/Practice/` build them:
   its last, come after its result and are not counted (Siggi, 2026-12-23): `useRunWithExtras`
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
   `2-ar/hess-law` ends `N af 6 rétt` and Stig 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
-  Which sections are extras is Siggi's ruling, and the standard lists them: for EFNA2EH05,
+  Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
+  2026-12-24), the problem in ppm or ppb in Stig 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
   Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
   the two Born-Haber puzzles in `2-ar/hess-law` and, in Stig 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each

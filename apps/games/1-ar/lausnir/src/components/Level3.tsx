@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  ExtraMark,
   FeedbackPanel,
   type HintCost,
   HintButton,
   PracticeActions,
   PracticeFrame,
+  type PracticeRun,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
 } from '@shared/components';
 import {
   focusTarget,
@@ -59,11 +61,19 @@ interface Level3Props {
   onBack: () => void;
 }
 
+interface ProblemSet {
+  /** The problems the level counts. */
+  taught: Problem[];
+  /** Ítarefni: offered after the result, marked, never counted. */
+  extras: Problem[];
+}
+
 /**
- * Pre-generate 11 problems: 4 easier, 4 harder, each group shuffled, then one
- * in each of the other concentration units (year-1 plan item 15).
+ * Pre-generate one set. Ten counted: 4 easier, 4 harder, each group shuffled,
+ * then massaprósenta and mólhlutfall (year-1 plan item 15). One in ppm or ppb
+ * follows as Ítarefni (Siggi, 2026-12-24).
  */
-function generateAllProblems(): Problem[] {
+function generateAllProblems(): ProblemSet {
   const easyTypes: ProblemType[] = ['molarity', 'dilution', 'molarity', 'dilution'];
   const hardTypes: ProblemType[] = [
     'molarityFromMass',
@@ -77,14 +87,17 @@ function generateAllProblems(): Problem[] {
       while (p.type !== type) p = generateProblem(diff);
       return p;
     });
-  const units = shuffleArray<UnitProblemType>(['massPercent', 'ppm', 'moleFraction']).map(
+  const units = shuffleArray<UnitProblemType>(['massPercent', 'moleFraction']).map(
     generateUnitProblem
   );
-  return [...gen(easyTypes, 'easy'), ...gen(hardTypes, 'medium'), ...units];
+  return {
+    taught: [...gen(easyTypes, 'easy'), ...gen(hardTypes, 'medium'), ...units],
+    extras: [generateUnitProblem('ppm')],
+  };
 }
 
 /**
- * Stig 3 — eleven calculations in one practice run
+ * Stig 3 — ten calculations in one practice run
  * (`docs/game-ux-standard.md`), ending in `N af M rétt`.
  *
  * A wrong first try says which slip the number came from, where it matches
@@ -95,40 +108,96 @@ function generateAllProblems(): Problem[] {
  * checked with the second or the third open is not counted, and its verdict
  * says so (`HINT_NOT_COUNTED`).
  *
+ * A problem in ppm or ppb is Ítarefni (Siggi, 2026-12-24): the result offers
+ * it, it carries the mark, and it leads back to the same result uncounted. No
+ * hint costs anything there, so none of its buttons warns.
+ *
  * The formula card is reference: beside the question on a laptop, under it
  * everywhere else.
  */
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [problems, setProblems] = useState<Problem[]>(generateAllProblems);
-  const run = usePracticeRun(problems.length);
-  const { index, answered, done, correctCount, total } = run;
+  const [problems, setProblems] = useState<ProblemSet>(generateAllProblems);
+  const parts = useRunWithExtras(problems.taught.length, problems.extras.length);
+  const { showResult, correctCount, total } = parts;
+  // Right answers a hint had worked out.
+  const [uncounted, setUncounted] = useState(0);
+  const counted = correctCount - uncounted;
+
+  // The practice, its result and the Ítarefni problem each replace the screen:
+  // it opens at its heading.
+  useScreenTop(parts.screenKey, { anyWidth: true });
+
+  // The result is recorded as its screen opens; there is no button to finish.
+  // It is the taught problems' result, so coming back from the Ítarefni one
+  // records nothing new.
+  const taughtDone = showResult || parts.inExtras;
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (taughtDone) report.current(counted, total);
+  }, [taughtDone, counted, total]);
+
+  if (showResult) {
+    // No pass mark: the level is done once the set is, whatever the count
+    // (decision 58 (b)).
+    //
+    // A new set: the worked solution to every problem in the old one has
+    // just been shown, so replaying it would test copying, not calculating.
+    return (
+      <ResultScreen
+        title={TITLE}
+        correct={counted}
+        total={total}
+        onMenu={onBack}
+        onAgain={() => {
+          setProblems(generateAllProblems());
+          setUncounted(0);
+          parts.restart();
+        }}
+        onExtras={parts.openExtras}
+      />
+    );
+  }
+
+  return (
+    <Level3Run
+      key={parts.screenKey}
+      run={parts.run}
+      problems={parts.inExtras ? problems.extras : problems.taught}
+      extra={parts.inExtras}
+      onHintAnswered={() => setUncounted((n) => n + 1)}
+      onBack={onBack}
+    />
+  );
+}
+
+interface Level3RunProps {
+  /** The run on screen: over the counted problems, or over the Ítarefni one. */
+  run: PracticeRun;
+  problems: Problem[];
+  extra: boolean;
+  /** A right answer to a counted problem that a hint had worked out. */
+  onHintAnswered: () => void;
+  onBack: () => void;
+}
+
+function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunProps) {
+  const { index, answered, total } = run;
   const [input, setInput] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [hintLevel, setHintLevel] = useState(0);
-  // Right answers a hint had worked out, and which hint did so on this problem.
-  const [uncounted, setUncounted] = useState(0);
+  // Which hint had worked out the right answer on this problem.
   const [helped, setHelped] = useState<2 | 3 | null>(null);
-  const counted = correctCount - uncounted;
   const [retries, setRetries] = useState(0);
   const fieldRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const wide = useIsWide();
-  // The practice and its result each replace the screen: it opens at its heading.
-  useScreenTop(done ? 'done' : 'play', { anyWidth: true });
-
   // `Reyna aftur` hands focus back to the field with the answer still in it:
   // a second Enter within 400 ms would check the same answer and spend the
   // second try, as a second tap on the button would but for its own guard.
   const afterRetry = useArmedSince(400);
-
-  // The result is recorded as its screen opens; there is no button to finish.
-  const report = useRef(onComplete);
-  report.current = onComplete;
-  useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
 
   // Each hint adds a line above the answer field. A phone keeps the field and
   // Athuga on screen with the new hint. After the third, the button that was
@@ -143,31 +212,6 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     return () => cancelAnimationFrame(id);
   }, [hintLevel]);
 
-  if (done) {
-    // No pass mark: the level is done once the set is, whatever the count
-    // (decision 58 (b)).
-    //
-    // A new set: the worked solution to every problem in the old one has
-    // just been shown, so replaying it would test copying, not calculating.
-    return (
-      <ResultScreen
-        title={TITLE}
-        correct={counted}
-        total={total}
-        onMenu={onBack}
-        onAgain={() => {
-          setProblems(generateAllProblems());
-          setInput('');
-          setInputError(null);
-          setHintLevel(0);
-          setUncounted(0);
-          setHelped(null);
-          run.restart();
-        }}
-      />
-    );
-  }
-
   const problem = problems[index];
   const known = run.isRight || run.showAnswer;
   const unit = problem.unit ? ` ${problem.unit}` : '';
@@ -181,9 +225,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     }
     setInputError(null);
     const right = checkAnswer(v.value!, problem.answer);
-    if (right && hintLevel >= 2) {
+    if (right && hintLevel >= 2 && !extra) {
       setHelped(hintLevel >= 3 ? 3 : 2);
-      setUncounted((n) => n + 1);
+      onHintAnswered();
     }
     run.check(right);
   };
@@ -226,7 +270,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         retryFocus={() => fieldRef.current}
         prompt={
           <>
-            <p className="text-sm font-semibold text-warm-500">{problem.description}</p>
+            <p className="text-sm font-semibold text-warm-500">
+              {problem.description}
+              {extra && <ExtraMark afterWords className="ml-2 align-middle" />}
+            </p>
             <p className="mt-1 text-lg font-medium text-warm-800 phone:text-base">
               {problem.question}
             </p>
@@ -325,7 +372,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               hintLevel < 3 ? (
                 <HintButton
                   onClick={() => setHintLevel((h) => Math.min(3, h + 1))}
-                  costs={NEXT_HINT_COSTS[hintLevel]}
+                  costs={extra ? undefined : NEXT_HINT_COSTS[hintLevel]}
                 />
               ) : undefined
             }
@@ -343,7 +390,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       <div className={wide ? 'flex items-start gap-6' : ''}>
         {card}
         <div className={wide ? 'w-72 shrink-0' : 'mt-4 phone:mt-3'}>
-          <FormulaCard />
+          <FormulaCard extra={extra} />
         </div>
       </div>
     </div>

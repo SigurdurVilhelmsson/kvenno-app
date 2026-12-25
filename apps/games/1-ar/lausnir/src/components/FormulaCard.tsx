@@ -1,9 +1,14 @@
+interface FormulaCardProps {
+  /** Beside the Ítarefni problem: ppm and ppb too, which a counted problem never needs. */
+  extra?: boolean;
+}
+
 /**
  * Stig 3's reference: the conversion factors a concentration problem is built
  * from. A plain block; the level puts it beside the question on a laptop and
  * under it everywhere else.
  */
-export function FormulaCard() {
+export function FormulaCard({ extra = false }: FormulaCardProps) {
   return (
     <aside
       aria-label="Formúlukort"
@@ -31,8 +36,12 @@ export function FormulaCard() {
         <div>
           <strong>Aðrar styrkeiningar:</strong>
           <div className="ml-2 font-mono">massaprósenta = (g efnis / g lausnar) × 100 %</div>
-          <div className="ml-2 font-mono">ppm = (g efnis / g lausnar) × 10⁶</div>
-          <div className="ml-2 font-mono">ppb = (g efnis / g lausnar) × 10⁹</div>
+          {extra && (
+            <>
+              <div className="ml-2 font-mono">ppm = (g efnis / g lausnar) × 10⁶</div>
+              <div className="ml-2 font-mono">ppb = (g efnis / g lausnar) × 10⁹</div>
+            </>
+          )}
           <div className="ml-2 font-mono">mólhlutfall = mól efnis / mól allra efna</div>
           <div className="ml-2 text-warm-600">Massi lausnar = massi efnis + massi leysis</div>
         </div>

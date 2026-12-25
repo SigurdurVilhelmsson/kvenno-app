@@ -69,6 +69,10 @@ items make the run, which ends `N af M rétt` over them alone, and the result of
 (`useRunWithExtras` for the two runs, `onExtras` on `ResultScreen` for the offer). Opened, they run
 with their own position (`1/2`), marked, never counted, and lead back to the same result.
 
+| Game    | Marked `Ítarefni` (ruled 2026-12-24, EFNA2MH03)          |
+| ------- | -------------------------------------------------------- |
+| Lausnir | the problem in ppm or ppb, after Stig 3's `N af 10 rétt` |
+
 | Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                   |
 | -------------------- | ----------------------------------------------------------------- |
 | Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)            |
@@ -82,7 +86,7 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Leysnijafnvægi    | the two orders of precipitation, after Beita's `N af 6 rétt`; Nærmynd's Mohr |
 | Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel        |
 
-Each of the seven games has a test that holds the mark to those places and off every other.
+Each of the eight games has a test that holds the mark to those places and off every other.
 Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
 teaching of their own, so their two pages come after the result as well, each marked at its
 heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its

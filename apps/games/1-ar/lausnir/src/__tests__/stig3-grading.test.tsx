@@ -278,7 +278,7 @@ describe('Stig 3 screen', () => {
   /** Answer every problem (with "1", right or wrong) and return the questions. */
   function playThrough(): string[] {
     const seen: string[] = [];
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 10; i++) {
       seen.push(question());
       fireEvent.change(screen.getByPlaceholderText('0,000'), { target: { value: '1' } });
       fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
@@ -292,7 +292,7 @@ describe('Stig 3 screen', () => {
     const first = playThrough();
     fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
     const second = playThrough();
-    expect(second).toHaveLength(11);
+    expect(second).toHaveLength(10);
     expect(second).not.toEqual(first);
   });
 
