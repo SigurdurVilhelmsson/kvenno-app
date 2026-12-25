@@ -26,13 +26,7 @@ import {
 import { Problem, ProblemType } from '../types';
 import { generateUnitProblem, type UnitProblemType } from '../utils/concentration-units';
 import { generateProblem } from '../utils/problem-generator';
-import {
-  validateInput,
-  checkAnswer,
-  formatAnswer,
-  diagnoseAnswer,
-  statesMl,
-} from '../utils/validation';
+import { validateInput, checkAnswer, formatAnswer, diagnoseAnswer } from '../utils/validation';
 import { FormulaCard } from './FormulaCard';
 import { StepBySolution } from './StepBySolution';
 
@@ -248,12 +242,7 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
   // The panel prints the verdict itself, `Rétt!` or `Rangt`. A first wrong try
   // is told which slip its number came from, never the answer.
   const slip = answered
-    ? diagnoseAnswer(
-        parseStudentNumber(input),
-        problem.answer,
-        problem.wrongRoutes,
-        statesMl(problem.question)
-      )
+    ? diagnoseAnswer(parseStudentNumber(input), problem.answer, problem.wrongRoutes)
     : '';
   const answerLine = `Rétt svar: ${formatAnswer(problem.answer)}${unit}`;
   const rightLine =

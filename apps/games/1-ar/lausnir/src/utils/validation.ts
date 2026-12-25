@@ -60,45 +60,34 @@ export function checkAnswer(
 }
 
 /**
- * What an answer 20 to 50 % off is asked about. A slipped mL to L step is the
- * likeliest cause where the problem states a volume in mL, and only there
- * (Siggi, 2026-12-24): a mass percentage has no mL to convert, and the
- * question used to be asked of it all the same.
+ * What an answer 20 to 50 % off is told, on every problem (Siggi, 2026-12-25).
+ * It used to be asked `ML_SLIP`, but leaving out the mL to L step puts an
+ * answer off by a factor of 1000, never by a half or a fifth. That question is
+ * now the wrong route of the two problem types that have the step.
  */
-export const ML_SLIP = 'Athugaðu hvort þú breyttir mL í L';
 export const FAR_OFF = 'Talsvert frá. Athugaðu einingarnar og hvort réttar tölur fóru í formúluna';
-
-/** The problem states a volume in mL, so a missed mL to L step is possible. */
-export function statesMl(question: string): boolean {
-  return /(^|[^A-Za-z])mL([^A-Za-z]|$)/.test(question);
-}
+export const ML_SLIP = 'Athugaðu hvort þú breyttir mL í L';
 
 /**
  * Which slip the answer came from, when it lands within the tolerance of one of
- * the problem's wrong routes; otherwise how far off it is. `hasMl` says the
- * problem states a volume in mL (`statesMl`).
+ * the problem's wrong routes; otherwise how far off it is.
  */
 export function diagnoseAnswer(
   userValue: number,
   correctAnswer: number,
-  wrongRoutes: { value: number; message: string }[] = [],
-  hasMl = false
+  wrongRoutes: { value: number; message: string }[] = []
 ): string {
   const route = wrongRoutes.find((r) => checkAnswer(userValue, r.value));
-  return route ? route.message : getContextualFeedback(userValue, correctAnswer, hasMl);
+  return route ? route.message : getContextualFeedback(userValue, correctAnswer);
 }
 
-export function getContextualFeedback(
-  userValue: number,
-  correctAnswer: number,
-  hasMl = false
-): string {
+export function getContextualFeedback(userValue: number, correctAnswer: number): string {
   const percentError = Math.abs((userValue - correctAnswer) / correctAnswer) * 100;
 
   if (percentError > 50) {
     return 'Mjög langt frá! Athugaðu hvort þú valdir rétta formúlu';
   } else if (percentError > 20) {
-    return hasMl ? ML_SLIP : FAR_OFF;
+    return FAR_OFF;
   } else if (percentError > 5) {
     return 'Nálægt! Kannski reiknivilla eða aukastafavilla';
   } else {

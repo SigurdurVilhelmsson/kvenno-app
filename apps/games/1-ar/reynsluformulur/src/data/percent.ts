@@ -12,8 +12,8 @@
  * the mass of each element in one mole, the molar mass and the percentages.
  */
 
-import { ATOMIC_MASSES, type ElementSymbol } from './elements';
 import { formatFormula } from '../engine/empirical';
+import { ATOMIC_MASSES, type ElementSymbol } from './elements';
 
 export interface PercentRow {
   element: ElementSymbol;
@@ -63,7 +63,7 @@ const SOURCES: {
   },
   {
     id: 'asperin',
-    name: 'Asperín',
+    name: 'Aspirín',
     counts: [
       { element: 'C', subscript: 9 },
       { element: 'H', subscript: 8 },

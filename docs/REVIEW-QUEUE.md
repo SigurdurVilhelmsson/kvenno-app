@@ -941,11 +941,13 @@ workbook carries only the card text, not the PDFs, recordings, builder or links.
 
 Each is recorded in the game's README under `## Open`, with file and line.
 
-- [ ] **Einingagreining Stig 3's intro, two sentences.** `Veldu fæstu skrefin — styttri leiðir gefa
+- [x] **Einingagreining Stig 3's intro, two sentences.** `Veldu fæstu skrefin — styttri leiðir gefa
 nákvæmari niðurstöður.` (`Level3.tsx:434`) is wrong: the level's own feedback says
       `Allar leiðirnar hér gefa sama svarið`, and Stig 0 teaches that exact factors limit nothing.
       `lengd skiptir ekki máli` (`:452-453`) is untrue too: `scoreExplanation` credits by length.
-      Reword, or change the scoring?
+      Reword, or change the scoring? **Reworded 2026-12-22 (PR 229):** both sentences are gone, and
+      the page now says why the route with the fewest steps is picked (listed for reading in C34).
+      The written explanation is not scored, and since PR 281 it may be left empty.
 - [x] **Hints that state the answer still count in Oxun og afoxun and Lewis-formúlur.** The
       2026-10-23 ruling (C3: such a hint counts as a revealed answer) reached VSEPR, gas-law and
       equilibrium-shifter only. Redox Stig 3's one hint gives the electron counts on all six
@@ -2668,6 +2670,31 @@ Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull req
 move changes labels, layout and where a result is counted; the chemistry and the numbers are not
 touched. What Claude drafted or decided on the way is listed per game.
 
+**Small repairs in five games (PR 317)**
+
+Siggi, decision card, 2026-12-25 ("Make all ten", the small repairs). Three more were a change of
+one word with nothing to read: `Aspirín` (was `Asperín`) in Reynsluformúlur, `fyllt að strikinu`
+(was `að merkinu`) in Einingakeðjan and `í einföldu skiptihvarfi` (was `útskiptahvarfi`) in
+Útfellingarhvörf.
+
+- [ ] **Two lines that addressed only a male student** (`Þú ert kominn`).
+      Einingakeðjan, on adding a ratio to a chain that stops short:
+      `Rétt. Keðjan endar í mól Mg og þarf tvö hlutföll í viðbót til að komast í g MgO.`
+      The same sentence stands after `Það gengi upp, en það er lengri leiðin.`
+      Reynsluformúlur, Skilja, the column of moles:
+      `Deildu massanum með mólmassa frumefnisins. Útkoman er fjöldi, ekki massi.`
+- [ ] **Lausnir Stig 1.** The hint ends `Einangraðu rúmmálið.` (was `Leysðu fyrir rúmmál.`, which
+      is not a word). `minnkar`, `hærri` and `eða` are in lower case in the three explanations of
+      the prediction, and `(þetta er þynning)` has no exclamation mark.
+- [ ] **Nafnakerfið, a hyphen that stood as a dash** is a comma or a colon in all thirteen hints
+      that had one, ten of them on screen:
+      `Í flokki 1 (alkalímálmar): alltaf málmur!`,
+      `Í flokki 16: málmleysingi!`,
+      `SO₄ er súlfatjónin, fjölatóma jón með fast nafn`,
+      `Bæði C og O eru málmleysingjar, svo þetta er sameindaefni`.
+      The hint on iron is reworded: `Hliðarmálmur, einn af þekktustu málmunum!` (it said
+      `einn þekktur málmanna`).
+
 **Reynsluformúlur**
 
 _Wording to read_
@@ -2776,10 +2803,10 @@ _Rulings_
       sets the answer right, and the verdict of a right second try says it is not counted. The
       first wrong verdict is as it was and says nothing of the count. A first try with the first
       answer right and the rule wrong is unchanged: its second try counts.
-- [ ] **In Æfa a first try with both answers wrong is not counted either** (PR 298). The card
+- [x] **In Æfa a first try with both answers wrong is not counted either** (PR 298). The card
       named the case where only the first answer was wrong. This follows from the same rule:
       otherwise a compound would stay countable by picking a wrong rule too. Say if a second try
-      after both were wrong should count.
+      after both were wrong should count. Stands as built (Siggi, decision card, 2026-12-25).
 
 _Hand checks_
 
@@ -2790,7 +2817,7 @@ _Hand checks_
 - [ ] On a school laptop (1366 by 768): Kanna, Æfa, Beita and Hvers konar hvarf? with nothing
       scrolled. **Nærmynd fits there too since PR 298** (below): each of its five scenes whole
       in the window, with `Áfram` in one place from the first scene to the last.
-- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR 298), after Siggi's report
+- [x] **Nærmynd on a laptop is one grid that fits the window** (PR 298), after Siggi's report
       of 2026-12-24 that pH Títrun's needed scrolling and jumped on `Áfram`; this one did the same
       (`Áfram` 199 px under the fold in scene 1, a jump of 211 px, 60 px under in scene 3, at 1366
       by 657). The layout is the one the Year 3 thread gave its six: the beaker on the left with
@@ -2806,6 +2833,7 @@ _Hand checks_
       numbered step chips are over the grid, so they are one scroll up while a scene shows.
       (c) The beaker is drawn 321 px tall at 1366 by 768, where it was 344, and 257 px in a
       window 593 px tall, to leave room for the table.
+      All three stand as built (Siggi, decision card, 2026-12-25).
 - [ ] With a screen reader: in Beita, after `Athuga` on a question that has to be right, focus is
       on the verdict, and after `Reyna aftur` on the options.
 
@@ -2827,12 +2855,12 @@ við`, `Hálft rúmmál`.
       with the right option and its reason. The 48 reasons lost their opening `Rétt!` and `Nei -`,
       which repeated the verdict over them; nothing else in them changed.
 - [ ] **Stig 3:** the hints are headed `Vísbending 1:` to `3:` (they were `Ábending`), and the slip
-      for an answer 20 to 50 % off reads `Athugaðu hvort þú breyttir mL í L` without `Ekki rétt.`
+      for a missed step from mL to L reads `Athugaðu hvort þú breyttir mL í L` without `Ekki rétt.`
       before it.
 - [ ] **Stig 3, the lines of PR 298:** the buttons for the second and the third hint, `Sýna
 útreikninginn (svarið telst þá ekki með)` (as Siggi read it on 2026-12-24) and `Sýna svarið
 (svarið telst þá ekki með)`, which are the shared button's words in every game; and, for an
-      answer 20 to 50 % off on a problem that states no mL, `Talsvert frá. Athugaðu einingarnar og
+      answer 20 to 50 % off (on every problem since PR 317), `Talsvert frá. Athugaðu einingarnar og
 hvort réttar tölur fóru í formúluna`.
 - [ ] **Stig 3, a right answer after the second or third hint** (PR 281), printed over the reason:
       `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` and `Síðasta vísbendingin gaf
@@ -2904,10 +2932,17 @@ _Rulings_
       problem states a volume in mL (dilution, mixing, mass from molarity, molarity from mass).
       On the other four kinds the fallback is a general line, listed under wording. Each problem's
       own slips (`wrongRoutes`) are still named first.
-- [ ] **The mL and L question still stands on dilution and mixing problems** (PR 298), which
+- [x] **The mL and L question still stands on dilution and mixing problems** (PR 298), which
       state mL as the ruling's words have it, though no conversion is needed in them: the mL
       cancel. A missed mL to L step also puts an answer off by a factor of 1000, never by 20 to
       50 %, on any problem. Say if the general line should stand on every problem instead.
+      **It does since PR 317 (Siggi, decision card, 2026-12-25):** an answer 20 to 50 % off gets
+      `Talsvert frá. …` whatever the problem states.
+- [ ] **The mL and L question is asked of a missed step instead** (PR 317), which the card did not
+      ask about. An answer that is 1000 times too low (molarity from mass) or too high (mass from
+      molarity) now reads `Athugaðu hvort þú breyttir mL í L`. It read
+      `Mjög langt frá! Athugaðu hvort þú valdir rétta formúlu`, though the formula was right.
+      Dilution and mixing have no such step and never ask. Say if the question should go altogether.
 - [x] **Stig 3 no longer puts the cursor in the answer field** when the level opens or after
       `Næsta`: focus is on the heading or the problem, as in the other games.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
@@ -2924,7 +2959,7 @@ _Hand checks_
       key idea, the summary and Stig 3's worked solution are read by scrolling. **Nærmynd fits
       there too since PR 298** (below): each of its four scenes whole in the window, with
       `Áfram` in one place.
-- [ ] **Nærmynd on a laptop is one grid that fits the window** (PR 298), as Útfellingarhvörf's
+- [x] **Nærmynd on a laptop is one grid that fits the window** (PR 298), as Útfellingarhvörf's
       above and for the same report (`Áfram` 123 px under the fold in scene 1, a jump of 163 px,
       up to 125 px under in scenes 3 and 4, at 1366 by 657). Scenes 1 to 3: the beaker on the left
       with its key, its amounts and the note on the exaggerated pair under it, the title, equation,
@@ -2933,7 +2968,8 @@ _Hand checks_
       (a) The last scene keeps its three beakers side by side at the full width, 217 to 262 px
       tall, with the text under them on the left and the amounts and the step row on the right;
       beside the text they would be 150 px wide. (b) The section bar, the heading `Jónir í lausn`
-      and the step chips are over the grid, one scroll up while a scene shows.
+      and the step chips are over the grid, one scroll up while a scene shows. Both stand as built
+      (Siggi, decision card, 2026-12-25).
 - [ ] With a screen reader: in Stig 1, after `Athuga` on a beaker that misses, focus is on the
       verdict and the slider can be reached again; `Kanna leysni` opens a dialog and `Loka` returns
       focus to the button.

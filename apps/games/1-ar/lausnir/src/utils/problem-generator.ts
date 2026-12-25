@@ -2,7 +2,7 @@ import { formatDecimal } from '@shared/utils';
 
 import { CHEMICALS } from '../data';
 import { Problem, Difficulty, ProblemType, Chemical } from '../types';
-import { formatAnswer } from './validation';
+import { formatAnswer, ML_SLIP } from './validation';
 
 export function generateProblem(difficulty: Difficulty): Problem {
   const problemTypes: ProblemType[] = [
@@ -244,6 +244,8 @@ function generateMolarityFromMassProblem(difficulty: Difficulty, chemical: Chemi
       `mól = ${n(massInGrams)} / ${n(chemical.molarMass)} = ${fmt(moles)}; L = ${volumeInML}/1000 = ${formatDecimal(volumeInL, 3)}`,
       `M = ${fmt(moles)} / ${formatDecimal(volumeInL, 3)} = ${formatAnswer(molarity)} M`,
     ],
+    // Divided by the mL.
+    wrongRoutes: [{ value: molarity / 1000, message: ML_SLIP }],
   };
 }
 
@@ -272,6 +274,8 @@ function generateMassFromMolarityProblem(difficulty: Difficulty, chemical: Chemi
       `mól = ${n(molarity)} × ${formatDecimal(volumeInL, 3)} = ${fmt(moles)}`,
       `massi = ${fmt(moles)} × ${n(chemical.molarMass)} = ${formatAnswer(mass)} g`,
     ],
+    // Multiplied by the mL. From 1 g up the field refuses it as too high.
+    wrongRoutes: [{ value: mass * 1000, message: ML_SLIP }],
   };
 }
 

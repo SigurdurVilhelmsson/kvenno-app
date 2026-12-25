@@ -356,11 +356,11 @@ test needs the root config's DOM environment.
   parts to their places and `e2e/naermynd-laptop.spec.ts` measures the fit in a browser, at
   1366 by 657 and 1280 by 593 (`docs/REVIEW-QUEUE.md` C34).
 - **Stig 1 asks the same prediction before each of its three dilution challenges** (C34).
-- **Stig 3's fallback slip for an answer 20 to 50 % off** asks `Athugaðu hvort þú breyttir mL í L`
-  only where the problem states a volume in mL (`statesMl` in `utils/validation.ts`; Siggi,
-  2026-12-24), and says `FAR_OFF` elsewhere; `ml-slip.test.tsx` plays runs of the level and holds
-  it. Dilution and mixing problems state mL though the mL cancel in them, and a missed mL to L step
-  is a factor of 1000, not 20 to 50 %, so the question is still a loose one (C34).
+- **Stig 3's fallback for an answer 20 to 50 % off** is the general line `FAR_OFF` on every problem
+  (`utils/validation.ts`; Siggi, 2026-12-25). `Athugaðu hvort þú breyttir mL í L` stood there until
+  then, but a missed mL to L step is a factor of 1000. It is a wrong route now, on the two problem
+  types that have the step (`molarityFromMass`, `massFromMolarity`); in dilution and mixing the mL
+  cancel. `ml-slip.test.tsx` plays runs of the level and holds both (C34).
 
 **Closed.** The three levels' different points scales went with mobile-pass decision 1 (b),
 PR #85: every level reports `N af M rétt`, or completion where it cannot end wrong. Stig 1's silent
