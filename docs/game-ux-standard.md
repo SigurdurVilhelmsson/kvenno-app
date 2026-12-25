@@ -157,6 +157,13 @@ set-up stays above the outcome. A prediction with no set-up says `Hér sést hva
 hefur spáð.` on the left until then. `PredictionStep` sets its own width, so the screen around it
 is a `max-w-4xl` frame.
 
+**A sketch as a prediction** (Teiknaðu ferilinn in `3-ar/ph-titration`). Where the outcome is a
+curve, the student draws it first: a point on each of a few marked lines, set by a tap, a drag or
+the arrow keys. It keeps the rest of a prediction: the eyebrow `Spá`, `Sjá hvað gerist` once every
+point is set, the blue panel, `Áfram`, never counted and never red. The curve is drawn over the
+sketch, which stays, and the panel says where the two are furthest apart in place of `Spáin
+stóðst`, since a sketch is seldom simply right.
+
 **A practice loop** (`usePracticeRun`, `PracticeActions`, `FeedbackPanel`). One item at a time:
 
 1. the prompt, marked `data-item-start`;
@@ -549,7 +556,7 @@ to the count.
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |
-| `3-ar/ph-titration`          | Aligned: menu, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
+| `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Nærmynd, Kanna, Skilja, Æfa, Beita.                         |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |
 

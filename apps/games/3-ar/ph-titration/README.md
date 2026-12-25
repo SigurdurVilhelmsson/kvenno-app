@@ -10,11 +10,13 @@ cites `Kafli 14 — Efnafræði 2e`.
 
 ## Structure
 
-**Nærmynd** (2026-11-14), the first card on the menu, is the Explore phase: one titration shown
-three ways at once, then three levels, none gated, each opened from a card on the menu. Every
-screen is built from the shared parts of `docs/game-ux-standard.md` since 2026-12-22 (see _The
-shared design_ below): each level ends in the shared result screen and there is no closing screen.
-The last card, marked `Tilraun`, is the class's lab on this material (_Ediksýrutilraunin_ below).
+**Teiknaðu ferilinn** (2026-12-25), the first card on the menu, has the student sketch two curves
+before seeing them (its own section below). **Nærmynd** (2026-11-14) is the Explore phase: one
+titration shown three ways at once. Then come three levels, none gated, each opened from a card on
+the menu. Every screen is built from the shared parts of `docs/game-ux-standard.md` since
+2026-12-22 (see _The shared design_ below): each level ends in the shared result screen and there
+is no closing screen. The last card, marked `Tilraun`, is the class's lab on this material
+(_Ediksýrutilraunin_ below).
 
 | Stig | Menu name              | What it asks                                                                                                                                                                          |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -214,6 +216,35 @@ pH readout and the curve move together. Nothing is graded or stored.
   outside its column. `naermynd-laptop.test.tsx` holds the structure and
   `e2e/naermynd-laptop.spec.ts` the fit at 1366 by 657 and 1280 by 593, for all six Year 3
   Nærmynd views. The five others follow this pattern; each README says what stands where.
+
+## Teiknaðu ferilinn (2026-12-25)
+
+A practice before the levels, tone `aefing`, `data-level-card="ferill"`: the rulings and the wording
+that wait for Siggi are in `docs/REVIEW-QUEUE.md`, C67. It is no stig, so `N af 3 stigum lokið` does
+not count it; its best run is saved as `ferillCorrect` and `ferillTotal`.
+
+1. **Two sketches.** Six points for ediksýra, then for saltsýra (25,0 mL of 0,100 M, up to 50 mL of
+   0,100 M NaOH). A point is a slider on the graph: a tap on its line, a drag or the arrow keys set
+   it, in halves of a pH unit. `Sjá hvað gerist` draws the curve over the sketch and says where the
+   two are furthest apart. Nothing is graded.
+2. **Eight items** on the ediksýra curve at 0, 12,5, 25,0 and 35,0 mL (`N af 8 rétt`): what is in
+   the flask, as particles in three glasses, then which equation gives the pH there. The student's
+   own sketch stays on the graph. `Æfa aftur` goes past the sketches and keeps it.
+
+**What to know before changing it:**
+
+- Every number is worked out in `utils/ferill.ts`. The curves are the exact charge balance; the
+  printed values are the methods' own, which is what Stig 3 grades. The two part by 0,0005 at
+  12,5 mL (4,7452 and 4,7447), where two decimals round apart, so the graph prints one.
+- One particle is 0,125 mmól, so the acid is 20. The start's glass has no H⁺: 1,3 % is less than
+  one particle, and the reason says so.
+- The result of a sketch and the instructions before it carry their own `key`. Under reduced motion
+  the shared stylesheet gives every property a 0,01 ms transition, so a reused element took its
+  padding one frame late and the reveal measured it too short.
+- The graph swallows the click that ends a drag. A finger's drag has none, so the flag is cleared at
+  the next `pointerdown`; without that the next tap did nothing.
+- On a phone lying on its side the first sketch's button is 16 px under, and on 375×548 the first
+  item's `Athuga` 56 px, so those loops do not list them.
 
 ## Ediksýrutilraunin: the class lab Tilraun 4 (2026-12-24)
 
@@ -422,6 +453,11 @@ such material would become Apply content inside the existing levels.
 src/App.tsx                       menu, level routing, progress (ph-titration-progress)
 src/components/Naermynd.tsx        Nærmynd: scenes, playback, slider, readouts
 src/components/ProgressCurve.tsx  Nærmynd's curve, drawn as far as the NaOH added
+src/components/FerillScreen.tsx   Teiknaðu ferilinn: the sketches, the eight items, the result
+src/components/FerillGraph.tsx    its graph: the points, the sketch, the curves, a marked place
+src/components/FlaskGlass.tsx     a flask's content as particles, with a count of each
+src/data/ferill.ts                its words, items and slips
+src/utils/ferill.ts               its curves, the flask at each place, the worked values
 src/components/NaOHDissolve.tsx   Nærmynd's NaOH(s) → Na⁺ + OH⁻ loop
 src/data/naermynd-steps.tsx        Nærmynd's seven scenes
 src/utils/naermynd.ts              Nærmynd's chemistry and particle counts
@@ -449,7 +485,8 @@ src/__tests__/                    data: ph-calculations, titration-data, level2-
                                     icelandic-text, decimal-comma
                                   rendered: play-through, second-try, result-count, hint-cost,
                                     misconception, indicator-choice, level1-previews, hint-focus,
-                                    screen-anchoring, touch-controls, apparatus, naermynd-screen
+                                    screen-anchoring, touch-controls, apparatus, naermynd-screen,
+                                    ferill-screen, ferill-menu (and ferill, its numbers)
                                   play.tsx: the driver the rendered tests share
 ```
 

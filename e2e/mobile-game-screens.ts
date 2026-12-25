@@ -1886,6 +1886,52 @@ const edikTyped = (label: string, wrong: string, beside: string): LoopCheck => (
   together: [[{ css: beside }, { css: lausnField(label) }]],
 });
 /**
+ * `Teiknaðu ferilinn` (`3-ar/ph-titration`, 2026-12-25): two titration curves sketched with six
+ * points each and then shown, and eight choices on four places on the first. A press on a point
+ * not yet placed puts it where it stands, at pH 0, so a sketch is six presses. No option is
+ * shuffled: the right one stands 2nd, 3rd, 3rd, 1st, 1st, 2nd, 3rd and 1st.
+ */
+const FERILL_RADIO = '[data-ferill-item] [role="radio"]';
+const FERILL_OPEN: ScreenStep[] = [{ css: '[data-level-card="ferill"]' }, { wait: 400 }];
+const FERILL_REVEAL: ScreenStep[] = [
+  { cssAll: '[data-point]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const FERILL_SKETCH: ScreenStep[] = [
+  ...FERILL_REVEAL,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  { wait: 400 },
+];
+const ferillItem = (passed: number): ScreenStep[] => [
+  ...FERILL_OPEN,
+  ...FERILL_SKETCH,
+  ...FERILL_SKETCH,
+  ...Array.from({ length: passed }, () => [{ css: FERILL_RADIO }, ...LAUSN_NEXT]).flat(),
+];
+/** A sketch as a loop. Its result opens on the largest gap, so the box itself is the verdict. */
+const FERILL_SKETCH_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ cssAll: '[data-point]' }],
+  verdict: { css: '[data-sketch-result]' },
+  next: { role: 'button', name: 'Áfram' },
+  // The set-up under the question leaves a phone when the curve appears.
+  signature: { css: '[data-prediction-question]' },
+  viewports: LAUSN_PHONES,
+};
+const ferillLoop = (wrong: number, viewports = LAUSN_PHONES, last = false): LoopCheck => ({
+  prompt: { css: '[data-item-question]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `${FERILL_RADIO}:nth-of-type(${wrong})` }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: last
+    ? { ...BLANDA_ADVANCE, next: { role: 'button', name: 'Sjá niðurstöður' } }
+    : BLANDA_ADVANCE,
+  viewports,
+});
+/**
  * Sýrufastinn's practice before Ka, `Sýrur, basar og pH`: two predictions and four teaching
  * pages among its seventeen items. A path passes an item with one answer and Næsta, which
  * a wrong first try offers beside Reyna aftur; a teaching page's button ignores a press
@@ -11950,6 +11996,68 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         ...EDIK_TO_BASIC,
         { css: '[data-lab-controls] [role="radio"]' },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Teiknaðu ferilinn — skissa af ediksýru',
+      steps: FERILL_OPEN,
+      loop: FERILL_SKETCH_LOOP,
+    },
+    {
+      name: 'Teiknaðu ferilinn — skissan og ferillinn',
+      steps: [...FERILL_OPEN, ...FERILL_REVEAL, SETTLE],
+    },
+    {
+      name: 'Teiknaðu ferilinn — skissa af saltsýru',
+      steps: [...FERILL_OPEN, ...FERILL_SKETCH],
+      loop: FERILL_SKETCH_LOOP,
+    },
+    {
+      name: 'Teiknaðu ferilinn — ferlarnir tveir',
+      steps: [...FERILL_OPEN, ...FERILL_SKETCH, ...FERILL_REVEAL, SETTLE],
+    },
+    {
+      // Three glasses under a graph: Athuga is one flick away on the SE.
+      name: 'Teiknaðu ferilinn — flaskan í byrjun',
+      steps: ferillItem(0),
+      loop: ferillLoop(1, ['android', 'iphone']),
+    },
+    { name: 'Teiknaðu ferilinn — pH í byrjun', steps: ferillItem(1), loop: ferillLoop(1) },
+    { name: 'Teiknaðu ferilinn — flaskan hálfa leið', steps: ferillItem(2), loop: ferillLoop(1) },
+    { name: 'Teiknaðu ferilinn — pH hálfa leið', steps: ferillItem(3), loop: ferillLoop(3) },
+    {
+      name: 'Teiknaðu ferilinn — pH hálfa leið, svarið',
+      steps: [...ferillItem(3), { css: `${FERILL_RADIO}:nth-of-type(3)` }, ...BLANDA_AGAIN],
+    },
+    {
+      name: 'Teiknaðu ferilinn — flaskan við jafngildispunkt',
+      steps: ferillItem(4),
+      loop: ferillLoop(2),
+    },
+    {
+      name: 'Teiknaðu ferilinn — pH við jafngildispunkt',
+      steps: ferillItem(5),
+      loop: ferillLoop(1),
+    },
+    {
+      name: 'Teiknaðu ferilinn — flaskan eftir jafngildispunkt',
+      steps: ferillItem(6),
+      loop: ferillLoop(1),
+    },
+    {
+      name: 'Teiknaðu ferilinn — pH eftir jafngildispunkt',
+      steps: ferillItem(7),
+      loop: ferillLoop(2, LAUSN_PHONES, true),
+    },
+    {
+      name: 'Teiknaðu ferilinn — niðurstaða',
+      steps: [
+        ...ferillItem(7),
+        { css: FERILL_RADIO },
         { clickRole: ['button', 'Athuga'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Sjá niðurstöður'] },

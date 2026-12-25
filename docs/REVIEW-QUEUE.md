@@ -7582,6 +7582,74 @@ every word.
   each is told), `aefing-screen.test.tsx`, `aefing-menu.test.tsx`, and sixteen screens in
   `e2e/mobile-game-screens.ts`, seven of them loops.
 
+### C67. Teiknaðu ferilinn: a practice before the levels in pH Títrun (2026-12-25)
+
+A card on pH Títrun's menu, marked `Æfing`. The course reads and draws titration curves (Tilraun 4
+asks for one), and until now the game always showed the curve ready made. Here the student sketches
+it first and then works out why it has its shape, from what is in the flask at four places. It was
+the advice "sketch the curve before seeing it, then what is in the flask at four places and which
+equation gives its pH" in the Year 3 review. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **The card and where it stands.** It is first on the menu, before Nærmynd, because a sketch
+      means most before a curve has been seen, and Nærmynd draws one. It is no stig:
+      `N af 3 stigum lokið` counts the three alone, and its best run is kept on its own card.
+- [ ] **Two sketches, six points each.** First ediksýra, then saltsýra, both 25,0 mL of 0,100 M
+      with 50 mL of 0,100 M NaOH, the titration that Stig 3 works out. A point is set at 0, 10, 20,
+      30, 40 and 50 mL and snaps to half a pH unit. On the second the ediksýra curve stands behind.
+- [ ] **A sketch is never right or wrong.** The curve is drawn over it, and one sentence says where
+      the two are furthest apart. Within one pH unit everywhere it says that instead.
+- [ ] **No point stands on the jump.** The points at 20 and 30 mL are each side of it, so a sketch
+      shows whether the student expects a jump and not how steep it is.
+- [ ] **Eight items on the ediksýra curve, `N af 8 rétt`:** at 0, 12,5, 25,0 and 35,0 mL, first
+      what is in the flask (three glasses drawn as particles) and then which equation gives the pH.
+      The pH itself is not asked for: Stig 3 does that, at the same places.
+- [ ] **The glasses draw 20 particles for 2,5 mmól of ediksýra,** so one stands for 0,125 mmól.
+      Water and Na⁺ are left out and the screen says so. The start's glass shows no H⁺, since 1,3 %
+      of the acid is less than one particle, which its reason says.
+- [ ] **The graph prints pH to one decimal** (`pH 4,7`), as it would be read off, and the reasons to
+      two (`4,74`).
+- [ ] **The right option stands second, third, third, first, first, second, third and first,** since
+      nothing is shuffled.
+- [ ] **`Æfa aftur` goes past the sketches** and keeps the student's own sketch of ediksýra on the
+      graph for that visit. The sketch is not saved.
+- **As on the other practices:** a first wrong try is told what its own pick would mean and never
+  gets the answer; a right second try counts; the page returns to the practice's card.
+
+**Wording to read**
+
+- [ ] **The card:** `Teiknaðu ferilinn`, with `Skissa fyrst, svo átta spurningar` and
+      `Teiknaðu títrunarferil áður en þú sérð hann. Finndu svo hvað er í flöskunni á fjórum stöðum á ferlinum og hvernig pH er reiknað þar.`
+- [ ] **The sketches:** `Hvernig breytist pH þegar NaOH er bætt í ediksýru?`,
+      `Hvernig verður ferillinn ef saltsýra er í flöskunni?`,
+      `Settu punkt á hverja lóðrétta línu, þar sem þú heldur að pH verði. Færa má punktana til.`,
+      `Skissan þín og ferillinn` and
+      `Allir punktarnir þínir eru innan við eina pH-einingu frá ferlinum.`
+- [ ] **`skissa`** for the student's own drawing of the curve. It is a plain word, not the book's.
+- [ ] **What the curves do,** such as
+      `Eftir stökkið falla ferlarnir saman. Hvers vegna þeir eru ólíkir fram að því sést á því sem er í flöskunni.`
+- [ ] **The two questions,** `Hvað er í flöskunni?` and `Hvernig er pH reiknað hér?`, and the
+      methods: `Beint af styrk sýrunnar: [H⁺] = C`, `Með Kₐ og styrk sýrunnar: [H⁺] = √(Kₐ · C)`,
+      `Með Henderson-Hasselbalch: pH = pKₐ + log([A⁻]/[HA])`,
+      `Með Kb asetatjónarinnar: [OH⁻] = √(Kb · C)` and
+      `Úr OH⁻ sem er afgangs, í öllu rúmmálinu í flöskunni`.
+- [ ] **What a wrong pick is told,** such as
+      `Hér hefur ekkert hvarfast. OH⁻ tekur róteind af ediksýru um leið og lausnirnar blandast.`,
+      `Þetta á við um sterka sýru og sterkan basa. Lestu pH af ferlinum hér.` and
+      `OH⁻ dreifist um alla lausnina í flöskunni, líka um það sem var þar fyrir.`
+- [ ] **The eight reasons,** such as `Þetta er hálfjafngildispunktur.` and
+      `Öll ediksýran er orðin að asetati. Þetta er jafngildispunktur.`, and the closing line
+      `Stig 3 spyr um pH-gildin sjálf á þessum fjórum stöðum. Í Nærmynd sjást agnirnar hvarfast.`
+
+**Hand checks**
+
+- [ ] On a phone: set the six points with a finger, by a tap on the graph and by dragging a point.
+      The page must not scroll while a point is dragged.
+- [ ] With a keyboard: each point is reached with Tab and moved with the arrow keys, and a screen
+      reader reads its name (`pH eftir 20 mL af NaOH`) and its pH.
+- [ ] On the school laptop: the graph, the words and the button are on screen together.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

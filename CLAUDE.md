@@ -626,7 +626,9 @@ stands before the four phases: the chapter's first half (róteindir and samoka p
 scale, strong acids and bases) as seventeen items in four taught parts; and in
 `3-ar/buffer-recipe-creator` the practices Er þetta stuðpúði?, eight glasses each tested with acid
 and base once the student has said, and Stuðpúði eftir pöntun, where the student's own recipe is
-tested against an order. The standard's table
+tested against an order; and in `3-ar/ph-titration` the practice Teiknaðu ferilinn, where two
+titration curves are sketched before they are seen and eight items ask what is in the flask at
+four places and which equation gives its pH. The standard's table
 _Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
