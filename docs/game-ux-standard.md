@@ -88,7 +88,11 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Leysnijafnvægi    | the two orders of precipitation, after Beita's `N af 6 rétt`; Nærmynd's Mohr |
 | Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel        |
 
-Each of the eight games has a test that holds the mark to those places and off every other.
+One game stands on two years' lists, and there the course decides: `Rafeindabygging` opened from
+Year 1's list (`?ar=1`) marks Cr and Cu in Stig 3, which EFNA2AT02 leaves out, and asks them after
+`N af 6 rétt` (Siggi, 2026-12-25). Opened from Year 2's list they are two of the eight counted.
+
+Each of these nine games has a test that holds the mark to those places and off every other.
 Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
 teaching of their own, so their two pages come after the result as well, each marked at its
 heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
@@ -536,6 +540,8 @@ to the count.
 - [ ] An experiment is a `LabBench` whose `Mæliblað` has the worksheet's columns.
 - [ ] On a 1366 by 768 laptop the view, the verdict and the action row are on screen together.
 - [ ] A heading under the menu cards (`Af hverju …?`) is an `h2`, since the cards have no heading.
+      So is a heading over a group of them, where a menu has more cards than read as one list
+      (Lífræn nafnagift's eleven stand under `Vetniskolefni` and `Virknihópar`).
 - [ ] The phone loop fits (`e2e/mobile-game-screens.ts`), and the game is in `ALIGNED` in
       `ux-standard.test.ts`.
 

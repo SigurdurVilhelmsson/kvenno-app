@@ -42,6 +42,7 @@ import {
   type OrganicMolecule,
 } from '../utils/organicConverter';
 import type { LevelProps } from './ChoiceLevel';
+import { WholeNames } from './WholeNames';
 
 /**
  * Stig 2: naming a drawn molecule. A teaching page with the three rules, then fifteen
@@ -821,6 +822,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                 >
                   <FeedbackPanel
                     feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                    explanationView={<WholeNames>{reason()}</WholeNames>}
                     config={{
                       showExplanation: true,
                       showMisconceptions: false,

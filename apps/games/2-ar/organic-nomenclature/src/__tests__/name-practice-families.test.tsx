@@ -258,7 +258,7 @@ describe('a run of Alkóhól, aldehýð og ketón', () => {
     pickName(ring);
     expect(said()).toContain('2-metýlhringpentanon.');
     expect(said()).toContain(
-      'Aðalhópurinn er C=O inni í hringnum, svo að nafnið endar á -on. Í hring er númerað frá kolefninu sem hann er á, svo að talan er ekki skrifuð.'
+      'Aðalhópurinn er C=O inni í hringnum, svo að nafnið endar á -on. Í hring er númerað frá kolefninu sem hann er á, svo að talan er óþörf.'
     );
   });
 

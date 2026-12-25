@@ -275,18 +275,29 @@ opens the same game and names the sections first-years use". The card is in
 `apps/landing/src/pages/GamesHub.tsx` (`year: '2-ar'`) and opens the game with `?ar=1`.
 
 The game is the same one, with the same six cards and the same saved results. The address
-changes two things, both in `App.tsx`:
+changes three things:
 
 - **The way back.** The header's link and `Fleiri leikir` under the course line lead to the Year
   1 list, where the student came from (`gamesList`). Opened any other way they lead to Year 2's.
 - **One line on the menu**, under its opening sentence: `YEAR_1_SECTIONS` names Stig 2, Stig 3
   and Gildisrafeindir og jónir as that course's material.
+- **Cr and Cu in Stig 3 are Ítarefni** (Siggi, 2026-12-25), since that course leaves them out.
+  `Level3` takes `exceptionsAsExtras`: the opening page says nothing of the exceptions, the run
+  is the six other elements and ends `N af 6 rétt`, and the result offers the rest. Opened, a
+  page of its own explains the exceptions and Cr and Cu follow, marked and not counted. The
+  card's text on the menu leaves the exceptions out too (`YEAR_1_LEVEL3`).
 
-`year-1-visit.test.tsx` holds both, and that any other address leaves the game as it was. The
+The menu keeps the best run among runs over the same number of elements (`bestCorrect`). A run
+over six replaces a saved one over eight, and the other way round, so `7 af 8` never turns into
+`7 af 6`.
+
+`year-1-visit.test.tsx` holds the first two, and that any other address leaves the game as it
+was; `year-1-exceptions.test.tsx` holds the third. The
 shared `games-link-to-hub.test.ts` reads the card off the hub and expects this game's source to
 name both lists. Not changed for a first-year: the `Námsleiðin` line and the chapter under it
-are Year 2's, Kanna, Stig 1 and Svigrúmsmyndir carry no mark, and Stig 3 still asks Cr and Cu,
-which the first-year course leaves out. Those are listed for Siggi in `docs/REVIEW-QUEUE.md` C32.
+are Year 2's, and Kanna, Stig 1 and Svigrúmsmyndir carry no mark (accepted by Siggi 2026-12-25,
+`docs/REVIEW-QUEUE.md` C32). Gildisrafeindir og jónir still asks for Cu²⁺, `[Ar] 3d⁹`, which comes
+out the same whether or not a student knows that Cu is an exception.
 
 ## Open
 

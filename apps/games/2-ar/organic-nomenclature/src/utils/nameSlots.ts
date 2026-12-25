@@ -49,7 +49,8 @@ const WITH_CARBONS: Record<number, string> = {
   6: 'sex kolefnum',
 };
 
-const withCarbons = (count: number): string => WITH_CARBONS[count] ?? `${count} kolefnum`;
+/** How many carbons, in the dative: `einu kolefni`, `sex kolefnum`. */
+export const withCarbons = (count: number): string => WITH_CARBONS[count] ?? `${count} kolefnum`;
 
 const sameSet = (a: readonly number[], marked: ReadonlySet<number>): boolean =>
   a.length === marked.size && a.every((id) => marked.has(id));
@@ -508,6 +509,12 @@ export interface Slot {
   kind: SlotKind;
   /** What belongs here, as its chip spells it. `NO_NUMBER`: nothing is written here. */
   right: string;
+  /**
+   * A second pick that is right too. In a ring the double bond, or the group the name ends
+   * on, is always at 1: the booklet writes no number there, IUPAC's own names write the 1
+   * (`3-bromocyclohex-1-ene`, P-31), and both count (Siggi, 2026-12-25).
+   */
+  also?: string;
   /** A number slot that holds a double or triple bond's number, not a side group's. */
   bond?: boolean;
   /** A number slot that holds the number of the group the name ends on. */
@@ -519,6 +526,9 @@ export const NO_NUMBER = '';
 
 /** What the chip for `NO_NUMBER` says. */
 export const NO_NUMBER_LABEL = 'engin tala';
+
+/** The number a ring's double bond or main group has, where the name leaves it out. */
+const RING_FIRST = '1';
 
 /** One pick per slot, null while a slot is empty. */
 export type Picks = readonly (string | null)[];
@@ -534,6 +544,8 @@ export type Picks = readonly (string | null)[];
  */
 export function slotsOf(parts: readonly NamePart[]): Slot[] {
   const slots: Slot[] = [];
+  // The ring part stands before the stem, so what follows it is on a ring.
+  const also = parts.some((part) => part.kind === 'ring') ? { also: RING_FIRST } : {};
   parts.forEach((part, index) => {
     const before = parts[index - 1];
     switch (part.kind) {
@@ -550,7 +562,7 @@ export function slotsOf(parts: readonly NamePart[]): Slot[] {
         return;
       case 'suffix':
         if (before?.kind !== 'locants') {
-          slots.push({ kind: 'locants', right: NO_NUMBER, suffix: true });
+          slots.push({ kind: 'locants', right: NO_NUMBER, suffix: true, ...also });
         }
         slots.push({ kind: 'suffix', right: part.text });
         return;
@@ -561,7 +573,7 @@ export function slotsOf(parts: readonly NamePart[]): Slot[] {
       case 'ending':
         // A double or triple bond has a slot for its number too, also where none is written.
         if (part.text !== BOND_ENDINGS.single && before?.kind !== 'locants') {
-          slots.push({ kind: 'locants', right: NO_NUMBER, bond: true });
+          slots.push({ kind: 'locants', right: NO_NUMBER, bond: true, ...also });
         }
         slots.push({ kind: 'ending', right: part.text });
         return;
@@ -584,6 +596,14 @@ export function slotsOf(parts: readonly NamePart[]): Slot[] {
 export const emptyPicks = (slots: readonly Slot[]): (string | null)[] => slots.map(() => null);
 
 export const isComplete = (picks: Picks): boolean => picks.every((pick) => pick !== null);
+
+/** Whether `pick` belongs in the slot: the booklet's form, or the 1 a ring's name may write. */
+export const isRightPick = (slot: Slot, pick: string | null): boolean =>
+  pick !== null && (pick === slot.right || pick === slot.also);
+
+/** Whether every part of the picked name is right. */
+export const isRightName = (slots: readonly Slot[], picks: Picks): boolean =>
+  slots.length > 0 && slots.every((slot, index) => isRightPick(slot, picks[index]));
 
 /** The first empty slot, or -1 once the name is whole. */
 export const firstEmpty = (picks: Picks): number => picks.indexOf(null);
@@ -945,7 +965,7 @@ export function slipsOf(slots: readonly Slot[], picks: Picks): Slip[] {
 
   slots.forEach((slot, index) => {
     const pick = picks[index];
-    if (pick === slot.right || pick === null) return;
+    if (pick === null || isRightPick(slot, pick)) return;
     if (slot.kind === 'stem') {
       const ringWanted = slot.right.startsWith('hring') !== pick.startsWith('hring');
       slips.add(slot.right === BENZENE ? 'benzene' : ringWanted ? 'ring-or-chain' : 'stem');
@@ -1006,7 +1026,7 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
     case 'suffix-no-number':
       return end === FAMILY_SUFFIX.alcohol || end === FAMILY_SUFFIX.ketone
         ? ring
-          ? 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í hring er númerað frá kolefninu sem aðalhópurinn er á.'
+          ? 'Talan aftast í nafninu segir á hvaða kolefni aðalhópurinn er. Í hring er númerað frá kolefninu sem hann er á.'
           : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í svona stuttri keðju getur aðalhópurinn aðeins verið á einum stað.'
         : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Hópur sem getur aðeins verið á enda keðju er alltaf á kolefni 1.';
     case 'suffix-number-missing':
@@ -1021,7 +1041,7 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
       return 'Hringurinn sem er teiknaður inni í sexhringnum táknar tvítengi og eintengi til skiptis sem flakka stöðugt um hringinn. Slíkur hringur á sitt eigið nafn.';
     case 'bond-no-number':
       return ring
-        ? 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Tvítengi í hring er alltaf á milli kolefna 1 og 2.'
+        ? 'Talan framan við endinguna segir hvar tvítengið er. Í hring er það alltaf á milli kolefna 1 og 2.'
         : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í svona stuttri keðju getur tengið aðeins verið á einum stað.';
     case 'bond-number-missing':
       return 'Tvítengi eða þrítengi í keðju fær tölu í nafninu: lægri tölu kolefnanna tveggja sem það tengir. Talan stendur beint framan við endinguna.';
@@ -1107,7 +1127,7 @@ function explainBonds(parent: Parent, bonds: readonly BondAt[], numbered: boolea
   if (!numbered) {
     return [
       parent.kind === 'ring'
-        ? 'Í hring er talið yfir tvítengið, svo að það er alltaf á milli kolefna 1 og 2 og talan er ekki skrifuð.'
+        ? 'Í hring er talið yfir tvítengið, svo að það er alltaf á milli kolefna 1 og 2 og talan er óþörf.'
         : 'Í svona stuttri keðju getur tengið aðeins verið á einum stað, svo að talan er ekki skrifuð.',
     ];
   }
@@ -1140,7 +1160,7 @@ function explainMain(parent: Parent, principal: Family, slots: readonly Slot[]):
   const where = parent.kind === 'ring' ? 'hringnum' : 'keðjunni';
   const unwritten =
     parent.kind === 'ring'
-      ? 'Í hring er númerað frá kolefninu sem hann er á, svo að talan er ekki skrifuð.'
+      ? 'Í hring er númerað frá kolefninu sem hann er á, svo að talan er óþörf.'
       : 'Í svona stuttri keðju getur hann aðeins verið á einum stað, svo að talan er ekki skrifuð.';
   switch (principal) {
     case 'alcohol':
@@ -1174,6 +1194,15 @@ function explainMain(parent: Parent, principal: Family, slots: readonly Slot[]):
       ];
     }
   }
+}
+
+/**
+ * For a student who wrote the 1 that the booklet leaves out of a ring's name: that it may
+ * stand there, since the verdict prints the booklet's form. Empty for any other name.
+ */
+export function ringOneNote(slots: readonly Slot[], picks: Picks): string {
+  const wrote = slots.some((slot, index) => slot.also !== undefined && picks[index] === slot.also);
+  return wrote ? `Líka má skrifa töluna 1, eins og þú gerðir: ${pickedName(slots, picks)}.` : '';
 }
 
 /** How the right name is read off the drawing, for the last verdict. */

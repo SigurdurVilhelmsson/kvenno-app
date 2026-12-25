@@ -35,6 +35,9 @@ import {
   parentHint,
   pickedName,
   secondsOf,
+  isRightName,
+  isRightPick,
+  ringOneNote,
   slipsOf,
   startsOf,
   traceParent,
@@ -633,14 +636,55 @@ describe('double and triple bonds, and benzene', () => {
     const diene = read(DIENE);
     expect(slipsOf(diene.tray.slots, withPick(diene.rights, 3, '1'))).toEqual(['bond-number-each']);
     const ring = read(RING_ENE);
-    expect(slipsOf(ring.tray.slots, withPick(ring.rights, 3, '1'))).toEqual(['bond-no-number']);
-    expect(nameHint(ring.parent, ring.tray.slots, withPick(ring.rights, 3, '1'))).toBe(
-      'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Tvítengi í hring er alltaf á milli kolefna 1 og 2.'
+    // A 1 written out in a ring is right too (Siggi, 2026-12-25); any other number is a slip.
+    expect(ring.tray.chips[3]).toContain('1');
+    expect(slipsOf(ring.tray.slots, withPick(ring.rights, 3, '1'))).toEqual([]);
+    const other = ring.tray.chips[3].find((chip) => chip !== NO_NUMBER && chip !== '1')!;
+    expect(nameHint(ring.parent, ring.tray.slots, withPick(ring.rights, 3, other))).toBe(
+      'Talan framan við endinguna segir hvar tvítengið er. Í hring er það alltaf á milli kolefna 1 og 2.'
     );
     // On a ring with a double bond the places differ, so the side group does get a number.
     expect(nameHint(ring.parent, ring.tray.slots, withPick(ring.rights, 0, NO_NUMBER))).toBe(
       'Í hring með tvítengi eru staðirnir ekki allir eins, svo að hliðarhópurinn fær tölu. Lestu hana af tölunum á myndinni.'
     );
+  });
+
+  it('counts a ring`s name with the 1 written out, and says that it may stand there', () => {
+    // Every ring whose double bond or main group is at 1, as the practices pose them.
+    const posed = (['groups', 'rings', 'bonds', 'benzene', 'alcohols', 'acids'] as const).flatMap(
+      (id) => [...PRACTICES[id].molecules]
+    );
+    const written: string[] = [];
+    for (const mol of posed) {
+      const named = nameMolecule(mol);
+      const { slots, chips } = trayFor(mol, named.parents[0], named.parts);
+      const rights = slots.map((slot) => slot.right);
+      expect(isRightName(slots, rights), named.name).toBe(true);
+      expect(ringOneNote(slots, rights), named.name).toBe('');
+      const index = slots.findIndex((slot) => slot.also !== undefined);
+      if (index < 0) continue;
+      expect(chips[index], named.name).toContain('1');
+      const picks = withPick(rights, index, '1');
+      expect(isRightName(slots, picks), named.name).toBe(true);
+      expect(slipsOf(slots, picks), named.name).toEqual([]);
+      written.push(pickedName(slots, picks));
+      expect(ringOneNote(slots, picks)).toBe(
+        `Líka má skrifa töluna 1, eins og þú gerðir: ${pickedName(slots, picks)}.`
+      );
+    }
+    expect(written).toEqual(['3-metýlhringhex-1-en', '2-metýlhringpentan-1-on']);
+  });
+
+  it('keeps a 1 wrong where the ring has one side group, and on benzene', () => {
+    for (const smiles of ['CC1CCCC1', 'CCc1ccccc1']) {
+      const { tray, rights } = read(smiles);
+      expect(rights[0], smiles).toBe(NO_NUMBER);
+      expect(isRightName(tray.slots, withPick(rights, 0, '1')), smiles).toBe(false);
+      expect(
+        tray.slots.every((slot) => slot.also === undefined),
+        smiles
+      ).toBe(true);
+    }
   });
 
   it('names benzene as the ring with its own name, and fenýl as its side group', () => {
@@ -670,7 +714,7 @@ describe('double and triple bonds, and benzene', () => {
         const rights = tray.slots.map((slot) => slot.right);
         tray.slots.forEach((slot, index) => {
           for (const chip of tray.chips[index]) {
-            if (chip === slot.right) continue;
+            if (isRightPick(slot, chip)) continue;
             const hint = nameHint(parent, tray.slots, withPick(rights, index, chip));
             const where = `${named.name} ${index} ${chipLabel(chip)}`;
             expect(hint.length, where).toBeGreaterThan(20);
@@ -703,7 +747,7 @@ describe('double and triple bonds, and benzene', () => {
       'Lengsta keðjan sem tvítengið og þrítengið eru í hefur 6 kolefni: hex-1-en-3-ýn. Tvítengið er á milli kolefna 1 og 2 og þrítengið á milli kolefna 3 og 4. Hvort fær lægri töluna sína, 1 og 3, og -en kemur á undan -ýn.'
     );
     expect(say(RING_ENE)).toBe(
-      'Nafnið er byggt á hringnum, sem hefur 6 kolefni: hringhexen. Í hring er talið yfir tvítengið, svo að það er alltaf á milli kolefna 1 og 2 og talan er ekki skrifuð. Hliðarhópurinn er 3-metýl.'
+      'Nafnið er byggt á hringnum, sem hefur 6 kolefni: hringhexen. Í hring er talið yfir tvítengið, svo að það er alltaf á milli kolefna 1 og 2 og talan er óþörf. Hliðarhópurinn er 3-metýl.'
     );
     expect(say(XYLENE)).toBe(
       'Nafnið er byggt á bensenhringnum: bensen. Hliðarhóparnir eru eins: 1,4-dímetýl. Hver þeirra fær sína tölu.'

@@ -35,7 +35,11 @@ applied in every section, and an exception to "the book's form wins":
   where a line ends, and at 360 px Stig 2's second worked example closed on `pent-2-` with `en`
   below it. The names that close Stig 2's three worked examples, and those in the running text
   of Stig 3's cis and trans page and of Byggja sameindir's page, sit in a `whitespace-nowrap`
-  span. A name inside a verdict's explanation may still break at a hyphen (C53's hand check).
+  span.
+- **So is a name inside a verdict's explanation** (Siggi, 2026-12-25). The explanation stays a
+  plain string (`feedback.explanation`), and `WholeNames` draws it as the panel's
+  `explanationView`, with every word that has a number at a hyphen on one line
+  (`whole-names.test.tsx`). A new verdict does the same.
 - **Not ruled, so as before**: the family word `Ketón` on Stig 3's card and in its options (the
   booklet writes both `keton` and `ketón`), the common names (`asetón`, `metýlasetat`), the
   stems (`nónan`, where the booklet has `nonan`), and the ester as one word (the booklet
@@ -47,7 +51,9 @@ On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). Th
 sentence, eleven cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
 way to start over. Three levels, none gated, and eight practices, each beside the level it
 exercises (Siggi, 2026-12-24): Byggja sameindir and the five on hydrocarbons after Stig 2, the two
-on the families with oxygen after Stig 3. The table is in the menu's order.
+on the families with oxygen after Stig 3. The eleven stand under two headings (Siggi, 2026-12-25):
+`Vetniskolefni` over the first eight and `Virknihópar` over the last three. The table is in the
+menu's order.
 
 | Card                                | Teaching pages                                                                                       | What it asks                                                                                                                         |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -245,7 +251,7 @@ two above (`BONDS_PRACTICE`, `BENZENE_PRACTICE` in `src/data/naming-practice.ts`
 - **The six of Tvítengi og þrítengi**: one tvítengi on a chain (`3-etýlpent-1-en`), a tie the side
   group settles (`2-metýlhex-3-en`), a þrítengi (`4,4-dímetýlpent-2-ýn`), two tvítengi
   (`3-metýlhexa-1,4-díen`), one of each (`hex-1-en-3-ýn`) and a ring (`3-metýlhringhexen`), where
-  the tvítengi is always between carbons 1 and 2 and so gets no number.
+  the tvítengi is always between carbons 1 and 2 and so needs no number.
 - **The six of Bensen**: one side group and no number (`etýlbensen`), the lowest numbers round the
   ring (`1,4-dímetýlbensen`, `1-etýl-3-metýlbensen`, `1-bútýl-3-etýlbensen`), then a chain with
   more carbons than the ring, which makes the ring the side group `fenýl` (`4-fenýlheptan`,
@@ -256,9 +262,14 @@ two above (`BONDS_PRACTICE`, `BENZENE_PRACTICE` in `src/data/naming-practice.ts`
   read in the plural and an en-ýn names both.
 - **A tengi's number is a part of the name of its own**, in front of its ending (`Tala tengis`;
   `Tölur tengja` where one ending carries two numbers). `engin tala` is offered there as in every
-  number part, so `3-etýlpenten` is a wrong name with a hint, and so is `3-metýlhringhex-1-en`.
-  The endings offered are `an`, `en`, `díen` and `ýn`, and the hint under a wrong ending states
-  the rule for all four.
+  number part, so `3-etýlpenten` is a wrong name with a hint. The endings offered are `an`, `en`,
+  `díen` and `ýn`, and the hint under a wrong ending states the rule for all four.
+- **A ring's name may write its 1** (Siggi, 2026-12-25): `3-metýlhringhex-1-en` and
+  `2-metýlhringpentan-1-on` count beside `3-metýlhringhexen` and `2-metýlhringpentanon`, since
+  IUPAC's preferred names write it (P-31, `3-bromocyclohex-1-ene`). The game prints the
+  booklet's form, and the verdict tells a student who wrote the 1 that it may stand there. The
+  slot carries the second pick (`also` in `nameSlots.ts`); ask `isRightPick` or `isRightName`
+  whether a pick is right, never `=== slot.right`. A side group alone on a ring gets no number.
 - **Every stem of a diene carries its `a`** (`penta`, `hexa`, `hepta`), so the spelling
   `hexa-1,4-díen` is never what an item grades. The booklet writes dienes both ways and the
   ruling on which is open (C56).
@@ -329,11 +340,11 @@ ruling of 2026-12-23 asked for is built. What they add:
 - **The name has up to three new parts.** After the chain's own ending come the group's number
   (`Tala aðalhóps`, `Tölur aðalhópa` for the diol) and its ending (`Aðalhópur`); an ester's name
   opens on the group beyond the oxygen (`Hópur við súrefnið`). `engin tala` is always among the
-  numbers, so `bútan-1-al` and `hringpentan-1-on` are wrong names with a hint that says why no
-  number is written. All five endings are offered wherever there is room, so the tray does not
-  give the family away: five chips at most, and with two or three OH groups the ester's ending
-  makes room for `díól` and `tríól`. Where the molecule has an OH group or C=O as a side group,
-  both `hýdroxý` and `oxó` are offered.
+  numbers, so `bútan-1-al` is a wrong name with a hint that says why no number is written (on a ring
+  the 1 may stand: above). All five endings are offered wherever there is room, so the tray does not
+  give the family away: five chips at most, and with two or three OH groups the ester's ending makes
+  room for `díól` and `tríól`. Where the molecule has an OH group or C=O as a side group, both
+  `hýdroxý` and `oxó` are offered.
 - **A first wrong name never says the name or singles out the right chip.** The hint under a
   wrong ending is the rule for all five endings, and where two different groups meet it adds
   their order. The second verdict prints the name and says where each part comes from
@@ -489,7 +500,7 @@ src/__tests__/                             teaching-pages, choice-reasons, name-
                                            icelandic-text, more-groups, propanol-locant, skeletons,
                                            name-tray, chain-screen, chain-menu, name-form, iupac,
                                            layout, naming-practice, name-slots, line-view,
-                                           name-practice-screen, naming-menu;
+                                           name-practice-screen, naming-menu, whole-names;
                                            play.ts, chain-play.ts and name-play.ts are helpers
 ```
 

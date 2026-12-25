@@ -21,6 +21,7 @@ import {
   numberingStatus,
   orderHint,
   parentHint,
+  isRightPick,
   slipsOf,
   traceParent,
   trayFor,
@@ -345,8 +346,8 @@ describe('what a wrong pick is told', () => {
     expect(hint(ACID, 'locants', true, '1')).toBe(
       'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Hópur sem getur aðeins verið á enda keðju er alltaf á kolefni 1.'
     );
-    expect(hint(RING_KETONE, 'locants', true, '1')).toBe(
-      'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í hring er númerað frá kolefninu sem aðalhópurinn er á.'
+    expect(hint(RING_KETONE, 'locants', true, '2')).toBe(
+      'Talan aftast í nafninu segir á hvaða kolefni aðalhópurinn er. Í hring er númerað frá kolefninu sem hann er á.'
     );
     expect(hint(ESTER, 'alkyl', false, 'própýl')).toBe(
       'Fremsti hluti nafnsins er hópurinn hinum megin við súrefnið, sá sem C=O er ekki í. Nafn hans ræðst af fjölda kolefna í honum (metýl eitt, etýl tvö, própýl þrjú, bútýl fjögur) og hann fær enga tölu.'
@@ -376,7 +377,7 @@ describe('what a wrong pick is told', () => {
       const { tray, rights, parent, named } = read(smiles);
       tray.slots.forEach((slot, index) => {
         for (const chip of tray.chips[index]) {
-          if (chip === slot.right) continue;
+          if (isRightPick(slot, chip)) continue;
           const said = nameHint(parent, tray.slots, withPick(rights, index, chip));
           const where = `${smiles} slot ${index} <- ${chipLabel(chip)}`;
           expect(said.length, where).toBeGreaterThan(0);
@@ -414,7 +415,7 @@ describe('the explanation with the answer', () => {
       'Lengsta keðjan sem aðalhópurinn er á hefur 4 kolefni: bútan. Aðalhópurinn er COOH, svo að nafnið endar á -sýra. Kolefnið í honum er alltaf númer 1 og talan er ekki skrifuð.'
     );
     expect(explain(RING_KETONE)).toBe(
-      'Nafnið er byggt á hringnum, því að aðalhópurinn er á honum. Hann hefur 5 kolefni: hringpentan. Aðalhópurinn er C=O inni í hringnum, svo að nafnið endar á -on. Í hring er númerað frá kolefninu sem hann er á, svo að talan er ekki skrifuð. Hliðarhópurinn er 2-metýl.'
+      'Nafnið er byggt á hringnum, því að aðalhópurinn er á honum. Hann hefur 5 kolefni: hringpentan. Aðalhópurinn er C=O inni í hringnum, svo að nafnið endar á -on. Í hring er númerað frá kolefninu sem hann er á, svo að talan er óþörf. Hliðarhópurinn er 2-metýl.'
     );
   });
 

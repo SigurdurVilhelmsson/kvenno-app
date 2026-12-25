@@ -520,7 +520,9 @@ order at the time they were written.
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
 2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
 game then sends both `Fleiri leikir` links to the Year 1 list and names on its menu the sections
-that course uses (`year-1-visit.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
+that course uses (`year-1-visit.test.tsx`). Cr and Cu in Stig 3, which that course leaves out, are
+then Ítarefni: they come after `N af 6 rétt`, marked and not counted (Siggi, 2026-12-25;
+`year-1-exceptions.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
 `games-link-to-hub.test.ts` and Year 1's `chain-string.test.ts` read `year:` off the card, and
 `apps/landing/src/__tests__/games-hub.test.tsx` holds where each card leads.
 
