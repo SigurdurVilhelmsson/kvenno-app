@@ -5236,7 +5236,8 @@ as before: each set ends `Lokið`. Claude drafted every new word.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The phone checks gained two things** (`e2e/`): a recorded path may load the game again
       with a query string, and a loop may start part-way through an item (`midItem`). The interface
-      guard lists this game under `NOTHING_COUNTED`, since no screen of it reports a count.
+      guard had a list for a game with no counted screen, and this one was alone on it. That list
+      went on 2026-12-25, when the game got a counted practice (C80).
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 
 **Hand checks**
@@ -8345,6 +8346,53 @@ every word.
       screen.
 - [ ] With a screen reader: each heating reads the new mass in one line, such as
       `Eftir 2. hitun sýnir vogin`, and the bar is read as its two shares.
+
+### C80. Einingakeðjan: Leiðakortið and Getur svarið staðist? (2026-12-25)
+
+Two sections beside the chains. Leiðakortið stands between Skilja and Æfa: a map of units and
+substances where the student finds the route before any number. Getur svarið staðist? stands after
+Beita: eight answers someone else worked out, each judged by its unit, its substance and its size.
+Claude drafted every word.
+
+**Rulings**
+
+- [ ] **The name Leiðakortið.** Your book calls a chart of the steps in a calculation `flæðirit`
+      (ch. 4). The game's word is new, chosen because the student walks the route. If you would
+      rather have the book's word, it stands in one constant.
+- [ ] **One counted section in a game that counts nothing else.** The chains end `Lokið` as before.
+      The practice ends `N af 8 rétt`, since a judgement of an answer can be right or wrong.
+- [ ] **Petrol is taken as isooctane,** 0,692 g/mL, as your book does (ch. 5). A litre then gives
+      2,13 kg of carbon dioxide. Petrol from a pump is heavier and is usually put at
+      about 2,3 kg.
+- [ ] **A sentence in Skilja changed.** Its last box said the ratio from an equation holds only
+      between moles. It now says moles or molecules, since the map shows both. Skilja's button is
+      `Áfram` and leads to the map.
+- [ ] **Two of the eight answers hold.** Both look wrong at first. Of one the game says
+      `Talan er risastór en það er fjöldi atóma líka.`
+
+**Wording to read**
+
+- [ ] **The two predictions:** `Hvað vegur koldíoxíðið sem myndast við brunann?` and
+      `Hvað vegur áloxíðið sem verður til?`, with
+      `Stuðlarnir segja að 4 mól af áli verði að 2 mólum af áloxíði. Þeir segja ekkert um grömm.`
+- [ ] **The map:** `Hver reitur er stöð: eining af öðru hvoru efninu.`,
+      `Strik milli stöðva er hlutfall sem breytir annarri í hina.`, `Það er stöð á milli.`,
+      `Stuðlarnir í jöfnunni telja mól og eindir, hvorki grömm né millilítra.` and
+      `Svona má byrja á hverju dæmi: finna leiðina fyrst og setja tölurnar inn á eftir.`
+- [ ] **The four judgements:** `Einingin er röng`, `Efnið er rangt`, `Stærðin er röng` and
+      `Svarið getur staðist`, under `Hvað á við um svarið?`
+- [ ] **The page before them:** `Þrjár spurningar` and
+      `Reiknivélin lætur ekki vita þegar deilt er þar sem átti að margfalda.`
+- [ ] **After a first wrong try:** `Svarið er í þeirri einingu sem spurt var um.`,
+      `Svarið er um efnið sem spurt var um.`, `Eitthvað bregst á undan stærðinni.` and
+      `Eitt af atriðunum þremur bregst.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways, and on the smallest phone, the page before the eight answers needs
+      a short scroll to its button (24 and 76 px). On every other size measured it is on screen.
+- [ ] With a screen reader: each station reads its unit and its substance, and each step reads one
+      sentence that says which ratio was used or why none leads there.
 
 ## D. Work that needs no ruling
 

@@ -108,6 +108,8 @@ const later = () => {
 /** Only the timers: `performance.now` stays the test's own clock, for the guard. */
 const fakeTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const openCard = (id: string) =>
+  fireEvent.click(document.querySelector<HTMLElement>(`[data-phase-card="${id}"]`)!);
 const tapCard = (labelPart: string) =>
   fireEvent.click(
     screen.getAllByRole('button').find((b) => b.getAttribute('aria-label')?.includes(labelPart))!
@@ -317,7 +319,7 @@ describe('a new problem and a new screen', () => {
 
   it('opens each section at the top of the page, with focus on its name', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    openCard('kanna');
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
@@ -326,16 +328,16 @@ describe('a new problem and a new screen', () => {
 
   it('opens Æfa with focus on its name, the first problem under it', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Æfa/ }));
+    openCard('aefa');
 
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe('Æfa');
     expect(document.querySelector('[data-item-start]')?.textContent).toContain('magnesíumborða');
   });
 
-  it('goes from Kanna to Skilja on Áfram, and from Skilja to Æfa on Byrja', () => {
+  it('goes from Kanna to Skilja on Áfram, and from Skilja to Leiðakortið', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    openCard('kanna');
     tryAllThree();
     later();
     scrollTo.mockClear();
@@ -344,18 +346,18 @@ describe('a new problem and a new screen', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.textContent).toBe('Skilja');
 
-    press('Byrja');
-    expect(focused()?.textContent).toBe('Æfa');
+    press('Áfram');
+    expect(focused()?.textContent).toBe('Leiðakortið');
   });
 
   it('back on the menu, focuses the next card not yet done', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    openCard('kanna');
     press('← Til baka');
     // Kanna was left unfinished, so it is still the next one.
     expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
 
-    fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
+    openCard('kanna');
     tryAllThree();
     later();
     press('Áfram');

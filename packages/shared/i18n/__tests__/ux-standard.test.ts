@@ -71,14 +71,6 @@ const ALIGNED = [
   '3-ar/thermodynamics-predictor',
 ];
 
-/**
- * Games in which nothing is counted: the control of every set stays live until it is right, so
- * each set ends `Lokið` (the standard, "A control that stays live"). Such a game has no screen
- * that reports a count, and is held to the other half of the rule instead: no screen reports
- * one, and its sets still end in `ResultScreen`.
- */
-const NOTHING_COUNTED = ['1-ar/einingakedjan'];
-
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
 const ALIGNED_FILES: string[] = [];
 
@@ -206,12 +198,6 @@ describe('an aligned game is built from the shared parts', () => {
     const counted = screens.filter((file) =>
       /onComplete:\s*\(correct: number, total: number\)/.test(readFileSync(file, 'utf8'))
     );
-    if (NOTHING_COUNTED.includes(game)) {
-      // The waiver is still earned: nothing reports a count, and a set ends in the shared screen.
-      expect(counted.map((file) => relative(repoRoot, file))).toEqual([]);
-      expect(screens.some((file) => /<ResultScreen\b/.test(readFileSync(file, 'utf8')))).toBe(true);
-      return;
-    }
     expect(counted.length).toBeGreaterThan(0);
     for (const file of counted) {
       expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(/<ResultScreen\b/);

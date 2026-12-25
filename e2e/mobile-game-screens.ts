@@ -2611,6 +2611,58 @@ const sizeLoop = (place: number): LoopCheck => ({
   landscapeScrollsToAction: 1,
 });
 /**
+ * Leiðakortið in Einingakeðjan (`1-ar/einingakedjan`): two predictions on what an equation says
+ * about mass and four routes on a map of units. A station is named by its column and its row, and
+ * each list below is the shortest way through one map.
+ */
+const LEID_OPEN: ScreenStep[] = [...ekOpen('leidakort'), SETTLE];
+const leidStations = (...stations: string[]): ScreenStep[] =>
+  stations.map((at) => ({ css: `[data-station="${at}"]` }));
+const LEID_PETROL: ScreenStep[] = [...LEID_OPEN, ...ATOM_PREDICT];
+const LEID_ALUMINIUM: ScreenStep[] = [
+  ...LEID_PETROL,
+  ...leidStations('0-1', '0-2', '1-2', '1-1'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/** Straight from grams to grams first, which no one ratio does, and then the way round. */
+const LEID_COEFFICIENTS: ScreenStep[] = [
+  ...LEID_ALUMINIUM,
+  ...leidStations('1-1', '0-2', '1-2', '1-1'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const LEID_METHANE: ScreenStep[] = [...LEID_COEFFICIENTS, ...ATOM_PREDICT];
+const LEID_WATER: ScreenStep[] = [
+  ...LEID_METHANE,
+  ...leidStations('0-2', '1-2', '1-1'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+/** Getur svarið staðist?: four fixed verdicts, and the place of the right one for each item. */
+const STENST_BYRJA: ScreenStep[] = [
+  ...ekOpen('stenst'),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const STENST_RIGHT = [1, 4, 3, 2, 4, 1, 3, 2];
+const stenstPast = (count: number): ScreenStep[] => [
+  ...STENST_BYRJA,
+  ...STENST_RIGHT.slice(0, count).flatMap((place, i): ScreenStep[] => [
+    sizePick(place),
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === STENST_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const stenstLoop = (place: number): LoopCheck => ({
+  ...sizeLoop(place),
+  prompt: { css: '[data-stenst-item]' },
+});
+/**
  * Jafna og mynd in Stilla efnajöfnur: the picture of molecules that fits an equation, or the
  * equation that fits a picture. The options are shuffled each round, so a path picks by what the
  * option says: an equation as it is written, or enough of a picture's label to tell it apart.
@@ -6899,11 +6951,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Skilja lokið — Æfa tekur við',
+      name: 'Skilja lokið — Leiðakortið tekur við',
       steps: [
         ...ekOpen('skilja'),
         {
-          clickRole: ['button', 'Byrja'],
+          clickRole: ['button', 'Áfram'],
         },
         {
           wait: 300,
@@ -7148,6 +7200,64 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
+    { name: 'Leiðakortið — spá um koldíoxíðið', steps: LEID_OPEN, loop: EXPLORE_PREDICTION },
+    {
+      name: 'Leiðakortið — bensín, leiðin fundin',
+      steps: [...LEID_PETROL, ...leidStations('0-1', '0-2', '1-2')],
+      loop: exploreFind({ css: '[data-station="1-1"]' }),
+    },
+    {
+      name: 'Leiðakortið — ekkert hlutfall frá g í g',
+      steps: [...LEID_ALUMINIUM, ...leidStations('1-1'), SETTLE],
+    },
+    {
+      name: 'Leiðakortið — ál, leiðin fundin',
+      steps: [...LEID_ALUMINIUM, ...leidStations('0-2', '1-2')],
+      loop: exploreFind({ css: '[data-station="1-1"]' }),
+    },
+    {
+      name: 'Leiðakortið — spá um stuðlana',
+      steps: LEID_COEFFICIENTS,
+      loop: EXPLORE_PREDICTION,
+    },
+    {
+      name: 'Leiðakortið — vatn, leiðin fundin',
+      steps: [...LEID_WATER, ...leidStations('0-2', '1-2', '1-1')],
+      loop: exploreFind({ css: '[data-station="1-0"]' }),
+    },
+    {
+      name: 'Leiðakortið lokið — Æfa tekur við',
+      steps: [
+        ...LEID_WATER,
+        ...leidStations('0-2', '1-2', '1-1', '1-0'),
+        ...EXPLORE_ONWARD,
+        SETTLE,
+      ],
+    },
+    { name: 'Getur svarið staðist? — þrjár spurningar', steps: [...ekOpen('stenst'), SETTLE] },
+    { name: 'Getur svarið staðist? — rétt svar', steps: STENST_BYRJA, loop: stenstLoop(1) },
+    { name: 'Getur svarið staðist? — rangt svar', steps: STENST_BYRJA, loop: stenstLoop(4) },
+    {
+      name: 'Getur svarið staðist? — vísbending opin',
+      steps: [...STENST_BYRJA, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Getur svarið staðist? — seinna rangt svar og svarið',
+      steps: [
+        ...STENST_BYRJA,
+        sizePick(3),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    { name: 'Getur svarið staðist? — efni sem hvarf', steps: stenstPast(3), loop: stenstLoop(2) },
+    { name: 'Getur svarið staðist? — ein sameind', steps: stenstPast(6), loop: stenstLoop(3) },
+    { name: 'Getur svarið staðist? — niðurstaða', steps: stenstPast(8) },
   ],
   '2-ar/hess-law': [
     {

@@ -658,16 +658,19 @@ molecules that fits an equation, or the equation that fits a picture; and in `1-
 opening Þrjár blöðrur, where more magnesium blows a balloon no larger once the acid is used up, and
 neither the count of molecules nor the grams tells what runs out; and in `1-ar/reynsluformulur`
 Kanna's first four pages, where magnesium is burnt in a crucible until its mass stands still and
-two weighings give the formula. The
-standard's table _Which games follow it_ says what each game holds. A timed Keppnishamur and a
-Nærmynd take the same bar and buttons, and the standard says what each keeps.
+two weighings give the formula; and in `1-ar/einingakedjan` Leiðakortið, a map of units and
+substances where the student finds the route before any number, and the practice Getur svarið
+staðist?, where an answer is judged by its unit, its substance and its size. The standard's table
+_Which games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the
+same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
 solutions, and the two titration chains only at `?sett=titrun`, the address a third-year game
 links to (titration is third-year material; Siggi, 2026-12-22). That set's `Til baka` leads back
 to pH Títrun, the one game that links to it (2026-12-24). No set is counted, so each ends
-`Lokið` and the guard lists the game under `NOTHING_COUNTED`. Its README has the table.
+`Lokið`; the one counted section is the practice `Getur svarið staðist?`. Its README has the
+table.
 
 ### Adding a new game
 
