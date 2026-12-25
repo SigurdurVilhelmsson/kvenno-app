@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Breadcrumbs } from '@kvenno/shared/components/Breadcrumbs';
 import { Header } from '@kvenno/shared/components/Header';
 
-import { getBreadcrumbsForPath } from '../utils/breadcrumbs';
+import { PAGE_TITLE, getBreadcrumbsForPath } from '../utils/breadcrumbs';
 
 /** Shown instead of the app while `LAB_REPORTS_PAUSED` is true. */
 export const Paused: React.FC = () => {
@@ -31,7 +31,7 @@ export const Paused: React.FC = () => {
 
         <div className="bg-surface-raised rounded-lg shadow-lg p-6 sm:p-8 text-center">
           <h1 className="text-3xl sm:text-4xl font-bold font-heading text-warm-900 mb-4">
-            Tilraunarskýrslur
+            {PAGE_TITLE}
           </h1>
           <p className="text-lg text-warm-700">
             Verkfærið er í hléi á meðan það er endurgert. Það verður tekið aftur í notkun á næstu

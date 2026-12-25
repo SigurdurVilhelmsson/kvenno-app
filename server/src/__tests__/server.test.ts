@@ -97,6 +97,23 @@ describe('POST /api/analyze and /api/analyze-2ar', () => {
 });
 
 // ---------------------------------------------------------------------------
+// The endpoint that turned a Word file into a PDF for the browser went with the
+// old page (December 2026): the lab reports endpoint converts a Word report itself.
+// ---------------------------------------------------------------------------
+describe('POST /api/process-document', () => {
+  it('no longer exists, signed in or not', async () => {
+    for (const authorization of [bearer(), undefined]) {
+      const sent = request(app).post('/api/process-document').set('Origin', 'https://kvenno.app');
+      if (authorization) sent.set('Authorization', authorization);
+      const res = await sent.attach('file', Buffer.from('not a real docx'), 'skyrsla.docx');
+
+      expect(res.status).toBe(404);
+      expect(JSON.stringify(res.body)).not.toContain('pdfData');
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
 // POST /api/lab-reports/assess -- through the whole server
 // ---------------------------------------------------------------------------
 describe('POST /api/lab-reports/assess -- through the whole server', () => {
@@ -245,23 +262,6 @@ describe('GET /api/islenskubraut/pdf', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Input validation -- POST /api/process-document
-// ---------------------------------------------------------------------------
-describe('POST /api/process-document -- input validation', () => {
-  it('returns 400 or 500 when no file is uploaded', async () => {
-    const res = await request(app)
-      .post('/api/process-document')
-      .set('Authorization', bearer())
-      .send();
-
-    // The server returns 400 for "No file uploaded" after parsing,
-    // or 500 if LibreOffice is not installed. Either is acceptable in
-    // this test environment since we cannot guarantee LibreOffice is present.
-    expect([400, 500]).toContain(res.status);
-  });
-});
-
-// ---------------------------------------------------------------------------
 // CORS
 // ---------------------------------------------------------------------------
 describe('CORS', () => {
@@ -388,30 +388,6 @@ describe('Security: CORS no-origin rejection in production', () => {
   });
 });
 
-describe('Security: /api/process-document error responses do not leak paths', () => {
-  it('error response contains generic Icelandic message without system paths', async () => {
-    // Send an invalid request to trigger an error
-    const res = await request(app)
-      .post('/api/process-document')
-      .set('Authorization', bearer())
-      .attach('file', Buffer.from('not a real docx'), {
-        filename: 'test.docx',
-        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      });
-
-    // Whether it returns 400 or 500, the error message should NOT contain
-    // internal paths like /tmp, /home, /var, /usr
-    if (res.status >= 400) {
-      const errorText = JSON.stringify(res.body);
-      expect(errorText).not.toMatch(/\/tmp\//);
-      expect(errorText).not.toMatch(/\/home\//);
-      expect(errorText).not.toMatch(/\/var\//);
-      expect(errorText).not.toMatch(/\/usr\//);
-      expect(errorText).not.toMatch(/\/root\//);
-    }
-  });
-});
-
 describe('Security: /api/lab-reports/assess error responses do not leak paths', () => {
   it('a file that cannot be read gets a generic Icelandic message', async () => {
     const res = await handIn(Buffer.from('Þetta er ekki PDF-skjal. '.repeat(40)));
@@ -432,56 +408,5 @@ describe('Security: /api/lab-reports/assess refuses an oversized upload', () => 
     expect(String(res.body)).toContain('Skráin er of stór');
     expect(called).not.toHaveBeenCalled();
     called.mockRestore();
-  });
-});
-
-// ---------------------------------------------------------------------------
-// POST /api/process-document -- mock tests
-// ---------------------------------------------------------------------------
-describe('POST /api/process-document -- mock tests', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('rejects non-.docx files with 400', async () => {
-    const res = await request(app)
-      .post('/api/process-document')
-      .set('Authorization', bearer())
-      .attach('file', Buffer.from('plain text content'), {
-        filename: 'report.txt',
-        contentType: 'text/plain',
-      });
-
-    // The server checks extension after parsing. On environments without
-    // LibreOffice, it may return 500 first. Both indicate the file was
-    // not processed, but 400 is the expected validation result.
-    if (res.status === 500) {
-      // LibreOffice not installed -- server rejects before reaching
-      // extension validation. This is acceptable in CI/test environments.
-      expect(res.body.error).toMatch(/LibreOffice|skjal/i);
-    } else {
-      expect(res.status).toBe(400);
-      expect(res.body).toHaveProperty('error');
-      expect(res.body.error).toMatch(/\.docx/);
-    }
-  });
-
-  it('rejects upload with non-.docx extension even with docx content-type', async () => {
-    const res = await request(app)
-      .post('/api/process-document')
-      .set('Authorization', bearer())
-      .attach('file', Buffer.from('fake docx content'), {
-        filename: 'report.pdf',
-        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      });
-
-    // Extension check should catch .pdf even if content-type says docx
-    if (res.status === 500) {
-      // LibreOffice not installed -- acceptable in test environments
-      expect(res.body.error).toMatch(/LibreOffice|skjal/i);
-    } else {
-      expect(res.status).toBe(400);
-      expect(res.body.error).toMatch(/\.docx/);
-    }
   });
 });

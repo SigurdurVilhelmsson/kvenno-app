@@ -15,7 +15,6 @@
     "@azure/msal-react": "^5.9.1",
     "@kvenno/shared": "workspace:*",
     "lucide-react": "^1.94.0",
-    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

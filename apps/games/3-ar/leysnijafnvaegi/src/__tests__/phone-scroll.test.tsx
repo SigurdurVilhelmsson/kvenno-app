@@ -459,7 +459,7 @@ describe('the menu', () => {
   it('shows the game’s header on the menu only: a section has its own bar', () => {
     render(<App />);
     expect(document.querySelector('header')).toBeTruthy();
-    for (const phase of [/Nærmynd/, /Kanna/, /Skilja/, /Æfa/, /Beita/]) {
+    for (const phase of [/Hvenær myndast botnfall/, /Nærmynd/, /Kanna/, /Skilja/, /Æfa/, /Beita/]) {
       press(phase);
       expect(document.querySelector('header'), String(phase)).toBeNull();
       expect(screen.getAllByRole('heading', { level: 1 }), String(phase)).toHaveLength(1);

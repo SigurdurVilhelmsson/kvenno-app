@@ -1,7 +1,8 @@
 import type { ParticleCounts } from '@shared/components/ParticleBeaker';
 
-import { solveBuffer } from './buffer';
 import { BUFFER_PROBLEMS } from '../data/problems';
+import { hydrogenFromBalance, KW as WATER_KW } from './blanda';
+import { solveBuffer } from './buffer';
 
 /**
  * The chemistry behind this game's Nærmynd: 50 mL of a buffer beside 50 mL of
@@ -36,7 +37,7 @@ export const V_MAX = 3.5;
 
 export const KA = Math.pow(10, -SCENE_PROBLEM.pKa);
 export const PKA = SCENE_PROBLEM.pKa;
-export const KW = 1e-14;
+export const KW = WATER_KW;
 
 const recipe = solveBuffer(SCENE_PROBLEM);
 /** mmól in the 50 mL sample. */
@@ -57,28 +58,22 @@ export function reagentParticles(v: number): number {
 }
 
 /**
- * [H⁺] from the charge balance, [H⁺] + [Na⁺] = [CH₃COO⁻] + [OH⁻] + [Cl⁻], with
- * [CH₃COO⁻] = C·Kₐ/(Kₐ + [H⁺]). The left side less the right rises with [H⁺],
- * so there is one root, found by bisection on log [H⁺].
+ * The exact pH of a glass after `v` mL of reagent, from the charge balance,
+ * [H⁺] + [Na⁺] = [CH₃COO⁻] + [OH⁻] + [Cl⁻]. The balance is solved in
+ * `engine/blanda.ts`, which the two practices use for their glasses too, so the
+ * game has one calculation of a pH.
  */
 export function pHAfter(glass: Glass, reagent: Reagent, v: number): number {
   const volume = V_SAMPLE + v;
   const added = C_REAGENT * v;
-  const total = glass === 'buffer' ? (N_ACID + N_BASE) / volume : 0;
-  const na = ((glass === 'buffer' ? N_BASE : 0) + (reagent === 'NaOH' ? added : 0)) / volume;
-  const cl = (reagent === 'HCl' ? added : 0) / volume;
-  const excess = (logH: number) => {
-    const h = Math.pow(10, logH);
-    return h + na - cl - (total * KA) / (KA + h) - KW / h;
-  };
-  let lo = -15;
-  let hi = 1;
-  for (let i = 0; i < 100; i++) {
-    const mid = (lo + hi) / 2;
-    if (excess(mid) > 0) hi = mid;
-    else lo = mid;
-  }
-  return -(lo + hi) / 2;
+  const h = hydrogenFromBalance({
+    pairConc: glass === 'buffer' ? (N_ACID + N_BASE) / volume : 0,
+    ka: KA,
+    acidCharge: 0,
+    cations: ((glass === 'buffer' ? N_BASE : 0) + (reagent === 'NaOH' ? added : 0)) / volume,
+    anions: (reagent === 'HCl' ? added : 0) / volume,
+  });
+  return -Math.log10(h);
 }
 
 /**

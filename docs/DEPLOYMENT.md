@@ -208,10 +208,10 @@ AZURE_CLIENT_ID=...            # same value as VITE_AZURE_CLIENT_ID
 ```
 
 `AZURE_TENANT_ID` and `AZURE_CLIENT_ID` are **required since 2026-10-24**. The lab-report
-endpoints (`/api/lab-reports/assess`, `/api/process-document`) accept only a request that
+endpoint (`/api/lab-reports/assess`) accepts only a request that
 carries the signed-in user's Microsoft ID token, and the server checks it against these
 (`server/src/lib/auth.ts`): the signature against the tenant's published keys, `aud` = the client
-ID, `iss` and `tid` = the tenant, and `exp`. With either unset those endpoints answer 503, so a
+ID, `iss` and `tid` = the tenant, and `exp`. With either unset the endpoint answers 503, so a
 host missing them breaks lab reports rather than leaving the Claude key open. The server fetches
 the keys from `login.microsoftonline.com`, so the host needs outbound HTTPS there.
 `AUTH_DISABLED=true` skips the check for local work beside `VITE_BYPASS_AUTH`, and is ignored when

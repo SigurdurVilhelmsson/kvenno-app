@@ -124,6 +124,13 @@ export interface LoopCheck {
    * screen, with focus off <body>, in place of the item's start.
    */
   midItem?: boolean;
+  /**
+   * The action is a control of a page to try things on: nothing is graded, and
+   * the student may press it, or its neighbour, again. So focus stays on the
+   * control where a graded commit would move it to the verdict. What the press
+   * found and the way on must still come on screen.
+   */
+  focusStays?: boolean;
 }
 
 export interface GameScreen {
@@ -1457,6 +1464,99 @@ const lausnChoice = (last = false, wrong = 1): LoopCheck => ({
   viewports: LAUSN_PHONES,
 });
 /**
+ * Stuðpúðasmíði's two practices, `Er þetta stuðpúði?` (eight glasses, one try each) and
+ * `Stuðpúði eftir pöntun` (nine items in two parts). A path passes an item with one answer
+ * and Næsta, which a wrong first try offers beside Reyna aftur; a teaching page's button
+ * ignores a press within 400 ms of the page.
+ */
+const BLANDA_RADIO = '[data-aefing-item] [role="radio"]';
+const BLANDA_FIELD = '[data-aefing-item] input';
+const BLANDA_BASE_FIELD = '[data-aefing-item] label:nth-of-type(2) input';
+const blandaPage = (card: string): ScreenStep[] => [
+  { css: `[data-level-card="${card}"]` },
+  { wait: 400 },
+];
+const BLANDA_CHOICE: ScreenStep[] = [{ css: BLANDA_RADIO }, ...LAUSN_NEXT];
+const BLANDA_TYPED: ScreenStep[] = [{ fill: [BLANDA_FIELD, '99'] }, ...LAUSN_NEXT];
+const BLANDA_RECIPE: ScreenStep[] = [
+  { fill: [BLANDA_FIELD, '0,20'] },
+  { fill: [BLANDA_BASE_FIELD, '0,20'] },
+  ...LAUSN_NEXT,
+];
+/** The glasses: every one is called a buffer. */
+const BLANDA_GLASSES: ScreenStep[] = [
+  ...blandaPage('sort'),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+const blandaGlass = (passed: number): ScreenStep[] => [
+  ...BLANDA_GLASSES,
+  ...Array.from({ length: passed }, () => BLANDA_CHOICE).flat(),
+];
+/** The orders: two typed pH and a choice, the second page, then pair, ratio and recipe twice. */
+const BLANDA_ORDERS: ScreenStep[] = [
+  ...blandaPage('order'),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+];
+const BLANDA_TO_CAPACITY = [...BLANDA_ORDERS, ...BLANDA_TYPED, ...BLANDA_TYPED];
+const BLANDA_TO_PAGE2 = [...BLANDA_TO_CAPACITY, ...BLANDA_CHOICE];
+const BLANDA_TO_PAIR: ScreenStep[] = [
+  ...BLANDA_TO_PAGE2,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+];
+const BLANDA_TO_RATIO = [...BLANDA_TO_PAIR, ...BLANDA_CHOICE];
+const BLANDA_TO_RECIPE = [...BLANDA_TO_RATIO, ...BLANDA_TYPED];
+const BLANDA_TO_PAIR2 = [...BLANDA_TO_RECIPE, ...BLANDA_RECIPE];
+const BLANDA_TO_RECIPE2 = [...BLANDA_TO_PAIR2, ...BLANDA_CHOICE, ...BLANDA_TYPED];
+/** A second try with the answer left as it stood: the right one is then shown. */
+const BLANDA_AGAIN: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+/** A buffer called no buffer: one try, so Næsta comes at once. */
+const BLANDA_GLASS_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `${BLANDA_RADIO}:nth-of-type(2)` }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: LAUSN_PHONES,
+};
+/** The way on from a wrong first try: a second one, with the answer left as it stood. */
+const BLANDA_ADVANCE: LoopCheck['advance'] = {
+  // Athuga ignores a press within 400 ms of Reyna aftur, since the answer stays.
+  steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+  next: { role: 'button', name: 'Næsta' },
+};
+const blandaChoice = (wrong: number): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `${BLANDA_RADIO}:nth-of-type(${wrong})` }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: BLANDA_ADVANCE,
+  viewports: LAUSN_PHONES,
+});
+/** A typed item, beside the question or the order that its numbers stand in. */
+const blandaTyped = (answer: ScreenStep[], beside: string, field: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: BLANDA_ADVANCE,
+  typed: true,
+  together: [[{ css: beside }, { css: field }]],
+  viewports: LAUSN_PHONES,
+});
+
+/**
  * Blöðrutilraunin (`3-ar/gas-law-challenge`, 2026-12-24): the bench for the class lab
  * Tilraun 3, Hlutleysing sýru með gasmyndun. It is built from the parts Lausnatilraunin is,
  * so its paths use that bench's helpers. The acts at the bottle and the tape are lab
@@ -1792,6 +1892,145 @@ const edikTyped = (label: string, wrong: string, beside: string): LoopCheck => (
   ...lausnTyped(label, wrong),
   together: [[{ css: beside }, { css: lausnField(label) }]],
 });
+/**
+ * `Teiknaðu ferilinn` (`3-ar/ph-titration`, 2026-12-25): two titration curves sketched with six
+ * points each and then shown, and eight choices on four places on the first. A press on a point
+ * not yet placed puts it where it stands, at pH 0, so a sketch is six presses. No option is
+ * shuffled: the right one stands 2nd, 3rd, 3rd, 1st, 1st, 2nd, 3rd and 1st.
+ */
+const FERILL_RADIO = '[data-ferill-item] [role="radio"]';
+const FERILL_OPEN: ScreenStep[] = [{ css: '[data-level-card="ferill"]' }, { wait: 400 }];
+const FERILL_REVEAL: ScreenStep[] = [
+  { cssAll: '[data-point]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const FERILL_SKETCH: ScreenStep[] = [
+  ...FERILL_REVEAL,
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  { wait: 400 },
+];
+const ferillItem = (passed: number): ScreenStep[] => [
+  ...FERILL_OPEN,
+  ...FERILL_SKETCH,
+  ...FERILL_SKETCH,
+  ...Array.from({ length: passed }, () => [{ css: FERILL_RADIO }, ...LAUSN_NEXT]).flat(),
+];
+/** A sketch as a loop. Its result opens on the largest gap, so the box itself is the verdict. */
+const FERILL_SKETCH_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Sjá hvað gerist' },
+  answer: [{ cssAll: '[data-point]' }],
+  verdict: { css: '[data-sketch-result]' },
+  next: { role: 'button', name: 'Áfram' },
+  // The set-up under the question leaves a phone when the curve appears.
+  signature: { css: '[data-prediction-question]' },
+  viewports: LAUSN_PHONES,
+};
+const ferillLoop = (wrong: number, viewports = LAUSN_PHONES, last = false): LoopCheck => ({
+  prompt: { css: '[data-item-question]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: `${FERILL_RADIO}:nth-of-type(${wrong})` }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: last
+    ? { ...BLANDA_ADVANCE, next: { role: 'button', name: 'Sjá niðurstöður' } }
+    : BLANDA_ADVANCE,
+  viewports,
+});
+/**
+ * Sýrufastinn's practice before Ka, `Sýrur, basar og pH`: two predictions and four teaching
+ * pages among its seventeen items. A path passes an item with one answer and Næsta, which
+ * a wrong first try offers beside Reyna aftur; a teaching page's button ignores a press
+ * within 400 ms of the page.
+ */
+const GRUNNUR_OPEN: ScreenStep[] = [{ css: '[data-phase-card="grunnur"]' }, { wait: 400 }];
+const GRUNNUR_RADIO = '[data-grunnur-item] [role="radio"]';
+const GRUNNUR_BOX = '[data-grunnur-item] [role="checkbox"]';
+const GRUNNUR_FIELD = '[data-grunnur-item] input';
+const GRUNNUR_BEGIN: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Byrja'] }];
+const GRUNNUR_ON: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
+const GRUNNUR_CHOICE: ScreenStep[] = [{ css: GRUNNUR_RADIO }, ...LAUSN_NEXT];
+const GRUNNUR_MARKS: ScreenStep[] = [{ css: GRUNNUR_BOX }, ...LAUSN_NEXT];
+const GRUNNUR_TYPED: ScreenStep[] = [{ fill: [GRUNNUR_FIELD, '99'] }, ...LAUSN_NEXT];
+/** A second try with what was picked or typed left as it stood: the answer is then shown. */
+const GRUNNUR_AGAIN: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+/** Part 1: the prediction on dilution, its page, four choices and the marks. */
+const GRUNNUR_TO_PAGE1 = [...GRUNNUR_OPEN, ...JAFN_PREDICT];
+const GRUNNUR_TO_PART1 = [...GRUNNUR_TO_PAGE1, ...GRUNNUR_BEGIN];
+const GRUNNUR_TO_PAIRS = [
+  ...GRUNNUR_TO_PART1,
+  ...GRUNNUR_CHOICE,
+  ...GRUNNUR_CHOICE,
+  ...GRUNNUR_CHOICE,
+  ...GRUNNUR_CHOICE,
+];
+/** Part 2: its page, a choice, [OH⁻] typed with a power of ten, a choice. */
+const GRUNNUR_TO_PAGE2 = [...GRUNNUR_TO_PAIRS, ...GRUNNUR_MARKS];
+const GRUNNUR_TO_PART2 = [...GRUNNUR_TO_PAGE2, ...GRUNNUR_ON];
+const GRUNNUR_TO_POWER = [...GRUNNUR_TO_PART2, ...GRUNNUR_CHOICE];
+/** Part 3: its page, a choice on the scale, three typed and a choice. */
+const GRUNNUR_TO_PAGE3 = [...GRUNNUR_TO_POWER, ...GRUNNUR_TYPED, ...GRUNNUR_CHOICE];
+const GRUNNUR_TO_PART3 = [...GRUNNUR_TO_PAGE3, ...GRUNNUR_ON];
+const GRUNNUR_TO_PH = [...GRUNNUR_TO_PART3, ...GRUNNUR_CHOICE];
+/** Part 4: the prediction on titration, its page, two typed, the marks and the last choice. */
+const GRUNNUR_TO_TITRATION = [
+  ...GRUNNUR_TO_PH,
+  ...GRUNNUR_TYPED,
+  ...GRUNNUR_TYPED,
+  ...GRUNNUR_TYPED,
+  ...GRUNNUR_CHOICE,
+];
+const GRUNNUR_TO_PAGE4 = [...GRUNNUR_TO_TITRATION, ...JAFN_PREDICT];
+const GRUNNUR_TO_PART4 = [...GRUNNUR_TO_PAGE4, ...GRUNNUR_ON];
+const GRUNNUR_TO_STRONG = [...GRUNNUR_TO_PART4, ...GRUNNUR_TYPED, ...GRUNNUR_TYPED];
+const GRUNNUR_TO_LAST = [...GRUNNUR_TO_STRONG, ...GRUNNUR_MARKS];
+const GRUNNUR_TO_RESULT: ScreenStep[] = [
+  ...GRUNNUR_TO_LAST,
+  { css: GRUNNUR_RADIO },
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+  { wait: 300 },
+];
+/** A choice answered wrong: the first option is a wrong one in the three recorded here. */
+const grunnurChoice = (last = false): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ css: GRUNNUR_RADIO }],
+  verdict: { css: '.feedback-panel' },
+  // A wrong first try: the second try is the way on that stays in the item.
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    // The pick stays, and Athuga ignores a press within 400 ms of Reyna aftur.
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: last ? 'Sjá niðurstöður' : 'Næsta' },
+  },
+  viewports: LAUSN_PHONES,
+});
+/** A typed item, answered with a number the practice names the slip of. */
+const grunnurTyped = (wrong: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [{ fill: [GRUNNUR_FIELD, wrong] }],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Reyna aftur' },
+  advance: {
+    steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+    next: { role: 'button', name: 'Næsta' },
+  },
+  typed: true,
+  // The numbers the answer is worked out from stand in the question itself.
+  together: [[{ css: '[data-item-start]' }, { css: GRUNNUR_FIELD }]],
+  viewports: LAUSN_PHONES,
+});
 // Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
@@ -1947,6 +2186,68 @@ const LEYSNI_THREE_WRONG: ScreenStep[] = [
   WAIT_GUARD,
   { clickRole: ['button', 'Athuga'] },
 ];
+/**
+ * `Hvenær myndast botnfall?` (2026-12-25), the opening search: a prediction, sixteen glasses,
+ * four of them mixed one at a time and the rest at once, the sixteen sorted by one number
+ * after another, the border closed in on, and a last prediction. Nothing is graded, so a loop
+ * here is the press that finishes a page: what the page came to and `Áfram` must be on screen
+ * after it. The glasses' names change as they are mixed, so they are taken by their place.
+ */
+const BOTNFALL_OPEN: ScreenStep[] = [{ css: '[data-phase-card="botnfall"]' }, { wait: 400 }];
+const BOTNFALL_ONWARD: ScreenStep[] = [
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  { wait: 400 },
+];
+const botnfallGlass = (place: number): ScreenStep => ({
+  css: `:nth-match([data-glass-grid] button, ${place})`,
+});
+const botnfallStep = (place: number): ScreenStep => ({
+  css: `[data-search-steps] button:nth-child(${place})`,
+});
+const BOTNFALL_GRID: ScreenStep[] = [
+  ...BOTNFALL_OPEN,
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+  ...BOTNFALL_ONWARD,
+];
+const BOTNFALL_FOUR: ScreenStep[] = [
+  ...BOTNFALL_GRID,
+  ...[2, 3, 4, 7].map(botnfallGlass),
+  WAIT_GUARD,
+];
+const BOTNFALL_ALL: ScreenStep[] = [
+  ...BOTNFALL_FOUR,
+  { clickRole: ['button', 'Blanda hin glösin'] },
+];
+const BOTNFALL_SORT: ScreenStep[] = [...BOTNFALL_ALL, ...BOTNFALL_ONWARD];
+const BOTNFALL_PRODUCT: ScreenStep[] = [
+  ...BOTNFALL_SORT,
+  { clickRole: ['button', '[Ag⁺] · [Cl⁻]'] },
+];
+const BOTNFALL_SEARCH: ScreenStep[] = [...BOTNFALL_PRODUCT, ...BOTNFALL_ONWARD];
+/** 1,6 × 10⁻⁵ M is the last value that stays clear; 2,0, beside it, closes the search. */
+const BOTNFALL_NEARLY: ScreenStep[] = [...BOTNFALL_SEARCH, botnfallStep(4)];
+const BOTNFALL_LAST: ScreenStep[] = [...BOTNFALL_NEARLY, botnfallStep(5), ...BOTNFALL_ONWARD];
+const BOTNFALL_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  // The two glasses of the first page change inside the prompt when the answer shows.
+  signature: { css: '[data-prediction-question]' },
+  viewports: ['android', 'iphone', 'se'],
+};
+const botnfallLoop = (action: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: action },
+  answer: [],
+  verdict: { css: '[data-found]' },
+  next: { role: 'button', name: 'Áfram' },
+  viewports: ['android', 'iphone'],
+});
+/** The sorting page and the search: their controls stay live beside what was found. */
+const botnfallLiveLoop = (action: string): LoopCheck => ({
+  ...botnfallLoop(action),
+  focusStays: true,
+});
 /**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
@@ -11770,6 +12071,68 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Teiknaðu ferilinn — skissa af ediksýru',
+      steps: FERILL_OPEN,
+      loop: FERILL_SKETCH_LOOP,
+    },
+    {
+      name: 'Teiknaðu ferilinn — skissan og ferillinn',
+      steps: [...FERILL_OPEN, ...FERILL_REVEAL, SETTLE],
+    },
+    {
+      name: 'Teiknaðu ferilinn — skissa af saltsýru',
+      steps: [...FERILL_OPEN, ...FERILL_SKETCH],
+      loop: FERILL_SKETCH_LOOP,
+    },
+    {
+      name: 'Teiknaðu ferilinn — ferlarnir tveir',
+      steps: [...FERILL_OPEN, ...FERILL_SKETCH, ...FERILL_REVEAL, SETTLE],
+    },
+    {
+      // Three glasses under a graph: Athuga is one flick away on the SE.
+      name: 'Teiknaðu ferilinn — flaskan í byrjun',
+      steps: ferillItem(0),
+      loop: ferillLoop(1, ['android', 'iphone']),
+    },
+    { name: 'Teiknaðu ferilinn — pH í byrjun', steps: ferillItem(1), loop: ferillLoop(1) },
+    { name: 'Teiknaðu ferilinn — flaskan hálfa leið', steps: ferillItem(2), loop: ferillLoop(1) },
+    { name: 'Teiknaðu ferilinn — pH hálfa leið', steps: ferillItem(3), loop: ferillLoop(3) },
+    {
+      name: 'Teiknaðu ferilinn — pH hálfa leið, svarið',
+      steps: [...ferillItem(3), { css: `${FERILL_RADIO}:nth-of-type(3)` }, ...BLANDA_AGAIN],
+    },
+    {
+      name: 'Teiknaðu ferilinn — flaskan við jafngildispunkt',
+      steps: ferillItem(4),
+      loop: ferillLoop(2),
+    },
+    {
+      name: 'Teiknaðu ferilinn — pH við jafngildispunkt',
+      steps: ferillItem(5),
+      loop: ferillLoop(1),
+    },
+    {
+      name: 'Teiknaðu ferilinn — flaskan eftir jafngildispunkt',
+      steps: ferillItem(6),
+      loop: ferillLoop(1),
+    },
+    {
+      name: 'Teiknaðu ferilinn — pH eftir jafngildispunkt',
+      steps: ferillItem(7),
+      loop: ferillLoop(2, LAUSN_PHONES, true),
+    },
+    {
+      name: 'Teiknaðu ferilinn — niðurstaða',
+      steps: [
+        ...ferillItem(7),
+        { css: FERILL_RADIO },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        SETTLE,
+      ],
+    },
   ],
   '3-ar/gas-law-challenge': [
     {
@@ -13992,6 +14355,144 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         typed: true,
       },
     },
+    // Sýrur, basar og pH: the practice before Ka. Last in the list, so that the sample
+    // another browser replays of the screens above stays as it was.
+    {
+      name: 'Sýrur, basar og pH — spá um þynningu',
+      steps: GRUNNUR_OPEN,
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Sýrur, basar og pH — þynningin sýnd',
+      steps: [
+        ...GRUNNUR_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — 1 af 4, róteindir',
+      steps: [...GRUNNUR_TO_PAGE1, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 1, val',
+      steps: GRUNNUR_TO_PART1,
+      loop: grunnurChoice(),
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 1, svarið sýnt',
+      steps: [...GRUNNUR_TO_PART1, { css: GRUNNUR_RADIO }, ...GRUNNUR_AGAIN],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 5, samoka pör merkt',
+      steps: GRUNNUR_TO_PAIRS,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // One pair that belongs and one that does not: the longest of the three lines a
+        // first wrong set of marks is told.
+        answer: [
+          { css: `${GRUNNUR_BOX}:nth-of-type(1)` },
+          { css: `${GRUNNUR_BOX}:nth-of-type(2)` },
+        ],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          // The marks stay for the second try. Næsta then opens part 2's page.
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: LAUSN_PHONES,
+      },
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 5, svarið sýnt',
+      steps: [
+        ...GRUNNUR_TO_PAIRS,
+        { css: `${GRUNNUR_BOX}:nth-of-type(1)` },
+        { css: `${GRUNNUR_BOX}:nth-of-type(2)` },
+        ...GRUNNUR_AGAIN,
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — 2 af 4, Kw',
+      steps: [...GRUNNUR_TO_PAGE2, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 7, [OH⁻] með tíuveldi',
+      steps: GRUNNUR_TO_POWER,
+      // Kw multiplied where it is divided: the slip the practice names.
+      loop: grunnurTyped('2,000e-17'),
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 7, tómur reitur',
+      steps: [...GRUNNUR_TO_POWER, { clickRole: ['button', 'Athuga'] }, { wait: 400 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 7, svarið sýnt',
+      steps: [...GRUNNUR_TO_POWER, { fill: [GRUNNUR_FIELD, '2,000e-17'] }, ...GRUNNUR_AGAIN],
+    },
+    {
+      name: 'Sýrur, basar og pH — 3 af 4, pH-kvarðinn',
+      steps: [...GRUNNUR_TO_PAGE3, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 9, á kvarðanum',
+      steps: GRUNNUR_TO_PART3,
+      loop: grunnurChoice(),
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 10, pH úr [H⁺]',
+      steps: GRUNNUR_TO_PH,
+      // The minus sign of the logarithm left out.
+      loop: grunnurTyped('-3,52'),
+    },
+    {
+      name: 'Sýrur, basar og pH — spá um títrun',
+      steps: GRUNNUR_TO_TITRATION,
+      loop: JAFN_PREDICTION,
+    },
+    {
+      name: 'Sýrur, basar og pH — títrunin sýnd',
+      steps: [
+        ...GRUNNUR_TO_TITRATION,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        { wait: 400 },
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — 4 af 4, sterkar sýrur',
+      steps: [...GRUNNUR_TO_PAGE4, { wait: 300 }],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 16, of margt merkt',
+      steps: [
+        ...GRUNNUR_TO_STRONG,
+        { cssAll: GRUNNUR_BOX },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Sýrur, basar og pH — liður 17, síðasti',
+      steps: GRUNNUR_TO_LAST,
+      loop: grunnurChoice(true),
+    },
+    {
+      name: 'Sýrur, basar og pH — niðurstaða',
+      steps: GRUNNUR_TO_RESULT,
+    },
+    {
+      name: 'Sýrur, basar og pH — valmynd eftir umferð',
+      steps: [
+        ...GRUNNUR_TO_RESULT,
+        WAIT_GUARD,
+        { clickRole: ['button', 'Til baka í valmynd'] },
+        { wait: 400 },
+      ],
+    },
   ],
   '3-ar/thermodynamics-predictor': [
     {
@@ -14707,6 +15208,116 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         typed: true,
       },
     },
+    // The two practices (2026-12-24), last in the list: Firefox replays every fourth state.
+    {
+      name: 'Er þetta stuðpúði? — hvað þarf stuðpúði',
+      steps: blandaPage('sort'),
+    },
+    {
+      name: 'Er þetta stuðpúði? — fyrsta glasið',
+      steps: BLANDA_GLASSES,
+      loop: BLANDA_GLASS_LOOP,
+    },
+    {
+      name: 'Er þetta stuðpúði? — saltsýra, prófið og skýringin',
+      steps: [
+        ...blandaGlass(1),
+        { css: BLANDA_RADIO },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      // The tallest of the eight explanations.
+      name: 'Er þetta stuðpúði? — hálfhlutleyst ediksýra',
+      steps: blandaGlass(5),
+      loop: BLANDA_GLASS_LOOP,
+    },
+    {
+      name: 'Er þetta stuðpúði? — niðurstaða',
+      steps: [
+        ...blandaGlass(7),
+        { css: BLANDA_RADIO },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — hvað þolir stuðpúði',
+      steps: blandaPage('order'),
+    },
+    {
+      // The two forms the wrong way round: pH rises when an acid is added.
+      name: 'Stuðpúði eftir pöntun — sýru bætt í stuðpúða',
+      steps: BLANDA_ORDERS,
+      loop: blandaTyped([{ fill: [BLANDA_FIELD, '4,92'] }], '[data-item-start]', BLANDA_FIELD),
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — ólæsilegt svar',
+      steps: [
+        ...BLANDA_ORDERS,
+        { fill: [BLANDA_FIELD, 'fimm'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — þrír stuðpúðar',
+      steps: BLANDA_TO_CAPACITY,
+      loop: blandaChoice(2),
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — þrír stuðpúðar, svarið og taflan',
+      steps: [...BLANDA_TO_CAPACITY, { css: `${BLANDA_RADIO}:nth-of-type(3)` }, ...BLANDA_AGAIN],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — hvað þarf að ákveða',
+      steps: BLANDA_TO_PAGE2,
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — parið',
+      steps: BLANDA_TO_PAIR,
+      loop: blandaChoice(1),
+    },
+    {
+      // Upside down.
+      name: 'Stuðpúði eftir pöntun — hlutfallið',
+      steps: BLANDA_TO_RATIO,
+      loop: blandaTyped([{ fill: [BLANDA_FIELD, '0,55'] }], '[data-order-card]', BLANDA_FIELD),
+    },
+    {
+      // The right ratio and too little of both forms.
+      name: 'Stuðpúði eftir pöntun — uppskriftin',
+      steps: BLANDA_TO_RECIPE,
+      loop: blandaTyped(
+        [{ fill: [BLANDA_FIELD, '0,010'] }, { fill: [BLANDA_BASE_FIELD, '0,018'] }],
+        '[data-order-card]',
+        BLANDA_BASE_FIELD
+      ),
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — seinni pöntun, uppskrift gefin upp',
+      steps: [
+        ...BLANDA_TO_RECIPE2,
+        { fill: [BLANDA_FIELD, '0,10'] },
+        { fill: [BLANDA_BASE_FIELD, '0,10'] },
+        ...BLANDA_AGAIN,
+      ],
+    },
+    {
+      name: 'Stuðpúði eftir pöntun — niðurstaða',
+      steps: [
+        ...BLANDA_TO_RECIPE2,
+        { fill: [BLANDA_FIELD, '0,10'] },
+        { fill: [BLANDA_BASE_FIELD, '0,10'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        { wait: 300 },
+      ],
+    },
   ],
   '3-ar/leysnijafnvaegi': [
     {
@@ -15058,6 +15669,66 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // The last Ítarefni item: the way on is back to the result.
         next: { role: 'button', name: 'Sjá niðurstöður' },
       },
+    },
+    {
+      name: 'Hvenær myndast botnfall? — spá um botnfall',
+      steps: BOTNFALL_OPEN,
+      loop: BOTNFALL_PREDICTION,
+    },
+    {
+      name: 'Hvenær myndast botnfall? — eftir spána',
+      steps: [
+        ...BOTNFALL_OPEN,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    { name: 'Hvenær myndast botnfall? — glösin sextán', steps: BOTNFALL_GRID },
+    {
+      name: 'Hvenær myndast botnfall? — fjögur glös blönduð',
+      steps: BOTNFALL_FOUR,
+      loop: botnfallLoop('Blanda hin glösin'),
+    },
+    {
+      name: 'Hvenær myndast botnfall? — öll glösin blönduð',
+      steps: [...BOTNFALL_ALL, SETTLE],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — raðað eftir summu',
+      steps: [...BOTNFALL_SORT, { clickRole: ['button', '[Ag⁺] + [Cl⁻]'] }],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — raðað eftir margfeldi',
+      steps: BOTNFALL_SORT,
+      loop: botnfallLiveLoop('[Ag⁺] · [Cl⁻]'),
+    },
+    {
+      name: 'Hvenær myndast botnfall? — margfeldið ræður',
+      steps: [...BOTNFALL_PRODUCT, SETTLE],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — leit að mörkunum',
+      steps: BOTNFALL_NEARLY,
+      loop: botnfallLiveLoop('2,0'),
+    },
+    {
+      name: 'Hvenær myndast botnfall? — mörkin fundin',
+      steps: [...BOTNFALL_NEARLY, botnfallStep(5), SETTLE],
+    },
+    {
+      name: 'Hvenær myndast botnfall? — spá um meira silfur',
+      steps: BOTNFALL_LAST,
+      loop: { ...BOTNFALL_PREDICTION, viewports: ['android', 'iphone'] },
+    },
+    {
+      name: 'Hvenær myndast botnfall? — hundrað sinnum meira silfur',
+      steps: [
+        ...BOTNFALL_LAST,
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
     },
   ],
 };

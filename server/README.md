@@ -1,6 +1,6 @@
 # kvenno.app Backend Server
 
-Express.js backend for kvenno.app. It reads lab reports against each lab's criteria with Claude (`POST /api/lab-reports/assess`) and converts a Word document to PDF for the old lab-reports page. Part of the [kvenno-app monorepo](../README.md).
+Express.js backend for kvenno.app. It reads lab reports against each lab's criteria with Claude (`POST /api/lab-reports/assess`), its one endpoint beside the health check. Part of the [kvenno-app monorepo](../README.md).
 
 ## Quick Start
 

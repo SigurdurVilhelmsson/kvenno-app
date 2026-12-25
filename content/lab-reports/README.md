@@ -144,7 +144,8 @@ kennari:
 2. `pnpm lab-reports:build`, and fix what it reports.
 3. `pnpm lab-reports:gatlisti <id> --kennari`, and read the result as a student would.
 
-Nothing else has to be registered.
+Nothing else has to be registered. At the next build the lab stands on the page of its year
+(`ar` in the sheet), where a student sees its checklist before handing anything in.
 
 ## The checklist
 

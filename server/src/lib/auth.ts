@@ -1,11 +1,11 @@
 /**
- * Who may use the Claude endpoints: a person signed in to the school's Microsoft tenant.
+ * Who may use the Claude endpoint: a person signed in to the school's Microsoft tenant.
  *
  * Until 2026-10-24 `/api/analyze`, `/api/analyze-2ar` and `/api/process-document` accepted anyone
  * who sent `Origin: https://kvenno.app`, a header any script can set, so the Claude key behind them
  * was an open proxy limited only by the rate limiter (`docs/REVIEW-QUEUE.md` D4). The lab-reports
  * front end already signs every user in with MSAL before it shows anything; it now sends that
- * sign-in's ID token, and this checks it. (The first two were replaced in December 2026 by
+ * sign-in's ID token, and this checks it. (All three were replaced in December 2026 by
  * `/api/lab-reports/assess`, which is behind the same check.)
  *
  * The check is the standard one for an ID token from the Microsoft identity platform (v2.0):
