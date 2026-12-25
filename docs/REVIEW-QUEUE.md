@@ -111,6 +111,11 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
   - **Not seen:** the host itself, so not `journalctl -u kvenno-backend` and not what lies under
     `/opt/kvenno-server`. A request from outside cannot show them.
 
+- [x] **Node on the host is 26.15.1** (Siggi, 2026-12-25: `/usr/bin/node --version`, the binary
+      `kvenno-backend.service` runs). That is the newest 26, with December's security fixes, and 26
+      is supported until April 2029. A plain `node -v` in a login shell there answers 22.22.2, an
+      old copy under `~/.nvm` that the service does not use, so give the full path.
+
 - [ ] **Once √çslenskubraut's A1 is approved, set `DROG_BIRT` to `false`** in
       `apps/islenskubraut/src/birting.ts`, so students see approved content only again. Until
       2026-12-24 this said "before the site goes into use"; Siggi ruled that day that every draft
@@ -8596,6 +8601,20 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. ‚
   - To do: decide what the unit tests see (one column as before, through a `matchMedia` set up
     for every test, or the laptop layout), loosen the two width comparisons, then take jsdom
     31.3.0 or later. jsdom is a development dependency only; nothing a student loads changes.
+- [x] **Dependency review, and the routine updates** (Siggi's ask, 2026-12-25; the PR carrying this
+      entry). Everything in range is refreshed and pnpm is 12.30.1. `overrides` in
+      `pnpm-workspace.yaml` hands exceljs a fixed unzipper and uuid, since exceljs has had no
+      release since 2023. `pnpm audit` went from 15 findings to none. None of them opened the
+      live site.
+- [ ] **Vitest 5 and helmet 9** (Siggi, the same day: after the routine updates). In a trial every
+      unit and server test passed. Vitest 5 no longer reads matcher types from `jest.Matchers`,
+      so `toHaveNoViolations` needs a declaration of our own.
+- [ ] **Three.js 0.188, in a PR of its own.** Ambient light now adds a sheen to
+      `meshStandardMaterial`, so the atoms of the 3D view come out slightly paler. Look at them
+      before it goes out. The games built and the view in VSEPR loaded in a trial (2026-12-25).
+- [ ] **TypeScript 7, once typescript-eslint supports it.** With 7.1.2 the type check takes 15
+      seconds instead of 97, but typescript-eslint 8.77 refuses to start on it (its issue 13457).
+      `e2e/mobile-vertical-checks.ts` uses `ts.transpileModule`, which 7 does not export.
 - [x] **The language switcher's shared parts are removed** (Siggi's ruling, 2026-12-24: "Remove
       it: Icelandic only"; PR 290, after the games' own strips in PRs 280, 284 and 285). Gone are
       `LanguageSwitcher` and `useGameI18n`, and with them `useI18n` and the files `is.json`,
@@ -8867,7 +8886,8 @@ eMudhra CA keys). Its report went to Siggi, not into the repo; the kvenno-app it
 
 - [x] **Node on the host to 22.23.4+** (Node2Shell, CVE-2026-111497): done 2026-10-23 by Siggi.
       Express 5's body parsers decoded `Content-Encoding: br` request bodies from anyone, before
-      any check; kvenno-backend and ritstjorn share the host's `/usr/bin/node`.
+      any check; kvenno-backend and ritstjorn share the host's `/usr/bin/node`. The host moved on to
+      Node 26 on 2026-12-23 (A).
 - [x] **Refuse compressed request bodies** in the backend (415, before parsing; both parsers
       `inflate: false`); run LibreOffice and pandoc without the server's environment, so the
       Claude key is not inherited; give pandoc a 30 s timeout; `permissions: contents: read` in

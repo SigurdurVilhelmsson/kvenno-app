@@ -6,7 +6,7 @@
 
 - Node.js >= 22 (`.nvmrc` pins 24; see [Server runtime](#server-runtime) for the
   full version map)
-- pnpm >= 9
+- pnpm >= 12 (`packageManager` in `package.json` names the exact version)
 - SSH access to the production server
 
 ### Server
@@ -127,17 +127,18 @@ with `/tmp` writable for document conversion).
 
 ### Server runtime
 
-**Production runs Node 22.22.2** (Maintenance LTS, security-supported until
-April 2027) — as of 2026-08-15.
+**Production runs Node 26.15.1**, read on the host on 2026-12-25. It moved there
+from Node 22 on 2026-12-23. Node 26 is the Active LTS line, with security
+support until April 2029.
 
 Node versions in play, and why they differ:
 
-| Where           | Version | Why                                                 |
-| --------------- | ------- | --------------------------------------------------- |
-| Production host | 22.22.2 | system-wide `/usr/bin/node`, shared with other apps |
-| CI (`ci.yml`)   | 24      | Active LTS, forward coverage on tests and builds    |
-| `.nvmrc`        | 24      | local development default                           |
-| `engines.node`  | `>=22`  | floor; excludes EOL Node 20, admits the host        |
+| Where           | Version | Why                                                   |
+| --------------- | ------- | ----------------------------------------------------- |
+| Production host | 26.15.1 | system-wide `/usr/bin/node`, shared with other apps   |
+| CI (`ci.yml`)   | 24      | Maintenance LTS, forward coverage on tests and builds |
+| `.nvmrc`        | 24      | local development default                             |
+| `engines.node`  | `>=22`  | floor; excludes EOL Node 20                           |
 
 `ExecStart=/usr/bin/node` is **not version-pinned by this repo, and cannot be**:
 that is the system-wide Node binary, shared with every other application on the
@@ -147,25 +148,26 @@ than installing against the declared engine, so a mismatch is not caught
 automatically. Re-check after any host upgrade:
 
 ```bash
-ssh siggi@kvenno.app 'node -v'
+ssh siggi@kvenno.app '/usr/bin/node -v'
 ```
 
-The automated deploy builds the backend bundle on the host's Node major, so its
-artifact matches the runtime by construction. A **manual** `./scripts/deploy.sh`
-run does not — it bundles on whatever Node the operator has locally, which may
-be 24 via `.nvmrc`.
+Give the full path. A login shell on the host finds an old copy under `~/.nvm`
+first (22.22.2 on 2026-12-25), which `kvenno-backend.service` does not use.
 
-**That gap is safe for this backend**, verified: the deployable bundle contains
-no native addons (`*.node`) and no packages with install/build lifecycle
-scripts, so nothing is compiled against a specific Node ABI. The TypeScript
-target is ES2022, well within Node 22. The bundle has been run end-to-end on
-Node 22.22.2 and serves `/health` correctly.
+`./scripts/deploy.sh` bundles the backend on whatever Node the operator has
+locally, which may be 24 via `.nvmrc`, so the bundle's Node and the host's can
+differ.
 
-That guarantee holds only while the backend stays pure JS. **If a native
-dependency is ever added** (anything shipping `.node` binaries or a `node-gyp`
-build), the bundle must be built on the same Node major the host runs — deploy
-via the workflow rather than the script, or install on the host instead of
-rsyncing.
+**That gap is safe for this backend.** Nothing in the bundle is compiled against
+a specific Node ABI. It holds one native addon since December 2026:
+`@napi-rs/canvas`, an optional dependency of `pdfjs-dist`, which reads the lab
+reports. That addon is N-API, so the Node major does not matter, but its binary
+is for one operating system. **Build the bundle on Linux x64 with glibc**, as the
+host is. The TypeScript target is ES2022, well within Node 22.
+
+**If a dependency with a `node-gyp` build is ever added**, the bundle must be
+built on the same Node major the host runs, or installed on the host instead of
+rsynced.
 
 #### Upgrading the host runtime
 
@@ -189,9 +191,9 @@ which -a node && ls -l /usr/bin/node
 If every unit points at `/usr/bin/node`, all apps upgrade together. If any uses
 a versioned path or an nvm shim, that app is independent.
 
-Node 24 is Active LTS (EOL April 2028) and Node 26 enters LTS in October 2026
-(EOL April 2029) — either is a reasonable next target once the coupling above is
-understood. There is no urgency: Node 22 is supported until April 2027.
+The host is on Node 26, supported until April 2029, so no move is due before
+then. Stay on 26.15.1 or later: earlier 26 releases have a critical flaw in
+`JSON.parse` (CVE-2026-143945).
 
 ### Environment variables (`server/.env`)
 
