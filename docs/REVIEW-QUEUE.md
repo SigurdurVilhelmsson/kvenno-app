@@ -6050,7 +6050,7 @@ beside an item's heading (`docs/game-ux-standard.md`, Menu).
       mole fraction.
       **Ruled 2026-12-24 (Siggi, decision card "Make all eleven"): the ppm or ppb item gets the mark
       and comes last, so the level ends `N af 10 rétt`; massaprósenta and mólhlutfall stay
-      counted.** Built 2026-12-25 (PR 303). The result offers the problem as the other games' do.
+      counted.** Built 2026-12-25 (PR 306). The result offers the problem as the other games' do.
       It is one problem, drawn anew with each set, in ppm or in ppb. The two lines
       `ppm = …` and `ppb = …` on the formula card show beside it alone. Its hints cost nothing.
       A count saved over eleven (`9 af 11 rétt`) stays on the card until the next run, as in
