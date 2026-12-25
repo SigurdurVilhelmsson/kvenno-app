@@ -69,10 +69,10 @@ describe('hess-law level 3 wrong-answer line', () => {
 
     again(page);
     const text = verdict(view);
-    expect(text).toContain('Þú slóst inn -800. Munurinn er +90,6 kJ/mól');
+    expect(text).toContain('Þú slóst inn −800. Munurinn er +90,6 kJ/mól');
     // 2 % of 890,6 kJ/mol is 17,8 kJ/mol — the old line said ±2.
     expect(text).toMatch(/leyft svigrúm: ±17,8 kJ\/mól\)\./);
-    expect(text).toContain('Rétt svar: -890,6 kJ/mól');
+    expect(text).toContain('Rétt svar: −890,6 kJ/mól');
     expect(page.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
@@ -103,7 +103,7 @@ describe('hess-law level 3 reverse challenge', () => {
     expect(page.getByText(/Samtals hvarfefni:/).textContent).toMatch(/\?/);
 
     again(page);
-    expect(card.textContent).toContain('-110,52 kJ/mól');
+    expect(card.textContent).toContain('−110,52 kJ/mól');
   });
 
   it('shows no total before the last verdict on any challenge', () => {
@@ -128,7 +128,7 @@ describe('hess-law level 3 reverse challenge', () => {
     const { page } = start();
     advanceTo(page, 3);
     const desc = page.getByText(/Finndu ΔH°f fyrir CO\(g\)/).textContent ?? '';
-    expect(desc).toContain('-566,0');
+    expect(desc).toContain('−566,0');
     expect(desc).not.toMatch(/110/);
     expect(CO_COMBUSTION_RXN).toBe(-566);
     expect((2 * -393.51 - CO_COMBUSTION_RXN) / 2).toBeCloseTo(-110.51, 2);

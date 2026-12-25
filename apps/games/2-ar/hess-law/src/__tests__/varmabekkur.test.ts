@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDecimal, parseStudentNumber } from '@shared/utils';
+import { parseStudentNumber, printDecimal } from '@shared/utils';
 
 import {
   BENCH_ITEMS,
@@ -46,7 +46,7 @@ import {
  */
 
 const num = parseStudentNumber;
-const d = formatDecimal;
+const d = printDecimal;
 const fig = (value: number, figures: number) => Number(value.toPrecision(figures));
 const text = (value: number) => d(value);
 
@@ -349,6 +349,14 @@ describe('what a student types is read as written', () => {
 
   it('takes a mass written without its trailing zero', () => {
     expect(masses(naoh, { water: '99,6', solution: '103,7' }).right).toBe(true);
+  });
+});
+
+describe.each(SALTS)('$formula: the worked answers', (salt) => {
+  it('put a negative number after an operator in brackets', () => {
+    for (const item of BENCH_ITEMS.filter((entry) => entry.salt === salt)) {
+      expect(answerText(item), item.id).not.toMatch(/[×+/−] ?−\d/);
+    }
   });
 });
 

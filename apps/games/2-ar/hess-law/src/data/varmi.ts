@@ -8,7 +8,7 @@
  * neutralisation), the game shows three figures.
  */
 
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import {
   BOND_ENERGY,
@@ -42,12 +42,12 @@ export interface VarmiProblem {
   source: string;
 }
 
-const d = formatDecimal;
+const d = printDecimal;
 /** A value to three significant figures, with a sign where it carries meaning. */
 export function fig3(value: number, signed = false): string {
   const rounded = Number(value.toPrecision(3));
   const decimals = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(rounded))));
-  const text = formatDecimal(rounded, decimals);
+  const text = printDecimal(rounded, decimals);
   return signed && rounded > 0 ? `+${text}` : text;
 }
 

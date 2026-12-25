@@ -327,13 +327,13 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   />
                 </div>
                 <p className="text-center text-sm text-warm-500 mt-2">
-                  Notaðu neikvæðar tölur fyrir neikvæðar oxunartölur (t.d. -2)
+                  Notaðu neikvæðar tölur fyrir neikvæðar oxunartölur (t.d. −2)
                 </p>
               </div>
 
               {!answered && invalid && (
                 <p role="alert" className="mb-3 text-center text-sm font-semibold text-amber-800">
-                  Skrifaðu oxunartöluna sem tölu, t.d. -2 eða 3.
+                  Skrifaðu oxunartöluna sem tölu, t.d. −2 eða 3.
                 </p>
               )}
 

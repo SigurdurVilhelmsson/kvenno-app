@@ -10,6 +10,7 @@ import {
 } from '@shared/components';
 import {
   formatDecimal,
+  printDecimal,
   revealSpan,
   shuffleArray,
   useArmedSince,
@@ -648,12 +649,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   style={{ width: `${barWidth}%` }}
                 >
                   <span className="hidden lg:inline text-xs font-bold text-white drop-shadow">
-                    {compound.boilingPoint}°C
+                    {printDecimal(compound.boilingPoint)}°C
                   </span>
                 </div>
               </div>
               <div className="lg:hidden text-xs font-bold text-warm-700 text-right whitespace-nowrap">
-                {compound.boilingPoint}°C
+                {printDecimal(compound.boilingPoint)}°C
               </div>
             </Fragment>
           );

@@ -23,7 +23,7 @@
  * solutions meet and the extreme is there at the first reading.
  */
 import { reactionEnthalpy } from '@shared/data/thermo';
-import { formatDecimal, parseStudentNumber } from '@shared/utils';
+import { printDecimal, parseStudentNumber } from '@shared/utils';
 
 import {
   C_GLASS,
@@ -50,7 +50,7 @@ import {
 
 const num = parseStudentNumber;
 const round = (value: number, decimals: number) => Number(value.toFixed(decimals));
-const d = formatDecimal;
+const d = printDecimal;
 
 /** The NaOH run of Varmatilraunin: hvarf 1 is that run, and its beaker is this bench's. */
 const NAOH = saltById('naoh');
@@ -226,7 +226,7 @@ export const comparisonOnDirect = (): number =>
 
 /** A ΔH to one decimal, which is what three figures come to for every value here. */
 const kj = (value: number): string => d(value, 1);
-const bracketed = (text: string): string => (text.startsWith('-') ? `(${text})` : text);
+const bracketed = (text: string): string => (text.startsWith('−') ? `(${text})` : text);
 
 export const molesNaohShown = (): string => saltMolesShown(NAOH);
 export const molesAcidShown = (): string => d(MOLES_ACID, 2);

@@ -58,7 +58,7 @@ describe('galvanic-cell numbers', () => {
       expect(text, pair).toContain(`${cell} V`);
       cleanup();
     }
-    expect(formatVolts(-0.76)).toBe('-0,76');
+    expect(formatVolts(-0.76)).toBe('−0,76');
     expect(formatVolts(0.8)).toBe('0,80');
   });
 });
@@ -84,7 +84,7 @@ describe('the electrode potentials come from the book', () => {
    */
   it('shows iron at −0,45 V', () => {
     const text = show('Fe-Cu').textContent ?? '';
-    expect(text).toMatch(/E° = -0,45 V/);
-    expect(text).not.toMatch(/-0,44\b/);
+    expect(text).toMatch(/E° = −0,45 V/);
+    expect(text).not.toMatch(/[-−]0,44\b/);
   });
 });

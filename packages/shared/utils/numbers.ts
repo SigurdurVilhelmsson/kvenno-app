@@ -151,3 +151,12 @@ export function formatDecimal(value: number, decimals?: number): string {
   const unsigned = /^-0(\.0*)?$/.test(text) ? text.slice(1) : text;
   return unsigned.replace('.', ',');
 }
+
+/**
+ * `formatDecimal` for a number that is only read: a negative one gets a real
+ * minus, `−393,5`, as the written sentences around it have, not the hyphen a
+ * keyboard gives (Siggi, 2026-12-25). `parseStudentNumber` reads both.
+ */
+export function printDecimal(value: number, decimals?: number): string {
+  return formatDecimal(value, decimals).replace(/^-/, '−');
+}

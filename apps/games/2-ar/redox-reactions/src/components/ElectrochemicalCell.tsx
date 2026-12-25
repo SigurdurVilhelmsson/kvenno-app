@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 import { standardPotential, type Couple } from '@shared/data/electrode-potentials';
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 /**
  * ElectrochemicalCell
@@ -160,7 +160,7 @@ function electronTerm(half: Pick<HalfCell, 'ionCharge'>): string {
 
 /** An electrode potential in volts, to two decimals with the Icelandic decimal comma. */
 export function formatVolts(value: number): string {
-  return formatDecimal(value, 2);
+  return printDecimal(value, 2);
 }
 
 /** Smallest on-screen size, in CSS px, a diagram label may shrink to on a narrow screen. */

@@ -19,7 +19,7 @@ import {
 } from '@shared/components';
 import {
   DECIMAL_INPUT_PROPS,
-  formatDecimal,
+  printDecimal,
   parseStudentNumber,
   useArmedSince,
   useItemTop,
@@ -126,9 +126,9 @@ function Kanna() {
         </div>
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
-        Lokahitastig: <strong>{formatDecimal(tf, 1)} °C</strong>. Vatnið tók til sín{' '}
-        {formatDecimal(q / 1000, 2)} kJ, og málmurinn gaf jafnmikið frá sér. Eðlisvarmi:{' '}
-        {formatDecimal(c, 3)} J/(g·°C).
+        Lokahitastig: <strong>{printDecimal(tf, 1)} °C</strong>. Vatnið tók til sín{' '}
+        {printDecimal(q / 1000, 2)} kJ, og málmurinn gaf jafnmikið frá sér. Eðlisvarmi:{' '}
+        {printDecimal(c, 3)} J/(g·°C).
       </p>
       <p className="text-sm text-warm-700">
         Berðu saman ál og blý með sama massa: ál hefur næstum sjöfaldan eðlisvarma blýs og hitar
@@ -261,7 +261,7 @@ export function VarmiScreen({ onComplete, onBack }: Props) {
               </h2>
               <p className="text-sm text-blue-900">
                 <strong>Eðlisvarmi</strong> efnis, c, er varminn sem þarf til að hita 1 g af því um
-                1 °C. Vatn hefur háan eðlisvarma, {formatDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C);
+                1 °C. Vatn hefur háan eðlisvarma, {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C);
                 flestir málmar innan við 1 J/(g·°C). Varminn sem efni tekur til sín eða gefur frá
                 sér er
               </p>
@@ -286,7 +286,7 @@ export function VarmiScreen({ onComplete, onBack }: Props) {
               <p className="text-center font-mono text-cyan-900">q(hvarf) = −q(lausn)</p>
               <p className="text-sm text-cyan-900">
                 Hitni lausnin er hvarfið útvermið og q(hvarf) neikvætt. Í kaffibollavarmamæli er
-                lausnin talin eins og vatn, 1,0 g/mL og {formatDecimal(SPECIFIC_HEAT.vatn, 3)}{' '}
+                lausnin talin eins og vatn, 1,0 g/mL og {printDecimal(SPECIFIC_HEAT.vatn, 3)}{' '}
                 J/(g·°C). Í sprengivarmamæli hitnar sprengjan líka og varmarýmd hennar bætist við.
               </p>
             </section>

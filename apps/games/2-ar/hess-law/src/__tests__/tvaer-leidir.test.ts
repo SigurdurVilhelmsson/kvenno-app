@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDecimal, parseStudentNumber } from '@shared/utils';
+import { parseStudentNumber, printDecimal } from '@shared/utils';
 
 import {
   ACID,
@@ -71,7 +71,7 @@ import {
  */
 
 const num = parseStudentNumber;
-const d = formatDecimal;
+const d = printDecimal;
 const fig = (value: number, figures: number) => Number(value.toPrecision(figures));
 const text = (value: number) => d(value);
 
@@ -86,7 +86,7 @@ describe('what the bench starts from', () => {
     expect(FIRST.deltaT).toBe(saltDeltaT(naoh));
     expect(FIRST.qTotal).toBe(saltQTotal(naoh));
     expect(FIRST.deltaHShown).toBe(saltDeltaHShown(naoh));
-    expect(firstDeltaHText()).toBe('-40,7');
+    expect(firstDeltaHText()).toBe('−40,7');
   });
 
   it('neutralises the solution hvarf 1 left: the beaker, its water and the NaOH', () => {
@@ -153,9 +153,9 @@ describe('the three reactions', () => {
     expect(NEUTRALISATION).toBeCloseTo(-55.83, 9);
     expect(TABLE[3]).toBeCloseTo(TABLE[1] + TABLE[2], 12);
     expect([1, 2, 3].map((n) => tableText(n as 1 | 2 | 3))).toEqual([
-      '-44,27',
-      '-55,83',
-      '-100,10',
+      '−44,27',
+      '−55,83',
+      '−100,10',
     ]);
     expect(run2.accepted).toBe(TABLE[2]);
     expect(run3.accepted).toBe(TABLE[3]);
@@ -195,19 +195,19 @@ describe('what the readings give', () => {
   it('hvarf 2', () => {
     expect(deltaT(run2)).toBe(7);
     expect([qSolution(run2), qGlass(run2), qTotal(run2)]).toEqual([4845, 661, 5506]);
-    expect(deltaHText(run2)).toBe('-53,7');
+    expect(deltaHText(run2)).toBe('−53,7');
   });
 
   it('hvarf 3', () => {
     expect(deltaT(run3)).toBe(12);
     expect([qSolution(run3), qGlass(run3), qTotal(run3)]).toEqual([8306, 1133, 9439]);
-    expect(deltaHText(run3)).toBe('-92,1');
+    expect(deltaHText(run3)).toBe('−92,1');
   });
 
   it('the two steps added, and how far the direct route is from that', () => {
-    expect(hessSumText()).toBe('-94,4');
-    expect(comparisonText()).toBe('-2,4');
-    expect(d(comparisonOnDirect(), 1)).toBe('-2,5');
+    expect(hessSumText()).toBe('−94,4');
+    expect(comparisonText()).toBe('−2,4');
+    expect(d(comparisonOnDirect(), 1)).toBe('−2,5');
   });
 
   it.each(RUNS)('$id is smaller in size than its table value, by a few percent', (run) => {
@@ -471,10 +471,10 @@ describe('the worked answers', () => {
     expect(at(run3, 'masses')).toContain('161,50 g + 4,10 g = 165,60 g');
     expect(at(run2, 'temperature')).toContain('28,4 °C − 21,4 °C = 7,0 °C');
     expect(at(run3, 'temperature')).toContain('33,6 °C − 21,6 °C = 12,0 °C');
-    expect(at(run2, 'enthalpy')).toContain('−5,506 kJ / 0,1025 mól = -53,7 kJ/mól');
-    expect(at(run3, 'enthalpy')).toContain('−9,439 kJ / 0,1025 mól = -92,1 kJ/mól');
-    expect(at(run3, 'hess')).toContain('-40,7 + (-53,7) = -94,4 kJ/mól');
-    expect(at(run3, 'compare')).toContain('(-92,1 − (-94,4)) / (-94,4) × 100 % = -2,4 %');
+    expect(at(run2, 'enthalpy')).toContain('−5,506 kJ / 0,1025 mól = −53,7 kJ/mól');
+    expect(at(run3, 'enthalpy')).toContain('−9,439 kJ / 0,1025 mól = −92,1 kJ/mól');
+    expect(at(run3, 'hess')).toContain('−40,7 + (−53,7) = −94,4 kJ/mól');
+    expect(at(run3, 'compare')).toContain('(−92,1 − (−94,4)) / (−94,4) × 100 % = −2,4 %');
   });
 });
 

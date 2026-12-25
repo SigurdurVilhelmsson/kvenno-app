@@ -2,6 +2,10 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { printDecimal } from '@shared/utils';
+
+import { Level1 } from '../components/Level1';
+import { CHALLENGES } from '../data/challenges';
 import {
   advance,
   answerLevel1,
@@ -11,8 +15,6 @@ import {
   retry,
   type Ui,
 } from './level-play';
-import { Level1 } from '../components/Level1';
-import { CHALLENGES } from '../data/challenges';
 
 /**
  * Stig 1's tool on the drawn equation, `Snúa við` and `Margfalda með`, prints the ΔH of the
@@ -31,7 +33,7 @@ afterEach(() => {
 
 /** The ΔH the tool prints after one press: turned round, or multiplied by 2 or by 3. */
 const onePress = (deltaH: number) => [-deltaH, 2 * deltaH, 3 * deltaH];
-const signed = (value: number) => `${value > 0 ? '+' : ''}${value} kJ`;
+const signed = (value: number) => `${value > 0 ? '+' : ''}${printDecimal(value)} kJ`;
 
 function start(index: number) {
   const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);

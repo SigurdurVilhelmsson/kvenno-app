@@ -12,6 +12,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import {
+  printDecimal,
   revealSpan,
   shuffleArray,
   useIsPhone,
@@ -21,10 +22,10 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { StatePathComparison } from './StatePathComparison';
 import { CHALLENGES } from '../data/challenges';
 import type { Equation } from '../data/challenges';
 import { multiplyEquationCoefficients } from '../utils/equation-math';
+import { StatePathComparison } from './StatePathComparison';
 
 export const LEVEL1_TITLE = 'Stig 1: Skilningur';
 
@@ -32,8 +33,8 @@ export const LEVEL1_TITLE = 'Stig 1: Skilningur';
 // answer's rule, so a first wrong verdict does not carry it.
 const MISCONCEPTIONS: Record<number, string> = {
   1: 'Neikvætt ΔH þýðir að orka fer ÚT úr kerfinu (útvermið), ekki inn. Jákvætt þýðir að orka fer inn (innvermið).',
-  2: 'Þegar þú snýrð við hvörfum, snýrðu við FORMERKINU á ΔH. Ef ΔH = -X, þá verður öfugt hvarf ΔH = +X.',
-  3: 'Við margföldun breytist formerkið EKKI. Ef ΔH = -X, þá er 2×ΔH = -2X (enn neikvætt).',
+  2: 'Þegar þú snýrð við hvörfum, snýrðu við FORMERKINU á ΔH. Ef ΔH = −X, þá verður öfugt hvarf ΔH = +X.',
+  3: 'Við margföldun breytist formerkið EKKI. Ef ΔH = −X, þá er 2×ΔH = −2X (enn neikvætt).',
   4: 'Hér þarf hvort tveggja: snúa við (sundrun breytir formerkinu) OG margfalda (4 mól NH₃ = 2× jafnan). Röðin skiptir ekki máli.',
   5: 'Til að nota Hess, þarftu að stilla jöfnur þannig að hvarfefni og myndefni styttist út rétt.',
   6: 'Orkubraut: leiðin skiptir ekki máli, aðeins upphafs- og lokastaða. Heildar-ΔH er summa allra skrefa.',
@@ -140,7 +141,7 @@ function EnergyDiagram({
               className={`font-bold text-base sm:text-lg ${effectiveDeltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}
             >
               ΔH = {effectiveDeltaH > 0 ? '+' : ''}
-              {effectiveDeltaH} kJ
+              {printDecimal(effectiveDeltaH)} kJ
             </span>
           )}
         </div>
@@ -202,7 +203,7 @@ function EquationDisplay({
             className={`font-bold text-xl ${effectiveDeltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}
           >
             ΔH = {effectiveDeltaH > 0 ? '+' : ''}
-            {effectiveDeltaH} kJ/mól
+            {printDecimal(effectiveDeltaH)} kJ/mól
           </span>
         )}
       </div>

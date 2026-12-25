@@ -361,7 +361,7 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
               <p className="text-center font-mono text-blue-900">E°ker = E°katóða − E°anóða</p>
               <p className="text-sm text-blue-900">
                 Hálfhvarfið við anóðuna er skrifað öfugt, en E° þess er ekki snúið við:
-                frádrátturinn sér um það. Margfaldist hálfhvarf með tölu breytist E° ekki. Sinkur og
+                frádrátturinn sér um það. Margfaldist hálfhvarf með tölu breytist E° ekki. Sink og
                 kopar: E°ker = {volts(standardPotential('Cu2+/Cu'))} − (
                 {volts(standardPotential('Zn2+/Zn'))}) ={' '}
                 {volts(ecell({ cathode: 'Cu2+/Cu', anode: 'Zn2+/Zn' }), 2)} V.

@@ -1,4 +1,4 @@
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import type { Reading } from '../data/varmabekkur';
 
@@ -58,7 +58,7 @@ export function BeakerView({
   const columnTop = TUBE.bottom - share * (TUBE.bottom - TUBE.top - 6);
   const label = [
     water ? `Bikarglas með ${holds}.` : 'Tómt bikarglas.',
-    temp === null ? '' : `Hitamælirinn sýnir ${formatDecimal(temp, 1)} °C.`,
+    temp === null ? '' : `Hitamælirinn sýnir ${printDecimal(temp, 1)} °C.`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -167,7 +167,7 @@ export function ReadingsTable({ readings }: { readings: Reading[] }) {
               {reading.time}
             </th>
             <td className="px-2 py-0.5 text-right text-warm-900 phone:py-0">
-              {formatDecimal(reading.temp, 1)}
+              {printDecimal(reading.temp, 1)}
             </td>
           </tr>
         ))}

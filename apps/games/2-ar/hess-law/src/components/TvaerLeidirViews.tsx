@@ -1,4 +1,4 @@
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import { EQUATIONS, TABLE } from '../data/tvaer-leidir';
 
@@ -128,7 +128,7 @@ export function RouteDiagram({ values }: { values: RouteValues }) {
  */
 export function WarmingBars({ sum, direct }: { sum: number; direct: number }) {
   const share = Math.round((direct / sum) * 100);
-  const total = `${formatDecimal(sum, 1)} °C`;
+  const total = `${printDecimal(sum, 1)} °C`;
   return (
     <div
       role="img"

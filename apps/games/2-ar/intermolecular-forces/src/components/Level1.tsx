@@ -26,9 +26,9 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { ForceStrengthAnimation } from './ForceStrengthAnimation';
 import { imfToMolecule } from '../utils/imfConverter';
 import { forceSlipLines, listForces, type ForceId } from '../utils/slips';
+import { ForceStrengthAnimation } from './ForceStrengthAnimation';
 
 // The mistake behind a settled wrong answer, by kind.
 const MISCONCEPTIONS = {
@@ -62,7 +62,7 @@ const IMF_TYPES: IMFType[] = [
     id: 'london',
     name: 'London-dreifikraftar',
     description:
-      'Aðdráttur milli tímabundinna tvískauta. Til staðar í ÖLLUM sameindum. Oftast veikastir, en þeir vaxa með stærð sameindar og geta í stórum sameindum orðið sterkari en hinir kraftarnir.',
+      'Aðdráttur milli tímabundinna tvískauta. Til staðar í öllum sameindum. Oftast veikastir, en þeir vaxa með stærð sameindar og geta í stórum sameindum orðið sterkari en hinir kraftarnir.',
     strength: 'Veikastur',
     examples: ['CH₄', 'Ar', 'CO₂', 'CCl₄', 'I₂'],
   },
@@ -70,7 +70,7 @@ const IMF_TYPES: IMFType[] = [
     id: 'dipole',
     name: 'Tvískauts-tvískauts kraftar',
     description:
-      'Aðdráttarkraftar milli skautaðra sameinda þar sem δ+ hluti einnar sameindar laðar að δ- hluta annarrar.',
+      'Aðdráttarkraftar milli skautaðra sameinda þar sem δ+ hluti einnar sameindar laðar að δ− hluta annarrar.',
     strength: 'Meðal',
     examples: ['HCl', 'SO₂', 'CHCl₃', 'H₂S'],
   },

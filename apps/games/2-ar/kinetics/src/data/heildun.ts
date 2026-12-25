@@ -12,7 +12,11 @@ interface Base {
   /** The setting and the givens, as the student reads them. */
   setting: string;
   question: string;
-  /** Where in the book the numbers come from. */
+  /**
+   * Where in the book the numbers come from, as a student reads it: chapter, section and place.
+   * `Heilduð hraðalögmál` is module m68791 and `Árekstrakenningin` m68793; the ids were printed
+   * until 2026-12-25 and mean nothing in the printed book.
+   */
   source: string;
 }
 
@@ -105,8 +109,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     left: 0.2,
     k: 9.2e-3,
     bookAnswer: 175,
-    source:
-      'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um heildað hraðalögmál fyrsta stigs (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um heildað hraðalögmál fyrsta stigs',
   },
   {
     id: 'styrkur-butadien',
@@ -120,8 +123,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     k: 5.76e-2,
     t: 10,
     bookAnswer: 0.179,
-    source:
-      'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um heildað hraðalögmál annars stigs (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um heildað hraðalögmál annars stigs',
   },
   {
     id: 'helmingun-butadien',
@@ -134,8 +136,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     A0: 0.2,
     k: 5.76e-2,
     bookAnswer: 86.8,
-    source:
-      'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um helmingunartíma núllta og annars stigs (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um helmingunartíma núllta og annars stigs',
   },
   {
     id: 'hradafasti-h2o2',
@@ -147,8 +148,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     tHalf: 2.16e4,
     scale: 1e-5,
     bookAnswer: 3.21,
-    source:
-      'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um hraðafasta út frá helmingunartíma (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, sýnidæmi um hraðafasta út frá helmingunartíma',
   },
   {
     id: 'eftir-syklopropan',
@@ -160,7 +160,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     k: 5.95e-4,
     t: 0.75 * 3600,
     bookAnswer: 20,
-    source: 'kafli 12, „Heilduð hraðalögmál“, æfing í lok kaflans (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, æfing í lok kaflans',
   },
   {
     id: 'graf-annars',
@@ -168,7 +168,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     setting: 'Hvarf er annars stigs með tilliti til eina hvarfefnisins, A.',
     question: 'Hvaða graf af mæligögnunum er bein lína?',
     order: 2,
-    source: 'kafli 12, „Heilduð hraðalögmál“, grafísk ákvörðun á stigi efnahvarfs (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, grafísk ákvörðun á stigi efnahvarfs',
   },
   {
     id: 'tvofalt-fyrsta',
@@ -176,7 +176,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     setting: 'Hvarf er fyrsta stigs. Upphafsstyrkurinn er tvöfaldaður.',
     question: 'Hvað verður um helmingunartímann?',
     order: 1,
-    source: 'kafli 12, „Heilduð hraðalögmál“, helmingunartími fyrsta stigs hvarfs (m68791)',
+    source: 'kafli 12, „Heilduð hraðalögmál“, helmingunartími fyrsta stigs hvarfs',
   },
   {
     id: 'virkjun-n2o5',
@@ -190,7 +190,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     k2: 7.39,
     T2: 700,
     bookAnswer: 110,
-    source: 'kafli 12, „Árekstrakenningin“, „Kannaðu þekkingu þína“ (m68793)',
+    source: 'kafli 12, „Árekstrakenningin“, „Kannaðu þekkingu þína“',
   },
   {
     id: 'virkjun-hi',
@@ -204,8 +204,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     k2: 3.95e-2,
     T2: 781,
     bookAnswer: 180,
-    source:
-      'kafli 12, „Árekstrakenningin“, sýnidæmi um ákvörðun á Ea, tveggja punkta aðferðin (m68793)',
+    source: 'kafli 12, „Árekstrakenningin“, sýnidæmi um ákvörðun á Ea, tveggja punkta aðferðin',
   },
   {
     id: 'virkjun-asetaldehyd',
@@ -218,6 +217,6 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     T1: 703,
     k2: 4.95,
     T2: 865,
-    source: 'kafli 12, „Árekstrakenningin“, æfing í lok kaflans (m68793)',
+    source: 'kafli 12, „Árekstrakenningin“, æfing í lok kaflans',
   },
 ];

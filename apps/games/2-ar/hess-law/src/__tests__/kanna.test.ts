@@ -18,7 +18,13 @@ import { C_WATER } from '../data/varmabekkur';
  * arithmetic the text prints and that each question's outcome is one of its options.
  */
 
-const numberIn = (text: string) => Number(text.replace(',', '.').replace(/[^\d.+-]/g, ''));
+const numberIn = (text: string) =>
+  Number(
+    text
+      .replace(',', '.')
+      .replace('−', '-')
+      .replace(/[^\d.+-]/g, '')
+  );
 
 describe('Kanna data', () => {
   it('asks five predictions, each with its outcome among two to four options', () => {
@@ -65,8 +71,8 @@ describe('Kanna data', () => {
     expect(ledgerHeatJ).toBeCloseTo(C_WATER * LEDGER.waterG * LEDGER.deltaT, 9);
     const step = KANNA_STEPS.find((s) => s.id === 'bokhald')!;
     expect(step.setup).toContain('4,18 J/(g·°C) × 100 g × 5,0 °C = 2090 J, eða 2,09 kJ');
-    expect(step.options.map((o) => o.label)).toEqual(['+2,09 kJ', '-2,09 kJ', '0 kJ']);
-    expect(step.options.find((o) => o.id === step.outcome)!.label).toBe('-2,09 kJ');
+    expect(step.options.map((o) => o.label)).toEqual(['+2,09 kJ', '−2,09 kJ', '0 kJ']);
+    expect(step.options.find((o) => o.id === step.outcome)!.label).toBe('−2,09 kJ');
 
     const [surroundings, system, total] = LEDGER_ROWS.map((row) => numberIn(row.heat));
     expect(surroundings).toBeGreaterThan(0);

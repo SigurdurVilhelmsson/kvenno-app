@@ -26,7 +26,7 @@ interface ConcentrationTimeGraphProps {
 const ORDER_INFO = {
   0: {
     name: '0. stig',
-    equation: '[A] = [A]₀ - kt',
+    equation: '[A] = [A]₀ − kt',
     linearPlot: '[A] á móti t',
     halfLifeEq: 't₁/₂ = [A]₀/(2k)',
     color: '#ef4444', // red
@@ -34,7 +34,7 @@ const ORDER_INFO = {
   },
   1: {
     name: '1. stig',
-    equation: '[A] = [A]₀·e^(-kt)',
+    equation: '[A] = [A]₀·e^(−kt)',
     linearPlot: 'ln[A] á móti t',
     halfLifeEq: 't₁/₂ = ln(2)/k',
     color: '#22c55e', // green

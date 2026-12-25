@@ -9,9 +9,8 @@
 
 import { useState } from 'react';
 
-import { formatDecimal, molarMassOf } from '@shared/utils';
+import { printDecimal, molarMassOf } from '@shared/utils';
 
-import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 import { LAUSNIR_ITEMS, type LausnirItem, type NumericItem, type PointItem } from '../data/lausnir';
 import {
   R_ATM,
@@ -22,11 +21,12 @@ import {
   osmoticPressure,
   raoult,
 } from '../engine/lausnir';
+import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 
 export const LAUSNIR_TITLE = 'Samþynningareiginleikar';
 
 /** Three significant figures, with a decimal comma. */
-export const sig3 = (x: number) => formatDecimal(Number(x.toPrecision(3)));
+export const sig3 = (x: number) => printDecimal(Number(x.toPrecision(3)));
 
 const isNumeric = (item: LausnirItem): item is NumericItem => item.kind !== 'val';
 
@@ -101,8 +101,8 @@ export function numberSlip(item: NumericItem, value: number): string | null {
       const change = Math.abs(key - start);
       if (near(change) || near(-change))
         return item.kind === 'sudumark'
-          ? `Þetta er hækkunin, ΔTb. Bættu henni við suðumark hreins leysis, ${formatDecimal(solvent.boils)} °C.`
-          : `Þetta er lækkunin, ΔTf. Dragðu hana frá frostmarki hreins leysis, ${formatDecimal(solvent.freezes)} °C.`;
+          ? `Þetta er hækkunin, ΔTb. Bættu henni við suðumark hreins leysis, ${printDecimal(solvent.boils)} °C.`
+          : `Þetta er lækkunin, ΔTf. Dragðu hana frá frostmarki hreins leysis, ${printDecimal(solvent.freezes)} °C.`;
       if (item.i > 1 && near(pointWith(item, 1)))
         return `Hver formúlueining gefur ${item.i} jónir, svo i = ${item.i}. Án hans færðu breytinguna fyrir eina ögn.`;
       return null;
@@ -124,7 +124,7 @@ export function working(item: LausnirItem): string[] {
       return [
         `Mól leysis: ${sig3(nSolvent)} mól. Mól uppleysts efnis: ${sig3(nSolute)} mól.`,
         `Mólbrot leysisins: X = ${sig3(nSolvent)} / (${sig3(nSolvent)} + ${sig3(nSolute)}) = ${sig3(X)}.`,
-        `Lögmál Raoults: P = X · P° = ${sig3(X)} × ${formatDecimal(item.pure)} = ${sig3(numericAnswer(item))} ${item.unit}.`,
+        `Lögmál Raoults: P = X · P° = ${sig3(X)} × ${printDecimal(item.pure)} = ${sig3(numericAnswer(item))} ${item.unit}.`,
       ];
     }
     case 'sudumark':
@@ -135,25 +135,25 @@ export function working(item: LausnirItem): string[] {
       if (item.solute && item.solventGrams !== undefined) {
         const n = item.solute.grams / molarMassOf(item.solute.formula);
         lines.push(
-          `n = ${formatDecimal(item.solute.grams)} g / ${formatDecimal(molarMassOf(item.solute.formula), 2)} g/mól = ${sig3(n)} mól, svo m = ${sig3(n)} mól / ${formatDecimal(item.solventGrams / 1000, 3)} kg = ${sig3(m)} m.`
+          `n = ${printDecimal(item.solute.grams)} g / ${printDecimal(molarMassOf(item.solute.formula), 2)} g/mól = ${sig3(n)} mól, svo m = ${sig3(n)} mól / ${printDecimal(item.solventGrams / 1000, 3)} kg = ${sig3(m)} m.`
         );
       }
       const K = item.kind === 'sudumark' ? solvent.Kb : solvent.Kf;
       const change = item.i * K * m;
       lines.push(
         item.kind === 'sudumark'
-          ? `ΔTb = ${item.i > 1 ? `i · ` : ''}Kb · m = ${item.i > 1 ? `${item.i} × ` : ''}${formatDecimal(K)} °C/m × ${sig3(m)} m = ${sig3(change)} °C.`
-          : `ΔTf = ${item.i > 1 ? `i · ` : ''}Kf · m = ${item.i > 1 ? `${item.i} × ` : ''}${formatDecimal(K)} °C/m × ${sig3(m)} m = ${sig3(change)} °C.`,
+          ? `ΔTb = ${item.i > 1 ? `i · ` : ''}Kb · m = ${item.i > 1 ? `${item.i} × ` : ''}${printDecimal(K)} °C/m × ${sig3(m)} m = ${sig3(change)} °C.`
+          : `ΔTf = ${item.i > 1 ? `i · ` : ''}Kf · m = ${item.i > 1 ? `${item.i} × ` : ''}${printDecimal(K)} °C/m × ${sig3(m)} m = ${sig3(change)} °C.`,
         item.kind === 'sudumark'
-          ? `Suðumark: ${formatDecimal(solvent.boils)} °C + ${sig3(change)} °C = ${formatDecimal(numericAnswer(item), 2)} °C.`
-          : `Frostmark: ${formatDecimal(solvent.freezes)} °C − ${sig3(change)} °C = ${sig3(numericAnswer(item))} °C.`
+          ? `Suðumark: ${printDecimal(solvent.boils)} °C + ${sig3(change)} °C = ${printDecimal(numericAnswer(item), 2)} °C.`
+          : `Frostmark: ${printDecimal(solvent.freezes)} °C − ${sig3(change)} °C = ${sig3(numericAnswer(item))} °C.`
       );
       return lines;
     }
     case 'osmosa':
       return [
-        `Π = M · R · T, með T í kelvin: ${formatDecimal(item.celsius)} °C = ${formatDecimal(item.celsius + 273.15)} K.`,
-        `Π = ${formatDecimal(item.M)} mól/L × ${formatDecimal(R_ATM)} L·atm/(mól·K) × ${formatDecimal(item.celsius + 273.15)} K = ${sig3(numericAnswer(item))} atm.`,
+        `Π = M · R · T, með T í kelvin: ${printDecimal(item.celsius)} °C = ${printDecimal(item.celsius + 273.15)} K.`,
+        `Π = ${printDecimal(item.M)} mól/L × ${printDecimal(R_ATM)} L·atm/(mól·K) × ${printDecimal(item.celsius + 273.15)} K = ${sig3(numericAnswer(item))} atm.`,
       ];
     case 'val':
       return [...item.why];
@@ -240,7 +240,7 @@ function Kanna() {
       </fieldset>
       <div>
         <label htmlFor="lausnir-m" className="block text-sm font-semibold text-teal-900">
-          Mólalstyrkur: {formatDecimal(m, 1)} m
+          Mólalstyrkur: {printDecimal(m, 1)} m
         </label>
         <input
           id="lausnir-m"
@@ -250,14 +250,14 @@ function Kanna() {
           step={0.1}
           value={m}
           onChange={(e) => setM(Number(e.target.value))}
-          aria-valuetext={`${formatDecimal(m, 1)} m`}
+          aria-valuetext={`${printDecimal(m, 1)} m`}
           className="w-full"
         />
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
-        Agnir í hverju kg af vatni: {i} × {formatDecimal(m, 1)} = {formatDecimal(i * m, 1)} mól.
-        Suðumark <strong>{formatDecimal(bp, 2)} °C</strong>, frostmark{' '}
-        <strong>{formatDecimal(fp, 2)} °C</strong>.
+        Agnir í hverju kg af vatni: {i} × {printDecimal(m, 1)} = {printDecimal(i * m, 1)} mól.
+        Suðumark <strong>{printDecimal(bp, 2)} °C</strong>, frostmark{' '}
+        <strong>{printDecimal(fp, 2)} °C</strong>.
       </p>
       <p className="text-sm text-warm-700">
         Berðu saman súkrósa og NaCl við sama mólalstyrk: NaCl gefur tvær agnir á hverja
@@ -320,8 +320,8 @@ export function LausnirScreen(screen: PracticeScreenProps) {
         <p className="text-center font-mono text-cyan-900">ΔTb = i · Kb · m</p>
         <p className="text-center font-mono text-cyan-900">ΔTf = i · Kf · m</p>
         <p className="text-sm text-cyan-900">
-          Kb og Kf eru fastar leysisins. Fyrir vatn eru þeir {formatDecimal(SOLVENTS.vatn.Kb)} og{' '}
-          {formatDecimal(SOLVENTS.vatn.Kf)} °C/m.
+          Kb og Kf eru fastar leysisins. Fyrir vatn eru þeir {printDecimal(SOLVENTS.vatn.Kb)} og{' '}
+          {printDecimal(SOLVENTS.vatn.Kf)} °C/m.
         </p>
       </section>
 
@@ -340,7 +340,7 @@ export function LausnirScreen(screen: PracticeScreenProps) {
         </p>
         <p className="text-center font-mono text-amber-900">Π = i · M · R · T</p>
         <p className="text-sm text-amber-900">
-          með M mólstyrk, R = {formatDecimal(R_ATM)} L·atm/(mól·K) og T í kelvin. Blóðkorn í þéttari
+          með M mólstyrk, R = {printDecimal(R_ATM)} L·atm/(mól·K) og T í kelvin. Blóðkorn í þéttari
           lausn en sinni eigin missa vatn og skreppa saman; í þynnri lausn bólgna þau.
         </p>
       </section>

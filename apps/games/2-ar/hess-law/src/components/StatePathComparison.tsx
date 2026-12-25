@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from 'react';
 
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import { kjLabel } from '../utils/kj-label';
 
@@ -55,7 +55,7 @@ const EXAMPLES: PathExample[] = [
       },
     ],
     explanation:
-      'Hvort sem kolefni brennur beint í CO₂ eða fyrst í CO og síðan í CO₂, er heildarorkubreytingin sú sama: -393,5 kJ',
+      'Hvort sem kolefni brennur beint í CO₂ eða fyrst í CO og síðan í CO₂, er heildarorkubreytingin sú sama: −393,5 kJ',
   },
   {
     id: 'water-formation',
@@ -83,7 +83,7 @@ const EXAMPLES: PathExample[] = [
       },
     ],
     explanation:
-      'Vatn getur myndast beint sem vökvi eða fyrst sem gufa sem síðan þéttist. Heildarorkan er alltaf -285,8 kJ',
+      'Vatn getur myndast beint sem vökvi eða fyrst sem gufa sem síðan þéttist. Heildarorkan er alltaf −285,8 kJ',
   },
   {
     id: 'ammonia',
@@ -324,7 +324,7 @@ export function StatePathComparison({
           <span className="text-green-700">{selectedExample.products}</span>
         </div>
         <div className="text-lg font-bold text-indigo-600 mt-1">
-          ΔH = {formatDecimal(selectedExample.totalDeltaH)} kJ
+          ΔH = {printDecimal(selectedExample.totalDeltaH)} kJ
         </div>
       </div>
 
@@ -412,7 +412,7 @@ export function StatePathComparison({
               textAnchor={narrow ? 'end' : 'start'}
               {...halo}
             >
-              {formatDecimal(selectedExample.totalDeltaH)}
+              {printDecimal(selectedExample.totalDeltaH)}
             </text>
 
             {/* Draw each path */}

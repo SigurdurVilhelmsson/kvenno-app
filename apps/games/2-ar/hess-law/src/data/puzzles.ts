@@ -145,7 +145,7 @@ export const PUZZLES: Puzzle[] = [
     ],
     hint: 'Þú vilt CO sem myndefni, en í jöfnu 2 er CO hvarfefni. Hvað þarftu að gera?',
     explanation:
-      'Nota jöfnu 1 (C → CO₂) og snúa við jöfnu 2 (CO₂ → CO). CO₂ styttist út: -393,5 + 283,0 = -110,5 kJ',
+      'Nota jöfnu 1 (C → CO₂) og snúa við jöfnu 2 (CO₂ → CO). CO₂ styttist út: −393,5 + 283,0 = −110,5 kJ',
   },
   {
     id: 2,
@@ -180,7 +180,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq2', reverse: false, multiply: 1 },
     ],
     hint: 'Jafna 1 gefur fljótandi vatn, en þú vilt gas. Jafna 2 umbreytir vökva í gas.',
-    explanation: 'Leggja saman báðar jöfnur: -285,8 + 44,0 = -241,8 kJ. H₂O(l) styttist út.',
+    explanation: 'Leggja saman báðar jöfnur: −285,8 + 44,0 = −241,8 kJ. H₂O(l) styttist út.',
   },
   {
     id: 3,
@@ -224,7 +224,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq3', reverse: true, multiply: 1 },
     ],
     hint: 'Etanól er hvarfefni, en í jöfnu 3 er það myndefni. Þú þarft 2 CO₂ og 3 H₂O.',
-    explanation: '2×(-393,5) + 3×(-285,8) + (+277,6) = -787 - 857,4 + 277,6 = -1366,8 kJ',
+    explanation: '2×(−393,5) + 3×(−285,8) + (+277,6) = −787 − 857,4 + 277,6 = −1366,8 kJ',
   },
   {
     id: 4,
@@ -259,7 +259,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq2', reverse: false, multiply: 1 },
     ],
     hint: 'NO er milliefni. Leggðu saman til að NO styttist út.',
-    explanation: 'Jöfnur 1 + 2: NO styttist út. 90,3 + (-57,1) = 33,2 kJ',
+    explanation: 'Jöfnur 1 + 2: NO styttist út. 90,3 + (−57,1) = 33,2 kJ',
   },
   {
     id: 5,
@@ -294,7 +294,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq2', reverse: false, multiply: 1 },
     ],
     hint: 'SO₂ er hvarfefni í markmiðinu, en myndefni í jöfnu 1. Hvað þarftu að gera?',
-    explanation: 'Snúa við jöfnu 1 og leggja við jöfnu 2: +296,8 + (-395,7) = -98,9 kJ',
+    explanation: 'Snúa við jöfnu 1 og leggja við jöfnu 2: +296,8 + (−395,7) = −98,9 kJ',
   },
   {
     id: 6,
@@ -329,7 +329,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq2', reverse: true, multiply: 1 },
     ],
     hint: 'Fe₂O₃ er hvarfefni í markmiðinu (neysla), en myndefni í jöfnu 2 (myndun).',
-    explanation: 'Jafna 1 + öfug jafna 2: -1676 + 824,2 = -851,8 kJ. Þetta er termít-efnahvarfið!',
+    explanation: 'Jafna 1 + öfug jafna 2: −1676 + 824,2 = −851,8 kJ. Þetta er termít-efnahvarfið!',
   },
   {
     id: 7,

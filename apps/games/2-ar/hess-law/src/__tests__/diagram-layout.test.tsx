@@ -50,8 +50,8 @@ describe('EnergyPathwayDiagram layout', () => {
   it('keeps the 400-wide drawing with its step labels where there is room', () => {
     const { container, svg, svgTexts } = renderPathway(800);
     expect(svg.getAttribute('viewBox')).toBe('0 0 400 280');
-    expect(svgTexts).toContain('-787 kJ');
-    expect(svgTexts).toContain('Σ = -1366,8');
+    expect(svgTexts).toContain('−787 kJ');
+    expect(svgTexts).toContain('Σ = −1366,8');
     expect(container.querySelector('ol')).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe('EnergyPathwayDiagram layout', () => {
     expect(svgTexts).toEqual(expect.arrayContaining(['1', '2', '3']));
 
     const items = [...container.querySelectorAll('ol > li')].map((li) => li.textContent);
-    expect(items).toEqual(['1-787 kJΣ = -787', '2-857,4 kJΣ = -1644,4', '3+277,6 kJΣ = -1366,8']);
+    expect(items).toEqual(['1−787 kJΣ = −787', '2−857,4 kJΣ = −1644,4', '3+277,6 kJΣ = −1366,8']);
   });
 
   it('still marks a correct path with a tick when narrow', () => {
@@ -108,7 +108,7 @@ describe('StatePathComparison layout', () => {
       (n) => n.tagName === 'text' && n.hasAttribute('data-step-value')
     );
     expect(stepValues.map((n) => n.textContent)).toEqual(
-      expect.arrayContaining(['-393,5', '-110,5', '-283'])
+      expect.arrayContaining(['−393,5', '−110,5', '−283'])
     );
     for (const n of stepValues) expect(nodes.indexOf(n)).toBeGreaterThan(lastLine);
   });

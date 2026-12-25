@@ -361,7 +361,7 @@ function App() {
               </div>
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 p-2 bg-blue-50 rounded">
                 <span className="font-bold text-blue-700 w-44 shrink-0">Tvískauts-tvískauts</span>
-                <span className="text-blue-600">Skautaðar sameindir — δ+ laðar að δ-</span>
+                <span className="text-blue-600">Skautaðar sameindir — δ+ laðar að δ−</span>
               </div>
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 p-2 bg-teal-50 rounded">
                 <span className="font-bold text-teal-800 w-44 shrink-0">Vetnistengi</span>

@@ -45,7 +45,7 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'H getur aðeins myndað 1 tengi, þannig að O verður að vera miðatómið.',
       'Súrefni myndar 2 eintengi við vetni.',
-      'O hefur 2 stök rafeindapör (8 - 4 í tengjum = 4 óbundnar = 2 pör).',
+      'O hefur 2 stök rafeindapör (8 − 4 í tengjum = 4 óbundnar = 2 pör).',
     ],
     finalExplanation:
       'H₂O: O í miðju með 2 H tengd og 2 stök rafeindapör. Þetta gefur 4 rafeindapör í kringum O.',
@@ -67,7 +67,7 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'N hefur 5 gildisrafeindir og getur myndað 3 tengi.',
       'Þrjú N-H eintengi nota 6 rafeindir.',
-      'N hefur 1 stakt par (8 - 6 = 2 óbundnar = 1 par).',
+      'N hefur 1 stakt par (8 − 6 = 2 óbundnar = 1 par).',
     ],
     finalExplanation:
       'NH₃: N í miðju með 3 H tengd og 1 stakt rafeindapar. Þetta gerir N ferflötungslaga en sameindina pýramídalaga.',
@@ -148,7 +148,7 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'Cl þarf aðeins 1 rafeind til að ná áttureglunni.',
       'Eitt H-Cl eintengi.',
-      'Cl hefur 3 stök pör (7 gildisrafeindir - 1 í tengi = 6 = 3 pör).',
+      'Cl hefur 3 stök pör (7 gildisrafeindir − 1 í tengi = 6 = 3 pör).',
     ],
     finalExplanation:
       'HCl: Eintengi milli H og Cl. Cl hefur 3 stök rafeindapör. Bæði H og Cl hafa fullt ysta hvolf.',

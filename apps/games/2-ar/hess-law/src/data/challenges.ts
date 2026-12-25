@@ -64,7 +64,7 @@ export const CHALLENGES: Challenge[] = [
       isReversed: false,
       multiplier: 1,
     },
-    question: 'Brennsla metans gefur ΔH = -891 kJ/mól. Er þetta hvarf útvermið eða innvermið?',
+    question: 'Brennsla metans gefur ΔH = −891 kJ/mól. Er þetta hvarf útvermið eða innvermið?',
     options: [
       {
         text: 'Útvermið (gefur frá sér varma)',
@@ -81,7 +81,7 @@ export const CHALLENGES: Challenge[] = [
       topic: 'Þetta snýst um formerki ΔH og hvað það þýðir.',
       strategy: 'Hugsaðu um hvort orka fer inn í kerfið eða út úr því.',
       method: 'Neikvætt ΔH = orka fer út (útvermið). Jákvætt ΔH = orka fer inn (innvermið).',
-      solution: 'ΔH = -891 kJ er neikvætt, svo orka fer ÚT úr kerfinu. Þetta er útvermið hvarf.',
+      solution: 'ΔH = −891 kJ er neikvætt, svo orka fer ÚT úr kerfinu. Þetta er útvermið hvarf.',
     },
   },
   {
@@ -89,7 +89,7 @@ export const CHALLENGES: Challenge[] = [
     title: 'Snúa við hvörfum',
     tool: 'afterVerdict',
     description: 'Þegar þú snýrð við efnahvörfum (hvarfefni ↔ myndefni), þá snýst formerkið á ΔH.',
-    concept: 'Ef A → B hefur ΔH = -100 kJ, þá hefur B → A ΔH = +100 kJ',
+    concept: 'Ef A → B hefur ΔH = −100 kJ, þá hefur B → A ΔH = +100 kJ',
     equation: {
       id: 'eq2',
       reactants: 'H₂(g) + ½O₂(g)',
@@ -99,20 +99,20 @@ export const CHALLENGES: Challenge[] = [
       multiplier: 1,
     },
     question:
-      'Myndun vatns: H₂(g) + ½O₂(g) → H₂O(l) hefur ΔH = -286 kJ. Hvað er ΔH fyrir sundrun vatns?',
+      'Myndun vatns: H₂(g) + ½O₂(g) → H₂O(l) hefur ΔH = −286 kJ. Hvað er ΔH fyrir sundrun vatns?',
     options: [
       {
         text: '+286 kJ',
         correct: true,
-        explanation: 'Þegar þú snýrð við hvörfum, snýrðu einnig formerkinu. -286 → +286',
+        explanation: 'Þegar þú snýrð við hvörfum, snýrðu einnig formerkinu. −286 → +286',
       },
       {
-        text: '-286 kJ',
+        text: '−286 kJ',
         correct: false,
         explanation: 'Þetta er ΔH fyrir myndun vatns. Sundrun er öfugt hvarf.',
       },
       {
-        text: '-572 kJ',
+        text: '−572 kJ',
         correct: false,
         explanation: 'Hér er margfaldað með 2, en hvarfinu er aðeins snúið við.',
       },
@@ -125,8 +125,8 @@ export const CHALLENGES: Challenge[] = [
     hints: {
       topic: 'Þetta snýst um að snúa við efnahvörfum og áhrif á ΔH.',
       strategy: 'Þegar hvörf ganga öfugt, þá gengur orkan einnig öfugt.',
-      method: 'Snúðu formerkinu á ΔH. Ef ΔH = -X, þá er öfugt hvarf ΔH = +X.',
-      solution: 'Myndun vatns: ΔH = -286 kJ. Sundrun er öfug, svo ΔH = +286 kJ.',
+      method: 'Snúðu formerkinu á ΔH. Ef ΔH = −X, þá er öfugt hvarf ΔH = +X.',
+      solution: 'Myndun vatns: ΔH = −286 kJ. Sundrun er öfug, svo ΔH = +286 kJ.',
     },
   },
   {
@@ -134,7 +134,7 @@ export const CHALLENGES: Challenge[] = [
     title: 'Margfalda jöfnur',
     tool: 'afterVerdict',
     description: 'Þegar þú margfaldar alla stuðla í jöfnu, þá margfaldar þú einnig ΔH.',
-    concept: 'Ef jafna hefur ΔH = -100 kJ, þá hefur 2× jafnan ΔH = -200 kJ',
+    concept: 'Ef jafna hefur ΔH = −100 kJ, þá hefur 2× jafnan ΔH = −200 kJ',
     equation: {
       id: 'eq3',
       reactants: 'C(s) + O₂(g)',
@@ -144,20 +144,20 @@ export const CHALLENGES: Challenge[] = [
       multiplier: 1,
     },
     question:
-      'Brennsla kolefnis: C(s) + O₂(g) → CO₂(g) hefur ΔH = -394 kJ. Hvað er ΔH ef við brennum 3 mól af kolefni?',
+      'Brennsla kolefnis: C(s) + O₂(g) → CO₂(g) hefur ΔH = −394 kJ. Hvað er ΔH ef við brennum 3 mól af kolefni?',
     options: [
       {
-        text: '-1182 kJ',
+        text: '−1182 kJ',
         correct: true,
-        explanation: '3 × (-394) = -1182 kJ. Þrefalt efnismagn gefur þrefalda orku.',
+        explanation: '3 × (−394) = −1182 kJ. Þrefalt efnismagn gefur þrefalda orku.',
       },
       {
-        text: '-394 kJ',
+        text: '−394 kJ',
         correct: false,
         explanation: 'Þetta er ΔH fyrir 1 mól af kolefni, en hér brenna 3 mól.',
       },
       {
-        text: '-131 kJ',
+        text: '−131 kJ',
         correct: false,
         explanation: 'Hér er deilt með 3. Meira efni gefur meiri orku, ekki minni.',
       },
@@ -171,7 +171,7 @@ export const CHALLENGES: Challenge[] = [
       topic: 'Þetta snýst um að margfalda efnahvörf og áhrif á ΔH.',
       strategy: 'Meira efnismagn = meiri orka. Margfaldaðu ΔH með sama stuðli.',
       method: 'Ef jafna hefur ΔH = X, þá hefur n× jafnan ΔH = n×X. Formerkið helst.',
-      solution: '3 mól af C: ΔH = 3 × (-394) = -1182 kJ. Formerkið er enn neikvætt.',
+      solution: '3 mól af C: ΔH = 3 × (−394) = −1182 kJ. Formerkið er enn neikvætt.',
     },
   },
   {
@@ -190,7 +190,7 @@ export const CHALLENGES: Challenge[] = [
       multiplier: 1,
     },
     question:
-      'Myndun ammóníaks: N₂ + 3H₂ → 2NH₃ hefur ΔH = -92 kJ. Hvað er ΔH ef 4 mól af NH₃ sundrast?',
+      'Myndun ammóníaks: N₂ + 3H₂ → 2NH₃ hefur ΔH = −92 kJ. Hvað er ΔH ef 4 mól af NH₃ sundrast?',
     options: [
       {
         text: '+184 kJ',
@@ -198,7 +198,7 @@ export const CHALLENGES: Challenge[] = [
         explanation: 'Snúa við: +92 kJ. Margfalda með 2 (4 mól NH₃ = 2× jafnan): +184 kJ',
       },
       {
-        text: '-184 kJ',
+        text: '−184 kJ',
         correct: false,
         explanation: 'Þú margfaldaðir rétt, en gleymdir að snúa formerkinu (sundrun vs myndun).',
       },
@@ -208,7 +208,7 @@ export const CHALLENGES: Challenge[] = [
         explanation: 'Þú snerir við, en gleymdir að margfalda með 2.',
       },
       {
-        text: '-92 kJ',
+        text: '−92 kJ',
         correct: false,
         explanation: 'Þetta er ΔH fyrir myndun 2 móla af NH₃, ekki sundrun 4 móla.',
       },
@@ -238,15 +238,15 @@ export const CHALLENGES: Challenge[] = [
     // The panel's CO₂ example labels its first step C + ½O₂ → CO with this ΔH.
     answeredByPathExample: 'carbon-dioxide',
     question:
-      'Gefið: (1) C + O₂ → CO₂, ΔH = -394 kJ og (2) CO + ½O₂ → CO₂, ΔH = -283 kJ. Hvað er ΔH fyrir C + ½O₂ → CO?',
+      'Gefið: (1) C + O₂ → CO₂, ΔH = −394 kJ og (2) CO + ½O₂ → CO₂, ΔH = −283 kJ. Hvað er ΔH fyrir C + ½O₂ → CO?',
     options: [
       {
-        text: '-111 kJ',
+        text: '−111 kJ',
         correct: true,
-        explanation: 'Nota jöfnu (1) og snúa við jöfnu (2): -394 + 283 = -111 kJ',
+        explanation: 'Nota jöfnu (1) og snúa við jöfnu (2): −394 + 283 = −111 kJ',
       },
       {
-        text: '-677 kJ',
+        text: '−677 kJ',
         correct: false,
         explanation:
           'Þú lagðir ΔH jafnanna saman óbreytt. Í jöfnu (2) er CO hvarfefni, en í hvarfinu sem spurt er um er það myndefni.',
@@ -257,7 +257,7 @@ export const CHALLENGES: Challenge[] = [
         explanation: 'Rétt tölugildi, en rangt formerki.',
       },
       {
-        text: '-394 kJ',
+        text: '−394 kJ',
         correct: false,
         explanation: 'Þetta er aðeins ΔH fyrir jöfnu (1), en þú þarft að sameina báðar.',
       },
@@ -266,7 +266,7 @@ export const CHALLENGES: Challenge[] = [
       topic: 'Þetta snýst um að nota Hess lögmál til að finna ΔH.',
       strategy: 'Þú þarft að stilla jöfnur þannig að CO sé myndefni og annað styttist út.',
       method: 'Nota jöfnu (1) eins og hún er. Snúa við jöfnu (2) svo CO verði myndefni.',
-      solution: 'Jafna (1): -394 kJ. Öfug jafna (2): +283 kJ. Heildar: -394 + 283 = -111 kJ.',
+      solution: 'Jafna (1): −394 kJ. Öfug jafna (2): +283 kJ. Heildar: −394 + 283 = −111 kJ.',
     },
   },
   {
@@ -285,20 +285,20 @@ export const CHALLENGES: Challenge[] = [
     },
     asksForShownDeltaH: true,
     question:
-      'A → B (ΔH = -30 kJ), B → C (ΔH = +10 kJ), C → D (ΔH = -30 kJ). Hvað er ΔH fyrir A → D?',
+      'A → B (ΔH = −30 kJ), B → C (ΔH = +10 kJ), C → D (ΔH = −30 kJ). Hvað er ΔH fyrir A → D?',
     options: [
       {
-        text: '-50 kJ',
+        text: '−50 kJ',
         correct: true,
-        explanation: '-30 + 10 + (-30) = -50 kJ. Leggðu saman öll ΔH.',
+        explanation: '−30 + 10 + (−30) = −50 kJ. Leggðu saman öll ΔH.',
       },
       {
-        text: '-70 kJ',
+        text: '−70 kJ',
         correct: false,
-        explanation: 'Gættu að formerkjum: B → C er +10, ekki -10.',
+        explanation: 'Gættu að formerkjum: B → C er +10, ekki −10.',
       },
       {
-        text: '-30 kJ',
+        text: '−30 kJ',
         correct: false,
         explanation: 'Þú þarft að leggja saman öll þrjú ΔH.',
       },
@@ -307,8 +307,8 @@ export const CHALLENGES: Challenge[] = [
     hints: {
       topic: 'Þetta snýst um orkubraut og summu ΔH.',
       strategy: 'Leggðu saman öll ΔH á leiðinni. Gættu að formerkjum.',
-      method: 'A→B: -30. B→C: +10. C→D: -30. Leggðu saman: -30 + 10 + (-30).',
-      solution: '-30 + 10 + (-30) = -30 + 10 - 30 = -50 kJ.',
+      method: 'A→B: −30. B→C: +10. C→D: −30. Leggðu saman: −30 + 10 + (−30).',
+      solution: '−30 + 10 + (−30) = −30 + 10 − 30 = −50 kJ.',
     },
   },
 ];

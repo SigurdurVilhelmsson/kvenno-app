@@ -2901,6 +2901,19 @@ const gibbskPast = (count: number, last = 'Næsta'): ScreenStep[] =>
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
 
+/** Oxun og afoxun's Stig 3 at its first problem's second step, where the electrons are counted. */
+const REDOX_TO_STEP_2: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+  { clickRole: ['button', 'Byrja'] },
+  { fill: ['#oxidized-input', 'Zn'] },
+  { fill: ['#reduced-input', 'Cu'] },
+  { clickRole: ['button', 'Athuga'] },
+  // Næsta ignores a press within 400 ms of appearing.
+  { wait: 500 },
+  { clickRole: ['button', 'Næsta'] },
+  { wait: 450 },
+];
+
 /**
  * Lífræn nafnagift, the game's own sections (2026-12-23). Each opens on teaching pages; a
  * page's button ignores a press within 400 ms of the page opening. The options of Stig 1 and
@@ -7390,12 +7403,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 1 — svarið eftir aðra tilraun',
       steps: [
         ...HESS_LEVEL1_SECOND,
-        { clickRole: ['radio', '-286 kJ'] },
+        { clickRole: ['radio', '−286 kJ'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
         WAIT_GUARD,
-        { clickRole: ['radio', '-572 kJ'] },
+        { clickRole: ['radio', '−572 kJ'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
@@ -7550,14 +7563,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', '-286 kJ'] }],
+        answer: [{ clickRole: ['radio', '−286 kJ'] }],
         verdict: { css: '.feedback-panel' },
         // A wrong first try: the second try is the way on that stays in the item.
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
             WAIT_GUARD,
-            { clickRole: ['radio', '-572 kJ'] },
+            { clickRole: ['radio', '−572 kJ'] },
             { clickRole: ['button', 'Athuga'] },
             { wait: 500 },
           ],
@@ -8432,6 +8445,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         WAIT_GUARD,
         { clickRole: ['button', 'Sjá niðurstöður'] },
         SETTLE,
+      ],
+    },
+    // Question 4, whose catalyst demo waits for the answer. Last, for Firefox's sample.
+    {
+      name: 'Stig 1 — spurning 4, hvatamyndin bíður',
+      steps: [
+        { clickRole: ['button', 'Stig 1: Hraðahugtök'] },
+        { clickRole: ['button', 'Byrja'] },
+        ...Array.from({ length: 3 }, (): ScreenStep[] => [
+          { css: '[role="radio"]' },
+          { clickRole: ['button', 'Athuga'] },
+          { wait: 500 },
+          { clickRole: ['button', 'Næsta'] },
+          { wait: 450 },
+        ]).flat(),
       ],
     },
   ],
@@ -11842,6 +11870,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { fill: ['#red-multiplier-input', '1'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
+      ],
+    },
+    // Added last, so that Firefox's every fourth state stays the one it was.
+    {
+      name: 'Stig 3 — skref 2, vísbending um aðferðina',
+      steps: [...REDOX_TO_STEP_2, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
+    },
+    {
+      name: 'Stig 3 — skref 2, báðar vísbendingar',
+      steps: [
+        ...REDOX_TO_STEP_2,
+        { clickRole: ['button', 'Vísbending'] },
+        // The second hint stands where the first button stood, and drops a double tap's second half.
+        { wait: 450 },
+        { css: 'button[data-hint-costs]' },
+        { wait: 300 },
       ],
     },
   ],
