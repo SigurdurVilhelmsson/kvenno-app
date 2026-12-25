@@ -2551,6 +2551,61 @@ const sizeLoop = (place: number): LoopCheck => ({
   landscapeScrollsToAction: 1,
 });
 /**
+ * Jafna og mynd in Stilla efnajöfnur: the picture of molecules that fits an equation, or the
+ * equation that fits a picture. The options are shuffled each round, so a path picks by what the
+ * option says: an equation as it is written, or enough of a picture's label to tell it apart.
+ */
+const MYND_BYRJA: ScreenStep[] = [
+  { css: '[data-level-card="mynd"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const MYND_RIGHT = [
+  '3 rammar, hver með 2 H.',
+  '2 rammar, hver með 2 H og 1 O.',
+  '1 rammi með 2 N; 3 rammar',
+  'H₂ + Cl₂ → 2 HCl',
+  '1 rammi með 2 O. Hægra megin: 2 rammar',
+  '2 H₂O₂ → 2 H₂O + O₂',
+  '; 2 rammar, hver með 2 O. Hægra',
+  'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O',
+];
+const myndPick = (name: string): ScreenStep => ({ clickRole: ['radio', name] });
+/** The first `count` items answered right, and on to the next, or to the result. */
+const myndPast = (count: number): ScreenStep[] => [
+  ...MYND_BYRJA,
+  ...MYND_RIGHT.slice(0, count).flatMap((name, i): ScreenStep[] => [
+    myndPick(name),
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === MYND_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const myndLoop = (name: string): LoopCheck => ({
+  prompt: { css: '[data-mynd-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [myndPick(name)],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+});
+/** Wrong twice, so that the answer is printed. */
+const myndTwice = (past: number, name: string): ScreenStep[] => [
+  ...myndPast(past),
+  myndPick(name),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  SETTLE,
+];
+/**
  * Jónapúsl in Nafnakerfið: a prediction, six compounds laid down ion by ion, and three predictions.
  * The page opens on one Na⁺ and one O²⁻, and the last press of all makes NaF. An ion's own button is
  * found by its whole text, since `F⁻` stands in the names of the two buttons that count it too.
@@ -5776,6 +5831,52 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    {
+      name: 'Jafna og mynd — reglurnar',
+      steps: [{ css: '[data-level-card="mynd"]' }, SETTLE],
+    },
+    { name: 'Jafna og mynd — rétt svar', steps: MYND_BYRJA, loop: myndLoop(MYND_RIGHT[0]) },
+    {
+      name: 'Jafna og mynd — stök atóm valin',
+      steps: MYND_BYRJA,
+      loop: myndLoop('6 rammar, hver með 1 H'),
+    },
+    {
+      name: 'Jafna og mynd — vísbending opin',
+      steps: [...myndPast(2), { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Jafna og mynd — ammóníak, einni sameind of mikið',
+      steps: myndPast(2),
+      loop: myndLoop('4 rammar, hver með 2 H'),
+    },
+    {
+      name: 'Jafna og mynd — ammóníak, seinna rangt svar og myndin',
+      steps: myndTwice(2, '4 rammar, hver með 2 H'),
+    },
+    {
+      name: 'Jafna og mynd — jafna af mynd',
+      steps: myndPast(3),
+      loop: myndLoop('H₂ + Cl₂ → H₂Cl₂'),
+    },
+    {
+      name: 'Jafna og mynd — vetnisperoxíð, seinna rangt svar og jafnan',
+      steps: myndTwice(5, 'H₄O₄ → H₄O₂ + O₂'),
+    },
+    {
+      name: 'Jafna og mynd — metan',
+      steps: myndPast(6),
+      loop: myndLoop('3 rammar, hver með 2 O'),
+    },
+    {
+      name: 'Jafna og mynd — eten',
+      steps: myndPast(7),
+      loop: {
+        ...myndLoop('C₂H₄ + 6 O → 2 CO₂ + 2 H₂O'),
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+      },
+    },
+    { name: 'Jafna og mynd — niðurstöður', steps: myndPast(8) },
   ],
   '1-ar/takmarkandi': [
     {

@@ -8209,6 +8209,54 @@ drafted every word.
 - [ ] With a screen reader: the ruler's picture says each strip's length on both scales, and the
       table reads out the sum chosen for each strip.
 
+### C77. Jafna og mynd in Stilla efnajöfnur (2026-12-25)
+
+A student can balance an equation by counting and still read 3 H₂ as six atoms in one piece. This
+practice asks which picture of molecules fits an equation, and which equation fits a picture. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **Its place, between Stig 1 and Stig 2.** Stig 1 draws the molecules under every equation and
+      Stig 2 does not. It is counted, `N af 8 rétt`, and has no number of its own.
+- [ ] **A molecule is drawn as Stig 1 draws it:** its atoms as dots with their symbols in one frame,
+      not as a ball model. The practice says `rammi` for the frame.
+- [ ] **The first page calls the two numbers** `Stóra talan og litla talan` before it names them
+      `Stuðull` and `Lágstafur`.
+- [ ] **A balanced but wrong equation is among the options,** such as `H₄O₄ → H₄O₂ + O₂`, whose
+      substances do not exist. The verdict says that the coefficient was read as a subscript.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Jafna og mynd` and
+      `Hvaða mynd af sameindum á við jöfnuna, og hvaða jafna á við myndina?`
+- [ ] **The first page,** from `Efnajafna er stutt lýsing á sameindum.` to
+      `eru þrjár sameindir og í hverri eru`, with the two rules `telur sameindir. Hver sameind á sinn ramma.`
+      and `telur atóm í einni sameind.`
+- [ ] **The three questions:** `Hvaða mynd sýnir`, `Hvaða mynd á við jöfnuna?` and
+      `Hvaða jafna á við myndina?`
+- [ ] **What a wrong picture is answered with:** `Allt sem er saman í ramma er ein sameind.`,
+      `Atóm sem er eitt í ramma er stakt.`,
+      `Stóra talan telur ramma, litla talan telur atóm í ramma.`,
+      `Stuðull á við alla sameindina, ekki aðeins fyrsta frumefnið.`,
+      `Berðu fjölda ramma saman við stuðlana.` and
+      `Jafna nefnir aðeins það sem hvarfast og það sem myndast.`
+- [ ] **What a wrong equation is answered with:**
+      `Lágstafur telur atóm í einni sameind. Hann telur ekki sameindir.`,
+      `Efnatákn án lágstafs er eitt stakt atóm.`, `Berðu stuðlana saman við fjölda ramma.` and
+      `Jafnan sem þú valdir á við þessa mynd:`
+- [ ] **What a right answer is answered with:**
+      `Stuðullinn telur sameindirnar og lágstafurinn atómin í hverri.` and
+      `Hver sameind á sinn ramma. Atómin eru jafn mörg beggja megin:`
+
+**Hand checks**
+
+- [ ] On a phone held sideways the first page needs a scroll to `Byrja` (174 px). Every item is on
+      screen whole on every phone size measured, but for the item on ammonia and the one on methane
+      held sideways, where the page moves to the question first.
+- [ ] With a screen reader: a picture is read as its frames and atoms, such as
+      `Mynd: 3 rammar, hver með 2 H.`, and says nothing of the formula.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

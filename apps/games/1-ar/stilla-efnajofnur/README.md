@@ -15,10 +15,10 @@ browser, and `switcher-earns-its-place.test.ts` keeps the switcher out.
 
 ## Structure
 
-The menu has seven cards: `Kanna`, three levels, the practices `Frá lýsingu til jöfnu` and
-`Tegundir efnahvarfa`, and the lab `Vetnistilraunin`. None is gated; any can be opened from the
-menu. The three levels are one component, `components/Level.tsx`, configured per level in
-`components/levelConfigs.tsx`. Each plays every
+The menu has eight cards: `Kanna`, three levels with the practice `Jafna og mynd` between the first
+two, the practices `Frá lýsingu til jöfnu` and `Tegundir efnahvarfa`, and the lab `Vetnistilraunin`.
+None is gated; any can be opened from the menu. The three levels are one component,
+`components/Level.tsx`, configured per level in `components/levelConfigs.tsx`. Each plays every
 equation of its tier once, in a shuffled order, from the 20 in `data/reactions.ts`.
 
 | Stig | Menu name                  | What it asks                                                                                                                        |
@@ -44,7 +44,7 @@ level played. Progress is saved under `stillaEfnajofnurProgress`.
 ## One interface (2026-12-22)
 
 This game is the first built on `docs/game-ux-standard.md`: the menu is `MenuCard`s, every section
-opens with `SectionBar`, the levels and both practices run on `usePracticeRun` and
+opens with `SectionBar`, the levels and the practices run on `usePracticeRun` and
 `PracticeActions`, and every label is from the standard's table of words (`Athuga`, `Reyna aftur`,
 `Næsta`, `Sjá niðurstöður`, `Byrja`, `Áfram`). `ux-standard.test.ts` in `packages/shared` holds it.
 Read the standard before adding a screen.
@@ -57,6 +57,31 @@ falls by the 2,6 g of CO₂ that 5,0 g of baking soda gives), the same in a clos
 stays, and the law of conservation of mass is named), and whether H₂ + O₂ → H₂O may be fixed by
 writing H₂O₂ (no: that is another substance). Then the student balances that equation by adding
 whole units, with the tray and the atom table. `kanna.test.tsx` holds the numbers and the order.
+
+## Jafna og mynd
+
+A practice card between Stig 1 and Stig 2 (`JafnaMyndScreen.tsx`, `data/jafna-mynd.ts`,
+2026-12-25). Stig 1 draws the molecules of each equation as the student sets it, and Stig 2 no
+longer does. This card asks whether the student can read one from the other: a page with what the
+coefficient counts and what the subscript counts, then eight items, `N af 8 rétt`. Two ask which
+picture shows a substance (3 H₂, 2 H₂O), three which picture fits an equation, and three which
+equation fits a picture.
+
+- **Every wrong option is worked out from a misreading**, none is written by hand: the coefficient
+  taken into the molecule (N₂ + H₆ → N₂H₆), the molecules drawn as single atoms, the two numbers
+  changed round, the coefficient given to the first atom alone, the coefficients left out, or one
+  molecule more than the equation names. So a first wrong try can say what the student's own pick
+  shows, and never the answer. After a wrong equation its picture is drawn under the reason, to be
+  held against the one in the question.
+- **Only substances made of molecules** are asked about, since a frame is a molecule.
+- The options are shuffled each round. A picture's label for screen readers names its frames and
+  atoms and neither the formula nor whether it is right.
+- The hint is the two rules again and costs nothing.
+
+`MoleculeUnit`, the frame Stig 1 draws, is used as it is. Its corners became half a row high with
+this card, so that a frame whose atoms take two rows keeps every atom inside it; a frame of one row
+looks as before. `jafna-mynd.test.ts` and `jafna-mynd-screen.test.tsx` hold the data and the screen.
+Wording drafted by Claude (`docs/REVIEW-QUEUE.md` C77).
 
 ## Tegundir efnahvarfa
 
