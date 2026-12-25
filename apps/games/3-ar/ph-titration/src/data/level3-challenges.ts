@@ -277,14 +277,14 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     unit: '',
     tolerance: 0.02,
     hintIs:
-      'Endurraðaðu Henderson-Hasselbalch: log(hlutfall) = pH - pKₐ, svo hlutfall = 10^(pH - pKₐ)',
+      'Endurraðaðu Henderson-Hasselbalch: log(hlutfall) = pH − pKₐ, svo hlutfall = 10^(pH − pKₐ)',
     hint: 'Rearrange Henderson-Hasselbalch: log(ratio) = pH - pKₐ, so ratio = 10^(pH - pKₐ)',
     explanationIs: 'Leystu fyrir hlutfallið með því að nota 10^ á báðar hliðar.',
     explanation: 'Solve for the ratio by using 10^ on both sides.',
     solutionStepsIs: [
       'pH = pKₐ + log([NH₃]/[NH₄⁺])',
       '9,50 = 9,26 + log(hlutfall)',
-      'log(hlutfall) = 9,50 - 9,26 = 0,24',
+      'log(hlutfall) = 9,50 − 9,26 = 0,24',
       'hlutfall = 10^0,24 = 1,74',
     ],
     solutionSteps: [

@@ -470,6 +470,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     contextEn: 'Buffer range determination: What pH range is effective?',
     contextPl: 'Określanie zakresu buforowego: Jaki zakres pH jest skuteczny?',
     rangeQuestion: true,
-    effectiveRange: 'pH 4,20 - 6,20',
+    effectiveRange: 'pH 4,20–6,20',
   },
 ];

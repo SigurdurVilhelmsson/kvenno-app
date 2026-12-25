@@ -75,7 +75,7 @@ function expectHidden(container: HTMLElement) {
   expect(temperaturePoint()).toBeUndefined();
   // The substituted formula and T_cross stay.
   expect(container.querySelector('[data-thermo-setup]')!.textContent).toBe(
-    'ΔG° = (-91,8) − (500)(-0,199)'
+    'ΔG° = (−91,8) − (500)(−0,199)'
   );
   expect(text).toContain('461 K');
 }

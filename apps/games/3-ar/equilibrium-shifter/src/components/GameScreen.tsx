@@ -10,7 +10,7 @@ import {
 } from '@shared/components';
 import {
   focusTarget,
-  formatDecimal,
+  printDecimal,
   isPhone,
   revealSpan,
   revealTop,
@@ -45,7 +45,7 @@ const QUESTION = 'Hvert mun jafnvægið hliðrast?';
  * (the acetic-acid buffer) is stored at exactly zero.
  */
 function heatLabel(deltaH: number): string {
-  const value = `ΔH = ${formatDecimal(deltaH)} kJ/mól`;
+  const value = `ΔH = ${printDecimal(deltaH)} kJ/mól`;
   if (deltaH < 0) return `${value} (Útvermið)`;
   if (deltaH > 0) return `${value} (Innvermið)`;
   return value;

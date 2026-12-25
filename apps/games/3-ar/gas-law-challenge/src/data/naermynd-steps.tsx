@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { formatDecimal } from '@shared/utils';
+import { formatDecimal, printDecimal } from '@shared/utils';
 
 import { MOL_PER_PARTICLE, N0, P0, T0, celsius, stateAt, type SceneKind } from '../engine/naermynd';
 
@@ -23,7 +23,7 @@ const T_HEATED = T0 + celsius(T0);
 const before = stateAt('charles', T0);
 const heated = stateAt('charles', T_HEATED);
 const growth = (heated.V / before.V - 1) * 100;
-const degC = (t: number) => formatDecimal(celsius(t), 0);
+const degC = (t: number) => printDecimal(celsius(t), 0);
 const kelvin = (t: number) => formatDecimal(t, 0);
 const litres = (v: number) => formatDecimal(v, 1);
 

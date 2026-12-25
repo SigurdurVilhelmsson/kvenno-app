@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
-import { formatDecimal, revealSpan } from '@shared/utils';
+import { formatDecimal, printDecimal, revealSpan } from '@shared/utils';
 
 /**
  * Below this rendered width the curve is drawn in a compact layout whose viewBox matches the
@@ -382,7 +382,7 @@ export function BufferCapacityVisualization({
         <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
           <div className="text-xs text-warm-400">ΔpH</div>
           <div className="text-lg font-semibold text-warm-100">
-            {formatDecimal(adjustedState.pH - initialPH, 2)}
+            {printDecimal(adjustedState.pH - initialPH, 2)}
           </div>
         </div>
       </div>

@@ -19,6 +19,7 @@ import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
+  printDecimal,
   isWide,
   prefersReducedMotion,
   revealTop,
@@ -331,7 +332,7 @@ function AbsoluteZero({ state, compact = false }: { state: GasState; compact?: b
         viewBox="0 0 240 124"
         className={`block w-full ${compact ? 'mx-auto max-h-36' : ''}`}
         role="img"
-        aria-label={`Bein lína frá alkuli, −273,15 °C og 0 L, upp í ${fmtV(at(max))} L við ${formatDecimal(celsius(max), 0)} °C. Gasið er nú við ${formatDecimal(celsius(state.T), 0)} °C og ${fmtV(state.V)} L.`}
+        aria-label={`Bein lína frá alkuli, −273,15 °C og 0 L, upp í ${fmtV(at(max))} L við ${printDecimal(celsius(max), 0)} °C. Gasið er nú við ${printDecimal(celsius(state.T), 0)} °C og ${fmtV(state.V)} L.`}
       >
         <line x1={gx(tMin)} y1={gy(0)} x2={gx(tMax)} y2={gy(0)} stroke="#94a3b8" />
         <line x1={gx(0)} y1={gy(0)} x2={gx(0)} y2={gy(V_DRAW_MAX)} stroke="#cbd5e1" />
@@ -382,7 +383,7 @@ function readout(v: GasVariable, s: GasState): string {
     case 'V':
       return `${fmtV(s.V)} L`;
     case 'T':
-      return `${formatDecimal(s.T, 0)} K (${formatDecimal(celsius(s.T), 0)} °C)`;
+      return `${formatDecimal(s.T, 0)} K (${printDecimal(celsius(s.T), 0)} °C)`;
     case 'n':
       return `${fmtN(s.n)} mól`;
   }
@@ -437,7 +438,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
               {drawn.map((d) => (
                 <div key={d.title}>
                   <p className="text-center text-xs font-semibold text-warm-700">
-                    {formatDecimal(celsius(d.state.T), 0)} °C · {fmtV(d.state.V)} L
+                    {printDecimal(celsius(d.state.T), 0)} °C · {fmtV(d.state.V)} L
                   </p>
                   <Cylinder
                     kind="charles"

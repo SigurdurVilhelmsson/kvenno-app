@@ -2721,6 +2721,12 @@ Claude's draft.
       take the room their words need, `Ekki sjálfgengt` on two lines, and in a narrow window they
       stand under the ΔG° field. On a laptop screen `Athuga` and `Næsta` stand where they did. Say
       if the row should look otherwise.
+- [x] **A negative number is written with a real minus**, `−91,8` and not `-91,8`, in every Year 3
+      game (Siggi, 2026-12-25, decision card, part D of the last round, "Several games"; PR #322):
+      ΔH°, ΔS° and ΔG°, a temperature under 0 °C, Δn, the examples in the entry fields and the
+      scale of Varmafræði spámaður's graph. A typed hyphen is read as before.
+      `real-minus.test.ts` holds Year 2 and Year 3 to it. In pH Títrun the ranges in the list of
+      litvísar are written as Stig 2 writes them, `pH 3,1–4,4` (was `pH 3,1 - 4,4`).
 
 ### C34. The Year-1 games on the one interface (from 2026-12-22)
 

@@ -1,5 +1,5 @@
 import { ExtraMark } from '@shared/components';
-import { formatScientific } from '@shared/utils';
+import { formatScientific, printDecimal } from '@shared/utils';
 
 import type { EquilibriumConstant } from '../data/constants';
 import type { StressOutcome } from '../engine/stress';
@@ -39,7 +39,7 @@ function show(value: number): string {
   if (value === 0) return '0';
   const magnitude = Math.abs(value);
   if (magnitude >= 1e-3 && magnitude < 1e4) {
-    return Number(value.toPrecision(3)).toString().replace('.', ',');
+    return printDecimal(Number(value.toPrecision(3)));
   }
   return formatScientific(value, 3);
 }
@@ -89,6 +89,7 @@ export function NumbersPanel({ outcome, constant, order }: Props) {
   const { q, kBefore, kAfter, before, afterStress, afterEquilibrium, inert, kUnknown } = outcome;
   const temperatureMoved = kAfter !== kBefore;
   const { qWidth, kWidth } = widths(q, kAfter);
+  const { temperatureAfterC } = outcome;
 
   const species = order.filter((f) => before[f] !== undefined);
 
@@ -164,8 +165,9 @@ export function NumbersPanel({ outcome, constant, order }: Props) {
             <strong>Hitabreytingin færði K sjálfan.</strong> Blandan er óbreytt — það er ekkert
             komið í hana og ekkert farið úr henni — en markið sem hún stefnir á hefur flust úr{' '}
             <span className="font-mono">{show(kBefore)}</span> í{' '}
-            <span className="font-mono">{show(kAfter)}</span> við {outcome.temperatureAfterC} °C.
-            Þetta er eina álagið sem gerir það.
+            <span className="font-mono">{show(kAfter)}</span> við{' '}
+            {temperatureAfterC !== null && printDecimal(temperatureAfterC)} °C. Þetta er eina álagið
+            sem gerir það.
             {outcome.deltaH !== null && (
               <>
                 {' '}

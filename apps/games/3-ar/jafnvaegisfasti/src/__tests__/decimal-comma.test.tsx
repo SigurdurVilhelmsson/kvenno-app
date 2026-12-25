@@ -4,6 +4,11 @@ import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { AefaScreen } from '../components/AefaScreen';
+import { BeitaScreen } from '../components/BeitaScreen';
+import { KannaScreen } from '../components/KannaScreen';
+import { SkiljaScreen } from '../components/SkiljaScreen';
+import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   checkExtent,
@@ -14,14 +19,11 @@ import {
   OTHER_MIXTURES,
   playAefaRight,
   playKannaToMixtures,
+  press,
   RULE_YES,
+  typeScientific,
   wayOf,
 } from './play';
-import { AefaScreen } from '../components/AefaScreen';
-import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaScreen } from '../components/KannaScreen';
-import { SkiljaScreen } from '../components/SkiljaScreen';
-import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
  * Every number a student reads in this game is written with the decimal comma.
@@ -55,7 +57,10 @@ describe('the decimal comma on screen', () => {
     render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
     for (let step = 0; step < 5; step += 1) {
       expectCommaOnly(`Skilja step ${step + 1}`);
-      if (step === 2) expect(document.body.textContent).toContain('R = 0,0821');
+      if (step === 2) {
+        expect(document.body.textContent).toContain('R = 0,0821');
+        expect(document.body.textContent).toContain('Δn = 2 − (1 + 3) = −2');
+      }
       fireEvent.click(screen.getByText(step === 4 ? 'Byrja' : 'Áfram'));
     }
   });
@@ -65,6 +70,18 @@ describe('the decimal comma on screen', () => {
     fireEvent.click(screen.getByText('Kc yfir í Kp'));
     expect(document.body.textContent).toContain('R = 0,0821');
     expectCommaOnly('Æfa, Kc yfir í Kp');
+  });
+
+  it('writes a negative Δn with a real minus in every worked Kc→Kp item', () => {
+    openAefa('Kc yfir í Kp');
+    for (const problem of KP_PROBLEMS) {
+      typeScientific(problem.kp);
+      press('Athuga');
+      const { deltaN } = problem;
+      const shown = deltaN < 0 ? `−${-deltaN}` : String(deltaN);
+      expect(document.body.textContent, problem.id).toContain(`Δn = ${shown} `);
+      onward();
+    }
   });
 
   it('the other Æfa tasks, Kanna and Beita print no full-stop decimal', () => {
