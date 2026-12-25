@@ -48,7 +48,8 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 
 - **Every section opens with `SectionBar`** and has no game `Header`: the three levels (bar named
   for the level, position `3/13`), Keppnishamur (`Keppnishamur: Stig 1`, no position), Gasblöndur og
-  efnahvörf, Nærmynd (position = the scene) and Blöðrutilraunin (the step of nine).
+  efnahvörf, Nærmynd (position = the scene), Magnesíumtilraunin (the step of twelve) and
+  Blöðrutilraunin (the step of nine).
 - **The practice loop is `usePracticeRun` + `PracticeActions` + `FeedbackPanel`**, in the levels
   and in Gasblöndur. No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand; the law step's
   `Athuga`, `Reyna aftur` and `Áfram` are `ActionButton`s, since that step has no `Næsta`.
@@ -90,11 +91,11 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 
 ## Blöðrutilraunin (2026-12-24)
 
-The `Tilraun` card on the menu, after Gasblöndur og efnahvörf, is the class lab _Tilraun 3,
-Hlutleysing sýru með gasmyndun_ (EFNA3JL05) as a bench (`components/Blodrubekkur.tsx`, on the
-shared `LabBench`, built as Lausnatilraunin in `1-ar/lausnir` is). It is for practising before
-the lab, with the worksheet's bottle, edik, matarsódi and balloon. It is not a level, and its card
-keeps the best run (`progress.blodrubekkur`).
+The second `Tilraun` card on the menu, after Magnesíumtilraunin, is the class lab _Tilraun 3,
+Hlutleysing sýru með gasmyndun_ (EFNA3JL05) as a bench (`components/Blodrubekkur.tsx`, a
+configuration of the game's lab run, below). It is for practising before the lab, with the
+worksheet's bottle, edik, matarsódi and balloon. It is not a level, and its card keeps the best
+run (`progress.blodrubekkur`).
 
 Nine steps: eight graded items (`N af 8 rétt`) and one prediction that is not counted.
 
@@ -146,6 +147,82 @@ the bench does not, and adding it is a named slip.
 - **Tests:** `blodrubekkur.test.ts` (the numbers worked out a second way, the grading from both
   sides, every slip, the wording's rules) and `blodrubekkur-screen.test.tsx` (the run, the acts,
   the Mæliblað, focus, asking again, the prediction).
+
+## Magnesíumtilraunin (2026-12-24)
+
+The first `Tilraun` card on the menu, after Gasblöndur og efnahvörf, is the class lab _Tilraun 1,
+Upprifjun með athugunum_ (EFNA3JL05), the review the course opens with (Siggi, 2026-12-24: the
+review set becomes a card in this game, not on the hub). It is for practising before the lab,
+with the worksheet's magnesíumborði, flame, saltsýra and match. It is not a level, and its card
+keeps the best run (`progress.magnesiumbekkur`).
+
+Twelve steps: eleven graded items (`N af 11 rétt`) and one prediction that is not counted.
+
+- **The burning:** three acts (`Klippa um 2 cm af borðanum`, `Halda bútnum í logann`,
+  `Láta öskuna á úrgler`), the equation of the burning (a choice of four), the sign of ΔH, the
+  prediction of what the ash does in water (it stays, since MgO is torleyst), and which substance
+  is oxidised.
+- **In the acid:** the coefficients of `Mg + HCl → MgCl₂ + H₂` typed into four fields; two acts
+  (`Mæla 5,0 mL af saltsýru í mæliglasi`, `Hella sýrunni í tilraunaglas`); the most magnesíum
+  the acid can take and the length of ribbon that is (0,122 g and 7,6 cm); three acts with the
+  group's own piece (2,1 cm); the mól in it and [Mg²⁺] in the solution (0,00138 mól and 0,28 M).
+- **The gas and the rest:** how to show the gas is vetni, one act (`Bera logandi eldspýtu að opi
+glassins`), the equation of vetni burning, which particles the acid holds, the mL of 12,0 M
+  acid for 500 mL of 2,0 M (83 mL) and what kind of reaction magnesíum in acid is.
+
+- **Every number is derived** (`engine/magnesiumbekkur.ts`): the worksheet's quantities
+  (`WORKSHEET`), the one invented reading (`READINGS`: the piece is 2,1 cm) and the four
+  reactions are all that is typed in. The ratio of acid to metal is read from the equation's own
+  coefficients, each step is worked from the steps before it **as the Mæliblað prints them**, and
+  a test holds every equation balanced and in lowest whole numbers.
+- **Grading** (`data/magnesiumbekkur.ts`, `judge`). A typed number is right within 2 % (the
+  dilution within 1 %, so 84 mL is right beside 83). An entry that is no number, or rounded too
+  far to mark (`0,1` g, `8` cm, `0,001` mól, `0,3` M), is asked for again under the field and uses
+  no try. The coefficients are asked for again when one is no whole number of 1 or more; a
+  balanced equation that is not in lowest whole numbers is wrong, with its own line.
+- **A first wrong try says what to look at**, never the answer: a typed slip is named where it
+  can be told (one HCl for each Mg, mL for litres, the mól for the grams, the grams for the mól,
+  a division turned round, the acid's own strength, the water for the acid), a wrong equation
+  gets the atoms that do not add up in the student's own equation and never a coefficient, and
+  each wrong option has its own line.
+- **The Mæliblað** is one `LabRecord` of nine lines and one column, `Skráð`: what was seen at the
+  flame, the ash in water, the acid, the longest piece, the group's piece, what happened in the
+  acid, [Mg²⁺], the match and the dilution.
+- **The words are the games'**, and the worksheet's are named once each (Siggi, 2026-12-23):
+  `magnesíum` where the sheet says `magníum`, `vermibreyting` where it says `hvarfavarmi`, `megn
+saltsýra` where it says `óþynnt`. `Torleyst` is the sheet's word and the glossary's.
+- **Left out of the count:** the worksheet's questions answered in free words (what is seen, why
+  the charge is 2+, what M stands for, how the acid is neutralised, which ions mark acidic and
+  basic solutions, whether magnesíum is hvarfgjarn). The short ones stand in the worked answers,
+  and the result screen says the class talks through the rest in the lesson.
+- **Fit.** Measured in CI's font with wrong answers first: every step shows its prompt, its
+  control and its way on without a scroll at 360×640, 390×664, 375×548 and 1366×657. On a phone on
+  its side the items need a scroll, so its loops leave that size out.
+- **Tests:** `magnesiumbekkur.test.ts` (the numbers worked out a second way, the equations, the
+  grading from both sides, every slip, the wording's rules) and `magnesiumbekkur-screen.test.tsx`
+  (the run, the acts, the Mæliblað, focus, asking again, the prediction).
+
+## One lab run for both lab screens (2026-12-24)
+
+Magnesíumtilraunin and Blöðrutilraunin are the same screen with different contents.
+`components/LabRun.tsx` is that screen: the section bar, the acts at the bench (`LabAction`), the
+item with its fields or options, the numbers beside it (`Facts`), the prediction, the Mæliblað,
+the verdict and the result. `data/labRun.ts` holds what both share: the types of an item, a lab
+and a prediction, the marking of a typed number (`judgeTarget`: unreadable and too coarse are
+asked again, a known slip is named, a comma a place off is named) and the fixed sentences.
+`engine/labNumbers.ts` rounds as on paper and reads a formula's atoms.
+
+- **A lab screen of this game is a `LabRunConfig`**: its title, items, labs, prediction, record
+  lines, what to draw at each stage and how to mark an item. `Magnesiumbekkur.tsx` and
+  `Blodrubekkur.tsx` build one each and hand it to `LabRun` with the props App gives them,
+  spread (`<LabRun config={CONFIG} {...events} />`), so the wrapper names neither `onBack` nor
+  the counted `onComplete`: `ux-standard.test.ts` reads files one by one and asks any file that
+  names them for a `SectionBar` and a `ResultScreen`.
+- **Options are not shuffled**, here or in the other labs: a run is short and is played once or
+  twice, and the phone paths pick options by their place.
+- **A third lab screen** (the titration, if it comes here) is a new data file, a new engine and
+  a views file. If a second game needs the run, move `LabRun`, `labRun.ts` and `labNumbers.ts`
+  to `packages/shared` rather than copying them.
 
 ## Before touching it
 
@@ -222,8 +299,16 @@ src/components/GameScreen.tsx   one level in either mode: law step, answer, hint
                                 clock, keyboard (Enter / H / S), result
 src/components/BlondurScreen.tsx     Gasblöndur og efnahvörf: teaching page, eight problems
 src/components/NaermyndScreen.tsx    Nærmynd: one cylinder, four scenes
-src/components/Blodrubekkur.tsx      Blöðrutilraunin: the bench of Tilraun 3
-src/components/BlodrubekkurViews.tsx its bottle with the balloon, its tools and fact sheets
+src/components/LabRun.tsx            the lab screen both labs are configurations of
+src/components/LabViews.tsx          the tools' row and the fact sheet beside an item
+src/data/labRun.ts                   a lab's types, the marking of a typed number, fixed sentences
+src/engine/labNumbers.ts             rounding as on paper, a formula's atoms
+src/components/Magnesiumbekkur.tsx   Magnesíumtilraunin: the configuration for Tilraun 1
+src/components/MagnesiumbekkurViews.tsx  its flame, glasses, ruler and match
+src/engine/magnesiumbekkur.ts        its numbers and equations, from the worksheet's quantities
+src/data/magnesiumbekkur.ts          its items, slips, grading and every word
+src/components/Blodrubekkur.tsx      Blöðrutilraunin: the configuration for Tilraun 3
+src/components/BlodrubekkurViews.tsx its bottle with the balloon and its tools
 src/engine/blodrubekkur.ts           the bench's numbers, each from the worksheet's figures
 src/data/blodrubekkur.ts             its items, slips, grading and every word
 src/components/GasLawSimulator.tsx   particle view of the question's P, V, T, n
@@ -243,6 +328,8 @@ src/__tests__/last-hint-reveals-answer.test.tsx      the last two hints are not 
                                                      button says so before it opens
 src/__tests__/blodrubekkur.test.ts                   the lab's numbers and grading
 src/__tests__/blodrubekkur-screen.test.tsx           the lab played through
+src/__tests__/magnesiumbekkur.test.ts                Tilraun 1's numbers, equations and grading
+src/__tests__/magnesiumbekkur-screen.test.tsx        Tilraun 1 played through
 ```
 
 ## Fixed 2026-11-14: scenarios with wrong physics, and the kinetic picture

@@ -4,6 +4,7 @@ import { Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/component
 
 import { LEVELS, questions, type Level } from '../data';
 import { BLODRUBEKKUR_TITLE } from '../data/blodrubekkur';
+import { MAGNESIUMBEKKUR_TITLE } from '../data/magnesiumbekkur';
 import { GameMode, GasLawProgress } from '../types';
 
 interface MenuScreenProps {
@@ -15,6 +16,8 @@ interface MenuScreenProps {
   onNaermynd: () => void;
   /** Opens Gasblöndur og efnahvörf: Dalton's law and gas stoichiometry. */
   onBlondur: () => void;
+  /** Opens Magnesíumtilraunin, the bench of the class lab Tilraun 1. */
+  onMagnesiumbekkur: () => void;
   /** Opens Blöðrutilraunin, the bench of the class lab Tilraun 3. */
   onBlodrubekkur: () => void;
   /** The screen's root, for App's screen-swap anchoring. */
@@ -29,9 +32,10 @@ function roundLabel(progress: GasLawProgress, level: Level): string | null {
 
 /**
  * Gaslögmál's menu, in pH Títrun's order (2026-11-17): the teaching box, Nærmynd, the
- * three levels as cards that start a practice round, Gasblöndur, the bench of the class
- * lab (Blöðrutilraunin, 2026-12-24), then Keppnishamur and the progress line. A level used to be chosen first and started from a mode button
- * further down.
+ * three levels as cards that start a practice round, Gasblöndur, the two class labs in the
+ * order the class does them (Magnesíumtilraunin, Tilraun 1, and Blöðrutilraunin, Tilraun 3;
+ * 2026-12-24), then Keppnishamur and the progress line. A level used to be chosen first and
+ * started from a mode button further down.
  */
 export function MenuScreen({
   progress,
@@ -39,6 +43,7 @@ export function MenuScreen({
   onStart,
   onNaermynd,
   onBlondur,
+  onMagnesiumbekkur,
   onBlodrubekkur,
   rootRef,
 }: MenuScreenProps) {
@@ -46,6 +51,7 @@ export function MenuScreen({
   const hasProgress =
     levelsDone > 0 ||
     progress.blondur !== undefined ||
+    progress.magnesiumbekkur !== undefined ||
     progress.blodrubekkur !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0 ||
     (progress.challengeBestStreak ?? 0) > 0;
@@ -134,6 +140,21 @@ export function MenuScreen({
                 }
                 data-menu-card="blondur"
                 onClick={onBlondur}
+              />
+              <MenuCard
+                tone="tilraun"
+                eyebrow="Tilraun"
+                icon="🔥"
+                title={MAGNESIUMBEKKUR_TITLE}
+                subtitle="Verkleg æfing: Upprifjun með athugunum"
+                description="Æfðu þig fyrir tilraunina: magnesíum brennt í gasloga og leyst í saltsýru. Efnajöfnur, oxun og afoxun, mólstyrkur og þynning."
+                result={
+                  progress.magnesiumbekkur
+                    ? `${progress.magnesiumbekkur.correct} af ${progress.magnesiumbekkur.total} rétt`
+                    : null
+                }
+                data-menu-card="magnesiumbekkur"
+                onClick={onMagnesiumbekkur}
               />
               <MenuCard
                 tone="tilraun"

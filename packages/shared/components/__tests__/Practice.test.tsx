@@ -273,6 +273,22 @@ describe('SectionBar', () => {
     render(<SectionBar title="Kanna" onBack={() => {}} />);
     expect(screen.queryByText(/\d\/\d/)).toBeNull();
   });
+
+  it('gives a name with a very long word a line of its own on a narrow screen', () => {
+    // At 360 px such a word does not fit between the way back and the position, and broke
+    // in the middle. The classes are narrow-only, so a laptop keeps one line.
+    const stackedOf = (title: string) => {
+      const { container, unmount } = render(<SectionBar title={title} onBack={() => {}} />);
+      const classes = container.querySelector('h1')!.className;
+      unmount();
+      return /max-sm:basis-full/.test(classes) && /max-sm:order-last/.test(classes);
+    };
+    expect(stackedOf('Samþynningareiginleikar')).toBe(true);
+    expect(stackedOf('Magnesíumtilraunin')).toBe(true);
+    expect(stackedOf('Blöðrutilraunin')).toBe(false);
+    expect(stackedOf('Stig 2: Teikna Lewis-formúlur')).toBe(false);
+    expect(stackedOf('Hvar verkar vetnistengið?')).toBe(false);
+  });
 });
 
 describe('ResultScreen', () => {

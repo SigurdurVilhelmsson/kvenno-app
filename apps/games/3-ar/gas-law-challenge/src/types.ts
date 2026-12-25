@@ -163,6 +163,8 @@ export interface GasLawProgress {
   practice?: Partial<Record<1 | 2 | 3, RoundResult>>;
   /** The best finished round of Gasblöndur og efnahvörf. */
   blondur?: RoundResult;
+  /** Magnesíumtilraunin, the bench of Tilraun 1: the best run. */
+  magnesiumbekkur?: RoundResult;
   /** Blöðrutilraunin, the bench of Tilraun 3: the best run. */
   blodrubekkur?: RoundResult;
   /** The best Keppnishamur run on each level, in points. */
