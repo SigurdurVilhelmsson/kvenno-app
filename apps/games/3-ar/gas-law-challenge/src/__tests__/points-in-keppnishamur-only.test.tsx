@@ -97,7 +97,7 @@ describe('Æfingahamur', () => {
 
     // 2: right, but typed after opening the worked solution. Does not count.
     skipLaw();
-    fireEvent.click(screen.getByRole('button', { name: 'Sýna lausn' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sýna lausn/ }));
     answer(answerText(level3[1]));
     expect(screen.getByText(/svarið telst ekki með/)).toBeTruthy();
     expect(container.textContent).not.toMatch(SCORE_TEXT);

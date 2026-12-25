@@ -69,7 +69,7 @@ const tugOfWar = (container: HTMLElement) => within(container).queryByText(/^Rei
 function expectHidden(container: HTMLElement) {
   const text = container.textContent ?? '';
   expect(text).not.toContain(HABER_DELTA_G);
-  expect(text).not.toContain('Núverandi hitastig');
+  expect(text).not.toContain('📍');
   expect(text).not.toContain('Lausn:');
   expect(tugOfWar(container)).toBeNull();
   expect(temperaturePoint()).toBeUndefined();
@@ -83,7 +83,7 @@ function expectHidden(container: HTMLElement) {
 function expectShown(container: HTMLElement) {
   const text = container.textContent ?? '';
   expect(text).toContain(HABER_DELTA_G);
-  expect(text).toContain('Núverandi hitastig');
+  expect(text).toContain('📍 500 K er yfir umbreytingarhitastiginu');
   expect(text).toContain('Lausn:');
   expect(tugOfWar(container)).not.toBeNull();
   expect(temperaturePoint()?.label).toBe('8 kJ/mól');

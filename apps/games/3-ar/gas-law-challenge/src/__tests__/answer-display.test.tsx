@@ -86,7 +86,7 @@ describe('the answer the game shows is an answer it accepts', () => {
     'question %i: the solution panel',
     (_id, question) => {
       renderQuestion(question);
-      fireEvent.click(screen.getByRole('button', { name: 'Sýna lausn' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Sýna lausn/ }));
       const shown = numberIn(screen.getByText(/^Svar:/).textContent ?? '');
       expect(checkAnswer(shown, question.answer, question.tolerance)).toBe(true);
     }

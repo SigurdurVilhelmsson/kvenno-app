@@ -10,8 +10,6 @@ import type {
 } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
-import { EntropyVisualization } from './EntropyVisualization';
-import { FAVOUR, OPPOSE } from './TugOfWar';
 import type { Problem, Spontaneity } from '../types';
 import { formatRounded } from '../utils/format';
 import {
@@ -20,6 +18,8 @@ import {
   deltaGAxisHalfRange,
   getSpontaneity,
 } from '../utils/thermo-calculations';
+import { EntropyVisualization } from './EntropyVisualization';
+import { FAVOUR, OPPOSE } from './TugOfWar';
 
 /**
  * What a problem's screen is built from, for a level and for Keppnishamur alike.
@@ -215,9 +215,7 @@ export function CrossoverNote({
         turns ? 'border-violet-500 bg-violet-50' : 'border-warm-300 bg-warm-50'
       } ${className}`}
     >
-      <strong className="text-violet-800">
-        🎯 Umbreytingarhitastig (T<sub>cross</sub>):
-      </strong>{' '}
+      <strong className="text-violet-800">🎯 Umbreytingarhitastig:</strong>{' '}
       <span className="whitespace-nowrap font-mono font-bold">{formatRounded(cross, 0)} K</span>{' '}
       <span className="whitespace-nowrap text-warm-600">({formatRounded(cross - 273, 0)}°C)</span>
       {turns && (
@@ -230,7 +228,7 @@ export function CrossoverNote({
   );
 }
 
-/** Where the temperature sits against T_cross, once the answer is out. */
+/** Where the temperature sits against the umbreytingarhitastig, once the answer is out. */
 export function CrossoverPlace({
   problem,
   temperature,
@@ -243,8 +241,8 @@ export function CrossoverPlace({
   const side = temperature < cross ? 'undir' : temperature > cross ? 'yfir' : 'við';
   return (
     <p className="text-sm text-warm-800">
-      📍 Núverandi hitastig ({temperature} K) er <strong>{side}</strong> T<sub>cross</sub>
-      {side === 'við' ? ' (jafnvægi)' : ''}
+      📍 {temperature} K er <strong>{side}</strong>{' '}
+      {side === 'við' ? 'umbreytingarhitastigið (jafnvægi)' : 'umbreytingarhitastiginu'}
     </p>
   );
 }
@@ -276,7 +274,8 @@ export function GraphCard({
   showPoint: boolean;
   /**
    * Beside the answer on a laptop: a lower graph, its heading left to its label and the key
-   * three across, so graph, answer and button share a 1366 by 768 screen.
+   * in two rows, each entry as wide as its words, so graph, answer and button share a 1366 by
+   * 768 screen.
    */
   compact: boolean;
   children?: ReactNode;
@@ -329,7 +328,7 @@ export function GraphCard({
         x: cross,
         color: CROSS,
         lineDash: [5, 5],
-        label: `T_cross = ${formatRounded(cross, 0)} K`,
+        label: `T = ${formatRounded(cross, 0)} K`,
         labelPosition: 'bottom',
       });
       markers.push({ x: cross, y: 0, color: CROSS, radius: 8, label: 'ΔG = 0' });
@@ -360,7 +359,7 @@ export function GraphCard({
         ariaLabel="ΔG vs Hitastig graf"
       />
       <div
-        className={`mt-2 grid gap-x-2 gap-y-1 text-xs text-warm-700 ${compact ? 'grid-cols-3' : 'grid-cols-2'}`}
+        className={`mt-2 gap-y-1 text-xs text-warm-700 ${compact ? 'flex flex-wrap gap-x-4' : 'grid grid-cols-2 gap-x-2'}`}
       >
         <div>
           <Swatch color="#f36b22" />
@@ -372,14 +371,15 @@ export function GraphCard({
         </div>
         <div>
           <Swatch color="#374151" />
-          Y-skurður: ΔH°
+          Skurðpunktur við <span className="whitespace-nowrap">y-ás: ΔH°</span>
         </div>
         <div>
           <Swatch color={OPPOSE} />
           Ekki sjálfgengt: ΔG° &gt; 0
         </div>
         <div className="col-span-2">
-          <Swatch color={CROSS} round />T<sub>cross</sub>: Umbreytingarhitastig (ΔG° = 0)
+          <Swatch color={CROSS} round />
+          Umbreytingarhitastig (ΔG° = 0)
         </div>
       </div>
       {children}
@@ -429,16 +429,16 @@ export function Solution({ problem, temperature }: { problem: Problem; temperatu
         </div>
         {(problem.scenario === 3 || problem.scenario === 4) && cross && (
           <div className="rounded border-l-4 border-violet-500 bg-violet-50 p-3">
-            <strong>Skref 4:</strong> Reikna umbreytingarhitastig (T<sub>cross</sub>)
+            <strong>Skref 4:</strong> Reikna umbreytingarhitastig
             <br />
             <div className="mt-1 font-mono">
               Þegar ΔG° = 0: ΔH° = TΔS°
-              <br />T<sub>cross</sub> = ΔH° / ΔS°
-              <br />T<sub>cross</sub> = {formatDecimal(problem.deltaH)} / {sKJ}
+              <br />
+              T = ΔH° / ΔS°
+              <br />T = {formatDecimal(problem.deltaH)} / {sKJ}
               <br />
               <strong>
-                T<sub>cross</sub> = {formatRounded(cross, 0)} K ({formatRounded(cross - 273, 0)}
-                °C)
+                T = {formatRounded(cross, 0)} K ({formatRounded(cross - 273, 0)}°C)
               </strong>
             </div>
             <div className="mt-2 text-sm">
@@ -514,7 +514,8 @@ export function Reference({ problem }: { problem: Problem }) {
         <div className="space-y-2 font-mono text-sm">
           <div className="rounded bg-white p-2">ΔG° = ΔH° − TΔS°</div>
           <div className="rounded bg-white p-2">
-            T<sub>cross</sub> = ΔH° / ΔS°
+            <span className="font-sans">Umbreytingarhitastig:</span>{' '}
+            <span className="whitespace-nowrap">T = ΔH° / ΔS°</span>
           </div>
         </div>
         <div className="mt-3 text-xs text-warm-600">

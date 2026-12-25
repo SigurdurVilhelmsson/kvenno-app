@@ -1,10 +1,11 @@
-import { cleanup, within } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { InteractiveGraphProps } from '@shared/components';
 
-import { ALL_PROBLEMS, answerRight, clockPastGuards, openProblem, stubBrowser } from './play';
+import { CrossoverPlace } from '../components/ProblemParts';
 import { calculateDeltaG, crossoverTemperature } from '../utils/thermo-calculations';
+import { ALL_PROBLEMS, answerRight, clockPastGuards, openProblem, stubBrowser } from './play';
 
 /**
  * A crossover temperature is shown only where there is one.
@@ -57,7 +58,7 @@ describe('crossoverTemperature', () => {
 });
 
 /** The note that names the umbreytingarhitastig, under the problem or the graph. */
-const NOTE = /^🎯 Umbreytingarhitastig \(/;
+const NOTE = /^🎯 Umbreytingarhitastig:/;
 
 describe('the crossover on screen', () => {
   it('every "ΔG = 0" point on the graph lies on the problem’s own line', () => {
@@ -89,7 +90,7 @@ describe('the crossover on screen', () => {
       expect(within(container).queryByText(NOTE), `id ${problem.id}`).toBeNull();
       answerRight(container);
       expect(within(container).queryByText(NOTE), `id ${problem.id}`).toBeNull();
-      expect(within(container).queryByText(/Núverandi hitastig/), `id ${problem.id}`).toBeNull();
+      expect(within(container).queryByText(/^📍/), `id ${problem.id}`).toBeNull();
       cleanup();
     }
   });
@@ -100,8 +101,31 @@ describe('the crossover on screen', () => {
     expect(within(container).getByText(NOTE)).toBeTruthy();
     expect(container.textContent).toContain('461 K');
     answerRight(container);
-    expect(within(container).getByText(/Núverandi hitastig/).textContent).toBe(
-      '📍 Núverandi hitastig (500 K) er yfir Tcross'
+    expect(within(container).getByText(/^📍/).textContent).toBe(
+      '📍 500 K er yfir umbreytingarhitastiginu'
     );
+  });
+
+  it('says undir, yfir or við with the case each takes', () => {
+    const haber = ALL_PROBLEMS.find(({ problem }) => problem.id === 11)!.problem;
+    const place = (temperature: number) => {
+      const { container } = render(<CrossoverPlace problem={haber} temperature={temperature} />);
+      const text = container.textContent!.replace(/^📍 .* K er /, '');
+      cleanup();
+      return text;
+    };
+    expect(place(298)).toBe('undir umbreytingarhitastiginu');
+    expect(place(700)).toBe('yfir umbreytingarhitastiginu');
+    expect(place(crossoverTemperature(haber.deltaH, haber.deltaS)!)).toBe(
+      'við umbreytingarhitastigið (jafnvægi)'
+    );
+  });
+
+  it('marks it on the graph as a T, with no English word under the letter', () => {
+    // The key under the graph names the dashed line: `Umbreytingarhitastig (ΔG° = 0)`.
+    const { container } = openProblem(11);
+    expect(drawn.at(-1)!.verticalLines?.map((line) => line.label)).toEqual(['T = 461 K']);
+    expect(container.textContent).toContain('Umbreytingarhitastig (ΔG° = 0)');
+    expect(container.querySelector('sub')).toBeNull();
   });
 });

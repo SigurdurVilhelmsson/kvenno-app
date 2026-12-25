@@ -215,9 +215,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             </p>
             <p>
               <strong>Umbreytingarhitastig:</strong>{' '}
-              <span className="whitespace-nowrap">
-                T<sub>cross</sub> = ΔH° / ΔS°
-              </span>
+              <span className="whitespace-nowrap">T = ΔH° / ΔS°</span>
             </p>
             <p>
               <strong>ΔG° og K:</strong> <span className="whitespace-nowrap">ΔG° = −RT ln K</span>,{' '}

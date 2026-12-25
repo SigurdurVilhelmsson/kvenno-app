@@ -134,8 +134,8 @@ are above the screen.
 
 On touch screens the temperature sliders are 44 px tall, all of it draggable (the 8 px track is the
 track pseudo-element, drawn in the middle; padding would not do, since a drag that starts in an
-input's padding does not move the thumb), with a 28 px thumb, and `<sub>` has a 12 px floor, both in
-`src/styles.css` under `(pointer: coarse)`. The rest is
+input's padding does not move the thumb), with a 28 px thumb, in `src/styles.css` under
+`(pointer: coarse)`. The rest is
 layout, each piece restoring the desktop look at `sm`: cards lose padding; the ΔH and ΔS cards stack
 in Könnun and in the problem card; the progress stats become rows; the graph legend is one column;
 the entropy before/after panels stack at full size instead of shrinking side by side; and
@@ -191,6 +191,20 @@ vera sjálfgengt.`) until the slider has been past 500 K, and then shows `Byrja`
   violet, and the three radios carry no tick or cross: a picked one is ringed orange. The four
   scenario chips are teal (always spontaneous), amber (never), and indigo and violet for the two
   that depend on temperature (`src/styles.css`); they were green, red, amber and blue.
+
+- **The crossover temperature has no symbol of its own (Siggi, 2026-12-25).** It was a `T` with the
+  English subscript _cross_; the word `umbreytingarhitastig` stands beside every formula now, so the
+  formula is plain `T = ΔH° / ΔS°`, on the menu, in the formula card and in Skref 4, and the graph's
+  dashed line says `T = 461 K`. With the answer the last line of the card reads
+  `📍 500 K er yfir umbreytingarhitastiginu` (`undir`, or `við umbreytingarhitastigið (jafnvægi)`),
+  short enough to stay one line at 360 px. The graph's legend says `Skurðpunktur við y-ás: ΔH°` for
+  what it called `Y-skurður`, and wraps in rows on a laptop, so the longer name costs the answer
+  card no height. `crossover.test.tsx` and `icelandic-text.test.tsx` hold the words.
+- **The three verdicts fit beside the ΔG° field on a laptop.** They did not until 2026-12-25:
+  `Ekki sjálfgengt` stood 22 px outside its card at 1366 px (57 in CI's wider font), and in a window
+  of 1024 to 1180 px the page scrolled sideways. In the row each verdict takes the width of its
+  longest word (`RADIO_OPTIONS_BESIDE` in `GameScreen.tsx`), and where the card is too narrow for
+  the row they stand under the field. `e2e/game-interactions.spec.ts` holds it at both widths.
 
 **Where the guards live now.** `second-try.test.tsx` holds what each first verdict says, that no
 first verdict on any of the 30 problems contains the answer, what is locked on the second try, the

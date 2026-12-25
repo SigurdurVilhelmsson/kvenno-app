@@ -61,6 +61,10 @@ const REPLACED: [string, string][] = [
   // One name for the crossover temperature on both screens (mobile-pass decision 110):
   // Könnun said `þveragahitastig`, the game `Umbreytingarhitastig`.
   ['þveragahitastig', 'umbreytingarhitastig'],
+  // The graph's key and the English subscript (Siggi, 2026-12-25). `Tcross` is how a page's
+  // text reads `T<sub>cross</sub>`.
+  ['Y-skurður', 'Skurðpunktur við y-ás'],
+  ['Tcross', 'Reikna umbreytingarhitastig'],
 ];
 
 /**
