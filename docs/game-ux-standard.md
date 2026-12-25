@@ -163,6 +163,11 @@ set-up stays above the outcome. A prediction with no set-up says `Hér sést hva
 hefur spáð.` on the left until then. `PredictionStep` sets its own width, so the screen around it
 is a `max-w-4xl` frame.
 
+A phone held sideways has two columns as well, the other way round: the question with its set-up on
+the left, the options and the button on the right, so `Sjá hvað gerist` is on screen when the
+question is. What happened comes under the question, and `Áfram` stands level with its end. An
+outcome taller than the screen is shown from its top, on any phone.
+
 **A sketch as a prediction** (Teiknaðu ferilinn in `3-ar/ph-titration`). Where the outcome is a
 curve, the student draws it first: a point on each of a few marked lines, set by a tap, a drag or
 the arrow keys. It keeps the rest of a prediction: the eyebrow `Spá`, `Sjá hvað gerist` once every
@@ -207,7 +212,7 @@ and spend the second try. A row built from `ActionButton` does the same with `us
 does Enter in a field that keeps its answer and gets focus back: `mark()` in `onRetry`, and
 `guard(check)` on the key. A key held down repeats, and the repeats would check an item, go on and
 check the next: `LabField` and `ScientificInput` take the first press only, and a handler a game
-writes for Enter that leaves focus in the field returns on `event.repeat`.
+writes for Enter asks `isEnterPress(event)` from `@shared/utils`, which is false for a repeat.
 
 Where the control is a choice it is an `OptionList`: the option picked is marked in orange and can
 be changed until `Athuga`, `Reyna aftur` clears it, and no option is ever coloured right or wrong,

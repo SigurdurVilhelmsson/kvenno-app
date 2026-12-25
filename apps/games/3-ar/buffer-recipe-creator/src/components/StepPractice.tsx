@@ -46,6 +46,7 @@ import {
   useItemTop,
   useScreenTop,
   type InvalidReason,
+  isEnterPress,
 } from '@shared/utils';
 
 /** One number the student types: its name, the field, its unit. */
@@ -481,7 +482,7 @@ function StepRun({
               value={entries[field.id] ?? ''}
               onChange={(e) => setEntries({ ...entries, [field.id]: e.target.value })}
               onKeyDown={(e) => {
-                if (e.key !== 'Enter' || closed) return;
+                if (!isEnterPress(e) || closed) return;
                 e.preventDefault();
                 // In one of two fields Enter moves to the other while that one is empty.
                 const other = step.fields.find(

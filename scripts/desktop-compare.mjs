@@ -23,7 +23,8 @@
  *    <body> where the base had it somewhere does fail.
  *  - **Loops**: for every recorded screen with a `loop`, the loop is played at
  *    1280×800 (answer, click the action) and scrollY after the commit must match
- *    the base; the head's focus must be inside the feedback region (P3).
+ *    the base; the head's focus must be inside the feedback region (P3), or, on
+ *    a page to try things on (`focusStays`), still on a control.
  *
  * Both builds are compared live in one run, on one machine, rather than
  * against a committed baseline: a committed PNG or geometry file breaks across
@@ -389,7 +390,10 @@ async function compare(state, base, head, diffPage) {
         `loop scrollY after commit: base ${base.loop.scrollY}, head ${head.loop.scrollY}`
       );
     }
-    if (!head.loop.inFeedback) {
+    // A page to try things on leaves the focus on the control the student pressed.
+    if (state.loop.focusStays) {
+      if (head.loop.onBody) problems.push('loop focus after commit fell to <body>');
+    } else if (!head.loop.inFeedback) {
       problems.push(
         `loop focus after commit is ${head.loop.focus}, not in the feedback region (P3)`
       );

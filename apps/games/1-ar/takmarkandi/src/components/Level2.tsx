@@ -8,13 +8,13 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
-import { shuffleArray, useArmedSince, useIsWide, useScreenTop } from '@shared/utils';
+import { shuffleArray, useArmedSince, useIsWide, useScreenTop, isEnterPress } from '@shared/utils';
 
-import { Molecule } from './Molecule';
 import { REACTIONS } from '../data/reactions';
 import type { Reaction } from '../types';
 import { calculateCorrectAnswer, generateReactantCounts } from '../utils/calculations';
 import { countAnswer, countSlip, type CountQuestion } from '../utils/slips';
+import { Molecule } from './Molecule';
 
 interface Level2Props {
   /** The section's name, as its menu card has it. */
@@ -277,7 +277,7 @@ export function Level2({ title, onBack, onComplete }: Level2Props) {
                     }}
                     // Not while an input method is still composing, and not once a verdict shows.
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.nativeEvent.isComposing && !answered) {
+                      if (isEnterPress(e) && !answered) {
                         afterRetry.guard(check)();
                       }
                     }}

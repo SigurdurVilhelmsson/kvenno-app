@@ -169,6 +169,14 @@ describe('an aligned game is built from the shared parts', () => {
     expect(found, 'use PracticeActions or ActionButton from @shared/components').toEqual([]);
   });
 
+  it('answers one press of Enter, never the repeats of a key held down', () => {
+    // A block that acts as a button takes Enter and Space alike, and says `if (!e.repeat)`.
+    const found = alignedFiles
+      .flatMap((file) => hits(file, /\.key [!=]== 'Enter'/))
+      .filter((hit) => !hit.includes("' '"));
+    expect(found, 'use isEnterPress from @shared/utils').toEqual([]);
+  });
+
   it.each(ALIGNED)('%s: the menu is MenuCard, with no card written as a button', (game) => {
     // The menu is in `App.tsx`, or in `components/MenuScreen.tsx` where a game keeps it there.
     const own = join(gamesRoot, game, 'src', 'components', 'MenuScreen.tsx');

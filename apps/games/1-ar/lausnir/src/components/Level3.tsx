@@ -20,11 +20,10 @@ import {
   useArmedSince,
   useIsWide,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { Problem, ProblemType } from '../types';
-import { FormulaCard } from './FormulaCard';
-import { StepBySolution } from './StepBySolution';
 import { generateUnitProblem, type UnitProblemType } from '../utils/concentration-units';
 import { generateProblem } from '../utils/problem-generator';
 import {
@@ -34,6 +33,8 @@ import {
   diagnoseAnswer,
   statesMl,
 } from '../utils/validation';
+import { FormulaCard } from './FormulaCard';
+import { StepBySolution } from './StepBySolution';
 
 const TITLE = 'Stig 3: Útreikningar';
 
@@ -312,7 +313,7 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
                     setInputError(null);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') afterRetry.guard(check)();
+                    if (isEnterPress(e)) afterRetry.guard(check)();
                   }}
                   enterKeyHint="done"
                   placeholder="0,000"

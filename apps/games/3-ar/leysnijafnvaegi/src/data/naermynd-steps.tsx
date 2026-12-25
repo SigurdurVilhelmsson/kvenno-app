@@ -99,8 +99,8 @@ export const STEPS: Step[] = [
           mettuð er styrkur hvorrar jónar {sci(S_WATER)} M, kvaðratrótin af Ksp.
         </p>
         <p>
-          Upplausnin hættir ekki: jónir losna úr kristallinum og aðrar setjast á hann, jafnhratt,
-          svo styrkurinn helst sá sami. Það er jafnvægið sem Ksp lýsir.
+          Upplausnin hættir ekki: jónir losna úr kristalnum og aðrar setjast á hann, jafnhratt, svo
+          styrkurinn helst sá sami. Það er jafnvægið sem Ksp lýsir.
         </p>
         <p>
           Myndin ýkir jónirnar mikið. Í raun er ein Ag⁺ á hverjar {millions} milljónir

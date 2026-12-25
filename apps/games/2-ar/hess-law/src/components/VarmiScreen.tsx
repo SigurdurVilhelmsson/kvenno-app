@@ -25,6 +25,7 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { KANNA_METALS, VARMI_PROBLEMS, type VarmiSlip } from '../data/varmi';
@@ -372,7 +373,7 @@ export function VarmiScreen({ onComplete, onBack }: Props) {
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
+                if (!isEnterPress(e)) return;
                 e.preventDefault();
                 handleCheck();
               }}

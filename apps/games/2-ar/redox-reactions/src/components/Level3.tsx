@@ -9,7 +9,13 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
-import { useArmedSince, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
+import {
+  useArmedSince,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+  isEnterPress,
+} from '@shared/utils';
 
 import { problems, type HalfReaction } from '../data/half-reactions';
 import { HINT_GAVE_ANSWER, matchesSpecies, parseWholeNumber } from '../utils/answers';
@@ -215,7 +221,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     run.restart();
   };
   const onEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter') return;
+    if (!isEnterPress(e)) return;
     e.preventDefault();
     handleCheck();
   };

@@ -16,8 +16,11 @@ import {
   useArmedSince,
   useIsWide,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
+import { solveCombustion } from '../data/combustion';
+import { formatFormula } from '../engine/empirical';
 import {
   BEITA_ITEMS,
   COMBUSTION_MESSAGES,
@@ -29,8 +32,6 @@ import {
   molecularWorking,
 } from './beitaItems';
 import { FormulaFields } from './FormulaFields';
-import { solveCombustion } from '../data/combustion';
-import { formatFormula } from '../engine/empirical';
 
 /**
  * Beita — seven problems in one practice run (`docs/game-ux-standard.md`),
@@ -219,7 +220,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           value={n}
           onChange={(e) => setN(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') afterRetry.guard(check)();
+            if (isEnterPress(e)) afterRetry.guard(check)();
           }}
           enterKeyHint="done"
           disabled={run.answered}

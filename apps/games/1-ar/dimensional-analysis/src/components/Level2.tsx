@@ -17,11 +17,11 @@ import {
   shuffleArray,
   useArmedSince,
   useIsWide,
+  useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
-import { UnitBlock, ConversionFactorBlock } from './UnitBlock';
-import { UnitCancellationVisualizer, chainUnits } from './UnitCancellationVisualizer';
 import { level2Problems, type Level2Problem } from '../data/problems';
 import {
   applyFactorPath,
@@ -30,6 +30,8 @@ import {
   isAnswerCorrect,
   parseStudentNumber,
 } from '../utils/grading';
+import { UnitBlock, ConversionFactorBlock } from './UnitBlock';
+import { UnitCancellationVisualizer, chainUnits } from './UnitCancellationVisualizer';
 
 const TITLE = 'Stig 2: Beiting';
 
@@ -191,6 +193,16 @@ export function Level2({
   /** Runs started: a new run mounts a new builder, even on the same problem. */
   const [round, setRound] = useState(0);
   const answerRef = useRef<HTMLInputElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
+  const checkRef = useRef<HTMLButtonElement>(null);
+
+  // The hint button goes when it is pressed: focus moves to the hint, and a phone keeps the
+  // hint and `Athuga` on screen. Keyed on the hint alone, so a new try does not run it again.
+  useRevealAfterCommit(hintOpen, () => ({
+    bottom: checkRef.current,
+    tops: [hintRef.current],
+    focus: hintRef.current,
+  }));
 
   // The intro, the practice and the result each replace the screen: it opens
   // at its heading. A new problem is brought up by the frame below.
@@ -587,7 +599,10 @@ export function Level2({
 
               {hintOpen && (
                 <div
-                  role="status"
+                  ref={hintRef}
+                  role="group"
+                  aria-label="Vísbending"
+                  tabIndex={-1}
                   className="rounded-xl border-2 border-yellow-300 bg-yellow-50 p-4 text-yellow-900 phone:p-3"
                 >
                   <span className="font-semibold">Vísbending:</span> {problem.hint}
@@ -696,7 +711,7 @@ export function Level2({
                     readOnly={answered}
                     onChange={(e) => setUserAnswer(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key !== 'Enter') return;
+                      if (!isEnterPress(e)) return;
                       e.preventDefault();
                       afterRetry.guard(handleCheck)();
                     }}
@@ -734,6 +749,7 @@ export function Level2({
                 run.next();
               }}
               canCheck={canCheck}
+              checkRef={checkRef}
               secondary={hintOpen ? null : <HintButton onClick={() => setHintOpen(true)} />}
             />
           }

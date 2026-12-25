@@ -20,6 +20,7 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { challenges, HINT_GAVE_ANSWER } from '../data/level1';
@@ -367,7 +368,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                       value={userAnswer}
                       onChange={(e) => setUserAnswer(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return;
+                        if (!isEnterPress(e)) return;
                         e.preventDefault();
                         handleCheck();
                       }}

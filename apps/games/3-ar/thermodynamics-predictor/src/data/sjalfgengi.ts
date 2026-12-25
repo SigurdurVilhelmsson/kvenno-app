@@ -186,7 +186,7 @@ export const PACK_WORDS = {
   outcome: 'more',
   rows: { system: 'Saltið og vatnið', surroundings: 'Umhverfið', total: 'Samtals' },
   explanation: [
-    'Jónirnar sátu fastar í kristallinum og dreifast nú um allt vatnið. Óreiða kerfisins vex meira en óreiða umhverfisins minnkar.',
+    'Jónirnar sátu fastar í kristalnum og dreifast nú um allt vatnið. Óreiða kerfisins vex meira en óreiða umhverfisins minnkar.',
   ],
 };
 

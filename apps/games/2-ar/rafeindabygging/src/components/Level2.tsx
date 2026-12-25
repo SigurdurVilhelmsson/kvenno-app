@@ -8,7 +8,13 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
-import { useArmedSince, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
+import {
+  useArmedSince,
+  useItemTop,
+  useRevealAfterCommit,
+  useScreenTop,
+  isEnterPress,
+} from '@shared/utils';
 
 import { configPuzzles, normalizeConfig } from '../data/electron-configs';
 import { hundFilling, rafeindir, readSubshells } from '../utils/electrons';
@@ -328,7 +334,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               className="config-input"
               disabled={answered}
               onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
+                if (!isEnterPress(e)) return;
                 e.preventDefault();
                 handleCheck();
               }}

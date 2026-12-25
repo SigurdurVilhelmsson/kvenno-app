@@ -307,9 +307,9 @@ export const challenges: Challenge[] = [
         explanation: 'Það sem skiptir máli er munurinn á eðlismassa vökva og fasts efnis.',
       },
     ],
-    hint: 'Hugsaðu um hvernig H-tengi raðast í kristallinum og hvernig í vökvanum.',
+    hint: 'Hugsaðu um hvernig H-tengi raðast í kristalnum og hvernig í vökvanum.',
     conceptNote:
-      'Í ískristallnum er hver vatnssameind í föstu mynstri með 4 H-tengi, sem skapar opna formgerð. Í vökva er formgerðin breytilegri og þéttari.',
+      'Í ískristalnum er hver vatnssameind í föstu mynstri með 4 H-tengi, sem skapar opna formgerð. Í vökva er formgerðin breytilegri og þéttari.',
   },
   {
     id: 8,

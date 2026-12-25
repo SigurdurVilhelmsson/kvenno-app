@@ -15,7 +15,7 @@
  * `retry: 2`).
  */
 
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
@@ -298,6 +298,14 @@ describe('what Athuga waits for', () => {
     answer('4');
     press('Sjá niðurstöður');
     expect(onComplete).toHaveBeenCalledWith(1, 1);
+  });
+
+  it('the hint takes the focus when its button goes', async () => {
+    const { container, press } = renderRun([realWorld(1)]);
+    press('Vísbending');
+    const hint = container.querySelector('[role="group"][aria-label="Vísbending"]');
+    expect(hint).not.toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(hint));
   });
 });
 

@@ -19,6 +19,7 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { toSubscripts } from '../utils/formula-display';
@@ -572,7 +573,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   value={userAnswer}
                   onChange={(e) => setUserAnswer(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key !== 'Enter') return;
+                    if (!isEnterPress(e)) return;
                     e.preventDefault();
                     handleCheck();
                   }}

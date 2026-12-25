@@ -15,6 +15,7 @@ import {
   useIsWide,
   useScreenTop,
   type ScientificEntry,
+  isEnterPress,
 } from '@shared/utils';
 
 import {
@@ -163,7 +164,7 @@ export function WrittenNumberRow({
 }) {
   const onKeyDown = onEnter
     ? (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key !== 'Enter') return;
+        if (!isEnterPress(e)) return;
         e.preventDefault();
         onEnter();
       }

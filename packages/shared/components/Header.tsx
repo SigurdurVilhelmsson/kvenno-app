@@ -75,29 +75,33 @@ export const Header: React.FC<HeaderProps> = ({
     // already spaces the title from the arrow, so the title's own is 4 px.
     // The title drops to 16 px. Together these keep every title that fitted
     // at 320 px beside the three 44 px flags fitting, e.g. Mólhugtakið.
+    // From `sm` up the two sides take equal room, so the title is centred on
+    // the page whether or not anything stands on the right.
     const backClass =
       'flex items-center justify-center gap-2 text-sm font-medium text-warm-600 hover:text-kvenno-orange transition-colors min-h-[44px] min-w-[44px] -ml-[13px] sm:ml-0';
     return (
       <header className="sticky top-0 z-50 bg-surface-raised shadow-sm [@media(max-height:500px)]:static">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14">
-            {onBack ? (
-              <button type="button" onClick={onBack} className={backClass} aria-label={label}>
-                <ArrowLeft size={18} />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
-            ) : (
-              <a href={backHref ?? '/'} className={backClass} aria-label={label}>
-                <ArrowLeft size={18} />
-                <span className="hidden sm:inline">{label}</span>
-              </a>
-            )}
+            <div className="flex sm:flex-1">
+              {onBack ? (
+                <button type="button" onClick={onBack} className={backClass} aria-label={label}>
+                  <ArrowLeft size={18} />
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              ) : (
+                <a href={backHref ?? '/'} className={backClass} aria-label={label}>
+                  <ArrowLeft size={18} />
+                  <span className="hidden sm:inline">{label}</span>
+                </a>
+              )}
+            </div>
             {gameTitle && (
               <h1 className="font-heading text-base sm:text-lg font-semibold text-warm-800 truncate px-1 sm:px-4">
                 {gameTitle}
               </h1>
             )}
-            <div className="flex items-center gap-2">{authSlot}</div>
+            <div className="flex items-center gap-2 sm:flex-1 sm:justify-end">{authSlot}</div>
           </div>
         </div>
       </header>

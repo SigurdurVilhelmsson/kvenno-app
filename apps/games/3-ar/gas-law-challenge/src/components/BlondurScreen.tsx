@@ -27,6 +27,7 @@ import {
   useIsWide,
   useItemTop,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { BLONDUR_PROBLEMS, KANNA, shownAnswer, type BlondurSlip } from '../data/blondur';
@@ -429,7 +430,7 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
+                if (!isEnterPress(e)) return;
                 e.preventDefault();
                 afterRetry.guard(check)();
               }}

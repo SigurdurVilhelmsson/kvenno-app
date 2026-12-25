@@ -32,6 +32,7 @@ import {
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { KANNA_COUPLES, KER_ITEMS, coupleLabel, type KerItem } from '../data/kerspenna';
@@ -481,7 +482,7 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return;
+                  if (!isEnterPress(e)) return;
                   e.preventDefault();
                   handleCheck();
                 }}

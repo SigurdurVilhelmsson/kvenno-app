@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 
+import { isEnterPress } from '@shared/utils';
+
 interface AnswerFieldProps {
   /** Unique on the screen: the label and the messages under the field hang on it. */
   id: string;
@@ -65,7 +67,7 @@ export function AnswerField({
         onChange={(e) => onChange(e.target.value)}
         // Not while an input method is still composing, and not once a verdict shows.
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing && !readOnly) onEnter();
+          if (isEnterPress(e) && !readOnly) onEnter();
         }}
         placeholder={placeholder}
         autoComplete="off"

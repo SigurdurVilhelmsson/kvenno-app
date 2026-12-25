@@ -7960,7 +7960,7 @@ the levels begin. It was the review's advice for this game. Claude drafted every
       and `Þess vegna vegur sami varmi þyngra í köldu herbergi.`
 - [ ] **The cold pack:**
       `Saltið leysist samt upp af sjálfu sér. Hvað gildir þá um óreiðu kerfisins?` and
-      `Jónirnar sátu fastar í kristallinum og dreifast nú um allt vatnið.`
+      `Jónirnar sátu fastar í kristalnum og dreifast nú um allt vatnið.`
 - [ ] **The last page:** `Ein tala um kerfið`,
       `Ef reikningurinn er margfaldaður með {−T} verður hann allur um kerfið.`,
       `Hvaða formerki hefur ΔG þegar ferlið er sjálfgengt?` and
@@ -8398,6 +8398,41 @@ Claude drafted every word.
       a short scroll to its button (24 and 76 px). On every other size measured it is on screen.
 - [ ] With a screen reader: each station reads its unit and its substance, and each step reads one
       sentence that says which ratio was used or why none leads there.
+
+### C81. Small repairs in every game: sideways phones, the keyboard and the title (2026-12-25)
+
+One word changed its spelling and no other Icelandic changed. Nothing here needs a ruling.
+
+- **Predictions on a phone held sideways.** `PredictionStep` has two columns there: the question
+  and its picture left, the options and `Sjá hvað gerist` right. Afterwards what happened takes the
+  wide column, and `Áfram` stands beside its end. Of 101 recorded predictions the button is now on
+  screen when the question opens on 89, and was on 6. `Áfram` is on screen with the explanation on
+  75, and was on 60. The rest need a scroll of at most 134 px, Rafeindabygging's súrefni the
+  longest. On 15 the question's last line is 2 to 62 px under the screen when it opens.
+  Lewis-formúlur's three were measured only afterwards: the button is on screen on two and 6 px
+  under it on one, and `Áfram` is on screen on all three. A laptop and an upright phone keep their
+  layout.
+- **An explanation taller than the screen starts at its top,** on any phone. It used to stop where
+  its verdict stood in the lower half.
+- **A held Enter key gives one answer.** In 33 files of the games the key's repeats could check
+  the same answer twice and spend the second try. They ask the shared `isEnterPress` now, and
+  `ux-standard.test.ts` holds every game to it.
+- **A hint that opens keeps the keyboard's place.** In Stig 2 and Stig 3 of Einingagreining the
+  hint's button went when it was pressed and focus fell to the page. It goes to the hint now, as in
+  the other games. One hint was opened on each level of every game, and no other level lost it.
+- **The game's title is centred on a laptop.** It stood 49 px right of the middle, since only the
+  link on its left took room. An upright phone keeps its bar.
+- **`kristalnum` is spelled one way,** as the book does (4 to 0). It stood as `kristallinum` in
+  Varmafræði spámaður, Leysnijafnvægi and Millisameindakraftar, whose Stig 3 also had
+  `ískristallnum`.
+
+**Hand checks**
+
+- [ ] On a phone held sideways, a prediction with a tall picture (Rafeindabygging, Kanna): the
+      question reads before the options, and nothing jumps when `Sjá hvað gerist` is pressed.
+- [ ] On an iPhone held sideways, where the browser's bar takes more of the height than in the
+      measurements.
+- [ ] With a screen reader, Einingagreining Stig 2 and Stig 3: pressing `Vísbending` reads the hint.
 
 ## D. Work that needs no ruling
 

@@ -27,6 +27,7 @@ import {
   useIsPhone,
   useItemTop,
   useScreenTop,
+  isEnterPress,
 } from '@shared/utils';
 
 import { getPracticeDeck, getRandomQuestionForLevel, levelTitle, type Level } from '../data';
@@ -521,7 +522,7 @@ export function GameScreen({
       // A key typed into the answer field belongs to the field: H and S are letters there,
       // and Enter submits through the field's own handler.
       if (target?.closest('input, textarea, select')) return;
-      if (e.key === 'Enter') {
+      if (isEnterPress(e)) {
         // Enter on a focused button or link is that control's own action.
         if (target?.closest('button, a')) return;
         e.preventDefault();
@@ -987,7 +988,7 @@ export function GameScreen({
                       placeholder={lawStep ? 'Veldu lögmál fyrst...' : 'Sláðu inn svar...'}
                       className="flex-1 px-4 py-3 phone:py-2 rounded-lg border-2 border-warm-300 focus:border-orange-500 focus:outline-none text-lg disabled:bg-warm-100 disabled:cursor-not-allowed"
                       onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return;
+                        if (!isEnterPress(e)) return;
                         e.preventDefault();
                         keyCheck();
                       }}

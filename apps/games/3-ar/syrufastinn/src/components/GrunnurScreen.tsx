@@ -46,6 +46,7 @@ import {
   useArmedAfter,
   useScreenTop,
   type InvalidReason,
+  isEnterPress,
 } from '@shared/utils';
 
 import {
@@ -552,7 +553,7 @@ function Item({ item, run, onNext }: ItemProps) {
               onChange={(event) => setEntry(event.target.value)}
               onKeyDown={(event) => {
                 // One press checks once: a key held down repeats, and the repeats are not presses.
-                if (event.key !== 'Enter' || event.repeat) return;
+                if (!isEnterPress(event)) return;
                 event.preventDefault();
                 checkRef.current?.click();
               }}

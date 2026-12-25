@@ -9,11 +9,12 @@ import {
   useArmedAfter,
   useIsWide,
   useRevealAfterCommit,
+  isEnterPress,
 } from '@shared/utils';
 
-import { LewisStructure } from './LewisStructure';
 import type { LewisDrawing } from '../utils/lewisLayout';
 import { pairCount } from '../utils/lonePairs';
+import { LewisStructure } from './LewisStructure';
 
 interface Atom {
   symbol: string;
@@ -219,7 +220,7 @@ export function LewisGuidedMode({
 
   // Enter in a count field checks it, as Athuga under it does.
   const checkOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && userValue !== null && !showFeedback) {
+    if (isEnterPress(e) && userValue !== null && !showFeedback) {
       e.preventDefault();
       handleCheckValue();
     }
