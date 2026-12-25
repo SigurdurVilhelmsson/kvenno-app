@@ -38,6 +38,8 @@ describe('secretsOf', () => {
   it('holds the accepted values, which no criterion a student reads gives away', () => {
     expect(secrets.numbers).toContain('44.27');
     expect(secrets.numbers).toContain('25.69');
+    // Rust's ΔH°f in both of the school's books: a student may use either table.
+    expect(secrets.numbers).toContain('822.16');
     expect(secrets.numbers).toContain('824.2');
   });
 
