@@ -8165,6 +8165,50 @@ drafted every word.
 - [ ] With a screen reader: the picture says which ions lie there and how many charges are left
       over, and a counter at its limit is said to be off while keeping focus.
 
+### C76. Tveir kvarðar and Stærri eða minni tala? in Einingagreining (2026-12-25)
+
+The levels teach what to do with a conversion factor. In Tveir kvarðar the student first finds one
+by measuring, and Stærri eða minni tala? asks for the size of an answer before any sum. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **Tveir kvarðar is the first card on the menu,** before Stig 0. A student who has not started
+      meets it first; one who has done a level does not.
+- [ ] **The factor is found with tommur and cm,** 2,54, and not with a power of ten. Between cm and
+      mm a student knows the answer beforehand; here it has to be found by measuring.
+- [ ] **It closes on °C and K,** where the difference is constant and no factor exists. Hitastig is
+      the practice for that and stands later on the menu.
+- [ ] **Stærri eða minni tala? stands between Stig 1 and Stig 2** and is counted, `N af 8 rétt`. It
+      has no number of its own in the row of levels.
+- [ ] **A first wrong answer is told which half to look at again:** the direction or the size. It
+      is never told whether the number should grow.
+
+**Wording to read**
+
+- [ ] **The names and the menu cards:** `Tveir kvarðar`, `Hvaðan kemur umreikningsstuðull?`,
+      `Stærri eða minni tala?` and `Hvaða svar getur staðist, áður en þú reiknar?`
+- [ ] **The ruler page:** `Hvað er alltaf eins?`, the text that begins
+      `Reglustikan er með tvo kvarða, cm ofan við og tommur neðan við.`, and the lines under the
+      table, such as `Mældu tvo borða í viðbót.` and `Ekki sama talan fyrir alla borðana.`
+- [ ] **What a factor is:** `eru því tvö nöfn á sömu lengd. Hlutfall þeirra heitir umreikningsstuðull`
+- [ ] **The three questions:** `Sama vatn er nú mælt í dL. Hvernig verður talan?`,
+      `Hvað verður um lengd borðans?` and `Hvað stendur á K-kvarðanum við`, each with three answers.
+- [ ] **What is said after each,** from `Stærri eining gefur minni tölu.` to
+      `Æfingin Hitastig er um þennan umreikning.`
+- [ ] **The two rules of the practice:** `Hvor einingin er stærri?` and `Hversu miklu munar?`, with
+      their answers, the reason above them and the example of the table below.
+- [ ] **The verdicts:** `Á talan þá að stækka eða minnka?`,
+      `Áttin er rétt en stærðin passar ekki.` and `svo talan breytist ekki.`
+- [ ] **The eight measurements,** from `Egg er soðið í` to `að rúmmáli.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways: the three predictions need a scroll to their button (up to 211 px),
+      and so does the page of rules. Everything else is on screen on every phone size measured.
+- [ ] With a screen reader: the ruler's picture says each strip's length on both scales, and the
+      table reads out the sum chosen for each strip.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

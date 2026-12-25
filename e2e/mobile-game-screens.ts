@@ -2491,6 +2491,66 @@ const MYNSTUR_PREDICTION: LoopCheck = {
   landscapeScrollsToAction: 2,
 };
 /**
+ * Einingagreining's opening Tveir kvarðar: a prediction, strips measured on a ruler with two
+ * scales, and two predictions. The way on comes with the third strip read and the sum that is the
+ * same for all of them.
+ */
+const KVARD_OPEN: ScreenStep[] = [{ css: '[data-level-card="kvardar"]' }, SETTLE];
+const KVARD_RULER: ScreenStep[] = [...KVARD_OPEN, ...ATOM_PREDICT];
+const kvardStrip = (name: string): ScreenStep => ({ css: `button:text-is("${name}")` });
+/** Three strips read and a sum that is not the same for them. */
+const KVARD_WRONG_SUM: ScreenStep[] = [
+  ...KVARD_RULER,
+  kvardStrip('B'),
+  kvardStrip('C'),
+  { clickRole: ['button', 'cm × tommur'] },
+  SETTLE,
+];
+const KVARD_FACTOR: ScreenStep[] = [
+  ...KVARD_WRONG_SUM,
+  { clickRole: ['button', 'cm / tommur'] },
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const KVARD_WARM: ScreenStep[] = [...KVARD_FACTOR, ...ATOM_PREDICT];
+/**
+ * Stærri eða minni tala? in Einingagreining: the number that can be right, picked before anything
+ * is worked out. The items and their options stand in a fixed order, so a path answers them right
+ * from this list of places.
+ */
+const SIZE_BYRJA: ScreenStep[] = [
+  { css: '[data-level-card="staerd"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  SETTLE,
+];
+const SIZE_RIGHT = [4, 1, 3, 4, 1, 2, 2, 2];
+const sizePick = (place: number): ScreenStep => ({
+  css: `[role="radiogroup"] > [role="radio"]:nth-child(${place})`,
+});
+/** The first `count` items answered right, and on to the next, or to the result. */
+const sizePast = (count: number): ScreenStep[] => [
+  ...SIZE_BYRJA,
+  ...SIZE_RIGHT.slice(0, count).flatMap((place, i): ScreenStep[] => [
+    sizePick(place),
+    // Athuga takes no press within 400 ms of Næsta, and Næsta none within 400 ms of appearing.
+    WAIT_GUARD,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', i === SIZE_RIGHT.length - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
+  ]),
+  SETTLE,
+];
+const sizeLoop = (place: number): LoopCheck => ({
+  prompt: { css: '[data-size-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [sizePick(place)],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+});
+/**
  * Jónapúsl in Nafnakerfið: a prediction, six compounds laid down ion by ion, and three predictions.
  * The page opens on one Na⁺ and one O²⁻, and the last press of all makes NaF. An ion's own button is
  * found by its whole text, since `F⁻` stands in the names of the two buttons that count it too.
@@ -3231,6 +3291,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         together: [[{ css: '[data-balance] svg' }, { css: '[data-lab-controls] input' }]],
       },
     },
+    { name: 'Tveir kvarðar — spá um mL og dL', steps: KVARD_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Tveir kvarðar — fyrsti borðinn mældur', steps: KVARD_RULER },
+    {
+      name: 'Tveir kvarðar — þrír borðar og reikningur sem helst ekki',
+      steps: KVARD_WRONG_SUM,
+      loop: exploreFind({ role: 'button', name: 'cm / tommur' }),
+    },
+    { name: 'Tveir kvarðar — spá um lengdina', steps: KVARD_FACTOR, loop: EXPLORE_PREDICTION },
+    { name: 'Tveir kvarðar — spá um kelvin', steps: KVARD_WARM, loop: EXPLORE_PREDICTION },
+    { name: 'Tveir kvarðar — valmynd, Lokið', steps: [...KVARD_WARM, ...ATOM_PREDICT] },
+    {
+      name: 'Stærri eða minni tala? — reglurnar',
+      steps: [{ css: '[data-level-card="staerd"]' }, SETTLE],
+    },
+    { name: 'Stærri eða minni tala? — rétt svar', steps: SIZE_BYRJA, loop: sizeLoop(4) },
+    { name: 'Stærri eða minni tala? — röng átt', steps: SIZE_BYRJA, loop: sizeLoop(1) },
+    {
+      name: 'Stærri eða minni tala? — vísbending opin',
+      steps: [...SIZE_BYRJA, { clickRole: ['button', 'Vísbending'] }, SETTLE],
+    },
+    {
+      name: 'Stærri eða minni tala? — seinna rangt svar, svarið og útreikningurinn',
+      steps: [
+        ...SIZE_BYRJA,
+        sizePick(3),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    { name: 'Stærri eða minni tala? — stórar tölur', steps: sizePast(1), loop: sizeLoop(1) },
+    { name: 'Stærri eða minni tala? — tommur', steps: sizePast(6), loop: sizeLoop(2) },
+    { name: 'Stærri eða minni tala? — sama talan', steps: sizePast(7) },
+    { name: 'Stærri eða minni tala? — niðurstöður', steps: sizePast(8) },
   ],
   '1-ar/lotukerfid': [
     { name: 'Valmynd', steps: [{ wait: 300 }] },

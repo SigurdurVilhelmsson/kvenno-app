@@ -544,7 +544,7 @@ to the count.
 | `1-ar/takmarkandi`          | Aligned: menu, three levels (Stig 3 as one run of 15 steps), Ál og kopar.  |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
-| `1-ar/dimensional-analysis` | Aligned: menu, Stig 0 to 3, Hitastig, Hittni og nákvæmni, Mælitilraunin.   |
+| `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), Stig 0 to 3, Stærri eða minni tala?, Hitastig, Hittni og nákvæmni, Mælitilraunin. |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, three sets and one opened by its address.    |
 | `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), Stig 1 to 3, Frumefnatilraunin (class lab). |
 | `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), Stig 1 to 3, Frá nafni til formúlu. |

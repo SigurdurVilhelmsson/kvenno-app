@@ -649,9 +649,12 @@ equations whose sign of ΔS is read from the moles of gas and checked against th
 the student sees what changes, the practice Smíðað eftir pöntun, eight atoms and ions built to an
 order, and Mynstrið, where the student lays the elements out by mass until those that behave alike
 share a column; and in `1-ar/nafnakerfid` the opening Jónapúsl, where ions fit together only when
-their charges cancel, and the student works out what a name has to say. The standard's table _Which
-games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the same bar and
-buttons, and the standard says what each keeps.
+their charges cancel, and the student works out what a name has to say; and in
+`1-ar/dimensional-analysis` the opening Tveir kvarðar, where the student measures strips in cm and
+in inches until one sum is the same for all of them, which is the conversion factor, and the
+practice Stærri eða minni tala?, where the size of an answer is judged before it is worked out. The
+standard's table _Which games follow it_ says what each game holds. A timed Keppnishamur and a
+Nærmynd take the same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

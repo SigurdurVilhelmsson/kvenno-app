@@ -494,8 +494,10 @@ describe('on the menu', () => {
     render(<App />);
     const cards = [...document.querySelectorAll('[data-level-card]')];
     expect(cards.map((card) => card.getAttribute('data-level-card'))).toEqual([
+      'kvardar',
       '0',
       '1',
+      'staerd',
       '2',
       '3',
       'temperature',
@@ -521,8 +523,10 @@ describe('on the menu', () => {
     // No card's text holds the label another card is opened by: the recorded
     // phone paths click the first match.
     const labels = [
+      'Tveir kvarðar',
       'Markverðir stafir',
       'Hugtök',
+      'Stærri eða minni tala?',
       'Beiting',
       'Útreikningar',
       'Hitastig',

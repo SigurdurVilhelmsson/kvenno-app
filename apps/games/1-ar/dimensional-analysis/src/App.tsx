@@ -6,16 +6,22 @@ import { useScreenTop } from '@shared/utils';
 
 // Import Level components
 import { Accuracy } from './components/Accuracy';
+import { KvardarScreen } from './components/KvardarScreen';
 import { Level0SigFigs } from './components/Level0SigFigs';
 import { Level1Conceptual } from './components/Level1Conceptual';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { MAELIBEKKUR_TITLE, Maelibekkur } from './components/Maelibekkur';
+import { SizeFirst } from './components/SizeFirst';
 import { Temperature } from './components/Temperature';
+import { KVARDAR_CARD, KVARDAR_TITLE } from './data/kvardar';
+import { STAERD_CARD, STAERD_TITLE } from './data/staerd';
 
 interface Progress {
   /** Levels finished before a level reported a count: their cards read `Lokið`. */
   completed: number[];
+  /** The opening ends `Lokið`: nothing in it is counted. */
+  kvardarCompleted?: boolean;
   /** The best run of each level, as `N af M rétt` (`resultLabel`). */
   level0Correct?: number;
   level0Total?: number;
@@ -24,6 +30,8 @@ interface Progress {
   level3Correct?: number;
   level3Total?: number;
   /** The best run of each practice and of the bench, kept apart from the levels. */
+  staerdCorrect?: number;
+  staerdTotal?: number;
   temperatureCorrect?: number;
   temperatureTotal?: number;
   accuracyCorrect?: number;
@@ -32,15 +40,14 @@ interface Progress {
   maelibekkurTotal?: number;
 }
 
-type CountedSection = 'level0' | 'level2' | 'level3' | 'temperature' | 'accuracy' | 'maelibekkur';
+type CountedSection =
+  'level0' | 'level2' | 'level3' | 'staerd' | 'temperature' | 'accuracy' | 'maelibekkur';
 
 /**
  * Main application component for Dimensional Analysis Game
  */
 function App() {
-  const [screen, setScreen] = useState<
-    'menu' | 'level0' | 'level1' | 'level2' | 'level3' | 'temperature' | 'accuracy' | 'maelibekkur'
-  >('menu');
+  const [screen, setScreen] = useState<'menu' | 'kvardar' | 'level1' | CountedSection>('menu');
   const { progress, updateProgress } = useGameProgress<Progress>('dimensional-analysis-progress', {
     completed: [],
   });
@@ -73,20 +80,26 @@ function App() {
 
   // Each screen swap starts the new screen at its top on a phone with its
   // heading focused (the button that caused the swap has unmounted, and focus
-  // would otherwise fall to <body>). Back on the menu, the first level not yet
-  // done is revealed and focused instead. A section starts at its top on a laptop
+  // would otherwise fall to <body>). Back on the menu, the card to go on with is
+  // revealed and focused instead. A section starts at its top on a laptop
   // too: the last cards are below the fold there, and a section opened from them
   // kept the menu's scroll, with its title under the header.
   // A level is done once it is in `completed` (Stig 1, and old saves) or has a count.
   const levelDone = (level: number) =>
     completedLevels.includes(level) ||
     (level !== 1 && progress[`level${level as 0 | 2 | 3}Total`] !== undefined);
-  const nextLevel = [0, 1, 2, 3].find((level) => !levelDone(level));
+  const LEVELS = [0, 1, 2, 3];
+  // Someone new starts at the opening. Someone with a level behind them goes on with the levels,
+  // so an opening added later does not pull them back.
+  const nextCard =
+    !progress.kvardarCompleted && !LEVELS.some(levelDone)
+      ? 'kvardar'
+      : LEVELS.find((level) => !levelDone(level));
   useScreenTop(screen, {
     anyWidth: screen !== 'menu',
     target: () =>
-      screen === 'menu' && nextLevel !== undefined
-        ? document.querySelector(`[data-level-card="${nextLevel}"]`)
+      screen === 'menu' && nextCard !== undefined
+        ? document.querySelector(`[data-level-card="${nextCard}"]`)
         : null,
   });
 
@@ -119,6 +132,17 @@ function App() {
           {screen === 'menu' && (
             <div className="max-w-2xl mx-auto">
               <div className="space-y-4 phone:space-y-3">
+                {/* The opening: where a conversion factor comes from (review-queue C76). */}
+                <MenuCard
+                  tone="naermynd"
+                  eyebrow="Kanna"
+                  icon="📏"
+                  data-level-card="kvardar"
+                  onClick={() => setScreen('kvardar')}
+                  title={KVARDAR_TITLE}
+                  description={KVARDAR_CARD}
+                  result={progress.kvardarCompleted ? resultLabel() : null}
+                />
                 {/* Stig 0 — significant figures. Siggi's ruling 2026-09-19: this
                     lives inside Einingagreining, not in its own game. It comes
                     first because Stig 3 already marks students on it. */}
@@ -139,6 +163,21 @@ function App() {
                   title="Stig 1: Hugtök"
                   description="Sjónrænn lærdómur – engir útreikningar"
                   result={completedLevels.includes(1) ? resultLabel() : null}
+                />
+                {/* Beside Stig 1, whose factor it uses, and before the levels that calculate. */}
+                <MenuCard
+                  tone="aefing"
+                  eyebrow="Æfing"
+                  icon="⚖️"
+                  data-level-card="staerd"
+                  onClick={() => setScreen('staerd')}
+                  title={STAERD_TITLE}
+                  description={STAERD_CARD}
+                  result={
+                    progress.staerdTotal !== undefined
+                      ? resultLabel(progress.staerdCorrect ?? 0, progress.staerdTotal)
+                      : null
+                  }
                 />
                 <MenuCard
                   tone={3}
@@ -228,7 +267,17 @@ function App() {
             </div>
           )}
 
-          {/* Level Screens */}
+          {/* Section screens */}
+          {screen === 'kvardar' && (
+            <KvardarScreen
+              onComplete={() => {
+                updateProgress({ kvardarCompleted: true });
+                setScreen('menu');
+              }}
+              onBack={() => setScreen('menu')}
+            />
+          )}
+
           {screen === 'level0' && (
             <Level0SigFigs
               onComplete={(correct, total) => recordCount('level0', correct, total)}
@@ -253,6 +302,12 @@ function App() {
           {screen === 'level3' && (
             <Level3
               onComplete={(correct, total) => recordCount('level3', correct, total)}
+              onBack={() => setScreen('menu')}
+            />
+          )}
+          {screen === 'staerd' && (
+            <SizeFirst
+              onComplete={(correct, total) => recordCount('staerd', correct, total)}
               onBack={() => setScreen('menu')}
             />
           )}
