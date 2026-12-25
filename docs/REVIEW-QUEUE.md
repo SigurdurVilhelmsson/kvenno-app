@@ -1274,6 +1274,13 @@ From step 2, the endpoint:
       the model claimed), how the sentences to the student read in Icelandic, whether any gives
       an answer away, and how long it took. The model has 240 s, and the server logs the
       seconds and the token counts of each read in a line that starts `[lab-reports] Reply`.
+- [ ] **A reference report as a test of the tool, never as a pattern for it** (Siggi, 2026-12-25:
+      it must not lock the tool to one phrasing or terminology). The model is not to be shown it.
+      A near-perfect report of Orka should come back `met` on every line; versions of it in other
+      words, terms and order should do as well; versions with known faults should lose those lines
+      and no others. Siggi writes the text, since the model may go easy on wording that Claude
+      wrote. Running it needs the Claude key. Since the same day the prompt says that a criterion
+      names the chemistry and not the words; until the test is run nobody has seen that it works.
 - [ ] **Siggi: the model and data retention.** The call uses Claude Opus 5.6, which needs 30-day
       data retention on the Anthropic account, and a student's report is personal data. If the
       account is on zero data retention, or should be, set `LAB_REPORTS_MODEL=claude-opus-5-5`

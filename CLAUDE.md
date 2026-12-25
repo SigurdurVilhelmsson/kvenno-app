@@ -285,7 +285,9 @@ the key for anything, and the browser decided who was a teacher. The code is `se
   verdict whose passage is not there becomes `unmarked`. A number in a passage must stand in the
   report as quoted. `guard.ts` withholds a sentence that carries a number or an equation side
   from the teacher's reference. `suggest.ts` counts the level for each row of the marking sheet,
-  in code. A Word report is converted with LibreOffice for the model, and its text for the quote
+  in code. **The criteria name the chemistry, not the wording** (Siggi, 2026-12-25): the prompt says
+  that other words, another order, another accepted term or another correct calculation meets one
+  just as well. A Word report is converted with LibreOffice for the model, and its text for the quote
   check is also read with pandoc, since LibreOffice's PDF holds no text for Word equations.
 - **A student's answer holds no level, point, row or reference** (`forStudent` in `assess.ts`;
   the tests hold it to a list of allowed keys). **Who is a teacher is decided on the server**, from

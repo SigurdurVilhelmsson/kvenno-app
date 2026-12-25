@@ -102,6 +102,19 @@ describe('plan', () => {
     expect(request.system).toContain('Never supply what is missing.');
   });
 
+  it('tells the model that the criteria name the chemistry and not the wording, for every lab', () => {
+    for (const lab of LABS) {
+      for (const entry of HAND_INS) {
+        const { system } = plan(lab, entry, HAND_INS);
+        const verdicts = system.slice(system.indexOf('## Verdicts'), system.indexOf('## Evidence'));
+        expect(verdicts).toContain('not the words it should be written in');
+        expect(verdicts).toContain('with another accepted term');
+        expect(verdicts).toContain('do not ask a student to swap an accepted term');
+        expect(verdicts).toContain('What changes the meaning is still a mistake');
+      }
+    }
+  });
+
   it("puts a lab's own entry under the rule of the standard it belongs to", () => {
     const request = plan(orka, handIn('drog-fraedikafla'), HAND_INS);
     expect(request.system).toContain(
