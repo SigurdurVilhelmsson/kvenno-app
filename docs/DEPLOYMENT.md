@@ -4,9 +4,10 @@
 
 ### Local
 
-- Node.js >= 22 (`.nvmrc` pins 24; see [Server runtime](#server-runtime) for the
-  full version map)
-- pnpm >= 12 (`packageManager` in `package.json` names the exact version)
+- Node.js >= 22 (`.nvmrc` names 26, as on the host; see [Server runtime](#server-runtime)
+  for the full version map)
+- pnpm >= 12 (`packageManager` in `package.json` names the exact version). Node 26
+  comes without corepack, so install pnpm by itself: `npm install -g pnpm`
 - SSH access to the production server
 
 ### Server
@@ -131,14 +132,14 @@ with `/tmp` writable for document conversion).
 from Node 22 on 2026-12-23. Node 26 is the Active LTS line, with security
 support until April 2029.
 
-Node versions in play, and why they differ:
+Node versions in play:
 
-| Where           | Version | Why                                                   |
-| --------------- | ------- | ----------------------------------------------------- |
-| Production host | 26.15.1 | system-wide `/usr/bin/node`, shared with other apps   |
-| CI (`ci.yml`)   | 24      | Maintenance LTS, forward coverage on tests and builds |
-| `.nvmrc`        | 24      | local development default                             |
-| `engines.node`  | `>=22`  | floor; excludes EOL Node 20                           |
+| Where           | Version | Why                                                 |
+| --------------- | ------- | --------------------------------------------------- |
+| Production host | 26.15.1 | system-wide `/usr/bin/node`, shared with other apps |
+| CI (`ci.yml`)   | 26      | the host's major, so the tests run on what is live  |
+| `.nvmrc`        | 26      | local development default                           |
+| `engines.node`  | `>=22`  | floor; excludes EOL Node 20                         |
 
 `ExecStart=/usr/bin/node` is **not version-pinned by this repo, and cannot be**:
 that is the system-wide Node binary, shared with every other application on the
@@ -155,8 +156,7 @@ Give the full path. A login shell on the host finds an old copy under `~/.nvm`
 first (22.22.2 on 2026-12-25), which `kvenno-backend.service` does not use.
 
 `./scripts/deploy.sh` bundles the backend on whatever Node the operator has
-locally, which may be 24 via `.nvmrc`, so the bundle's Node and the host's can
-differ.
+locally, anything from 22 up, so the bundle's Node and the host's can differ.
 
 **That gap is safe for this backend.** Nothing in the bundle is compiled against
 a specific Node ABI. It holds one native addon since December 2026:
