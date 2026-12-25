@@ -15,6 +15,8 @@ export { PredictionStep } from './PredictionStep';
 export type { PredictionStepProps, PredictionOption } from './PredictionStep';
 export { ExplorePage, ExploreOnward, Unbroken, useExploreOnward } from './ExplorePage';
 export type { ExplorePageProps, ExploreOnwardProps } from './ExplorePage';
+export { Segments } from './Segments';
+export type { SegmentsProps } from './Segments';
 export { LabBench, LabRecord, LabAction, LabField } from './LabBench';
 export type {
   LabBenchProps,

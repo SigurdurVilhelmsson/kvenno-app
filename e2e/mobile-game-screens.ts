@@ -2284,7 +2284,7 @@ const gasKannaReading = (...settings: string[]): ScreenStep[] => [
   ...settings.map((name): ScreenStep => ({ clickRole: ['button', name] })),
   { clickRole: ['button', GAS_KANNA_READ] },
 ];
-const GAS_KANNA_ONWARD: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
+const EXPLORE_ONWARD: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
 const GAS_KANNA_RULES: ScreenStep[] = [...GAS_KANNA_OPEN, ...VARMABEKKUR_PREDICT];
 /** Both rules open, the one for the volume chosen. */
 const GAS_KANNA_ONE_RULE: ScreenStep[] = [
@@ -2296,7 +2296,7 @@ const GAS_KANNA_ONE_RULE: ScreenStep[] = [
 const GAS_KANNA_HEAT: ScreenStep[] = [
   ...GAS_KANNA_ONE_RULE,
   { css: '[data-rule="n"] [data-effect="tvofaldast"]' },
-  ...GAS_KANNA_ONWARD,
+  ...EXPLORE_ONWARD,
 ];
 /** Two of the three temperatures read, and the chamber set to the third. */
 const GAS_KANNA_LAST_HEAT: ScreenStep[] = [
@@ -2308,11 +2308,11 @@ const GAS_KANNA_LAST_HEAT: ScreenStep[] = [
 const GAS_KANNA_ZERO: ScreenStep[] = [
   ...GAS_KANNA_LAST_HEAT,
   ...gasKannaReading(),
-  ...GAS_KANNA_ONWARD,
+  ...EXPLORE_ONWARD,
 ];
 const GAS_KANNA_COMBINE: ScreenStep[] = [...GAS_KANNA_ZERO, ...VARMABEKKUR_PREDICT];
 const GAS_KANNA_FREE: ScreenStep[] = [...GAS_KANNA_COMBINE, ...VARMABEKKUR_PREDICT];
-const GAS_KANNA_PREDICTION: LoopCheck = {
+const EXPLORE_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
   // The set-up picture, inside the prompt, shows what happened once it is revealed.
   signature: { css: '[data-prediction-question]' },
@@ -2320,7 +2320,7 @@ const GAS_KANNA_PREDICTION: LoopCheck = {
   landscapeScrollsToAction: 1,
 };
 /** The control that completes a page: focus stays on it, beside what was found. */
-const gasKannaFind = (action: LoopCheck['action']): LoopCheck => ({
+const exploreFind = (action: LoopCheck['action']): LoopCheck => ({
   prompt: { css: '[data-item-start]' },
   action,
   answer: [],
@@ -2328,6 +2328,60 @@ const gasKannaFind = (action: LoopCheck['action']): LoopCheck => ({
   next: { role: 'button', name: 'Áfram' },
   focusStays: true,
   viewports: ['android', 'iphone', 'se', 'landscape'],
+});
+/**
+ * Varmafræði spámaður's opening (`3-ar/thermodynamics-predictor`): six processes sorted by
+ * whether they happen, four particles moved until all six even splits stand in the table, a
+ * hundred particles predicted, the ice in three rooms, the cold pack predicted, and the same
+ * account times −T for five processes.
+ */
+const SJALFGENGI_OPEN: ScreenStep[] = [{ css: '[data-mode-start="sjalfgengi"]' }];
+const SJALFGENGI_SORTED: ScreenStep[] = [
+  ...SJALFGENGI_OPEN,
+  WAIT_GUARD, // the action is a LabAction, which ignores its first 400 ms
+  { clickRole: ['button', 'Sjá hvað gerist'] },
+];
+const SJALFGENGI_BOXES: ScreenStep[] = [
+  ...SJALFGENGI_SORTED,
+  { clickRole: ['button', 'Hvorugt á við um þau öll'] },
+  ...EXPLORE_ONWARD,
+];
+const sjalfgengiMoves = (letters: string): ScreenStep[] =>
+  [...letters].map((letter) => ({ css: `[data-particle="${letter}"]` }));
+/** The shortest way through the six even splits: two on the left after every second move. */
+const SJALFGENGI_SPLITS = 'CDBCCDABDCB';
+const SJALFGENGI_LAST = 'D';
+const SJALFGENGI_CROWD: ScreenStep[] = [
+  ...SJALFGENGI_BOXES,
+  ...sjalfgengiMoves(SJALFGENGI_SPLITS + SJALFGENGI_LAST),
+  ...EXPLORE_ONWARD,
+];
+const SJALFGENGI_ICE: ScreenStep[] = [...SJALFGENGI_CROWD, ...VARMABEKKUR_PREDICT];
+const SJALFGENGI_ROOMS: ScreenStep[] = [
+  ...SJALFGENGI_ICE,
+  // By place: the name 0 °C is also the end of −10 °C.
+  { css: '[aria-label="Hiti í herberginu"] button:nth-child(2)' },
+  { clickRole: ['button', '+10 °C'] },
+];
+const SJALFGENGI_PACK: ScreenStep[] = [
+  ...SJALFGENGI_ROOMS,
+  { clickRole: ['button', 'Þegar óreiðan vex samtals'] },
+  ...EXPLORE_ONWARD,
+];
+const SJALFGENGI_ENERGY: ScreenStep[] = [...SJALFGENGI_PACK, ...VARMABEKKUR_PREDICT];
+const SJALFGENGI_FIVE: ScreenStep[] = [
+  ...SJALFGENGI_ENERGY,
+  ...['Ís, +10 °C', 'Kælipoki', 'Ryð', 'Klofnun'].map((name): ScreenStep => ({
+    clickRole: ['button', name],
+  })),
+];
+/** The rule chosen among those a page offers, which stand under what they are read from. */
+const sjalfgengiRule = (name: string): LoopCheck => ({
+  ...exploreFind({ role: 'button', name }),
+  prompt: { css: '[data-question]' },
+  // The question's own words: its box also holds the line that answers a choice.
+  signature: { css: '[data-question] [role="group"] > span' },
+  midItem: true,
 });
 /**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
@@ -13114,7 +13168,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — sprautan, spáin sýnd',
       steps: GAS_KANNA_OPEN,
-      loop: GAS_KANNA_PREDICTION,
+      loop: EXPLORE_PREDICTION,
     },
     { name: 'Kanna — rúmmál og mólfjöldi', steps: GAS_KANNA_RULES },
     {
@@ -13134,7 +13188,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Kanna — seinni reglan valin',
       steps: GAS_KANNA_ONE_RULE,
       loop: {
-        ...gasKannaFind({ css: '[data-rule="n"] [data-effect="tvofaldast"]' }),
+        ...exploreFind({ css: '[data-rule="n"] [data-effect="tvofaldast"]' }),
         prompt: { css: '[data-rule="n"]' },
         // The rule's own box also holds the line that answers the choice.
         signature: { css: '[data-rule="n"] > p' },
@@ -13145,17 +13199,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — síðasta hitastigið lesið',
       steps: GAS_KANNA_LAST_HEAT,
-      loop: gasKannaFind({ role: 'button', name: GAS_KANNA_READ }),
+      loop: exploreFind({ role: 'button', name: GAS_KANNA_READ }),
     },
     {
       name: 'Kanna — línan að núlli, spáin sýnd',
       steps: GAS_KANNA_ZERO,
-      loop: GAS_KANNA_PREDICTION,
+      loop: EXPLORE_PREDICTION,
     },
     {
       name: 'Kanna — stæðan, spáin sýnd',
       steps: GAS_KANNA_COMBINE,
-      loop: GAS_KANNA_PREDICTION,
+      loop: EXPLORE_PREDICTION,
     },
     {
       name: 'Kanna — allt laust, öllu breytt',
@@ -13165,7 +13219,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           clickRole: ['button', name],
         })),
       ],
-      loop: gasKannaFind({ role: 'button', name: GAS_KANNA_READ }),
+      loop: exploreFind({ role: 'button', name: GAS_KANNA_READ }),
     },
   ],
   '3-ar/jafnvaegisfasti': [
@@ -14915,6 +14969,57 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...varmaPast(1),
         { wait: 300 },
       ],
+    },
+    { name: 'Gerist það af sjálfu sér? — ferlin sex', steps: SJALFGENGI_OPEN },
+    {
+      name: 'Gerist það af sjálfu sér? — röng regla um varmann',
+      steps: [...SJALFGENGI_SORTED, { clickRole: ['button', 'Þau losa öll varma'] }],
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — hvorug reglan',
+      steps: SJALFGENGI_SORTED,
+      loop: sjalfgengiRule('Hvorugt á við um þau öll'),
+    },
+    { name: 'Gerist það af sjálfu sér? — agnirnar fjórar', steps: SJALFGENGI_BOXES },
+    {
+      name: 'Gerist það af sjálfu sér? — síðasta jafna uppsetningin',
+      steps: [...SJALFGENGI_BOXES, ...sjalfgengiMoves(SJALFGENGI_SPLITS)],
+      // Held sideways, the panel that explains the count is taller than the space beside the boxes.
+      loop: {
+        ...exploreFind({ css: `[data-particle="${SJALFGENGI_LAST}"]` }),
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — hundrað agnir, spáin sýnd',
+      steps: SJALFGENGI_CROWD,
+      // Held sideways, `Áfram` is 85 px under the verdict.
+      loop: { ...EXPLORE_PREDICTION, viewports: ['android', 'iphone', 'se'] },
+    },
+    { name: 'Gerist það af sjálfu sér? — ísinn og herbergið', steps: SJALFGENGI_ICE },
+    {
+      name: 'Gerist það af sjálfu sér? — óreiða íssins ein sér',
+      steps: [...SJALFGENGI_ROOMS, { clickRole: ['button', 'Þegar óreiða íssins vex'] }],
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — annað lögmálið',
+      steps: SJALFGENGI_ROOMS,
+      loop: sjalfgengiRule('Þegar óreiðan vex samtals'),
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — kælipokinn, spáin sýnd',
+      steps: SJALFGENGI_PACK,
+      loop: EXPLORE_PREDICTION,
+    },
+    { name: 'Gerist það af sjálfu sér? — ein tala um kerfið', steps: SJALFGENGI_ENERGY },
+    {
+      name: 'Gerist það af sjálfu sér? — formerkið á ΔG',
+      steps: SJALFGENGI_FIVE,
+      loop: sjalfgengiRule('Mínus'),
+    },
+    {
+      name: 'Gerist það af sjálfu sér? — valmynd, Lokið',
+      steps: [...SJALFGENGI_FIVE, { clickRole: ['button', 'Mínus'] }, ...EXPLORE_ONWARD, SETTLE],
     },
   ],
   '3-ar/buffer-recipe-creator': [

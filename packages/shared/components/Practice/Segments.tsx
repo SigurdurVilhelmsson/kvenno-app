@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react';
+
+export interface SegmentsProps<T extends string | number> {
+  /** What the buttons set. It names the group and stands beside or over them. */
+  label: string;
+  options: { value: T; text: ReactNode }[];
+  value: T | null;
+  onChoose: (value: T) => void;
+  /** The label over its buttons and not beside them, for a row of four or more. */
+  stacked?: boolean;
+  /** Buttons in a row. Without it three, or five when there are more than three. */
+  columns?: 1 | 2 | 3 | 5;
+}
+
+const COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 5: 'grid-cols-5' };
+
+/**
+ * One setting of a page to try things on (`docs/game-ux-standard.md`): a row of buttons, the
+ * one it stands at in orange. It sets something and grades nothing, so it is no `OptionList`.
+ */
+export function Segments<T extends string | number>({
+  label,
+  options,
+  value,
+  onChoose,
+  stacked = false,
+  columns = options.length > 3 ? 5 : 3,
+}: SegmentsProps<T>) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={stacked ? '' : 'grid grid-cols-[4.75rem_1fr] items-center gap-2'}
+    >
+      <span
+        className={`text-sm font-semibold leading-snug text-warm-700 ${stacked ? 'block' : ''}`}
+        aria-hidden="true"
+      >
+        {label}
+      </span>
+      <span className={`grid gap-1.5 ${stacked ? 'mt-1' : ''} ${COLUMNS[columns]}`}>
+        {options.map(({ value: own, text }) => (
+          <button
+            key={own}
+            type="button"
+            aria-pressed={own === value}
+            onClick={() => onChoose(own)}
+            className={`min-h-11 whitespace-nowrap rounded-lg border-2 px-0.5 text-sm font-semibold transition-colors phone-land:text-xs ${
+              own === value
+                ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
+            }`}
+          >
+            {text}
+          </button>
+        ))}
+      </span>
+    </div>
+  );
+}

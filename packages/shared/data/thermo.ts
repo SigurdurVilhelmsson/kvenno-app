@@ -82,6 +82,7 @@ export const FORMATION_ENTHALPY: Record<string, number> = {
   'NaCl(s)': -411.2,
   'NH₃(g)': -45.9,
   'NH₄Cl(s)': -314.43,
+  'NH₄NO₃(s)': -365.56,
   'NO(g)': 90.25,
   'NO₂(g)': 33.2,
   'O₃(g)': 142.7,
@@ -155,7 +156,8 @@ export const FORMATION_ENTHALPY: Record<string, number> = {
  * Standard molar entropies S°, in J/(mol·K) at 298 K, from the same appendix (`m68865`,
  * its last column). Transcribed 2026-11-14 for the species
  * `3-ar/thermodynamics-predictor` writes, so its ΔS° can be checked against the book as its
- * ΔH° is. Keyed as `FORMATION_ENTHALPY` is. Species in water are on the same convention,
+ * ΔH° is. Its opening page takes ΔS° from here (`reactionEntropy`), which brought ammonium
+ * nitrate and its two ions. Keyed as `FORMATION_ENTHALPY` is. Species in water are on the same convention,
  * S°(H⁺, aq) = 0, which is why an ion can be negative.
  *
  * **Left out: CaCO₃(s).** The book's row (ΔHf° −1220,0, ΔGf° −1081,4, S° 110,0) does not
@@ -186,6 +188,7 @@ export const STANDARD_ENTROPY: Record<string, number> = {
   'NaCl(s)': 72.1,
   'NH₃(g)': 192.8,
   'NH₄Cl(s)': 94.6,
+  'NH₄NO₃(s)': 151.08,
   'NO(g)': 210.8,
   'NO₂(g)': 240.1,
   'O₂(g)': 205.2,
@@ -198,6 +201,8 @@ export const STANDARD_ENTROPY: Record<string, number> = {
   'Cl⁻(aq)': 56.5,
   'Cu²⁺(aq)': -99.6,
   'Na⁺(aq)': 59.0,
+  'NH₄⁺(aq)': 113.4,
+  'NO₃⁻(aq)': 146.4,
   'Zn²⁺(aq)': -112.1,
 };
 
@@ -233,6 +238,25 @@ export function reactionEnthalpy(reactants: EnthalpyTerm[], products: EnthalpyTe
         throw new RangeError(
           `No standard formation enthalpy for ${key}. Add it from the book's ` +
             `appendix m68865, or leave the reaction without a derived ΔH.`
+        );
+      }
+      return total + s.coefficient * value;
+    }, 0);
+  return sum(products) - sum(reactants);
+}
+
+/**
+ * ΔS° for a reaction, in J/K, as Σ n·S°(products) − Σ n·S°(reactants). Throws on a species
+ * without a row, as `reactionEnthalpy` does.
+ */
+export function reactionEntropy(reactants: EnthalpyTerm[], products: EnthalpyTerm[]): number {
+  const sum = (list: EnthalpyTerm[]) =>
+    list.reduce((total, s) => {
+      const key = `${s.formula}(${s.phase})`;
+      const value = STANDARD_ENTROPY[key];
+      if (value === undefined) {
+        throw new RangeError(
+          `No standard entropy for ${key}. Add it from the book's appendix m68865.`
         );
       }
       return total + s.coefficient * value;

@@ -6,6 +6,7 @@ import {
   LabAction,
   PredictionStep,
   SectionBar,
+  Segments,
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
@@ -70,53 +71,6 @@ import {
  */
 
 const PAGES = 6;
-
-interface SegmentsProps<T extends string | number> {
-  label: string;
-  options: { value: T; text: string }[];
-  value: T;
-  onChoose: (value: T) => void;
-  /** The label over its buttons and not beside them, for a row of five. */
-  stacked?: boolean;
-}
-
-/** One of the chamber's settings: a row of buttons, the one it stands at in orange. */
-function Segments<T extends string | number>({
-  label,
-  options,
-  value,
-  onChoose,
-  stacked = false,
-}: SegmentsProps<T>) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className={stacked ? '' : 'grid grid-cols-[4.75rem_1fr] items-center gap-2'}
-    >
-      <span className="text-sm font-semibold text-warm-700" aria-hidden="true">
-        {label}
-      </span>
-      <span className={`grid gap-1.5 ${options.length > 3 ? 'mt-1 grid-cols-5' : 'grid-cols-3'}`}>
-        {options.map(({ value: own, text }) => (
-          <button
-            key={own}
-            type="button"
-            aria-pressed={own === value}
-            onClick={() => onChoose(own)}
-            className={`min-h-11 whitespace-nowrap rounded-lg border-2 px-0.5 text-sm font-semibold transition-colors phone-land:text-xs ${
-              own === value
-                ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-                : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
-            }`}
-          >
-            {text}
-          </button>
-        ))}
-      </span>
-    </div>
-  );
-}
 
 const statusClass = 'mt-2 min-h-5 text-sm font-semibold text-warm-800';
 

@@ -7877,6 +7877,72 @@ word.
 - [ ] On the school laptop: the cylinder, its settings, the log and the two rules are on screen
       together.
 
+### C71. Varmafræði spámaður's opening, Gerist það af sjálfu sér? (2026-12-25)
+
+The game asked for ΔG from its first card and never said why ΔG decides. This opening is now the
+first card: six pages from everyday processes to entropy, the second law and then ΔG, which is where
+the levels begin. It was the review's advice for this game. Claude drafted every word.
+
+**Rulings**
+
+- [ ] **Six pages:** six processes sorted by whether they happen, four particles moved between two
+      boxes, a prediction on a hundred particles, one mole of ice in three rooms, a prediction on
+      the cold pack, and the same account times −T for five processes. Nothing is counted and the
+      card says `Lokið`.
+- [ ] **It stands before Könnun,** which keeps its name and place in the order.
+- [ ] **Entropy is counted before it is a number in J/K.** The student sees one arrangement with all
+      four on the left against six even ones, and entropy is said to be larger the more
+      arrangements there are. The formula with the logarithm is not shown.
+- [ ] **The word `örástand` is used** for one arrangement, as the book does. If your lessons leave
+      it out, `uppsetning` alone would do.
+- [ ] **22,0 J/K for the ice, where the book prints 22,1.** 6,00 kJ over 273,15 K is 21,97. With
+      22,1 the total at 0 °C is +0,1 and not zero, on the page that says ice and water are in
+      equilibrium.
+- [ ] **The box with the derivation of ΔG = ΔH − TΔS moved below the cards on the menu,** so that it
+      does not come before the opening.
+- [ ] **One line in that box was reworded.** It said `Efni vilja losa orku`, which the first page
+      shows is not the rule (ice melts and takes heat). It now says
+      `Varminn sem hvarfið losar eykur óreiðu umhverfisins → ΔH < 0 er hagstætt.`
+
+**Wording to read**
+
+- [ ] **The menu card:** `Finndu regluna á bak við ΔG` and
+      `Byrjaðu hér: sex ferli, fjórar agnir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið.`
+- [ ] **The sorting:** `Hvað gerist ef við bíðum?`,
+      `Merktu við þau ferli sem þú heldur að gerist af sjálfu sér, án þess að nokkur hjálpi til.`
+      and `Hvað eiga ferlin fjögur sem gerast sameiginlegt?`
+- [ ] **The six outcomes,** such as `Gerist ekki. Það myndi losa varma.` and
+      `Gerist án þess að varmi flytjist.`
+- [ ] **What it finds:** `Ferli sem gerist af sjálfu sér heitir sjálfgengt.` and
+      `Varminn einn sker ekki úr um hvað er sjálfgengt.`
+- [ ] **The boxes:** `Fjórar agnir, tveir kassar`,
+      `Finndu allar uppsetningar með tvær agnir í hvorum kassa.`,
+      `Agnir á hreyfingu lenda jafn oft í hverju örástandi.` and
+      `Óreiða, S, mælir þetta: hún er meiri eftir því sem örástöndin eru fleiri.`
+- [ ] **A hundred particles:** `Hversu oft lenda allar 100 vinstra megin?` and
+      `Dreifðu örástöndin eru svo miklu fleiri að gasið er alltaf í einhverju þeirra.`
+- [ ] **The ice:** `Ísinn og herbergið`, `Hvenær bráðnar ísinn af sjálfu sér?`,
+      `Þetta er annað lögmál varmafræðinnar: ferli er sjálfgengt ef óreiða kerfis og umhverfis vex samtals.`
+      and `Þess vegna vegur sami varmi þyngra í köldu herbergi.`
+- [ ] **The cold pack:**
+      `Saltið leysist samt upp af sjálfu sér. Hvað gildir þá um óreiðu kerfisins?` and
+      `Jónirnar sátu fastar í kristallinum og dreifast nú um allt vatnið.`
+- [ ] **The last page:** `Ein tala um kerfið`,
+      `Ef reikningurinn er margfaldaður með {−T} verður hann allur um kerfið.`,
+      `Hvaða formerki hefur ΔG þegar ferlið er sjálfgengt?` and
+      `ΔH er hlutur umhverfisins í reikningnum og {−TΔS} er hlutur kerfisins.`
+- [ ] **Short names on the last page's buttons:** `Kælipoki`, `Ryð` and `Klofnun` (of water).
+
+**Hand checks**
+
+- [ ] On a phone: move particles quickly from box to box. Each press should move one, and the page
+      should not zoom.
+- [ ] On a phone held sideways: the boxes, the hundred particles and the cold pack need one scroll
+      to their button.
+- [ ] With a screen reader: a particle's button says which box it is in, and a new arrangement is
+      read out as new or as already in the table.
+- [ ] On the school laptop: the table and its question are on screen together on every page.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

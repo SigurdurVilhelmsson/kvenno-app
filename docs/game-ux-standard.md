@@ -136,7 +136,9 @@ controls are grey, and nothing on it is graded.
 Where the student searches for something, the way on comes with the find and then stays while they
 look at the rest. What was found is said in the neutral blue panel, and a name or a symbol for it
 (a constant, a law) is given there and not before. Focus stays on the control that was pressed.
-`ExplorePage` lays such a page out and `ExploreOnward` is the panel with its `Áfram`.
+`ExplorePage` lays such a page out and `ExploreOnward` is the panel with its `Áfram`. `Segments`
+is the control it is set with: grey buttons in a row, or one under another where the words are
+long, with the one in force in orange.
 
 **A prediction** (`PredictionStep`). The student is asked what will happen before seeing it:
 
@@ -562,7 +564,7 @@ to the count.
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Nærmynd, Kanna, Skilja, Æfa, Beita. |
-| `3-ar/thermodynamics-predictor` | Aligned: menu, Könnun, the three levels, Keppnishamur, ΔG° og K.       |
+| `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Könnun, the three levels, Keppnishamur, ΔG° og K. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

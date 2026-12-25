@@ -32,6 +32,8 @@ export interface RoundResult {
  * read.
  */
 export interface ThermoProgress {
+  /** "Gerist það af sjálfu sér?" has been gone through. Nothing in it is counted. */
+  sjalfgengi?: boolean;
   /** The best finished round at each level. */
   practice?: Partial<Record<Difficulty, RoundResult>>;
   /** The best round of ΔG° og K. */

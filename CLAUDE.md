@@ -152,7 +152,8 @@ read it before using any of these. Design: `docs/plans/2026-09-23-vertical-scrol
   non-focusable blocks.
 - **Reveal and focus** in `@shared/utils` (`utils/reveal.ts`): `usableArea()` (the visual viewport
   minus the sticky header and any stuck pin — never read `innerHeight`), `revealSpan(bottom, tops)`
-  (the most context from `tops` down to `bottom` that fits, else the verdict at the top),
+  (the most context from `tops` down to `bottom` that fits, else the verdict at the top; `whole`
+  also brings up a verdict whose head shows and whose foot is cut off, as `useExploreOnward` asks),
   `revealTop`, `revealInline` (sideways), `focusTarget`, and the hooks `useScreenTop` (screen
   swap), `useItemTop` (Næsta, to `[data-item-start]`) and `useRevealAfterCommit`. Scrolling is
   phone-only unless `{ anyWidth: true }`, which is for a call replacing an old any-width helper, so
@@ -563,7 +564,8 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `ExplorePage`, `ExploreOnward` and `useExploreOnward`: a page to try things on, where the student
   searches for a rule and it is named only once found. `Unbroken` keeps the part of a sentence in
-  braces on one line (`{0,0162 M}`).
+  braces on one line (`{0,0162 M}`). `Segments` is the row or column of buttons such a page is set
+  with (a volume, a room's temperature, the rule the student settles on).
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.
   **A student reads `tilraun`, never `bekkur`** (Siggi, 2026-12-24): a lab screen named for what it
@@ -639,9 +641,11 @@ product parts them, and the border closed in on before Ksp is named; and Kanna i
 `3-ar/jafnvaegisfasti`, where the student finds the one fraction that gives the same number in
 five flasks before it is called K; and Kanna in `3-ar/gas-law-challenge`, where the student reads a
 pressure gauge at settings of their own and a rule opens only on two readings between which one
-quantity alone doubled. The standard's table _Which games follow it_ says what each game holds.
-A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
-keeps.
+quantity alone doubled; and the opening Gerist það af sjálfu sér? in
+`3-ar/thermodynamics-predictor`, six pages from processes that happen by themselves, by way of four
+particles in two boxes, to the total entropy and then ΔG. The standard's table _Which games follow
+it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the same bar and buttons, and
+the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

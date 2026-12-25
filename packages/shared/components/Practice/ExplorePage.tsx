@@ -114,10 +114,14 @@ export function useExploreOnward(done: boolean, moveFocus: boolean) {
   const viewRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  useRevealAfterCommit(done, () => ({
-    bottom: buttonRef.current,
-    tops: [viewRef.current, boxRef.current],
-    focus: moveFocus ? boxRef.current : null,
-  }));
+  useRevealAfterCommit(
+    done,
+    () => ({
+      bottom: buttonRef.current,
+      tops: [viewRef.current, boxRef.current],
+      focus: moveFocus ? boxRef.current : null,
+    }),
+    { whole: true }
+  );
   return { viewRef, boxRef, buttonRef };
 }

@@ -21,13 +21,14 @@ change the verdict.
 `src/App.tsx` is a small switch: the menu, or one section. Each section is a component of its own
 and opens with the shared `SectionBar`.
 
-| Section                                  | What it does                                                                                                                                                                                                                                                |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Menu (`MenuScreen`)                      | A static derivation of ΔG = ΔH − TΔS, a `MenuCard` for Könnun, the three levels (Auðvelt / Miðlungs / Erfitt, 10 / 12 / 8 problems) and ΔG° og K, each counted one with its best `N af M rétt`, and Keppnishamur's three buttons with their records         |
-| Könnun (`KonnunScreen`)                  | Ungraded. A fixed demo reaction (ΔH = −100 kJ/mól, ΔS = −200 J/(mól·K), crossover 500 K) and a 200–1200 K slider; ΔG and its sign update live. `Byrja`, which opens Stig 1, comes once the slider has been past the crossover                               |
-| A level (`GameScreen`, `learning`)       | One run on `usePracticeRun`: every problem of the level once, in a random order. Type ΔG° (kJ/mól), pick one of three verdicts, `Athuga`. Two tries; the answer, the steps, the two bars and the graph's point come with the answer. Ends in `ResultScreen` |
-| ΔG° og K (`GibbsKScreen`)                | ΔG° = −RT ln K: a teaching page (the relation, the book's table, an ungraded ΔG° slider at 298 K with K on a log axis) ending in `Byrja`, then one run of seven with two tries, ending in `ResultScreen` (see below)                                        |
-| Keppnishamur (`GameScreen`, `challenge`) | Problems drawn at random from the chosen level, 90 seconds each, one try, a score and a streak that start from 0 every run. No end and no result screen; the menu keeps the best run                                                                        |
+| Section                                        | What it does                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu (`MenuScreen`)                            | A `MenuCard` for Gerist það af sjálfu sér? and one for Könnun, the three levels (Auðvelt / Miðlungs / Erfitt, 10 / 12 / 8 problems) and ΔG° og K, each counted one with its best `N af M rétt`, and Keppnishamur's three buttons with their records; under them a static derivation of ΔG = ΔH − TΔS |
+| Gerist það af sjálfu sér? (`SjalfgengiScreen`) | Ungraded, since 2026-12-25. Six pages from processes that happen by themselves to ΔG (see _Gerist það af sjálfu sér?_ below)                                                                                                                                                                         |
+| Könnun (`KonnunScreen`)                        | Ungraded. A fixed demo reaction (ΔH = −100 kJ/mól, ΔS = −200 J/(mól·K), crossover 500 K) and a 200–1200 K slider; ΔG and its sign update live. `Byrja`, which opens Stig 1, comes once the slider has been past the crossover                                                                        |
+| A level (`GameScreen`, `learning`)             | One run on `usePracticeRun`: every problem of the level once, in a random order. Type ΔG° (kJ/mól), pick one of three verdicts, `Athuga`. Two tries; the answer, the steps, the two bars and the graph's point come with the answer. Ends in `ResultScreen`                                          |
+| ΔG° og K (`GibbsKScreen`)                      | ΔG° = −RT ln K: a teaching page (the relation, the book's table, an ungraded ΔG° slider at 298 K with K on a log axis) ending in `Byrja`, then one run of seven with two tries, ending in `ResultScreen` (see below)                                                                                 |
+| Keppnishamur (`GameScreen`, `challenge`)       | Problems drawn at random from the chosen level, 90 seconds each, one try, a score and a streak that start from 0 every run. No end and no result screen; the menu keeps the best run                                                                                                                 |
 
 Grading (`check` in `src/components/GameScreen.tsx`): ΔG° goes through `isDeltaGCorrect`
 (`src/utils/thermo-calculations.ts`), parsed with `parseStudentNumber`, so the decimal comma works
@@ -46,12 +47,11 @@ follow it. Keppnishamur asks at the problem's own temperature and shows no slide
 
 ## Before touching it
 
-- **The data is stored, not derived, and unsourced.** Each of the 30 problems in
-  `src/data/problems.ts` carries a hand-typed `deltaH` and `deltaS`. The game does **not** use
-  `packages/shared/data/thermo.ts`. Where that file can derive ΔH° (it transcribes the Icelandic
-  book's appendix `m68865`), most stored values agree within rounding — methane, water, CO, NO,
-  Haber, contact, steam reforming, PCl₅, vaporisation of water. Three did not: one is fixed
-  (see **Fixed**), two are **Open**.
+- **The levels' data is stored and held to the book.** Each of the 30 problems in
+  `src/data/problems.ts` carries a hand-typed `deltaH` and `deltaS`. Since 2026-10-03 the ΔH of
+  every reaction the book's table reaches equals what `packages/shared/data/thermo.ts` derives
+  (`formation-enthalpy.test.ts`); the few it cannot reach are pinned in the same test. The opening
+  Gerist það af sjálfu sér? stores no result at all: it reads that file and works its numbers out.
 - **What the tests check.** `data-integrity.test.ts` checks required fields, unique ids, and that
   each problem's `scenario` (1–4) matches the signs of its ΔH and ΔS. `thermo-calculations.test.ts`
   checks the formula and the equilibrium band. `grading.test.ts` asserts the ΔG°
@@ -80,6 +80,8 @@ index.html                           <title>Varmafræði spámaður - Kvennaskó
 src/App.tsx                          the switch between the menu and a section, and saved progress
 src/levels.ts                        the three levels' names, ThermoProgress, isBetter
 src/components/MenuScreen.tsx        the menu: the cards, Keppnishamur's buttons, the reading under them
+src/components/SjalfgengiScreen.tsx  Gerist það af sjálfu sér?: its six pages
+src/components/SjalfgengiViews.tsx   what they show: the boxes, the table of arrangements, the account
 src/components/KonnunScreen.tsx      Könnun
 src/components/GameScreen.tsx        a level and Keppnishamur: the run, the tries, the clock, the verdict
 src/components/ProblemParts.tsx      what a problem's screen is built from: the problem card with its
@@ -88,17 +90,20 @@ src/components/GibbsKScreen.tsx      ΔG° og K: the teaching page, the run of s
 src/components/EntropyVisualization.tsx   before/after particle picture of ΔS, via ParticleSimulation
 src/components/TugOfWar.tsx               ΔH° against −TΔS° as bars, ΔG° their sum
 src/data/problems.ts                 30 problems: reaction, ΔH, ΔS, default T, scenario, difficulty
+src/data/sjalfgengi.ts               every word of Gerist það af sjálfu sér?
 src/data/gibbs-k.ts                  ΔG° og K's seven problems and where each number comes from
 src/data/index.ts                    re-export
 src/types.ts                         Problem, GameMode, Spontaneity
 src/utils/thermo-calculations.ts     calculateDeltaG, getSpontaneity, crossoverTemperature,
                                      isDeltaGCorrect, deltaGAxisHalfRange
+src/utils/entropy-account.ts         the system's, the surroundings' and the total entropy change
+src/utils/two-boxes.ts               the arrangements of particles in two boxes
 src/utils/slips.ts                   the mistakes a wrong ΔG° can be read as, and their sentences
 src/utils/gibbs-k.ts                 kFromDeltaG, deltaGFromK, kJPerDecade, the graders and slips
 src/utils/sign.ts                    toggleSign, behind the ± button (see Phones)
 src/utils/format.ts                  formatRounded: formatDecimal that never prints -0
 src/utils/deck.ts                    practiceDeck: the order of a level's run
-src/__tests__/                       294 tests in 20 files; play.tsx is the driver the screen tests
+src/__tests__/                       428 tests in 22 files; play.tsx is the driver the screen tests
                                      share (it plays by label and role, as a student does)
 ```
 
@@ -292,6 +297,44 @@ hvarf`, `Bræðsla ís`, `Próteín (felltur)`, `við háum hita`), spelling (`�
     `vetnisproxíðs`, `örstaður`, which the textbook calls `örástand`), the name `Dímun NO₂`, which
     is in neither the glossary nor the textbook (the book writes `tvíliðun NO₂` for this very
     reaction), and the menu's promise of `vísbendingar` in a mode that has no hints.
+
+## Gerist það af sjálfu sér? (2026-12-25)
+
+The game began at ΔG = ΔH − TΔS and never said why that number decides anything. This is the first
+card on the menu, before Könnun, and it ends where the levels begin. Nothing is graded, and the card
+says `Lokið`. Its reasoning is the book's chapter 16.1 to 16.4.
+
+1. **Hvað gerist ef við bíðum?** Six processes, marked and then shown. Four happen, and among them
+   heat goes out, in, or nowhere, so no rule about heat fits all four.
+2. **Fjórar agnir, tveir kassar.** A press moves a particle to the other box and the table collects
+   the arrangements. The way on comes with the sixth even split, so the student has seen one
+   against six before entropy is named.
+3. **A prediction:** how often a hundred particles all stand on the left.
+4. **Ísinn og herbergið.** One mole of ice in rooms at −10, 0 and +10 °C. The ice's own entropy
+   change is the same in all three, so the total is what decides, which is the second law.
+5. **A prediction:** the cold pack, which cools its surroundings and dissolves all the same.
+6. **Ein tala um kerfið.** The same table for five processes with a column more, times −T, and its
+   three rows get their names: −TΔS, ΔH and ΔG.
+
+What to know before touching it:
+
+- **One account for every number.** `utils/entropy-account.ts` holds the heat, the system's entropy
+  change and the temperature of each process; the surroundings' share, the total and the energy
+  column are worked out from them. The ice is the book's 6,00 kJ, the three reactions come from
+  `packages/shared/data/thermo.ts`, which gained ammonium nitrate and its two ions for this.
+- **The ice's entropy change is its heat over 273,15 K, 22,0 J/K, where the book prints 22,1.** With
+  the book's rounding the total at 0 °C would be +0,1 and not zero, on the page that says ice and
+  water are in equilibrium there.
+- **Splitting water is called `Klofnun` on its button** because `Vatn klofnar` was wider than the
+  button on a 360 px phone.
+- `data/sjalfgengi.ts` holds the words, and `Reply` keeps two lines free under each question, so an
+  answer that comes and goes does not move the options.
+- Fit, in CI's font: every page shows its button on arrival at 360×640, 390×664, 375×548 and
+  1366×657. On a phone on its side (740×340) pages 2 and 3 show `Áfram` after a scroll of 148 and 85
+  px, and page 5 its `Sjá hvað gerist` after 36 px.
+
+`__tests__/sjalfgengi.test.ts` holds the account to the book, the sorting to the thermodynamics and
+the wrong rules to a counterexample on the page; `sjalfgengi-screen.test.tsx` plays the six pages.
 
 ## ΔH° against −TΔS° (2026-11-15)
 

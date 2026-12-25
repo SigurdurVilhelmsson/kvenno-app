@@ -8,14 +8,15 @@ import { GameScreen } from './components/GameScreen';
 import { GibbsKScreen } from './components/GibbsKScreen';
 import { KonnunScreen } from './components/KonnunScreen';
 import { MenuScreen, startKey, type MenuTarget } from './components/MenuScreen';
+import { SjalfgengiScreen } from './components/SjalfgengiScreen';
 import { isBetter, type ThermoProgress } from './levels';
 import type { Difficulty } from './types';
 
 /**
  * Varmafræði spámaður: ΔG° = ΔH° − TΔS°, and whether a reaction is spontaneous.
  *
- * The game is a menu and its sections (`docs/game-ux-standard.md`): Könnun, the three levels,
- * ΔG° og K, and a timed Keppnishamur on each level. The game's header is the menu's; every
+ * The game is a menu and its sections (`docs/game-ux-standard.md`): "Gerist það af sjálfu sér?",
+ * Könnun, the three levels, ΔG° og K, and a timed Keppnishamur on each level. The game's header is the menu's; every
  * section opens with its own bar and at the top of its page.
  */
 
@@ -38,6 +39,13 @@ function App() {
       return { name: 'menu' };
     });
   }, []);
+
+  // Nothing in the opening is right or wrong, so the menu says `Lokið` once it has been gone
+  // through.
+  const recordSjalfgengi = useCallback(() => {
+    updateProgress({ sjalfgengi: true });
+    backToMenu();
+  }, [backToMenu, updateProgress]);
 
   // A level ends in its own result screen, which stays up: the count is recorded as it opens,
   // and the best one is kept for the menu.
@@ -101,6 +109,10 @@ function App() {
       <main id="main-content" className="container mx-auto px-4 py-4 sm:py-8 phone:px-3 phone:py-3">
         {screen.name === 'menu' && (
           <MenuScreen progress={progress} onOpen={setScreen} onReset={resetProgress} />
+        )}
+
+        {screen.name === 'sjalfgengi' && (
+          <SjalfgengiScreen onComplete={recordSjalfgengi} onBack={backToMenu} />
         )}
 
         {screen.name === 'discover' && (
