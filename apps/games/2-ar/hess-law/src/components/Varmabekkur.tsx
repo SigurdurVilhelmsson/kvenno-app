@@ -17,7 +17,7 @@ import {
 } from '@shared/components';
 import {
   focusTarget,
-  formatDecimal,
+  printDecimal,
   revealSpan,
   useArmedSince,
   useItemTop,
@@ -542,8 +542,8 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
                   ['m(lausn)', `${grams(solutionMass(salt))} g`],
                   ['m(bikar)', `${salt.beaker} g`],
                   ['ΔT', `${degrees(deltaT(salt))} °C`],
-                  ['c(vatn)', `${formatDecimal(C_WATER, 2)} J/(g·°C)`],
-                  ['c(gler)', `${formatDecimal(C_GLASS, 2)} J/(g·°C)`],
+                  ['c(vatn)', `${printDecimal(C_WATER, 2)} J/(g·°C)`],
+                  ['c(gler)', `${printDecimal(C_GLASS, 2)} J/(g·°C)`],
                 ]}
                 formulas={[
                   'q(lausn) = c(vatn) × m(lausn) × ΔT',
@@ -599,7 +599,7 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
                 lines={[
                   ['q(heild)', `${joules(qTotal(salt))} J`],
                   ['Massi salts', `${salt.saltMass} g`],
-                  [`Mólmassi ${salt.formula}`, `${formatDecimal(molarMass(salt), 2)} g/mól`],
+                  [`Mólmassi ${salt.formula}`, `${printDecimal(molarMass(salt), 2)} g/mól`],
                 ]}
                 formulas={[
                   'Mólfjöldi = massi salts / mólmassi',

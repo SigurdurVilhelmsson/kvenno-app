@@ -25,6 +25,6 @@ describe('StatePathComparison text', () => {
     const text = view.container.textContent ?? '';
     expect(text).toContain('Vermi (kJ)');
     expect(text).toContain('Vermi (H) er ástandsfall');
-    expect(text).toContain('ΔH = -393,5 kJ');
+    expect(text).toContain('ΔH = −393,5 kJ');
   });
 });

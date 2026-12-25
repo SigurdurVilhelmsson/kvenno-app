@@ -53,7 +53,7 @@ describe('hess-law level 2 grading', () => {
 
     // A tenth from the target's −98,9, which a grader on the number alone would pass.
     // Printed with the decimal comma.
-    expect(page.getByText(/ΔH = -99,0 kJ/)).toBeTruthy();
+    expect(page.getByText(/ΔH = −99,0 kJ/)).toBeTruthy();
 
     check(page);
     expect(verdictText(view.container)).toMatch(/^✗\s*Rangt/);
@@ -72,7 +72,7 @@ describe('hess-law level 2 grading', () => {
     check(page);
     expect(page.getByText('Rétt!')).toBeTruthy();
     // The worked explanation prints its numbers with the decimal comma.
-    expect(verdictText(view.container)).toMatch(/\+296,8 \+ \(-395,7\) = -98,9 kJ/);
+    expect(verdictText(view.container)).toMatch(/\+296,8 \+ \(−395,7\) = −98,9 kJ/);
     // Solved, the cards are closed and the row is Næsta alone.
     expect(page.queryByRole('button', { name: 'Athuga' })).toBeNull();
     expect(page.queryByRole('button', { name: 'Hreinsa' })).toBeNull();
@@ -140,7 +140,7 @@ describe('hess-law level 2 grading', () => {
 
   it('labels each equation card with its ΔH in Icelandic notation', () => {
     const { so2 } = openPuzzle5();
-    expect(so2.getAttribute('aria-label')).toMatch(/ΔH = -296,8 kJ$/);
+    expect(so2.getAttribute('aria-label')).toMatch(/ΔH = −296,8 kJ$/);
   });
 });
 

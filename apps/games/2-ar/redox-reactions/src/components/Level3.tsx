@@ -17,7 +17,13 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { problems, type HalfReaction } from '../data/half-reactions';
+import {
+  METHOD_HINTS,
+  problems,
+  STEPS,
+  type HalfReaction,
+  type HalfReactionStep,
+} from '../data/half-reactions';
 import { HINT_GAVE_ANSWER, matchesSpecies, parseWholeNumber } from '../utils/answers';
 import { electronSlip, identifySlip, multiplierSlip } from '../utils/slips';
 
@@ -30,10 +36,6 @@ interface Level3Props {
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
-
-/** The steps a student answers in each problem, in order. */
-const STEPS = ['identify', 'write-ox', 'write-red', 'balance'] as const;
-type Step = (typeof STEPS)[number];
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
@@ -68,7 +70,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const run = usePracticeRun(problems.length * STEPS.length);
   const { index, answered, done, correctCount, total } = run;
   const [answers, setAnswers] = useState(EMPTY);
-  const [showHint, setShowHint] = useState(false);
+  // 1: the step's method, free. 2: the problem's hint too, which states the step's answer.
+  const [hintTier, setHintTier] = useState<0 | 1 | 2>(0);
   // The right answer on screen was one the open hint had stated: said, and not counted.
   const [gaveAway, setGaveAway] = useState(false);
   const [uncounted, setUncounted] = useState(0);
@@ -79,7 +82,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
   const currentProblem = Math.floor(index / STEPS.length);
   const stepIndex = index % STEPS.length;
-  const step: Step = STEPS[stepIndex];
+  const step: HalfReactionStep = STEPS[stepIndex];
   const problem = problems[currentProblem];
   const { oxidationHalf, reductionHalf } = problem;
   const counted = correctCount - uncounted;
@@ -118,16 +121,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     }),
     { anyWidth: true }
   );
-  // The hint opens above the action row: focus it, and keep it and Athuga on screen.
-  useRevealAfterCommit(
-    showHint,
-    () => ({
-      bottom: checkRef.current,
-      tops: [stepRef.current, hintRef.current],
-      focus: hintRef.current,
-    }),
-    { anyWidth: true }
-  );
+  // The hint opens above the action row: focus it, and keep it and Athuga on screen. The
+  // second joins the first, and the same is done again.
+  const revealHint = () => ({
+    bottom: checkRef.current,
+    tops: [stepRef.current, hintRef.current],
+    focus: hintRef.current,
+  });
+  useRevealAfterCommit(hintTier >= 1, revealHint, { anyWidth: true });
+  useRevealAfterCommit(hintTier === 2, revealHint, { anyWidth: true });
 
   // The result is recorded when its screen opens: there is no button to "finish" a level.
   const report = useRef(onComplete);
@@ -191,7 +193,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     }
     setInvalid(false);
     // A hint that states this step's answer makes a right answer a revealed one (C3).
-    const stated = right && showHint && problem.hintReveals.includes(step);
+    const stated = right && hintTier === 2;
     setGaveAway(stated);
     if (stated) setUncounted((n) => n + 1);
     run.check(right);
@@ -201,8 +203,16 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     run.retry();
     setRetrying(true);
   };
+  // `Sýna svarið` stands where `Vísbending` stood. The second tap of a double tap on the free
+  // hint must not open the one that costs the count.
+  const afterHint = useArmedSince();
+  const statesAnswer = problem.hintReveals.includes(step);
+  const openHint = afterHint.guard(() => {
+    afterHint.mark();
+    setHintTier(hintTier === 0 ? 1 : 2);
+  });
   const clearStep = () => {
-    setShowHint(false);
+    setHintTier(0);
     setGaveAway(false);
     setInvalid(false);
     setRetrying(false);
@@ -592,7 +602,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           </div>
 
           <div>
-            {showHint && (
+            {hintTier > 0 && (
               <div
                 ref={hintRef}
                 tabIndex={-1}
@@ -602,7 +612,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   <span className="text-xl" aria-hidden="true">
                     💡
                   </span>
-                  <span className="text-yellow-900">{problem.hint}</span>
+                  <div className="space-y-2 text-yellow-900">
+                    <p>{METHOD_HINTS[step]}</p>
+                    {hintTier === 2 && <p>{problem.hint}</p>}
+                  </div>
                 </div>
               </div>
             )}
@@ -624,15 +637,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 canCheck={filled}
                 checkRef={checkRef}
                 secondary={
-                  showHint ? undefined : (
+                  hintTier === 0 || (hintTier === 1 && statesAnswer) ? (
                     <HintButton
-                      // The problem's one hint states the answer of some of its steps. On
-                      // those its button says the answer will not count, before it opens
-                      // (Siggi, 2026-12-24).
-                      costs={problem.hintReveals.includes(step) ? 'answer' : undefined}
-                      onClick={() => setShowHint(true)}
+                      // The step's method first, free (Siggi, 2026-12-25). Behind it the
+                      // problem's hint, which states the answer: its button says so, and
+                      // that the answer will not count, before it opens (2026-12-24).
+                      costs={hintTier === 1 ? 'answer' : undefined}
+                      onClick={openHint}
                     />
-                  )
+                  ) : undefined
                 }
               />
             )}

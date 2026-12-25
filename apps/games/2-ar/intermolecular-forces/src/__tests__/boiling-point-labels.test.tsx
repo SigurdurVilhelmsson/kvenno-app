@@ -2,9 +2,9 @@
 import { fireEvent, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { problems } from '../components/Level2';
 import { clockPastNextGuard } from './next-guard-clock';
 import { button, setOrder, startLevel2 } from './playthrough';
-import { problems } from '../components/Level2';
 
 /**
  * After a boiling-point ranking, Level 2 draws one bar per compound and printed its
@@ -21,7 +21,7 @@ import { problems } from '../components/Level2';
  * try leaves a second, and must not draw them (docs/game-ux-standard.md).
  */
 
-const TEMPS = ['-161°C', '-85°C', '100°C'];
+const TEMPS = ['−161°C', '−85°C', '100°C'];
 
 // Reyna aftur ignores a press within 400 ms of appearing; this test presses it at once.
 clockPastNextGuard();

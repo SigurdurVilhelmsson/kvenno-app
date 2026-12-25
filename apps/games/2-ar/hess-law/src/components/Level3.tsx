@@ -10,7 +10,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import {
-  formatDecimal,
+  printDecimal,
   parseStudentNumber,
   revealSpan,
   useArmedSince,
@@ -93,8 +93,8 @@ const challenges: Challenge[] = (
       reactants: [term('CH4(g)', 1), term('O2(g)', 2)],
       products: [term('CO2(g)', 1), term('H2O(l)', 2)],
       unit: 'kJ/mól',
-      hint: 'ΔH°rxn = Σ(n × ΔH°f myndefni) - Σ(n × ΔH°f hvarfefni)',
-      explanation: 'ΔH°rxn = [1(-393,51) + 2(-285,83)] - [1(-74,6) + 2(0)] = -890,6 kJ/mól',
+      hint: 'ΔH°rxn = Σ(n × ΔH°f myndefni) − Σ(n × ΔH°f hvarfefni)',
+      explanation: 'ΔH°rxn = [1(−393,51) + 2(−285,83)] − [1(−74,6) + 2(0)] = −890,6 kJ/mól',
     },
     {
       id: 2,
@@ -106,7 +106,7 @@ const challenges: Challenge[] = (
       products: [term('NH3(g)', 2)],
       unit: 'kJ/mól',
       hint: 'Frumefni í stöðluðu ástandi hafa ΔH°f = 0',
-      explanation: 'ΔH°rxn = [2(-45,9)] - [1(0) + 3(0)] = -91,8 kJ/mól',
+      explanation: 'ΔH°rxn = [2(−45,9)] − [1(0) + 3(0)] = −91,8 kJ/mól',
     },
     {
       id: 3,
@@ -118,13 +118,13 @@ const challenges: Challenge[] = (
       products: [term('CaO(s)', 1), term('CO2(g)', 1)],
       unit: 'kJ/mól',
       hint: 'Jákvætt ΔH þýðir innvermið hvarf (tekur til sín varma)',
-      explanation: 'ΔH°rxn = [(-634,9) + (-393,51)] - [(-1220,0)] = +191,6 kJ/mól (innvermið)',
+      explanation: 'ΔH°rxn = [(−634,9) + (−393,51)] − [(−1220,0)] = +191,6 kJ/mól (innvermið)',
     },
     {
       id: 4,
       title: 'Óþekkt myndunarvermi',
       description:
-        'Gefið er ΔH°rxn = -566,0 kJ fyrir hvarfið eins og það er skrifað. Finndu ΔH°f fyrir CO(g).',
+        'Gefið er ΔH°rxn = −566,0 kJ fyrir hvarfið eins og það er skrifað. Finndu ΔH°f fyrir CO(g).',
       type: 'reverse',
       // The book's combustion enthalpy of CO (−283,0 kJ/mól, Staðalbrunavermi á mól in
       // kafli 5, m68727), doubled for the equation as written. The answer is worked back
@@ -139,7 +139,7 @@ const challenges: Challenge[] = (
       unit: 'kJ/mól',
       hint: 'Settu upp ΔH°rxn = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og leystu fyrir óþekkta gildið. Mundu að stuðullinn fyrir CO er 2.',
       explanation:
-        '-566,0 = 2(-393,51) − [2·ΔH°f(CO) + 0], svo 2·ΔH°f(CO) = -787,02 + 566,0 = -221,0 og ΔH°f(CO) = -110,5 kJ/mól.',
+        '−566,0 = 2(−393,51) − [2·ΔH°f(CO) + 0], svo 2·ΔH°f(CO) = −787,02 + 566,0 = −221,0 og ΔH°f(CO) = −110,5 kJ/mól.',
     },
     {
       id: 5,
@@ -151,7 +151,7 @@ const challenges: Challenge[] = (
       products: [term('CO2(g)', 2), term('H2O(l)', 3)],
       unit: 'kJ/mól',
       hint: 'Mundu að margfalda ΔH°f með stuðlinum!',
-      explanation: 'ΔH°rxn = [2(-393,51) + 3(-285,83)] - [1(-277,6) + 3(0)] = -1366,9 kJ/mól',
+      explanation: 'ΔH°rxn = [2(−393,51) + 3(−285,83)] − [1(−277,6) + 3(0)] = −1366,9 kJ/mól',
     },
     {
       id: 6,
@@ -163,7 +163,7 @@ const challenges: Challenge[] = (
       products: [term('Al2O3(s)', 1), term('Fe(s)', 2)],
       unit: 'kJ/mól',
       hint: 'Þetta hvarf er mjög útvermið - notað til að sjóða saman járnbrautarteina.',
-      explanation: 'ΔH°rxn = [1(-1676) + 2(0)] - [2(0) + 1(-824,2)] = -851,8 kJ/mól',
+      explanation: 'ΔH°rxn = [1(−1676) + 2(0)] − [2(0) + 1(−824,2)] = −851,8 kJ/mól',
     },
   ] satisfies ChallengeData[]
 ).map((c: ChallengeData) => ({
@@ -269,7 +269,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     if (answered || userAnswer.trim() === '') return;
     // Text that is not a number is asked for again, not marked wrong.
     if (!Number.isFinite(value)) {
-      setInvalid(`Skrifaðu svarið sem tölu í ${challenge.unit}, t.d. -123,4.`);
+      setInvalid(`Skrifaðu svarið sem tölu í ${challenge.unit}, t.d. −123,4.`);
       return;
     }
     setInvalid(null);
@@ -298,7 +298,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     run.restart();
   };
 
-  const keyText = `${formatDecimal(challenge.correctAnswer)} ${challenge.unit}`;
+  const keyText = `${printDecimal(challenge.correctAnswer)} ${challenge.unit}`;
   /** The reason under the verdict. The first wrong one says what is wrong, not the answer. */
   const reason = (): string => {
     const worked = challenge.explanation;
@@ -306,10 +306,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     const slip = formationSlip(challenge, value);
     if (!run.showAnswer) return slip ?? formationMethod(challenge);
     const delta = value - challenge.correctAnswer;
-    const off = `Þú slóst inn ${userAnswer.trim()}. Munurinn er ${delta > 0 ? '+' : ''}${formatDecimal(
+    const off = `Þú slóst inn ${userAnswer.trim().replace(/^-/, '−')}. Munurinn er ${delta > 0 ? '+' : ''}${printDecimal(
       delta,
       1
-    )} ${challenge.unit} (leyft svigrúm: ±${formatDecimal(
+    )} ${challenge.unit} (leyft svigrúm: ±${printDecimal(
       answerTolerance(challenge.correctAnswer),
       1
     )} ${challenge.unit}).`;
@@ -427,10 +427,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       <div key={i} className="flex items-center gap-2">
         <span className="min-w-0">
           {term.coefficient} × ΔH°f({toSubscripts(term.formula)}) = {term.coefficient} × (
-          {formatDecimal(term.deltaHf)}) ={' '}
+          {printDecimal(term.deltaHf)}) ={' '}
         </span>
         <span className="shrink-0 whitespace-nowrap font-bold">
-          {formatDecimal(term.coefficient * term.deltaHf, 1)} kJ
+          {printDecimal(term.coefficient * term.deltaHf, 1)} kJ
         </span>
       </div>
     );
@@ -508,7 +508,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                           {name}
                         </div>
                         <div className="font-bold text-warm-800 phone:shrink-0 phone:whitespace-nowrap">
-                          {isHidden(formula) ? '?' : formatDecimal(deltaHf)} kJ/mól
+                          {isHidden(formula) ? '?' : printDecimal(deltaHf)} kJ/mól
                         </div>
                       </div>
                     ))}
@@ -523,7 +523,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               {/* Formula reminder */}
               <div className="bg-white p-3 rounded-lg border border-purple-200 mb-4 phone:p-2 phone:mb-2">
                 <p className="font-mono text-sm text-center text-purple-800">
-                  ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> Myndefni) - Σ(n × ΔH°<sub>f</sub>{' '}
+                  ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> Myndefni) − Σ(n × ΔH°<sub>f</sub>{' '}
                   Hvarfefni)
                 </p>
               </div>
@@ -534,7 +534,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 <div className="space-y-1 text-sm font-mono">
                   {challenge.products.map(termLine)}
                   <div className="border-t pt-1 font-bold">
-                    Samtals myndefni: {productsHidden ? '?' : formatDecimal(productsSum, 1)} kJ
+                    Samtals myndefni: {productsHidden ? '?' : printDecimal(productsSum, 1)} kJ
                   </div>
                 </div>
               </div>
@@ -545,7 +545,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 <div className="space-y-1 text-sm font-mono">
                   {challenge.reactants.map(termLine)}
                   <div className="border-t pt-1 font-bold">
-                    Samtals hvarfefni: {reactantsHidden ? '?' : formatDecimal(reactantsSum, 1)} kJ
+                    Samtals hvarfefni: {reactantsHidden ? '?' : printDecimal(reactantsSum, 1)} kJ
                   </div>
                 </div>
               </div>

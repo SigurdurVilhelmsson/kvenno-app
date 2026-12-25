@@ -3567,6 +3567,9 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
 - [ ] **The catalyst demo under Stig 1** (same PR) keeps one slider, `Ea (með hvata)`, and says
       under it `Hitastigið (350 K) og Ea án hvata (40 kJ/mól) fylgja sleðunum fyrir ofan.` Its two
       readouts say `% árekstra hafa næga orku` where they said `% sameinda geta hvarfast`.
+- [ ] **Two lines in Stig 1's demos** (2026-12-25, PR #319). Under `Árekstrarhermun`: `Hér leiðir
+miklu stærri hluti árekstra til hvarfs en í raun, svo að hvörfin sjáist.` On question 4, where
+      the catalyst demo will open: `Myndin opnast þegar þú hefur svarað spurningunni.`
 
 **Hvarfhraði: rulings**
 
@@ -3589,23 +3592,29 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
       back with the last verdict, so a second try does not see them either. The pictures, sliders
       and readouts stay, and the two demos a question does not turn on keep their captions.
       `level1-hints.test.tsx` holds it.
-- [ ] **On question 4 the catalyst demo's diagram still answers the question** (left from the
+- [x] **On question 4 the catalyst demo's diagram still answers the question** (left from the
       box above): it draws the path with the catalyst under the path without, whatever the
       captions say. The ruling was for the captions. Say if the demo should leave that question,
       or stand on the teaching page before it.
-- [ ] **Which of the two shares was renamed** (decision 80 left it open; PR #288). The
+      Ruled (Siggi, 2026-12-25, decision card: "Make all ten"; PR #319): the demo opens after the
+      answer. While question 4 is open a card with the demo's heading says that it will; the last
+      verdict opens the whole demo, captions and all. On the other questions it is there from
+      the start, as before. `level1-hints.test.tsx` holds it.
+- [x] **Which of the two shares was renamed** (decision 80 left it open; PR #288). The
       energy panel keeps `% sameinda með E ≥ Ea`, the area under its curve. The catalyst demo
       prints `e^(−Ea/RT)`, which is smaller at the same setting (1,1 × 10⁻⁴ % against
       4,7 × 10⁻⁴ % at 350 K and 40 kJ/mól), and now calls it the share of collisions with enough
       energy. The book's chapter 12 calls that factor the share of molecules with enough energy;
       say if the demo should use the book's words and the panel's readout change instead.
-- [ ] **The inset magnifies only the height, by a whole power of ten** (PR #288), so a
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
+- [x] **The inset magnifies only the height, by a whole power of ten** (PR #288), so a
       student can undo it in the head, and it covers 12 kJ/mól above Ea at every setting. The
       power changes as a slider moves (`× 10` at 500 K and Ea = 20, `× 10⁴` at 350 K and 40,
       `× 10¹⁵` at 250 K and 80), which is the point the panel makes, but the wedge itself looks
       much the same at every setting. Say if a fixed magnification, with the wedge shrinking and growing, would teach
       more.
-- [ ] **The collision demo under Stig 1 almost never shows a reaction** (found 2026-12-24).
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
+- [x] **The collision demo under Stig 1 almost never shows a reaction** (found 2026-12-24).
       Until PR #288 `Árekstrarhermun` started its thirty particles over about once a
       second, and a collision that reacted removed A and B and made nothing, so `Hvörf` counted
       particles that had vanished. Both are fixed: the particles stay, an AB appears where the
@@ -3617,6 +3626,13 @@ kJ/mól. Hæð hans er stækkuð 10⁴-falt, því í réttum hlutföllum sést 
       few reactions a minute at the starting setting, more when it is hotter and fewer with a
       higher Ea, or whether the demo should only show collisions and leave reacting to the energy
       panel beside it.
+      Ruled (Siggi, 2026-12-25, decision card: "Make all ten"; PR #319): the scale is drawn again.
+      A mean of 40 runs on a laptop gives, for the first minute, about 5 reactions at the starting
+      setting (350 K, Ea = 40), 9 at 500 K, fewer than 1 with Ea = 60 at 350 K, none at 250 K with
+      Ea = 60. The demo now says on screen that a far larger share of its collisions reacts than
+      in a real gas. It also holds its temperature after each reaction, since reactions took
+      energy out of the box and it slowed down. `collision-scale.test.tsx` holds the order of
+      the settings.
 - [x] **The practice Heildað hraðalögmál og Arrhenius now shows its best count on the menu.** It
       was recorded nowhere before. It still does not count toward the three levels.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
@@ -3748,16 +3764,34 @@ vísbendingu`), so it does not share a name with the level's own `Vísbending`, 
       `(svarið telst þá ekki með)`, the shared button's words, on the three problems of Stig 1
       whose hint ends in the oxidation number and on the steps of Stig 3 whose answer the
       problem's hint states.
+- [ ] **Stig 3's free hint, one sentence for each kind of step** (2026-12-25, PR #319). What is
+      oxidised and what is reduced: `Berðu saman oxunartölu hvers frumefnis vinstra og hægra megin
+við örina. Hún hækkar þegar efnið oxast og lækkar þegar það afoxast.` The electrons of the
+      oxidation: `Berðu saman hleðsluna vinstra og hægra megin við örina. Hver rafeind er −1, og
+með rafeindunum á hleðslan að vera sú sama báðum megin.` Of the reduction: `Berðu saman hleðsluna
+vinstra og hægra megin við örina. Rafeindirnar bætast við vinstra megin og hver þeirra er −1. Þá á
+hleðslan að vera sú sama báðum megin.` The multipliers: `Finndu minnsta sameiginlega margfeldi
+rafeindatalnanna tveggja. Svo margar rafeindir á hvort hálfhvarf að flytja.`
+- [ ] **Small repairs in Oxun og afoxun** (2026-12-25, PR #319): Kerspenna says `Sink og kopar`
+      (was `Sinkur`), and a negative number has a true minus also in the field's example
+      (`t.d. −2`) and beside each E°.
 
 **Oxun og afoxun: rulings**
 
-- [ ] **In Stig 3 the plain `Vísbending` is left on two steps of 24** (found 2026-12-24, PR
+- [x] **In Stig 3 the plain `Vísbending` is left on two steps of 24** (found 2026-12-24, PR
       #292). Each problem has one hint, and it states the answer of every step, or of all but
       the first on two problems. By the ruling that such a hint says so on its button, 22 steps
       now carry `Sýna svarið (svarið telst þá ekki með)` beside `Athuga`. That is the rule
       applied, but it shows that Stig 3 has almost no hint that helps without costing. Say if
       each step should get a hint of its own that points at the method and costs nothing, as
       Hvarfhraði's Stig 1 and Lífræn nafnagift got, with the present hint kept behind it.
+      Ruled (Siggi, 2026-12-25, decision card: "Make all ten"; PR #319): every step has a free hint
+      about its method, one for each kind of step, and the present hint opens behind it with its
+      cost on the button. The four sentences are in the wording list above.
+- [ ] **The costly hint gives the later steps away too** (found 2026-12-25, PR #319). It is the
+      problem's one hint, so a student who opens it on step 2 has read the answers of steps 3 and
+      4, and those still count when answered without it. Built so before; not changed. Say if the
+      rest of the problem should stop counting once it has been opened.
 - [x] **Stig 1's first verdict lets the answer be worked out.** It prints the sum the wrong
       answer makes and what the sum has to be, which is the rule applied and one subtraction from
       the answer. Stig 3's charge line does the same for electrons. Both stay (Siggi, 2026-12-23,
@@ -4075,6 +4109,9 @@ i fyrir NaCl, 1,9, er ekki það stærsta hér.` (and the same for `MgCl₂, 2,7
 - [ ] **Both practices** print `Rétt svar: 416 kJ.` before the worked calculation after a second
       wrong try, and ask again, with no try used, for a field that holds no number: `Skrifaðu
 svarið sem tölu í kJ, t.d. 12,5.` (as before).
+- [ ] **Small repairs** (2026-12-25, PR #319): Stig 3's gecko question says `Hvert hár` where it said
+      `Hver setae`, and Stig 1's `ÖLLUM` is lower case. Hvarfhraði's and this game's `Heimild`
+      lines name chapter and section and no longer end on the book's module id (`(m68783)`).
 
 **Millisameindakraftar: rulings**
 
@@ -4192,7 +4229,7 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       the game's own with `?stig=1&nr=3` for the third item of Stig 1, or `?stig=2&nr=7` for
       the seventh puzzle of Stig 2: `/efnafraedi/2-ar/games/hess-law.html?stig=2&nr=7`. Stig 1
       has items 1 to 6 and Stig 2 puzzles 1 to 8. `puzzle-address.test.tsx` holds it.
-- [ ] **How a puzzle opened by its address behaves (2026-12-24, PR #292), five choices the
+- [x] **How a puzzle opened by its address behaves (2026-12-24, PR #292), five choices the
       card did not ask about.** (1) It is that one puzzle alone, with the tries, hints and
       verdicts it has in the level, and no teaching page before it. (2) It is not the level's
       run: nothing is counted or saved, the button after it reads `Sjá niðurstöður` and the
@@ -4205,6 +4242,7 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       and puzzle 3 carries the sentence that says so. `← Til baka` leads to the game's menu,
       and a level opened there is the whole level. An address that names no puzzle the level
       has opens the menu. No page links to these addresses.
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
 - [x] **Stig 2's target line and the green on a card come only once the puzzle is solved.** After
       a wrong check the staircase used to draw the `Markmið` line; now a wrong check shows the
       summed equation and the sentence, and nothing of the target's ΔH that the strip does not
@@ -4406,12 +4444,13 @@ nafnhlutar` (each group's formula and the part of a name it gives) and Byggja it
       and follow from the molecule or the name, so none is typed per item (`hintFor` in each
       file). `hints.test.tsx` fails on a hint with a digit, a name or a part of one. What the old
       hints said comes after the verdict, as it already did (`explainName`).
-- [ ] **Which way the rule was applied here** (PR #288). The ruling names two cures: a
+- [x] **Which way the rule was applied here** (PR #288). The ruling names two cures: a
       weaker hint where the hint stated the answer, and an answer not counted after a hint that
       leaves only arithmetic. These hints stated the answer, so they were weakened. The other
       reading keeps the old hints and stops counting an answer after one. Say if you want that
       instead. 2-metýlprópan's hint also said `Sama summuformúla og bútan!`; that sentence now
       stands under its verdict, since before the answer it reads as a nudge towards bútan.
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
 - [x] **A typed name is read by its parts, so more spellings are right than before:** `1-búten`
       beside `bút-1-en`, a space or a hyphen after `metýl`. Accents and capitals were already
       ignored. (Since C53 `bút-1-en` is the form the game writes, and `1-búten` the other one it
@@ -4495,14 +4534,17 @@ tall as the screen and stands at its top, with the step buttons at its foot. Mea
 - [ ] **Look once on the school laptop** at Nærmynd in Hvarfhraði, Oxun og afoxun and
       Millisameindakraftar: make the prediction and step through the five scenes. Each scene
       should be whole on screen, and `Áfram` should not move or move the page.
-- [ ] **The bar `Nærmynd`, the heading and the step chips are above the screen while a scene
+- [x] **The bar `Nærmynd`, the heading and the step chips are above the screen while a scene
       shows.** The scene's own numbered heading (`2. Rafeindir flytjast`) says where the student
       is, and scrolling up shows the rest. Say if the step chips should stay in sight.
-- [ ] **A short scene leaves white space above the buttons.** That is the price of buttons that
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
+- [x] **A short scene leaves white space above the buttons.** That is the price of buttons that
       stay in one place; the drawings are as large as the screen allows.
-- [ ] **The scenes are wider than the prediction before them** (the card grows from 896 to
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
+- [x] **The scenes are wider than the prediction before them** (the card grows from 896 to
       1152 px as the prediction is left), and Millisameindakraftar's four alcohols stand in one
       row from 1280 px wide, two by two on a narrower laptop.
+      Accepted as built 2026-12-25 (Siggi, decision card: "Accept both parts").
 
 ### C53. Lífræn nafnagift writes names by the class booklet's rules (2026-12-23)
 

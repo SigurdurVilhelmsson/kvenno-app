@@ -321,8 +321,16 @@ second try (2026-12-22) the rule is the same on either try, and the hint closes 
 Where the hint states the answer its button reads `Sýna svarið` with `(svarið telst þá ekki
 með)` under it (the shared `HintButton` with `costs`), from the same `hintStatesAnswer` and
 `hintReveals` that decide the count. That is three of Stig 1's ten problems and 22 of Stig 3's
-24 steps, so in Stig 3 the plain `Vísbending` is left on two steps only. Whether each step
-should instead get a hint of its own that costs nothing is asked in REVIEW-QUEUE C35.
+24 steps.
+
+**Every step of Stig 3 has a free hint first (2026-12-25)** (Siggi, decision card "Make all ten";
+PR #319). `METHOD_HINTS` in `data/half-reactions.ts` has one sentence for each of the four kinds of
+step: what to compare, never a number from the problem. `Vísbending` opens it and costs nothing. On
+the 22 steps the problem's own hint answers, the button then becomes `Sýna svarið`, which opens
+that hint and keeps the step out of the count; on the other two the method is the only hint. The
+costly button stands where the free one stood, so it ignores a press within 400 ms
+(`useArmedSince`): the second tap of a double tap would have cost the count. The problem's hint
+still names the later steps' answers too, and those count (REVIEW-QUEUE C35).
 
 **Fixed 2026-11-15** (year-2 audit, Phase 1). The galvanic cell's E° values come from the book's
 table in `packages/shared/data/electrode-potentials.ts` (appendix m68870), to two decimals. Iron

@@ -9,9 +9,8 @@
 
 import { useState } from 'react';
 
-import { formatDecimal, molarMassOf } from '@shared/utils';
+import { printDecimal, molarMassOf } from '@shared/utils';
 
-import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 import { FASAR_ITEMS, type FasarItem, type NumericItem } from '../data/fasar';
 import {
   WATER,
@@ -24,11 +23,12 @@ import {
   vaporisationEnthalpy,
   type Step,
 } from '../engine/fasar';
+import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 
 export const FASAR_TITLE = 'Fasabreytingar og fasarit';
 
 /** Three significant figures, with a decimal comma. */
-export const sig3 = (x: number) => formatDecimal(Number(x.toPrecision(3)));
+export const sig3 = (x: number) => printDecimal(Number(x.toPrecision(3)));
 
 const isNumeric = (item: FasarItem): item is NumericItem => item.kind !== 'val';
 
@@ -96,7 +96,7 @@ const stepLine = (s: Step, mass: number): string => {
   const name = { ís: 'ís', vatn: 'vatn', gufa: 'gufu' }[s.phase];
   if (s.kind === 'hitun') {
     const c = s.phase === 'ís' ? WATER.cIce : s.phase === 'vatn' ? WATER.cWater : WATER.cSteam;
-    return `${s.until > s.from ? 'Hita' : 'Kæla'} ${name} úr ${formatDecimal(s.from)} °C í ${formatDecimal(s.until)} °C: ${formatDecimal(mass)} g × ${formatDecimal(c, 3)} J/(g·°C) × ${formatDecimal(s.until - s.from)} °C = ${sig3(s.q)} kJ.`;
+    return `${s.until > s.from ? 'Hita' : 'Kæla'} ${name} úr ${printDecimal(s.from)} °C í ${printDecimal(s.until)} °C: ${printDecimal(mass)} g × ${printDecimal(c, 3)} J/(g·°C) × ${printDecimal(s.until - s.from)} °C = ${sig3(s.q)} kJ.`;
   }
   const n = mass / WATER.M;
   const verb = {
@@ -105,7 +105,7 @@ const stepLine = (s: Step, mass: number): string => {
     gufa: 'Þétta gufuna',
   }[s.phase];
   const dH = s.from === WATER.melts ? WATER.fusion : WATER.vaporisation;
-  return `${verb} við ${formatDecimal(s.from)} °C: ${sig3(n)} mól × ${s.q < 0 ? '−' : ''}${formatDecimal(dH)} kJ/mól = ${sig3(s.q)} kJ.`;
+  return `${verb} við ${printDecimal(s.from)} °C: ${sig3(n)} mól × ${s.q < 0 ? '−' : ''}${printDecimal(dH)} kJ/mól = ${sig3(s.q)} kJ.`;
 };
 
 /** The working shown after an answer. */
@@ -114,7 +114,7 @@ export function working(item: FasarItem): string[] {
     case 'vatn': {
       const q = totalHeat(item.mass, item.t1, item.t2);
       return [
-        `n = ${formatDecimal(item.mass)} g / ${formatDecimal(WATER.M, 2)} g/mól = ${sig3(item.mass / WATER.M)} mól.`,
+        `n = ${printDecimal(item.mass)} g / ${printDecimal(WATER.M, 2)} g/mól = ${sig3(item.mass / WATER.M)} mól.`,
         ...heatSteps(item.mass, item.t1, item.t2).map((s) => stepLine(s, item.mass)),
         item.released
           ? `Samtals ${sig3(q)} kJ: vatnið gefur frá sér ${sig3(-q)} kJ.`
@@ -124,15 +124,15 @@ export function working(item: FasarItem): string[] {
     case 'braedsla': {
       const M = molarMassOf(item.formula);
       return [
-        `M(TiCl₄) = ${formatDecimal(M, 2)} g/mól, svo n = ${formatDecimal(item.mass)} g / ${formatDecimal(M, 2)} g/mól = ${sig3(item.mass / M)} mól.`,
-        `q = n · ΔH(bræðslu) = ${sig3(item.mass / M)} mól × ${formatDecimal(item.fusion)} kJ/mól = ${sig3(numericAnswer(item))} kJ.`,
+        `M(TiCl₄) = ${printDecimal(M, 2)} g/mól, svo n = ${printDecimal(item.mass)} g / ${printDecimal(M, 2)} g/mól = ${sig3(item.mass / M)} mól.`,
+        `q = n · ΔH(bræðslu) = ${sig3(item.mass / M)} mól × ${printDecimal(item.fusion)} kJ/mól = ${sig3(numericAnswer(item))} kJ.`,
       ];
     }
     case 'gufunarvermi':
       return [
         'Clausius-Clapeyron: ln(P₂/P₁) = (ΔH/R)·(1/T₁ − 1/T₂), með T í kelvin.',
-        `T₁ = ${formatDecimal(item.t1 + 273.15)} K og T₂ = ${formatDecimal(item.t2 + 273.15)} K.`,
-        `ΔH = 8,314 J/(mól·K) × ln(${formatDecimal(item.p2)}/${formatDecimal(item.p1)}) / (1/T₁ − 1/T₂) = ${sig3(numericAnswer(item))} kJ/mól.`,
+        `T₁ = ${printDecimal(item.t1 + 273.15)} K og T₂ = ${printDecimal(item.t2 + 273.15)} K.`,
+        `ΔH = 8,314 J/(mól·K) × ln(${printDecimal(item.p2)}/${printDecimal(item.p1)}) / (1/T₁ − 1/T₂) = ${sig3(numericAnswer(item))} kJ/mól.`,
       ];
     case 'val':
       return [...item.why];
@@ -204,14 +204,14 @@ function Kanna() {
         Kannaðu: hitunarferill vatns
       </h2>
       <p className="text-sm text-teal-900">
-        {KANNA_MASS} g af ís við {KANNA_FROM} °C eru hituð jafnt og þétt. Bættu við varma og fylgstu
-        með hitastiginu.
+        {KANNA_MASS} g af ís við {printDecimal(KANNA_FROM)} °C eru hituð jafnt og þétt. Bættu við
+        varma og fylgstu með hitastiginu.
       </p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full max-w-md"
         role="img"
-        aria-label={`Hitunarferill: hitastig á móti varma. Nú ${formatDecimal(state.t, 1)} °C eftir ${formatDecimal(added)} kJ.`}
+        aria-label={`Hitunarferill: hitastig á móti varma. Nú ${printDecimal(state.t, 1)} °C eftir ${printDecimal(added)} kJ.`}
       >
         <line x1={30} y1={H - 20} x2={W - 5} y2={H - 20} stroke="#78716c" />
         <line x1={30} y1={10} x2={30} y2={H - 20} stroke="#78716c" />
@@ -239,7 +239,7 @@ function Kanna() {
       </svg>
       <div>
         <label htmlFor="fasar-varmi" className="block text-sm font-semibold text-teal-900">
-          Varmi bætt við: {formatDecimal(added)} kJ
+          Varmi bætt við: {printDecimal(added)} kJ
         </label>
         <input
           id="fasar-varmi"
@@ -249,13 +249,13 @@ function Kanna() {
           step={1}
           value={added}
           onChange={(e) => setAdded(Number(e.target.value))}
-          aria-valuetext={`${formatDecimal(added)} kJ`}
+          aria-valuetext={`${printDecimal(added)} kJ`}
           className="w-full"
         />
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
-        Hitastig: <strong>{formatDecimal(state.t, 1)} °C</strong>. Ís {formatDecimal(state.ice, 0)}{' '}
-        g, vatn {formatDecimal(state.water, 0)} g, gufa {formatDecimal(state.steam, 0)} g.
+        Hitastig: <strong>{printDecimal(state.t, 1)} °C</strong>. Ís {printDecimal(state.ice, 0)} g,
+        vatn {printDecimal(state.water, 0)} g, gufa {printDecimal(state.steam, 0)} g.
         {plateau && ` Vatnið ${plateau}: hitastigið stendur í stað meðan varminn fer í hamskiptin.`}
       </p>
       <p className="text-sm text-warm-700">
@@ -335,8 +335,8 @@ export function FasarScreen(screen: PracticeScreenProps) {
         <p className="text-sm text-blue-900">
           Varminn á mól heitir <strong>bræðsluvermi</strong>, ΔH(bræðslu), og{' '}
           <strong>gufunarvermi</strong>, ΔH(gufunar). Fyrir vatn eru þau{' '}
-          {formatDecimal(WATER.fusion)} kJ/mól við 0 °C og {formatDecimal(WATER.vaporisation)}{' '}
-          kJ/mól við 100 °C. Því sterkari sem kraftarnir milli sameindanna eru, því stærri eru þau.
+          {printDecimal(WATER.fusion)} kJ/mól við 0 °C og {printDecimal(WATER.vaporisation)} kJ/mól
+          við 100 °C. Því sterkari sem kraftarnir milli sameindanna eru, því stærri eru þau.
         </p>
       </section>
 
@@ -353,8 +353,8 @@ export function FasarScreen(screen: PracticeScreenProps) {
         </p>
         <p className="text-center font-mono text-cyan-900">q = m · c · ΔT</p>
         <p className="text-sm text-cyan-900">
-          með eðlisvarma íss {formatDecimal(WATER.cIce)}, vatns {formatDecimal(WATER.cWater, 3)} og
-          gufu {formatDecimal(WATER.cSteam)} J/(g·°C). Á sléttunum stendur hitastigið í stað meðan
+          með eðlisvarma íss {printDecimal(WATER.cIce)}, vatns {printDecimal(WATER.cWater, 3)} og
+          gufu {printDecimal(WATER.cSteam)} J/(g·°C). Á sléttunum stendur hitastigið í stað meðan
           fasinn breytist, og þar er
         </p>
         <p className="text-center font-mono text-cyan-900">q = n · ΔH</p>

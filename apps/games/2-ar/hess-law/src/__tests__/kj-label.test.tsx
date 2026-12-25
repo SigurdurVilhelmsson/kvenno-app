@@ -11,10 +11,10 @@ import { kjLabel } from '../utils/kj-label';
  */
 describe('kjLabel', () => {
   it('keeps one decimal, a comma and a plus sign', () => {
-    expect(kjLabel(-787)).toBe('-787');
-    expect(kjLabel(-857.49)).toBe('-857,5');
+    expect(kjLabel(-787)).toBe('−787');
+    expect(kjLabel(-857.49)).toBe('−857,5');
     expect(kjLabel(277.6)).toBe('+277,6');
-    expect(kjLabel(-1366.8000000001)).toBe('-1366,8');
+    expect(kjLabel(-1366.8000000001)).toBe('−1366,8');
   });
 });
 
@@ -29,9 +29,9 @@ describe('EnergyPathwayDiagram labels', () => {
       <EnergyPathwayDiagram steps={steps} targetDeltaH={-1366.8} isCorrect={false} />
     );
     const texts = [...container.querySelectorAll('svg text')].map((t) => t.textContent);
-    expect(texts).toContain('-857,4 kJ');
+    expect(texts).toContain('−857,4 kJ');
     expect(texts).toContain('+277,6 kJ');
-    expect(texts).toContain('Σ = -1366,8');
-    expect(texts.join(' ')).not.toMatch(/-1367|\+278/);
+    expect(texts).toContain('Σ = −1366,8');
+    expect(texts.join(' ')).not.toMatch(/−1367|\+278/);
   });
 });

@@ -362,7 +362,7 @@ function App() {
                 <strong>Lögmál Hess:</strong> ΔH<sub>heild</sub> = Σ&nbsp;ΔH<sub>skref</sub>
               </p>
               <p>
-                <strong>Snúa við hvörfum:</strong> ΔH → -ΔH
+                <strong>Snúa við hvörfum:</strong> ΔH → −ΔH
               </p>
               <p>
                 <strong>Margfalda jöfnu:</strong> n × jafna → n × ΔH

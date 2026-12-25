@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ActionButton, FeedbackPanel, PinnedActions } from '@shared/components';
-import { focusTarget, revealSpan, useIsWide, useRevealAfterCommit } from '@shared/utils';
+import {
+  focusTarget,
+  printDecimal,
+  revealSpan,
+  useIsWide,
+  useRevealAfterCommit,
+} from '@shared/utils';
 
-import { AtomSymbol, BondLines, ElectronDot } from './LewisStructure';
 import { BOND_E, diagnoseDrawing, type BondType } from '../utils/lewisDiagnosis';
 import { LEWIS_COLORS, lewisGeometry } from '../utils/lewisLayout';
 import { pairCount } from '../utils/lonePairs';
+import { AtomSymbol, BondLines, ElectronDot } from './LewisStructure';
 
 interface CorrectAtom {
   symbol: string;
@@ -509,7 +515,7 @@ export function LewisDrawingCanvas({
             </div>
             <div className="text-warm-400 text-lg">=</div>
             <div>
-              <div className={`text-xl font-bold ${remainingColor}`}>{remaining}</div>
+              <div className={`text-xl font-bold ${remainingColor}`}>{printDecimal(remaining)}</div>
               <div className="text-xs text-warm-500">Eftir</div>
             </div>
           </div>
@@ -531,7 +537,9 @@ export function LewisDrawingCanvas({
                 <span className="text-base font-bold text-warm-800">{electronsUsed}</span>
                 <span aria-hidden="true">=</span>
                 <span>Eftir</span>
-                <span className={`text-base font-bold ${remainingColor}`}>{remaining}</span>
+                <span className={`text-base font-bold ${remainingColor}`}>
+                  {printDecimal(remaining)}
+                </span>
               </div>
             </div>
             {counterNotes}
@@ -711,7 +719,7 @@ export function LewisDrawingCanvas({
           drawing is right, so they never sit over the result. */}
       {canInteract && (
         <PinnedActions
-          status={<span className="whitespace-nowrap">Eftir: {remaining}</span>}
+          status={<span className="whitespace-nowrap">Eftir: {printDecimal(remaining)}</span>}
           pinnedClassName="pin:flex pin:items-center pin:gap-3"
         >
           <div ref={actionsRef} className="flex gap-3 flex-1 min-w-0">

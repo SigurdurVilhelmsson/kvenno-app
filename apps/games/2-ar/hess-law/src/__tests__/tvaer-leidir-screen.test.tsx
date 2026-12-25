@@ -365,7 +365,7 @@ describe('Tvær leiðir on screen', () => {
     expect(done).toHaveBeenCalledWith(BENCH_ITEMS.length, BENCH_ITEMS.length);
     expect(screen.getByText(`${BENCH_ITEMS.length} af ${BENCH_ITEMS.length} rétt`)).toBeTruthy();
     expect(screen.getByText('Spárnar tvær teljast ekki með.')).toBeTruthy();
-    expect(page()).toContain('-100,1 kJ/mól');
+    expect(page()).toContain('−100,1 kJ/mól');
 
     press('Til baka í valmynd');
     expect(back).toHaveBeenCalledTimes(1);

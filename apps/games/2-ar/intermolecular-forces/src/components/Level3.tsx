@@ -53,10 +53,10 @@ export const challenges: Challenge[] = [
     title: 'Etanól eða dímetýleter',
     scenario:
       'Etanól (CH₃CH₂OH) og dímetýleter (CH₃OCH₃) hafa bæði sömu sameindaformúlu: C₂H₆O og sama mólmassa (46 g/mól).',
-    question: 'Af hverju hefur etanól MIKLU hærra suðumark (78°C) en dímetýleter (-24°C)?',
+    question: 'Af hverju hefur etanól MIKLU hærra suðumark (78°C) en dímetýleter (−24°C)?',
     compounds: [
       { formula: 'CH₃CH₂OH', name: 'Etanól', info: 'Suðumark: 78°C' },
-      { formula: 'CH₃OCH₃', name: 'Dímetýleter', info: 'Suðumark: -24°C' },
+      { formula: 'CH₃OCH₃', name: 'Dímetýleter', info: 'Suðumark: −24°C' },
     ],
     options: [
       { id: 'a', text: 'Etanól er þyngra', correct: false, explanation: 'Þau hafa sama mólmassa.' },
@@ -89,7 +89,7 @@ export const challenges: Challenge[] = [
     type: 'anomaly',
     title: 'Óeðlilegir eiginleikar vatns',
     scenario:
-      'Vatn (H₂O, M=18 g/mól) hefur suðumark 100°C. Vetnissúlfíð (H₂S, M=34 g/mól) hefur suðumark -60°C.',
+      'Vatn (H₂O, M=18 g/mól) hefur suðumark 100°C. Vetnissúlfíð (H₂S, M=34 g/mól) hefur suðumark −60°C.',
     question:
       'Þrátt fyrir að H₂S sé nær tvöfalt þyngri, hefur vatn MIKLU hærra suðumark. Af hverju?',
     options: [
@@ -238,7 +238,7 @@ export const challenges: Challenge[] = [
     ],
     hint: 'Gekkófætur hafa milljónir smárra hára. Hvað gerist þegar yfirborðsflatarmál eykst?',
     conceptNote:
-      'Þetta er dæmigert um hvernig margir veikir kraftar geta orðið sterkir saman. Hver setae gefur smá London-kraft, en milljónir þeirra gefa nægan kraft til að halda gekkóinum. London-kraftar eru rafstöðukraftar eins og allir millisameindakraftar: aðdráttur milli tímabundinna tvískauta.',
+      'Þetta er dæmigert um hvernig margir veikir kraftar geta orðið sterkir saman. Hvert hár gefur smá London-kraft, en milljónir þeirra gefa nægan kraft til að halda gekkóinum. London-kraftar eru rafstöðukraftar eins og allir millisameindakraftar: aðdráttur milli tímabundinna tvískauta.',
   },
   {
     id: 6,

@@ -13,10 +13,10 @@ import {
 } from '@shared/components';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
+import { challenges, shownHint } from '../data/level1-questions';
 import { CatalystEffectDemo } from './CatalystEffectDemo';
 import { CollisionDemo } from './CollisionDemo';
 import { MaxwellBoltzmann } from './MaxwellBoltzmann';
-import { challenges, shownHint } from '../data/level1-questions';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL1_TITLE = 'Stig 1: Hraðahugtök';
@@ -46,10 +46,15 @@ const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8
  * `Hvati lækkar virkjunarorku (Ea)…` question 4 and the collision demo's `Agnir þurfa næga
  * orku … og rétta stefnu` question 6. Those captions wait for the item's last verdict (Siggi,
  * 2026-12-24): a demo is neither a hint nor a verdict, and it is on screen throughout. The
- * pictures, their sliders and their numbers stay.
+ * pictures, their sliders and their numbers stay, except the catalyst demo's: its diagram draws
+ * the lower Ea that question 4 asks about, so on that question the whole demo opens with the
+ * last verdict (Siggi, 2026-12-25).
  */
 export const CAPTIONS_STATE_ANSWER: Readonly<Record<number, 'energy' | 'catalyst' | 'collision'>> =
   { 3: 'energy', 4: 'catalyst', 6: 'collision' };
+
+/** What stands in the catalyst demo's place while question 4 is open. */
+export const CATALYST_DEMO_WAITS = 'Myndin opnast þegar þú hefur svarað spurningunni.';
 
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: what a rate is and what changes it.
@@ -440,13 +445,19 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
           {/* Catalyst Effect Demo */}
           <div className="mt-4">
-            <CatalystEffectDemo
-              temperature={temperature}
-              baseActivationEnergy={activationEnergy}
-              catalyzedActivationEnergy={Math.max(20, activationEnergy - 25)}
-              interactive={true}
-              captions={heldBack !== 'catalyst'}
-            />
+            {heldBack === 'catalyst' ? (
+              <div className="rounded-xl border border-warm-200 bg-warm-50 p-4 text-center">
+                <h3 className="text-sm font-bold text-warm-700">Hvataáhrif</h3>
+                <p className="mt-1 text-sm text-warm-600">{CATALYST_DEMO_WAITS}</p>
+              </div>
+            ) : (
+              <CatalystEffectDemo
+                temperature={temperature}
+                baseActivationEnergy={activationEnergy}
+                catalyzedActivationEnergy={Math.max(20, activationEnergy - 25)}
+                interactive={true}
+              />
+            )}
           </div>
         </div>
       </div>

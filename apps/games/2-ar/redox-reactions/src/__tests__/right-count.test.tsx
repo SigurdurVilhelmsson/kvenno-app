@@ -3,12 +3,16 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
+import { METHOD_HINTS, problems as balancing, STEPS } from '../data/half-reactions';
+import { KER_ITEMS } from '../data/kerspenna';
+import { problems as numbers } from '../data/oxidation-numbers';
+import { HINT_GAVE_ANSWER } from '../utils/answers';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL2_TOTAL,
   LEVEL3_TOTAL,
-  STEPS,
   hintButton,
+  openEveryHint,
   openHint,
   playKerspenna,
   playLevel1,
@@ -17,10 +21,6 @@ import {
   type Pick,
   type Playthrough,
 } from './playthrough';
-import { problems as balancing } from '../data/half-reactions';
-import { KER_ITEMS } from '../data/kerspenna';
-import { problems as numbers } from '../data/oxidation-numbers';
-import { HINT_GAVE_ANSWER } from '../utils/answers';
 
 /**
  * No running score inside a level, and `N af M rétt` at its end (mobile-pass decision 1 (b),
@@ -109,18 +109,45 @@ describe('a hint', () => {
     );
   });
 
-  it('Stig 3: the button says so on the steps whose answer the hint states', () => {
-    const labels: (string | undefined)[] = [];
-    playLevel3('correct', { before: (section) => labels.push(hintButton(section)?.textContent) });
+  // Siggi, 2026-12-25: every step of Stig 3 has a free hint about its method, and the one that
+  // states the answer stands behind it. On the two steps it does not state there is nothing
+  // behind the free one.
+  it('Stig 3: the free hint opens first on every step, the one that states the answer behind it', () => {
+    const labels: (string | null | undefined)[][] = [];
+    const hints: { method: boolean; answer: boolean }[] = [];
+    playLevel3('correct', {
+      before: (section) => {
+        const i = labels.length;
+        const problem = balancing[Math.floor(i / STEPS.length)];
+        const reads = () => section.container.textContent ?? '';
+        const first = hintButton(section)?.textContent;
+        openHint(section);
+        hints.push({
+          method: reads().includes(METHOD_HINTS[STEPS[i % STEPS.length]]),
+          answer: reads().includes(problem.hint),
+        });
+        labels.push([first, hintButton(section)?.textContent]);
+      },
+    });
     expect(labels).toEqual(
-      Array.from({ length: LEVEL3_TOTAL }, (_, i) =>
+      Array.from({ length: LEVEL3_TOTAL }, (_, i) => [
+        'Vísbending',
         balancing[Math.floor(i / STEPS.length)].hintReveals.includes(STEPS[i % STEPS.length])
           ? COSTLY
-          : 'Vísbending'
-      )
+          : undefined,
+      ])
+    );
+    expect(hints).toEqual(
+      Array.from({ length: LEVEL3_TOTAL }, () => ({ method: true, answer: false }))
     );
     // Both kinds occur, so the comparison above is not one word all the way down.
-    expect(new Set(labels).size).toBe(2);
+    expect(labels.filter(([, second]) => second === undefined)).toHaveLength(2);
+  });
+
+  it('Stig 3: the free hint changes nothing', () => {
+    const run = playLevel3('correct', { before: openHint });
+    expect(run).toMatchObject({ correct: LEVEL3_TOTAL, total: LEVEL3_TOTAL });
+    for (const text of everyScreen(run)) expect(text).not.toContain(HINT_GAVE_ANSWER);
   });
 
   it('Stig 2: never changes the count', () => {
@@ -138,7 +165,7 @@ describe('a hint', () => {
       (i) => !revealed(i)
     ).length;
     expect(counted).toBeLessThan(LEVEL3_TOTAL);
-    const run = playLevel3('correct', { before: openHint });
+    const run = playLevel3('correct', { before: openEveryHint });
     expect(run).toMatchObject({ correct: counted, total: LEVEL3_TOTAL });
     for (const [i, [only]] of run.verdicts.entries()) {
       expect(only.includes(HINT_GAVE_ANSWER), `step ${i}`).toBe(revealed(i));

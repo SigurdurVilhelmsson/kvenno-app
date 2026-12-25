@@ -1,4 +1,4 @@
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 /**
  * A ΔH for a diagram label, to one decimal where it has one: `-787`, `-1366,8`.
@@ -9,6 +9,6 @@ import { formatDecimal } from '@shared/utils';
  * labels disagree with the sum and with the card. Whole values stay short.
  */
 export function kjLabel(value: number): string {
-  const text = formatDecimal(Math.round(value * 10) / 10);
+  const text = printDecimal(Math.round(value * 10) / 10);
   return value > 0 ? `+${text}` : text;
 }

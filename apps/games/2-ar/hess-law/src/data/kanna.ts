@@ -1,4 +1,4 @@
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import { C_WATER } from './varmabekkur';
 
@@ -31,9 +31,9 @@ export const ledgerHeatJ = C_WATER * LEDGER.waterG * LEDGER.deltaT;
 
 const kJ = (joules: number, signed = false): string => {
   const value = joules / 1000;
-  return `${signed && value > 0 ? '+' : ''}${formatDecimal(value, 2)} kJ`;
+  return `${signed && value > 0 ? '+' : ''}${printDecimal(value, 2)} kJ`;
 };
-const celsius = (value: number): string => `${formatDecimal(value, 1)} °C`;
+const celsius = (value: number): string => `${printDecimal(value, 1)} °C`;
 
 export interface KannaOption {
   id: string;
@@ -95,7 +95,7 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'bokhald',
-    setup: `Efnahvarf verður í ${LEDGER.waterG} g af vatni í einangruðu glasi og vatnið hitnar um ${celsius(LEDGER.deltaT)}. Vatnið tók því til sín q = ${formatDecimal(C_WATER, 2)} J/(g·°C) × ${LEDGER.waterG} g × ${celsius(LEDGER.deltaT)} = ${formatDecimal(ledgerHeatJ, 0)} J, eða ${kJ(ledgerHeatJ)}. Efnahvarfið er kerfið og vatnið er umhverfið.`,
+    setup: `Efnahvarf verður í ${LEDGER.waterG} g af vatni í einangruðu glasi og vatnið hitnar um ${celsius(LEDGER.deltaT)}. Vatnið tók því til sín q = ${printDecimal(C_WATER, 2)} J/(g·°C) × ${LEDGER.waterG} g × ${celsius(LEDGER.deltaT)} = ${printDecimal(ledgerHeatJ, 0)} J, eða ${kJ(ledgerHeatJ)}. Efnahvarfið er kerfið og vatnið er umhverfið.`,
     question: 'Hvert er q fyrir kerfið, efnahvarfið sjálft?',
     options: [
       { id: 'plus', label: kJ(ledgerHeatJ, true) },

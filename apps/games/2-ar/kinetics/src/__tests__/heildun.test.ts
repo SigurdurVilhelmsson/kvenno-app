@@ -72,8 +72,10 @@ describe('the items', () => {
     expect(numberSlip(by('virkjun-n2o5'), ea / Math.LN10)).toMatch(/ln/);
   });
 
-  it('cites the book on every item', () => {
-    for (const item of HEILDUN_ITEMS)
-      expect(item.source).toMatch(/kafli 12, „(Heilduð hraðalögmál|Árekstrakenningin)“.*m6879[13]/);
+  it('cites the book on every item, by chapter and section and not by the module id', () => {
+    for (const item of HEILDUN_ITEMS) {
+      expect(item.source).toMatch(/kafli 12, „(Heilduð hraðalögmál|Árekstrakenningin)“/);
+      expect(item.source).not.toMatch(/m\d{5}/);
+    }
   });
 });

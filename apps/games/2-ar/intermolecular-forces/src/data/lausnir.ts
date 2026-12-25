@@ -55,7 +55,7 @@ export interface ChoiceItem extends Base {
 export type NumericItem = RaoultItem | PointItem | OsmoticItem;
 export type LausnirItem = NumericItem | ChoiceItem;
 
-const SRC = 'kafli 11, „Samþynningareiginleikar“ (m68783)';
+const SRC = 'kafli 11, „Samþynningareiginleikar“';
 
 export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
   {

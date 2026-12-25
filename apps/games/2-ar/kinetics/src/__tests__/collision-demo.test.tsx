@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ParticleSimulationProps } from '@shared/components';
 
 import { CollisionDemo } from '../components/CollisionDemo';
+import { simulationEnergy } from '../utils/collision-scale';
 
 /**
  * Árekstrarhermun, the collision demo under Stig 1's questions.
@@ -15,7 +16,7 @@ import { CollisionDemo } from '../components/CollisionDemo';
  * with no AB in their place, since the simulation never read a reaction's products. The
  * simulation's own half is held by `packages/shared/components/__tests__/
  * particle-simulation.test.tsx`. This file holds the demo's: what it hands over, and that
- * `Hvörf` is the product on screen.
+ * `Hvörf` is the product on screen. How often it reacts is `collision-scale.test.tsx`.
  */
 
 /**
@@ -64,7 +65,8 @@ describe('CollisionDemo', () => {
     expect(latest().reactions?.[0]).toMatchObject({
       reactants: ['A', 'B'],
       products: ['AB'],
-      activationEnergy: 40,
+      // Not the 40 on the slider: the simulation has an energy scale of its own.
+      activationEnergy: simulationEnergy(40),
     });
     // The product has a type to be drawn as, or the simulation leaves it out.
     expect(latest().particleTypes.map((t) => t.id)).toContain('AB');

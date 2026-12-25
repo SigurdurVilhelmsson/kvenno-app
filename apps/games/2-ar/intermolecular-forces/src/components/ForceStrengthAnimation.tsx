@@ -47,7 +47,7 @@ const FORCES: ForceData[] = [
     strength: 5,
     energyRange: [5, 25],
     color: '#3b82f6', // blue
-    description: 'Varanlegt aðdráttarafl milli δ+ og δ-',
+    description: 'Varanlegt aðdráttarafl milli δ+ og δ−',
     example: 'HCl, SO₂',
     icon: '⚡',
   },

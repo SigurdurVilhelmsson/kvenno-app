@@ -1,5 +1,5 @@
 export { ParticleSimulation } from './ParticleSimulation';
-export { reactionProducts } from './reaction';
+export { holdTemperature, reactionProducts } from './reaction';
 export {
   useParticleSimulation,
   calculateAverageKE,

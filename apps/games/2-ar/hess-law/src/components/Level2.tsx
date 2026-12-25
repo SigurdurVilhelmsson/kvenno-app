@@ -12,7 +12,7 @@ import {
   useRunWithExtras,
 } from '@shared/components';
 import {
-  formatDecimal,
+  printDecimal,
   usableArea,
   useArmedSince,
   useIsPhone,
@@ -101,7 +101,7 @@ function EquationBlock({
   const effectiveDeltaH = equation.deltaH * equation.multiplier * (equation.isReversed ? -1 : 1);
   const displayMultiplier = equation.multiplier !== 1 ? `${equation.multiplier} × ` : '';
 
-  const label = `${equation.step ? `${equation.step}: ` : ''}${equation.isReversed ? equation.products : equation.reactants} → ${equation.isReversed ? equation.reactants : equation.products}, ΔH = ${formatDecimal(effectiveDeltaH, 1)} kJ`;
+  const label = `${equation.step ? `${equation.step}: ` : ''}${equation.isReversed ? equation.products : equation.reactants} → ${equation.isReversed ? equation.reactants : equation.products}, ΔH = ${printDecimal(effectiveDeltaH, 1)} kJ`;
 
   // The card is a plain group, and choosing it is a real button: the equation and its ΔH.
   // It used to be a role="button" div holding its own Snúa and ×n buttons, which a screen
@@ -165,7 +165,7 @@ function EquationBlock({
         <span className={`block text-center ${dense ? '' : 'mb-3 phone:mb-2'}`}>
           <span className={`font-bold ${effectiveDeltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}>
             ΔH = {effectiveDeltaH > 0 ? '+' : ''}
-            {formatDecimal(effectiveDeltaH, 1)} kJ
+            {printDecimal(effectiveDeltaH, 1)} kJ
           </span>
         </span>
       </button>
@@ -507,7 +507,7 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
   const runningDeltaH = (
     <>
       {currentSum > 0 ? '+' : ''}
-      {formatDecimal(currentSum, 1)} kJ
+      {printDecimal(currentSum, 1)} kJ
     </>
   );
 

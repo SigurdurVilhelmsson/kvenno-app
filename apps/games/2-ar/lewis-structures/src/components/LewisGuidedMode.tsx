@@ -5,6 +5,7 @@ import { BookOpen, Lightbulb } from 'lucide-react';
 import { ActionButton, FeedbackPanel } from '@shared/components';
 import {
   focusTarget,
+  printDecimal,
   revealSpan,
   useArmedAfter,
   useIsWide,
@@ -132,7 +133,7 @@ export function LewisGuidedMode({
     {
       id: 4,
       title: 'Dreifa eftirstandandi rafeindum',
-      instruction: `${totalElectrons} - ${electronsInBonds} = ${electronsForLonePairs} rafeindir eftir. Dreifðu þeim sem stökum pörum (2 rafeindir á hvert par).`,
+      instruction: `${totalElectrons} − ${electronsInBonds} = ${electronsForLonePairs} rafeindir eftir. Dreifðu þeim sem stökum pörum (2 rafeindir á hvert par).`,
       action: 'distribute',
       targetValue: electronsForLonePairs / 2,
       completed: false,
@@ -450,7 +451,7 @@ export function LewisGuidedMode({
             <div
               className={`text-2xl font-bold phone:text-lg ${electronsRemaining === 0 ? 'text-teal-700' : 'text-warm-800'}`}
             >
-              {electronsRemaining}
+              {printDecimal(electronsRemaining)}
             </div>
             <div className="text-xs text-warm-500">Eftir</div>
           </div>

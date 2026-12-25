@@ -1,7 +1,7 @@
 import { type ReactNode, useMemo, useRef } from 'react';
 
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
-import { formatDecimal } from '@shared/utils';
+import { printDecimal } from '@shared/utils';
 
 import { kjLabel } from '../utils/kj-label';
 
@@ -328,7 +328,7 @@ export function EnergyPathwayDiagram({
                   fontSize={dense ? 11 : 9}
                   textAnchor="middle"
                 >
-                  Σ = {formatDecimal(Math.round(step.cumulativeH * 10) / 10)}
+                  Σ = {printDecimal(Math.round(step.cumulativeH * 10) / 10)}
                 </text>
               </g>
             );
@@ -391,7 +391,7 @@ export function EnergyPathwayDiagram({
                 {kjLabel(step.deltaH)} kJ
               </span>
               <span className="text-warm-400">
-                Σ = {formatDecimal(Math.round(step.cumulativeH * 10) / 10)}
+                Σ = {printDecimal(Math.round(step.cumulativeH * 10) / 10)}
               </span>
             </li>
           ))}

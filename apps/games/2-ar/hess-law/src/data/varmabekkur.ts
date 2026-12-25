@@ -14,7 +14,7 @@
  * So the measured value comes out below the accepted one, as it does in class,
  * and the worksheet's last question has something to explain.
  */
-import { formatDecimal, molarMassOf, parseStudentNumber } from '@shared/utils';
+import { printDecimal, molarMassOf, parseStudentNumber } from '@shared/utils';
 
 import { fig3 } from './varmi';
 
@@ -173,14 +173,14 @@ export const difference = (salt: Salt): number =>
 
 // ------------------------------------------------------------------ printing
 
-const d = formatDecimal;
+const d = printDecimal;
 export const grams = (value: number): string => d(value, 2);
 export const degrees = (value: number): string => d(value, 1);
 export const joules = (value: number): string => d(Math.round(value), 0);
 /** Whole joules as kJ, to the joule. */
 export const kilojoules = (joulesValue: number): string => d(joulesValue / 1000, 3);
 /** A number that may be negative, in brackets where it follows an operator. */
-const bracketed = (text: string): string => (text.startsWith('-') ? `(${text})` : text);
+const bracketed = (text: string): string => (text.startsWith('−') ? `(${text})` : text);
 /** Mólfjöldi to four figures. */
 export const molesShown = (salt: Salt): string => d(Number(moles(salt).toPrecision(4)), 4);
 export const acceptedShown = (salt: Salt): string =>

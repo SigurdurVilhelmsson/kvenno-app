@@ -515,7 +515,7 @@ export function BondAngleMeasurement({
               {angleDifference > 0 && (
                 <div className="flex justify-between">
                   <span className="text-yellow-400">Áhrif stakra para:</span>
-                  <span className="text-yellow-300">-{formatDecimal(angleDifference)}°</span>
+                  <span className="text-yellow-300">−{formatDecimal(angleDifference)}°</span>
                 </div>
               )}
               <div className="flex justify-between border-t border-warm-600 pt-1 mt-1">

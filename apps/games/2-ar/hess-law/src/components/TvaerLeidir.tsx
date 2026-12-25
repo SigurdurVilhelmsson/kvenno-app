@@ -17,7 +17,7 @@ import {
 } from '@shared/components';
 import {
   focusTarget,
-  formatDecimal,
+  printDecimal,
   revealSpan,
   useArmedSince,
   useItemTop,
@@ -67,7 +67,7 @@ export const TVAER_LEIDIR_TITLE = 'Tvær leiðir';
 /** The uncounted predictions stand in the sequence too. */
 const STEPS = BENCH_ITEMS.length + PREDICTIONS.length;
 
-const d = formatDecimal;
+const d = printDecimal;
 const RUN2 = runById('hvarf2');
 const RUN3 = runById('hvarf3');
 const acid = `${ACID.millilitres} mL af ${d(ACID.molarity, 1)} M saltsýru`;

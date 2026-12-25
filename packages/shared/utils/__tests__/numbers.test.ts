@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 
-import { parseStudentNumber, formatDecimal, normaliseMinus, DECIMAL_INPUT_PROPS } from '../numbers';
+import {
+  parseStudentNumber,
+  formatDecimal,
+  normaliseMinus,
+  printDecimal,
+  DECIMAL_INPUT_PROPS,
+} from '../numbers';
 
 describe('parseStudentNumber', () => {
   it('reads the Icelandic decimal comma', () => {
@@ -113,6 +119,19 @@ describe('parseStudentNumber', () => {
     // of normalising downstream can recover it.
     expect(DECIMAL_INPUT_PROPS.type).toBe('text');
     expect(DECIMAL_INPUT_PROPS.inputMode).toBe('decimal');
+  });
+});
+
+describe('printDecimal', () => {
+  it('prints a negative number with a real minus, and changes nothing else', () => {
+    expect(printDecimal(-393.51)).toBe('−393,51');
+    expect(printDecimal(-393.51, 1)).toBe('−393,5');
+    for (const n of [0, 4.64, 1200, -0]) expect(printDecimal(n)).toBe(formatDecimal(n));
+    expect(printDecimal(-0.04, 1)).toBe('0,0');
+  });
+
+  it('prints what a student can copy back into a field', () => {
+    for (const n of [-393.51, -0.76, -1]) expect(parseStudentNumber(printDecimal(n))).toBe(n);
   });
 });
 

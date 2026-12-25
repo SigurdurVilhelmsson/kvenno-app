@@ -2,6 +2,11 @@
 import { render, fireEvent, cleanup, within } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
+import { printDecimal } from '@shared/utils';
+
+import { Level1 } from '../components/Level1';
+import { CHALLENGES } from '../data/challenges';
+import { toSubscripts } from '../utils/formula-display';
 import {
   advance,
   answerLevel1,
@@ -11,9 +16,6 @@ import {
   passLevel1,
   retry,
 } from './level-play';
-import { Level1 } from '../components/Level1';
-import { CHALLENGES } from '../data/challenges';
-import { toSubscripts } from '../utils/formula-display';
 
 /**
  * Level 1 draws one equation per challenge, with its ΔH in the energy diagram and on the
@@ -47,8 +49,8 @@ const answer = answerLevel1;
 
 describe('hess-law level 1: the ΔH a question asks for', () => {
   it.each([
-    [5, '-111 kJ', /ΔH = -11[01]/],
-    [6, '-50 kJ', /ΔH = -50/],
+    [5, '−111 kJ', /ΔH = −11[01]/],
+    [6, '−50 kJ', /ΔH = −50/],
   ] as const)('challenge %i shows ? until the answer is checked', (n, correct, shown) => {
     const { page, card } = openChallenge(n);
     expect(card.textContent).toContain('ΔH = ? kJ');
@@ -75,7 +77,7 @@ describe('hess-law level 1: the ΔH a question asks for', () => {
 
   it('still shows the given equation’s ΔH on the challenges that ask about another one', () => {
     const { card } = openChallenge(2);
-    expect(card.textContent).toContain('ΔH = -286 kJ');
+    expect(card.textContent).toContain('ΔH = −286 kJ');
     expect(card.textContent).not.toContain('ΔH = ?');
   });
 
@@ -86,7 +88,7 @@ describe('hess-law level 1: the ΔH a question asks for', () => {
   it.each([5, 6])('challenge %i draws the ΔH its correct option gives', (id) => {
     const challenge = CHALLENGES.find((c) => c.id === id)!;
     const correct = challenge.options.find((o) => o.correct)!;
-    expect(`${challenge.equation.deltaH} kJ`).toBe(correct.text);
+    expect(`${printDecimal(challenge.equation.deltaH)} kJ`).toBe(correct.text);
   });
 });
 
@@ -105,21 +107,21 @@ describe('hess-law level 1: the state-path panel under challenge 5', () => {
   it('leaves out the example that prints the answer until it is checked', () => {
     const { page } = openChallenge(5);
     expect(page.queryByRole('button', { name: CO2_EXAMPLE })).toBeNull();
-    expect(panel(page).textContent).not.toMatch(/-111\b|-110,5/);
+    expect(panel(page).textContent).not.toMatch(/−111\b|−110,5/);
     expect(page.getByRole('button', { name: 'Myndun H₂O' })).toBeTruthy();
 
     // A first wrong try leaves it out still.
     answer(page, '+111 kJ');
     expect(page.queryByRole('button', { name: CO2_EXAMPLE })).toBeNull();
     retry(page);
-    answer(page, '-111 kJ');
+    answer(page, '−111 kJ');
     expect(page.getByRole('button', { name: CO2_EXAMPLE })).toBeTruthy();
   });
 
   it('keeps it on the other challenges, where it answers nothing', () => {
     const { page } = openChallenge(4);
     fireEvent.click(page.getByRole('button', { name: CO2_EXAMPLE }));
-    expect(panel(page).textContent).toMatch(/-110,5/);
+    expect(panel(page).textContent).toMatch(/−110,5/);
   });
 
   it('is named only by challenge 5, and names an example the panel has', () => {

@@ -56,8 +56,9 @@ export interface ChoiceItem extends Base {
 export type NumericItem = WaterHeatItem | MeltItem | ClausiusItem;
 export type FasarItem = NumericItem | ChoiceItem;
 
-const M68768 = 'kafli 10, „Fasabreytingar“ (m68768)';
-const M68769 = 'kafli 10, „Fasarit“ (m68769)';
+/** The book's place, as a student reads it. Its module's id stays in the name, not on screen. */
+const M68768 = 'kafli 10, „Fasabreytingar“';
+const M68769 = 'kafli 10, „Fasarit“';
 
 export const FASAR_ITEMS: readonly FasarItem[] = [
   {

@@ -193,6 +193,31 @@ describe('Stig 3', () => {
     expect(focused()?.textContent).toBe('Skref 2: Oxunarhálfhvarf');
   });
 
+  it('a double tap on the free hint opens that one alone, and each focuses the hint', () => {
+    const { ui } = startLevel3();
+    fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });
+    fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Cu' } });
+    check(ui);
+    clock += 500;
+    fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
+
+    // Step 2 of the first reaction, whose second hint states the electrons.
+    fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
+    frame();
+    expect(focused()?.textContent).toContain('Hver rafeind er −1');
+    const costly = () => ui.getByRole('button', { name: /^Sýna svarið/ });
+    clock += 150;
+    fireEvent.click(costly());
+    expect(ui.queryByText(/margfaldarinn er 1/)).toBeNull();
+
+    clock += 400;
+    fireEvent.click(costly());
+    frame();
+    expect(focused()?.textContent).toContain('Hver rafeind er −1');
+    expect(focused()?.textContent).toContain('margfaldarinn er 1');
+    expect(ui.queryByRole('button', { name: /^Sýna svarið/ })).toBeNull();
+  });
+
   it('"Reyna aftur" focuses the step\'s first field, with what was typed', () => {
     const { ui } = startLevel3();
     fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });
