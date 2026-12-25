@@ -28,7 +28,7 @@ import { unlink } from 'fs/promises';
 import path from 'path';
 
 import { Router, type Request, type RequestHandler, type Response } from 'express';
-import rateLimit, { ipKeyGenerator, MemoryStore } from 'express-rate-limit';
+import { ipKeyGenerator, MemoryStore, rateLimit } from 'express-rate-limit';
 import { IncomingForm, errors as formErrors, type File } from 'formidable';
 
 import { requireLogin, type VerifiedUser } from '../lib/auth.js';

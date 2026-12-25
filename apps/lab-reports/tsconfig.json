@@ -8,6 +8,6 @@
       "@shared/*": ["../../packages/shared/*"]
     }
   },
-  "include": ["src"],
+  "include": ["src", "../../packages/shared/utils/vitest-axe.d.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

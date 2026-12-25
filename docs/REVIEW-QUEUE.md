@@ -8641,9 +8641,10 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. â
       `pnpm-workspace.yaml` hands exceljs a fixed unzipper and uuid, since exceljs has had no
       release since 2023. `pnpm audit` went from 15 findings to none. None of them opened the
       live site.
-- [ ] **Vitest 5 and helmet 9** (Siggi, the same day: after the routine updates). In a trial every
-      unit and server test passed. Vitest 5 no longer reads matcher types from `jest.Matchers`,
-      so `toHaveNoViolations` needs a declaration of our own.
+- [x] **Vitest 5 and helmet 9** (Siggi, the same day: after the routine updates) â€” done
+      2026-12-25, the PR carrying this tick. Vitest 5 no longer reads matcher types from
+      `jest.Matchers`, so `packages/shared/utils/vitest-axe.d.ts` declares `toHaveNoViolations`.
+      Helmet 9 refuses some settings it used to warn about, none of them ours.
 - [ ] **Three.js 0.188, in a PR of its own.** Ambient light now adds a sheen to
       `meshStandardMaterial`, so the atoms of the 3D view come out slightly paler. Look at them
       before it goes out. The games built and the view in VSEPR loaded in a trial (2026-12-25).
