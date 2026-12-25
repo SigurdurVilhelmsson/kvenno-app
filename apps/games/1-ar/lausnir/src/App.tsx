@@ -57,13 +57,13 @@ const LEVEL_ICONS = { 1: '🧪', 2: '🤔', 3: '📐' } as const;
 const LEVEL_TEXT = {
   1: {
     name: 'Stig 1: Hugtök',
-    description: 'Sjónræn meðhöndlun - ENGIR útreikningar',
+    description: 'Sjónræn meðhöndlun, engir útreikningar',
     details:
       'Dragðu, smelltu og sjáðu hvernig styrkur breytist í rauntíma. Byggðu innsæi fyrir M = n/V.',
   },
   2: {
     name: 'Stig 2: Rökstuðningur',
-    description: 'Spáðu fyrir um breytingar - fjölval',
+    description: 'Spáðu fyrir um breytingar: fjölval',
     details: '"Hvað gerist ef...?" spurningar. Notaðu hugtökin sem þú lærðir.',
   },
   3: {

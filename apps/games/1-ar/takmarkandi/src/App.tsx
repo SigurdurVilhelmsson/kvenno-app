@@ -27,7 +27,7 @@ const LEVEL_TITLES: Record<Level, string> = {
 };
 
 const LEVEL_DESCRIPTIONS: Record<Level, string> = {
-  1: 'Skildu hugtökin sjónrænt - hvað eyðist fyrst?',
+  1: 'Skildu hugtökin sjónrænt: hvað eyðist fyrst?',
   2: 'Leystu verkefni skref fyrir skref með leiðsögn',
   3: 'Samþætt verkefni í grömmum: finndu takmarkandi hvarfefni, fræðilegar heimtur og prósentuheimtur',
 };

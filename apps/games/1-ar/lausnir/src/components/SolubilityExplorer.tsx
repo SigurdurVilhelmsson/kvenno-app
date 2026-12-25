@@ -126,7 +126,7 @@ export function SolubilityExplorer({
           • <strong>Undantekning:</strong> Sum efni eins og CaSO₄ leysast verr við hærra hitastig
         </li>
         <li>
-          • <strong>Lofttegundir:</strong> Leysast VERR við hærra hitastig (O₂, CO₂)
+          • <strong>Lofttegundir:</strong> Leysast verr við hærra hitastig (O₂, CO₂)
         </li>
         <li>
           • <strong>NaCl:</strong> Næstum óháð hitastigi (sértilfelli)

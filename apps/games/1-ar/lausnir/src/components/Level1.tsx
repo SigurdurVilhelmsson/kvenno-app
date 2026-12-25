@@ -54,7 +54,7 @@ const CHALLENGES: Challenge[] = [
   {
     id: 1,
     type: 'dilution',
-    title: 'Þynning - Skilja vensl',
+    title: 'Þynning: skilja vensl',
     description: 'Bættu við vatni til að ná markmiðsstyrk. Fylgstu með hvernig eindir dreifast.',
     targetConcentration: 2.0,
     tolerance: 5,
@@ -395,7 +395,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
       <div className="mx-auto max-w-2xl">
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
-          <p className="mb-4 text-warm-700 phone:mb-3">Skildu hugtökin - ENGIR útreikningar!</p>
+          <p className="mb-4 text-warm-700 phone:mb-3">Skildu hugtökin, engir útreikningar!</p>
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 phone:p-3">
             <h2 className="mb-2 font-semibold text-blue-900">Um einingar í þessu verkefni</h2>
             <ul className="space-y-1 text-sm text-blue-900">

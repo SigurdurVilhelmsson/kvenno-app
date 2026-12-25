@@ -2670,7 +2670,7 @@ Each existing Year-1 game is moved onto `docs/game-ux-standard.md`, one pull req
 move changes labels, layout and where a result is counted; the chemistry and the numbers are not
 touched. What Claude drafted or decided on the way is listed per game.
 
-**Small repairs in five games (PR 317)**
+**Small repairs in eight games (PR 317)**
 
 Siggi, decision card, 2026-12-25 ("Make all ten", the small repairs). Three more were a change of
 one word with nothing to read: `Aspirín` (was `Asperín`) in Reynsluformúlur, `fyllt að strikinu`
@@ -2694,6 +2694,18 @@ one word with nothing to read: `Aspirín` (was `Asperín`) in Reynsluformúlur, 
       `Bæði C og O eru málmleysingjar, svo þetta er sameindaefni`.
       The hint on iron is reworded: `Hliðarmálmur, einn af þekktustu málmunum!` (it said
       `einn þekktur málmanna`).
+- [ ] **The same hyphen in four more games.** Stilla efnajöfnur, seven hints, three of them with a
+      word added:
+      `O₂ hefur 2 súrefnisatóm, svo þú þarft 2 MgO til að stilla.`,
+      `N₂ gefur 2 nituratóm, svo þú þarft 2 NH₃.`,
+      `ZnCl₂ þarf 2 Cl, svo það þarf 2 HCl.`
+      Einingagreining, six lines, among them `Keðjubreyting: tími` and
+      `Þú bjóst til stuðul sem jafngildir 1, lykilhugtak í einingagreiningu!`
+      Lausnir, eight lines, two of them on the menu: `Sjónræn meðhöndlun, engir útreikningar` and
+      `Spáðu fyrir um breytingar: fjölval`. Takmarkandi hvarfefni, on the menu:
+      `Skildu hugtökin sjónrænt: hvað eyðist fyrst?`
+      `engir`, `betur` and `verr` are in lower case in Lausnir. A real dash, an exclamation mark
+      and an emoji stay as they were.
 
 **Reynsluformúlur**
 

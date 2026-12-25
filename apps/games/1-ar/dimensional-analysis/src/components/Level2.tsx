@@ -80,7 +80,7 @@ function usesRightFactors(chain: string[], correctPath: string[]): boolean {
 // What a wrong chain shows, named only where the chain shows it.
 const MISCONCEPTIONS: Record<string, string> = {
   wrong_direction:
-    'Stuðullinn er rangt snúinn - einingin sem þú vilt losna við þarf að vera á gagnstæðri hlið (ef þú hefur g, settu g í nefnara).',
+    'Stuðullinn er rangt snúinn: einingin sem þú vilt losna við þarf að vera á gagnstæðri hlið (ef þú hefur g, settu g í nefnara).',
   missing_step:
     'Þú gætir þurft fleiri umreikningsstuðla til að komast frá upphafseiningu til markeiningar.',
   extra_step: 'Þú gætir notað of marga stuðla. Reyndu að finna beina leið.',
