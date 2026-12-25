@@ -1281,6 +1281,12 @@ From step 2, the endpoint:
       and no others. Siggi writes the text, since the model may go easy on wording that Claude
       wrote. Running it needs the Claude key. Since the same day the prompt says that a criterion
       names the chemistry and not the words; until the test is run nobody has seen that it works.
+      **2026-12-25:** Claude wrote a near-perfect sample for Orka on Siggi's ask, with invented
+      people and measurements, and Siggi writes his own and comments on Claude's. Run through the
+      server's code with Claude's own verdicts, every one of the 39 passages was found and all
+      seven rows that need no draft came out at their top level, which tests the code and not the
+      model's reading. Writing it showed that the sheet knew only the Icelandic book's ΔH°f for
+      rust, while the worksheet sends the student to Brown's Appendix C; it now names both.
 - [ ] **Siggi: the model and data retention.** The call uses Claude Opus 5.6, which needs 30-day
       data retention on the Anthropic account, and a student's report is personal data. If the
       account is on zero data retention, or should be, set `LAB_REPORTS_MODEL=claude-opus-5-5`
