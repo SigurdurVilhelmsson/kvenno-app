@@ -621,10 +621,19 @@ Vetnistilraunin in `1-ar/stilla-efnajofnur`, the class's lab on magnesíum in sa
 nothing is measured and the two equations are balanced with the levels' own steppers;
 Frumefnatilraunin in `1-ar/lotukerfid`, the autumn's lab on nine elements in numbered glasses,
 each named by its cell in the levels' own periodic table, and five of them sorted by lustre and
-heft; and, on the lab run again, Ediksýrutilraunin in `3-ar/ph-titration`, the class's titration
+heft; on the lab run again, Ediksýrutilraunin in `3-ar/ph-titration`, the class's titration
 of ediksýra with a litvísir and then with a pH-mælir, where the jafngildispunktur and pKₐ are
-read off the group's own curve. The standard's table _Which games follow it_ says what each game
-holds.
+read off the group's own curve; in `3-ar/syrufastinn` the practice Sýrur, basar og pH, which
+stands before the four phases: the chapter's first half (róteindir and samoka pör, Kw, the pH
+scale, strong acids and bases) as seventeen items in four taught parts; and in
+`3-ar/buffer-recipe-creator` the practices Er þetta stuðpúði?, eight glasses each tested with acid
+and base once the student has said, and Stuðpúði eftir pöntun, where the student's own recipe is
+tested against an order; and in `3-ar/ph-titration` the practice Teiknaðu ferilinn, where two
+titration curves are sketched before they are seen and eight items ask what is in the flask at
+four places and which equation gives its pH; and in `3-ar/leysnijafnvaegi` the opening search
+Hvenær myndast botnfall?, sixteen mixed glasses sorted by one number after another until the
+product parts them, and the border closed in on before Ksp is named. The standard's table
+_Which games follow it_ says what each game holds.
 A timed Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each
 keeps.
 

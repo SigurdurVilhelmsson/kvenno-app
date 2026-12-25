@@ -272,6 +272,70 @@ Tests: `naermynd.test.ts`, `naermynd-screen.test.tsx` and `naermynd-laptop.test.
 laptop's one block); `e2e/naermynd-laptop.spec.ts` measures it. Wording is drafted by Claude
 (`docs/REVIEW-QUEUE.md` C23).
 
+## Sýrur, basar og pH: the practice before the phases (2026-12-24)
+
+The four phases start at Ka. What the course teaches before that, the first half of the chapter
+(EFNA3JL05, 21 September to 16 October), had no game: who gives a proton and who takes one,
+samoka pör, water's own ions and Kw, the pH scale, and what sets a strong acid apart from a weak
+one. The card `Sýrur, basar og pH` is that practice. It stands on the menu between Nærmynd and
+the four phases, with the eyebrow `Æfing`, since the phases build on it. It is none of the four:
+`Fjórir áfangar` and `N af 4 áföngum lokið` count as before, and its best run stands on its own
+card as `N af 17 rétt`.
+
+One run, in the chapter's order:
+
+| Part | Teaching page                        | Items | What they ask                                             |
+| ---- | ------------------------------------ | ----- | --------------------------------------------------------- |
+| 1    | `Sýra gefur róteind, basi tekur við` | 1–5   | who gives and takes, samoka basi and sýra, pairs          |
+| 2    | `Vatn gefur sjálft H⁺ og OH⁻`        | 6–8   | Kw: [OH⁻] in an acid, [OH⁻] from [H⁺], súr or basísk      |
+| 3    | `pH-kvarðinn`                        | 9–13  | pH by eye, pH, [H⁺] from pH, [OH⁻] from pH, a hundredfold |
+| 4    | `Sterkar sýrur og sterkir basar`     | 14–17 | pH of HCl and of KOH, which acids are strong, why         |
+
+- **Two predictions, never counted** (the shared `PredictionStep`). Before part 1: saltsýra at
+  pH 4,00 thinned tenfold again and again, with the option that it passes 7 and turns basic; the
+  outcome is a table of six pH values that stop short of 7 and the same six on the pH scale.
+  Before part 4: 25,0 mL each of 0,10 M saltsýra and 0,10 M ediksýra, which needs more NaOH; the
+  outcome is that both need 25,0 mL. They are asked on the first round of a visit only:
+  `Æfa aftur` on the result keeps the four teaching pages and goes past the predictions.
+- **A teaching page stands before each part,** so nothing is asked before it is taught. The first
+  ends in `Byrja`, the other three, which stand inside the run, in `Áfram`. A page has no position
+  in the bar; an item has. The formulas of parts 2 to 4 stay above their items.
+- **Three kinds of item** on the shared practice loop (`usePracticeRun`, `PracticeActions`,
+  `OptionList`): nine choices, two where every right one is marked, six typed numbers.
+  `Reyna aftur` keeps what was picked, marked or typed.
+- **A first wrong try is never told the answer.** A wrong option is asked a question about itself
+  (`look`), a wrong set of marks is told only which way it is off, and a typed number is told the
+  slip it is when it is a known one (the other ion's value, a forgotten minus, `ln` for `log₁₀`,
+  pOH for pH, Kw multiplied where it should be divided) and the method otherwise.
+- **An empty field or one that is no number is asked for again** in a line under the field and
+  spends no try.
+- **The scientific answers** ([OH⁻], [H⁺]) are typed with `e`, as in Æfa and Beita, with the
+  game's `ScientificKeys` beside the field on a touch screen.
+- **Tilraun 3 is the setting of two items:** the hvarf of ediksýra with bíkarbónat opens the run,
+  and a pH paper that reads 6 after the reaction gives [OH⁻]. The reading is invented. The
+  worksheet's word for a samoka basi, `tilsvarandi basi`, is named once, on the first teaching
+  page.
+- **No number is typed twice.** `engine/grunnur.ts` holds the arithmetic (`pOf`, `otherIon`,
+  `strongAcidH`, which counts water's own H⁺ so the thinned acid stops short of 7, and the rest);
+  `data/grunnur.tsx` states what is given and derives every answer, worked solution and option
+  from it. The weak acid's pH is the game's own `referencePH` (`engine/grade.ts`), so 0,10 M
+  ediksýra reads pH 2,87 here as in Æfa.
+- **Back on the menu** the page returns to this card while the practice has no count yet, and to
+  the next phase once it has. `App.tsx` opens every section through `openSection` for that.
+- **Fit.** In CI's font every item shows its prompt with `Athuga` on arrival, and the verdict with
+  the way on after a commit, at 360 by 640, 390 by 664, 375 by 548 and 1366 by 657 (tightest
+  8 px). The teaching pages scroll on a phone, by design, and stand in two columns on a laptop so
+  each shows whole with its button. On a phone on its side several items need one scroll, so no
+  loop lists that size.
+
+Tests: `grunnur.test.ts` (the engine, every derived number, that the right option does not keep
+one place, that no first verdict holds its answer, that every typed item rejects nothing, double,
+half, a minus sign and what is no number), `grunnur-screen.test.tsx` (the whole run played right
+and wrong, the two tries, the entry asked again, the predictions asked once) and
+`grunnur-menu.test.tsx` (the card, its count, the four phases' count unchanged, where the menu
+returns). Phone paths: 21 states at the end of the game's list in `e2e/mobile-game-screens.ts`,
+seven of them loops. Every word is drafted by Claude (`docs/REVIEW-QUEUE.md` C65).
+
 ## Layout
 
 ```
@@ -282,10 +346,13 @@ src/data/problems.ts          the Æfa and Beita sets, generated from the engine
 src/engine/slips.ts           the mistakes a wrong x or pH is read as, and what each is told
 src/engine/naermynd.ts         Nærmynd's particle counts, pH and Ka read back
 src/data/naermynd-steps.tsx    Nærmynd's three scenes
+src/engine/grunnur.ts         Kw, pH and pOH, strong acids and bases: the arithmetic before Ka
+src/data/grunnur.tsx          Sýrur, basar og pH: its predictions, teaching pages and seventeen items
 src/components/               ExploreScreen, UnderstandScreen, PracticeScreen, ApplyScreen, KlofnunBar,
-                              ScientificKeys, NaermyndScreen
+                              ScientificKeys, NaermyndScreen, GrunnurScreen, PhKvardi
 src/__tests__/                ka, grade, problems, slips, second-try, chain-string, phone-input,
-                              phone-scroll, phase-flow, wording; `play.tsx` plays Æfa and Beita for them
+                              phone-scroll, phase-flow, wording; `play.tsx` plays Æfa and Beita for them;
+                              grunnur, grunnur-screen, grunnur-menu
 ```
 
 ## On the shared design (2026-12-22)

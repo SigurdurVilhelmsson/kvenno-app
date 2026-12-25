@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
@@ -7,15 +7,17 @@ import { useScreenTop } from '@shared/utils';
 
 import { ApplyScreen } from './components/ApplyScreen';
 import { ExploreScreen } from './components/ExploreScreen';
+import { GrunnurScreen } from './components/GrunnurScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { PracticeScreen } from './components/PracticeScreen';
 import { UnderstandScreen } from './components/UnderstandScreen';
+import { GRUNNUR_SUBTITLE, GRUNNUR_TITLE } from './data/grunnur';
 import { PRACTICE_PROBLEMS } from './data/problems';
 import './styles.css';
 
-type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
-/** The two phases that end in a count. */
-type Counted = 'aefa' | 'beita';
+type Screen = 'menu' | 'naermynd' | 'grunnur' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+/** The sections that end in a count: the practice before the phases, and two of the phases. */
+type Counted = 'grunnur' | 'aefa' | 'beita';
 
 interface Progress {
   completed: Screen[];
@@ -98,12 +100,23 @@ function App() {
 
   /** What a phase's menu card says: a count where the phase has one, `Lokið` where it has not. */
   const resultOf = (phase: Screen): string | null => {
-    const counted = phase === 'aefa' || phase === 'beita' ? progress.results?.[phase] : undefined;
+    const counted =
+      phase === 'grunnur' || phase === 'aefa' || phase === 'beita'
+        ? progress.results?.[phase]
+        : undefined;
     if (counted) return `${counted.correct} af ${counted.total} rétt`;
     return completed.includes(phase) ? 'Lokið' : null;
   };
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
+
+  // The practice before the phases is no phase. Left unfinished, it is the card the menu
+  // returns to; once it has a count, the menu goes on to the next phase as from any other.
+  const leftFrom = useRef<Screen>('menu');
+  const openSection = useCallback((section: Screen) => {
+    leftFrom.current = section;
+    setScreen(section);
+  }, []);
 
   // Each screen swap starts the new screen at its top with its heading focused:
   // the page would otherwise stay at the old offset, and focus would fall to
@@ -112,12 +125,16 @@ function App() {
   // opens the next. Back on the menu, the next phase not yet done is focused,
   // and on a phone revealed.
   const nextPhase = PHASES.find((phase) => !completed.includes(phase.id))?.id;
+  /** The practice before the phases is saved with them and is none of the four. */
+  const phasesDone = PHASES.filter((phase) => completed.includes(phase.id)).length;
   useScreenTop(screen, {
     anyWidth: true,
-    target: () =>
-      screen === 'menu' && nextPhase
-        ? document.querySelector(`[data-phase-card="${nextPhase}"]`)
-        : null,
+    target: () => {
+      if (screen !== 'menu') return null;
+      const card =
+        leftFrom.current === 'grunnur' && !completed.includes('grunnur') ? 'grunnur' : nextPhase;
+      return card ? document.querySelector(`[data-phase-card="${card}"]`) : null;
+    },
   });
 
   return (
@@ -163,7 +180,21 @@ function App() {
                 title="Nærmynd"
                 subtitle="Sjáðu sameindirnar: veik sýra þynnt, og veik sýra borin saman við sterka."
                 className="mb-4 phone:mb-3"
-                onClick={() => setScreen('naermynd')}
+                onClick={() => openSection('naermynd')}
+              />
+
+              {/* Sýrur, basar og pH: the first half of the chapter, which the phases take
+                  as known. A practice with a count of its own, and not one of the four. */}
+              <MenuCard
+                tone="aefing"
+                eyebrow="Æfing"
+                icon="🧪"
+                title={GRUNNUR_TITLE}
+                subtitle={GRUNNUR_SUBTITLE}
+                result={resultOf('grunnur')}
+                data-phase-card="grunnur"
+                className="mb-4 phone:mb-3"
+                onClick={() => openSection('grunnur')}
               />
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
@@ -176,14 +207,14 @@ function App() {
                     subtitle={phase.description}
                     result={resultOf(phase.id)}
                     data-phase-card={phase.id}
-                    onClick={() => setScreen(phase.id)}
+                    onClick={() => openSection(phase.id)}
                   />
                 ))}
               </div>
 
               {completed.length > 0 && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
-                  {completed.length} af 4 áföngum lokið
+                  {phasesDone} af 4 áföngum lokið
                 </MenuProgress>
               )}
 
@@ -266,6 +297,13 @@ function App() {
         )}
 
         {screen === 'naermynd' && <NaermyndScreen onBack={backToMenu} />}
+
+        {screen === 'grunnur' && (
+          <GrunnurScreen
+            onComplete={(correct, total) => recordResult('grunnur', correct, total)}
+            onBack={backToMenu}
+          />
+        )}
 
         {screen === 'kanna' && (
           <ExploreScreen onComplete={() => markCompleted('kanna', 'skilja')} onBack={backToMenu} />

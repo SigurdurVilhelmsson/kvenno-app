@@ -74,7 +74,7 @@ describe('Ediksýrutilraunin on the menu', () => {
     const cards = [...document.querySelectorAll('[data-level-card]')].map((el) =>
       el.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['level1', 'level2', 'level3', 'tilraun']);
+    expect(cards).toEqual(['ferill', 'level1', 'level2', 'level3', 'tilraun']);
     const chains = document.querySelector('[data-chain-practice]')!;
     expect(chains.compareDocumentPosition(card()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 

@@ -12,16 +12,18 @@ import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
 import { Ediksyrubekkur } from './components/Ediksyrubekkur';
+import { FerillScreen } from './components/FerillScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { Naermynd } from './components/Naermynd';
 import { EDIKSYRUBEKKUR_TITLE } from './data/ediksyrubekkur';
+import { FERILL_CARD, FERILL_TITLE } from './data/ferill';
 
 /** Exit duration of each screen's FadePresence. */
 const SCREEN_FADE_MS = 200;
 
-type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | 'tilraun';
+type ActiveLevel = 'menu' | 'ferill' | 'naermynd' | 'level1' | 'level2' | 'level3' | 'tilraun';
 
 /**
  * Einingakeðjan's set of titration chains. It is third-year material inside a
@@ -42,8 +44,9 @@ const TITRATION_CHAINS_HREF = '/efnafraedi/1-ar/games/einingakedjan.html?sett=ti
  * result is recorded as that screen opens. The game has no closing screen of
  * its own since 2026-12-22: the menu's cards carry each level's best count.
  *
- * Ediksýrutilraunin, the class's lab, keeps its best run beside them. It is not
- * a level, so it is not one of the three the menu counts as done.
+ * Teiknaðu ferilinn, the practice before the levels, and Ediksýrutilraunin, the
+ * class's lab, keep their best runs beside them. They are not levels, so they
+ * are not among the three the menu counts as done.
  */
 interface Progress {
   level1Completed: boolean;
@@ -55,6 +58,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  ferillCorrect?: number;
+  ferillTotal?: number;
   tilraunCorrect?: number;
   tilraunTotal?: number;
 }
@@ -96,8 +101,8 @@ function App() {
   // after `activeLevel` changes, so an effect here would find no card yet. The
   // level that was left still fades out above the menu for SCREEN_FADE_MS, so
   // the card is measured once it has gone. The levels focus their own heading
-  // as they mount. The lab is no level and stands last: a student who leaves it
-  // comes back to its own card, where its result is.
+  // as they mount. The practice and the lab are no levels: a student who leaves
+  // one comes back to its own card, where its result is.
   const nextLevelRef = useRef<string>('level1');
   nextLevelRef.current = !progress.level1Completed
     ? 'level1'
@@ -110,7 +115,8 @@ function App() {
     // The first load is not a return: focus stays where the browser put it.
     if (!el || !returningToMenu.current) return;
     returningToMenu.current = false;
-    const target = leftRef.current === 'tilraun' ? 'tilraun' : nextLevelRef.current;
+    const left = leftRef.current;
+    const target = left === 'tilraun' || left === 'ferill' ? left : nextLevelRef.current;
     const card = el.querySelector<HTMLElement>(`[data-level-card="${target}"]`);
     revealSpan(card, [], { afterExit: SCREEN_FADE_MS + 20 });
     focusTarget(card);
@@ -135,17 +141,20 @@ function App() {
     return correct === undefined || total === undefined ? 'Lokið' : `${correct} af ${total} rétt`;
   };
 
-  /** The lab's best run, kept as a level's is. */
-  const recordLab = (correct: number, total: number) =>
+  /** The best run of the practice or of the lab, kept as a level's is. */
+  const recordSection = (section: 'ferill' | 'tilraun', correct: number, total: number) => {
+    const best = progress[`${section}Correct`];
     updateProgress({
-      tilraunCorrect:
-        progress.tilraunTotal === total ? Math.max(progress.tilraunCorrect ?? 0, correct) : correct,
-      tilraunTotal: total,
-    });
-  const labResult =
-    progress.tilraunCorrect === undefined || progress.tilraunTotal === undefined
-      ? null
-      : `${progress.tilraunCorrect} af ${progress.tilraunTotal} rétt`;
+      [`${section}Correct`]:
+        progress[`${section}Total`] === total ? Math.max(best ?? 0, correct) : correct,
+      [`${section}Total`]: total,
+    } as Partial<Progress>);
+  };
+  const sectionResult = (section: 'ferill' | 'tilraun'): string | null => {
+    const correct = progress[`${section}Correct`];
+    const total = progress[`${section}Total`];
+    return correct === undefined || total === undefined ? null : `${correct} af ${total} rétt`;
+  };
 
   const toMenu = () => setActiveLevel('menu');
 
@@ -158,6 +167,13 @@ function App() {
   return (
     <div ref={pageTopRef}>
       {/* The game's header is the menu's. A section opens with its own bar. */}
+      <FadePresence show={activeLevel === 'ferill'} exitDuration={SCREEN_FADE_MS}>
+        <FerillScreen
+          onComplete={(correct, total) => recordSection('ferill', correct, total)}
+          onBack={toMenu}
+        />
+      </FadePresence>
+
       <FadePresence show={activeLevel === 'naermynd'} exitDuration={SCREEN_FADE_MS}>
         <Naermynd onBack={toMenu} />
       </FadePresence>
@@ -175,7 +191,10 @@ function App() {
       </FadePresence>
 
       <FadePresence show={activeLevel === 'tilraun'} exitDuration={SCREEN_FADE_MS}>
-        <Ediksyrubekkur onComplete={recordLab} onBack={toMenu} />
+        <Ediksyrubekkur
+          onComplete={(correct, total) => recordSection('tilraun', correct, total)}
+          onBack={toMenu}
+        />
       </FadePresence>
 
       <FadePresence show={activeLevel === 'menu'} exitDuration={SCREEN_FADE_MS}>
@@ -210,6 +229,18 @@ function App() {
 
               {/* Level selection */}
               <div className="space-y-4 phone:space-y-3">
+                {/* The sketch comes first: Nærmynd and the levels all show the curve. */}
+                <MenuCard
+                  tone="aefing"
+                  eyebrow="Æfing"
+                  icon="✏️"
+                  title={FERILL_TITLE}
+                  subtitle="Skissa fyrst, svo átta spurningar"
+                  description={FERILL_CARD}
+                  result={sectionResult('ferill')}
+                  data-level-card="ferill"
+                  onClick={() => setActiveLevel('ferill')}
+                />
                 {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
                 <MenuCard
                   tone="naermynd"
@@ -269,14 +300,16 @@ function App() {
                   title={EDIKSYRUBEKKUR_TITLE}
                   subtitle="Verkleg æfing: Títrun ediksýru með NaOH"
                   description="Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum."
-                  result={labResult}
+                  result={sectionResult('tilraun')}
                   data-level-card="tilraun"
                   onClick={() => setActiveLevel('tilraun')}
                 />
               </div>
 
               {/* Progress: which levels are done, and the way to start over. */}
-              {(levelsCompleted > 0 || labResult !== null) && (
+              {(levelsCompleted > 0 ||
+                sectionResult('ferill') !== null ||
+                sectionResult('tilraun') !== null) && (
                 <MenuProgress onReset={resetProgress}>
                   {levelsCompleted} af 3 stigum lokið
                 </MenuProgress>

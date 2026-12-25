@@ -60,9 +60,9 @@ export function phSlip(value: number, h: number): PHSlip | null {
 
 export const PH_SLIP_TEXT: Record<PHSlip, string> = {
   minus:
-    'Svarið er neikvætt, svo mínusinn gleymdist: pH = −log₁₀[H⁺], og [H⁺] er minni en 1 svo lograrinn sjálfur er neikvæður.',
+    'Svarið er neikvætt, svo mínusinn gleymdist: pH = −log₁₀[H⁺], og [H⁺] er minni en 1 svo logrinn sjálfur er neikvæður.',
   styrkur: 'Þetta er [H⁺] sjálft. pH er −log₁₀ af þeirri tölu.',
-  ln: 'Þetta er það sem náttúrulegi lograrinn (ln) gefur. pH notar log₁₀, sem er log-takkinn á reiknivélinni.',
+  ln: 'Þetta er það sem náttúrulegi logrinn (ln) gefur. pH notar log₁₀, sem er log-takkinn á reiknivélinni.',
 };
 
 export const PH_METHOD = 'x úr skrefi 1 er styrkur vetnisjóna, [H⁺], og pH = −log₁₀[H⁺].';

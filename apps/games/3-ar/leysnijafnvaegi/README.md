@@ -1,9 +1,9 @@
 # Leysnijafnvægi
 
-**Status: complete and registered.** Four phases and a Nærmynd, 124 tests of its own, in
-`build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun and before
-Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on 2026-12-22).
-On the one interface for games since 2026-12-22: see _On the shared design_ below.
+**Status: complete and registered.** An opening search, four phases and a Nærmynd, 184 tests of its
+own, in `build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun
+and before Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on
+2026-12-22). On the one interface for games since 2026-12-22: see _On the shared design_ below.
 
 The 25th game, and the **last of Phase 5's four confirmed curriculum gaps**. Ka/Kb closed with
 Sýrufastinn, empirical formula with Reynsluformúlur, electrolytes and precipitation with
@@ -133,16 +133,20 @@ names the concept and the international symbol names the constant — exactly th
 src/engine/ksp.ts              the maths; no React, no Icelandic
 src/data/salts.ts              14 salts, every constant read from Appendix D.3
 src/data/problems.ts           10 solubility · 6 common-ion · 6 mixing · 2 fractional
+src/engine/botnfall.ts         the opening search's numbers: sixteen glasses, four ways to sort them
+src/data/botnfall.ts           every word of the opening search
 src/engine/naermynd.ts          Nærmynd's numbers: AgCl saturated, common ion, mixing, Mohr
 src/data/naermynd-steps.tsx     Nærmynd's four scenes, as data
-src/components/                NaermyndScreen, KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
+src/components/                BotnfallScreen, BotnfallViews (its drawings), NaermyndScreen,
+                               KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
                                ScientificInput (the answer row, with the `±` key) and
                                Sci (a number held on one line)
-src/__tests__/                 124 tests — ksp.test.ts, both-books.test.ts, stated-claims.test.ts,
+src/__tests__/                 184 tests — ksp.test.ts, both-books.test.ts, stated-claims.test.ts,
                                screens.test.tsx, second-try.test.tsx, phase-flow.test.tsx,
                                phone-play.test.tsx, phone-scroll.test.tsx, decimal-comma.test.tsx,
-                               naermynd.test.ts and naermynd-screen.test.tsx; play.tsx is the
-                               driver they share (it plays by label and role, as a student does)
+                               naermynd.test.ts, naermynd-screen.test.tsx and the three botnfall
+                               tests; play.tsx is the driver they share (it plays by label and
+                               role, as a student does)
 ```
 
 ## On a phone
@@ -239,6 +243,37 @@ verdict runs 80 to 100 px under the window, which the frame leaves to a scroll. 
 on 2026-12-24 with the heading `Hlutfelling` over the two orders (24 px): the same at every size,
 the 24 px at 375 × 548 included. Beita's result with its offer is whole at 360 × 640, 390 × 664,
 375 × 548 and 1366 × 657; sideways at 740 × 340 `Opna ítarefni` is 17 px under the fold.
+
+## Hvenær myndast botnfall?: the search before the law (2026-12-25)
+
+The first card on the menu (`data-phase-card="botnfall"`, eyebrow `Æfing`). Every other page of the
+game starts from Ksp = [Ag⁺][Cl⁻]; this one lets the student find that it is a **product**, and then
+how large it is. It is Explore: nothing is graded or counted, it is none of the four phases, and it
+ends `Lokið` and goes on to Kanna. Five pages:
+
+1. **A prediction.** Two clear solutions, one with Ag⁺ and one with Cl⁻, and a salt the first-year
+   rule calls `torleyst`: does it always come down? Two glasses answer, equal in both ions, one
+   cloudy at 10⁻² M and one clear at 10⁻⁶ M.
+2. **Sixteen glasses**, 10⁻², 10⁻⁴, 10⁻⁶ and 10⁻⁸ M of each ion. Four by hand, then the rest at once.
+3. **Sorted by one number at a time:** the sum, [Ag⁺], the product, the ratio. A number decides if no
+   column holds both kinds of glass. Only the product manages it, and only it opens the way on.
+4. **Where the border lies.** [Ag⁺] is held at 1,0 × 10⁻⁵ M and the student closes in with twelve
+   values of [Cl⁻], on a ruler of the product. When 1,6 and 2,0 × 10⁻⁵ M are both tested nothing is
+   left between them, and Ksp is named.
+5. **A prediction with a hundred times more Ag⁺**, which is the common-ion effect Kanna goes on with.
+
+Two things worth knowing before changing it:
+
+- **The spacing of the grid is load-bearing.** On neighbouring powers of ten (10⁻³ to 10⁻⁶ M) the
+  _sum_ also parts cloudy from clear, so a student could settle on the wrong number with every glass
+  in agreement. `botnfall.test.ts` holds that no number but the product does it at any cut.
+- **Ksp is never written in `engine/botnfall.ts`.** A glass is cloudy when the product is above the
+  game's own `AGCL.ksp`. The Icelandic book's 1,6 × 10⁻¹⁰ falls in the same gap of the search, so no
+  glass changes between the books.
+
+The precipitate is drawn alike in every cloudy glass, and the page says that it would hardly be seen
+where one ion is scarce. Tests: `botnfall.test.ts`, `botnfall-screen.test.tsx`,
+`botnfall-menu.test.tsx`. What waits on Siggi is REVIEW-QUEUE C68.
 
 ## Nærmynd: the ions behind Ksp (2026-11-15)
 
