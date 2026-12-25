@@ -125,11 +125,22 @@ describe('screen swaps', () => {
     expect(focused()?.textContent).toBe('Stig 1: Grunnreglur');
   });
 
-  it('back on the menu, the first level not yet done is focused', () => {
+  it('back on the menu with nothing done, the opening is focused', () => {
     const view = within(render(<App />).container);
     press(view.getByRole('button', { name: /Byggja nöfn/ }));
     press(view.getByRole('button', { name: /Til baka/ }));
-    expect(focused()?.getAttribute('data-level-card')).toBe('level1');
+    expect(focused()?.getAttribute('data-level-card')).toBe('pusl');
+  });
+
+  it.each([
+    ['the opening', { puslCompleted: true, level1Completed: false }, 'level1'],
+    ['Stig 1 without the opening', { level1Completed: true }, 'level2'],
+  ])('back on the menu after %s, the first level not yet done is focused', (_, done, card) => {
+    localStorage.setItem('nafnakerfidProgress', JSON.stringify(done));
+    const view = within(render(<App />).container);
+    press(view.getByRole('button', { name: /Byggja nöfn/ }));
+    press(view.getByRole('button', { name: /Til baka/ }));
+    expect(focused()?.getAttribute('data-level-card')).toBe(card);
   });
 
   it('back on the menu with every level done, focus lands on the first level, not on the page', () => {

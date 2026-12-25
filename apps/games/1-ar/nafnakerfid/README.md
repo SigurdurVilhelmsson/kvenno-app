@@ -21,12 +21,13 @@ browser, and `switcher-earns-its-place.test.ts` keeps the switcher out.
 
 ## The shape
 
-Three levels and one practice, none gated (`App.test.tsx` asserts every card is open from the
-start). Since 2026-12-22 the game is on the one interface for games (`docs/game-ux-standard.md`):
+An opening, three levels and one practice, none gated (`App.test.tsx` asserts every card is open
+from the start). Since 2026-12-22 the game is on the one interface for games (`docs/game-ux-standard.md`):
 the section below, _The one interface_, says what that changed.
 
 | Card                       | What it asks                                                                                                                                  | Counted        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Jónapúsl                   | Ions fitted together until their charges cancel, then what a name has to say                                                                  | `Lokið`        |
 | Stig 1: Grunnreglur        | Four rule pages with worked examples, then one run: eight elements to call metal or non-metal, and ten multiple-choice questions on the rules | `N af 18 rétt` |
 | Stig 2: Æfing með leiðsögn | Twelve formulas in a fixed order, three steps each: pick the type, read how the name is built (support withdrawn per type), type the name     | `N af 12 rétt` |
 | Stig 3: Byggja nöfn        | Ten compounds drawn from `data/compounds.ts`; build each name by pressing parts in order                                                      | `N af 10 rétt` |
@@ -35,6 +36,39 @@ the section below, _The one interface_, says what that changed.
 Stig 1's options are constant in the data (`data/rules.ts`, the right one first) and shuffled per
 question in `Level1.tsx`, so it is **not** one of the unshuffled-array defects: `docs/README.md`
 lists it among the four look-alikes.
+
+## Jónapúsl, the opening (2026-12-25)
+
+The levels give the rules for a name. Jónapúsl comes before them and shows why there are three
+kinds of name. Five pages, nothing counted:
+
+1. **A prediction:** how many `Cl⁻` one `Ca²⁺` needs. The picture shows one of each, with a peg
+   (`tappi`) for each positive charge and a hole (`gat`) for each negative one.
+2. **Six compounds to make** from Na⁺, Mg²⁺ and Al³⁺ with F⁻ and O²⁻. The line under the pieces
+   counts the pegs or holes left over. The way on comes when all six have been made, and what is
+   learnt there is that the charges alone settle the ratio, so the name need not say it.
+3. **A prediction on brackets:** how kalsíumnítrat is written.
+4. **A prediction on the Roman numeral,** with `Cu₂O` and `CuO`.
+5. **A prediction on CO and CO₂,** where there are no charges to work the numbers out from. The
+   three ways of naming then stand side by side.
+
+What to know before changing it:
+
+- **No formula or name is stored.** `data/jonapusl.ts` takes both from `data/ions.ts`, as Frá nafni
+  til formúlu does, and a test holds them to `compounds.ts` where that has the compound.
+- **Fluoride and not chloride,** because the book uses aluminium chloride as its example of a metal
+  and a non-metal that do not make an ionic compound (`ch02/m68696`).
+- **Copper's two oxides and not iron's two chlorides,** because they rule out every way of reading
+  the numeral as a count: `Cu₂O` has two copper ions and the numeral one, `CuO` one copper ion and
+  the numeral two, and both have one oxide ion. In `FeCl₂` and `FeCl₃` the numeral is also the
+  number of chloride ions.
+- **A set with the right ratio and too many ions** (two Mg²⁺ and two O²⁻) closes, and the line says
+  that fewer ions give the same ratio. It does not count as made.
+- **A counter at its limit is `aria-disabled`, not `disabled`:** a button that turns off under the
+  finger drops focus to the page. The phone check for this page found it.
+- It is the first card on the menu, and the one focused there until it or Stig 1 is done.
+
+`jonapusl.test.ts` holds the data and `jonapusl-screen.test.tsx` plays the section through.
 
 ## What matters before touching it
 

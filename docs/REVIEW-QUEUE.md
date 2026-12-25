@@ -8118,6 +8118,53 @@ drafted every word.
 - [ ] With a screen reader: each cell reads its element, both numbers and what they are, and a
       column that agrees says `dálkurinn passar`.
 
+### C75. Jónapúsl in Nafnakerfið (2026-12-25)
+
+The levels give the rules for a name. In Jónapúsl the student first fits ions together until their
+charges cancel, and then sees why some names need a Roman numeral and others a prefix. Claude
+drafted every word.
+
+**Rulings**
+
+- [ ] **It is the first card on the menu,** before Stig 1. A student who has not started meets it
+      first; one who has done Stig 1 does not.
+- [ ] **The ions are puzzle pieces:** a peg for each positive charge and a hole for each negative
+      one. It is a picture of the bookkeeping and not of a crystal, which no page says.
+- [ ] **The six compounds use flúoríð and not klóríð,** since your book gives álklóríð as a metal
+      with a non-metal that is not an ionic compound.
+- [ ] **The Roman numeral is taught on kopar's two oxides,** where it cannot be mistaken for a
+      number of ions. With járn's two chlorides it is also the number of chloride ions.
+- [ ] **CO and CO₂ close it,** so a student meets the prefixes before the four rule pages of
+      Stig 1.
+
+**Wording to read**
+
+- [ ] **The name and the menu card:** `Jónapúsl`, and
+      `Raðaðu jónum saman þar til hleðslurnar jafnast út og sjáðu hvað nafnið þarf að segja.`
+- [ ] **The words** `tappi` for a positive charge and `gat` for a negative one, in
+      `Hér er tappi fyrir hverja jákvæða hleðslu og gat fyrir hverja neikvæða.`
+- [ ] **The second page:** `Búðu til efnin sex` and
+      `Veldu tvær jónir og finndu hve margar af hvorri þarf svo að allt passi. Hver tappi þarf eitt gat.`
+- [ ] **The line under the pieces:** `1 tappi stendur út af.`, `4 göt eru opin.` and
+      `Allt passar, en sama hlutfall fæst með færri jónum.`
+- [ ] **What is learnt there:** `Hleðslurnar einar ráða hlutfalli jónanna.` and the two sentences
+      after it, to `Fjöldann má alltaf reikna.`
+- [ ] **The four questions:** `Hve margar klóríðjónir þarf á móti einni kalsíumjón?`,
+      `Hvernig er formúla kalsíumnítrats skrifuð?`, `Hvað táknar rómverska talan í nafninu?` and
+      `Hvað þarf nafnið þá að segja?`, each with three answers.
+- [ ] **What is said before and after each,** from
+      `Tveir tappar þurfa tvö göt. Þá jafnast hleðslurnar út og efnið er rafhlutlaust.` on.
+- [ ] **The three ways of naming:** `Málmurinn myndar aðeins eina jón: nöfn jónanna duga.`,
+      `Málmurinn myndar fleiri en eina jón: hleðslan stendur í sviga.` and
+      `Tveir málmleysingjar: forskeyti telja atómin.`
+
+**Hand checks**
+
+- [ ] On a phone held sideways: three of the four predictions need a scroll to their button (up to
+      182 px). Everything else is on screen on every phone size measured.
+- [ ] With a screen reader: the picture says which ions lie there and how many charges are left
+      over, and a counter at its limit is said to be off while keeping focus.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

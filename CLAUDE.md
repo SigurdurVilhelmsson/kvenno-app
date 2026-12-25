@@ -648,8 +648,10 @@ equations whose sign of ΔS is read from the moles of gas and checked against th
 `1-ar/lotukerfid` the opening Atómsmiðjan, where one particle at a time is added to kolefni-12 and
 the student sees what changes, the practice Smíðað eftir pöntun, eight atoms and ions built to an
 order, and Mynstrið, where the student lays the elements out by mass until those that behave alike
-share a column. The standard's table _Which games follow it_ says what each game holds. A timed
-Keppnishamur and a Nærmynd take the same bar and buttons, and the standard says what each keeps.
+share a column; and in `1-ar/nafnakerfid` the opening Jónapúsl, where ions fit together only when
+their charges cancel, and the student works out what a name has to say. The standard's table _Which
+games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the same bar and
+buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
 three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after

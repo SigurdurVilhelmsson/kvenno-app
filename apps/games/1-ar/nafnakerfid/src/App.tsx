@@ -4,12 +4,14 @@ import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@sh
 import { useGameProgress } from '@shared/hooks/useGameProgress';
 import { useScreenTop } from '@shared/utils';
 
+import { JonapuslScreen } from './components/JonapuslScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NameToFormula } from './components/NameToFormula';
+import { JONAPUSL_CARD, JONAPUSL_TITLE } from './data/jonapusl';
 
-type Screen = 'menu' | 'level1' | 'level2' | 'level3' | 'formula';
+type Screen = 'menu' | 'pusl' | 'level1' | 'level2' | 'level3' | 'formula';
 type Level = 1 | 2 | 3;
 
 /**
@@ -21,6 +23,8 @@ type Level = 1 | 2 | 3;
  * points as a number of right answers.
  */
 interface Progress {
+  /** Jónapúsl has been played to its end; nothing in it is counted. */
+  puslCompleted?: boolean;
   level1Completed: boolean;
   level1Correct?: number;
   level1Total?: number;
@@ -77,12 +81,15 @@ function App() {
   // width, and focus moves to its heading (the card that opened it has
   // unmounted, and focus would otherwise fall to <body>). Back on the menu,
   // the first level not yet done is focused, and on a phone revealed; with all
-  // three done it is the first level.
+  // three done it is the first level. Someone who has done nothing yet meets
+  // Jónapúsl first, the card on top.
   const nextLevel = ([1, 2, 3] as const).find((level) => !progress[`level${level}Completed`]) ?? 1;
+  const nextCard =
+    !progress.puslCompleted && !progress.level1Completed ? 'pusl' : `level${nextLevel}`;
   useScreenTop(screen, {
     anyWidth: true,
     target: () =>
-      screen === 'menu' ? document.querySelector(`[data-level-card="level${nextLevel}"]`) : null,
+      screen === 'menu' ? document.querySelector(`[data-level-card="${nextCard}"]`) : null,
   });
 
   const toMenu = () => setScreen('menu');
@@ -109,6 +116,18 @@ function App() {
       ? resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`])
       : null;
 
+  if (screen === 'pusl') {
+    return (
+      <JonapuslScreen
+        onBack={toMenu}
+        onComplete={() => {
+          updateProgress({ puslCompleted: true });
+          toMenu();
+        }}
+      />
+    );
+  }
+
   if (screen === 'level1') {
     return <Level1 onComplete={recordLevel(1)} onBack={toMenu} />;
   }
@@ -126,6 +145,7 @@ function App() {
   }
 
   const anyProgress =
+    progress.puslCompleted ||
     progress.level1Completed ||
     progress.level2Completed ||
     progress.level3Completed ||
@@ -141,6 +161,16 @@ function App() {
         <p className="text-warm-600 text-center mb-8 phone:sr-only">Læra að nefna efnasambönd</p>
 
         <div className="space-y-4 phone:space-y-3">
+          <MenuCard
+            tone="naermynd"
+            eyebrow="Kanna"
+            icon="🧲"
+            data-level-card="pusl"
+            onClick={() => setScreen('pusl')}
+            title={JONAPUSL_TITLE}
+            description={JONAPUSL_CARD}
+            result={progress.puslCompleted ? resultLabel() : null}
+          />
           {LEVELS.map(({ level, screen: levelScreen, icon, title, description }) => (
             <MenuCard
               key={level}

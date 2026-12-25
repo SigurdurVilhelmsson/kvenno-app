@@ -2490,6 +2490,42 @@ const MYNSTUR_PREDICTION: LoopCheck = {
   viewports: ['android', 'iphone', 'landscape'],
   landscapeScrollsToAction: 2,
 };
+/**
+ * Jónapúsl in Nafnakerfið: a prediction, six compounds laid down ion by ion, and three predictions.
+ * The page opens on one Na⁺ and one O²⁻, and the last press of all makes NaF. An ion's own button is
+ * found by its whole text, since `F⁻` stands in the names of the two buttons that count it too.
+ */
+const puslCount = (more: 'Fleiri' | 'Færri', ion: string): ScreenStep => ({
+  clickRole: ['button', `${more} ${ion}`],
+});
+const puslIon = (ion: string): ScreenStep => ({ css: `button:text-is("${ion}")` });
+const PUSL_OPEN: ScreenStep[] = [{ css: '[data-level-card="pusl"]' }, SETTLE];
+const PUSL_PAGE: ScreenStep[] = [...PUSL_OPEN, ...ATOM_PREDICT];
+/** Five made, and one Na⁺ against two F⁻ on the table. */
+const PUSL_FIVE: ScreenStep[] = [
+  ...PUSL_PAGE,
+  puslCount('Fleiri', 'Na⁺'),
+  puslIon('Mg²⁺'),
+  puslCount('Færri', 'Mg²⁺'),
+  puslIon('Al³⁺'),
+  puslCount('Fleiri', 'Al³⁺'),
+  puslCount('Fleiri', 'O²⁻'),
+  puslCount('Fleiri', 'O²⁻'),
+  puslIon('F⁻'),
+  puslCount('Færri', 'Al³⁺'),
+  puslIon('Mg²⁺'),
+  puslCount('Færri', 'F⁻'),
+  puslIon('Na⁺'),
+  SETTLE,
+];
+const PUSL_BRACKETS: ScreenStep[] = [
+  ...PUSL_FIVE,
+  puslCount('Færri', 'F⁻'),
+  ...EXPLORE_ONWARD,
+  SETTLE,
+];
+const PUSL_COPPER: ScreenStep[] = [...PUSL_BRACKETS, ...ATOM_PREDICT];
+const PUSL_MOLECULE: ScreenStep[] = [...PUSL_COPPER, ...ATOM_PREDICT];
 const ATOM_ORDERS: ScreenStep[][] = [
   atomAdd('nifteind', 2),
   atomTake('rafeind'),
@@ -3920,6 +3956,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
+    { name: 'Jónapúsl — spá um kalsíumklóríð', steps: PUSL_OPEN, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — eitt gat opið', steps: PUSL_PAGE },
+    {
+      name: 'Jónapúsl — fimm efni af sex',
+      steps: PUSL_FIVE,
+      loop: exploreFind({ role: 'button', name: 'Færri F⁻' }),
+    },
+    { name: 'Jónapúsl — spá um sviga', steps: PUSL_BRACKETS, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — spá um rómverska tölu', steps: PUSL_COPPER, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — spá um sameindir', steps: PUSL_MOLECULE, loop: EXPLORE_PREDICTION },
+    { name: 'Jónapúsl — valmynd, Lokið', steps: [...PUSL_MOLECULE, ...ATOM_PREDICT] },
   ],
   '1-ar/molmassi': [
     {
