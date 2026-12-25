@@ -60,9 +60,11 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
     should return 200 with `audio/mpeg`, and `…/hljod/0000000000000000.mp3` a 404.
   - Open https://kvenno.app/islenskubraut/yfirferd on a phone and a laptop. Every PDF link should
     open a PDF, and a recording on `/islenskubraut/yfirferd/hljod` should play.
-- [ ] **Refuse compressed request bodies at nginx, after the deploy that carries the 2026-10-23
-      hardening (D4).** The backend refuses them itself from that deploy; the nginx copy also
-      covers a backend left on an unpatched Node.
+- [x] **Refuse compressed request bodies at nginx, after the deploy that carries the 2026-10-23
+      hardening (D4)** — done, checked 2026-12-25 (the PR carrying this tick): the check below
+      prints 415, and the answer is nginx's own page, so the config's copy is live. The backend
+      refuses them itself from that deploy; the nginx copy also covers a backend left on an
+      unpatched Node.
   - Install `server/nginx-site.conf` as above: its `/api/` location now answers a request
     carrying a `Content-Encoding` other than `identity` with 415.
   - Check: `printf '{}' | gzip | curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://kvenno.app' -H 'Content-Type: application/json' -H 'Content-Encoding: gzip' --data-binary @- https://kvenno.app/api/lab-reports/assess`
@@ -86,6 +88,28 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
   - If it still fails, read `journalctl -u kvenno-backend -n 50` on the host first. A failing
     download that never reaches the backend points at the live nginx config: check it has the
     `/api/` location from `server/nginx-site.conf`, which `deploy.sh` does not install.
+
+- [x] **The 2026-12-25 deploy, checked from outside the same day** (the PR carrying this entry).
+      Siggi ran `deploy.sh` at about 09:23 with `main` at `ebd8c3e` (PR #303). It carries
+      everything merged since the deploy of 2026-12-22 (`main` at PR #216 then), the backend with
+      `/api/lab-reports/assess` (PR #301) included.
+  - **The site is that build.** All 935 files of a fresh build of `ebd8c3e` answer 200 on
+    kvenno.app and 823 are the same byte for byte. The other 112 are the PDFs under
+    `islenskubraut/spjold/`, which differ only in the time their renderer stamps on them. The
+    three games PR #303 changed are that PR's, not the build before it.
+  - **The backend is the new one.** `/api/analyze`, `/api/analyze-2ar` and
+    `/api/islenskubraut/pdf` answer 404. `/api/lab-reports/assess` answers 503
+    `Innskráning er ekki stillt á þjóninum`: the two Azure settings are not in `server/.env`,
+    the intended state while the tool is paused (D4). Both lab-reports pages show the pause text.
+  - **In a browser:** thirteen pages (the hubs, five games, both lab-reports pages, Íslenskubraut's
+    grid, a card and the review page) open in Chromium with no console error and no failed
+    request, and a 3D view in VSEPR-rúmfræði loads under the live CSP with no request off the
+    site.
+  - **nginx:** the headers, the CSP of a game page and of the rest, the redirects, the 404 for
+    a missing recording or PDF and their `no-cache` are those of `server/nginx-site.conf`. The
+    one part not live is the 12 MB limit on `/api/` (C64).
+  - **Not seen:** the host itself, so not `journalctl -u kvenno-backend` and not what lies under
+    `/opt/kvenno-server`. A request from outside cannot show them.
 
 - [ ] **Once Íslenskubraut's A1 is approved, set `DROG_BIRT` to `false`** in
       `apps/islenskubraut/src/birting.ts`, so students see approved content only again. Until
@@ -1265,7 +1289,9 @@ From step 2, the endpoint:
       who photographs a hand-written report has to type it. Not ruled.
 - [ ] **After the deploy, install `server/nginx-site.conf`** (as in A): its `/api/` location takes
       12 MB in place of 10, so that a file that is too large gets the server's message and not
-      nginx's page. Nothing breaks without it.
+      nginx's page. Nothing breaks without it. **Not installed yet** (checked 2026-12-25, after
+      the deploy that carries the endpoint): a body of 11 MB sent to `/api/lab-reports/assess`
+      gets nginx's 413 page. The rest of the live config is the repository's.
 
 ### C28. Íslenskubraut card wording and word pairings (2026-11-25)
 
@@ -7812,7 +7838,9 @@ stillt á þjóninum` (503). Read them once.
       `server/nginx-site.conf` 2026-10-24, the PR carrying this entry: `server_tokens off` in both
       server blocks, and `/api/` hides helmet's five copies (`proxy_hide_header`) so nginx's
       server-level ones are the only ones sent. `nginx-config.test.ts` holds both.
-  - [ ] **Install the config on the host** (`deploy.sh` does not), then check:
+  - [x] **Install the config on the host** (`deploy.sh` does not) — done, checked 2026-12-25
+        (the PR carrying this tick): both checks below hold, and an `/api/` answer carries one
+        `X-Frame-Options`. The check:
         `curl -sI https://kvenno.app/ | grep -i '^server'` reads `nginx` with no version, and
         `curl -sI https://kvenno.app/health | grep -ci '^x-frame-options'` prints 1.
 - [x] **Dependency updates were never automated:** no Dependabot pull request had ever been
