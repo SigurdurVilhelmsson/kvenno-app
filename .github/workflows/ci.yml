@@ -50,6 +50,12 @@ jobs:
       - name: Check generated Íslenskubraut data
         run: pnpm islenskubraut:build --check
 
+      # The lab-report criteria in content/lab-reports/ are the source; the module the server
+      # grades by is generated from them. This fails on criteria the loader refuses and on a
+      # module that was not regenerated after an edit.
+      - name: Check generated lab-report criteria
+        run: pnpm lab-reports:build --check
+
       # Added 2026-12-24 (Siggi's ruling, docs/REVIEW-QUEUE.md C7 and C57). It runs offline, from
       # the answers saved in content/islenskubraut/bin/. A word not yet looked up fails it: run
       # `pnpm islenskubraut:bin --fetch` and commit the result, or accept the word with a reason

@@ -24,7 +24,7 @@ kvenno-app/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
 ├── server/               # Express backend (Claude AI proxy + PDF generation)
 ├── scripts/              # Build and deploy scripts
-├── content/              # Íslenskubraut content (YAML) — source of truth, hand-edited
+├── content/              # Íslenskubraut content and lab-report criteria (YAML) — source of truth, hand-edited
 ├── docs/                 # KVENNO-STRUCTURE.md and other docs
 ├── media/                # Favicons and brand assets
 └── dist/                 # Build output (gitignored)
@@ -84,6 +84,10 @@ pnpm islenskubraut:spjold # Render the 21 teaching-card PDFs, word lists, guessi
                           #   not 2, or a word list or talk-to-write sheet that is not 1), and A1 picture
                           #   cards for a category with enough approved pictures (an A1 word list with
                           #   pictures may be 2 pages)
+pnpm lab-reports:build    # Regenerate the lab-report criteria from content/lab-reports/*.yaml
+                          #   — add --check to fail instead of rewrite (CI, and `pnpm build`)
+pnpm lab-reports:gatlisti <tilraun> # Print one lab's checklist as Markdown (--skil <id> for one
+                          #   hand-in, --kennari to add the rows, their levels and the reference)
 pnpm build:lab-reports    # Type-check + build in place (apps/lab-reports/dist, base /lab-reports/)
                           #   — NOT the deployable output; `pnpm build` emits the 2-ar and 3-ar copies
 pnpm type-check           # TypeScript check across all packages, and e2e/ (its own tsconfig)
@@ -679,11 +683,35 @@ games were migrated; the design's Outcome section has the before→after per gam
   `<animate>`, which the script now strips before capture instead). A new animation without the mark shows up as a difference on
   every PR that touches its game.
 
-### Adding a new experiment to lab reports
+### Lab-report criteria
 
-1. Create config in `apps/lab-reports/src/config/experiments/`
-2. Register in `apps/lab-reports/src/config/experiments/index.ts`
-3. See `apps/lab-reports/src/config/experiments/README.md`
+**Edit `content/lab-reports/` only** (since 2026-12-24, Siggi's ruling: "Yes, build the first three
+steps" of the redesign, after the TypeScript checklists "became very cumbersome"). The workflow is
+written up for a teacher in [`content/lab-reports/README.md`](content/lab-reports/README.md).
+
+- `skyrsla.yaml` is the report standard: the chapters and rules of the school's _Leiðbeiningar
+  fyrir skýrslugerð í efnafræði_, the three hand-ins (draft of the theory chapter, draft of the
+  results chapter, the whole report) and the twelve rows of the marking sheet _Skýrslur fyrirgjöf_
+  with the sheet's own levels and points.
+- `tilraunir/<id>.yaml` is one lab, about forty lines: the concepts, equations, measurements,
+  calculations and questions its worksheet asks for, and under `kennari.vidmid` the accepted
+  values and rulings, which a student never sees. **Adding a lab is that one file.**
+- `scripts/lab-reports/load.mjs` validates and resolves them, and
+  `server/src/lib/lab-reports-data.ts` is **generated; never edit it by hand**. CI's lint job and
+  `pnpm build` run `--check`.
+- **No criterion carries points.** The tool is to say met, partly or missing for each criterion;
+  code counts the criteria a row rests on and suggests one of that row's own levels (`lagmark` on a
+  level is the share needed); the teacher sets the level. A rule with `metur: kennari` is never
+  judged by the tool, and one with `adeins_endurgjof: true` is judged but counted in no row. The
+  loader refuses a rule that is neither counted nor marked, rows whose top levels do not make 100,
+  and a row that rests on nothing in a lab.
+- The sheets keep the worksheets' words (`nýtni`, `tilsvarandi`, `gaslíkingin`,
+  `mólarleysnivarmi`), which the 2026-12-23 ruling holds until the worksheets change.
+- **No student's report, name or mark goes in the repository**, as an example or as a test.
+
+**Until the student page moves to the new endpoint, the app still grades by the old files**:
+`apps/lab-reports/src/config/experiments/` (registered in its `index.ts`) and
+`src/config/prompts.ts`. Do not add a lab there. Open choices: `docs/REVIEW-QUEUE.md` C64.
 
 ### Adding a new track
 

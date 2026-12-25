@@ -1,0 +1,249 @@
+# Skýrslustaðallinn: það sem allar skýrslur í efnafræði eiga að uppfylla, hver sem tilraunin er.
+#
+# Skráin er í þremur hlutum og hver þeirra er tekinn úr skjölum skólans:
+#   kaflar     kaflar skýrslunnar og reglur þeirra, úr „Leiðbeiningum fyrir skýrslugerð í efnafræði“.
+#              Hver regla er eitt atriði sem er uppfyllt, uppfyllt að hluta eða vantar.
+#   skil       skilin þrjú: drög að fræðikafla, drög að niðurstöðukafla og lokaskýrsla.
+#   fyrirgjof  línurnar tólf, þrepin og stigin úr skjalinu „Skýrslur fyrirgjöf“. Samtals 100 stig.
+#
+# Atriðin gefa engin stig. Tólið telur atriðin sem lína byggir á og stingur upp á þrepi.
+# Kennarinn velur þrepið. Það sem á aðeins við eina tilraun er í tilraunir/<tilraun>.yaml.
+# Lyklarnir eru skýrðir í README.md við hlið þessarar skrár. Eftir breytingu: pnpm lab-reports:build
+
+kaflar:
+  - id: uppsetning
+    heiti: Uppsetning og forsíða
+    atridi:
+      - id: kaflaskipting
+        texti: Skýrslan skiptist í kaflana Tilgangur, Fræðilegur bakgrunnur, Tæki og efni, Framkvæmd, Niðurstöður og Umræða og ályktanir (lokaorð), í þessari röð.
+      - id: dagsetning
+        texti: Dagsetning tilraunarinnar kemur fram í upphafi skýrslu.
+      - id: heiti
+        texti: Heiti tilraunarinnar og númer hennar koma fram í upphafi skýrslu.
+      - id: hofundur
+        texti: Nafn höfundar, bekkur og nöfn samstarfsfólks koma fram í upphafi skýrslu.
+
+  - id: tilgangur
+    heiti: Tilgangur
+    atridi:
+      - id: markmid
+        texti: Markmið tilraunarinnar er sett fram í einni eða tveimur setningum.
+      - id: laerdomur
+        texti: Fram kemur hvað hægt er að læra af tilrauninni.
+
+  - id: fraedikafli
+    heiti: Fræðilegur bakgrunnur
+    atridi:
+      - id: samfelldur-texti
+        texti: Kaflinn er samfelldur og hnitmiðaður texti, ekki listi yfir hugtök með stuttum skýringum.
+      - id: hugtok
+        texti: Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.
+        ur_tilraun: lidir
+      - id: jofnur
+        texti: Viðeigandi efnajöfnur og reikniformúlur eru settar fram.
+        ur_tilraun: lidir
+      - id: jofnur-i-linu
+        texti: Hver jafna eða formúla er í sér línu og númeruð, til dæmis (1), (2), (3).
+      - id: jofnur-skyrdar
+        texti: Strax fyrir neðan hverja jöfnu eða formúlu er skýrt hvað táknin merkja og til hvers hún er notuð.
+      - id: fraedin-ekki-tilraunin
+        texti: Kaflinn lýsir fræðunum á bak við tilraunina en ekki tilrauninni sjálfri.
+        skyring: Efnajafna hvarfsins og almennar formúlur eiga heima hér. Mælingar, athuganir og útreikningar með tölum úr tilrauninni eiga heima í niðurstöðum.
+
+  - id: taeki-og-efni
+    heiti: Tæki og efni
+    atridi:
+      - id: listi
+        texti: Öll tæki og efni sem notuð voru eru talin upp.
+        ur_tilraun: vidmid
+
+  - id: framkvaemd
+    heiti: Framkvæmd
+    atridi:
+      - id: vinnusedill
+        texti: Vísað er í vinnuseðilinn með heiti hans.
+      - id: gangur
+        texti: Stuttlega er lýst hvernig framkvæmdin gekk hjá hópnum.
+        adeins_endurgjof: true
+      - id: fravik
+        texti: Sagt er frá því ef vikið var frá leiðbeiningum vinnuseðilsins.
+        metur: kennari
+
+  - id: nidurstodur
+    heiti: Niðurstöður
+    atridi:
+      - id: maelingar
+        texti: Niðurstöður mælinga og athugana eru settar fram.
+        ur_tilraun: lidir
+      - id: utreikningar
+        texti: Útreikningar eru sýndir þar sem við á.
+        skyring: Ef sami útreikningur er endurtekinn er nóg að sýna hann einu sinni og taka svo allar niðurstöður saman, til dæmis í töflu.
+        ur_tilraun: lidir
+      - id: spurningar
+        texti: Spurningum og verkefnum af vinnuseðli er svarað.
+        ur_tilraun: lidir
+
+  - id: lokaord
+    heiti: Umræða og ályktanir (lokaorð)
+    atridi:
+      - id: samantekt
+        texti: Helstu niðurstöður eru dregnar saman.
+      - id: skekkjur
+        texti: Rætt er um áreiðanleika niðurstaðna og mögulegar skekkjur.
+      - id: tenging-vid-fraedi
+        texti: Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.
+
+  - id: heild
+    heiti: Skýrslan í heild
+    atridi:
+      - id: undirskrift
+        texti: Höfundur undirritar skýrsluna í lok hennar.
+      - id: samraemi
+        texti: Greinilegt samræmi er milli kafla skýrslunnar.
+        skyring: Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.
+      - id: yfirlestur
+        texti: Skýrslan hefur verið lesin yfir í heild og hvergi standa eftir hálfkláraðar setningar eða eyður.
+      - id: persona
+        texti: Skýrslan er ekki skrifuð í 1. eða 2. persónu.
+        adeins_endurgjof: true
+      - id: eigin-ord
+        texti: Skýrslan er skrifuð með eigin orðum höfundar.
+        metur: kennari
+      - id: heimildir
+        texti: Þar sem heimildir eru notaðar, gervigreind meðtalin, er efnið endursagt og vísað til heimildanna.
+        metur: kennari
+      - id: skilningur
+        texti: Höfundur skilur allt sem stendur í skýrslunni og getur útskýrt það munnlega.
+        metur: kennari
+
+skil:
+  - id: drog-fraedikafla
+    heiti: Drög að fræðikafla
+    kaflar: [fraedikafli]
+  - id: drog-nidurstodukafla
+    heiti: Drög að niðurstöðukafla
+    kaflar: [nidurstodur]
+  - id: lokaskyrsla
+    heiti: Lokaskýrsla
+    kaflar:
+      [uppsetning, tilgangur, fraedikafli, taeki-og-efni, framkvaemd, nidurstodur, lokaord, heild]
+
+# Tillaga tólsins að þrepi: hlutfallið er (uppfyllt atriði + hálft fyrir hvert sem er uppfyllt að
+# hluta) deilt með fjölda atriðanna sem línan byggir á. Lægsta þrepið fæst þegar ekkert er uppfyllt.
+# Annars fæst hæsta þrepið sem hlutfallið nær: „lagmark: 0.5“ þýðir að minnsta kosti helmingur og
+# „lagmark: 1“ að öll atriðin séu uppfyllt. Þrep án lágmarks fæst um leið og eitthvað er uppfyllt.
+fyrirgjof:
+  - id: skila-fraedikafla
+    heiti: Skila fræðikafla
+    skil: drog-fraedikafla
+    byggir_a: [fraedikafli]
+    threp:
+      - { heiti: Ekki, stig: 0 }
+      - { heiti: Lítið, stig: 5 }
+      - { heiti: Töluvert, stig: 10, lagmark: 0.5 }
+      - { heiti: Fullnægjandi, stig: 15, lagmark: 1 }
+
+  - id: skila-nidurstodukafla
+    heiti: Skila niðurstöðukafla
+    skil: drog-nidurstodukafla
+    byggir_a: [nidurstodur]
+    threp:
+      - { heiti: Ekki, stig: 0 }
+      - { heiti: Lítið, stig: 5 }
+      - { heiti: Töluvert, stig: 10, lagmark: 0.5 }
+      - { heiti: Fullnægjandi, stig: 15, lagmark: 1 }
+
+  # Tólið sér ekki Turnitin, svo kennarinn setur þessa línu sjálfur.
+  - id: skila-lokaskyrslu
+    heiti: Skila lokaskýrslu
+    kennari: true
+    threp:
+      - { heiti: Ekki, stig: 0 }
+      - { heiti: Turnitin, stig: 10 }
+
+  # Lagfæringarlínurnar tvær byggja á atriðunum sem voru ekki uppfyllt í drögunum („midad_vid“).
+  # Ef ekkert vantaði í drögin þurfti ekkert að lagfæra og tillagan er efsta þrepið.
+  - id: lagfaera-fraedikafla
+    heiti: Lagfæra fræðikafla ef þarf eftir endurgjöf
+    skil: lokaskyrsla
+    midad_vid: drog-fraedikafla
+    byggir_a: [fraedikafli]
+    threp:
+      - { heiti: Ekkert, stig: 0 }
+      - { heiti: Lítið, stig: 3 }
+      - { heiti: Töluvert, stig: 7, lagmark: 0.5 }
+      - { heiti: Fullnægjandi, stig: 10, lagmark: 1 }
+
+  - id: lagfaera-nidurstodukafla
+    heiti: Lagfæra niðurstöðukafla ef þarf eftir endurgjöf
+    skil: lokaskyrsla
+    midad_vid: drog-nidurstodukafla
+    byggir_a: [nidurstodur]
+    threp:
+      - { heiti: Ekkert, stig: 0 }
+      - { heiti: Lítið, stig: 3 }
+      - { heiti: Töluvert, stig: 7, lagmark: 0.5 }
+      - { heiti: Fullnægjandi, stig: 10, lagmark: 1 }
+
+  - id: uppsetning
+    heiti: Uppsetning með upplýsingum framkvæmd, heiti og samstarfsfélaga
+    skil: lokaskyrsla
+    byggir_a: [uppsetning]
+    threp:
+      - { heiti: Ekkert, stig: 0 }
+      - { heiti: Að hluta, stig: 5 }
+      - { heiti: Fullnægjandi, stig: 10, lagmark: 1 }
+
+  - id: tilgangur
+    heiti: Tilgangur
+    skil: lokaskyrsla
+    byggir_a: [tilgangur]
+    threp:
+      - { heiti: Vantar, stig: 0 }
+      - { heiti: Eitthvað, stig: 2 }
+      - { heiti: Fullnægjandi, stig: 4, lagmark: 1 }
+
+  - id: taeki-og-efni
+    heiti: Tæki og efni
+    skil: lokaskyrsla
+    byggir_a: [taeki-og-efni]
+    threp:
+      - { heiti: Vantar, stig: 0 }
+      - { heiti: Til staðar, stig: 2 }
+
+  # Efsta þrepið heitir „Vitnað í vinnuseðil“, svo línan byggir á því atriði einu.
+  - id: framkvaemd
+    heiti: Framkvæmd
+    skil: lokaskyrsla
+    byggir_a: [framkvaemd/vinnusedill]
+    threp:
+      - { heiti: Vantar, stig: 0 }
+      - { heiti: Ófullnægjandi, stig: 3 }
+      - { heiti: Vitnað í vinnuseðil, stig: 6, lagmark: 1 }
+
+  - id: lokaord
+    heiti: Lokaorð
+    skil: lokaskyrsla
+    byggir_a: [lokaord]
+    threp:
+      - { heiti: Vantar, stig: 0 }
+      - { heiti: Lítið, stig: 3 }
+      - { heiti: Töluvert, stig: 5, lagmark: 0.5 }
+      - { heiti: Fullnægjandi, stig: 8, lagmark: 1 }
+
+  - id: undirskrift
+    heiti: Undirskrift höfundar
+    skil: lokaskyrsla
+    byggir_a: [heild/undirskrift]
+    threp:
+      - { heiti: Nei, stig: 0 }
+      - { heiti: Já, stig: 2, lagmark: 1 }
+
+  - id: samraemi
+    heiti: Greinilega samræmi milli kafla í skýrslunni, hefur verið lesin yfir í heild
+    skil: lokaskyrsla
+    byggir_a: [heild/samraemi, heild/yfirlestur]
+    threp:
+      - { heiti: Nei, stig: 0 }
+      - { heiti: Eitthvað, stig: 4 }
+      - { heiti: Vel, stig: 8, lagmark: 1 }

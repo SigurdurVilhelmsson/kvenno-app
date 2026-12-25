@@ -154,6 +154,9 @@ if (!skipIslenskubraut) {
 if (!skipServer) {
   console.log('\n🔌 Building backend...');
   try {
+    // The backend grades lab reports by a module generated from content/lab-reports/. Refuse
+    // to build from one that no longer matches the criteria as written.
+    execSync('node scripts/lab-reports/build.mjs --check', { cwd: rootDir, stdio });
     execSync('pnpm --filter kvenno-server build', { cwd: rootDir, stdio });
     console.log('   ✅ Backend built');
   } catch (error) {
