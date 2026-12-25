@@ -555,7 +555,7 @@ to the count.
 | `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
-| `3-ar/gas-law-challenge`    | Aligned: menu, the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
+| `3-ar/gas-law-challenge`    | Aligned: menu, Kanna (the laws from the student's own readings), the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna (a search for the constant), Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
 | `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |

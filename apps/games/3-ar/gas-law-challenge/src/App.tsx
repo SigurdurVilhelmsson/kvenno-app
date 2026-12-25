@@ -7,6 +7,7 @@ import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 import { Blodrubekkur } from './components/Blodrubekkur';
 import { BlondurScreen } from './components/BlondurScreen';
 import { GameScreen } from './components/GameScreen';
+import { KannaScreen } from './components/KannaScreen';
 import { Magnesiumbekkur } from './components/Magnesiumbekkur';
 import { MenuScreen } from './components/MenuScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
@@ -15,11 +16,11 @@ import { GasLawProgress, GameMode } from './types';
 
 const DEFAULT_PROGRESS: GasLawProgress = {};
 
-type Section = 'naermynd' | 'blondur' | 'magnesiumbekkur' | 'blodrubekkur';
+type Section = 'kanna' | 'naermynd' | 'blondur' | 'magnesiumbekkur' | 'blodrubekkur';
 type Screen = 'menu' | 'game' | Section;
 
 /**
- * Gaslögmál: the menu and the five kinds of section it opens. A level played in either
+ * Gaslögmál: the menu and the six kinds of section it opens. A level played in either
  * mode is one `GameScreen`, which owns its questions, verdicts and result
  * (docs/game-ux-standard.md); this file starts the sections, records what they report
  * and keeps focus and scroll right across each swap of screen.
@@ -62,6 +63,12 @@ function App() {
     if (!best || best.total !== total || correct >= best.correct) {
       updateProgress({ practice: { ...progress.practice, [level]: { correct, total } } });
     }
+  };
+
+  // Nothing in Kanna is right or wrong, so the menu says `Lokið` once it has been gone through.
+  const recordKanna = () => {
+    updateProgress({ kanna: true });
+    setScreen('menu');
   };
 
   const recordBlondur = (correct: number, total: number) => {
@@ -125,7 +132,7 @@ function App() {
     } else if (which === 'game') {
       focusTarget(root.querySelector<HTMLElement>('[data-item-start]'));
     }
-    // Nærmynd, Gasblöndur and Blöðrutilraunin focus their own headings on mount.
+    // Every other section focuses its own heading on mount.
   };
   const attach = useCallback((which: Screen, el: HTMLDivElement | null) => {
     if (!el) {
@@ -140,8 +147,8 @@ function App() {
   useLayoutEffect(() => {
     const root = roots.current[screen];
     if (root) shownRef.current(screen, root);
-    // Nærmynd, Gasblöndur and Blöðrutilraunin attach no root; they still count as the
-    // screen last shown, or the menu would not take focus back from them.
+    // The other sections attach no root; they still count as the screen last shown, or the
+    // menu would not take focus back from them.
     else if (screen !== 'menu' && screen !== 'game') lastShown.current = screen;
   }, [screen]);
 
@@ -154,12 +161,16 @@ function App() {
           progress={progress}
           resetProgress={resetProgress}
           onStart={startRun}
+          onKanna={() => open('kanna')}
           onNaermynd={() => open('naermynd')}
           onBlondur={() => open('blondur')}
           onMagnesiumbekkur={() => open('magnesiumbekkur')}
           onBlodrubekkur={() => open('blodrubekkur')}
           rootRef={menuRoot}
         />
+      </FadePresence>
+      <FadePresence show={screen === 'kanna'} exitDuration={200}>
+        <KannaScreen onBack={toMenu} onComplete={recordKanna} />
       </FadePresence>
       <FadePresence show={screen === 'naermynd'} exitDuration={200}>
         <NaermyndScreen onBack={toMenu} />

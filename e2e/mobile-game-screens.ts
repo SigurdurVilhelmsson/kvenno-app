@@ -2273,6 +2273,63 @@ const FASTI_KANNA_PREDICTION: LoopCheck = {
   viewports: ['android', 'iphone'],
 };
 /**
+ * Gaslögmál's Kanna (`3-ar/gas-law-challenge`): the syringe predicted, a chamber read at the
+ * student's own settings, the line of pressure against temperature, where it meets zero, the
+ * expression that is always the same, and every setting free. The readings below are the
+ * fewest that open each rule.
+ */
+const GAS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-menu-card="kanna"]' }];
+const GAS_KANNA_READ = 'Lesa af þrýstimælinum';
+const gasKannaReading = (...settings: string[]): ScreenStep[] => [
+  ...settings.map((name): ScreenStep => ({ clickRole: ['button', name] })),
+  { clickRole: ['button', GAS_KANNA_READ] },
+];
+const GAS_KANNA_ONWARD: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
+const GAS_KANNA_RULES: ScreenStep[] = [...GAS_KANNA_OPEN, ...VARMABEKKUR_PREDICT];
+/** Both rules open, the one for the volume chosen. */
+const GAS_KANNA_ONE_RULE: ScreenStep[] = [
+  ...GAS_KANNA_RULES,
+  ...gasKannaReading('40 L'),
+  ...gasKannaReading('2 mól'),
+  { css: '[data-rule="V"] [data-effect="helmingast"]' },
+];
+const GAS_KANNA_HEAT: ScreenStep[] = [
+  ...GAS_KANNA_ONE_RULE,
+  { css: '[data-rule="n"] [data-effect="tvofaldast"]' },
+  ...GAS_KANNA_ONWARD,
+];
+/** Two of the three temperatures read, and the chamber set to the third. */
+const GAS_KANNA_LAST_HEAT: ScreenStep[] = [
+  ...GAS_KANNA_HEAT,
+  ...gasKannaReading('−73'),
+  ...gasKannaReading('227'),
+  { clickRole: ['button', '327'] },
+];
+const GAS_KANNA_ZERO: ScreenStep[] = [
+  ...GAS_KANNA_LAST_HEAT,
+  ...gasKannaReading(),
+  ...GAS_KANNA_ONWARD,
+];
+const GAS_KANNA_COMBINE: ScreenStep[] = [...GAS_KANNA_ZERO, ...VARMABEKKUR_PREDICT];
+const GAS_KANNA_FREE: ScreenStep[] = [...GAS_KANNA_COMBINE, ...VARMABEKKUR_PREDICT];
+const GAS_KANNA_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  // The set-up picture, inside the prompt, shows what happened once it is revealed.
+  signature: { css: '[data-prediction-question]' },
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+  landscapeScrollsToAction: 1,
+};
+/** The control that completes a page: focus stays on it, beside what was found. */
+const gasKannaFind = (action: LoopCheck['action']): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action,
+  answer: [],
+  verdict: { css: '[data-found]' },
+  next: { role: 'button', name: 'Áfram' },
+  focusStays: true,
+  viewports: ['android', 'iphone', 'se', 'landscape'],
+});
+/**
  * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
@@ -13053,6 +13110,62 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Sjá niðurstöður'] },
         SETTLE,
       ],
+    },
+    {
+      name: 'Kanna — sprautan, spáin sýnd',
+      steps: GAS_KANNA_OPEN,
+      loop: GAS_KANNA_PREDICTION,
+    },
+    { name: 'Kanna — rúmmál og mólfjöldi', steps: GAS_KANNA_RULES },
+    {
+      // Volume and amount changed together: the reading opens no rule.
+      name: 'Kanna — bæði breyttust',
+      steps: [...GAS_KANNA_RULES, ...gasKannaReading('40 L', '2 mól')],
+    },
+    {
+      name: 'Kanna — ranga reglan, mælingarnar segja annað',
+      steps: [
+        ...GAS_KANNA_RULES,
+        ...gasKannaReading('40 L'),
+        { css: '[data-rule="V"] [data-effect="tvofaldast"]' },
+      ],
+    },
+    {
+      name: 'Kanna — seinni reglan valin',
+      steps: GAS_KANNA_ONE_RULE,
+      loop: {
+        ...gasKannaFind({ css: '[data-rule="n"] [data-effect="tvofaldast"]' }),
+        prompt: { css: '[data-rule="n"]' },
+        // The rule's own box also holds the line that answers the choice.
+        signature: { css: '[data-rule="n"] > p' },
+        midItem: true,
+      },
+    },
+    { name: 'Kanna — hitastigið', steps: GAS_KANNA_HEAT },
+    {
+      name: 'Kanna — síðasta hitastigið lesið',
+      steps: GAS_KANNA_LAST_HEAT,
+      loop: gasKannaFind({ role: 'button', name: GAS_KANNA_READ }),
+    },
+    {
+      name: 'Kanna — línan að núlli, spáin sýnd',
+      steps: GAS_KANNA_ZERO,
+      loop: GAS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — stæðan, spáin sýnd',
+      steps: GAS_KANNA_COMBINE,
+      loop: GAS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Kanna — allt laust, öllu breytt',
+      steps: [
+        ...GAS_KANNA_FREE,
+        ...['He', '10 L', '2 mól', '600 K'].map((name): ScreenStep => ({
+          clickRole: ['button', name],
+        })),
+      ],
+      loop: gasKannaFind({ role: 'button', name: GAS_KANNA_READ }),
     },
   ],
   '3-ar/jafnvaegisfasti': [

@@ -7813,6 +7813,70 @@ last of its four pages. Claude drafted every new word.
       differ, and the table can be read row by row.
 - [ ] On the school laptop: the table and the combinations are on screen together.
 
+### C70. Kanna in Gaslögmál: the laws from the student's own measurements (2026-12-25)
+
+The game gave PV = nRT on its menu and asked for it from the first question. Kanna is now the first
+card and the law is its last line: the student sets a cylinder, reads its pressure gauge and finds
+each rule in their own readings. It was the review's advice for this game. Claude drafted every
+word.
+
+**Rulings**
+
+- [ ] **Six pages:** a prediction on a syringe, the search for the two rules with V and n, the
+      temperature, a prediction on where its line meets zero, a prediction on the expression, and a
+      page where everything may be changed. Nothing is counted and the card says `Lokið`.
+- [ ] **A rule opens only on two readings between which one quantity alone doubled.** A student who
+      changes both at once is told that such a reading does not show which of them decided.
+- [ ] **Boyle is named, the other laws are not.** Charles, Gay-Lussac and Avogadro come with the
+      levels and Nærmynd, as before.
+- [ ] **The line is drawn on to −273 °C, dashed,** with a sentence that a real gas condenses before
+      that. The game's levels convert with 273, so Kanna does too.
+- [ ] **The last page has three gases,** helíum, nitur and koltvíoxíð, and one line says that a real
+      gas differs a little from the law.
+- [ ] **The box `Hvað segir PV = nRT?` moved below the cards on the menu,** so that a student who
+      starts with Kanna does not read the answer first.
+- [ ] **`í öfugu hlutfalli` for an inverse proportion,** the book's words, 24 times. The game said
+      `í andhverfu hlutfalli`, which the book never does: twice on Boyle's law and once in Nærmynd.
+- [ ] **`stæða` or `segð` for an expression?** The book writes `segð` 18 times and `stæða` 3 times.
+      Jafnvægisfastinn, its Kanna (C69) and this page say `stæða`. If the book's word is to rule,
+      all of them change together.
+
+**Wording to read**
+
+- [ ] **The menu card:** `Finndu gaslögmálin í eigin mælingum` and
+      `Breyttu rúmmáli, mólfjölda og hitastigi, lestu af þrýstimælinum og finndu reglurnar. Ekkert er metið.`
+- [ ] **The syringe:** `Loft er lokað inni í sprautu með þrýstimæli.`, `Hvað verður um þrýstinginn?`
+      and `Sama loft er nú í hálfu rúmmálinu og mælirinn sýnir tvöfaldan þrýsting,`
+- [ ] **The search:** `Hvað ræður þrýstingnum?`,
+      `Stilltu rúmmál og mólfjölda, lestu af mælinum og finndu báðar reglurnar úr mælingunum.` and
+      `V tvöfaldast. Hvað gerir P?`
+- [ ] **What it answers:** `Já, mælingar 1 og 2 sýna það.`,
+      `Nei, mælingar 1 og 2 segja annað: P fór úr 1,23 í 0,615 atm.` and
+      `Rúmmál og mólfjöldi breyttust bæði, svo ekki sést hvort réð. Breyttu öðru í einu.`
+- [ ] **What it finds:** `P og V eru í öfugu hlutfalli.`, `P og n eru í beinu hlutfalli.` and
+      `Mælingarnar liggja á beinni línu: þrýstingurinn hækkar jafnt með hitastiginu.`
+- [ ] **The line to zero:** `Framlengdu línuna í huganum til vinstri, í meiri kulda en þú mældir.`,
+      `Við hvaða hitastig verður þrýstingurinn enginn?` and
+      `Gasið verður reyndar að vökva áður, svo síðasti hluti línunnar er framlengdur en ekki mældur.`
+- [ ] **The expression:** `Hvaða stæða gefur þá sömu töluna í öllum mælingum?` and its reason,
+      starting `Þegar V tvöfaldast helmingast P og margfeldið P·V stendur í stað.`
+- [ ] **The last page:** `Getur þú breytt tölunni?`,
+      `sama hvert gasið er og hvernig strokkurinn er stilltur.`,
+      `Reglurnar þrjár eru þá ein jafna:` and
+      `Raunverulegt gas víkur aðeins frá henni, helst við háan þrýsting og lágt hitastig.`
+- [ ] **On the sheet:** `Lesa af þrýstimælinum`, and
+      `Þessi mæling er þegar á blaðinu. Breyttu stillingunni fyrst.`
+
+**Hand checks**
+
+- [ ] On a phone: take a reading that opens a rule. The rule should come on screen under the log,
+      and the button just pressed should still be easy to find again.
+- [ ] On a phone held sideways: the three predictions need one scroll to their button.
+- [ ] With a screen reader: after a reading the pressure is read out with what changed since the
+      last one, and the graph's label gives the points.
+- [ ] On the school laptop: the cylinder, its settings, the log and the two rules are on screen
+      together.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

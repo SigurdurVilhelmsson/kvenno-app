@@ -10,7 +10,8 @@ variables are held constant: Boyle, Charles, Gay-Lussac, the combined gas law an
 
 ## Structure
 
-A menu with an intro card ("Af hverju PV = nRT?"), a level picker and two modes. Æfingahamur plays
+A menu that opens on Kanna, then the level picker and two modes, with the law and its history in a
+box ("Hvað segir PV = nRT?") below the cards. Æfingahamur plays
 the chosen level as a round, every question once in a random order (`getPracticeDeck` in
 `src/data/questions.ts`); Keppnishamur draws each question at random, with replacement
 (`getRandomQuestionForLevel`). Levels are not gated.
@@ -88,6 +89,40 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   font (`FONTCONFIG_FILE` pointing at a file that maps `system-ui` to DejaVu Sans). One Stig 2
   question is ten lines long and cannot fit, and the deck is shuffled, so the Stig 2 loop in
   `e2e/mobile-game-screens.ts` leaves that size to Stig 3, which is the same screen.
+
+## Kanna: the gas laws from the student's own readings (2026-12-25)
+
+The game used to give PV = nRT on its menu and ask for it from the first question. Kanna is now the
+first card, and the law is its last line. Six pages (`components/KannaScreen.tsx`), nothing graded,
+nothing counted; it ends `Lokið`.
+
+1. **A prediction:** a closed syringe is pushed in to half its volume at a constant temperature.
+2. **Volume and amount.** A cylinder with a pressure gauge, three volumes (10, 20, 40 L) and three
+   amounts (0,5, 1, 2 mól). The student sets both, reads, and keeps a log. A rule can only be chosen
+   once the log holds **two readings between which that quantity alone doubled** (`pairFor`). A
+   reading in which both changed supports nothing, and the page says so: 20 L with 1 mól and 40 L
+   with 2 mól give the same pressure, the very pair that would teach the wrong thing. A wrong rule
+   is answered with the two readings that contradict it, and may be changed at once. Boyle is named
+   when both rules are found.
+3. **Temperature.** Three more readings at fixed V and n, from −73 to 327 °C, as points; the line
+   through them comes with the third.
+4. **A prediction:** where does that line meet zero? It is then drawn on to −273 °C, dashed, since
+   a real gas condenses first, and kelvin starts there. In kelvin the doubling holds again.
+5. **A prediction:** which of four expressions gives the same number in every reading?
+6. **Everything free,** the gas too (He, N₂, CO₂). P·V / (n·T) is 0,082 in every row. Once each of
+   the four has been changed from where it stood, the number is named R and the rules one equation.
+
+What to keep:
+
+- **Every pressure is `solveGasLaw`'s**, the calculator the levels grade with, so a reading cannot
+  disagree with a level. `kanna.test.ts` holds that one of the four expressions, and only one, is
+  constant over the three readings shown and over all 27 settings, and that the other three differ
+  in the two figures printed.
+- **The gauge shows `P = ?` until the setting is read.** The needle is hidden too.
+- **Focus stays on the control that was pressed** (`focusStays` in the phone paths), and what a
+  reading opens is brought on screen under the log.
+- **The temperatures are chosen so that the gas stays a gas:** on the last page 300 K is the lowest,
+  since CO₂ at 200 K and these pressures would not.
 
 ## Blöðrutilraunin (2026-12-24)
 
@@ -280,9 +315,9 @@ and phone paths.
   `App.tsx` or any component.
 - **The `Námsleiðin` chain lives in `src/components/MenuScreen.tsx`**, not `App.tsx` as in the
   sibling games. `3-ar/syrufastinn/src/__tests__/chain-string.test.ts` reads it from there.
-- **`andhverfu hlutfalli` is correct here.** Boyle's law really is an inverse proportion, and the
-  `governed-terms.test.ts` ban on the reaction sense of that word carves out a following form of
-  `hlutfall` for exactly this string in `src/types.ts`.
+- **An inverse proportion is `í öfugu hlutfalli`**, the book's words (24 times). The game said
+  `andhverfu hlutfalli` until 2026-12-25, which the book never does, and `governed-terms.test.ts`
+  now bans that word outright.
 - **The answer field is `type="text"` + `inputMode="decimal"`** and is parsed with
   `parseStudentNumber`, so an Icelandic decimal comma is read. Grading is an absolute `±tolerance`
   per question (`checkAnswer`, `src/utils/gas-calculations.ts`).
@@ -307,6 +342,10 @@ src/components/GameScreen.tsx   one level in either mode: law step, answer, hint
                                 clock, keyboard (Enter / H / S), result
 src/components/BlondurScreen.tsx     Gasblöndur og efnahvörf: teaching page, eight problems
 src/components/NaermyndScreen.tsx    Nærmynd: one cylinder, four scenes
+src/components/KannaScreen.tsx       Kanna: three predictions and three pages of readings
+src/components/KannaViews.tsx        its cylinder with the gauge, its logs and its graph
+src/engine/kanna.ts                  its settings, the pairs that show a rule, the expressions
+src/data/kanna.ts                    every word of it
 (packages/shared) components/Practice/LabRun.tsx   the lab screen both labs are configurations
                   of, with the tools' row and the fact sheet beside an item
 (packages/shared) utils/labRun.ts      a lab's types, the marking of a typed number, fixed sentences
@@ -338,6 +377,8 @@ src/__tests__/blodrubekkur.test.ts                   the lab's numbers and gradi
 src/__tests__/blodrubekkur-screen.test.tsx           the lab played through
 src/__tests__/magnesiumbekkur.test.ts                Tilraun 1's numbers, equations and grading
 src/__tests__/magnesiumbekkur-screen.test.tsx        Tilraun 1 played through
+src/__tests__/kanna.test.ts                          Kanna's readings, pairs and expressions
+src/__tests__/kanna-screen.test.tsx                  Kanna played through
 ```
 
 ## Fixed 2026-11-14: scenarios with wrong physics, and the kinetic picture

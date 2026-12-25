@@ -12,6 +12,8 @@ interface MenuScreenProps {
   resetProgress: () => void;
   /** Starts a mode on a level: a level card starts practice, Keppnishamur its own buttons. */
   onStart: (mode: GameMode, level: Level) => void;
+  /** Opens Kanna, where the laws are found in the student's own readings. */
+  onKanna: () => void;
   /** Opens Nærmynd, the cylinder of molecules. */
   onNaermynd: () => void;
   /** Opens Gasblöndur og efnahvörf: Dalton's law and gas stoichiometry. */
@@ -31,16 +33,18 @@ function roundLabel(progress: GasLawProgress, level: Level): string | null {
 }
 
 /**
- * Gaslögmál's menu, in pH Títrun's order (2026-11-17): the teaching box, Nærmynd, the
+ * Gaslögmál's menu, in the standard's order: Kanna, where the laws are found, Nærmynd, the
  * three levels as cards that start a practice round, Gasblöndur, the two class labs in the
  * order the class does them (Magnesíumtilraunin, Tilraun 1, and Blöðrutilraunin, Tilraun 3;
- * 2026-12-24), then Keppnishamur and the progress line. A level used to be chosen first and
+ * 2026-12-24), then Keppnishamur, the progress line and the teaching box, which stood before
+ * the cards until 2026-12-25 and so gave Kanna's laws away. A level used to be chosen first and
  * started from a mode button further down.
  */
 export function MenuScreen({
   progress,
   resetProgress,
   onStart,
+  onKanna,
   onNaermynd,
   onBlondur,
   onMagnesiumbekkur,
@@ -50,6 +54,7 @@ export function MenuScreen({
   const levelsDone = ([1, 2, 3] as const).filter((level) => progress.practice?.[level]).length;
   const hasProgress =
     levelsDone > 0 ||
+    progress.kanna === true ||
     progress.blondur !== undefined ||
     progress.magnesiumbekkur !== undefined ||
     progress.blodrubekkur !== undefined ||
@@ -68,46 +73,18 @@ export function MenuScreen({
               {questions.length} spurningar í boði
             </p>
 
-            <div className="bg-purple-50 p-4 sm:p-6 rounded-xl mb-8 border border-purple-200 phone:p-3 phone:mb-4">
-              <h2 className="font-bold text-purple-800 mb-3">Hvað segir PV = nRT?</h2>
-              <p className="text-sm text-purple-700 mb-3">
-                Gasagnir (sameindir) eru á stöðugri hreyfingu. Þegar þær rekast á veggi ílátsins
-                skapa þær <strong>þrýsting</strong>. Þetta tengir saman fjórar stærðir:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-3">
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-blue-700">P (þrýstingur)</strong> — fleiri og harðari
-                  árekstrar = meiri þrýstingur
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-green-700">V (rúmmál)</strong> — minna ílát = fleiri
-                  árekstrar
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-red-700">T (hitastig)</strong> — hærra T = hraðari agnir =
-                  fleiri og harðari árekstrar
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-amber-700">n (mólfjöldi)</strong> — fleiri agnir = fleiri
-                  árekstrar
-                </div>
-              </div>
-              <div className="bg-white p-3 rounded-lg text-center">
-                <p className="font-mono text-purple-800 text-lg">PV = nRT</p>
-                <p className="text-xs text-purple-600 mt-1">
-                  R = 0,08206 L·atm/(mól·K) — tengir einingarnar saman
-                </p>
-              </div>
-              <p className="text-xs text-purple-600 mt-3">
-                <strong>Mikilvægt:</strong> T verður alltaf að vera í Kelvin (K = °C + 273). Þetta
-                lögmál gildir best fyrir gas við lágan þrýsting og hátt hitastig (kjörgas).
-              </p>
-            </div>
-
-            {/* Nærmynd: nothing graded, so it sits with the teaching, before the levels. */}
-
             <div className="space-y-4 phone:space-y-3">
-              {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
+              {/* Kanna and Nærmynd: the Explore phase, before any level. Nothing is graded. */}
+              <MenuCard
+                tone="naermynd"
+                icon="🔎"
+                title="Kanna"
+                subtitle="Finndu gaslögmálin í eigin mælingum"
+                description="Breyttu rúmmáli, mólfjölda og hitastigi, lestu af þrýstimælinum og finndu reglurnar. Ekkert er metið."
+                result={progress.kanna ? 'Lokið' : null}
+                data-menu-card="kanna"
+                onClick={onKanna}
+              />
               <MenuCard
                 tone="naermynd"
                 icon="🔬"
@@ -217,6 +194,43 @@ export function MenuScreen({
                 {levelsDone} af 3 stigum lokið
               </MenuProgress>
             )}
+
+            {/* What the laws say. Below the cards, since Kanna's readings lead up to it. */}
+            <div className="bg-purple-50 p-4 sm:p-6 rounded-xl mt-6 border border-purple-200 phone:p-3">
+              <h2 className="font-bold text-purple-800 mb-3">Hvað segir PV = nRT?</h2>
+              <p className="text-sm text-purple-700 mb-3">
+                Gasagnir (sameindir) eru á stöðugri hreyfingu. Þegar þær rekast á veggi ílátsins
+                skapa þær <strong>þrýsting</strong>. Þetta tengir saman fjórar stærðir:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-3">
+                <div className="bg-white p-2 rounded">
+                  <strong className="text-blue-700">P (þrýstingur)</strong> — fleiri og harðari
+                  árekstrar = meiri þrýstingur
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong className="text-green-700">V (rúmmál)</strong> — minna ílát = fleiri
+                  árekstrar
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong className="text-red-700">T (hitastig)</strong> — hærra T = hraðari agnir =
+                  fleiri og harðari árekstrar
+                </div>
+                <div className="bg-white p-2 rounded">
+                  <strong className="text-amber-700">n (mólfjöldi)</strong> — fleiri agnir = fleiri
+                  árekstrar
+                </div>
+              </div>
+              <div className="bg-white p-3 rounded-lg text-center">
+                <p className="font-mono text-purple-800 text-lg">PV = nRT</p>
+                <p className="text-xs text-purple-600 mt-1">
+                  R = 0,08206 L·atm/(mól·K) — tengir einingarnar saman
+                </p>
+              </div>
+              <p className="text-xs text-purple-600 mt-3">
+                <strong>Mikilvægt:</strong> T verður alltaf að vera í Kelvin (K = °C + 273). Þetta
+                lögmál gildir best fyrir gas við lágan þrýsting og hátt hitastig (kjörgas).
+              </p>
+            </div>
 
             {/* Formula reference */}
             <div className="mt-6 bg-warm-50 p-4 rounded-xl">

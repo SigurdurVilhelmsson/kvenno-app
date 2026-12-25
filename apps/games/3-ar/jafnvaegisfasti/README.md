@@ -213,20 +213,13 @@ New in `ordabok.md`: `ICE table;ICE-tafla` (the book's own form, used verbatim),
 | forward / reverse  | `framhvarf` / `bakhvarf` | the book's own glossary definitions in ch13/m68797, teaching prose across six chapters, 20 to 15   |
 | reciprocal         | `umhverfa`               | the book's word in the sentence that states rule 1                                                 |
 
-**`andhverfa` was the live defect here, and it is now banned for the reaction sense only.**
+**`andhverfa` was the live defect here, and it is now banned.**
 `equilibrium-shifter` said `bakhvarf` in `App.tsx` and `QKComparison.tsx` and `Andhverfa af …` in
 `NumbersPanel.tsx`, so one game named the same thing two ways; two more occurrences sat in its
 equilibria data, one of them carrying **English** (`Andhverfa Water Gas Shift hvarfsins`) in an
-Icelandic string. All four are fixed. The ban is the whole word with a single carve-out for a
-following form of `hlutfall`, because `andhverfu hlutfalli` in `3-ar/gas-law-challenge` is a
-different and correct sense — Boyle's law really is an inverse proportion. `handhverfa`
-(enantiomer, ch19) is excluded by the leading word boundary.
-
-**One legitimate string was reworded rather than exempted.** `gas-law-challenge` also said
-`P og V eru því andhverf` predicatively, with no noun to key a carve-out on, two lines below its own
-`í andhverfu hlutfalli`. Normalising it to that phrasing keeps one carve-out instead of a growing
-exemption list — and an exemption wider than intended stops enforcing a ruling silently, which is
-the lesson the `saltpetur(?!ssyrlingur)` row was written after.
+Icelandic string. All four are fixed. The ban is the whole word; `handhverfa` (enantiomer, ch19)
+is excluded by the leading word boundary. It had a carve-out for Boyle's inverse proportion in
+`3-ar/gas-law-challenge` until 2026-12-25, when that game took the book's `í öfugu hlutfalli`.
 
 **Not settled, and deliberately left:** `umhverfa` has exactly **one** corpus hit, in rule 1's own
 sentence. That is the book's word in the place that matters, and `andhverfa` is taken by the
