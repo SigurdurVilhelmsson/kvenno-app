@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
+import { KER_ITEMS } from '../data/kerspenna';
 import { clockPastNextGuard } from './next-guard-clock';
 import { LEVEL3_TOTAL, advance, answerKerspenna, answerLevel3, check } from './playthrough';
-import { KER_ITEMS } from '../data/kerspenna';
 
 /**
  * Levels are not gated (Siggi's ruling, 2026-08-29), so a student may play Stig 3 first. The

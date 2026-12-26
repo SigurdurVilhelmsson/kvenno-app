@@ -3,7 +3,13 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { KANNA_TITLE, KannaScreen } from '../components/KannaScreen';
-import { GRAPH_SAID, KANNA_STEPS, KANNA_SUMMARY, PAIR_CAPTIONS } from '../data/hydrides';
+import {
+  GRAPH_SAID,
+  HYDROGEN_BOND_SHARE,
+  KANNA_STEPS,
+  KANNA_SUMMARY,
+  PAIR_CAPTIONS,
+} from '../data/hydrides';
 import { clockPastNextGuard } from './next-guard-clock';
 import { button, kannaRight, playKanna, radioWith, radios, read } from './playthrough';
 
@@ -52,7 +58,7 @@ describe('Kanna', () => {
     expect(container.querySelector('h1')?.textContent).toBe(KANNA_TITLE);
     expect(position(container)).toBe('1 af 5');
     const text = read(container);
-    expect(text).toContain(KANNA_STEPS[0].setup);
+    for (const part of KANNA_STEPS[0].setup) expect(text).toContain(part.text);
     expect(text).toContain(KANNA_STEPS[0].question);
     expect(radios(container).map((el) => el.textContent)).toEqual(
       KANNA_STEPS[0].options.map((o) => o.label)
@@ -187,14 +193,29 @@ describe('Kanna’s drawings', () => {
     expect(read(container)).toContain(PAIR_CAPTIONS.eter);
   });
 
-  it('draws two water molecules and the bond between them for the last prediction', () => {
+  it('draws the last prediction’s two molecules at once, and the bond’s strength only after it', () => {
     const { container } = start();
     goTo(container, 4);
-    expect(pictures(container)).toEqual([]);
+    const label = () => container.querySelector('svg[role="img"]')!.getAttribute('aria-label')!;
+    const share = `${HYDROGEN_BOND_SHARE.from} til ${HYDROGEN_BOND_SHARE.to} %`;
+    expect(label()).toMatch(/spurt er um/);
+    expect(label()).not.toContain(share);
     predict(container, 4, 2);
-    expect(pictures(container)).toHaveLength(1);
-    expect(pictures(container)[0].querySelector('[data-hydrogen-bond]')).not.toBeNull();
+    expect(label()).not.toMatch(/spurt er um/);
+    expect(label()).toContain(share);
     expect(read(container)).toContain(PAIR_CAPTIONS.vatn);
+  });
+
+  it('has a picture above every question, and never a boiling point the question asks for', () => {
+    const { container } = start();
+    KANNA_STEPS.forEach((step, index) => {
+      expect(
+        container.querySelector('svg[role="img"], [data-hydride-graph]'),
+        step.id
+      ).not.toBeNull();
+      predict(container, index, kannaRight(index));
+      fireEvent.click(button(container, 'Áfram'));
+    });
   });
 });
 

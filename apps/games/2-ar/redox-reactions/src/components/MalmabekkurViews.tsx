@@ -1,7 +1,14 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { FlaskView as SharedFlask, type FlaskStage } from '@shared/components';
+import {
+  FlaskView as SharedFlask,
+  GLASS_LINE,
+  Tube,
+  metal,
+  type FlaskStage,
+} from '@shared/components';
 
+import { CLEAR, METAL_COLOR, copperSolution } from '../data/colors';
 import {
   glassLabel,
   ROD,
@@ -14,19 +21,16 @@ import { SERIES, type SaltId, type SeriesEntry } from '../engine/malmabekkur';
 
 // Drawing colours. Teal marks what a settled answer is about; nothing here is
 // green or red, which belong to the verdict panel (docs/game-ux-standard.md).
-const GLASS = '#64748b';
 const MARK = '#0f766e';
-const METAL = '#cbd5e1';
-const COPPER = '#9a3412';
 /** Copper as it settles on magnesium: finely divided, and so dark. */
 const DEPOSIT = '#431407';
 
 /** How a liquid looks in its glass. */
 type Liquid = 'litlaus' | 'bla' | 'ljosbla';
 const LIQUID_FILL: Record<Liquid, string> = {
-  litlaus: '#e0f2fe',
-  bla: '#38bdf8',
-  ljosbla: '#bae6fd',
+  litlaus: CLEAR,
+  bla: copperSolution(1),
+  ljosbla: copperSolution(0.45),
 };
 const liquidOfSalt = (salt: SaltId): Liquid => (salt === 'cucl2' ? 'bla' : 'litlaus');
 
@@ -119,8 +123,6 @@ export function FlaskView({
 
 // --------------------------------------------------------------- the glasses
 
-const TUBE_OUTLINE = 'M10 6 v78 a12 12 0 0 0 24 0 v-78';
-
 /** Bubbles rising from a piece of metal: drawn still, since nothing here is animated. */
 const BUBBLES = [
   { x: 22, y: 70, r: 2.2 },
@@ -159,7 +161,6 @@ export function TubeView({
   after: boolean;
   size?: string;
 }) {
-  const clip = useId();
   const liquid = liquidIn(glass, after);
   const piece = after || glass.part === 3;
   const sign = after ? glass.sign : 'engin';
@@ -186,54 +187,45 @@ export function TubeView({
         role="img"
         aria-label={glassLabel(glass, after)}
       >
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${TUBE_OUTLINE} z`} />
-          </clipPath>
-        </defs>
-        {liquid && (
-          <rect
-            x={0}
-            y={level}
-            width={44}
-            height={102}
-            fill={LIQUID_FILL[liquid]}
-            clipPath={`url(#${clip})`}
-          />
-        )}
-        {piece && (
-          <rect
-            x={18}
-            y={sign === 'margar-bolur' ? 80 : 74}
-            width={8}
-            height={sign === 'margar-bolur' ? 12 : 18}
-            rx={2}
-            transform="rotate(14 22 84)"
-            fill={glass.metal === 'Cu' ? COPPER : METAL}
-            stroke={sign === 'kopar' ? DEPOSIT : glass.metal === 'Cu' ? COPPER : '#94a3b8'}
-            strokeWidth={sign === 'kopar' ? 3 : 1}
-          />
-        )}
-        {bubbles.map((bubble) => (
-          <circle
-            key={`${bubble.x}-${bubble.y}`}
-            cx={bubble.x}
-            cy={bubble.y}
-            r={bubble.r}
-            fill="#ffffff"
-            stroke={GLASS}
-            strokeWidth={0.9}
-          />
-        ))}
-        <path
-          d={TUBE_OUTLINE}
-          fill="none"
-          stroke={GLASS}
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <line x1={7} y1={6} x2={37} y2={6} stroke={GLASS} strokeWidth={2.5} strokeLinecap="round" />
+        <Tube
+          x={10}
+          y={6}
+          width={24}
+          height={90}
+          level={liquid ? level : null}
+          color={liquid ? LIQUID_FILL[liquid] : undefined}
+        >
+          {piece && (
+            <g transform="rotate(14 22 84)">
+              <rect
+                x={18}
+                y={sign === 'margar-bolur' ? 80 : 74}
+                width={8}
+                height={sign === 'margar-bolur' ? 12 : 18}
+                rx={1.5}
+                fill={metal(METAL_COLOR[glass.metal as keyof typeof METAL_COLOR])}
+              />
+              {sign === 'kopar' && (
+                <path
+                  d="M17 75 q3 -4 6 -2 q4 -2 5 2 q2 4 0 8 q2 4 0 7 q0 4 -5 3 q-5 2 -6 -2 q-2 -4 0 -8 q-2 -4 0 -8 Z"
+                  fill={metal(DEPOSIT)}
+                />
+              )}
+            </g>
+          )}
+          {bubbles.map((bubble) => (
+            <circle
+              key={`${bubble.x}-${bubble.y}`}
+              cx={bubble.x}
+              cy={bubble.y}
+              r={bubble.r}
+              fill="#ffffff"
+              fillOpacity={0.85}
+              stroke={GLASS_LINE}
+              strokeWidth={0.8}
+            />
+          ))}
+        </Tube>
       </svg>
       <figcaption className="mt-1 text-center text-xs leading-tight text-warm-600">
         <span className="block font-bold text-warm-800">Glas {glass.number}</span>

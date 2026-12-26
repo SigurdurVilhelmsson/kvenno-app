@@ -206,7 +206,11 @@ const TVAER_LEIDIR_TO_WARMING = [
 const TVAER_LEIDIR_TO_DIRECT_READINGS = [...TVAER_LEIDIR_TO_WARMING, ...VARMABEKKUR_PREDICT];
 const TVAER_LEIDIR_TO_DIRECT_HEAT = [...TVAER_LEIDIR_TO_DIRECT_READINGS, ...varmabekkurAnswer(2)];
 const TVAER_LEIDIR_TO_COMPARE = [...TVAER_LEIDIR_TO_DIRECT_HEAT, ...varmabekkurAnswer(2)];
-/** Kanna in the same game: five predictions, each answered and left with Áfram. */
+/**
+ * Kanna in the same game: five predictions, each answered and left with Áfram. A prediction's
+ * set-up holds a picture whose question mark opens on the outcome (docs/drawing-style.md), so
+ * the question's own sentence is what names the item, here and in every game that borrows this.
+ */
 const HESS_KANNA_OPEN: ScreenStep[] = [{ css: '[data-level-card="kanna"]' }];
 const hessKannaPast = (steps: number): ScreenStep[] => [
   ...HESS_KANNA_OPEN,
@@ -218,6 +222,7 @@ const HESS_KANNA_PREDICTION: LoopCheck = {
   answer: [{ css: '[role="radio"]' }],
   verdict: { text: 'Spáin stóð' },
   next: { role: 'button', name: 'Áfram' },
+  signature: { css: '[data-prediction-question]' },
 };
 /**
  * Rafeindabygging (`2-ar/rafeindabygging`): Kanna's six predictions on ionisation
@@ -372,28 +377,19 @@ const imfKannaPast = (steps: number): ScreenStep[] => [
   ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
 ];
 /**
- * The second and third predictions ask about a graph with one bar held back, and
- * the same graph shows the bar once the answer is revealed. The graph is in the
- * prompt, so the question's own sentence is what names the item.
- */
-const IMF_KANNA_GRAPH_PREDICTION: LoopCheck = {
-  ...HESS_KANNA_PREDICTION,
-  signature: { css: '[data-prediction-question]' },
-};
-/**
- * What happens is a picture in two predictions: the whole graph of the first, and the
- * flask of boiling water before Nærmynd. The picture is what the check names, as in
- * Rafeindabygging: on an upright phone `Spáin stóðst` stands between the picture and
- * Áfram, so holding those two on screen holds the sentence too, and on a phone on its
- * side the picture fills the screen with the sentence a short scroll below it
+ * What happens is a picture of its own in the first prediction: the whole graph. The picture is
+ * what the check names, as in Rafeindabygging: on an upright phone `Spáin stóðst` stands between
+ * the picture and Áfram, so holding those two on screen holds the sentence too, and on a phone on
+ * its side the picture fills the screen with the sentence a short scroll below it
  * (REVIEW-QUEUE C52).
  */
 const IMF_PICTURE_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
   verdict: { css: '[data-prediction] [role="group"] figure' },
 };
-const IMF_PICTURE_PREDICTION_SE: LoopCheck = {
-  ...IMF_PICTURE_PREDICTION,
+/** The bubble before Nærmynd's scenes opens in its own set-up, so the sentence is the verdict. */
+const IMF_NAERMYND_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
   viewports: ['android', 'iphone', 'se'],
 };
 const IMF_NAERMYND_OPEN: ScreenStep[] = [{ css: '[data-level-card="naermynd"]' }];
@@ -407,15 +403,13 @@ const IMF_NAERMYND_SCENES: ScreenStep[] = [...IMF_NAERMYND_OPEN, ...VARMABEKKUR_
 const NAERMYND_BY_NAME: ScreenStep[] = [{ clickRole: ['button', 'Nærmynd'] }];
 const naermyndScenes = (open: ScreenStep[]): ScreenStep[] => [...open, ...VARMABEKKUR_PREDICT];
 /**
- * The prediction's own two screens: as it is asked, and with what happens showing. The set-up
- * holds a picture whose question mark opens on the outcome (docs/drawing-style.md), so the
- * question's own sentence is what names the item.
+ * The prediction's own two screens: as it is asked, and with what happens showing.
  */
 const naermyndPrediction = (open: ScreenStep[], loop: LoopCheck): GameScreen[] => [
   {
     name: 'Nærmynd — spá',
     steps: [...open, { wait: 300 }],
-    loop: { ...loop, signature: { css: '[data-prediction-question]' } },
+    loop,
   },
   {
     name: 'Nærmynd — spáin, það sem gerist',
@@ -2264,8 +2258,6 @@ const BOTNFALL_NEARLY: ScreenStep[] = [...BOTNFALL_SEARCH, botnfallStep(4)];
 const BOTNFALL_LAST: ScreenStep[] = [...BOTNFALL_NEARLY, botnfallStep(5), ...BOTNFALL_ONWARD];
 const BOTNFALL_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
-  // The two glasses of the first page change inside the prompt when the answer shows.
-  signature: { css: '[data-prediction-question]' },
   viewports: ['android', 'iphone', 'se'],
 };
 const botnfallLoop = (action: string): LoopCheck => ({
@@ -2301,8 +2293,6 @@ const FASTI_KANNA_LAST: ScreenStep[] = [
 const FASTI_KANNA_MIXTURES: ScreenStep[] = [...FASTI_KANNA_LAST, ...VARMABEKKUR_PREDICT];
 const FASTI_KANNA_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
-  // The flasks of the first page change inside the prompt when the answer shows.
-  signature: { css: '[data-prediction-question]' },
   viewports: ['android', 'iphone'],
 };
 /**
@@ -2347,8 +2337,6 @@ const GAS_KANNA_COMBINE: ScreenStep[] = [...GAS_KANNA_ZERO, ...VARMABEKKUR_PREDI
 const GAS_KANNA_FREE: ScreenStep[] = [...GAS_KANNA_COMBINE, ...VARMABEKKUR_PREDICT];
 const EXPLORE_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
-  // The set-up picture, inside the prompt, shows what happened once it is revealed.
-  signature: { css: '[data-prediction-question]' },
   viewports: ['android', 'iphone', 'se', 'landscape'],
   landscapeScrollsToAction: 1,
 };
@@ -9820,12 +9808,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — vatn, spá',
       steps: [...imfKannaPast(1), { wait: 300 }],
-      loop: IMF_KANNA_GRAPH_PREDICTION,
+      loop: HESS_KANNA_PREDICTION,
     },
     {
       name: 'Kanna — ammóníak og vetnisflúoríð, spá',
       steps: [...imfKannaPast(2), { wait: 300 }],
-      loop: IMF_KANNA_GRAPH_PREDICTION,
+      loop: HESS_KANNA_PREDICTION,
     },
     {
       name: 'Kanna — etanól og dímetýleter, spá',
@@ -9871,7 +9859,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Nærmynd — spá um bólurnar',
       steps: [...IMF_NAERMYND_OPEN, { wait: 300 }],
-      loop: IMF_PICTURE_PREDICTION_SE,
+      loop: IMF_NAERMYND_PREDICTION,
     },
     {
       name: 'Nærmynd — bólurnar, það sem gerist',
@@ -9914,6 +9902,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         answer: [{ clickRole: ['radio', 'Nei, leysist ekki'] }],
         verdict: { text: 'Spáin stóðst ekki' },
         next: { role: 'button', name: 'Áfram' },
+        signature: { css: '[data-prediction-question]' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },

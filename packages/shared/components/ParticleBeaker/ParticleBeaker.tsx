@@ -62,6 +62,11 @@ const STYLE: Record<
   H2O: { fill: '#e0f2fe', stroke: '#7dd3fc', text: '', label: 'H₂O', textColor: '#0369a1' },
 };
 
+/** Each kind's colour and the line round it, for a still picture of the same particles. */
+export const PARTICLE_COLOR = Object.fromEntries(
+  Object.entries(STYLE).map(([kind, s]) => [kind, { color: s.fill, edge: s.stroke }])
+) as Record<Kind, { color: string; edge: string }>;
+
 /** What a glyph prints inside it, by kind, where a game names the acid (`HF`, `F⁻`). */
 export type GlyphText = Partial<Record<Kind, string>>;
 

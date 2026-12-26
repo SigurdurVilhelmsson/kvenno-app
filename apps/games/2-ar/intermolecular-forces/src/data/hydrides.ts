@@ -63,7 +63,7 @@ export const ISOMERS = {
 };
 
 /** Molar masses of the group-14 hydrides as the worked example rounds them, g/mól. */
-export const GROUP_14_MASSES = { lightest: 16, heaviest: 123 };
+export const GROUP_14_MASSES = { 'CH₄': 16, 'SiH₄': 32, 'GeH₄': 77, 'SnH₄': 123 };
 
 export const group = (g: Group): Hydride[] =>
   HYDRIDES.filter((h) => h.group === g).sort((a, b) => a.period - b.period);
@@ -99,14 +99,21 @@ export interface KannaOption {
 
 export interface KannaStep {
   id: 'flokkur-14' | 'vatn' | 'ammoniak-og-hf' | 'eter' | 'styrkur';
-  /** What the student is told before the question. */
-  setup: string;
+  /**
+   * What the student is told before the question, sentence by sentence. A sentence the picture
+   * says as well (`drawn`) is read out on a phone and not shown there, where the picture needs
+   * the room.
+   */
+  setup: { text: string; drawn?: boolean }[];
   question: string;
   options: KannaOption[];
   /** The option that is what happens. */
   outcome: string;
   explanation: string;
 }
+
+/** The whole of what a step tells before its question, as one text. */
+export const setupText = (step: KannaStep) => step.setup.map(({ text }) => text).join(' ');
 
 const water = hydride('H₂O');
 const ammonia = hydride('NH₃');
@@ -116,8 +123,14 @@ const { etanol, eter } = ISOMERS;
 export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'flokkur-14',
-    setup:
-      'Efnasamband frumefnis og vetnis kallast hýdríð. Hýdríð frumefnanna í flokki 14 eru CH₄, SiH₄, GeH₄ og SnH₄. Sameindirnar eru allar óskautaðar, svo að á milli þeirra verka aðeins London-kraftar. Metan (CH₄) er léttast og SnH₄ þyngst.',
+    setup: [
+      { text: 'Efnasamband frumefnis og vetnis kallast hýdríð.' },
+      { text: 'Hýdríð frumefnanna í flokki 14 eru CH₄, SiH₄, GeH₄ og SnH₄.', drawn: true },
+      {
+        text: 'Sameindirnar eru allar óskautaðar, svo að á milli þeirra verka aðeins London-kraftar.',
+      },
+      { text: 'Metan (CH₄) er léttast og SnH₄ þyngst.', drawn: true },
+    ],
     question: 'Hvernig breytist suðumarkið niður flokkinn, frá CH₄ til SnH₄?',
     options: [
       { id: 'haekkar', label: 'Það hækkar með hverju efni' },
@@ -126,11 +139,15 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'metan', label: 'Metan sker sig úr og sýður við hæstan hita' },
     ],
     outcome: 'haekkar',
-    explanation: `Því stærri sem sameindin er, því fleiri rafeindir hefur hún og því sterkari eru London-kraftarnir á milli sameindanna. Mólmassinn fer úr um ${GROUP_14_MASSES.lightest} g/mól í CH₄ í um ${GROUP_14_MASSES.heaviest} g/mól í SnH₄ og suðumarkið hækkar með honum. Þetta er stefnan sem búast má við þegar London-kraftar ráða.`,
+    explanation: `Því stærri sem sameindin er, því fleiri rafeindir hefur hún og því sterkari eru London-kraftarnir á milli sameindanna. Mólmassinn fer úr um ${GROUP_14_MASSES['CH₄']} g/mól í CH₄ í um ${GROUP_14_MASSES['SnH₄']} g/mól í SnH₄ og suðumarkið hækkar með honum. Þetta er stefnan sem búast má við þegar London-kraftar ráða.`,
   },
   {
     id: 'vatn',
-    setup: `Hýdríð flokks 16 eru H₂O, H₂S, H₂Se og H₂Te. Grafið sýnir suðumark þriggja þeirra þyngstu. Haldi stefnan áfram upp flokkinn ætti léttasta efnið að sjóða við um ${celsius(TREND[16])} °C, þar sem spurningarmerkið er.`,
+    setup: [
+      {
+        text: `Hýdríð flokks 16 eru H₂O, H₂S, H₂Se og H₂Te. Grafið sýnir suðumark þriggja þeirra þyngstu. Haldi stefnan áfram upp flokkinn ætti léttasta efnið að sjóða við um ${celsius(TREND[16])} °C, þar sem spurningarmerkið er.`,
+      },
+    ],
     question: 'Léttasta efnið í flokknum er vatn (H₂O). Stenst spá grafsins?',
     options: [
       { id: 'stenst', label: `Já, vatn sýður við um ${celsius(TREND[16])} °C` },
@@ -142,7 +159,11 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'ammoniak-og-hf',
-    setup: `Léttustu hýdríðin í flokkum 15 og 17 eru ammóníak (NH₃) og vetnisflúoríð (HF). Eftir stefnu þyngri efnanna ætti NH₃ að sjóða við um ${celsius(TREND[15])} °C og HF við um ${celsius(TREND[17])} °C.`,
+    setup: [
+      {
+        text: `Léttustu hýdríðin í flokkum 15 og 17 eru ammóníak (NH₃) og vetnisflúoríð (HF). Eftir stefnu þyngri efnanna ætti NH₃ að sjóða við um ${celsius(TREND[15])} °C og HF við um ${celsius(TREND[17])} °C.`,
+      },
+    ],
     question: 'Fylgja NH₃ og HF stefnu sinna flokka?',
     options: [
       { id: 'baedi-fylgja', label: 'Já, bæði fylgja stefnunni' },
@@ -155,7 +176,15 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'eter',
-    setup: `Etanól (${etanol.formula}) og dímetýleter (${eter.formula}) hafa sömu sameindaformúlu, C₂H₆O, og sama mólmassa, ${ISOMERS.molarMass} g/mól. Í báðum sameindunum er súrefnisatóm. Í etanóli er eitt vetnisatóm bundið við súrefnið. Í dímetýleter eru öll vetnisatómin bundin við kolefni.`,
+    setup: [
+      {
+        text: `Etanól (${etanol.formula}) og dímetýleter (${eter.formula}) hafa sömu sameindaformúlu, C₂H₆O, og sama mólmassa, ${ISOMERS.molarMass} g/mól.`,
+      },
+      {
+        text: 'Í báðum sameindunum er súrefnisatóm. Í etanóli er eitt vetnisatóm bundið við súrefnið. Í dímetýleter eru öll vetnisatómin bundin við kolefni.',
+        drawn: true,
+      },
+    ],
     question: 'Hvort efnið sýður við hærri hita?',
     options: [
       { id: 'etanol', label: 'Etanól, við miklu hærri hita' },
@@ -167,8 +196,11 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'styrkur',
-    setup:
-      'Í vatnssameind halda samgild tengi O og H saman. Á milli vatnssameinda verka vetnistengi, frá H í einni sameind að O í þeirri næstu.',
+    setup: [
+      {
+        text: 'Í vatnssameind halda samgild tengi O og H saman. Á milli vatnssameinda verka vetnistengi, frá H í einni sameind að O í þeirri næstu.',
+      },
+    ],
     question: 'Hve sterkt er vetnistengi miðað við samgilt tengi?',
     options: [
       {

@@ -146,12 +146,25 @@ export function token(color: string): string {
   });
 }
 
-/** A liquid in round glass, or a gas in a cylinder: darker at the walls, light in the middle. */
-export function liquid(color: string): string {
+/** `token()` for a ball drawn in HTML, such as an atom that is a button: a CSS `background`. */
+export function tokenCss(color: string): string {
   if (!parse(color)) return color;
-  return paint(idOf('liquid', color), color, () => ({
+  const pale = lightness(color) > 0.6;
+  return `radial-gradient(circle at 32% 26%, ${lighter(color, pale ? 0.75 : 0.45)}, ${color} 42%, ${darker(color, pale ? 0.24 : 0.42)} 100%)`;
+}
+
+/** Which way a round thing lies: it stands up, or it lies along the page. */
+export type Along = 'up' | 'across';
+/** The light runs across a round thing: sideways on one that stands, downwards on one that lies. */
+const lightOver = (along: Along): Record<string, string> =>
+  along === 'up' ? { x1: '0', y1: '0', x2: '1', y2: '0' } : { x1: '0', y1: '0', x2: '0', y2: '1' };
+
+/** A liquid in round glass, or a gas in a cylinder: darker at the walls, light in the middle. */
+export function liquid(color: string, along: Along = 'up'): string {
+  if (!parse(color)) return color;
+  return paint(idOf(along === 'up' ? 'liquid' : 'liquid-across', color), color, () => ({
     type: 'linearGradient',
-    box: { x1: '0', y1: '0', x2: '1', y2: '0' },
+    box: lightOver(along),
     stops: [
       { at: 0, color: darker(color, 0.24) },
       { at: 0.16, color: lighter(color, 0.12) },
@@ -180,14 +193,11 @@ export function pool(color: string): string {
 export const surface = (color: string) => lighter(color, 0.5);
 
 /** Metal that stands up or lies along the page: a bright line near one edge, dark at the other. */
-export function metal(color: string, along: 'up' | 'across' = 'up'): string {
+export function metal(color: string, along: Along = 'up'): string {
   if (!parse(color)) return color;
   return paint(idOf(`metal-${along}`, color), color, () => ({
     type: 'linearGradient',
-    box:
-      along === 'up'
-        ? { x1: '0', y1: '0', x2: '1', y2: '0' }
-        : { x1: '0', y1: '0', x2: '0', y2: '1' },
+    box: lightOver(along),
     stops: [
       { at: 0, color: darker(color, 0.18) },
       { at: 0.2, color: lighter(color, 0.6) },
@@ -213,10 +223,10 @@ export function matte(color: string): string {
 }
 
 /** Empty glass: clear in the middle, grey-blue at the walls. */
-export function glass(): string {
-  return paint('kv-glass', 'none', () => ({
+export function glass(along: Along = 'up'): string {
+  return paint(along === 'up' ? 'kv-glass' : 'kv-glass-across', 'none', () => ({
     type: 'linearGradient',
-    box: { x1: '0', y1: '0', x2: '1', y2: '0' },
+    box: lightOver(along),
     stops: [
       { at: 0, color: '#9fb4c0', opacity: 0.55 },
       { at: 0.1, color: '#e9f1f5', opacity: 0.5 },
@@ -247,6 +257,23 @@ export function shadow(): string {
     stops: [
       { at: 0, color: '#24323a', opacity: 0.38 },
       { at: 1, color: '#24323a', opacity: 0 },
+    ],
+  }));
+}
+
+/**
+ * The light round something that shines by itself: a lit bulb, burning magnesium. Only there, since
+ * a thing that is lit from outside has none.
+ */
+export function shine(color: string): string {
+  if (!parse(color)) return color;
+  return paint(idOf('shine', color), 'none', () => ({
+    type: 'radialGradient',
+    box: { cx: '0.5', cy: '0.5', r: '0.5' },
+    stops: [
+      { at: 0, color: '#ffffff', opacity: 1 },
+      { at: 0.3, color: lighter(color, 0.5), opacity: 0.95 },
+      { at: 1, color, opacity: 0 },
     ],
   }));
 }

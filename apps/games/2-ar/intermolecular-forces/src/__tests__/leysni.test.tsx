@@ -2,9 +2,9 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { LeysniScreen, PREDICTIONS } from '../components/LeysniScreen';
 import { clockPastNextGuard } from './next-guard-clock';
 import { button, playLeysni, radioWith } from './playthrough';
-import { LeysniScreen, PREDICTIONS } from '../components/LeysniScreen';
 
 /**
  * Leysni: „líkt leysist í líku“ as six predictions (docs/game-ux-standard.md, predict then
@@ -27,8 +27,14 @@ function start() {
 }
 
 /** The beaker drawn once the prediction is in, or null before. */
-const beaker = (container: HTMLElement) =>
-  container.querySelector('svg[role="img"][aria-label^="Bikarglas"]');
+const picture = (container: HTMLElement) =>
+  container.querySelector('svg[role="img"]')!.getAttribute('aria-label')!;
+/** What the picture draws in the glass where the two are together. */
+const drawn = (container: HTMLElement) => ({
+  particles: container.querySelectorAll('[data-particle]').length,
+  layer: container.querySelector('[data-layer]') !== null,
+  unknown: container.querySelector('[data-unknown]') !== null,
+});
 
 describe('the six predictions', () => {
   it('follow "like dissolves like", with ethanol in hexane the one the bare rule misses', () => {
@@ -69,13 +75,20 @@ describe('the six predictions', () => {
 });
 
 describe('the screen', () => {
-  it('shows nothing of the outcome before the prediction, and the beaker and reason after', () => {
+  it('shows the two apart and an unknown glass before the prediction, and what is in it after', () => {
     const { container, unmount } = start();
     PREDICTIONS.forEach((p, index) => {
       expect(container.querySelector('h1')!.textContent, p.id).toBe('Leysni');
       expect(container.textContent, p.id).toContain(`${index + 1}/${PREDICTIONS.length}`);
       expect(container.textContent, p.id).toContain(p.question);
-      expect(beaker(container), `${p.id}: no beaker yet`).toBeNull();
+      // The two apart are drawn, and the glass where they meet is the question.
+      expect(picture(container), p.id).toMatch(
+        new RegExp(`^${p.solute.name}, .* bikarglas með ${p.solvent.formula}\\.`)
+      );
+      expect(picture(container), p.id).toMatch(/það sem gerist þar er það sem spurt er um\.$/);
+      const before = drawn(container);
+      expect(before.unknown, p.id).toBe(true);
+      expect(before.layer, p.id).toBe(false);
       expect(container.textContent, p.id).not.toContain(p.explanation);
       expect(container.textContent, p.id).not.toContain('Spáin stóðst');
       // No prediction, no outcome.
@@ -84,11 +97,15 @@ describe('the screen', () => {
       fireEvent.click(radioWith(container, 'Já, leysist'));
       fireEvent.click(button(container, 'Sjá hvað gerist'));
 
-      const drawn = beaker(container)!;
-      expect(drawn, `${p.id}: beaker`).not.toBeNull();
-      expect(drawn.closest('figure')!.querySelector('figcaption')!.textContent, p.id).toBe(
-        p.dissolves ? 'Leysist' : 'Leysist ekki'
+      const after = drawn(container);
+      expect(after.unknown, p.id).toBe(false);
+      expect(picture(container), p.id).not.toMatch(/spurt er um/);
+      expect(picture(container), p.id).toMatch(
+        p.dissolves ? /einn samfelldur vökvi/ : p.left === 'lag' ? /lag sem flýtur/ : /á botninum/
       );
+      // Dissolved is particles spread through the liquid; what is left is a layer or a heap.
+      expect(after.particles > before.particles, p.id).toBe(p.dissolves);
+      expect(after.layer, p.id).toBe(p.left === 'lag');
       expect(container.textContent, p.id).toContain(
         p.dissolves ? 'Spáin stóðst' : 'Spáin stóðst ekki'
       );

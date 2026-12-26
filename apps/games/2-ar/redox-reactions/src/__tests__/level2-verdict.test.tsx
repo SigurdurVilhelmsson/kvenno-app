@@ -2,9 +2,9 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OxidationStateDisplay } from '../components/OxidationStateDisplay';
 import { clockPastNextGuard } from './next-guard-clock';
 import { check, pickLevel2, radios, startLevel2, verdictText, type Section } from './playthrough';
-import { OxidationStateDisplay } from '../components/OxidationStateDisplay';
 
 /**
  * Stig 2 asks "Hvað oxast?" under a diagram of the reaction. That diagram labelled the answer —

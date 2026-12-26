@@ -68,7 +68,17 @@ describe('Nærmynd: the opening prediction', () => {
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
   const pct = (c: number) => (fraction(SCENE_ACID, c) * 100).toFixed(1).replace('.', ',');
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  /** The particles in the picture, by kind. */
+  const drawn = (container: HTMLElement) => {
+    const counts: Record<string, number> = {};
+    for (const el of container.querySelectorAll('[data-particle]')) {
+      const kind = el.getAttribute('data-particle')!;
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    return counts;
+  };
+
+  it('asks before any scene, and draws what it asks about as a question mark', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -77,7 +87,14 @@ describe('Nærmynd: the opening prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The solution before the dilution, and the glass after it with its share left open.
+    const [before, after] = PREDICTION.glasses;
+    const counts = weakCounts(SCENE_ACID, before);
+    expect(pictures(container)).toHaveLength(1);
+    expect(pictures(container)[0]).toContain('hlutinn sem hefur klofnað er það sem spurt er um');
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(drawn(container)).toEqual({ HA: counts.HA, A: counts.A, H3O: counts.H3O });
+    expect(text(container)).not.toContain(`${pct(after)} %`);
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
     expect(
@@ -102,7 +119,8 @@ describe('Nærmynd: the opening prediction', () => {
       );
       if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
       expect(shown, option.id).toContain(PREDICTION.explanation);
-      expect(pictures(container).length, option.id).toBeGreaterThan(0);
+      expect(pictures(container), option.id).toHaveLength(1);
+      expect(container.querySelector('[data-unknown]'), option.id).toBeNull();
       expect(shown, option.id).not.toMatch(/\d\.\d/);
       for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
       unmount();
@@ -114,9 +132,14 @@ describe('Nærmynd: the opening prediction', () => {
     predict(container);
     const [before, after] = PREDICTION.glasses;
     expect(after).toBeCloseTo(before / 10, 12);
-    expect(pictures(container)).toHaveLength(2);
-    PREDICTION.glasses.forEach((c, i) => {
-      expect(pictures(container)[i]).toContain(
+    const both = PREDICTION.glasses.map((c) => weakCounts(SCENE_ACID, c));
+    expect(drawn(container)).toEqual({
+      HA: both[0].HA + both[1].HA,
+      A: both[0].A + both[1].A,
+      H3O: both[0].H3O + both[1].H3O,
+    });
+    PREDICTION.glasses.forEach((c) => {
+      expect(pictures(container)[0]).toContain(
         `${weakCounts(SCENE_ACID, c).A} af ${UNITS} sameindum hafa klofnað, ${pct(c)} %`
       );
       expect(PREDICTION.explanation).toContain(`${pct(c)} %`);

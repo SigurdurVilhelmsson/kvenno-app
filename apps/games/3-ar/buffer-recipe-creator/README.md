@@ -47,8 +47,10 @@ being the first consumer.
 **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
 Nærmynd): 1,5 mL of 1,0 M saltsýra is dripped into the buffer and pH only falls from 4,74 to 4,14,
 so what became of the H⁺? The options are that they are still free, that asetat took them and
-became ediksýra, and that ediksýra took them. The outcome draws the buffer glass before and after:
-10 CH₃COOH and 10 CH₃COO⁻ become 16 and 4, with no free H⁺. It is the shared `PredictionStep`,
+became ediksýra, and that ediksýra took them. **A picture stands above the question since
+2026-12-26** (`OpeningPicture.tsx`, `docs/drawing-style.md`): the glass before the acid with its 10
+CH₃COOH and 10 CH₃COO⁻, and the glass after it with a question mark, which opens on the outcome,
+16 and 4 with no free H⁺. It is the shared `PredictionStep`,
 asked on every opening, never stored and never counted. `PREDICTION` in
 `data/naermynd-steps.tsx`; its numbers are the engine's. This game's App leaves focus to the
 screen it opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).
@@ -351,6 +353,14 @@ Tests: `second-try.test.tsx` (the loop, the count, the teaching pages), `slips.t
 `step-hints.test.ts`, `printed-answers.test.ts`, `level1-explore.test.tsx`, `hint-cost.test.tsx`,
 `level-result.test.tsx` (the menu), `screen-focus.test.tsx`, `rendered-text.test.tsx`. Wording
 and choices for Siggi: `docs/REVIEW-QUEUE.md` C33.
+
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games (`docs/drawing-style.md`). The two flasks of the capacity
+view (`FlaskComparison.tsx`) are the shared `ConicalFlask` in the pH scale's colours, with the pH on
+a pale plate, and they no longer pulse. Its panel and the capacity curve's
+(`BufferCapacityVisualization.tsx`) stand on a light ground, with the name of the best range above
+the plot, where the curve does not cross it.
 
 ## Open
 

@@ -168,7 +168,9 @@ by Claude, review item C23.
 **It opens on one prediction (2026-12-23),** as Millisameindakraftar's does: table salt is
 dissolved in water with two electrodes and a bulb in it, so what is in the solution besides the
 water molecules? The options are whole NaCl units, the ions Na⁺ and Cl⁻, and uncharged atoms; the
-outcome is the NaCl beaker with its bulb lit. It is the shared `PredictionStep`, asked on every
+outcome is the NaCl beaker with its bulb lit. **A picture stands above the question since
+2026-12-26** (`OpeningPicture.tsx`): the salt in grains, and the beaker with a question mark for
+what is in it and for the bulb, which opens on the ions. It is the shared `PredictionStep`, asked on every
 opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx` (C54).
 
 ## Lausnatilraunin (2026-12-23)
@@ -289,10 +291,12 @@ src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
 src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
 src/components/Level3.tsx                    Stig 3, 10 counted problems and one Ítarefni per set
 src/components/NaermyndElectrolytes.tsx      Nærmynd
+src/components/OpeningPicture.tsx            the picture on Nærmynd's opening card
+src/components/ElectrolyteViews.tsx          the conductivity cell of Stig 0 and Nærmynd
 src/components/Lausnabekkur.tsx              Lausnatilraunin, the class lab as a bench
 src/components/LausnabekkurViews.tsx         its neck, pipette, facts box and worksheet picker
 src/components/Beaker.tsx                    Stig 1 beaker
-src/components/StoichiometryVisualization.tsx  Stig 2 concentration before/after
+src/components/ConcentrationComparison.tsx   Stig 2 concentration before/after, under the verdict
 src/components/TemperatureSolubility.tsx     SOLUBILITY_DATA, curves, Stig 2 temperature visuals
 src/components/KannaLeysni.tsx               Kanna leysni, the page behind its menu card
 src/components/SolubilityExplorer.tsx        the curves, picker and slider, for the page and Stig 2's dialog
@@ -335,6 +339,15 @@ test needs the root config's DOM environment.
   Athuga. Since 2026-12-22 they are a radiogroup with `aria-checked`, as in every aligned game.
 - **`data/facts.ts` is gone**: exported, rendered nowhere, and the last place the game said
   `Avogadros tala`.
+
+## The drawings (2026-12-26)
+
+Every drawing is on `docs/drawing-style.md`. One cell, `ConductivityCell`, stands in Stig 0 and in
+Nærmynd, on the shared `Beaker` and `LightBulb`. Stig 1's beaker is paler or deeper by the
+concentration, where it used to darken towards black. In Stig 2 the glass that is still the question
+holds a question mark at full strength, and `TemperatureBeaker` draws what does not dissolve as
+grains on the bottom, or for a gas as bubbles at the surface; a gas used to sink. The pieces stand
+where the shared `scatter` puts them, so a picture is the same each time it is drawn.
 
 ## Open
 

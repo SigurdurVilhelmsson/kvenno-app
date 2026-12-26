@@ -35,6 +35,8 @@ export const ELEMENT_VISUALS: Record<string, ElementVisual> = {
   S: { color: '#EAB308', radius: 1.2, name: 'Sulfur', mass: 32.065 },
   P: { color: '#F59E0B', radius: 1.1, name: 'Phosphorus', mass: 30.974 },
   Si: { color: '#D4A574', radius: 1.15, name: 'Silicon', mass: 28.086 },
+  Ge: { color: '#6E9A9A', radius: 1.2, name: 'Germanium', mass: 72.63 },
+  Sn: { color: '#7D8B99', radius: 1.4, name: 'Tin', mass: 118.71 },
 
   // Metals
   Al: { color: '#A1A1AA', radius: 1.25, name: 'Aluminum', mass: 26.982 },

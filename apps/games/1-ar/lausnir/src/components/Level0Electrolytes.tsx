@@ -7,10 +7,12 @@ import {
   ResultScreen,
   SectionBar,
   usePracticeRun,
+  type BulbLight,
 } from '@shared/components';
 import { useIsWide, useScreenTop } from '@shared/utils';
 
 import { CLASSES, KIND_NAMES, SOLUTES, classOf, type ElectrolyteClass } from '../data/electrolytes';
+import { BULB_LABEL, ConductivityCell } from './ElectrolyteViews';
 
 /**
  * Stig 0 — Rafkleyfi.
@@ -292,22 +294,11 @@ function Bulb({
   state,
   small = false,
 }: {
-  state: 'bright' | 'dim' | 'off' | 'unknown';
+  state: BulbLight;
   /** The drill's bulb: a little smaller on a phone. The teaching page keeps its size. */
   small?: boolean;
 }) {
-  const fill = {
-    bright: '#facc15',
-    dim: '#fef3c7',
-    off: '#e7e5e4',
-    unknown: '#f5f5f4',
-  }[state];
-  const label = {
-    bright: 'Björt pera',
-    dim: 'Dauf pera',
-    off: 'Slökkt pera',
-    unknown: 'Ekki mælt enn',
-  }[state];
+  const label = BULB_LABEL[state];
 
   return (
     <div className="text-center">
@@ -317,28 +308,17 @@ function Bulb({
         role="img"
         aria-label={label}
       >
-        <circle
-          cx="40"
-          cy="20"
-          r="14"
-          fill={fill}
-          stroke="#78716c"
-          strokeWidth="2"
-          strokeDasharray={state === 'unknown' ? '3 3' : undefined}
+        <ConductivityCell
+          x={11}
+          y={48}
+          width={58}
+          height={38}
+          level={57}
+          bulbY={18}
+          bulbR={12}
+          light={state}
+          line={1.4}
         />
-        {state === 'bright' && (
-          <g stroke="#eab308" strokeWidth="2" strokeLinecap="round">
-            <line x1="40" y1="0" x2="40" y2="4" />
-            <line x1="62" y1="20" x2="66" y2="20" />
-            <line x1="18" y1="20" x2="14" y2="20" />
-          </g>
-        )}
-        <line x1="30" y1="32" x2="24" y2="52" stroke="#78716c" strokeWidth="2" />
-        <line x1="50" y1="32" x2="56" y2="52" stroke="#78716c" strokeWidth="2" />
-        <rect x="20" y="52" width="8" height="24" fill="#a8a29e" />
-        <rect x="52" y="52" width="8" height="24" fill="#a8a29e" />
-        <path d="M12 50 L12 86 L68 86 L68 50" fill="none" stroke="#57534e" strokeWidth="2" />
-        <rect x="13" y="60" width="54" height="25" fill="#bae6fd" opacity="0.6" />
       </svg>
       <p className={`mt-1 text-xs text-warm-600 ${small ? 'phone:mt-0' : ''}`}>{label}</p>
     </div>

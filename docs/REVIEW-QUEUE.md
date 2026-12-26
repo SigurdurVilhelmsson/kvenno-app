@@ -8889,6 +8889,42 @@ each round.
 - [ ] The balance, the volumetric flask, the glass of moving particles and the ball-and-stick
       molecules are shaded. Sizes, numbers and words are as they were.
 
+**The other ten games with a Nærmynd (2026-12-26)**
+
+Each opening card has a picture that stops at a question mark and opens on the outcome, and the
+drawings of the whole game are shaded. The words under the pictures are Claude's drafts:
+
+- [ ] **pH Títrun:** two conical flasks, `Í byrjun` and `Í jafngildispunkti`, with `pH ?` under the
+      second. One OH⁻ is drawn larger than its amount, in a dashed ring, as in the scenes.
+- [ ] **Stuðpúðasmíði:** the glass before and after the strong acid. Both pH values stand under them,
+      since the question is about the ions.
+- [ ] **Gaslögmál:** a cylinder with a weight on its piston, then two, and `?` for the volume. The
+      weight says `lóð`.
+- [ ] **Jafnvægisfastinn:** a closed flask of CO₂ and H₂, `Í byrjun`, and the same flask
+      `Við jafnvægi`. Under them: `Ein ögn = 0,001 M.`
+- [ ] **Sýrufastinn:** the acid, then the same molecules `þynnt tífalt`, with `? % klofnað`. Its
+      caption: `Sömu 40 sameindirnar í báðum glösum. Í því seinna er tífalt meira vatn, meira en myndin sýnir. Vatnssameindir eru ekki sýndar.`
+- [ ] **Leysnijafnvægi:** two solutions poured together, with `Botnfall?` under the third glass, and
+      then `Ekkert botnfall`.
+- [ ] **Útfellingarhvörf:** the same picture for PbI₂. The yellow solid is drawn from the start and
+      the liquid is asked for: `PbI₂ á botninum`, `? í vökvanum`, `K⁺ og NO₃⁻ í vökvanum`. Kanna's
+      glasses take the solids' own colours.
+- [ ] **Lausnir:** `Matarsalt, NaCl` in grains, and `Uppleyst í vatni` between two electrodes with a
+      lamp nobody has lit yet (`Ekki mælt enn`).
+- [ ] **Millisameindakraftar:** Nærmynd's card has a pot of boiling water and `Ein bóla í nærmynd`,
+      then `Heilar H₂O-sameindir`. Kanna's five cards and Leysni's six have pictures too, with
+      `Suðumark ?`, `Samgilt tengi 100 %` beside `Vetnistengi ? %`, and `Saman`, which becomes
+      `Leysist` or `Leysist ekki`.
+- [ ] **Oxun og afoxun:** the zinc plate in blue copper sulfate, `Í byrjun / blá`, and the same glass
+      `Hvarfinu lokið / ?`, which becomes `litlaus`.
+
+**Changed beside the style**
+
+- [ ] **Oxun og afoxun's galvanic cell showed electrons going through the salt bridge.** They now go
+      up the anode, along the wire and down into the cathode.
+- [ ] Millisameindakraftar's force comparison in Stig 1 moves real CH₄, HCl and H₂O molecules where
+      it had plain dots, and has no emoji.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

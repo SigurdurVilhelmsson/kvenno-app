@@ -2,9 +2,9 @@
 import { fireEvent, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { molecules } from '../components/Level1';
 import { clockPastNextGuard } from './next-guard-clock';
 import { advance, button, setTicks, startLevel1 } from './playthrough';
-import { molecules } from '../components/Level1';
 
 /**
  * Stig 1 asks which forces act in a molecule, and polarity plus an H–F/O/N bond decide the

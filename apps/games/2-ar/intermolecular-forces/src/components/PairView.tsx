@@ -2,7 +2,11 @@
  * Two molecules drawn atom by atom on a grid: solid lines are the covalent bonds within each,
  * and a dashed line, where one is given, is a hydrogen bond between them. With `onTap` every
  * atom is a button the student marks; without it the drawing is a picture with a description.
+ * The atoms are balls in the colours every game gives the elements; a marked one has an orange ring
+ * and one that the hydrogen bond joins a teal one.
  */
+
+import { ELEMENT_VISUALS, Stick, tokenCss } from '@shared/components';
 
 import {
   type Atom,
@@ -26,6 +30,9 @@ interface Props {
   small?: boolean;
   onTap?: (id: string) => void;
 }
+
+/** Two elements a little deeper than the games' own colour, so white letters read on them. */
+const GROUND: Record<string, string> = { O: '#d92d2d', N: '#2563eb', F: '#4d7c0f' };
 
 const SUBSCRIPT = ['', '', '₂', '₃', '₄'];
 
@@ -71,10 +78,10 @@ export function PairView({
 
   const tone = (id: string) =>
     bond?.includes(id)
-      ? 'border-teal-700 bg-teal-700 text-white'
+      ? 'ring-4 ring-teal-600'
       : marked.includes(id)
-        ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-        : 'border-warm-300 bg-white text-warm-700';
+        ? 'ring-4 ring-kvenno-orange'
+        : '';
 
   return (
     <div
@@ -96,15 +103,14 @@ export function PairView({
             const from = centre(a);
             const to = centre(b);
             return (
-              <line
+              <Stick
                 key={`${a}-${b}`}
                 x1={from.x}
                 y1={from.y}
                 x2={to.x}
                 y2={to.y}
-                strokeWidth={3}
-                strokeLinecap="round"
-                className="stroke-warm-400"
+                color="#a8a29e"
+                width={7}
               />
             );
           })
@@ -116,18 +122,24 @@ export function PairView({
             y1={centre(bond[0]).y}
             x2={centre(bond[1]).x}
             y2={centre(bond[1]).y}
-            strokeWidth={3}
-            strokeDasharray="2 7"
+            strokeWidth={5}
+            strokeDasharray="0.1 9"
             strokeLinecap="round"
             className="stroke-teal-700"
           />
         )}
       </svg>
       {atoms.map((atom) => {
-        const className = `absolute flex items-center justify-center rounded-full border-2 font-bold ${
+        const className = `absolute flex items-center justify-center rounded-full font-bold ${
           atom.hydrogens > 0 ? 'text-sm' : 'text-base'
-        } ${tone(atom.id)}`;
-        const style = { left: left(atom), top: top(atom), width: cell, height: cell };
+        } ${atom.element === 'H' ? 'border border-warm-400 text-warm-900' : 'text-white'} ${tone(atom.id)}`;
+        const style = {
+          left: left(atom),
+          top: top(atom),
+          width: cell,
+          height: cell,
+          background: tokenCss(GROUND[atom.element] ?? ELEMENT_VISUALS[atom.element].color),
+        };
         return onTap ? (
           <button
             key={atom.id}
@@ -137,7 +149,7 @@ export function PairView({
             aria-label={atomName(pair, atom.id)}
             disabled={disabled}
             onClick={() => onTap(atom.id)}
-            className={`${className} transition-colors enabled:hover:border-warm-500`}
+            className={`${className} transition-shadow ${marked.includes(atom.id) ? '' : 'enabled:hover:ring-2 enabled:hover:ring-warm-400'}`}
             style={style}
           >
             {cellText(atom)}

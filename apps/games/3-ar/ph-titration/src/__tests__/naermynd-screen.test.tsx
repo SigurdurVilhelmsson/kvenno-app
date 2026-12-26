@@ -77,7 +77,7 @@ describe('Nærmynd: the opening prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  it('asks before any scene, under a picture that stops where the question starts', () => {
     const { container } = render(<Naermynd onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -88,7 +88,13 @@ describe('Nærmynd: the opening prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The flask at the start is drawn; the one at the equivalence point is a question mark.
+    expect(pictures(container)).toHaveLength(1);
+    expect(pictures(container)[0]).toContain('pH er það sem spurt er um');
+    expect(pictures(container)[0]).not.toContain(comma(pHAt(PREDICTION.volume)));
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-particle="HA"]')).toHaveLength(particleCountsAt(0).HA);
+    expect(container.querySelector('[data-particle="A"]')).toBeNull();
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(text(container)).not.toContain(comma(pHAt(PREDICTION.volume)));
     expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
@@ -129,7 +135,8 @@ describe('Nærmynd: the opening prediction', () => {
     const pH = pHAt(PREDICTION.volume);
     expect(PREDICTION.outcome).toBe(pH > 7.005 ? 'yfir' : pH < 6.995 ? 'undir' : 'sjo');
     expect(PREDICTION.outcome).toBe('yfir');
-    expect(text(container)).toContain(`pH = ${comma(pH)}`);
+    expect(text(container)).toContain(`pH ${comma(pH)}`);
+    expect(container.querySelector('[data-unknown]')).toBeNull();
     expect(PREDICTION.explanation).toContain(`pH = ${comma(pH)}, yfir 7`);
     // All the acid has reacted and no OH⁻ is left over: what makes the solution basic is the
     // asetatjón, and the one OH⁻ drawn is the exaggerated one, which the caption says.
@@ -140,8 +147,13 @@ describe('Nærmynd: the opening prediction', () => {
     expect(counts.flag).toBe('hyd');
     const d = drawnCounts(counts);
     const [label] = pictures(container);
-    expect(label).toContain(`${d.HA} CH₃COOH, ${d.A} CH₃COO⁻, ${d.H3O} H⁺, ${d.OH} OH⁻`);
-    expect(label).toContain(`${d.Na} Na⁺`);
+    expect(label).toContain(
+      `${d.A} CH₃COO⁻, ${d.HA} CH₃COOH, ${d.OH} OH⁻ og ${d.Na} Na⁺, pH ${comma(pH)}`
+    );
+    for (const kind of ['HA', 'A', 'OH', 'Na'] as const) {
+      const start = kind === 'HA' ? particleCountsAt(0).HA : 0;
+      expect(container.querySelectorAll(`[data-particle="${kind}"]`)).toHaveLength(d[kind] + start);
+    }
     expect(label).toContain('Ein jón er ýkt');
     expect(d.OH).toBe(1);
     expect(PREDICTION.caption).toContain('Ein CH₃COOH og ein OH⁻ eru ýktar');

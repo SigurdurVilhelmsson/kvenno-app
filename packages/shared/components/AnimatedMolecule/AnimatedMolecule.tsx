@@ -13,6 +13,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { AnimatedMoleculeProps, Position2D } from '@shared/types';
 
+import { useIsPhone } from '../../utils/reveal';
 import { GEOMETRY_COORDS } from './molecule.constants';
 import {
   calculateAtomPositions,
@@ -40,7 +41,6 @@ import {
   calculateLonePairAngles,
 } from './MoleculeLonePair';
 import { useMoleculeAnimation, MOLECULE_KEYFRAMES } from './useMoleculeAnimation';
-import { useIsPhone } from '../../utils/reveal';
 
 /**
  * Largest boost applied to label text when the drawing is shrunk to fit a narrow container.

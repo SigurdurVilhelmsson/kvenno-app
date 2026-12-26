@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
-import { HintTier } from './HintTier';
 import {
   TieredHints,
   HintTierKey,
@@ -11,6 +10,7 @@ import {
 import { focusTarget } from '../../utils/reveal';
 import { HINT_COST_WORDS } from '../Practice/PracticeActions';
 import { usePresenceExiting } from '../Transition/Transition';
+import { HintTier } from './HintTier';
 
 interface HintSystemProps {
   /** The 4-tier hints object */

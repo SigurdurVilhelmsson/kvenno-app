@@ -14,10 +14,15 @@ import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState }
 
 import {
   ActionButton,
+  Beaker,
+  Crystal,
   EXTRA_LABEL,
   ExtraMark,
   PredictionStep,
   SectionBar,
+  ball,
+  scatter,
+  token,
 } from '@shared/components';
 import {
   focusTarget,
@@ -30,6 +35,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { AG2CRO4_COLOR, AGCL_COLOR, ION } from '../data/naermynd-colors';
 import { PREDICTION, STEPS, type IonKind, type Picture } from '../data/naermynd-steps';
 import {
   AGCL,
@@ -43,35 +49,18 @@ import {
   mixAt,
   mohrAt,
 } from '../engine/naermynd';
-
-const ION: Record<
-  IonKind,
-  { label: string; fill: string; text: string; r: number; dim?: boolean }
-> = {
-  Ag: { label: 'Ag⁺', fill: '#64748b', text: '#fff', r: 9 },
-  Cl: { label: 'Cl⁻', fill: '#16a34a', text: '#fff', r: 10 },
-  Na: { label: 'Na⁺', fill: '#d6d3d1', text: '#57534e', r: 8, dim: true },
-  NO3: { label: 'NO₃⁻', fill: '#e7e5e4', text: '#57534e', r: 10, dim: true },
-  CrO4: { label: 'CrO₄²⁻', fill: '#eab308', text: '#422006', r: 11 },
-};
+import { mixPicture } from './mix-picture';
+import { OpeningPicture } from './OpeningPicture';
 
 const sci = (v: number) => formatScientific(v, 2);
 const M = (c: number) => `${sci(c)} M`;
 
 const W = 300;
 const H = 220;
-const FLOOR = 186;
-
-function seeded(seed: number) {
-  // Scramble the seed first: an LCG's first outputs from nearby seeds fall in a line.
-  let s = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
-  s = Math.imul(s ^ (s >>> 16), 0x45d9f3b) ^ (s >>> 16);
-  s = s >>> 0 || 1;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
+/** The glass: its rim, the liquid's surface and its bottom. */
+const GLASS = { x: 18, y: 8, width: W - 36, height: H - 18 };
+const LEVEL = 22;
+const FLOOR = GLASS.y + GLASS.height;
 
 /** The Mohr flask: chromate throughout, chloride falling as AgCl comes down. */
 function mohrPicture(logAg: number): Picture {
@@ -87,21 +76,7 @@ function mohrPicture(logAg: number): Picture {
   };
 }
 
-function mixPicture(c: number): Picture {
-  const r = mixAt(c);
-  return {
-    solid: { white: r.precipitates ? 8 : 0, red: 0 },
-    ions: [
-      { kind: 'Ag', count: r.precipitates ? 2 : 5 },
-      { kind: 'Cl', count: r.precipitates ? 2 : 5 },
-      { kind: 'Na', count: 5 },
-      { kind: 'NO3', count: 5 },
-    ],
-    exchange: r.precipitates,
-  };
-}
-
-function Beaker({ picture, label, still }: { picture: Picture; label: string; still: boolean }) {
+function Solution({ picture, label, still }: { picture: Picture; label: string; still: boolean }) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (still || !picture.exchange) return;
@@ -115,13 +90,17 @@ function Beaker({ picture, label, still }: { picture: Picture; label: string; st
     return list;
   }, [picture]);
 
-  // Each ion has a home; on every tick a few drift elsewhere, so the solution is seen to move.
-  const place = (kind: IonKind, i: number) => {
-    const rand = seeded(
-      (kind.charCodeAt(0) * 131 + kind.length * 17 + i * 7919) ^ (tick * 2654435761)
-    );
-    return { x: 24 + rand() * (W - 48), y: 28 + rand() * (FLOOR - 70) };
-  };
+  // Each ion has a place clear of the others; on every tick they drift to new ones, so the
+  // solution is seen to move.
+  const places = useMemo(
+    () =>
+      scatter(
+        ions.length,
+        { left: 36, right: W - 36, top: LEVEL + 20, bottom: FLOOR - 56 },
+        tick * 7919 + 3
+      ),
+    [ions.length, tick]
+  );
 
   const solid: { x: number; y: number; red: boolean }[] = [];
   const perRow = 10;
@@ -130,8 +109,8 @@ function Beaker({ picture, label, still }: { picture: Picture; label: string; st
     const row = Math.floor(k / perRow);
     const col = k % perRow;
     solid.push({
-      x: W / 2 - (perRow * 14) / 2 + col * 14 + (row % 2 ? 7 : 0),
-      y: FLOOR - 8 - row * 12,
+      x: W / 2 - (perRow * 16) / 2 + col * 16 + (row % 2 ? 8 : 0),
+      y: FLOOR - 7 - row * 11.5,
       red: k >= picture.solid.white,
     });
   }
@@ -144,38 +123,31 @@ function Beaker({ picture, label, still }: { picture: Picture; label: string; st
       aria-label={label}
       data-live
     >
-      <path
-        d={`M16 10 V${FLOOR + 14} Q16 ${H - 8} 30 ${H - 8} H${W - 30} Q${W - 16} ${H - 8} ${W - 16} ${FLOOR + 14} V10`}
-        fill="#eff6ff"
-        stroke="#64748b"
-        strokeWidth="2.5"
-      />
-      {solid.map((p, k) => (
-        <rect
-          key={k}
-          x={p.x - 6}
-          y={p.y - 5}
-          width={12}
-          height={10}
-          rx={2}
-          fill={p.red ? '#b45309' : '#f8fafc'}
-          stroke={p.red ? '#7c2d12' : '#94a3b8'}
-        />
-      ))}
-      {ions.map(({ kind, i }) => {
+      <Beaker {...GLASS} level={LEVEL} standing={false} line={2}>
+        {solid.map((p, k) => (
+          <Crystal
+            key={k}
+            x={p.x}
+            y={p.y}
+            size={12}
+            height={10}
+            color={p.red ? AG2CRO4_COLOR : AGCL_COLOR}
+          />
+        ))}
+      </Beaker>
+      {ions.map(({ kind, i }, n) => {
         const ion = ION[kind];
-        const p = place(kind, i);
+        const p = places[n];
         return (
           <g
             key={`${kind}-${i}`}
             style={{
               transform: `translate(${p.x}px, ${p.y}px)`,
               transition: still ? undefined : 'transform 1800ms ease-in-out',
-              opacity: ion.dim ? 0.8 : 1,
             }}
           >
-            <circle r={ion.r} fill={ion.fill} stroke="#1f2937" strokeOpacity="0.3" />
-            {!ion.dim && (
+            <circle r={ion.r} fill={token(ion.color)} stroke="#1f2937" strokeOpacity="0.3" />
+            {!ion.spectator && (
               <circle
                 r={ion.r + 3}
                 fill="none"
@@ -265,26 +237,25 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     }
   }, [predicted]);
   if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
-  const picture = mixPicture(PREDICTION.concentration);
   return (
     <div className="mx-auto max-w-4xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
       <PredictionStep
-        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        setup={(revealed) => (
+          <>
+            <p className="mb-2 text-sm text-warm-700 phone:mb-1 phone:text-xs">
+              {PREDICTION.rule} <span className="phone:sr-only">{PREDICTION.setup}</span>
+            </p>
+            <OpeningPicture revealed={revealed} />
+          </>
+        )}
         question={PREDICTION.question}
         options={PREDICTION.options}
         outcome={PREDICTION.outcome}
         explanation={PREDICTION.explanation}
         onDone={() => setPredicted(true)}
       >
-        <figure>
-          <div className="mx-auto max-w-[13.5rem]">
-            <Beaker picture={picture} label={describePicture(PREDICTION.title, picture)} still />
-          </div>
-          <figcaption className="mt-1 text-center text-xs text-warm-600">
-            {PREDICTION.caption}
-          </figcaption>
-        </figure>
+        <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
       </PredictionStep>
     </div>
   );
@@ -362,29 +333,29 @@ function NaermyndScenes({
         wide ? 'max-w-md [&>svg]:mx-auto [&>svg]:max-h-[max(10rem,calc(100dvh-16rem))]' : 'max-w-sm'
       }`}
     >
-      <Beaker picture={picture} label={label} still={still} />
+      <Solution picture={picture} label={label} still={still} />
       <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
         {legend.map((k) => (
           <li key={k} className="flex items-center gap-1">
             <svg width="12" height="12" aria-hidden="true">
-              <circle cx="6" cy="6" r="5" fill={ION[k].fill} />
+              <circle cx="6" cy="6" r="5" fill={ball(ION[k].color)} />
             </svg>
             {ION[k].label}
-            {ION[k].dim && ' (meðjón)'}
+            {ION[k].spectator && ' (meðjón)'}
           </li>
         ))}
         {picture.solid.white > 0 && (
           <li className="flex items-center gap-1">
-            <svg width="12" height="12" aria-hidden="true">
-              <rect x="1" y="2" width="10" height="8" fill="#f8fafc" stroke="#94a3b8" />
+            <svg width="13" height="12" aria-hidden="true">
+              <Crystal x={5.5} y={7} size={8} height={7} color={AGCL_COLOR} />
             </svg>
             AgCl(s)
           </li>
         )}
         {picture.solid.red > 0 && (
           <li className="flex items-center gap-1">
-            <svg width="12" height="12" aria-hidden="true">
-              <rect x="1" y="2" width="10" height="8" fill="#b45309" />
+            <svg width="13" height="12" aria-hidden="true">
+              <Crystal x={5.5} y={7} size={8} height={7} color={AG2CRO4_COLOR} />
             </svg>
             Ag₂CrO₄(s)
           </li>

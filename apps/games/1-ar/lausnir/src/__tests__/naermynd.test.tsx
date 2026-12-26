@@ -77,7 +77,7 @@ describe('Stig 0 Nærmynd prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  it('asks before any scene, and draws what it asks about as a question mark', () => {
     const { container } = render(<NaermyndElectrolytes onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -86,7 +86,12 @@ describe('Stig 0 Nærmynd prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The dry salt and the lit apparatus are shown; what is in the solution, and the bulb, are not.
+    expect(pictures(container)).toHaveLength(1);
+    expect(pictures(container)[0]).toContain('það sem spurt er um');
+    expect(pictures(container)[0]).not.toContain('pera.');
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-particle]')).toHaveLength(0);
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { name: `1. ${STEPS[0].title}` })).toBeNull();
     expect(
@@ -117,18 +122,20 @@ describe('Stig 0 Nærmynd prediction', () => {
     }
   });
 
-  it('draws the salt beaker with its bulb lit and no whole unit', () => {
+  it('opens the picture on ions alone, with the bulb lit', () => {
     const { container } = render(<NaermyndElectrolytes onBack={() => {}} />);
     predict(container);
     const s = beakerState('nacl');
+    const drawn = (kind: string) => container.querySelectorAll(`[data-particle="${kind}"]`).length;
     expect(PREDICTION.beaker).toBe('nacl');
     expect(pictures(container)).toHaveLength(1);
     expect(pictures(container)[0]).toContain(
-      `${s.ionPairs} katjónir og ${s.ionPairs} anjónir, engin heil eining.`
+      `${s.ionPairs} Na⁺ og ${s.ionPairs} Cl⁻, engin heil eining; björt pera.`
     );
-    expect(container.querySelector('[data-testid="bulb-nacl"]')?.getAttribute('data-bulb')).toBe(
-      'bright'
-    );
+    expect([drawn('Na⁺'), drawn('Cl⁻')]).toEqual([s.ionPairs, s.ionPairs]);
+    expect(container.querySelectorAll('[data-particle]')).toHaveLength(2 * s.ionPairs);
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(0);
+    expect(container.querySelector('[data-bulb]')?.getAttribute('data-bulb')).toBe('bright');
     expect(PREDICTION.explanation).toContain('4,00 mmól af jónum');
   });
 

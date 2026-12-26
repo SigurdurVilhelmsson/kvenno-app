@@ -9,7 +9,14 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
+import {
+  ActionButton,
+  PhoneDisclosure,
+  PredictionStep,
+  SectionBar,
+  ball,
+  token,
+} from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -19,8 +26,11 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { GLYPH, type Glyph } from '../data/naermynd-colors';
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { PER_MMOL, beakerState, type NaermyndSolute } from '../utils/naermynd';
+import { BULB_LABEL, ConductivityCell } from './ElectrolyteViews';
+import { OpeningPicture } from './OpeningPicture';
 
 const W = 300;
 const H = 250;
@@ -52,20 +62,10 @@ const MOLECULE_SLOTS = grid(4, 5);
 /** Where acetic acid's one exaggerated pair sits, in place of a molecule near the middle. */
 const PAIR_SLOT = 10;
 
-const GLYPH = {
-  'Na⁺': { fill: '#7c3aed', text: '#fff' },
-  'Cl⁻': { fill: '#16a34a', text: '#fff' },
-  'H⁺': { fill: '#dc2626', text: '#fff' },
-  'CH₃COO⁻': { fill: '#fdba74', text: '#7c2d12' },
-  'CH₃COOH': { fill: '#fb923c', text: '#431407' },
-  'C₆H₁₂O₆': { fill: '#fde68a', text: '#713f12' },
-} as const;
-type Glyph = keyof typeof GLYPH;
-
 function Ion({ glyph, x, y }: { glyph: Glyph; x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <circle r={8.5} fill={GLYPH[glyph].fill} stroke="#1f2937" strokeOpacity={0.35} />
+      <circle r={8.5} fill={token(GLYPH[glyph].color)} stroke="#1f2937" strokeOpacity={0.4} />
       <text textAnchor="middle" dy="0.35em" fontSize={7} fontWeight={700} fill={GLYPH[glyph].text}>
         {glyph}
       </text>
@@ -82,9 +82,9 @@ function Molecule({ glyph, x, y }: { glyph: Glyph; x: number; y: number }) {
         width={38}
         height={14}
         rx={7}
-        fill={GLYPH[glyph].fill}
+        fill={token(GLYPH[glyph].color)}
         stroke="#1f2937"
-        strokeOpacity={0.35}
+        strokeOpacity={0.4}
       />
       <text textAnchor="middle" dy="0.35em" fontSize={6} fontWeight={700} fill={GLYPH[glyph].text}>
         {glyph}
@@ -93,17 +93,10 @@ function Molecule({ glyph, x, y }: { glyph: Glyph; x: number; y: number }) {
   );
 }
 
-const BULB = {
-  bright: { fill: '#facc15', label: 'Björt pera' },
-  dim: { fill: '#fef3c7', label: 'Dauf pera' },
-  off: { fill: '#e7e5e4', label: 'Slökkt pera' },
-} as const;
-
 function Beaker({ id, title }: { id: NaermyndSolute; title: string }) {
   const s = beakerState(id);
-  const bulb = BULB[s.bulb];
   const label =
-    `${title}: ${bulb.label.toLowerCase()}; ` +
+    `${title}: ${BULB_LABEL[s.bulb].toLowerCase()}; ` +
     (s.ionPairs > 0 && !s.exaggerated
       ? `${s.ionPairs} katjónir og ${s.ionPairs} anjónir, engin heil eining.`
       : s.exaggerated
@@ -121,71 +114,42 @@ function Beaker({ id, title }: { id: NaermyndSolute; title: string }) {
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
-      {/* The bulb and its wires, down to the two electrodes. */}
-      <path
-        d={`M44 ${TOP + 10} V40 H${W / 2 - 14} M${W / 2 + 14} 40 H${W - 44} V${TOP + 10}`}
-        fill="none"
-        stroke="#78716c"
-        strokeWidth="2"
-      />
-      <circle
-        cx={W / 2}
-        cy={34}
-        r={16}
-        fill={bulb.fill}
-        stroke="#78716c"
-        strokeWidth="2"
-        data-testid={`bulb-${id}`}
-        data-bulb={s.bulb}
-      />
-      {s.bulb === 'bright' && (
-        <g stroke="#eab308" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <line x1={W / 2} y1={6} x2={W / 2} y2={12} />
-          <line x1={W / 2 - 26} y1={22} x2={W / 2 - 21} y2={25} />
-          <line x1={W / 2 + 26} y1={22} x2={W / 2 + 21} y2={25} />
-        </g>
-      )}
-      <path
-        d={`M16 ${TOP - 16} V${FLOOR + 4} Q16 ${H - 6} 30 ${H - 6} H${W - 30} Q${W - 16} ${H - 6} ${W - 16} ${FLOOR + 4} V${TOP - 16}`}
-        fill="#f8fafc"
-        stroke="#64748b"
-        strokeWidth="2.5"
-      />
-      <rect
-        x={18}
-        y={TOP}
-        width={W - 36}
-        height={H - 8 - TOP}
-        rx={10}
-        fill="#bae6fd"
-        fillOpacity={0.3}
-      />
-      <rect x={38} y={TOP - 6} width={12} height={FLOOR - TOP} fill="#a8a29e" />
-      <rect x={W - 50} y={TOP - 6} width={12} height={FLOOR - TOP} fill="#a8a29e" />
-
-      {s.ionPairs > 0 &&
-        !s.exaggerated &&
-        ION_SLOTS.slice(0, 2 * s.ionPairs).map((p, i) => (
-          <Ion key={`ion-${i}`} glyph={i % 2 ? anion : cation} x={p.x} y={p.y} />
+      <ConductivityCell
+        x={16}
+        y={TOP - 18}
+        width={W - 32}
+        height={H - 6 - (TOP - 18)}
+        level={TOP}
+        bulbY={33}
+        bulbR={16}
+        light={s.bulb}
+        bulbId={`bulb-${id}`}
+        line={2}
+      >
+        {s.ionPairs > 0 &&
+          !s.exaggerated &&
+          ION_SLOTS.slice(0, 2 * s.ionPairs).map((p, i) => (
+            <Ion key={`ion-${i}`} glyph={i % 2 ? anion : cation} x={p.x} y={p.y} />
+          ))}
+        {molecules.map((p, i) => (
+          <Molecule key={`m-${i}`} glyph={molecule} x={p.x} y={p.y} />
         ))}
-      {molecules.map((p, i) => (
-        <Molecule key={`m-${i}`} glyph={molecule} x={p.x} y={p.y} />
-      ))}
-      {s.exaggerated && (
-        <g data-testid="exaggerated-pair">
-          <ellipse
-            cx={pair.x}
-            cy={pair.y}
-            rx={30}
-            ry={14}
-            fill="none"
-            stroke="#b45309"
-            strokeDasharray="3 2"
-          />
-          <Ion glyph={cation} x={pair.x - 19} y={pair.y} />
-          <Molecule glyph={anion} x={pair.x + 8} y={pair.y} />
-        </g>
-      )}
+        {s.exaggerated && (
+          <g data-testid="exaggerated-pair">
+            <ellipse
+              cx={pair.x}
+              cy={pair.y}
+              rx={30}
+              ry={14}
+              fill="none"
+              stroke="#b45309"
+              strokeDasharray="3 2"
+            />
+            <Ion glyph={cation} x={pair.x - 19} y={pair.y} />
+            <Molecule glyph={anion} x={pair.x + 8} y={pair.y} />
+          </g>
+        )}
+      </ConductivityCell>
     </svg>
   );
 }
@@ -225,21 +189,21 @@ export function NaermyndElectrolytes({ onBack }: NaermyndElectrolytesProps) {
     <div className="mx-auto max-w-4xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
       <PredictionStep
-        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        setup={(revealed) => (
+          <>
+            <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+            <OpeningPicture revealed={revealed} />
+          </>
+        )}
         question={PREDICTION.question}
         options={PREDICTION.options}
         outcome={PREDICTION.outcome}
         explanation={PREDICTION.explanation}
         onDone={() => setPredicted(true)}
       >
-        <figure>
-          <div className="mx-auto max-w-52 phone:max-w-40">
-            <Beaker id={PREDICTION.beaker} title={beakerState(PREDICTION.beaker).solute.name} />
-          </div>
-          <figcaption className="mt-1 text-center text-xs text-warm-600">
-            Hver ögn stendur fyrir {mmol(1 / PER_MMOL)}. Vatnssameindirnar eru ekki teiknaðar.
-          </figcaption>
-        </figure>
+        <p className="text-center text-xs text-warm-600">
+          Hver ögn stendur fyrir {mmol(1 / PER_MMOL)}. Vatnssameindirnar eru ekki teiknaðar.
+        </p>
       </PredictionStep>
     </div>
   );
@@ -320,7 +284,14 @@ function NaermyndScenes({
       {glyphs.map((g) => (
         <li key={g} className="flex items-center gap-1">
           <svg width="12" height="12" aria-hidden="true">
-            <circle cx="6" cy="6" r="5" fill={GLYPH[g].fill} stroke="#78716c" strokeWidth={0.5} />
+            <circle
+              cx="6"
+              cy="6"
+              r="5"
+              fill={ball(GLYPH[g].color)}
+              stroke="#78716c"
+              strokeWidth={0.5}
+            />
           </svg>
           {g}
         </li>

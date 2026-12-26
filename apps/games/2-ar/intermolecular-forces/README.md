@@ -215,7 +215,10 @@ src/components/Level2.tsx                Stig 2: the 10 ranking problems
 src/components/Level3.tsx                Stig 3: the 10 scenarios
 src/components/LeysniScreen.tsx          Leysni: six predictions, PREDICTIONS
 src/components/KannaScreen.tsx           Kanna: five predictions, data/hydrides.ts
+src/components/KannaPictures.tsx, Alcohol.tsx  the pictures on Kanna's cards
 src/components/HydrideGraph.tsx          Kanna's graph of boiling point against period
+src/components/LeysniPicture.tsx         what goes into the glass, and what comes of it
+src/components/OpeningPicture.tsx        the bubble on Nærmynd's opening card
 src/components/VetnistengiScreen.tsx     Hvar verkar vetnistengið?: data/vetnistengi.ts,
                                          engine/vetnistengi.ts
 src/components/PairView.tsx              two drawn molecules, atoms to mark, the dashed bond
@@ -244,6 +247,23 @@ There are no side files. Run the tests from the repo root
 (`pnpm exec vitest run apps/games/2-ar/intermolecular-forces`): the render tests need the root
 config's DOM environment.
 
+## The drawings (2026-12-26)
+
+Every picture is drawn in the shaded style (`docs/drawing-style.md`, Siggi's ruling), and each of
+the twelve prediction cards has one that stops where its question starts:
+
+- **Kanna:** the four hydrides of group 14 on their molar masses (`GROUP_14_MASSES`, the worked
+  example's), the graph with a question mark in steps 2 and 3 as before, the two alcohol and ether
+  molecules with `Suðumark ?`, and two water molecules with the covalent bond at 100 % and the
+  hydrogen bond at `?` (`KannaPictures.tsx`, `Alcohol.tsx`).
+- **Leysni:** the substance, the solvent, and the glass they are put into (`LeysniPicture.tsx`),
+  which opens on one even liquid, a layer on top, or a solid on the bottom. The looks are per item.
+- **Nærmynd:** the bubble (`OpeningPicture.tsx`).
+
+`ForceStrengthAnimation` moves real molecules, CH₄, HCl and H₂O, where it had plain dots: the
+hydrogen of one water molecule points at the oxygen of the next. A molecule is drawn by
+`SmallMolecule` or, larger and with its lone pairs, by `AnimatedMolecule`.
+
 ## Nærmynd (2026-11-15)
 
 The amber card above the levels opens a particle view of liquids in closed flasks at 20 °C,
@@ -266,6 +286,8 @@ built on the template in `docs/particle-view-template.md`. Nothing in it is grad
   of boiling water with whole molecules in its bubbles, and then the five scenes as before. It
   is the shared `PredictionStep`, asked on every opening, never stored and never counted, and
   the card carries no result before or after. `PREDICTION` in `data/naermynd-steps.tsx`.
+  Since 2026-12-26 a picture stands above the question, one bubble of the boiling water in close
+  view with a question mark in it, and it opens on whole molecules.
 
 - **On a laptop each scene fills the screen and stays put (2026-12-24).** Siggi found pH Títrun's
   Nærmynd needing a scroll on his laptop, with the page jumping on `Áfram`. Here step 3's four

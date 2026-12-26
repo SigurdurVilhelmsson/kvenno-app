@@ -2,6 +2,7 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { problems } from '../data/half-reactions';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL3_TOTAL,
@@ -11,7 +12,6 @@ import {
   startLevel3,
   verdictText,
 } from './playthrough';
-import { problems } from '../data/half-reactions';
 
 /**
  * Stig 3 played through its real buttons. Queries are scoped to the rendered container (vitest

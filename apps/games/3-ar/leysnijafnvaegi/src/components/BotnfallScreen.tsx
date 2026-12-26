@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   ExploreOnward,
   ExplorePage,
+  GlassMark,
   LabAction,
   PredictionStep,
   SectionBar,
@@ -42,7 +43,6 @@ import {
   GlassColumns,
   GlassGrid,
   GlassKey,
-  GlassMark,
   ProductRuler,
   stateOf,
   stepLabel,

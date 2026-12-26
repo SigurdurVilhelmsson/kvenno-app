@@ -3,7 +3,9 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  ELECTRON_WAY,
   ElectrochemicalCell,
+  electronAt,
   electronsPerIon,
   formatVolts,
 } from '../components/ElectrochemicalCell';
@@ -86,5 +88,26 @@ describe('the electrode potentials come from the book', () => {
     const text = show('Fe-Cu').textContent ?? '';
     expect(text).toMatch(/E° = −0,45 V/);
     expect(text).not.toMatch(/[-−]0,44\b/);
+  });
+});
+
+describe('the running cell', () => {
+  it('keeps every electron in the metal: up the anode, along the wire, down the cathode', () => {
+    const points = Array.from({ length: 200 }, (_, i) => electronAt((i / 199) * ELECTRON_WAY));
+    for (const { x, y } of points)
+      expect(x === 90 || x === 310 || y === 40, `${x}, ${y}`).toBe(true);
+    expect(points[0]).toEqual({ x: 90, y: 128 });
+    expect(points.at(-1)).toEqual({ x: 310, y: 128 });
+    // One way only, from the anode to the cathode.
+    for (let i = 1; i < points.length; i++) {
+      expect(points[i].x).toBeGreaterThanOrEqual(points[i - 1].x);
+    }
+  });
+
+  it('draws them only while it runs', () => {
+    const { container } = render(<ElectrochemicalCell />);
+    expect(container.querySelector('[data-electron]')).toBeNull();
+    fireEvent.click(within(container).getByRole('button', { name: /Keyra/ }));
+    expect(container.querySelectorAll('[data-electron]').length).toBeGreaterThan(0);
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  GlassMark,
   LabAction,
   LabBench,
   PracticeActions,
@@ -79,23 +80,14 @@ const list = (parts: string[]): string =>
     ? parts.join('')
     : `${parts.slice(0, -1).join(', ')} og ${parts[parts.length - 1]}`;
 
-/** The small glass in a cell: the same three looks as the beakers of Kanna. */
-function Tube({ tone, small }: { tone: 'clear' | 'solid' | 'untested'; small?: boolean }) {
-  const liquid =
-    tone === 'solid' ? 'bg-amber-200' : tone === 'clear' ? 'bg-sky-100' : 'bg-warm-100';
-  return (
-    <span
-      aria-hidden="true"
-      className={`relative block shrink-0 overflow-hidden rounded-b-md border-2 border-t-0 border-warm-400 ${
-        small ? 'h-4 w-3' : 'mx-auto h-7 w-5'
-      }`}
-    >
-      <span className={`absolute inset-x-0 bottom-0 ${small ? 'h-3' : 'h-5'} ${liquid}`} />
-      {tone === 'solid' && (
-        <span className={`absolute inset-x-0 bottom-0 bg-amber-600/80 ${small ? 'h-1' : 'h-2'}`} />
-      )}
-    </span>
-  );
+/**
+ * The small glass in a cell. The solid is white whatever it is, since its colour would tell some
+ * of the glasses apart without the rules.
+ */
+const TUBE = { clear: 'clear', solid: 'cloudy', untested: 'empty' } as const;
+
+function Tube({ tone, small }: { tone: keyof typeof TUBE; small?: boolean }) {
+  return <GlassMark state={TUBE[tone]} className={small ? 'h-4 w-4' : 'mx-auto block h-7 w-7'} />;
 }
 
 export function GlosinScreen({ round, onComplete, onBack }: Props) {

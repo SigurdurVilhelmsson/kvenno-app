@@ -452,6 +452,13 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
   figures, so the answer has two however 150 is read, and it is printed `4900 L`, with
   `4,9 × 10³ L` in the worked solution.
 
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games (`docs/drawing-style.md`). Nærmynd's cylinder is
+`GasCylinder.tsx`, one drawing for the scenes and the opening card. The question simulator moved
+from a black ground to a light one, and both gauges are dials in a metal casing. The two lab runs
+use the shared `Balloon`, `Burner`, `Flame`, `Tongs` and `Tube`. The graphs keep their plain lines.
+
 ## Open
 
 - **Nærmynd, an Explore screen (decision 94, reopened 2026-11-15).** Until then the first thing
@@ -468,8 +475,10 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
 - **Nærmynd opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
   Nærmynd): 1,00 mól under a free stimpill at 1,00 atm is heated from 27 °C to 54 °C, so the number
   on the thermometer doubles; what does the volume do? The options are that it doubles, that it
-  grows by 9 %, and that it does not change. The outcome draws the Charles cylinder before and
-  after, 24,6 L and 26,8 L, with the empty top of the drawing left off. It is the shared
+  grows by 9 %, and that it does not change. A picture stands above the question since 2026-12-26
+  (`OpeningPicture.tsx`): the cylinder before the heating at 24,6 L, and the heated one with a
+  question mark where the stimpill would be, which opens on 26,8 L beside a broken line where it
+  stood. It is the shared
   `PredictionStep`, asked on every opening, never stored and never counted. `PREDICTION` in
   `data/naermynd-steps.tsx`; every number is `stateAt`'s. This game's App leaves focus to the
   screen it opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).

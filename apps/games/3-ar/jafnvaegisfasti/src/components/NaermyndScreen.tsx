@@ -17,7 +17,7 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import { ActionButton, GasBox, PredictionStep, SectionBar, ball } from '@shared/components';
 import { equationOf } from '@shared/engine/equilibrium';
 import {
   formatDecimal,
@@ -29,6 +29,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { SPECIES_COLOR } from '../data/naermynd-colors';
 import { PREDICTION } from '../data/naermynd-prediction';
 import {
   C0,
@@ -42,13 +43,7 @@ import {
   type FlaskId,
   REACTION,
 } from '../engine/naermynd';
-
-const COLORS: Record<string, string> = {
-  CO: '#ea580c',
-  'H₂O': '#ca8a04',
-  'CO₂': '#7c3aed',
-  'H₂': '#2563eb',
-};
+import { OpeningPicture } from './OpeningPicture';
 
 const FLASKS: { id: FlaskId; title: string }[] = [
   { id: 'hvarfefni', title: 'Byrjað á hvarfefnum' },
@@ -121,16 +116,7 @@ function Flask({
       aria-label={label}
       data-live
     >
-      <rect
-        x={2}
-        y={2}
-        width={W - 4}
-        height={H - 4}
-        rx={10}
-        fill="#f8fafc"
-        stroke="#94a3b8"
-        strokeWidth={2}
-      />
+      <GasBox x={2} y={2} width={W - 4} height={H - 4} />
       {SPECIES.map((s, si) =>
         Array.from({ length: 20 }, (_, i) => {
           // At equilibrium the offset turns: one of each species goes and another
@@ -143,9 +129,7 @@ function Flask({
               cx={8 + p.x * (W - 16)}
               cy={8 + p.y * (H - 16)}
               r={R}
-              fill={COLORS[s]}
-              stroke="#1f2937"
-              strokeOpacity="0.35"
+              fill={ball(SPECIES_COLOR[s])}
               style={{
                 opacity: visible ? 1 : 0,
                 transition: still ? undefined : 'opacity 400ms ease',
@@ -297,7 +281,7 @@ function Legend({ className }: { className: string }) {
       {SPECIES.map((s) => (
         <li key={s} className="flex items-center gap-1">
           <svg width="12" height="12" aria-hidden="true">
-            <circle cx="6" cy="6" r="5" fill={COLORS[s]} />
+            <circle cx="6" cy="6" r="5" fill={ball(SPECIES_COLOR[s])} />
           </svg>
           {s}
         </li>
@@ -329,32 +313,22 @@ export function NaermyndScreen({ onBack }: Props) {
     <div className="mx-auto max-w-4xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
       <PredictionStep
-        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        setup={(revealed) => (
+          <>
+            <p className="mb-2 text-sm text-warm-700 phone:mb-1 phone:text-center phone:text-xs phone-land:sr-only">
+              <span className="phone:sr-only">{PREDICTION.setup}</span>{' '}
+              <span className="whitespace-nowrap">{PREDICTION.equation}</span>
+            </p>
+            <OpeningPicture revealed={revealed} />
+          </>
+        )}
         question={PREDICTION.question}
         options={PREDICTION.options}
         outcome={PREDICTION.outcome}
         explanation={PREDICTION.explanation}
         onDone={() => setPredicted(true)}
       >
-        <figure>
-          <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
-            {FLASKS.map((f) => (
-              <div key={f.id}>
-                <div
-                  className="text-center text-xs font-semibold sm:text-sm"
-                  style={{ color: TRACE[f.id] }}
-                >
-                  {f.title}
-                </div>
-                <Flask id={f.id} t={PREDICTION.time} offset={0} still />
-              </div>
-            ))}
-          </div>
-          <Legend className="mt-1 justify-center gap-x-3 text-xs text-warm-700" />
-          <figcaption className="mt-1 text-center text-xs text-warm-600">
-            {PREDICTION.caption}
-          </figcaption>
-        </figure>
+        <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
       </PredictionStep>
     </div>
   );

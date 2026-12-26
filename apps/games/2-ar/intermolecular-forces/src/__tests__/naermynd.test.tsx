@@ -57,7 +57,7 @@ function scenes() {
  * (docs/game-ux-standard.md, docs/particle-view-template.md).
  */
 describe('Millisameindakraftar Nærmynd prediction', () => {
-  it('asks what is in the bubbles before any scene, with no flask drawn yet', () => {
+  it('asks what is in the bubbles, with a boiling pot drawn and the bubble a question mark', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
     expect(read(container)).toContain(PREDICTION.setup);
@@ -65,7 +65,10 @@ describe('Millisameindakraftar Nærmynd prediction', () => {
     expect(radios(container).map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(labels(container)).toEqual([]);
+    expect(labels(container)).toHaveLength(1);
+    expect(labels(container)[0]).toMatch(/^Vatn sýður í potti við 100 °C .*spurt er um\.$/);
+    expect(labels(container)[0]).not.toMatch(/H₂O|sameind/);
+    expect(container.querySelectorAll('[data-particle]')).toHaveLength(0);
     expect(read(container)).not.toContain(PREDICTION.explanation);
     expect(read(container)).not.toContain(STEPS[0].title);
     expect((button(container, 'Sjá hvað gerist') as HTMLButtonElement).disabled).toBe(true);
@@ -94,13 +97,15 @@ describe('Millisameindakraftar Nærmynd prediction', () => {
     }
   });
 
-  it('draws the boiling flask as its outcome', () => {
+  it('opens the bubble on whole water molecules', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     fireEvent.click(radios(container)[0]);
     step(container, 'Sjá hvað gerist');
-    expect(labels(container)).toEqual([
-      'vatn við 100 °C: gufubólur með heilum H₂O-sameindum inni í vökvanum.',
-    ]);
+    expect(labels(container)).toHaveLength(1);
+    const shown = [...container.querySelectorAll<SVGElement>('[data-particle]')];
+    expect(shown.length).toBeGreaterThan(3);
+    expect(new Set(shown.map((el) => el.dataset.particle))).toEqual(new Set(['H₂O']));
+    expect(labels(container)[0]).toContain(`${shown.length} heilar H₂O-sameindir`);
   });
 
   it('is asked again each time the section opens, and nothing of it is stored', () => {

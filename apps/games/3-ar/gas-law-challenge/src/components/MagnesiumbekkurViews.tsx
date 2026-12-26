@@ -1,65 +1,34 @@
-import { useId } from 'react';
+import {
+  Burner,
+  Flame,
+  GLASS_LINE,
+  Shadow,
+  Stick,
+  Tongs,
+  Tube,
+  Vessel,
+  WATER,
+  matte,
+  metal,
+  pool,
+  shine,
+} from '@shared/components';
 
 // Drawing colours. Nothing here is green or red, which belong to the verdict
 // panel (docs/game-ux-standard.md).
-const GLASS = '#64748b';
 const INK = '#1c1917';
-const ACID = '#e0f2fe';
-const WATER = '#bfdbfe';
-const RIBBON = '#9ca3af';
-const RIBBON_EDGE = '#4b5563';
-const METAL = '#94a3b8';
-const METAL_DARK = '#475569';
-const GAS_FLAME = '#93c5fd';
-const GAS_FLAME_CORE = '#dbeafe';
-const GLOW = '#fef9c3';
-const GLOW_EDGE = '#eab308';
-const RULER = '#fef3c7';
-const WOOD = '#b45309';
-const MATCH_FLAME = '#f59e0b';
+const ACID = '#cfe6f2';
+const RIBBON = '#a9b4bc';
+const RIBBON_EDGE = '#5b6872';
+const GLOW = '#fde047';
+const RULER = '#f0d9a0';
+const WOOD = '#b9783a';
+const ASH = '#f6f5f1';
 
 // ------------------------------------------------------------------ the flame
 
 /** Where the burning is: the roll uncut, a piece in the tongs, the piece alight, the ash, the ash in water. */
 export type BurnStage = 'ribbon' | 'held' | 'burning' | 'ash' | 'ashWater';
-
-/** The rays of the white light, as ends of lines from its middle. */
-const RAYS = [0, 45, 90, 135, 180, 225, 270, 315].map((degrees) => {
-  const angle = (degrees * Math.PI) / 180;
-  return {
-    key: degrees,
-    x1: 46 + 15 * Math.cos(angle),
-    y1: 24 + 15 * Math.sin(angle),
-    x2: 46 + 21 * Math.cos(angle),
-    y2: 24 + 21 * Math.sin(angle),
-  };
-});
-
-function Burner() {
-  return (
-    <g>
-      <rect x={14} y={88} width={36} height={6} rx={2} fill={METAL_DARK} />
-      <rect x={28} y={54} width={8} height={34} fill={METAL} stroke={METAL_DARK} />
-      <path
-        d="M32 24 C40 36 40 48 32 54 C24 48 24 36 32 24 Z"
-        fill={GAS_FLAME}
-        stroke={METAL_DARK}
-        strokeWidth={0.8}
-      />
-      <path d="M32 37 C36 43 36 50 32 54 C28 50 28 43 32 37 Z" fill={GAS_FLAME_CORE} />
-    </g>
-  );
-}
-
-/** The tongs, from their tip out to the hand. */
-function Tongs({ x, y }: { x: number; y: number }) {
-  return (
-    <g stroke={METAL_DARK} strokeWidth={2.2} strokeLinecap="round">
-      <line x1={x} y1={y} x2={150} y2={y + 26} />
-      <line x1={x} y1={y + 3} x2={150} y2={y + 38} />
-    </g>
-  );
-}
 
 export interface BurnViewProps {
   stage: BurnStage;
@@ -81,81 +50,64 @@ export function BurnView({ stage, label }: BurnViewProps) {
         role="img"
         aria-label={label}
       >
-        {!onGlass && <Burner />}
+        {!onGlass && <Burner x={32} y={95} height={72} />}
         {stage === 'ribbon' && (
           <g>
-            <circle cx={104} cy={52} r={15} fill="none" stroke={RIBBON} strokeWidth={5} />
-            <circle cx={104} cy={52} r={5} fill="none" stroke={RIBBON_EDGE} />
-            <line
-              x1={104}
-              y1={69.5}
-              x2={140}
-              y2={69.5}
-              stroke={RIBBON}
-              strokeWidth={5}
-              strokeLinecap="round"
-            />
-            <g stroke={METAL_DARK} strokeWidth={2.2} strokeLinecap="round">
-              <line x1={78} y1={91} x2={140} y2={86} />
-              <line x1={78} y1={92} x2={140} y2={95} />
+            {/* The roll, its loose end, and the tongs lying beside it */}
+            <Shadow x={108} y={70} width={52} />
+            <Stick x1={104} y1={67.5} x2={140} y2={67.5} color={RIBBON} width={4.5} />
+            <circle cx={104} cy={52} r={18} fill={metal(RIBBON)} />
+            <g fill="none" stroke={RIBBON_EDGE} strokeWidth={0.7} opacity={0.7}>
+              <circle cx={104} cy={52} r={18} />
+              <circle cx={104} cy={52} r={15.4} />
+              <circle cx={104} cy={52} r={12.8} />
+              <circle cx={104} cy={52} r={10.2} />
             </g>
+            <circle cx={104} cy={52} r={7} fill="#ffffff" stroke={RIBBON_EDGE} />
+            <Tongs x={78} y={90} toX={142} toY={90} />
           </g>
         )}
         {stage === 'held' && (
           <g>
-            <Tongs x={72} y={34} />
-            <line
-              x1={56}
-              y1={32}
-              x2={74}
-              y2={35.5}
-              stroke={RIBBON}
-              strokeWidth={4}
-              strokeLinecap="round"
-            />
+            <Stick x1={54} y1={31} x2={76} y2={36} color={RIBBON} width={4} />
+            <Tongs x={72} y={33.5} toX={150} toY={65} />
           </g>
         )}
         {stage === 'burning' && (
           <g>
-            <Tongs x={58} y={24} />
-            {RAYS.map(({ key, ...ends }) => (
-              <line
-                key={key}
-                {...ends}
-                stroke={GLOW_EDGE}
-                strokeWidth={1.6}
-                strokeLinecap="round"
-              />
-            ))}
-            <circle cx={46} cy={24} r={12} fill={GLOW} stroke={GLOW_EDGE} strokeWidth={1.2} />
-            <circle cx={46} cy={24} r={5} fill="white" />
+            <Tongs x={56} y={24} toX={150} toY={58} />
+            {/* The white light: magnesium shines by itself as it burns */}
+            <circle cx={44} cy={24} r={24} fill={shine(GLOW)} />
+            <circle cx={44} cy={24} r={5} fill="#ffffff" />
           </g>
         )}
         {onGlass && (
           <g>
+            <Shadow x={82} y={86} width={96} />
+            <path d="M30 70 Q80 96 130 70 Q80 78 30 70 Z" fill="#e9f1f5" opacity={0.8} />
             {stage === 'ashWater' && (
               <ellipse
                 cx={80}
-                cy={78}
-                rx={34}
-                ry={4.5}
-                fill={WATER}
-                stroke={GLASS}
-                strokeWidth={0.8}
+                cy={77.5}
+                rx={35}
+                ry={4.6}
+                fill={pool(WATER)}
+                stroke={GLASS_LINE}
+                strokeWidth={0.6}
                 data-water
               />
             )}
             <path
               d="M62 79 Q70 64 80 65 Q90 64 98 79 Q80 84 62 79 Z"
-              fill="white"
-              stroke={GLASS}
-              strokeWidth={1.2}
+              fill={matte(ASH)}
+              stroke="#a8a49a"
+              strokeWidth={0.8}
             />
             <path
               d="M30 70 Q80 96 130 70"
               fill="none"
-              stroke={GLASS}
-              strokeWidth={2.2}
+              stroke={GLASS_LINE}
+              strokeWidth={2}
               strokeLinecap="round"
             />
           </g>
@@ -173,8 +125,6 @@ export function BurnView({ stage, label }: BurnViewProps) {
  */
 export type TubeStage = 'empty' | 'cylinder' | 'acid' | 'ruler' | 'fizz' | 'collected' | 'match';
 
-/** The reaction tube's inside, from its mouth round to its mouth. */
-const TUBE = 'M96 24 V84 A10 10 0 0 0 116 84 V24';
 /** Where the surface of the acid stands in it. */
 const SURFACE_Y = 66;
 /** The tube the gas is collected in, mouth down over the other. */
@@ -229,7 +179,6 @@ export interface TubeViewProps {
  * ruler, and the tube the gas is collected in. A still picture.
  */
 export function TubeView({ stage, strip, label }: TubeViewProps) {
-  const clip = useId();
   const stripWidth = strip.value * CM;
   const [x, y, width, height] = FRAME[stage];
   const withCylinder = stage === 'empty' || stage === 'cylinder';
@@ -242,24 +191,31 @@ export function TubeView({ stage, strip, label }: TubeViewProps) {
         role="img"
         aria-label={label}
       >
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${TUBE} Z`} />
-          </clipPath>
-        </defs>
         {withCylinder && (
           <g data-cylinder>
-            {stage === 'cylinder' && (
-              <rect x={41} y={62} width={14} height={30} fill={ACID} data-acid="cylinder" />
-            )}
-            <path d="M40 22 V92 H56 V22" fill="none" stroke={GLASS} strokeWidth={1.6} />
-            <line x1={32} y1={93} x2={64} y2={93} stroke={GLASS} strokeWidth={3} />
-            {[32, 42, 52, 62, 72, 82].map((mark) => (
-              <line key={mark} x1={50} y1={mark} x2={56} y2={mark} stroke={GLASS} strokeWidth={1} />
-            ))}
-            {stage === 'cylinder' && (
-              <line x1={40} y1={62} x2={56} y2={62} stroke={GLASS} strokeWidth={1} />
-            )}
+            <Shadow x={49} y={94} width={44} />
+            <Vessel
+              outline="M40 22 V92 H56 V22"
+              body={{ x: 40, width: 16 }}
+              mouth={{ x: 48, y: 22, rx: 8.6, ry: 1.6 }}
+              level={stage === 'cylinder' ? { x: 48, y: 62, rx: 7.4, ry: 1.4 } : null}
+              bottom={92}
+              color={ACID}
+              glareAt={{ x: 42, y: 30, height: 54, width: 1.8 }}
+              line={1.4}
+            >
+              {[32, 42, 52, 62, 72, 82].map((mark) => (
+                <path
+                  key={mark}
+                  d={`M50 ${mark} H55.4`}
+                  stroke="#5b6b76"
+                  strokeWidth={0.9}
+                  data-mark
+                />
+              ))}
+            </Vessel>
+            <rect x={32} y={91.5} width={32} height={3.4} rx={1.5} fill={matte('#c3d2da')} />
+            {stage === 'cylinder' && <g data-acid="cylinder" />}
           </g>
         )}
         {stage === 'ruler' && (
@@ -269,9 +225,9 @@ export function TubeView({ stage, strip, label }: TubeViewProps) {
               y={60}
               width={3 * CM + 8}
               height={14}
-              fill={RULER}
-              stroke={GLASS}
-              strokeWidth={1}
+              fill={matte(RULER)}
+              stroke="#b08a45"
+              strokeWidth={0.8}
             />
             {Array.from({ length: 7 }, (_, half) => (
               <line
@@ -290,9 +246,9 @@ export function TubeView({ stage, strip, label }: TubeViewProps) {
               width={stripWidth}
               height={5}
               rx={1}
-              fill={RIBBON}
+              fill={metal(RIBBON, 'across')}
               stroke={RIBBON_EDGE}
-              strokeWidth={0.8}
+              strokeWidth={0.6}
             />
             <text
               x={RULER_X + 4 + stripWidth / 2}
@@ -308,84 +264,69 @@ export function TubeView({ stage, strip, label }: TubeViewProps) {
         )}
         {stage !== 'match' && (
           <g data-reaction-tube>
-            {acidInTube && (
-              <g clipPath={`url(#${clip})`}>
-                <rect x={94} y={SURFACE_Y} width={24} height={30} fill={ACID} data-acid="tube" />
-                <line
-                  x1={94}
-                  y1={SURFACE_Y}
-                  x2={118}
-                  y2={SURFACE_Y}
-                  stroke={GLASS}
-                  strokeWidth={1}
-                />
-                {stage === 'fizz' && (
-                  <g data-piece>
-                    <rect
-                      x={99}
-                      y={87}
-                      width={13}
-                      height={3.5}
-                      rx={1}
-                      fill={RIBBON}
-                      stroke={RIBBON_EDGE}
-                      strokeWidth={0.8}
-                      transform="rotate(-14 105 89)"
+            <Tube
+              x={96}
+              y={24}
+              width={20}
+              height={70}
+              level={acidInTube ? SURFACE_Y : null}
+              color={ACID}
+            >
+              {stage === 'fizz' && (
+                <g data-piece>
+                  <rect
+                    x={99}
+                    y={85}
+                    width={13}
+                    height={3.5}
+                    rx={1}
+                    fill={metal(RIBBON, 'across')}
+                    stroke={RIBBON_EDGE}
+                    strokeWidth={0.6}
+                    transform="rotate(-14 105 87)"
+                  />
+                  {BUBBLES.map(([cx, cy, r]) => (
+                    <circle
+                      key={`${cx}-${cy}`}
+                      cx={cx}
+                      cy={cy}
+                      r={r}
+                      fill="white"
+                      stroke={GLASS_LINE}
+                      strokeWidth={0.6}
                     />
-                    {BUBBLES.map(([cx, cy, r]) => (
-                      <circle
-                        key={`${cx}-${cy}`}
-                        cx={cx}
-                        cy={cy}
-                        r={r}
-                        fill="white"
-                        stroke={GLASS}
-                        strokeWidth={0.8}
-                      />
-                    ))}
-                  </g>
-                )}
-              </g>
-            )}
-            <path d={TUBE} fill="none" stroke={GLASS} strokeWidth={1.6} />
-            <line x1={93} y1={24} x2={119} y2={24} stroke={GLASS} strokeWidth={2} />
+                  ))}
+                </g>
+              )}
+            </Tube>
+            {acidInTube && <g data-acid="tube" />}
           </g>
         )}
         {(stage === 'collected' || stage === 'match') && (
           <g data-collector>
-            <path d={COLLECTOR} fill="none" stroke={GLASS} strokeWidth={1.6} />
-            <line x1={91} y1={28} x2={121} y2={28} stroke={GLASS} strokeWidth={2} />
+            <Vessel
+              outline={COLLECTOR}
+              body={{ x: 94, width: 24 }}
+              mouth={{ x: 106, y: 28, rx: 14, ry: 2.2 }}
+              bottom={28}
+              glareAt={{ x: 97.5, y: -24, height: 42, width: 2.2 }}
+              line={1.4}
+            />
           </g>
         )}
         {stage === 'match' && (
           <g data-match>
             {MIST.map(([mx, my]) => (
-              <line
+              <path
                 key={`${mx}-${my}`}
-                x1={mx}
-                y1={my}
-                x2={mx + 2}
-                y2={my + 5}
+                d={`M${mx} ${my} l2 5`}
                 stroke={WATER}
                 strokeWidth={2.2}
                 strokeLinecap="round"
               />
             ))}
-            <line
-              x1={134}
-              y1={46}
-              x2={112}
-              y2={38}
-              stroke={WOOD}
-              strokeWidth={2.2}
-              strokeLinecap="round"
-            />
-            <path
-              d="M110 38 C105 36 105 30 109 27 C112 31 114 35 110 38 Z"
-              fill={MATCH_FLAME}
-              stroke={WOOD}
-              strokeWidth={0.8}
-            />
+            <Stick x1={134} y1={46} x2={111} y2={37.6} color={WOOD} width={2.4} />
+            <Flame x={109} y={38.5} height={14} />
             <g stroke={INK} strokeWidth={1.2} strokeLinecap="round">
               <line x1={88} y1={32} x2={82} y2={35} />
               <line x1={92} y1={38} x2={88} y2={44} />

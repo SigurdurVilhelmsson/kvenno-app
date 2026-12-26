@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { mixPicture } from '../components/mix-picture';
 import { NaermyndScreen } from '../components/NaermyndScreen';
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { formatScientific } from '../engine/ksp';
@@ -40,17 +41,31 @@ describe('Leysnijafnvægi Nærmynd: the opening prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
   const sci = (v: number) => formatScientific(v, 2);
+  /** The particles in the picture, by kind. */
+  const drawn = (container: HTMLElement) => {
+    const counts: Record<string, number> = {};
+    for (const el of container.querySelectorAll('[data-particle]')) {
+      const kind = el.getAttribute('data-particle')!;
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    return counts;
+  };
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  it('asks before any scene, and draws what it asks about as a question mark', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
-    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(`${PREDICTION.rule} ${PREDICTION.setup}`);
     expect(text(container)).toContain(PREDICTION.question);
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The two solutions with their ions, and a beaker with what is in it left open.
+    expect(pictures(container)).toHaveLength(1);
+    expect(pictures(container)[0]).toContain('hvort botnfall myndast er það sem spurt er um');
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(drawn(container)).toEqual({ Ag: 5, NO3: 5, Na: 5, Cl: 5 });
+    expect(text(container)).not.toContain('Ekkert botnfall');
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
     expect(
@@ -76,6 +91,7 @@ describe('Leysnijafnvægi Nærmynd: the opening prediction', () => {
       if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
       expect(shown, option.id).toContain(PREDICTION.explanation);
       expect(pictures(container), option.id).toHaveLength(1);
+      expect(container.querySelector('[data-unknown]'), option.id).toBeNull();
       expect(shown, option.id).not.toMatch(/\d\.\d/);
       for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
       unmount();
@@ -92,9 +108,13 @@ describe('Leysnijafnvægi Nærmynd: the opening prediction', () => {
     expect(PREDICTION.outcome).toBe('ekkert');
     // The mixture is thinner than a saturated solution, as the reason says.
     expect(mix.diluted.cation).toBeLessThan(S_WATER);
-    expect(pictures(container)[0]).toBe(
-      'Eftir blöndun: 5 Ag⁺, 5 Cl⁻, 5 Na⁺, 5 NO₃⁻; ekkert botnfall.'
+    expect(pictures(container)[0]).toContain(
+      'Eftir blöndun: 5 Ag⁺, 5 Cl⁻, 5 Na⁺, 5 NO₃⁻, allar í lausn, ekkert botnfall.'
     );
+    // The same ions in the two solutions and in the mixture, and no solid.
+    expect(drawn(container)).toEqual({ Ag: 10, NO3: 10, Na: 10, Cl: 10 });
+    expect(container.querySelector('[data-crystal]')).toBeNull();
+    expect(mixPicture(PREDICTION.concentration).solid).toEqual({ white: 0, red: 0 });
     for (const value of [mix.diluted.cation, mix.q, AGCL.ksp]) {
       expect(PREDICTION.explanation).toContain(sci(value));
     }

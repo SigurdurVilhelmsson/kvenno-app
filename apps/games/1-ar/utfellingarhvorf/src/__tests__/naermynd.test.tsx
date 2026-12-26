@@ -105,7 +105,21 @@ describe('Útfellingarhvörf Nærmynd prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  /** The particles in the picture, by kind. */
+  const drawn = (container: HTMLElement) => {
+    const counts: Record<string, number> = {};
+    for (const el of container.querySelectorAll('[data-particle]')) {
+      const kind = el.getAttribute('data-particle')!;
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    return counts;
+  };
+  /** What the two solutions hold before they meet: every I⁻ is one KI, as every K⁺ is. */
+  const start = countsAt(0);
+  const end = countsAt(IODIDE_EQUIVALENCE);
+  const solutions = { Pb2: start.Pb2, NO3: start.NO3, K: end.K, I: end.K };
+
+  it('asks before any scene, and draws what it asks about as a question mark', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -114,7 +128,13 @@ describe('Útfellingarhvörf Nærmynd prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    const [label, ...more] = pictures(container);
+    expect(more).toEqual([]);
+    expect(label).toContain('innihald vökvans er það sem spurt er um');
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    // The two solutions are drawn, and the liquid over the solid is not.
+    expect(drawn(container)).toEqual(solutions);
+    expect(container.querySelectorAll('[data-crystal]')).toHaveLength(end.PbI2);
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { name: `1. ${STEPS[0].title}` })).toBeNull();
     expect(
@@ -156,9 +176,19 @@ describe('Útfellingarhvörf Nærmynd prediction', () => {
     const c = countsAt(IODIDE_EQUIVALENCE);
     expect(c.Pb2).toBe(0);
     expect(c.I).toBe(0);
-    expect(pictures(container)).toEqual([
-      `Allt blýið fallið út: 0 Pb²⁺, 0 I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í botnfallinu.`,
-    ]);
+    const [picture, ...more] = pictures(container);
+    expect(more).toEqual([]);
+    expect(picture).toContain(
+      `${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í gulu botnfalli; ${c.K} K⁺ og ${c.NO3} NO₃⁻ í vökvanum.`
+    );
+    expect(container.querySelector('[data-unknown]')).toBeNull();
+    expect(container.querySelectorAll('[data-crystal]')).toHaveLength(c.PbI2);
+    // The two solutions, and the spectator ions once more in the beaker they are poured into.
+    expect(drawn(container)).toEqual({
+      ...solutions,
+      K: solutions.K + c.K,
+      NO3: solutions.NO3 + c.NO3,
+    });
     expect(PREDICTION.explanation).toContain('5,00 mmól af K⁺ og 5,00 mmól af NO₃⁻');
     expect(PREDICTION.explanation).toContain('KNO₃(aq)');
   });

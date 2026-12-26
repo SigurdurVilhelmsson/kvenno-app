@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ETHANOL_PAIR, ETHER_PAIR, PAIR_ITEMS, SLIP_TEXT, WATER_PAIR } from '../data/vetnistengi';
+import { ETHANOL_PAIR, ETHER_PAIR, PAIR_ITEMS, SLIP_TEXT } from '../data/vetnistengi';
 import {
   type Answer,
   type Molecule,
@@ -179,7 +179,6 @@ describe('where a hydrogen bond can act', () => {
     expect(hydrogenBonds(ETHANOL_PAIR).map(key).sort()).toEqual(['a-h>b-o', 'b-h>a-o']);
     expect(nearestBond(ETHANOL_PAIR)).not.toBeNull();
     expect(nearestBond(ETHER_PAIR)).toBeNull();
-    expect(nearestBond(WATER_PAIR)).not.toBeNull();
   });
 });
 

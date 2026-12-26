@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { ConicalFlask, lighter } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 interface FlaskComparisonProps {
@@ -39,51 +40,25 @@ function getPHColor(pH: number): string {
   return PH_COLORS[idx];
 }
 
-/** SVG flask with colored solution */
+/** A flask with its solution in the pH scale's colour */
 function Flask({ color, label, pH }: { color: string; label: string; pH: number }) {
   return (
     <div className="flex flex-col items-center gap-1">
-      <div className="text-xs font-semibold text-warm-300 text-center">{label}</div>
+      <div className="text-xs font-semibold text-warm-700 text-center">{label}</div>
       <svg
-        width="80"
-        height="120"
-        viewBox="0 0 80 120"
+        width="96"
+        height="112"
+        viewBox="0 0 96 112"
         role="img"
         aria-label={`${label}: pH ${formatDecimal(pH, 2)}`}
       >
         <title>
           {label} - pH {formatDecimal(pH, 2)}
         </title>
-        {/* Solution fill (behind flask outline) */}
-        <path d="M 14 88 Q 12 108 30 113 L 50 113 Q 68 108 66 88 Z" fill={color} opacity="0.75">
-          <animate
-            attributeName="opacity"
-            values="0.70;0.80;0.70"
-            dur="3s"
-            repeatCount="indefinite"
-          />
-        </path>
-        {/* Flask neck */}
-        <rect
-          x="30"
-          y="0"
-          width="20"
-          height="30"
-          rx="2"
-          fill="none"
-          stroke="#94a3b8"
-          strokeWidth="2"
-        />
-        {/* Flask body */}
-        <path
-          d="M 30 30 L 10 90 Q 10 115 30 118 L 50 118 Q 70 115 70 90 L 50 30"
-          fill="none"
-          stroke="#94a3b8"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        {/* pH label inside flask */}
-        <text x="40" y="105" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="bold">
+        <ConicalFlask cx={47} y={6} width={82} height={98} level={62} color={lighter(color, 0.3)} />
+        {/* The pH inside the flask, dark on a pale plate so it reads on every colour */}
+        <rect x={31} y={74} width={32} height={18} rx={4} fill="#ffffff" opacity={0.88} />
+        <text x={47} y={87.5} textAnchor="middle" fill="#1c1917" fontSize="12" fontWeight="bold">
           {formatDecimal(pH, 1)}
         </text>
       </svg>
@@ -144,22 +119,20 @@ export default function FlaskComparison({
   const hasAddition = addedAcidMoles > 0 || addedBaseMoles > 0;
 
   return (
-    // Opaque: at 60 % over the light page the panel came out mid-grey, and the warm-400 scale,
-    // legend and insight text on it fell to about 1,6 : 1 contrast.
-    <div className="bg-warm-800 rounded-xl p-4">
-      <h4 className="text-sm font-bold text-warm-200 mb-3 text-center">
+    <div className="rounded-xl border border-warm-200 bg-white p-4">
+      <h4 className="text-sm font-bold text-warm-700 mb-3 text-center">
         Stuðpúðaður vs Óstuðpúðaður
       </h4>
 
       {/* What was added, so the unbuffered flask's pH does not come from nowhere (mobile-pass
           decision 119). Read from the props, so it cannot disagree with the flasks. */}
       {addedAcidMoles > 0 && (
-        <p className="text-xs text-warm-300 text-center mb-3">
+        <p className="text-xs text-warm-700 text-center mb-3">
           {`Eftir að ${formatDecimal(addedAcidMoles)} mól af sterkri sýru er bætt við ${volume} L`}
         </p>
       )}
       {addedBaseMoles > 0 && (
-        <p className="text-xs text-warm-300 text-center mb-3">
+        <p className="text-xs text-warm-700 text-center mb-3">
           {`Eftir að ${formatDecimal(addedBaseMoles)} mól af sterkum basa er bætt við ${volume} L`}
         </p>
       )}
@@ -177,7 +150,7 @@ export default function FlaskComparison({
             <div key={i} className="flex-1" style={{ backgroundColor: c }} />
           ))}
         </div>
-        <div className="flex justify-between text-xs md:text-[9px] md:leading-normal text-warm-400 mt-0.5 px-0.5">
+        <div className="flex justify-between text-xs md:text-[9px] md:leading-normal text-warm-600 mt-0.5 px-0.5">
           <span>0</span>
           <span>7</span>
           <span>14</span>
@@ -189,30 +162,30 @@ export default function FlaskComparison({
           style={{ left: `${(bufferedPH / 14) * 100}%` }}
           title={`Stuðpúðaður: pH ${formatDecimal(bufferedPH, 2)}`}
         >
-          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-violet-400" />
+          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-violet-600" />
         </div>
         <div
           className="absolute top-[-4px] transition-all duration-300"
           style={{ left: `${(unbufferedPH / 14) * 100}%` }}
           title={`Óstuðpúðaður: pH ${formatDecimal(unbufferedPH, 2)}`}
         >
-          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-sky-400" />
+          <div className="w-2.5 h-2.5 -ml-1 rounded-full border-2 border-white bg-sky-600" />
         </div>
       </div>
 
       {/* Legend */}
-      <div className="flex justify-center gap-4 mt-2 text-xs md:text-[10px] md:leading-normal text-warm-400">
+      <div className="flex justify-center gap-4 mt-2 text-xs md:text-[10px] md:leading-normal text-warm-600">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-violet-400 inline-block" /> Stuðpúðaður
+          <span className="w-2 h-2 rounded-full bg-violet-600 inline-block" /> Stuðpúðaður
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-sky-400 inline-block" /> Óstuðpúðaður
+          <span className="w-2 h-2 rounded-full bg-sky-600 inline-block" /> Óstuðpúðaður
         </span>
       </div>
 
       {/* Insight text */}
       {hasAddition && (
-        <p className="text-xs md:text-[10px] md:leading-normal text-warm-400 text-center mt-2">
+        <p className="text-xs md:text-[10px] md:leading-normal text-warm-600 text-center mt-2">
           Stuðpúðinn heldur pH stöðugu - munur aðeins{' '}
           {formatDecimal(Math.abs(bufferedPH - targetPH), 2)} einingar!
         </p>

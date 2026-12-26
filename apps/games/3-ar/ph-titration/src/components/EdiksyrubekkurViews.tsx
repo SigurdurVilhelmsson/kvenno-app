@@ -1,5 +1,13 @@
-import { useId } from 'react';
-
+import {
+  Beaker,
+  ConicalFlask,
+  GLASS_LINE,
+  Vessel,
+  lighter,
+  matte,
+  metal,
+  type FlaskShape,
+} from '@shared/components';
 import { formatDecimal, useIsWide } from '@shared/utils';
 
 import { CHART, LIQUID, STRIP, stopText } from '../data/ediksyrubekkur';
@@ -7,10 +15,9 @@ import { DECIMALS, type MeterReading } from '../utils/ediksyrubekkur';
 
 // Drawing colours. The solutions keep their own: everything is colourless until the litvísir
 // turns. No colour here marks an answer right or wrong.
-const GLASS = '#64748b';
 const INK = '#1c1917';
-const STAND = '#cbd5e1';
-const CASE = '#e2e8f0';
+const STAND = '#a3afb8';
+const CASE = '#dbe3ea';
 const CURVE = '#4338ca';
 const GRID = '#e2e8f0';
 const AXIS = '#475569';
@@ -29,79 +36,71 @@ interface TitrationViewProps {
 }
 
 const BURETTE = { x: 55, width: 10, top: 6, bottom: 84 } as const;
-const FLASK_OUTLINE = 'M52 100 V112 L30 140 Q28 146 34 146 H86 Q92 146 90 140 L68 112 V100';
+const FLASK: FlaskShape = { cx: 60, y: 98, width: 62, height: 48, neck: 16 };
 
 export function TitrationView({ stage, drained, label }: TitrationViewProps) {
-  const clip = useId();
   const scale = BURETTE.bottom - BURETTE.top;
   const level = BURETTE.top + scale * drained;
   const inFlask = stage === 'sample' || stage === 'pink';
+  const right = BURETTE.x + BURETTE.width;
+  const tube = `M${BURETTE.x} ${BURETTE.top} V${BURETTE.bottom + 4} L${BURETTE.x + 3} ${BURETTE.bottom + 12} H${BURETTE.x + 7} L${right} ${BURETTE.bottom + 4} V${BURETTE.top}`;
   return (
     <figure className="mx-auto w-28 phone:w-20" data-titration={stage}>
       <svg viewBox="0 0 120 150" className="h-auto w-full" role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${FLASK_OUTLINE} Z`} />
-          </clipPath>
-        </defs>
-        <line x1={100} y1={4} x2={100} y2={146} stroke={STAND} strokeWidth={3} />
-        <line x1={88} y1={146} x2={112} y2={146} stroke={STAND} strokeWidth={3} />
-        <line x1={64} y1={30} x2={100} y2={30} stroke={STAND} strokeWidth={3} />
-        {stage !== 'empty' && (
-          <rect
-            x={BURETTE.x}
-            y={level}
-            width={BURETTE.width}
-            height={BURETTE.bottom - level + 6}
-            fill={LIQUID.clear}
-            data-burette-liquid
-          />
-        )}
-        <path
-          d={`M${BURETTE.x} ${BURETTE.top} V${BURETTE.bottom + 4} L${BURETTE.x + 3} ${BURETTE.bottom + 12} H${BURETTE.x + 7} L${BURETTE.x + 10} ${BURETTE.bottom + 4} V${BURETTE.top}`}
-          fill="none"
-          stroke={GLASS}
-          strokeWidth={1.4}
-        />
+        <rect x={98.5} y={4} width={3.4} height={142} rx={1.5} fill={metal(STAND)} />
+        <rect x={84} y={144} width={30} height={4.5} rx={1.5} fill={metal('#5b6872', 'across')} />
+        <rect x={64} y={28.5} width={36} height={3} fill={metal(STAND, 'across')} />
+        <rect x={97} y={26.5} width={6.4} height={7} rx={1.5} fill={matte('#39454e')} />
+        <g data-burette-liquid={stage === 'empty' ? undefined : ''}>
+          <Vessel
+            outline={tube}
+            body={{ x: BURETTE.x, width: BURETTE.width }}
+            level={
+              stage === 'empty' ? null : { y: level, x: 60, rx: BURETTE.width / 2 - 0.6, ry: 1 }
+            }
+            bottom={BURETTE.bottom + 12}
+            color={LIQUID.clear}
+            line={1.3}
+          >
+            {stage !== 'empty' && (
+              <path
+                d={`M${BURETTE.x} ${level} H${right}`}
+                stroke="#3f7f96"
+                strokeWidth={1}
+                data-burette-level
+              />
+            )}
+          </Vessel>
+        </g>
         {[0, 1, 2, 3, 4, 5].map((mark) => {
           const y = BURETTE.top + (scale * mark) / 5;
           return (
             <line
               key={mark}
-              x1={BURETTE.x + BURETTE.width}
+              x1={right}
               y1={y}
-              x2={BURETTE.x + BURETTE.width + 4}
+              x2={right + 4}
               y2={y}
-              stroke={GLASS}
+              stroke={GLASS_LINE}
               strokeWidth={1}
             />
           );
         })}
-        {stage !== 'empty' && (
-          <line
-            x1={BURETTE.x}
-            y1={level}
-            x2={BURETTE.x + BURETTE.width}
-            y2={level}
-            stroke={INK}
-            strokeWidth={1}
-            data-burette-level
+        <rect
+          x={50}
+          y={BURETTE.bottom + 5}
+          width={20}
+          height={4}
+          rx={2}
+          fill={metal('#4b86a8', 'across')}
+        />
+        <g data-flask-liquid={inFlask ? (stage === 'pink' ? 'turned' : 'clear') : undefined}>
+          <ConicalFlask
+            {...FLASK}
+            level={inFlask ? 128 : null}
+            color={stage === 'pink' ? lighter(LIQUID.turned, 0.4) : LIQUID.clear}
           />
-        )}
-        <rect x={50} y={BURETTE.bottom + 5} width={20} height={4} rx={1} fill={GLASS} />
-        {inFlask && (
-          <rect
-            x={26}
-            y={128}
-            width={70}
-            height={20}
-            fill={stage === 'pink' ? LIQUID.turned : LIQUID.clear}
-            fillOpacity={stage === 'pink' ? 0.45 : 1}
-            clipPath={`url(#${clip})`}
-            data-flask-liquid={stage === 'pink' ? 'turned' : 'clear'}
-          />
-        )}
-        <path d={FLASK_OUTLINE} fill="none" stroke={GLASS} strokeWidth={1.6} />
+        </g>
       </svg>
     </figure>
   );
@@ -124,20 +123,62 @@ export function MeterView({ stage, shown, label }: MeterViewProps) {
   return (
     <figure className="mx-auto w-44 phone:w-36" data-meter={stage}>
       <svg viewBox="0 0 150 96" className="h-auto w-full" role="img" aria-label={label}>
-        {stage !== 'empty' && (
-          <rect x={21} y={50} width={58} height={39} fill={LIQUID.clear} data-solution />
+        <g data-solution={stage === 'empty' ? undefined : ''}>
+          <Beaker
+            x={20}
+            y={24}
+            width={60}
+            height={66}
+            level={stage === 'empty' ? null : 50}
+            color={LIQUID.clear}
+          >
+            {reads && (
+              <rect
+                x={48}
+                y={12}
+                width={8}
+                height={62}
+                rx={3}
+                fill={matte(CASE)}
+                stroke="#7d8a94"
+              />
+            )}
+          </Beaker>
+        </g>
+        {reads ? (
+          <path
+            d="M98 54 C82 66 62 30 52 12"
+            fill="none"
+            stroke="#39454e"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            data-probe="in"
+          />
+        ) : (
+          <g data-probe="out">
+            <path
+              d="M110 60 C110 70 116 72 120 76"
+              fill="none"
+              stroke="#39454e"
+              strokeWidth={1.6}
+            />
+            <rect x={100} y={76} width={44} height={8} rx={3} fill={matte(CASE)} stroke="#7d8a94" />
+          </g>
         )}
-        <path d="M20 24 V90 H80 V24" fill="none" stroke={GLASS} strokeWidth={1.8} />
-        <line x1={14} y1={24} x2={20} y2={24} stroke={GLASS} strokeWidth={1.8} />
-        {stage !== 'empty' && (
-          <line x1={20} y1={50} x2={80} y2={50} stroke={GLASS} strokeWidth={0.8} />
-        )}
-        <rect x={98} y={30} width={46} height={30} rx={4} fill={CASE} stroke={GLASS} />
-        <rect x={103} y={35} width={36} height={14} rx={2} fill="#ffffff" stroke={GLASS} />
+        <rect x={98} y={30} width={46} height={30} rx={4} fill={matte('#4d5963')} />
+        <rect
+          x={103}
+          y={35}
+          width={36}
+          height={15}
+          rx={2}
+          fill={reads ? '#e3f0c0' : '#c9d3ae'}
+          stroke="#2b343b"
+        />
         {reads && (
           <text
             x={121}
-            y={46}
+            y={46.5}
             textAnchor="middle"
             fontSize={11}
             fontWeight={700}
@@ -146,17 +187,6 @@ export function MeterView({ stage, shown, label }: MeterViewProps) {
           >
             {shown}
           </text>
-        )}
-        {reads ? (
-          <g data-probe="in">
-            <path d="M98 54 C82 66 62 30 52 12" fill="none" stroke={GLASS} strokeWidth={1.2} />
-            <rect x={48} y={12} width={8} height={62} rx={3} fill={CASE} stroke={GLASS} />
-          </g>
-        ) : (
-          <g data-probe="out">
-            <path d="M110 60 C110 70 116 72 120 76" fill="none" stroke={GLASS} strokeWidth={1.2} />
-            <rect x={100} y={76} width={44} height={8} rx={3} fill={CASE} stroke={GLASS} />
-          </g>
         )}
       </svg>
     </figure>

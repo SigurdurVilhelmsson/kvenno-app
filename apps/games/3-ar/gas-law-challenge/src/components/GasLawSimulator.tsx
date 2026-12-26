@@ -1,6 +1,12 @@
 import { useMemo, useRef } from 'react';
 
-import { ParticleSimulation, PARTICLE_TYPES, PHYSICS_PRESETS } from '@shared/components';
+import {
+  ParticleSimulation,
+  PARTICLE_TYPES,
+  PHYSICS_PRESETS,
+  ball,
+  metal,
+} from '@shared/components';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 import { formatDecimal } from '@shared/utils';
 
@@ -149,22 +155,16 @@ function PressureGauge({
 
   return (
     <div className="flex flex-col items-center shrink-0">
-      <span className="text-xs text-warm-300 font-semibold mb-1">{LABELS.P}</span>
+      <span className="text-xs text-warm-700 font-semibold mb-1">{LABELS.P}</span>
       <svg
         width={GAUGE_WIDTH * scale}
         height={GAUGE_HEIGHT * scale}
         viewBox={`0 0 ${GAUGE_WIDTH} ${GAUGE_HEIGHT}`}
         aria-label="Þrýstingsmælir"
       >
-        {/* Background arc */}
-        <path
-          d="M 10 55 A 40 40 0 0 1 90 55"
-          fill="none"
-          stroke="#334155"
-          strokeWidth="8"
-          strokeLinecap="round"
-        />
-        {/* Colored arc: green->yellow->red */}
+        {/* The casing, the face it holds, and the coloured band: green, yellow, red */}
+        <path d="M 2 65 V 55 A 48 48 0 0 1 98 55 V 65 Z" fill={metal('#8c9ca7', 'across')} />
+        <path d="M 6 61 V 55 A 44 44 0 0 1 94 55 V 61 Z" fill="#fcfdfd" />
         <defs>
           <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#22c55e" />
@@ -177,7 +177,6 @@ function PressureGauge({
           fill="none"
           stroke="url(#gaugeGrad)"
           strokeWidth="4"
-          strokeLinecap="round"
         />
 
         {/* Tick marks and labels, on the needle's own sweep (0 atm left, P_MAX right) */}
@@ -192,7 +191,7 @@ function PressureGauge({
                 y1={inner.y}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="#94a3b8"
+                stroke="#5b6b76"
                 strokeWidth="1"
               />
               <text
@@ -200,7 +199,7 @@ function PressureGauge({
                 y={label.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="#94a3b8"
+                fill="#475569"
                 fontSize={labelFontSize}
               >
                 {val}
@@ -232,9 +231,9 @@ function PressureGauge({
         )}
 
         {/* Center dot */}
-        <circle cx={GAUGE_CX} cy={GAUGE_CY} r={3} fill="#f36b22" />
+        <circle cx={GAUGE_CX} cy={GAUGE_CY} r={4} fill={ball('#334155')} />
       </svg>
-      <span className="text-xs text-warm-300 font-mono mt-0.5">
+      <span className="text-xs text-warm-700 font-mono mt-0.5">
         {readout.kind === 'unstated' ? '—' : `${shown(readout)} atm`}
       </span>
     </div>
@@ -257,9 +256,9 @@ function EquationDisplay({
   /** The temperature as the question states it, when that is in °C and not yet converted. */
   celsius?: number;
 }) {
-  const highlightClass = 'text-orange-400 font-bold';
-  const normalClass = 'text-warm-300';
-  const answerClass = showAnswer ? 'text-green-400 font-bold' : 'text-warm-500 font-bold';
+  const highlightClass = 'text-orange-700 font-bold';
+  const normalClass = 'text-warm-700';
+  const answerClass = showAnswer ? 'text-green-700 font-bold' : 'text-warm-600 font-bold';
 
   function varSpan(label: string, unit: string, variable: Variable) {
     const isTarget = variable === findVar;
@@ -274,8 +273,8 @@ function EquationDisplay({
   }
 
   return (
-    <div className="bg-slate-800/60 rounded-lg px-3 py-2 text-xs font-mono">
-      <div className="text-warm-400 font-bold text-center mb-1">PV = nRT</div>
+    <div className="bg-warm-100 rounded-lg px-3 py-2 text-xs font-mono">
+      <div className="text-warm-700 font-bold text-center mb-1">PV = nRT</div>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-0.5">
         {varSpan('P', units.P, 'P')}
         {varSpan('V', units.V, 'V')}
@@ -290,7 +289,7 @@ function EquationDisplay({
           </span>
         )}
       </div>
-      <div className="text-center text-warm-500 mt-1 text-[10px] pointer-coarse:text-xs">
+      <div className="text-center text-warm-600 mt-1 text-[10px] pointer-coarse:text-xs">
         R = {formatDecimal(R)} L·atm/(mól·K)
       </div>
     </div>
@@ -350,7 +349,7 @@ export function GasLawSimulator({
   const animateTransition = showAnswer;
 
   return (
-    <div className="bg-warm-900 rounded-lg p-3 sm:p-4">
+    <div className="rounded-lg border border-warm-200 bg-white p-3 sm:p-4">
       {/* Simulator layout: container + gauge side by side, gauge underneath on a narrow row */}
       <div
         ref={rowRef}
@@ -358,7 +357,7 @@ export function GasLawSimulator({
       >
         {/* Gas container with resizable width */}
         <div
-          className="relative rounded border-2 border-slate-600 overflow-hidden shrink-0"
+          className="relative rounded border-2 border-[#7d95a3] overflow-hidden shrink-0"
           style={{
             width: layout.width,
             height: layout.height,
@@ -369,7 +368,7 @@ export function GasLawSimulator({
             container={{
               width: worldWidth,
               height: worldHeight,
-              backgroundColor: '#0f172a',
+              backgroundColor: '#f4f8fa',
             }}
             particleTypes={[PARTICLE_TYPES.reactantA]}
             particles={[{ typeId: 'A', count: numParticles }]}
@@ -381,14 +380,14 @@ export function GasLawSimulator({
 
           {/* Volume label overlay */}
           {readouts.V.kind !== 'unstated' && (
-            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-900/70 px-2 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-300 font-mono pointer-events-none">
+            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/85 px-2 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-700 font-mono pointer-events-none">
               V = {shown(readouts.V)} {units.V}
             </div>
           )}
 
           {/* Temperature label overlay */}
           {readouts.T.kind !== 'unstated' && (
-            <div className="absolute top-1 right-1 bg-slate-900/70 px-1.5 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-300 font-mono pointer-events-none">
+            <div className="absolute top-1 right-1 bg-white/85 px-1.5 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-700 font-mono pointer-events-none">
               {statedCelsius === undefined
                 ? `T = ${shown(readouts.T)} K`
                 : `t = ${celsiusLabel(statedCelsius)} °C`}
@@ -397,7 +396,7 @@ export function GasLawSimulator({
 
           {/* Particle count overlay */}
           {readouts.n.kind !== 'unstated' && (
-            <div className="absolute top-1 left-1 bg-slate-900/70 px-1.5 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-300 font-mono pointer-events-none">
+            <div className="absolute top-1 left-1 bg-white/85 px-1.5 py-0.5 rounded text-[10px] pointer-coarse:text-xs text-warm-700 font-mono pointer-events-none">
               {readouts.n.kind === 'known' ? numParticles : '?'} agnir
             </div>
           )}
@@ -423,7 +422,7 @@ export function GasLawSimulator({
       </div>
 
       {/* Legend */}
-      <p className="text-xs text-warm-500 mt-2 text-center">
+      <p className="text-xs text-warm-600 mt-2 text-center">
         Breidd íláts = rúmmál (V) · Hraði agna = hitastig (T) · Fjöldi agna = mólfjöldi (n) · Mælir
         = þrýstingur (P)
       </p>

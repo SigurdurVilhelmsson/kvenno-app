@@ -3,9 +3,9 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { FasarScreen } from '../components/FasarScreen';
 import { clockPastNextGuard } from './next-guard-clock';
 import { FASAR, advance, button, playFasar, radioWith, radios, startFasar } from './playthrough';
-import { FasarScreen } from '../components/FasarScreen';
 
 /**
  * Fasabreytingar og fasarit: a practice beside the levels, on the one interface for games

@@ -254,8 +254,11 @@ marked done and grades nothing.
 **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
 Nærmynd): flússýra at 1,0 M, where 2,6 % of the molecules have dissociated, is diluted tenfold, so
 what share has dissociated then? The options are a smaller share, the same share since Ka does not
-change, and a larger share. The outcome draws scene 1's first two glasses, 1 and 3 ions of 40. It
-is the shared `PredictionStep`, asked on every opening, never stored and never counted.
+change, and a larger share. A picture stands above the question since 2026-12-26 (`OpeningPicture.tsx`): the 1,0 M
+solution with its 40 molecules, and a second glass with a question mark in it, which the outcome
+opens on the same 40 molecules, 3 of them dissociated. The second glass is drawn fuller but not ten
+times as full, and the caption says so. It is the shared `PredictionStep`, asked on every opening,
+never stored and never counted.
 `PREDICTION` in `data/naermynd-steps.tsx`; its numbers are the engine's (`docs/REVIEW-QUEUE.md`
 C55).
 

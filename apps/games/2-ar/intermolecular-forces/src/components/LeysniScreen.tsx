@@ -11,32 +11,30 @@ import { useState } from 'react';
 import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
+import { LeysniPicture } from './LeysniPicture';
+
 export const LEYSNI_TITLE = 'Leysni';
 
 interface Solvent {
   name: string;
   formula: string;
   description: string;
-  /** The liquid's colour in the beaker. */
-  color: string;
 }
 
 const WATER: Solvent = {
   name: 'Vatn',
   formula: 'H₂O',
   description: 'Skautaður leysir með vetnistengjum',
-  color: '#3b82f6',
 };
 const HEXANE: Solvent = {
   name: 'Hexan',
   formula: 'C₆H₁₄',
   description: 'Óskautaður leysir með London-kröftum',
-  color: '#f59e0b',
 };
 
 const KIND = { ionic: 'Jónaefni', polar: 'Skautað', nonpolar: 'Óskautað' } as const;
 
-interface Prediction {
+export interface Prediction {
   id: string;
   solute: { name: string; formula: string; kind: keyof typeof KIND };
   solvent: Solvent;
@@ -111,71 +109,31 @@ const OPTIONS = [
   { id: 'nei', label: 'Nei, leysist ekki' },
 ];
 
-/** The substance and the solvent the question is about. */
+/** The substance and the solvent the question is about, by name and kind; the picture has the formulas. */
 function Setup({ item }: { item: Prediction }) {
   return (
     <div className="grid grid-cols-2 gap-2 text-left">
       <div className="rounded-lg border border-warm-200 bg-warm-50 p-2">
         <div className="text-xs text-warm-600">Efni</div>
-        <div className="font-bold text-warm-800">{item.solute.formula}</div>
-        <div className="text-sm text-warm-700">{item.solute.name}</div>
+        <div className="text-sm font-semibold text-warm-800">{item.solute.name}</div>
         <div className="text-xs text-warm-600">{KIND[item.solute.kind]}</div>
       </div>
       <div className="rounded-lg border border-warm-200 bg-warm-50 p-2">
         <div className="text-xs text-warm-600">Leysir</div>
-        <div className="font-bold text-warm-800">{item.solvent.formula}</div>
-        <div className="text-sm text-warm-700">{item.solvent.name}</div>
+        <div className="text-sm font-semibold text-warm-800">{item.solvent.name}</div>
         <div className="text-xs text-warm-600">{item.solvent.description}</div>
       </div>
     </div>
   );
 }
 
-/** The beaker after stirring: one even liquid, a layer on top, or a solid on the bottom. */
-function Beaker({ item }: { item: Prediction }) {
-  const caption = item.dissolves ? 'Leysist' : 'Leysist ekki';
-  const seen = item.dissolves
+/** What is in the glass after stirring: one even liquid, a layer on top, or a solid on the bottom. */
+const seenIn = (item: Prediction) =>
+  item.dissolves
     ? 'einn samfelldur vökvi'
     : item.left === 'lag'
       ? 'lag sem flýtur ofan á leysinum'
       : 'fast efni á botninum';
-  return (
-    <figure className="flex flex-col items-center">
-      <svg
-        viewBox="0 0 100 120"
-        className="h-36 w-28 phone:h-28 phone:w-24"
-        role="img"
-        aria-label={`Bikarglas með ${item.solute.formula} í ${item.solvent.formula}: ${seen}.`}
-      >
-        <path
-          d="M15 20 L15 100 Q15 110 25 110 L75 110 Q85 110 85 100 L85 20"
-          fill="none"
-          stroke="#94a3b8"
-          strokeWidth="3"
-        />
-        <rect
-          x="17"
-          y="40"
-          width="66"
-          height="68"
-          rx="3"
-          fill={item.solvent.color}
-          opacity={item.dissolves ? 0.5 : 0.3}
-        />
-        {item.dissolves && (
-          <rect x="17" y="40" width="66" height="68" rx="3" fill="#8b5cf6" opacity="0.25" />
-        )}
-        {!item.dissolves && item.left === 'lag' && (
-          <rect x="17" y="40" width="66" height="18" rx="3" fill="#f59e0b" opacity="0.7" />
-        )}
-        {!item.dissolves && item.left === 'botnfall' && (
-          <ellipse cx="50" cy="101" rx="26" ry="7" fill="#78716c" opacity="0.85" />
-        )}
-      </svg>
-      <figcaption className="mt-1 text-sm font-bold text-warm-800">{caption}</figcaption>
-    </figure>
-  );
-}
 
 interface Props {
   onBack: () => void;
@@ -219,14 +177,21 @@ export function LeysniScreen({ onBack, onComplete }: Props) {
         <div ref={cardRef}>
           <PredictionStep
             key={item.id}
-            setup={<Setup item={item} />}
+            setup={(revealed) => (
+              <div className="space-y-2">
+                <LeysniPicture item={item} seen={seenIn(item)} revealed={revealed} />
+                <Setup item={item} />
+              </div>
+            )}
             question={item.question}
             options={OPTIONS}
             outcome={item.dissolves ? 'ja' : 'nei'}
             explanation={item.explanation}
             onDone={advance}
           >
-            <Beaker item={item} />
+            <p className="text-center text-sm text-warm-700">
+              <strong>{item.dissolves ? 'Leysist' : 'Leysist ekki'}:</strong> {seenIn(item)}.
+            </p>
           </PredictionStep>
         </div>
       </div>

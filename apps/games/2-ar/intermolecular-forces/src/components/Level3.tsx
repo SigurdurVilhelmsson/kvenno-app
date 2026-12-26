@@ -628,14 +628,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 {challenge.compounds.map((compound) => (
                   <div
                     key={compound.formula}
-                    className="bg-warm-900 px-2 py-3 sm:p-4 phone:py-1.5 rounded-xl text-center min-w-0"
+                    className="border border-warm-200 bg-white px-2 py-3 sm:p-4 phone:py-1.5 rounded-xl text-center min-w-0"
                   >
                     {/* Sized to fit a phone column whole: CH₃CH₂OH must not break mid-formula. */}
-                    <div className="text-lg sm:text-xl font-bold text-white">
+                    <div className="text-lg sm:text-xl font-bold text-warm-900">
                       {compound.formula}
                     </div>
-                    <div className="text-warm-400 text-sm">{compound.name}</div>
-                    <div className="text-teal-300 text-sm mt-1 phone:mt-0">{compound.info}</div>
+                    <div className="text-warm-600 text-sm">{compound.name}</div>
+                    <div className="text-teal-800 text-sm mt-1 phone:mt-0">{compound.info}</div>
                   </div>
                 ))}
               </div>

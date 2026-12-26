@@ -1,5 +1,16 @@
-import React, { useId } from 'react';
+import React from 'react';
 
+import {
+  GLASS_LINE,
+  Shadow,
+  Vessel,
+  WATER,
+  ball,
+  glass,
+  liquid,
+  matte,
+  metal,
+} from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import { getIndicatorColor } from '../data/indicators';
@@ -54,6 +65,13 @@ const flaskOutline = (() => {
   ].join(' ');
 })();
 
+/** Half the flask's inside at a height, for the width of the liquid's surface. */
+const halfAt = (y: number) =>
+  y <= SHOULDER_Y
+    ? NECK_W / 2
+    : NECK_W / 2 +
+      (FLASK_HALF - 2 - NECK_W / 2) * ((y - SHOULDER_Y) / (FLASK_BOTTOM - 8 - SHOULDER_Y));
+
 /**
  * The bench: a stand, a burette clamped to it and a conical flask under its
  * tip on a white tile. The burette reads 0 mL at the top and drains as
@@ -73,7 +91,6 @@ export const TitrationApparatus: React.FC<TitrationApparatusProps> = ({
   isPouring = false,
   colourless: noIndicator = false,
 }) => {
-  const id = useId().replace(/:/g, '');
   const delivered = Math.min(Math.max(volumeAdded, 0), maxVolume);
   const mlToY = (ml: number) => SCALE_TOP + (ml / maxVolume) * (SCALE_BOTTOM - SCALE_TOP);
   const meniscusY = mlToY(delivered);
@@ -135,39 +152,13 @@ export const TitrationApparatus: React.FC<TitrationApparatusProps> = ({
       data-burette-ml={delivered}
       className="h-[260px] w-auto md:h-[440px] lg:h-[480px] phone:h-[250px]"
     >
-      <defs>
-        <clipPath id={`${id}-flask`}>
-          <path d={`${flaskOutline} Z`} />
-        </clipPath>
-        <linearGradient id={`${id}-glass`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="0.35" stopColor="#f1f5f9" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#e2e8f0" stopOpacity="0.7" />
-        </linearGradient>
-        <linearGradient id={`${id}-rod`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#94a3b8" />
-          <stop offset="0.5" stopColor="#e2e8f0" />
-          <stop offset="1" stopColor="#64748b" />
-        </linearGradient>
-      </defs>
-
       {/* Stand: base plate and rod */}
-      <rect x={6} y={414} width={148} height={10} rx={3} fill="#475569" />
-      <rect x={20} y={6} width={6} height={410} rx={2} fill={`url(#${id}-rod)`} />
+      <rect x={6} y={414} width={148} height={10} rx={3} fill={metal('#5b6872', 'across')} />
+      <rect x={20} y={6} width={6} height={410} rx={2} fill={metal('#a3afb8')} />
 
       {/* Clamp holding the burette */}
-      <rect x={18} y={84} width={10} height={12} rx={2} fill="#334155" />
-      <rect x={26} y={88} width={tubeL - 24} height={4} fill="#475569" />
-      <rect
-        x={tubeL - 3}
-        y={80}
-        width={TUBE_W + 6}
-        height={20}
-        rx={3}
-        fill="none"
-        stroke="#475569"
-        strokeWidth={3}
-      />
+      <rect x={26} y={87.5} width={tubeL - 24} height={5} fill={metal('#5b6872', 'across')} />
+      <rect x={17} y={83} width={12} height={14} rx={2.5} fill={matte('#39454e')} />
 
       {/* White tile under the flask, so a colour change shows */}
       <rect
@@ -179,63 +170,81 @@ export const TitrationApparatus: React.FC<TitrationApparatusProps> = ({
         fill="#ffffff"
         stroke="#cbd5e1"
       />
+      <Shadow x={BURETTE_X + 2} y={FLASK_BOTTOM + 1.5} width={112} />
 
-      {/* Burette: titrant from the meniscus down to the stopcock */}
-      <rect
-        x={tubeL + 1.5}
-        y={meniscusY}
-        width={TUBE_W - 3}
-        height={TUBE_BOTTOM - meniscusY}
-        fill="#bfdbfe"
-        opacity={0.75}
-      />
-      <path
-        d={`M ${tubeL + 1.5} ${meniscusY - 2} Q ${BURETTE_X} ${meniscusY + 4} ${tubeR - 1.5} ${meniscusY - 2}`}
-        fill="none"
-        stroke="#3b82f6"
-        strokeWidth={1.4}
-      />
-      {/* Stem, stopcock and tip, full of titrant below the tap */}
-      <path
-        d={`M ${tubeL} ${TUBE_BOTTOM} L ${BURETTE_X - 3} ${TUBE_BOTTOM + 8} L ${BURETTE_X - 3} ${STOPCOCK_Y + 12} L ${BURETTE_X - 1} ${TIP_END} L ${BURETTE_X + 1} ${TIP_END} L ${BURETTE_X + 3} ${STOPCOCK_Y + 12} L ${BURETTE_X + 3} ${TUBE_BOTTOM + 8} L ${tubeR} ${TUBE_BOTTOM} Z`}
-        fill="#bfdbfe"
-        stroke="#475569"
-        strokeWidth={1.2}
-        strokeLinejoin="round"
-      />
-      {/* Glass tube */}
+      {/* Burette: the glass, and titrant from the meniscus down to the stopcock */}
       <rect
         x={tubeL}
         y={TUBE_TOP}
         width={TUBE_W}
         height={TUBE_BOTTOM - TUBE_TOP}
         rx={2}
-        fill={`url(#${id}-glass)`}
-        fillOpacity={0.55}
-        stroke="#475569"
+        fill={glass()}
+      />
+      <rect
+        x={tubeL + 1.2}
+        y={meniscusY}
+        width={TUBE_W - 2.4}
+        height={TUBE_BOTTOM - meniscusY}
+        fill={liquid(WATER)}
+        opacity={0.9}
+        data-titrant
+      />
+      <path
+        d={`M ${tubeL + 1.5} ${meniscusY - 2} Q ${BURETTE_X} ${meniscusY + 4} ${tubeR - 1.5} ${meniscusY - 2}`}
+        fill="none"
+        stroke="#3f7f96"
         strokeWidth={1.4}
       />
-      <line
-        x1={tubeR - 4}
-        x2={tubeR - 4}
-        y1={TUBE_TOP + 6}
-        y2={TUBE_BOTTOM - 6}
-        stroke="#ffffff"
-        strokeWidth={1.5}
+      {/* Stem, stopcock and tip, full of titrant below the tap */}
+      <path
+        d={`M ${tubeL} ${TUBE_BOTTOM} L ${BURETTE_X - 3} ${TUBE_BOTTOM + 8} L ${BURETTE_X - 3} ${STOPCOCK_Y + 12} L ${BURETTE_X - 1} ${TIP_END} L ${BURETTE_X + 1} ${TIP_END} L ${BURETTE_X + 3} ${STOPCOCK_Y + 12} L ${BURETTE_X + 3} ${TUBE_BOTTOM + 8} L ${tubeR} ${TUBE_BOTTOM} Z`}
+        fill={liquid(WATER)}
+        stroke={GLASS_LINE}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+        data-tip
+      />
+      <rect
+        x={tubeL}
+        y={TUBE_TOP}
+        width={TUBE_W}
+        height={TUBE_BOTTOM - TUBE_TOP}
+        rx={2}
+        fill="none"
+        stroke={GLASS_LINE}
+        strokeWidth={1.4}
+      />
+      <rect
+        x={tubeR - 5}
+        y={TUBE_TOP + 6}
+        width={1.8}
+        height={TUBE_BOTTOM - TUBE_TOP - 12}
+        rx={0.9}
+        fill="#ffffff"
         opacity={0.8}
       />
       {marks}
       <text x={tubeR + 4} y={SCALE_TOP + 5} fontSize={11} fill="#64748b">
         mL
       </text>
+      {/* The clamp's jaws close round the tube, over the glass and clear of its numbers */}
+      <path
+        d={`M${tubeL - 1} 82 H${tubeR + 2} M${tubeL - 1} 98 H${tubeR + 2} M${tubeR + 2} 82 V98`}
+        fill="none"
+        stroke="#5b6872"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
 
       {/* Stopcock: the key turns across the stem when it runs */}
       <circle
         cx={BURETTE_X}
         cy={STOPCOCK_Y}
         r={6}
-        fill="#e2e8f0"
-        stroke="#475569"
+        fill={ball('#dfe7ec')}
+        stroke={GLASS_LINE}
         strokeWidth={1.2}
       />
       <rect
@@ -244,64 +253,40 @@ export const TitrationApparatus: React.FC<TitrationApparatusProps> = ({
         width={isPouring ? 6 : 30}
         height={isPouring ? 30 : 6}
         rx={3}
-        fill="#64748b"
+        fill={isPouring ? metal('#4b86a8') : metal('#4b86a8', 'across')}
       />
 
       {/* A drop falling while titrant runs */}
       {isPouring && (
         <g data-live="">
-          <circle cx={BURETTE_X} cy={TIP_END + 4} r={2.4} fill="#60a5fa" className="animate-drip" />
+          <circle
+            cx={BURETTE_X}
+            cy={TIP_END + 4}
+            r={2.4}
+            fill={ball('#6fb7d0')}
+            className="animate-drip"
+          />
         </g>
       )}
 
-      {/* Conical flask: solution clipped to the glass, then the outline */}
-      <g clipPath={`url(#${id}-flask)`}>
-        <rect
-          x={BURETTE_X - FLASK_HALF}
-          y={NECK_TOP}
-          width={FLASK_HALF * 2}
-          height={FLASK_BOTTOM - NECK_TOP}
-          fill="#f8fafc"
-          opacity={0.6}
-        />
-        <rect
-          x={BURETTE_X - FLASK_HALF}
-          y={liquidTop}
-          width={FLASK_HALF * 2}
-          height={FLASK_BOTTOM - liquidTop}
-          fill={colourless ? '#e0f2fe' : solutionColor}
-          opacity={colourless ? 0.55 : 0.72}
-          style={{ transition: 'fill 300ms, y 300ms, height 300ms' }}
-        />
-        <line
-          x1={BURETTE_X - FLASK_HALF}
-          x2={BURETTE_X + FLASK_HALF}
-          y1={liquidTop}
-          y2={liquidTop}
-          stroke="#ffffff"
-          strokeWidth={1.2}
-          opacity={0.7}
-        />
+      {/* Conical flask */}
+      <Vessel
+        outline={flaskOutline}
+        body={{ x: BURETTE_X - FLASK_HALF, width: FLASK_HALF * 2 }}
+        mouth={{ x: BURETTE_X, y: NECK_TOP, rx: NECK_W / 2 + 2.5, ry: 2.6 }}
+        level={{ y: liquidTop, x: BURETTE_X, rx: halfAt(liquidTop) - 1, ry: 3.6 }}
+        bottom={FLASK_BOTTOM}
+        color={colourless ? WATER : solutionColor}
+        line={1.8}
+      >
         <path
-          d={`M ${BURETTE_X + NECK_W / 2 - 5} ${SHOULDER_Y + 4} L ${BURETTE_X + FLASK_HALF - 12} ${FLASK_BOTTOM - 12}`}
+          d={`M ${BURETTE_X - NECK_W / 2 + 4} ${SHOULDER_Y + 4} L ${BURETTE_X - FLASK_HALF + 14} ${FLASK_BOTTOM - 14}`}
           stroke="#ffffff"
           strokeWidth={3}
           opacity={0.6}
           strokeLinecap="round"
         />
-      </g>
-      <path d={flaskOutline} fill="none" stroke="#334155" strokeWidth={2} strokeLinejoin="round" />
-      {/* Rim */}
-      <rect
-        x={BURETTE_X - NECK_W / 2 - 2.5}
-        y={NECK_TOP - 3}
-        width={NECK_W + 5}
-        height={4}
-        rx={1.5}
-        fill="none"
-        stroke="#334155"
-        strokeWidth={1.6}
-      />
+      </Vessel>
     </svg>
   );
 };

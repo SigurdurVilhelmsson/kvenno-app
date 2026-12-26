@@ -220,18 +220,18 @@ export function BufferCapacityVisualization({
   // The game's own colours (`docs/game-ux-standard.md`: green and red are a
   // verdict's): the buffer violet and water sky blue, as on the Nærmynd curve,
   // the acid amber and the base indigo, as in Stig 1.
-  const BUFFER = '#a78bfa';
+  const BUFFER = '#7c3aed';
 
   return (
-    <div className="bg-gradient-to-b from-warm-800 to-warm-900 rounded-xl p-3 sm:p-4 shadow-lg">
-      <h3 className="text-white font-bold text-sm mb-3 flex items-center gap-2">
+    <div className="rounded-xl border border-warm-200 bg-white p-3 sm:p-4 shadow-sm">
+      <h3 className="text-warm-800 font-bold text-sm mb-3 flex items-center gap-2">
         <span className="text-lg">🛡️</span>
         Stuðpúðageta
       </h3>
 
       {/* Buffer Capacity Curve */}
-      <div className="bg-warm-700/50 rounded-lg p-3 mb-4">
-        <div className="text-xs text-warm-400 mb-2 text-center">β (stuðpúðageta) vs pH</div>
+      <div className="bg-warm-100 rounded-lg p-3 mb-4">
+        <div className="text-xs text-warm-600 mb-2 text-center">β (stuðpúðageta) vs pH</div>
         <div ref={curveBoxRef}>
           <svg
             width="100%"
@@ -247,7 +247,7 @@ export function BufferCapacityVisualization({
                 <path
                   d="M 20 0 L 0 0 0 20"
                   fill="none"
-                  stroke="#374151"
+                  stroke="#e8e4df"
                   strokeWidth="0.5"
                   opacity="0.3"
                 />
@@ -268,14 +268,14 @@ export function BufferCapacityVisualization({
               width={xScale(pKa + 1) - xScale(pKa - 1)}
               height={graphHeight}
               fill={BUFFER}
-              opacity="0.2"
+              opacity="0.12"
             />
-            {/* Compact: above the plot, where neither the curve nor its pH marker can reach */}
+            {/* Above the plot, where neither the curve nor its pH marker can reach */}
             <text
               x={xScale(pKa)}
-              y={compact ? padding.top - 10 : padding.top + 12}
+              y={compact ? padding.top - 10 : padding.top - 7}
               textAnchor="middle"
-              fill="#c4b5fd"
+              fill="#5b21b6"
               fontSize={fontSize.tick}
               fontWeight="bold"
             >
@@ -283,7 +283,7 @@ export function BufferCapacityVisualization({
             </text>
 
             {/* Buffer capacity curve */}
-            <path d={pathD} fill="none" stroke="#60a5fa" strokeWidth="2.5" strokeLinecap="round" />
+            <path d={pathD} fill="none" stroke="#2563eb" strokeWidth="2.5" strokeLinecap="round" />
 
             {/* pKa marker */}
             <line
@@ -291,7 +291,7 @@ export function BufferCapacityVisualization({
               y1={padding.top}
               x2={xScale(pKa)}
               y2={graphBottom}
-              stroke="#f59e0b"
+              stroke="#b45309"
               strokeWidth="1.5"
               strokeDasharray="4,3"
             />
@@ -299,7 +299,7 @@ export function BufferCapacityVisualization({
               x={xScale(pKa)}
               y={graphBottom + (compact ? 34 : 20)}
               textAnchor="middle"
-              fill="#f59e0b"
+              fill="#b45309"
               fontSize={fontSize.label}
               fontWeight="bold"
             >
@@ -324,7 +324,7 @@ export function BufferCapacityVisualization({
                 x={xScale(pH)}
                 y={graphBottom + (compact ? 15 : 12)}
                 textAnchor="middle"
-                fill="#9ca3af"
+                fill="#57514a"
                 fontSize={fontSize.tick}
               >
                 {formatDecimal(pH, 1)}
@@ -337,7 +337,7 @@ export function BufferCapacityVisualization({
                 x="8"
                 y={padding.top + graphHeight / 2 + 4}
                 textAnchor="middle"
-                fill="#9ca3af"
+                fill="#57514a"
                 fontSize={fontSize.label}
               >
                 β
@@ -347,7 +347,7 @@ export function BufferCapacityVisualization({
                 x="10"
                 y={svgHeight / 2}
                 textAnchor="middle"
-                fill="#9ca3af"
+                fill="#57514a"
                 fontSize="9"
                 transform={`rotate(-90, 10, ${svgHeight / 2})`}
               >
@@ -355,12 +355,12 @@ export function BufferCapacityVisualization({
               </text>
             )}
 
-            {/* X-axis label; compact moves it to the right end, off the centred pKa label */}
+            {/* X-axis label, at the right end, off the centred pKa label */}
             <text
-              x={compact ? svgWidth - 2 : svgWidth / 2}
-              y={compact ? graphBottom + 34 : svgHeight - 2}
-              textAnchor={compact ? 'end' : 'middle'}
-              fill="#9ca3af"
+              x={compact ? svgWidth - 2 : svgWidth - padding.right}
+              y={graphBottom + (compact ? 34 : 24)}
+              textAnchor="end"
+              fill="#57514a"
               fontSize={fontSize.label}
             >
               pH
@@ -371,16 +371,18 @@ export function BufferCapacityVisualization({
 
       {/* Current State Display */}
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-4">
-        <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
-          <div className="text-xs text-warm-400">Núverandi pH</div>
-          <div className="text-xl font-bold text-white">{formatDecimal(adjustedState.pH, 2)}</div>
+        <div className="bg-warm-100 rounded-lg px-1 py-2 sm:p-2 text-center">
+          <div className="text-xs text-warm-600">Núverandi pH</div>
+          <div className="text-xl font-bold text-warm-800">
+            {formatDecimal(adjustedState.pH, 2)}
+          </div>
         </div>
-        <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
-          <div className="text-xs text-warm-400">Upphafs-pH</div>
-          <div className="text-lg font-semibold text-warm-300">{formatDecimal(initialPH, 2)}</div>
+        <div className="bg-warm-100 rounded-lg px-1 py-2 sm:p-2 text-center">
+          <div className="text-xs text-warm-600">Upphafs-pH</div>
+          <div className="text-lg font-semibold text-warm-700">{formatDecimal(initialPH, 2)}</div>
         </div>
-        <div className="bg-warm-700 rounded-lg px-1 py-2 sm:p-2 text-center">
-          <div className="text-xs text-warm-400">ΔpH</div>
+        <div className="bg-warm-100 rounded-lg px-1 py-2 sm:p-2 text-center">
+          <div className="text-xs text-warm-600">ΔpH</div>
           <div className="text-lg font-semibold text-warm-100">
             {printDecimal(adjustedState.pH - initialPH, 2)}
           </div>
@@ -389,8 +391,8 @@ export function BufferCapacityVisualization({
 
       {/* Acid/Base Addition Simulator */}
       {showAdditionSim && (
-        <div className="bg-warm-700/50 rounded-lg p-3 mb-4">
-          <div className="text-xs text-warm-400 mb-2 text-center font-semibold">
+        <div className="bg-warm-100 rounded-lg p-3 mb-4">
+          <div className="text-xs text-warm-600 mb-2 text-center font-semibold">
             Bæta við sýru eða basa
           </div>
 
@@ -400,16 +402,16 @@ export function BufferCapacityVisualization({
               <div className="w-12 h-12 rounded-full bg-amber-700 flex items-center justify-center text-white text-xs font-bold mx-auto">
                 {acidName}
               </div>
-              <div className="text-xs text-warm-400 mt-1">
+              <div className="text-xs text-warm-600 mt-1">
                 {formatDecimal(adjustedState.acidConc, 3)} M
               </div>
             </div>
-            <div className="text-warm-400 text-2xl">⇌</div>
+            <div className="text-warm-600 text-2xl">⇌</div>
             <div className="text-center">
               <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold mx-auto">
                 {baseName}
               </div>
-              <div className="text-xs text-warm-400 mt-1">
+              <div className="text-xs text-warm-600 mt-1">
                 {formatDecimal(adjustedState.baseConc, 3)} M
               </div>
             </div>
@@ -418,7 +420,7 @@ export function BufferCapacityVisualization({
           {/* Addition controls */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <div className="text-xs text-amber-300 font-semibold mb-1 text-center">
+              <div className="text-xs text-amber-800 font-semibold mb-1 text-center">
                 + Sterk sýra (H⁺)
               </div>
               <div className="flex gap-1">
@@ -437,13 +439,13 @@ export function BufferCapacityVisualization({
                   +0,05 M
                 </button>
               </div>
-              <div className="text-xs text-warm-500 mt-1 text-center">
+              <div className="text-xs text-warm-600 mt-1 text-center">
                 Bætt við: {formatDecimal(acidAdded, 3)} M
               </div>
             </div>
 
             <div>
-              <div className="text-xs text-indigo-300 font-semibold mb-1 text-center">
+              <div className="text-xs text-indigo-700 font-semibold mb-1 text-center">
                 + Sterkur basi (OH⁻)
               </div>
               <div className="flex gap-1">
@@ -462,7 +464,7 @@ export function BufferCapacityVisualization({
                   +0,05 M
                 </button>
               </div>
-              <div className="text-xs text-warm-500 mt-1 text-center">
+              <div className="text-xs text-warm-600 mt-1 text-center">
                 Bætt við: {formatDecimal(baseAdded, 3)} M
               </div>
             </div>
@@ -471,7 +473,7 @@ export function BufferCapacityVisualization({
           {/* Reset button */}
           <button
             onClick={handleReset}
-            className="w-full mt-3 py-3 bg-warm-600 hover:bg-warm-500 text-white text-sm rounded transition-colors"
+            className="w-full mt-3 py-3 bg-warm-200 hover:bg-warm-300 text-warm-800 text-sm rounded transition-colors"
           >
             ↺ Endurstilla
           </button>
@@ -489,32 +491,32 @@ export function BufferCapacityVisualization({
       {/* Comparison: Buffer vs Water. It opens whenever the toggle says it is open; it used to
           stay empty until something was added, under a button already reading "Fela". */}
       {showComparison && (
-        <div ref={comparisonRef} className="bg-warm-700/50 rounded-lg p-3">
-          <div className="text-xs text-warm-400 mb-2 text-center font-semibold">
+        <div ref={comparisonRef} className="bg-warm-100 rounded-lg p-3">
+          <div className="text-xs text-warm-600 mb-2 text-center font-semibold">
             Samanburður: Stuðpúði vs Hreint vatn
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             {/* Buffer solution */}
             <div className="text-center">
-              <div className="text-xs text-violet-300 font-semibold mb-1">Með stuðpúða</div>
+              <div className="text-xs text-violet-700 font-semibold mb-1">Með stuðpúða</div>
               <div className="h-24 rounded-lg flex items-center justify-center bg-violet-600 text-white font-bold text-lg">
                 pH {formatDecimal(adjustedState.pH, 2)}
               </div>
               {/* From the buffer's own starting pH, as the ΔpH readout above measures it. This
                   measured from 7, so an acetate buffer that moved 0,18 read 2,44. */}
-              <div className="text-xs text-warm-400 mt-1">
+              <div className="text-xs text-warm-600 mt-1">
                 ΔpH = {formatDecimal(Math.abs(adjustedState.pH - initialPH), 2)}
               </div>
             </div>
 
             {/* Pure water */}
             <div className="text-center">
-              <div className="text-xs text-sky-300 font-semibold mb-1">Án stuðpúða (vatn)</div>
+              <div className="text-xs text-sky-700 font-semibold mb-1">Án stuðpúða (vatn)</div>
               <div className="h-24 rounded-lg flex items-center justify-center bg-sky-600 text-white font-bold text-lg">
                 pH {formatDecimal(unbufferedPH, 2)}
               </div>
-              <div className="text-xs text-warm-400 mt-1">
+              <div className="text-xs text-warm-600 mt-1">
                 ΔpH = {formatDecimal(Math.abs(unbufferedPH - 7), 2)}
               </div>
             </div>
@@ -522,7 +524,7 @@ export function BufferCapacityVisualization({
 
           {/* Only when the numbers above bear it out: additions that cancel leave both at 0,00. */}
           {Math.abs(unbufferedPH - 7) > Math.abs(adjustedState.pH - initialPH) && (
-            <div className="mt-3 text-xs text-center text-warm-400">
+            <div className="mt-3 text-xs text-center text-warm-600">
               💡 Stuðpúðinn verndar pH - minni breyting en í vatni!
             </div>
           )}
@@ -530,17 +532,17 @@ export function BufferCapacityVisualization({
       )}
 
       {/* Buffer mechanism explanation */}
-      <div className="mt-4 bg-yellow-900/30 rounded-lg p-3">
-        <div className="text-xs text-yellow-400 font-semibold mb-1">Hvernig stuðpúðinn virkar:</div>
-        <div className="text-xs text-warm-300 space-y-1">
+      <div className="mt-4 border border-amber-200 bg-amber-50 rounded-lg p-3">
+        <div className="text-xs text-amber-700 font-semibold mb-1">Hvernig stuðpúðinn virkar:</div>
+        <div className="text-xs text-warm-700 space-y-1">
           <div>
-            • <span className="text-amber-300">Við sýrubótun:</span> {baseName} + H⁺ → {acidName}
+            • <span className="text-amber-800">Við sýrubótun:</span> {baseName} + H⁺ → {acidName}
           </div>
           <div>
-            • <span className="text-indigo-300">Við basabótun:</span> {acidName} + OH⁻ → {baseName}{' '}
+            • <span className="text-indigo-700">Við basabótun:</span> {acidName} + OH⁻ → {baseName}{' '}
             + H₂O
           </div>
-          <div className="text-warm-400 mt-2">
+          <div className="text-warm-600 mt-2">
             Stuðpúðagetan er mest þegar pH = pKa (hlutfall {baseName}/{acidName} ≈ 1)
           </div>
         </div>
@@ -549,12 +551,12 @@ export function BufferCapacityVisualization({
       {/* Legend */}
       <div className="flex justify-center gap-4 mt-3 text-xs">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-violet-400/30 border border-violet-400" />
-          <span className="text-warm-400">Besta svæði (pKa ± 1)</span>
+          <div className="w-3 h-3 rounded-full bg-violet-200 border border-violet-600" />
+          <span className="text-warm-600">Besta svæði (pKa ± 1)</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-0.5 bg-yellow-500" />
-          <span className="text-warm-400">pKa</span>
+          <div className="w-3 h-0.5 bg-amber-700" />
+          <span className="text-warm-600">pKa</span>
         </div>
       </div>
     </div>

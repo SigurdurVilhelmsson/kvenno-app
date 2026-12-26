@@ -249,6 +249,89 @@ export function Tube({
   );
 }
 
+export interface FlaskShape {
+  /** The middle of the flask, its rim, and the size of the whole of it. */
+  cx: number;
+  y: number;
+  width: number;
+  height: number;
+  /** The width of the neck, a third of the foot's when left out. */
+  neck?: number;
+  /** How much of the height is neck. */
+  neckShare?: number;
+}
+
+/** Half the inside of a conical flask at a height of the drawing: where a particle still fits. */
+export function flaskHalf({ y, width, height, neck, neckShare = 0.3 }: FlaskShape, at: number) {
+  const narrow = (neck ?? width * 0.32) / 2;
+  const shoulder = y + height * neckShare;
+  if (at <= shoulder) return narrow;
+  const share = Math.min(1, (at - shoulder) / (height * (1 - neckShare)));
+  return narrow + (width / 2 - narrow) * share;
+}
+
+export interface ConicalFlaskProps extends FlaskShape {
+  level?: number | null;
+  color?: string;
+  standing?: boolean;
+  line?: number;
+  children?: ReactNode;
+}
+
+/** A conical flask, the vessel a titration is run in. */
+export function ConicalFlask({
+  level = null,
+  color,
+  standing = true,
+  line = 1.5,
+  children,
+  ...shape
+}: ConicalFlaskProps) {
+  const { cx, y, width, height, neck, neckShare = 0.3 } = shape;
+  const n = (neck ?? width * 0.32) / 2;
+  const foot = width / 2;
+  const b = y + height;
+  const shoulder = y + height * neckShare;
+  const k = Math.min(width * 0.09, height * 0.09);
+  // The corner at the foot starts a little up the slope, so the glass is round there.
+  const slope = (foot - n) / (b - shoulder);
+  const rim = n * 0.22;
+  const outline =
+    `M${cx - n - rim} ${y} Q${cx - n} ${y} ${cx - n} ${y + rim * 1.6} V${shoulder} ` +
+    `L${cx - foot + k * slope} ${b - k} Q${cx - foot} ${b} ${cx - foot + k} ${b} ` +
+    `H${cx + foot - k} Q${cx + foot} ${b} ${cx + foot - k * slope} ${b - k} ` +
+    `L${cx + n} ${shoulder} V${y + rim * 1.6} Q${cx + n} ${y} ${cx + n + rim} ${y}`;
+  const half = level === null ? 0 : flaskHalf(shape, level);
+  return (
+    <g>
+      {standing && <Shadow x={cx + width * 0.04} y={b + 0.5} width={width * 1.15} />}
+      <Vessel
+        outline={outline}
+        body={{ x: cx - foot, width }}
+        mouth={{ x: cx, y, rx: n + rim, ry: Math.max(1.4, n * 0.22) }}
+        level={
+          level === null
+            ? null
+            : { y: level, x: cx, rx: half - line / 2, ry: Math.max(1.5, half * 0.09) }
+        }
+        bottom={b}
+        color={color}
+        line={line}
+      >
+        {children}
+        <path
+          d={`M${cx - n * 0.55} ${shoulder + height * 0.05} L${cx - foot * 0.66} ${b - height * 0.13}`}
+          stroke="#ffffff"
+          strokeWidth={Math.max(1.4, width * 0.035)}
+          strokeLinecap="round"
+          opacity={0.6}
+          fill="none"
+        />
+      </Vessel>
+    </g>
+  );
+}
+
 export interface BallProps {
   x?: number;
   y?: number;

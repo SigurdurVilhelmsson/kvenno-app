@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 
+import { Ball, Beaker, GLASS_LINE, matte, metal as metalPaint } from '@shared/components';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 import { standardPotential, type Couple } from '@shared/data/electrode-potentials';
 import { printDecimal } from '@shared/utils';
+
+import { CLEAR, COPPER_BLUE, ION_COLOR, METAL_COLOR } from '../data/colors';
 
 /**
  * ElectrochemicalCell
@@ -22,7 +25,6 @@ interface HalfCell {
   ionCharge: string;
   standardPotential: number; // E° in volts
   solutionColor: string;
-  metalColor: string;
 }
 
 interface CellPair {
@@ -40,6 +42,9 @@ interface CellPair {
  */
 const bookE = (couple: Couple) => Math.round(standardPotential(couple) * 100) / 100;
 
+/** Fe²⁺ colours its solution a pale green. */
+const FE_SOLUTION = '#cfe0c0';
+
 // Standard electrode potentials (E° vs SHE)
 const CELL_PAIRS: CellPair[] = [
   {
@@ -51,8 +56,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Zn²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Zn2+/Zn'),
-      solutionColor: '#e0f7fa',
-      metalColor: '#9e9e9e',
+      solutionColor: CLEAR,
     },
     cathode: {
       metal: 'Kopar',
@@ -60,8 +64,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Cu²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Cu2+/Cu'),
-      solutionColor: '#bbdefb',
-      metalColor: '#f57c00',
+      solutionColor: COPPER_BLUE,
     },
     description: 'Klassískt dæmi um galvaníker. Zn oxast (tapar e⁻), Cu²⁺ afoxast (öðlast e⁻).',
   },
@@ -74,8 +77,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Mg²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Mg2+/Mg'),
-      solutionColor: '#f3e5f5',
-      metalColor: '#bdbdbd',
+      solutionColor: CLEAR,
     },
     cathode: {
       metal: 'Kopar',
@@ -83,8 +85,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Cu²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Cu2+/Cu'),
-      solutionColor: '#bbdefb',
-      metalColor: '#f57c00',
+      solutionColor: COPPER_BLUE,
     },
     description: 'Mg er mjög hvarfgjarnt og gefur háa spennu. Notað í rafhlöður.',
   },
@@ -97,8 +98,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Fe²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Fe2+/Fe'),
-      solutionColor: '#fff8e1',
-      metalColor: '#5d4037',
+      solutionColor: FE_SOLUTION,
     },
     cathode: {
       metal: 'Kopar',
@@ -106,8 +106,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Cu²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Cu2+/Cu'),
-      solutionColor: '#bbdefb',
-      metalColor: '#f57c00',
+      solutionColor: COPPER_BLUE,
     },
     description: 'Járn oxast frekar en kopar. Þetta útskýrir af hverju járn ryðgar.',
   },
@@ -120,8 +119,7 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Zn²⁺',
       ionCharge: '2+',
       standardPotential: bookE('Zn2+/Zn'),
-      solutionColor: '#e0f7fa',
-      metalColor: '#9e9e9e',
+      solutionColor: CLEAR,
     },
     cathode: {
       metal: 'Silfur',
@@ -129,22 +127,53 @@ const CELL_PAIRS: CellPair[] = [
       ion: 'Ag⁺',
       ionCharge: '+',
       standardPotential: bookE('Ag+/Ag'),
-      solutionColor: '#eceff1',
-      metalColor: '#cfd8dc',
+      solutionColor: CLEAR,
     },
     description: 'Silfur hefur háa afoxunargetu. Notað í klukkurafhlöður.',
   },
 ];
 
-interface Particle {
+/** A metal ion drifting in its own solution. */
+interface Ion {
   id: number;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  type: 'electron' | 'cation' | 'anion';
-  side: 'anode' | 'cathode' | 'bridge';
+  side: 'anode' | 'cathode';
 }
+
+/** An electron, by how far it has come along the wire. */
+interface Electron {
+  id: number;
+  along: number;
+}
+
+/** The electrons' way: up the anode, along the wire and down into the cathode, never the bridge. */
+const ELECTRON_PATH = { left: 90, right: 310, wire: 40, foot: 128 };
+const RISE = ELECTRON_PATH.foot - ELECTRON_PATH.wire;
+const SPAN = ELECTRON_PATH.right - ELECTRON_PATH.left;
+export const ELECTRON_WAY = 2 * RISE + SPAN;
+const ELECTRON_SPEED = 1.2;
+const MOST_ELECTRONS = 8;
+
+/** Where an electron is once it has come this far. */
+export function electronAt(along: number): { x: number; y: number } {
+  const { left, right, wire, foot } = ELECTRON_PATH;
+  if (along < RISE) return { x: left, y: foot - along };
+  if (along < RISE + SPAN) return { x: left + along - RISE, y: wire };
+  return { x: right, y: wire + along - RISE - SPAN };
+}
+
+/** Where the ions of each half-cell may drift: inside the glass and under the surface. */
+const DRIFT = {
+  anode: { left: 40, right: 140 },
+  cathode: { left: 260, right: 360 },
+  top: 132,
+  bottom: 212,
+};
+
+const ionColor = (half: HalfCell) => ION_COLOR[half.ion as keyof typeof ION_COLOR];
 
 /** Electrons one ion of this half-cell gains or loses: '2+' → 2, '+' → 1. */
 export function electronsPerIon(half: Pick<HalfCell, 'ionCharge'>): number {
@@ -178,6 +207,10 @@ export function cellLabelSize(base: number, scale: number, touch = false): numbe
   return Math.max(base, MIN_LABEL_PX / Math.min(scale, 1));
 }
 
+/** The bridge's middle line, and the light along its upper side. */
+const BRIDGE = 'M126 160 V88 Q126 74 140 74 H260 Q274 74 274 88 V160';
+const BRIDGE_LIGHT = 'M123.5 156 V88 Q123.5 71.5 140 71.5 H258';
+
 interface ElectrochemicalCellProps {
   compact?: boolean;
   interactive?: boolean;
@@ -191,7 +224,8 @@ export function ElectrochemicalCell({
 }: ElectrochemicalCellProps) {
   const [selectedPair, setSelectedPair] = useState(initialPair);
   const [isRunning, setIsRunning] = useState(false);
-  const [particles, setParticles] = useState<Particle[]>([]);
+  const [ions, setIons] = useState<Ion[]>([]);
+  const [electrons, setElectrons] = useState<Electron[]>([]);
   const [showLabels, setShowLabels] = useState(true);
   const animationRef = useRef<number | null>(null);
   const particleIdRef = useRef(0);
@@ -201,51 +235,26 @@ export function ElectrochemicalCell({
   const pair = CELL_PAIRS.find((p) => p.id === selectedPair) || CELL_PAIRS[0];
   const cellPotential = pair.cathode.standardPotential - pair.anode.standardPotential;
 
-  // Initialize particles
+  // Start with ions in both solutions and a few electrons on their way
   useEffect(() => {
-    if (isRunning) {
-      // Spawn initial particles
-      const initialParticles: Particle[] = [];
-
-      // Add some electrons at anode
-      for (let i = 0; i < 3; i++) {
-        initialParticles.push({
-          id: particleIdRef.current++,
-          x: 80 + Math.random() * 30,
-          y: 100 + Math.random() * 40,
-          vx: 0.5 + Math.random() * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
-          type: 'electron',
-          side: 'anode',
-        });
-      }
-
-      // Add cations in solutions
-      for (let i = 0; i < 4; i++) {
-        initialParticles.push({
-          id: particleIdRef.current++,
-          x: 40 + Math.random() * 80,
-          y: 140 + Math.random() * 60,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
-          type: 'cation',
-          side: 'anode',
-        });
-        initialParticles.push({
-          id: particleIdRef.current++,
-          x: 280 + Math.random() * 80,
-          y: 140 + Math.random() * 60,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
-          type: 'cation',
-          side: 'cathode',
-        });
-      }
-
-      setParticles(initialParticles);
-    } else {
-      setParticles([]);
+    if (!isRunning) {
+      setIons([]);
+      setElectrons([]);
+      return;
     }
+    setElectrons([0, 1, 2].map((i) => ({ id: particleIdRef.current++, along: i * 50 })));
+    setIons(
+      (['anode', 'cathode'] as const).flatMap((side) =>
+        Array.from({ length: 4 }, () => ({
+          id: particleIdRef.current++,
+          x: DRIFT[side].left + Math.random() * (DRIFT[side].right - DRIFT[side].left),
+          y: DRIFT.top + Math.random() * (DRIFT.bottom - DRIFT.top),
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          side,
+        }))
+      )
+    );
   }, [isRunning, selectedPair]);
 
   // Animation loop
@@ -253,103 +262,34 @@ export function ElectrochemicalCell({
     if (!isRunning) return;
 
     const animate = () => {
-      setParticles((prev) => {
-        const updated = prev
-          .map((p) => {
-            let newX = p.x + p.vx;
-            let newY = p.y + p.vy;
-            let newVx = p.vx;
-            let newVy = p.vy;
-            let newSide = p.side;
-
-            if (p.type === 'electron') {
-              // Electrons flow from anode to cathode through wire
-              if (p.side === 'anode') {
-                // Move toward wire (top)
-                if (newY > 60) {
-                  newVy = -0.5;
-                }
-                // Move right through wire
-                if (newY <= 65 && newX < 200) {
-                  newVy = 0;
-                  newVx = 1.5;
-                }
-                // Transition to cathode side
-                if (newX >= 200) {
-                  newSide = 'cathode';
-                }
-              } else {
-                // Move down into cathode
-                if (newY < 120) {
-                  newVx = 0;
-                  newVy = 0.5;
-                } else {
-                  // Reached cathode, remove particle
-                  return null;
-                }
-              }
-            } else if (p.type === 'cation') {
-              // Random motion with slight drift
-              newVx += (Math.random() - 0.5) * 0.1;
-              newVy += (Math.random() - 0.5) * 0.1;
-              newVx *= 0.98;
-              newVy *= 0.98;
-
-              // Boundary constraints
-              if (p.side === 'anode') {
-                if (newX < 30) {
-                  newX = 30;
-                  newVx *= -1;
-                }
-                if (newX > 150) {
-                  newX = 150;
-                  newVx *= -1;
-                }
-              } else {
-                if (newX < 250) {
-                  newX = 250;
-                  newVx *= -1;
-                }
-                if (newX > 370) {
-                  newX = 370;
-                  newVx *= -1;
-                }
-              }
-              if (newY < 130) {
-                newY = 130;
-                newVy *= -1;
-              }
-              if (newY > 210) {
-                newY = 210;
-                newVy *= -1;
-              }
-            }
-
-            return {
-              ...p,
-              x: newX,
-              y: newY,
-              vx: newVx,
-              vy: newVy,
-              side: newSide,
-            };
-          })
-          .filter(Boolean) as Particle[];
-
-        // Spawn new electrons periodically
-        if (Math.random() < 0.05 && updated.filter((p) => p.type === 'electron').length < 8) {
-          updated.push({
-            id: particleIdRef.current++,
-            x: 80 + Math.random() * 20,
-            y: 110 + Math.random() * 20,
-            vx: 0.3,
-            vy: -0.3,
-            type: 'electron',
-            side: 'anode',
-          });
+      setIons((prev) =>
+        prev.map((ion) => {
+          const { left, right } = DRIFT[ion.side];
+          let vx = (ion.vx + (Math.random() - 0.5) * 0.1) * 0.98;
+          let vy = (ion.vy + (Math.random() - 0.5) * 0.1) * 0.98;
+          const x = ion.x + ion.vx;
+          const y = ion.y + ion.vy;
+          if (x < left || x > right) vx = -vx;
+          if (y < DRIFT.top || y > DRIFT.bottom) vy = -vy;
+          return {
+            ...ion,
+            x: Math.min(right, Math.max(left, x)),
+            y: Math.min(DRIFT.bottom, Math.max(DRIFT.top, y)),
+            vx,
+            vy,
+          };
+        })
+      );
+      setElectrons((prev) => {
+        const next = prev
+          .map((e) => ({ ...e, along: e.along + ELECTRON_SPEED }))
+          .filter((e) => e.along < ELECTRON_WAY);
+        // The next one leaves the anode once the last has some way on it.
+        const last = Math.min(ELECTRON_WAY, ...next.map((e) => e.along));
+        if (last > ELECTRON_WAY / MOST_ELECTRONS) {
+          next.push({ id: particleIdRef.current++, along: 0 });
         }
-
-        return updated;
+        return next;
       });
 
       animationRef.current = requestAnimationFrame(animate);
@@ -373,9 +313,8 @@ export function ElectrochemicalCell({
   const fs = (base: number) => cellLabelSize(base, scale, touch);
   const voltSize = fs(12);
   const electrodeSize = fs(14);
-  // A white symbol wider than its electrode needs a dark edge where it spills onto the solution.
-  const electrodeHalo =
-    electrodeSize > 14 ? { stroke: '#424242', strokeWidth: 3, paintOrder: 'stroke' as const } : {};
+  // The symbol stands on shaded metal and may be wider than it, so it carries an edge of its own.
+  const electrodeHalo = { stroke: '#3f3a36', strokeWidth: 3, paintOrder: 'stroke' as const };
 
   return (
     <div
@@ -426,7 +365,7 @@ export function ElectrochemicalCell({
           width={width}
           height={height}
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto bg-warm-100 rounded-xl border border-warm-200"
+          className="w-full h-auto bg-warm-50 rounded-xl border border-warm-200"
           // aspect-ratio sizes the border box, as the width/height attributes did: height
           // 'auto' alone would size the content box and grow the desktop diagram by a pixel.
           style={{ maxWidth: width, aspectRatio: `${width} / ${height}` }}
@@ -438,34 +377,81 @@ export function ElectrochemicalCell({
           <title>
             Rafefnahlað með {pair.anode.metal}/{pair.cathode.metal}
           </title>
-          <defs>
-            {/* Gradients for electrodes */}
-            <linearGradient id="anodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={pair.anode.metalColor} />
-              <stop offset="100%" stopColor="#616161" />
-            </linearGradient>
-            <linearGradient id="cathodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={pair.cathode.metalColor} />
-              <stop offset="100%" stopColor="#795548" />
-            </linearGradient>
-          </defs>
-
           {/* Wire connecting electrodes */}
           <path
             d="M 90 70 L 90 40 L 310 40 L 310 70"
             fill="none"
-            stroke="#424242"
+            stroke="#44403c"
             strokeWidth="3"
+            strokeLinejoin="round"
           />
+
+          {/* The two half-cells: each metal in a solution of its own ion */}
+          {(
+            [
+              { half: pair.anode, x: 30, strip: 80, plug: 126 },
+              { half: pair.cathode, x: 250, strip: 300, plug: 274 },
+            ] as const
+          ).map(({ half, x, strip, plug }) => (
+            <Beaker
+              key={x}
+              x={x}
+              y={86}
+              width={120}
+              height={144}
+              level={118}
+              color={half.solutionColor}
+              line={2}
+            >
+              <rect
+                x={strip}
+                y={62}
+                width={20}
+                height={140}
+                rx={2}
+                fill={metalPaint(METAL_COLOR[half.metalSymbol as keyof typeof METAL_COLOR])}
+              />
+              <rect x={plug - 6} y={158} width={12} height={9} rx={2.5} fill={matte('#f5f1ea')} />
+            </Beaker>
+          ))}
+
+          {/* Salt bridge: one bent tube of salt solution, over both rims and into both solutions */}
+          <path d={BRIDGE} fill="none" stroke={GLASS_LINE} strokeWidth="13" />
+          <path d={BRIDGE} fill="none" stroke="#dfe9ee" strokeWidth="10" />
+          <path
+            d={BRIDGE_LIGHT}
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+
+          {/* What moves while the cell runs */}
+          {ions.map((ion) => (
+            <Ball
+              key={ion.id}
+              x={ion.x}
+              y={ion.y}
+              r={6}
+              color={ionColor(ion.side === 'anode' ? pair.anode : pair.cathode)}
+              stroke="#64748b"
+              strokeWidth={0.7}
+            />
+          ))}
+          {electrons.map((e) => (
+            <g key={e.id} data-electron>
+              <Ball {...electronAt(e.along)} r={4} color="#fbbf24" />
+            </g>
+          ))}
 
           {/* Voltmeter */}
           <circle
             cx="200"
             cy="40"
             r={voltSize > 12 ? voltSize * 1.75 : 20}
-            fill="white"
-            stroke="#424242"
-            strokeWidth="2"
+            fill={matte('#fafaf9')}
+            stroke="#78716c"
+            strokeWidth="2.5"
           />
           <text
             x="200"
@@ -477,73 +463,6 @@ export function ElectrochemicalCell({
           >
             {formatVolts(cellPotential)}V
           </text>
-
-          {/* Anode beaker */}
-          <rect
-            x="30"
-            y="80"
-            width="120"
-            height="150"
-            rx="5"
-            fill="white"
-            stroke="#9e9e9e"
-            strokeWidth="2"
-          />
-          <rect x="35" y="120" width="110" height="105" fill={pair.anode.solutionColor} />
-
-          {/* Cathode beaker */}
-          <rect
-            x="250"
-            y="80"
-            width="120"
-            height="150"
-            rx="5"
-            fill="white"
-            stroke="#9e9e9e"
-            strokeWidth="2"
-          />
-          <rect x="255" y="120" width="110" height="105" fill={pair.cathode.solutionColor} />
-
-          {/* Salt bridge */}
-          <path
-            d="M 145 140 Q 200 100 255 140"
-            fill="none"
-            stroke="#78909c"
-            strokeWidth="12"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 145 140 Q 200 100 255 140"
-            fill="none"
-            stroke="#b0bec5"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
-
-          {/* Anode electrode */}
-          <rect x="80" y="60" width="20" height="140" fill="url(#anodeGrad)" rx="2" />
-
-          {/* Cathode electrode */}
-          <rect x="300" y="60" width="20" height="140" fill="url(#cathodeGrad)" rx="2" />
-
-          {/* Animated particles */}
-          {particles.map((p) => (
-            <g key={p.id}>
-              {p.type === 'electron' && (
-                <circle cx={p.x} cy={p.y} r="4" fill="#ffc107" className="animate-pulse" />
-              )}
-              {p.type === 'cation' && (
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r="6"
-                  fill={p.side === 'anode' ? '#90caf9' : '#ffab91'}
-                  stroke="#424242"
-                  strokeWidth="1"
-                />
-              )}
-            </g>
-          ))}
 
           {/* Labels */}
           {showLabels && (
@@ -587,7 +506,7 @@ export function ElectrochemicalCell({
               </text>
 
               {/* Salt bridge label */}
-              <text x="200" y="95" textAnchor="middle" fontSize={fs(10)} fill="#546e7a">
+              <text x="200" y="98" textAnchor="middle" fontSize={fs(10)} fill="#44403c">
                 Saltbrú
               </text>
 
@@ -619,7 +538,7 @@ export function ElectrochemicalCell({
               <path
                 d="M 130 40 L 170 40"
                 fill="none"
-                stroke="#ffc107"
+                stroke="#b45309"
                 strokeWidth="2"
                 markerEnd="url(#arrowhead)"
               />
@@ -632,10 +551,17 @@ export function ElectrochemicalCell({
                   refY="3.5"
                   orient="auto"
                 >
-                  <polygon points="0 0, 10 3.5, 0 7" fill="#ffc107" />
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#b45309" />
                 </marker>
               </defs>
-              <text x="150" y="32" textAnchor="middle" fontSize={fs(9)} fill="#ffc107">
+              <text
+                x="150"
+                y="32"
+                textAnchor="middle"
+                fontSize={fs(9)}
+                fontWeight="bold"
+                fill="#92400e"
+              >
                 e⁻
               </text>
             </>

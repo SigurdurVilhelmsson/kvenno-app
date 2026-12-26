@@ -17,6 +17,7 @@
  * that bracket it. The Mæliblað then records the middle of the steepest stretch, and the
  * steps after it say so and work from that number.
  */
+import { WATER } from '@shared/components/Shaded';
 import { PKW } from '@shared/data/appendix-d';
 import { formatDecimal, formatScientific, parseStudentNumber } from '@shared/utils';
 import {
@@ -444,7 +445,7 @@ export const PICTURE = {
 } as const;
 
 /** The solutions' own colours: NaOH and the acid are colourless, the litvísir turns pink. */
-export const LIQUID = { clear: '#eef2f7', turned: INDICATOR.colorBasic } as const;
+export const LIQUID = { clear: WATER, turned: INDICATOR.colorBasic } as const;
 
 // ------------------------------------------------------------------ the curve
 

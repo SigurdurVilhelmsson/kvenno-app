@@ -136,6 +136,7 @@ src/engine/precipitation.ts    formulas, verdicts, balancing, the three equation
 src/data/problems.ts           17 scenarios as ion pairs; 24 drill compounds
 src/data/kanna.ts              Kanna's five predictions, every outcome derived from the engine
 src/data/reglublad.ts          Skilja's rule sheet: the bench's salts by rule, and the rule they fit
+src/data/litir.ts              the colours of the solutions and the solids, for the drawings
 src/data/glosin.ts             Hvað er í glösunum?: three puzzles, every test's outcome derived
 src/components/                NaermyndScreen, KannaScreen (the predictions, then KannaBench, the
                                pouring; KannaViews draws both), SkiljaScreen (Reglublad, its
@@ -221,7 +222,7 @@ after the first can be reasoned from the ones before it (`src/data/kanna.ts`):
 
 **Every outcome, option and explanation is derived** from `react()` and `solubility()`, so a
 prediction cannot disagree with the bench after it or with Æfa's grading. The one stored fact per
-glass is its solid's colour, named in words (`Hvítt`, `Gult`), since the beaker has three states.
+glass is its solid's colour, named in words (`Hvítt`, `Gult`) beside the drawing that shows it.
 `kanna.test.ts` holds the chemistry as facts (AgCl, PbI₂), that each outcome is among its options,
 and that what an explanation says was seen earlier really was on screen earlier; reordering the
 glasses fails it. `kanna-screen.test.tsx` plays the section through its buttons.
@@ -444,7 +445,10 @@ the lead runs out. Nothing is graded or stored.
   nothing, K⁺ and NO₃⁻, and Pb²⁺ and I⁻, none of them naming the meðjónir; the outcome is the
   beaker at the point where the lead runs out. It is the shared `PredictionStep`, asked on every
   opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx`; its
-  formulas and amounts are the engine's.
+  formulas and amounts are the engine's. **A picture stands above the question since 2026-12-26**
+  (`OpeningPicture.tsx`): the two solutions with their ions, and the beaker they are poured into,
+  with the solid on its bottom and a question mark in the liquid until the prediction is in. The
+  counts are `countsAt`'s, and every I⁻ of the KI solution is one per K⁺.
 - **The mass of precipitate** (1,15 g at the end) uses `molarMassOf` from `@shared/utils`.
 - **The precipitate is drawn as PbI₂ units on the floor**; the screen says the solid really forms as
   a yellow cloud that settles. The liquid rises as the KI solution is added (25,0 to 55,0 mL),
@@ -481,12 +485,18 @@ A test holds that every non-precipitation item forming a solid carries a note. T
 `Reyna aftur`, a right second try counts, and a second wrong try shows the answer uncounted. `brunaefnahvarf` is `ordabok.md`'s (Siggi, 2026-08-27) where the
 book writes `brunahvarf`; `sýru-basa hvarf` is the book's.
 
+## The drawings (2026-12-26)
+
+Shaded, as `docs/drawing-style.md` says. Nærmynd's glass is the shared `Beaker`, its ions `token`
+balls in the colours of `data/naermynd-colors.ts` and its PbI₂ units yellow `Crystal`s. Kanna's
+glasses are the same `Beaker`, and **they show the real colours since then**: a blue CuSO₄ solution,
+black CuS, red-brown Fe(OH)₃. `data/litir.ts` holds them, the words beside the glass name them too,
+and `litir.test.ts` holds the two to each other. A glass with a precipitate also differs in shape, by
+the layer on its bottom and the grains above it. The marks of Hvað er í glösunum? are the shared
+`GlassMark`, always with a white solid, since its colour would name some of the glasses.
+
 ## Open
 
-- **Precipitate colours are named in prose, not rendered** in Kanna, whose beaker has three states (Nærmynd draws PbI₂ yellow). The colours
-  a student actually sees are in the context sentences instead;
-  `solubility-equilibrium/src/data/compounds.ts` in the frozen `namsbokasafn-leikir` repo has colour
-  data for twenty compounds if that is ever wanted.
 - **Acetate, bicarbonate and chlorate are in the book's table but not in the ion pool.** Nothing
   needs them yet, and each would need a name ruling before it could be rendered.
 

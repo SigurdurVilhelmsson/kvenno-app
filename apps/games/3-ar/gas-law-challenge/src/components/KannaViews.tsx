@@ -1,3 +1,4 @@
+import { Flame, GLASS_LINE, ball, glass, liquid, metal } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -52,34 +53,63 @@ function Chamber({ share, density, P, gaugeMax = GAUGE_MAX, flame = false }: Cha
   const middle = y + height / 2;
   return (
     <svg viewBox="0 0 330 92" className="mx-auto w-full max-w-md" aria-hidden="true">
-      <line x1="54" y1={middle} x2={x} y2={middle} className="stroke-warm-400" strokeWidth="5" />
+      {/* The tube to the gauge, the glass, and the gas in it */}
+      <rect x="52" y={middle - 3} width={x - 50} height="6" fill={metal('#a3b1ba', 'across')} />
+      <rect x={x} y={y} width={width} height={height} fill={glass('across')} />
       <rect
         x={x}
         y={y}
         width={width}
         height={height}
-        className="fill-sky-500"
-        fillOpacity={0.1 + 0.5 * density}
+        fill={liquid('#38a5dd', 'across')}
+        fillOpacity={0.16 + 0.6 * density}
         style={{ ...MOVE, transformOrigin: `${x}px 0`, transform: `scaleX(${share})` }}
         data-gas
       />
+      <g style={{ ...MOVE, transform: `translateX(${x + width * share}px)` }} data-piston>
+        <rect x="8" y={middle - 3} width="28" height="6" fill={metal('#a3b1ba', 'across')} />
+        <rect
+          x="-1"
+          y={y + 1.5}
+          width="9"
+          height={height - 3}
+          rx="1.5"
+          fill={metal('#7d8d98', 'across')}
+        />
+        <rect
+          x="34"
+          y={middle - 13}
+          width="6"
+          height="26"
+          rx="2.5"
+          fill={metal('#7d8d98', 'across')}
+        />
+      </g>
+      <rect
+        x={x + 6}
+        y={y + 5}
+        width={width - 14}
+        height="4"
+        rx="2"
+        fill="#ffffff"
+        opacity="0.55"
+      />
       <path
         d={`M${x + width} ${y} H${x} V${y + height} H${x + width}`}
-        className="fill-none stroke-warm-600"
+        fill="none"
+        stroke={GLASS_LINE}
         strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <g style={{ ...MOVE, transform: `translateX(${x + width * share}px)` }} data-piston>
-        <rect x="-1" y={y + 2} width="9" height={height - 4} rx="1.5" className="fill-warm-600" />
-        <rect x="8" y={middle - 3} width="28" height="6" className="fill-warm-400" />
-        <rect x="34" y={middle - 12} width="5" height="24" rx="2" className="fill-warm-600" />
-      </g>
       {flame && (
-        <path
-          d={`M${x + 18} 91 q-9 -9 0 -18 q1 6 5 6 q5 5 -5 12 Z M${x + 38} 91 q-9 -9 0 -18 q1 6 5 6 q5 5 -5 12 Z`}
-          className="fill-orange-500"
-        />
+        <>
+          <Flame x={x + 18} y={91} height={19} />
+          <Flame x={x + 40} y={91} height={19} />
+        </>
       )}
-      <circle cx="30" cy={middle} r="26" className="fill-white stroke-warm-600" strokeWidth="3" />
+      <circle cx="30" cy={middle} r="27.5" fill={metal('#8c9ca7')} />
+      <circle cx="30" cy={middle} r="23.5" fill="#fcfdfd" />
       {[0, 0.25, 0.5, 0.75, 1].map((part) => (
         <line
           key={part}
@@ -111,7 +141,7 @@ function Chamber({ share, density, P, gaugeMax = GAUGE_MAX, flame = false }: Cha
           />
         </g>
       )}
-      <circle cx="30" cy={middle} r="3" className="fill-warm-700" />
+      <circle cx="30" cy={middle} r="3.5" fill={ball('#334155')} />
     </svg>
   );
 }
