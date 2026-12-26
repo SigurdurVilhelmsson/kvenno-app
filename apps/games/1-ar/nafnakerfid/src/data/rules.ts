@@ -1,5 +1,3 @@
-import type { TieredHints } from '@shared/types';
-
 /**
  * Stig 1's teaching and questions: the four naming rules with their worked
  * examples, eight elements to sort into metals and non-metals, and ten
@@ -12,13 +10,13 @@ export type RuleId = 'ionic-simple' | 'ionic-variable' | 'ionic-polyatomic' | 'm
 /** The mistake each rule is most often answered with, shown once the answer is out. */
 export const MISCONCEPTIONS: Record<RuleId, string> = {
   'ionic-simple':
-    'Jónaefnum og sameindaefnum er oft ruglað saman. Jónaefni eru málmur + málmleysingi og nota ekki grísk forskeyti.',
+    'Jónaefnum og sameindaefnum er oft ruglað saman. Jónaefni er úr málmi og málmleysingja, og í nafni þess eru ekki grísk forskeyti.',
   'ionic-variable':
-    'Rómverska talan sýnir hleðslu málmsins, ekki fjölda atóma. (II) þýðir +2 hleðslu, ekki 2 atóm.',
+    'Rómverska talan sýnir hleðslu málmsins, ekki fjölda atóma. (II) þýðir að hleðslan er +2, ekki að atómin séu tvö.',
   'ionic-polyatomic':
-    'Fjölatóma jónir hafa föst nöfn sem þarf að læra. Súlfat er SO₄²⁻, ekki SO₃²⁻ (það er súlfít).',
+    'Fjölatóma jónir hafa föst nöfn sem þarf að læra. Súlfat er SO₄²⁻ en súlfít er SO₃²⁻.',
   molecular:
-    'Í sameindaefnum notum við grísk forskeyti (mónó, dí, trí...) en fyrra frumefnið fær aldrei "mónó-" forskeytið.',
+    'Í nafni sameindaefnis segja grísk forskeyti (mónó-, dí-, trí- ...) hve mörg atómin eru, en fyrra frumefnið fær aldrei forskeytið mónó-.',
 };
 
 export interface NamingRule {
@@ -34,17 +32,35 @@ export const namingRules: NamingRule[] = [
   {
     id: 'ionic-simple',
     title: 'Einföld jónaefni',
-    description: 'Málmur + málmleysingi (flokkar 1, 2, 13)',
+    description: 'Málmur sem hefur alltaf sömu hleðslu, og málmleysingi',
     rules: [
-      'Málmurinn kemur fyrst og heldur nafni sínu',
-      'Málmleysinginn fær endinguna -íð',
-      'Dæmi: klór → klóríð, súrefni → oxíð, brennisteinn → súlfíð',
+      'Nafn málmsins kemur fyrst og er óbreytt',
+      'Nafn málmleysingjans kemur á eftir og fær endinguna -íð: klór verður klóríð, súrefni verður oxíð og brennisteinn verður súlfíð',
+      'Málmar í flokki 1 hafa alltaf hleðsluna +1, í flokki 2 er hún alltaf +2 og á áli alltaf +3',
+      'Fjöldi jónanna kemur ekki fram í nafninu',
     ],
+    // None of them is asked about in the questions that follow.
     examples: [
-      { formula: 'NaCl', name: 'Natríumklóríð', explanation: 'Natríum (málmur) + klór → klóríð' },
-      { formula: 'MgO', name: 'Magnesíumoxíð', explanation: 'Magnesíum + súrefni → oxíð' },
-      { formula: 'CaF₂', name: 'Kalsíumflúoríð', explanation: 'Kalsíum + flúor → flúoríð' },
-      { formula: 'Al₂O₃', name: 'Áloxíð', explanation: 'Ál + súrefni → oxíð' },
+      {
+        formula: 'NaCl',
+        name: 'Natríumklóríð',
+        explanation: 'Natríum heldur nafninu, klór verður klóríð',
+      },
+      {
+        formula: 'K₂S',
+        name: 'Kalíumsúlfíð',
+        explanation: 'Kalíum heldur nafninu, brennisteinn verður súlfíð',
+      },
+      {
+        formula: 'CaF₂',
+        name: 'Kalsíumflúoríð',
+        explanation: 'Flúoríðjónirnar eru tvær, en nafnið segir það ekki',
+      },
+      {
+        formula: 'Al₂O₃',
+        name: 'Áloxíð',
+        explanation: 'Ál heldur nafninu, súrefni verður oxíð',
+      },
     ],
     color: 'blue',
   },
@@ -53,65 +69,98 @@ export const namingRules: NamingRule[] = [
     title: 'Málmar með breytilega hleðslu',
     description: 'Járn, kopar, tin, blý og fleiri',
     rules: [
-      'Notaðu rómverskar tölur til að sýna hleðslu málmsins',
-      'Talan kemur í sviga á eftir nafni málmsins',
-      'Dæmi: Fe²⁺ = járn(II), Fe³⁺ = járn(III), Cu⁺ = kopar(I)',
+      'Þessir málmar geta haft fleiri en eina hleðslu, og rómversk tala segir hver hún er',
+      'Talan kemur í sviga beint á eftir nafni málmsins: Fe²⁺ er járn(II), Fe³⁺ er járn(III) og Cu⁺ er kopar(I)',
+      'Hleðslan finnst með hjálp neikvæðu jónanna, því hleðslur allra jónanna leggjast saman í núll',
     ],
     examples: [
-      { formula: 'FeCl₂', name: 'Járn(II)klóríð', explanation: 'Fe²⁺ + 2Cl⁻ → járn(II) + klóríð' },
+      {
+        formula: 'FeCl₂',
+        name: 'Járn(II)klóríð',
+        explanation: 'Tvær Cl⁻ hafa samtals hleðsluna −2, svo járnið er Fe²⁺',
+      },
       {
         formula: 'FeCl₃',
         name: 'Járn(III)klóríð',
-        explanation: 'Fe³⁺ + 3Cl⁻ → járn(III) + klóríð',
+        explanation: 'Þrjár Cl⁻ hafa samtals hleðsluna −3, svo járnið er Fe³⁺',
       },
-      { formula: 'CuO', name: 'Kopar(II)oxíð', explanation: 'Cu²⁺ + O²⁻ → kopar(II) + oxíð' },
-      { formula: 'Cu₂O', name: 'Kopar(I)oxíð', explanation: '2Cu⁺ + O²⁻ → kopar(I) + oxíð' },
+      {
+        formula: 'CuCl₂',
+        name: 'Kopar(II)klóríð',
+        explanation: 'Tvær Cl⁻ hafa samtals hleðsluna −2, svo koparinn er Cu²⁺',
+      },
+      {
+        formula: 'Cu₂O',
+        name: 'Kopar(I)oxíð',
+        explanation: 'Ein O²⁻ er á móti tveimur koparjónum, svo hvor þeirra er Cu⁺',
+      },
     ],
     color: 'purple',
   },
   {
     id: 'ionic-polyatomic',
     title: 'Fjölatóma jónir',
-    description: 'Samsettar jónir með sérstök nöfn',
+    description: 'Jónir úr fleiri en einu atómi',
     rules: [
-      'Sumar jónir eru samsettar úr mörgum atómum',
-      'Þær hafa föst nöfn sem þarf að læra',
-      'Algengastar: súlfat (SO₄²⁻), nítrat (NO₃⁻), karbónat (CO₃²⁻), hýdroxíð (OH⁻)',
+      'Í fjölatóma jón eru nokkur atóm sem hafa eina hleðslu saman',
+      'Jónin hefur fast nafn sem þarf að læra, og það breytist ekki í nafni efnisins',
+      'Algengastar eru súlfat (SO₄²⁻), nítrat (NO₃⁻), karbónat (CO₃²⁻) og hýdroxíð (OH⁻)',
     ],
     examples: [
-      { formula: 'Na₂SO₄', name: 'Natríumsúlfat', explanation: 'Natríum + súlfat (SO₄²⁻)' },
-      { formula: 'KNO₃', name: 'Kalíumnítrat', explanation: 'Kalíum + nítrat (NO₃⁻)' },
-      { formula: 'CaCO₃', name: 'Kalsíumkarbónat', explanation: 'Kalsíum + karbónat (CO₃²⁻)' },
-      { formula: 'NaOH', name: 'Natríumhýdroxíð', explanation: 'Natríum + hýdroxíð (OH⁻)' },
+      {
+        formula: 'K₂SO₄',
+        name: 'Kalíumsúlfat',
+        explanation: 'Kalíum og fjölatóma jónin súlfat (SO₄²⁻)',
+      },
+      {
+        formula: 'KNO₃',
+        name: 'Kalíumnítrat',
+        explanation: 'Kalíum og fjölatóma jónin nítrat (NO₃⁻)',
+      },
+      {
+        formula: 'CaCO₃',
+        name: 'Kalsíumkarbónat',
+        explanation: 'Kalsíum og fjölatóma jónin karbónat (CO₃²⁻)',
+      },
+      {
+        formula: 'NaOH',
+        name: 'Natríumhýdroxíð',
+        explanation: 'Natríum og fjölatóma jónin hýdroxíð (OH⁻)',
+      },
     ],
     color: 'teal',
   },
   {
     id: 'molecular',
     title: 'Sameindaefni (málmleysingjar)',
-    description: 'Tveir eða fleiri málmleysingjar',
+    description: 'Efni úr tveimur málmleysingjum',
     rules: [
-      'Notaðu grísk forskeyti til að sýna fjölda atóma',
-      'Forskeyti: mónó (1), dí (2), trí (3), tetra (4), penta (5), hexa (6)',
-      'Fyrra frumefnið fær ekki "mónó-" en það síðara fær alltaf forskeyti',
-      'Síðara frumefnið fær endinguna -íð',
+      'Grísk forskeyti segja hve mörg atómin eru af hvoru frumefni',
+      'Forskeytin eru mónó (1), dí (2), trí (3), tetra (4), penta (5), hexa (6), hepta (7), okta (8), nóna (9) og deka (10)',
+      'Fyrra frumefnið fær ekki forskeytið mónó-, en það seinna fær alltaf forskeyti',
+      'Seinna frumefnið fær endinguna -íð',
+      'Í nöfnunum verður kolefni að kol- og brennisteinn að brennisteins-',
     ],
     examples: [
-      { formula: 'CO₂', name: 'Koldíoxíð', explanation: 'C (eitt) + O₂ (tvö) = kol + dí + oxíð' },
       {
-        formula: 'N₂O₄',
-        name: 'Díniturtetraoxíð',
-        explanation: 'N₂ (tvö) + O₄ (fjögur) = dí + nitur + tetra + oxíð',
+        formula: 'CO',
+        name: 'Kolmónoxíð',
+        explanation: 'Eitt C og eitt O: kol + mónó + oxíð, þar sem mónó og oxíð verða mónoxíð',
       },
       {
-        formula: 'SF₆',
-        name: 'Brennisteinshexaflúoríð',
-        explanation: 'S (eitt) + F₆ (sex) = brennisteinn + hexa + flúoríð',
+        formula: 'SO₃',
+        name: 'Brennisteinstríoxíð',
+        explanation: 'Eitt S og þrjú O: brennisteins + trí + oxíð',
       },
       {
-        formula: 'PCl₅',
-        name: 'Fosfórpentaklóríð',
-        explanation: 'P (eitt) + Cl₅ (fimm) = fosfór + penta + klóríð',
+        formula: 'BCl₃',
+        name: 'Bórtríklóríð',
+        explanation: 'Eitt B og þrjú Cl: bór + trí + klóríð',
+      },
+      {
+        formula: 'N₂O₃',
+        name: 'Díniturtríoxíð',
+        explanation: 'Tvö N og þrjú O: dí + nitur + trí + oxíð',
       },
     ],
     color: 'orange',
@@ -131,8 +180,11 @@ export interface QuizQuestion {
    * (`first-try.test.ts` holds that).
    */
   reasons: Record<string, string>;
-  hints: TieredHints;
+  /** Shown once the answer is out: why it is right. */
+  solution: string;
   ruleId: RuleId;
+  /** The mistake this question is answered with, where the rule's own is about something else. */
+  misconception?: string;
 }
 
 // Metal or non-metal: the first eight items of the run.
@@ -148,31 +200,51 @@ export const warmupQuestions: WarmupQuestion[] = [
     symbol: 'Na',
     name: 'Natríum',
     isMetal: true,
-    hint: 'Í flokki 1 (alkalímálmar): alltaf málmur!',
+    hint: 'Í flokki 1 eru öll frumefnin málmar nema vetni.',
   },
   {
     symbol: 'Cl',
     name: 'Klór',
     isMetal: false,
-    hint: 'Í flokki 17 (halógenar): alltaf málmleysingi!',
+    hint: 'Halógenarnir í flokki 17 eru málmleysingjar.',
   },
   {
     symbol: 'Mg',
     name: 'Magnesíum',
     isMetal: true,
-    hint: 'Í flokki 2 (jarðalkalímálmar): alltaf málmur!',
+    hint: 'Í flokki 2 eru öll frumefnin málmar.',
   },
-  { symbol: 'O', name: 'Súrefni', isMetal: false, hint: 'Í flokki 16: málmleysingi!' },
-  { symbol: 'Fe', name: 'Járn', isMetal: true, hint: 'Hliðarmálmur, einn af þekktustu málmunum!' },
-  { symbol: 'S', name: 'Brennisteinn', isMetal: false, hint: 'Í flokki 16: málmleysingi!' },
-  { symbol: 'Ca', name: 'Kalsíum', isMetal: true, hint: 'Í flokki 2: jarðalkalímálmur!' },
-  { symbol: 'N', name: 'Nitur', isMetal: false, hint: 'Í flokki 15: málmleysingi!' },
+  {
+    symbol: 'O',
+    name: 'Súrefni',
+    isMetal: false,
+    hint: 'Í flokki 16 eru súrefni og brennisteinn málmleysingjar.',
+  },
+  {
+    symbol: 'Fe',
+    name: 'Járn',
+    isMetal: true,
+    hint: 'Hliðarmálmarnir í miðju lotukerfisins eru allir málmar.',
+  },
+  {
+    symbol: 'S',
+    name: 'Brennisteinn',
+    isMetal: false,
+    hint: 'Í flokki 16 eru súrefni og brennisteinn málmleysingjar.',
+  },
+  { symbol: 'Ca', name: 'Kalsíum', isMetal: true, hint: 'Í flokki 2 eru öll frumefnin málmar.' },
+  {
+    symbol: 'N',
+    name: 'Nitur',
+    isMetal: false,
+    hint: 'Í flokki 15 eru nitur og fosfór málmleysingjar.',
+  },
 ];
 
 export const quizQuestions: QuizQuestion[] = [
   {
     id: 1,
-    question: 'Hvaða ending fær klór í jónaefnum?',
+    question: 'Klóratóm myndar jónina Cl⁻. Hvaða ending er á nafni hennar?',
     options: ['-íð (klóríð)', '-at (klórat)', '-ít (klórít)', '-an (klóran)'],
     correctIndex: 0,
     reasons: {
@@ -182,13 +254,10 @@ export const quizQuestions: QuizQuestion[] = [
         'Klórít er fjölatóma jón, klór með súrefni (ClO₂⁻). Hér er spurt um klór einan.',
       '-an (klóran)': 'Endingin -an er ekki á jónum. Hún er á lífrænum efnum eins og metani.',
     },
-    hints: {
-      topic: 'Þetta snýst um endingar málmleysinga í jónaefnum.',
-      strategy: 'Einatóma málmleysingjar fá alltaf sömu endinguna í jónaefnum.',
-      method: 'Endingin er -íð. Breyttu nafni frumefnisins: klór → klór + íð.',
-      solution: 'Klór → klóríð. Einatóma málmleysingjar fá endinguna -íð.',
-    },
+    solution: 'Klór verður klóríð. Neikvæðar jónir úr einu atómi fá endinguna -íð.',
     ruleId: 'ionic-simple',
+    misconception:
+      'Endingarnar -at og -ít eru á fjölatóma jónum sem í er súrefni, eins og nítrati (NO₃⁻) og nítríti (NO₂⁻). Neikvæð jón úr einu atómi fær alltaf -íð.',
   },
   {
     id: 2,
@@ -203,23 +272,19 @@ export const quizQuestions: QuizQuestion[] = [
       'Magnesíum(II)oxíð':
         'Rómversk tala er aðeins höfð með málmum sem geta haft fleiri en eina hleðslu. Magnesíum hefur alltaf sömu hleðslu.',
     },
-    hints: {
-      topic: 'Þetta er jónaefni: málmur og málmleysingi.',
-      strategy: 'Mg er í flokki 2 og hefur alltaf sömu hleðslu. Þarf ekki rómverskar tölur.',
-      method: 'Nafn málmsins + nafn málmleysingsins með endingu -íð. Súrefni → oxíð.',
-      solution: 'Magnesíum + oxíð = Magnesíumoxíð. Ekki þarf grísk forskeyti eða rómverskar tölur.',
-    },
+    solution:
+      'Magnesíum heldur nafninu og súrefni verður oxíð. Hvorki þarf forskeyti né rómverska tölu.',
     ruleId: 'ionic-simple',
   },
   {
     id: 3,
-    question: 'Af hverju heitir FeCl₂ "Járn(II)klóríð" en ekki bara "Járnklóríð"?',
+    question: 'Af hverju heitir FeCl₂ „járn(II)klóríð“ en ekki bara „járnklóríð“?',
     formula: 'FeCl₂',
     options: [
-      'Járn getur haft mismunandi hleðslu',
+      'Járn getur haft fleiri en eina hleðslu',
       'Það eru tvö klóratóm',
       'Járn er í flokki 2',
-      'Klór er tvígilt',
+      'Klór hefur hleðsluna −2',
     ],
     correctIndex: 0,
     reasons: {
@@ -227,15 +292,10 @@ export const quizQuestions: QuizQuestion[] = [
         'Fjöldi atóma kemur ekki fram í nafni jónaefnis: CaCl₂ heitir kalsíumklóríð þótt klóratómin séu tvö.',
       'Járn er í flokki 2':
         'Járn er hliðarmálmur í flokki 8, og flokksnúmer er ekki í nöfnum efna.',
-      'Klór er tvígilt': 'Klóríðjónin hefur alltaf hleðsluna −1. Talan í sviganum á við járnið.',
+      'Klór hefur hleðsluna −2':
+        'Klóríðjónin hefur alltaf hleðsluna −1. Talan í sviganum á við járnið.',
     },
-    hints: {
-      topic: 'Þetta snýst um málma með breytilega hleðslu.',
-      strategy:
-        'Sumir málmar geta haft mismunandi jónhleðslu. Við þurfum að tilgreina hvaða hleðslu.',
-      method: 'Rómverska talan sýnir hleðslu málmsins: (II) þýðir +2, (III) þýðir +3.',
-      solution: 'Járn getur verið Fe²⁺ eða Fe³⁺. Talan (II) segir okkur að þetta er Fe²⁺.',
-    },
+    solution: 'Járn getur verið Fe²⁺ eða Fe³⁺. Talan (II) segir að hér er það Fe²⁺.',
     ruleId: 'ionic-variable',
   },
   {
@@ -251,12 +311,8 @@ export const quizQuestions: QuizQuestion[] = [
       Díkoparoxíð:
         'Grísk forskeyti eru notuð í sameindaefnum. Kopar er málmur, svo þetta er jónaefni.',
     },
-    hints: {
-      topic: 'Þetta snýst um málma með breytilega hleðslu.',
-      strategy: 'Kopar getur verið Cu⁺ eða Cu²⁺. Þú þarft að finna hleðsluna.',
-      method: 'Súrefni er alltaf O²⁻. Heildin þarf að vera hlutlaus. CuO → Cu + O²⁻ = 0.',
-      solution: 'O er -2, svo Cu verður að vera +2. Svarið er Kopar(II)oxíð.',
-    },
+    solution:
+      'Oxíðjónin er O²⁻ og hleðslurnar leggjast saman í núll, svo koparinn er Cu²⁺. Þess vegna er talan (II).',
     ruleId: 'ionic-variable',
   },
   {
@@ -269,17 +325,13 @@ export const quizQuestions: QuizQuestion[] = [
       'Na₂SO₃': 'SO₃²⁻ er súlfít. Súlfat hefur annan fjölda súrefnisatóma.',
       NaS: 'Hér er ekkert súrefni. Súlfat er fjölatóma jón úr brennisteini og súrefni.',
     },
-    hints: {
-      topic: 'Þetta snýst um fjölatóma jónir.',
-      strategy: 'Súlfat er fjölatóma jón með sína eigin formúlu og hleðslu.',
-      method: 'Súlfat = SO₄²⁻. Natríum = Na⁺. Stilltu hleðslurnar.',
-      solution: 'Súlfat er SO₄²⁻. Natríum er Na⁺. Þarf 2 Na⁺ til að stilla -2 hleðsluna: Na₂SO₄.',
-    },
+    solution:
+      'Súlfat er SO₄²⁻ og natríum er Na⁺. Tvær Na⁺ þarf á móti hverri SO₄²⁻, svo formúlan er Na₂SO₄.',
     ruleId: 'ionic-polyatomic',
   },
   {
     id: 6,
-    question: 'Hvað þýðir "dí-" í nafni sameindar?',
+    question: 'Hvað þýðir „dí-“ í nafni sameindaefnis?',
     options: ['Tvö atóm', 'Eitt atóm', 'Þrjú atóm', 'Fjögur atóm'],
     correctIndex: 0,
     reasons: {
@@ -287,12 +339,7 @@ export const quizQuestions: QuizQuestion[] = [
       'Þrjú atóm': 'Forskeytið fyrir þrjú er trí-.',
       'Fjögur atóm': 'Forskeytið fyrir fjögur er tetra-.',
     },
-    hints: {
-      topic: 'Þetta snýst um grísk forskeyti í nöfnum sameindaefna.',
-      strategy: 'Grísk forskeyti segja okkur fjölda atóma.',
-      method: 'Listi: mónó=1, dí=2, trí=3, tetra=4, penta=5, hexa=6.',
-      solution: 'Dí þýðir 2. Dæmi: koldíoxíð hefur 2 súrefnisatóm.',
-    },
+    solution: 'Dí- þýðir tveir. Dæmi: í koldíoxíði eru tvö súrefnisatóm.',
     ruleId: 'molecular',
   },
   {
@@ -307,47 +354,36 @@ export const quizQuestions: QuizQuestion[] = [
       Niturdíoxíð:
         'Þetta nafn segir eitt nituratóm og tvö súrefnisatóm. Teldu atómin í formúlunni.',
     },
-    hints: {
-      topic: 'Þetta er sameindaefni: tveir málmleysingjar.',
-      strategy: 'Sameindaefni nota grísk forskeyti til að sýna fjölda atóma.',
-      method: 'N₂ = 2 nitur → "dí" forskeyti. O₅ = 5 súrefni → "penta" forskeyti + oxíð ending.',
-      solution: 'N₂ = dínitur, O₅ = pentaoxíð. Saman: Díniturpentaoxíð.',
-    },
+    solution: 'N₂ er dínitur og O₅ er pentaoxíð. Saman verður það díniturpentaoxíð.',
     ruleId: 'molecular',
   },
   {
     id: 8,
-    question: 'Af hverju heitir CO₂ "koldíoxíð" en ekki "mónókoldíoxíð"?',
+    question: 'Af hverju heitir CO₂ „koldíoxíð“ en ekki „mónókoldíoxíð“?',
     formula: 'CO₂',
     options: [
-      'Fyrra frumefnið fær ekki "mónó-"',
-      'Kol er undantekning',
-      'Það er aðeins eitt kol',
+      'Fyrra frumefnið fær ekki „mónó-“',
+      'Kolefni er undantekning',
+      'Kolefnisatómið er aðeins eitt',
       'Dí þýðir líka eitt',
     ],
     correctIndex: 0,
     reasons: {
-      'Kol er undantekning':
+      'Kolefni er undantekning':
         'Þetta á ekki bara við um kolefni: SF₆ heitir brennisteinshexaflúoríð, ekki mónóbrennisteinshexaflúoríð.',
-      'Það er aðeins eitt kol':
+      'Kolefnisatómið er aðeins eitt':
         'Kolefnisatómið er vissulega eitt, en það eitt skýrir þetta ekki: í kolmónoxíði (CO) fær súrefnið mónó- þótt það sé líka eitt.',
       'Dí þýðir líka eitt': 'Dí- þýðir alltaf tvö. Í CO₂ á það við súrefnið.',
     },
-    hints: {
-      topic: 'Þetta snýst um notkun grísku forskeytanna í nöfnum sameindaefna.',
-      strategy: 'Það er sérstök regla um hvenær við notum "mónó-" forskeytið.',
-      method:
-        'Við sleppum "mónó-" fyrir FYRRA frumefnið, en síðara frumefnið fær alltaf forskeyti.',
-      solution:
-        'Reglan: Fyrra frumefnið fær ekki "mónó-". Þess vegna koldíoxíð en ekki mónókoldíoxíð.',
-    },
+    solution:
+      'Fyrra frumefnið fær ekki mónó-, en það seinna fær alltaf forskeyti. Þess vegna heitir efnið koldíoxíð.',
     ruleId: 'molecular',
   },
   {
     id: 9,
     question: 'Hvernig þekkir þú hvort efnasamband er jónaefni eða sameindaefni?',
     options: [
-      'Jónaefni: málmur + málmleysingi. Sameindaefni: tveir málmleysingjar.',
+      'Jónaefni: málmur og málmleysingi. Sameindaefni: eingöngu málmleysingjar.',
       'Jónaefni eru alltaf föst, sameindaefni alltaf gas',
       'Jónaefni hafa fleiri atóm',
       'Það er engin leið að sjá það',
@@ -361,14 +397,8 @@ export const quizQuestions: QuizQuestion[] = [
       'Það er engin leið að sjá það':
         'Það sést á formúlunni. Líttu á hvaða frumefni eru í efninu og hvar þau eru í lotukerfinu.',
     },
-    hints: {
-      topic: 'Þetta snýst um greinarmun á jónaefnum og sameindaefnum.',
-      strategy: 'Líttu á hvaða frumefni eru í efnasambandinu: málmar eða málmleysingjar.',
-      method:
-        'Málmar gefa rafeindir, málmleysingjar taka. Ef báðir eru málmleysingjar, deila þeir.',
-      solution:
-        'Jónaefni: málmur + málmleysingi (jónatengi). Sameindaefni: tveir málmleysingjar (samgild tengi).',
-    },
+    solution:
+      'Í jónaefni er málmur og málmleysingi (jónatengi). Í sameindaefni eru eingöngu málmleysingjar (samgild tengi).',
     ruleId: 'ionic-simple',
   },
   {
@@ -384,13 +414,8 @@ export const quizQuestions: QuizQuestion[] = [
       Díkalsíumhýdroxíð:
         'Grísk forskeyti eru ekki notuð í jónaefnum, og kalsíumjónin er aðeins ein.',
     },
-    hints: {
-      topic: 'Þetta snýst um fjölatóma jónir í jónaefnum.',
-      strategy: 'OH⁻ er fjölatóma jón með sérstakt nafn. Jónaefni nota ekki grísk forskeyti.',
-      method: 'Fjölatóma jónin: OH⁻ = hýdroxíð. Nafnið: málmur + nafn jónar.',
-      solution:
-        'OH⁻ er hýdroxíðjónin. Nafnið er kalsíumhýdroxíð. Ekki grísk forskeyti í jónaefnum.',
-    },
+    solution:
+      'OH⁻ heitir hýdroxíð. Í nafni jónaefnis eru ekki grísk forskeyti, þótt jónirnar séu tvær: kalsíumhýdroxíð.',
     ruleId: 'ionic-polyatomic',
   },
 ];

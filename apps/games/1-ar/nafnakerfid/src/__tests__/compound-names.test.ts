@@ -70,7 +70,7 @@ describe('the names B5 got wrong', () => {
     const cobalt = byFormula('Co(NO₃)₂');
     expect(`${cobalt.name} ${cobalt.why}`).not.toMatch(/kóbolt/i);
     // Shown after the answer since decision 38 (a): it states the charge.
-    expect(cobalt.why).toMatch(/Kóbalt/);
+    expect(cobalt.why).toMatch(/kóbalt/);
   });
 
   it('gives sulfur a real Icelandic root', () => {

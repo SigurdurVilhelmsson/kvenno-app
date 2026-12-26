@@ -21,7 +21,7 @@ describe('Nafnakerfið is in Icelandic only', () => {
   it.each(['is', 'en', 'pl', 'de'])('reads Icelandic with %s saved as the language', (saved) => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
-    expect(screen.getByText('Læra að nefna efnasambönd')).toBeTruthy();
+    expect(screen.getByText('Lærðu að nefna efnasambönd')).toBeTruthy();
     expect(screen.getByText('Stig 1: Grunnreglur')).toBeTruthy();
     expect(screen.getByText('Byggðu efnanöfn úr pörtum')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();

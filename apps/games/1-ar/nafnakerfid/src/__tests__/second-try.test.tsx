@@ -16,7 +16,7 @@ import {
   verdictText,
 } from './play';
 import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
-import { MISCONCEPTIONS, warmupQuestions } from '../data/rules';
+import { MISCONCEPTIONS, warmupQuestions, type QuizQuestion } from '../data/rules';
 
 setup();
 
@@ -29,6 +29,10 @@ setup();
  * (Stig 2's and Stig 3's are in `level-results.test.tsx`, Frá nafni til
  * formúlu's in `name-to-formula.test.tsx`.)
  */
+
+/** The question's own common mistake, or the one its rule is most often missed by. */
+const misconceptionOf = (question: QuizQuestion) =>
+  question.misconception ?? MISCONCEPTIONS[question.ruleId];
 
 const button = (name: string) => screen.queryByRole('button', { name });
 
@@ -73,7 +77,7 @@ describe('a question on the rules', () => {
     check();
     expect(verdictText()).toContain(question.reasons[picked]);
     expect(verdictText()).not.toContain('Rétt svar:');
-    expect(verdictText()).not.toContain(MISCONCEPTIONS[question.ruleId]);
+    expect(verdictText()).not.toContain(misconceptionOf(question));
     expect(button('Reyna aftur')).not.toBeNull();
     expect(button('Næsta')).not.toBeNull();
     // The options are closed while the verdict stands, and none is coloured.
@@ -119,7 +123,7 @@ describe('a question on the rules', () => {
     pick(second);
     check();
     expect(verdictText()).toContain(`Rétt svar: ${right}`);
-    expect(verdictText()).toContain(MISCONCEPTIONS[question.ruleId]);
+    expect(verdictText()).toContain(misconceptionOf(question));
     expect(button('Reyna aftur')).toBeNull();
     next();
     for (let i = warmupQuestions.length + 1; i < LEVEL1_ITEMS; i++) {

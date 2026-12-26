@@ -173,7 +173,7 @@ src/components/NameToFormula.tsx  ions and counts
 src/__tests__/play.ts           how a test plays the game: the fixed buttons and each frame
 src/__tests__/                  App, level-results, first-try, second-try, phone-scroll,
                                 name-to-formula, level2-*, level3-*, compound-names,
-                                name-builder, name-parts, acids-hydrates, data,
+                                name-builder, name-parts, acids-hydrates, data, worked-examples,
                                 icelandic-text, mobile-interaction, level1-groups-card
 ```
 
@@ -192,7 +192,8 @@ loop each section runs is the shared one (`usePracticeRun`, `PracticeFrame`, `Pr
   two options, so its verdict gives the answer and there is no second try. A rule question has
   four: a wrong first choice gets the reason that option is wrong (`reasons` in `data/rules.ts`,
   never the answer), `Reyna aftur` and `Næsta`; a right second choice counts; a second wrong one
-  prints the answer and the rule's common mistake.
+  prints the answer, one sentence on why (`solution`) and the common mistake: the rule's own, or the
+  question's where it is about something else (`misconception`).
 - **Stig 2** is three steps a compound on one frame. The type is asked until it is right
   (`Reyna aftur`, no `Næsta`, the type never printed), and a compound whose type took more than two
   tries does not count, which the verdict under its name says. The 1,5 s pause after the type and
@@ -346,6 +347,28 @@ hvaða tungumáli sem er` (decision 41; `App.test.tsx`).
   before a vowel or drop it, but the grader took only `Díniturtetroxíð`. A student who followed the
   steps exactly was marked wrong under a summary that printed the very parts they had joined.
   `normalizeAnswer` now folds the two forms together (`level2-prefix-elision.test.tsx`).
+
+## The clarity review (2026-12-26)
+
+Every screen was read as a student meets it (Siggi's ask; `docs/game-ux-standard.md`, _Five questions
+for every screen_). What it changed, and what to keep:
+
+- **A worked example is never the answer to a question of its own level.** The rule pages of Stig 1
+  worked MgO, CuO and Na₂SO₄, which three of its questions ask for, and Stig 3's rules panel, open
+  beside the question, printed names from its own pool.
+  `worked-examples.test.tsx` holds both. The panel's compounds stand outside `COMPOUNDS`, so adding one
+  of them to the pool fails the test.
+- **A rule says how, not only that.** The page on variable charge now finds the charge from the negative
+  ions, and Stig 2's parts and Stig 3's `why` lines show the same sum. Before, `(III)` was stated.
+- **Stig 2 shows the rule and then the parts.** The type used to be named three times on one screen
+  under two names. `steps` is `{ nameParts, builtFrom }`; `builtFrom` is for the verdict only.
+  No hint names the type or the answer.
+- **Stig 1's three hint tiers per question were never shown** and are gone. `solution` is what is
+  shown once the answer is out.
+- **One colour, one kind of part in all three levels:** forskeyti orange, fjölatóma jón teal, hleðsla
+  purple. The key above Stig 3's tray lists only the kinds dealt.
+- **Stig 1's memo does not say `-íð`,** since two questions ask for it; Stig 2's and 3's do.
+- `borðsalt` is `matarsalt`, the book's word.
 
 ## The drawings (2026-12-26)
 

@@ -52,7 +52,7 @@ const LEVELS: { level: Level; screen: Screen; icon: string; title: string; descr
       screen: 'level1',
       icon: '📖',
       title: LEVEL1_TITLE,
-      description: 'Læra reglurnar um nafngiftir efnasambanda',
+      description: 'Lærðu reglurnar um nafngiftir efnasambanda',
     },
     {
       level: 2,
@@ -158,7 +158,7 @@ function App() {
       <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
         {/* The tagline restates the game's title: a phone leaves it to screen
             readers, so the cards start at the top of the first screen. */}
-        <p className="text-warm-600 text-center mb-8 phone:sr-only">Læra að nefna efnasambönd</p>
+        <p className="text-warm-600 text-center mb-8 phone:sr-only">Lærðu að nefna efnasambönd</p>
 
         <div className="space-y-4 phone:space-y-3">
           <MenuCard
@@ -203,8 +203,9 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju nafnakerfið?</h2>
           <p className="text-sm text-amber-700">
-            IUPAC nafnakerfið gerir vísindamönnum um allan heim kleift að eiga samskipti um efni án
-            misskilnings. Sama kerfi, sama efni — á hvaða tungumáli sem er.
+            IUPAC, alþjóðasamtök efnafræðinga, gefa út reglur um nöfn efna. Með þeim geta
+            vísindamenn um allan heim talað um sama efnið án misskilnings. Sama kerfi, sama efni — á
+            hvaða tungumáli sem er.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">
