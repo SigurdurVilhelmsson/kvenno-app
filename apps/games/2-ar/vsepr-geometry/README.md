@@ -72,7 +72,7 @@ through the shared `PredictionStep`, never counted, so the card comes back `Loki
 (`kannaCompleted`) and Kanna is not one of the three levels the menu counts.
 
 1. **Metan.** The Lewis formula on paper has 90° between its bonds; what is the angle in the
-   molecule? The formula stands beside the molecule, whose angle is a question mark that becomes
+   molecule? The formula stands beside a question mark, which becomes the ferflötungur with its
    109,5°.
 2. **Vatn.** Four regions as in methane, two of them lone pairs; what is the H–O–H angle? Methane
    stands beside water with one hydrogen in place and the other anywhere on its arc. The lone pairs
