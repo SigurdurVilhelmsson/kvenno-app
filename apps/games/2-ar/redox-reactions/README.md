@@ -28,7 +28,7 @@ holds the menu and Stig 1 to Icelandic with each value in it. The game is in `ST
 | `Stig 1: Oxunartölur`         | Two teaching pages, then the oxidation number of one element in 10 formulas, NaCl to Cr₂O₇²⁻          |
 | `Stig 2: Greina redox-hvörf`  | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
 | `Stig 3: Stilla redox-jöfnur` | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
-| `Kerspenna` (`Æfing`)         | A teaching page with its Kanna, then ten items on cell potentials, ΔG° and half-reactions in acid     |
+| `Kerspenna` (`Æfing`)         | Three teaching pages, then ten items on cell potentials, ΔG° and half-reactions in acid               |
 | `Málmatilraunin` (`Tilraun`)  | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
 
 Every practice runs on `usePracticeRun` and `PracticeActions`, ends on `ResultScreen`, and records
@@ -46,9 +46,8 @@ að vera 0.` The number stays in the field. A right second try counts; a second 
 - **Stig 2** shuffles the two options per question and grades by the option's text. An option is
   picked and then checked with `Athuga`. With two options there is no second try: a wrong pick
   prints `Rétt svar: …` and the reason at once. The reason for one question never says the next
-  question's answer (`reactionReason`). Below the questions sit two ungraded explore panels:
-  `HalfReactionBalancer` (four half-reactions in five steps) and `ElectrochemicalCell` (a running
-  galvanic cell, four metal pairs).
+  question's answer (`reactionReason`). Under the questions stand the four words
+  the level asks about (`Lykilhugtök`) and nothing else since 2026-12-26.
 - **Stig 3** is one counted run of 24 steps, each with one second try. Its identify step is two
   `type="text"` fields read by `matchesSpecies`, which accepts the species as printed (`Cu²⁺`), as
   a phone types it (`Cu2+`) or as the bare symbol, and rejects another charge or the product. The
@@ -77,11 +76,9 @@ stays inside Kerspenna. `extras-marked.test.tsx` holds the mark to that one card
 
 **Nothing on screen answers a question before it is asked.**
 
-- **Stig 2's diagram labelled the answer.** It drew `↑ OXAST` and `↓ AFOXAST` on the species before
-  the first answer; once that was fixed the labels arrived with the first answer, so the second
-  question, `Hvað afoxast?`, sat under its own answer. They now come with the second answer, and no
-  electrons fly while the verdict is hidden, since their direction is the verdict too.
-  `level2-verdict.test.tsx` and `right-count.test.tsx`.
+- **Stig 2's diagram labelled the answer** (`↑ OXAST` on the species before the first question). The
+  two halves are coloured and named only with the second answer, and no electron crosses before that,
+  since its direction is the verdict too. `level2-verdict.test.tsx` and `right-count.test.tsx`.
 - **Stig 2's option order:** the oxidised species came first in six of eight reactions, so the left
   button answered `Hvað oxast?` three times in four. `level2-verdict.test.tsx`.
 - **Stig 3's placeholder** is `t.d. Na`, which is not the answer to any problem.
@@ -93,24 +90,22 @@ typographic minus and stray spaces. `answers.test.ts` checks every Stig 3 specie
 `level3-play.test.tsx` plays all six problems through the real buttons, including in plain ASCII,
 and marks `2,5` electrons wrong where the answer is 2.
 
-**The galvanic cell (`ElectrochemicalCell.tsx`).**
+**The galvanic cell (`ElectrochemicalCell.tsx`)** is the picture on Kerspenna's first page.
 
-- **Its half-equations were unbalanced** on the default view: the anode label hardcoded one
-  electron for 2+ ions, and a hardcoded `+ 2e⁻` gave silver two. The count is now read from the
-  ion's charge (`electronsPerIon`). Potentials print with the decimal comma (`formatVolts`), and E°
-  carries the textbook's subscript, `E°ker`. `cell-readout.test.tsx`.
-- **Terminology:** `galvaníker` (Siggi's ruling, 2026-11-15, replacing `galvaníhlað`) in the `aria-label` and on the card,
-  `rafefnahlað` (2026-08-29) in the SVG `<title>`, and `anóða` / `katóða` with both accents (the
-  accentless pair survived in this file's `aria-label` until 2026-08-27). The Daniell cell is
-  `Daniell-hlað (Zn–Cu)` (decision 88). Platform rows in `governed-terms.test.ts` hold the first
-  three; the game's `icelandic-text.test.ts` holds the Daniell name and bans English cell names.
-- **The diagram moves on every frame while running**, so its `<svg>` carries `data-live` and
-  `scripts/desktop-compare.mjs` masks it. Its labels grow in viewBox units so they stay at least
-  12 px when the SVG shrinks on a phone. `phone-play.test.tsx`.
-- **Its electrons stay in the metal (2026-12-26).** Until then they rose to y = 60 and crossed in the
-  open air, then fell through the salt bridge, which says the opposite of what a salt bridge does.
-  They now follow `electronAt`: up the anode, along the wire and down into the cathode.
-  `cell-readout.test.tsx` holds every point of the way to the metal.
+- **Its half-equations come from the engine** (`cellHalves` in `engine/kerspenna.ts`), with the
+  electrons matched, so silver reads `2Ag⁺ + 2e⁻ → 2Ag`. An older version hardcoded the electrons
+  and got two cells wrong. The voltage is the difference of the book's own E°, rounded once: iron
+  and copper make 0,78 V. `cell-readout.test.tsx`.
+- **It plays once and stops at its end** (`Spila`, `Stöðva`): the metal at the anóða gives an ion, the
+  electrons cross by the wire, an ion is taken up at the katóða. The same three steps stand in words
+  beside it and light up in turn. With reduced motion the button goes straight to the end.
+- **Its electrons stay in the metal** (`electronAt`): up the anode, along the wire and down into the
+  cathode, never through the salt bridge. Each carries a minus sign, since Cu²⁺ is blue too.
+- **Terminology:** `galvaníker` (Siggi's ruling, 2026-11-15, replacing `galvaníhlað`) and `anóða` /
+  `katóða` with both accents. Platform rows in `governed-terms.test.ts` hold them, and the game's
+  `icelandic-text.test.ts` bans English cell names.
+- **The `<svg>` carries `data-live`**, so `scripts/desktop-compare.mjs` masks it. Its labels grow in
+  viewBox units and stay at least 12 px when the picture shrinks on a phone. `phone-play.test.tsx`.
 
 **Terminology and wording.**
 
@@ -153,21 +148,23 @@ ignoring a press within 400 ms (`useArmedAfter`).
 ```
 src/App.tsx                              menu of cards, level routing, progress, reset
 src/components/Level1.tsx                Stig 1: two teaching pages and the practice
-src/components/Level2.tsx                Stig 2: teaching page, the practice, the explore panels below
+src/components/Level2.tsx                Stig 2: teaching page and the practice
 src/components/Level3.tsx                Stig 3: teaching page and the four-step balancer
-src/components/KerspennaScreen.tsx       Kerspenna: teaching page with Kanna, and the practice
+src/components/KerspennaScreen.tsx       Kerspenna: its pages, and the practice
+src/components/KerspennaPages.tsx        the three teaching pages, Kanna on the second
 src/components/NaermyndScreen.tsx        Nærmynd: the five-step particle view
 src/components/OpeningPicture.tsx        the two glasses on Nærmynd's opening card
-src/components/OxidationStateDisplay.tsx Stig 2's oxidation-number diagram and electron animation
-src/components/HalfReactionBalancer.tsx  explore panel: four half-reactions, five steps
-src/components/ElectrochemicalCell.tsx   explore panel: the running galvanic cell
-src/data/colors.ts                       the metals', ions' and solutions' colours
+src/components/OxidationStateDisplay.tsx Stig 2's oxidation numbers and the electrons crossing
+src/components/ElectrochemicalCell.tsx   the galvanic cell on Kerspenna's first page
+src/components/HalfBox.tsx               the box of one half: oxun orange, afoxun blue
+src/data/colors.ts                       the two halves', metals', ions' and solutions' colours
 src/data/oxidation-numbers.ts            Stig 1's rules and 10 problems, each with its terms and charge
 src/data/redox-reactions.ts              Stig 2's 8 reactions and its four question types
 src/data/half-reactions.ts               Stig 3's 6 problems, multipliers and the free hints
 src/data/kerspenna.ts, naermynd-steps.tsx  Kerspenna's ten items; Nærmynd's five scenes
 src/engine/kerspenna.ts, naermynd.ts     every number those two show
 src/utils/slips.ts                       what a verdict says under Rangt, from the answer given
+src/utils/volts.ts                       a potential as it is printed, with its sign
 src/utils/answers.ts                     normalizeSpecies, matchesSpecies, parseWholeNumber
 src/utils/step-answer.ts                 the answer to one step of Stig 3, in words
 src/utils/redox-balancing.ts             gcd, lcm, calculateMultipliers; imported only by its test
@@ -177,6 +174,7 @@ src/__tests__/                           playthrough.tsx and next-guard-clock.ts
                                          level1-question-noun, level2-verdict, level3-play,
                                          kerspenna, kerspenna-screen, naermynd, cell-readout,
                                          answers, half-reactions-data, redox-balancing,
+                                         oxidation-rules,
                                          icelandic-text
 ```
 
@@ -194,7 +192,8 @@ game adds:
   since here the question is whether a solution is blue.
 - `copperSolution(share)` is the blue at a share of the Cu²⁺ left. Nærmynd's flask, its opening card
   and the tubes of Málmatilraunin all take it.
-- An oxidation number is a ball in the colour of its sign, on a light ground.
+- An oxidation number is a neutral disc with the number in it. It had the colour of its sign, red or
+  blue, which are a verdict's and afoxun's.
 
 ## Nærmynd (2026-11-15)
 
@@ -212,8 +211,9 @@ amounts sit left and the step's text and buttons right.
   and a test holds the drawing to them. Only the plate's surface is drawn: fourteen slots, each
   zinc until a copper atom takes its place.
 - The five scenes are data in `data/naermynd-steps.tsx`: the blue solution, the two half-reactions
-  with electrons moving through the plate, SO₄²⁻ struck out of the full equation as the meðjón,
-  the colourless end with E°ker = 1,10 V, and a slider.
+  with electrons moving through the plate, SO₄²⁻ struck out of the full equation as the meðjón
+  (the key and the table say `meðjón` from that scene on, not before), the colourless end with the
+  net equation and 1,10 V, and a slider.
 - **It opens on one prediction (2026-12-23),** as Millisameindakraftar's does: a zinc plate
   stands in blue copper(II) sulfate until the reaction is over, so what colour is the solution?
   The options are as blue as before, colourless and darker blue; the outcome is the flask at the
@@ -250,14 +250,16 @@ amounts sit left and the step's text and buttons right.
 
 The `Æfing` card under the levels opens cell potentials and half-reactions in acid (year-2 audit,
 Phase 3; book ch. 17, m68821, m68823, m68824). It is not a level: it does not count toward the
-three, and its card keeps its best count since 2026-12-22. The teaching page: E°ker = E°katóða −
-E°anóða from the table, the direction of a reaction and ΔG° = −nFE°ker, the four steps for a
-half-reaction in acid, and Kanna, where any two of twelve half-cells make a cell with the katóða at
-the higher E° whichever comes first. Then ten items on the shared practice loop, ending `N af M
+three, and its card keeps its best count since 2026-12-22. It opens on three pages
+(`KerspennaPages.tsx`): what a galvanic cell is, with the cell to play; E°ker = E°katóða − E°anóða
+from the table, the direction of a reaction, ΔG° = −nFE°ker and Kanna, where any two of twelve
+half-cells make a cell with the katóða at the higher E° whichever comes first; and the four steps for a
+half-reaction in acid, worked on NO₃⁻ → NO. No example on them is an item (`kerspenna.test.ts`). Then ten items on the shared practice loop, ending `N af M
 rétt`. A number is typed and stays for the second try; a wrong first number gets the slip where one
 can be told and the formula where none can (`formulaOf`). A half-reaction is picked from four,
 shuffled, and a wrong pick gets that option's own reason. `Já` or `Nei` has no second try. Text
-that is not a number is asked for again and uses no try. `Skýring` leads back to the teaching page.
+that is not a number is asked for again and uses no try. `Skýring` leads back
+to the page the question rests on, the second or the third.
 
 - **Every key comes from the book's table** (`@shared/data/electrode-potentials`) through
   `engine/kerspenna.ts`: E°ker is a difference of two rows, n the least common multiple of the
@@ -328,7 +330,7 @@ prediction has been shown.
   recommendation 11). Cell potentials are built: see Kerspenna above.
 - **Spontaneous stays `sjálfgengur`** although ch. 17 writes `sjálfsprottið`: Siggi, 2026-11-15,
   with the book's word in its edit plan. The galvanic cell is the book's `galvaníker` since the same
-  day. `rafefnahlað` and `Daniell-hlað` keep their `-hlað` until ruled on.
+  day.
 
 **Fixed 2026-11-15** (Siggi extended `docs/REVIEW-QUEUE.md` C3 to Stig 1 and Stig 3, year-2
 audit). A right answer given with a hint open that states it is not counted, and the feedback
@@ -359,9 +361,26 @@ Where that answer writes a number in front (`2H⁺ afoxast`, `2Br⁻ oxast`), th
 written: it marked `2H⁺` wrong before.
 
 **Fixed 2026-11-15** (year-2 audit, Phase 1). The galvanic cell's E° values come from the book's
-table in `packages/shared/data/electrode-potentials.ts` (appendix m68870), to two decimals. Iron
-had been typed as −0,44 V where the book says −0,447, so the Fe–Cu cell showed 0,78 V; it is now
-−0,45 V and 0,79 V. `cell-readout.test.tsx` holds it.
+table in `packages/shared/data/electrode-potentials.ts` (appendix m68870), to two decimals. Since
+2026-12-26 the difference is taken before it is rounded, as in Kerspenna's items: iron and copper make
+0,337 − (−0,447) = 0,78 V, where two rounded potentials gave 0,79 V. `cell-readout.test.tsx` holds it.
+
+## The clarity review (2026-12-26)
+
+Every screen was read as a student meets it (`docs/game-ux-standard.md`, "Five questions for every
+screen"). What changed here:
+
+- **Oxun is orange and afoxun blue in every box** (`HALF_STYLE`, `HalfBox`). Stig 2 had oxun blue in one
+  box and red in the panel under it, and red and green are a verdict's.
+- **The six rules are in words** (`data/oxidation-numbers.ts`), each with an example, and the menu and
+  Stig 1 show the same short form. Shorthand such as `ox# ↑` is gone.
+- **Stig 2's two panels moved to Kerspenna.** The cell and the balancer of half-reactions in acid stood
+  under questions that use neither, and Kerspenna, which asks about both, had no picture of a cell.
+  The balancer told the student to write a half-reaction and had nowhere to write; it is now a worked
+  example. Siggi chose this on 2026-12-26 ("Yes, in all three").
+- **Stig 3's fields stand over their buttons on a laptop** (`Level3.tsx`): the fields were in one column
+  and `Athuga` alone at the top of the other.
+- **Kerspenna's first item is nickel and copper.** Zinc and copper is the cell on the first page.
 
 ## Leftovers
 

@@ -2,13 +2,16 @@
  * Stig 1: the six rules for oxidation numbers and the ten formulas a student works through.
  *
  * Each formula lists its terms in the order it is written, so the sum a student is asked to
- * make can be printed back for any answer (`utils/slips.ts`), and `oxidation-numbers.test.ts`
+ * make can be printed back for any answer (`utils/slips.ts`), and `slips.test.ts`
  * holds every stored answer to the one the terms give.
  */
 
 export interface OxidationRule {
   id: number;
   rule: string;
+  /** The rule in a few words, for the list beside the questions and on the menu. */
+  short: string;
+  /** Never the formula and element of a question: see `oxidation-rules.test.ts`. */
   example: string;
   explanation: string;
 }
@@ -34,7 +37,7 @@ export interface OxidationProblem {
   charge: number;
   hint: string;
   /**
-   * The hint ends by naming the answer (`S þarf að vera +6`). A right answer given with it
+   * The hint ends by naming the answer (`S þarf því að vera +6.`). A right answer given with it
    * open is not counted (REVIEW-QUEUE C3, extended to this level 2026-11-15).
    */
   hintStatesAnswer?: true;
@@ -43,39 +46,48 @@ export interface OxidationProblem {
 export const oxidationRules: OxidationRule[] = [
   {
     id: 1,
-    rule: 'Hreint frumefni = 0',
-    example: 'Fe, O₂, N₂, S₈',
-    explanation: 'Öll frumefni í sinni hreinustu mynd hafa oxunartölu 0',
+    rule: 'Hreint frumefni hefur oxunartöluna 0',
+    short: 'Hreint frumefni: 0',
+    example: 'Fe, O₂, N₂ og S₈',
+    explanation: 'Þetta á við frumefni sem er ekki í efnasambandi við önnur.',
   },
   {
     id: 2,
-    rule: 'Einatóma jón = hleðsla',
-    example: 'Na⁺ = +1, Cl⁻ = −1, Fe³⁺ = +3',
-    explanation: 'Oxunartala einatóma jónar er jöfn hleðslu hennar',
+    rule: 'Oxunartala einatóma jónar er jöfn hleðslu hennar',
+    short: 'Einatóma jón: jöfn hleðslunni',
+    example: 'Mg²⁺ er +2, Al³⁺ er +3 og S²⁻ er −2',
+    explanation:
+      'Einatóma jón er jón úr einu atómi. Í efnasamböndum eru málmar í flokki 1 alltaf +1 og málmar í flokki 2 alltaf +2.',
   },
   {
     id: 3,
-    rule: 'Vetni (H) = +1 yfirleitt',
-    example: 'H₂O, HCl, NH₃',
-    explanation: 'Vetni er +1 nema í málmhýdríðum (þá −1)',
+    rule: 'Vetni er yfirleitt +1',
+    short: 'Vetni: yfirleitt +1',
+    example: 'H í HCl, H₂S og CH₄',
+    explanation: 'Undantekning: −1 í sambandi við málma, t.d. í NaH.',
   },
   {
     id: 4,
-    rule: 'Súrefni (O) = −2 yfirleitt',
-    example: 'H₂O, CO₂, MgO',
-    explanation: 'Súrefni er −2 nema í peroxíðum (−1) og OF₂ (+2)',
+    rule: 'Súrefni er yfirleitt −2',
+    short: 'Súrefni: yfirleitt −2',
+    example: 'O í MgO, SO₂ og CaCO₃',
+    explanation: 'Undantekningar: −1 í peroxíðum, t.d. H₂O₂, og +2 í OF₂.',
   },
   {
     id: 5,
-    rule: 'Halógenar = −1 yfirleitt',
-    example: 'NaCl, HBr, KI',
-    explanation: 'F, Cl, Br, I eru −1 þegar þau eru bundin við málma eða vetni',
+    rule: 'Halógenar eru yfirleitt −1',
+    short: 'Halógenar: yfirleitt −1',
+    example: 'F í HF, Br í KBr og I í MgI₂',
+    explanation:
+      'F er alltaf −1 í efnasambandi. Cl, Br og I eru það líka, nema í sambandi við súrefni eða aðra halógena.',
   },
   {
     id: 6,
-    rule: 'Summa = 0 (hlutlaust) eða hleðsla (jón)',
-    example: 'H₂O: 2(+1) + (−2) = 0',
-    explanation: 'Summa allra oxunartalna í sameind jafngildir heildarhleðslu',
+    rule: 'Summan er 0, eða hleðsla jónarinnar',
+    short: 'Summan: 0, eða hleðsla jónar',
+    example: 'MgCl₂: (+2) + 2(−1) = 0\nSO₃²⁻: (+4) + 3(−2) = −2',
+    explanation:
+      'Leggðu saman oxunartölur allra atómanna. Í óhlöðnu efni er summan 0 og í fjölatóma jón er hún jöfn hleðslunni.',
   },
 ];
 
@@ -91,7 +103,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'Cl', count: 1, ox: null },
     ],
     charge: 0,
-    hint: 'Natríum er +1, summan er 0',
+    hint: 'Natríum er +1 og summan er 0.',
   },
   {
     id: 2,
@@ -104,7 +116,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 1, ox: null },
     ],
     charge: 0,
-    hint: 'Vetni er +1, summan er 0',
+    hint: 'Vetni er +1 og summan er 0.',
   },
   {
     id: 3,
@@ -117,7 +129,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 2, ox: -2 },
     ],
     charge: 0,
-    hint: 'Súrefni er −2, summan er 0',
+    hint: 'Súrefni er −2 og summan er 0.',
   },
   {
     id: 4,
@@ -130,7 +142,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 3, ox: -2 },
     ],
     charge: 0,
-    hint: '3 súrefni × (−2) = −6, þú þarft +6 frá 2 Fe',
+    hint: 'Þrjú O gefa 3(−2) = −6, svo tvö Fe þurfa að gefa +6 samtals.',
   },
   {
     id: 5,
@@ -144,7 +156,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 4, ox: -2 },
     ],
     charge: 0,
-    hint: '2H (+2) + 4O (−8) = −6, S þarf að vera +6',
+    hint: 'Tvö H gefa +2 og fjögur O gefa −8, samtals −6. S þarf því að vera +6.',
     hintStatesAnswer: true,
   },
   {
@@ -159,7 +171,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 4, ox: -2 },
     ],
     charge: 0,
-    hint: 'K (+1) + 4O (−8) = −7, Mn þarf að vera +7',
+    hint: 'K gefur +1 og fjögur O gefa −8, samtals −7. Mn þarf því að vera +7.',
     hintStatesAnswer: true,
   },
   {
@@ -173,7 +185,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'H', count: 3, ox: 1 },
     ],
     charge: 0,
-    hint: '3H = +3, summan er 0',
+    hint: 'Þrjú H gefa +3 og summan er 0.',
   },
   {
     id: 8,
@@ -187,7 +199,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 3, ox: -2 },
     ],
     charge: 0,
-    hint: 'H (+1) + 3O (−6) = −5, N þarf að vera +5',
+    hint: 'H gefur +1 og þrjú O gefa −6, samtals −5. N þarf því að vera +5.',
     hintStatesAnswer: true,
   },
   {
@@ -202,7 +214,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'SO₄', count: 1, ox: -2 },
     ],
     charge: 0,
-    hint: 'SO₄ er −2 (súlfatjón)',
+    hint: 'Súlfatjónin, SO₄²⁻, gefur −2 í heild og summan er 0.',
   },
   {
     id: 10,
@@ -215,7 +227,7 @@ export const problems: OxidationProblem[] = [
       { symbol: 'O', count: 7, ox: -2 },
     ],
     charge: -2,
-    hint: '7O (−14) + heildarhleðsla (−2), 2 Cr þarf að gefa +12',
+    hint: 'Sjö O gefa −14 og summan er −2, svo tvö Cr þurfa að gefa +12 samtals.',
   },
 ];
 

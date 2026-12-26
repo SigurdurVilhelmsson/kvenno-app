@@ -62,6 +62,38 @@ export function closeTo(value: number, key: number, unit: 'V' | 'kJ'): boolean {
     : Math.abs(value - key) <= Math.abs(key) * 0.01;
 }
 
+/** A side of a half-reaction with every coefficient multiplied: `Ag⁺ + e⁻` twice is `2Ag⁺ + 2e⁻`. */
+const scaled = (side: string, times: number) =>
+  side
+    .split(' + ')
+    .map((term) => {
+      const [, count, species] = /^(\d*)(.+)$/.exec(term)!;
+      const n = (count ? Number(count) : 1) * times;
+      return `${n === 1 ? '' : n}${species}`;
+    })
+    .join(' + ');
+
+/** A couple's half-reaction the way it runs at the anóða: the table's own, written backwards. */
+export function oxidationOf(couple: Couple, times = 1): string {
+  const [left, right] = ELECTRODE_POTENTIALS[couple].halfReaction.split(' → ');
+  return `${scaled(right, times)} → ${scaled(left, times)}`;
+}
+
+/** A couple's half-reaction the way it runs at the katóða: as the table writes it. */
+export function reductionOf(couple: Couple, times = 1): string {
+  const [left, right] = ELECTRODE_POTENTIALS[couple].halfReaction.split(' → ');
+  return `${scaled(left, times)} → ${scaled(right, times)}`;
+}
+
+/** The two half-reactions of a cell, each multiplied so that the electrons are equally many. */
+export function cellHalves(cell: Cell): { anode: string; cathode: string } {
+  const n = electronsTransferred(cell);
+  return {
+    anode: oxidationOf(cell.anode, n / electronsOf(cell.anode)),
+    cathode: reductionOf(cell.cathode, n / electronsOf(cell.cathode)),
+  };
+}
+
 const SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 interface Term {

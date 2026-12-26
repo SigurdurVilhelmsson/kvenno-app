@@ -144,13 +144,18 @@ function playItems(
 
 function start(
   build: (onComplete: () => void, onBack: () => void) => React.ReactElement,
-  pages: string[]
+  pages: string[],
+  /** Run before each page's button is pressed, by a test that moves the clock itself. */
+  beforePage?: () => void
 ) {
   const onComplete = vi.fn();
   const onBack = vi.fn();
   const { container, unmount } = render(build(onComplete, onBack));
   const ui = within(container);
-  for (const label of pages) fireEvent.click(ui.getByRole('button', { name: label }));
+  for (const label of pages) {
+    beforePage?.();
+    fireEvent.click(ui.getByRole('button', { name: label }));
+  }
   return { container, ui, onComplete, onBack, unmount };
 }
 
@@ -282,10 +287,11 @@ export function playLevel3(
 
 // --- Kerspenna: ten items, numbers and choices ---
 
-export const startKerspenna = (): Section =>
+export const startKerspenna = (beforePage?: () => void): Section =>
   start(
     (onComplete, onBack) => <KerspennaScreen onComplete={onComplete} onBack={onBack} />,
-    ['Byrja']
+    ['Áfram', 'Áfram', 'Byrja'],
+    beforePage
   );
 
 /** A number the way a student types it: a decimal comma, two decimals for volts, one for kJ. */

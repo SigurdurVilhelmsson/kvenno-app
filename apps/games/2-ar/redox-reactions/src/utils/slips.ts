@@ -54,15 +54,21 @@ export function sumWorked(problem: OxidationProblem): string {
 // --- Stig 2: what is oxidised, what is reduced ---
 
 /**
- * A reaction's explanation is two sentences: what is oxidised, then what is reduced. The
- * question about one of them must not print the other, which is the next question's answer.
+ * What is oxidised and what is reduced, a sentence each, from the oxidation numbers in the
+ * picture. The question about one of them must not print the other, which is the next
+ * question's answer.
  */
 export function explanationParts(reaction: RedoxReaction): {
   oxidation: string;
   reduction: string;
 } {
-  const [oxidation, reduction] = reaction.explanation.split(/(?<=\.)\s+/);
-  return { oxidation, reduction };
+  const of = (name: string) => reaction.species.find((species) => species.name === name)!;
+  const up = of(reaction.oxidized);
+  const down = of(reaction.reduced);
+  return {
+    oxidation: `Oxunartala ${up.name} hækkar úr ${signed(up.before)} í ${signed(up.after)}: ${up.name} tapar rafeindum og oxast.`,
+    reduction: `Oxunartala ${down.name} lækkar úr ${signed(down.before)} í ${signed(down.after)}: ${down.name} öðlast rafeindir og afoxast.`,
+  };
 }
 
 /** The answer to one of a reaction's four questions. */
@@ -109,21 +115,35 @@ export function halfCharges(
     : { left: species - electrons, right: product };
 }
 
+/**
+ * A charge as it is written on an ion, the size before the sign: `2+`, `1−`, `0`. An oxidation
+ * number has its sign first (`signed`), which is how a student tells the two apart.
+ */
+export const chargeText = (charge: number): string =>
+  charge === 0 ? '0' : `${Math.abs(charge)}${charge > 0 ? '+' : '−'}`;
+
 /** A first wrong count of electrons: the charge it leaves on each side. */
 export function electronSlip(half: HalfReaction, electrons: number): string {
   if (electrons < 0) return 'Fjöldi rafeinda getur ekki verið neikvæður.';
   const { left, right } = halfCharges(half, electrons);
-  return `Með ${electrons} e⁻ er hleðslan ${signed(left)} vinstra megin við örina en ${signed(right)} hægra megin. Hún á að vera sú sama báðum megin.`;
+  return `Með ${electrons}\u00a0e⁻ er hleðslan ${chargeText(left)} vinstra megin við örina en ${chargeText(right)} hægra megin. Hún á að vera sú sama báðum megin.`;
 }
 
 /** A first wrong pair of multipliers: the electrons each half then moves. */
 export function multiplierSlip(problem: RedoxProblem, ox: number, red: number): string {
-  if (ox < 1 || red < 1) return 'Margfaldari er heil tala, 1 eða hærri.';
+  if (ox < 1 || red < 1) return 'Skrifaðu heila tölu, 1 eða hærri.';
   const given = ox * problem.oxidationHalf.electrons;
   const taken = red * problem.reductionHalf.electrons;
   return given === taken
-    ? `Rafeindirnar stemma, ${given} e⁻ í hvoru hálfhvarfi, en notaðu minnstu heilu tölurnar sem ganga upp.`
-    : `Með þessum margföldurum gefur oxunin ${given} e⁻ en afoxunin þarfnast ${taken} e⁻. Fjöldinn á að vera sá sami.`;
+    ? `Rafeindirnar stemma, ${given}\u00a0e⁻ í hvoru hálfhvarfi, en notaðu minnstu heilu tölurnar sem ganga upp.`
+    : `Með þessum tölum gefur oxunin ${given}\u00a0e⁻ en afoxunin tekur við ${taken}\u00a0e⁻. Fjöldinn á að vera sá sami.`;
+}
+
+/** The right pair, worked through: the electrons one half gives are those the other takes. */
+export function electronsMatch(problem: RedoxProblem): string {
+  const given = problem.multiplierOx * problem.oxidationHalf.electrons;
+  const taken = problem.multiplierRed * problem.reductionHalf.electrons;
+  return `Oxunin gefur ${problem.multiplierOx} × ${problem.oxidationHalf.electrons} = ${given}\u00a0e⁻ og afoxunin tekur við ${problem.multiplierRed} × ${problem.reductionHalf.electrons} = ${taken}\u00a0e⁻.`;
 }
 
 /** A first wrong answer to what is oxidised and what is reduced: which of the two to redo. */

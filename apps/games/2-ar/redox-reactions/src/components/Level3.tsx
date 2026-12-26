@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -11,6 +12,7 @@ import {
 } from '@shared/components';
 import {
   useArmedSince,
+  useIsWide,
   useItemTop,
   useRevealAfterCommit,
   useScreenTop,
@@ -19,8 +21,9 @@ import {
 
 import { METHOD_HINTS, problems, STEPS, type HalfReactionStep } from '../data/half-reactions';
 import { HINT_GAVE_ANSWER, namesProduct, namesReactant, parseWholeNumber } from '../utils/answers';
-import { electronSlip, identifySlip, multiplierSlip } from '../utils/slips';
+import { electronSlip, electronsMatch, identifySlip, multiplierSlip } from '../utils/slips';
 import { stepAnswer, written } from '../utils/step-answer';
+import { HalfBox } from './HalfBox';
 
 interface Level3Props {
   /**
@@ -56,6 +59,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const [showIntro, setShowIntro] = useState(true);
   // One step at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(problems.length * STEPS.length);
+  const wide = useIsWide();
   const { index, answered, done, correctCount, total } = run;
   const [answers, setAnswers] = useState(EMPTY);
   // 1: the step's method, free. 2: the answer to this step too, and to no other.
@@ -245,7 +249,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       else if (!run.showAnswer) lines.push(electronSlip(half, typed));
       else lines.push(...stepAnswer(problem, step));
     } else {
-      if (run.isRight) lines.push('Þú stilltir rafeindirnar rétt.');
+      if (run.isRight) lines.push(electronsMatch(problem));
       else if (!run.showAnswer) lines.push(multiplierSlip(problem, oxMultiplier, redMultiplier));
       else lines.push(...stepAnswer(problem, step));
     }
@@ -258,12 +262,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       case 'identify':
         return (
           <div className="space-y-4 phone:space-y-3">
-            <div className="bg-purple-50 p-4 rounded-xl phone:p-3">
-              <h2 className="font-bold text-purple-800 mb-2 phone:mb-1">
-                Skref 1: Greindu hvað oxast og afoxast
-              </h2>
-              <p className="text-purple-700 text-sm">Mundu: Oxun = tapar e⁻, Afoxun = öðlast e⁻</p>
-            </div>
+            <InfoBox heading="Skref 1: Greindu hvað oxast og hvað afoxast" level={2}>
+              Svörin eru efnin vinstra megin við örina. Skrifa má hleðslu, t.d. Na⁺ eða Na+, eða
+              sleppa henni.
+            </InfoBox>
 
             <div className="grid grid-cols-2 gap-4 phone:gap-3">
               <div>
@@ -317,14 +319,13 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       case 'write-ox':
         return (
           <div className="space-y-4 phone:space-y-3">
-            <div className="bg-blue-50 p-4 rounded-xl phone:p-3">
-              <h2 data-item-start className="font-bold text-blue-800 mb-2 phone:mb-1">
-                Skref 2: Oxunarhálfhvarf
-              </h2>
-              <div className="font-mono text-blue-800">
-                {oxidationHalf.speciesDisplay} → {oxidationHalf.productDisplay} + ?e⁻
-              </div>
-            </div>
+            <HalfBox
+              half="oxun"
+              level={2}
+              itemStart
+              heading="Skref 2: Oxunarhálfhvarf"
+              equation={`${oxidationHalf.speciesDisplay} → ${oxidationHalf.productDisplay} + ?\u00a0e⁻`}
+            />
 
             <div>
               <label
@@ -351,14 +352,13 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       case 'write-red':
         return (
           <div className="space-y-4 phone:space-y-3">
-            <div className="bg-amber-50 p-4 rounded-xl phone:p-3">
-              <h2 data-item-start className="font-bold text-amber-900 mb-2 phone:mb-1">
-                Skref 3: Afoxunarhálfhvarf
-              </h2>
-              <div className="font-mono text-amber-900">
-                {reductionHalf.speciesDisplay} + ?e⁻ → {reductionHalf.productDisplay}
-              </div>
-            </div>
+            <HalfBox
+              half="afoxun"
+              level={2}
+              itemStart
+              heading="Skref 3: Afoxunarhálfhvarf"
+              equation={`${reductionHalf.speciesDisplay} + ?\u00a0e⁻ → ${reductionHalf.productDisplay}`}
+            />
 
             <div>
               <label
@@ -385,22 +385,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       case 'balance':
         return (
           <div className="space-y-4 phone:space-y-3">
-            <div className="bg-purple-50 p-4 rounded-xl phone:p-3">
-              <h2 data-item-start className="font-bold text-purple-800 mb-2 phone:mb-1">
+            <div>
+              <h2 data-item-start className="font-bold text-warm-800">
                 Skref 4: Stilla rafeindirnar
               </h2>
-              <p className="text-purple-700 text-sm mb-3 phone:mb-2">
-                Margfaldaðu hálfhvörfin svo rafeindir sem ein tegund tapar = rafeindir sem önnur
-                öðlast
+              <p className="mt-1 text-sm text-warm-700">
+                Með hvaða tölu þarf að margfalda hvort hálfhvarf, svo að oxunin gefi jafnmargar
+                rafeindir og afoxunin tekur við?
               </p>
-              <div className="grid grid-cols-2 gap-4 text-sm phone:gap-3">
-                <div className="bg-blue-100 text-blue-900 p-2 rounded">
-                  Oxun: {oxidationHalf.electrons}e⁻
-                </div>
-                <div className="bg-amber-100 text-amber-900 p-2 rounded">
-                  Afoxun: {reductionHalf.electrons}e⁻
-                </div>
-              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 phone:gap-3">
@@ -409,7 +401,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   className="block text-sm font-medium text-warm-700 mb-1"
                   htmlFor="ox-multiplier-input"
                 >
-                  Margfaldari fyrir oxun:
+                  Oxunin gefur {oxidationHalf.electrons}&nbsp;e⁻. Margfalda með:
                 </label>
                 <input
                   id="ox-multiplier-input"
@@ -419,7 +411,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   onChange={(e) => set('oxMultiplier')(e.target.value)}
                   onKeyDown={onEnter}
                   disabled={answered}
-                  placeholder="x?"
+                  placeholder="Heil tala"
                   className={FIELD}
                 />
               </div>
@@ -428,7 +420,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   className="block text-sm font-medium text-warm-700 mb-1"
                   htmlFor="red-multiplier-input"
                 >
-                  Margfaldari fyrir afoxun:
+                  Afoxunin tekur {reductionHalf.electrons}&nbsp;e⁻. Margfalda með:
                 </label>
                 <input
                   id="red-multiplier-input"
@@ -438,7 +430,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   onChange={(e) => set('redMultiplier')(e.target.value)}
                   onKeyDown={onEnter}
                   disabled={answered}
-                  placeholder="x?"
+                  placeholder="Heil tala"
                   className={FIELD}
                 />
               </div>
@@ -455,53 +447,43 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={title} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-5 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <div className="bg-teal-50 border-l-4 border-teal-500 rounded-lg p-4">
-              <h2 className="font-bold text-teal-900 mb-2">Af hverju hálfhvörf?</h2>
-              <p className="text-warm-700 text-sm leading-relaxed">
-                Rafeindir <strong>hverfa ekki</strong> í efnahvörfum. Fjöldi rafeinda sem ein tegund
-                tapar verður að vera <em>jafn</em> fjölda sem önnur öðlast. Með því að aðskilja
-                redox-hvarf í tvö hálfhvörf getum við stillt rafeindafjölda beint.
+            <h2 className="text-xl font-bold text-warm-800">Af hverju hálfhvörf?</h2>
+            <p className="text-warm-700">
+              Rafeindir hverfa ekki í efnahvarfi. Efnið sem afoxast öðlast því jafnmargar rafeindir
+              og efnið sem oxast tapar. Þegar hvarfinu er skipt í tvö hálfhvörf má telja
+              rafeindirnar í hvoru þeirra og stilla fjöldann.
+            </p>
+
+            <h3 className="font-bold text-warm-800">Dæmi: Al + Cu²⁺ → Al³⁺ + Cu</h3>
+            <InfoBox heading="Skref 1: Greina hvað oxast og hvað afoxast">
+              Oxunartala áls hækkar úr 0 í +3, svo Al oxast. Oxunartala kopars lækkar úr +2 í 0, svo
+              Cu²⁺ afoxast.
+            </InfoBox>
+            <div className="grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
+              <HalfBox half="oxun" heading="Skref 2: Oxunarhálfhvarf" equation="Al → Al³⁺ + 3e⁻">
+                Al tapar 3 rafeindum.
+              </HalfBox>
+              <HalfBox
+                half="afoxun"
+                heading="Skref 3: Afoxunarhálfhvarf"
+                equation="Cu²⁺ + 2e⁻ → Cu"
+              >
+                Cu²⁺ öðlast 2 rafeindir.
+              </HalfBox>
+            </div>
+            <InfoBox heading="Skref 4: Stilla rafeindirnar">
+              <p>
+                Oxunin gefur 3 rafeindir en afoxunin þarfnast 2 rafeinda. Minnsta sameiginlega
+                margfeldi talnanna 3 og 2 er 6. Því er oxunin margfölduð með 2 og afoxunin með 3:
               </p>
-            </div>
-
-            <div className="bg-white border border-warm-200 rounded-lg p-4 space-y-3">
-              <h3 className="font-bold text-warm-800">Dæmi: 2Al + 3Cu²⁺ → 2Al³⁺ + 3Cu</h3>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-blue-800 mb-1">Skref 1 — Oxunarhálfhvarf</p>
-                <p className="font-mono text-blue-900">Al → Al³⁺ + 3e⁻</p>
-                <p className="text-xs text-blue-700 mt-1">Al fer úr 0 í +3 og tapar 3 rafeindum.</p>
-              </div>
-
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-amber-900 mb-1">Skref 2 — Afoxunarhálfhvarf</p>
-                <p className="font-mono text-amber-950">Cu²⁺ + 2e⁻ → Cu</p>
-                <p className="text-xs text-amber-800 mt-1">
-                  Cu²⁺ fer úr +2 í 0 og öðlast 2 rafeindir.
-                </p>
-              </div>
-
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-purple-800 mb-1">Skref 3 — Stilla rafeindir</p>
-                <p className="text-warm-700">
-                  Oxun gefur <strong>3 rafeindir</strong>, afoxun þarfnast{' '}
-                  <strong>2 rafeinda</strong>. Minnsta sameiginlega margfeldi talnanna 3 og 2 er 6.
-                  Margföldum oxun með 2 og afoxun með 3.
-                </p>
-                <p className="font-mono text-warm-800 mt-1">
-                  2 × (Al → Al³⁺ + 3e⁻) = 2Al → 2Al³⁺ + 6e⁻
-                </p>
-                <p className="font-mono text-warm-800">3 × (Cu²⁺ + 2e⁻ → Cu) = 3Cu²⁺ + 6e⁻ → 3Cu</p>
-              </div>
-
-              <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-teal-800 mb-1">Skref 4 — Leggja saman</p>
-                <p className="font-mono text-teal-900">2Al + 3Cu²⁺ → 2Al³⁺ + 3Cu</p>
-                <p className="text-xs text-teal-700 mt-1">
-                  6 rafeindir vinstra megin = 6 rafeindir hægra megin ✓
-                </p>
-              </div>
-            </div>
+              <p className="mt-1 font-mono text-warm-800">2Al → 2Al³⁺ + 6e⁻</p>
+              <p className="font-mono text-warm-800">3Cu²⁺ + 6e⁻ → 3Cu</p>
+              <p className="mt-2">
+                Þegar hálfhvörfin eru lögð saman styttast rafeindirnar sex út og stillta jafnan er
+                eftir:
+              </p>
+              <p className="mt-1 font-mono font-bold text-warm-800">2Al + 3Cu²⁺ → 2Al³⁺ + 3Cu</p>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -529,6 +511,23 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   }
 
   // --- Practice ---
+  // The last step's answer, so it waits for that step's last verdict. On a laptop it stands under
+  // the unbalanced equation, where there is room, and `Næsta` stays on the screen.
+  const balanced = answered && final && step === 'balance' && (
+    <InfoBox heading="Stillt efnajafna" level={3} className="mt-4 phone:mt-3">
+      <p className="mb-2 font-mono text-xl text-warm-900">{problem.finalDisplay}</p>
+      <ul className="space-y-1">
+        <li>
+          Oxun: {problem.multiplierOx} × ({written(oxidationHalf)})
+        </li>
+        <li>
+          Afoxun: {problem.multiplierRed} × ({written(reductionHalf)})
+        </li>
+        <li>Rafeindirnar styttast út þegar hálfhvörfin eru lögð saman.</li>
+      </ul>
+    </InfoBox>
+  );
+
   return (
     <div className={PAGE}>
       <div className="max-w-3xl lg:max-w-5xl mx-auto">
@@ -555,7 +554,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
             {/* Where the student is in the problem's four steps. */}
             <div
-              className="flex justify-center gap-2 mb-4 phone:mb-3"
+              className="flex justify-center gap-2 mb-4 lg:mb-0 phone:mb-3"
               role="img"
               aria-label={`Skref ${stepIndex + 1} af ${STEPS.length}`}
             >
@@ -572,13 +571,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 />
               ))}
             </div>
-
-            <div ref={stepRef} className="mb-4 lg:mb-0 phone:mb-3">
-              {renderStep()}
-            </div>
+            {wide && balanced}
           </div>
 
           <div>
+            {/* The fields stand over the buttons that act on them, on a laptop too. */}
+            <div ref={stepRef} className="mb-4 phone:mb-3">
+              {renderStep()}
+            </div>
+
             {hintTier > 0 && (
               <div
                 ref={hintRef}
@@ -629,8 +630,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             )}
 
             {/* The verdict: the region focus moves to after Athuga (P3). The panel prints
-                `Rétt!` or `Rangt` itself. The balanced equation is the last step's answer, so
-                it waits for that step's last verdict. */}
+                `Rétt!` or `Rangt` itself. */}
             {answered && (
               <div
                 ref={verdictRef}
@@ -649,26 +649,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                     showNextSteps: false,
                   }}
                 />
-                {final && step === 'balance' && (
-                  <div className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 phone:p-3 phone:mt-3">
-                    <h3 className="font-bold text-teal-900 mb-1">Stillt efnajafna</h3>
-                    <div className="text-xl font-mono text-teal-900 mb-3 phone:mb-2">
-                      {problem.finalDisplay}
-                    </div>
-                    <ul className="space-y-1 text-sm text-warm-700">
-                      <li>
-                        Oxun: {problem.multiplierOx} × ({written(oxidationHalf)})
-                      </li>
-                      <li>
-                        Afoxun: {problem.multiplierRed} × ({written(reductionHalf)})
-                      </li>
-                      <li className="font-bold text-teal-800">
-                        Rafeindir: {problem.multiplierOx * oxidationHalf.electrons} tapað ={' '}
-                        {problem.multiplierRed * reductionHalf.electrons} öðlast
-                      </li>
-                    </ul>
-                  </div>
-                )}
+                {!wide && balanced}
               </div>
             )}
 

@@ -48,6 +48,7 @@ import {
   RESULT_NOTE,
   resultLine,
   rightText,
+  ROD_NOTE,
   RULE,
   saltById,
   SALTS,
@@ -292,6 +293,7 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
           </p>
           <SeriesStrip />
           <p className="mt-2 text-sm text-warm-700">{RULE}</p>
+          <p className="mt-2 text-sm text-warm-700">{ROD_NOTE}</p>
         </div>
         <div className="flex">
           <ActionButton onClick={() => setSaltId(choice)} disabled={choice === null}>

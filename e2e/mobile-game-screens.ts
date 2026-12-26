@@ -2937,6 +2937,17 @@ const gibbskPast = (count: number, last = 'Næsta'): ScreenStep[] =>
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
 
+/** Oxun og afoxun's Kerspenna: a teaching page's button ignores a press within 400 ms. */
+const KERSPENNA_ONWARD: ScreenStep[] = [{ wait: 450 }, { clickRole: ['button', 'Áfram'] }];
+/** Past its three teaching pages, to the first question. */
+const KERSPENNA_QUESTIONS: ScreenStep[] = [
+  { clickRole: ['button', 'Kerspenna'] },
+  ...KERSPENNA_ONWARD,
+  ...KERSPENNA_ONWARD,
+  { wait: 450 },
+  { clickRole: ['button', 'Byrja'] },
+];
+
 /** Oxun og afoxun's Stig 3 at its first problem's second step, where the electrons are counted. */
 const REDOX_TO_STEP_2: ScreenStep[] = [
   { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
@@ -11322,24 +11333,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Every section opens under its own bar and ends on the shared result (2026-12-22). A typed
     // answer stays in its field for the second try; a two-option question has no second try.
-    // Kerspenna (2026-11-15): its teaching page, the first question, a reversed subtraction's
-    // first verdict, and the answer after the second.
+    // Kerspenna (2026-11-15): the first of its three teaching pages, the first question, a
+    // reversed subtraction's first verdict, and the answer after the second.
     {
       name: 'Kerspenna — skilja',
       steps: [{ clickRole: ['button', 'Kerspenna'] }, { wait: 300 }],
     },
     {
       name: 'Kerspenna — æfa',
-      steps: [
-        { clickRole: ['button', 'Kerspenna'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Byrja'] },
-        { wait: 300 },
-      ],
+      steps: [...KERSPENNA_QUESTIONS, { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: ['input[inputmode="decimal"]', '-1,10'] }],
+        answer: [{ fill: ['input[inputmode="decimal"]', '-0,59'] }],
         verdict: { css: '.feedback-panel' },
         // A wrong first try: the second try is the way on that stays in the item.
         next: { role: 'button', name: 'Reyna aftur' },
@@ -11357,11 +11363,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kerspenna — endurgjöf',
       steps: [
-        { clickRole: ['button', 'Kerspenna'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Byrja'] },
-        { wait: 300 },
-        { fill: ['input[inputmode="decimal"]', '-1,10'] },
+        ...KERSPENNA_QUESTIONS,
+        { fill: ['input[inputmode="decimal"]', '-0,59'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -11369,11 +11372,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kerspenna — svarið eftir aðra tilraun',
       steps: [
-        { clickRole: ['button', 'Kerspenna'] },
-        { wait: 300 },
-        { clickRole: ['button', 'Byrja'] },
-        { wait: 300 },
-        { fill: ['input[inputmode="decimal"]', '-1,10'] },
+        ...KERSPENNA_QUESTIONS,
+        { fill: ['input[inputmode="decimal"]', '-0,59'] },
         { clickRole: ['button', 'Athuga'] },
         // The row after a check ignores a press within 400 ms of appearing.
         { wait: 500 },
@@ -11779,53 +11779,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
+    // Kerspenna's cell and its half-reactions in acid stood under Stig 2's questions until
+    // 2026-12-26.
     {
-      name: 'Stig 2 — hálfhvarf stillt',
+      name: 'Kerspenna — hálfhvörf í súrri lausn',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          clickRole: ['button', 'MnO₄⁻ → Mn²⁺'],
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
-        {
-          clickRole: ['button', 'Áfram'],
-        },
+        { clickRole: ['button', 'Kerspenna'] },
+        ...KERSPENNA_ONWARD,
+        ...KERSPENNA_ONWARD,
+        { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — galvaníker í gangi',
+      name: 'Kerspenna — galvaníker spilað',
       steps: [
-        {
-          clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          clickRole: ['button', 'Mg-Cu'],
-        },
-        {
-          clickRole: ['button', 'Keyra'],
-        },
-        {
-          wait: 1000,
-        },
+        { clickRole: ['button', 'Kerspenna'] },
+        { clickRole: ['button', 'Zn og Ag'] },
+        { clickRole: ['button', 'Spila'] },
+        // The electrons are on their way along the wire.
+        { wait: 2800 },
       ],
     },
     {
@@ -11971,6 +11943,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { css: 'button[data-hint-costs]' },
         { wait: 300 },
       ],
+    },
+    {
+      name: 'Kerspenna — staðalkerspenna og ΔG°',
+      steps: [{ clickRole: ['button', 'Kerspenna'] }, ...KERSPENNA_ONWARD, { wait: 300 }],
     },
   ],
   '2-ar/rafeindabygging': [

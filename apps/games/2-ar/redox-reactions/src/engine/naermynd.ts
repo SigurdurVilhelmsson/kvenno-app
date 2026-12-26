@@ -12,7 +12,7 @@
  * its extent ξ in mmól: ξ of zinc has gone into solution as Zn²⁺ and ξ of Cu²⁺ has come
  * out as copper on the plate.
  */
-import { cellPotential, standardPotential } from '@shared/data/electrode-potentials';
+import { cellPotential } from '@shared/data/electrode-potentials';
 
 import { problems } from '../data/half-reactions';
 
@@ -86,7 +86,5 @@ export function blueness(xi: number): number {
   return copperConcentration(xi) / CONCENTRATION_M;
 }
 
-export const E_ZINC = standardPotential('Zn2+/Zn');
-export const E_COPPER = standardPotential('Cu2+/Cu');
 /** E°cell = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn), positive, so the reaction runs by itself. */
 export const E_CELL = cellPotential('Cu2+/Cu', 'Zn2+/Zn');

@@ -110,7 +110,9 @@ describe('Kerspenna, the practice beside the levels', () => {
     const { container } = render(<App />);
     const ui = within(container);
     fireEvent.click(ui.getByRole('button', { name: /Kerspenna/ }));
-    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    for (const name of ['Áfram', 'Áfram', 'Byrja']) {
+      fireEvent.click(ui.getByRole('button', { name }));
+    }
     for (const item of KER_ITEMS) {
       answerKerspenna({ container, ui }, item, true);
       check(ui);

@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
@@ -14,8 +15,7 @@ import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@s
 
 import { questionTypes, reactions } from '../data/redox-reactions';
 import { answerTo, reactionReason } from '../utils/slips';
-import { ElectrochemicalCell } from './ElectrochemicalCell';
-import { HalfReactionBalancer } from './HalfReactionBalancer';
+import { HalfBox } from './HalfBox';
 import { OxidationStateDisplay } from './OxidationStateDisplay';
 
 export { reactions } from '../data/redox-reactions';
@@ -56,7 +56,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const answer = answerTo(reaction, question.type);
 
   // In the data the species that is oxidised comes first in six of the eight reactions, so
-  // "Hvað oxast?" was answered by the left option three times in four. Shuffle per question;
+  // "Hvaða frumefni oxast?" was answered by the left option three times in four. Shuffle per question;
   // grading compares the option's text, so no answer key moves.
   const options = useMemo(() => {
     const r = reactions[currentReaction];
@@ -81,10 +81,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     [currentReaction]
   );
 
-  // The diagram labels which species is oxidised and which reduced, so it must not do that while
-  // "Hvað oxast?" or "Hvað afoxast?" is on screen: an answer shown before it is given does not
-  // count (mobile-pass decision 1 (b)). From the second answer on the student has been told
-  // both, and the labels are what the oxidising- and reducing-agent questions reason from.
+  // The picture says which species is oxidised and which reduced, so it must not do that while
+  // those two questions are open: an answer shown before it is given does not count (mobile-pass
+  // decision 1 (b)). From the second answer on the student has been told both, and the two boxes
+  // are what the oxidising- and reducing-agent questions reason from.
   const verdictShown = (currentQuestion === 1 && answered) || currentQuestion > 1;
 
   // A screen swap (the teaching page, the questions, the result, a new run) starts at the top
@@ -169,53 +169,39 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={title} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-5 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <div className="bg-teal-50 border-l-4 border-teal-500 rounded-lg p-4">
-              <h2 className="font-bold text-teal-900 mb-2">Hvað eru hálfhvörf?</h2>
-              <p className="text-warm-700 text-sm leading-relaxed">
-                <strong>Redox-hvarf er alltaf tvö hálfhvörf.</strong> Ein tegund{' '}
-                <strong>tapar</strong> rafeindum (oxast), önnur <strong>öðlast</strong> rafeindir
-                (afoxast). Þetta gerist alltaf samtímis — rafeindir hverfa ekki, þær færast milli
-                tegunda.
-              </p>
+            <h2 className="text-xl font-bold text-warm-800">Hvað eru hálfhvörf?</h2>
+            <p className="text-warm-700">
+              Redox-hvarf er alltaf tvö hálfhvörf sem gerast samtímis. Eitt efni tapar rafeindum og
+              oxast. Annað efni öðlast sömu rafeindir og afoxast. Rafeind er táknuð e⁻.
+            </p>
+
+            <h3 className="font-bold text-warm-800">Dæmi: Zn + Cu²⁺ → Zn²⁺ + Cu</h3>
+            <div className="grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
+              <HalfBox half="oxun" heading="Oxun: Zn tapar rafeindum" equation="Zn → Zn²⁺ + 2e⁻">
+                Oxunartala sinks hækkar úr 0 í +2.
+              </HalfBox>
+              <HalfBox
+                half="afoxun"
+                heading="Afoxun: Cu²⁺ öðlast rafeindir"
+                equation="Cu²⁺ + 2e⁻ → Cu"
+              >
+                Oxunartala kopars lækkar úr +2 í 0.
+              </HalfBox>
             </div>
 
-            <div className="bg-white border border-warm-200 rounded-lg p-4">
-              <h3 className="font-bold text-warm-800 mb-3">Dæmi: Zn + Cu²⁺ → Zn²⁺ + Cu</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <p className="font-bold text-blue-800 mb-1">Oxun (tap á rafeindum)</p>
-                  <p className="font-mono text-blue-900">Zn → Zn²⁺ + 2e⁻</p>
-                  <p className="text-xs text-blue-700 mt-1">
-                    Sink fer úr 0 í +2 → tapar 2 rafeindum.
-                  </p>
-                </div>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <p className="font-bold text-amber-900 mb-1">Afoxun (öðlun rafeinda)</p>
-                  <p className="font-mono text-amber-950">Cu²⁺ + 2e⁻ → Cu</p>
-                  <p className="text-xs text-amber-800 mt-1">
-                    Kopar fer úr +2 í 0 → öðlast 2 rafeindir.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <h3 className="font-bold text-purple-800 mb-2">Oxari og afoxari</h3>
-              <ul className="space-y-1 text-sm text-warm-700 list-disc list-inside">
-                <li>
-                  <strong>Oxari</strong> = tegundin sem <em>veldur</em> oxun. Hún sjálf afoxast
-                  (tekur til sín rafeindir). Í dæminu: Cu²⁺.
-                </li>
-                <li>
-                  <strong>Afoxari</strong> = tegundin sem <em>veldur</em> afoxun. Hún sjálf oxast
-                  (tapar rafeindum). Í dæminu: Zn.
-                </li>
-              </ul>
-              <p className="text-xs text-purple-800 mt-2">
-                Mundu: tegundin sem „oxast“ og „afoxari“ er sama tegundin — bara tvö ólík sjónarhorn
-                á sama hlutverkið.
+            <InfoBox heading="Oxari og afoxari" level={3}>
+              <p>
+                <strong>Oxarinn</strong> veldur oxun: hann tekur rafeindir frá hinu efninu og
+                afoxast sjálfur. Í dæminu er það Cu²⁺.
               </p>
-            </div>
+              <p className="mt-2">
+                <strong>Afoxarinn</strong> veldur afoxun: hann gefur hinu efninu rafeindir og oxast
+                sjálfur. Í dæminu er það Zn.
+              </p>
+            </InfoBox>
+            <InfoBox kind="remember">
+              Efnið sem oxast er afoxarinn, og efnið sem afoxast er oxarinn.
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -263,7 +249,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               className="text-center mb-4 phone:mb-2"
             >
               <div className="text-sm text-warm-500 mb-2 phone:mb-1">
-                Efnahvarf {currentReaction + 1} af {reactions.length}
+                Efnahvarf {currentReaction + 1} af {reactions.length}, spurning{' '}
+                {currentQuestion + 1} af {questionTypes.length}
               </div>
               <div className="text-2xl md:text-3xl lg:text-2xl font-mono font-bold text-warm-800">
                 {reaction.equationDisplay}
@@ -275,10 +262,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             <OxidationStateDisplay
               key={`${reaction.id}:${round}`}
               changes={changes}
-              animate={verdictShown}
               revealVerdict={verdictShown}
-              showElectrons={true}
-              size="medium"
             />
           </div>
 
@@ -367,33 +351,21 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
         {/* The four words, to look up while answering. */}
         <div className="mt-4 bg-white/70 p-3 sm:p-4 rounded-xl phone:mt-3">
-          <h2 className="font-semibold text-warm-700 mb-2">Lykilhugtök:</h2>
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-sm">
-            <div className="bg-blue-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-blue-800">Oxun</div>
-              <div className="text-blue-700">Tapa e⁻ • ox# ↑</div>
-            </div>
-            <div className="bg-amber-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-amber-900">Afoxun</div>
-              <div className="text-amber-800">Öðlast e⁻ • ox# ↓</div>
-            </div>
-            <div className="bg-purple-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-purple-800">Oxari</div>
-              <div className="text-purple-700">Veldur oxun • Afoxast sjálft</div>
-            </div>
-            <div className="bg-teal-50 p-2 sm:p-3 rounded-lg">
-              <div className="font-bold text-teal-800">Afoxari</div>
-              <div className="text-teal-700">Veldur afoxun • Oxast sjálft</div>
-            </div>
+          <h2 className="font-semibold text-warm-700 mb-2">Lykilhugtök</h2>
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+            <HalfBox half="oxun" heading="Oxun">
+              Efni tapar rafeindum og oxunartala hækkar.
+            </HalfBox>
+            <HalfBox half="afoxun" heading="Afoxun">
+              Efni öðlast rafeindir og oxunartala lækkar.
+            </HalfBox>
+            <InfoBox heading="Oxari" className="phone:p-2">
+              Tekur rafeindir af öðru efni og afoxast sjálfur.
+            </InfoBox>
+            <InfoBox heading="Afoxari" className="phone:p-2">
+              Gefur öðru efni rafeindir og oxast sjálfur.
+            </InfoBox>
           </div>
-        </div>
-
-        {/* Two things to try beside the questions. Nothing in them is graded. */}
-        <div className="mt-6">
-          <HalfReactionBalancer interactive={true} compact={false} />
-        </div>
-        <div className="mt-6">
-          <ElectrochemicalCell compact={false} interactive={true} />
         </div>
       </div>
     </div>

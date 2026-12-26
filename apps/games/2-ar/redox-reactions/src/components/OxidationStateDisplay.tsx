@@ -1,340 +1,138 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { ballCss, tokenCss } from '@shared/components';
+import { ballCss } from '@shared/components';
 
+import { ELECTRON_COLOR } from '../data/colors';
 import { signed } from '../utils/slips';
+import { HalfBox } from './HalfBox';
 
-interface OxidationChange {
+export interface OxidationChange {
   element: string;
   before: number;
   after: number;
 }
 
 interface OxidationStateDisplayProps {
-  /** Species involved in the redox reaction */
+  /** The two elements whose oxidation number changes. */
   changes: OxidationChange[];
-  /** Whether to animate the electron transfer */
-  animate?: boolean;
-  /** Show electron count */
-  showElectrons?: boolean;
-  /** Callback when animation completes */
-  onAnimationComplete?: () => void;
-  /** Size variant */
-  size?: 'small' | 'medium' | 'large';
   /**
-   * Whether to say which species is oxidised and which reduced. Off, the diagram shows only the
-   * oxidation numbers before and after — the route to the answer, without the answer — and runs
-   * no electron animation, since the direction the electrons fly is the verdict too.
+   * Whether to say which element is oxidised and which reduced. Off, the picture shows only the
+   * oxidation numbers before and after, which is the route to the answer without the answer, and
+   * no electron moves, since the way it moves is the verdict too.
    */
   revealVerdict?: boolean;
 }
 
-/** Below zero blue and above zero orange to red, deeper the further from it. */
-const STATE_COLOR: Record<number, string> = {
-  [-3]: '#1e40af',
-  [-2]: '#2563eb',
-  [-1]: '#3b82f6',
-  0: '#b8b1a9',
-  1: '#ea7317',
-  2: '#d9600f',
-  3: '#dc3b2e',
-  4: '#c22318',
-  5: '#96190f',
-};
-const stateColor = (value: number) => STATE_COLOR[Math.max(-3, Math.min(5, Math.round(value)))];
+/** `Hvert atóm tapar 1 rafeind.`: `tapa` takes the dative and `öðlast` the accusative. */
+export function electronsPerAtom({ before, after }: OxidationChange): string {
+  const count = Math.abs(after - before);
+  return after > before
+    ? `Hvert atóm tapar ${count} ${count === 1 ? 'rafeind' : 'rafeindum'}.`
+    : `Hvert atóm öðlast ${count} ${count === 1 ? 'rafeind' : 'rafeindir'}.`;
+}
+
+const TOKEN =
+  'flex h-12 w-12 items-center justify-center rounded-full border-2 border-warm-300 bg-warm-50 ' +
+  'text-lg font-bold text-warm-900 phone:h-10 phone:w-10 phone:text-base';
 
 /**
- * OxidationStateDisplay - Visual representation of oxidation state changes
+ * The oxidation numbers of a reaction's two elements, before and after it.
  *
- * Shows:
- * - Color-coded oxidation states (blue for negative, red for positive)
- * - Animated electron transfer between species
- * - Clear indication of which species is oxidized/reduced
+ * The numbers carry no colour. They were blue below zero and orange above it until 2026-12-26,
+ * beside labels where orange is oxun and blue afoxun, so a +2 that was reduced stood in the
+ * colour of oxidation. Now a colour comes in with the labels and means the half alone.
  */
 export function OxidationStateDisplay({
   changes,
-  animate = true,
-  showElectrons = true,
-  onAnimationComplete,
-  size = 'medium',
   revealVerdict = true,
 }: OxidationStateDisplayProps) {
-  const [animationPhase, setAnimationPhase] = useState<'idle' | 'electrons' | 'complete'>('idle');
-  const [electronPositions, setElectronPositions] = useState<number[]>([]);
+  // The electrons cross once, half a second after the labels arrive.
+  const [flying, setFlying] = useState(false);
 
-  // Calculate electrons transferred for each species
-  const electronChanges = useMemo(() => {
-    return changes.map((c) => ({
-      ...c,
-      electronsDelta: c.before - c.after, // Negative = oxidized (lost e⁻), positive = reduced (gained e⁻)
-      isOxidized: c.after > c.before,
-      isReduced: c.after < c.before,
-    }));
-  }, [changes]);
+  const oxidised = changes.findIndex((c) => c.after > c.before);
+  const reduced = changes.findIndex((c) => c.after < c.before);
+  // From the element that is oxidised to the one that is reduced, whichever side each is on.
+  const fliesLeft = oxidised > reduced;
+  const count = useMemo(
+    () => (oxidised < 0 ? 0 : changes[oxidised].after - changes[oxidised].before),
+    [changes, oxidised]
+  );
 
-  // Find oxidized and reduced species
-  const oxidizedSpecies = electronChanges.find((c) => c.isOxidized);
-  const reducedSpecies = electronChanges.find((c) => c.isReduced);
-  const electronsMoved = oxidizedSpecies ? Math.abs(oxidizedSpecies.electronsDelta) : 0;
-  // Electrons fly from the oxidised species to the reduced one, whichever side each is drawn on.
-  const electronsFlyLeft =
-    oxidizedSpecies !== undefined &&
-    reducedSpecies !== undefined &&
-    electronChanges.indexOf(oxidizedSpecies) > electronChanges.indexOf(reducedSpecies);
-
-  // A callback prop is a new function on most parent renders; reading it through a ref keeps a
-  // parent re-render (a hint tap) from restarting the animation.
-  const onCompleteRef = useRef(onAnimationComplete);
+  // Keyed on values, not on the `changes` array: a parent that builds that array inline hands
+  // over a new one on every render, which replayed the electrons on every hint.
   useEffect(() => {
-    onCompleteRef.current = onAnimationComplete;
-  }, [onAnimationComplete]);
-
-  const running = animate && revealVerdict;
-
-  // Start animation when component mounts. Keyed on values, not on the `changes` array: a parent
-  // that builds that array inline hands over a new one on every render, which replayed the
-  // animation and hid the explanation for two seconds each time.
-  useEffect(() => {
-    if (!running) {
-      setAnimationPhase('complete');
-      return;
-    }
-
-    setAnimationPhase('idle');
-    const timer1 = setTimeout(() => {
-      setAnimationPhase('electrons');
-      // Generate electron positions for animation
-      setElectronPositions(Array.from({ length: electronsMoved }, (_, i) => i));
-    }, 500);
-
-    const timer2 = setTimeout(() => {
-      setAnimationPhase('complete');
-      onCompleteRef.current?.();
-    }, 2500);
-
+    if (!revealVerdict) return;
+    const start = setTimeout(() => setFlying(true), 500);
+    const stop = setTimeout(() => setFlying(false), 2500);
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
+      clearTimeout(start);
+      clearTimeout(stop);
+      setFlying(false);
     };
-  }, [running, electronsMoved]);
-
-  // Size classes
-  const sizeClasses = {
-    small: { badge: 'w-8 h-8 text-sm', element: 'text-lg', container: 'gap-2' },
-    medium: {
-      // A phone on its side matches sm: by width but draws this in half the screen (Stig 2's
-      // landscape columns): phone: keeps the portrait sizes there, so both species share a row.
-      badge: 'w-10 h-10 text-base sm:w-12 sm:h-12 sm:text-lg phone:w-10 phone:h-10 phone:text-base',
-      element: 'text-2xl',
-      container: 'gap-x-3 gap-y-4 sm:gap-4 phone:gap-x-3 phone:gap-y-4',
-    },
-    large: { badge: 'w-16 h-16 text-xl', element: 'text-3xl', container: 'gap-6' },
-  };
-
-  const classes = sizeClasses[size];
+  }, [revealVerdict, count]);
 
   return (
-    <div className="border border-warm-200 bg-white rounded-xl p-3 sm:p-6 phone:p-3 shadow-lg">
-      <h3 className="text-warm-800 font-bold text-sm mb-4 phone:mb-2 flex items-center gap-2">
-        <span className="text-lg">⚡</span>
-        Rafeindaflutningur
+    <div
+      data-testid="oxidation-numbers"
+      className="rounded-xl border border-warm-200 bg-white p-4 phone:p-3"
+    >
+      <h3 className="mb-3 text-center text-sm font-bold text-warm-800 phone:mb-2">
+        Oxunartölur fyrir og eftir hvarfið
       </h3>
 
-      <div className={`flex flex-wrap items-center justify-center ${classes.container} relative`}>
-        {electronChanges.map((change) => (
+      <div className="relative grid grid-cols-2 gap-4 phone:gap-3">
+        {changes.map((change) => (
           <div key={change.element} className="flex flex-col items-center">
-            {/* Element symbol */}
-            <div className={`font-bold ${classes.element} text-warm-800 mb-2`}>
-              {change.element}
-            </div>
-
-            {/* Oxidation state change */}
-            <div className="flex items-center gap-1 sm:gap-2 phone:gap-1">
-              {/* Before state */}
+            <div className="mb-2 text-2xl font-bold text-warm-800 phone:mb-1">{change.element}</div>
+            <div className="flex items-center gap-2 phone:gap-1">
               <div
-                className={`${classes.badge} ${change.before === 0 ? 'text-warm-900' : 'text-white'}
-                  rounded-full flex flex-col items-center justify-center font-bold shadow-lg
-                  ${revealVerdict && animationPhase === 'electrons' && change.isOxidized ? 'animate-pulse' : ''}`}
-                style={{ background: tokenCss(stateColor(change.before)) }}
-                aria-label={`Oxunartala ${change.element}: ${signed(change.before)}`}
+                className={TOKEN}
+                aria-label={`Oxunartala ${change.element} fyrir hvarfið: ${signed(change.before)}`}
               >
-                <span>{signed(change.before)}</span>
+                {signed(change.before)}
               </div>
-
-              {/* Arrow with direction label */}
-              <div className="flex flex-col items-center">
-                <div className="text-warm-600 text-xl">→</div>
-                {revealVerdict && (change.isOxidized || change.isReduced) && (
-                  <div className="text-[9px] max-sm:text-xs pointer-coarse:text-xs text-warm-600 whitespace-nowrap">
-                    {change.isOxidized ? 'e⁻ →' : '← e⁻'}
-                  </div>
-                )}
-              </div>
-
-              {/* After state */}
+              <span className="text-xl text-warm-600" aria-hidden="true">
+                →
+              </span>
               <div
-                className={`${classes.badge} ${change.after === 0 ? 'text-warm-900' : 'text-white'}
-                  rounded-full flex flex-col items-center justify-center font-bold shadow-lg
-                  ${revealVerdict && animationPhase === 'complete' ? 'ring-2 ring-warm-300' : ''}`}
-                style={{ background: tokenCss(stateColor(change.after)) }}
-                aria-label={`Oxunartala ${change.element}: ${signed(change.after)}`}
+                className={TOKEN}
+                aria-label={`Oxunartala ${change.element} eftir hvarfið: ${signed(change.after)}`}
               >
-                <span>{signed(change.after)}</span>
+                {signed(change.after)}
               </div>
             </div>
-
-            {/* Label: Oxidized/Reduced */}
             {revealVerdict && (
-              <div
-                className={`mt-2 text-xs font-bold px-2 py-1 rounded ${
-                  change.isOxidized
-                    ? 'bg-orange-50 text-orange-700'
-                    : change.isReduced
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'bg-warm-500/30 text-warm-600'
-                }`}
+              <HalfBox
+                half={change.after > change.before ? 'oxun' : 'afoxun'}
+                heading={`${change.element} ${change.after > change.before ? 'oxast' : 'afoxast'}`}
+                className="mt-3 w-full text-center phone:mt-2"
               >
-                {change.isOxidized ? '↑ OXAST' : change.isReduced ? '↓ AFOXAST' : 'Óbreytt'}
-              </div>
-            )}
-
-            {/* Electron count */}
-            {revealVerdict && showElectrons && (change.isOxidized || change.isReduced) && (
-              <div className="mt-1 text-xs text-warm-600">
-                {change.isOxidized
-                  ? `Tapar ${Math.abs(change.electronsDelta)} e⁻`
-                  : `Öðlast ${Math.abs(change.electronsDelta)} e⁻`}
-              </div>
+                {electronsPerAtom(change)}
+              </HalfBox>
             )}
           </div>
         ))}
 
-        {/* Electron transfer animation */}
-        {revealVerdict && animationPhase === 'electrons' && oxidizedSpecies && reducedSpecies && (
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {electronPositions.map((_, i) => (
+        {flying && (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            {Array.from({ length: count }, (_, i) => (
               <div
                 key={i}
-                className={`absolute w-3 h-3 rounded-full ${
-                  electronsFlyLeft ? 'animate-electron-transfer-left' : 'animate-electron-transfer'
+                className={`absolute top-1/2 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white ${
+                  fliesLeft ? 'animate-electron-left' : 'animate-electron-right'
                 }`}
                 style={{
-                  background: ballCss('#fbbf24'),
-                  ...(electronsFlyLeft ? { right: '30%' } : { left: '30%' }),
-                  top: '50%',
+                  background: ballCss(ELECTRON_COLOR),
+                  ...(fliesLeft ? { right: '25%' } : { left: '25%' }),
                   animationDelay: `${i * 150}ms`,
                 }}
               >
-                <span className="text-[8px] font-bold text-yellow-900">e⁻</span>
+                e⁻
               </div>
             ))}
           </div>
         )}
       </div>
-
-      {/* Explanation */}
-      {revealVerdict && animationPhase === 'complete' && (
-        <div className="mt-4 bg-warm-100 rounded-lg p-3 text-sm">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {oxidizedSpecies && (
-              <div className="flex items-start gap-2">
-                <div className="w-2 h-2 shrink-0 rounded-full bg-orange-500 mt-1.5" />
-                <div>
-                  <span className="text-orange-700 font-semibold">{oxidizedSpecies.element}</span>
-                  <span className="text-warm-600"> oxast: </span>
-                  <span className="text-warm-700">
-                    {signed(oxidizedSpecies.before)} → {signed(oxidizedSpecies.after)}
-                  </span>
-                </div>
-              </div>
-            )}
-            {reducedSpecies && (
-              <div className="flex items-start gap-2">
-                <div className="w-2 h-2 shrink-0 rounded-full bg-blue-500 mt-1.5" />
-                <div>
-                  <span className="text-blue-700 font-semibold">{reducedSpecies.element}</span>
-                  <span className="text-warm-600"> afoxast: </span>
-                  <span className="text-warm-700">
-                    {signed(reducedSpecies.before)} → {signed(reducedSpecies.after)}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Legend */}
-      <div className="mt-4 phone:mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 phone:gap-y-1 sm:gap-6 text-xs">
-        <div className="flex items-center gap-1">
-          <div
-            className="w-4 h-4 shrink-0 rounded-full"
-            style={{ background: ballCss(stateColor(-2)) }}
-          />
-          <span className="text-warm-600">Neikvæð oxunartala</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div
-            className="w-4 h-4 shrink-0 rounded-full"
-            style={{ background: ballCss(stateColor(0)) }}
-          />
-          <span className="text-warm-600">Núll</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div
-            className="w-4 h-4 shrink-0 rounded-full"
-            style={{ background: ballCss(stateColor(2)) }}
-          />
-          <span className="text-warm-600">Jákvæð oxunartala</span>
-        </div>
-      </div>
-
-      {/* CSS for electron animation */}
-      <style>{`
-        @keyframes electron-transfer {
-          0% {
-            transform: translateX(0) translateY(-50%);
-            opacity: 0;
-          }
-          10% {
-            opacity: 1;
-          }
-          90% {
-            opacity: 1;
-          }
-          100% {
-            transform: translateX(200px) translateY(-50%);
-            opacity: 0;
-          }
-        }
-
-        @keyframes electron-transfer-left {
-          0% {
-            transform: translateX(0) translateY(-50%);
-            opacity: 0;
-          }
-          10% {
-            opacity: 1;
-          }
-          90% {
-            opacity: 1;
-          }
-          100% {
-            transform: translateX(-200px) translateY(-50%);
-            opacity: 0;
-          }
-        }
-
-        .animate-electron-transfer {
-          animation: electron-transfer 1.5s ease-in-out forwards;
-        }
-
-        .animate-electron-transfer-left {
-          animation: electron-transfer-left 1.5s ease-in-out forwards;
-        }
-      `}</style>
     </div>
   );
 }
-
-export default OxidationStateDisplay;

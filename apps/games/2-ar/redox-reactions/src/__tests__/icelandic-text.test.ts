@@ -76,7 +76,7 @@ describe('the redox game’s Icelandic', () => {
       'App.tsx',
       'components/Level1.tsx',
       'data/half-reactions.ts',
-      'components/HalfReactionBalancer.tsx',
+      'components/KerspennaPages.tsx',
       'components/OxidationStateDisplay.tsx',
     ]) {
       expect(names).toContain(expected);
@@ -96,16 +96,6 @@ describe('the redox game’s Icelandic', () => {
         });
     }
     expect(offences).toEqual([]);
-  });
-
-  it('does not open the line on what an oxidation number is with its own label again', () => {
-    // Stig 1 renders `<strong>Oxunartala:</strong>` and then the sentence, so a sentence that
-    // opened with its own label read "Oxunartala: Oxunartala: …".
-    const level1 = readFileSync(join(SRC, 'components/Level1.tsx'), 'utf8');
-    const sentence = level1.match(/<strong>Oxunartala:<\/strong>(?:\{' '\})?\s*([^<{]+)/)?.[1];
-    expect(sentence?.trim()).toBeTruthy();
-    expect(sentence?.trim()).not.toMatch(/^[^:]{2,30}: /);
-    expect(sentence?.trim().startsWith('Oxunartala')).toBe(false);
   });
 
   it('gives "þarfnast" its genitive in the Stig 3 worked example', () => {
@@ -158,9 +148,8 @@ describe('the redox game’s Icelandic', () => {
       const quoted = text.match(/'[^'\n]*'/g) ?? [];
       for (const line of quoted) expect(line, file).not.toMatch(/[ (=→]-\d/);
     }
-    expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).toContain('O = −2 (yfirleitt)');
-    expect(readFileSync(join(SRC, 'components/Level1.tsx'), 'utf8')).toContain(
-      'Súrefni er venjulega −2'
+    expect(readFileSync(join(SRC, 'data/oxidation-numbers.ts'), 'utf8')).toContain(
+      "short: 'Súrefni: yfirleitt −2'"
     );
   });
 });

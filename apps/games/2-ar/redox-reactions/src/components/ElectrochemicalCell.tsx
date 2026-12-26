@@ -1,161 +1,89 @@
-import { useState, useEffect, useRef } from 'react';
-
-import { Ball, Beaker, GLASS_LINE, matte, metal as metalPaint } from '@shared/components';
-import { useContainerWidth } from '@shared/components/ResponsiveContainer';
-import { standardPotential, type Couple } from '@shared/data/electrode-potentials';
-import { printDecimal } from '@shared/utils';
-
-import { CLEAR, COPPER_BLUE, ION_COLOR, METAL_COLOR } from '../data/colors';
-
 /**
- * ElectrochemicalCell
+ * A galvanic cell to look at: two half-cells, the wire with its voltmeter, and the salt bridge.
+ * The student changes the metals and sees the voltage change, and plays the reaction through
+ * once: the metal at the anóða gives an ion and leaves its electrons, they cross by the wire,
+ * and at the katóða the ion takes them up. The same three steps stand in words beside it, at
+ * rest too, so nothing has to be read off the movement.
  *
- * Interactive visualization of a galvanic (voltaic) cell showing:
- * - Two half-cells with electrodes
- * - Electron flow from anode to cathode
- * - Ion migration in solution
- * - Salt bridge
- * - Cell potential (E°cell)
+ * Everything written is worked out from the book's table (`engine/kerspenna.ts`). Until
+ * 2026-12-26 this was a panel under Stig 2's questions, with a run button that sent electrons
+ * round without an end, a checkbox that hid the labels, and E°ker's formula unexplained.
  */
+
+import { useEffect, useRef, useState } from 'react';
+
+import {
+  Ball,
+  Beaker,
+  GLASS_LINE,
+  InfoBox,
+  Segments,
+  ballCss,
+  matte,
+  metal as metalPaint,
+} from '@shared/components';
+import { useContainerWidth } from '@shared/components/ResponsiveContainer';
+import type { Couple } from '@shared/data/electrode-potentials';
+import { formatDecimal } from '@shared/utils';
+
+import {
+  CLEAR,
+  COPPER_BLUE,
+  ELECTRON_COLOR,
+  HALF_STYLE,
+  ION_COLOR,
+  METAL_COLOR,
+} from '../data/colors';
+import {
+  cellHalves,
+  ecell,
+  electronsOf,
+  electronsTransferred,
+  type Cell,
+} from '../engine/kerspenna';
+import { HalfBox } from './HalfBox';
+
+type Metal = keyof typeof METAL_COLOR;
+type MetalIon = Exclude<keyof typeof ION_COLOR, 'SO₄²⁻'>;
 
 interface HalfCell {
-  metal: string;
-  metalSymbol: string;
-  ion: string;
-  ionCharge: string;
-  standardPotential: number; // E° in volts
-  solutionColor: string;
-}
-
-interface CellPair {
-  id: string;
+  couple: Couple;
+  symbol: Metal;
+  ion: MetalIon;
+  /** The metal's name, as it stands in the picture's description. */
   name: string;
-  anode: HalfCell;
-  cathode: HalfCell;
-  description: string;
+  solution: string;
 }
 
-/**
- * E° from the book's table (`@shared/data/electrode-potentials`, appendix m68870), to the two
- * decimals the cell shows, so the printed values add up to the printed E°cell. Iron was a typed
- * −0,44 until 2026-11-15; the book's −0,447 is −0,45, and the Fe–Cu cell 0,79 V.
- */
-const bookE = (couple: Couple) => Math.round(standardPotential(couple) * 100) / 100;
+const HALF_CELLS = {
+  Zn: { couple: 'Zn2+/Zn', symbol: 'Zn', ion: 'Zn²⁺', name: 'sink', solution: CLEAR },
+  Mg: { couple: 'Mg2+/Mg', symbol: 'Mg', ion: 'Mg²⁺', name: 'magnesíum', solution: CLEAR },
+  // Fe²⁺ colours its solution a pale green.
+  Fe: { couple: 'Fe2+/Fe', symbol: 'Fe', ion: 'Fe²⁺', name: 'járn', solution: '#cfe0c0' },
+  Cu: { couple: 'Cu2+/Cu', symbol: 'Cu', ion: 'Cu²⁺', name: 'kopar', solution: COPPER_BLUE },
+  Ag: { couple: 'Ag+/Ag', symbol: 'Ag', ion: 'Ag⁺', name: 'silfur', solution: CLEAR },
+} as const satisfies Record<Metal, HalfCell>;
 
-/** Fe²⁺ colours its solution a pale green. */
-const FE_SOLUTION = '#cfe0c0';
+/** The metals to choose between, the anóða first. */
+export const CELL_PAIRS = [
+  { id: 'zn-cu', anode: HALF_CELLS.Zn, cathode: HALF_CELLS.Cu },
+  { id: 'mg-cu', anode: HALF_CELLS.Mg, cathode: HALF_CELLS.Cu },
+  { id: 'fe-cu', anode: HALF_CELLS.Fe, cathode: HALF_CELLS.Cu },
+  { id: 'zn-ag', anode: HALF_CELLS.Zn, cathode: HALF_CELLS.Ag },
+] as const;
+type PairId = (typeof CELL_PAIRS)[number]['id'];
 
-// Standard electrode potentials (E° vs SHE)
-const CELL_PAIRS: CellPair[] = [
-  {
-    id: 'zn-cu',
-    name: 'Daniell-hlað (Zn–Cu)',
-    anode: {
-      metal: 'Sink',
-      metalSymbol: 'Zn',
-      ion: 'Zn²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Zn2+/Zn'),
-      solutionColor: CLEAR,
-    },
-    cathode: {
-      metal: 'Kopar',
-      metalSymbol: 'Cu',
-      ion: 'Cu²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Cu2+/Cu'),
-      solutionColor: COPPER_BLUE,
-    },
-    description: 'Klassískt dæmi um galvaníker. Zn oxast (tapar e⁻), Cu²⁺ afoxast (öðlast e⁻).',
-  },
-  {
-    id: 'mg-cu',
-    name: 'Mg–Cu galvaníker',
-    anode: {
-      metal: 'Magnesíum',
-      metalSymbol: 'Mg',
-      ion: 'Mg²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Mg2+/Mg'),
-      solutionColor: CLEAR,
-    },
-    cathode: {
-      metal: 'Kopar',
-      metalSymbol: 'Cu',
-      ion: 'Cu²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Cu2+/Cu'),
-      solutionColor: COPPER_BLUE,
-    },
-    description: 'Mg er mjög hvarfgjarnt og gefur háa spennu. Notað í rafhlöður.',
-  },
-  {
-    id: 'fe-cu',
-    name: 'Fe–Cu galvaníker',
-    anode: {
-      metal: 'Járn',
-      metalSymbol: 'Fe',
-      ion: 'Fe²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Fe2+/Fe'),
-      solutionColor: FE_SOLUTION,
-    },
-    cathode: {
-      metal: 'Kopar',
-      metalSymbol: 'Cu',
-      ion: 'Cu²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Cu2+/Cu'),
-      solutionColor: COPPER_BLUE,
-    },
-    description: 'Járn oxast frekar en kopar. Þetta útskýrir af hverju járn ryðgar.',
-  },
-  {
-    id: 'zn-ag',
-    name: 'Zn–Ag galvaníker',
-    anode: {
-      metal: 'Sink',
-      metalSymbol: 'Zn',
-      ion: 'Zn²⁺',
-      ionCharge: '2+',
-      standardPotential: bookE('Zn2+/Zn'),
-      solutionColor: CLEAR,
-    },
-    cathode: {
-      metal: 'Silfur',
-      metalSymbol: 'Ag',
-      ion: 'Ag⁺',
-      ionCharge: '+',
-      standardPotential: bookE('Ag+/Ag'),
-      solutionColor: CLEAR,
-    },
-    description: 'Silfur hefur háa afoxunargetu. Notað í klukkurafhlöður.',
-  },
-];
-
-/** A metal ion drifting in its own solution. */
-interface Ion {
-  id: number;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  side: 'anode' | 'cathode';
-}
-
-/** An electron, by how far it has come along the wire. */
-interface Electron {
-  id: number;
-  along: number;
-}
+/** How long each of the three steps takes, in ms. */
+const STEP_MS = [1600, 2600, 1600];
+const TOTAL_MS = STEP_MS.reduce((sum, ms) => sum + ms, 0);
 
 /** The electrons' way: up the anode, along the wire and down into the cathode, never the bridge. */
-const ELECTRON_PATH = { left: 90, right: 310, wire: 40, foot: 128 };
+const ELECTRON_PATH = { left: 90, right: 310, wire: 40, foot: 160 };
 const RISE = ELECTRON_PATH.foot - ELECTRON_PATH.wire;
 const SPAN = ELECTRON_PATH.right - ELECTRON_PATH.left;
 export const ELECTRON_WAY = 2 * RISE + SPAN;
-const ELECTRON_SPEED = 1.2;
-const MOST_ELECTRONS = 8;
+/** One electron follows the other at this distance. */
+const ELECTRON_GAP = 22;
 
 /** Where an electron is once it has come this far. */
 export function electronAt(along: number): { x: number; y: number } {
@@ -165,32 +93,38 @@ export function electronAt(along: number): { x: number; y: number } {
   return { x: right, y: wire + along - RISE - SPAN };
 }
 
-/** Where the ions of each half-cell may drift: inside the glass and under the surface. */
-const DRIFT = {
-  anode: { left: 40, right: 140 },
-  cathode: { left: 260, right: 360 },
-  top: 132,
-  bottom: 212,
-};
-
-const ionColor = (half: HalfCell) => ION_COLOR[half.ion as keyof typeof ION_COLOR];
-
-/** Electrons one ion of this half-cell gains or loses: '2+' → 2, '+' → 1. */
-export function electronsPerIon(half: Pick<HalfCell, 'ionCharge'>): number {
-  const digits = half.ionCharge.replace(/[+-]/g, '');
-  return digits === '' ? 1 : Number(digits);
+/** Which step a moment of the run is in, and how far it has come in it, 0 to 1. */
+export function stepAt(elapsed: number): { step: 0 | 1 | 2; share: number } {
+  let left = Math.min(Math.max(elapsed, 0), TOTAL_MS);
+  for (const step of [0, 1] as const) {
+    if (left < STEP_MS[step]) return { step, share: left / STEP_MS[step] };
+    left -= STEP_MS[step];
+  }
+  return { step: 2, share: left / STEP_MS[2] };
 }
 
-/** "2e⁻", or "e⁻" for one electron — the way the game writes a half-equation elsewhere. */
-function electronTerm(half: Pick<HalfCell, 'ionCharge'>): string {
-  const n = electronsPerIon(half);
-  return n === 1 ? 'e⁻' : `${n}e⁻`;
-}
+type Point = { x: number; y: number };
+const between = (a: Point, b: Point, share: number): Point => ({
+  x: a.x + (b.x - a.x) * share,
+  y: a.y + (b.y - a.y) * share,
+});
 
-/** An electrode potential in volts, to two decimals with the Icelandic decimal comma. */
-export function formatVolts(value: number): string {
-  return printDecimal(value, 2);
-}
+/** The ions that stay where they are, and the ways of those that do not. */
+const ANODE_IONS: Point[] = [
+  { x: 47, y: 146 },
+  { x: 62, y: 176 },
+  { x: 128, y: 204 },
+];
+const LEAVING = { from: { x: 84, y: 186 }, to: { x: 54, y: 208 } };
+const CATHODE_IONS: Point[] = [
+  { x: 354, y: 146 },
+  { x: 356, y: 206 },
+];
+/** Taken up at the katóða: the first by every cell, the second by silver, one electron each. */
+const ARRIVING = [
+  { from: { x: 342, y: 176 }, to: { x: 317, y: 176 } },
+  { from: { x: 274, y: 204 }, to: { x: 303, y: 194 } },
+];
 
 /** Smallest on-screen size, in CSS px, a diagram label may shrink to on a narrow screen. */
 const MIN_LABEL_PX = 12;
@@ -211,432 +145,326 @@ export function cellLabelSize(base: number, scale: number, touch = false): numbe
 const BRIDGE = 'M126 160 V88 Q126 74 140 74 H260 Q274 74 274 88 V160';
 const BRIDGE_LIGHT = 'M123.5 156 V88 Q123.5 71.5 140 71.5 H258';
 
-interface ElectrochemicalCellProps {
-  compact?: boolean;
-  interactive?: boolean;
-  initialPair?: string;
+const WIDTH = 400;
+const HEIGHT = 270;
+/** Room above the wire for the voltmeter's name. */
+const TOP = -20;
+
+interface PictureProps {
+  anode: HalfCell;
+  cathode: HalfCell;
+  cell: Cell;
+  /** Ms into the run, or null before the first. */
+  elapsed: number | null;
 }
 
-export function ElectrochemicalCell({
-  compact = false,
-  interactive = true,
-  initialPair = 'zn-cu',
-}: ElectrochemicalCellProps) {
-  const [selectedPair, setSelectedPair] = useState(initialPair);
-  const [isRunning, setIsRunning] = useState(false);
-  const [ions, setIons] = useState<Ion[]>([]);
-  const [electrons, setElectrons] = useState<Electron[]>([]);
-  const [showLabels, setShowLabels] = useState(true);
-  const animationRef = useRef<number | null>(null);
-  const particleIdRef = useRef(0);
-  const diagramRef = useRef<HTMLDivElement>(null);
-  const diagramWidth = useContainerWidth(diagramRef);
-
-  const pair = CELL_PAIRS.find((p) => p.id === selectedPair) || CELL_PAIRS[0];
-  const cellPotential = pair.cathode.standardPotential - pair.anode.standardPotential;
-
-  // Start with ions in both solutions and a few electrons on their way
-  useEffect(() => {
-    if (!isRunning) {
-      setIons([]);
-      setElectrons([]);
-      return;
-    }
-    setElectrons([0, 1, 2].map((i) => ({ id: particleIdRef.current++, along: i * 50 })));
-    setIons(
-      (['anode', 'cathode'] as const).flatMap((side) =>
-        Array.from({ length: 4 }, () => ({
-          id: particleIdRef.current++,
-          x: DRIFT[side].left + Math.random() * (DRIFT[side].right - DRIFT[side].left),
-          y: DRIFT.top + Math.random() * (DRIFT.bottom - DRIFT.top),
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
-          side,
-        }))
-      )
-    );
-  }, [isRunning, selectedPair]);
-
-  // Animation loop
-  useEffect(() => {
-    if (!isRunning) return;
-
-    const animate = () => {
-      setIons((prev) =>
-        prev.map((ion) => {
-          const { left, right } = DRIFT[ion.side];
-          let vx = (ion.vx + (Math.random() - 0.5) * 0.1) * 0.98;
-          let vy = (ion.vy + (Math.random() - 0.5) * 0.1) * 0.98;
-          const x = ion.x + ion.vx;
-          const y = ion.y + ion.vy;
-          if (x < left || x > right) vx = -vx;
-          if (y < DRIFT.top || y > DRIFT.bottom) vy = -vy;
-          return {
-            ...ion,
-            x: Math.min(right, Math.max(left, x)),
-            y: Math.min(DRIFT.bottom, Math.max(DRIFT.top, y)),
-            vx,
-            vy,
-          };
-        })
-      );
-      setElectrons((prev) => {
-        const next = prev
-          .map((e) => ({ ...e, along: e.along + ELECTRON_SPEED }))
-          .filter((e) => e.along < ELECTRON_WAY);
-        // The next one leaves the anode once the last has some way on it.
-        const last = Math.min(ELECTRON_WAY, ...next.map((e) => e.along));
-        if (last > ELECTRON_WAY / MOST_ELECTRONS) {
-          next.push({ id: particleIdRef.current++, along: 0 });
-        }
-        return next;
-      });
-
-      animationRef.current = requestAnimationFrame(animate);
-    };
-
-    animationRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, [isRunning]);
-
-  const width = compact ? 320 : 400;
-  const height = compact ? 200 : 250;
+function CellPicture({ anode, cathode, cell, elapsed }: PictureProps) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const drawnWidth = useContainerWidth(frameRef);
   // The SVG shrinks to its container on a phone; its labels must not shrink with it.
-  const scale = diagramWidth !== null && diagramWidth < width ? diagramWidth / width : 1;
+  const scale = drawnWidth !== null && drawnWidth < WIDTH ? drawnWidth / WIDTH : 1;
   const touch =
     typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
   const fs = (base: number) => cellLabelSize(base, scale, touch);
   const voltSize = fs(12);
-  const electrodeSize = fs(14);
+  const meter = voltSize > 12 ? voltSize * 1.75 : 21;
   // The symbol stands on shaded metal and may be wider than it, so it carries an edge of its own.
-  const electrodeHalo = { stroke: '#3f3a36', strokeWidth: 3, paintOrder: 'stroke' as const };
+  const halo = { stroke: '#3f3a36', strokeWidth: 3, paintOrder: 'stroke' as const };
+
+  const now = elapsed === null ? null : stepAt(elapsed);
+  // How far each step has come: 0 before it, 1 once it is over.
+  const progress = (step: number) =>
+    now === null || now.step < step ? 0 : now.step > step ? 1 : now.share;
+  const arriving = ARRIVING.slice(0, electronsTransferred(cell) / electronsOf(cell.cathode));
+  const electrons = Array.from({ length: electronsTransferred(cell) }, (_, i) => i);
 
   return (
-    <div
-      className={`${compact ? 'p-3' : 'p-3 sm:p-4'} bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200`}
-    >
-      <div className="flex items-center justify-between mb-3">
-        <h3 className={`font-bold text-amber-800 ${compact ? 'text-sm' : 'text-base'}`}>
-          Galvaníker
-        </h3>
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-warm-600 cursor-pointer pointer-coarse:min-h-11 pointer-coarse:text-sm">
-            <input
-              type="checkbox"
-              checked={showLabels}
-              onChange={(e) => setShowLabels(e.target.checked)}
-              className="rounded border-warm-300 shrink-0 pointer-coarse:size-6"
+    <div ref={frameRef} className="flex justify-center">
+      <svg
+        viewBox={`0 ${TOP} ${WIDTH} ${HEIGHT}`}
+        className="h-auto w-full rounded-xl border border-warm-200 bg-warm-50"
+        style={{ maxWidth: WIDTH, aspectRatio: `${WIDTH} / ${HEIGHT}` }}
+        // Moves on every frame while it plays, so scripts/desktop-compare.mjs masks it.
+        data-live
+        role="img"
+        aria-label={`Galvaníker: ${anode.name} er anóða og ${cathode.name} er katóða. Vír með spennumæli tengir rafskautin og saltbrú tengir lausnirnar.`}
+      >
+        {/* The wire between the electrodes */}
+        <path
+          d="M 90 70 L 90 40 L 310 40 L 310 70"
+          fill="none"
+          stroke="#44403c"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+
+        {/* The two half-cells: each metal in a solution of its own ion */}
+        {(
+          [
+            { half: anode, x: 30, strip: 80, plug: 126 },
+            { half: cathode, x: 250, strip: 300, plug: 274 },
+          ] as const
+        ).map(({ half, x, strip, plug }) => (
+          <Beaker
+            key={x}
+            x={x}
+            y={86}
+            width={120}
+            height={144}
+            level={118}
+            color={half.solution}
+            line={2}
+          >
+            <rect
+              x={strip}
+              y={62}
+              width={20}
+              height={140}
+              rx={2}
+              fill={metalPaint(METAL_COLOR[half.symbol])}
             />
-            Merki
-          </label>
-        </div>
-      </div>
+            <rect x={plug - 6} y={158} width={12} height={9} rx={2.5} fill={matte('#f5f1ea')} />
+          </Beaker>
+        ))}
 
-      {/* Cell selector */}
-      {interactive && (
-        <div className="flex gap-2 mb-4 flex-wrap">
-          {CELL_PAIRS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => {
-                setSelectedPair(p.id);
-                setIsRunning(false);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all pointer-coarse:min-h-11 ${
-                selectedPair === p.id
-                  ? 'bg-amber-500 text-white'
-                  : 'bg-white text-warm-600 hover:bg-amber-100'
-              }`}
-            >
-              {p.anode.metalSymbol}-{p.cathode.metalSymbol}
-            </button>
-          ))}
-        </div>
-      )}
+        {/* Salt bridge: one bent tube of salt solution, over both rims and into both solutions */}
+        <path d={BRIDGE} fill="none" stroke={GLASS_LINE} strokeWidth="13" />
+        <path d={BRIDGE} fill="none" stroke="#dfe9ee" strokeWidth="10" />
+        <path
+          d={BRIDGE_LIGHT}
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
 
-      {/* SVG Cell Diagram */}
-      <div ref={diagramRef} className="flex justify-center mb-4">
-        <svg
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto bg-warm-50 rounded-xl border border-warm-200"
-          // aspect-ratio sizes the border box, as the width/height attributes did: height
-          // 'auto' alone would size the content box and grow the desktop diagram by a pixel.
-          style={{ maxWidth: width, aspectRatio: `${width} / ${height}` }}
-          // Moves on every frame while running, so scripts/desktop-compare.mjs masks it.
-          data-live
-          role="img"
-          aria-label={`Galvaníker: ${pair.anode.metal} anóða og ${pair.cathode.metal} katóða með rafeinda- og jónaflæði`}
-        >
-          <title>
-            Rafefnahlað með {pair.anode.metal}/{pair.cathode.metal}
-          </title>
-          {/* Wire connecting electrodes */}
-          <path
-            d="M 90 70 L 90 40 L 310 40 L 310 70"
-            fill="none"
-            stroke="#44403c"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-
-          {/* The two half-cells: each metal in a solution of its own ion */}
-          {(
-            [
-              { half: pair.anode, x: 30, strip: 80, plug: 126 },
-              { half: pair.cathode, x: 250, strip: 300, plug: 274 },
-            ] as const
-          ).map(({ half, x, strip, plug }) => (
-            <Beaker
-              key={x}
-              x={x}
-              y={86}
-              width={120}
-              height={144}
-              level={118}
-              color={half.solutionColor}
-              line={2}
-            >
-              <rect
-                x={strip}
-                y={62}
-                width={20}
-                height={140}
-                rx={2}
-                fill={metalPaint(METAL_COLOR[half.metalSymbol as keyof typeof METAL_COLOR])}
-              />
-              <rect x={plug - 6} y={158} width={12} height={9} rx={2.5} fill={matte('#f5f1ea')} />
-            </Beaker>
-          ))}
-
-          {/* Salt bridge: one bent tube of salt solution, over both rims and into both solutions */}
-          <path d={BRIDGE} fill="none" stroke={GLASS_LINE} strokeWidth="13" />
-          <path d={BRIDGE} fill="none" stroke="#dfe9ee" strokeWidth="10" />
-          <path
-            d={BRIDGE_LIGHT}
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-
-          {/* What moves while the cell runs */}
-          {ions.map((ion) => (
-            <Ball
-              key={ion.id}
-              x={ion.x}
-              y={ion.y}
-              r={6}
-              color={ionColor(ion.side === 'anode' ? pair.anode : pair.cathode)}
-              stroke="#64748b"
-              strokeWidth={0.7}
-            />
-          ))}
-          {electrons.map((e) => (
-            <g key={e.id} data-electron>
-              <Ball {...electronAt(e.along)} r={4} color="#fbbf24" />
+        {/* The ions, and the one that leaves the anóða */}
+        {ANODE_IONS.map((at) => (
+          <Ion key={at.x} at={at} color={ION_COLOR[anode.ion]} />
+        ))}
+        {progress(0) > 0 && (
+          <g data-ion="leaving" opacity={Math.min(1, progress(0) * 3)}>
+            <Ion at={between(LEAVING.from, LEAVING.to, progress(0))} color={ION_COLOR[anode.ion]} />
+          </g>
+        )}
+        {CATHODE_IONS.map((at) => (
+          <Ion key={at.y} at={at} color={ION_COLOR[cathode.ion]} />
+        ))}
+        {progress(2) < 1 &&
+          arriving.map(({ from, to }) => (
+            <g key={from.x} data-ion="arriving" opacity={Math.min(1, (1 - progress(2)) * 3)}>
+              <Ion at={between(from, to, progress(2))} color={ION_COLOR[cathode.ion]} />
             </g>
           ))}
 
-          {/* Voltmeter */}
-          <circle
-            cx="200"
-            cy="40"
-            r={voltSize > 12 ? voltSize * 1.75 : 20}
-            fill={matte('#fafaf9')}
-            stroke="#78716c"
-            strokeWidth="2.5"
-          />
-          <text
-            x="200"
-            y={45 + (voltSize - 12) * 0.375}
-            textAnchor="middle"
-            fontSize={voltSize}
-            fontWeight="bold"
-            fill="#424242"
-          >
-            {formatVolts(cellPotential)}V
-          </text>
-
-          {/* Labels */}
-          {showLabels && (
-            <>
-              {/* Anode label */}
-              <text
-                x="90"
-                y="245"
-                textAnchor="middle"
-                fontSize={fs(12)}
-                fontWeight="bold"
-                fill="#d32f2f"
+        {/* The electrons it leaves in the metal, on their way to the katóða */}
+        {progress(0) > 0 &&
+          progress(2) < 1 &&
+          electrons.map((i) => {
+            const along = Math.max(
+              0,
+              progress(1) * (ELECTRON_WAY + (electrons.length - 1) * ELECTRON_GAP) -
+                i * ELECTRON_GAP
+            );
+            const { x, y } = electronAt(Math.min(ELECTRON_WAY, along));
+            // At rest in a metal they stand one above the other.
+            const apart = along === 0 || along >= ELECTRON_WAY ? i * 13 : 0;
+            return (
+              <g
+                key={i}
+                data-electron
+                opacity={Math.min(1, progress(0) * 3, (1 - progress(2)) * 3)}
               >
-                Anóða (-)
-              </text>
-              {/* This line and its cathode twin sit below the viewBox and have never shown.
-                  They keep their desktop size: enlarged, their tops would peek in, clipped. */}
-              <text x="90" y={compact ? 258 : 260} textAnchor="middle" fontSize="10" fill="#616161">
-                {pair.anode.metalSymbol} → {pair.anode.ion} + {electronTerm(pair.anode)}
-              </text>
+                <Ball x={x} y={y + apart} r={5.5} color={ELECTRON_COLOR} />
+                {/* The sign tells it from a Cu²⁺, which is blue too. */}
+                <path
+                  d={`M ${x - 2.8} ${y + apart} h 5.6`}
+                  stroke="#ffffff"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </g>
+            );
+          })}
 
-              {/* Cathode label */}
-              <text
-                x="310"
-                y="245"
-                textAnchor="middle"
-                fontSize={fs(12)}
-                fontWeight="bold"
-                fill="#1976d2"
-              >
-                Katóða (+)
-              </text>
-              <text
-                x="310"
-                y={compact ? 258 : 260}
-                textAnchor="middle"
-                fontSize="10"
-                fill="#616161"
-              >
-                {pair.cathode.ion} + {electronTerm(pair.cathode)} → {pair.cathode.metalSymbol}
-              </text>
-
-              {/* Salt bridge label */}
-              <text x="200" y="98" textAnchor="middle" fontSize={fs(10)} fill="#44403c">
-                Saltbrú
-              </text>
-
-              {/* Electrode symbols */}
-              <text
-                x="90"
-                y="135"
-                textAnchor="middle"
-                fontSize={electrodeSize}
-                fontWeight="bold"
-                fill="white"
-                {...electrodeHalo}
-              >
-                {pair.anode.metalSymbol}
-              </text>
-              <text
-                x="310"
-                y="135"
-                textAnchor="middle"
-                fontSize={electrodeSize}
-                fontWeight="bold"
-                fill="white"
-                {...electrodeHalo}
-              >
-                {pair.cathode.metalSymbol}
-              </text>
-
-              {/* Electron flow arrow */}
-              <path
-                d="M 130 40 L 170 40"
-                fill="none"
-                stroke="#b45309"
-                strokeWidth="2"
-                markerEnd="url(#arrowhead)"
-              />
-              <defs>
-                <marker
-                  id="arrowhead"
-                  markerWidth="10"
-                  markerHeight="7"
-                  refX="9"
-                  refY="3.5"
-                  orient="auto"
-                >
-                  <polygon points="0 0, 10 3.5, 0 7" fill="#b45309" />
-                </marker>
-              </defs>
-              <text
-                x="150"
-                y="32"
-                textAnchor="middle"
-                fontSize={fs(9)}
-                fontWeight="bold"
-                fill="#92400e"
-              >
-                e⁻
-              </text>
-            </>
-          )}
-        </svg>
-      </div>
-
-      {/* Controls */}
-      <div className="flex justify-center gap-4 mb-4">
-        <button
-          onClick={() => setIsRunning(!isRunning)}
-          className={`px-6 py-2 rounded-lg font-medium transition-all pointer-coarse:min-h-11 ${
-            isRunning
-              ? 'bg-red-500 hover:bg-red-600 text-white'
-              : 'bg-green-500 hover:bg-green-600 text-white'
-          }`}
+        {/* The voltmeter, on the wire */}
+        <circle
+          cx="200"
+          cy="40"
+          r={meter}
+          fill={matte('#fafaf9')}
+          stroke="#78716c"
+          strokeWidth="2.5"
+        />
+        <text
+          x="200"
+          y={40 + voltSize * 0.35}
+          textAnchor="middle"
+          fontSize={voltSize}
+          fontWeight="bold"
+          fill="#424242"
         >
-          {isRunning ? '⏹ Stöðva' : '▶ Keyra'}
-        </button>
-      </div>
+          {formatDecimal(ecell(cell), 2)} V
+        </text>
+        <text x="200" y={40 - meter - 6} textAnchor="middle" fontSize={fs(11)} fill="#44403c">
+          Spennumælir
+        </text>
+        <text x="200" y={86 + fs(11)} textAnchor="middle" fontSize={fs(11)} fill="#44403c">
+          Saltbrú
+        </text>
 
-      {/* Cell info */}
-      <div className="bg-white rounded-lg p-3 border border-amber-200">
-        <div className="text-center mb-2">
-          <span className="font-bold text-amber-700">{pair.name}</span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 text-sm mb-3">
-          <div className="bg-red-50 p-2 rounded border border-red-200">
-            <div className="font-medium text-red-700">Anóða (oxun)</div>
-            <div className="text-xs text-red-600">
-              {pair.anode.metalSymbol} → {pair.anode.ion} + {electronTerm(pair.anode)}
-            </div>
-            <div className="text-xs text-warm-500">
-              E° = {formatVolts(pair.anode.standardPotential)} V
-            </div>
-          </div>
-          <div className="bg-blue-50 p-2 rounded border border-blue-200">
-            <div className="font-medium text-blue-700">Katóða (afoxun)</div>
-            <div className="text-xs text-blue-600">
-              {pair.cathode.ion} + {electronTerm(pair.cathode)} → {pair.cathode.metalSymbol}
-            </div>
-            <div className="text-xs text-warm-500">
-              E° = {formatVolts(pair.cathode.standardPotential)} V
-            </div>
-          </div>
-        </div>
-
-        <div className="text-center p-2 bg-amber-100 rounded-lg">
-          <div className="text-sm text-amber-700">
-            <strong>
-              E°<sub className="max-sm:text-[12px] pointer-coarse:text-[12px]">ker</sub>
-            </strong>{' '}
-            = E°<sub className="max-sm:text-[12px] pointer-coarse:text-[12px]">katóða</sub> - E°
-            <sub className="max-sm:text-[12px] pointer-coarse:text-[12px]">anóða</sub> ={' '}
-            {formatVolts(pair.cathode.standardPotential)} - (
-            {formatVolts(pair.anode.standardPotential)}) ={' '}
-            <strong>{formatVolts(cellPotential)} V</strong>
-          </div>
-        </div>
-
-        <p className={`mt-2 text-center ${compact ? 'text-xs' : 'text-sm'} text-warm-600`}>
-          {pair.description}
-        </p>
-      </div>
-
-      {/* Educational note */}
-      <div className={`mt-3 text-center ${compact ? 'text-xs' : 'text-sm'} text-warm-600`}>
-        <p>
-          <strong>Galvaníker</strong> breytir efnaorku í raforku. Rafeindir flæða frá anóðu til
-          katóðu.
-        </p>
-      </div>
+        {(
+          [
+            { half: anode, x: 90, label: 'Anóða (−)', color: HALF_STYLE.oxun.line },
+            { half: cathode, x: 310, label: 'Katóða (+)', color: HALF_STYLE.afoxun.line },
+          ] as const
+        ).map(({ half, x, label, color }) => (
+          <g key={x} textAnchor="middle" fontWeight="bold">
+            <text x={x} y={106} fontSize={fs(14)} fill="white" {...halo}>
+              {half.symbol}
+            </text>
+            <text x={x} y={245} fontSize={fs(12)} fill={color}>
+              {label}
+            </text>
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }
 
-export default ElectrochemicalCell;
+function Ion({ at, color }: { at: Point; color: string }) {
+  return <Ball x={at.x} y={at.y} r={7} color={color} stroke="#64748b" strokeWidth={0.7} />;
+}
+
+function KeyEntry({
+  color,
+  edge,
+  sign,
+  name,
+}: {
+  color: string;
+  edge?: string;
+  /** Drawn on the ball, as in the picture. */
+  sign?: string;
+  name: string;
+}) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-xs font-bold leading-none text-white"
+        style={{ background: ballCss(color), border: edge && `1px solid ${edge}` }}
+      >
+        {sign}
+      </span>
+      {name}
+    </li>
+  );
+}
+
+const CURRENT = 'ring-2 ring-kvenno-orange';
+
+export function ElectrochemicalCell() {
+  const [pairId, setPairId] = useState<PairId>('zn-cu');
+  const { anode, cathode } = CELL_PAIRS.find((pair) => pair.id === pairId)!;
+  const cell: Cell = { anode: anode.couple, cathode: cathode.couple };
+  const halves = cellHalves(cell);
+  // Null until the first run, then ms into it: a run that is over stays at its last picture.
+  const [elapsed, setElapsed] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const start = performance.now();
+    let frame = requestAnimationFrame(function draw(time) {
+      const ms = Math.max(0, time - start);
+      setElapsed(Math.min(ms, TOTAL_MS));
+      if (ms >= TOTAL_MS) setPlaying(false);
+      else frame = requestAnimationFrame(draw);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+
+  const play = () => {
+    // The three steps are in words beside the picture; without motion it goes to its end.
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setElapsed(TOTAL_MS);
+      return;
+    }
+    setElapsed(0);
+    setPlaying(true);
+  };
+  const choose = (id: PairId) => {
+    setPairId(id);
+    setPlaying(false);
+    setElapsed(null);
+  };
+  const current = playing && elapsed !== null ? stepAt(elapsed).step : null;
+  const mark = (step: number) => (current === step ? CURRENT : '');
+
+  return (
+    <div className="space-y-3">
+      <Segments
+        label="Málmarnir í rafskautunum"
+        options={CELL_PAIRS.map((pair) => ({
+          value: pair.id,
+          text: `${pair.anode.symbol} og ${pair.cathode.symbol}`,
+        }))}
+        value={pairId}
+        onChoose={choose}
+        stacked
+        columns={4}
+      />
+      <div className="gap-4 space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:space-y-0">
+        <div className="space-y-2">
+          <CellPicture anode={anode} cathode={cathode} cell={cell} elapsed={elapsed} />
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-warm-700">
+            <KeyEntry color={ION_COLOR[anode.ion]} edge="#64748b" name={anode.ion} />
+            <KeyEntry color={ION_COLOR[cathode.ion]} edge="#64748b" name={cathode.ion} />
+            <KeyEntry color={ELECTRON_COLOR} sign="−" name="Rafeind, e⁻" />
+          </ul>
+          <p className="text-center text-xs text-warm-600">
+            Neikvæðu jónirnar í lausnunum eru ekki teiknaðar.
+          </p>
+          <button
+            type="button"
+            onClick={playing ? () => setPlaying(false) : play}
+            className="min-h-11 w-full rounded-xl border-2 border-warm-300 bg-white px-4 py-2 font-semibold text-warm-700 transition-colors hover:bg-warm-50"
+          >
+            {playing ? 'Stöðva' : 'Spila'}
+          </button>
+        </div>
+        <ol className="space-y-2">
+          <li aria-current={current === 0 ? 'step' : undefined}>
+            <HalfBox
+              half="oxun"
+              heading={`1. Við anóðuna oxast ${anode.symbol}`}
+              equation={halves.anode}
+              className={mark(0)}
+            >
+              {anode.ion} fer út í lausnina en rafeindirnar verða eftir í málminum. Þess vegna er
+              anóðan merkt (−).
+            </HalfBox>
+          </li>
+          <li aria-current={current === 1 ? 'step' : undefined}>
+            <InfoBox heading="2. Rafeindirnar fara eftir vírnum" className={`phone:p-2 ${mark(1)}`}>
+              Þær fara frá anóðunni til katóðunnar. Spennan á milli rafskautanna er{' '}
+              {formatDecimal(ecell(cell), 2)}&nbsp;V.
+            </InfoBox>
+          </li>
+          <li aria-current={current === 2 ? 'step' : undefined}>
+            <HalfBox
+              half="afoxun"
+              heading={`3. Við katóðuna afoxast ${cathode.ion}`}
+              equation={halves.cathode}
+              className={mark(2)}
+            >
+              {cathode.symbol} sest á rafskautið.
+            </HalfBox>
+          </li>
+        </ol>
+      </div>
+    </div>
+  );
+}

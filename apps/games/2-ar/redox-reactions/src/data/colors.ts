@@ -5,6 +5,30 @@
  */
 import { mix } from '@shared/components';
 
+/**
+ * Oxun is orange and afoxun blue in every box and label of this game, and the anóða and the
+ * katóða with them (`docs/game-ux-standard.md`, "What means what"). Never red or green, which
+ * are a verdict's. Drawn through `HalfBox`.
+ */
+export const HALF_STYLE = {
+  oxun: {
+    box: 'border-orange-200 bg-orange-50',
+    heading: 'text-orange-800',
+    text: 'text-orange-950',
+    line: '#c2410c',
+  },
+  afoxun: {
+    box: 'border-blue-200 bg-blue-50',
+    heading: 'text-blue-800',
+    text: 'text-blue-950',
+    line: '#1d4ed8',
+  },
+} as const;
+export type Half = keyof typeof HALF_STYLE;
+
+/** An electron is blue in every game. */
+export const ELECTRON_COLOR = '#3b82f6';
+
 export const METAL_COLOR = {
   Zn: '#94a3b8',
   Cu: '#c2622d',
@@ -15,7 +39,7 @@ export const METAL_COLOR = {
 
 export const ION_COLOR = {
   'Cu²⁺': '#2563eb',
-  'Zn²⁺': '#cbd5e1',
+  'Zn²⁺': '#a3b1c6',
   'Mg²⁺': '#e2d9c8',
   'Fe²⁺': '#a7c796',
   'Ag⁺': '#d8d4e6',
