@@ -112,9 +112,9 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
         </div>
 
         {/* Result. A block over itself (1 L / 1 L) really is 1, just not a
-            conversion: it reads `= 1` in red, without the tick, and the
-            "Sömu einingarnar!" box below says why (decisions item 25 (a)). It
-            read `≠ 1` above that box's own `1 L / 1 L = 1,0`. */}
+            conversion: it reads `= 1` in red, without the tick, and the box
+            below says why (decisions item 25 (a)). It read `≠ 1` above that
+            box's own `1 L / 1 L = 1,0`. */}
         {numerator && denominator && (
           <div
             className={`mt-4 sm:mt-6 text-xl sm:text-2xl font-bold ${isCorrect ? 'text-green-600' : 'text-red-600'}`}
@@ -134,13 +134,15 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           ref={errorRef}
           className="p-4 bg-red-50 rounded-lg border border-red-200 text-center phone:order-last"
         >
-          <p className="text-red-800 font-semibold mb-1">Sömu einingarnar!</p>
+          <p className="text-red-800 font-semibold mb-1">Sama einingin bæði uppi og niðri</p>
           <p className="text-red-600 text-sm">
             {blockLabel(numerator)} / {blockLabel(denominator)} ={' '}
             {numerator && denominator ? formatDecimal(numerator.value / denominator.value, 1) : '?'}
           </p>
           <p className="text-red-500 text-xs mt-2">
-            Þú þarft <strong>mismunandi</strong> einingar sem tákna sama rúmmál.
+            {numerator?.value === denominator?.value
+              ? 'Brotið er jafnt og 1 en breytir engri einingu.'
+              : 'Rúmmálin þurfa að vera jafn stór og hvort í sinni einingu.'}
           </p>
         </div>
       )}
@@ -164,7 +166,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
       {!isCorrect && (
         <div className="p-4 bg-white rounded-xl border-2 border-warm-200 phone:p-3">
           <p className="text-sm text-warm-600 mb-3 text-center phone:mb-2">
-            Veldu tvær einingar sem tákna <strong>sama rúmmál</strong>:
+            Veldu tvö rúmmál sem eru <strong>jafn stór</strong>, hvort í sinni einingu:
           </p>
           <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
             {availableBlocks.map((block, idx) => (

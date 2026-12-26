@@ -58,7 +58,7 @@ describe('Stig 1 prints the decimal comma', () => {
     const buttons = within(controls)
       .getAllByRole('button')
       .map((b) => b.textContent);
-    expect(buttons).toEqual(['-1', '-0,5', '-0,1', '+0,1', '+0,5', '+1']);
+    expect(buttons).toEqual(['−1', '−0,5', '−0,1', '+0,1', '+0,5', '+1']);
   });
 
   it('C2: the blocks, the fraction and all three verdicts', () => {
@@ -72,7 +72,7 @@ describe('Stig 1 prints the decimal comma', () => {
 
     block(/^1 L$/);
     block(halfLitre);
-    expect(ui.getByText('Sömu einingarnar!')).toBeTruthy();
+    expect(ui.getByText('Sama einingin bæði uppi og niðri')).toBeTruthy();
     expect(container.textContent).toContain('1 L / 0,5 L = 2,0');
     expectCommas(container, 'C2 same unit');
 

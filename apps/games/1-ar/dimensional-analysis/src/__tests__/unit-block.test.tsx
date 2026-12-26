@@ -3,34 +3,18 @@
  * The unit blocks print numbers the way an Icelandic student reads them.
  *
  * `UnitBlock` and `ConversionFactorBlock` interpolated their numbers raw, so
- * the Stig 1 balance showed `0.5 L` — through `EquivalenceDisplay` — while the
- * game asks for, and reads, `0,5`. Level 2's start block (`2.5 kg`, `0.5 km`,
+ * the Stig 1 balance showed `0.5 L` while the game asks for, and reads, `0,5`. Level 2's start block (`2.5 kg`, `0.5 km`,
  * `1.5 g/mL`) went through the same component.
  */
 
 import { render, screen, cleanup } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
-import { ConversionFactorBlock, EquivalenceDisplay, UnitBlock } from '../components/UnitBlock';
+import { ConversionFactorBlock, UnitBlock } from '../components/UnitBlock';
 
 afterEach(cleanup);
 
 describe('unit blocks print a decimal comma', () => {
-  it('on the Stig 1 balance', () => {
-    const { container } = render(
-      <EquivalenceDisplay
-        leftValue={1000}
-        leftUnit="mL"
-        rightValue={0.5}
-        rightUnit="L"
-        isEqual={false}
-        comparison={-500}
-      />
-    );
-    expect(screen.getByText('0,5')).toBeTruthy();
-    expect(container.textContent).not.toMatch(/\d\.\d/);
-  });
-
   it('on a single block', () => {
     const { container } = render(<UnitBlock value={2.5} unit="kg" useStrikethrough />);
     expect(container.textContent).toBe('2,5kg');

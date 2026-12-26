@@ -66,7 +66,7 @@ export const RULES: Rule[] = [
   {
     n: 4,
     title: 'Núll aftast telja ef þau standa á eftir kommu',
-    body: 'Í heilli tölu eins og 1200 er óvíst hvort núllin aftast voru mæld eða segja bara hvar komman stendur. Staðalform sker úr. Sé talan aðeins skrifuð 1200 gerum við ráð fyrir að núllin telji ekki.',
+    body: 'Í heilli tölu eins og 1200 er óvíst hvort núllin aftast voru mæld eða segja bara hvar komman stendur. Staðalform, til dæmis 1,200 × 10³, sker úr. Sé talan aðeins skrifuð 1200 gerum við ráð fyrir að núllin telji ekki.',
     examples: [
       { written: '1200', count: 2, why: 'óvíst hvort núllin voru mæld, svo þau teljast ekki' },
       {
@@ -154,7 +154,7 @@ export const ROUND_ITEMS: RoundItem[] = [
     'r1',
     1234,
     2,
-    'Massi reiknast 1234 g sem rúmmál × eðlismassi, en eðlismassinn er gefinn með tveimur markverðum stöfum.'
+    'Rúmmál × eðlismassi gefur massann 1234 g á reiknivél. Eðlismassinn er gefinn með tveimur markverðum stöfum.'
   ),
   round(
     'r2',

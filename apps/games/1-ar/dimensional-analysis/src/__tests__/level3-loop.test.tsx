@@ -181,7 +181,7 @@ describe('an efficiency item is a path and a number', () => {
     expect(verdict()).toContain('Rangt');
     expect(verdict()).toContain('Gildið er rétt, en önnur leið notar færri skref.');
     // Which path is the short one is still the question.
-    expect(container.textContent).not.toContain('Skilvirkt');
+    expect(container.querySelector('[data-solution]')).toBeNull();
   });
 
   it('clears the wrong path on a second try and keeps the number', () => {
@@ -232,7 +232,7 @@ describe('a reverse item with one wrong route has one try', () => {
     const { view, explain, press, verdict, button, onComplete, container } = renderRun([
       byId('L3-7'),
     ]);
-    fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
+    fireEvent.click(view.getAllByRole('radio')[0]);
     explain();
     press('Athuga');
     expect(verdict()).toContain('Rangt');
@@ -416,7 +416,7 @@ describe('every kind of item has a solution to hold an explanation against', () 
     fireEvent.click(view.getAllByRole('radio').find((r) => r.textContent?.includes(right.text))!);
     press('Athuga');
     const solution = container.querySelector('[data-solution]')!.textContent!;
-    expect(solution).toContain('Rétt aðferð (stuðlaleiðin):');
+    expect(solution).toContain('Stuðlarnir sem þarf:');
     for (const factor of right.factors) expect(solution).toContain(`× ${factor}`);
   });
 });

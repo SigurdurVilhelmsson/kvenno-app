@@ -236,10 +236,9 @@ export function Level2({
     const zones: DropZoneData[] = [
       {
         id: CHAIN_ZONE,
-        label: 'Dragðu stuðla hingað til að byggja umbreytingakeðju',
-        maxItems: 5,
+        label: 'Keðjan þín',
         // The pool sits above the zone at every width (the builder is a column).
-        placeholder: '↑ Dragðu umreikningsstuðla hingað',
+        placeholder: 'Settu stuðlana hingað',
       },
     ];
 
@@ -402,9 +401,9 @@ export function Level2({
               <span className="mx-4 self-center text-xl text-warm-600">= 1</span>
             </div>
             <p className="text-warm-700">
-              Þetta er eins og 1 vegna þess að 1000 mL og 1 L er{' '}
-              <strong>nákvæmlega sama magnið</strong>. Þegar þú margfaldar með 1 breytist gildið
-              ekki — aðeins einingarnar.
+              Brotið er jafnt og 1 vegna þess að 1000 mL og 1 L er{' '}
+              <strong>nákvæmlega sama magnið</strong>. Þegar þú margfaldar með 1 breytist magnið
+              ekki, aðeins talan og einingin sem það er skrifað með.
             </p>
           </div>
 
@@ -575,7 +574,7 @@ export function Level2({
           prompt={
             <div className={`${wide ? 'space-y-3' : 'space-y-4'} phone:space-y-3`}>
               <div className={`rounded-lg bg-blue-50 ${wide ? 'p-3' : 'p-4'} phone:p-3`}>
-                <p className="mb-1 text-sm text-warm-600 phone:mb-0">Samhengi:</p>
+                <p className="mb-1 text-sm text-warm-600 phone:mb-0">Verkefni:</p>
                 <p className="font-semibold">{problem.context}</p>
               </div>
 
@@ -660,6 +659,7 @@ export function Level2({
                     itemsPoolClassName="phone:p-3"
                     disabled={answered}
                     compact
+                    poolLabel="Stuðlar í boði"
                   />
                 ) : (
                   <div className="flex flex-wrap justify-center gap-4 phone:gap-2">

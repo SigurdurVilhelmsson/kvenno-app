@@ -146,7 +146,7 @@ export function Temperature({ onComplete, onBack }: Props) {
           ))}
         </ul>
         <p className="mt-1 text-xs text-sky-800 phone:sr-only">
-          °C og °F hafa ekki sama núllpunkt, svo hér dugar ekki að margfalda með stuðli.
+          Kvarðarnir þrír hafa ekki sama núllpunkt, svo hér dugar ekki að margfalda með stuðli.
         </p>
       </div>
 

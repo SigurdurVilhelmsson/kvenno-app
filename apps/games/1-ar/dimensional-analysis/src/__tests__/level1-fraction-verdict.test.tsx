@@ -27,7 +27,7 @@ describe('C2 states its verdict in well-formed notation', () => {
 
     block(/^1 L$/);
     block(/^0[.,]5 L$/);
-    expect(ui.getByText('Sömu einingarnar!')).toBeTruthy();
+    expect(ui.getByText('Sama einingin bæði uppi og niðri')).toBeTruthy();
     expect(ui.getByText('≠ 1')).toBeTruthy();
     expect(container.textContent).not.toMatch(/=\s*≠/);
 
@@ -48,7 +48,7 @@ describe('C2 states its verdict in well-formed notation', () => {
       const ui = within(container);
       fireEvent.click(ui.getByRole('button', { name }));
       fireEvent.click(ui.getByRole('button', { name }));
-      expect(ui.getByText('Sömu einingarnar!')).toBeTruthy();
+      expect(ui.getByText('Sama einingin bæði uppi og niðri')).toBeTruthy();
       const verdict = ui.getByText('= 1');
       expect(verdict.className).toMatch(/text-red-600/);
       expect(ui.queryByText('≠ 1')).toBeNull();

@@ -29,7 +29,9 @@ interface Props {
 }
 
 const TITLE = 'Hittni og nákvæmni';
-const QUESTION = 'Hvað sýna mælingarnar?';
+const QUESTION = { target: 'Hvað sýna örvarnar?', set: 'Hvað sýna mælingarnar?' };
+/** Under a target: what its marks stand for. */
+const TARGET_KEY = 'Hver blár punktur er ör. Miðjan er rétta gildið.';
 
 function Target({ item }: { item: TargetItem }) {
   const r = 60;
@@ -170,13 +172,22 @@ export function Accuracy({ onComplete, onBack }: Props) {
               <div className="mb-2 text-center text-lg font-bold text-warm-800 phone:mb-1 phone:text-base">
                 {item.name}
               </div>
-              {item.kind === 'target' ? <Target item={item} /> : <SetTable item={item} />}
+              {item.kind === 'target' ? (
+                <>
+                  <Target item={item} />
+                  <p className="mt-1 text-center text-sm text-warm-600 phone:text-xs">
+                    {TARGET_KEY}
+                  </p>
+                </>
+              ) : (
+                <SetTable item={item} />
+              )}
             </div>
           }
           control={
             <>
               <p id="da-accuracy-question" className="mb-2 font-semibold text-warm-800">
-                {QUESTION}
+                {QUESTION[item.kind]}
               </p>
               <div
                 ref={choicesRef}

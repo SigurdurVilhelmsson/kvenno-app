@@ -34,10 +34,12 @@ import { applyFactorPath } from '../utils/grading';
 const label = (factor: string) => factor.split(' / ').join('');
 const invert = (factor: string) => factor.split(' / ').reverse().join(' / ');
 
-/** "Lokaeining: m / s" → "m/s", to compare with a problem's target unit. */
+/** "Eftir stendur: m / s" → "m/s", to compare with a problem's target unit. */
 function finalUnitShown(): string | null {
-  const line = screen.queryByText(/^Lokaeining:/);
-  return line ? (line.textContent ?? '').replace(/^Lokaeining:\s*/, '').replace(/\s/g, '') : null;
+  const line = screen.queryByText(/^Eftir stendur:/);
+  return line
+    ? (line.textContent ?? '').replace(/^Eftir stendur:\s*/, '').replace(/\s/g, '')
+    : null;
 }
 function runAnimation() {
   // In steps, so each cancellation's re-render can schedule the next one.

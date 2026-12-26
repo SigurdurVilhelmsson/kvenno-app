@@ -189,7 +189,7 @@ function SingleStepCancellation({
                 isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
               }`}
             >
-              {isCorrect ? `${formatDecimal(startValue / 1000)} L` : 'Villa!'}
+              {isCorrect ? `${formatDecimal(startValue / 1000)} L` : 'mL · mL / L'}
             </div>
           )}
           {showAnimation && animationPhase === 'cancelling' && (
@@ -224,10 +224,10 @@ function SingleStepCancellation({
       {animationPhase === 'done' && !isCorrect && selectedFactor !== null && (
         <div className="p-4 bg-red-50 rounded-lg border border-red-200 text-center">
           <p className="text-red-800 mb-2">
-            <strong>mL</strong> er í teljara <em>beggja</em> - ekkert styttist út!
+            <strong>mL</strong> er bæði í gildinu og í teljara stuðulsins, svo ekkert styttist út.
           </p>
           <p className="text-red-600 text-sm mb-3">
-            Til að stytta út einingu þarf hún að vera í teljara annarsvegar og nefnara hinsvegar.
+            Eining styttist út þegar hún er í teljara á öðrum staðnum og í nefnara á hinum.
           </p>
           <button
             onClick={() => {
@@ -373,10 +373,8 @@ function ChainCancellation({
 
       {/* Active step */}
       {!allDone && (
-        <div className={`p-4 rounded-lg ${currentStep === 0 ? 'bg-blue-50' : 'bg-yellow-50'}`}>
-          <p
-            className={`font-semibold mb-3 text-sm sm:text-base ${currentStep === 0 ? 'text-blue-800' : 'text-yellow-800'}`}
-          >
+        <div className="rounded-lg bg-warm-50 p-4">
+          <p className="mb-3 text-sm font-semibold text-warm-800 sm:text-base">
             {steps[currentStep].label}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 phone:grid phone:grid-cols-2 phone:*:min-w-0">

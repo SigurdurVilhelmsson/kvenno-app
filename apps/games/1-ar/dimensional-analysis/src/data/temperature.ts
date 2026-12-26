@@ -35,7 +35,7 @@ export const TEMPERATURE_ITEMS: TemperatureItem[] = [
   { id: 't7', context: 'Þurrís', value: -77, from: 'C', to: 'F' },
   { id: 't8', context: 'Suðumark fljótandi ammóníaks', value: -28.1, from: 'F', to: 'K' },
   { id: 't9', context: 'Hitabylgja í Evrópu sumarið 1995', value: 45, from: 'C', to: 'F' },
-  { id: 't10', context: 'Þar sem kvarðarnir mætast', value: 233.15, from: 'K', to: 'C' },
+  { id: 't10', context: 'Kaldur vetrardagur í Síberíu', value: 233.15, from: 'K', to: 'C' },
   { id: 't11', context: 'Hámarkshiti á úðabrúsa', value: 130, from: 'F', to: 'C' },
   { id: 't12', value: 50, from: 'F', to: 'K' },
 ];

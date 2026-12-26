@@ -439,7 +439,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
         return (
           <LabBench
             task={prompt(
-              'Lestu rúmmál vatnsins af stærra mæliglasinu.',
+              'Lestu rúmmál vatnsins af mæliglasinu.',
               'Færðu augað í rétta hæð og lestu af þar sem neðsti hluti vatnsborðsins liggur.'
             )}
             apparatus={<CylinderView tool={STAERRA} level={READING_LEVEL} eye={eye} />}
@@ -449,11 +449,15 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
                 tabIndex={-1}
                 className="space-y-3 outline-none phone:space-y-2"
               >
-                <div
-                  role="radiogroup"
-                  aria-label="Hvar er augað?"
-                  className="grid grid-cols-3 gap-2"
+                {/* Tight on a phone: the tick marks, the choice and the field stay on screen
+                    together above an open keyboard. */}
+                <p
+                  id="auga"
+                  className="text-sm font-semibold text-warm-800 phone:-mb-1 phone:leading-none"
                 >
+                  Hvar er augað?
+                </p>
+                <div role="radiogroup" aria-labelledby="auga" className="grid grid-cols-3 gap-2">
                   {EYE_ORDER.map((where) => (
                     <button
                       key={where}

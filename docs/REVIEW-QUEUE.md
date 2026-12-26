@@ -9062,7 +9062,7 @@ for confusion or misunderstanding? Is the interface consistent so everything "me
 each game?" He approved the plan the same day. The five questions and the table of what each word,
 colour, icon and sign means are in `docs/game-ux-standard.md`. One block here per game.
 
-**Which games are done:** Stilla efnajöfnur. The menus are done in all 26.
+**Which games are done:** Stilla efnajöfnur, Einingagreining. The menus are done in all 26.
 
 **The same in every game**
 
@@ -9115,6 +9115,38 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
 - [ ] **The atoms in a frame** stand with the one that holds the others in the middle: H O H, O C O,
       H O O H. They stood H H O, which reads as two bonded H.
 - [ ] **Kanna:** `heilum sameindum` where it said `heilum einingum`.
+
+**Einingagreining (`1-ar/dimensional-analysis`)**, wording drafted by Claude
+
+- [ ] **Two items had two right answers.** L3-1 offered two routes that both give 0,005 kg, and L3-3
+      two paths of the same length. Each has one now (`data/challenges.ts`).
+- [ ] **The balance in Stig 1** went down on the side of the emptier glass. It is drawn anew: two
+      glasses of water, the fuller one lower, with `Of lítið vatn í hægra glasinu`,
+      `Of mikið vatn í hægra glasinu` or `Jafnvægi: sama rúmmál` under it. A step that the glass has no
+      room for is grey.
+- [ ] **Stig 1's sentences:** `Hve margir lítrar eru sama rúmmál og 1000 mL? Bættu vatni í hægra glasið.`,
+      `Veldu tvö rúmmál í brotið, svo það verði jafnt og 1.`,
+      `Rúmmálin þurfa að vera jafn stór og hvort í sinni einingu.`,
+      `Brotið er jafnt og 1 en breytir engri einingu.`,
+      `km er bæði í gildinu og í teljara stuðulsins, svo ekkert styttist út.` The last two challenges
+      are called `Tveir stuðlar í keðju`, where they said `Keðjubreyting`.
+- [ ] **Stig 2:** `Stuðlar í boði`, `Keðjan þín` and `Settu stuðlana hingað` name the two boxes. Under
+      the units: `Eftir stendur: mg · g / kg`. The count `0 / 5` is gone, since no problem has five.
+- [ ] **Stig 3's three kinds of problem** carry the name the first page gives them: `Hvaða stuðlar?`,
+      `Finndu villuna`, `Stysta leiðin`. The note on figures is a sentence:
+      `Svarið er skrifað með 4 markverðum stöfum en á að hafa 3.`
+- [ ] **Stig 3's sentences** (`data/challenges.ts`): eight problems and three explanations reworded, for
+      example `María sneri stuðlinum öfugt. Þá eru mL bæði í gildinu og í teljara stuðulsins og styttast ekki út.`
+      A problem on portions names its two amounts (`Dagsskammtur`, `Í hverri töflu`), and the steps of
+      a solution have no emoji.
+- [ ] **Stig 0:** `Mæling segir tvennt: hvert gildið er og hversu nákvæmt það er. Fjöldi markverðra stafa sýnir nákvæmnina. Hér eru reglurnar. Á þær reynir aftur í Stigi 3.`
+      Its three parts are `1. Telja`, `2. Námunda`, `3. Reikna`. Rule 4 shows what `staðalform` is
+      (1,200 × 10³), and the `× 10` is grey until a power is written.
+- [ ] **Mælitilraunin:** `Hvar er augað?` stands over the three places of the eye.
+- [ ] **Hittni og nákvæmni:** the archers are 1, 2 and 3 instead of W, X and Y, asked with
+      `Hvað sýna örvarnar?` and the key `Hver blár punktur er ör. Miðjan er rétta gildið.`
+- [ ] **Hitastig:** `Kaldur vetrardagur í Síberíu` over 233,15 K, where it said that the scales meet, and
+      `Kvarðarnir þrír hafa ekki sama núllpunkt, svo hér dugar ekki að margfalda með stuðli.`
 
 ## D. Work that needs no ruling
 

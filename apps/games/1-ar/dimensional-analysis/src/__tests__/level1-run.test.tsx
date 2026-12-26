@@ -289,7 +289,7 @@ describe('a challenge component reports its success once', () => {
     expect(screen.getByText('Ekki sama rúmmálið!')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '1 L' }));
     fireEvent.click(screen.getByRole('button', { name: '1 L' }));
-    expect(screen.getByText('Sömu einingarnar!')).toBeTruthy();
+    expect(screen.getByText('Sama einingin bæði uppi og niðri')).toBeTruthy();
     expect(reports).not.toHaveBeenCalled();
   });
 

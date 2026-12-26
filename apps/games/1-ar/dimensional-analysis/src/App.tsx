@@ -182,7 +182,7 @@ function App() {
                   data-level-card={2}
                   onClick={() => setScreen('level2')}
                   title="Stig 2: Beiting"
-                  description="Byggja umbreytingarkeðjur"
+                  description="Raðaðu umreikningsstuðlum í keðju"
                   result={levelResult(2)}
                 />
                 <MenuCard
@@ -191,7 +191,7 @@ function App() {
                   data-level-card={3}
                   onClick={() => setScreen('level3')}
                   title="Stig 3: Útreikningar"
-                  description="Fullir útreikningar með formúlum"
+                  description="Lengri dæmi, villuleit og stysta leiðin"
                   result={levelResult(3)}
                 />
 

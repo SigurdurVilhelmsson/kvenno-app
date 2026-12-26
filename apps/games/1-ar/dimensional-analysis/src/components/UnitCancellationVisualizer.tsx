@@ -381,10 +381,10 @@ export function UnitCancellationVisualizer({
       {/* Result preview */}
       {!hasMatchingUnits && numeratorUnits.length > 0 && (
         <div
-          className={`${dense ? 'p-2' : 'p-3'} bg-green-50 border border-green-200 rounded-xl text-center phone:p-2`}
+          className={`${dense ? 'p-2' : 'p-3'} bg-warm-50 border border-warm-300 rounded-xl text-center phone:p-2`}
         >
-          <p className="text-sm text-green-700 font-semibold">
-            Lokaeining: {leftNumerator.join(' · ') || '(einingalaust)'}
+          <p className="text-sm text-warm-800 font-semibold">
+            Eftir stendur: {leftNumerator.join(' · ') || '(einingalaust)'}
             {leftDenominator.length > 0 && <> / {leftDenominator.join(' · ')}</>}
           </p>
         </div>

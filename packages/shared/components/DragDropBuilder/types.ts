@@ -168,6 +168,8 @@ export interface DragDropBuilderProps {
    * Tap-to-place, touch drag and the keyboard work exactly as without it.
    */
   compact?: boolean;
+  /** What the pool holds, over it: `Stuðlar í boði`. */
+  poolLabel?: string;
   /** Additional CSS classes */
   className?: string;
   /** Additional classes for the items pool */
