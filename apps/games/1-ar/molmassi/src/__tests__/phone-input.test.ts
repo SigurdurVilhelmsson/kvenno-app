@@ -5,20 +5,18 @@
  * Stig 2 used to open a decimal keypad for every question. Two of its seven
  * conversion types (moles to molecules, moles to atoms of one element) have
  * Avogadro-scale answers, and a decimal keypad has no `e`, `×` or `^` — the
- * only route to a correct answer on a phone was typing all 24 digits.
+ * only route to a correct answer on a phone was typing all 24 digits. They then
+ * got the full keyboard and an example, `2,5e20`, in a notation no student has
+ * met; since 2026-12-26 a count is two fields, the digits and a power of ten,
+ * and both can be written on the keypad.
  */
 
 import { describe, it, expect } from 'vitest';
 
 import { formulaSizeClass } from '../components/Level1';
-import {
-  answerInputMode,
-  generateAllProblems,
-  generateProblem,
-  type ConvType,
-} from '../components/Level2';
+import { generateAllProblems, generateProblem, isCount, type ConvType } from '../components/Level2';
 import { COMPOUNDS } from '../data/compounds';
-import { parseScientificAnswer } from '../utils/parseAnswer';
+import { parseCount, parseScientificAnswer } from '../utils/parseAnswer';
 
 const ALL_TYPES: ConvType[] = [
   'mass_to_moles',
@@ -33,63 +31,61 @@ const ALL_TYPES: ConvType[] = [
 /** Characters a phone's decimal keypad offers (digits and both separators). */
 const DECIMAL_KEYPAD = /^[0-9.,-]*$/;
 
-/**
- * The same number as a student could type it on a phone's full keyboard — no
- * superscripts and no `×`, which most phone keyboards do not offer.
- */
-function asPhoneTyped(value: number): string[] {
-  const [mantissa, exponent] = value.toExponential(3).split('e');
-  const m = mantissa.replace('.', ',');
-  const e = String(Number(exponent));
-  return [`${m}e${e}`, `${m} x 10^${e}`, `${m}*10^${e}`, `${m}E${e}`];
+/** A count as its two fields hold it: `1,204` and `24`. */
+function asTwoFields(value: number): [string, string] {
+  const [digits, exponent] = value.toExponential(3).split('e');
+  return [digits.replace('.', ','), String(Number(exponent))];
 }
 
-describe('Stig 2 answer keyboard', () => {
-  it('opens the full keyboard for Avogadro-scale answers and the keypad otherwise', () => {
+describe('Stig 2 answer fields', () => {
+  it('gives every count of particles two fields, and every other answer one', () => {
     for (const compound of COMPOUNDS) {
       for (const type of ALL_TYPES) {
         const problem = generateProblem(compound, type);
-        const mode = answerInputMode(problem.correctAnswer);
-        if (Math.abs(problem.correctAnswer) >= 1e6) {
-          expect(mode, `${type} on ${compound.formula}`).toBe('text');
-        } else {
-          expect(mode, `${type} on ${compound.formula}`).toBe('decimal');
-        }
+        // `moles_to_element_atoms` of a formula with no subscript is asked as molecules.
+        const counts = type === 'moles_to_particles' || type === 'moles_to_element_atoms';
+        expect(isCount(problem.correctAnswer), `${type} on ${compound.formula}`).toBe(counts);
       }
     }
   });
 
-  it('gives every molecule and atom count the full keyboard', () => {
-    for (const compound of COMPOUNDS) {
-      for (const type of ['moles_to_particles', 'moles_to_element_atoms'] as const) {
-        const problem = generateProblem(compound, type);
-        expect(answerInputMode(problem.correctAnswer), `${type} on ${compound.formula}`).toBe(
-          'text'
-        );
-      }
-    }
-  });
-
-  it('can grade a correct answer typed on the keyboard it opens', () => {
+  it('can grade a correct answer typed on a keypad', () => {
     for (let run = 0; run < 20; run++) {
       for (const problem of generateAllProblems()) {
         const answer = problem.correctAnswer;
-        if (answerInputMode(answer) === 'decimal') {
-          // Four significant figures with a decimal comma: keypad characters only.
-          const typed = String(Number(answer.toPrecision(4))).replace('.', ',');
-          expect(typed, problem.questionText).toMatch(DECIMAL_KEYPAD);
-          const read = parseScientificAnswer(typed);
-          expect(read, typed).not.toBeNull();
-          expect(Math.abs((read as number) - answer) / answer).toBeLessThanOrEqual(0.05);
-        } else {
-          for (const typed of asPhoneTyped(answer)) {
-            const read = parseScientificAnswer(typed);
-            expect(read, typed).not.toBeNull();
-            expect(Math.abs((read as number) - answer) / answer, typed).toBeLessThanOrEqual(0.05);
-          }
-        }
+        // Four significant figures with a decimal comma: keypad characters only.
+        const typed = isCount(answer)
+          ? asTwoFields(answer)
+          : [String(Number(answer.toPrecision(4))).replace('.', ',')];
+        for (const part of typed) expect(part, problem.questionText).toMatch(DECIMAL_KEYPAD);
+        const read = isCount(answer)
+          ? parseCount(typed[0], typed[1])
+          : parseScientificAnswer(typed[0]);
+        expect(read, typed.join(' ')).not.toBeNull();
+        expect(Math.abs((read as number) - answer) / answer).toBeLessThanOrEqual(0.05);
       }
     }
+  });
+});
+
+describe('a count written in two fields', () => {
+  it('is read with its power, with the minus sign of either keyboard', () => {
+    expect(parseCount('2,5', '20')).toBeCloseTo(2.5e20, -15);
+    expect(parseCount('2,5', '-3')).toBeCloseTo(0.0025, 9);
+    expect(parseCount('2,5', '\u22123')).toBeCloseTo(0.0025, 9);
+    expect(parseCount('1200', '')).toBe(1200);
+  });
+
+  it('is read when it is written whole in the first field', () => {
+    expect(parseCount('3,5 × 10²³', '')).toBeCloseTo(3.5e23, -18);
+    expect(parseCount('3,5e23', '')).toBeCloseTo(3.5e23, -18);
+  });
+
+  it('is asked for again when it is written twice, or half', () => {
+    expect(parseCount('3,5 × 10²³', '23')).toBeNull();
+    expect(parseCount('3,5 × 10', '')).toBeNull();
+    expect(parseCount('', '23')).toBeNull();
+    expect(parseCount('3,5', 'x')).toBeNull();
   });
 });
 

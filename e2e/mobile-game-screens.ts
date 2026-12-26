@@ -782,6 +782,14 @@ const molLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => ({
   viewports,
   typed: true,
 });
+/**
+ * A count of particles has two fields, the digits and a power of ten. Enter in the digits goes
+ * to the power while that is empty, so both are filled: 9,9 × 10⁵ is wrong on every item.
+ */
+const MOL_COUNT_WRONG = (level: 2 | 3): ScreenStep[] => [
+  { fill: [MOL_FIELD[level], '9,9'] },
+  { fill: ['input[aria-label="Veldisvísir"]', '5'] },
+];
 /** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
 const molRetryLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => ({
   ...molLoop(level, viewports),
@@ -4382,6 +4390,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...MOL_OPEN[1], { clickRole: ['button', 'Lotukerfið'] }, { click: 'Listi' }],
     },
     {
+      // The search dims what it does not find; the masses are the rounded ones.
+      name: 'Stig 1 — lotukerfið, leit',
+      steps: [
+        ...MOL_OPEN[1],
+        { clickRole: ['button', 'Lotukerfið'] },
+        { fill: ['input[aria-label="Leita að frumefni"]', 'kol'] },
+        { clickRole: ['button', 'Námundaður massi'] },
+      ],
+    },
+    {
       name: 'Stig 1 — niðurstaða',
       steps: [...molToResult(1, 10), SETTLE],
     },
@@ -4401,11 +4419,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: molRetryLoop(2, ['android', 'iphone']),
     },
     {
-      // The third is always a count of particles: the full keyboard, and a
-      // line under the field on how to write a power of ten.
+      // The third is always a count of particles: the digits and a power of ten
+      // in two fields, and a line under them on which is which.
       name: 'Stig 2 — fjöldi einda',
       steps: [...MOL_OPEN[2], ...molPast(2, 2), SETTLE],
-      loop: molLoop(2, ['android', 'iphone', 'se']),
+      loop: { ...molLoop(2, ['android', 'iphone', 'se']), answer: MOL_COUNT_WRONG(2) },
+    },
+    {
+      name: 'Stig 2 — fjöldi einda, ógilt svar',
+      steps: [
+        ...MOL_OPEN[2],
+        ...molPast(2, 2),
+        { fill: [MOL_FIELD[2], 'abc'] },
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Stig 2 — lotukerfið',
+      steps: [...MOL_OPEN[2], { clickRole: ['button', 'Lotukerfið'] }],
     },
     {
       name: 'Stig 2 — ógilt svar',
@@ -4431,12 +4463,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — dæmi',
       steps: [...MOL_OPEN[3], SETTLE],
-      loop: molLoop(3, ['android', 'iphone', 'se', 'landscape']),
+      loop: {
+        ...molLoop(3, ['android', 'iphone', 'se', 'landscape']),
+        answer: MOL_COUNT_WRONG(3),
+      },
     },
     {
       name: 'Stig 3 — reyna aftur',
       steps: [...MOL_OPEN[3], SETTLE],
-      loop: molRetryLoop(3, ['android', 'iphone']),
+      loop: { ...molRetryLoop(3, ['android', 'iphone']), answer: MOL_COUNT_WRONG(3) },
     },
     {
       name: 'Stig 3 — ógilt svar',
@@ -4452,7 +4487,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...MOL_OPEN[3], ...molWrong(3), SETTLE],
     },
     {
-      name: 'Stig 3 — svarið sýnt og lausnarleið',
+      name: 'Stig 3 — svarið sýnt og útreikningur',
       steps: [...MOL_OPEN[3], ...molWrongTwice(3), SETTLE],
     },
     {

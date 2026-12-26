@@ -7,11 +7,13 @@ import {
   ResultScreen,
   STEP_CHIP,
   SectionBar,
+  VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
 import {
   formatDecimal,
   formatScientific,
+  parseStudentNumber,
   shuffleArray,
   useArmedSince,
   useIsWide,
@@ -20,11 +22,23 @@ import {
 
 import { AnswerField, ToolButton } from './AnswerField';
 import { PeriodicTable } from './PeriodicTable';
+import { WorkedText } from './WorkedText';
 import { atomWord } from '../data/atomWords';
 import { AVOGADRO, COMPOUNDS, type Compound } from '../data/compounds';
 import { ELEMENTS } from '../data/elements';
-import { parseScientificAnswer } from '../utils/parseAnswer';
-import { RELATIVE_TOLERANCE, conversionSlip, distinctSlips, type Slip } from '../utils/slips';
+import {
+  COUNT_HELP,
+  COUNT_UNREADABLE,
+  parseCount,
+  parseScientificAnswer,
+} from '../utils/parseAnswer';
+import {
+  RELATIVE_TOLERANCE,
+  TOLERANCE_TEXT,
+  conversionSlip,
+  distinctSlips,
+  type Slip,
+} from '../utils/slips';
 
 const TOTAL_QUESTIONS = 8;
 
@@ -32,6 +46,7 @@ type ProblemType = 'mass-to-particles' | 'particles-to-mass' | 'mass-to-moles-of
 
 export interface Problem {
   type: ProblemType;
+  compound: Compound;
   question: string;
   answer: number;
   unit: string;
@@ -131,7 +146,7 @@ export const DESCRIPTORS: Desc[] = [
     type: 'particles-to-mass',
     formula: 'H\u2082O',
     count: 1.2044e24,
-    countLabel: '1,204 \u00d7 10\u00b2\u2074',
+    countLabel: '1,2044 \u00d7 10\u00b2\u2074',
   },
   {
     type: 'particles-to-mass',
@@ -143,7 +158,7 @@ export const DESCRIPTORS: Desc[] = [
     type: 'particles-to-mass',
     formula: 'NaOH',
     count: 1.8066e24,
-    countLabel: '1,807 \u00d7 10\u00b2\u2074',
+    countLabel: '1,8066 \u00d7 10\u00b2\u2074',
   },
   // mass -> moles of atom (5)
   {
@@ -207,6 +222,19 @@ function fmtSci(n: number): string {
   return formatScientific(n, 3);
 }
 
+/**
+ * The moles of the middle step, with the fewest decimals (three at least) from which the last
+ * step gives the answer printed after it. 110 g of CO₂ is 2,4995 mól: with 2,499 the line printed
+ * reads 1,50 × 10²⁴ on a calculator, where the answer beside it says 1,51.
+ */
+function middleMoles(moles: number, factor: number, shown: (result: number) => string): string {
+  const result = shown(moles * factor);
+  const printed = (decimals: number) => formatDecimal(moles, decimals);
+  const follows = (decimals: number) =>
+    shown(parseStudentNumber(printed(decimals)) * factor) === result;
+  return printed([3, 4, 5].find(follows) ?? 6);
+}
+
 export function buildProblem(d: Desc): Problem {
   const c = find(d.formula);
   const M = c.molarMass;
@@ -216,8 +244,10 @@ export function buildProblem(d: Desc): Problem {
   if (d.type === 'mass-to-particles') {
     const n = d.mass / M;
     const N = n * AVOGADRO;
+    const moles = middleMoles(n, AVOGADRO, fmtSci);
     return {
       type: d.type,
+      compound: c,
       question: `Hversu margar ${particles} eru í ${d.massLabel} g af ${c.nameDative} (${c.formula})?`,
       answer: N,
       unit: particles,
@@ -237,17 +267,19 @@ export function buildProblem(d: Desc): Problem {
         },
       ]),
       steps: [
-        `Skref 1: Finna mólmassa\n  M(${c.formula}) = ${formatDecimal(M, 3)} g/mól`,
-        `Skref 2: g → mól (einingagreining)\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 3)} g) = ${formatDecimal(n, 3)} mól\n  Einingin g styttist út.`,
-        `Skref 3: mól → ${particles} (einingagreining)\n  ${formatDecimal(n, 3)} mól × (6,022 × 10²³ / 1 mól) = ${fmtSci(N)} ${particles}\n  Einingin mól styttist út.`,
+        `Skref 1: Finndu mólmassann\n  ${c.formula}: ${formatDecimal(M, 3)} g/mól`,
+        `Skref 2: Breyttu grömmum í mól\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 3)} g) = ${moles} mól\n  Einingin g styttist út.`,
+        `Skref 3: Breyttu mólum í ${particles}\n  ${moles} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${fmtSci(N)} ${particles}\n  Einingin mól styttist út.`,
       ],
     };
   }
   if (d.type === 'particles-to-mass') {
     const n = d.count / AVOGADRO;
     const m = n * M;
+    const moles = middleMoles(n, M, (grams) => formatDecimal(grams, 2));
     return {
       type: d.type,
+      compound: c,
       question: `Hvað vega ${d.countLabel} ${particles} af ${c.nameDative} (${c.formula}) í grömmum?`,
       answer: m,
       unit: 'g',
@@ -268,17 +300,19 @@ export function buildProblem(d: Desc): Problem {
         },
       ]),
       steps: [
-        `Skref 1: Finna mólmassa\n  M(${c.formula}) = ${formatDecimal(M, 3)} g/mól`,
-        `Skref 2: ${particles} → mól (einingagreining)\n  ${d.countLabel} × (1 mól / 6,022 × 10²³) = ${formatDecimal(n, 3)} mól\n  Einingin ${particles} styttist út.`,
-        `Skref 3: mól → g (einingagreining)\n  ${formatDecimal(n, 3)} mól × (${formatDecimal(M, 3)} g / 1 mól) = ${formatDecimal(m, 2)} g\n  Einingin mól styttist út.`,
+        `Skref 1: Finndu mólmassann\n  ${c.formula}: ${formatDecimal(M, 3)} g/mól`,
+        `Skref 2: Breyttu fjöldanum í mól\n  ${d.countLabel} ${particles} × (1 mól / 6,022 × 10²³ ${particles}) = ${moles} mól\n  Einingin ${particles} styttist út.`,
+        `Skref 3: Breyttu mólum í grömm\n  ${moles} mól × (${formatDecimal(M, 3)} g / 1 mól) = ${formatDecimal(m, 2)} g\n  Einingin mól styttist út.`,
       ],
     };
   }
   // mass-to-moles-of-atom
   const n = d.mass / M;
   const nAtom = n * d.atomCount;
+  const moles = middleMoles(n, d.atomCount, (atoms) => formatDecimal(atoms, 2));
   return {
     type: d.type,
+    compound: c,
     // `mól af súrefnisatómum`, dative plural, for every element alike: the
     // hydrogen problem said `mól af vetni`, which a student can fairly read as
     // moles of H₂ and so answer half the key.
@@ -309,15 +343,11 @@ export function buildProblem(d: Desc): Problem {
       },
     ]),
     steps: [
-      `Skref 1: Finna mólmassa\n  M(${c.formula}) = ${formatDecimal(M, 2)} g/mól`,
-      `Skref 2: g → mól (einingagreining)\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 2)} g) = ${formatDecimal(n, 3)} mól ${c.formula}\n  Einingin g styttist út.`,
-      `Skref 3: Nota hlutfallið úr efnaformúlunni\n  Í hverju móli af ${c.formula} eru ${d.atomCount} mól af ${d.element}\n  ${formatDecimal(n, 3)} mól ${c.formula} × (${d.atomCount} mól ${d.element} / 1 mól ${c.formula}) = ${formatDecimal(nAtom, 2)} mól ${d.element}`,
+      `Skref 1: Finndu mólmassann\n  ${c.formula}: ${formatDecimal(M, 3)} g/mól`,
+      `Skref 2: Breyttu grömmum í mól\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 3)} g) = ${moles} mól ${c.formula}\n  Einingin g styttist út.`,
+      `Skref 3: Notaðu hlutfallið úr formúlunni\n  Í hverju móli af ${c.formula} eru ${d.atomCount} mól af ${d.element}-atómum.\n  ${moles} mól ${c.formula} × (${d.atomCount} mól ${d.element} / 1 mól ${c.formula}) = ${formatDecimal(nAtom, 2)} mól ${d.element}`,
     ],
   };
-}
-
-function capitalize(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 function withinTolerance(user: number, correct: number): boolean {
@@ -330,22 +360,16 @@ export function answerLabel(problem: Problem): string {
   return `${fmtSci(problem.answer)} ${problem.unit}`;
 }
 
-/**
- * How to write an answer. The examples here, in the placeholder and in the
- * message for an entry that cannot be read must not be answers: they were
- * `1,2e24` and `22,0`, when five of the six mass-to-molecules problems came to
- * 1,20 × 10²⁴ and CO₂'s particles-to-mass one comes to 22,0 g.
- */
-export const NOTATION_HELP = 'Hægt að nota vísisrithátt: 2,5e20, 2,5 × 10^20, eða venjulega tölu';
-export const PLACEHOLDER = 't.d. 2,5e20 eða 12,5';
-export const UNREADABLE_ANSWER = 'Ógilt gildi. Notaðu t.d. 2,5e20 eða 2,5 × 10^20';
+/** What is said of an answer in one field that cannot be read. The example is no answer here. */
+export const UNREADABLE = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu tölu, t.d. 12,5.';
 /** Nothing this level asks for is zero or less: such an entry is asked for again. */
 export const NOT_POSITIVE = 'Svarið þarf að vera stærra en núll.';
 
 const BADGE: Record<ProblemType, (particles: string) => string> = {
-  'mass-to-particles': (particles) => `Massi \u2192 ${capitalize(particles)}`,
-  'particles-to-mass': (particles) => `${capitalize(particles)} \u2192 Massi`,
-  'mass-to-moles-of-atom': () => 'Massi \u2192 Mól af atómi',
+  'mass-to-particles': (particles) => `Úr massa í ${particles}`,
+  'particles-to-mass': (particles) =>
+    `Úr fjölda ${particles === 'sameindir' ? 'sameinda' : 'formúlueininga'} í massa`,
+  'mass-to-moles-of-atom': () => 'Úr massa í mól af atómum',
 };
 
 interface Level3Props {
@@ -374,7 +398,11 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
   const { index, answered, done } = run;
   const p = problems[index];
 
+  const count = p.type === 'mass-to-particles';
+
   const [input, setInput] = useState('');
+  // The power of ten beside the digits, where the answer is a count of particles.
+  const [power, setPower] = useState('');
   // The number the verdict on screen is about.
   const [given, setGiven] = useState<number | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
@@ -401,9 +429,9 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
 
   const check = () => {
     if (answered || !input.trim()) return;
-    const value = parseScientificAnswer(input);
+    const value = count ? parseCount(input, power) : parseScientificAnswer(input);
     if (value === null) {
-      setAlert(UNREADABLE_ANSWER);
+      setAlert(count ? COUNT_UNREADABLE : UNREADABLE);
       return;
     }
     if (value <= 0) {
@@ -417,6 +445,7 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
 
   const clearItem = () => {
     setInput('');
+    setPower('');
     setGiven(null);
     setAlert(null);
   };
@@ -473,12 +502,14 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
                 <p id="molmassi-l3-question" className="text-lg font-semibold text-warm-800">
                   {p.question}
                 </p>
+                <p className="text-sm text-warm-600">Skrifaðu aðeins lokasvarið.</p>
               </div>
             }
             control={
               <AnswerField
                 id="molmassi-l3-answer"
                 unit={p.unit}
+                tolerance={TOLERANCE_TEXT}
                 value={input}
                 onChange={(value) => {
                   setInput(value);
@@ -486,13 +517,20 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
                 }}
                 onEnter={afterRetry.guard(check)}
                 inputRef={inputRef}
-                // Not the decimal keypad: most answers here are Avogadro-scale,
-                // and a keypad has no `e`, `×` or `^` to write them with.
-                inputMode="text"
-                placeholder={PLACEHOLDER}
+                power={
+                  count
+                    ? {
+                        value: power,
+                        onChange: (value) => {
+                          setPower(value);
+                          setAlert(null);
+                        },
+                      }
+                    : undefined
+                }
                 readOnly={answered}
                 alert={alert}
-                help={NOTATION_HELP}
+                help={count ? COUNT_HELP : undefined}
               >
                 <div ref={tableButtonRef}>
                   <ToolButton onClick={() => setShowPT(true)}>Lotukerfið</ToolButton>
@@ -509,21 +547,21 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
                   />
                   {/* The worked steps state the answer, so they come with it. */}
                   {known && (
-                    <div className="rounded-xl border border-warm-200 bg-warm-50 p-4 phone:p-3">
-                      <h2 className="mb-3 font-bold text-warm-700 phone:mb-2">Lausnarleiðin:</h2>
-                      <div className="space-y-3 phone:space-y-2">
+                    <VerdictDetail>
+                      <h2 className="mb-2 font-semibold">Útreikningur</h2>
+                      <div className="space-y-2">
                         {p.steps.map((step, i) => (
                           <div
                             key={i}
-                            className="rounded-lg border border-warm-100 bg-white p-3 phone:p-2"
+                            className="rounded-lg border border-blue-100 bg-white p-3 phone:p-2"
                           >
                             <pre className="whitespace-pre-wrap font-sans text-sm text-warm-700">
-                              {step}
+                              <WorkedText text={step} />
                             </pre>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </VerdictDetail>
                   )}
                 </div>
               ) : null
@@ -556,6 +594,8 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
             setShowPT(false);
             tableButtonRef.current?.querySelector('button')?.focus();
           }}
+          highlightElements={p.compound.elements.map((e) => e.symbol)}
+          highlightLabel={p.compound.formula}
         />
       )}
     </div>

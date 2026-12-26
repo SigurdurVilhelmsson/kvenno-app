@@ -76,3 +76,22 @@ export function parseScientificAnswer(raw: string): number | null {
   const value = Number.parseFloat(match[0]);
   return Number.isFinite(value) ? value : null;
 }
+
+/**
+ * A count of particles as its two fields hold it: the digits, and a power of ten that may be
+ * empty. A number written whole in the first field (`3,5 × 10²³`) is read too, so long as the
+ * second is empty: with both it is two answers, and is asked for again.
+ */
+export function parseCount(digits: string, power: string): number | null {
+  if (digits.trim() === '') return null;
+  const exponent = power.replace(/\s+/g, '').replace(/\u2212/g, '-');
+  if (exponent === '') return parseScientificAnswer(digits);
+  return /^[+-]?\d+$/.test(exponent) ? parseScientificAnswer(`${digits}e${exponent}`) : null;
+}
+
+/** Under the two fields of a count: which part goes where. The example is far below any answer. */
+export const COUNT_HELP =
+  'Töluna 2,5 × 10²⁰ skrifar þú svona: 2,5 í fyrri reitinn og 20 í þann seinni.';
+
+/** When neither field, or not both together, can be read as a number. */
+export const COUNT_UNREADABLE = 'Þetta er ekki hægt að lesa sem tölu.';

@@ -466,7 +466,7 @@ export const APPROX_MASSES: Record<string, number> = {
   Si: 28,
   P: 31,
   S: 32,
-  Cl: 35,
+  Cl: 35.5,
   Ar: 40,
   K: 39,
   Ca: 40,

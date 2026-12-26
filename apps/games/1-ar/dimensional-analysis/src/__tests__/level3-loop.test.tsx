@@ -179,7 +179,7 @@ describe('an efficiency item is a path and a number', () => {
     pick(view, false);
     answer('0,5');
     expect(verdict()).toContain('Rangt');
-    expect(verdict()).toContain('Gildið er rétt, en önnur leið notar færri skref.');
+    expect(verdict()).toContain('Gildið er rétt, en önnur leið notar færri stuðla.');
     // Which path is the short one is still the question.
     expect(container.querySelector('[data-solution]')).toBeNull();
   });

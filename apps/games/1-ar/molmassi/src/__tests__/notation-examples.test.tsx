@@ -2,23 +2,15 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-import { TITLES, check, entryAlert, field, next, setup, write } from './play';
-import {
-  Level2,
-  NOTATION_HELP as HELP_2,
-  answerInputMode,
-  generateAllProblems,
-  unreadableAnswerMessage,
-} from '../components/Level2';
+import { TITLES, check, entryAlert, field, next, power, setup, write } from './play';
+import { Level2, generateAllProblems, isCount } from '../components/Level2';
 import {
   Level3,
-  NOTATION_HELP as HELP_3,
-  PLACEHOLDER,
-  UNREADABLE_ANSWER,
+  UNREADABLE as UNREADABLE_3,
   buildProblem,
   DESCRIPTORS,
 } from '../components/Level3';
-import { parseScientificAnswer } from '../utils/parseAnswer';
+import { COUNT_HELP, COUNT_UNREADABLE, parseScientificAnswer } from '../utils/parseAnswer';
 
 /**
  * The examples that show how to write a number must not be answers.
@@ -31,15 +23,16 @@ import { parseScientificAnswer } from '../utils/parseAnswer';
  * student who typed the example was graded correct. Both levels grade at 5 %,
  * so an example within 5 % of a key is that key.
  *
- * What is on screen is what is checked: the field's placeholder, the help line
- * under it and the line that asks again for an entry that cannot be read.
+ * What is on screen is what is checked: the help line under the field and the
+ * line that asks again for an entry that cannot be read. No field carries a
+ * placeholder.
  */
 
 setup();
 
 /** Every number written in a line of help text, as the grader reads it. */
 function examplesIn(text: string): number[] {
-  const written = text.match(/\d+(?:,\d+)?(?:e\d+|\s*×\s*10\^\d+)?/g) ?? [];
+  const written = text.match(/\d+(?:,\d+)?(?:\s*×\s*10[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?/g) ?? [];
   return written.map((w) => {
     const value = parseScientificAnswer(w);
     expect(value, w).not.toBeNull();
@@ -55,15 +48,24 @@ describe('Stig 3', () => {
   it('shows no example that is the answer to one of its problems', () => {
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={vi.fn()} />);
 
-    expect(field().getAttribute('placeholder')).toBe(PLACEHOLDER);
-    expect(screen.getByText(HELP_3)).toBeTruthy();
-    write('abc');
-    check();
-    expect(entryAlert()).toBe(UNREADABLE_ANSWER);
+    // Every item of a run: a count has two fields and a help line, the rest one plain field.
+    let counts = 0;
+    for (let i = 0; i < 8; i++) {
+      const isTwoFields = power() !== null;
+      if (isTwoFields) counts++;
+      expect(screen.queryByText(COUNT_HELP) !== null).toBe(isTwoFields);
+      expect(field().getAttribute('placeholder') ?? '').toBe('');
+      write('abc');
+      check();
+      expect(entryAlert()).toBe(isTwoFields ? COUNT_UNREADABLE : UNREADABLE_3);
+      write('0,000001');
+      check();
+      next();
+    }
+    expect(counts).toBeGreaterThan(0);
 
-    const examples = [PLACEHOLDER, HELP_3, UNREADABLE_ANSWER].flatMap(examplesIn);
-    expect(examples.length).toBeGreaterThan(0);
-
+    const examples = [COUNT_HELP, UNREADABLE_3].flatMap(examplesIn);
+    expect(examples).toEqual([2.5e20, 2.5, 20, 12.5]);
     for (const d of DESCRIPTORS) {
       const { question, answer } = buildProblem(d);
       for (const example of examples) {
@@ -75,30 +77,26 @@ describe('Stig 3', () => {
 
 describe('Stig 2', () => {
   it('shows no notation example that a molecule or atom count could equal', () => {
-    // The help line, the placeholder and the full-keyboard message are only
-    // shown on the Avogadro-scale questions; the third problem of a run is
-    // always one.
+    // The two fields and their help line are only shown on a count of
+    // particles; the third problem of a run is always one.
     render(<Level2 title={TITLES[2]} onBack={vi.fn()} onComplete={vi.fn()} initialProgress />);
     for (let i = 0; i < 2; i++) {
-      expect(screen.queryByText(HELP_2)).toBeNull();
+      expect(power()).toBeNull();
+      expect(screen.queryByText(COUNT_HELP)).toBeNull();
       write('0,000001');
       check();
       next();
     }
-    expect(screen.getByText(HELP_2)).toBeTruthy();
-    const placeholder = field().getAttribute('placeholder') ?? '';
-    expect(placeholder).not.toBe('');
+    expect(power()).not.toBeNull();
+    expect(screen.getByText(COUNT_HELP)).toBeTruthy();
     write('abc');
     check();
-    expect(entryAlert()).toBe(unreadableAnswerMessage('text'));
-
-    const examples = [placeholder, HELP_2, unreadableAnswerMessage('text')].flatMap(examplesIn);
-    expect(examples.length).toBeGreaterThan(0);
+    expect(entryAlert()).toBe(COUNT_UNREADABLE);
 
     for (let run = 0; run < 300; run++) {
       for (const { correctAnswer, questionText } of generateAllProblems()) {
-        if (answerInputMode(correctAnswer) !== 'text') continue;
-        for (const example of examples) {
+        if (!isCount(correctAnswer)) continue;
+        for (const example of examplesIn(COUNT_HELP)) {
           expect(
             withinFivePercent(example, correctAnswer),
             `${example} answers "${questionText}"`

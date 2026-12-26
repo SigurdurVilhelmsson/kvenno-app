@@ -43,14 +43,17 @@ const LEVELS: Level[] = [1, 2, 3];
 const LEVEL_ICONS: Record<Level, string> = { 1: '⚖️', 2: '🔄', 3: '🧩' };
 /** Each level's menu card. The title is also the name on the level's own bar. */
 const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
-  1: { title: 'Stig 1: Mólmassi', description: 'Reikna mólmassa úr efnaformúlu' },
+  1: {
+    title: 'Stig 1: Mólmassi',
+    description: 'Reiknaðu mólmassa tíu efna úr formúlum þeirra og atómmössum lotukerfisins.',
+  },
   2: {
     title: 'Stig 2: Mól-umbreytingar',
-    description: 'Umbreyta milli gramma, móla og sameinda',
+    description: 'Breyttu grömmum, fjölda sameinda og rúmmáli gass í mól og til baka.',
   },
   3: {
     title: 'Stig 3: Samþætt æfing',
-    description: 'Fjölþrepa verkefni sem sameina alla þætti',
+    description: 'Dæmi í þremur skrefum: finndu mólmassann, farðu í mól og þaðan í svarið.',
   },
 };
 
@@ -137,7 +140,7 @@ function App() {
         {/* The tagline restates the cards: a phone leaves it to screen readers,
             so the cards start at the top of the first screen. */}
         <p className="text-warm-600 text-center mb-8 phone:sr-only">
-          Lærðu um mólmassa, mól-umbreytingar og tölu Avogadros
+          Lærðu um mólmassa, mól og tölu Avogadros
         </p>
 
         <div className="space-y-4 phone:space-y-3">
@@ -170,9 +173,9 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju mólmassi?</h2>
           <p className="text-sm text-amber-700">
-            Lyfjafræðingar reikna skammta lyfja í mólum. Matvælafræðingar nota mólmassa til að
-            skilja efnainnihald. Án mólmassans gætum við ekki umbreytt milli gramma og mólfjölda —
-            undirstaða allrar hlutfallaefnafræði.
+            Efnajafna segir hve margar sameindir hvarfast hver við aðra, en á tilraunastofunni eru
+            efni vigtuð í grömmum. Mólmassinn tengir þetta tvennt: með honum má telja sameindir með
+            vog.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

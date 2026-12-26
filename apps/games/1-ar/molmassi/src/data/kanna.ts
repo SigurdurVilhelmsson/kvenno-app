@@ -32,8 +32,12 @@ const round = (value: number, decimals: number): number => Number(value.toFixed(
 
 /** Grams on the balance in the predictions, to 0,1 g. */
 export const shopGrams = (grams: number): string => formatDecimal(grams, 1);
-/** Moles in a sample weighed to 0,1 g. */
-export const shownMoles = (moles: number): string => formatDecimal(moles, 2);
+/**
+ * Moles in a sample weighed to 0,1 g, to three figures: `1,00` and `0,157`. With two decimals
+ * throughout, the copper read 0,16 mól beside 9,48 × 10²² atoms, which is 0,157.
+ */
+export const shownMoles = (moles: number): string =>
+  formatDecimal(moles, Number(moles.toFixed(2)) >= 1 ? 2 : 3);
 /** Particles in a sample: `6,02 × 10²³`. */
 export const shownCount = (moles: number): string => formatScientific(moles * AVOGADRO, 3);
 
@@ -235,6 +239,8 @@ export interface ScaleSubstance {
   molarMass: number;
   /** One particle, with its numeral, and many: `ein sameind`, `sameindir`. */
   particle: { one: string; many: string };
+  /** What the particle is, where its name does not say: a formula unit's ions. */
+  particleIs?: string;
   /** How it lies on the pan. */
   look: 'dark' | 'water' | 'white';
 }
@@ -281,6 +287,7 @@ export const SCALE_SUBSTANCES: ScaleSubstance[] = [
     ...fromGame('NaCl'),
     // A salt crystal holds no molecule: it is counted in formula units.
     particle: compound('NaCl').ionic ? FORMULA_UNIT : MOLECULE,
+    particleIs: 'eitt Na⁺ og eitt Cl⁻',
     look: 'white',
   },
   { id: 'sukrosi', ...fromGame('C₁₂H₂₂O₁₁'), particle: MOLECULE, look: 'white' },
@@ -315,9 +322,15 @@ const capitalised = (text: string): string => text.charAt(0).toUpperCase() + tex
 export const particleClause = (substance: ScaleSubstance): string =>
   `${substance.particle.one} af ${substance.nameDative} vegur ${shownAmu(substance.molarMass)} amu`;
 
-/** `Ein sameind af vatni vegur 18,015 amu.` */
-export const particleLine = (substance: ScaleSubstance): string =>
-  `${capitalised(particleClause(substance))}.`;
+/**
+ * `Ein sameind af vatni vegur 18,015 amu.` For salt, whose particle is a word no student has
+ * met: `Ein formúlueining af borðsalti (eitt Na⁺ og eitt Cl⁻) vegur 58,443 amu.`
+ */
+export const particleLine = (substance: ScaleSubstance): string => {
+  const { particle, particleIs, nameDative, molarMass } = substance;
+  const what = particleIs ? ` (${particleIs})` : '';
+  return `${capitalised(particle.one)} af ${nameDative}${what} vegur ${shownAmu(molarMass)} amu.`;
+};
 
 /** What the bench tells the student about the weighing on the pan. */
 export type Weighing =

@@ -117,8 +117,8 @@ describe('the four predictions', () => {
     expect(label('jafn-thungt', 'b')).toBe('Í álinu');
     expect(step('jafn-thungt').explanation).toContain(`${shownMoles(al)} mól af atómum`);
     expect(step('jafn-thungt').explanation).toContain(`${shownMoles(cu)} mól`);
-    expect(shownMoles(al)).toBe('0,37');
-    expect(shownMoles(cu)).toBe('0,16');
+    expect(shownMoles(al)).toBe('0,371');
+    expect(shownMoles(cu)).toBe('0,157');
   });
 
   it('tell two samples apart only when the screen can', () => {
@@ -200,7 +200,7 @@ describe('Mólvogin', () => {
     expect(SCALE_SUBSTANCES.map(particleLine)).toEqual([
       'Eitt atóm af kolefni vegur 12,011 amu.',
       'Ein sameind af vatni vegur 18,015 amu.',
-      'Ein formúlueining af borðsalti vegur 58,440 amu.',
+      'Ein formúlueining af borðsalti (eitt Na⁺ og eitt Cl⁻) vegur 58,440 amu.',
       'Ein sameind af súkrósa vegur 342,297 amu.',
     ]);
   });

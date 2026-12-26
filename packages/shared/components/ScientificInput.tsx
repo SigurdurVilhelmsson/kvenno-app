@@ -49,11 +49,14 @@ interface Props {
   onSubmit?: () => void;
 }
 
-/** Flip the sign of a typed exponent: `5` → `-5`, `-5` → `5`, empty → `-`. */
+/**
+ * Flip the sign of a typed exponent: `5` → `-5`, `-5` → `5`, empty → `-`. An explicit `+5`
+ * flips to `-5`, not `-+5`, which nothing could read.
+ */
 export function toggleSign(value: string): string {
   const trimmed = value.trim();
   if (trimmed.startsWith('-') || trimmed.startsWith('−')) return trimmed.slice(1);
-  return `-${trimmed}`;
+  return `-${trimmed.replace(/^\+/, '')}`;
 }
 
 export function ScientificInput({

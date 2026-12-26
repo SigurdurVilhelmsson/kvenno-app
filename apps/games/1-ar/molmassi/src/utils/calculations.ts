@@ -25,7 +25,7 @@ export function generateCalculationBreakdown(compound: Compound): CalculationSte
     const waterMatch = waterPart.match(/^(\d+)/);
     const waterMultiplier = waterMatch ? parseInt(waterMatch[1], 10) : 1;
 
-    breakdown.push({ type: 'section', label: `Aðalefni (${mainFormula}):` });
+    breakdown.push({ type: 'section', label: `Saltið, ${mainFormula}` });
 
     // Add non-water elements first
     compound.elements.forEach((el) => {
@@ -62,7 +62,7 @@ export function generateCalculationBreakdown(compound: Compound): CalculationSte
       }
     }
 
-    breakdown.push({ type: 'section', label: `Vatn (${waterMultiplier}H₂O):` });
+    breakdown.push({ type: 'section', label: `Kristalvatnið, ${waterMultiplier}H₂O` });
 
     const hElement = ELEMENTS.find((e) => e.symbol === 'H');
     const oElement = ELEMENTS.find((e) => e.symbol === 'O');

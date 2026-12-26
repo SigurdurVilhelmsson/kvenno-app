@@ -224,7 +224,7 @@ describe('Stig 3', () => {
     expect(verdictText()).toContain('Rangt');
     expect(verdictText()).toContain(MULTI_STEP_METHOD);
     expect(verdictText()).not.toContain(answerLabel3(problem));
-    expect(verdictText()).not.toContain('Lausnarleiðin');
+    expect(verdictText()).not.toContain('Útreikningur');
     expect(button('Reyna aftur')).not.toBeNull();
     expect(button('Næsta')).not.toBeNull();
   });
@@ -239,7 +239,7 @@ describe('Stig 3', () => {
     check();
     expect(verdictText()).toContain('Rétt!');
     expect(verdictText()).toContain(`Svarið er ${answerLabel3(first)}.`);
-    expect(verdictText()).toContain('Lausnarleiðin');
+    expect(verdictText()).toContain('Útreikningur');
     next();
     const second = problem3();
     write(scientific(second.answer * 1.7));
@@ -248,7 +248,7 @@ describe('Stig 3', () => {
     write(scientific(second.answer * 3));
     check();
     expect(verdictText()).toContain(`Rétt svar er ${answerLabel3(second)}.`);
-    expect(verdictText()).toContain('Lausnarleiðin');
+    expect(verdictText()).toContain('Útreikningur');
     expect(button('Reyna aftur')).toBeNull();
     next();
     for (let i = 2; i < 8; i++) {

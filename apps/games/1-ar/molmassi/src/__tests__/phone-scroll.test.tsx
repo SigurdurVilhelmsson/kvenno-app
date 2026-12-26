@@ -23,7 +23,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
-import { TITLES, button, compound1, field, question2, question3, verdict, write } from './play';
+import {
+  TITLES,
+  button,
+  compound1,
+  field,
+  question2,
+  question3,
+  verdict,
+  write,
+  writeBoth,
+} from './play';
 import App from '../App';
 import { HINT, Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
@@ -130,10 +140,10 @@ describe('screen swaps', () => {
   it('focuses each teaching step’s own heading, then the level’s as the ten open', () => {
     render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={vi.fn()} />);
     press(named('Áfram'));
-    expect(focused()?.textContent).toBe('Dæmi: H₂O (Vatn)');
+    expect(focused()?.textContent).toBe('Dæmi: vatn, H₂O');
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     press(named('Áfram'));
-    expect(focused()?.textContent).toBe('Dæmi: CO₂ (Koldíoxíð)');
+    expect(focused()?.textContent).toBe('Dæmi: koldíoxíð, CO₂');
     scrollTo.mockClear();
     press(named('Byrja'));
     expect(focused()?.tagName).toBe('H1');
@@ -376,7 +386,7 @@ describe('Stig 3', () => {
 
   it('Reyna aftur returns focus to the field, and Enter there waits 400 ms', () => {
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={vi.fn()} />);
-    write(WRONG);
+    writeBoth(WRONG);
     press(named('Athuga'));
     clock += 500;
     press(named('Reyna aftur'));

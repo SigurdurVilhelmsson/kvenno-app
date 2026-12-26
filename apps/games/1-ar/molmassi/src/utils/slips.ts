@@ -192,6 +192,8 @@ export interface Slip {
 
 /** Both conversion levels grade at five per cent, and a mistake is matched as closely. */
 export const RELATIVE_TOLERANCE = 0.05;
+/** The same, as it stands beside the answer field. */
+export const TOLERANCE_TEXT = `±${formatDecimal(RELATIVE_TOLERANCE * 100)} %`;
 
 const near = (value: number, target: number): boolean =>
   target !== 0 && Math.abs(value - target) / Math.abs(target) <= RELATIVE_TOLERANCE;

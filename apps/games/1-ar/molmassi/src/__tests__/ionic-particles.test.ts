@@ -45,7 +45,7 @@ describe('Stig 2 counts formula units of a salt', () => {
     '%s',
     (formula, compound) => {
       const particles = generateProblem(compound, 'moles_to_particles');
-      const text = `${particles.questionText} ${particles.solutionFormula} ${particles.solutionSteps}`;
+      const text = `${particles.questionText} ${particles.solutionSteps}`;
       expect(text, formula).toContain('formúlueiningar');
       expect(text, formula).not.toMatch(/sameind/);
 
@@ -77,11 +77,12 @@ describe('Stig 3 agrees', () => {
 describe('the atoms-of-an-element solution cancels its units', () => {
   it('turns moles of compound into moles of element before counting atoms', () => {
     const withSubscript = COMPOUNDS.find((c) => c.formula === 'H₂O')!;
-    const { solutionFormula } = generateProblem(withSubscript, 'moles_to_element_atoms');
-    // mól × (mól X / mól) × (atóm / mól) → atóm. Putting atoms over moles in
-    // both factors, as it did, leaves atóm² / mól.
-    expect(solutionFormula).toBe(
-      'Einingagreining: mól × (mól af frumefninu / 1 mól) × (atóm / 1 mól) → atóm'
+    const { solutionSteps } = generateProblem(withSubscript, 'moles_to_element_atoms');
+    // mól efni × (mól X / mól efni) × (atóm / mól X) → atóm. Putting atoms over moles in
+    // both factors, as it once did, leaves atóm² / mól. Each mól says what it is a mole of.
+    expect(solutionSteps).toMatch(
+      /mól H₂O × \(2 mól H \/ 1 mól H₂O\) × \(6,022 × 10²³ atóm \/ 1 mól H\) = /
     );
+    expect(solutionSteps).toContain('Einingarnar mól H₂O og mól H styttast út.');
   });
 });

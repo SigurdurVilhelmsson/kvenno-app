@@ -7,6 +7,7 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
+  WrittenNumberRow,
   usePracticeRun,
 } from '@shared/components';
 import {
@@ -26,7 +27,7 @@ import { level3Challenges, type Level3Challenge } from '../data/challenges';
 import { applyFactorPath, isAnswerCorrect, parseStudentNumber } from '../utils/grading';
 import { buildLevel3Run } from '../utils/level3Run';
 import { countSigFigs, readWritten, roundToSigFigs } from '../utils/sigfigs';
-import { WRITTEN_NUMBER_HELP, WRITTEN_NUMBER_UNREADABLE, WrittenNumberRow } from './Level0SigFigs';
+import { WRITTEN_NUMBER_HELP, WRITTEN_NUMBER_UNREADABLE } from './Level0SigFigs';
 
 const TITLE = 'Stig 3: Útreikningar';
 
@@ -166,10 +167,10 @@ const WHOLE_NUMBER = 'Hér á svarið að vera heil tala.';
 // An efficiency item is two answers, a path and a number, and says which one missed.
 const SHORTEST = 'Leiðin er sú stysta.';
 const RECOMPUTE = 'Reiknaðu lokagildið aftur.';
-const VALUE_RIGHT_PATH_LONG = 'Gildið er rétt, en önnur leið notar færri skref.';
-const COUNT_STEPS = 'Teldu skrefin í hverri leið.';
-const PATH_LONG_VALUE_WRONG = 'Önnur leið notar færri skref, og lokagildið er ekki rétt.';
-const COUNT_AND_RECOMPUTE = 'Teldu skrefin og reiknaðu aftur.';
+const VALUE_RIGHT_PATH_LONG = 'Gildið er rétt, en önnur leið notar færri stuðla.';
+const COUNT_FACTORS = 'Teldu stuðlana í hverri leið.';
+const PATH_LONG_VALUE_WRONG = 'Önnur leið notar færri stuðla, og lokagildið er ekki rétt.';
+const COUNT_AND_RECOMPUTE = 'Teldu stuðlana og reiknaðu aftur.';
 
 /** Is `typed` the right digits a whole power of ten away from `expected`? */
 function wrongPowerOfTen(typed: number, expected: number): boolean {
@@ -340,7 +341,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
               <div>
                 <p className="font-semibold text-warm-800">Stysta leiðin</p>
                 <p className="text-sm text-warm-600">
-                  Veldu leiðina með fæstum skrefum. Allar réttar leiðir gefa sama svar, en í styttri
+                  Veldu leiðina með fæstum stuðlum. Allar réttar leiðir gefa sama svar, en í styttri
                   leið er færra sem getur farið úrskeiðis.
                 </p>
               </div>
@@ -507,7 +508,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
       if (run.isRight) return `${SHORTEST} Svarið er ${answer}.`;
       if (path && !number) return `${SHORTEST} ${known ? `Rétt svar: ${answer}.` : RECOMPUTE}`;
       if (!path && number) {
-        return known ? VALUE_RIGHT_PATH_LONG : `${VALUE_RIGHT_PATH_LONG} ${COUNT_STEPS}`;
+        return known ? VALUE_RIGHT_PATH_LONG : `${VALUE_RIGHT_PATH_LONG} ${COUNT_FACTORS}`;
       }
       return `${PATH_LONG_VALUE_WRONG} ${known ? `Rétt svar: ${answer}.` : COUNT_AND_RECOMPUTE}`;
     }
@@ -564,7 +565,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
               >
                 <span className="text-sm font-semibold text-warm-700">Leið {idx + 1}</span>
                 <span className="rounded-full bg-warm-100 px-3 py-1 text-sm font-semibold text-warm-700">
-                  {path.stepCount} skref
+                  {path.stepCount} {path.stepCount === 1 ? 'stuðull' : 'stuðlar'}
                 </span>
                 {path.efficient && (
                   <span className="text-sm font-semibold text-blue-900">Stysta leiðin</span>
