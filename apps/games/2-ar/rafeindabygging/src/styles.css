@@ -3,27 +3,6 @@
 @source "../../../../../packages/shared";
 @import '../../../../../packages/shared/styles/game-base.css';
 
-/* Orbital box diagram styles. On a phone the pair sits side by side, ↑↓, which
-   halves each box's height (design §4, and §7.6: phones only). */
-.orbital-box {
-  @apply inline-flex flex-col items-center border-2 border-gray-400 rounded px-2 py-1 mx-0.5 min-w-8 min-h-10;
-  @variant phone {
-    @apply flex-row justify-center gap-0.5 px-1.5 py-0.5 min-h-8;
-  }
-}
-
-.orbital-box.filled {
-  @apply border-teal-500 bg-teal-50;
-}
-
-.orbital-box.half-filled {
-  @apply border-amber-500 bg-amber-50;
-}
-
-.orbital-box.empty {
-  @apply border-gray-300 bg-gray-50;
-}
-
 /* Config input */
 .config-input {
   @apply font-mono text-lg px-4 py-3 border-2 border-gray-300 rounded-xl w-full focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition-all;

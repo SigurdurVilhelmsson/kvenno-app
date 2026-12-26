@@ -1,17 +1,23 @@
 import { OCCUPANCY_LABEL, ROWS, type Filling, type Occupancy } from '../engine/svigrum';
 
 /** The arrows in one box: none, one up, or one up and one down. */
-function Arrows({ electrons }: { electrons: Occupancy }) {
+function Arrows({ electrons, small = false }: { electrons: Occupancy; small?: boolean }) {
   return (
-    <span aria-hidden="true" className="font-mono text-xl leading-none text-warm-800">
+    <span
+      aria-hidden="true"
+      className={`font-mono leading-none text-warm-800 ${small ? 'text-sm' : 'text-xl'}`}
+    >
       {electrons >= 1 ? '↑' : ''}
       {electrons === 2 ? '↓' : ''}
     </span>
   );
 }
 
-const BOX =
-  'flex h-11 w-11 items-center justify-center border-2 border-warm-400 bg-white -ml-0.5 first:ml-0 first:rounded-l-md last:rounded-r-md';
+const FRAME =
+  'flex items-center justify-center border-2 border-warm-400 bg-white -ml-0.5 first:ml-0 first:rounded-l-md last:rounded-r-md';
+const BOX = `${FRAME} h-11 w-11`;
+/** Where nothing is tapped and many subshells stand in a row: krypton has eight. */
+const SMALL_BOX = `${FRAME} h-7 w-7`;
 
 /**
  * One subshell as the book draws it: a box for each orbital, the subshell's name under them.
@@ -21,11 +27,13 @@ export function SubshellBoxes({
   label,
   boxes,
   caption,
+  small = false,
 }: {
   label: string;
   boxes: readonly Occupancy[];
   /** Whose subshell it is, where two stand side by side: „Nitur“. */
   caption?: string;
+  small?: boolean;
 }) {
   const said = `${caption ? `${caption}, ` : ''}${label}: ${boxes.map((e) => OCCUPANCY_LABEL[e]).join(', ')}`;
   return (
@@ -33,8 +41,8 @@ export function SubshellBoxes({
       {caption && <div className="mb-1 text-xs font-semibold text-warm-700">{caption}</div>}
       <div className="inline-flex">
         {boxes.map((electrons, b) => (
-          <span key={b} className={BOX}>
-            <Arrows electrons={electrons} />
+          <span key={b} className={small ? SMALL_BOX : BOX}>
+            <Arrows electrons={electrons} small={small} />
           </span>
         ))}
       </div>

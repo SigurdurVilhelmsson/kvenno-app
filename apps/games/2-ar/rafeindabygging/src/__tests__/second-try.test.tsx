@@ -143,7 +143,7 @@ describe('what a wrong try prints', () => {
       expect(added(first)).not.toContain(puzzle.fullShorthand);
       expect(added(first)).not.toContain('Gildisrafeindir');
       expect(added(second)).toContain(`Rétt svar: ${puzzle.fullShorthand}`);
-      expect(added(second)).toContain('Gildisrafeindir:');
+      expect(added(second)).toContain('Gildisrafeindirnar');
     }
   });
 

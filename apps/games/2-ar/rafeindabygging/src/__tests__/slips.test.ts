@@ -94,14 +94,10 @@ describe('Stig 2: what is wrong with a typed configuration', () => {
 
   it.each([
     // The count, read subshell by subshell from what was typed.
-    ['H', '1s2 2s2', 'Þú ert með 3 rafeindir aukalega (heild: 4, ætti að vera 1).'],
-    ['C', '1s² 2s² 2p¹', 'Þig vantar 1 rafeind (heild: 5, ætti að vera 6).'],
-    ['Na', '1s22s22p63s2', 'Þú ert með 1 rafeind aukalega (heild: 12, ætti að vera 11).'],
-    [
-      'Fe',
-      '1s2 2s2 2p6 3s2 3p6 4s2 3d8',
-      'Þú ert með 2 rafeindir aukalega (heild: 28, ætti að vera 26).',
-    ],
+    ['H', '1s2 2s2', 'Þú skrifaðir 4 rafeindir en atómið hefur 1.'],
+    ['C', '1s² 2s² 2p¹', 'Þú skrifaðir 5 rafeindir en atómið hefur 6.'],
+    ['Na', '1s22s22p63s2', 'Þú skrifaðir 12 rafeindir en atómið hefur 11.'],
+    ['Fe', '1s2 2s2 2p6 3s2 3p6 4s2 3d8', 'Þú skrifaðir 28 rafeindir en atómið hefur 26.'],
     // A subshell holding more than it can is named before the count it throws off.
     ['O', '1s2 2s2 2p7', '2p-undirhvolfið rúmar mest 6 rafeindir.'],
     ['C', '1s3 2s2 2p1', '1s-undirhvolfið rúmar mest 2 rafeindir.'],

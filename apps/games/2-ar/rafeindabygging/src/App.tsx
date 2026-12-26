@@ -17,6 +17,7 @@ import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
+import { Config, L } from './components/QuantumText';
 import { SvigrumScreen } from './components/SvigrumScreen';
 import { SVIGRUM_TITLE } from './data/svigrum';
 import type { Progress } from './utils/progress';
@@ -43,16 +44,16 @@ const LEVELS: {
     mode: 'level1',
     icon: '🔢',
     title: LEVEL1_TITLE,
-    subtitle: 'Lærðu um skammtatölurnar n, l, mₗ og mₛ',
-    description: 'Veldu gildar samsetningar skammtatalna. Skildu reglurnar um hvað er leyfilegt.',
+    subtitle: 'Fjórar tölur sem lýsa hverri rafeind',
+    description: 'Veldu þær samsetningar talnanna sem reglurnar leyfa.',
   },
   {
     level: 2,
     mode: 'level2',
     icon: '⚛️',
     title: LEVEL2_TITLE,
-    subtitle: 'Fylltu í svigrúm samkvæmt Aufbau og Hund',
-    description: 'Skrifaðu rafeindaskipan frumefna (t.d. 1s² 2s² 2p¹ fyrir bór).',
+    subtitle: 'Í hvaða röð fyllast svigrúmin?',
+    description: 'Skrifaðu rafeindaskipan átta frumefna, til dæmis 1s² 2s² 2p¹ fyrir bór.',
   },
   {
     level: 3,
@@ -60,7 +61,8 @@ const LEVELS: {
     icon: '📋',
     title: LEVEL3_TITLE,
     subtitle: 'Tengdu sæti í lotukerfinu við rafeindaskipan',
-    description: 'Þekktu eðalgasstyttinguna og undantekningar Cr og Cu.',
+    description:
+      'Styttu rafeindaskipanina með eðalgasi og sjáðu tvær undantekningar, króm og kopar.',
   },
 ];
 
@@ -79,7 +81,7 @@ function openedFromYear1(): boolean {
 }
 
 /** Stig 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
-export const YEAR_1_LEVEL3 = 'Þekktu eðalgasstyttinguna.';
+export const YEAR_1_LEVEL3 = 'Styttu rafeindaskipanina með eðalgasi.';
 
 /** Kanna and Svigrúmsmyndir bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =
@@ -212,7 +214,7 @@ function App() {
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className={`text-center text-warm-600 ${fromYear1 ? 'mb-2' : 'mb-8 phone:mb-3'}`}>
-            Lærðu um rafeindabyggingu atóma — skammtatölur, svigrúm og rafeindaskipan
+            Lærðu hvar rafeindir atóms eru: skammtatölur, svigrúm og rafeindaskipan.
           </p>
           {fromYear1 && (
             <p
@@ -257,7 +259,7 @@ function App() {
                     data-level-card="svigrum"
                     onClick={() => setActiveLevel('svigrum')}
                     title={SVIGRUM_TITLE}
-                    description="Fylltu svigrúmsmynd sex atóma, eina rafeind í einu, eftir Aufbau-reglunni og reglu Hunds."
+                    description="Settu rafeindir sex atóma í kassa, eina í einu. Hver kassi er eitt svigrúm."
                     result={
                       progress.svigrumTotal !== undefined
                         ? resultLabel(progress.svigrumCorrect, progress.svigrumTotal)
@@ -276,7 +278,7 @@ function App() {
               data-level-card="gildi"
               onClick={() => setActiveLevel('gildi')}
               title={GILDI_TITLE}
-              description="Lewis-tákn og rafeindaskipan jóna: brúin yfir í Lewis-formúlur"
+              description="Hvaða rafeindir taka þátt í tengjum? Lewis-tákn og rafeindaskipan jóna."
               result={
                 progress.gildiTotal !== undefined
                   ? resultLabel(progress.gildiCorrect, progress.gildiTotal)
@@ -285,21 +287,26 @@ function App() {
             />
           </div>
 
-          {/* Formula reference */}
+          {/* The four quantum numbers on one card, for a student who comes back for Stig 1 */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-2">📐 Skammtatölur</h2>
+            <h2 className="font-semibold text-warm-700 mb-2">Skammtatölurnar fjórar</h2>
             <div className="text-sm space-y-2 text-warm-600">
               <p>
-                <strong>n</strong> (aðalskammtatala): 1, 2, 3, ... — ákvarðar hvolf/orkustig
+                <strong>n</strong>, aðalskammtatala: hvolfið. Hún er 1, 2, 3 og svo framvegis.
               </p>
               <p>
-                <strong>l</strong> (aukaskammtatala): 0 til n−1 — s(0), p(1), d(2), f(3)
+                <strong>
+                  <L />
+                </strong>
+                , aukaskammtatala: undirhvolfið. Hún er frá 0 til <Config>n − 1</Config>. Talan 0 er
+                s, 1 er p, 2 er d og 3 er f.
               </p>
               <p>
-                <strong>mₗ</strong> (segulskammtatala): −l til +l — stefna svigrúmsins
+                <strong>mₗ</strong>, segulskammtatala: hvernig svigrúmið snýr. Hún er −
+                <L /> til +<L />.
               </p>
               <p>
-                <strong>mₛ</strong> (spunaskammtatala): +½ eða −½ — spuni rafeindarinnar
+                <strong>mₛ</strong>, spunaskammtatala: spuni rafeindarinnar. Hún er +½ eða −½.
               </p>
             </div>
           </div>
@@ -308,8 +315,8 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju rafeindabygging?</h2>
             <p className="text-sm text-amber-700">
-              Rafeindaskipan ákvarðar hvernig frumefni tengjast — hún útskýrir af hverju natríum er
-              hvarfgjarnt en argon er stöðugt. Undirstaða efnatengsla og lotukerfisins.
+              Rafeindaskipanin ræður því hvernig frumefni tengjast. Hún skýrir hvers vegna natríum
+              er hvarfgjarnt en argon ekki, og hvernig lotukerfið er í laginu.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
