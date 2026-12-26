@@ -248,6 +248,15 @@ describe('Útfellingarhvörf Nærmynd screen', () => {
     expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/0 Pb²⁺, 2 I⁻, 12 K⁺/);
   });
 
+  it('says one unit of precipitate in the singular', () => {
+    scenes();
+    fireEvent.click(screen.getByRole('button', { name: '5. Kannaðu sjálf/ur' }));
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '1' } });
+    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(
+      /; 1 eining af PbI₂ í botnfallinu/
+    );
+  });
+
   it('prints every number with a decimal comma', () => {
     for (let i = 0; i < STEPS.length; i++) {
       const { container, unmount } = scenes();

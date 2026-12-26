@@ -44,8 +44,11 @@ function Molecules({ x, level, c }: (typeof GLASSES)[number]) {
   );
 }
 
-const inWords = (c: number) =>
-  `${M(c)}: ${weakCounts(SCENE_ACID, c).A} af ${UNITS} sameindum hafa klofnað, ${share(c).replace(' klofnað', '')}`;
+const inWords = (c: number) => {
+  const split = weakCounts(SCENE_ACID, c).A;
+  const verb = split === 1 ? 'hefur' : 'hafa';
+  return `${M(c)}: ${split} af ${UNITS} sameindum ${verb} klofnað, ${share(c).replace(' klofnað', '')}`;
+};
 
 export function OpeningPicture({ revealed }: { revealed: boolean }) {
   const [before, after] = GLASSES;
