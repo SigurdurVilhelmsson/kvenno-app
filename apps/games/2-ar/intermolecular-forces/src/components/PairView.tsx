@@ -1,6 +1,6 @@
 /**
  * Two molecules drawn atom by atom on a grid: solid lines are the covalent bonds within each,
- * and a dashed line, where one is given, is a hydrogen bond between them. With `onTap` every
+ * and a dotted line, where one is given, is a hydrogen bond between them. With `onTap` every
  * atom is a button the student marks; without it the drawing is a picture with a description.
  * The atoms are balls in the colours every game gives the elements; a marked one has an orange ring
  * and one that the hydrogen bond joins a teal one.

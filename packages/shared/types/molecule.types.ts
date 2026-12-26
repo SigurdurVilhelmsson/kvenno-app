@@ -95,8 +95,6 @@ export interface MoleculeBond {
   to: string;
   /** Bond type */
   type: BondType;
-  /** Whether the bond is polar */
-  polar?: boolean;
   /** Whether this bond should be highlighted */
   highlight?: boolean;
 }

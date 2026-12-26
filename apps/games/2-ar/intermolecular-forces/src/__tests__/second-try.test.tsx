@@ -41,14 +41,14 @@ const SECTIONS: {
     play: playLevel1,
     total: molecules.length,
     oneTry: 0,
-    keptBack: (i) => [molecules[i].explanation, '⚡ Skautuð', '○ Óskautuð', '🔗 H-F/O/N tengi'],
+    keptBack: (i) => [molecules[i].explanation, 'Skautuð sameind', 'Óskautuð sameind'],
   },
   {
     name: 'Stig 2',
     play: playLevel2,
     total: problems.length,
     oneTry: ONE_TRY_2,
-    keptBack: (i) => [problems[i].explanation, 'Raunveruleg suðumörk'],
+    keptBack: (i) => [problems[i].explanation, 'Mæld suðumörk'],
   },
   {
     name: 'Stig 3',

@@ -79,8 +79,6 @@ export function MoleculeBond({
     strokeColor = MOLECULE_COLORS.bondHighlight;
   } else if (mode === 'organic') {
     strokeColor = getOrganicBondColor(bond.type);
-  } else if (bond.polar) {
-    strokeColor = MOLECULE_COLORS.bondPolar;
   } else {
     strokeColor = MOLECULE_COLORS.bond;
   }

@@ -212,6 +212,12 @@ export function VetnistengiScreen({ onComplete, onBack }: Props) {
                 <p className="sr-only" aria-live="polite" data-marked>
                   {status}
                 </p>
+                {shownBond && (
+                  <p className="mt-2 text-center text-xs text-warm-600" data-bond-key>
+                    Punktalínan er vetnistengi á milli atómanna með grænbláa hringnum.
+                    {run.showAnswer && !none && ' Appelsínugulu hringirnir eru þitt val.'}
+                  </p>
+                )}
                 <div className="mt-3 flex items-stretch gap-2 phone:mt-2">
                   <button
                     type="button"

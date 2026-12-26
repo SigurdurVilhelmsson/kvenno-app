@@ -15,7 +15,7 @@ describe('imfToMolecule', () => {
             { symbol: 'H', partialCharge: 'positive', position: 'left' },
             { symbol: 'Cl', partialCharge: 'negative', position: 'right' },
           ],
-          bonds: [{ from: 'left', to: 'right', type: 'single', polar: true }],
+          bonds: [{ from: 'left', to: 'right', type: 'single' }],
           shape: 'diatomic',
         },
       };
@@ -27,7 +27,7 @@ describe('imfToMolecule', () => {
       expect(molecule.atoms[1].partialCharge).toBe('negative');
     });
 
-    it('creates bonds from visualization with polarity', () => {
+    it('creates bonds from visualization', () => {
       const hcl: IMFMolecule = {
         formula: 'HCl',
         isPolar: true,
@@ -37,7 +37,7 @@ describe('imfToMolecule', () => {
             { symbol: 'H', partialCharge: 'positive', position: 'left' },
             { symbol: 'Cl', partialCharge: 'negative', position: 'right' },
           ],
-          bonds: [{ from: 'left', to: 'right', type: 'single', polar: true }],
+          bonds: [{ from: 'left', to: 'right', type: 'single' }],
           shape: 'diatomic',
         },
       };
@@ -46,7 +46,6 @@ describe('imfToMolecule', () => {
 
       expect(molecule.bonds).toHaveLength(1);
       expect(molecule.bonds[0].type).toBe('single');
-      expect(molecule.bonds[0].polar).toBe(true);
     });
 
     it('draws each atom where the data places it', () => {
@@ -61,7 +60,7 @@ describe('imfToMolecule', () => {
             { symbol: 'H', partialCharge: 'positive', position: 'left' },
             { symbol: 'F', partialCharge: 'negative', position: 'right' },
           ],
-          bonds: [{ from: 'left', to: 'right', type: 'single', polar: true }],
+          bonds: [{ from: 'left', to: 'right', type: 'single' }],
           shape: 'diatomic',
         },
       };
@@ -86,8 +85,8 @@ describe('imfToMolecule', () => {
             { symbol: 'O', partialCharge: 'negative', position: 'right' },
           ],
           bonds: [
-            { from: 'left', to: 'center', type: 'double', polar: true },
-            { from: 'center', to: 'right', type: 'double', polar: true },
+            { from: 'left', to: 'center', type: 'double' },
+            { from: 'center', to: 'right', type: 'double' },
           ],
           shape: 'linear',
         },
@@ -110,8 +109,8 @@ describe('imfToMolecule', () => {
             { symbol: 'H', partialCharge: 'positive', position: 'right' },
           ],
           bonds: [
-            { from: 'left', to: 'center', type: 'single', polar: true },
-            { from: 'center', to: 'right', type: 'single', polar: true },
+            { from: 'left', to: 'center', type: 'single' },
+            { from: 'center', to: 'right', type: 'single' },
           ],
           shape: 'bent',
         },
@@ -294,9 +293,9 @@ describe('imfToMolecule', () => {
             { symbol: 'H', position: 'bottom-right', partialCharge: 'positive' },
           ],
           bonds: [
-            { from: 'center', to: 'bottom-left', type: 'single', polar: true },
-            { from: 'center', to: 'bottom', type: 'single', polar: true },
-            { from: 'center', to: 'bottom-right', type: 'single', polar: true },
+            { from: 'center', to: 'bottom-left', type: 'single' },
+            { from: 'center', to: 'bottom', type: 'single' },
+            { from: 'center', to: 'bottom-right', type: 'single' },
           ],
           shape: 'trigonal-pyramidal',
         },

@@ -4,6 +4,7 @@ import {
   choiceReason,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
@@ -52,20 +53,20 @@ export const challenges: Challenge[] = [
     type: 'comparison',
     title: 'Etanól eða dímetýleter',
     scenario:
-      'Etanól (CH₃CH₂OH) og dímetýleter (CH₃OCH₃) hafa bæði sömu sameindaformúlu: C₂H₆O og sama mólmassa (46 g/mól).',
-    question: 'Af hverju hefur etanól MIKLU hærra suðumark (78°C) en dímetýleter (−24°C)?',
+      'Etanól (CH₃CH₂OH) og dímetýleter (CH₃OCH₃) hafa sömu sameindaformúlu, C₂H₆O, og því sama mólmassa: 46 g/mól.',
+    question: 'Af hverju hefur etanól miklu hærra suðumark en dímetýleter?',
     compounds: [
-      { formula: 'CH₃CH₂OH', name: 'Etanól', info: 'Suðumark: 78°C' },
-      { formula: 'CH₃OCH₃', name: 'Dímetýleter', info: 'Suðumark: −24°C' },
+      { formula: 'CH₃CH₂OH', name: 'Etanól', info: 'Suðumark: 78,4 °C' },
+      { formula: 'CH₃OCH₃', name: 'Dímetýleter', info: 'Suðumark: −24,8 °C' },
     ],
     options: [
       { id: 'a', text: 'Etanól er þyngra', correct: false, explanation: 'Þau hafa sama mólmassa.' },
       {
         id: 'b',
-        text: 'Etanól hefur O-H hóp sem myndar vetnistengi',
+        text: 'Etanól hefur OH-hóp sem myndar vetnistengi',
         correct: true,
         explanation:
-          'O-H í etanóli getur gefið OG tekið við vetnistengjum. Dímetýleter (C-O-C) getur aðeins tekið við H-tengi, ekki gefið.',
+          'Í etanóli er H bundið við O og vetnistengi myndast á milli sameindanna. Í dímetýleter eru öll H-atómin bundin við C, svo að engin vetnistengi myndast á milli þeirra.',
       },
       {
         id: 'c',
@@ -75,23 +76,23 @@ export const challenges: Challenge[] = [
       },
       {
         id: 'd',
-        text: 'Etanól hefur stærri London-krafta',
+        text: 'Etanól hefur sterkari London-krafta',
         correct: false,
-        explanation: 'London-kraftar eru svipaðir þar sem mólmassi er sá sami.',
+        explanation:
+          'London-kraftarnir eru svipaðir, því að sameindirnar hafa jafn margar rafeindir.',
       },
     ],
-    hint: 'Hvaða sameind getur myndað vetnistengi SEM GJAFI? (gefur H)',
+    hint: 'Við hvaða atóm er H bundið í hvorri sameind?',
     conceptNote:
-      'Vetnistengi krefst bæði GJAFA (H bundið við F/O/N) og ÞEGA (F/O/N með stök pör). Etanól getur verið hvort tveggja, dímetýleter er aðeins þegi.',
+      'Í vetnistengi þarf tvennt: H sem er bundið við N, O eða F í einni sameind og stakt rafeindapar á N, O eða F í annarri. Etanól hefur hvort tveggja. Dímetýleter hefur aðeins stöku rafeindapörin.',
   },
   {
     id: 2,
     type: 'anomaly',
-    title: 'Óeðlilegir eiginleikar vatns',
+    title: 'Óvenjulegt suðumark vatns',
     scenario:
-      'Vatn (H₂O, M=18 g/mól) hefur suðumark 100°C. Vetnissúlfíð (H₂S, M=34 g/mól) hefur suðumark −60°C.',
-    question:
-      'Þrátt fyrir að H₂S sé nær tvöfalt þyngri, hefur vatn MIKLU hærra suðumark. Af hverju?',
+      'Vatn (H₂O) hefur mólmassann 18 g/mól og suðumarkið 100 °C. Vetnissúlfíð (H₂S) hefur mólmassann 34 g/mól og suðumarkið −60 °C.',
+    question: 'H₂S er nær tvöfalt þyngri sameind. Af hverju hefur vatn samt miklu hærra suðumark?',
     options: [
       {
         id: 'a',
@@ -104,110 +105,112 @@ export const challenges: Challenge[] = [
         text: 'Vatn myndar vetnistengi en H₂S ekki',
         correct: true,
         explanation:
-          'Vetnistengi myndast aðeins þegar H er bundið við F, O eða N. S er ekki nógu rafneikvætt, svo milli H₂S-sameinda eru aðeins tvískauts-tvískauts kraftar og London-kraftar, sem eru mun veikari en vetnistengin í vatni.',
+          'Vetnistengi myndast aðeins þar sem H er bundið við N, O eða F. S er ekki nógu rafneikvætt. Á milli H₂S-sameinda verka því aðeins London-kraftar og tvískauts-tvískauts kraftar, sem eru mun veikari en vetnistengin í vatni.',
       },
       {
         id: 'c',
-        text: 'Vatn er minna í rúmmáli',
+        text: 'Vatnssameindin er minni',
         correct: false,
-        explanation: 'Rúmmál hefur ekki bein áhrif á suðumark.',
+        explanation:
+          'Minni sameind hefur veikari London-krafta. Það eitt myndi gefa vatni lægra suðumark.',
       },
       {
         id: 'd',
         text: 'H₂S brotnar niður við upphitun',
         correct: false,
-        explanation: 'Þetta hefur ekki áhrif á suðumark.',
+        explanation:
+          'Við suðu slitna sameindirnar hver frá annarri en brotna ekki. Suðumarkið fer eftir kröftunum á milli þeirra.',
       },
     ],
     hint: 'Hvaða atóm þarf H að vera bundið við til að vetnistengi myndist?',
     conceptNote:
-      'Vetnistengi myndast aðeins þegar H er bundið við F, O eða N, sem eru mjög rafneikvæð. H bundið við S, Cl eða P myndar ekki vetnistengi; þar eru aðeins tvískauts-tvískauts kraftar og London-kraftar.',
+      'N, O og F eru lítil og mjög rafneikvæð atóm. H sem er bundið við þau fær sterka jákvæða hlutahleðslu. H sem er bundið við S, Cl eða P myndar ekki vetnistengi.',
   },
   {
     id: 3,
     type: 'real_world',
     title: 'Af hverju er vatn seigt?',
-    scenario: 'Við hellum vatni á pönnu og það rennur hægar en t.d. aseton eða bensín.',
-    question: 'Af hverju er seigja vatns meiri en flestra lífrænna leysa?',
+    scenario:
+      'Vatn rennur hægar en aseton og bensín. Það er seigara: viðnám þess gegn því að renna er meira.',
+    question: 'Af hverju er vatn seigara en margir lífrænir leysar?',
     options: [
       {
         id: 'a',
-        text: 'Vatn er þyngra',
+        text: 'Vatnssameindin er þyngri',
         correct: false,
         explanation:
-          'Vatnssameind er í raun léttari en sameindir lífrænna leysa: 18 g/mól á móti 58 g/mól í asetoni.',
+          'Vatnssameindin er léttari en sameindir lífrænna leysa: 18 g/mól á móti 58 g/mól í asetoni.',
       },
       {
         id: 'b',
-        text: 'Vatn hefur 3D net af vetnistengjum',
+        text: 'Vetnistengi halda vatnssameindunum saman í neti',
         correct: true,
-        explanation: 'Hver vatnssameind getur myndað allt að 4 H-tengi og þetta net veldur seigju.',
+        explanation:
+          'Hver vatnssameind getur tekið þátt í allt að fjórum vetnistengjum. Þau slitna og myndast aftur þegar vatnið rennur og það hægir á því.',
       },
       {
         id: 'c',
-        text: 'Vatn er ólitað',
+        text: 'Vatn er litlaust',
         correct: false,
         explanation: 'Litur hefur engin áhrif á seigju.',
       },
       {
         id: 'd',
-        text: 'Vatn inniheldur uppleyst efni',
+        text: 'Í vatni eru uppleyst efni',
         correct: false,
-        explanation: 'Hreint vatn er einnig seigra en margir lífrænir leysar.',
+        explanation: 'Hreint vatn er líka seigara en margir lífrænir leysar.',
       },
     ],
-    hint: 'Hver vatnssameind getur myndað allt að 4 vetnistengi samtímis.',
+    hint: 'Hvaða kraftar verka á milli vatnssameinda en ekki á milli asetonsameinda?',
     conceptNote:
-      'Vatnssameindir mynda þrívítt net af vetnistengjum. Þetta net þarf að „brjóta" til að sameindir geti runnið framhjá hvor annarri, sem eykur seigju.',
+      'Því sterkari sem kraftarnir á milli sameinda eru, því erfiðara eiga þær með að hreyfast hver fram hjá annarri og því meiri er seigjan.',
   },
   {
     id: 4,
     type: 'multi_factor',
-    title: 'n-Oktan eða 2,2,3,3-tetrametýlbútan',
+    title: 'Löng keðja eða kúla',
     scenario:
-      'Báðar sameindir hafa formúlu C₈H₁₈ og mólmassa 114 g/mól. n-Oktan er löng keðja, 2,2,3,3-tetrametýlbútan er „kúlulaga".',
-    question: 'Hvor hefur hærra suðumark?',
-    compounds: [
-      { formula: 'n-Oktan', name: 'Löng keðja', info: 'Suðumark: 126°C' },
-      { formula: '2,2,3,3-TMB', name: 'Kúlulaga', info: 'Suðumark: 106°C' },
-    ],
+      'n-Oktan og 2,2,3,3-tetrametýlbútan hafa bæði formúluna C₈H₁₈ og mólmassann 114 g/mól. n-Oktan er löng keðja en 2,2,3,3-tetrametýlbútan er nær því að vera kúlulaga.',
+    question: 'Hvort efnið hefur hærra suðumark?',
     options: [
       {
         id: 'a',
-        text: 'n-Oktan (löng keðja) — meira yfirborðsflatarmál',
+        text: 'n-Oktan, því að sameindirnar snertast á stærri fleti',
         correct: true,
         explanation:
-          'Lengri keðjur hafa meira yfirborðsflatarmál → sterkari London-kraftar → hærra suðumark.',
+          'Langar keðjur leggjast hver að annarri og snertiflöturinn er stór. London-kraftarnir verða því sterkari. n-Oktan sýður við 126 °C en hitt efnið við 106 °C.',
       },
       {
         id: 'b',
-        text: '2,2,3,3-TMB (kúlulaga) — þéttari sameind',
+        text: '2,2,3,3-tetrametýlbútan, því að sameindin er þéttari',
         correct: false,
-        explanation: 'Þéttari lögun þýðir minna yfirborð → veikari London-kraftar.',
+        explanation: 'Þéttar, kúlulaga sameindir snertast á minni fleti.',
       },
       {
         id: 'c',
-        text: 'Sama suðumark — sami mólmassi',
+        text: 'Suðumarkið er það sama, því að mólmassinn er sá sami',
         correct: false,
-        explanation: 'Lögun hefur einnig áhrif, ekki bara mólmassi.',
+        explanation: 'Mólmassinn ræður ekki einn. Lögun sameindarinnar skiptir líka máli.',
       },
       {
         id: 'd',
-        text: 'Fer eftir hitastigi',
+        text: 'Það fer eftir hitastiginu',
         correct: false,
-        explanation: 'Suðumark er skilgreindur eiginleiki við ákveðinn þrýsting.',
+        explanation:
+          'Suðumarkið er sjálft hitastig: það sem efnið sýður við, við tiltekinn þrýsting.',
       },
     ],
-    hint: 'Hugsaðu um hversu mikið sameindin getur „snert" nágrannasameindir.',
+    hint: 'Hvor sameindin getur snert nágranna sína á stærri fleti?',
     conceptNote:
-      'London-kraftar aukast með yfirborðsflatarmáli sameindarinnar. Löng, sveigjanleg keðja hefur meira yfirborð en kompakt „kúla" með sama mólmassa.',
+      'London-kraftar verka á milli hluta sameinda sem eru nálægt hver öðrum. Löng keðja hefur stærra yfirborð en þétt sameind með sama mólmassa.',
   },
   {
     id: 5,
     type: 'real_world',
     title: 'Af hverju loðir gekkó við veggi?',
-    scenario: 'Gekkóar geta gengið upp glugga og hangið á lofti án límefna eða sogbolla.',
-    question: 'Hvaða millisameindakraftar gera þeim kleift að loða við fleti?',
+    scenario:
+      'Gekkóar geta gengið upp glugga og hangið í lofti án líms eða sogskála. Undir tánum eru hundruð þúsunda örsmárra hára.',
+    question: 'Hvaða kraftar halda þeim uppi?',
     options: [
       {
         id: 'a',
@@ -217,213 +220,221 @@ export const challenges: Challenge[] = [
       },
       {
         id: 'b',
-        text: 'London-dreifikraftar — milljónir smárra hára',
+        text: 'London-kraftar á milli háranna og veggjarins',
         correct: true,
         explanation:
-          'Fætur þeirra hafa milljónir smárra hára (setae) sem auka yfirborðsflatarmál. Samanlagðir London-kraftar eru nógu sterkir.',
+          'Hárin gera snertiflötinn mjög stóran. London-kraftarnir á hverjum stað eru veikir en samanlagðir eru þeir nógu sterkir.',
       },
       {
         id: 'c',
         text: 'Segulkraftar',
         correct: false,
-        explanation:
-          'Hvorki fætur gekkóa né gler eru segulmögnuð. Millisameindakraftar eru rafstöðukraftar, ekki segulkraftar.',
+        explanation: 'Hvorki fætur gekkóa né gler eru segulmögnuð.',
       },
       {
         id: 'd',
-        text: 'Þeir framleiða lím',
+        text: 'Lím sem þeir framleiða',
         correct: false,
-        explanation: 'Gekkóar nota ekki lím — krafturinn er hrein eðlisfræði.',
+        explanation: 'Gekkóar framleiða ekkert lím og skilja ekkert eftir sig á glerinu.',
       },
     ],
-    hint: 'Gekkófætur hafa milljónir smárra hára. Hvað gerist þegar yfirborðsflatarmál eykst?',
+    hint: 'Hárin gera snertiflötinn mjög stóran. Hvaða kraftar vaxa með snertifletinum?',
     conceptNote:
-      'Þetta er dæmigert um hvernig margir veikir kraftar geta orðið sterkir saman. Hvert hár gefur smá London-kraft, en milljónir þeirra gefa nægan kraft til að halda gekkóinum. London-kraftar eru rafstöðukraftar eins og allir millisameindakraftar: aðdráttur milli tímabundinna tvískauta.',
+      'Margir veikir kraftar geta verið sterkir saman. London-kraftar eru rafstöðukraftar eins og allir millisameindakraftar: aðdráttur á milli tvískauta sem myndast tímabundið.',
   },
   {
     id: 6,
     type: 'comparison',
     title: 'Ediksýra eða asetaldehýð',
     scenario:
-      'Ediksýra (CH₃COOH, M=60) hefur suðumark 118°C. Asetaldehýð (CH₃CHO, M=44) hefur suðumark 20°C.',
-    question: 'Bæði efni eru skautuð. Af hverju er munurinn svona mikill?',
+      'Ediksýra (CH₃COOH) hefur mólmassann 60 g/mól og suðumarkið 118 °C. Asetaldehýð (CH₃CHO) hefur mólmassann 44 g/mól og suðumarkið 20 °C.',
+    question: 'Bæði efnin eru skautuð. Af hverju er munurinn svona mikill?',
     options: [
       {
         id: 'a',
-        text: 'Ediksýra hefur O-H hóp sem myndar vetnistengi',
+        text: 'Ediksýra hefur OH-hóp sem myndar vetnistengi',
         correct: true,
         explanation:
-          'Karboxýlsýrur (-COOH) mynda sterk vetnistengi. Aldehýð (-CHO) hefur ekkert H á O.',
+          'Í hópnum -COOH er H bundið við O og sterk vetnistengi myndast. Í hópnum -CHO er H bundið við C.',
       },
       {
         id: 'b',
         text: 'Ediksýra er stærri sameind',
         correct: false,
         explanation:
-          'Stærðarmunurinn er lítill (60 á móti 44 g/mól) og skýrir ekki nærri 100 °C mun á suðumarki.',
+          'Stærðarmunurinn er lítill, 60 á móti 44 g/mól, og skýrir ekki nærri 100 °C mun á suðumarki.',
       },
-      { id: 'c', text: 'Aldehýð brotnar niður', correct: false, explanation: 'Þetta á ekki við.' },
+      {
+        id: 'c',
+        text: 'Asetaldehýð brotnar niður',
+        correct: false,
+        explanation:
+          'Við suðu slitna sameindirnar hver frá annarri en brotna ekki. Suðumarkið fer eftir kröftunum á milli þeirra.',
+      },
       {
         id: 'd',
-        text: 'Ediksýra er sýra',
+        text: 'Ediksýra er súr',
         correct: false,
-        explanation: 'Sýrustig hefur ekki bein áhrif á suðumark.',
+        explanation:
+          'Sýrur geta haft lágt suðumark. HCl er sterk sýra í vatni en hreint HCl sýður við −85 °C.',
       },
     ],
-    hint: 'Skoðaðu formúlurnar: -COOH og -CHO. Hvor hefur H bundið við O?',
+    hint: 'Skoðaðu hópana -COOH og -CHO. Við hvaða atóm er H bundið í hvorum þeirra?',
     conceptNote:
-      'Karboxýlsýrur (-COOH) mynda vetnistengi vegna O-H hópsins. Aldehýð (-CHO) er skautað en getur aðeins tekið við H-tengi, ekki gefið.',
+      'Asetaldehýð er skautað og hefur stök rafeindapör á O, en ekkert H sem er bundið við N, O eða F. Á milli sameinda þess myndast því engin vetnistengi.',
   },
   {
     id: 7,
     type: 'anomaly',
     title: 'Ís flýtur á vatni',
-    scenario: 'Flest föst efni sökkva í vökvaforminu, en ís flýtur á vatni.',
-    question: 'Af hverju er ís léttari (minni eðlismassi) en fljótandi vatn?',
+    scenario: 'Flest föst efni sökkva í eigin vökva, en ís flýtur á vatni.',
+    question: 'Af hverju hefur ís minni eðlismassa en fljótandi vatn?',
     options: [
       {
         id: 'a',
-        text: 'Vatnssameindir þenjast út við frystingu',
+        text: 'Vatnssameindirnar þenjast út þegar vatnið frýs',
         correct: false,
-        explanation: 'Þetta lýsir fyrirbærinu en útskýrir ekki ástæðuna.',
+        explanation: 'Sameindirnar sjálfar stækka ekki. Það er bilið á milli þeirra sem breytist.',
       },
       {
         id: 'b',
-        text: 'Vetnistengjanetið í ís er opnara og minna þétt',
+        text: 'Vetnistengin halda sameindunum í opinni grind',
         correct: true,
         explanation:
-          'Í ís myndar hver sameind 4 H-tengi í föstu sexhyrningamynstri. Þetta skapar „eyður" og minnkar eðlismassa.',
+          'Í ís tekur hver sameind þátt í fjórum vetnistengjum í reglulegri, sexhyrndri grind. Í grindinni er tómt rými, svo að sömu sameindir taka meira pláss.',
       },
       {
         id: 'c',
-        text: 'Ís inniheldur loft',
+        text: 'Loft er í ísnum',
         correct: false,
-        explanation: 'Hreinn ís hefur sama eiginleika.',
+        explanation: 'Ís án loftbóla flýtur líka.',
       },
       {
         id: 'd',
         text: 'Vatn er óvenjulega þungt',
         correct: false,
-        explanation: 'Það sem skiptir máli er munurinn á eðlismassa vökva og fasts efnis.',
+        explanation:
+          'Sameindirnar eru þær sömu í ís og vatni og jafn þungar. Munurinn er hve þétt þær liggja.',
       },
     ],
-    hint: 'Hugsaðu um hvernig H-tengi raðast í kristalnum og hvernig í vökvanum.',
+    hint: 'Hvernig raðast sameindirnar í kristalnum og hvernig í vökvanum?',
     conceptNote:
-      'Í ískristalnum er hver vatnssameind í föstu mynstri með 4 H-tengi, sem skapar opna formgerð. Í vökva er formgerðin breytilegri og þéttari.',
+      'Þegar ís bráðnar slitnar hluti vetnistengjanna. Þá falla sameindirnar að hluta inn í tóma rýmið og liggja þéttar.',
   },
   {
     id: 8,
     type: 'multi_factor',
     title: 'Hvaða vökvi er seigastur?',
     scenario:
-      'Við höfum þrjá vökva: vatn (H₂O), jurtaolíu (langkeðju þríglýseríð), og bensín (blanda af C₅-C₁₂ alkönum).',
-    question: 'Hver er seigastur?',
+      'Vatn er H₂O. Bensín er blanda af alkönum með 5 til 12 kolefnisatóm. Í jurtaolíu eru sameindirnar með þrjár langar keðjur og mólmassinn er 600 til 900 g/mól.',
+    question: 'Hver vökvanna rennur hægast?',
     options: [
       {
         id: 'a',
-        text: 'Vatn — vetnistengi',
+        text: 'Vatn, því að það myndar vetnistengi',
         correct: false,
         explanation:
           'Vetnistengin gera vatn seigara en marga vökva, en sameindir þess eru mjög litlar.',
       },
       {
         id: 'b',
-        text: 'Jurtaolía — mjög langar keðjur með miklu yfirborði',
+        text: 'Jurtaolía, því að sameindirnar eru stórar með langar keðjur',
         correct: true,
         explanation:
-          'Jurtaolíur hafa risastórar sameindir (600-900 g/mól) með langar feitukeðjur → gríðarlega sterkir London-kraftar.',
+          'London-kraftar á milli svo stórra sameinda eru mjög sterkir. Löngu keðjurnar flækjast líka hver í annarri.',
       },
       {
         id: 'c',
-        text: 'Bensín — margar mismunandi sameindir',
+        text: 'Bensín, því að það er blanda margra efna',
         correct: false,
-        explanation: 'Bensín hefur litlar sameindir og er í raun mjög þunnt.',
+        explanation: 'Sameindirnar í bensíni eru litlar og það rennur auðveldlega.',
       },
       {
         id: 'd',
-        text: 'Öll jafnseig',
+        text: 'Þeir eru allir jafnseigir',
         correct: false,
-        explanation: 'Seigja er mjög mismunandi milli þessara vökva.',
+        explanation: 'Þú sérð muninn þegar þú hellir olíu og vatni úr glasi.',
       },
     ],
-    hint: 'Hugsaðu um stærð sameindanna. Jurtaolíur hafa mólmassa 600-900 g/mól.',
+    hint: 'Berðu saman stærð sameindanna.',
     conceptNote:
-      'Þó vetnistengi séu sterk, geta risastórar sameindir með mikið yfirborð haft svo sterka London-krafta að þeir vinna yfir H-tengi lítilla sameinda.',
+      'Vetnistengi eru ekki alltaf sterkust. London-kraftar á milli stórra sameinda geta verið sterkari en vetnistengi á milli lítilla.',
   },
   {
     id: 9,
     type: 'real_world',
-    title: 'Af hverju er sápubóla kúlulaga?',
-    scenario: 'Sápubólur eru alltaf kúlulaga, og vatn hefur háa yfirborðsspennu.',
+    title: 'Af hverju eru vatnsdropar kúlulaga?',
+    scenario:
+      'Litlir vatnsdropar dragast saman í kúlu. Yfirborð vatnsins hegðar sér eins og strekkt himna. Það kallast yfirborðsspenna og hún er óvenjumikil í vatni.',
     question: 'Hvað veldur yfirborðsspennu vatns?',
     options: [
       {
         id: 'a',
-        text: 'Vatnssameindir á yfirborðinu eru dregnar inn á við af H-tengjum',
+        text: 'Vetnistengi draga sameindirnar á yfirborðinu inn á við',
         correct: true,
         explanation:
-          'Sameindir á yfirborðinu hafa færri nágranna til að mynda H-tengi við → þær eru dregnar inn á við. Þetta skapar „húð" sem vill lágmarka flatarmál = kúla.',
+          'Sameind á yfirborðinu hefur nágranna til hliðar og fyrir neðan en ekki fyrir ofan. Hún dregst því inn á við og yfirborðið verður eins lítið og það getur orðið. Kúla hefur minnsta yfirborðið.',
       },
       {
         id: 'b',
-        text: 'Loftþrýstingur',
+        text: 'Loftþrýstingurinn þrýstir á yfirborðið',
         correct: false,
-        explanation: 'Loftþrýstingur hefur ekki bein áhrif á yfirborðsspennu.',
+        explanation: 'Loftið þrýstir jafnt á alla vökva, en yfirborðsspenna þeirra er mjög ólík.',
       },
       {
         id: 'c',
         text: 'Vatn er þungt',
         correct: false,
-        explanation: 'Þyngd hefur ekki áhrif á yfirborðsspennu.',
+        explanation: 'Þyngdin fletur dropann út í stað þess að draga hann saman í kúlu.',
       },
       {
         id: 'd',
-        text: 'Sápan límir vatnssameindirnar saman',
+        text: 'Uppleyst efni líma sameindirnar saman',
         correct: false,
-        explanation:
-          'Sápa myndar ekki tengi milli vatnssameinda; hún minnkar raunar yfirborðsspennu vatns.',
+        explanation: 'Hreint vatn hefur mikla yfirborðsspennu. Sápa í vatni minnkar hana.',
       },
     ],
-    hint: 'Sameindir á yfirborðinu hafa færri nágranna til að mynda H-tengi við...',
+    hint: 'Hvar vantar sameind á yfirborðinu nágranna?',
     conceptNote:
-      'Yfirborðsspenna stafar af ójöfnum krafti á yfirborðssameindir. Þær hafa færri H-tengja nágranna og eru dregnar inn á við → yfirborðið vill lágmarka flatarmál.',
+      'Því sterkari sem kraftarnir á milli sameindanna eru, því meiri er yfirborðsspennan. Vetnistengin gera hana mikla í vatni.',
   },
   {
     id: 10,
     type: 'comparison',
     title: 'HF eða H₂O',
-    scenario: 'HF (M=20) hefur suðumark 20°C. H₂O (M=18) hefur suðumark 100°C.',
-    question: 'Flúor er rafneikvæðara en súrefni, en vatn hefur mun hærra suðumark. Af hverju?',
+    scenario:
+      'HF hefur mólmassann 20 g/mól og suðumarkið 20 °C. H₂O hefur mólmassann 18 g/mól og suðumarkið 100 °C.',
+    question: 'Flúor er rafneikvæðara en súrefni. Af hverju hefur vatn samt mun hærra suðumark?',
     options: [
       {
         id: 'a',
-        text: 'HF getur aðeins myndað 2 H-tengi, vatn getur myndað 4',
+        text: 'Hver vatnssameind getur myndað fleiri vetnistengi',
         correct: true,
         explanation:
-          'HF hefur aðeins eitt H og eitt F → hámark 2 H-tengi. H₂O hefur 2 H og 2 stök pör → allt að 4 H-tengi.',
+          'Vatnssameind hefur tvö H-atóm og tvö stök rafeindapör og getur tekið þátt í fjórum vetnistengjum. HF hefur aðeins eitt H-atóm, svo að hver sameind tekur að jafnaði þátt í tveimur.',
       },
       {
         id: 'b',
         text: 'Vatn er þyngra',
         correct: false,
-        explanation: 'Vatn er í raun léttara (18 á móti 20 g/mól).',
+        explanation: 'Vatnssameindin er léttari: 18 á móti 20 g/mól.',
       },
       {
         id: 'c',
-        text: 'HF er eitrað',
+        text: 'HF myndar ekki vetnistengi',
         correct: false,
-        explanation: 'Eiturhrif hafa ekki áhrif á suðumark.',
+        explanation: 'Í HF er H bundið við F, svo að vetnistengi myndast.',
       },
       {
         id: 'd',
-        text: 'Flúor er gas við stofuhita',
+        text: 'Vatn er skautuð sameind en HF ekki',
         correct: false,
-        explanation: 'Þetta útskýrir ekki af hverju HF er einnig gas.',
+        explanation: 'F er miklu rafneikvæðara en H, svo að HF er líka skautuð sameind.',
       },
     ],
-    hint: 'Teldu: Hversu mörg H-tengi getur hver sameind myndað?',
+    hint: 'Teldu H-atómin sem geta myndað vetnistengi í hvorri sameind.',
     conceptNote:
-      'Styrkur H-tengja skiptir máli, en FJÖLDI þeirra skiptir líka máli. Vatn getur myndað tvöfalt fleiri H-tengi en HF (4 á móti 2) og þetta vinnur yfir að hvert HF-tengi sé sterkara.',
+      'Styrkur hvers vetnistengis skiptir máli en fjöldi þeirra líka. Vetnistengin í HF eru sterkari hvert um sig, en í vatni eru þau tvöfalt fleiri.',
   },
 ];
 
@@ -433,7 +444,7 @@ export const LEVEL3_TITLE = 'Stig 3: Flókin greining';
 /** The kind of question, said in a grey chip: green and red belong to the verdict. */
 const TYPE_LABEL: Record<Challenge['type'], string> = {
   comparison: 'Samanburður',
-  real_world: 'Raunheimur',
+  real_world: 'Úr daglegu lífi',
   anomaly: 'Óvenjulegur eiginleiki',
   multi_factor: 'Margir þættir',
 };
@@ -577,12 +588,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // The idea the question rests on. It names the answer, so it waits for the last verdict.
   // On a laptop it sits under the scenario, beside the verdict; in one column it follows the
   // action row, so Næsta stays with the verdict.
-  const afterword = settled && (
-    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 phone:p-3">
-      <div className="font-bold text-blue-900 text-sm mb-1">Dýpri skilningur</div>
-      <p className="text-blue-900 text-sm">{challenge.conceptNote}</p>
-    </div>
-  );
+  const afterword = settled && <InfoBox kind="remember">{challenge.conceptNote}</InfoBox>;
 
   // --- Practice ---
   return (
@@ -635,7 +641,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                       {compound.formula}
                     </div>
                     <div className="text-warm-600 text-sm">{compound.name}</div>
-                    <div className="text-teal-800 text-sm mt-1 phone:mt-0">{compound.info}</div>
+                    <div className="text-teal-800 text-sm mt-1 phone:mt-0 phone:whitespace-nowrap phone:text-xs">
+                      {compound.info}
+                    </div>
                   </div>
                 ))}
               </div>

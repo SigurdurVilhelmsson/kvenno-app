@@ -70,6 +70,7 @@ export function HydrideGraph({ groups, lightest, said }: Props) {
       real: breaks && showPoint ? all[0] : null,
       trend: showTrend ? TREND[g as Exclude<Group, 14>] : null,
       next: all[1],
+      lightest: all[0].formula,
     };
   });
 
@@ -84,8 +85,13 @@ export function HydrideGraph({ groups, lightest, said }: Props) {
   const ticks: number[] = [];
   for (let value = lo; value <= hi; value += 50) ticks.push(value);
 
-  // Two groups on one graph: the first is labelled above its points, the second below.
+  // Two groups on one graph: the first is labelled above its points, the second below, and a
+  // key names them in the lower right corner, which both lines leave free. The lightest of the
+  // first group is labelled below, clear of the other line. Where both lines are carried on they
+  // end close together, so each open mark moves a little aside and says what it stands for.
+  const two = series.length > 1;
   const labelDy = (at: number) => (at === 0 ? -10 : 17);
+  const aside = (at: number) => (two ? (at === 0 ? -9 : 9) : 0);
 
   return (
     <figure className="mx-auto w-full max-w-sm phone-land:max-w-xs" data-hydride-graph>
@@ -113,6 +119,15 @@ export function HydrideGraph({ groups, lightest, said }: Props) {
         <text x={(LEFT + RIGHT) / 2} y={H - 4} textAnchor="middle" fontSize={11} fill={MUTED}>
           Lota
         </text>
+        {two &&
+          series.map((s, at) => (
+            <g key={s.g} data-key={s.g}>
+              <Marker g={s.g} cx={RIGHT - 62} cy={BOTTOM - 26 + at * 16} />
+              <text x={RIGHT - 52} y={BOTTOM - 22 + at * 16} fontSize={11} fill={INK}>
+                Flokkur {s.g}
+              </text>
+            </g>
+          ))}
 
         {series.map((s, at) => (
           <g key={s.g} data-group={s.g}>
@@ -127,7 +142,7 @@ export function HydrideGraph({ groups, lightest, said }: Props) {
                 data-trend
                 x1={x(s.next.period)}
                 y1={y(boils(s.next))}
-                x2={x(2)}
+                x2={x(2) + aside(at)}
                 y2={y(s.trend)}
                 stroke={COLOUR[s.g]}
                 strokeWidth={2}
@@ -146,17 +161,30 @@ export function HydrideGraph({ groups, lightest, said }: Props) {
             )}
             {s.trend !== null && (
               <>
-                <Marker g={s.g} cx={x(2)} cy={y(s.trend)} hollow />
-                <text
-                  x={x(2) - 13}
-                  y={y(s.trend) + 4}
-                  textAnchor="end"
-                  fontSize={13}
-                  fontWeight={700}
-                  fill={COLOUR[s.g]}
-                >
-                  ?
-                </text>
+                <Marker g={s.g} cx={x(2) + aside(at)} cy={y(s.trend)} hollow />
+                {two ? (
+                  <text
+                    x={x(2) + aside(at) + (at === 0 ? -11 : 4)}
+                    y={y(s.trend) + (at === 0 ? 4 : 19)}
+                    textAnchor={at === 0 ? 'end' : 'start'}
+                    fontSize={11}
+                    fontWeight={700}
+                    fill={COLOUR[s.g]}
+                  >
+                    {s.lightest}?
+                  </text>
+                ) : (
+                  <text
+                    x={x(2) - 13}
+                    y={y(s.trend) + 4}
+                    textAnchor="end"
+                    fontSize={13}
+                    fontWeight={700}
+                    fill={COLOUR[s.g]}
+                  >
+                    ?
+                  </text>
+                )}
               </>
             )}
             {s.line.map((h) => (
@@ -177,8 +205,9 @@ export function HydrideGraph({ groups, lightest, said }: Props) {
               <g data-lightest={s.real.formula}>
                 <Marker g={s.g} cx={x(2)} cy={y(boils(s.real))} />
                 <text
-                  x={x(2) + 10}
-                  y={y(boils(s.real)) + 4}
+                  x={x(2) + (two && at === 0 ? 0 : 10)}
+                  y={y(boils(s.real)) + (two && at === 0 ? 17 : 4)}
+                  textAnchor={two && at === 0 ? 'middle' : 'start'}
                   fontSize={11}
                   fontWeight={700}
                   fill={INK}

@@ -21,7 +21,9 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { orderSlip } from '../utils/slips';
+import { FORCES } from '../data/forces';
+import { orderSlip, type ForceId } from '../utils/slips';
+import { FORCE_COLOR } from './ForcePictures';
 
 interface Level2Props {
   /**
@@ -38,14 +40,13 @@ interface Compound {
   name: string;
   molarMass: number;
   boilingPoint: number;
-  imfs: string[];
+  forces: ForceId[];
 }
 
 interface RankingProblem {
   id: number;
   question: string;
   property: 'boilingPoint' | 'vaporPressure' | 'viscosity' | 'surfaceTension';
-  propertyName: string;
   compounds: Compound[];
   correctOrder: string[]; // IDs in correct order (lowest to highest, or as specified)
   orderDirection: 'lowestFirst' | 'highestFirst';
@@ -56,9 +57,8 @@ interface RankingProblem {
 export const problems: RankingProblem[] = [
   {
     id: 1,
-    question: 'Raðaðu þessum efnum eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -66,7 +66,7 @@ export const problems: RankingProblem[] = [
         name: 'Metan',
         molarMass: 16,
         boilingPoint: -161,
-        imfs: ['London'],
+        forces: ['london'],
       },
       {
         id: 'B',
@@ -74,7 +74,7 @@ export const problems: RankingProblem[] = [
         name: 'Vatn',
         molarMass: 18,
         boilingPoint: 100,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'C',
@@ -82,20 +82,19 @@ export const problems: RankingProblem[] = [
         name: 'Vetnisklóríð',
         molarMass: 36.5,
         boilingPoint: -85,
-        imfs: ['London', 'Tvískaut'],
+        forces: ['london', 'dipole'],
       },
     ],
     correctOrder: ['A', 'C', 'B'],
     orderDirection: 'lowestFirst',
     explanation:
-      'CH₄ hefur aðeins veika London-krafta. HCl hefur tvískauts-tvískauts krafta líka. H₂O hefur vetnistengi sem eru sterkust → hæsta suðumarkið.',
-    hint: 'Hugsaðu um tegundir IMF: London < Tvískauts-tvískauts < Vetnistengi',
+      'CH₄ hefur aðeins London-krafta og þeir eru veikir í svo lítilli sameind. Í HCl bætast tvískauts-tvískauts kraftar við. Í H₂O bætast vetnistengi líka við og suðumarkið er langhæst.',
+    hint: 'Sameindirnar eru allar litlar. Þá skiptir mestu hvaða kraftar bætast við London-kraftana.',
   },
   {
     id: 2,
-    question: 'Raðaðu eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -103,7 +102,7 @@ export const problems: RankingProblem[] = [
         name: 'Metanól',
         molarMass: 32,
         boilingPoint: 65,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'B',
@@ -111,7 +110,7 @@ export const problems: RankingProblem[] = [
         name: 'Etan',
         molarMass: 30,
         boilingPoint: -89,
-        imfs: ['London'],
+        forces: ['london'],
       },
       {
         id: 'C',
@@ -119,20 +118,19 @@ export const problems: RankingProblem[] = [
         name: 'Klórmetan',
         molarMass: 50.5,
         boilingPoint: -24,
-        imfs: ['London', 'Tvískaut'],
+        forces: ['london', 'dipole'],
       },
     ],
     correctOrder: ['B', 'C', 'A'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Etan er óskautað (aðeins London). Klórmetan er skautað. Metanól hefur vetnistengi og hæsta suðumark þrátt fyrir lægri mólmassa en klórmetan.',
-    hint: 'Vetnistengi (O-H hópur í metanóli) vinna yfir mólmassa.',
+      'Etan er óskautuð sameind og hefur aðeins London-krafta. Klórmetan er skautuð sameind. Metanól hefur líka vetnistengi og hæsta suðumarkið, þótt mólmassi þess sé lægri en klórmetans.',
+    hint: 'Berðu fyrst saman hvaða kraftar verka. Munurinn á mólmassa vegur hér minna.',
   },
   {
     id: 3,
-    question: 'Raðaðu eftir GUFUNARÞRÝSTINGI við 25°C (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir gufunarþrýstingi við 25 °C (lægst til hæst):',
     property: 'vaporPressure',
-    propertyName: 'Gufunarþrýstingur',
     compounds: [
       {
         id: 'A',
@@ -140,36 +138,35 @@ export const problems: RankingProblem[] = [
         name: 'Vatn',
         molarMass: 18,
         boilingPoint: 100,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'B',
         formula: 'CH₃OCH₃',
         name: 'Dímetýleter',
         molarMass: 46,
-        boilingPoint: -24,
-        imfs: ['London', 'Tvískaut'],
+        boilingPoint: -24.8,
+        forces: ['london', 'dipole'],
       },
       {
         id: 'C',
         formula: 'CH₃CH₂OH',
         name: 'Etanól',
         molarMass: 46,
-        boilingPoint: 78,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        boilingPoint: 78.4,
+        forces: ['london', 'dipole', 'hydrogen'],
       },
     ],
     correctOrder: ['A', 'C', 'B'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Gufunarþrýstingur er ÖFUGUR við suðumark. Sterkari IMF → lægri gufunarþrýstingur. H₂O hefur sterkustu vetnistengin → lægstan gufunarþrýsting.',
-    hint: 'Gufunarþrýstingur er öfugur við suðumark — sterkari kraftar = lægri gufunarþrýstingur.',
+      'Því sterkari sem kraftarnir eru, því færri sameindir sleppa úr vökvanum og því lægri er gufunarþrýstingurinn. Vatn myndar flest vetnistengi og hefur lægstan gufunarþrýsting. Á milli dímetýletersameinda myndast engin vetnistengi og gufunarþrýstingur hans er hæstur.',
+    hint: 'Sterkir kraftar halda sameindunum í vökvanum. Þá verður gufunarþrýstingurinn lágur.',
   },
   {
     id: 4,
-    question: 'Raðaðu eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -177,23 +174,43 @@ export const problems: RankingProblem[] = [
         name: 'Flúor',
         molarMass: 38,
         boilingPoint: -188,
-        imfs: ['London'],
+        forces: ['london'],
       },
-      { id: 'B', formula: 'Cl₂', name: 'Klór', molarMass: 71, boilingPoint: -34, imfs: ['London'] },
-      { id: 'C', formula: 'Br₂', name: 'Bróm', molarMass: 160, boilingPoint: 59, imfs: ['London'] },
-      { id: 'D', formula: 'I₂', name: 'Joð', molarMass: 254, boilingPoint: 184, imfs: ['London'] },
+      {
+        id: 'B',
+        formula: 'Cl₂',
+        name: 'Klór',
+        molarMass: 71,
+        boilingPoint: -34,
+        forces: ['london'],
+      },
+      {
+        id: 'C',
+        formula: 'Br₂',
+        name: 'Bróm',
+        molarMass: 160,
+        boilingPoint: 59,
+        forces: ['london'],
+      },
+      {
+        id: 'D',
+        formula: 'I₂',
+        name: 'Joð',
+        molarMass: 254,
+        boilingPoint: 184,
+        forces: ['london'],
+      },
     ],
     correctOrder: ['A', 'B', 'C', 'D'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Öll þessi efni hafa aðeins London-krafta. Stærri atóm → meiri London-kraftar → hærra suðumark. I₂ er stærst.',
-    hint: 'Öll eru óskautaðar tvíatóma sameindir — aðeins London-kraftar. Hvað eykur London-krafta?',
+      'Öll efnin hafa aðeins London-krafta. Því stærri sem sameindin er og rafeindirnar fleiri, því sterkari verða þeir og því hærra er suðumarkið.',
+    hint: 'Allar sameindirnar eru óskautaðar og hafa aðeins London-krafta. Hvað gerir London-krafta sterkari?',
   },
   {
     id: 5,
-    question: 'Raðaðu eftir SEIGJU (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir seigju (lægst til hæst):',
     property: 'viscosity',
-    propertyName: 'Seigja',
     compounds: [
       {
         id: 'A',
@@ -201,36 +218,35 @@ export const problems: RankingProblem[] = [
         name: 'Vatn',
         molarMass: 18,
         boilingPoint: 100,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'B',
         formula: 'CH₃CH₂OH',
         name: 'Etanól',
         molarMass: 46,
-        boilingPoint: 78,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        boilingPoint: 78.4,
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'C',
-        formula: 'C₃H₈O₃',
-        name: 'Glýseról',
+        formula: 'C₃H₅(OH)₃',
+        name: 'Glýserín',
         molarMass: 92,
         boilingPoint: 290,
-        imfs: ['London', 'Tvískaut', 'H-tengi×3'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
     ],
     correctOrder: ['A', 'B', 'C'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Seigja eykst með fleiri vetnistengjum. Glýseról hefur 3 O-H hópa og getur myndað mörg vetnistengi → mjög seigt.',
-    hint: 'Glýseról hefur ÞRJÁ O-H hópa. Hvað gerir það við fjölda vetnistengja?',
+      'Glýserín hefur þrjá OH-hópa í hverri sameind. Það myndar mörg vetnistengi og er langseigast. Vatn og etanól mynda bæði vetnistengi, en etanólsameindin er stærri og á erfiðara með að hreyfast fram hjá hinum. Etanól er því aðeins seigara en vatn.',
+    hint: 'Berðu saman fjölda OH-hópa og stærð sameindanna.',
   },
   {
     id: 6,
-    question: 'Raðaðu eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -238,7 +254,7 @@ export const problems: RankingProblem[] = [
         name: 'n-Bútan',
         molarMass: 58,
         boilingPoint: 0,
-        imfs: ['London'],
+        forces: ['london'],
       },
       {
         id: 'B',
@@ -246,20 +262,19 @@ export const problems: RankingProblem[] = [
         name: 'Ísóbútan',
         molarMass: 58,
         boilingPoint: -12,
-        imfs: ['London'],
+        forces: ['london'],
       },
     ],
     correctOrder: ['B', 'A'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Sami mólmassi! En n-bútan er lengri keðja → meira yfirborðsflatarmál → sterkari London-kraftar. Ísóbútan er þéttara → minna yfirborð.',
-    hint: 'Sami mólmassi en mismunandi lögun. Hvað ákvarðar styrk London-krafta fyrir utan mólmassa?',
+      'Mólmassinn er sá sami en lögunin ólík. n-Bútan er löng keðja, svo að sameindirnar snertast á stærri fleti og London-kraftarnir verða sterkari. Ísóbútan er nær því að vera kúlulaga og snertiflöturinn er minni.',
+    hint: 'Mólmassinn er sá sami en lögunin ólík. Hvernig hefur lögun sameindar áhrif á London-krafta?',
   },
   {
     id: 7,
-    question: 'Raðaðu eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -267,7 +282,7 @@ export const problems: RankingProblem[] = [
         name: 'Ammóníak',
         molarMass: 17,
         boilingPoint: -33,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'B',
@@ -275,7 +290,7 @@ export const problems: RankingProblem[] = [
         name: 'Fosfín',
         molarMass: 34,
         boilingPoint: -88,
-        imfs: ['London', 'Tvískaut'],
+        forces: ['london', 'dipole'],
       },
       {
         id: 'C',
@@ -283,20 +298,19 @@ export const problems: RankingProblem[] = [
         name: 'Arsín',
         molarMass: 78,
         boilingPoint: -62,
-        imfs: ['London', 'Tvískaut'],
+        forces: ['london', 'dipole'],
       },
     ],
     correctOrder: ['B', 'C', 'A'],
     orderDirection: 'lowestFirst',
     explanation:
-      'PH₃ og AsH₃ hafa ekki vetnistengi (P og As eru ekki nógu rafneikvæð). NH₃ hefur vetnistengi → hæsta suðumarkið þrátt fyrir lægstan mólmassa.',
-    hint: 'Vetnistengi myndast aðeins þegar H er bundið við F, O, eða N — ekki P eða As.',
+      'P og As eru ekki nógu rafneikvæð til að vetnistengi myndist í PH₃ og AsH₃. AsH₃ er stærri sameind en PH₃ og hefur sterkari London-krafta. NH₃ myndar vetnistengi og hefur hæsta suðumarkið, þótt sameindin sé léttust.',
+    hint: 'Vetnistengi myndast aðeins þar sem H er bundið við N, O eða F. Berðu hinar sameindirnar saman eftir stærð.',
   },
   {
     id: 8,
-    question: 'Raðaðu eftir YFIRBORÐSSPENNU (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir yfirborðsspennu (lægst til hæst):',
     property: 'surfaceTension',
-    propertyName: 'Yfirborðsspenna',
     compounds: [
       {
         id: 'A',
@@ -304,7 +318,7 @@ export const problems: RankingProblem[] = [
         name: 'Hexan',
         molarMass: 86,
         boilingPoint: 69,
-        imfs: ['London'],
+        forces: ['london'],
       },
       {
         id: 'B',
@@ -312,7 +326,7 @@ export const problems: RankingProblem[] = [
         name: 'Metanól',
         molarMass: 32,
         boilingPoint: 65,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'C',
@@ -320,21 +334,20 @@ export const problems: RankingProblem[] = [
         name: 'Vatn',
         molarMass: 18,
         boilingPoint: 100,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
     ],
     correctOrder: ['A', 'B', 'C'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Yfirborðsspenna eykst með sterkari IMF. Hexan (aðeins London) < Metanól (vetnistengi) < Vatn (sterkari vetnistengi vegna 2 O-H).',
-    hint: 'Yfirborðsspenna tengist styrk IMF — sterkari kraftar = meiri spenna.',
+      'Því sterkari sem kraftarnir eru, því meiri er yfirborðsspennan. Hexan hefur aðeins London-krafta. Bæði metanól og vatn mynda vetnistengi, en í vatni eru tvö H-atóm bundin við O og vetnistengin fleiri.',
+    hint: 'Sterkari kraftar gefa meiri yfirborðsspennu. Hve mörg H-atóm eru bundin við O í hverri sameind?',
   },
   // Problem 9: H-bonding "non-example" - CH₄ has H but no H-bonding
   {
     id: 9,
-    question: 'Raðaðu eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -342,7 +355,7 @@ export const problems: RankingProblem[] = [
         name: 'Metan',
         molarMass: 16,
         boilingPoint: -161,
-        imfs: ['London'],
+        forces: ['london'],
       },
       {
         id: 'B',
@@ -350,7 +363,7 @@ export const problems: RankingProblem[] = [
         name: 'Ammóníak',
         molarMass: 17,
         boilingPoint: -33,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
       {
         id: 'C',
@@ -358,21 +371,20 @@ export const problems: RankingProblem[] = [
         name: 'Vatn',
         molarMass: 18,
         boilingPoint: 100,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
     ],
     correctOrder: ['A', 'B', 'C'],
     orderDirection: 'lowestFirst',
     explanation:
-      '⚠️ MIKILVÆGT: CH₄ hefur 4 vetnisatóm en ENGIN vetnistengi! Kolefni er ekki rafneikvætt nóg. Aðeins H bundið við F, O, eða N myndar vetnistengi. NH₃ og H₂O hafa vetnistengi, þar af er vatn með sterkustu vetnistengin.',
-    hint: 'Vetnistengi myndast AÐEINS þegar H er bundið við F, O, eða N — ekki C!',
+      'CH₄ hefur fjögur H-atóm en engin vetnistengi, því að þau eru öll bundin við C. NH₃ og H₂O mynda vetnistengi. Þau eru sterkari í vatni, því að O er rafneikvæðara en N.',
+    hint: 'Fjöldi H-atóma segir ekki til um vetnistengi. H þarf að vera bundið við N, O eða F.',
   },
   // Problem 10: Comparing similar molecules to reinforce the concept
   {
     id: 10,
-    question: 'Raðaðu eftir SUÐUMARKI (lægst til hæst):',
+    question: 'Raðaðu efnunum eftir suðumarki (lægst til hæst):',
     property: 'boilingPoint',
-    propertyName: 'Suðumark',
     compounds: [
       {
         id: 'A',
@@ -380,7 +392,7 @@ export const problems: RankingProblem[] = [
         name: 'Etan',
         molarMass: 30,
         boilingPoint: -89,
-        imfs: ['London'],
+        forces: ['london'],
       },
       {
         id: 'B',
@@ -388,7 +400,7 @@ export const problems: RankingProblem[] = [
         name: 'Flúormetan',
         molarMass: 34,
         boilingPoint: -78,
-        imfs: ['London', 'Tvískaut'],
+        forces: ['london', 'dipole'],
       },
       {
         id: 'C',
@@ -396,14 +408,14 @@ export const problems: RankingProblem[] = [
         name: 'Metanól',
         molarMass: 32,
         boilingPoint: 65,
-        imfs: ['London', 'Tvískaut', 'H-tengi'],
+        forces: ['london', 'dipole', 'hydrogen'],
       },
     ],
     correctOrder: ['A', 'B', 'C'],
     orderDirection: 'lowestFirst',
     explanation:
-      'Etan er óskautað (aðeins London). CH₃F er skautað en C-H tengið gefur ekki vetnistengi (F getur tekið við H frá öðrum sameindum, en CH₃F getur ekki gefið). Metanól með O-H hópinn gefur og tekur vetnistengi → langsterkast.',
-    hint: 'Skoðaðu hvort sameindin getur GEFIÐ H til vetnistengis (þarf H bundið við F, O, eða N).',
+      'Etan er óskautuð sameind. CH₃F er skautuð sameind, en þar er H bundið við C og engin vetnistengi myndast á milli CH₃F-sameinda. Metanól hefur OH-hóp og myndar vetnistengi, svo að suðumark þess er langhæst.',
+    hint: 'Við hvaða atóm er H bundið í hverri sameind? Til að mynda vetnistengi þarf H að vera bundið við N, O eða F.',
   },
 ];
 
@@ -413,12 +425,17 @@ export const LEVEL2_TITLE = 'Stig 2: Raða eftir eiginleikum';
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
-/** The force chips in the table: one hue per force, none of them the verdict's red or green. */
-const FORCE_CHIP: Record<string, string> = {
-  London: 'bg-purple-100 text-purple-700',
-  Tvískaut: 'bg-blue-100 text-blue-700',
+/** What the less familiar properties are, under the question that asks about one. */
+const MEANING: Partial<Record<RankingProblem['property'], string>> = {
+  vaporPressure:
+    'Gufunarþrýstingur er þrýstingur gufunnar sem er í jafnvægi við vökvann í lokuðu íláti.',
+  viscosity: 'Seigja er viðnám vökva gegn því að renna. Hunang er mjög seigt.',
+  surfaceTension: 'Yfirborðsspenna veldur því að yfirborð vökva hegðar sér eins og strekkt himna.',
 };
-const forceChip = (imf: string) => FORCE_CHIP[imf] ?? 'bg-teal-100 text-teal-800';
+
+/** Where the bars of measured boiling points begin and end, in °C. */
+const BAR_FROM = -200;
+const BAR_TO = 200;
 
 export function Level2({ onComplete, onBack }: Level2Props) {
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
@@ -434,6 +451,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const wide = useIsWide();
 
   const problem = problems[index];
+  const meaning = MEANING[problem.property];
   // The pool and the table list the compounds in a fresh order for each problem. In data
   // order the answer was the pool read top to bottom on five of the ten problems.
   const compoundsShown = useMemo(
@@ -580,81 +598,85 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     );
   }
 
-  // What each compound is: its molar mass and the forces between its molecules. Below sm the
-  // molar mass moves into the formula's cell: three columns did not fit 320 px when the
-  // formula is CH₃CH₂CH₂CH₃, and the table scrolled with its last chip cut off. It sits
-  // beside the formula and wraps under a long one, so four compounds, the order and Athuga
-  // fit a 640 px phone together.
+  // What each compound is: its molar mass and which of the three forces act between its
+  // molecules, ticked under their own names. Below sm the molar mass moves into the formula's
+  // cell, beside the formula and under a long one, so the five columns fit 320 px.
   const table = (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="bg-warm-100">
-            <th className="p-2 phone:py-1 text-left">Efni</th>
-            <th className="hidden sm:table-cell p-2 phone:py-1 text-left">Mólmassi</th>
-            <th className="p-2 phone:py-1 text-left">IMF</th>
-          </tr>
-        </thead>
-        <tbody>
-          {compoundsShown.map((compound) => (
-            <tr key={compound.id} className="border-t">
-              <td className="p-2 phone:py-1 font-bold">
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span>{compound.formula}</span>
-                  <span className="sm:hidden text-xs font-normal text-warm-600 whitespace-nowrap">
-                    M = {formatDecimal(compound.molarMass)} g/mól
-                  </span>
-                </div>
-              </td>
-              <td className="hidden sm:table-cell p-2 phone:py-1 whitespace-nowrap">
-                {formatDecimal(compound.molarMass)} g/mól
-              </td>
-              <td className="p-2 phone:py-1">
-                <div className="flex flex-wrap gap-1">
-                  {compound.imfs.map((imf) => (
-                    <span key={imf} className={`px-1 py-0.5 rounded text-xs ${forceChip(imf)}`}>
-                      {imf}
-                    </span>
-                  ))}
-                </div>
-              </td>
-            </tr>
+    <table className="w-full text-sm">
+      <caption className="mb-1 text-left text-sm font-medium text-warm-600 phone:sr-only">
+        Kraftar á milli sameindanna:
+      </caption>
+      <thead>
+        <tr className="bg-warm-100 align-bottom">
+          <th scope="col" className="p-2 phone:px-1 phone:py-1 text-left">
+            Efni
+          </th>
+          <th scope="col" className="hidden sm:table-cell p-2 phone:py-1 text-left">
+            Mólmassi
+          </th>
+          {FORCES.map((force) => (
+            <th
+              key={force.id}
+              scope="col"
+              className="w-px p-2 phone:px-1.5 phone:py-1 text-center text-xs leading-tight"
+            >
+              {force.short}
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {compoundsShown.map((compound) => (
+          <tr key={compound.id} className="border-t border-warm-200">
+            <th scope="row" className="p-2 phone:px-1 phone:py-1 text-left font-bold">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span>{compound.formula}</span>
+                <span className="sm:hidden text-xs font-normal text-warm-600 whitespace-nowrap">
+                  {formatDecimal(compound.molarMass)} g/mól
+                </span>
+              </div>
+            </th>
+            <td className="hidden sm:table-cell p-2 phone:py-1 whitespace-nowrap">
+              {formatDecimal(compound.molarMass)} g/mól
+            </td>
+            {FORCES.map((force) => {
+              const acts = compound.forces.includes(force.id);
+              return (
+                <td key={force.id} className="p-2 phone:px-1 phone:py-1 text-center font-bold">
+                  <span aria-hidden="true" style={{ color: FORCE_COLOR[force.id] }}>
+                    {acts ? '✓' : ''}
+                  </span>
+                  <span className="sr-only">{acts ? 'já' : 'nei'}</span>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 
   // The measured boiling points, drawn once the order is settled: they are the answer to a
-  // boiling-point problem. A grid, so every bar starts at the same x even when one formula
-  // is long. Below lg the temperature sits in its own column: inside a short bar it was
-  // clipped, and '-161°C' read as 'C' on a phone.
+  // boiling-point problem. The temperature stands beside its bar at every width: inside a
+  // short bar it was clipped, and '−161 °C' read as 'C' on a phone and '1 °C' on a laptop.
   const bars = settled && problem.property === 'boilingPoint' && (
-    <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 phone:p-3">
-      <div className="font-bold text-blue-900 mb-3 phone:mb-2">Raunveruleg suðumörk</div>
-      <div className="grid grid-cols-[auto_1fr_auto] lg:grid-cols-[minmax(4rem,auto)_1fr] items-center gap-x-3 gap-y-2">
+    <div className="bg-warm-50 p-4 rounded-xl border border-warm-200 phone:p-3">
+      <h3 className="font-bold text-warm-800">Mæld suðumörk</h3>
+      <p className="mb-2 text-xs text-warm-600">Súlurnar byrja við −200 °C.</p>
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2">
         {problem.correctOrder.map((id) => {
           const compound = byId(id)!;
-          // The track runs from −200 °C to 300 °C.
-          const normalized = ((compound.boilingPoint + 200) / 500) * 100;
-          const barWidth = Math.max(5, Math.min(100, normalized));
+          const share = ((compound.boilingPoint - BAR_FROM) / (BAR_TO - BAR_FROM)) * 100;
           return (
             <Fragment key={id}>
               <div className="text-sm font-bold text-warm-700 whitespace-nowrap">
                 {compound.formula}
               </div>
-              <div className="bg-warm-200 rounded-full h-6 relative overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-blue-500 flex items-center justify-end pr-2"
-                  style={{ width: `${barWidth}%` }}
-                >
-                  <span className="hidden lg:inline text-xs font-bold text-white drop-shadow">
-                    {printDecimal(compound.boilingPoint)}°C
-                  </span>
-                </div>
+              <div aria-hidden="true" className="h-5 rounded bg-warm-200">
+                <div className="h-full rounded bg-blue-500" style={{ width: `${share}%` }} />
               </div>
-              <div className="lg:hidden text-xs font-bold text-warm-700 text-right whitespace-nowrap">
-                {printDecimal(compound.boilingPoint)}°C
+              <div className="text-sm font-bold text-warm-700 text-right whitespace-nowrap">
+                {printDecimal(compound.boilingPoint)} °C
               </div>
             </Fragment>
           );
@@ -678,19 +700,16 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           }`}
         >
           <div>
-            <div className="mb-3 phone:mb-2">
-              <span className="px-3 py-1 rounded-full text-sm font-medium bg-warm-100 text-warm-700 phone:px-2 phone:py-0.5 phone:text-xs">
-                {problem.propertyName}
-              </span>
-            </div>
-
             <h2
               ref={questionRef}
               data-item-start
-              className="text-xl font-bold text-warm-800 mb-4 phone:text-base phone:mb-2"
+              className={`text-xl font-bold text-warm-800 phone:text-base ${meaning ? 'mb-1' : 'mb-4 phone:mb-2'}`}
             >
               {problem.question}
             </h2>
+            {meaning && (
+              <p className="mb-4 text-sm text-warm-700 phone:mb-2 phone:text-xs">{meaning}</p>
+            )}
 
             {/* The compounds still to be placed: a tap moves one to the next free place. */}
             <div ref={poolRef} className="mb-4 phone:mb-2">
@@ -757,7 +776,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               </div>
               {!answered && order.length > 0 && (
                 <div className="text-xs text-warm-600 mt-2 phone:mt-1">
-                  Smelltu á efni til að fjarlægja úr röð
+                  Ýttu á efni til að taka það úr röðinni
                 </div>
               )}
             </div>

@@ -24,12 +24,12 @@ interface Solvent {
 const WATER: Solvent = {
   name: 'Vatn',
   formula: 'H₂O',
-  description: 'Skautaður leysir með vetnistengjum',
+  description: 'Skautaður leysir, myndar vetnistengi',
 };
 const HEXANE: Solvent = {
   name: 'Hexan',
   formula: 'C₆H₁₄',
-  description: 'Óskautaður leysir með London-kröftum',
+  description: 'Óskautaður leysir, aðeins London-kraftar',
 };
 
 const KIND = { ionic: 'Jónaefni', polar: 'Skautað', nonpolar: 'Óskautað' } as const;
@@ -53,17 +53,17 @@ export const PREDICTIONS: readonly Prediction[] = [
     question: 'Leysist natríumklóríð (NaCl) í vatni?',
     dissolves: true,
     explanation:
-      'Jónaefni leysast í skautuðum leysum. Vatnssameindir umkringja jónirnar og rjúfa kristalbygginguna.',
+      'Vatnssameindin er skautuð. Súrefnisendi hennar dregst að Na⁺ og vetnisendinn að Cl⁻. Vatnssameindirnar umkringja jónirnar og losa þær úr kristalnum.',
   },
   {
     id: 'olia-vatn',
-    solute: { name: 'Olía', formula: '(CH₂)ₙ', kind: 'nonpolar' },
+    solute: { name: 'Olía', formula: 'Olía', kind: 'nonpolar' },
     solvent: WATER,
     question: 'Leysist olía í vatni?',
     dissolves: false,
     left: 'lag',
     explanation:
-      'Olía er óskautuð og hefur aðeins London-krafta. Hún leysist í hexani en ekki í vatni: þess vegna blandast olía og vatn ekki.',
+      'Olía er gerð úr löngum, óskautuðum keðjum kolefnis og vetnis. Vatnssameindirnar halda hver í aðra með vetnistengjum sem olían getur ekki myndað, svo að vökvarnir blandast ekki. Olían er eðlisléttari og flýtur ofan á. Í hexani leysist hún.',
   },
   {
     id: 'jod-hexan',
@@ -72,7 +72,7 @@ export const PREDICTIONS: readonly Prediction[] = [
     question: 'Leysist joð (I₂) í hexani?',
     dissolves: true,
     explanation:
-      'I₂ er óskautað og hefur aðeins sterka London-krafta. Það leysist vel í hexani og gefur fjólubláan lit.',
+      'I₂ er óskautað eins og hexan. Á milli sameinda beggja efnanna verka aðeins London-kraftar, svo að þær blandast vel. Lausnin verður fjólublá.',
   },
   {
     id: 'sykur-hexan',
@@ -82,7 +82,7 @@ export const PREDICTIONS: readonly Prediction[] = [
     dissolves: false,
     left: 'botnfall',
     explanation:
-      'Sykur hefur marga O-H hópa sem mynda vetnistengi við vatn. Hann leysist vel í vatni en ekki í hexani.',
+      'Sykursameindin hefur marga OH-hópa og á milli sykursameinda eru vetnistengi. Hexan getur ekki myndað vetnistengi í staðinn, svo að sykurinn situr eftir á botninum. Í vatni leysist hann vel.',
   },
   {
     id: 'ammoniak-vatn',
@@ -100,7 +100,7 @@ export const PREDICTIONS: readonly Prediction[] = [
     question: 'Leysist etanól (C₂H₅OH) í hexani?',
     dissolves: true,
     explanation:
-      'Etanól hefur tvo ólíka enda: skautaður O-H hópurinn leysist í vatni en kolefniskeðjan í hexani. Það blandast báðum.',
+      'Etanól hefur tvo ólíka enda: skautaðan OH-hóp og óskautaða kolefniskeðju. Keðjan blandast hexani vel og OH-hópurinn myndar vetnistengi við vatn, svo að etanól leysist í báðum.',
   },
 ];
 
@@ -160,8 +160,8 @@ export function LeysniScreen({ onBack, onComplete }: Props) {
       <div className={`${page} flex items-center justify-center`}>
         <div className="w-full">
           <ResultScreen title={LEYSNI_TITLE} onMenu={onBack}>
-            Líkt leysist í líku: skautuð efni og jónaefni leysast í skautuðum leysum og óskautuð
-            efni í óskautuðum leysum.
+            Líkt leysist í líku: skautuð efni og mörg jónaefni leysast í skautuðum leysum og
+            óskautuð efni í óskautuðum leysum.
           </ResultScreen>
         </div>
       </div>

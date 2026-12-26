@@ -13,14 +13,14 @@ import { advance, button, setTicks, startLevel1 } from './playthrough';
  * mistakes fell through to a note about molar mass that answers neither:
  *
  * - choosing hydrogen bonds for chloroform, whose H is bound to C (the H-bond note says
- *   exactly that: "Ef H er bundið við C eða Cl, þá eru engin vetnistengi");
+ *   exactly that);
  * - leaving out London forces on a polar molecule (the polar note says London is always there).
  *
  * The note comes with the last verdict on a molecule. After a first wrong try it would say
  * which force to add, and the second try is the student's to find that (docs/game-ux-standard.md).
  */
 
-const MOLAR_MASS_NOTE = 'eftir því sem mólmassi eykst';
+const LONDON_ALWAYS = 'London-kraftar verka á milli allra sameinda.';
 
 /** Open the practice and answer right until `formula` is on screen. */
 function practiceAt(formula: string) {
@@ -53,10 +53,9 @@ describe('Stig 1 misconception note', () => {
     const { first, last } = wrongTwice(container, ['london', 'dipole', 'hydrogen']);
 
     // The first verdict names the rule the wrong tick breaks, and keeps the note back.
-    expect(first).toContain('Vetnistengi krefjast H sem er tengt beint við F, O eða N.');
-    expect(first).not.toContain('Ef H er bundið við C eða Cl');
-    expect(last).toContain('Ef H er bundið við C eða Cl');
-    expect(last).not.toContain(MOLAR_MASS_NOTE);
+    expect(first).toContain('Vetnistengi krefjast H sem er bundið beint við N, O eða F.');
+    expect(first).not.toContain('H sem er bundið við C eða Cl myndar ekki vetnistengi.');
+    expect(last).toContain('H sem er bundið við C eða Cl myndar ekki vetnistengi.');
   });
 
   it('says London is always present when a student leaves it out for water', () => {
@@ -64,9 +63,8 @@ describe('Stig 1 misconception note', () => {
     const { first, last } = wrongTwice(container, ['dipole', 'hydrogen']);
 
     expect(first).toContain('Það sem þú valdir er rétt, en það vantar í svarið.');
-    expect(first).not.toContain('London er ALLTAF til staðar!');
-    expect(last).toContain('London er ALLTAF til staðar!');
-    expect(last).not.toContain(MOLAR_MASS_NOTE);
+    expect(first).not.toContain(LONDON_ALWAYS);
+    expect(last).toContain(LONDON_ALWAYS);
   });
 
   it('has a note for the commonest mistakes and none for a right answer', () => {
@@ -74,7 +72,11 @@ describe('Stig 1 misconception note', () => {
     const methane = { isPolar: false, hasHBond: false };
     expect(misconceptionFor(water, new Set(['london', 'dipole', 'hydrogen']))).toBeUndefined();
     expect(misconceptionFor(methane, new Set(['london']))).toBeUndefined();
-    expect(misconceptionFor(methane, new Set(['london', 'dipole']))).toMatch(/AÐEINS London/);
-    expect(misconceptionFor(methane, new Set(['london', 'hydrogen']))).toMatch(/F, O, eða N/);
+    expect(misconceptionFor(methane, new Set(['london', 'dipole']))).toMatch(
+      /hafa aðeins London-krafta/
+    );
+    expect(misconceptionFor(methane, new Set(['london', 'hydrogen']))).toMatch(/N, O eða F/);
+    // A hydrogen bond left out is another mistake than one ticked where none forms.
+    expect(misconceptionFor(water, new Set(['london', 'dipole']))).toMatch(/gleymist oft/);
   });
 });

@@ -8,9 +8,8 @@ import { advance, button, setTicks, startLevel1 } from './playthrough';
 
 /**
  * Stig 1 asks which forces act in a molecule, and polarity plus an H–F/O/N bond decide the
- * answer completely. The card used to print both beside the question: a `⚡ Skautuð` /
- * `○ Óskautuð` badge, a `🔗 H-F/O/N tengi` badge only where there was one, and δ labels only
- * on polar molecules. The hint named the polarity too, and mentioned H–F/O/N only where it
+ * answer completely. The card used to print both beside the question: whether it is polar, a
+ * mark for H on F, O or N only where there was one, and δ labels only on polar molecules. The hint named the polarity too, and mentioned H–F/O/N only where it
  * applied (decisions item 72).
  *
  * The badges wait for the last verdict on a molecule: a right answer, or a second wrong one.
@@ -21,7 +20,7 @@ import { advance, button, setTicks, startLevel1 } from './playthrough';
 
 clockPastNextGuard();
 
-const BADGES = ['⚡ Skautuð', '○ Óskautuð', '🔗 H-F/O/N tengi'];
+const BADGES = ['Skautuð sameind', 'Óskautuð sameind', 'H bundið við N', 'H bundið við O'];
 
 describe('Stig 1 shows nothing that decides the answer before it is settled', () => {
   it('on every molecule: no polarity or H-bond badge, and one hint for all', () => {
@@ -53,8 +52,8 @@ describe('Stig 1 shows nothing that decides the answer before it is settled', ()
       // Settled: the badges come, so the verdict's reason has its evidence beside it.
       const after = shown();
       expect(after.length, `${formula}: badges once settled`).toBeGreaterThan(0);
-      if (after.includes('⚡ Skautuð')) polarSeen++;
-      if (after.includes('🔗 H-F/O/N tengi')) hBondSeen++;
+      if (after.includes('Skautuð sameind')) polarSeen++;
+      if (after.some((badge) => badge.startsWith('H bundið'))) hBondSeen++;
 
       if (i < molecules.length - 1) advance(container);
     });

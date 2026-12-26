@@ -21,8 +21,8 @@ interface NumericBase extends Base {
 /** Vapour pressure of a solvent with a nonvolatile solute in it, by Raoult's law. */
 export interface RaoultItem extends NumericBase {
   kind: 'raoult';
-  solute: { formula: string; grams: number };
-  solvent: { formula: string; grams: number };
+  solute: { name: string; formula: string; grams: number };
+  solvent: { name: string; formula: string; grams: number };
   pure: number;
 }
 
@@ -32,7 +32,8 @@ export interface PointItem extends NumericBase {
   solvent: SolventId;
   /** The molality where the book gives it, else the solute's formula and grams. */
   m?: number;
-  solute?: { formula: string; grams: number };
+  /** `shown` is the formula as a student reads it. */
+  solute?: { shown: string; formula: string; grams: number };
   solventGrams?: number;
   /** The van 't Hoff factor, as the book's predicted value for full dissociation. */
   i: number;
@@ -65,8 +66,8 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       'Kjörlausn inniheldur 92,1 g af glýseríni, C₃H₅(OH)₃, og 184,4 g af etanóli, C₂H₅OH, við 40 °C. Gufunarþrýstingur hreins etanóls er 0,178 atm við 40 °C og glýserín er órokgjarnt.',
     question: 'Hver er gufunarþrýstingur lausnarinnar?',
     unit: 'atm',
-    solute: { formula: 'C3H8O3', grams: 92.1 },
-    solvent: { formula: 'C2H6O', grams: 184.4 },
+    solute: { name: 'glýserín', formula: 'C3H8O3', grams: 92.1 },
+    solvent: { name: 'etanól', formula: 'C2H6O', grams: 184.4 },
     pure: 0.178,
     bookAnswer: 0.142,
     source: `${SRC}, sýnidæmi um lögmál Raoults`,
@@ -78,8 +79,8 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       'Lausn inniheldur 5,00 g af þvagefni, CO(NH₂)₂, sem er órokgjarnt, og 100 g af vatni. Gufunarþrýstingur hreins vatns við 25 °C er 23,7 torr.',
     question: 'Hver er gufunarþrýstingur lausnarinnar?',
     unit: 'torr',
-    solute: { formula: 'CON2H4', grams: 5 },
-    solvent: { formula: 'H2O', grams: 100 },
+    solute: { name: 'þvagefni', formula: 'CON2H4', grams: 5 },
+    solvent: { name: 'vatn', formula: 'H2O', grams: 100 },
     pure: 23.7,
     bookAnswer: 23.4,
     source: `${SRC}, „Kannaðu þekkingu þína“`,
@@ -105,8 +106,8 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       },
     ],
     why: [
-      'Frostmarkslækkun er ΔTf = i·Kf·m. Glýserín klofnar ekki, i = 1; NaCl gefur Na⁺ og Cl⁻, i = 2.',
-      'Mælt i fyrir NaCl er 1,9, aðeins minna en 2, því sumar jónirnar mynda jónapör.',
+      'Lækkun frostmarks er ΔTf = i · Kf · m. Glýserín klofnar ekki, svo að i = 1. NaCl gefur Na⁺ og Cl⁻, svo að i = 2.',
+      'Mælt gildi á i fyrir NaCl er 1,9, aðeins minna en 2, því að sumar jónirnar mynda jónapör í lausninni.',
     ],
     source: `${SRC}, æfing í lok kaflans`,
   },
@@ -130,7 +131,7 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
     question: 'Hvert er suðumark lausnarinnar?',
     unit: '°C',
     solvent: 'klóróform',
-    solute: { formula: 'I2', grams: 92.1 },
+    solute: { shown: 'I₂', formula: 'I2', grams: 92.1 },
     solventGrams: 800,
     i: 1,
     bookAnswer: 62.91,
@@ -165,11 +166,11 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
     id: 'frostmark-sjor',
     kind: 'frostmark',
     setting:
-      "Jónastyrkur sjávar er um sá sami og í lausn af 4,2 g af NaCl í 125 g af vatni. Notaðu spáð gildi van 't Hoff-stuðulsins og gerðu ráð fyrir kjörlausn.",
+      "Jónastyrkur sjávar er um sá sami og í lausn af 4,2 g af NaCl í 125 g af vatni. Notaðu spáð gildi van 't Hoff-stuðulsins fyrir NaCl og gerðu ráð fyrir kjörlausn.",
     question: 'Hvert er frostmark lausnarinnar?',
     unit: '°C',
     solvent: 'vatn',
-    solute: { formula: 'NaCl', grams: 4.2 },
+    solute: { shown: 'NaCl', formula: 'NaCl', grams: 4.2 },
     solventGrams: 125,
     i: 2,
     bookAnswer: -2.1,
@@ -183,7 +184,7 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
     question: 'Hvert er frostmark lausnarinnar?',
     unit: '°C',
     solvent: 'vatn',
-    solute: { formula: 'CaCl2', grams: 0.724 },
+    solute: { shown: 'CaCl₂', formula: 'CaCl2', grams: 0.724 },
     solventGrams: 175,
     i: 3,
     bookAnswer: -0.208,
@@ -211,8 +212,8 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       },
     ],
     why: [
-      'Við sama mólalstyrk ræður i: ΔTf = i·Kf·m. FeCl₃ hefur stærst i, 3,4, og lægst frostmark.',
-      'Mælda gildið er lægra en spáða gildið, 4, því jónirnar mynda að hluta jónapör.',
+      'Við sama mólalstyrk ræður i: ΔTf = i · Kf · m. FeCl₃ hefur stærst i, 3,4, og því lægst frostmark.',
+      'Mælda gildið er lægra en spáða gildið, 4, því að sumar jónirnar mynda jónapör.',
     ],
     source: `${SRC}, tafla um spáða og mælda van 't Hoff-stuðla`,
   },

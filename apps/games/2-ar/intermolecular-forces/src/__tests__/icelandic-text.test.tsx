@@ -2,11 +2,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { fireEvent, render, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { ForceStrengthAnimation } from '../components/ForceStrengthAnimation';
-import { molecules } from '../components/Level1';
+import { Level1, molecules } from '../components/Level1';
+import { FORCES } from '../data/forces';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   advance,
@@ -72,7 +72,7 @@ const BANNED: [RegExp, string][] = [
   [/rafneikvæmni/i, 'electronegativity is rafneikvæðni'],
   [/Vatnsameind/i, 'vatnssameind takes the genitive s'],
   [/Ísobútan/, 'Ísóbútan'],
-  [/Glyceról/, 'Glýseról, and it is a name, not a formula'],
+  [/Glyceról|Glýseról/i, 'the book writes glýserín'],
   [/Óeðlilegar eiginleikar/, 'eiginleiki is masculine: Óeðlilegir'],
   [/Flókin samanburður/, 'samanburður is masculine: Flókinn'],
   [/Heildar stig/, 'one word: Heildarstig'],
@@ -97,6 +97,9 @@ const BANNED: [RegExp, string][] = [
   // Siggi's ruling, 2026-12-23: a hydrocarbon is vetniskolefni, since the other word also
   // means a carbohydrate in the textbook. The solubility screen named ethanol's chain with it.
   [/kolvetni/i, 'a hydrocarbon is vetniskolefni; its chain is kolefniskeðja'],
+  // The clarity review, 2026-12-26: an English abbreviation and a half-abbreviated word.
+  [/\bIMF\b(?!-)/, 'an English abbreviation: millisameindakraftar'],
+  [/H-tengi/, 'vetnistengi, written out'],
 ];
 
 // Næsta ignores a press within 400 ms of appearing; these tests press it at once.
@@ -156,7 +159,7 @@ describe('rendered text', () => {
       advance(container);
     }
     expect(container.querySelector('.text-4xl')!.textContent).toBe('HCl');
-    expect(container.textContent).toContain('M = 36,5 g/mól');
+    expect(container.textContent).toContain('Mólmassi: 36,5 g/mól');
     expect(read(container)).not.toMatch(DECIMAL_POINT);
     expect(container.textContent).not.toMatch(/Forces|Dispersion|Dipole|Bonding|Hydrogen/);
     unmount();
@@ -165,7 +168,6 @@ describe('rendered text', () => {
   it('Stig 2 prints molar masses with a decimal comma', () => {
     const { container, unmount } = startLevel2();
     // Problem 1 includes HCl.
-    expect(container.textContent).toContain('M = 36,5');
     expect(container.textContent).toContain('36,5 g/mól');
     expect(spaced(container)).not.toMatch(DECIMAL_POINT);
     unmount();
@@ -192,16 +194,12 @@ describe('rendered text', () => {
     30_000
   );
 
-  it('the force panel prints its energy ranges with a decimal comma and in Icelandic', () => {
-    const { container } = render(<ForceStrengthAnimation animate={false} />);
-    const view = within(container);
-    for (const force of ['London', 'Tvískauts-tvískauts', 'Vetnistengi']) {
-      fireEvent.click(view.getByRole('button', { name: new RegExp(`${force}$`) }));
-      if (force === 'London') expect(container.textContent).toContain('0,05 - 40 kJ/mól');
-      expect(read(container)).not.toMatch(DECIMAL_POINT);
-      expect(container.textContent).not.toMatch(/Dispersion|Dipole|Hydrogen/);
-    }
-    fireEvent.click(view.getByRole('button', { name: 'Bera saman' }));
-    expect(read(container)).not.toMatch(DECIMAL_POINT);
+  it('Stig 1 opens on the three forces, each with its energy range in Icelandic', () => {
+    const { container, unmount } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
+    for (const force of FORCES) expect(container.textContent).toContain(force.name);
+    expect(container.textContent).toContain('0,05');
+    expect(spaced(container)).not.toMatch(DECIMAL_POINT);
+    expect(container.textContent).not.toMatch(/Dispersion|Dipole|Hydrogen/);
+    unmount();
   });
 });
