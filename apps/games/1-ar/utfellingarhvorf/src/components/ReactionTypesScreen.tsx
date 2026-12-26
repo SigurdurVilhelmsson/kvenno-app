@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  EquationText,
   FeedbackPanel,
   PracticeActions,
   PracticeFrame,
@@ -153,7 +154,7 @@ export function ReactionTypesScreen({ onComplete, onBack }: Props) {
                 <p className="mb-1 text-center text-sm text-warm-500">{item.context}</p>
               )}
               <p className="break-words text-center font-mono text-lg text-warm-800 sm:text-xl">
-                {item.equation}
+                <EquationText equation={item.equation} />
               </p>
             </>
           }

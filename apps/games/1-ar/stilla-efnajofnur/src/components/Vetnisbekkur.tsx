@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
+  EquationText,
   FeedbackPanel,
   LabAction,
   LabBench,
@@ -353,7 +354,7 @@ export function Vetnisbekkur({ onBack, onComplete }: Props) {
     key,
     label,
     current: item.lines.includes(key),
-    cells: { skrad: isWritten(key) ? value : null },
+    cells: { skrad: isWritten(key) ? <EquationText equation={value} /> : null },
   }));
   const record = (
     <LabRecord rowHeading="Lína" columns={[{ key: 'skrad', label: 'Skráð' }]} rows={recordRows} />

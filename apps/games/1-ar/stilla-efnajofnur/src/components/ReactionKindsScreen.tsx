@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  EquationText,
   FeedbackPanel,
   PracticeActions,
   ResultScreen,
@@ -16,8 +17,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AtomCounter } from './AtomCounter';
-import { EquationEditor } from './EquationEditor';
 import {
   COMBUSTION_RULE,
   KIND_EXAMPLE,
@@ -29,6 +28,8 @@ import {
   type ReactionKindItem,
 } from '../data/reaction-kinds';
 import { buildUnbalancedDiagnostic, checkBalance } from '../utils/balanceChecker';
+import { AtomCounter } from './AtomCounter';
+import { EquationEditor } from './EquationEditor';
 
 export const REACTION_KINDS_TITLE = 'Tegundir efnahvarfa';
 
@@ -154,7 +155,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
                     {KIND_SIGN[kind]}
                     {kind === 'bruni' ? ` ${COMBUSTION_RULE}` : ''}
                     <span className="mt-1 block font-mono text-sm font-semibold text-warm-800 break-words">
-                      {KIND_EXAMPLE[kind].equation}
+                      <EquationText equation={KIND_EXAMPLE[kind].equation} />
                     </span>
                     <span className="block text-xs text-warm-600">
                       {KIND_EXAMPLE[kind].context}
@@ -237,7 +238,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
       {item.context && <p className="text-sm text-warm-600">{item.context}</p>}
       {item.type === 'kind' && (
         <p className="mt-1 text-center font-mono text-lg sm:text-xl font-bold text-warm-800 break-words">
-          {item.equation}
+          <EquationText equation={item.equation} />
         </p>
       )}
       {item.type === 'products' && (

@@ -568,7 +568,8 @@ shared parts in `packages/shared/components/Practice/` build them:
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `ExplorePage`, `ExploreOnward` and `useExploreOnward`: a page to try things on, where the student
   searches for a rule and it is named only once found. `Unbroken` keeps the part of a sentence in
-  braces on one line (`{0,0162 M}`). `Segments` is the row or column of buttons such a page is set
+  braces on one line (`{0,0162 M}`), and `EquationText` breaks a written equation at its arrow and
+  nowhere else (Siggi, 2026-12-26). `Segments` is the row or column of buttons such a page is set
   with (a volume, a room's temperature, the rule the student settles on).
 - `LabBench`, `LabRecord`, `LabAction`: a virtual experiment. Its `Mæliblað` carries the columns of
   the paper worksheet the class fills in, and it uses that lab's substances and tools.

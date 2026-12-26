@@ -10,19 +10,30 @@ interface EquationEditorProps {
   onReactantCoeffChange: (index: number, value: number) => void;
   onProductCoeffChange: (index: number, value: number) => void;
   disabled?: boolean;
-  /**
-   * Inside another card, such as a lab's view: no card of its own, and the phone's
-   * tight spacing at every width, so a four-species equation stays on one row in a
-   * laptop's column.
-   */
+  /** Inside another card, such as a lab's view: no card of its own. */
   embedded?: boolean;
 }
+
+/** The state a formula ends on, `(aq)`, or nothing. */
+const stateOf = (formula: string) => formula.match(/\((?:s|l|g|aq)\)$/)?.[0] ?? '';
+
+/**
+ * How long an equation is, in letters; a state, written small, counts for half. A phone has
+ * room for air between the parts of all but the longest, NaOH + H₂SO₄ → Na₂SO₄ + H₂O and
+ * the four-substance ones with states.
+ */
+const ROOMY_LETTERS = 14;
+const lettersIn = (molecules: Molecule[]) =>
+  molecules.reduce((sum, { formula }) => sum + formula.length - stateOf(formula).length / 2, 0);
 
 /**
  * Renders a chemical formula with subscript numbers.
  * Converts unicode subscript digits (₀-₉) into <sub> elements.
  */
-function FormulaDisplay({ formula }: { formula: string }) {
+function FormulaDisplay({ formula: written }: { formula: string }) {
+  // The state, `(aq)`, is written smaller: with it a formula is nearly twice as long.
+  const state = stateOf(written);
+  const formula = written.slice(0, written.length - state.length);
   const subscriptMap: Record<string, string> = {
     '\u2080': '0',
     '\u2081': '1',
@@ -62,25 +73,35 @@ function FormulaDisplay({ formula }: { formula: string }) {
   }
 
   return (
-    <span className="formula-display text-lg sm:text-xl font-bold text-warm-800">
+    <span className="formula-display whitespace-nowrap font-bold text-warm-800">
       {parts.map((part, i) =>
         part.isSub ? <sub key={i}>{part.text}</sub> : <span key={i}>{part.text}</span>
       )}
+      {state && <span className="text-[0.75em]">{state}</span>}
     </span>
   );
 }
 
-/** Single coefficient control with +/- buttons (44px touch targets + arrow-key support) */
-function CoefficientControl({
+/**
+ * One substance: its coefficient and formula on one line, as the equation is written, with
+ * the + above and the − below (44px touch targets, arrow keys on the number).
+ *
+ * The buttons stand over and under rather than beside, so a substance is no wider than what
+ * is written of it. Four substances with a column of buttons beside each took more than a
+ * phone or this column on a laptop has, and the last product fell to a line of its own.
+ */
+function Substance({
   value,
   onChange,
   disabled,
   formula,
+  roomy,
 }: {
   value: number;
   onChange: (v: number) => void;
   disabled?: boolean;
   formula: string;
+  roomy: boolean;
 }) {
   const increment = () => onChange(Math.min(9, value + 1));
   const decrement = () => onChange(Math.max(1, value - 1));
@@ -112,17 +133,20 @@ function CoefficientControl({
       >
         +
       </button>
-      <div
-        role="spinbutton"
-        aria-label={`Stuðull ${formula}`}
-        aria-valuenow={value}
-        aria-valuemin={1}
-        aria-valuemax={9}
-        tabIndex={disabled ? -1 : 0}
-        onKeyDown={handleDisplayKeyDown}
-        className="w-11 h-11 rounded-lg bg-white border-2 border-warm-300 flex items-center justify-center text-xl font-bold text-warm-800 outline-none focus-visible:ring-2 focus-visible:ring-kvenno-orange focus-visible:ring-offset-1 select-none"
-      >
-        {value}
+      <div className={`flex items-center @md:gap-1 ${roomy ? 'gap-1' : 'gap-0.5'}`}>
+        <div
+          role="spinbutton"
+          aria-label={`Stuðull ${formula}`}
+          aria-valuenow={value}
+          aria-valuemin={1}
+          aria-valuemax={9}
+          tabIndex={disabled ? -1 : 0}
+          onKeyDown={handleDisplayKeyDown}
+          className={`${roomy ? 'w-5' : 'w-4'} @md:w-7 h-9 rounded-md bg-white border @md:border-2 border-warm-300 flex items-center justify-center font-bold text-warm-800 outline-none focus-visible:ring-2 focus-visible:ring-kvenno-orange focus-visible:ring-offset-1 select-none`}
+        >
+          {value}
+        </div>
+        <FormulaDisplay formula={formula} />
       </div>
       <button
         onClick={decrement}
@@ -139,8 +163,12 @@ function CoefficientControl({
 
 /**
  * EquationEditor - the core interactive component.
- * Shows each molecule with +/- buttons to adjust coefficients,
- * the arrow between reactants and products, and the current coefficients.
+ * Shows each substance with +/- buttons to adjust its coefficient, and the arrow between
+ * reactants and products.
+ *
+ * An equation stands on one line wherever it fits, which its own column decides and not the
+ * screen (`@container`). Where it does not, it breaks at the arrow and nowhere else, so the
+ * products always stand together.
  */
 export function EquationEditor({
   reactants,
@@ -152,56 +180,46 @@ export function EquationEditor({
   disabled,
   embedded = false,
 }: EquationEditorProps) {
-  /** A class that only the editor standing in its own card takes. */
-  const own = (cls: string) => (embedded ? '' : ` ${cls}`);
+  const roomy = lettersIn([...reactants, ...products]) <= ROOMY_LETTERS;
+  const gap = `@md:gap-x-2 ${roomy ? 'gap-x-1.5' : 'gap-x-0.5'}`;
+  const side = (
+    molecules: Molecule[],
+    coeffs: number[],
+    onChange: (index: number, value: number) => void
+  ) =>
+    molecules.map((mol, i) => (
+      <div key={i} className={`flex items-center ${gap}`}>
+        {i > 0 && <span className="text-warm-400 font-bold">+</span>}
+        <Substance
+          value={coeffs[i]}
+          onChange={(v) => onChange(i, v)}
+          disabled={disabled}
+          formula={mol.formula}
+          roomy={roomy}
+        />
+      </div>
+    ));
+
   return (
-    // Tight spacing below sm lets a three-species equation stay on one row of
-    // steppers on a 360px phone. touch-manipulation: a student tapping + quickly
-    // must not trigger double-tap zoom when a tap lands between two buttons.
+    // touch-manipulation: a student tapping + quickly must not trigger double-tap zoom when
+    // a tap lands between two buttons.
     <div
-      className={`touch-manipulation${own('bg-white rounded-xl shadow-lg px-2 py-3 sm:p-6 phone:py-2')}`}
+      className={`touch-manipulation${embedded ? '' : ' bg-white rounded-xl shadow-lg px-1.5 py-3 sm:p-6 phone:py-2'}`}
     >
-      <div
-        className={`flex flex-wrap items-center justify-center gap-x-1 gap-y-2${own('sm:gap-3')}`}
-      >
-        {/* Reactants */}
-        {reactants.map((mol, i) => (
-          <div key={`r-${i}`} className={`flex items-center gap-1${own('sm:gap-2')}`}>
-            {i > 0 && (
-              <span className={`text-warm-400 text-xl font-bold mx-0.5${own('sm:mx-1')}`}>+</span>
-            )}
-            <CoefficientControl
-              value={reactantCoeffs[i]}
-              onChange={(v) => onReactantCoeffChange(i, v)}
-              disabled={disabled}
-              formula={mol.formula}
-            />
-            <FormulaDisplay formula={mol.formula} />
-          </div>
-        ))}
-
-        {/* Arrow */}
-        <span
-          className={`text-2xl text-warm-400 font-bold mx-1 select-none${own('sm:text-3xl sm:mx-4')}`}
+      <div className="@container">
+        <div
+          className={`flex flex-wrap items-center justify-center gap-y-2 text-[15px] @[21rem]:text-base @md:text-lg ${gap}`}
         >
-          →
-        </span>
-
-        {/* Products */}
-        {products.map((mol, i) => (
-          <div key={`p-${i}`} className={`flex items-center gap-1${own('sm:gap-2')}`}>
-            {i > 0 && (
-              <span className={`text-warm-400 text-xl font-bold mx-0.5${own('sm:mx-1')}`}>+</span>
-            )}
-            <CoefficientControl
-              value={productCoeffs[i]}
-              onChange={(v) => onProductCoeffChange(i, v)}
-              disabled={disabled}
-              formula={mol.formula}
-            />
-            <FormulaDisplay formula={mol.formula} />
+          <div className={`flex flex-wrap items-center justify-center gap-y-2 ${gap}`}>
+            {side(reactants, reactantCoeffs, onReactantCoeffChange)}
+            <span className="text-[1.35em] leading-none text-warm-400 font-bold select-none">
+              →
+            </span>
           </div>
-        ))}
+          <div className={`flex flex-wrap items-center justify-center gap-y-2 ${gap}`}>
+            {side(products, productCoeffs, onProductCoeffChange)}
+          </div>
+        </div>
       </div>
     </div>
   );

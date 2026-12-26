@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ExploreOnward } from '@shared/components/Practice';
+import { EquationText, ExploreOnward } from '@shared/components/Practice';
 import {
   amountsAtExtent,
   directionFromQ,
@@ -113,7 +113,7 @@ export function KannaMixtures({ onDone }: { onDone: () => void }) {
             {/* Small enough on a phone held sideways to keep to one line in its column,
                 so all four mixtures stand on screen beside their result. */}
             <p className="my-1 font-mono text-lg text-warm-800 phone-land:text-sm">
-              {equationOf(reaction)}
+              <EquationText equation={equationOf(reaction)} />
             </p>
             <p className="text-sm text-warm-700">
               Q er sama stæða og K, reiknuð úr blöndunni eins og hún er. Veldu upphafsblöndu og

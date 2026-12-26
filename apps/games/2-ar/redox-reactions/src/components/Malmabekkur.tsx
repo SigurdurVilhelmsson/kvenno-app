@@ -4,6 +4,7 @@ import {
   ActionButton,
   BalanceView,
   EntryAlert,
+  EquationText,
   FeedbackPanel,
   LabAction,
   LabBench,
@@ -365,7 +366,7 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
 
   // The Mæliblað: the worksheet's lines, each written down as the group gets to it.
   const current = CURRENT[item.id] ?? [];
-  const line = (key: string, label: string, value: string | null): LabRecordRow => ({
+  const line = (key: string, label: string, value: ReactNode): LabRecordRow => ({
     key,
     label,
     current: current.includes(key),
@@ -399,7 +400,7 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
           line(
             equation,
             `${glass.part}. hluti, efnajafna (glas ${glass.part === 2 ? 2 : 1})`,
-            resolved(equation) ? rightText(items[AT[equation]]) : null
+            resolved(equation) ? <EquationText equation={rightText(items[AT[equation]])} /> : null
           )
         );
       }
@@ -482,7 +483,10 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
       )}
       {!inLab && item.options && (
         <OptionList
-          options={item.options.map(({ id, text }) => ({ id, label: text }))}
+          options={item.options.map(({ id, text }) => ({
+            id,
+            label: <EquationText equation={text} />,
+          }))}
           selected={picked}
           onSelect={setPicked}
           disabled={answered}

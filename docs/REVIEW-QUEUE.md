@@ -4695,18 +4695,20 @@ ketón and Karboxýlsýrur og esterar".
 **Examples in the booklet that break its own rules: say how each should read**
 
 Found when the engine named the booklet's examples (`iupac.test.ts`). None is in the six
-practices built: each is left out until you say.
+practices built.
 
-- [ ] **`2-fenýl-4-pentýl-nonan`** (exercise d under the aromatics) is not named on its longest
+- [x] **`2-fenýl-4-pentýl-nonan`** (exercise d under the aromatics) is not named on its longest
       chain: the pentyl group and the far end of the chain make eleven carbons in a row.
-- [ ] **`1-etýl-4-fenýl-hringpenten`** (exercise i) is named on the ring of five, with the larger
+      **Stays out of the game: accepted 2026-12-26 (Siggi, decision card: "The booklet's five
+      wrong names stay out of the game."). The same for the next three boxes.**
+- [x] **`1-etýl-4-fenýl-hringpenten`** (exercise i) is named on the ring of five, with the larger
       ring, bensen, as a side group. The engine names a molecule on its larger ring and refuses
-      this one. Say if the class should meet a name of this kind.
-- [ ] **Two names cite their side groups out of the alphabet's order:**
+      this one. Say if the class should meet a name of this kind. **It does not (2026-12-26).**
+- [x] **Two names cite their side groups out of the alphabet's order:**
       `4-hringhexýl-3-oxó-2-metýl-pentanal` and `3-oxó-4-metýl-hexansýra`, where `metýl` comes
-      before `oxó`.
-- [ ] **`fenýl-etanal`** has no number. The game would write `2-fenýletanal`, a number wherever a
-      chain has more than one carbon a group could sit on.
+      before `oxó`. **Out (2026-12-26).**
+- [x] **`fenýl-etanal`** has no number. The game would write `2-fenýletanal`, a number wherever a
+      chain has more than one carbon a group could sit on. **Out (2026-12-26).**
 - [x] **Dienes are written two ways:** `pent-1,3-díen` and `okt-2,4-díen`, and
       `3,3,4 trímetýl-hexa-1,4-díen`. The game writes `penta-1,3-díen`, IUPAC's form, with the `a`
       the booklet's third example has. Confirmed 2026-12-24 (Siggi, in the project chat: "Your
