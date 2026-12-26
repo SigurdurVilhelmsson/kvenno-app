@@ -157,18 +157,15 @@ export function DropZone({
   // desktop window, and any screen taller than 500 px from `sm` up, renders as before.
   // The label stays in the accessibility tree (sr-only, never display:none), though the
   // group's aria-label already names the zone. The capacity count goes into the corner,
-  // with room kept for it on the right so it never sits on an item; a one-item zone
-  // shows no count at all, since the zone being filled already says 1 / 1.
-  const showCapacity = zone.maxItems !== undefined;
-  const cornerCount = compact && showCapacity && zone.maxItems !== 1;
+  // with room kept for it on the right so it never sits on an item. A one-item zone shows
+  // no count at any width, and no amber when it is filled: it either holds its item or does
+  // not, and `0 / 1` beside an empty box read as a score (clarity review, 2026-12-26).
+  const showCapacity = zone.maxItems !== undefined && zone.maxItems !== 1;
+  const cornerCount = compact && showCapacity;
   const compactZone = compact
     ? `phone:relative phone:min-h-11 phone:p-2 ${cornerCount ? 'phone:pr-10' : ''}`
     : '';
-  const compactCapacity = compact
-    ? zone.maxItems === 1
-      ? 'phone:hidden'
-      : 'phone:absolute phone:top-1 phone:right-2 phone:mt-0'
-    : '';
+  const compactCapacity = compact ? 'phone:absolute phone:top-1 phone:right-2 phone:mt-0' : '';
   const compactItem = compact ? COMPACT_ITEM : '';
 
   return (
@@ -186,7 +183,7 @@ export function DropZone({
         transition-all duration-200
         ${showDropIndicator || isTarget ? 'border-blue-400 bg-blue-50' : 'border-gray-300 bg-gray-50'}
         ${!canDrop && isOver ? 'border-red-300 bg-red-50' : ''}
-        ${isFull && !isTarget && !showDropIndicator ? 'border-amber-300 bg-amber-50' : ''}
+        ${isFull && zone.maxItems !== 1 && !isTarget && !showDropIndicator ? 'border-amber-300 bg-amber-50' : ''}
         ${isTarget ? 'cursor-pointer' : ''}
         ${picking && !isTarget ? 'opacity-60' : ''}
         ${compactZone}

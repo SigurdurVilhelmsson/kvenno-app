@@ -208,6 +208,7 @@ export interface AnimatedMoleculeProps {
    * viewBox's vertical range becomes the drawing's own extent (atoms, labels, charges, lone
    * pairs, dipole arrow) plus a little padding. The width and the scale are unchanged, so the
    * molecule is drawn at exactly the same size and only gets shorter. Desktop keeps the square.
+   * `'always'` crops at every width: for a chain, which is one low row in a tall square.
    */
-  fit?: boolean;
+  fit?: boolean | 'always';
 }

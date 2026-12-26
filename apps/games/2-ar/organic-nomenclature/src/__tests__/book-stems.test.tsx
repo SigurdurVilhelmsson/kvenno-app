@@ -59,11 +59,11 @@ describe('the prefixes are the textbook stems', () => {
     );
     begin(within(container));
     const heading = [...container.querySelectorAll('div')].find(
-      (d) => d.textContent === 'Forskeyti:'
+      (d) => d.textContent === 'Forskeyti (fjöldi kolefna)'
     )!;
     const table = heading.nextElementSibling as HTMLElement;
     expect([...table.children].map((c) => c.textContent!.replace(/\s+/g, ' ').trim())).toEqual(
-      BOOK.slice(0, 6).map((p, i) => `${i + 1}: ${p.replace(/-$/, '')}`)
+      BOOK.slice(0, 8).map((p, i) => `${p} = ${i + 1}`)
     );
   });
 });

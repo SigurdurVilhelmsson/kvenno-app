@@ -43,20 +43,20 @@ const suffixes: SuffixRule[] = [
   {
     bondType: 'Eintengi',
     suffix: '-an',
-    bondSymbol: 'C-C',
-    description: 'Öll tengi eru einföld (mettað)',
+    bondSymbol: 'C–C',
+    description: 'Öll tengin í keðjunni eru eintengi. Efnið er alkan.',
   },
   {
     bondType: 'Tvítengi',
     suffix: '-en',
     bondSymbol: 'C=C',
-    description: 'Eitt eða fleiri tvítengi (ómettað)',
+    description: 'Eitt tengið í keðjunni er tvítengi. Efnið er alken.',
   },
   {
     bondType: 'Þrítengi',
     suffix: '-ýn',
     bondSymbol: 'C≡C',
-    description: 'Eitt eða fleiri þrítengi (ómettað)',
+    description: 'Eitt tengið í keðjunni er þrítengi. Efnið er alkýn.',
   },
 ];
 
@@ -72,30 +72,30 @@ const quizQuestions: QuizQuestion[] = [
   {
     id: 1,
     type: 'prefix',
-    question: "Hvað táknar forskeytið 'met-'?",
+    question: 'Hvað táknar forskeytið met-?',
     correctAnswer: '1 kolefni',
     options: ['1 kolefni', '2 kolefni', '3 kolefni', '4 kolefni'],
   },
   {
     id: 2,
     type: 'prefix',
-    question: "Hvað táknar forskeytið 'próp-'?",
+    question: 'Hvað táknar forskeytið próp-?',
     correctAnswer: '3 kolefni',
     options: ['2 kolefni', '3 kolefni', '4 kolefni', '5 kolefni'],
   },
   {
     id: 3,
     type: 'suffix',
-    question: "Hvað táknar viðskeytið '-an'?",
+    question: 'Hvað táknar viðskeytið -an?',
     correctAnswer: 'Eintengi',
-    options: ['Eintengi', 'Tvítengi', 'Þrítengi', 'Virknihópur'],
+    options: ['Eintengi', 'Tvítengi', 'Þrítengi'],
   },
   {
     id: 4,
     type: 'suffix',
-    question: "Hvað táknar viðskeytið '-en'?",
+    question: 'Hvað táknar viðskeytið -en?',
     correctAnswer: 'Tvítengi',
-    options: ['Eintengi', 'Tvítengi', 'Þrítengi', 'Virknihópur'],
+    options: ['Eintengi', 'Tvítengi', 'Þrítengi'],
   },
   {
     id: 5,
@@ -107,9 +107,9 @@ const quizQuestions: QuizQuestion[] = [
   {
     id: 6,
     type: 'suffix',
-    question: "Hvað táknar viðskeytið '-ýn'?",
+    question: 'Hvað táknar viðskeytið -ýn?',
     correctAnswer: 'Þrítengi',
-    options: ['Eintengi', 'Tvítengi', 'Þrítengi', 'Hringtengi'],
+    options: ['Eintengi', 'Tvítengi', 'Þrítengi'],
   },
   {
     id: 7,
@@ -123,7 +123,7 @@ const quizQuestions: QuizQuestion[] = [
     type: 'name',
     question: 'Hvað heitir C₃H₄ með þrítengi?',
     correctAnswer: 'própýn',
-    options: ['própen', 'própýn', 'própan', 'própanal'],
+    options: ['própen', 'própýn', 'própan', 'bútýn'],
   },
   {
     id: 9,
@@ -137,7 +137,7 @@ const quizQuestions: QuizQuestion[] = [
     type: 'name',
     question: 'Hvað heitir C₂H₄ með tvítengi?',
     correctAnswer: 'eten',
-    options: ['etan', 'eten', 'etýn', 'etanal'],
+    options: ['etan', 'eten', 'etýn', 'própen'],
   },
 ];
 
@@ -170,19 +170,11 @@ export function quizReason(option: string, correct: string): string {
   if (prefix) return `${prefix.prefix} stendur fyrir ${prefix.carbons} kolefni.`;
   const suffix = suffixes.find((s) => s.bondType === option);
   if (suffix) return `${suffix.bondType} milli kolefna fær viðskeytið ${suffix.suffix}.`;
-  if (option === 'Virknihópur') {
-    return 'Virknihópar fá önnur viðskeyti, sem koma á Stigi 3. Viðskeytin hér segja til um tengin milli kolefna.';
-  }
-  if (option === 'Hringtengi') {
-    return 'Ekkert viðskeytanna þriggja segir að keðjan sé hringur. Þau segja til um tengin milli kolefna.';
-  }
   const name = nameParts(option);
-  if (!name) throw new Error(`Stig 1: no reason for the option "${option}"`);
-  const stem = `${name.stem}- stendur fyrir ${name.carbons} kolefni`;
-  // An aldehyde's name, among the names of hydrocarbons.
-  if (!(name.ending in BOND_WORD)) {
-    return `Endingin -al er viðskeyti aldehýðs, virknihóps sem kemur á Stigi 3.`;
+  if (!name || !(name.ending in BOND_WORD)) {
+    throw new Error(`Stig 1: no reason for the option "${option}"`);
   }
+  const stem = `${name.stem}- stendur fyrir ${name.carbons} kolefni`;
   const ending = `-${name.ending} þýðir ${BOND_WORD[name.ending]}`;
   if (option === correct) return `${stem} og ${ending}.`;
   return name.stem === nameParts(correct)?.stem ? `${ending}.` : `${stem}.`;
@@ -209,10 +201,11 @@ const H2 = 'text-xl font-bold text-warm-800 phone:text-lg';
 const PrefixPage = (
   <>
     <div>
-      <h2 className={H2}>Hvað er IUPAC nafnakerfið?</h2>
+      <h2 className={H2}>Hvað er IUPAC-nafnakerfið?</h2>
       <p className="mt-2 text-warm-700">
         <strong>IUPAC</strong> (International Union of Pure and Applied Chemistry) setti reglur til
-        að nefna sameindir á samræmdan hátt. Nafn lífræns efnis segir okkur um byggingu þess.
+        að nefna sameindir á samræmdan hátt. Lífræn efni eru efni úr kolefni, oftast með vetni, og
+        nafn þeirra segir til um bygginguna.
       </p>
     </div>
     {/* The two parts this level teaches. */}
@@ -227,7 +220,7 @@ const PrefixPage = (
       </div>
     </div>
     <div>
-      <h3 className="font-bold text-warm-800">Forskeyti (kolefnisfjöldi)</h3>
+      <h3 className="font-bold text-warm-800">Forskeyti (fjöldi kolefna)</h3>
       <p className="text-warm-700">Forskeytið segir hversu mörg kolefni eru í keðjunni.</p>
     </div>
     <table className="w-full text-center text-sm sm:text-base">
@@ -240,7 +233,7 @@ const PrefixPage = (
             Forskeyti
           </th>
           <th scope="col" className="py-1 font-semibold">
-            Dæmi (alkan)
+            Dæmi
           </th>
           <th scope="col" className="py-1 font-semibold">
             Formúla
@@ -265,9 +258,9 @@ const PrefixPage = (
 const SuffixPage = (
   <>
     <div>
-      <h2 className={H2}>Viðskeyti (tengjategund)</h2>
+      <h2 className={H2}>Viðskeyti (tegund tengja)</h2>
       <p className="mt-2 text-warm-700">
-        Viðskeytið segir hvaða tegund af tengingu er milli kolefna.
+        Viðskeytið segir hvernig kolefnin í keðjunni eru tengd saman.
       </p>
     </div>
     <div className="grid grid-cols-3 gap-3 phone:gap-2">
@@ -287,7 +280,15 @@ const SuffixPage = (
       ))}
     </div>
     <p className="text-warm-700">
-      Nafnið er samsett úr forskeyti (fjöldi C) + viðskeyti (tengjategund). T.d. et + en = eten.
+      Alkan er <strong>mettað</strong> efni: kolefnin bera eins mörg vetnisatóm og þau geta. Alken
+      og alkýn eru <strong>ómettuð</strong>.
+    </p>
+    <p className="text-warm-700">
+      Forskeyti og viðskeyti mynda saman nafnið. Tvö kolefni með tvítengi á milli:{' '}
+      <span className="whitespace-nowrap">
+        et- + -en = <strong>eten</strong>
+      </span>
+      .
     </p>
   </>
 );
@@ -317,14 +318,15 @@ export function Level1(props: LevelProps) {
           <h3 className="mb-2 font-semibold text-warm-800">Taktu eftir:</h3>
           <ul className="list-disc space-y-1 pl-5 text-sm text-warm-700">
             <li>
-              <strong>Forskeytið</strong> breytist þegar þú bætir við/fjarlægir kolefni
+              <strong>Forskeytið</strong> breytist þegar þú bætir við kolefni eða tekur það af.
             </li>
             <li>
-              <strong>Viðskeytið</strong> breytist þegar þú breytir tengingum (ein/tví/þrí)
+              <strong>Viðskeytið</strong> breytist þegar þú breytir tengi.
             </li>
             <li>
-              Fyrir 4+ kolefni birtist <strong>staðsetningartala</strong> tvítengis/þrítengis á
-              undan viðskeytinu
+              Í keðju með fjórum kolefnum eða fleiri getur tvítengi eða þrítengi verið á fleiri en
+              einum stað. Þá kemur <strong>staðsetningartala</strong> á undan viðskeytinu og segir á
+              hvaða kolefni það byrjar.
             </li>
           </ul>
         </div>

@@ -95,7 +95,7 @@ describe('Stig 2: a hint says where to look, not a part of the name', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     for (const molecule of molecules) {
       if (molecule === molecules[0] || molecule.branches?.length) {
         openHint(ui);
@@ -111,7 +111,7 @@ describe('Stig 2: a hint says where to look, not a part of the name', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     for (const molecule of molecules) {
       typeName(container, molecule.correctName);
       check(ui);
@@ -122,9 +122,9 @@ describe('Stig 2: a hint says where to look, not a part of the name', () => {
       );
       // 2-metýlprópan's hint also said it shares bútan's formula. That is kept, here.
       if (molecule.correctName === '2-metýlprópan') {
-        expect(text).toContain('Sama summuformúla og bútan!');
+        expect(text).toContain('sömu sameindaformúlu og bútan, C₄H₁₀');
       } else {
-        expect(text, molecule.correctName).not.toContain('summuformúla');
+        expect(text, molecule.correctName).not.toContain('sameindaformúlu');
       }
       advance(ui);
     }

@@ -29,7 +29,7 @@ describe('Stig 2 explains a branched name with its branch', () => {
     const ui = within(container);
     begin(ui);
     // Every name is typed: the branched ones can only be.
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     const seen: string[] = [];
     for (const molecule of molecules) {
       typeName(container, molecule.correctName);

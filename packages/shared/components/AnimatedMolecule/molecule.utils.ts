@@ -447,32 +447,19 @@ export function fitOrganicAtomRadius(
 }
 
 /**
- * Get bond color for organic mode based on bond type
+ * Get bond color for organic mode based on bond type: the blue and the purple in which
+ * Lífræn nafnagift's own chain builder draws a double and a triple bond.
  */
 export function getOrganicBondColor(bondType: 'single' | 'double' | 'triple'): string {
   switch (bondType) {
     case 'single':
       return '#4B5563'; // Gray
     case 'double':
-      return '#16A34A'; // Green
+      return '#0284C7'; // Blue
     case 'triple':
       return '#9333EA'; // Purple
     default:
       return '#4B5563';
-  }
-}
-
-/**
- * Get glow color for functional group highlighting
- */
-export function getOrganicBondGlow(bondType: 'single' | 'double' | 'triple'): string | null {
-  switch (bondType) {
-    case 'double':
-      return 'rgba(34, 197, 94, 0.4)'; // Green glow
-    case 'triple':
-      return 'rgba(168, 85, 247, 0.4)'; // Purple glow
-    default:
-      return null; // No glow for single bonds
   }
 }
 

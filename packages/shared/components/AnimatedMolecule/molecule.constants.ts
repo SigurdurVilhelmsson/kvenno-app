@@ -97,21 +97,15 @@ export const SIZE_CONFIG = {
 } as const;
 
 /**
- * Bond styling constants
+ * How the sticks of a bond are drawn: each stick's width and the empty space between two of
+ * them, as shares of a single bond's width. The space was a fixed 4 px until 2026-12-26, which
+ * is nothing between two sticks 4 px wide, so a double bond was one bar with two streaks of
+ * light and could not be told from a triple one.
  */
 export const BOND_STYLES = {
-  single: {
-    lines: 1,
-    gap: 0,
-  },
-  double: {
-    lines: 2,
-    gap: 4,
-  },
-  triple: {
-    lines: 3,
-    gap: 3,
-  },
+  single: { stick: 1, space: 0 },
+  double: { stick: 0.8, space: 0.8 },
+  triple: { stick: 0.7, space: 0.65 },
 } as const;
 
 /**

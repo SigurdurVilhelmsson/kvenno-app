@@ -95,7 +95,7 @@ describe('the rules catch the forms the game no longer writes', () => {
       '1-etýl-3-metýlbensen',
       '4-fenýl-2-metýlheptan',
       // Not ruled on: the family word, the common names, the carbonyl group.
-      'Ketón (C=O)',
+      'Ketón (C–CO–C)',
       'asetón',
       'metýlasetat',
       'karbónýlhópur',

@@ -112,8 +112,8 @@ menu's order.
   second says the structure in words and reads the name part by part. The chain stays for the
   second try and stands under the verdict, where it cannot be changed. Its card shows the name
   only: the formula it used to print gave the number of carbons away.
-- **Grey controls change no count.** The mode toggle of Stig 2 (`Skipta í skrifa-ham`), the
-  chain's `−`, `+` and `Endurstilla`, and `Vísbending` (yellow, as help is) can be used any number
+- **Grey controls change no count.** The mode toggle of Stig 2 (`Skrifa nafnið í staðinn`),
+  the chain's `−`, `+` and `Endurstilla`, and `Vísbending` (yellow, as help is) can be used any number
   of times. Green and red appear only in a verdict: the chain's bonds are grey, sky and purple, and
   Stig 2's parts differ in colour only to be told apart.
 - **The menu shows `N af M rétt` per card**, the best run kept as a right/total pair compared by
@@ -547,6 +547,28 @@ onExtras`, as Stig 2 of `2-ar/hess-law` is:
 - `extras-marked.test.tsx` holds all of it: which ids are in which part, that no counted
   question names an Ítarefni family, the marks, the two tables, the result's offer, and that the
   Ítarefni reports no second result.
+
+## The clarity review (2026-12-26)
+
+Every screen read as a student does who has met only what comes before it (the five questions in
+`docs/game-ux-standard.md`). What to keep when touching the game:
+
+- **How many lines a bond has is the answer here.** `AnimatedMolecule` drew the two sticks of a
+  double bond touching at the size Stig 2 uses, and the light along each made one bar with streaks.
+  The empty space between sticks follows their width now (`BOND_STYLES` in the shared
+  `molecule.constants.ts`, held by `multiple-bonds.test.tsx`), and a stick's light is faint enough
+  that a single bond is one line.
+- **One colour per bond everywhere:** grey, sky, purple, in the builder, in Byggja sameindir and in the
+  drawn molecules. The drawn ones had a green glow behind both and drew both in blue.
+- **A place is a carbon:** `á kolefni 2`, never `á stað 2`, on screen and in a bond's accessible name
+  (`Tengið milli C1 og C2: eintengi.`).
+- **The hydrogens are missing from the pictures,** and every screen that sets a picture beside a formula
+  says so on the formula's own line, where it costs a phone no height.
+- **Stig 3 shows structure before it asks about it.** `GroupDrawing.tsx` writes the example out with its
+  bonds, the group in the teal of the ending. A formula on one line hides that –CHO has a C=O.
+- **A dash is a bond, a hyphen is part of a name:** `–OH` and `-ól`. The items' options and
+  `WRONG_OPTION_REASONS` are keyed by those strings.
+- **No option from a section the student has not met.** Stig 1's quiz offered `própanal` and `etanal`.
 
 ## The drawings (2026-12-26)
 

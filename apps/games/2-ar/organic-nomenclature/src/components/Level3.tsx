@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react';
+
 import { ExtraMark, PhoneDisclosure } from '@shared/components';
 
 import { ChoiceLevel, type ChoiceExtras, type ChoiceItem, type LevelProps } from './ChoiceLevel';
+import { GroupDrawing, type DrawnPart } from './GroupDrawing';
 
 /**
  * Stig 3: the five functional groups the course teaches (alkóhól, aldehýð, ketón,
@@ -23,54 +26,84 @@ interface FunctionalGroup {
   affixLabel?: 'Forskeyti';
   example: string;
   exampleName: string;
-  description: string;
+  /** The example written out with its bonds, and what that shows, for a screen reader. */
+  drawn: readonly DrawnPart[];
+  drawnLabel: string;
+  description: ReactNode;
   /** Beyond the course: taught and asked only in the level's Ítarefni. */
   extra?: true;
 }
 
+/** An ending in running text stays on one line: `-sýra` would break after its hyphen. */
+const Whole = ({ children }: { children: string }) => (
+  <span className="whitespace-nowrap">{children}</span>
+);
+
 const functionalGroups: FunctionalGroup[] = [
   {
     nameIcelandic: 'Alkóhól',
-    formula: '-OH',
+    formula: '–OH',
     suffix: '-ól',
     example: 'CH₃OH',
     exampleName: 'metanól',
-    description: 'Hýdroxýlhópur bundinn við kolefni',
+    drawn: [{ text: 'CH₃' }, { text: 'OH', group: true }],
+    drawnLabel: 'OH-hópur tengdur við kolefni.',
+    description: 'OH-hópur á kolefni. Hann heitir hýdroxýlhópur.',
   },
   {
     nameIcelandic: 'Aldehýð',
-    formula: '-CHO',
+    formula: '–CHO',
     suffix: '-al',
     example: 'CH₃CHO',
     exampleName: 'etanal',
-    description: 'Karbónýlhópur í enda keðju',
+    drawn: [{ text: 'CH₃' }, { text: 'C', group: true, oxygen: true }, { text: 'H', group: true }],
+    drawnLabel: 'Endakolefni með súrefni á tvítengi og vetni.',
+    description:
+      'C=O á enda keðju, með vetni á sama kolefni. C=O heitir karbónýlhópur og er líka í hópunum hér á eftir.',
   },
   {
     nameIcelandic: 'Ketón',
-    formula: 'C-CO-C',
+    formula: 'C–CO–C',
     suffix: '-on',
     example: 'CH₃COCH₃',
     exampleName: 'própanon',
-    description: 'Karbónýlhópur í miðri keðju',
+    drawn: [{ text: 'CH₃' }, { text: 'C', group: true, oxygen: true }, { text: 'CH₃' }],
+    drawnLabel: 'Kolefni með súrefni á tvítengi, milli tveggja kolefna.',
+    description: 'C=O inni í keðju, milli tveggja kolefna.',
   },
   {
     nameIcelandic: 'Karboxýlsýra',
-    formula: '-COOH',
+    formula: '–COOH',
     suffix: '-sýra',
     example: 'CH₃COOH',
     exampleName: 'etansýra',
-    description: 'Karboxýlhópur (sýruhópur)',
+    drawn: [{ text: 'CH₃' }, { text: 'C', group: true, oxygen: true }, { text: 'OH', group: true }],
+    drawnLabel: 'Endakolefni með súrefni á tvítengi og OH-hóp.',
+    description: 'C=O og OH-hópur á sama kolefni. Saman heita þau karboxýlhópur.',
   },
   // The ester follows the book's kafli 20.3 (m68848); its ending is the class booklet's `-at`
   // (Siggi, 2026-12-23). It is the last family the course teaches.
   {
     nameIcelandic: 'Ester',
-    formula: '-COO-C',
+    formula: '–COO–C',
     suffix: '-at',
     example: 'CH₃COOCH₃',
     exampleName: 'metýletanat',
-    description:
-      'Myndast úr karboxýlsýru og alkóhóli. Alkýlhópur alkóhólsins kemur fyrst, svo sýran með -at í stað -sýra: etansýra og metanól gefa metýletanat (metýlasetat).',
+    drawn: [
+      { text: 'CH₃' },
+      { text: 'C', group: true, oxygen: true },
+      { text: 'O', group: true },
+      { text: 'CH₃' },
+    ],
+    drawnLabel: 'Kolefni með súrefni á tvítengi, og annað súrefni milli þess og næsta kolefnis.',
+    description: (
+      <>
+        Ester myndast úr karboxýlsýru og alkóhóli. Fremst í nafninu stendur hópurinn úr alkóhólinu.
+        Hann er tengdur við súrefnið, lengst til hægri á myndinni: metýl. Svo kemur nafn sýrunnar,
+        með <Whole>-at</Whole> í stað <Whole>-sýra</Whole>: etansýra verður etanat. Annað algengt
+        heiti á metýletanati er metýlasetat.
+      </>
+    ),
   },
   // Ítarefni: ethers, amines and amides, named as the book names its own examples (kafli
   // 20.2 and 20.4, m68847 and m68849).
@@ -82,28 +115,38 @@ const functionalGroups: FunctionalGroup[] = [
     affixLabel: 'Forskeyti',
     example: 'CH₃OCH₂CH₃',
     exampleName: 'metoxýetan',
+    drawn: [{ text: 'CH₃' }, { text: 'O', group: true }, { text: 'CH₂' }, { text: 'CH₃' }],
+    drawnLabel: 'Súrefni milli tveggja kolefna.',
     description:
-      'Súrefnisatóm milli tveggja kolefnisatóma. Eter hefur ekkert viðskeyti: minni alkýlhópurinn og súrefnið eru nefnd sem alkoxýhópur (metoxý-, etoxý-) framan við lengri keðjuna. Almennt heiti: etýlmetýleter.',
+      'Súrefnisatóm milli tveggja kolefnisatóma. Eter hefur ekkert viðskeyti. Styttri keðjan og súrefnið eru nefnd saman framan við lengri keðjuna: metoxý- með einu kolefni, etoxý- með tveimur. Annað algengt heiti á metoxýetani er etýlmetýleter.',
   },
   {
     extra: true,
     nameIcelandic: 'Amín',
-    formula: '-NH₂',
+    formula: '–NH₂',
     suffix: '-amín',
     example: 'CH₃NH₂',
     exampleName: 'metýlamín',
+    drawn: [{ text: 'CH₃' }, { text: 'NH₂', group: true }],
+    drawnLabel: 'NH₂-hópur tengdur við kolefni.',
     description:
-      'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Alkýlhóparnir á nitrinu eru taldir upp: metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammoníak.',
+      'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Kolefnishóparnir á nitrinu eru taldir með dí- (tveir) og trí- (þrír): metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammoníak.',
   },
   {
     extra: true,
     nameIcelandic: 'Amíð',
-    formula: '-CONH₂',
+    formula: '–CONH₂',
     suffix: '-amíð',
     example: 'CH₃CONH₂',
     exampleName: 'etanamíð',
+    drawn: [
+      { text: 'CH₃' },
+      { text: 'C', group: true, oxygen: true },
+      { text: 'NH₂', group: true },
+    ],
+    drawnLabel: 'Kolefni með súrefni á tvítengi og NH₂-hóp.',
     description:
-      'Nituratóm tengt kolefni karbónýlhóps. Myndast úr karboxýlsýru og amíni eða ammoníaki, eins og ester úr sýru og alkóhóli. Etanamíð heitir líka asetamíð.',
+      'Nituratóm tengt við kolefnið í C=O. Myndast úr karboxýlsýru og amíni eða ammoníaki, eins og ester úr sýru og alkóhóli. Annað algengt heiti á etanamíði er asetamíð.',
   },
 ];
 
@@ -125,36 +168,36 @@ const challenges: Challenge[] = [
   {
     id: 1,
     type: 'identify',
-    question: 'Hvaða virknihópur er í CH₃OH?',
+    question: 'Hvaða virknihópur er í þessari sameind?',
     formula: 'CH₃OH',
-    correctAnswer: 'Alkóhól (-OH)',
-    options: ['Alkóhól (-OH)', 'Aldehýð (-CHO)', 'Karboxýlsýra (-COOH)', 'Ketón (C=O)'],
-    explanation: 'CH₃OH hefur -OH hóp sem er hýdroxýlhópur (alkóhól)',
+    correctAnswer: 'Alkóhól (–OH)',
+    options: ['Alkóhól (–OH)', 'Aldehýð (–CHO)', 'Karboxýlsýra (–COOH)', 'Ketón (C–CO–C)'],
+    explanation: 'CH₃OH hefur OH-hóp á kolefni, svo þetta er alkóhól',
   },
   {
     id: 2,
     type: 'identify',
-    question: 'Hvaða virknihópur er í CH₃COOH?',
+    question: 'Hvaða virknihópur er í þessari sameind?',
     formula: 'CH₃COOH',
-    correctAnswer: 'Karboxýlsýra (-COOH)',
-    options: ['Alkóhól (-OH)', 'Aldehýð (-CHO)', 'Karboxýlsýra (-COOH)', 'Ketón (C=O)'],
-    explanation: '-COOH hópurinn er karboxýlhópur (sýruhópur)',
+    correctAnswer: 'Karboxýlsýra (–COOH)',
+    options: ['Alkóhól (–OH)', 'Aldehýð (–CHO)', 'Karboxýlsýra (–COOH)', 'Ketón (C–CO–C)'],
+    explanation: 'Kolefnið í –COOH hefur bæði C=O og OH-hóp, svo þetta er karboxýlsýra',
   },
   {
     id: 3,
     type: 'identify',
-    question: 'Hvaða virknihópur er í CH₃CHO?',
+    question: 'Hvaða virknihópur er í þessari sameind?',
     formula: 'CH₃CHO',
-    correctAnswer: 'Aldehýð (-CHO)',
-    options: ['Alkóhól (-OH)', 'Aldehýð (-CHO)', 'Karboxýlsýra (-COOH)', 'Ketón (C=O)'],
-    explanation: '-CHO er aldehýðhópur (karbónýl í enda keðju)',
+    correctAnswer: 'Aldehýð (–CHO)',
+    options: ['Alkóhól (–OH)', 'Aldehýð (–CHO)', 'Karboxýlsýra (–COOH)', 'Ketón (C–CO–C)'],
+    explanation: 'Kolefnið í –CHO hefur C=O og vetni og er á enda keðjunnar, svo þetta er aldehýð',
   },
 
   // Naming challenges
   {
     id: 4,
     type: 'name',
-    question: 'Hvað heitir CH₃CH₂OH?',
+    question: 'Hvað heitir þessi sameind?',
     formula: 'CH₃CH₂OH',
     correctAnswer: 'etanól',
     options: ['metanól', 'etanól', 'própan-1-ól', 'etanal'],
@@ -163,7 +206,7 @@ const challenges: Challenge[] = [
   {
     id: 5,
     type: 'name',
-    question: 'Hvað heitir CH₃CH₂COOH?',
+    question: 'Hvað heitir þessi sameind?',
     formula: 'CH₃CH₂COOH',
     correctAnswer: 'própansýra',
     options: ['etansýra', 'própansýra', 'própan-1-ól', 'própan'],
@@ -172,7 +215,7 @@ const challenges: Challenge[] = [
   {
     id: 6,
     type: 'name',
-    question: 'Hvað heitir HCHO?',
+    question: 'Hvað heitir þessi sameind?',
     formula: 'HCHO',
     correctAnswer: 'metanal',
     options: ['metanal', 'etanal', 'metanól', 'metansýra'],
@@ -181,7 +224,7 @@ const challenges: Challenge[] = [
   {
     id: 7,
     type: 'name',
-    question: 'Hvað heitir CH₃COCH₃?',
+    question: 'Hvað heitir þessi sameind?',
     formula: 'CH₃COCH₃',
     correctAnswer: 'própanon',
     options: ['etanon', 'própanon', 'própan-1-ól', 'própan'],
@@ -192,7 +235,7 @@ const challenges: Challenge[] = [
   {
     id: 8,
     type: 'structure',
-    question: 'Hvaða formúlu hefur METANÓL?',
+    question: 'Hvaða formúlu hefur metanól?',
     correctAnswer: 'CH₃OH',
     options: ['CH₃OH', 'CH₃CHO', 'HCOOH', 'CH₄'],
     explanation: 'Metanól = 1 kolefni + alkóhól = CH₃ + OH = CH₃OH',
@@ -200,7 +243,7 @@ const challenges: Challenge[] = [
   {
     id: 9,
     type: 'structure',
-    question: 'Hvaða formúlu hefur ETANSÝRA?',
+    question: 'Hvaða formúlu hefur etansýra?',
     correctAnswer: 'CH₃COOH',
     options: ['CH₃COOH', 'CH₃CHO', 'CH₃OH', 'C₂H₆'],
     explanation: 'Etansýra = 2 kolefni + karboxýlsýra = CH₃COOH (edik)',
@@ -210,7 +253,7 @@ const challenges: Challenge[] = [
     type: 'structure',
     // The number says which carbon carries the OH, as Stig 2 numbers double bonds and
     // branches. Without it the name fits CH₃CH(OH)CH₃ too, própan-2-ól (the book's kafli 20).
-    question: 'Hvaða formúlu hefur PRÓPAN-1-ÓL?',
+    question: 'Hvaða formúlu hefur própan-1-ól?',
     correctAnswer: 'CH₃CH₂CH₂OH',
     options: ['CH₃CH₂CH₂OH', 'CH₃CH₂CHO', 'CH₃CH₂COOH', 'CH₃CH(OH)CH₃'],
     explanation:
@@ -224,21 +267,21 @@ const challenges: Challenge[] = [
     id: 11,
     extra: true,
     type: 'identify',
-    question: 'Hvaða virknihópur er í CH₃OCH₃?',
+    question: 'Hvaða virknihópur er í þessari sameind?',
     formula: 'CH₃OCH₃',
     correctAnswer: 'Eter (C–O–C)',
-    options: ['Eter (C–O–C)', 'Alkóhól (-OH)', 'Ester (-COO-C)', 'Ketón (C=O)'],
+    options: ['Eter (C–O–C)', 'Alkóhól (–OH)', 'Ester (–COO–C)', 'Ketón (C–CO–C)'],
     explanation:
-      'Súrefnið situr milli tveggja kolefnisatóma og ber ekkert vetni, svo þetta er eter (metoxýmetan, dímetýleter). Alkóhól hefði -OH.',
+      'Súrefnið situr milli tveggja kolefnisatóma og ber ekkert vetni, svo þetta er eter (metoxýmetan, dímetýleter). Alkóhól hefði –OH.',
   },
   {
     id: 12,
     extra: true,
     type: 'identify',
-    question: 'Hvaða virknihópur er í CH₃CONH₂?',
+    question: 'Hvaða virknihópur er í þessari sameind?',
     formula: 'CH₃CONH₂',
-    correctAnswer: 'Amíð (-CONH₂)',
-    options: ['Amíð (-CONH₂)', 'Amín (-NH₂)', 'Ketón (C=O)', 'Karboxýlsýra (-COOH)'],
+    correctAnswer: 'Amíð (–CONH₂)',
+    options: ['Amíð (–CONH₂)', 'Amín (–NH₂)', 'Ketón (C–CO–C)', 'Karboxýlsýra (–COOH)'],
     explanation:
       'Nitrið er tengt kolefni karbónýlhóps (C=O), svo þetta er amíð: etanamíð. Í amíni er nitrið tengt kolefni án C=O.',
   },
@@ -246,7 +289,7 @@ const challenges: Challenge[] = [
     id: 13,
     extra: true,
     type: 'name',
-    question: 'Hvað heitir CH₃CH₂OCH₂CH₃ í IUPAC-kerfinu?',
+    question: 'Hvað heitir þessi sameind í IUPAC-kerfinu?',
     formula: 'CH₃CH₂OCH₂CH₃',
     correctAnswer: 'etoxýetan',
     options: ['etoxýetan', 'metoxýprópan', 'bútan-1-ól', 'etýlasetat'],
@@ -256,7 +299,7 @@ const challenges: Challenge[] = [
   {
     id: 14,
     type: 'name',
-    question: 'Hvað heitir CH₃COOCH₃?',
+    question: 'Hvað heitir þessi sameind?',
     formula: 'CH₃COOCH₃',
     correctAnswer: 'metýletanat',
     // Every option is of a family the course teaches; própansýra is the ester's own hverfa.
@@ -268,7 +311,7 @@ const challenges: Challenge[] = [
     id: 15,
     extra: true,
     type: 'name',
-    question: 'Hvað heitir (CH₃)₂NH?',
+    question: 'Hvað heitir þessi sameind?',
     formula: '(CH₃)₂NH',
     correctAnswer: 'dímetýlamín',
     options: ['dímetýlamín', 'metýlamín', 'trímetýlamín', 'etanamíð'],
@@ -378,12 +421,12 @@ function ButeneIsomers() {
 
 const WRONG_OPTION_REASONS: Record<string, string> = {
   // A group, by the mark that tells it from the others.
-  'Alkóhól (-OH)': 'Alkóhól hefur –OH á kolefni sem ber ekkert tvítengt súrefni.',
-  'Aldehýð (-CHO)': 'Aldehýð hefur C=O í enda keðju, með vetni á sama kolefni.',
-  'Karboxýlsýra (-COOH)': 'Karboxýlsýra hefur bæði C=O og –OH á sama kolefni.',
-  'Ketón (C=O)': 'Ketón hefur C=O á kolefni inni í keðju, milli tveggja kolefna.',
-  'Ester (-COO-C)': 'Ester hefur C=O og við hlið þess súrefni sem tengist öðru kolefni.',
-  'Amín (-NH₂)': 'Í amíni er nitrið tengt kolefni sem ber ekkert C=O.',
+  'Alkóhól (–OH)': 'Alkóhól hefur –OH á kolefni sem ber ekkert tvítengt súrefni.',
+  'Aldehýð (–CHO)': 'Aldehýð hefur C=O í enda keðju, með vetni á sama kolefni.',
+  'Karboxýlsýra (–COOH)': 'Karboxýlsýra hefur bæði C=O og –OH á sama kolefni.',
+  'Ketón (C–CO–C)': 'Ketón hefur C=O á kolefni inni í keðju, milli tveggja kolefna.',
+  'Ester (–COO–C)': 'Ester hefur C=O og við hlið þess súrefni sem tengist öðru kolefni.',
+  'Amín (–NH₂)': 'Í amíni er nitrið tengt kolefni sem ber ekkert C=O.',
   // A name, by the formula it stands for.
   metanól: 'Metanól er CH₃OH: eitt kolefni, alkóhól.',
   'própan-1-ól': 'Própan-1-ól er CH₃CH₂CH₂OH: þrjú kolefni, alkóhól.',
@@ -424,20 +467,12 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
   própen: 'Í própeni ber kolefni 1 tvö vetnisatóm.',
 };
 
-const KIND: Record<Challenge['type'], string> = {
-  identify: 'Þekkja virknihóp',
-  name: 'Nefna sameind',
-  structure: 'Finna formúlu',
-  isomer: 'Cis og trans',
-};
-
 /** A full stop where the data left one out: a reason is read as a sentence. */
 const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
 /** A question with each option's reason. A wrong option without one throws. */
 const toItem = (challenge: Challenge): ChoiceItem => ({
   id: challenge.id,
-  kind: KIND[challenge.type],
   question: challenge.question,
   formula: challenge.formula,
   options: challenge.options.map((text) => {
@@ -485,7 +520,13 @@ function GroupCard({ group }: { group: FunctionalGroup }) {
         <span className="whitespace-nowrap font-mono">{group.example}</span>,{' '}
         <strong>{group.exampleName}</strong>
       </p>
-      <p className="mt-2 text-sm text-warm-700">{group.description}</p>
+      <div className="mt-3">
+        <GroupDrawing
+          parts={group.drawn}
+          label={`${group.exampleName[0].toUpperCase()}${group.exampleName.slice(1)}. ${group.drawnLabel}`}
+        />
+      </div>
+      <p className="mt-3 text-sm text-warm-700">{group.description}</p>
     </div>
   );
 }
@@ -493,14 +534,19 @@ function GroupCard({ group }: { group: FunctionalGroup }) {
 /** The mark beside the heading of a page that is Ítarefni. */
 const pageMark = <ExtraMark afterWords className="ml-2 align-middle" />;
 
-const groupsPage = (heading: string, groups: readonly FunctionalGroup[], extra = false) => (
+const groupsPage = (
+  heading: string,
+  opening: ReactNode,
+  groups: readonly FunctionalGroup[],
+  extra = false
+) => (
   <>
     <div>
       <h2 className={H2}>
         {heading}
         {extra && pageMark}
       </h2>
-      <p className="mt-2 text-warm-700">Virknihópar ákvarða eiginleika og nafn sameindar.</p>
+      <p className="mt-2 text-warm-700">{opening}</p>
     </div>
     <div className={`grid gap-3 ${groups.length > 1 ? 'sm:grid-cols-2' : ''}`}>
       {groups.map((group) => (
@@ -545,12 +591,31 @@ const EXTRA_GROUPS = functionalGroups.filter((group) => group.extra);
 
 /** Taught before the eleven questions: the four groups of Stig 3's first page, then the ester. */
 const PAGES = [
-  { content: groupsPage('Virknihópar', TAUGHT_GROUPS.slice(0, 4)) },
-  { content: groupsPage('Ester', TAUGHT_GROUPS.slice(4)) },
+  {
+    content: groupsPage(
+      'Virknihópar',
+      <>
+        Virknihópur er hópur atóma sem ræður mestu um hvernig sameindin hvarfast. Nafnið er
+        kolefniskeðjan og viðskeyti hópsins: metan með OH-hópi heitir metanól. Kolefni hópsins telst
+        með í keðjunni: CH₃CHO hefur tvö kolefni og heitir etanal. Í formúlu standa atómin í einni
+        línu, og myndin sýnir hvernig þau tengjast.
+      </>,
+      TAUGHT_GROUPS.slice(0, 4)
+    ),
+  },
+  {
+    content: groupsPage(
+      'Ester',
+      'Fimmti virknihópurinn tengir saman tvo hluta með súrefni. Nafnið er því í tveimur hlutum.',
+      TAUGHT_GROUPS.slice(4)
+    ),
+  },
 ];
 /** Read when the Ítarefni is opened, before its seven questions. */
 const EXTRA_PAGES = [
-  { content: groupsPage('Eter, amín og amíð', EXTRA_GROUPS, true) },
+  {
+    content: groupsPage('Eter, amín og amíð', 'Þrír virknihópar til viðbótar.', EXTRA_GROUPS, true),
+  },
   { content: IsomerPage },
 ];
 
@@ -573,6 +638,7 @@ const reference = (groups: readonly FunctionalGroup[]) => (
           data-reference-group={fg.nameIcelandic}
           className="rounded border border-warm-200 bg-warm-50 p-2"
         >
+          <div className="font-semibold text-warm-800">{fg.nameIcelandic}</div>
           <div className="whitespace-nowrap font-mono font-bold text-warm-800">{fg.formula}</div>
           <div className="whitespace-nowrap text-warm-700">{fg.suffix}</div>
         </div>

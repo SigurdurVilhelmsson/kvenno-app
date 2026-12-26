@@ -27,7 +27,7 @@ describe('what a name is made of', () => {
       ['Forskeyti', 'Fjöldi kolefna'],
       ['Viðskeyti', 'Tegund tengja'],
     ]);
-    expect(container.textContent).toContain('Hvað er IUPAC nafnakerfið?');
+    expect(container.textContent).toContain('Hvað er IUPAC-nafnakerfið?');
     expect(container.textContent).not.toMatch(/Stofn/);
   });
 
@@ -35,7 +35,9 @@ describe('what a name is made of', () => {
     const { container } = render(<App />);
     expect(container.querySelector('[data-name-parts]')).toBeNull();
     expect(container.querySelector('table')).toBeNull();
-    expect(container.textContent).not.toContain('Hvað er IUPAC nafnakerfið?');
-    expect(container.textContent).not.toMatch(/Forskeyti \(kolefnisfjöldi\)|Stofn/);
+    expect(container.textContent).not.toContain('Hvað er IUPAC-nafnakerfið?');
+    expect(container.textContent).not.toMatch(
+      /Forskeyti \((kolefnisfjöldi|fjöldi kolefna)\)|Stofn/
+    );
   });
 });

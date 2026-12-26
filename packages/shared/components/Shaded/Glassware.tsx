@@ -400,6 +400,10 @@ export interface StickProps {
  * A stick between two balls: a bond of a ball-and-stick model, a rod. The line is the drawing's
  * own; the light along it is a path (`data-shine`), so a count of a molecule's lines still counts
  * its bonds.
+ *
+ * The light is only a little lighter than the stick and nearly half its width. As a thin pale
+ * streak it cut the stick in two, and a fresh reader took a single bond for a double one
+ * (clarity review, 2026-12-26).
  */
 export function Stick({ x1, y1, x2, y2, color, width, style, cap = 'round' }: StickProps) {
   const length = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -410,7 +414,7 @@ export function Stick({ x1, y1, x2, y2, color, width, style, cap = 'round' }: St
     nx = -nx;
     ny = -ny;
   }
-  const off = width * 0.18;
+  const off = width * 0.22;
   return (
     <>
       <line
@@ -427,8 +431,8 @@ export function Stick({ x1, y1, x2, y2, color, width, style, cap = 'round' }: St
         data-shine
         d={`M${x1 + nx * off} ${y1 + ny * off} L${x2 + nx * off} ${y2 + ny * off}`}
         fill="none"
-        stroke={lighter(color, 0.6)}
-        strokeWidth={width * 0.3}
+        stroke={lighter(color, 0.22)}
+        strokeWidth={width * 0.45}
         strokeLinecap={cap}
         style={style}
         pointerEvents="none"

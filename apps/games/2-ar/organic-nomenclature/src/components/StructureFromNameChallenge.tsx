@@ -174,11 +174,11 @@ const LOOK_AGAIN: Record<BuildSlip, string> = {
     'Tengið er ekki þar sem talan í nafninu segir. Talan segir á hvaða kolefni tengið byrjar, talið frá þeim enda sem gefur lægri tölu.',
 };
 
-/** What the name says, in words: `4 kolefni og tvítengi á stað 2`. */
+/** What the name says, in words: `4 kolefni og tvítengi á kolefni 2`. */
 function structureInWords(target: TargetStructure): string {
   const bond = target.bonds[0];
   if (!bond) return `${target.carbons} kolefni og eingöngu eintengi`;
-  return `${target.carbons} kolefni og ${BOND_WORD[bond.type]} á stað ${bond.position}`;
+  return `${target.carbons} kolefni og ${BOND_WORD[bond.type]} á kolefni ${bond.position}`;
 }
 
 /** How the name is read, part by part. Shown once the answer is out. */
@@ -203,11 +203,15 @@ const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
 // Chain dimensions as CSS custom properties: below md the atoms shrink and the chain wraps
-// onto rows so a phone shows the whole molecule at once; from md up they are the original
-// desktop sizes. `--hit` makes each bond button a 44 px touch target on coarse pointers,
-// centred on the bond so nothing moves.
+// onto rows so a phone shows the whole molecule at once. From md up the whole chain stands in
+// one row beside the name, since a wrapped one leaves a bond that leads nowhere: six carbons,
+// the longest name asked for, at full size, and seven or eight a little smaller. `--hit` makes
+// each bond button a 44 px touch target on coarse pointers, centred on the bond so nothing
+// moves.
 const CHAIN_VARS =
-  '[--atom:30px] [--atom-font:12px] [--bond:44px] md:[--atom:40px] md:[--atom-font:14px] md:[--bond:50px] [--hit:0px] pointer-coarse:[--hit:44px]';
+  '[--atom:30px] [--atom-font:12px] [--bond:44px] md:[--atom:38px] md:[--atom-font:14px] md:[--bond:42px] [--hit:0px] pointer-coarse:[--hit:44px]';
+const LONG_CHAIN_VARS =
+  '[--atom:30px] [--atom-font:12px] [--bond:44px] md:[--atom:30px] md:[--atom-font:12px] md:[--bond:27px] [--hit:0px] pointer-coarse:[--hit:44px]';
 const BOND_BOX_HEIGHT = 'max(var(--hit), var(--atom))';
 const BOND_HEIGHT = 5;
 // A double bond is sky blue and a triple bond purple, only so that they are told apart:
@@ -228,11 +232,6 @@ const BOND_LINES: Record<BondType, { count: number; colour: string; height: numb
       gap: 2,
     },
   };
-const BOND_SPOKEN: Record<BondType, string> = {
-  single: 'einföld',
-  double: 'tvöföld',
-  triple: 'þreföld',
-};
 
 const START_CARBONS = 4;
 
@@ -372,12 +371,12 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
   const reason = (): string => {
     const { target, name } = challenge;
     if (run.isRight) {
-      // Built at the Cn end of the chain: say where it was put, so that "á stað 1" does not
+      // Built at the Cn end of the chain: say where it was put, so that "á kolefni 1" does not
       // contradict the C3–C4 the student can see.
       const placed = bonds.find((b) => b.type !== 'single');
       const fromOtherEnd =
         placed && !sameBondsAsDrawn(bonds, target.bonds)
-          ? ` Þú settir tengið milli C${placed.position} og C${placed.position + 1}: talið frá hinum enda keðjunnar er það á stað ${target.bonds[0].position}.`
+          ? ` Þú settir tengið milli C${placed.position} og C${placed.position + 1}: talið frá hinum enda keðjunnar byrjar það á kolefni ${target.bonds[0].position}.`
           : '';
       // The name opens the sentence, so it takes a capital: `Bút-1-en hefur …`.
       return `${name[0].toUpperCase()}${name.slice(1)} hefur ${structureInWords(target)}.${fromOtherEnd}`;
@@ -429,11 +428,11 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                     doublePosition: 2,
                   })}
                   mode="organic"
-                  size="md"
+                  size="lg"
                   animation="none"
                   showAtomLabels={true}
                   ariaLabel="Sex kolefni í keðju, tvítengi milli annars og þriðja kolefnis"
-                  fit
+                  fit="always"
                 />
               </div>
             </div>
@@ -442,13 +441,13 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-warm-700">
                 <li>Hnapparnir − og + breyta fjölda kolefna.</li>
                 <li>
-                  Smelltu á tengingu til að breyta henni: eintengi, tvítengi, þrítengi og aftur
-                  eintengi.
+                  Ýttu á strikið milli tveggja kolefna til að breyta tenginu: eintengi, tvítengi,
+                  þrítengi og aftur eintengi. Vetnisatómin eru ekki teiknuð.
                 </li>
                 <li>
-                  Það skiptir ekki máli frá hvorum enda þú telur: í{' '}
-                  <span className="whitespace-nowrap">hex-2-eni</span> má tvítengið standa milli C2
-                  og C3 eða milli C4 og C5, sameindin er sú sama.
+                  Þú mátt byggja keðjuna frá hvorum enda sem er. Tvítengi milli C4 og C5 byrjar á
+                  kolefni 2, talið frá hinum endanum, svo að sameindin er líka{' '}
+                  <span className="whitespace-nowrap">hex-2-en</span>.
                 </li>
               </ul>
             </div>
@@ -533,9 +532,9 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
             >
               <div
                 data-chain
-                className={`overflow-x-auto rounded-xl border border-warm-200 bg-warm-50 p-4 phone:p-3 ${CHAIN_VARS}`}
+                className={`overflow-x-auto rounded-xl border border-warm-200 bg-warm-50 p-4 phone:p-3 ${carbonCount > 6 ? LONG_CHAIN_VARS : CHAIN_VARS}`}
               >
-                <div className="flex min-w-fit flex-wrap items-center justify-center gap-y-3 md:flex-nowrap">
+                <div className="flex min-w-fit flex-wrap items-center justify-center gap-y-3">
                   {Array.from({ length: carbonCount }).map((_, i) => {
                     const type = bonds.find((b) => b.position === i + 1)?.type ?? 'single';
                     const lines = BOND_LINES[type];
@@ -563,9 +562,9 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                               height: BOND_BOX_HEIGHT,
                               marginBlock: `calc((var(--atom) - ${BOND_BOX_HEIGHT}) / 2)`,
                             }}
-                            title={answered ? undefined : 'Smelltu til að breyta tengingu'}
-                            aria-label={`Tenging ${i + 1}–${i + 2}: ${BOND_SPOKEN[type]}.${
-                              answered ? '' : ' Smelltu til að breyta.'
+                            title={answered ? undefined : 'Breyta tenginu'}
+                            aria-label={`Tengið milli C${i + 1} og C${i + 2}: ${BOND_WORD[type]}.${
+                              answered ? '' : ' Ýttu til að breyta.'
                             }`}
                           >
                             {Array.from({ length: lines.count }).map((__, line) => (
@@ -590,14 +589,14 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                   <>
                     <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-600">
                       <span className="flex items-center gap-1">
-                        <span className="h-1 w-4 rounded bg-warm-500" /> ein
+                        <span className="h-1 w-4 rounded bg-warm-500" /> eintengi
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="flex flex-col gap-0.5">
                           <span className="h-0.5 w-4 rounded bg-sky-600" />
                           <span className="h-0.5 w-4 rounded bg-sky-600" />
                         </span>
-                        tví
+                        tvítengi
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="flex flex-col gap-0.5">
@@ -605,12 +604,11 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                           <span className="h-0.5 w-4 rounded bg-purple-600" />
                           <span className="h-0.5 w-4 rounded bg-purple-600" />
                         </span>
-                        þrí
+                        þrítengi
                       </span>
                     </div>
-                    {/* The bonds' title tooltip never shows on a touchscreen, so say it there. */}
-                    <p className="mt-2 hidden text-center text-xs text-warm-600 pointer-coarse:block">
-                      Smelltu á tengingu til að breyta
+                    <p className="mt-2 text-center text-xs text-warm-600">
+                      Ýttu á strik til að breyta tenginu
                     </p>
                   </>
                 )}
@@ -718,22 +716,24 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
           <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Minnisblað</h3>
           <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
             <div>
-              <div className="mb-1 font-bold text-warm-600">Forskeyti:</div>
-              <div className="grid grid-cols-3 gap-1">
-                {[1, 2, 3, 4, 5, 6].map((count) => (
+              <div className="mb-1 font-bold text-warm-600">Forskeyti (fjöldi kolefna)</div>
+              <div className="grid grid-cols-4 gap-1">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
                   <div
                     key={count}
-                    className="whitespace-nowrap rounded border bg-white p-1 text-center"
+                    className="whitespace-nowrap rounded border border-warm-200 bg-white p-1 text-center"
                   >
-                    {count}: {CHAIN_STEMS[count]}
+                    {CHAIN_STEMS[count]}- = {count}
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <div className="mb-1 font-bold text-warm-600">Viðskeyti:</div>
+              <div className="mb-1 font-bold text-warm-600">Viðskeyti (tegund tengja)</div>
               <div className="space-y-1">
-                <div className="rounded border bg-white p-1 text-center">-an = eintengi</div>
+                <div className="rounded border border-warm-200 bg-white p-1 text-center">
+                  -an = eintengi
+                </div>
                 <div className="rounded border border-sky-200 bg-sky-50 p-1 text-center">
                   -en = tvítengi
                 </div>

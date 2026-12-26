@@ -331,7 +331,7 @@ describe('what a wrong pick is told', () => {
       return nameHint(parent, tray.slots, withPick(rights, slotOf(tray, kind, suffix), pick));
     };
     expect(hint(ALCOHOL, 'suffix', false, 'on')).toBe(
-      'Það sem stendur aftast í nafninu ræðst af aðalhópnum: -ól fyrir OH-hóp, -al fyrir C=O á enda keðju, -on fyrir C=O inni í keðju eða hring, -sýra fyrir COOH og -at fyrir ester, þar sem alkýlhópur er kominn í stað vetnisins í COOH.'
+      'Það sem stendur aftast í nafninu ræðst af aðalhópnum: -ól fyrir OH-hóp, -al fyrir C=O á enda keðju, -on fyrir C=O inni í keðju eða hring, -sýra fyrir COOH og -at fyrir ester, þar sem kolefni er komið í stað vetnisins í COOH.'
     );
     expect(hint(DIOL, 'suffix', false, 'ól')).toBe(
       'Þegar aðalhópurinn kemur fyrir oftar en einu sinni segir forskeyti framan við endinguna hans hve oft: dí- fyrir tvo, trí- fyrir þrjá.'
@@ -421,7 +421,7 @@ describe('the explanation with the answer', () => {
 
   it('says where an ester`s two parts come from', () => {
     expect(explain(ESTER)).toBe(
-      'Lengsta keðjan sem aðalhópurinn er á hefur 2 kolefni: etan. Aðalhópurinn er COOH þar sem alkýlhópur er kominn í stað vetnisins, svo að nafnið endar á -at. Kolefnið í C=O er númer 1 og talan er ekki skrifuð. Hópurinn hinum megin við súrefnið, etýl, stendur fremst í nafninu og fær enga tölu.'
+      'Lengsta keðjan sem aðalhópurinn er á hefur 2 kolefni: etan. Aðalhópurinn er COOH þar sem kolefni er komið í stað vetnisins, svo að nafnið endar á -at. Kolefnið í C=O er númer 1 og talan er ekki skrifuð. Hópurinn hinum megin við súrefnið, etýl, stendur fremst í nafninu og fær enga tölu.'
     );
   });
 

@@ -69,7 +69,7 @@ describe('Byggja: a chain numbered from the other end is the same molecule', () 
     check(ui);
     const text = verdictText(container);
     expect(text).toMatch(/Rétt!/);
-    expect(text).toContain('Bút-1-en hefur 4 kolefni og tvítengi á stað 1.');
+    expect(text).toContain('Bút-1-en hefur 4 kolefni og tvítengi á kolefni 1.');
     expect(text).toContain('Þú settir tengið milli C3 og C4');
   });
 
@@ -97,7 +97,7 @@ describe('Byggja: a chain numbered from the other end is the same molecule', () 
     retry(ui);
     check(ui);
     text = verdictText(container);
-    expect(text).toContain('Rétt svar: 4 kolefni og tvítengi á stað 2.');
+    expect(text).toContain('Rétt svar: 4 kolefni og tvítengi á kolefni 2.');
     expect(text).toContain(readingOf(BUILD_CHALLENGES[5]));
   });
 });
@@ -129,17 +129,19 @@ describe('Byggja: the card and the bar', () => {
 describe('Byggja: each bond button says which bond it is and what it is', () => {
   it('names the bond by its carbons and its current type', () => {
     const { ui } = openBuild();
-    const bond34 = ui.getByRole('button', { name: /^Tenging 3–4: einföld/ });
+    const bond34 = ui.getByRole('button', { name: /^Tengið milli C3 og C4: eintengi/ });
     fireEvent.click(bond34);
-    expect(ui.getByRole('button', { name: /^Tenging 3–4: tvöföld/ })).toBeTruthy();
-    expect(ui.getByRole('button', { name: /^Tenging 1–2: einföld/ })).toBeTruthy();
+    expect(ui.getByRole('button', { name: /^Tengið milli C3 og C4: tvítengi/ })).toBeTruthy();
+    expect(ui.getByRole('button', { name: /^Tengið milli C1 og C2: eintengi/ })).toBeTruthy();
   });
 
   it('keeps the chain under the verdict, where it cannot be changed', () => {
     const { ui, container } = openBuild();
     fireEvent.click(bond(container, 2));
     check(ui);
-    const kept = ui.getByRole('button', { name: /^Tenging 2–3: tvöföld\.$/ }) as HTMLButtonElement;
+    const kept = ui.getByRole('button', {
+      name: /^Tengið milli C2 og C3: tvítengi\.$/,
+    }) as HTMLButtonElement;
     expect(kept.disabled).toBe(true);
     expect(ui.queryByRole('button', { name: 'Bæta við kolefni' })).toBeNull();
     expect(ui.queryByRole('button', { name: 'Endurstilla' })).toBeNull();

@@ -98,7 +98,7 @@ describe('a second press right after `Reyna aftur`', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     typeName(container, 'própen');
     check(ui);
     wait(500);
